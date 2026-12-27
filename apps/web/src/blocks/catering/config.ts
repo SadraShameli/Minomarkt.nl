@@ -48,7 +48,7 @@ export const catering: Block = {
                     'De knop van het kleine formulier bovenaan, en de knop onderin beeld. Leeg: de kop van het aanvraagformulier.',
             },
             label: 'Tekst op de aanvraagknop',
-            name: 'requestButton',
+            name: 'startText',
             type: 'text',
         },
         button({

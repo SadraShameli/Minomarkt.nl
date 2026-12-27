@@ -52,7 +52,7 @@ const PLATTER_ON_PHONE =
 
 const Values = z.object({
     button: LinkValue,
-    requestButton: Words,
+    startText: Words,
     text: Words,
     title: Words,
 });
@@ -75,7 +75,7 @@ function valuesOf<Shape extends z.ZodType>(
 
 export async function CateringView({ page, searchParams }: ViewProps) {
     const block = neededBlock(page.blocks, PageBlock.Catering);
-    const { button, requestButton, text, title } = Values.parse(block);
+    const { button, startText, text, title } = Values.parse(block);
     const occasions = valuesOf(block.occasions, OccasionValues);
     const request = valuesOf(block.request, RequestValues);
     const reviews = shownPart(block.reviews);
@@ -96,7 +96,7 @@ export async function CateringView({ page, searchParams }: ViewProps) {
 
     const start = request && {
         anchor: PageAnchor.CateringForm,
-        title: requestButton || request.title || UNNAMED,
+        title: startText || request.title || UNNAMED,
     };
     const actions = actionsOf([button]);
     const [platterBeat, startBeat] = beatsOf([

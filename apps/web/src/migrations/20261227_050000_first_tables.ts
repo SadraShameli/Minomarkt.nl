@@ -11,7 +11,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_pages_blocks_form_form" AS ENUM('catering', 'contact', 'newsletter');
   CREATE TYPE "public"."menu_selection_mode" AS ENUM('automatic', 'manual');
   CREATE TYPE "public"."fact_drawing" AS ENUM('grill', 'butcher', 'groceries', 'parcel', 'birthday', 'gathering', 'dinner');
-  CREATE TYPE "public"."part_drawing" AS ENUM('grill', 'butcher', 'groceries', 'parcel', 'birthday', 'gathering', 'dinner', 'bag', 'wheat', 'cloche');
+  CREATE TYPE "public"."part_drawing" AS ENUM('grill', 'butcher', 'groceries', 'parcel', 'birthday', 'gathering', 'dinner', 'bag', 'wheat', 'cloche', 'clock');
   CREATE TYPE "public"."enum_pages_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__pages_v_blocks_form_form" AS ENUM('catering', 'contact', 'newsletter');
   CREATE TYPE "public"."enum__pages_v_version_status" AS ENUM('draft', 'published');
@@ -24,14 +24,16 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_logos_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__logos_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum_menus_place" AS ENUM('main', 'footer', 'legal');
+  CREATE TYPE "public"."enum_menus_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__menus_v_version_place" AS ENUM('main', 'footer', 'legal');
+  CREATE TYPE "public"."enum__menus_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum_menu_designs_design" AS ENUM('classic', 'creme', 'trifold', 'table', 'grillmenu', 'menucard');
   CREATE TYPE "public"."enum_menu_designs_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__menu_designs_v_version_design" AS ENUM('classic', 'creme', 'trifold', 'table', 'grillmenu', 'menucard');
   CREATE TYPE "public"."enum__menu_designs_v_version_status" AS ENUM('draft', 'published');
-  CREATE TYPE "public"."redirect_target" AS ENUM('reference', 'shop', 'custom');
+  CREATE TYPE "public"."redirect_target" AS ENUM('reference', 'shop', 'custom', 'gone');
   CREATE TYPE "public"."redirect_shop_kind" AS ENUM('dish', 'category', 'package', 'tag', 'term');
-  CREATE TYPE "public"."enum_redirects_type" AS ENUM('308');
+  CREATE TYPE "public"."enum_redirects_type" AS ENUM('308', '307');
   CREATE TYPE "public"."enum_redirects_made_by" AS ENUM('owner', 'itself', 'move');
   CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'schedulePublish');
   CREATE TYPE "public"."enum_payload_jobs_log_state" AS ENUM('failed', 'succeeded');
@@ -53,7 +55,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"id" varchar PRIMARY KEY NOT NULL,
   	"title" varchar,
   	"text" varchar,
-  	"photo_id" integer,
   	"button_text" varchar,
   	"button_kind" "link_kind",
   	"button_page_id" integer,
@@ -103,6 +104,98 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"block_name" varchar
   );
   
+  CREATE TABLE "pages_blocks_catering_occasions_parts" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"drawing" "part_drawing",
+  	"title" varchar,
+  	"text" jsonb,
+  	"button_text" varchar,
+  	"button_kind" "link_kind",
+  	"button_page_id" integer,
+  	"button_article_id" integer,
+  	"button_dish" varchar,
+  	"button_category" varchar,
+  	"button_package" varchar,
+  	"button_url" varchar,
+  	"button_new_tab" boolean DEFAULT false
+  );
+  
+  CREATE TABLE "pages_blocks_catering_amounts_portions" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"name" varchar,
+  	"advice" varchar,
+  	"dish" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_catering_questions_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"question" varchar,
+  	"answer" jsonb
+  );
+  
+  CREATE TABLE "pages_blocks_catering" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"title" varchar,
+  	"text" varchar,
+  	"start_text" varchar,
+  	"button_text" varchar,
+  	"button_kind" "link_kind",
+  	"button_page_id" integer,
+  	"button_article_id" integer,
+  	"button_dish" varchar,
+  	"button_category" varchar,
+  	"button_package" varchar,
+  	"button_url" varchar,
+  	"button_new_tab" boolean DEFAULT false,
+  	"button_look" "button_look" DEFAULT 'primary',
+  	"occasions_is_shown" boolean DEFAULT true,
+  	"occasions_title" varchar,
+  	"amounts_is_shown" boolean DEFAULT true,
+  	"amounts_title" varchar,
+  	"amounts_article_id" integer,
+  	"request_is_shown" boolean DEFAULT true,
+  	"request_title" varchar,
+  	"request_text" varchar,
+  	"request_first" varchar,
+  	"request_second" varchar,
+  	"questions_is_shown" boolean DEFAULT true,
+  	"questions_title" varchar,
+  	"questions_text" varchar,
+  	"questions_photo_id" integer,
+  	"questions_button_text" varchar,
+  	"questions_button_kind" "link_kind",
+  	"questions_button_page_id" integer,
+  	"questions_button_article_id" integer,
+  	"questions_button_dish" varchar,
+  	"questions_button_category" varchar,
+  	"questions_button_package" varchar,
+  	"questions_button_url" varchar,
+  	"questions_button_new_tab" boolean DEFAULT false,
+  	"questions_use_questions" boolean DEFAULT true,
+  	"questions_choose_questions" boolean DEFAULT false,
+  	"reviews_is_shown" boolean DEFAULT true,
+  	"reviews_title" varchar,
+  	"reviews_button_text" varchar,
+  	"reviews_button_kind" "link_kind",
+  	"reviews_button_page_id" integer,
+  	"reviews_button_article_id" integer,
+  	"reviews_button_dish" varchar,
+  	"reviews_button_category" varchar,
+  	"reviews_button_package" varchar,
+  	"reviews_button_url" varchar,
+  	"reviews_button_new_tab" boolean DEFAULT false,
+  	"block_name" varchar
+  );
+  
   CREATE TABLE "pages_blocks_checkout" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
@@ -144,6 +237,69 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"block_name" varchar
   );
   
+  CREATE TABLE "pages_blocks_contact_questions_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"question" varchar,
+  	"answer" jsonb
+  );
+  
+  CREATE TABLE "pages_blocks_contact" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"title" varchar,
+  	"text" varchar,
+  	"phone_text" varchar,
+  	"button_text" varchar,
+  	"button_kind" "link_kind",
+  	"button_page_id" integer,
+  	"button_article_id" integer,
+  	"button_dish" varchar,
+  	"button_category" varchar,
+  	"button_package" varchar,
+  	"button_url" varchar,
+  	"button_new_tab" boolean DEFAULT false,
+  	"button_look" "button_look" DEFAULT 'primary',
+  	"options_title" varchar,
+  	"visit_is_shown" boolean DEFAULT true,
+  	"visit_title" varchar,
+  	"visit_text" jsonb,
+  	"visit_show_hours" boolean DEFAULT true,
+  	"visit_show_map" boolean DEFAULT true,
+  	"details_is_shown" boolean DEFAULT true,
+  	"details_button_text" varchar,
+  	"details_button_kind" "link_kind",
+  	"details_button_page_id" integer,
+  	"details_button_article_id" integer,
+  	"details_button_dish" varchar,
+  	"details_button_category" varchar,
+  	"details_button_package" varchar,
+  	"details_button_url" varchar,
+  	"details_button_new_tab" boolean DEFAULT false,
+  	"form_is_shown" boolean DEFAULT true,
+  	"form_title" varchar,
+  	"form_text" varchar,
+  	"questions_is_shown" boolean DEFAULT true,
+  	"questions_title" varchar,
+  	"questions_text" varchar,
+  	"questions_photo_id" integer,
+  	"questions_button_text" varchar,
+  	"questions_button_kind" "link_kind",
+  	"questions_button_page_id" integer,
+  	"questions_button_article_id" integer,
+  	"questions_button_dish" varchar,
+  	"questions_button_category" varchar,
+  	"questions_button_package" varchar,
+  	"questions_button_url" varchar,
+  	"questions_button_new_tab" boolean DEFAULT false,
+  	"questions_use_questions" boolean DEFAULT true,
+  	"questions_choose_questions" boolean DEFAULT false,
+  	"block_name" varchar
+  );
+  
   CREATE TABLE "pages_blocks_cookie_list" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
@@ -172,15 +328,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"block_name" varchar
   );
   
-  CREATE TABLE "pages_blocks_form_portions" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" varchar NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"name" varchar,
-  	"advice" varchar,
-  	"dish" varchar
-  );
-  
   CREATE TABLE "pages_blocks_form" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
@@ -190,8 +337,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"title" varchar,
   	"text" varchar,
   	"form" "enum_pages_blocks_form_form",
-  	"amounts_title" varchar,
-  	"amounts_article_id" integer,
   	"block_name" varchar
   );
   
@@ -221,6 +366,61 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"title" varchar,
   	"photo_id" integer,
   	"anchor" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_home_shop_facts" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"label" varchar,
+  	"drawing" "fact_drawing",
+  	"description" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_home_catering_facts" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"label" varchar,
+  	"drawing" "fact_drawing",
+  	"description" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_home" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"title" varchar,
+  	"shop_text" varchar,
+  	"shop_photo_id" integer,
+  	"catering_is_shown" boolean DEFAULT true,
+  	"catering_title" varchar,
+  	"catering_text" varchar,
+  	"catering_photo_id" integer,
+  	"catering_button_text" varchar,
+  	"catering_button_kind" "link_kind",
+  	"catering_button_page_id" integer,
+  	"catering_button_article_id" integer,
+  	"catering_button_dish" varchar,
+  	"catering_button_category" varchar,
+  	"catering_button_package" varchar,
+  	"catering_button_url" varchar,
+  	"catering_button_new_tab" boolean DEFAULT false,
+  	"reviews_is_shown" boolean DEFAULT true,
+  	"reviews_rating" numeric,
+  	"reviews_rating_text" varchar,
+  	"steps_is_shown" boolean DEFAULT true,
+  	"steps_title" varchar,
+  	"steps_first_title" varchar,
+  	"steps_first_text" varchar,
+  	"steps_second_title" varchar,
+  	"steps_second_text" varchar,
+  	"steps_third_title" varchar,
+  	"steps_third_text" varchar,
+  	"articles_is_shown" boolean DEFAULT true,
+  	"articles_title" varchar DEFAULT 'Uit de kennisbank',
   	"block_name" varchar
   );
   
@@ -506,6 +706,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"old_id" numeric,
   	"meta_title" varchar,
   	"meta_description" varchar,
+  	"meta_out_of_google" boolean DEFAULT false,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"_status" "enum_pages_status" DEFAULT 'draft'
@@ -546,7 +747,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"id" serial PRIMARY KEY NOT NULL,
   	"title" varchar,
   	"text" varchar,
-  	"photo_id" integer,
   	"button_text" varchar,
   	"button_kind" "link_kind",
   	"button_page_id" integer,
@@ -600,6 +800,102 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"block_name" varchar
   );
   
+  CREATE TABLE "_pages_v_blocks_catering_occasions_parts" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"drawing" "part_drawing",
+  	"title" varchar,
+  	"text" jsonb,
+  	"button_text" varchar,
+  	"button_kind" "link_kind",
+  	"button_page_id" integer,
+  	"button_article_id" integer,
+  	"button_dish" varchar,
+  	"button_category" varchar,
+  	"button_package" varchar,
+  	"button_url" varchar,
+  	"button_new_tab" boolean DEFAULT false,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_catering_amounts_portions" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"name" varchar,
+  	"advice" varchar,
+  	"dish" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_catering_questions_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"question" varchar,
+  	"answer" jsonb,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_catering" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"title" varchar,
+  	"text" varchar,
+  	"start_text" varchar,
+  	"button_text" varchar,
+  	"button_kind" "link_kind",
+  	"button_page_id" integer,
+  	"button_article_id" integer,
+  	"button_dish" varchar,
+  	"button_category" varchar,
+  	"button_package" varchar,
+  	"button_url" varchar,
+  	"button_new_tab" boolean DEFAULT false,
+  	"button_look" "button_look" DEFAULT 'primary',
+  	"occasions_is_shown" boolean DEFAULT true,
+  	"occasions_title" varchar,
+  	"amounts_is_shown" boolean DEFAULT true,
+  	"amounts_title" varchar,
+  	"amounts_article_id" integer,
+  	"request_is_shown" boolean DEFAULT true,
+  	"request_title" varchar,
+  	"request_text" varchar,
+  	"request_first" varchar,
+  	"request_second" varchar,
+  	"questions_is_shown" boolean DEFAULT true,
+  	"questions_title" varchar,
+  	"questions_text" varchar,
+  	"questions_photo_id" integer,
+  	"questions_button_text" varchar,
+  	"questions_button_kind" "link_kind",
+  	"questions_button_page_id" integer,
+  	"questions_button_article_id" integer,
+  	"questions_button_dish" varchar,
+  	"questions_button_category" varchar,
+  	"questions_button_package" varchar,
+  	"questions_button_url" varchar,
+  	"questions_button_new_tab" boolean DEFAULT false,
+  	"questions_use_questions" boolean DEFAULT true,
+  	"questions_choose_questions" boolean DEFAULT false,
+  	"reviews_is_shown" boolean DEFAULT true,
+  	"reviews_title" varchar,
+  	"reviews_button_text" varchar,
+  	"reviews_button_kind" "link_kind",
+  	"reviews_button_page_id" integer,
+  	"reviews_button_article_id" integer,
+  	"reviews_button_dish" varchar,
+  	"reviews_button_category" varchar,
+  	"reviews_button_package" varchar,
+  	"reviews_button_url" varchar,
+  	"reviews_button_new_tab" boolean DEFAULT false,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
   CREATE TABLE "_pages_v_blocks_checkout" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
@@ -644,6 +940,71 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"block_name" varchar
   );
   
+  CREATE TABLE "_pages_v_blocks_contact_questions_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"question" varchar,
+  	"answer" jsonb,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_contact" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"title" varchar,
+  	"text" varchar,
+  	"phone_text" varchar,
+  	"button_text" varchar,
+  	"button_kind" "link_kind",
+  	"button_page_id" integer,
+  	"button_article_id" integer,
+  	"button_dish" varchar,
+  	"button_category" varchar,
+  	"button_package" varchar,
+  	"button_url" varchar,
+  	"button_new_tab" boolean DEFAULT false,
+  	"button_look" "button_look" DEFAULT 'primary',
+  	"options_title" varchar,
+  	"visit_is_shown" boolean DEFAULT true,
+  	"visit_title" varchar,
+  	"visit_text" jsonb,
+  	"visit_show_hours" boolean DEFAULT true,
+  	"visit_show_map" boolean DEFAULT true,
+  	"details_is_shown" boolean DEFAULT true,
+  	"details_button_text" varchar,
+  	"details_button_kind" "link_kind",
+  	"details_button_page_id" integer,
+  	"details_button_article_id" integer,
+  	"details_button_dish" varchar,
+  	"details_button_category" varchar,
+  	"details_button_package" varchar,
+  	"details_button_url" varchar,
+  	"details_button_new_tab" boolean DEFAULT false,
+  	"form_is_shown" boolean DEFAULT true,
+  	"form_title" varchar,
+  	"form_text" varchar,
+  	"questions_is_shown" boolean DEFAULT true,
+  	"questions_title" varchar,
+  	"questions_text" varchar,
+  	"questions_photo_id" integer,
+  	"questions_button_text" varchar,
+  	"questions_button_kind" "link_kind",
+  	"questions_button_page_id" integer,
+  	"questions_button_article_id" integer,
+  	"questions_button_dish" varchar,
+  	"questions_button_category" varchar,
+  	"questions_button_package" varchar,
+  	"questions_button_url" varchar,
+  	"questions_button_new_tab" boolean DEFAULT false,
+  	"questions_use_questions" boolean DEFAULT true,
+  	"questions_choose_questions" boolean DEFAULT false,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
   CREATE TABLE "_pages_v_blocks_cookie_list" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
@@ -675,16 +1036,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"block_name" varchar
   );
   
-  CREATE TABLE "_pages_v_blocks_form_portions" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"name" varchar,
-  	"advice" varchar,
-  	"dish" varchar,
-  	"_uuid" varchar
-  );
-  
   CREATE TABLE "_pages_v_blocks_form" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
@@ -694,8 +1045,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"title" varchar,
   	"text" varchar,
   	"form" "enum__pages_v_blocks_form_form",
-  	"amounts_title" varchar,
-  	"amounts_article_id" integer,
   	"_uuid" varchar,
   	"block_name" varchar
   );
@@ -727,6 +1076,64 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"title" varchar,
   	"photo_id" integer,
   	"anchor" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_home_shop_facts" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"label" varchar,
+  	"drawing" "fact_drawing",
+  	"description" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_home_catering_facts" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"label" varchar,
+  	"drawing" "fact_drawing",
+  	"description" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_home" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"title" varchar,
+  	"shop_text" varchar,
+  	"shop_photo_id" integer,
+  	"catering_is_shown" boolean DEFAULT true,
+  	"catering_title" varchar,
+  	"catering_text" varchar,
+  	"catering_photo_id" integer,
+  	"catering_button_text" varchar,
+  	"catering_button_kind" "link_kind",
+  	"catering_button_page_id" integer,
+  	"catering_button_article_id" integer,
+  	"catering_button_dish" varchar,
+  	"catering_button_category" varchar,
+  	"catering_button_package" varchar,
+  	"catering_button_url" varchar,
+  	"catering_button_new_tab" boolean DEFAULT false,
+  	"reviews_is_shown" boolean DEFAULT true,
+  	"reviews_rating" numeric,
+  	"reviews_rating_text" varchar,
+  	"steps_is_shown" boolean DEFAULT true,
+  	"steps_title" varchar,
+  	"steps_first_title" varchar,
+  	"steps_first_text" varchar,
+  	"steps_second_title" varchar,
+  	"steps_second_text" varchar,
+  	"steps_third_title" varchar,
+  	"steps_third_text" varchar,
+  	"articles_is_shown" boolean DEFAULT true,
+  	"articles_title" varchar DEFAULT 'Uit de kennisbank',
   	"_uuid" varchar,
   	"block_name" varchar
   );
@@ -1034,6 +1441,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"version_old_id" numeric,
   	"version_meta_title" varchar,
   	"version_meta_description" varchar,
+  	"version_meta_out_of_google" boolean DEFAULT false,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
   	"version__status" "enum__pages_v_version_status" DEFAULT 'draft',
@@ -1073,6 +1481,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"old_id" numeric,
   	"meta_title" varchar,
   	"meta_description" varchar,
+  	"meta_out_of_google" boolean DEFAULT false,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"_status" "enum_articles_status" DEFAULT 'draft'
@@ -1091,6 +1500,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"version_old_id" numeric,
   	"version_meta_title" varchar,
   	"version_meta_description" varchar,
+  	"version_meta_out_of_google" boolean DEFAULT false,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
   	"version__status" "enum__articles_v_version_status" DEFAULT 'draft',
@@ -1105,6 +1515,9 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"name" varchar NOT NULL,
   	"address" varchar,
   	"old_id" numeric,
+  	"meta_title" varchar,
+  	"meta_description" varchar,
+  	"meta_out_of_google" boolean DEFAULT false,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -1231,7 +1644,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"package" varchar,
   	"url" varchar,
   	"new_tab" boolean DEFAULT false,
-  	"description" varchar,
   	"photo_id" integer,
   	"at_bottom" boolean DEFAULT false
   );
@@ -1240,8 +1652,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
   	"id" varchar PRIMARY KEY NOT NULL,
-  	"text" varchar NOT NULL,
-  	"kind" "link_kind" NOT NULL,
+  	"text" varchar,
+  	"kind" "link_kind",
   	"page_id" integer,
   	"article_id" integer,
   	"dish" varchar,
@@ -1249,7 +1661,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"package" varchar,
   	"url" varchar,
   	"new_tab" boolean DEFAULT false,
-  	"description" varchar,
   	"photo_id" integer,
   	"overview_text" varchar,
   	"show_packages" boolean DEFAULT false,
@@ -1259,10 +1670,11 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "menus" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"title" varchar,
-  	"place" "enum_menus_place" NOT NULL,
+  	"place" "enum_menus_place",
   	"old_id" numeric,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"_status" "enum_menus_status" DEFAULT 'draft'
   );
   
   CREATE TABLE "_menus_v_version_items_children" (
@@ -1278,7 +1690,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"package" varchar,
   	"url" varchar,
   	"new_tab" boolean DEFAULT false,
-  	"description" varchar,
   	"photo_id" integer,
   	"at_bottom" boolean DEFAULT false,
   	"_uuid" varchar
@@ -1288,8 +1699,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
   	"id" serial PRIMARY KEY NOT NULL,
-  	"text" varchar NOT NULL,
-  	"kind" "link_kind" NOT NULL,
+  	"text" varchar,
+  	"kind" "link_kind",
   	"page_id" integer,
   	"article_id" integer,
   	"dish" varchar,
@@ -1297,7 +1708,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"package" varchar,
   	"url" varchar,
   	"new_tab" boolean DEFAULT false,
-  	"description" varchar,
   	"photo_id" integer,
   	"overview_text" varchar,
   	"show_packages" boolean DEFAULT false,
@@ -1309,12 +1719,14 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"id" serial PRIMARY KEY NOT NULL,
   	"parent_id" integer,
   	"version_title" varchar,
-  	"version_place" "enum__menus_v_version_place" NOT NULL,
+  	"version_place" "enum__menus_v_version_place",
   	"version_old_id" numeric,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
+  	"version__status" "enum__menus_v_version_status" DEFAULT 'draft',
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"latest" boolean
   );
   
   CREATE TABLE "menu_designs" (
@@ -1564,7 +1976,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"to_tag" varchar,
   	"to_term" varchar,
   	"to_url" varchar,
-  	"type" "enum_redirects_type" DEFAULT '308' NOT NULL,
+  	"type" "enum_redirects_type" DEFAULT '308',
   	"on" boolean DEFAULT true,
   	"made_by" "enum_redirects_made_by" DEFAULT 'owner' NOT NULL,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -1726,6 +2138,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"settings_show_logo" boolean DEFAULT false,
   	"settings_show_logos" boolean DEFAULT true,
   	"settings_show_socials" boolean DEFAULT true,
+  	"large_logo_id" integer,
   	"_status" "enum_footer_status" DEFAULT 'draft',
   	"updated_at" timestamp(3) with time zone,
   	"created_at" timestamp(3) with time zone
@@ -1747,6 +2160,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"version_settings_show_logo" boolean DEFAULT false,
   	"version_settings_show_logos" boolean DEFAULT true,
   	"version_settings_show_socials" boolean DEFAULT true,
+  	"version_large_logo_id" integer,
   	"version__status" "enum__footer_v_version_status" DEFAULT 'draft',
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
@@ -1838,27 +2252,54 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   );
   
   ALTER TABLE "pages_blocks_accordion_items" ADD CONSTRAINT "pages_blocks_accordion_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_accordion"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_accordion" ADD CONSTRAINT "pages_blocks_accordion_photo_id_media_id_fk" FOREIGN KEY ("photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages_blocks_accordion" ADD CONSTRAINT "pages_blocks_accordion_button_page_id_pages_id_fk" FOREIGN KEY ("button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages_blocks_accordion" ADD CONSTRAINT "pages_blocks_accordion_button_article_id_articles_id_fk" FOREIGN KEY ("button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages_blocks_accordion" ADD CONSTRAINT "pages_blocks_accordion_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_account_dashboard" ADD CONSTRAINT "pages_blocks_account_dashboard_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_bundle" ADD CONSTRAINT "pages_blocks_bundle_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_cart" ADD CONSTRAINT "pages_blocks_cart_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_catering_occasions_parts" ADD CONSTRAINT "pages_blocks_catering_occasions_parts_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_catering"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_catering_occasions_parts" ADD CONSTRAINT "pages_blocks_catering_occasions_parts_button_page_i_da4fd92a_fk" FOREIGN KEY ("button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_catering_occasions_parts" ADD CONSTRAINT "pages_blocks_catering_occasions_parts_button_articl_89ec0090_fk" FOREIGN KEY ("button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_catering_amounts_portions" ADD CONSTRAINT "pages_blocks_catering_amounts_portions_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_catering"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_catering_questions_items" ADD CONSTRAINT "pages_blocks_catering_questions_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_catering"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_catering" ADD CONSTRAINT "pages_blocks_catering_button_page_id_pages_id_fk" FOREIGN KEY ("button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_catering" ADD CONSTRAINT "pages_blocks_catering_button_article_id_articles_id_fk" FOREIGN KEY ("button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_catering" ADD CONSTRAINT "pages_blocks_catering_amounts_article_id_articles_id_fk" FOREIGN KEY ("amounts_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_catering" ADD CONSTRAINT "pages_blocks_catering_questions_photo_id_media_id_fk" FOREIGN KEY ("questions_photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_catering" ADD CONSTRAINT "pages_blocks_catering_questions_button_page_id_pages_id_fk" FOREIGN KEY ("questions_button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_catering" ADD CONSTRAINT "pages_blocks_catering_reviews_button_page_id_pages_id_fk" FOREIGN KEY ("reviews_button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_catering" ADD CONSTRAINT "pages_blocks_catering_reviews_button_article_id_articles_id_fk" FOREIGN KEY ("reviews_button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_catering" ADD CONSTRAINT "pages_blocks_catering_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_catering" ADD CONSTRAINT "pages_blocks_catering_questions_button_article_id_a_15a7b2d4_fk" FOREIGN KEY ("questions_button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages_blocks_checkout" ADD CONSTRAINT "pages_blocks_checkout_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_company_details" ADD CONSTRAINT "pages_blocks_company_details_button_page_id_pages_id_fk" FOREIGN KEY ("button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages_blocks_company_details" ADD CONSTRAINT "pages_blocks_company_details_button_article_id_articles_id_fk" FOREIGN KEY ("button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages_blocks_company_details" ADD CONSTRAINT "pages_blocks_company_details_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_consent_switches" ADD CONSTRAINT "pages_blocks_consent_switches_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_contact_questions_items" ADD CONSTRAINT "pages_blocks_contact_questions_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_contact"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_contact" ADD CONSTRAINT "pages_blocks_contact_button_page_id_pages_id_fk" FOREIGN KEY ("button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_contact" ADD CONSTRAINT "pages_blocks_contact_button_article_id_articles_id_fk" FOREIGN KEY ("button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_contact" ADD CONSTRAINT "pages_blocks_contact_details_button_page_id_pages_id_fk" FOREIGN KEY ("details_button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_contact" ADD CONSTRAINT "pages_blocks_contact_details_button_article_id_articles_id_fk" FOREIGN KEY ("details_button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_contact" ADD CONSTRAINT "pages_blocks_contact_questions_photo_id_media_id_fk" FOREIGN KEY ("questions_photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_contact" ADD CONSTRAINT "pages_blocks_contact_questions_button_page_id_pages_id_fk" FOREIGN KEY ("questions_button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_contact" ADD CONSTRAINT "pages_blocks_contact_questions_button_article_id_articles_id_fk" FOREIGN KEY ("questions_button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_contact" ADD CONSTRAINT "pages_blocks_contact_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_cookie_list" ADD CONSTRAINT "pages_blocks_cookie_list_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_counter_items" ADD CONSTRAINT "pages_blocks_counter_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_counter"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_counter" ADD CONSTRAINT "pages_blocks_counter_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_form_portions" ADD CONSTRAINT "pages_blocks_form_portions_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_form"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_form" ADD CONSTRAINT "pages_blocks_form_amounts_article_id_articles_id_fk" FOREIGN KEY ("amounts_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages_blocks_form" ADD CONSTRAINT "pages_blocks_form_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_google_map" ADD CONSTRAINT "pages_blocks_google_map_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_hero_header_compact" ADD CONSTRAINT "pages_blocks_hero_header_compact_photo_id_media_id_fk" FOREIGN KEY ("photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages_blocks_hero_header_compact" ADD CONSTRAINT "pages_blocks_hero_header_compact_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_home_shop_facts" ADD CONSTRAINT "pages_blocks_home_shop_facts_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_home"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_home_catering_facts" ADD CONSTRAINT "pages_blocks_home_catering_facts_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_home"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_home" ADD CONSTRAINT "pages_blocks_home_shop_photo_id_media_id_fk" FOREIGN KEY ("shop_photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_home" ADD CONSTRAINT "pages_blocks_home_catering_photo_id_media_id_fk" FOREIGN KEY ("catering_photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_home" ADD CONSTRAINT "pages_blocks_home_catering_button_page_id_pages_id_fk" FOREIGN KEY ("catering_button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_home" ADD CONSTRAINT "pages_blocks_home_catering_button_article_id_articles_id_fk" FOREIGN KEY ("catering_button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "pages_blocks_home" ADD CONSTRAINT "pages_blocks_home_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_image_grid_items" ADD CONSTRAINT "pages_blocks_image_grid_items_photo_id_media_id_fk" FOREIGN KEY ("photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages_blocks_image_grid_items" ADD CONSTRAINT "pages_blocks_image_grid_items_link_page_id_pages_id_fk" FOREIGN KEY ("link_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages_blocks_image_grid_items" ADD CONSTRAINT "pages_blocks_image_grid_items_link_article_id_articles_id_fk" FOREIGN KEY ("link_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
@@ -1905,27 +2346,54 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "pages_rels" ADD CONSTRAINT "pages_rels_media_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_rels" ADD CONSTRAINT "pages_rels_quotes_fk" FOREIGN KEY ("quotes_id") REFERENCES "public"."quotes"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_accordion_items" ADD CONSTRAINT "_pages_v_blocks_accordion_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_accordion"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_accordion" ADD CONSTRAINT "_pages_v_blocks_accordion_photo_id_media_id_fk" FOREIGN KEY ("photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_accordion" ADD CONSTRAINT "_pages_v_blocks_accordion_button_page_id_pages_id_fk" FOREIGN KEY ("button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_accordion" ADD CONSTRAINT "_pages_v_blocks_accordion_button_article_id_articles_id_fk" FOREIGN KEY ("button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_accordion" ADD CONSTRAINT "_pages_v_blocks_accordion_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_account_dashboard" ADD CONSTRAINT "_pages_v_blocks_account_dashboard_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_bundle" ADD CONSTRAINT "_pages_v_blocks_bundle_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_cart" ADD CONSTRAINT "_pages_v_blocks_cart_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_catering_occasions_parts" ADD CONSTRAINT "_pages_v_blocks_catering_occasions_parts_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_catering"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_catering_occasions_parts" ADD CONSTRAINT "_pages_v_blocks_catering_occasions_parts_button_pag_ef10aea6_fk" FOREIGN KEY ("button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_catering_occasions_parts" ADD CONSTRAINT "_pages_v_blocks_catering_occasions_parts_button_art_3712fa4c_fk" FOREIGN KEY ("button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_catering_amounts_portions" ADD CONSTRAINT "_pages_v_blocks_catering_amounts_portions_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_catering"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_catering_questions_items" ADD CONSTRAINT "_pages_v_blocks_catering_questions_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_catering"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_catering" ADD CONSTRAINT "_pages_v_blocks_catering_button_page_id_pages_id_fk" FOREIGN KEY ("button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_catering" ADD CONSTRAINT "_pages_v_blocks_catering_button_article_id_articles_id_fk" FOREIGN KEY ("button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_catering" ADD CONSTRAINT "_pages_v_blocks_catering_amounts_article_id_articles_id_fk" FOREIGN KEY ("amounts_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_catering" ADD CONSTRAINT "_pages_v_blocks_catering_questions_photo_id_media_id_fk" FOREIGN KEY ("questions_photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_catering" ADD CONSTRAINT "_pages_v_blocks_catering_questions_button_page_id_pages_id_fk" FOREIGN KEY ("questions_button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_catering" ADD CONSTRAINT "_pages_v_blocks_catering_reviews_button_page_id_pages_id_fk" FOREIGN KEY ("reviews_button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_catering" ADD CONSTRAINT "_pages_v_blocks_catering_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_catering" ADD CONSTRAINT "_pages_v_blocks_catering_questions_button_article_i_c96138b0_fk" FOREIGN KEY ("questions_button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_catering" ADD CONSTRAINT "_pages_v_blocks_catering_reviews_button_article_id__77991364_fk" FOREIGN KEY ("reviews_button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_checkout" ADD CONSTRAINT "_pages_v_blocks_checkout_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_company_details" ADD CONSTRAINT "_pages_v_blocks_company_details_button_page_id_pages_id_fk" FOREIGN KEY ("button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_company_details" ADD CONSTRAINT "_pages_v_blocks_company_details_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_company_details" ADD CONSTRAINT "_pages_v_blocks_company_details_button_article_id_a_378da79d_fk" FOREIGN KEY ("button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_consent_switches" ADD CONSTRAINT "_pages_v_blocks_consent_switches_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_contact_questions_items" ADD CONSTRAINT "_pages_v_blocks_contact_questions_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_contact"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_contact" ADD CONSTRAINT "_pages_v_blocks_contact_button_page_id_pages_id_fk" FOREIGN KEY ("button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_contact" ADD CONSTRAINT "_pages_v_blocks_contact_button_article_id_articles_id_fk" FOREIGN KEY ("button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_contact" ADD CONSTRAINT "_pages_v_blocks_contact_details_button_page_id_pages_id_fk" FOREIGN KEY ("details_button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_contact" ADD CONSTRAINT "_pages_v_blocks_contact_questions_photo_id_media_id_fk" FOREIGN KEY ("questions_photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_contact" ADD CONSTRAINT "_pages_v_blocks_contact_questions_button_page_id_pages_id_fk" FOREIGN KEY ("questions_button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_contact" ADD CONSTRAINT "_pages_v_blocks_contact_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_contact" ADD CONSTRAINT "_pages_v_blocks_contact_details_button_article_id_a_1119d474_fk" FOREIGN KEY ("details_button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_contact" ADD CONSTRAINT "_pages_v_blocks_contact_questions_button_article_id_6bde1a7d_fk" FOREIGN KEY ("questions_button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_cookie_list" ADD CONSTRAINT "_pages_v_blocks_cookie_list_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_counter_items" ADD CONSTRAINT "_pages_v_blocks_counter_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_counter"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_counter" ADD CONSTRAINT "_pages_v_blocks_counter_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_form_portions" ADD CONSTRAINT "_pages_v_blocks_form_portions_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_form"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_form" ADD CONSTRAINT "_pages_v_blocks_form_amounts_article_id_articles_id_fk" FOREIGN KEY ("amounts_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_form" ADD CONSTRAINT "_pages_v_blocks_form_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_google_map" ADD CONSTRAINT "_pages_v_blocks_google_map_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_hero_header_compact" ADD CONSTRAINT "_pages_v_blocks_hero_header_compact_photo_id_media_id_fk" FOREIGN KEY ("photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_hero_header_compact" ADD CONSTRAINT "_pages_v_blocks_hero_header_compact_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_home_shop_facts" ADD CONSTRAINT "_pages_v_blocks_home_shop_facts_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_home"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_home_catering_facts" ADD CONSTRAINT "_pages_v_blocks_home_catering_facts_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_home"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_home" ADD CONSTRAINT "_pages_v_blocks_home_shop_photo_id_media_id_fk" FOREIGN KEY ("shop_photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_home" ADD CONSTRAINT "_pages_v_blocks_home_catering_photo_id_media_id_fk" FOREIGN KEY ("catering_photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_home" ADD CONSTRAINT "_pages_v_blocks_home_catering_button_page_id_pages_id_fk" FOREIGN KEY ("catering_button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_home" ADD CONSTRAINT "_pages_v_blocks_home_catering_button_article_id_articles_id_fk" FOREIGN KEY ("catering_button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_home" ADD CONSTRAINT "_pages_v_blocks_home_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_image_grid_items" ADD CONSTRAINT "_pages_v_blocks_image_grid_items_photo_id_media_id_fk" FOREIGN KEY ("photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_image_grid_items" ADD CONSTRAINT "_pages_v_blocks_image_grid_items_link_page_id_pages_id_fk" FOREIGN KEY ("link_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_image_grid_items" ADD CONSTRAINT "_pages_v_blocks_image_grid_items_link_article_id_articles_id_fk" FOREIGN KEY ("link_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
@@ -2040,8 +2508,10 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_payload_folders_fk" FOREIGN KEY ("payload_folders_id") REFERENCES "public"."payload_folders"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_preferences"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "footer" ADD CONSTRAINT "footer_large_logo_id_media_id_fk" FOREIGN KEY ("large_logo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "footer_rels" ADD CONSTRAINT "footer_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."footer"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "footer_rels" ADD CONSTRAINT "footer_rels_logos_fk" FOREIGN KEY ("logos_id") REFERENCES "public"."logos"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_footer_v" ADD CONSTRAINT "_footer_v_version_large_logo_id_media_id_fk" FOREIGN KEY ("version_large_logo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_footer_v_rels" ADD CONSTRAINT "_footer_v_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."_footer_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_footer_v_rels" ADD CONSTRAINT "_footer_v_rels_logos_fk" FOREIGN KEY ("logos_id") REFERENCES "public"."logos"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "page_links" ADD CONSTRAINT "page_links_order_id_pages_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
@@ -2073,7 +2543,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "pages_blocks_accordion_order_idx" ON "pages_blocks_accordion" USING btree ("_order");
   CREATE INDEX "pages_blocks_accordion_parent_id_idx" ON "pages_blocks_accordion" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_accordion_path_idx" ON "pages_blocks_accordion" USING btree ("_path");
-  CREATE INDEX "pages_blocks_accordion_photo_idx" ON "pages_blocks_accordion" USING btree ("photo_id");
   CREATE INDEX "pages_blocks_accordion_button_button_page_idx" ON "pages_blocks_accordion" USING btree ("button_page_id");
   CREATE INDEX "pages_blocks_accordion_button_button_article_idx" ON "pages_blocks_accordion" USING btree ("button_article_id");
   CREATE INDEX "pages_blocks_account_dashboard_order_idx" ON "pages_blocks_account_dashboard" USING btree ("_order");
@@ -2085,6 +2554,25 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "pages_blocks_cart_order_idx" ON "pages_blocks_cart" USING btree ("_order");
   CREATE INDEX "pages_blocks_cart_parent_id_idx" ON "pages_blocks_cart" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_cart_path_idx" ON "pages_blocks_cart" USING btree ("_path");
+  CREATE INDEX "pages_blocks_catering_occasions_parts_order_idx" ON "pages_blocks_catering_occasions_parts" USING btree ("_order");
+  CREATE INDEX "pages_blocks_catering_occasions_parts_parent_id_idx" ON "pages_blocks_catering_occasions_parts" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_catering_occasions_parts_button_button_page_idx" ON "pages_blocks_catering_occasions_parts" USING btree ("button_page_id");
+  CREATE INDEX "pages_blocks_catering_occasions_parts_button_button_arti_idx" ON "pages_blocks_catering_occasions_parts" USING btree ("button_article_id");
+  CREATE INDEX "pages_blocks_catering_amounts_portions_order_idx" ON "pages_blocks_catering_amounts_portions" USING btree ("_order");
+  CREATE INDEX "pages_blocks_catering_amounts_portions_parent_id_idx" ON "pages_blocks_catering_amounts_portions" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_catering_questions_items_order_idx" ON "pages_blocks_catering_questions_items" USING btree ("_order");
+  CREATE INDEX "pages_blocks_catering_questions_items_parent_id_idx" ON "pages_blocks_catering_questions_items" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_catering_order_idx" ON "pages_blocks_catering" USING btree ("_order");
+  CREATE INDEX "pages_blocks_catering_parent_id_idx" ON "pages_blocks_catering" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_catering_path_idx" ON "pages_blocks_catering" USING btree ("_path");
+  CREATE INDEX "pages_blocks_catering_button_button_page_idx" ON "pages_blocks_catering" USING btree ("button_page_id");
+  CREATE INDEX "pages_blocks_catering_button_button_article_idx" ON "pages_blocks_catering" USING btree ("button_article_id");
+  CREATE INDEX "pages_blocks_catering_amounts_amounts_article_idx" ON "pages_blocks_catering" USING btree ("amounts_article_id");
+  CREATE INDEX "pages_blocks_catering_questions_questions_photo_idx" ON "pages_blocks_catering" USING btree ("questions_photo_id");
+  CREATE INDEX "pages_blocks_catering_questions_button_questions_button__idx" ON "pages_blocks_catering" USING btree ("questions_button_page_id");
+  CREATE INDEX "pages_blocks_catering_questions_button_questions_butto_1_idx" ON "pages_blocks_catering" USING btree ("questions_button_article_id");
+  CREATE INDEX "pages_blocks_catering_reviews_button_reviews_button_page_idx" ON "pages_blocks_catering" USING btree ("reviews_button_page_id");
+  CREATE INDEX "pages_blocks_catering_reviews_button_reviews_button_arti_idx" ON "pages_blocks_catering" USING btree ("reviews_button_article_id");
   CREATE INDEX "pages_blocks_checkout_order_idx" ON "pages_blocks_checkout" USING btree ("_order");
   CREATE INDEX "pages_blocks_checkout_parent_id_idx" ON "pages_blocks_checkout" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_checkout_path_idx" ON "pages_blocks_checkout" USING btree ("_path");
@@ -2096,6 +2584,18 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "pages_blocks_consent_switches_order_idx" ON "pages_blocks_consent_switches" USING btree ("_order");
   CREATE INDEX "pages_blocks_consent_switches_parent_id_idx" ON "pages_blocks_consent_switches" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_consent_switches_path_idx" ON "pages_blocks_consent_switches" USING btree ("_path");
+  CREATE INDEX "pages_blocks_contact_questions_items_order_idx" ON "pages_blocks_contact_questions_items" USING btree ("_order");
+  CREATE INDEX "pages_blocks_contact_questions_items_parent_id_idx" ON "pages_blocks_contact_questions_items" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_contact_order_idx" ON "pages_blocks_contact" USING btree ("_order");
+  CREATE INDEX "pages_blocks_contact_parent_id_idx" ON "pages_blocks_contact" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_contact_path_idx" ON "pages_blocks_contact" USING btree ("_path");
+  CREATE INDEX "pages_blocks_contact_button_button_page_idx" ON "pages_blocks_contact" USING btree ("button_page_id");
+  CREATE INDEX "pages_blocks_contact_button_button_article_idx" ON "pages_blocks_contact" USING btree ("button_article_id");
+  CREATE INDEX "pages_blocks_contact_details_button_details_button_page_idx" ON "pages_blocks_contact" USING btree ("details_button_page_id");
+  CREATE INDEX "pages_blocks_contact_details_button_details_button_artic_idx" ON "pages_blocks_contact" USING btree ("details_button_article_id");
+  CREATE INDEX "pages_blocks_contact_questions_questions_photo_idx" ON "pages_blocks_contact" USING btree ("questions_photo_id");
+  CREATE INDEX "pages_blocks_contact_questions_button_questions_button_p_idx" ON "pages_blocks_contact" USING btree ("questions_button_page_id");
+  CREATE INDEX "pages_blocks_contact_questions_button_questions_button_a_idx" ON "pages_blocks_contact" USING btree ("questions_button_article_id");
   CREATE INDEX "pages_blocks_cookie_list_order_idx" ON "pages_blocks_cookie_list" USING btree ("_order");
   CREATE INDEX "pages_blocks_cookie_list_parent_id_idx" ON "pages_blocks_cookie_list" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_cookie_list_path_idx" ON "pages_blocks_cookie_list" USING btree ("_path");
@@ -2104,12 +2604,9 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "pages_blocks_counter_order_idx" ON "pages_blocks_counter" USING btree ("_order");
   CREATE INDEX "pages_blocks_counter_parent_id_idx" ON "pages_blocks_counter" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_counter_path_idx" ON "pages_blocks_counter" USING btree ("_path");
-  CREATE INDEX "pages_blocks_form_portions_order_idx" ON "pages_blocks_form_portions" USING btree ("_order");
-  CREATE INDEX "pages_blocks_form_portions_parent_id_idx" ON "pages_blocks_form_portions" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_form_order_idx" ON "pages_blocks_form" USING btree ("_order");
   CREATE INDEX "pages_blocks_form_parent_id_idx" ON "pages_blocks_form" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_form_path_idx" ON "pages_blocks_form" USING btree ("_path");
-  CREATE INDEX "pages_blocks_form_amounts_article_idx" ON "pages_blocks_form" USING btree ("amounts_article_id");
   CREATE INDEX "pages_blocks_google_map_order_idx" ON "pages_blocks_google_map" USING btree ("_order");
   CREATE INDEX "pages_blocks_google_map_parent_id_idx" ON "pages_blocks_google_map" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_google_map_path_idx" ON "pages_blocks_google_map" USING btree ("_path");
@@ -2117,6 +2614,17 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "pages_blocks_hero_header_compact_parent_id_idx" ON "pages_blocks_hero_header_compact" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_hero_header_compact_path_idx" ON "pages_blocks_hero_header_compact" USING btree ("_path");
   CREATE INDEX "pages_blocks_hero_header_compact_photo_idx" ON "pages_blocks_hero_header_compact" USING btree ("photo_id");
+  CREATE INDEX "pages_blocks_home_shop_facts_order_idx" ON "pages_blocks_home_shop_facts" USING btree ("_order");
+  CREATE INDEX "pages_blocks_home_shop_facts_parent_id_idx" ON "pages_blocks_home_shop_facts" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_home_catering_facts_order_idx" ON "pages_blocks_home_catering_facts" USING btree ("_order");
+  CREATE INDEX "pages_blocks_home_catering_facts_parent_id_idx" ON "pages_blocks_home_catering_facts" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_home_order_idx" ON "pages_blocks_home" USING btree ("_order");
+  CREATE INDEX "pages_blocks_home_parent_id_idx" ON "pages_blocks_home" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_home_path_idx" ON "pages_blocks_home" USING btree ("_path");
+  CREATE INDEX "pages_blocks_home_shop_shop_photo_idx" ON "pages_blocks_home" USING btree ("shop_photo_id");
+  CREATE INDEX "pages_blocks_home_catering_catering_photo_idx" ON "pages_blocks_home" USING btree ("catering_photo_id");
+  CREATE INDEX "pages_blocks_home_catering_button_catering_button_page_idx" ON "pages_blocks_home" USING btree ("catering_button_page_id");
+  CREATE INDEX "pages_blocks_home_catering_button_catering_button_articl_idx" ON "pages_blocks_home" USING btree ("catering_button_article_id");
   CREATE INDEX "pages_blocks_image_grid_items_order_idx" ON "pages_blocks_image_grid_items" USING btree ("_order");
   CREATE INDEX "pages_blocks_image_grid_items_parent_id_idx" ON "pages_blocks_image_grid_items" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_image_grid_items_photo_idx" ON "pages_blocks_image_grid_items" USING btree ("photo_id");
@@ -2209,7 +2717,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_blocks_accordion_order_idx" ON "_pages_v_blocks_accordion" USING btree ("_order");
   CREATE INDEX "_pages_v_blocks_accordion_parent_id_idx" ON "_pages_v_blocks_accordion" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_accordion_path_idx" ON "_pages_v_blocks_accordion" USING btree ("_path");
-  CREATE INDEX "_pages_v_blocks_accordion_photo_idx" ON "_pages_v_blocks_accordion" USING btree ("photo_id");
   CREATE INDEX "_pages_v_blocks_accordion_button_button_page_idx" ON "_pages_v_blocks_accordion" USING btree ("button_page_id");
   CREATE INDEX "_pages_v_blocks_accordion_button_button_article_idx" ON "_pages_v_blocks_accordion" USING btree ("button_article_id");
   CREATE INDEX "_pages_v_blocks_account_dashboard_order_idx" ON "_pages_v_blocks_account_dashboard" USING btree ("_order");
@@ -2221,6 +2728,25 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_blocks_cart_order_idx" ON "_pages_v_blocks_cart" USING btree ("_order");
   CREATE INDEX "_pages_v_blocks_cart_parent_id_idx" ON "_pages_v_blocks_cart" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_cart_path_idx" ON "_pages_v_blocks_cart" USING btree ("_path");
+  CREATE INDEX "_pages_v_blocks_catering_occasions_parts_order_idx" ON "_pages_v_blocks_catering_occasions_parts" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_catering_occasions_parts_parent_id_idx" ON "_pages_v_blocks_catering_occasions_parts" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_catering_occasions_parts_button_button_p_idx" ON "_pages_v_blocks_catering_occasions_parts" USING btree ("button_page_id");
+  CREATE INDEX "_pages_v_blocks_catering_occasions_parts_button_button_a_idx" ON "_pages_v_blocks_catering_occasions_parts" USING btree ("button_article_id");
+  CREATE INDEX "_pages_v_blocks_catering_amounts_portions_order_idx" ON "_pages_v_blocks_catering_amounts_portions" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_catering_amounts_portions_parent_id_idx" ON "_pages_v_blocks_catering_amounts_portions" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_catering_questions_items_order_idx" ON "_pages_v_blocks_catering_questions_items" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_catering_questions_items_parent_id_idx" ON "_pages_v_blocks_catering_questions_items" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_catering_order_idx" ON "_pages_v_blocks_catering" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_catering_parent_id_idx" ON "_pages_v_blocks_catering" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_catering_path_idx" ON "_pages_v_blocks_catering" USING btree ("_path");
+  CREATE INDEX "_pages_v_blocks_catering_button_button_page_idx" ON "_pages_v_blocks_catering" USING btree ("button_page_id");
+  CREATE INDEX "_pages_v_blocks_catering_button_button_article_idx" ON "_pages_v_blocks_catering" USING btree ("button_article_id");
+  CREATE INDEX "_pages_v_blocks_catering_amounts_amounts_article_idx" ON "_pages_v_blocks_catering" USING btree ("amounts_article_id");
+  CREATE INDEX "_pages_v_blocks_catering_questions_questions_photo_idx" ON "_pages_v_blocks_catering" USING btree ("questions_photo_id");
+  CREATE INDEX "_pages_v_blocks_catering_questions_button_questions_butt_idx" ON "_pages_v_blocks_catering" USING btree ("questions_button_page_id");
+  CREATE INDEX "_pages_v_blocks_catering_questions_button_questions_bu_1_idx" ON "_pages_v_blocks_catering" USING btree ("questions_button_article_id");
+  CREATE INDEX "_pages_v_blocks_catering_reviews_button_reviews_button_p_idx" ON "_pages_v_blocks_catering" USING btree ("reviews_button_page_id");
+  CREATE INDEX "_pages_v_blocks_catering_reviews_button_reviews_button_a_idx" ON "_pages_v_blocks_catering" USING btree ("reviews_button_article_id");
   CREATE INDEX "_pages_v_blocks_checkout_order_idx" ON "_pages_v_blocks_checkout" USING btree ("_order");
   CREATE INDEX "_pages_v_blocks_checkout_parent_id_idx" ON "_pages_v_blocks_checkout" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_checkout_path_idx" ON "_pages_v_blocks_checkout" USING btree ("_path");
@@ -2232,6 +2758,18 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_blocks_consent_switches_order_idx" ON "_pages_v_blocks_consent_switches" USING btree ("_order");
   CREATE INDEX "_pages_v_blocks_consent_switches_parent_id_idx" ON "_pages_v_blocks_consent_switches" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_consent_switches_path_idx" ON "_pages_v_blocks_consent_switches" USING btree ("_path");
+  CREATE INDEX "_pages_v_blocks_contact_questions_items_order_idx" ON "_pages_v_blocks_contact_questions_items" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_contact_questions_items_parent_id_idx" ON "_pages_v_blocks_contact_questions_items" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_contact_order_idx" ON "_pages_v_blocks_contact" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_contact_parent_id_idx" ON "_pages_v_blocks_contact" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_contact_path_idx" ON "_pages_v_blocks_contact" USING btree ("_path");
+  CREATE INDEX "_pages_v_blocks_contact_button_button_page_idx" ON "_pages_v_blocks_contact" USING btree ("button_page_id");
+  CREATE INDEX "_pages_v_blocks_contact_button_button_article_idx" ON "_pages_v_blocks_contact" USING btree ("button_article_id");
+  CREATE INDEX "_pages_v_blocks_contact_details_button_details_button_pa_idx" ON "_pages_v_blocks_contact" USING btree ("details_button_page_id");
+  CREATE INDEX "_pages_v_blocks_contact_details_button_details_button_ar_idx" ON "_pages_v_blocks_contact" USING btree ("details_button_article_id");
+  CREATE INDEX "_pages_v_blocks_contact_questions_questions_photo_idx" ON "_pages_v_blocks_contact" USING btree ("questions_photo_id");
+  CREATE INDEX "_pages_v_blocks_contact_questions_button_questions_butto_idx" ON "_pages_v_blocks_contact" USING btree ("questions_button_page_id");
+  CREATE INDEX "_pages_v_blocks_contact_questions_button_questions_but_1_idx" ON "_pages_v_blocks_contact" USING btree ("questions_button_article_id");
   CREATE INDEX "_pages_v_blocks_cookie_list_order_idx" ON "_pages_v_blocks_cookie_list" USING btree ("_order");
   CREATE INDEX "_pages_v_blocks_cookie_list_parent_id_idx" ON "_pages_v_blocks_cookie_list" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_cookie_list_path_idx" ON "_pages_v_blocks_cookie_list" USING btree ("_path");
@@ -2240,12 +2778,9 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_blocks_counter_order_idx" ON "_pages_v_blocks_counter" USING btree ("_order");
   CREATE INDEX "_pages_v_blocks_counter_parent_id_idx" ON "_pages_v_blocks_counter" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_counter_path_idx" ON "_pages_v_blocks_counter" USING btree ("_path");
-  CREATE INDEX "_pages_v_blocks_form_portions_order_idx" ON "_pages_v_blocks_form_portions" USING btree ("_order");
-  CREATE INDEX "_pages_v_blocks_form_portions_parent_id_idx" ON "_pages_v_blocks_form_portions" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_form_order_idx" ON "_pages_v_blocks_form" USING btree ("_order");
   CREATE INDEX "_pages_v_blocks_form_parent_id_idx" ON "_pages_v_blocks_form" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_form_path_idx" ON "_pages_v_blocks_form" USING btree ("_path");
-  CREATE INDEX "_pages_v_blocks_form_amounts_article_idx" ON "_pages_v_blocks_form" USING btree ("amounts_article_id");
   CREATE INDEX "_pages_v_blocks_google_map_order_idx" ON "_pages_v_blocks_google_map" USING btree ("_order");
   CREATE INDEX "_pages_v_blocks_google_map_parent_id_idx" ON "_pages_v_blocks_google_map" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_google_map_path_idx" ON "_pages_v_blocks_google_map" USING btree ("_path");
@@ -2253,6 +2788,17 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_blocks_hero_header_compact_parent_id_idx" ON "_pages_v_blocks_hero_header_compact" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_hero_header_compact_path_idx" ON "_pages_v_blocks_hero_header_compact" USING btree ("_path");
   CREATE INDEX "_pages_v_blocks_hero_header_compact_photo_idx" ON "_pages_v_blocks_hero_header_compact" USING btree ("photo_id");
+  CREATE INDEX "_pages_v_blocks_home_shop_facts_order_idx" ON "_pages_v_blocks_home_shop_facts" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_home_shop_facts_parent_id_idx" ON "_pages_v_blocks_home_shop_facts" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_home_catering_facts_order_idx" ON "_pages_v_blocks_home_catering_facts" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_home_catering_facts_parent_id_idx" ON "_pages_v_blocks_home_catering_facts" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_home_order_idx" ON "_pages_v_blocks_home" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_home_parent_id_idx" ON "_pages_v_blocks_home" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_home_path_idx" ON "_pages_v_blocks_home" USING btree ("_path");
+  CREATE INDEX "_pages_v_blocks_home_shop_shop_photo_idx" ON "_pages_v_blocks_home" USING btree ("shop_photo_id");
+  CREATE INDEX "_pages_v_blocks_home_catering_catering_photo_idx" ON "_pages_v_blocks_home" USING btree ("catering_photo_id");
+  CREATE INDEX "_pages_v_blocks_home_catering_button_catering_button_pag_idx" ON "_pages_v_blocks_home" USING btree ("catering_button_page_id");
+  CREATE INDEX "_pages_v_blocks_home_catering_button_catering_button_art_idx" ON "_pages_v_blocks_home" USING btree ("catering_button_article_id");
   CREATE INDEX "_pages_v_blocks_image_grid_items_order_idx" ON "_pages_v_blocks_image_grid_items" USING btree ("_order");
   CREATE INDEX "_pages_v_blocks_image_grid_items_parent_id_idx" ON "_pages_v_blocks_image_grid_items" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_image_grid_items_photo_idx" ON "_pages_v_blocks_image_grid_items" USING btree ("photo_id");
@@ -2437,6 +2983,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE UNIQUE INDEX "menus_old_id_idx" ON "menus" USING btree ("old_id");
   CREATE INDEX "menus_updated_at_idx" ON "menus" USING btree ("updated_at");
   CREATE INDEX "menus_created_at_idx" ON "menus" USING btree ("created_at");
+  CREATE INDEX "menus__status_idx" ON "menus" USING btree ("_status");
   CREATE INDEX "_menus_v_version_items_children_order_idx" ON "_menus_v_version_items_children" USING btree ("_order");
   CREATE INDEX "_menus_v_version_items_children_parent_id_idx" ON "_menus_v_version_items_children" USING btree ("_parent_id");
   CREATE INDEX "_menus_v_version_items_children_page_idx" ON "_menus_v_version_items_children" USING btree ("page_id");
@@ -2452,8 +2999,10 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_menus_v_version_version_old_id_idx" ON "_menus_v" USING btree ("version_old_id");
   CREATE INDEX "_menus_v_version_version_updated_at_idx" ON "_menus_v" USING btree ("version_updated_at");
   CREATE INDEX "_menus_v_version_version_created_at_idx" ON "_menus_v" USING btree ("version_created_at");
+  CREATE INDEX "_menus_v_version_version__status_idx" ON "_menus_v" USING btree ("version__status");
   CREATE INDEX "_menus_v_created_at_idx" ON "_menus_v" USING btree ("created_at");
   CREATE INDEX "_menus_v_updated_at_idx" ON "_menus_v" USING btree ("updated_at");
+  CREATE INDEX "_menus_v_latest_idx" ON "_menus_v" USING btree ("latest");
   CREATE INDEX "menu_designs__order_idx" ON "menu_designs" USING btree ("_order");
   CREATE INDEX "menu_designs_classic_classic_classic_background_image_idx" ON "menu_designs" USING btree ("classic_classic_background_image_id");
   CREATE UNIQUE INDEX "menu_designs_old_id_idx" ON "menu_designs" USING btree ("old_id");
@@ -2551,11 +3100,13 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_migrations_created_at_idx" ON "payload_migrations" USING btree ("created_at");
   CREATE INDEX "_error_pages_v_created_at_idx" ON "_error_pages_v" USING btree ("created_at");
   CREATE INDEX "_error_pages_v_updated_at_idx" ON "_error_pages_v" USING btree ("updated_at");
+  CREATE INDEX "footer_large_logo_idx" ON "footer" USING btree ("large_logo_id");
   CREATE INDEX "footer__status_idx" ON "footer" USING btree ("_status");
   CREATE INDEX "footer_rels_order_idx" ON "footer_rels" USING btree ("order");
   CREATE INDEX "footer_rels_parent_idx" ON "footer_rels" USING btree ("parent_id");
   CREATE INDEX "footer_rels_path_idx" ON "footer_rels" USING btree ("path");
   CREATE INDEX "footer_rels_logos_id_idx" ON "footer_rels" USING btree ("logos_id");
+  CREATE INDEX "_footer_v_version_version_large_logo_idx" ON "_footer_v" USING btree ("version_large_logo_id");
   CREATE INDEX "_footer_v_version_version__status_idx" ON "_footer_v" USING btree ("version__status");
   CREATE INDEX "_footer_v_created_at_idx" ON "_footer_v" USING btree ("created_at");
   CREATE INDEX "_footer_v_updated_at_idx" ON "_footer_v" USING btree ("updated_at");
@@ -2593,7 +3144,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_site_v_version_version_icon_idx" ON "_site_v" USING btree ("version_icon_id");
   CREATE INDEX "_site_v_version_version_social_photo_idx" ON "_site_v" USING btree ("version_social_photo_id");
   CREATE INDEX "_site_v_created_at_idx" ON "_site_v" USING btree ("created_at");
-  CREATE INDEX "_site_v_updated_at_idx" ON "_site_v" USING btree ("updated_at");`)
+  CREATE INDEX "_site_v_updated_at_idx" ON "_site_v" USING btree ("updated_at");`);
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {
@@ -2603,16 +3154,24 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TABLE "pages_blocks_account_dashboard" CASCADE;
   DROP TABLE "pages_blocks_bundle" CASCADE;
   DROP TABLE "pages_blocks_cart" CASCADE;
+  DROP TABLE "pages_blocks_catering_occasions_parts" CASCADE;
+  DROP TABLE "pages_blocks_catering_amounts_portions" CASCADE;
+  DROP TABLE "pages_blocks_catering_questions_items" CASCADE;
+  DROP TABLE "pages_blocks_catering" CASCADE;
   DROP TABLE "pages_blocks_checkout" CASCADE;
   DROP TABLE "pages_blocks_company_details" CASCADE;
   DROP TABLE "pages_blocks_consent_switches" CASCADE;
+  DROP TABLE "pages_blocks_contact_questions_items" CASCADE;
+  DROP TABLE "pages_blocks_contact" CASCADE;
   DROP TABLE "pages_blocks_cookie_list" CASCADE;
   DROP TABLE "pages_blocks_counter_items" CASCADE;
   DROP TABLE "pages_blocks_counter" CASCADE;
-  DROP TABLE "pages_blocks_form_portions" CASCADE;
   DROP TABLE "pages_blocks_form" CASCADE;
   DROP TABLE "pages_blocks_google_map" CASCADE;
   DROP TABLE "pages_blocks_hero_header_compact" CASCADE;
+  DROP TABLE "pages_blocks_home_shop_facts" CASCADE;
+  DROP TABLE "pages_blocks_home_catering_facts" CASCADE;
+  DROP TABLE "pages_blocks_home" CASCADE;
   DROP TABLE "pages_blocks_image_grid_items" CASCADE;
   DROP TABLE "pages_blocks_image_grid" CASCADE;
   DROP TABLE "pages_blocks_knowledge_base" CASCADE;
@@ -2641,16 +3200,24 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TABLE "_pages_v_blocks_account_dashboard" CASCADE;
   DROP TABLE "_pages_v_blocks_bundle" CASCADE;
   DROP TABLE "_pages_v_blocks_cart" CASCADE;
+  DROP TABLE "_pages_v_blocks_catering_occasions_parts" CASCADE;
+  DROP TABLE "_pages_v_blocks_catering_amounts_portions" CASCADE;
+  DROP TABLE "_pages_v_blocks_catering_questions_items" CASCADE;
+  DROP TABLE "_pages_v_blocks_catering" CASCADE;
   DROP TABLE "_pages_v_blocks_checkout" CASCADE;
   DROP TABLE "_pages_v_blocks_company_details" CASCADE;
   DROP TABLE "_pages_v_blocks_consent_switches" CASCADE;
+  DROP TABLE "_pages_v_blocks_contact_questions_items" CASCADE;
+  DROP TABLE "_pages_v_blocks_contact" CASCADE;
   DROP TABLE "_pages_v_blocks_cookie_list" CASCADE;
   DROP TABLE "_pages_v_blocks_counter_items" CASCADE;
   DROP TABLE "_pages_v_blocks_counter" CASCADE;
-  DROP TABLE "_pages_v_blocks_form_portions" CASCADE;
   DROP TABLE "_pages_v_blocks_form" CASCADE;
   DROP TABLE "_pages_v_blocks_google_map" CASCADE;
   DROP TABLE "_pages_v_blocks_hero_header_compact" CASCADE;
+  DROP TABLE "_pages_v_blocks_home_shop_facts" CASCADE;
+  DROP TABLE "_pages_v_blocks_home_catering_facts" CASCADE;
+  DROP TABLE "_pages_v_blocks_home" CASCADE;
   DROP TABLE "_pages_v_blocks_image_grid_items" CASCADE;
   DROP TABLE "_pages_v_blocks_image_grid" CASCADE;
   DROP TABLE "_pages_v_blocks_knowledge_base" CASCADE;
@@ -2740,7 +3307,9 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TYPE "public"."enum_logos_status";
   DROP TYPE "public"."enum__logos_v_version_status";
   DROP TYPE "public"."enum_menus_place";
+  DROP TYPE "public"."enum_menus_status";
   DROP TYPE "public"."enum__menus_v_version_place";
+  DROP TYPE "public"."enum__menus_v_version_status";
   DROP TYPE "public"."enum_menu_designs_design";
   DROP TYPE "public"."enum_menu_designs_status";
   DROP TYPE "public"."enum__menu_designs_v_version_design";
@@ -2753,5 +3322,5 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TYPE "public"."enum_payload_jobs_log_state";
   DROP TYPE "public"."enum_payload_jobs_task_slug";
   DROP TYPE "public"."enum_footer_status";
-  DROP TYPE "public"."enum__footer_v_version_status";`)
+  DROP TYPE "public"."enum__footer_v_version_status";`);
 }

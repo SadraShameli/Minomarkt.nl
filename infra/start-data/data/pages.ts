@@ -54,7 +54,7 @@ export type PageBlock = { anchor?: string } & (
           block: 'catering';
           title: string;
           text: string;
-          requestButton: string;
+          startText: string;
           button: ContentButton;
           occasions: {
               title: string;
@@ -558,7 +558,7 @@ export const pages: readonly Page[] = [
                 block: 'catering',
                 title: 'Eten voor een groep',
                 text: 'Schalen vol verzonnen eten voor je feest, je werk of je familie. Wij koken, jij haalt het op.',
-                requestButton: 'Catering aanvragen',
+                startText: 'Catering aanvragen',
                 button: {
                     text: 'Bel ons',
                     look: 'button',
