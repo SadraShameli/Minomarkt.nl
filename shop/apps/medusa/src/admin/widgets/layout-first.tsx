@@ -14,7 +14,7 @@ export const PAGE_OF_ZONE = {
 
 const ZONES = Object.entries(PAGE_OF_ZONE);
 
-export function layoutKeyOf(zone: string) {
+function layoutKeyOf(zone: string) {
     return [['layouts'], 'configuration', zone] as const;
 }
 

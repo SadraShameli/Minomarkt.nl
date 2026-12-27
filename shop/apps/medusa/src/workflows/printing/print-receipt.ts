@@ -51,7 +51,7 @@ interface PrintReceiptInput {
     readonly releases: boolean;
 }
 
-export function firstRequestOf(orderId: string): string {
+function firstRequestOf(orderId: string): string {
     return `${FIRST}${orderId}`;
 }
 
@@ -115,7 +115,7 @@ const saveJob = createStep(
     },
 );
 
-export const printReceipt = createWorkflow(
+const printReceipt = createWorkflow(
     'print-receipt',
     (input: WorkflowData<PrintReceiptInput>) => {
         const job = saveJob(input);

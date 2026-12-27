@@ -10,8 +10,8 @@ import {
 import { Id, LONGEST_EMAIL, Moment } from './basics.ts';
 import { NamedPerson } from './staff.ts';
 
-export const LONGEST_FORM_NAME = 200;
-export const LONGEST_FORM_TEXT = 5000;
+const LONGEST_FORM_NAME = 200;
+const LONGEST_FORM_TEXT = 5000;
 
 const DATE_AS_TYPED = /^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/;
 

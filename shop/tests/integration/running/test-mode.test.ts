@@ -55,7 +55,6 @@ import {
 } from '@minomarkt/medusa/src/modules/lettermint/service';
 import {
     MollieResult,
-    readMethods,
     readPayment,
 } from '@minomarkt/medusa/src/modules/mollie/client';
 import { encryptKeys } from '@minomarkt/medusa/src/modules/system/settings/change';
@@ -334,15 +333,10 @@ async function expectOnlyTesters(
 
 const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
     [OutsideService.Mollie]: async () => {
-        for (const answer of [
-            await readPayment('tr_invented'),
-            await readMethods(),
-        ]) {
-            expect(answer).toMatchObject({
-                detail: 'This key may not be used in this mode',
-                result: MollieResult.NoAnswer,
-            });
-        }
+        expect(await readPayment('tr_invented')).toMatchObject({
+            detail: 'This key may not be used in this mode',
+            result: MollieResult.NoAnswer,
+        });
         await expectNobody();
         await save(SettingGroup.Keys, {}, {
             mollieKey: 'test_inventedinventedinventedinvented',

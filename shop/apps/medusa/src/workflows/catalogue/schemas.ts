@@ -91,7 +91,7 @@ const DishDetailsInput = z.strictObject({
     usage_text: OptionalText,
 });
 
-export const DishInput = z.strictObject({
+const DishInput = z.strictObject({
     ...Shown,
     allergens_checked: z.boolean(),
     allow_backorder: z.boolean(),
@@ -105,7 +105,6 @@ export const DishInput = z.strictObject({
     vat_class: z.enum(VatClass),
     weight: Count.nullable(),
 });
-export type DishInput = z.infer<typeof DishInput>;
 
 export const DishChange = DishInput.partial();
 export type DishChange = z.infer<typeof DishChange>;

@@ -158,7 +158,7 @@ export async function refusalOf(
     return Refusal.parse(await answer.json());
 }
 
-export class CatalogueMaker {
+class CatalogueMaker {
     private readonly made: string[] = [];
 
     public constructor(public readonly page: Page) {}
@@ -393,7 +393,7 @@ export class CatalogueMaker {
     }
 }
 
-export function groupBody({
+function groupBody({
     choices,
     shownWhen,
     staffName,
@@ -510,7 +510,7 @@ export class CataloguePage {
     }
 }
 
-export class DishOnSite {
+class DishOnSite {
     public readonly steps: OrderSteps;
 
     public constructor(

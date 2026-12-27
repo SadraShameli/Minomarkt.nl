@@ -77,7 +77,7 @@ export type ChangedJob =
     | { readonly refusal: PrintRefusal };
 
 export const ACTIVE_ON_BOARD = 100;
-export const FINISHED_ON_BOARD = 100;
+const FINISHED_ON_BOARD = 100;
 
 export interface JobsForBoard {
     readonly attention: number;

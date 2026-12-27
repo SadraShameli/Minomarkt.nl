@@ -27,7 +27,7 @@ export interface OwnDish {
     readonly name: string;
 }
 
-export class OwnDishes {
+class OwnDishes {
     private readonly made: string[] = [];
 
     public constructor(private readonly owner: Page) {}

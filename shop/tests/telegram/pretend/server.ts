@@ -20,14 +20,14 @@ const ALLOWED_TAGS = new Set([
     'i',
 ]);
 
-export const PretendMode = {
+const PretendMode = {
     Down: 'down',
     Slow: 'slow',
     Up: 'up',
     Wait: 'wait',
 } as const;
 
-export type PretendMode = (typeof PretendMode)[keyof typeof PretendMode];
+type PretendMode = (typeof PretendMode)[keyof typeof PretendMode];
 
 export const FORUM_CHAT = '-1000000000001';
 

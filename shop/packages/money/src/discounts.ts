@@ -69,7 +69,7 @@ export function inOrderOfDiscounts(discounts: readonly Discount[]): Discount[] {
     );
 }
 
-export function dearestFirst<Line extends PricedLine>(
+function dearestFirst<Line extends PricedLine>(
     lines: readonly Line[],
 ): Line[] {
     return lines.toSorted(
@@ -103,7 +103,7 @@ function centPerPiece(
     });
 }
 
-export function amountPerProduct(
+function amountPerProduct(
     lines: readonly OpenLine[],
     amountCents: number,
     maximumParts: number | null,

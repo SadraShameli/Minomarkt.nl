@@ -134,7 +134,7 @@ function resultSections(
     ];
 }
 
-export function searchScreen({
+function searchScreen({
     dishes,
     orders,
     page: wanted,

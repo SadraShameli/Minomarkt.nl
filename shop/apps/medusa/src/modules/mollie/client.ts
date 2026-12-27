@@ -18,7 +18,6 @@ import { readKey } from '../system/settings/read.ts';
 import { KeyFault } from '../system/settings/row.ts';
 import {
     ChargebackAtMollie,
-    MethodAtMollie,
     OUR_KEY_PREFIX,
     PaymentAtMollie,
     PaymentNumber,
@@ -451,11 +450,5 @@ export function readChargebacksSince(
         ChargebackAtMollie,
         (mollie, part) => mollie.chargebacks.page(part),
         since,
-    );
-}
-
-export async function readMethods(): Promise<ReadAnswer<MethodAtMollie[]>> {
-    return toReadAnswer(
-        await ask(z.array(MethodAtMollie), (mollie) => mollie.methods.list()),
     );
 }

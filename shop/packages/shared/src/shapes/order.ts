@@ -415,9 +415,6 @@ export type HandleMessageInput = z.infer<typeof HandleMessageInput>;
 export const SettlePaymentInput = z.object({ orderId: Id, paymentId: Id });
 export type SettlePaymentInput = z.infer<typeof SettlePaymentInput>;
 
-export const RecordCashInput = OrderInput;
-export type RecordCashInput = z.infer<typeof RecordCashInput>;
-
 export const ExpireHoldInput = z.union([
     z.object({ orderId: Id }),
     z.object({ cartId: Id }),

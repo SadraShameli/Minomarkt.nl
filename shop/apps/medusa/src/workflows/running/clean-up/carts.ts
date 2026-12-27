@@ -76,7 +76,7 @@ export async function removeCarts(
     await linksOf(scope, SideOf.Cart, SideOf.Promotion).delete(ofCarts);
 }
 
-export async function removeCart(
+async function removeCart(
     scope: MedusaContainer,
     cartId: string,
 ): Promise<boolean> {
@@ -102,7 +102,7 @@ const removeCartStep = createStep(
         new StepResponse(await removeCart(container, cartId)),
 );
 
-export const removeOldCart = createWorkflow(
+const removeOldCart = createWorkflow(
     'remove-old-cart',
     (input: WorkflowData<{ cartId: string }>) =>
         new WorkflowResponse(

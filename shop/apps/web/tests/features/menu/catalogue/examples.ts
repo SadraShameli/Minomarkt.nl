@@ -132,7 +132,7 @@ export function makePackage(
     };
 }
 
-export const CHICKEN = makeTerm(TermKind.Ingredient, 'kip');
+const CHICKEN = makeTerm(TermKind.Ingredient, 'kip');
 export const CHEESE = makeTerm(TermKind.Ingredient, 'kaas');
 export const GLUTEN = makeTerm(TermKind.Allergen, 'gluten');
 export const MILK = makeTerm(TermKind.Allergen, 'melk');

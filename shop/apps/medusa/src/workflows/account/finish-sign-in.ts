@@ -119,7 +119,7 @@ async function requireStaffAddress(
     }
 }
 
-export async function findAccount(
+async function findAccount(
     scope: MedusaContainer,
     input: FinishSignInInput,
 ): Promise<FoundAccount> {

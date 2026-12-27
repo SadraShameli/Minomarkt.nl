@@ -193,7 +193,7 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 | `POST /requests`, `/newsletter` | `RequestInput` in `requests.ts` | `Received`, `NewsletterAnswer` in `newsletter.ts` |
 | `POST /newsletter/confirm` | `CodeInput` | `NewsletterAnswer` |
 | `POST /refusals` | `RefusalInput` in `refusals.ts` | `Received` |
-| `/store/customers/me` and its addresses | `CustomerInput`, `AddressInput` in `addresses.ts`, with Medusa's own field names | `CustomerAnswer`, `AddressesAnswer`, `RemovedAddress` in `addresses.ts` |
+| `/store/customers/me` and its addresses | `AddressInput` in `addresses.ts`, with Medusa's own field names | `CustomerAnswer`, `AddressesAnswer`, `RemovedAddress` in `addresses.ts` |
 
 `POST /internal/order-pass` takes `CodeInput` and answers `OrderPassState` in `checkout.ts`.
 

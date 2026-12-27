@@ -34,7 +34,7 @@ export function inventPassword(): string {
     return `verzonnen ${randomUUID().slice(0, 8)}`;
 }
 
-export async function forgetMailTotal(): Promise<void> {
+async function forgetMailTotal(): Promise<void> {
     const redis = new Bun.RedisClient(
         `redis://127.0.0.1:${readSetting('REDIS_PORT')}`,
     );
