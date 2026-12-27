@@ -136,7 +136,7 @@ const CHICKEN = makeTerm(TermKind.Ingredient, 'kip');
 export const CHEESE = makeTerm(TermKind.Ingredient, 'kaas');
 export const GLUTEN = makeTerm(TermKind.Allergen, 'gluten');
 export const MILK = makeTerm(TermKind.Allergen, 'melk');
-export const VEGETARIAN = makeTerm(TermKind.Diet, 'vegetarisch');
+const VEGETARIAN = makeTerm(TermKind.Diet, 'vegetarisch');
 
 const SPICY = { address: 'pittig', id: 'tag-pittig', name: 'Pittig' };
 

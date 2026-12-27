@@ -127,7 +127,7 @@ const MAY_BE_EMPTY: readonly string[] = [
     'TEST_RECEIVERS',
 ];
 
-const WWW = 'www.';
+export const WWW = 'www.';
 
 const LOG_FILES = {
     Name: 'json-file',
@@ -529,7 +529,7 @@ export function describeApplications(place: Place): readonly Application[] {
     ];
 }
 
-function settingsText(settings: Settings): string {
+export function settingsText(settings: Settings): string {
     return Object.entries(settings)
         .map(([name, value]) => `${name}=${value}`)
         .join('\n');

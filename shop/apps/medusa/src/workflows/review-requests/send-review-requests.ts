@@ -211,7 +211,7 @@ const prepareRequest = createStep(
     },
 );
 
-export function stateAfter(
+function stateAfter(
     answer: QueueAnswer | null,
 ): ReviewRequestState | null {
     switch (answer) {

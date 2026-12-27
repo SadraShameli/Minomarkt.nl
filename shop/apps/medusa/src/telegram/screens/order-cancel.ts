@@ -72,7 +72,7 @@ async function askToCancel(
     throw new Error('Cancelling an order asked nothing');
 }
 
-export function cancelText({
+function cancelText({
     number,
     state,
 }: Pick<OrderForStaff, 'number' | 'state'>): string {

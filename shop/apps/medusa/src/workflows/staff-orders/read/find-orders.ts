@@ -20,7 +20,7 @@ import {
     PAY_STATE,
 } from './order-search.ts';
 
-export const ORDERS_PER_PAGE = 20;
+const ORDERS_PER_PAGE = 20;
 
 const LONGEST_WORDS = 200;
 const FEWEST_DIGITS = 4;

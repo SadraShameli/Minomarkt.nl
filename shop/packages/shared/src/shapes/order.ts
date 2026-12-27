@@ -152,7 +152,7 @@ export const OrderView = z.object({
 });
 export type OrderView = z.infer<typeof OrderView>;
 
-export const OrderNote = z.object({
+const OrderNote = z.object({
     id: Id,
     text: z.string(),
     person: NamedPerson.nullable(),
@@ -160,7 +160,6 @@ export const OrderNote = z.object({
     visibleToCustomer: z.boolean(),
     at: Moment,
 });
-export type OrderNote = z.infer<typeof OrderNote>;
 
 const happened = {
     at: Moment,

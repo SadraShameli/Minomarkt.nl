@@ -4,7 +4,7 @@ import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { AccountMoment } from '~/components/problem-text/account';
 
-export const LINK_PAGE = '/account/link/';
+const LINK_PAGE = '/account/link/';
 export const MOMENT_PARAMETER = 'soort';
 
 const LINKS_IN_MAILS = [

@@ -46,7 +46,7 @@ const Count = z.int().nonnegative();
 
 const Position = Count;
 
-export const Handle = z.string().max(LONGEST_LINE).regex(HANDLE);
+const Handle = z.string().max(LONGEST_LINE).regex(HANDLE);
 
 export const ChosenPhoto = Photo.omit({ id: true }).extend({
     alternativeText: z.string().default(''),
@@ -132,7 +132,7 @@ export type PackageInput = z.infer<typeof PackageInput>;
 export const PackageChange = PackageInput.partial();
 export type PackageChange = z.infer<typeof PackageChange>;
 
-export const Stock = Count.max(MOST_STOCK).nullable();
+const Stock = Count.max(MOST_STOCK).nullable();
 
 const SeenStock = z.int().nullable().optional();
 

@@ -53,7 +53,7 @@ const StoredContact = z.object({
     }),
 });
 
-export function changedFields(
+function changedFields(
     before: ContactInput,
     after: ContactInput,
 ): string[] {

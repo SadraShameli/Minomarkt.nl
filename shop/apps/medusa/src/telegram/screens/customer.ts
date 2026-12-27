@@ -356,7 +356,7 @@ async function orNotFound(work: () => Promise<Screen>): Promise<Screen> {
     }
 }
 
-export async function showPeople(
+async function showPeople(
     { shop }: ShopContext,
     words: string,
     pressed: Pressed,

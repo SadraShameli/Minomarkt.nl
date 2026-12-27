@@ -98,7 +98,7 @@ const writeDocument = createStep(
     },
 );
 
-export const makeDocument = createWorkflow(
+const makeDocument = createWorkflow(
     'make-document',
     (input: WorkflowData<MakeDocumentInput>) =>
         new WorkflowResponse(

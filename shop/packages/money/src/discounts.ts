@@ -124,7 +124,7 @@ function amountPerProduct(
     });
 }
 
-export function percentage(
+function percentage(
     lines: readonly OpenLine[],
     percentHundredths: number,
     maximumParts: number | null,
