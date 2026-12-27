@@ -135,9 +135,11 @@ describe('the field with suggestions', () => {
 
     it('asks once after a pause in typing', async () => {
         const field = show();
-        fireEvent.change(field, { target: { value: 'k' } });
-        fireEvent.change(field, { target: { value: 'ki' } });
-        await type(field, 'kip');
+        fireEvent.focus(field);
+        for (const word of ['k', 'ki', 'kip']) {
+            fireEvent.change(field, { target: { value: word } });
+        }
+        await act(() => vi.advanceTimersByTimeAsync(600));
         expect(askedWords()).toEqual(['kip']);
     });
 

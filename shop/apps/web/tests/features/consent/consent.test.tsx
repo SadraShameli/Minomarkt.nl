@@ -11,7 +11,7 @@ const { NotChosen, Refused, Yes } = MeasuringChoice;
 
 function clearBrowser(): void {
     for (const entry of document.cookie.split(';')) {
-        document.cookie = `${entry.split('=')[0]?.trim()}=; Max-Age=0; Path=/`;
+        document.cookie = `${entry.split('=')[0]?.trim()}=; Max-Age=-1; Path=/`;
     }
     window.sessionStorage.clear();
     window.localStorage.clear();
@@ -237,7 +237,7 @@ describe('who follows the choice', () => {
         document.dispatchEvent(new Event('visibilitychange'));
         expect(changed).not.toHaveBeenCalled();
 
-        document.cookie = 'mino_cookies=; Max-Age=0; Path=/';
+        document.cookie = 'mino_cookies=; Max-Age=-1; Path=/';
         setCookies('mino_consent=1', '_ga=GA1.1.1.1');
         document.dispatchEvent(new Event('visibilitychange'));
         expect(stopped).toHaveBeenCalledOnce();

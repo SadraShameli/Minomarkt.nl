@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import { act, use } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -48,6 +54,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    cleanup();
     document.body.replaceChildren();
     vi.unstubAllGlobals();
 });

@@ -103,19 +103,8 @@ function typeWord(word: string): void {
 
 beforeEach(() => {
     visitor.mayOrder = true;
-    vi.stubGlobal(
-        'IntersectionObserver',
-        class {
-            public disconnect(): void {}
-            public observe(): void {}
-        },
-    );
     Element.prototype.scrollIntoView = scrollIntoView;
     vi.stubGlobal('scrollTo', vi.fn());
-    Object.defineProperty(document, 'fonts', {
-        configurable: true,
-        value: { ready: Promise.resolve() },
-    });
 });
 
 afterEach(() => {

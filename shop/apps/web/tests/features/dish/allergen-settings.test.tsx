@@ -23,6 +23,9 @@ const { keepAllergens, showMessage, submitAllergens } = vi.hoisted(() => ({
     submitAllergens: vi.fn(),
 }));
 
+vi.mock('~/features/account/frame/native-checkbox', () => ({
+    NativeCheckbox: () => null,
+}));
 vi.mock('~/features/dish/allergen-action', () => ({ submitAllergens }));
 vi.mock('~/features/menu', () => ({ useVisitor: () => ({ keepAllergens }) }));
 vi.mock('~/components/messages', () => ({
@@ -61,6 +64,19 @@ async function press(name: string): Promise<void> {
     });
 }
 
+async function withdraw(): Promise<void> {
+    const button = screen.getByRole('button', {
+        name: 'Toestemming intrekken',
+    });
+    const form = document.getElementById(button.getAttribute('form') ?? '');
+    if (form === null) {
+        throw new Error('The button to withdraw has no form.');
+    }
+    await act(async () => {
+        fireEvent.submit(form);
+    });
+}
+
 afterEach(() => {
     cleanup();
     vi.resetAllMocks();
@@ -69,7 +85,7 @@ afterEach(() => {
 it('asks for consent first and sends nothing without it', async () => {
     show({ allergens: [], consent: AllergenConsent.None });
     expect(isChecked(CONSENT_QUESTION)).toBe(false);
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Melk' }));
+    fireEvent.click(screen.getByText('Melk'));
     await press('Allergenen opslaan');
     expect(submitAllergens).not.toHaveBeenCalled();
     expect(screen.getByText(/Geef eerst toestemming/)).toBeDefined();
@@ -83,7 +99,7 @@ it('saves after a yes, with the text that was shown', async () => {
     });
     show({ allergens: [], consent: AllergenConsent.None });
     fireEvent.click(screen.getByRole('checkbox', { name: CONSENT_QUESTION }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Melk' }));
+    fireEvent.click(screen.getByText('Melk'));
     await press('Allergenen opslaan');
     expect(submitAllergens).toHaveBeenCalledExactlyOnceWith({
         allergenIds: ['milk'],
@@ -102,7 +118,7 @@ it('withdraws at once and says so', async () => {
         consent: AllergenConsent.None,
     });
     show({ allergens: [MILK], consent: AllergenConsent.Given });
-    await press('Toestemming intrekken');
+    await withdraw();
     expect(submitAllergens).toHaveBeenCalledWith({ consent: false });
     expect(keepAllergens).toHaveBeenCalledWith([]);
     expect(showMessage).toHaveBeenCalledWith({
@@ -121,7 +137,7 @@ it('keeps the warnings when the shop refuses', async () => {
         values: {},
     });
     show({ allergens: [MILK], consent: AllergenConsent.Given });
-    await press('Toestemming intrekken');
+    await withdraw();
     expect(keepAllergens).not.toHaveBeenCalled();
     expect(isChecked('Melk')).toBe(true);
 });
