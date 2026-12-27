@@ -1,12 +1,11 @@
 'use client';
 
 import { Check } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useSelectedLayoutSegments } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { useReducedMotion } from '~/components/motion/reduced';
+import { GlidingMarker } from '~/components/motion/gliding-marker';
 import { cn } from '~/lib/utils';
 
 import { useCheckoutParts } from './checkout-parts';
@@ -28,10 +27,6 @@ const LONGEST_LANDING_MS = 1500;
 const LANDING_MARGIN = 4;
 const PAGE_END = 2;
 const OWN_MOVES = ['keydown', 'touchmove', 'wheel'] as const;
-
-const MARKER_GLIDE = { duration: 0.45, ease: [0.16, 1, 0.3, 1] } as const;
-const AT_ONCE = { duration: 0 } as const;
-const MARKER_CORNER = 26;
 
 const STEP =
     'relative flex h-touch items-center rounded-pill px-[clamp(7px,2.4vw,12px)] text-[clamp(14px,3.75vw,15px)] font-bold transition-[background-color,color] max-[359px]:px-1.5 max-[359px]:text-[min(14px,5.4vw)] max-[359px]:tracking-[-0.03em] desktop:h-13 desktop:pe-5 desktop:ps-10.5 desktop:text-[19px]';
@@ -115,16 +110,14 @@ export function CheckoutSteps() {
     const isPaying = useSelectedLayoutSegments().includes(PAY_PAGE);
     const { changed, filled, inView } = useCheckoutParts();
     const { choose, chosen } = useChosenPart();
-    const isStill = useReducedMotion();
     const current = isPaying ? CheckoutPart.Payment : (chosen ?? inView);
     const seen = useSeenParts(current, changed);
     const done = isPaying ? DONE_BEFORE_PAYING : partsDone(filled, seen);
 
     return (
-        <motion.nav
+        <nav
             aria-label={t('steps.label')}
             className="relative isolate flex desktop:gap-1 large-text:flex-wrap large-text:justify-end [body:not(:has([data-checkout-part]))_&]:hidden"
-            layoutRoot
         >
             {CHECKOUT_STEPS.map(({ name, part }) => {
                 const isCurrent = part === current;
@@ -142,12 +135,9 @@ export function CheckoutSteps() {
                 const content = (
                     <>
                         {isCurrent && (
-                            <motion.span
-                                aria-hidden
-                                className="absolute inset-0 -z-10 bg-primary-950"
-                                layoutId="checkout-step"
-                                style={{ borderRadius: MARKER_CORNER }}
-                                transition={isStill ? AT_ONCE : MARKER_GLIDE}
+                            <GlidingMarker
+                                className="inset-0 rounded-pill bg-primary-950"
+                                name="checkout-steps"
                             />
                         )}
                         <span
@@ -180,6 +170,6 @@ export function CheckoutSteps() {
                     </a>
                 );
             })}
-        </motion.nav>
+        </nav>
     );
 }
