@@ -38,7 +38,7 @@ interface PayChoiceProps {
 }
 
 interface Look {
-    readonly logo: StaticImageData | null;
+    readonly logo: StaticImageData | string | null;
     readonly title: string;
     readonly width: number;
 }
@@ -46,16 +46,41 @@ interface Look {
 const FOLDING_MS = 600;
 const LOGO_HEIGHT = 30;
 
+function isPicture(file: unknown): file is StaticImageData {
+    return (
+        typeof file === 'object' &&
+        file !== null &&
+        'src' in file &&
+        typeof file.src === 'string'
+    );
+}
+
+function logoOf(file: unknown): Look['logo'] {
+    return typeof file === 'string' || isPicture(file) ? file : null;
+}
+
 const LOOKS: Readonly<Record<PayOption, Look>> = {
-    [PayMethod.Ideal]: { logo: ideal, title: 'iDEAL | Wero', width: 80 },
-    [PayMethod.CreditCard]: { logo: creditCard, title: 'Kaart', width: 40 },
+    [PayMethod.Ideal]: {
+        logo: logoOf(ideal),
+        title: 'iDEAL | Wero',
+        width: 80,
+    },
+    [PayMethod.CreditCard]: {
+        logo: logoOf(creditCard),
+        title: 'Kaart',
+        width: 40,
+    },
     [PayMethod.Bancontact]: {
-        logo: bancontact,
+        logo: logoOf(bancontact),
         title: 'Bancontact',
         width: 40,
     },
-    [PayMethod.ApplePay]: { logo: applePay, title: 'Apple Pay', width: 40 },
-    [PayMethod.PayPal]: { logo: payPal, title: 'PayPal', width: 40 },
+    [PayMethod.ApplePay]: {
+        logo: logoOf(applePay),
+        title: 'Apple Pay',
+        width: 40,
+    },
+    [PayMethod.PayPal]: { logo: logoOf(payPal), title: 'PayPal', width: 40 },
     [WayToPay.Cash]: { logo: null, title: 'Contant bij afhalen', width: 0 },
 };
 
