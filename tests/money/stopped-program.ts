@@ -39,7 +39,7 @@ function watchCall(
     if (typeof real !== 'function') {
         throw new TypeError(`Module ${name} has no function ${call}.`);
     }
-    service[call] = (...given: unknown[]) => {
+    service[call] = (...given: unknown[]): unknown => {
         work();
         return Reflect.apply(real, service, given);
     };
