@@ -15,7 +15,7 @@ export class Migration20261227200820 extends Migration {
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_dish_details_off_until" ON "dish_details" ("off_until") WHERE off_until IS NOT NULL AND deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_dish_details_publish_at" ON "dish_details" ("publish_at") WHERE publish_at IS NOT NULL AND deleted_at IS NULL;`);
 
-    this.addSql(`create table if not exists "dish_term" ("id" text not null, "kind" text check ("kind" in ('allergen', 'ingredient', 'diet')) not null, "name" text not null, "address" text not null, "description" text null, "position" integer not null default 0, "reported_address" text null, "old_id" text null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "dish_term_pkey" primary key ("id"));`);
+    this.addSql(`create table if not exists "dish_term" ("id" text not null, "kind" text check ("kind" in ('allergen', 'ingredient', 'diet')) not null, "name" text not null, "address" text not null, "description" text null, "position" integer not null default 0, "reported_address" text null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "dish_term_pkey" primary key ("id"));`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_dish_term_deleted_at" ON "dish_term" ("deleted_at") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE UNIQUE INDEX IF NOT EXISTS "IDX_dish_term_kind_address_unique" ON "dish_term" ("kind", "address") WHERE deleted_at IS NULL;`);
 
