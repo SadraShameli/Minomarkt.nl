@@ -19,7 +19,7 @@ export async function PassedMessages() {
 
     return (
         messages.length > 0 && (
-            <div className="fixed inset-x-4 bottom-[calc(116px+env(safe-area-inset-bottom,0px))] z-39 mx-auto grid max-h-[40svh] w-fit gap-2 overflow-y-auto rounded-[24px] shadow-float not-noscript:hidden desktop:bottom-[calc(132px+env(safe-area-inset-bottom,0px))]">
+            <div className="fixed inset-x-4 bottom-above-bar z-39 mx-auto grid max-h-[40svh] w-fit gap-2 overflow-y-auto rounded-[24px] shadow-float not-noscript:hidden">
                 {messages.map(({ kind, link, text }) => (
                     <Alert
                         key={text}

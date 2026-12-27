@@ -95,7 +95,7 @@ export class CartPage {
     }
 
     public message(text: RegExp | string): Locator {
-        return this.page.locator('[data-slot=toast]').filter({
+        return this.page.locator('[data-sonner-toast]').filter({
             hasText: text,
         });
     }
@@ -108,7 +108,7 @@ export class CartPage {
     }
 
     public async takeBack(name: string): Promise<void> {
-        await this.page.locator('[data-slot=toast]:not([inert])').hover();
+        await this.page.locator('[data-sonner-toast][data-front=true]').hover();
         await this.undo(name).press('Enter');
     }
 

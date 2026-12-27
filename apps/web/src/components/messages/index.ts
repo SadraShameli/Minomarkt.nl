@@ -1,4 +1,3 @@
-export { MessagePlace } from './message-place';
 export {
     MessageSource,
     MessageType,
@@ -7,4 +6,3 @@ export {
     showMessage,
     showMissingPart,
 } from './messages';
-export { STACK_POSES } from './stack';

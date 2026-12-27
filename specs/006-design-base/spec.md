@@ -34,7 +34,8 @@ This part shows data and never fetches it. Its parts get typed values from the p
 2. **Given** a message with "Ongedaan maken", **When** the visitor clicks it, **Then** the action is undone and the message closes.
 3. **Given** an error, **When** it is shown, **Then** it stays until the visitor closes it.
 4. **Given** the same message is sent twice, **When** the second one comes, **Then** one message is shown, in front.
-5. **Given** more than one message, **When** the visitor points at the stack, taps the number or presses F6, **Then** all messages open and can be read, swiped away or closed one by one.
+5. **Given** more than one message, **When** the visitor points at the stack or presses Alt and T, **Then** the newest four open and can be read, swiped away or closed one by one. While the mouse is on them, none of them leaves.
+6. **Given** a message and an open window, **When** the visitor closes the message, **Then** the window stays open.
 
 ### 5. Footer
 
@@ -56,7 +57,7 @@ This part shows data and never fetches it. Its parts get typed values from the p
 | Text at 200%, or a screen of 320 pixels or less | Bars and buttons grow in height and wrap; nothing is cut or covered |
 | A very long word in a title | The letters shrink until the longest word fits; words are never broken |
 | A photo that is missing | The part shows without photo, with the same spacing; no broken picture |
-| A low screen with the keyboard open | The order bar stays away; messages stand above the keyboard |
+| A low screen with the keyboard open | The order bar stays away; messages keep their one place and are not lifted above the keyboard |
 | A menu item without lower items | It is a plain link and opens no panel |
 | Settings or menus cannot be read | The frame still shows the shop's name in place of the logo, cart, account and the main links to `/menu/` and `/contact/`; the error goes to Sentry |
 | Ordering is off | Account and cart stay in the header; the order bar has only "Thuisbezorgd", or stays away without that link |
@@ -104,7 +105,6 @@ Where the current site uses 700 on 200 for small text, the new one uses 800. Tha
 | Drawings and their movements | The shop's own pictures |
 | Entrance of parts | Motion's `useInView` sees the part and CSS moves it. Own is only the list of movements and the order in which parts of one view follow each other |
 | When the order bar hides | Looks at forms, buttons and the footer in view; no library knows our page |
-| Tilted message stack, place above the bar | Base UI's stack stays; only its CSS and its lower edge are ours |
 | Picture that follows the menu link | Two pictures sliding past each other in the direction of the link; Carousel knows no direction from a pointer |
 | `use-back-closes.ts` | The back button closes the open window, panel or sheet and keeps the page and its place. Base UI knows Escape and a click beside it, not the history. The hook adds one step with `window.history.pushState`, which Next.js supports, and takes it away when the window closes in another way, so no empty step stays behind. An address that changes while the window is open is kept (`assets/scripts/utils/address.ts`) |
 | `press-guard.ts` | After a button is done, or a window went to its next step, a second press within half a second on the same button or within 24 pixels of the same spot does nothing (`utils/press-guard.ts`). A disabled button does not help: the second press lands on what came in its place |
@@ -113,6 +113,10 @@ Where the current site uses 700 on 200 for small text, the new one uses 800. Tha
 | `early-presses.tsx` | A press before the scripts are ready is kept and done afterwards, and a form is not sent twice, as `src/Core/early-clicks.js` today (T037) |
 | Three brand icons | lucide has no brand icons any more. `simple-icons` has all but linkedin and twitter, and no logo of Google in its colours. |
 
-The tilted stack is one set of values for messages and for the cookie notice (P26): at most 3 cards behind the front one, their turns, their shift and the spring, from `assets/scripts/card-pile/values.ts`.
+Messages are `sonner`, as in sadra.nl, in `components/ui/sonner.tsx`. The stack, the timers, the swipe and the reading out are sonner's; the look is ours. `components/messages` holds what the shop adds: the same message is never shown twice, and a part of the page replaces its own messages.
 
-The current `card-pile`, `moving-row`, `toast`, `header-bar` focus code, `popover`, `scroll-lock`, `fold` and `gliding-dialog` scripts are **not** rebuilt: Base UI and Embla do that work.
+A message has one fixed place: `above-bar` in `packages/theme`, just above the order bar, and from 1400 pixels wide, where the bar cannot reach it, 24 pixels from the lower right corner. Beside the receipt of the menu designs (P24), which stands on the right from 1001 pixels wide, it is the lower left corner. The cookie notice uses the same `above-bar` while a page has a bar, and stays away while a message stands in its corner.
+
+The tilted cards behind the cookie notice (P26) are at most 3, with their turns and their shift from `assets/scripts/card-pile/values.ts`.
+
+The current `card-pile`, `moving-row`, `toast`, `header-bar` focus code, `popover`, `scroll-lock`, `fold` and `gliding-dialog` scripts are **not** rebuilt: Base UI, Embla and sonner do that work.

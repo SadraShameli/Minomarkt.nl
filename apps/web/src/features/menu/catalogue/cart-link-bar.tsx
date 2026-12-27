@@ -11,7 +11,7 @@ export function CartLinkBar() {
     return count === 0 ? null : (
         <PageBar
             aria-label="Winkelmandje"
-            className="in-[body:has([data-messages])]:invisible in-[body:has([data-messages])]:opacity-0 max-[1000px]:hidden"
+            className="in-[body:has([data-sonner-toast])]:invisible in-[body:has([data-sonner-toast])]:opacity-0 max-[1000px]:hidden"
             role="navigation"
         >
             <ButtonLink

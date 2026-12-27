@@ -5,8 +5,6 @@ const AT_REST_MS = 150;
 type Move =
     | 'animationend'
     | 'click'
-    | 'focusin'
-    | 'focusout'
     | 'resize'
     | 'scroll'
     | 'touchmove'

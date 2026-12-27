@@ -229,9 +229,10 @@ export function ConsentNotice({
                 aria-labelledby={`${id}-${card}-title`}
                 aria-modal="false"
                 className={cn(
-                    'fixed right-4 bottom-[max(calc(16px+env(safe-area-inset-bottom,0px)),var(--toast-floor,0px))] z-55 w-[min(25rem,calc(100vw-32px))] text-[16px] leading-[1.375] transition-[bottom] duration-400 ease-soft motion-reduce:transition-none desktop:right-6 desktop:w-105 desktop:text-[17px] desktop:leading-[1.4] desktop:max-[1100px]:w-95 desktop:max-[1100px]:text-[16px] print:hidden short:text-[15px] short:leading-[1.3] max-desktop:[:root:has([data-slot=toast])_&]:invisible',
-                    isBesideOrder &&
-                        'min-[1001px]:right-auto min-[1001px]:left-6',
+                    'fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-55 w-[min(25rem,calc(100vw-32px))] text-[16px] leading-[1.375] desktop:right-6 desktop:w-105 desktop:text-[17px] desktop:leading-[1.4] desktop:max-[1100px]:w-95 desktop:max-[1100px]:text-[16px] print:hidden short:text-[15px] short:leading-[1.3] max-2xl:with-bar:bottom-above-bar',
+                    isBesideOrder
+                        ? 'max-[1000px]:[:root:has([data-sonner-toast])_&]:invisible min-[1001px]:right-auto min-[1001px]:left-6'
+                        : '[:root:has([data-sonner-toast])_&]:invisible',
                     !isShown && 'invisible',
                 )}
                 data-consent-notice=""
