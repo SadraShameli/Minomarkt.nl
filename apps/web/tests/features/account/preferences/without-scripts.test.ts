@@ -1,11 +1,18 @@
 import { NewsletterChange } from '@minomarkt/shared/shapes/account';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { readPassed, writePassed } from '~/components/messages/passed-message';
+import {
+    type PassedMessage,
+    readPassed,
+    writePassed,
+} from '~/components/messages/passed-message';
 import { preferencesWithoutScripts } from '~/features/account/preferences/without-scripts';
 
 const mocks = vi.hoisted(() => ({
-    goWithMessages: vi.fn(),
+    goWithMessages:
+        vi.fn<
+            (address: string, messages: readonly PassedMessage[]) => void
+        >(),
     submitPreferences: vi.fn(),
 }));
 
@@ -34,7 +41,7 @@ it.each([null, ...Object.values(NewsletterChange)])(
             changes: { pickupTime: null, reminder: true, reviewRequest: false },
             owner: 'cus_1',
         });
-        const [, messages] = mocks.goWithMessages.mock.calls[0] ?? [];
+        const messages = mocks.goWithMessages.mock.calls[0]?.[1] ?? [];
         expect(readPassed(writePassed(messages))).toHaveLength(1);
     },
 );

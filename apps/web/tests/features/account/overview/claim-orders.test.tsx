@@ -17,6 +17,8 @@ vi.mock('~/components/messages', () => ({
 }));
 vi.mock('~/features/account/overview/actions', () => ({ submitClaim }));
 
+const reload = vi.fn();
+
 function showClaim(isConfirmed: boolean): void {
     render(
         <>
@@ -63,7 +65,7 @@ describe('adding earlier orders', () => {
     });
 
     it('loads the page again when the session is over', async () => {
-        vi.stubGlobal('location', { ...window.location, reload: vi.fn() });
+        vi.stubGlobal('location', { reload });
         submitClaim.mockResolvedValue({
             code: ProblemCode.NotAllowed,
             values: {},
@@ -71,7 +73,7 @@ describe('adding earlier orders', () => {
         showClaim(true);
         fireEvent.click(screen.getByRole('button'));
         await waitFor(() =>
-            expect(window.location.reload).toHaveBeenCalledOnce(),
+            expect(reload).toHaveBeenCalledOnce(),
         );
         expect(showMessage).not.toHaveBeenCalled();
     });

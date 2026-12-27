@@ -23,7 +23,7 @@ vi.mock('~/features/search/server/search-fallback', () => ({
 const LIST = { appId: 'APP', listName: 'site_v4', searchKey: 'invented' };
 
 beforeEach(() => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     readListAtAlgolia.mockReset().mockResolvedValue(LIST);
     readMenu.mockReset().mockResolvedValue({
         dishes: [

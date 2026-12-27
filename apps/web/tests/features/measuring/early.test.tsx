@@ -39,7 +39,7 @@ function visit(cookie: string, address = '/') {
     const page: Record<string, unknown> & { dataLayer?: ArrayLike<unknown>[] } =
         { location: new URL(address, SITE) };
     const run = new Function('window', 'document', earlyScript(settings));
-    run(page, { cookie });
+    Reflect.apply(run, undefined, [page, { cookie }]);
     const commands = (page.dataLayer ?? []).map((command) =>
         Array.from(command),
     );
@@ -101,7 +101,7 @@ describe('the script before everything', () => {
         `mino_consent=1; ${saved(['statistics'])}`,
     ])('reads the choice as the rest of the site does: %s', (cookie) => {
         const consent = choice.readConsent(cookie);
-        const [, , signals] = visit(cookie).commands[0] ?? [];
+        const signals = visit(cookie).commands[0]?.[2];
         expect(signals).toMatchObject({
             ad_storage: choice.isAllowed(ConsentKind.Marketing, consent)
                 ? 'granted'

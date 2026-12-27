@@ -162,11 +162,12 @@ describe('ReviewForm', () => {
         fillAll();
         send();
 
+        const shown: unknown = expect.stringMatching(text);
         await waitFor(() => {
             expect(showMessage).toHaveBeenCalledWith({
                 kind: 'error',
                 source: 'form',
-                text: expect.stringMatching(text),
+                text: shown,
             });
         });
         expect(screen.getByDisplayValue(TEXT)).toBeDefined();

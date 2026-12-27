@@ -6,7 +6,7 @@ import {
     screen,
     within,
 } from '@testing-library/react';
-import { type ComponentProps, useEffect } from 'react';
+import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -32,7 +32,7 @@ import {
 import { BOOK, MENU } from './examples';
 
 const { list, move } = vi.hoisted(() => {
-    const moved = vi.fn();
+    const moved = vi.fn<(address: string, step: string) => void>();
     return {
         list: {
             asked: null as string | null,
@@ -43,25 +43,8 @@ const { list, move } = vi.hoisted(() => {
     };
 });
 
-vi.mock('next/link', () => ({
-    default: ({
-        onNavigate,
-        prefetch: _prefetch,
-        scroll: _scroll,
-        ...props
-    }: ComponentProps<'a'> & {
-        readonly onNavigate?: (event: { preventDefault: () => void }) => void;
-        readonly prefetch?: boolean;
-        readonly scroll?: boolean;
-    }) => (
-        <a
-            {...props}
-            onClick={(event) => {
-                event.preventDefault();
-                onNavigate?.(event);
-            }}
-        />
-    ),
+vi.mock('next/link', async () => ({
+    default: (await import('@minomarkt/web/tests/pretend-link')).PretendLink,
 }));
 vi.mock('~/components/page/list', () => ({
     ListStep: { New: 'new', Same: 'same' },
@@ -75,7 +58,7 @@ vi.mock('~/features/measuring', () => ({ measureTypedWord: vi.fn() }));
 
 function OpenFilters() {
     const { setFilterOpen } = useCatalogueWish();
-    useEffect(() => setFilterOpen(true), []);
+    useEffect(() => setFilterOpen(true), [setFilterOpen]);
     return null;
 }
 

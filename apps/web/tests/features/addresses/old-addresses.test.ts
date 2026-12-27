@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import path from 'node:path';
 
 import addresses from '@minomarkt/tests/e2e/findability/addresses.json';
 import { expect, it } from 'vitest';
@@ -12,7 +12,7 @@ import {
 } from '~/features/addresses/types';
 
 const STANDARD_CATEGORY = '/product-category/uncategorized/';
-const PLAN = resolve(
+const PLAN = path.resolve(
     import.meta.dirname,
     '../../../../../specs/025-findability/plan.md',
 );

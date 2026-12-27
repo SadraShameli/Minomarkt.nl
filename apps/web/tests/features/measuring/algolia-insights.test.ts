@@ -81,11 +81,14 @@ describe('whether Algolia may measure', () => {
     });
 
     it('answers no when the token cannot be saved', () => {
+        const refuse = vi.fn<(cookie: string) => void>();
         vi.stubGlobal('document', {
             get cookie() {
                 return YES;
             },
-            set cookie(_: string) {},
+            set cookie(cookie: string) {
+                refuse(cookie);
+            },
         });
         expect(algoliaMeasuring(true)).toBeNull();
     });

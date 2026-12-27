@@ -14,7 +14,7 @@ import {
 } from '~/features/cart/server/cart-cookie';
 
 const { store } = vi.hoisted(() => ({
-    store: { get: vi.fn(), set: vi.fn() },
+    store: { get: vi.fn(), set: vi.fn<(cookie: object) => void>() },
 }));
 
 vi.mock('next/headers', () => ({ cookies: () => Promise.resolve(store) }));

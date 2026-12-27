@@ -59,13 +59,14 @@ describe('cleanSvg', () => {
     });
 
     it('refuses what it cannot read, in Dutch', async () => {
+        const message: unknown = expect.stringContaining(
+            'Deze SVG kan niet worden gelezen.',
+        );
         await expect(clean(requestWith('<svg><g'))).rejects.toMatchObject({
             data: {
                 errors: [
                     {
-                        message: expect.stringContaining(
-                            'Deze SVG kan niet worden gelezen.',
-                        ),
+                        message,
                         path: 'file',
                     },
                 ],

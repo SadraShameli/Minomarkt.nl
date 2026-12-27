@@ -5,7 +5,8 @@ import { makeSearchClient } from '~/features/search/search-client';
 const { askFallback, liteClient, searchForHits } = vi.hoisted(() => ({
     askFallback: vi.fn(),
     liteClient: vi.fn(),
-    searchForHits: vi.fn(),
+    searchForHits:
+        vi.fn<(asked: { readonly requests: readonly object[] }) => unknown>(),
 }));
 
 vi.mock('algoliasearch/lite', () => ({ liteClient }));
@@ -55,7 +56,7 @@ describe('searching in the browser', () => {
     it('asks Algolia, and no counting before a yes', async () => {
         const answer = await makeClient()('kip');
         expect(answer).toMatchObject({ ...THEIR_ANSWER, index: 'site_v3' });
-        const [request] = searchForHits.mock.calls[0]?.[0].requests ?? [];
+        const request = searchForHits.mock.calls[0]?.[0].requests[0];
         expect(request).toMatchObject({
             analytics: false,
             clickAnalytics: false,
@@ -88,21 +89,20 @@ describe('our own search in the browser', () => {
         searchForHits.mockRejectedValue(new Error('Away'));
         const { hits } = await makeClient()('kip');
         expect(askFallback).toHaveBeenCalledWith({ most: 8, word: 'kip' });
+        const title: unknown = expect.objectContaining({
+            value: 'Wrap __ais-highlight__kip__/ais-highlight__',
+        });
         expect(hits).toEqual([
             expect.objectContaining({
                 objectID: 'dish_own',
-                _highlightResult: {
-                    title: expect.objectContaining({
-                        value: 'Wrap __ais-highlight__kip__/ais-highlight__',
-                    }),
-                },
+                _highlightResult: { title },
             }),
         ]);
     });
 
     it('answers after 2 seconds of silence', async () => {
         vi.useFakeTimers();
-        searchForHits.mockReturnValue(new Promise(() => {}));
+        searchForHits.mockReturnValue(new Promise(() => undefined));
         const found = makeClient()('kip');
         await vi.advanceTimersByTimeAsync(2000);
         expect((await found).hits[0]?.objectID).toBe('dish_own');

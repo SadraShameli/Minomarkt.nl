@@ -2,9 +2,18 @@ import { amountText } from '@minomarkt/shared/amounts';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterEach,
+    assert,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import type { CartAnswer } from '~/features/cart/cart-answer';
+import type { CartEvent } from '~/features/cart/cart-wishes';
 import { CartScreen } from '~/features/cart/page/cart-screen';
 
 import { sampleLine } from '../sample-cart';
@@ -21,7 +30,11 @@ const { measureCartPage, state, store } = vi.hoisted(() => {
             isWaiting: false,
             orderAddress: null as string | null,
         },
-        store: { listen: vi.fn(), readAgain: vi.fn(), startWith: vi.fn() },
+        store: {
+            listen: vi.fn<(tell: (event: CartEvent) => void) => unknown>(),
+            readAgain: vi.fn(),
+            startWith: vi.fn(),
+        },
     };
 });
 
@@ -68,8 +81,7 @@ const UNREACHABLE: CartAnswer = {
 };
 
 function show(loaded: CartAnswer, showsExtras = true): string {
-    return (
-        render(
+    return render(
             <CartScreen
                 contactAddress="/contact/"
                 depositMode="off"
@@ -84,8 +96,7 @@ function show(loaded: CartAnswer, showsExtras = true): string {
                 toldCoupons={[]}
                 trail={[]}
             />,
-        ).container.textContent ?? ''
-    );
+        ).container.textContent;
 }
 
 beforeEach(() => {
@@ -185,6 +196,7 @@ describe('CartScreen', () => {
         state.cart = FILLED;
         show(kept(FILLED));
         const [listener] = store.listen.mock.lastCall ?? [];
+        assert(listener);
         act(() => {
             listener({
                 after: {
@@ -196,7 +208,10 @@ describe('CartScreen', () => {
                 },
                 before: FILLED,
                 problem: null,
-                wish: { change: { lineId: 'one' }, kind: 'change_line' },
+                wish: {
+                    change: { lineId: 'one', pieces: 3 },
+                    kind: 'change_line',
+                },
             });
         });
         expect(

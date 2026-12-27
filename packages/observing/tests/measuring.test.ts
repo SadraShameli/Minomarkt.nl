@@ -1,6 +1,6 @@
 import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { MeasuredWork } from '@minomarkt/shared/shapes/report';
 import {
@@ -13,7 +13,11 @@ import {
     vi,
 } from 'vitest';
 
-import { MeasurementStore, newName } from '../src/measurement-store.ts';
+import {
+    MeasurementStore,
+    Measuring,
+    newName,
+} from '../src/measurement-store.ts';
 import {
     kindOfPath,
     measureJob,
@@ -96,7 +100,7 @@ async function watch(): Promise<WorkWatcher> {
         },
         read: async () =>
             redis.value && redis.now() < redis.ends
-                ? JSON.parse(redis.value)
+                ? Measuring.parse(JSON.parse(redis.value))
                 : null,
         stop: () => stopMeasuring(place()),
         store: new MeasurementStore(folder),
@@ -116,7 +120,7 @@ beforeEach(async () => {
     });
     redis.now = Date.now;
     redis.value = null;
-    folder = await mkdtemp(join(tmpdir(), 'shop-measuring-'));
+    folder = await mkdtemp(path.join(tmpdir(), 'shop-measuring-'));
     chance = 0;
     profiler = {
         start: vi.fn(() => Promise.resolve()),
@@ -179,9 +183,10 @@ describe('what is measured', () => {
         expect(pieces).toHaveLength(1);
         expect(pieces?.[0]?.address).toBe('GET /product/*/');
         expect(await readPieces(place(), name, '/cart')).toEqual([]);
+        const nodes: unknown = expect.any(Array);
         expect(
             JSON.parse((await measurementFile(place(), name)) ?? '{}'),
-        ).toMatchObject({ nodes: expect.any(Array), samples: [2] });
+        ).toMatchObject({ nodes, samples: [2] });
     });
 
     it('is only the chosen share and kind', async () => {
@@ -223,7 +228,7 @@ describe('what is measured', () => {
         const { name } = await startMeasuring(place());
         await Promise.all(
             Array.from({ length: 500 }, (_, number) =>
-                writeFile(join(folder, name, `${number}.piece.gz`), ''),
+                writeFile(path.join(folder, name, `${number}.piece.gz`), ''),
             ),
         );
         const watcher = await watch();
@@ -278,8 +283,8 @@ describe('removing', () => {
         const daysAgo = (days: number) =>
             newName(new Date(START.getTime() - days * 24 * 60 * MINUTE));
         const [kept, old] = [daysAgo(13), daysAgo(15)];
-        await mkdir(join(folder, kept));
-        await mkdir(join(folder, old));
+        await mkdir(path.join(folder, kept));
+        await mkdir(path.join(folder, old));
         expect(await removeOldMeasurements(place(), START)).toBe(1);
         expect(await readdir(folder)).toEqual([kept]);
     });
@@ -294,6 +299,6 @@ it.each([
     ['/monitoring', MeasuredWork.Machines],
     ['/health', null],
     ['/_next/static/a.js', null],
-])('%s is of the kind %s', (path, kind) => {
-    expect(kindOfPath(path)).toBe(kind);
+])('%s is of the kind %s', (address, kind) => {
+    expect(kindOfPath(address)).toBe(kind);
 });

@@ -1,6 +1,6 @@
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { receiptPage } from '@minomarkt/print/layout/render';
@@ -14,7 +14,7 @@ import { inventOrder, inventReceipt, SOUP } from '../samples.ts';
 let folder: string;
 
 beforeAll(async () => {
-    folder = await mkdtemp(join(tmpdir(), 'receipt-styles-'));
+    folder = await mkdtemp(path.join(tmpdir(), 'receipt-styles-'));
     await compileStyles(pathToFileURL(`${folder}/`));
 });
 
@@ -49,7 +49,7 @@ describe('the compiled stylesheets', () => {
         'of %s start with the page and ask for nothing',
         async (paper) => {
             const css = await readFile(
-                join(folder, STYLESHEETS[paper]),
+                path.join(folder, STYLESHEETS[paper]),
                 'utf8',
             );
             expect(css).toMatch(/^@page\s*\{/);
@@ -61,7 +61,7 @@ describe('the compiled stylesheets', () => {
         'of %s know every class of the layout',
         async (paper) => {
             const css = await readFile(
-                join(folder, STYLESHEETS[paper]),
+                path.join(folder, STYLESHEETS[paper]),
                 'utf8',
             );
             const missing = [...classesOf(paper)].filter(

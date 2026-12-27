@@ -52,7 +52,7 @@ function run(
         value,
         ...more,
     } as unknown as Parameters<typeof hook>[0];
-    return Promise.resolve().then(() => hook(args));
+    return Promise.resolve().then((): unknown => hook(args));
 }
 
 describe('cleanAddress', () => {

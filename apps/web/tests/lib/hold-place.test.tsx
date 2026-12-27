@@ -6,8 +6,11 @@ const DURATION = 400;
 
 let resize: () => void;
 let top: number;
+const scrollBy = vi.fn();
 
 class FakeObserver {
+    public readonly observe = vi.fn();
+
     public constructor(callback: () => void) {
         resize = callback;
     }
@@ -15,8 +18,6 @@ class FakeObserver {
     public disconnect(): void {
         resize = () => undefined;
     }
-
-    public observe(): void {}
 }
 
 function hold(): void {
@@ -29,7 +30,8 @@ function hold(): void {
 beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal('ResizeObserver', FakeObserver);
-    vi.spyOn(window, 'scrollBy').mockImplementation(() => undefined);
+    scrollBy.mockReset();
+    vi.stubGlobal('scrollBy', scrollBy);
     top = 300;
 });
 
@@ -45,7 +47,7 @@ describe('holdPlace', () => {
         hold();
         top = 180;
         resize();
-        expect(window.scrollBy).toHaveBeenCalledWith({
+        expect(scrollBy).toHaveBeenCalledWith({
             behavior: 'instant',
             top: -120,
         });
@@ -54,7 +56,7 @@ describe('holdPlace', () => {
     it('leaves the page alone when nothing moved', () => {
         hold();
         resize();
-        expect(window.scrollBy).not.toHaveBeenCalled();
+        expect(scrollBy).not.toHaveBeenCalled();
     });
 
     it('stops when the visitor scrolls', () => {
@@ -62,7 +64,7 @@ describe('holdPlace', () => {
         window.dispatchEvent(new Event('wheel'));
         top = 180;
         resize();
-        expect(window.scrollBy).not.toHaveBeenCalled();
+        expect(scrollBy).not.toHaveBeenCalled();
     });
 
     it('stops after the fold', () => {
@@ -70,6 +72,6 @@ describe('holdPlace', () => {
         vi.advanceTimersByTime(DURATION);
         top = 180;
         resize();
-        expect(window.scrollBy).not.toHaveBeenCalled();
+        expect(scrollBy).not.toHaveBeenCalled();
     });
 });

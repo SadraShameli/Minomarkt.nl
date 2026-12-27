@@ -15,7 +15,9 @@ vi.mock('~/server/wrong-tries', () => ({ startTry }));
 const OWN = 'https://invented@errors.example.test/1';
 const VISITOR = '192.0.2.7';
 
-const send = vi.fn<typeof fetch>();
+const send = vi.fn<
+    (address: string | URL, options?: RequestInit) => Promise<Response>
+>();
 
 function envelope(dsn: string): string {
     return `${JSON.stringify({ dsn })}\n{"type":"event"}\n{}`;

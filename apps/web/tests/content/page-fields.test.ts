@@ -128,13 +128,12 @@ describe('fields per page', () => {
 
     it('gives a text only for the page where it counts', () => {
         const { admin } = fieldAt(forPages('shop-hero', HERO), 'title');
+        const home: unknown = expect.stringContaining('Niet zichtbaar');
         expect(admin).toMatchObject({
             components: {
                 Description: {
                     serverProps: {
-                        notes: {
-                            home: expect.stringContaining('Niet zichtbaar'),
-                        },
+                        notes: { home },
                     },
                 },
             },

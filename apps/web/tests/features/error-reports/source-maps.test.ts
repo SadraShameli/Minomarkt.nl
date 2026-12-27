@@ -81,7 +81,9 @@ it.each(['SENTRY_AUTH_TOKEN', 'SENTRY_ORG', 'SENTRY_PROJECT'])(
     'makes no maps without %s, and says so once',
     async (name) => {
         vi.stubEnv(name, '');
-        const say = vi.spyOn(console, 'info').mockImplementation(() => {});
+        const say = vi
+            .spyOn(console, 'info')
+            .mockImplementation(() => undefined);
         const { compiler, ...rest } = await withSourceMaps(whole);
         expect(rest).toEqual({
             experimental: whole.experimental,

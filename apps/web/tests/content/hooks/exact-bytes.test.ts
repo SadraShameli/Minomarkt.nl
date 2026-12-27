@@ -1,6 +1,6 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { afterAll, describe, expect, it } from 'vitest';
 
@@ -10,8 +10,8 @@ import {
     writeExactBytes,
 } from '~/content/hooks/exact-bytes';
 
-const folder = mkdtempSync(join(tmpdir(), 'minomarkt-exact-'));
-const file = join(folder, 'foto.webp');
+const folder = mkdtempSync(path.join(tmpdir(), 'minomarkt-exact-'));
+const file = path.join(folder, 'foto.webp');
 
 async function save(context: object): Promise<unknown> {
     writeFileSync(file, 'opnieuw gemaakt');

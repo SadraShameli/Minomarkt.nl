@@ -69,7 +69,9 @@ describe('the options', () => {
             ip_address: '192.0.2.1',
             username: 'Noor',
         };
-        const { beforeSend, beforeSendTransaction } = makeOptions();
+        const { beforeSend, beforeSendTransaction, traceLifecycle } =
+            makeOptions();
+        expect(traceLifecycle).toBe('static');
         const sent = await beforeSend?.({ type: undefined, user }, {});
         expect(sent?.user).toEqual({
             email: 'noor@example.test',

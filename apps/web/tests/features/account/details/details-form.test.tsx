@@ -55,10 +55,12 @@ function show(): void {
     render(<DetailsForm account={ACCOUNT} address={null} hasSearch={false} />);
 }
 
+const reload = vi.fn();
+
 beforeEach(() => {
     mocks.takeDraft.mockReturnValue(null);
     mocks.submitDetails.mockResolvedValue({ newEmail: null, result: 'done' });
-    vi.stubGlobal('location', { ...window.location, reload: vi.fn() });
+    vi.stubGlobal('location', { reload });
 });
 
 afterEach(() => {
@@ -95,12 +97,13 @@ describe('DetailsForm', () => {
         });
         save();
 
+        const text: unknown = expect.stringContaining(newEmail);
         await vi.waitFor(() => {
             expect(mocks.showMessage).toHaveBeenCalledWith(
                 expect.objectContaining({
                     kind: 'info',
                     stays: true,
-                    text: expect.stringContaining(newEmail),
+                    text,
                 }),
             );
         });
@@ -123,7 +126,7 @@ describe('DetailsForm', () => {
         save();
 
         await vi.waitFor(() => {
-            expect(window.location.reload).toHaveBeenCalledTimes(1);
+            expect(reload).toHaveBeenCalledTimes(1);
         });
         expect(mocks.keepDraft).toHaveBeenCalledWith(
             { address: '/account/bewerken/', customerId: 'cus_1' },

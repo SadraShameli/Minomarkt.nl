@@ -129,7 +129,9 @@ describe('after a yes', () => {
         browser.isAllowed = true;
         browser.isNear = true;
         render(map());
-        act(() => vi.advanceTimersByTime(15_000));
+        act(() => {
+            vi.advanceTimersByTime(15_000);
+        });
         expect(isGoogleAsked()).toBe(false);
         expect(showMissingPart).not.toHaveBeenCalled();
         expect(button()).toBeDefined();
@@ -146,7 +148,9 @@ describe('the button', () => {
         expect(button().getAttribute('aria-busy')).toBe('true');
 
         act(() => google.drawn?.());
-        act(() => vi.advanceTimersByTime(400));
+        act(() => {
+            vi.advanceTimersByTime(400);
+        });
         expect(screen.queryByRole('button')).toBeNull();
         expect(
             document.activeElement?.contains(screen.getByTestId('google')),

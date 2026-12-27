@@ -1,6 +1,6 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 import sharp from 'sharp';
@@ -17,7 +17,7 @@ const { folder, readSettings } = vi.hoisted(() => ({
     readSettings: vi.fn(),
 }));
 
-folder.path = mkdtempSync(join(tmpdir(), 'mail-logo-'));
+folder.path = mkdtempSync(path.join(tmpdir(), 'mail-logo-'));
 
 vi.mock('~/environment', () => ({
     environment: {
@@ -36,7 +36,7 @@ function withLogo(address: string | null) {
 
 beforeEach(() => {
     vi.spyOn(process, 'cwd').mockReturnValue(
-        join(import.meta.dirname, '../../..'),
+        path.join(import.meta.dirname, '../../..'),
     );
 });
 
@@ -46,7 +46,7 @@ afterAll(() => {
 
 describe('the logo of the mails', () => {
     it('is a PNG with a clear ground, also from a drawing', async () => {
-        writeFileSync(join(folder.path, 'het logo.svg'), DRAWING);
+        writeFileSync(path.join(folder.path, 'het logo.svg'), DRAWING);
         withLogo('/api/media/file/het%20logo.svg');
         const answer = await readLogo();
         const logo = await sharp(await answer.arrayBuffer()).metadata();

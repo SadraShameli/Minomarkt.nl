@@ -339,7 +339,7 @@ describe('groups that show after an answer', () => {
         const shownFor = (answers: ChoiceAnswers) =>
             visibleGroups(groups, answers)
                 .map(({ id }) => id)
-                .sort();
+                .toSorted();
 
         expect(shownFor([])).toEqual(['menu']);
         expect(shownFor([answer('menu', 'yes')])).toEqual(['drink', 'menu']);

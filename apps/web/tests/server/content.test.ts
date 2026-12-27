@@ -1,4 +1,5 @@
 import type { Block, Field } from 'payload';
+import type * as Payload from 'payload';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as z from 'zod';
 
@@ -26,6 +27,17 @@ import {
 } from '~/server/content';
 
 type Row = Readonly<Record<string, unknown>>;
+
+const AskedWords = z.tuple(
+    [
+        z.object({
+            where: z.object({
+                and: z.array(z.object({ or: z.array(z.unknown()) })),
+            }),
+        }),
+    ],
+    z.unknown(),
+);
 
 const shownAsDraft = vi.hoisted(() => new Set<string>());
 
@@ -60,7 +72,7 @@ vi.mock('next/cache', () => ({
     },
 }));
 vi.mock('payload', async (load) => ({
-    ...(await load<typeof import('payload')>()),
+    ...(await load<typeof Payload>()),
     getPayload,
 }));
 vi.mock('~/server/drafts', () => ({
@@ -174,7 +186,7 @@ function fits(row: Row, where: Row): boolean {
         if (name === 'or') {
             return (rule as Row[]).some((one) => fits(row, one));
         }
-        const value = row[name] ?? null;
+        const value: unknown = row[name] ?? null;
         return Object.entries(rule as Row).every(([test, wanted]) =>
             test === 'exists'
                 ? (value !== null) === wanted
@@ -796,9 +808,10 @@ describe('an unknown address', () => {
     it('is counted again when it is known', async () => {
         payload.db.updateOne.mockResolvedValue({ id: 1 });
         await noteUnknownAddress('/weg/');
+        const data: unknown = expect.objectContaining({ times: { $inc: 1 } });
         expect(payload.db.updateOne).toHaveBeenCalledWith(
             expect.objectContaining({
-                data: expect.objectContaining({ times: { $inc: 1 } }),
+                data,
                 where: { address: { equals: '/weg/' } },
             }),
         );
@@ -807,10 +820,12 @@ describe('an unknown address', () => {
 
     it('is stored the first time', async () => {
         await noteUnknownAddress('/weg/');
+        const data: unknown = expect.objectContaining({
+            address: '/weg/',
+            times: 1,
+        });
         expect(payload.create).toHaveBeenCalledWith(
-            expect.objectContaining({
-                data: expect.objectContaining({ address: '/weg/', times: 1 }),
-            }),
+            expect.objectContaining({ data }),
         );
         expect(payload.delete).not.toHaveBeenCalled();
     });
@@ -863,9 +878,9 @@ describe('the search', () => {
         await expect(searchContent(['kip', 'halal'])).resolves.toEqual([
             { collection: 'articles', id: '7' },
         ]);
-        const [{ where }] = find.mock.calls.at(-1) ?? [];
+        const [{ where }] = AskedWords.parse(find.mock.calls.at(-1));
         expect(where.and).toHaveLength(2);
-        expect(where.and[0].or).toContainEqual({ title: { like: 'kip' } });
+        expect(where.and[0]?.or).toContainEqual({ title: { like: 'kip' } });
     });
 });
 

@@ -1,5 +1,7 @@
 import { render } from '@testing-library/react';
+import { clearCookies, setCookies } from '@minomarkt/web/tests/cookies';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import * as z from 'zod';
 
 import { messageCookie } from '~/features/order-again/message-cookie';
 import { OrderAgainMessages } from '~/features/order-again/order-again-messages';
@@ -11,11 +13,11 @@ vi.mock('~/components/messages', () => ({ showMessage }));
 const TEXTS = ['"PROEF" is vervallen; €2,50 minder korting.', 'Tweede zin.'];
 
 function arrive(value: string): void {
-    document.cookie = `mino_messages=${encodeURIComponent(value)}; Path=/`;
+    setCookies(`mino_messages=${encodeURIComponent(value)}`);
 }
 
 beforeEach(() => {
-    document.cookie = 'mino_messages=; Max-Age=-1; Path=/';
+    clearCookies();
 });
 
 afterEach(() => {
@@ -51,5 +53,6 @@ it('fits in a cookie and keeps the first sentences', () => {
     );
     const value = messageCookie(many)?.value ?? '';
     expect(encodeURIComponent(value).length).toBeLessThanOrEqual(3000);
-    expect(JSON.parse(value)).toEqual(many.slice(0, JSON.parse(value).length));
+    const kept = z.array(z.string()).parse(JSON.parse(value));
+    expect(kept).toEqual(many.slice(0, kept.length));
 });

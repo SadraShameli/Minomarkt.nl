@@ -1,15 +1,15 @@
 import { globSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-const APP = join(import.meta.dirname, '../../src/app');
+const APP = path.join(import.meta.dirname, '../../src/app');
 
 const SETTING =
     /^export (?:async )?(?:const|function) (dynamic|dynamicParams|fetchCache|generateStaticParams|revalidate)\b/gm;
 
 function sourceOf(file: string): string {
-    return readFileSync(join(APP, file), 'utf8');
+    return readFileSync(path.join(APP, file), 'utf8');
 }
 
 function settingsOf(files: readonly string[]): string[] {
@@ -56,7 +56,7 @@ describe('when a page is made', () => {
     it('is never set by a page itself, because its layout decides', () => {
         const pages = globSync('**/{layout,page}.tsx', { cwd: APP });
         expect(pages).toContain(
-            join('(site)', 'product', '[dish]', 'page.tsx'),
+            path.join('(site)', 'product', '[dish]', 'page.tsx'),
         );
         expect(settingsOf(pages)).toEqual([]);
     });
@@ -64,8 +64,8 @@ describe('when a page is made', () => {
     it('is set by two addresses without a page only', () => {
         const routes = globSync('**/{robots,route,sitemap}.ts', { cwd: APP });
         expect(settingsOf(routes).toSorted()).toEqual([
-            `${join('mail', 'gabarito-latin.woff2', 'route.ts')}: dynamic`,
-            `${join('staff', 'start', 'route.ts')}: dynamic`,
+            `${path.join('mail', 'gabarito-latin.woff2', 'route.ts')}: dynamic`,
+            `${path.join('staff', 'start', 'route.ts')}: dynamic`,
         ]);
     });
 

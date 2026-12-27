@@ -5,6 +5,7 @@ import {
     DishAvailability,
 } from '@minomarkt/shared/values/catalogue';
 import { sampleDish } from '@minomarkt/web/tests/sample-dish';
+import type * as React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -20,7 +21,7 @@ const { readMenu, readPage, readPageLinks } = vi.hoisted(() => ({
 }));
 
 vi.mock('react', async (load) => ({
-    ...(await load<typeof import('react')>()),
+    ...(await load<typeof React>()),
     cache: (read: unknown) => read,
 }));
 vi.mock('~/server/content', () => ({ readPage, readPageLinks }));

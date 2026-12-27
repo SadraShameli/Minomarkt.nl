@@ -97,9 +97,10 @@ describe('saving the details', () => {
             ],
         });
         await save({ city: 'Voorbeeldstad' });
+        const anything: unknown = expect.anything();
         expect(shop.changeAddress).toHaveBeenCalledExactlyOnceWith(
             'cuaddr_2',
-            expect.not.objectContaining({ first_name: expect.anything() }),
+            expect.not.objectContaining({ first_name: anything }),
         );
         expect(shop.addAddress).not.toHaveBeenCalled();
     });

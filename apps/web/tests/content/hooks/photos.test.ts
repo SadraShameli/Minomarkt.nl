@@ -67,7 +67,7 @@ const req = {
     user: { medusaId: 'user_invented' },
 } as unknown as PayloadRequest;
 
-function mark(data: object, originalDoc?: object) {
+function mark(data: object, originalDoc?: object): unknown {
     return markChange({
         data,
         operation: originalDoc === undefined ? 'create' : 'update',
@@ -76,7 +76,7 @@ function mark(data: object, originalDoc?: object) {
     } as unknown as Parameters<typeof markChange>[0]);
 }
 
-function passOn({ changedBy, ...doc }: typeof PHOTO) {
+function passOn({ changedBy, ...doc }: typeof PHOTO): unknown {
     findByID.mockResolvedValue({ ...doc, changedBy });
     return passOnChange({
         doc,
