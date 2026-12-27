@@ -46,7 +46,6 @@ test('1.1 a link signs in once', async ({ messages, newVisitor, page }) => {
     await account.askLink(email);
     const link = await account.linkInMail(MessageKind.SignInLink, email);
     await account.open(link);
-    await account.button('Inloggen').click();
     await account.expectSignedIn();
 
     const other = new AccountPage(await newVisitor(), messages);
@@ -98,7 +97,6 @@ test('1.5 after five wrong passwords only a link still works', async ({
 
     await account.askLink(email);
     await account.open(await account.linkInMail(MessageKind.SignInLink, email));
-    await account.button('Inloggen').click();
     await account.expectSignedIn();
 });
 

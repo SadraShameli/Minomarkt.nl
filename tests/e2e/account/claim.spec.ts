@@ -174,7 +174,6 @@ test('5.5 a paid order that asks for an account gets one', async ({
     expect(made.phone?.slice(-8)).toBe(PHONE.slice(-8));
 
     await account.open(link);
-    await account.button('Inloggen').click();
     await account.expectSignedIn();
     expect(await countOrders(page)).toBe(1);
     await page.goto(orderPage(order));

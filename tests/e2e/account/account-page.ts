@@ -145,7 +145,6 @@ export class AccountPage {
     public async signInByLink(email: string): Promise<void> {
         await this.askLink(email);
         await this.open(await this.linkInMail(MessageKind.SignInLink, email));
-        await this.button('Inloggen').click();
         await this.expectSignedIn();
     }
 
