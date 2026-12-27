@@ -27,7 +27,6 @@ Medusa's own events are used for dishes, customers and staff accounts. For order
 | Product, variant, category, tag, price list and stock | `shop.dish.changed` (P10); renamed addresses of products, categories and tags (P25); category upkeep (P10) |
 | `auth.password_reset`, `auth.verification_requested`, only for staff | Mail (P20), after the limit and the check of P28 |
 | `auth.credentials_updated`, only for staff who are not an owner | Alert `password_changed` (P20) |
-| `user.created` | Links an accepted invitation (P28) |
 
 An alert has no event of its own: `raise-alert` writes its rows in the same workflow as the change. The dashboard sees an alert through the question that `useLive` asks every 10 seconds.
 
@@ -60,7 +59,7 @@ Medusa's bus on Redis tries an event **once** when nothing else is set: one faul
 | Medusa's events for products, variants, categories, tags, price lists and stock levels: sending `shop.dish.changed` | The same nets as the row above: 60 seconds at the site, `outside-copies` and `refresh-search`, `google-menu`, `offers` | P10 |
 | `shop.address.changed`, renamed addresses | `moved-addresses` | P25 |
 | `shop.settings.changed`: site, search | 60 seconds; `refresh-search` | P06, P15 |
-| `user.created`: linking an accepted invitation | `invitations` | P28 |
+| `POST /admin/invites/accept`: linking the new user | `invitations` | P28 |
 | `auth.password_reset`, `auth.verification_requested` for staff | None: the person asks again, and nothing else hangs on it | P20 |
 | `auth.credentials_updated` for staff | None: the password is changed, only the notice is missing | P20 |
 | Everything only the dashboard shows | None needed: open pages ask again every 10 seconds | P04 |

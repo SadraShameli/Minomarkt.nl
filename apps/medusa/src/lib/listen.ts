@@ -10,7 +10,6 @@ import {
 export const FinderJob = {
     ExpirePoints: 'expire-points',
     GoogleMenu: 'google-menu',
-    Invitations: 'invitations',
     Messages: 'messages',
     MissingDocuments: 'missing-documents',
     MovedAddresses: 'moved-addresses',
