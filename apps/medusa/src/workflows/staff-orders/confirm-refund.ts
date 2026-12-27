@@ -379,21 +379,3 @@ export async function startRefunding(
         { subject: orderId },
     );
 }
-
-export async function pointToRefundButton(
-    scope: MedusaContainer,
-    { person }: Asker,
-    paymentId: string,
-): Promise<never> {
-    return askConfirmation(
-        scope,
-        person,
-        StaffAction.OrderRefund,
-        { paymentId },
-        [
-            'Hier is nog niets terugbetaald.',
-            'Gebruik op de bestelling de knop ‘Terugbetalen…’.',
-        ],
-        { subject: `medusa:${paymentId}` },
-    );
-}

@@ -559,21 +559,3 @@ export async function startCancellingMany(
     });
     return answers;
 }
-
-export async function pointToCancelButton(
-    scope: MedusaContainer,
-    { person }: Asker,
-    orderId: string,
-): Promise<never> {
-    return askConfirmation(
-        scope,
-        person,
-        StaffAction.OrderCancel,
-        { orderId },
-        [
-            'Hier is nog niets geannuleerd.',
-            'Gebruik op de bestelling de knop ‘Bestelling annuleren…’.',
-        ],
-        { subject: `medusa:${orderId}` },
-    );
-}
