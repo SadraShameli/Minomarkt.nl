@@ -12,7 +12,7 @@ import * as z from 'zod';
 import { sendRequest, signUpForNewsletter } from '~/server/shop';
 
 import { FORM_FIELD, type FormState, TRAP_FIELD } from './form-names';
-import type { RequestAnswer, RequestEntry } from './texts';
+import type { RequestAnswer } from './texts';
 
 const SentForm = z.object({
     answers: z.record(z.string(), z.string()),

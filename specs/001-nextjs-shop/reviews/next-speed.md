@@ -117,7 +117,7 @@ Contact, menu, cart and home get the same 45 files. `views/index.ts:9-42` loads 
 | `serverExternalPackages` | Stable | Set by Payload | No gain for a visitor |
 | `inlineCss` | Experimental | Does not fit | It would put 517 kB of CSS in every page |
 | `cssChunking` | Experimental, on | Standard | Tailwind makes one file, so it cannot split it |
-| Compression | Stable, gzip | Standard | Nothing in the compose files turns on brotli at Traefik |
+| Compression | Stable, gzip | Done after this research: Traefik packs in Brotli | [What travels packed](../../../docs/deployment.md#the-compiled-site) |
 | Cache headers | Stable | Standard | Files of the build are kept for a year, pages made per visit never (`docs/guides/self-hosting.md:103-105`). Good for what they are |
 | Preloading | Stable | Font and first photo; no own `preload` or `preconnect` | Good |
 | `staleTimes` | Experimental | Standard: 0 s for our pages, 300 s for fully loaded links | See change 1 |
@@ -231,7 +231,7 @@ Gains are expectations until a real build is measured. Effort: S is hours, M is 
 | 3 | Keep dish and package pages after the first visit (way A), then articles and home. Only useful together with 4 | No making of the page for most visitors | M | Old page once; memory; the conditions in part 3 | **Languages**, **Bun AOT** |
 | 4 | Do not let a visitor wait for `keep.ts` or for the list of addresses: give the kept answer and renew behind it | Removes up to 2 s per read and up to 3 s before the page, after a quiet minute | S | One visitor sees an answer older than 60 s; needs a decision | None |
 | 5 | Load the cookie notice, messages and order questions only when needed | Part of the 321 kB of the layout; to be measured | M | Notice must still come before measuring | Cart |
-| 6 | Brotli at Traefik, together with `compress: false` in Next.js, because a proxy normally leaves an answer that is already gzip alone | CSS from 88 to 63 kB at the very best, at the highest setting; less in practice | S | Work for the processor; without the proxy nothing is compressed | None |
+| 6 | **Done.** Brotli at Traefik, which asks Next.js for a plain answer, because a proxy normally leaves an answer that is already gzip alone. Not with `compress: false`: a site without the proxy still packs | CSS from 88 to 63 kB at the very best, at the highest setting; less in practice | S | Work for the processor | None |
 | 7 | A `loading` file or Suspense on category, packages and search | Something changes at once after a click | S to M | A look that hides too much. Change 1 may be enough | Languages |
 | 8 | Send less in the page: the structured data of the menu is 64 kB and stands in it twice; a row of the home page is 97 kB | Smaller pages, less work on a phone. Little after compression | M | Google must keep its data | None |
 | 9 | Give the menu screens a style file of their own | About 10% of the CSS, an estimate | S | A class that is missing on a screen | None |

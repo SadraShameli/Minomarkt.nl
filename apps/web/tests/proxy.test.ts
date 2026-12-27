@@ -104,7 +104,6 @@ describe('the slash at the end', () => {
         '/admin',
         '/admin/collections/pages',
         '/menu-bestanden/kaart',
-        '/menu-scherm/kaart',
         '/menu-scherm/fa/kaart',
         '/print/receipt-a4.css',
         '/sitemap.xml',
@@ -659,6 +658,7 @@ describe('the language in an address', () => {
         '/voorbeeld/cart/',
         '/voorbeeld/pages/7/',
         '/.well-known/other',
+        '/menu-scherm/kaart',
         '/menu-scherm/kaart/cart/',
     ])('is no way into the site at %s', async (path) => {
         const response = await ask(path);

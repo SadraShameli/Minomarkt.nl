@@ -9,7 +9,7 @@ import { readSettings } from '~/server/shop';
 
 import { ConsentRoot } from './notice/root';
 
-export async function ConsentPlace({ nonce }: { nonce?: string }) {
+export async function ConsentPlace({ nonce }: { nonce?: string | undefined }) {
     const [settings, links] = await Promise.all([
         readSettings(),
         readPageLinks(),

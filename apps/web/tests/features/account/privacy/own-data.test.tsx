@@ -41,7 +41,7 @@ const reload = vi.fn();
 
 beforeEach(() => {
     vi.stubGlobal('location', { reload });
-    render(<OwnData />);
+    render(<OwnData customerId="cus_1" />);
 });
 
 afterEach(() => {
@@ -61,7 +61,10 @@ describe('OwnData', () => {
                 'om je kopie aan te vragen',
             ),
         );
-        expect(submitPrivacy).toHaveBeenCalledWith({ kind: PrivacyKind.Copy });
+        expect(submitPrivacy).toHaveBeenCalledWith(
+            { kind: PrivacyKind.Copy },
+            'cus_1',
+        );
         expect(document.activeElement).toBe(screen.getByRole('status'));
     });
 
@@ -107,9 +110,10 @@ describe('OwnData', () => {
             expect(screen.queryByRole('alertdialog')).toBeNull();
             expect(document.activeElement).toBe(answer);
         });
-        expect(submitPrivacy).toHaveBeenCalledWith({
-            kind: PrivacyKind.Erase,
-        });
+        expect(submitPrivacy).toHaveBeenCalledWith(
+            { kind: PrivacyKind.Erase },
+            'cus_1',
+        );
     });
 
     it('never says that a mail was sent after a refusal', async () => {

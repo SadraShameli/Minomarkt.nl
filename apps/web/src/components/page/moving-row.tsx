@@ -77,7 +77,7 @@ function RowButtons({
     className,
     names,
 }: {
-    readonly className?: string;
+    readonly className?: string | undefined;
     readonly names: StepNames;
 }) {
     const { canScrollNext, canScrollPrev, isFitting, scrollNext, scrollPrev } =
@@ -102,14 +102,14 @@ export interface MovingRowProps {
     readonly card?: ReactElement;
     readonly cardClassName?: string;
     readonly children: ReactNode;
-    readonly className?: string;
+    readonly className?: string | undefined;
     readonly heading: ReactNode;
     readonly label: string;
-    readonly link?: PageLink;
-    readonly linkClassName?: string;
+    readonly link?: PageLink | undefined;
+    readonly linkClassName?: string | undefined;
     readonly names: StepNames;
-    readonly text?: string;
-    readonly textClassName?: string;
+    readonly text?: string | undefined;
+    readonly textClassName?: string | undefined;
     readonly trackClassName?: string;
 }
 

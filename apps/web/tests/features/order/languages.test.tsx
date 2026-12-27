@@ -91,7 +91,7 @@ describe.each(LOCALES)('an order in %s', (locale) => {
     });
 
     it('keeps the phone number together from right to left', () => {
-        const [example] = ORDER_EXAMPLES.filter(({ row }) => row === 5);
+        const example = ORDER_EXAMPLES.find(({ row }) => row === 5);
         if (example === undefined) {
             throw new Error('There is no example of row 5');
         }

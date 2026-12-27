@@ -1,7 +1,7 @@
 'use client';
 
 import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
 import { EntranceEffect, play } from '~/components/motion/effects';
@@ -11,6 +11,7 @@ import { Easing, type MotionStyle } from '~/components/motion/timing';
 import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
 import { StepButtons } from '~/components/page/step-buttons';
 import { Photo } from '~/components/photo/photo';
+import { nameList } from '~/lib/name-list';
 import { followFinger, isSwiped } from '~/lib/swipe';
 import { unbroken } from '~/lib/unbroken';
 import { useIsMobile } from '~/lib/use-mobile';
@@ -70,6 +71,8 @@ function Quote({
     readonly isShown: boolean;
     readonly quote: ShownQuote;
 }) {
+    const locale = useLocale();
+
     return (
         <li
             className={cn(
@@ -85,7 +88,7 @@ function Quote({
                 data-review="quote"
                 lang={DEFAULT_LOCALE}
             >
-                {unbroken(text)}
+                <bdi>{unbroken(text)}</bdi>
             </blockquote>
             <p
                 className={cn(
@@ -94,8 +97,10 @@ function Quote({
                 )}
                 data-review="author"
             >
-                <cite className="font-extrabold">{name}</cite>
-                {role && `, ${role}`}
+                <cite className="font-extrabold">
+                    <bdi>{name}</bdi>
+                </cite>
+                {role && nameList(['', role], locale)}
             </p>
             {photo && (
                 <div

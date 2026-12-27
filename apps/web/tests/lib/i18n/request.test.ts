@@ -4,7 +4,7 @@ import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BUILD_ONLY } from '~/lib/build-only';
-import { messagesIn } from '~/lib/i18n/messages';
+import { compiledMessagesIn } from '~/lib/i18n/compiled-messages';
 
 const { connection, headers, localeInAddress } = vi.hoisted(() => ({
     connection: vi.fn(),
@@ -43,7 +43,7 @@ describe('the language', () => {
         localeInAddress.mockResolvedValue(address);
         await expect(read()).resolves.toEqual({
             locale,
-            messages: messagesIn(locale === 'tr' ? 'tr' : 'nl'),
+            messages: compiledMessagesIn(locale === 'tr' ? 'tr' : 'nl'),
             timeZone: 'Europe/Amsterdam',
         });
         expect(headers).not.toHaveBeenCalled();

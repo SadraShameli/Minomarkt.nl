@@ -52,7 +52,7 @@ export const FaultReason = {
 export type FaultReason = (typeof FaultReason)[keyof typeof FaultReason];
 
 export interface DownloadFault {
-    readonly photo?: string;
+    readonly photo?: string | undefined;
     readonly reason: FaultReason;
     readonly screens: readonly BoardScreen[];
 }

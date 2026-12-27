@@ -1,0 +1,313 @@
+[
+    {
+        "kind": "receipt",
+        "number": "BON-2027-00001",
+        "madeOn": "2027-01-09T14:06:00.000Z",
+        "replaces": null,
+        "belongsTo": [],
+        "buyer": null,
+        "seller": {
+            "name": "Voorbeeldzaak",
+            "legalName": "Voorbeeld Eten B.V.",
+            "street": "Voorbeeldstraat 1",
+            "postcode": "1234 AB",
+            "city": "Voorbeeldstad",
+            "phone": "+31200000000",
+            "email": "zaak@example.test",
+            "kvk": "00000000",
+            "vat": "NL000000000B00"
+        },
+        "customer": {
+            "name": "Sam Voorbeeld",
+            "phone": "+31600000000"
+        },
+        "pickup": {
+            "day": "2027-01-09",
+            "start": "17:00",
+            "end": "17:15"
+        },
+        "way": "online",
+        "method": "ideal",
+        "payState": "paid",
+        "note": "",
+        "lines": [
+            {
+                "name": "Linzensoep",
+                "pieces": 2,
+                "choices": [],
+                "packageName": null,
+                "grossCents": 1090
+            },
+            {
+                "name": "Limonade",
+                "pieces": 1,
+                "choices": [],
+                "packageName": null,
+                "grossCents": 242
+            }
+        ],
+        "packageDiscounts": [],
+        "coupons": [],
+        "pointsCents": 0,
+        "depositCents": 15,
+        "rates": [
+            {
+                "part": "goods",
+                "vatRate": 900,
+                "grossCents": 1090,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 1090,
+                "baseCents": 1000,
+                "vatCents": 90
+            },
+            {
+                "part": "goods",
+                "vatRate": 2100,
+                "grossCents": 242,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 242,
+                "baseCents": 200,
+                "vatCents": 42
+            },
+            {
+                "part": "deposit",
+                "vatRate": 0,
+                "grossCents": 15,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 15,
+                "baseCents": 15,
+                "vatCents": 0
+            }
+        ],
+        "total": {
+            "grossCents": 1347,
+            "packageCents": 0,
+            "couponCents": 0,
+            "pointsCents": 0,
+            "netCents": 1347,
+            "baseCents": 1215,
+            "vatCents": 132
+        },
+        "orderNumber": "1234",
+        "orderedAt": "2027-01-09T14:05:00.000Z"
+    },
+    {
+        "kind": "refund_receipt",
+        "number": "TERUG-2027-00001",
+        "madeOn": "2027-01-09T14:06:00.000Z",
+        "replaces": null,
+        "belongsTo": [
+            {
+                "number": "BON-2027-00001",
+                "madeOn": "2027-01-09T14:06:00.000Z"
+            }
+        ],
+        "buyer": null,
+        "seller": {
+            "name": "Voorbeeldzaak",
+            "legalName": "Voorbeeld Eten B.V.",
+            "street": "Voorbeeldstraat 1",
+            "postcode": "1234 AB",
+            "city": "Voorbeeldstad",
+            "phone": "+31200000000",
+            "email": "zaak@example.test",
+            "kvk": "00000000",
+            "vat": "NL000000000B00"
+        },
+        "customer": {
+            "name": "Sam Voorbeeld",
+            "phone": "+31600000000"
+        },
+        "pickup": {
+            "day": "2027-01-09",
+            "start": "17:00",
+            "end": "17:15"
+        },
+        "way": "online",
+        "method": "ideal",
+        "payState": "paid",
+        "note": "",
+        "lines": [
+            {
+                "name": "Linzensoep",
+                "pieces": 2,
+                "choices": [],
+                "packageName": null,
+                "grossCents": 1090
+            },
+            {
+                "name": "Limonade",
+                "pieces": 1,
+                "choices": [],
+                "packageName": null,
+                "grossCents": 242
+            }
+        ],
+        "packageDiscounts": [],
+        "coupons": [],
+        "pointsCents": 0,
+        "depositCents": 15,
+        "rates": [
+            {
+                "part": "goods",
+                "vatRate": 900,
+                "grossCents": 1090,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 1090,
+                "baseCents": 1000,
+                "vatCents": 90
+            },
+            {
+                "part": "goods",
+                "vatRate": 2100,
+                "grossCents": 242,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 242,
+                "baseCents": 200,
+                "vatCents": 42
+            },
+            {
+                "part": "deposit",
+                "vatRate": 0,
+                "grossCents": 15,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 15,
+                "baseCents": 15,
+                "vatCents": 0
+            }
+        ],
+        "total": {
+            "grossCents": 1347,
+            "packageCents": 0,
+            "couponCents": 0,
+            "pointsCents": 0,
+            "netCents": 1347,
+            "baseCents": 1215,
+            "vatCents": 132
+        },
+        "orderNumber": "1234",
+        "orderedAt": "2027-01-09T14:05:00.000Z"
+    },
+    {
+        "kind": "invoice",
+        "number": "FACTUUR-2027-00001",
+        "madeOn": "2027-01-09T14:06:00.000Z",
+        "replaces": null,
+        "belongsTo": [
+            {
+                "number": "BON-2027-00001",
+                "madeOn": "2027-01-09T14:06:00.000Z"
+            }
+        ],
+        "buyer": {
+            "company": "Voorbeeld Kantoor B.V.",
+            "street": "Voorbeeldweg 2",
+            "postcode": "1234 AB",
+            "city": "Voorbeeldstad",
+            "vat": null,
+            "reference": "Lunch"
+        },
+        "seller": {
+            "name": "Voorbeeldzaak",
+            "legalName": "Voorbeeld Eten B.V.",
+            "street": "Voorbeeldstraat 1",
+            "postcode": "1234 AB",
+            "city": "Voorbeeldstad",
+            "phone": "+31200000000",
+            "email": "zaak@example.test",
+            "kvk": "00000000",
+            "vat": "NL000000000B00"
+        },
+        "customer": {
+            "name": "Sam Voorbeeld",
+            "phone": "+31600000000"
+        },
+        "pickup": {
+            "day": "2027-01-09",
+            "start": "17:00",
+            "end": "17:15"
+        },
+        "way": "online",
+        "method": "ideal",
+        "payState": "paid",
+        "note": "",
+        "lines": [
+            {
+                "name": "Linzensoep",
+                "pieces": 2,
+                "choices": [],
+                "packageName": null,
+                "grossCents": 1090
+            },
+            {
+                "name": "Limonade",
+                "pieces": 1,
+                "choices": [],
+                "packageName": null,
+                "grossCents": 242
+            }
+        ],
+        "packageDiscounts": [],
+        "coupons": [],
+        "pointsCents": 0,
+        "depositCents": 15,
+        "rates": [
+            {
+                "part": "goods",
+                "vatRate": 900,
+                "grossCents": 1090,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 1090,
+                "baseCents": 1000,
+                "vatCents": 90
+            },
+            {
+                "part": "goods",
+                "vatRate": 2100,
+                "grossCents": 242,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 242,
+                "baseCents": 200,
+                "vatCents": 42
+            },
+            {
+                "part": "deposit",
+                "vatRate": 0,
+                "grossCents": 15,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 15,
+                "baseCents": 15,
+                "vatCents": 0
+            }
+        ],
+        "total": {
+            "grossCents": 1347,
+            "packageCents": 0,
+            "couponCents": 0,
+            "pointsCents": 0,
+            "netCents": 1347,
+            "baseCents": 1215,
+            "vatCents": 132
+        },
+        "orderNumber": "1234",
+        "orderedAt": "2027-01-09T14:05:00.000Z"
+    }
+]

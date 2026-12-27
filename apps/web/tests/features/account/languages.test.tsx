@@ -40,7 +40,7 @@ const KEY = /(?:account|signIn|problems|common)\.[a-z]|[{}]/;
 
 function show(locale: Locale, screenPart: ReactNode): string {
     const { container } = render(withMessages(locale, screenPart));
-    return container.textContent ?? '';
+    return container.textContent;
 }
 
 function expectOwnLanguage(locale: Locale, text: string): void {
@@ -105,7 +105,7 @@ describe.each(LOCALES)('the account in %s', (locale) => {
     });
 
     it('explains the own data', () => {
-        const text = show(locale, <OwnData />);
+        const text = show(locale, <OwnData customerId="cus_1" />);
         expectOwnLanguage(locale, text);
         expect(text).toContain(account.ownData.title);
     });

@@ -67,19 +67,22 @@ export async function viewOfOrder(
     ]);
     const order = await asCustomerRead(scope, orderId, dutch);
     const possible = await Promise.all(
-        Object.entries(order.possible).map(async ([action, answer]) => [
-            action,
-            answer.possible
-                ? answer
-                : {
-                      ...answer,
-                      reason: await problemInLanguage(
-                          scope,
-                          language,
-                          answer.reason,
-                      ),
-                  },
-        ]),
+        Object.entries(order.possible).map(
+            async ([action, answer]) =>
+                [
+                    action,
+                    answer.possible
+                        ? answer
+                        : {
+                              ...answer,
+                              reason: await problemInLanguage(
+                                  scope,
+                                  language,
+                                  answer.reason,
+                              ),
+                          },
+                ] as const,
+        ),
     );
     return OrderView.parse({
         ...order,

@@ -84,7 +84,7 @@ async function readRecordIds(
         dish: null,
         ...problem.values,
     };
-    if (choice === null || dish === null) {
+    if (choice === null) {
         return new Map();
     }
     const labelIdOf = await readOwnLabelIds(scope, [

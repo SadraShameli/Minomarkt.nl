@@ -1,6 +1,5 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 
-import type { ScreenFormat } from '~/features/menu-designs/format/screen-format';
 import type { MenuCategory } from '~/features/menu-designs/menu/menu-data';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
 import { sizeGroups } from '~/features/menu-designs/menu/menu-item';
@@ -19,11 +18,16 @@ export interface ExtraPage {
     readonly columns: readonly ExtraColumn[];
 }
 
+interface ColumnRoom {
+    readonly columns: number;
+    readonly rowsPerColumn: number;
+}
+
 interface ExtraPagesInput {
     readonly drinks?: ReadonlySet<Id>;
-    readonly format: ScreenFormat;
     readonly menu: MenuIndex;
     readonly placement: Placement;
+    readonly room: ColumnRoom;
 }
 
 export function unplacedCategories(
@@ -39,11 +43,10 @@ export function unplacedCategories(
 
 export function extraPages({
     drinks = NO_DRINKS,
-    format: { extraPage },
     menu,
     placement,
+    room: { columns: columnsPerPage, rowsPerColumn },
 }: ExtraPagesInput): ExtraPage[] {
-    const { columns: columnsPerPage, rowsPerColumn } = extraPage;
     const columns = packColumns(
         unplacedCategories(menu, placement).map(({ id, name }) => ({
             categoryId: id,

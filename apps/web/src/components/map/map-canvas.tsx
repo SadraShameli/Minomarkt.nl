@@ -18,9 +18,7 @@ import type { Coordinates } from './started-map';
 
 const NEAR = '600px 0px';
 
-const startedMap = onDemand(
-    async () => (await import('./started-map')).StartedMap,
-);
+const startedMap = onDemand(() => import('./started-map'));
 
 export type MapCanvasProps = {
     readonly apiKey: string;
@@ -68,7 +66,7 @@ export function MapCanvas({
     const canShow = apiKey !== '' && coordinates !== null;
     const isDue = isNear && (hasScrolled || !waitsForScroll);
     const isStarted = canShow && isAllowed && !hasFailed && (isAsked || isDue);
-    const StartedMap = useLatePart(startedMap, isStarted, fail);
+    const loaded = useLatePart(startedMap, isStarted, fail);
 
     useEffect(() => {
         if (hasFailed && isAsked) {
@@ -102,8 +100,8 @@ export function MapCanvas({
                     }}
                 />
             )}
-            {isStarted && StartedMap && (
-                <StartedMap
+            {isStarted && loaded && (
+                <loaded.StartedMap
                     apiKey={apiKey}
                     center={coordinates}
                     name={name}

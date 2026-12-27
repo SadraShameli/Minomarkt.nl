@@ -58,7 +58,7 @@ export function Panels({ className, ...props }: ComponentProps<'div'>) {
 
 export interface PanelProps extends ComponentProps<'section'> {
     readonly isTall?: boolean;
-    readonly tone?: PanelTone;
+    readonly tone?: PanelTone | undefined;
 }
 
 export function Panel({

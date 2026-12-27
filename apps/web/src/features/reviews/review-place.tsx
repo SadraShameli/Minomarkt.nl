@@ -12,7 +12,7 @@ import type { ReviewFormProps } from './review-form';
 const KEY_PARAMETER = 'key';
 const NEAR_VIEW = '600px 0px';
 
-const form = onDemand(async () => (await import('./review-form')).ReviewForm);
+const form = onDemand(() => import('./review-form'));
 
 function useOrderKey(): string | undefined {
     const [orderKey, setOrderKey] = useState<string>();
@@ -41,11 +41,11 @@ export function ReviewPlace(props: Omit<ReviewFormProps, 'orderKey'>) {
     const orderKey = useOrderKey();
     const isNear = useInView(place, { margin: NEAR_VIEW, once: true });
     const [hasFailed, setHasFailed] = useState(false);
-    const Form = useLatePart(form, isNear, () => setHasFailed(true));
+    const loaded = useLatePart(form, isNear, () => setHasFailed(true));
 
     return (
         <div className="noscript:hidden" ref={place}>
-            {Form === null ? (
+            {loaded === null ? (
                 <div
                     className="h-[660px] rounded-[28px] bg-primary-100 px-4 py-5 desktop:rounded-[36px] desktop:p-9"
                     data-bar-rival=""
@@ -54,7 +54,7 @@ export function ReviewPlace(props: Omit<ReviewFormProps, 'orderKey'>) {
                     {hasFailed && <MissingPart load={form.load} />}
                 </div>
             ) : (
-                <Form {...props} orderKey={orderKey} />
+                <loaded.ReviewForm {...props} orderKey={orderKey} />
             )}
         </div>
     );

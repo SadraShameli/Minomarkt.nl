@@ -10,14 +10,14 @@ import {
 import type { OptionObject, StaticDescription, StaticLabel } from 'payload';
 
 interface ShopItemSelectProps {
-    readonly description?: StaticDescription;
+    readonly description?: StaticDescription | undefined;
     readonly hasMany: boolean;
-    readonly label?: false | StaticLabel;
+    readonly label?: false | StaticLabel | undefined;
     readonly name: string;
     readonly options: OptionObject[] | null;
     readonly path: string;
-    readonly readOnly?: boolean;
-    readonly required?: boolean;
+    readonly readOnly?: boolean | undefined;
+    readonly required?: boolean | undefined;
 }
 
 const GONE = 'Bestaat niet meer';
@@ -47,7 +47,7 @@ function ShopItemSelectField({
     options,
     path: pathOfField,
     readOnly = false,
-    required,
+    required = false,
 }: ShopItemSelectProps) {
     const { disabled, path, setValue, showError, value } = useField<
         string | string[] | null
@@ -72,9 +72,10 @@ function ShopItemSelectField({
                     unknown.length > 0 && <Banner>{GONE_NOTE}</Banner>
                 )
             }
-            description={description}
+            {...(description && { description })}
+            {...(label && { label })}
+            {...(value && { value })}
             hasMany={hasMany}
-            label={label === false ? undefined : label}
             name={name}
             onChange={change}
             options={[
@@ -88,7 +89,6 @@ function ShopItemSelectField({
             readOnly={readOnly || disabled}
             required={required}
             showError={showError}
-            value={value ?? undefined}
         />
     );
 }

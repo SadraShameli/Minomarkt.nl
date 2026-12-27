@@ -5,11 +5,7 @@ import {
 import { sampleMenu } from '@minomarkt/web/tests/features/menu-designs/menu/sample-menu';
 import { describe, expect, it } from 'vitest';
 
-import {
-    SCREEN_FORMATS,
-    type ScreenFormat,
-} from '~/features/menu-designs/format/screen-format';
-import { extraPages, extraScreens } from '~/features/menu-designs/kit/overflow';
+import { extraPages } from '~/features/menu-designs/kit/overflow';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 
 function dishes(
@@ -22,11 +18,8 @@ function dishes(
     );
 }
 
-function format(columns: number, rowsPerColumn: number): ScreenFormat {
-    return {
-        ...SCREEN_FORMATS.a4Portrait,
-        extraPage: { columns, rowsPerColumn },
-    };
+function room(columns: number, rowsPerColumn: number) {
+    return { columns, rowsPerColumn };
 }
 
 function placement(placed: string[] = [], boxed: string[] = []) {
@@ -46,8 +39,8 @@ describe('extra pages', () => {
     it('gives none when every category has a place', () => {
         const menu = sampleMenu({ Pizza: dishes('pizza', 3) });
         expect(
-            extraScreens({
-                format: SCREEN_FORMATS.a4Portrait,
+            extraPages({
+                room: room(2, 30),
                 menu,
                 placement: placement(['Pizza']),
             }),
@@ -58,7 +51,7 @@ describe('extra pages', () => {
         const menu = sampleMenu({ Box: dishes('box', 2) });
         expect(
             extraPages({
-                format: format(1, 10),
+                room: room(1, 10),
                 menu,
                 placement: placement([], ['box-1', 'box-2']),
             }),
@@ -70,19 +63,19 @@ describe('extra pages', () => {
             Nieuw: dishes('nieuw', 2),
             Pizza: dishes('pizza', 3),
         });
-        const screens = extraScreens({
-            format: SCREEN_FORMATS.a4Portrait,
+        const pages = extraPages({
+            room: room(2, 30),
             menu,
             placement: placement(['Pizza']),
         });
-        expect(screens.map(({ key, title }) => ({ key, title }))).toEqual([
-            { key: 'meer-1', title: 'Nieuw' },
+        expect(pages.map(({ categoryIds }) => categoryIds)).toEqual([
+            ['Nieuw'],
         ]);
     });
 
     it('divides one long category over two columns', () => {
         const pages = extraPages({
-            format: format(2, 11.5),
+            room: room(2, 11.5),
             menu: sampleMenu({ Pizza: dishes('pizza', 15) }),
             placement: placement(),
         });
@@ -95,7 +88,7 @@ describe('extra pages', () => {
 
     it('keeps at least 3 dishes under a new title', () => {
         const pages = extraPages({
-            format: format(2, 10),
+            room: room(2, 10),
             menu: sampleMenu({
                 Pizza: dishes('pizza', 5),
                 Snacks: dishes('snacks', 9),
@@ -107,7 +100,7 @@ describe('extra pages', () => {
 
     it('keeps at least 2 dishes for the next column', () => {
         const pages = extraPages({
-            format: format(2, 11.5),
+            room: room(2, 11.5),
             menu: sampleMenu({ Pizza: dishes('pizza', 11) }),
             placement: placement(),
         });
@@ -117,7 +110,7 @@ describe('extra pages', () => {
     it('gives drinks little room and never divides them', () => {
         const pages = extraPages({
             drinks: new Set(['Dranken']),
-            format: format(2, 10),
+            room: room(2, 10),
             menu: sampleMenu({
                 Dranken: dishes('dranken', 20),
                 Pizza: dishes('pizza', 3),
@@ -130,7 +123,7 @@ describe('extra pages', () => {
 
     it('gives dishes with sizes more room', () => {
         const pages = extraPages({
-            format: format(1, 11.5),
+            room: room(1, 11.5),
             menu: sampleMenu({
                 Pizza: dishes('pizza', 8, {
                     options: sizes('Klein', 'Groot'),

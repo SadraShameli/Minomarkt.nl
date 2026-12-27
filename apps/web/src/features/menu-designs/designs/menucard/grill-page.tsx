@@ -1,3 +1,5 @@
+import type { Id } from '@minomarkt/shared/shapes/basics';
+
 import { HalalSeal } from '~/features/menu-designs/kit/halal-seal';
 import {
     CaptionPlace,
@@ -17,7 +19,11 @@ import {
 } from './card-page';
 import { CardSections } from './card-section';
 
-export function GrillPage({ menu, values }: CardSource) {
+interface GrillPageProps extends CardSource {
+    readonly columns: Readonly<Record<'left' | 'right', readonly Id[]>>;
+}
+
+export function GrillPage({ columns, menu, values }: GrillPageProps) {
     const leftIds = values.menucard_grill_left_categories;
     const described = values.menucard_described_categories;
     const [dish] = menu.itemsById(values.menucard_grill_photo);
@@ -43,7 +49,7 @@ export function GrillPage({ menu, values }: CardSource) {
             <CardColumn>
                 <CardSections
                     describedCategories={described}
-                    sections={sectionsOf(menu, leftIds)}
+                    sections={sectionsOf(menu, columns.left)}
                 />
                 <FillingPhoto
                     item={menu.photoBelow(
@@ -70,10 +76,7 @@ export function GrillPage({ menu, values }: CardSource) {
                 )}
                 <CardSections
                     describedCategories={described}
-                    sections={sectionsOf(
-                        menu,
-                        values.menucard_grill_right_categories,
-                    )}
+                    sections={sectionsOf(menu, columns.right)}
                 />
             </CardColumn>
         </CardPage>

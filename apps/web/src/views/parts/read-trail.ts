@@ -11,7 +11,7 @@ import {
     type Crumb,
 } from '~/features/findability';
 import { routes } from '~/lib/routes';
-import type { RecordView } from '~/server/content-view';
+import type { RecordView } from '~/server/content-parts';
 import type { ArticleSummary } from '~/server/content/articles';
 import { readPageLinks } from '~/server/content/page-links';
 import type { PageContent } from '~/views/types';

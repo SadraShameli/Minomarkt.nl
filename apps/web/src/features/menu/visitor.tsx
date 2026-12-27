@@ -38,8 +38,12 @@ export interface Visitor extends KnownVisitor {
 interface VisitorProviderProps {
     readonly children: ReactNode;
     readonly isOrderingOn: boolean;
-    readonly readOrdering?: () => Promise<boolean>;
+    readonly readOrdering?: (() => Promise<boolean>) | undefined;
 }
+
+type KnownChange = (before: KnownVisitor) => KnownVisitor;
+
+const unchanged: KnownChange = (before) => before;
 
 const GUEST: KnownVisitor = {
     allergens: [],
@@ -97,11 +101,10 @@ export function VisitorProvider({
     const savedChanges = useRef(0);
     const mayOrder = useOrderingAnswer(isOrderingOn, readOrdering);
 
-    async function reload(): Promise<void> {
+    async function readChange(): Promise<KnownChange> {
         lastReading.current += 1;
         if (!isMarkedSignedIn()) {
-            setKnown(GUEST);
-            return;
+            return () => GUEST;
         }
         const reading = lastReading.current;
         const allergensBefore = allergenChanges.current;
@@ -109,11 +112,11 @@ export function VisitorProvider({
         try {
             const lists = await readVisitorLists();
             if (reading !== lastReading.current) {
-                return;
+                return unchanged;
             }
             const hasNewAllergens = allergensBefore !== allergenChanges.current;
             const hasNewSaved = savedBefore !== savedChanges.current;
-            setKnown((before) =>
+            return (before) =>
                 lists === null
                     ? GUEST
                     : {
@@ -124,11 +127,15 @@ export function VisitorProvider({
                           savedDishIds: hasNewSaved
                               ? before.savedDishIds
                               : (lists.savedDishIds ?? before.savedDishIds),
-                      },
-            );
+                      };
         } catch (error) {
             reportError(error);
+            return unchanged;
         }
+    }
+
+    function reload(): Promise<void> {
+        return readChange().then((change) => setKnown(change));
     }
 
     const reloadNow = useEffectEvent(reload);

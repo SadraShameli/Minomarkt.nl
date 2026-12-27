@@ -1,3 +1,4 @@
+import { directionOfText } from '@minomarkt/shared/isolated';
 import Image from 'next/image';
 import { Fragment } from 'react';
 
@@ -12,7 +13,7 @@ const MOST_PHOTOS = 4;
 const PHOTO_SIZES = '64px';
 
 interface DrinksBoxProps {
-    readonly className?: string;
+    readonly className?: string | undefined;
     readonly items: readonly MenuItem[];
     readonly title: string;
 }
@@ -69,7 +70,9 @@ export function DrinksBox({ className, items, title }: DrinksBoxProps) {
                             {drinks.map(({ id, title: name }, place) => (
                                 <Fragment key={id}>
                                     <span className="whitespace-nowrap">
-                                        <bdi>{name}</bdi>
+                                        <bdi dir={directionOfText(name)}>
+                                            {name}
+                                        </bdi>
                                         {place < drinks.length - 1 && SEPARATOR}
                                     </span>{' '}
                                 </Fragment>

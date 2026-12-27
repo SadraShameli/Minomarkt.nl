@@ -2,10 +2,10 @@ import { render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { usePan, velocityOf } from '~/lib/use-pan';
+import { type Pan, usePan, velocityOf } from '~/lib/use-pan';
 
-const onEnd = vi.fn();
-const onMove = vi.fn();
+const onEnd = vi.fn<(event: PointerEvent, pan: Pan) => void>();
+const onMove = vi.fn<(event: PointerEvent, pan: Pan) => void>();
 
 function Area() {
     const area = useRef<HTMLDivElement>(null);

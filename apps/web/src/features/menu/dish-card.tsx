@@ -35,7 +35,7 @@ import { useVisitor } from './visitor';
 
 interface DishCardProps {
     readonly beat?: number;
-    readonly category?: string;
+    readonly category?: string | undefined;
     readonly className?: string;
     readonly depositMode: DepositMode;
     readonly dish: ShownDish;

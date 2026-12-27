@@ -167,8 +167,8 @@ export type AdaptConverters = (converters: JSXConverters) => JSXConverters;
 
 export interface SiteTextProps {
     readonly adapt?: AdaptConverters;
-    readonly className?: string;
-    readonly entersByPart?: boolean;
+    readonly className?: string | undefined;
+    readonly entersByPart?: boolean | undefined;
     readonly showBlock?: ShowBlock;
     readonly text: TextView | null;
 }

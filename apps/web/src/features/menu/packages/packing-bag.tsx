@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { OrderBagBack } from '~/components/drawings/order-bag-back';
 import { OrderBagFront } from '~/components/drawings/order-bag-front';
+import type { MotionStyle } from '~/components/motion/timing';
 import { cn } from '~/lib/utils';
 
 const PLACES = ['start-[26%]', 'start-[12%]', 'start-[40.5%]'] as const;
@@ -25,13 +26,15 @@ export function PackingBag({
             {PLACES.slice(0, pictures.length).map((place, index) => (
                 <span
                     className={cn(
-                        'absolute top-[21.4%] size-[47.6%] fill-mode-backwards animate-in duration-800 ease-soft slide-in-from-top-[200%] [&_svg]:size-full',
+                        'absolute top-[21.4%] size-[47.6%] fill-mode-backwards animate-in delay-(--dish-wait) duration-800 ease-soft slide-in-from-top-[200%] [&_svg]:size-full',
                         place,
                     )}
                     key={place}
-                    style={{
-                        animationDelay: `${WINDOW_OPENS_MS + index * EACH_DISH_MS}ms`,
-                    }}
+                    style={
+                        {
+                            '--dish-wait': `${WINDOW_OPENS_MS + index * EACH_DISH_MS}ms`,
+                        } as MotionStyle
+                    }
                 >
                     {pictures[index]}
                 </span>

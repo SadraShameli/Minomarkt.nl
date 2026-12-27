@@ -19,11 +19,12 @@ const CHANGES = [{ action: 'delete', filters: { id: ['dish_a'] } }];
 
 describe('a changed dish', () => {
     it.each([
-        ['dishes', dishes],
-        ...Object.values(SITE_LISTS).map(
-            (name, place) => [name, sites[place]] as const,
-        ),
-    ])('is written to the list "%s"', async (name, definition) => {
+        { definition: dishes, name: 'dishes' },
+        ...Object.values(SITE_LISTS).map((name, place) => ({
+            definition: sites[place],
+            name,
+        })),
+    ])('is written to the list "$name"', async ({ definition, name }) => {
         followDishes.mockResolvedValue(CHANGES);
         expect(definition).toMatchObject({ events: [EVENT.name], name });
         await expect(

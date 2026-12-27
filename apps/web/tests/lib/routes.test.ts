@@ -9,7 +9,7 @@ import { apiRoutes, folders, routes } from '~/lib/routes';
 const APP = path.join(import.meta.dirname, '../../src/app');
 const PART = 'invented';
 
-const FOR_EVERY_ADDRESS = ['[...path]', '[...missing]', '[...slug]'];
+const FOR_EVERY_ADDRESS = new Set(['[...path]', '[...missing]', '[...slug]']);
 const WITHOUT_OWN_FILE = new Set([
     '/winkelmandje',
     '/api/media/file',
@@ -44,7 +44,7 @@ const files = globSync('**/{page,route}.{ts,tsx}', { cwd: APP })
             .split(path.sep)
             .filter((part) => part !== '.' && !/^\(.*\)$/.test(part)),
     )
-    .filter((parts) => !FOR_EVERY_ADDRESS.includes(parts.at(-1) ?? ''))
+    .filter((parts) => !FOR_EVERY_ADDRESS.has(parts.at(-1) ?? ''))
     .map((parts) => `/${parts.join('/')}`);
 
 function withoutEnd(address: string): string {

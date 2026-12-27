@@ -35,8 +35,9 @@ Only signed-in staff make files. A visitor sees "Inloggen om te downloaden" and 
 
 ### 4. The owner's settings
 
-1. **Given** a design in the content admin, **When** the owner chooses its kind, **Then** only the settings of that kind show, in Dutch, with today's start texts.
-2. **Given** a category that has no place in a design, **When** the design is shown, **Then** its dishes come on an extra screen or page by themselves. The table menu is the exception: it is a choice of dishes and says so.
+1. **Given** a design in the content admin, **When** the owner chooses its kind, **Then** only the settings of that kind show, with Dutch labels, and with the start texts in the language of the form.
+2. **Given** a category that has no place in a design, **When** the design is shown, **Then** a design for the TV gets an extra screen by itself, and a design on paper puts it in its emptiest column. The table menu is the exception: it is a choice of dishes and says so.
+   Paper has a fixed number of sides, in every language: tri-fold 2, table menu 2, grill menu 2, menu card 4.
 3. **Given** a title is empty, **When** the design is shown, **Then** the names of its categories are the title.
 4. **Given** a dish that was chosen for a box is removed, **When** the design is shown, **Then** the box shows the others.
 
@@ -47,11 +48,31 @@ Only signed-in staff make files. A visitor sees "Inloggen om te downloaden" and 
 3. **Given** "Hier niet tonen" at a category, **When** the menu page is shown, **Then** it is not on it in either way.
 4. **Given** "Menusecties in submenu" on a menu item, **When** the header panel opens, **Then** it has the same categories as the page, with the right place on it.
 
+## Languages
+
+The page, the designs and their files are in the language of the address (27 December 2026). `/fa/menu-tv/` shows everything in Persian, from right to left.
+
+| What                                          | Where it comes from                                                                                                                                                                                                                                               |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Texts of the page                             | `messages/<locale>/menu-board.ts`                                                                                                                                                                                                                                 |
+| Fixed texts of the designs                    | `messages/<locale>/menu-sheets.ts`                                                                                                                                                                                                                                |
+| Dishes, categories, choices, titles of groups | The menu in that language. Sizes, style, sauce, glaze and side are recognised by `isSize` and `dutchTitle`, never by the title that is shown                                                                                                                      |
+| Texts that the owner types for a design       | Payload, per language. An empty field shows the start text of `messages/<locale>/menu-starts.ts` in that language, never the Dutch text of the owner, so `menu-designs` is read without a fallback. A field without a start text, such as the rating, stays empty |
+| Days                                          | The short names of `format.ts`. Persian has the whole names, because its short ones are one letter                                                                                                                                                                |
+| Names of the groups of opening hours          | Dutch: as staff typed them. Another language: "Pickup" and "Shop and parcel point", because Medusa does not translate them                                                                                                                                         |
+| Name of a design                              | Payload, per language, or the usual name of its kind. Its address, such as `creme`, comes from the Dutch name in every language |
+| Title of the page                             | Payload, or `menuBoard.title` in a language without one |
+| Seal, logo                                    | The same in every language                                                                                                                                                                                                                                        |
+
+- **From right to left** `Surface` has `lang` and `dir`. Columns, photos, badges, dotted lines and the order of the panels of the tri-fold mirror. The seal does not.
+- **A file** has the language in its address and its name: `/menu-scherm/fa/creme`, `menu-creme-pizzas-fa.png`. A Dutch screen is `/menu-scherm/nl/creme`; the name of a Dutch file has no language. Files are made anew each time and kept nowhere.
+- **Longer words**: a title of a cover or a card shrinks until its longest word fits, and the names of sizes shrink to their column. Everything else goes to a next line, shrinks with its column or gets an extra screen on the TV, never an extra side on paper.
+
 ## Edge cases
 
 | Case                                       | What happens                                                                                             |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| Text that is too long for its place        | Letters of that screen get smaller, to 40% at the least; columns that belong together get the same size  |
+| Text that is too long for its place        | Letters of that screen get smaller, to 40% at the least; columns that belong together get the same size. On paper letters stop at 7 points first, and go below that only when the side is still too full |
 | More dishes than fit in the Classic design | A next screen; a category goes on with "vervolg" above it, and never leaves one dish alone               |
 | No photo for a dish that has a photo place | The place closes and the rest gets the room                                                              |
 | A dish that is a preorder                  | Not on the menu designs, as today                                                                        |

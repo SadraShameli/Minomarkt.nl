@@ -18,7 +18,7 @@ const ROUTE_ADDRESS = 'https://google.com/maps/dir/';
 const USUAL_ZOOM = 17;
 
 type Props = {
-    readonly className?: string;
+    readonly className?: string | undefined;
     readonly waitsForScroll?: boolean;
     readonly zoom?: number;
 };

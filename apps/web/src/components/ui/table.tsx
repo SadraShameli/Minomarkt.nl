@@ -6,7 +6,9 @@ function Table({
     className,
     variant = 'default',
     ...props
-}: React.ComponentProps<'table'> & { variant?: 'default' | 'white' }) {
+}: React.ComponentProps<'table'> & {
+    variant?: 'default' | 'white' | undefined;
+}) {
     return (
         <div
             data-slot="table-container"

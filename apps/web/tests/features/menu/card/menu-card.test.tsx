@@ -200,6 +200,18 @@ describe('searching on the card', () => {
         expect(screen.getByDisplayValue('kip')).toBeDefined();
     });
 
+    it('asks for a word once', async () => {
+        searchCard.mockResolvedValue(['cola']);
+        show();
+        typeWord('cola');
+        await screen.findByText('1 gerecht');
+        fireEvent.click(screen.getByRole('button', { name: 'Wis zoekwoord' }));
+        await screen.findByRole('link', { name: 'lahmacun' });
+        typeWord('cola');
+        await screen.findByText('1 gerecht');
+        expect(searchCard).toHaveBeenCalledExactlyOnceWith('cola');
+    });
+
     it('keeps the whole card when the search fails', async () => {
         searchCard.mockResolvedValue(null);
         show();

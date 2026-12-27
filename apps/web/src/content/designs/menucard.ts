@@ -7,27 +7,36 @@ import {
 } from '~/features/menu-designs';
 
 const cover = {
-    menucard_cover_title: text('Voorkant · Titel', 'Vers van de grill.'),
+    menucard_cover_title: text(
+        'Voorkant · Titel',
+        ({ coverTitle }) => coverTitle,
+    ),
     menucard_cover_intro: text(
         'Voorkant · Intro',
-        'Pizza, döner, kapsalon en schotels. Elke dag vers bereid met 100% halal vlees en kip.',
+        ({ coverIntro }) => coverIntro,
     ),
     menucard_cover_photo: products('Voorkant · Foto met prijsbadge (product)'),
     menucard_cover_services: text(
         'Voorkant · Bovenregel onderbalk',
-        'Afhalen · Bezorgen · Catering',
+        ({ services }) => services,
     ),
 } as const;
 
 const pizzaPage = {
-    menucard_pizza_title: text('Pizzapagina · Titel', 'Pizza’s'),
+    menucard_pizza_title: text(
+        'Pizzapagina · Titel',
+        ({ pizzas }) => pizzas,
+    ),
     menucard_pizza_categories: categories(
         'Pizzapagina · Categorieën (lopen door over twee kolommen)',
     ),
 } as const;
 
 const grillPage = {
-    menucard_grill_title: text('Grillpagina · Titel', 'Grill en kapsalon'),
+    menucard_grill_title: text(
+        'Grillpagina · Titel',
+        ({ grillAndKapsalon }) => grillAndKapsalon,
+    ),
     menucard_grill_left_categories: categories(
         'Grillpagina · Linkerkolom categorieën',
     ),
@@ -37,10 +46,13 @@ const grillPage = {
     menucard_grill_photo: products(
         'Grillpagina · Foto met prijsbadge (product)',
     ),
-    menucard_halal_title: text('Grillpagina · Halal kop', '100% halal vlees'),
+    menucard_halal_title: text(
+        'Grillpagina · Halal kop',
+        ({ halalMeat }) => halalMeat,
+    ),
     menucard_halal_note: text(
         'Grillpagina · Halal regel',
-        'Dagelijks vers bereid',
+        ({ preparedDaily }) => preparedDaily,
     ),
 } as const;
 
@@ -54,33 +66,39 @@ const back = {
     ),
     menucard_promise_title: text(
         'Achterkant · Halal belofte kop',
-        '100% halal gecertificeerd vlees',
+        ({ halalPromise }) => halalPromise,
     ),
     menucard_promise_note: text(
         'Achterkant · Halal belofte regel',
-        'Dagelijks vers bereid, sinds 2019',
+        ({ preparedSince }) => preparedSince,
     ),
-    menucard_order_title: text('Achterkant · Bestellen titel', 'Zo bestel je'),
+    menucard_order_title: text(
+        'Achterkant · Bestellen titel',
+        ({ howToOrder }) => howToOrder,
+    ),
     menucard_pickup_note: text(
         'Achterkant · Afhalen toelichting',
-        'Bestel online en kies je afhaalmoment',
+        ({ pickupNote }) => pickupNote,
     ),
     menucard_delivery_note: text(
         'Achterkant · Bezorgen toelichting',
-        'Zoek op Mino Grill & Toast',
+        ({ deliveryNote }) => deliveryNote,
     ),
     menucard_address_note: text(
         'Achterkant · Adres toelichting',
-        'ruim gratis parkeren',
+        ({ addressNote }) => addressNote,
     ),
-    menucard_catering_title: text('Achterkant · Catering titel', 'Catering'),
+    menucard_catering_title: text(
+        'Achterkant · Catering titel',
+        ({ catering }) => catering,
+    ),
     menucard_catering_text: text(
         'Achterkant · Catering tekst',
-        'Voor kleine en grote groepen, dagelijks 12:00 tot 21:00. Vanaf 5 personen vooraf bestellen aanbevolen.',
+        ({ cateringText }) => cateringText,
     ),
     menucard_extra_note: text(
         'Achterkant · Slotregel met vinkje (leeg = verbergen)',
-        'DHL- en Mondial Relay-punt',
+        ({ parcelPoint }) => parcelPoint,
     ),
 } as const;
 

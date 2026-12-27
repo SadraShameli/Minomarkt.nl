@@ -254,10 +254,16 @@ describe('other descriptions', () => {
             searchDescription: '',
         };
         const dishes = [{ id: 'a', name: 'Kapsalon' }];
-        expect(packageDescription(box, dishes)).toBe('Familiebox: 2× Kapsalon');
-        expect(packageDescription(box, [])).toBe('Familiebox');
+        expect(packageDescription(box, dishes, Locale.Dutch)).toBe(
+            'Familiebox: 2× Kapsalon',
+        );
+        expect(packageDescription(box, [], Locale.Dutch)).toBe('Familiebox');
         expect(
-            packageDescription({ ...box, description: 'Voor vier.' }, dishes),
+            packageDescription(
+                { ...box, description: 'Voor vier.' },
+                dishes,
+                Locale.Dutch,
+            ),
         ).toBe('Voor vier.');
     });
 

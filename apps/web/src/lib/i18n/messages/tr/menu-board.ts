@@ -105,6 +105,7 @@ export const menuBoard: Translated<typeof source> = {
         light: 'Açık',
         title: 'Arka plan',
     },
+    title: 'TV ve baskı menüsü',
     view: 'Gör: {screen}',
     withoutScripts:
         'Bu sayfanın menüler için JavaScript’e ihtiyacı var. JavaScript’i aç ve tekrar dene.',

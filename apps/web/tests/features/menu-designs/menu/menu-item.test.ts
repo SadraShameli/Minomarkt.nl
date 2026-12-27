@@ -145,6 +145,19 @@ describe('a dish on a design', () => {
         expect(textFor('Pizza tonijn')).toBe('Tonijn, Ui');
     });
 
+    it('knows a repeated name in every language', () => {
+        const dish = sampleDish('schotel', {
+            googleName: 'Kipdönerschotel',
+            name: 'Тарілка з донером із курки',
+            terms: [
+                { ...ingredient('Донер із курки'), address: 'kipdoner' },
+            ],
+        });
+        expect(
+            toMenuItem(dish, DepositMode.Off, DUTCH_MENU).description,
+        ).toBe('');
+    });
+
     it('keeps a number with the word behind it', () => {
         const dish = sampleDish('nuggets', { name: 'Kipnuggets 6 stuks' });
         expect(toMenuItem(dish, DepositMode.Off, DUTCH_MENU).title).toBe(

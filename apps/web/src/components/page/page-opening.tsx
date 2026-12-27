@@ -85,7 +85,7 @@ export interface PageOpeningProps {
     readonly actions?: readonly PageAction[];
     readonly after?: (firstBeat: number) => ReactNode;
     readonly bottom?: ReactNode;
-    readonly className?: string;
+    readonly className?: string | undefined;
     readonly introduction?: readonly ReactNode[];
     readonly layout: OpeningLayout;
     readonly photo?: ReactNode;
@@ -94,7 +94,7 @@ export interface PageOpeningProps {
     readonly text?: string;
     readonly title: string;
     readonly tone?: PanelTone;
-    readonly trail?: readonly TrailLink[];
+    readonly trail?: readonly TrailLink[] | undefined;
 }
 
 function openingBeats({

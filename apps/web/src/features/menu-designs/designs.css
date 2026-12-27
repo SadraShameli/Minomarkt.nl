@@ -56,13 +56,10 @@
         --kit-vegetarian: var(--color-primary-100);
     }
 
-    [data-screen-format] {
-        --kit-heading-min: 13px;
-        --kit-letter-min: 9.35px;
-        --kit-name-min: 10.2px;
-    }
-
     [data-screen-format] * {
+        --kit-heading-min: calc(13px * var(--kit-letter-fit, 1));
+        --kit-letter-min: calc(9.35px * var(--kit-letter-fit, 1));
+        --kit-name-min: calc(10.2px * var(--kit-letter-fit, 1));
         --kit-unit: calc(1px * var(--kit-scale, 1));
         --kit-fit-unit: calc(var(--kit-unit) * var(--kit-fit, 1));
         --kit-name-letters: max(
@@ -87,7 +84,7 @@
         );
     }
 
-    [data-screen-format='tv'] {
+    [data-screen-format='tv'] * {
         --kit-heading-min: 0px;
         --kit-letter-min: 0px;
         --kit-name-min: 0px;

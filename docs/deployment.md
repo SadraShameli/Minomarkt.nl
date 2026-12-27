@@ -67,6 +67,7 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 | Redis                                                                                | Medusa keeps its events, locks and workflows in it                                               |
 | Four programs (`web`, `medusa`, `worker`, `render`) from three images instead of one | Medusa runs apart from its worker, the site is Next.js with Payload, and `render` needs Chromium |
 | `migrate` runs Medusa's and Payload's own commands, with the packages in the image   | Both make their own tables, there is no `migrate.js` of Drizzle                                  |
+| `migrate` has internet, through `edge`                                               | Medusa makes a new or changed search list at Algolia while it migrates                           |
 | The compiled site keeps copies of photos on the disk `photo_cache`                   | A photo is made in 14 sizes and kinds. Without a disk every visitor waits for that again         |
 | `migrate`, `medusa` and `worker` are not compiled                                    | Medusa cannot be, see below, and Payload reads its migrations from a folder                      |
 | `medusa` and `worker` get 120 seconds to stop                                        | A lock on an order or cart lasts 120 seconds, so work that has started can finish                |
@@ -76,7 +77,7 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 
 ## The compiled site
 
-As in sadra.nl, `bun run build` lets Next.js make its standalone server, and `apps/web/scripts/compile-site.ts` turns that into one program with Bun's experimental AOT compiler: `apps/web/.next/site`. It only runs on the system and processor it was built on. Its own files stand inside it and cannot change.
+As in sadra.nl, `bun run build` lets Next.js make its standalone server, and `apps/web/scripts/compile-site.ts` turns that into one program, with the code in `scripts/program/` that all projects of the owner share letter for letter, with Bun's experimental AOT compiler: `apps/web/.next/site`. It only runs on the system and processor it was built on. Its own files stand inside it and cannot change.
 
 | What                                     | Where it is now                                                                                                                                                                                                                   |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -88,7 +89,7 @@ As in sadra.nl, `bun run build` lets Next.js make its standalone server, and `ap
 | `content:upgrade` and `content:photos`   | Not in the program. They run from the image of Medusa, which has the source and all packages: see "By hand"                                                                                                                       |
 | Fonts, texts, admin screens              | Inside the program                                                                                                                                                                                                                |
 
-The program starts with three files, in this order: the start code of Sentry, `scripts/prepare-runtime.ts` and Next.js's own `server.js`. The middle one is `prepareRuntime.ts` of sadra.nl, without the options for a command line, because this site is only set through its environment. It gives Next.js a clock it may replace, and tells zod to write no code while it runs: a compiled program can only interpret such code, which is slower than zod's normal way.
+The program starts with three files, in this order: the start code of Sentry, `scripts/program/prepare-runtime.ts` and Next.js's own `server.js`. The middle one gives Next.js a clock it may replace, and tells zod to write no code while it runs: a compiled program can only interpret such code, which is slower than zod's normal way.
 
 **What goes in.** The packages in the list that Next.js makes, not a second library for photos that this site does not use (`@next/safe-image-optimization`), and of `.next` only what the server reads: no source maps, no lists, and no code that is already compiled. One thing is missing in that list. `@sentry/nextjs` has other files for Bun than for Node, and Next.js lists those for Node. So `compile-site.ts` adds all packages of `@sentry`. `pg`, `pino`, `redis`, `dataloader` and `sharp` are in the list, also where Payload asks for them. A new package that has a `bun` entry in the `exports` of its `package.json` and is not built into the pages needs the same line.
 
@@ -108,6 +109,18 @@ The second line must say `200 image/avif` or `200 image/webp`, with fewer bytes 
 
 - Too small: in the second round the log has lines `FileSystemCache: get ... FETCH false` for something that was kept in the first round. With enough room there are none.
 - Too large: `docker stats --no-stream` shows `web` above 1 GB after that round. Photos that are made and files that staff upload need the rest.
+
+**What travels packed.** Traefik packs the answers of the site, in Brotli and for old browsers in gzip. `minomarkt-plain` asks Next.js for a plain answer, so nothing is packed twice; without Traefik in front Next.js still packs in gzip itself. `minomarkt-pack` stands first, or Traefik would not see what the browser accepts. It names the kinds of files that are packed, so photos, fonts, PDFs, films and event streams stay as they are, and so does a kind that nobody thought of. It packs from the first byte: a small first part of a page would otherwise wait for more. The dashboard is not in it: Medusa packs its files itself. Traefik has no limit on visitors here, so files below `/_next/static/` are never counted.
+
+"Domains" in Dokploy is empty, so Dokploy writes no rules of its own and these labels are all there is. They are meant for Traefik 3.8.3. Before the first deploy, look on the server with `docker exec dokploy-traefik traefik version`: a version that does not know a label ignores the whole container. The proof, after a deploy:
+
+```bash
+curl --silent --output /dev/null --header 'Accept-Encoding: br, gzip' --write-out '%{http_code} %header{content-encoding} %{size_download}\n' https://<SITE_HOST>/
+```
+
+It must say `200 br`. Next.js itself only knows gzip, so `gzip` means that Traefik does not pack, and nothing at all that only `minomarkt-plain` works.
+
+A page in parts still arrives in parts: another project of the owner sent three parts 0.7 seconds apart through Traefik 3.8.3, and they came 0.7 seconds apart. Here it shows in a browser: signed in, `/account/bestellingen/` draws its waiting look before the orders are there.
 
 **Which code may run.** The checkout has a policy with a mark that is new at every visit (`lib/checkout-policy.ts`). Every other page of the shop has one fixed policy (`lib/site-policy.ts`), which the proxy adds, so the pages themselves can be kept. It has to allow code inside the page: Next.js writes the data of a page as such code, and that differs per page. A new mark per visit would mean that no page can be kept, and shiftpilot measured the third way, `experimental.sri` of Next.js 16.5.3: 67 of the 68 pieces of code in a page were blocked and the page did not work (its ADR 0041). The fixed policy still stops code of an unknown host, code in an attribute, plug-ins and another base address. `'unsafe-eval'` and the hosts of the map are what Google writes down for Maps and for own variables in Tag Manager. Pictures and requests are free, as on the checkout, because Google asks for an own address in every country. The admin of Payload and the page preview have no policy, because Payload loads an editor from another host. A new service that loads a script or a frame needs its host in this file. The checkout has a root layout of its own, so opening it is always a whole new page with its own policy; Mollie would be blocked otherwise.
 

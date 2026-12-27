@@ -10,7 +10,7 @@ import { readSettings } from '~/server/shop';
 import { earlyScript } from './early';
 import { PRIVATE_PARAMETERS, PRIVATE_PATHS } from './private-address';
 
-export async function EarlyScript({ nonce }: { nonce?: string }) {
+export async function EarlyScript({ nonce }: { nonce?: string | undefined }) {
     const [settings, locale] = await Promise.all([readSettings(), getLocale()]);
 
     return (

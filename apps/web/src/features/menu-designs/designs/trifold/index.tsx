@@ -5,16 +5,13 @@ import {
     DesignPurpose,
 } from '~/features/menu-designs/designs/design';
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
-import { extraScreens } from '~/features/menu-designs/kit/overflow/index';
 
 import { insideLayout } from './inside-layout';
 import { TrifoldInside } from './trifold-inside';
 import { TrifoldOutside } from './trifold-outside';
 
-const FORMAT = SCREEN_FORMATS.a4Landscape;
-
 export const trifold = defineDesign<typeof trifoldSettings>({
-    format: FORMAT,
+    format: SCREEN_FORMATS.a4Landscape,
     key: DesignKey.Trifold,
     purpose: DesignPurpose.Fold,
     screens: ({ menu, t, values }) => {
@@ -31,7 +28,6 @@ export const trifold = defineDesign<typeof trifoldSettings>({
                 key: 'binnenkant',
                 title: t('sides.inside'),
             },
-            ...extraScreens({ format: FORMAT, menu, placement: layout }),
         ];
     },
     size: 'a4Folded',

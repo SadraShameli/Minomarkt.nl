@@ -29,11 +29,8 @@ import { useInBrowser } from '~/lib/use-in-browser';
 import { CONSENT_OPENER_MARK } from './texts';
 
 const notice = onDemand(async () => {
-    const [{ ConsentNotice }] = await Promise.all([
-        import('./cards'),
-        prepareChoice(),
-    ]);
-    return ConsentNotice;
+    const [cards] = await Promise.all([import('./cards'), prepareChoice()]);
+    return cards;
 });
 
 const FIRST_LINK = 'header a[href]';
@@ -44,7 +41,7 @@ type Props = {
     readonly deliveryUrl: string;
     readonly mayMeasure: boolean;
     readonly measurementId: string;
-    readonly nonce?: string;
+    readonly nonce?: string | undefined;
     readonly policyAddress: string;
 };
 
@@ -91,7 +88,7 @@ export function ConsentRoot({
     const isManaged = openedWith !== null && isSameChoice(openedWith, choice);
     const isAsking = choice === null && !isAnswered;
     const isShown = isInBrowser && (isManaged || isAsking);
-    const ConsentNotice = useLatePart(notice, isShown && !hasFailed, () => {
+    const cards = useLatePart(notice, isShown && !hasFailed, () => {
         setHasFailed(true);
         showMissingPart();
     });
@@ -171,9 +168,9 @@ export function ConsentRoot({
                 {status}
             </p>
             <AnimatePresence onExitComplete={giveFocusBack}>
-                {isShown && ConsentNotice && (
+                {isShown && cards && (
                     <PlaceBoundary key="notice">
-                        <ConsentNotice
+                        <cards.ConsentNotice
                             isCookieDrawn={
                                 withoutSlash(path) ===
                                 withoutSlash(policyAddress)

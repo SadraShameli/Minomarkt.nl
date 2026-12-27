@@ -101,6 +101,7 @@ export function Enter({
     beat,
     effect,
     isRevealed,
+    onFocus,
     ref,
     render,
     ...props
@@ -173,7 +174,8 @@ export function Enter({
         follow([...styleMovementsOf(element), ...inside], wait, false);
     });
 
-    const showAtOnce = (): void => {
+    const showAtOnce: EnterProps['onFocus'] = (event) => {
+        onFocus?.(event);
         const element = part.current;
         if (element?.dataset.entered === Entered.Waiting) {
             element.dataset.entered = Entered.Shown;
@@ -211,13 +213,13 @@ export function Enter({
             ...mergeProps<'div'>(
                 {
                     className: `waiting:opacity-0 ${classes}`,
-                    onFocus: showAtOnce,
                     style,
                 },
                 props,
             ),
             'data-enter': effect ?? '',
             'data-entered': beat === undefined ? undefined : Entered.Opening,
+            onFocus: showAtOnce,
         },
         ref: ref ? [part, ref] : part,
         render,

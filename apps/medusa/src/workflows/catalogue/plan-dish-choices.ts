@@ -93,7 +93,10 @@ function isSameRow(
     other: DishChoiceRow | undefined,
 ): boolean {
     const own = ({ choice_id, ...values }: DishChoiceRow) =>
-        JSON.stringify(Object.entries(values).toSorted());
+        Object.entries(values)
+            .map((entry) => JSON.stringify(entry))
+            .toSorted()
+            .join(',');
     return (
         own({ ...AS_IN_GROUP, choice_id: '', ...one }) ===
         own({ ...AS_IN_GROUP, choice_id: '', ...other })

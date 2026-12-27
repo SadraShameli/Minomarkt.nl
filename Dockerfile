@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.24
-ARG BUN_IMAGE=oven/bun:1.5.0-slim
+ARG BUN_IMAGE=oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d
 
 FROM ${BUN_IMAGE} AS manifests
 WORKDIR /app
@@ -54,7 +54,7 @@ COPY --link --from=packages /app ./
 COPY --link --from=build /app/tsconfig.json ./
 COPY --link --from=build --exclude=**/node_modules /app/packages ./packages
 COPY --link --from=build /app/apps/medusa/.medusa/server ./apps/medusa/.medusa/server
-COPY --link --from=build /app/apps/web/.env ./apps/medusa/.medusa/server/.env
+COPY --link --from=build /app/apps/web/.env /app/apps/medusa/bunfig.toml ./apps/medusa/.medusa/server/
 COPY --link --from=build --exclude=**/node_modules --exclude=**/.next /app/apps/web ./apps/web
 RUN install --directory --owner=bun --group=bun /media
 USER bun

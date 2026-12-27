@@ -18,7 +18,7 @@ const SETTINGS: PressSettings = {
     typedField: TYPED_FIELD,
 };
 
-export function EarlyPresses({ nonce }: { nonce?: string }) {
+export function EarlyPresses({ nonce }: { nonce?: string | undefined }) {
     return (
         <script
             dangerouslySetInnerHTML={{

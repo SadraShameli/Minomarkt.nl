@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.24
-ARG BUN_IMAGE=oven/bun:1.5.0-slim
+ARG BUN_IMAGE=oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d
 
 FROM ${BUN_IMAGE} AS packages
 WORKDIR /app
@@ -17,6 +17,7 @@ RUN apt-get update \
 WORKDIR /app
 ENV CHROMIUM_PATH=/usr/bin/chromium \
     NODE_ENV=production \
+    RENDER_HOST=0.0.0.0 \
     RENDER_PORT=4000
 COPY --link --from=packages /app ./
 COPY tsconfig.json ./

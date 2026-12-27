@@ -23,7 +23,7 @@ export function Cover({ menu, t, values }: CardSource) {
             </header>
             <div className="flex flex-col gap-[20px] px-[56px] pt-[56px]">
                 <h1
-                    className="text-[length:calc(104px*var(--kit-title-fit,1))] leading-[0.92] font-bold tracking-[-0.03em] text-balance text-kit-ink rtl:leading-[1.15]"
+                    className="text-[length:calc(104px*var(--kit-title-fit,1))] leading-[0.92] font-bold tracking-[-0.03em] text-balance text-kit-ink"
                     data-fit-title
                 >
                     {values.menucard_cover_title}

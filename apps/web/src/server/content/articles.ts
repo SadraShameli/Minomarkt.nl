@@ -14,16 +14,12 @@ import {
     plainText,
     recordFrom,
     type RecordView,
-    textFrom,
-    type TextView,
-} from '~/server/content-view';
+} from '~/server/content-parts';
 
 import {
     BY_HAND,
-    fieldsOfBlock,
     findAll,
     Key,
-    liveRecord,
     PUBLISHED,
     readKept,
     readRows,
@@ -40,7 +36,7 @@ const WrittenArticle = z.looseObject({
     text: z.unknown().optional(),
 });
 
-const ListedArticle = z.object({
+export const ListedArticle = z.object({
     address: z.string(),
     date: z.string(),
     id: Key,
@@ -51,18 +47,6 @@ const ListedArticle = z.object({
     topic: z.unknown().optional(),
     updatedAt: z.string(),
     wordCount: z.int(),
-});
-
-const ArticleTexts = z.object({
-    meta: SearchTexts,
-    text: z.unknown().optional(),
-});
-
-const ArticleDraft = ListedArticle.omit({ wordCount: true }).extend({
-    address: Words,
-    summary: Words,
-    text: z.unknown().optional(),
-    title: Words,
 });
 
 const TopicRow = z.object({
@@ -85,12 +69,6 @@ export interface ArticleSummary {
     readonly topic: RecordView | null;
     readonly updatedAt: string;
     readonly wordCount: number;
-}
-
-export interface ArticleView extends ArticleSummary {
-    readonly searchDescription: string;
-    readonly searchTitle: string;
-    readonly text: TextView | null;
 }
 
 export interface TopicView {
@@ -116,7 +94,7 @@ function startOf(words: readonly string[]): string {
     return words.length > WORDS_OF_SUMMARY ? `${start}…` : start;
 }
 
-function countWords(summary: string, text: unknown) {
+export function countWords(summary: string, text: unknown) {
     const words = wordsIn(text);
     return { summary: summary || startOf(words), wordCount: words.length };
 }
@@ -157,56 +135,6 @@ export const readArticles = cache(async (): Promise<ArticleSummary[]> => {
             };
         });
 });
-
-export const readArticle = cache(
-    async (address: string): Promise<ArticleView | null> => {
-        const summary = (await readArticles()).find(
-            (article) =>
-                article.address === address || article.paths?.nl === address,
-        );
-        if (summary === undefined) {
-            return null;
-        }
-        const { id } = summary;
-        const [article] = await readKept(
-            `article ${id}`,
-            [],
-            (payload, chosen) =>
-                findAll(payload, chosen, {
-                    collection: 'articles',
-                    where: liveRecord(id),
-                }),
-        );
-        if (article === undefined) {
-            return null;
-        }
-        const {
-            meta: { searchDescription, searchTitle },
-            text,
-        } = ArticleTexts.parse(article);
-        return {
-            ...summary,
-            searchDescription,
-            searchTitle,
-            text: await textFrom(text, fieldsOfBlock),
-        };
-    },
-);
-
-export async function articleOfDraft(found: unknown): Promise<ArticleView> {
-    const { address, meta, photo, summary, text, topic, ...article } =
-        ArticleDraft.parse(found);
-    return {
-        ...article,
-        ...meta,
-        ...countWords(summary, text),
-        address: address && addressOf(LinkKind.Article, address),
-        photo: photoOf(photo),
-        text: await textFrom(text, fieldsOfBlock),
-        titleLanguages: [],
-        topic: recordFrom('topics', topic),
-    };
-}
 
 export const readTopics = cache(async (): Promise<TopicView[]> => {
     const [rows, factsOf] = await Promise.all([

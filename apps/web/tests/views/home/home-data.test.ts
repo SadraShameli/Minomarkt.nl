@@ -3,12 +3,7 @@ import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DrawingName } from '~/components/drawings';
-import {
-    addressSentence,
-    drawingOfQuote,
-    readHomeData,
-    stepsOf,
-} from '~/views/home/home-data';
+import { addressSentence, readHomeData, stepsOf } from '~/views/home/home-data';
 
 import { blockOf } from '../page';
 
@@ -100,6 +95,25 @@ describe('the parts of the home page', () => {
         expect(readArticles).not.toHaveBeenCalled();
     });
 
+    it('give a quote the drawing of its place, in every language', async () => {
+        readQuotes.mockResolvedValue(
+            ['Lekker', 'Sehr gut', 'لذيذ', 'Smaczne'].map((text, place) => ({
+                id: String(place),
+                name: `Gast ${place}`,
+                photo: null,
+                role: '',
+                text,
+            })),
+        );
+        const { reviews } = await readHomeData(homeWithout(), 'Home');
+        expect(reviews?.quotes.map(({ drawing }) => drawing)).toEqual([
+            DrawingName.Burger,
+            DrawingName.Wrap,
+            DrawingName.Butcher,
+            DrawingName.Wrap,
+        ]);
+    });
+
     it('take the name of the page without a title', async () => {
         const block = blockOf('home', { ...HOME, title: '' });
         expect((await readHomeData(block, 'Home')).title).toBe('Home');
@@ -107,14 +121,6 @@ describe('the parts of the home page', () => {
 });
 
 describe('the words of the home page', () => {
-    it.each([
-        ['Beste BURGER van de stad', DrawingName.Burger],
-        ['Mals vlees', DrawingName.Butcher],
-        ['Lekker gegeten', DrawingName.Wrap],
-    ])('give the quote "%s" a drawing', (text, drawing) => {
-        expect(drawingOfQuote(text)).toBe(drawing);
-    });
-
     it('make a sentence of the address', () => {
         const address = {
             city: 'Voorbeeldstad',

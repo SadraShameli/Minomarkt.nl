@@ -15,7 +15,7 @@ import type { RequestEntry } from './texts';
 
 interface RequestStartProps {
     readonly anchor: string;
-    readonly beat?: number;
+    readonly beat?: number | undefined;
     readonly title: string;
 }
 

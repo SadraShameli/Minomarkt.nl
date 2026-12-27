@@ -335,7 +335,10 @@ function payMethodText(
         case WayToPay.Cash: {
             return t('cash');
         }
-        default: {
+        case PayMethod.ApplePay:
+        case PayMethod.Bancontact:
+        case PayMethod.Ideal:
+        case PayMethod.PayPal: {
             return PAY_METHOD_NAMES[way];
         }
     }

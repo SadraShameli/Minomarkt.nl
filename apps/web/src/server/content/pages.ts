@@ -1,39 +1,37 @@
 import 'server-only';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import type { Locale } from '@minomarkt/shared/values/locale';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { SelectType } from 'payload';
 import { cache } from 'react';
 import * as z from 'zod';
 
 import { LinkKind } from '~/content/fields/link';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
-import { mapPaths, type PagePaths } from '~/lib/page-paths';
+import { withBoardTitle } from '~/features/menu-designs/board/board-title';
 import { pageCacheName } from '~/server/cache-names';
 import { addressOf } from '~/server/content-address';
+import { photoOf } from '~/server/content-parts';
 import {
     type ContentBlock,
-    photoOf,
     textFrom,
     type TextView,
     viewOfBlocks,
 } from '~/server/content-view';
 
+import { type PageSummary, PageWithPassword, readPages } from './page-list';
 import {
-    BY_HAND,
     fieldsOfBlock,
     findAll,
     Key,
     liveRecord,
     openPayload,
-    PUBLISHED,
     readKept,
     Rows,
     SearchTexts,
     Words,
     wordsOfVisitor,
 } from './read';
-import { readNameFacts } from './title-languages';
 
 const PAGE_PARTS = {
     blocks: true,
@@ -43,21 +41,7 @@ const PAGE_PARTS = {
     text: true,
 } as const;
 
-const PageWithPassword = z.looseObject({
-    password: z
-        .string()
-        .nullish()
-        .transform((password) => (password ?? '') || null),
-});
-
-const PageRow = z.object({
-    address: z.string(),
-    id: Key,
-    meta: SearchTexts,
-    needsPassword: z.boolean(),
-    title: z.string(),
-    updatedAt: z.string(),
-});
+const MENU_BOARD = 'menu-board';
 
 const PageDocument = z.object({
     blocks: Rows,
@@ -75,17 +59,6 @@ const DraftRow = z.object({
     updatedAt: z.string(),
 });
 
-export interface PageSummary {
-    readonly address: string;
-    readonly id: Id;
-    readonly isOutOfGoogle: boolean;
-    readonly needsPassword: boolean;
-    readonly paths?: PagePaths;
-    readonly title: string;
-    readonly titleLanguages: readonly Locale[];
-    readonly updatedAt: string;
-}
-
 export interface ClosedPage extends PageSummary {
     readonly needsPassword: true;
 }
@@ -101,48 +74,6 @@ export interface OpenPage extends PageSummary {
 }
 
 export type PageView = ClosedPage | OpenPage;
-
-export const readPages = cache(async (): Promise<PageSummary[]> => {
-    const [rows, factsOf] = await Promise.all([
-        readKept('pages', [], async (payload, words) => {
-            const pages = await findAll(payload, words, {
-                collection: 'pages',
-                select: {
-                    address: true,
-                    meta: { outOfGoogle: true },
-                    password: true,
-                    title: true,
-                    updatedAt: true,
-                },
-                sort: BY_HAND,
-                where: PUBLISHED,
-            });
-            return z
-                .array(PageWithPassword)
-                .parse(pages)
-                .map(({ password, ...page }) => ({
-                    ...page,
-                    needsPassword: password !== null,
-                }));
-        }),
-        readNameFacts('pages'),
-    ]);
-    return z
-        .array(PageRow)
-        .parse(rows)
-        .map(({ meta, ...row }) => {
-            const { addresses, languages } = factsOf(row.id);
-            const pathOf = (address: string) =>
-                addressOf(LinkKind.Page, address);
-            return {
-                ...row,
-                address: pathOf(row.address),
-                isOutOfGoogle: meta.isOutOfGoogle,
-                paths: mapPaths({ nl: row.address, ...addresses }, pathOf),
-                titleLanguages: languages,
-            };
-        });
-});
 
 async function openPageOf(
     summary: PageSummary,
@@ -183,6 +114,17 @@ export function pageOfDraft(found: unknown): Promise<OpenPage> {
     );
 }
 
+async function withUsualTitle(page: OpenPage): Promise<OpenPage> {
+    if (!page.blocks.some(({ blockType }) => blockType === MENU_BOARD)) {
+        return page;
+    }
+    const [locale, t] = await Promise.all([
+        getLocale(),
+        getTranslations('menuBoard'),
+    ]);
+    return withBoardTitle(page, locale, t('title'));
+}
+
 const readPublicPage = cache(
     async (summary: PageSummary): Promise<OpenPage | null> => {
         const { id } = summary;
@@ -204,7 +146,9 @@ const readPublicPage = cache(
                 },
             }),
         );
-        return page === undefined ? null : openPageOf(summary, page);
+        return page === undefined
+            ? null
+            : withUsualTitle(await openPageOf(summary, page));
     },
 );
 

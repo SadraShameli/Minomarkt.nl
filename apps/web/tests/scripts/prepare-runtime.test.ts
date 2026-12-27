@@ -10,7 +10,7 @@ const nativeConstructor = Object.getOwnPropertyDescriptor(
 beforeEach(async () => {
     vi.resetModules();
     vi.stubGlobal('Date', NativeDate);
-    await import('@minomarkt/web/scripts/prepare-runtime');
+    await import('@minomarkt/web/scripts/program/prepare-runtime');
     await import('next/dist/server/node-environment-extensions/date');
 });
 

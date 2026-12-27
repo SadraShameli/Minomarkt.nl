@@ -59,7 +59,7 @@ test('with a key of Bird a customer without an address gets everything by SMS', 
                 const sent = await inbox.sms(MessageKind.OrderDelayedSms);
                 return sent
                     .map(({ text }) => /afhaaltijd: (\d\d:\d\d)/.exec(text))
-                    .map((found) => found?.[1])
+                    .flatMap((found) => found?.[1] ?? [])
                     .toSorted();
             },
             { timeout: 90_000 },

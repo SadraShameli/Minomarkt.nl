@@ -1,8 +1,23 @@
 import { LimitName } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { AccountPlace } from '@minomarkt/shared/values/people';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+    within,
+} from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import {
+    afterEach,
+    assert,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { SignInColumn } from '~/features/account/sign-in/sign-in-column';
@@ -151,6 +166,22 @@ describe('signing in with a password', () => {
         expect(screen.queryByRole('button', { name: 'Inloggen' })).toBeNull();
         fill(/^Wachtwoord/, 'uit de kluis');
         expect(screen.getByRole('button', { name: 'Inloggen' })).toBeDefined();
+    });
+
+    it('opens by itself when the browser filled it in earlier', async () => {
+        const part = <SignInColumn returnTo={AccountPlace.Dashboard} />;
+        const container = document.createElement('div');
+        document.body.append(container);
+        container.innerHTML = renderToString(part);
+        const field = within(container).getByLabelText(/^Wachtwoord/);
+        assert(field instanceof HTMLInputElement);
+        field.value = 'uit de kluis';
+        render(part, { container, hydrate: true });
+        expect(
+            await screen.findByRole('button', { name: 'Inloggen' }),
+        ).toBeDefined();
+        press(wholeEmailWord('Liever een link per e-mail?'));
+        expect(screen.queryByRole('button', { name: 'Inloggen' })).toBeNull();
     });
 
     it('moves to the field that is still empty', async () => {

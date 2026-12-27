@@ -15,7 +15,11 @@ import { useMove } from '~/lib/moving';
 import { isUnder } from '~/lib/paths';
 import { folders } from '~/lib/routes';
 
-type LinkProps = Omit<ComponentProps<typeof NextLink>, 'locale'>;
+type NextLinkProps = ComponentProps<typeof NextLink>;
+
+interface LinkProps extends Omit<NextLinkProps, 'locale' | 'prefetch'> {
+    readonly prefetch?: NextLinkProps['prefetch'] | undefined;
+}
 
 const REST_MS = 80;
 
@@ -58,7 +62,7 @@ export function Link({
     onPointerLeave,
     prefetch,
     replace = false,
-    scroll,
+    scroll = true,
     ...props
 }: LinkProps) {
     const [isRested, setIsRested] = useState(false);
@@ -98,13 +102,13 @@ export function Link({
                 onFocus?.(event);
             }}
             onNavigate={(event) => {
-                let isStopped = false;
+                const asked = { isStopped: false };
                 onNavigate?.({
                     preventDefault: () => {
-                        isStopped = true;
+                        asked.isStopped = true;
                     },
                 });
-                if (isStopped) {
+                if (asked.isStopped) {
                     event.preventDefault();
                 } else if (typeof address === 'string') {
                     event.preventDefault();
@@ -123,7 +127,7 @@ export function Link({
                 leave();
                 onPointerLeave?.(event);
             }}
-            prefetch={isAhead ? isRested : prefetch}
+            prefetch={isAhead ? isRested : (prefetch ?? null)}
             replace={replace}
             scroll={scroll}
         />

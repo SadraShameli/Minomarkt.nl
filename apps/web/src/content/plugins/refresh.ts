@@ -10,7 +10,7 @@ const NOT_ON_THE_SITE = 'users';
 
 export const refresh: Plugin = (config) => ({
     ...config,
-    collections: config.collections?.map((collection) =>
+    collections: (config.collections ?? []).map((collection) =>
         collection.slug === NOT_ON_THE_SITE
             ? collection
             : {
@@ -28,7 +28,7 @@ export const refresh: Plugin = (config) => ({
                   },
               },
     ),
-    globals: config.globals?.map((global) => ({
+    globals: (config.globals ?? []).map((global) => ({
         ...global,
         hooks: {
             ...global.hooks,

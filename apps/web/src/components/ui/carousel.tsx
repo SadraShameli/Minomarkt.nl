@@ -66,16 +66,33 @@ function Carousel({
         },
         plugins,
     );
-    const [canScrollPrev, setCanScrollPrev] = React.useState(false);
-    const [canScrollNext, setCanScrollNext] = React.useState(true);
-    const [isFitting, setIsFitting] = React.useState(false);
+    const follow = React.useCallback(
+        (change: () => void) => {
+            api?.on('reInit', change);
+            api?.on('select', change);
 
-    const onSelect = React.useCallback((api: CarouselApi) => {
-        if (!api) return;
-        setCanScrollPrev(api.canScrollPrev());
-        setCanScrollNext(api.canScrollNext());
-        setIsFitting(api.scrollSnapList().length < 2);
-    }, []);
+            return () => {
+                api?.off('reInit', change);
+                api?.off('select', change);
+            };
+        },
+        [api],
+    );
+    const canScrollPrev = React.useSyncExternalStore(
+        follow,
+        () => api?.canScrollPrev() ?? false,
+        () => false,
+    );
+    const canScrollNext = React.useSyncExternalStore(
+        follow,
+        () => api?.canScrollNext() ?? true,
+        () => true,
+    );
+    const isFitting = React.useSyncExternalStore(
+        follow,
+        () => api !== undefined && api.scrollSnapList().length < 2,
+        () => false,
+    );
 
     const scrollPrev = React.useCallback(() => {
         api?.scrollPrev(hasReducedMotion());
@@ -104,18 +121,6 @@ function Carousel({
         if (!api || !setApi) return;
         setApi(api);
     }, [api, setApi]);
-
-    React.useEffect(() => {
-        if (!api) return;
-        onSelect(api);
-        api.on('reInit', onSelect);
-        api.on('select', onSelect);
-
-        return () => {
-            api.off('reInit', onSelect);
-            api.off('select', onSelect);
-        };
-    }, [api, onSelect]);
 
     return (
         <CarouselContext.Provider

@@ -28,6 +28,7 @@ const { measureCartPage, state, store } = vi.hoisted(() => {
             isChanging: false,
             isWaiting: false,
             orderAddress: null as string | null,
+            startedWith: null as CartAnswer | null,
         },
         store: {
             listen: vi.fn<(tell: (event: CartEvent) => void) => unknown>(),
@@ -85,6 +86,7 @@ const UNREACHABLE: CartAnswer = {
 };
 
 function show(loaded: CartAnswer, showsExtras = true): string {
+    state.startedWith = loaded;
     return render(
         <CartScreen
             contactAddress="/contact/"

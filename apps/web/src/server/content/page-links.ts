@@ -5,9 +5,9 @@ import * as z from 'zod';
 
 import { PageLink } from '~/content/utilities/page-link-list';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
-import { recordFrom, type RecordView } from '~/server/content-view';
+import { recordFrom, type RecordView } from '~/server/content-parts';
 
-import { readPages } from './pages';
+import { readPages } from './page-list';
 import { readGlobalDocument } from './read';
 
 const ChosenPages = z.record(z.string(), z.unknown());

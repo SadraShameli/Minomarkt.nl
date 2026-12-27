@@ -67,12 +67,12 @@ describe('the last turns of every job', () => {
         expect(
             runs
                 .filter(({ job }) => job.startsWith('last-'))
-                .map(({ job, turn }) => [job, turn])
+                .map(({ job, turn }) => `${job}: ${turn}`)
                 .toSorted(),
         ).toEqual([
-            ['last-first', 'failed'],
-            ['last-first', 'new good'],
-            ['last-second', 'only good'],
+            'last-first: failed',
+            'last-first: new good',
+            'last-second: only good',
         ]);
     });
 });

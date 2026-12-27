@@ -115,7 +115,8 @@ The proxy decides once, from the address, and shows the page below `app/[locale]
 | The page that is not there (404)                                                  | The proxy shows `/<locale>/~/`, so also the address                                               | `getLocale()`                                                                                                                          |
 | `global-error.tsx`                                                                | The page that broke, or Dutch before a page stood                                                 | `pageFaults()`: `HoldFaults` in `page-base.tsx` puts the texts of the page there                                                       |
 | `/voorbeeld/<locale>/<collection>/<id>/`, the preview of a page in Payload        | The part `[locale]`, which Payload fills with the language of the form                            | `getLocale()`                                                                                                                          |
-| `/menu-scherm`, `/admin`                                                          | None: they do not stand below `[locale]`                                                          | Dutch                                                                                                                                  |
+| `/menu-scherm/<locale>/<design>`, a screen of a menu design                       | The part `[locale]`, which always stands there                                                    | `getLocale()`, as in a page                                                                                                            |
+| `/admin`                                                                          | None: it does not stand below `[locale]`                                                          | Dutch                                                                                                                                  |
 
 The header from outside is thrown away for every address that has a language. `request.test.ts` guards that no other file reads it.
 
@@ -134,6 +135,7 @@ Which pages are kept per language, and which are made for every visit: [store-ap
 - One file per part per language, so two people never change the same file. Every file exists and is registered; a part that is not done yet is empty in all languages, so nobody has to change an index.
 - Keys are typed from the Dutch file, so a missing or extra key does not pass the type check. `messages.test.ts` refuses the same, and also an empty text, another name or tag than in Dutch, and a plural without a form its language has. So a key never reaches a visitor, and nothing is merged at run time. Texts of Payload and Medusa can be missing; those show Dutch.
 - The browser gets the texts of the frame and of the part on the page, never all.
+- The site reads compiled texts: `compiled-messages.ts` compiles a language at its first use, so the browser needs no reader for ICU. No compiled copy stands in the repository. A text goes through `t()`; only one without a value or a tag may be read from `getMessages()` or `useMessages()` itself.
 - Translations are first written by the builders in this repository, without a paid service. Texts of Payload and Medusa are first written by a throwaway script next to the data move, from a list that a person can read, and never over a text that is already there.
 - Names stay: Kapsalon, Döner, Dürüm, Mino Grill & Toast. "Mino Punten" is Mino Points, Mino Punkte, Mino Puan, نقاط Mino, امتیاز Mino, punkty Mino and бали Mino. A dish is described the way a restaurant in that language does. The tone is that of a friendly shop: "je" in Dutch, "sen" in Turkish, "du" in German, the plain imperative without "Pan" or "Pani" in Polish, "شما" in Persian, "ви" in small letters in Ukrainian because "ти" is rude to a customer there, and the plain masculine singular in Arabic.
 - A mail keeps no text of its own: it stores its values and its language, and is written when it is sent.
@@ -210,7 +212,6 @@ Gabarito has the Latin, Polish and Turkish letters and no Cyrillic or Arabic one
 
 | What                      | Advice                                                                                                                                                     |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Printed menus and Menu TV | Stay Dutch. The six designs are measured to the paper; longer words break them (C43). The menu page has a language menu, and a QR code on paper opens that |
 | Feed, `/llms.txt`         | Dutch: one source for machines. `/llms.txt` names the other languages                                                                                      |
 | `manifest.ts`             | The name of the shop; it has no other words that a visitor reads                                                                                           |
 | Reviews, notes and names  | As the customer wrote them                                                                                                                                 |
@@ -245,7 +246,7 @@ Counted on 27 December 2026. "Texts" is a count by pattern in the code, so about
 | Dates, numbers, amounts, first letters                                          | 80    |                      |
 | Classes with left or right in the site                                          | 148   | 480                  |
 
-The dashboard, Telegram, `menu-designs` and `components/ui` have no texts for customers, except the accessible names in `components/ui` (6 files, 10 texts).
+Menu TV and the six designs have the parts `menuBoard`, `menuSheets` and `menuStarts`: [P24](../024-menu-designs/spec.md#languages). The dashboard, Telegram and `components/ui` have no texts for customers, except the accessible names in `components/ui` (6 files, 10 texts).
 
 ## Scenarios
 
@@ -279,6 +280,7 @@ The dashboard, Telegram, `menu-designs` and `components/ui` have no texts for cu
 | ------------------------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `choose-locale.ts`                   | next-intl's middleware                  | See the differences above                                                                                                               |
 | `message-parts.ts`                   | next-intl's own splitting of texts      | Still marked as experimental; sadra.nl picks parts as well                                                                              |
+| `compiled-messages.ts`               | next-intl's own `precompile`            | It compiles only JSON and PO files. Ours stay in TypeScript, so next-intl's own compiler runs on them once per language                 |
 | `navigation.ts`, `use-navigation.ts` | next-intl's navigation with `pathnames` | It wants every route with its parameters in the browser, and Medusa and the mails cannot use it. Ours is `localizedPath` around Next.js |
 | `address-words.ts`, `local_address`  | next-intl, Medusa's Translation Module  | See [The words in an address](#the-words-in-an-address)                                                                                 |
 | `texts/` in the mails                | react-email's guide with use-intl       | That is what it uses: `createTranslator` of use-intl                                                                                    |

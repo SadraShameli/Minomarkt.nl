@@ -1,5 +1,5 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import type { Locale } from '@minomarkt/shared/values/locale';
+import { Locale } from '@minomarkt/shared/values/locale';
 
 import type { Business } from './business';
 import type { Fact, KnownGroup } from './fact';
@@ -8,6 +8,12 @@ import { groupTitle, type MenuItem, optionValues } from './menu-item';
 import type { MenuWords } from './menu-words';
 
 const MOST_NAMES = 3;
+const KIND_IS_LAST: ReadonlySet<Locale> = new Set([
+    Locale.Dutch,
+    Locale.English,
+    Locale.German,
+    Locale.Turkish,
+]);
 const NOBODY: ReadonlySet<Id> = new Set();
 
 type IndexWords = Pick<MenuWords, 'locale' | 'sheets'>;
@@ -46,7 +52,8 @@ function sharedKind(names: readonly string[], locale: Locale): string | null {
     const [kind = ''] = names
         .map((name) => name.split(' ').at(-1) ?? '')
         .toSorted((one, other) => one.length - other.length);
-    return names.length > 1 &&
+    return KIND_IS_LAST.has(locale) &&
+        names.length > 1 &&
         names.every((name) =>
             comparable(name, locale).endsWith(comparable(kind, locale)),
         )

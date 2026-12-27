@@ -107,6 +107,7 @@ export const menuBoard: Translated<typeof source> = {
         light: 'Jasne',
         title: 'Tło',
     },
+    title: 'Menu na TV i do druku',
     view: 'Zobacz: {screen}',
     withoutScripts:
         'Ta strona potrzebuje JavaScriptu, żeby pokazać menu. Włącz go i spróbuj ponownie.',

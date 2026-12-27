@@ -39,7 +39,7 @@ function Dish({
     isInPackage = false,
     line: { choices, name, photo, pieceCents, pieces, totalCents, unit },
 }: {
-    readonly className?: string;
+    readonly className?: string | undefined;
     readonly isInPackage?: boolean;
     readonly line: SummaryDish;
 }) {

@@ -65,22 +65,27 @@ export function CustomerReviews({
         order.email !== '' &&
         !order.hasFailed;
 
-    const claim = useEffectEvent(async () => {
+    const claim = useEffectEvent(async (): Promise<boolean> => {
         cleanAddress();
         if (isClaimed.current || hasPrivateParameter(window.location.href)) {
-            return;
+            return false;
         }
         isClaimed.current = true;
         try {
-            setIsAsking(await claimQuestion());
+            return await claimQuestion();
         } catch (error) {
             reportError(error);
+            return false;
         }
     });
 
     useEffect(() => {
         if (mayAsk) {
-            void claim();
+            void claim().then((isGranted) => {
+                if (isGranted) {
+                    setIsAsking(true);
+                }
+            });
         }
     }, [mayAsk]);
 

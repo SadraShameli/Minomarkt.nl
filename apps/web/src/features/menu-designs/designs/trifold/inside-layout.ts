@@ -2,10 +2,7 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 
 import type { trifoldSettings } from '~/content/designs/trifold';
 import type { DesignValues } from '~/features/menu-designs/design-fields';
-import {
-    type Placement,
-    unplacedCategories,
-} from '~/features/menu-designs/kit/overflow/index';
+import { unplacedCategories } from '~/features/menu-designs/kit/overflow/index';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
 import { type MenuItem, sizesOf } from '~/features/menu-designs/menu/menu-item';
 import { rowsOfList } from '~/features/menu-designs/menu/sections';
@@ -29,7 +26,8 @@ type TrifoldLists = Pick<
     | 'trifold_right_categories'
 >;
 
-export interface InsideLayout extends Placement {
+export interface InsideLayout {
+    readonly boxedDishes: ReadonlySet<Id>;
     readonly flap: readonly Id[];
     readonly left: readonly Id[];
     readonly middle: readonly Id[];
@@ -99,19 +97,14 @@ export function insideLayout(
         const items = menu.items([id], boxedDishes);
         if (isShortList(items)) {
             shortLists.push(id);
-            placedCategories.add(id);
             continue;
         }
         const units = rowsOfList(items, ROWS);
         const roomiest = [left, middle, right, flap].reduce((best, next) =>
             next.used < best.used ? next : best,
         );
-        if (roomiest.used + units > COLUMN_UNITS) {
-            continue;
-        }
         roomiest.categoryIds.push(id);
         roomiest.used += units;
-        placedCategories.add(id);
     }
 
     return {
@@ -119,7 +112,6 @@ export function insideLayout(
         flap: flap.categoryIds,
         left: left.categoryIds,
         middle: middle.categoryIds,
-        placedCategories,
         right: right.categoryIds,
         shortLists,
     };

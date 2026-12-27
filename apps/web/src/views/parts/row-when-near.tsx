@@ -21,9 +21,7 @@ type RowProps = Pick<
 
 const ONE_SCREEN_AHEAD = '100% 0px';
 
-const movingRow = onDemand(
-    async () => (await import('~/components/page/moving-row')).MovingRow,
-);
+const movingRow = onDemand(() => import('~/components/page/moving-row'));
 
 function StillRow({
     cardClassName,
@@ -70,12 +68,15 @@ function StillRow({
 export function RowWhenNear(props: RowProps) {
     const place = useRef<HTMLDivElement>(null);
     const isNear = useInView(place, { margin: ONE_SCREEN_AHEAD, once: true });
-    const MovingRow = useLatePart(movingRow, isNear);
-    const Row = isNear && MovingRow !== null ? MovingRow : StillRow;
+    const loaded = useLatePart(movingRow, isNear);
 
     return (
         <div ref={place}>
-            <Row {...props} />
+            {isNear && loaded ? (
+                <loaded.MovingRow {...props} />
+            ) : (
+                <StillRow {...props} />
+            )}
         </div>
     );
 }

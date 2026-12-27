@@ -21,6 +21,7 @@ const { router } = vi.hoisted(() => ({
 vi.mock('next/link', () => ({
     default: ({
         children,
+        href,
         onClick,
         onNavigate,
         prefetch,
@@ -31,6 +32,7 @@ vi.mock('next/link', () => ({
         <a
             {...props}
             data-prefetch={String(prefetch)}
+            href={href}
             onClick={(event) => {
                 onClick?.(event);
                 onNavigate?.({ preventDefault: () => event.preventDefault() });
@@ -88,7 +90,7 @@ describe('a page is loaded ahead', () => {
 
     it.each([
         ['is never loaded by its own choice', '/contact/', false, 'false'],
-        ['belongs to one visitor', '/account/', undefined, 'undefined'],
+        ['belongs to one visitor', '/account/', undefined, 'null'],
     ])('not when it %s', (_name, href, prefetch, seen) => {
         const link = show({ href, prefetch });
         fireEvent.pointerEnter(link);
@@ -99,7 +101,7 @@ describe('a page is loaded ahead', () => {
 
 describe('a press on a link', () => {
     it.each([
-        ['push', false, undefined],
+        ['push', false, true],
         ['replace', true, false],
     ] as const)('goes on with %s', (way, replace, scroll) => {
         fireEvent.click(show({ href: '/contact/', replace, scroll }));

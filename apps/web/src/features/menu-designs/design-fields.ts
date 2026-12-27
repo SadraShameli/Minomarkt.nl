@@ -1,10 +1,13 @@
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { Photo } from '@minomarkt/shared/shapes/catalogue';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import type { CollapsibleField, Field } from 'payload';
 import * as z from 'zod';
 
 import { photo } from '~/content/fields/photo';
 import { ShopItemKind, shopItems } from '~/content/fields/shop-items';
+import { usualText } from '~/content/utilities/usual-text';
+import type { Messages } from '~/lib/i18n/messages';
 
 const SettingKind = {
     Categories: 'categories',
@@ -29,7 +32,7 @@ interface ImageSetting {
 interface TextSetting {
     readonly kind: typeof SettingKind.Text;
     readonly label: string;
-    readonly start: string;
+    readonly start: ReturnType<typeof usualText>;
 }
 
 interface ToggleSetting {
@@ -72,8 +75,15 @@ export function image(label: string): ImageSetting {
     return { kind: SettingKind.Image, label };
 }
 
-export function text(label: string, start = ''): TextSetting {
-    return { kind: SettingKind.Text, label, start };
+export function text(
+    label: string,
+    start: (texts: Messages['menuStarts']) => string = () => '',
+): TextSetting {
+    return {
+        kind: SettingKind.Text,
+        label,
+        start: usualText(({ menuStarts }) => start(menuStarts)),
+    };
 }
 
 export function toggle(label: string, start: boolean): ToggleSetting {
@@ -94,9 +104,9 @@ function fieldOf(name: string, setting: DesignSetting): Field {
         }
         case SettingKind.Text: {
             return {
-                admin: { placeholder: setting.start },
                 defaultValue: setting.start,
                 label,
+                localized: true,
                 name,
                 type: 'text',
             };
@@ -140,6 +150,7 @@ function knownIds(known: ReadonlySet<Id>) {
 function shapeOf(
     setting: DesignSetting,
     { categoryIds, dishIds }: KnownItems,
+    locale: Locale,
 ): z.ZodType<Id[] | Photo | boolean | string | null> {
     switch (setting.kind) {
         case SettingKind.Categories: {
@@ -155,7 +166,7 @@ function shapeOf(
             return z
                 .string()
                 .nullish()
-                .transform((words) => words?.trim() || setting.start);
+                .transform((words) => words?.trim() || setting.start({ locale }));
         }
         case SettingKind.Toggle: {
             return z
@@ -170,10 +181,11 @@ export function readDesignValues<Settings extends DesignSettings>(
     settings: Settings,
     stored: Readonly<Record<string, unknown>>,
     known: KnownItems,
+    locale: Locale = DEFAULT_LOCALE,
 ): DesignValues<Settings> {
     return Object.fromEntries(
         Object.entries(settings).map(([name, setting]) => {
-            const shape = shapeOf(setting, known);
+            const shape = shapeOf(setting, known, locale);
             const value = shape.safeParse(stored[name]);
             if (value.success) {
                 return [name, value.data];

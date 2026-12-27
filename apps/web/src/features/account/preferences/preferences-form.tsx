@@ -12,6 +12,7 @@ import {
     useState,
     useTransition,
 } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { showMessage } from '~/components/messages';
 import type { PassedMessage } from '~/components/messages/passed-message';
@@ -95,16 +96,18 @@ export function PreferencesForm({
     const followRefusal = useRefusal();
     const router = useRouter();
     const [stored, setStored] = useState(() => preferencesOf(account));
-    const [chosen, setChosen] = useState(stored);
+    const { control, getValues, reset, setValue } = useForm<Preferences>({
+        defaultValues: stored,
+    });
+    const [newsletter, reminder, reviewRequest, pickupTime] = useWatch({
+        control,
+        name: ['newsletter', 'reminder', 'reviewRequest', 'pickupTime'],
+    });
     const [isSaving, startSaving] = useTransition();
     const draftOwner = {
         address: accountAddress(AccountSection.Preferences),
         customerId,
     };
-
-    function choose(choice: Partial<Preferences>): void {
-        setChosen((before) => ({ ...before, ...choice }));
-    }
 
     const takeEarlier = useEffectEvent(() => {
         const kept = takeDraft(draftOwner);
@@ -115,7 +118,7 @@ export function PreferencesForm({
             },
         );
         if (draft.success) {
-            choose(draft.data);
+            reset({ ...getValues(), ...draft.data });
         }
     });
 
@@ -124,7 +127,7 @@ export function PreferencesForm({
     }, []);
 
     async function send(): Promise<void> {
-        const changes = changesBetween(stored, chosen);
+        const changes = changesBetween(stored, getValues());
         const answer = await answerInTime(() =>
             submitPreferences({ changes, owner: customerId }),
         );
@@ -134,7 +137,7 @@ export function PreferencesForm({
         }
         if (!isProblem(answer)) {
             setStored(answer.saved);
-            setChosen(answer.saved);
+            reset(answer.saved);
             showMessage(resultMessage(t, answer.newsletterChange));
             router.refresh();
             return;
@@ -170,13 +173,13 @@ export function PreferencesForm({
             onSubmit={save}
         >
             <Messages
-                choices={chosen}
+                choices={{ newsletter, reminder, reviewRequest }}
                 isNewsletterOn={isNewsletterOn}
-                onChoose={choose}
+                onChoose={(name, isOn) => setValue(name, isOn)}
             />
             <PickupTime
-                chosen={chosen.pickupTime}
-                onChoose={(pickupTime) => choose({ pickupTime })}
+                chosen={pickupTime}
+                onChoose={(time) => setValue('pickupTime', time)}
                 slotMinutes={slotMinutes}
                 times={pickupTimes}
             />

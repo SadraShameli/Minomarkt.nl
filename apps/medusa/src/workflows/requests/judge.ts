@@ -152,7 +152,7 @@ async function hasStartedInTime(
 export async function judgeRequest({
     input,
     visitor,
-}: JudgedRequest): Promise<Verdict> {
+}: Omit<JudgedRequest, 'language'>): Promise<Verdict> {
     if (input.trap.trim() !== '') {
         return SPAM;
     }

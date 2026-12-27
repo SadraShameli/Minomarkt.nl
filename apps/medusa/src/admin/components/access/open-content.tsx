@@ -1,5 +1,5 @@
 import { Button, Container, Heading, Text } from '@medusajs/ui';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -14,34 +14,36 @@ interface OpenContentProps {
     readonly state?: string;
 }
 
+async function openContent(state: string | undefined): Promise<boolean> {
+    try {
+        const body = state === undefined ? undefined : { state };
+        const asked = await askShop(LINK, { body });
+        if (asked.isDone) {
+            window.location.replace(Link.parse(asked.answer).address);
+        }
+        return asked.isDone;
+    } catch {
+        return false;
+    }
+}
+
 function Opening({ state }: OpenContentProps) {
     const [hasFailed, setHasFailed] = useState(false);
     const { t } = useTranslation('access');
 
-    const open = useCallback(async () => {
-        setHasFailed(false);
-        try {
-            const body = state === undefined ? undefined : { state };
-            const asked = await askShop(LINK, { body });
-            if (asked.isDone) {
-                window.location.replace(Link.parse(asked.answer).address);
-                return;
-            }
-        } catch {
-            setHasFailed(true);
-            return;
-        }
-        setHasFailed(true);
+    useEffect(() => {
+        void openContent(state).then((isOpened) => setHasFailed(!isOpened));
     }, [state]);
 
-    useEffect(() => {
-        void open();
-    }, [open]);
+    async function retry(): Promise<void> {
+        setHasFailed(false);
+        setHasFailed(!(await openContent(state)));
+    }
 
     return hasFailed ? (
         <div className="flex flex-col items-start gap-y-4">
             <Text>{t('content.failed')}</Text>
-            <Button onClick={() => void open()} variant="secondary">
+            <Button onClick={() => void retry()} variant="secondary">
                 {t('reading.retry')}
             </Button>
         </div>
@@ -60,7 +62,7 @@ export function OpenContent({ state }: OpenContentProps) {
                     <Opening />
                 </OwnerOnly>
             ) : (
-                <Opening state={state} />
+                <Opening key={state} state={state} />
             )}
         </Container>
     );

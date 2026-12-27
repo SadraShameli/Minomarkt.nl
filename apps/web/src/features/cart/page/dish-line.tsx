@@ -32,7 +32,7 @@ export function LineTotal({
 }: {
     readonly cents: number;
     readonly className?: string;
-    readonly isWaiting?: boolean;
+    readonly isWaiting?: boolean | undefined;
 }) {
     const locale = useLocale();
 

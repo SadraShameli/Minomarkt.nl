@@ -38,9 +38,9 @@ function namesBefore(name: string): string[] {
 beforeAll(async () => {
     const address = await makeEmptyDatabase(readPlace());
     sql = new SQL(address, { max: 1 });
-    const database = drizzle(address);
+    const database = drizzle<Record<string, unknown>>(address);
     pool = database.$client;
-    db = database as unknown as MigrateUpArgs['db'];
+    db = database;
     await migrate('up', namesBefore(LANGUAGES));
     await sql`
         INSERT INTO pages (id, title, text, meta_title, address)
@@ -59,6 +59,16 @@ beforeAll(async () => {
     await sql`
         INSERT INTO footer (id, newsletter_title, newsletter_text)
         VALUES (1, 'Blijf op de hoogte', 'Af en toe iets lekkers.')
+    `;
+    await sql`
+        INSERT INTO menu_designs (id, name, design, table_table_grill_title)
+        VALUES (1, 'Tafelmenu', 'table', 'Van onze')
+    `;
+    await sql`
+        INSERT INTO _menu_designs_v (
+            id, parent_id, version_name, version_table_table_grill_title
+        )
+        VALUES (1, 1, 'Tafelmenu', 'Vroeger van de')
     `;
 });
 
@@ -104,6 +114,29 @@ describe('the languages in the tables of Payload', () => {
         ).toMatchObject([
             { _locale: 'nl', newsletter_text: 'Af en toe iets lekkers.' },
         ]);
+        expect(
+            await sql`
+                SELECT _locale, table_table_grill_title, table_table_grill_accent
+                FROM menu_designs_locales
+            `,
+        ).toMatchObject([
+            {
+                _locale: 'nl',
+                table_table_grill_accent: 'grill.',
+                table_table_grill_title: 'Van onze',
+            },
+        ]);
+        expect(
+            await sql`
+                SELECT _locale, version_table_table_grill_title
+                FROM _menu_designs_v_locales
+            `,
+        ).toMatchObject([
+            {
+                _locale: 'nl',
+                version_table_table_grill_title: 'Vroeger van de',
+            },
+        ]);
     });
 
     it('put no Dutch word in another language', async () => {
@@ -118,6 +151,16 @@ describe('the languages in the tables of Payload', () => {
             `,
         ).toMatchObject([{ title: null }]);
         await sql`DELETE FROM pages_blocks_cart_locales WHERE _locale = 'fa'`;
+        await sql`
+            INSERT INTO menu_designs_locales (_locale, _parent_id)
+            VALUES ('fa', 1)
+        `;
+        expect(
+            await sql`
+                SELECT table_table_grill_accent FROM menu_designs_locales
+                WHERE _locale = 'fa'
+            `,
+        ).toMatchObject([{ table_table_grill_accent: null }]);
     });
 
     it('go back with the Dutch words in their old place', async () => {
@@ -130,6 +173,16 @@ describe('the languages in the tables of Payload', () => {
         ]);
         expect(await sql`SELECT title FROM pages_blocks_cart`).toMatchObject([
             { title: 'Mijn mandje' },
+        ]);
+        expect(
+            await sql`SELECT table_table_grill_title FROM menu_designs`,
+        ).toMatchObject([{ table_table_grill_title: 'Van onze' }]);
+        expect(
+            await sql`
+                SELECT version_table_table_grill_title FROM _menu_designs_v
+            `,
+        ).toMatchObject([
+            { version_table_table_grill_title: 'Vroeger van de' },
         ]);
     });
 });

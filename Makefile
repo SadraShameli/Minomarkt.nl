@@ -23,7 +23,7 @@ help:
 	@echo "  make install && make dev"
 
 install:
-	test -f .env || cp .env.example .env; bun install && docker compose up -d --wait && bun run make-files && bun run db:migrate
+	test -f .env || perl -pe 's/=(pk_)?only.for.this.computer.*/"=" . ($$1 || "") . `openssl rand -hex 32`/e; s/\n+/\n/' .env.example > .env; bun install && docker compose up -d --wait && bun run make-files && bun run db:migrate
 
 up:
 	docker compose up -d --wait && bun run dev

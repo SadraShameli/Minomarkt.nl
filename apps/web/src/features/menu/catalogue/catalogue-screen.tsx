@@ -67,7 +67,7 @@ interface CatalogueScreenProps {
         readonly title: string;
     } | null;
     readonly packages: {
-        readonly anchor?: string;
+        readonly anchor?: string | undefined;
         readonly ids: readonly Id[];
         readonly title: string;
     } | null;

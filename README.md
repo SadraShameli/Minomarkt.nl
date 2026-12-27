@@ -12,7 +12,7 @@ bun run fakes
 bun run dev
 ```
 
-`make install` makes `.env`, installs the packages, starts PostgreSQL and Redis and makes the tables. `bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. The shop starts empty. Its data comes from the move and nothing else: [030-data-move](specs/030-data-move/spec.md). pgAdmin shows the databases at http://localhost:5050, with `admin@example.com` and `admin_password`. Use `make down` to stop the containers. The [Makefile](Makefile) has the other local targets.
+`make install` makes `.env` with keys of its own, installs the packages, starts PostgreSQL and Redis and makes the tables. `bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. The shop starts empty. Its data comes from the move and nothing else: [030-data-move](specs/030-data-move/spec.md). pgAdmin shows the databases at http://localhost:5050, with `admin@example.com` and `admin_password`. Use `make down` to stop the containers. The [Makefile](Makefile) has the other local targets.
 
 | Address                   | Is                                                                                                               |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -21,7 +21,7 @@ bun run dev
 | http://localhost:4100     | The pretend Mollie                                                                                               |
 | http://localhost:4200     | The pretend Telegram                                                                                             |
 
-No message leaves the computer: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data.
+Every program answers only this computer. No message leaves it: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data.
 
 ## Commands
 
@@ -33,7 +33,8 @@ No message leaves the computer: each one is kept in `.local/messages`. `make res
 | `bun run build`                      | Makes the generated files, then Medusa and the site                      |
 | `bun run --cwd=apps/web start`       | Starts the site that `build` compiled, with the settings of the terminal |
 | `bun run profile`                    | Which pages are slow, slowest first: [profiling.md](docs/profiling.md)   |
-| `bun run page-weight`                | Compares the last build with `apps/web/scripts/page-kinds.ts`            |
+| `bun run weight`                     | Compares the last build with `apps/web/scripts/weight-limits.json`       |
+| `bun run weight:save`                | Makes the weight of the last build, plus a little, the new limits        |
 | `bun run make-files`                 | The colours of the theme first, then the styles for paper that read them |
 | `bun run ncu`                        | Shows newer versions of all packages, to choose from                     |
 | `bun run emails`                     | Shows the mails at http://localhost:3001                                 |

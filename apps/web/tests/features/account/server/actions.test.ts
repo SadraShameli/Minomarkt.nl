@@ -1,5 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
+import { PrivacyKind } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -10,6 +11,7 @@ import {
     submitDetails,
     submitGoogleEnd,
     submitPasswordChange,
+    submitPrivacy,
 } from '~/features/account/server/actions';
 
 const { keepSession, shop } = vi.hoisted(() => ({
@@ -17,6 +19,7 @@ const { keepSession, shop } = vi.hoisted(() => ({
     shop: {
         addAddress: vi.fn(),
         askEmailChange: vi.fn(),
+        askPrivacy: vi.fn(),
         changeAddress: vi.fn(),
         changePassword: vi.fn(),
         disconnectGoogle: vi.fn(),
@@ -178,7 +181,11 @@ describe('password and Google', () => {
             refused,
         );
         expect(await submitGoogleEnd('cus_2')).toMatchObject(refused);
+        expect(
+            await submitPrivacy({ kind: PrivacyKind.Erase }, 'cus_2'),
+        ).toMatchObject(refused);
         expect(shop.changePassword).not.toHaveBeenCalled();
         expect(shop.disconnectGoogle).not.toHaveBeenCalled();
+        expect(shop.askPrivacy).not.toHaveBeenCalled();
     });
 });

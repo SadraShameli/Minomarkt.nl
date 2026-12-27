@@ -13,7 +13,6 @@
             ],
             "ignoreDependencies": [
                 "^@medusajs/.+",
-                "eslint-plugin-better-tailwindcss",
                 "tailwindcss"
             ],
             "project": ["*.ts", "tests/**/*.{js,ts,tsx}"]
@@ -48,7 +47,7 @@
                 "src/content/admin/*.tsx",
                 "src/content/tools/command.ts",
                 "src/server/image-cache.ts",
-                "scripts/prepare-runtime.ts"
+                "scripts/program/prepare-runtime.ts"
             ],
             "project": ["{scripts,src,tests}/**/*.{ts,tsx}", "*.ts"]
         },

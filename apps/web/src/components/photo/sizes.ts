@@ -2,9 +2,9 @@ const SAME_SHAPE = 1.02;
 const WITH_CONDITION = /^(\([^)]*\))\s+(.+)$/;
 
 interface Shown {
-    readonly boxShape?: number;
+    readonly boxShape?: number | undefined;
     readonly isLazy: boolean;
-    readonly photoShape?: number;
+    readonly photoShape?: number | undefined;
     readonly sizes: string;
 }
 

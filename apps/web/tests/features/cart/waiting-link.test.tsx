@@ -32,6 +32,7 @@ function Page() {
             isWaiting: state.isChanging,
             orderAddress: null,
             shown: null,
+            startedWith: null,
             waitsForGoods: false,
             waitsForTotal: false,
             ...state,

@@ -9,6 +9,7 @@ export type SpanReport = Parameters<
 type Failure = NonNullable<
     NonNullable<ErrorReport['exception']>['values']
 >[number];
+type Trace = NonNullable<NonNullable<ErrorReport['contexts']>['trace']>;
 type Frame = NonNullable<NonNullable<Failure['stacktrace']>['frames']>[number];
 
 const LONGEST_TEXT = 1000;
@@ -129,42 +130,38 @@ function cleanPlace(place: string): string {
     return cleanText(place.replace(PATH_IN_PLACE, cleanAddress));
 }
 
-function cleanOptional(
-    text: string | undefined,
-    clean: (text: string) => string,
-): string | undefined {
-    return text === undefined ? undefined : clean(text);
+function only<Report extends object, Name extends keyof Report>(
+    report: Report,
+    names: readonly Name[],
+): Pick<Report, Name> {
+    const wanted = new Set<PropertyKey>(names);
+    const kept = { ...report };
+    for (const name of Reflect.ownKeys(kept)) {
+        if (!wanted.has(name)) {
+            Reflect.deleteProperty(kept, name);
+        }
+    }
+    return kept;
 }
 
 function withoutSearch(file: string): string {
     return file.replace(/[?#].*$/s, '');
 }
 
-function cleanDebugMeta({
-    debug_meta: meta,
-}: ErrorReport): ErrorReport['debug_meta'] {
-    return (
-        meta && {
-            images: meta.images?.map((image) =>
-                image.type === 'sourcemap'
-                    ? { ...image, code_file: withoutSearch(image.code_file) }
-                    : image,
-            ),
-        }
-    );
-}
-
 function cleanFrame(frame: Frame): Frame {
+    const { abs_path, filename } = frame;
     return {
-        abs_path: cleanOptional(frame.abs_path, withoutSearch),
-        colno: frame.colno,
-        debug_id: frame.debug_id,
-        filename: cleanOptional(frame.filename, withoutSearch),
-        function: frame.function,
-        in_app: frame.in_app,
-        lineno: frame.lineno,
-        module: frame.module,
-        platform: frame.platform,
+        ...only(frame, [
+            'colno',
+            'debug_id',
+            'function',
+            'in_app',
+            'lineno',
+            'module',
+            'platform',
+        ]),
+        ...(abs_path && { abs_path: withoutSearch(abs_path) }),
+        ...(filename && { filename: withoutSearch(filename) }),
     };
 }
 
@@ -175,18 +172,20 @@ function cleanFailure({
     value,
 }: Failure): Failure {
     return {
-        mechanism: mechanism && {
-            exception_id: mechanism.exception_id,
-            handled: mechanism.handled,
-            is_exception_group: mechanism.is_exception_group,
-            parent_id: mechanism.parent_id,
-            type: mechanism.type,
-        },
-        stacktrace: stacktrace && {
-            frames: stacktrace.frames?.map(cleanFrame),
-        },
-        type: cleanOptional(type, cleanText),
-        value: cleanOptional(value, cleanText),
+        ...(mechanism && {
+            mechanism: only(mechanism, [
+                'exception_id',
+                'handled',
+                'is_exception_group',
+                'parent_id',
+                'type',
+            ]),
+        }),
+        ...(stacktrace?.frames && {
+            stacktrace: { frames: stacktrace.frames.map(cleanFrame) },
+        }),
+        ...(type && { type: cleanText(type) }),
+        ...(value && { value: cleanText(value) }),
     };
 }
 
@@ -194,72 +193,113 @@ export function cleanSpan(span: SpanReport): SpanReport {
     const op = span.attributes['sentry.op'];
     const isQuestion = typeof op === 'string' && op.startsWith('db');
     return {
+        ...only(span, [
+            'end_timestamp',
+            'is_segment',
+            'parent_span_id',
+            'span_id',
+            'start_timestamp',
+            'status',
+            'trace_id',
+        ]),
         attributes: Object.fromEntries(
             Object.entries(span.attributes).filter(([name]) =>
                 KEPT_ATTRIBUTES.has(name),
             ),
         ),
-        end_timestamp: span.end_timestamp,
-        is_segment: span.is_segment,
         name: isQuestion ? op : cleanPlace(span.name),
-        parent_span_id: span.parent_span_id,
-        span_id: span.span_id,
-        start_timestamp: span.start_timestamp,
-        status: span.status,
-        trace_id: span.trace_id,
     };
 }
 
-function cleanContexts({ contexts }: ErrorReport): ErrorReport['contexts'] {
-    const trace = contexts?.trace;
-    const runtime = contexts?.runtime;
+function cleanTrace({
+    op,
+    origin,
+    parent_span_id,
+    span_id,
+    status,
+    trace_id,
+}: Trace): Trace {
     return {
-        ...(runtime && {
-            runtime: { name: runtime.name, version: runtime.version },
-        }),
-        ...(trace && {
-            trace: {
-                op: trace.op,
-                origin: trace.origin,
-                parent_span_id: trace.parent_span_id,
-                span_id: trace.span_id,
-                status: trace.status,
-                trace_id: trace.trace_id,
-            },
-        }),
+        ...(op && { op }),
+        ...(origin && { origin }),
+        ...(parent_span_id && { parent_span_id }),
+        ...(status && { status }),
+        span_id,
+        trace_id,
     };
+}
+
+function cleanContexts({
+    contexts = {},
+}: ErrorReport): NonNullable<ErrorReport['contexts']> {
+    const { runtime, trace } = contexts;
+    return {
+        ...(runtime && { runtime: only(runtime, ['name', 'version']) }),
+        ...(trace && { trace: cleanTrace(trace) }),
+    };
+}
+
+function cleanSampling({ sdkProcessingMetadata }: ErrorReport) {
+    const sampling = sdkProcessingMetadata?.dynamicSamplingContext;
+    if (!sampling) {
+        return {};
+    }
+    const dynamicSamplingContext = { ...sampling };
+    delete dynamicSamplingContext.transaction;
+    return { sdkProcessingMetadata: { dynamicSamplingContext } };
 }
 
 export function cleanReport(report: ErrorReport): ErrorReport {
-    const { exception, logentry, request, tags } = report;
-    const sampling = report.sdkProcessingMetadata?.dynamicSamplingContext;
+    const {
+        debug_meta: meta,
+        exception,
+        fingerprint,
+        logentry,
+        message,
+        request,
+        tags,
+        transaction,
+    } = report;
     return {
+        ...only(report, [
+            'environment',
+            'event_id',
+            'level',
+            'platform',
+            'release',
+            'sdk',
+            'timestamp',
+        ]),
+        ...cleanSampling(report),
         contexts: cleanContexts(report),
-        debug_meta: cleanDebugMeta(report),
-        environment: report.environment,
-        event_id: report.event_id,
-        exception: exception && {
-            values: exception.values?.map(cleanFailure),
-        },
-        fingerprint: report.fingerprint?.map(cleanText),
-        level: report.level,
-        logentry: logentry && {
-            message: cleanOptional(logentry.message, cleanText),
-        },
-        message: cleanOptional(report.message, cleanText),
-        platform: report.platform,
-        release: report.release,
-        request: request && {
-            method: request.method,
-            url: cleanOptional(request.url, cleanAddress),
-        },
-        sdk: report.sdk,
-        sdkProcessingMetadata: sampling && {
-            dynamicSamplingContext: { ...sampling, transaction: undefined },
-        },
-        tags: tags && { program: tags.program, tag: tags.tag },
-        timestamp: report.timestamp,
-        transaction: cleanOptional(report.transaction, cleanPlace),
+        ...(meta?.images && {
+            debug_meta: {
+                images: meta.images.map((image) =>
+                    image.type === 'sourcemap'
+                        ? {
+                              ...image,
+                              code_file: withoutSearch(image.code_file),
+                          }
+                        : image,
+                ),
+            },
+        }),
+        ...(exception?.values && {
+            exception: { values: exception.values.map(cleanFailure) },
+        }),
+        ...(fingerprint && { fingerprint: fingerprint.map(cleanText) }),
+        ...(logentry?.message && {
+            logentry: { message: cleanText(logentry.message) },
+        }),
+        ...(message && { message: cleanText(message) }),
+        ...(request && {
+            request: {
+                ...only(request, ['method']),
+                ...(request.url && { url: cleanAddress(request.url) }),
+            },
+        }),
+        ...(tags && { tags: { program: tags.program, tag: tags.tag } }),
+        ...(transaction && { transaction: cleanPlace(transaction) }),
         type: undefined,
     };
 }

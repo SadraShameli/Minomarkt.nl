@@ -16,9 +16,9 @@ function PageLockField({
 
     return (
         <TextInput
-            description={admin?.description}
+            {...(admin?.description && { description: admin.description })}
+            {...(label && { label })}
             htmlAttributes={{ autoComplete: 'off' }}
-            label={label}
             onChange={({
                 target,
             }: {

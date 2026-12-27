@@ -4,7 +4,7 @@ import type { OpeningGroup } from '~/features/menu-designs/menu/business';
 import { cn } from '~/lib/utils';
 
 const LETTERS =
-    'text-[length:max(var(--kit-letter-min),calc(27*var(--kit-unit)))]';
+    'text-[length:max(var(--kit-letter-min),calc(27*var(--kit-unit)*var(--kit-letter-fit,1)))]';
 
 interface OpeningHoursProps {
     readonly groups: readonly OpeningGroup[];
@@ -19,7 +19,7 @@ export function OpeningHours({ groups, isStacked = false }: OpeningHoursProps) {
 
     return (
         <div className="flex flex-col gap-[calc(20*var(--kit-unit))]">
-            <p className="text-[length:max(var(--kit-letter-min),calc(25*var(--kit-unit)))] font-bold text-kit-heading">
+            <p className="text-[length:max(var(--kit-letter-min),calc(25*var(--kit-unit)*var(--kit-letter-fit,1)))] font-bold text-kit-heading">
                 {t('title')}
             </p>
             <div className="flex flex-col">

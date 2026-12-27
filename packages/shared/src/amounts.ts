@@ -16,7 +16,7 @@ export type AmountLook = (typeof AmountLook)[keyof typeof AmountLook];
 
 interface AmountOptions {
     readonly currency?: string;
-    readonly locale?: Locale;
+    readonly locale?: Locale | undefined;
     readonly look?: AmountLook;
 }
 

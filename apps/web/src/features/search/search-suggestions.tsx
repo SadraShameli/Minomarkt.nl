@@ -3,6 +3,7 @@
 import { ListGroup } from '@minomarkt/shared/values/search';
 import { useTranslations } from 'next-intl';
 import {
+    createRef,
     type RefObject,
     useEffect,
     useEffectEvent,
@@ -306,26 +307,29 @@ function SuggestionField({
     );
 }
 
+function startSearch(list: ListAtAlgolia | null) {
+    const clicks = createRef<SearchClicks>();
+    const client = makeSearchClient({
+        list,
+        readVisitorToken: () => clicks.current?.readVisitorToken() ?? null,
+    });
+    return { clicks, client };
+}
+
 export function SearchSuggestions({ list, ...field }: SearchSuggestionsProps) {
-    const clicks = useRef<SearchClicks | null>(null);
-    const [client] = useState(() =>
-        makeSearchClient({
-            list,
-            readVisitorToken: () => clicks.current?.readVisitorToken() ?? null,
-        }),
-    );
+    const [{ clicks: clicksRef, client }] = useState(() => startSearch(list));
 
     useEffect(() => {
         if (list === null) {
             return undefined;
         }
         const followed = followSearchClicks(list);
-        clicks.current = followed;
+        clicksRef.current = followed;
         return () => {
-            clicks.current = null;
+            clicksRef.current = null;
             followed.stop();
         };
-    }, [list]);
+    }, [clicksRef, list]);
 
     return (
         <InstantSearchSSRProvider initialResults={SHOWN_BEFORE_SCRIPTS}>
@@ -336,7 +340,7 @@ export function SearchSuggestions({ list, ...field }: SearchSuggestionsProps) {
                 stalledSearchDelay={WAITING_AFTER_MS}
             >
                 <Configure hitsPerPage={HITS_IN_FIELD} />
-                <SuggestionField {...field} clicks={clicks} />
+                <SuggestionField {...field} clicks={clicksRef} />
             </InstantSearch>
         </InstantSearchSSRProvider>
     );

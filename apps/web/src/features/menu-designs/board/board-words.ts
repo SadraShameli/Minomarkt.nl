@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { FileType } from '~/features/menu-designs/format/screen-format';
 import type { Translator } from '~/lib/i18n/translator';
 import { inSentence } from '~/lib/in-sentence';
+import { nameList } from '~/lib/name-list';
 
 import { type DownloadFault, FaultReason } from './board-state';
 import {
@@ -181,7 +182,10 @@ function namesOf(
         screens.length === 1 ? `${design.name} ${place}` : design.name,
     );
 
-    return [...new Set(names)].map((name) => isolated(name, locale)).join(', ');
+    return nameList(
+        [...new Set(names)].map((name) => isolated(name, locale)),
+        locale,
+    );
 }
 
 export function faultText(

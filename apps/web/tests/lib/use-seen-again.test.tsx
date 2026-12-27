@@ -47,7 +47,7 @@ it('does not look while nobody sees the page', async () => {
 });
 
 it('looks once when two events come together', async () => {
-    const looking = Promise.withResolvers<void>();
+    const looking: PromiseWithResolvers<void> = Promise.withResolvers();
     look.mockReturnValue(looking.promise);
     renderHook(() => useSeenAgain(look));
     await happens(document, new Event('visibilitychange'));

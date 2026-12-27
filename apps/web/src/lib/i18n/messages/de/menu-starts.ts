@@ -13,7 +13,7 @@ export const menuStarts: Translated<typeof source> = {
     coverTitle: 'Frisch vom Grill.',
     deliveryNote: 'Such nach Mino Grill & Toast',
     donerBox: 'Dönerbox',
-    everyDay: 'Jeden Tag',
+    everyDay: 'Täglich',
     everyDayAccent: 'frisch.',
     foldedPizza:
         'Gefaltet und knusprig gebacken, mit schwarzem und weißem Sesam.',
@@ -28,6 +28,14 @@ export const menuStarts: Translated<typeof source> = {
     howToOrder: 'So bestellst du',
     howToOrderTitle: 'So bestellst du.',
     menuCard: 'Speisekarte · Abholung und Lieferung',
+    names: {
+        classic: 'Klassisch',
+        creme: 'Creme',
+        grillmenu: 'Grillmenü A4',
+        menucard: 'Speisekarte A4',
+        table: 'Tischkarte A5',
+        trifold: 'Faltblatt A4',
+    },
     onlineMenu: 'Die ganze Karte steht auf minomarkt.nl',
     oven: 'Aus dem Ofen',
     ovenHalal: 'Aus dem Ofen · 100 % halal',
