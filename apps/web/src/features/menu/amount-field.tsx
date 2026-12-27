@@ -15,7 +15,7 @@ interface AmountFieldProps {
     readonly amount: number;
     readonly className?: string;
     readonly label?: string;
-    readonly most?: number;
+    readonly most?: number | undefined;
     readonly name?: string;
     readonly onChange: (amount: number) => void;
 }

@@ -16,7 +16,7 @@ import {
 const MINUTE_MS = 60_000;
 
 interface Props extends OpeningDays {
-    readonly className?: string;
+    readonly className?: string | undefined;
     readonly describe?: (now: OpeningNow) => string;
     readonly hasClock?: boolean;
     readonly label?: string;

@@ -31,7 +31,7 @@ export type ReportOptions = Pick<
 interface ReportParts {
     readonly commit: string | undefined;
     readonly dsn: string;
-    readonly integrations?: readonly Integration[];
+    readonly integrations?: readonly Integration[] | undefined;
     readonly program: string;
 }
 

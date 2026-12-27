@@ -88,7 +88,7 @@ export function CheckoutSection({
     title,
 }: {
     readonly children: ReactNode;
-    readonly className?: string;
+    readonly className?: string | undefined;
     readonly part: CheckoutPart;
     readonly title: string;
 }) {

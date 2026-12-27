@@ -51,7 +51,7 @@ export interface ListChoices {
 
 export interface ListBarProps {
     readonly choices?: ListChoices;
-    readonly className?: string;
+    readonly className?: string | undefined;
     readonly fields?: Readonly<Record<string, string>>;
     readonly search?: ListSearch;
     readonly url: string;
@@ -160,7 +160,7 @@ function Choices({
     word,
 }: {
     readonly choices: ListChoices;
-    readonly search?: ListSearch;
+    readonly search?: ListSearch | undefined;
     readonly word: string;
 }) {
     const { asked, move, openResults } = useList();

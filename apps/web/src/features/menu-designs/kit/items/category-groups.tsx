@@ -8,7 +8,7 @@ import { ItemList } from './item-list';
 import { SizeHeader } from './size-header';
 
 interface CategoryGroupsProps {
-    readonly afterFirst?: ReactNode;
+    readonly afterFirst?: ReactNode | undefined;
     readonly categoryIds: readonly Id[];
     readonly excluded: ReadonlySet<Id>;
     readonly hiddenName?: string;

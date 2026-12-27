@@ -210,7 +210,7 @@ export interface SuggestionListProps {
     readonly onChoose: (suggestion: Suggestion) => void;
     readonly prices: SuggestionPrices;
     readonly resultsAddress: string | null;
-    readonly scroller?: RefObject<HTMLElement | null>;
+    readonly scroller?: RefObject<HTMLElement | null> | undefined;
 }
 
 export function SuggestionList({

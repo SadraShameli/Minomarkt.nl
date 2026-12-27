@@ -42,7 +42,7 @@ interface Target extends Children {
 }
 
 interface InLanguage {
-    locale?: Locale;
+    locale?: Locale | undefined;
 }
 
 interface ToOrder extends InLanguage {
@@ -51,7 +51,7 @@ interface ToOrder extends InLanguage {
 }
 
 export interface Fact {
-    href?: string;
+    href?: string | undefined;
     isLatin?: boolean;
     label: string;
     value: string;
@@ -210,7 +210,7 @@ export function Facts({
     locale = DEFAULT_LOCALE,
     rows,
 }: InLanguage & {
-    hasColons?: boolean;
+    hasColons?: boolean | undefined;
     hasGap?: boolean;
     rows: readonly Fact[];
 }) {

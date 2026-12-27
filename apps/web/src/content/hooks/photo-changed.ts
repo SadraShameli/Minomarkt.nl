@@ -69,7 +69,7 @@ export async function passOnPhoto(
             collection: 'media',
             depth: 0,
             id,
-            req,
+            ...(req && { req }),
             showHiddenFields: true,
         });
         const { changedBy } = WaitingPhoto.parse(record);
@@ -89,7 +89,7 @@ export async function passOnPhoto(
         collection: 'media',
         data: { changedBy: null, waitsForShop: false },
         id,
-        req,
+        ...(req && { req }),
     });
     return true;
 }

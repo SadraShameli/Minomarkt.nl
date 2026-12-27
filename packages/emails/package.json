@@ -11,7 +11,7 @@
         "./render": "./src/render.tsx"
     },
     "scripts": {
-        "preview": "bun --bun email dev --dir previews --port 3001",
+        "preview": "email dev --dir previews --port 3001",
         "typecheck": "bun check --no-script --no-pretty"
     },
     "dependencies": {

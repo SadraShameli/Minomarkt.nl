@@ -3,7 +3,7 @@ import { Easing } from '~/components/motion/timing';
 interface Timing {
     readonly delay?: number;
     readonly duration?: number;
-    readonly easing?: Easing | string;
+    readonly easing?: Easing | string | undefined;
     readonly fill?: FillMode;
     readonly iterations?: number;
 }

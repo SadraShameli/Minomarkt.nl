@@ -42,7 +42,7 @@ export interface Entrance {
 interface Timing {
     readonly delay: number;
     readonly duration: number;
-    readonly easing?: Easing;
+    readonly easing?: Easing | undefined;
 }
 
 const LINE_GAP = 8;

@@ -35,7 +35,7 @@ interface CaptureContext {
 const ANYWHERE: CaptureContext = { tag: 'app' };
 
 interface DescribedError {
-    readonly cause?: DescribedError;
+    readonly cause?: DescribedError | undefined;
     readonly code?: string;
     readonly message: string;
     readonly stack?: string;
@@ -43,7 +43,7 @@ interface DescribedError {
 }
 
 const output = pino({
-    base: undefined,
+    base: null,
     formatters: { level: (label) => ({ level: label }) },
     redact: { censor: '[hidden]', paths: HIDDEN_FIELDS },
     serializers: { err: (error: unknown) => describe(error) },

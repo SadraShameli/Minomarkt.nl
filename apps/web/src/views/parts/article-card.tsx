@@ -170,7 +170,7 @@ export function ArticleCards({
     isFirstLarge = false,
 }: {
     readonly articles: readonly ArticleCardFacts[];
-    readonly isFirstLarge?: boolean;
+    readonly isFirstLarge?: boolean | undefined;
 }) {
     return (
         <div className="@container grid grid-cols-[minmax(0,1fr)] gap-4 desktop:grid-cols-2 desktop:gap-x-5 desktop:gap-y-11 xl:grid-cols-3 xl:gap-x-space-20-24 xl:gap-y-space-46-56">

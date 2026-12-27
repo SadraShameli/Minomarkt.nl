@@ -41,7 +41,7 @@ type Props = {
     readonly deliveryUrl: string;
     readonly mayMeasure: boolean;
     readonly measurementId: string;
-    readonly nonce?: string;
+    readonly nonce?: string | undefined;
     readonly policyAddress: string;
 };
 

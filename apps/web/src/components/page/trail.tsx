@@ -13,11 +13,11 @@ import { cn } from '~/lib/utils';
 
 export interface TrailLink {
     readonly title: string;
-    readonly url?: string;
+    readonly url?: string | undefined;
 }
 
 export interface TrailProps {
-    readonly beat?: number;
+    readonly beat?: number | undefined;
     readonly className?: string;
     readonly links: readonly TrailLink[];
 }

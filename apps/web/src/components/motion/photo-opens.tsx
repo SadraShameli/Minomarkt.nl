@@ -13,7 +13,7 @@ function photoOrder(order: number): MotionStyle {
 }
 
 export interface PhotoOpensProps extends useRender.ComponentProps<'span'> {
-    readonly order?: number;
+    readonly order?: number | undefined;
 }
 
 export function PhotoOpens({ order = 0, render, ...props }: PhotoOpensProps) {

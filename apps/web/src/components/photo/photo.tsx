@@ -6,9 +6,9 @@ import { sizesFor } from './sizes';
 
 interface PhotoProps {
     readonly boxShape?: number;
-    readonly className?: string;
-    readonly isEarly?: boolean;
-    readonly isFirst?: boolean;
+    readonly className?: string | undefined;
+    readonly isEarly?: boolean | undefined;
+    readonly isFirst?: boolean | undefined;
     readonly photo: PhotoView;
     readonly sizes: string;
 }
