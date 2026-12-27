@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useMemo } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
 
+import { LeaveQuestion } from '~/components/leave-question';
 import { MessageType, showMessage } from '~/components/messages';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { ButtonLink } from '~/components/page/button-link';
