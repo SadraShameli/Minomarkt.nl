@@ -1,5 +1,5 @@
 const OUTSIDE_PACKAGES =
-    /^(?:@getbrevo\/brevo|@google-analytics\/data|@googleapis\/.+|@mollie\/api-client|algoliasearch|google-auth-library|grammy|lettermint)(?:\/.+)?$/;
+    /^(?:@getbrevo\/brevo|@google-analytics\/data|@googleapis\/.+|algoliasearch|google-auth-library|grammy|lettermint|mollie-api-typescript)(?:\/.+)?$/;
 
 const SENDS_NOTHING: ReadonlySet<string> = new Set([
     'grammy InputFile',

@@ -920,12 +920,6 @@ files = [
 "import/no-cycle" = "off"
 
 [[lint.overrides]]
-files = ["apps/medusa/src/modules/mollie/client.ts", "tests/money/mollie.ts"]
-
-[lint.overrides.rules]
-"@typescript-eslint/no-deprecated" = "off"
-
-[[lint.overrides]]
 files = [
     "apps/medusa/src/modules/bird/client.ts",
     "apps/medusa/src/telegram/{bot,read-as-text}.ts",
