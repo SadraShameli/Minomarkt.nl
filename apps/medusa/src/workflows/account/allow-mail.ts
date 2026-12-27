@@ -6,6 +6,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import {
+    answerWithoutCounter,
     countAttempt,
     giveBackAttempt,
     isReached,
@@ -43,20 +44,37 @@ async function hasRoom(
 
 async function requireRoom(
     scope: MedusaContainer,
+    kind: MessageKind,
     answer: LimitAnswer,
 ): Promise<void> {
     if (!(await hasRoom(scope, LimitName.AccountMailTotal, answer))) {
+        await requireMonthRoom(scope, kind);
         throwProblem(ProblemCode.MailLimit, { period: MailLimitPeriod.Day });
+    }
+}
+
+export async function countVisitor(
+    limit: LimitName,
+    visitor: string | null,
+): Promise<void> {
+    const { allowed, waitSeconds } =
+        visitor === null
+            ? answerWithoutCounter(limit, 'No subject')
+            : await countAttempt(limit, visitor);
+    if (!allowed) {
+        throwProblem(ProblemCode.TooManyAttempts, { limit, waitSeconds });
     }
 }
 
 export async function requireRoomForMail(
     scope: MedusaContainer,
     kind: MessageKind,
+    visitor: string | null,
 ): Promise<void> {
     await requireSwitchedOn(kind);
     await requireMonthRoom(scope, kind);
-    await requireRoom(scope, await isReached(LimitName.AccountMailTotal));
+    await countVisitor(LimitName.MagicLinkIpDay, visitor);
+    await requireRoom(scope, kind, await isReached(LimitName.AccountMailTotal));
 }
 
 export async function mayMailNewAddress(
@@ -83,6 +101,7 @@ export const countAccountMail = createStep(
     async (kind: MessageKind, { container }) => {
         await requireRoom(
             container,
+            kind,
             await countAttempt(LimitName.AccountMailTotal),
         );
         return new StepResponse(kind, true);
@@ -96,6 +115,7 @@ export const allowAccountMail = createStep(
         await requireSwitchedOn(kind);
         await requireRoom(
             container,
+            kind,
             await countAttempt(LimitName.AccountMailTotal),
         );
         return new StepResponse(kind, true);

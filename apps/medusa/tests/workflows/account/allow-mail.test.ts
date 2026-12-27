@@ -1,15 +1,24 @@
+import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { createMedusaContainer } from '@medusajs/framework/utils';
+import {
+    createWorkflow,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
 import { LimitName } from '@minomarkt/shared/limits';
 import { MAIL_MONTHS, MailMonth } from '@minomarkt/shared/mail-month';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SYSTEM_MODULE } from '~/modules/system/index';
 import {
+    countAccountMail,
     mayMailNewAddress,
     requireRoomForMail,
 } from '~/workflows/account/allow-mail';
 
 const calls = vi.hoisted(() => ({
+    answerWithoutCounter: vi.fn(),
     captureError: vi.fn(),
     countAttempt: vi.fn(),
     giveBackAttempt: vi.fn(),
@@ -33,8 +42,15 @@ const scope = { resolve: () => calls } as unknown as MedusaContainer;
 const ROOM = { allowed: true, waitSeconds: 0 };
 const FULL = { allowed: false, waitSeconds: 60 };
 
-const ask = () => requireRoomForMail(scope, MessageKind.SignInLink);
-const askNew = () => mayMailNewAddress(scope, '192.0.2.1');
+const countOne = createWorkflow('test-count-account-mail', () => {
+    countAccountMail(MessageKind.EmailConfirm);
+    return new WorkflowResponse(null);
+});
+
+const VISITOR = '192.0.2.1';
+
+const ask = () => requireRoomForMail(scope, MessageKind.SignInLink, VISITOR);
+const askNew = () => mayMailNewAddress(scope, VISITOR);
 
 function alertOf(limit: LimitName | MailMonth, period = '2027-01-09') {
     return {
@@ -117,7 +133,7 @@ describe('the mails to new addresses of one day', () => {
         expect(await askNew()).toBe(false);
         expect(calls.countAttempt).toHaveBeenCalledExactlyOnceWith(
             LimitName.NewAddressMailIp,
-            '192.0.2.1',
+            VISITOR,
         );
         expect(calls.raise).not.toHaveBeenCalled();
     });
@@ -136,11 +152,42 @@ describe('the mails for accounts of one month', () => {
         );
     });
 
+    it('are told before a limit of the day', async () => {
+        used(MessageKind.SignInLink, MAIL_MONTHS[MailMonth.Accounts]);
+        calls.countAttempt.mockResolvedValue(FULL);
+        calls.isReached.mockResolvedValue(FULL);
+        await expect(ask()).rejects.toMatchObject({
+            code: 'shop:mail_limit',
+            message: '{"period":"month"}',
+        });
+        expect(calls.countAttempt).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['month', MAIL_MONTHS[MailMonth.Accounts]],
+        ['day', 0],
+    ])(
+        'say %s when a mail inside the account finds no room',
+        async (period, number) => {
+            used(MessageKind.EmailConfirm, number);
+            calls.countAttempt.mockResolvedValue(FULL);
+            const container = createMedusaContainer();
+            container.register(SYSTEM_MODULE, asValue(calls));
+            await expect(countOne(container).run()).rejects.toMatchObject({
+                code: 'shop:mail_limit',
+                message: JSON.stringify({ period }),
+            });
+        },
+    );
+
     it('stay when strangers used up theirs', async () => {
         used(MessageKind.SignInLinkNew, MAIL_MONTHS[MailMonth.Strangers]);
         await expect(ask()).resolves.toBeUndefined();
         expect(await askNew()).toBe(false);
-        expect(calls.countAttempt).not.toHaveBeenCalled();
+        expect(calls.countAttempt).toHaveBeenCalledExactlyOnceWith(
+            LimitName.MagicLinkIpDay,
+            VISITOR,
+        );
         expect(calls.raise).toHaveBeenCalledExactlyOnceWith(
             alertOf(MailMonth.Strangers, '2027-01'),
         );

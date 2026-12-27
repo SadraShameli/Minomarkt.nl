@@ -213,7 +213,6 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
             LimitName.LostPasswordIp,
             LimitName.LostPasswordIdentifier,
             LimitName.LostPasswordIdentifierTotal,
-            LimitName.MagicLinkIpDay,
         ],
     ],
     [
@@ -239,7 +238,6 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
             LimitName.MagicLinkIp,
             LimitName.MagicLinkEmail,
             LimitName.MagicLinkEmailTotal,
-            LimitName.MagicLinkIpDay,
         ],
     ],
     [
@@ -304,6 +302,7 @@ const COUNTED_IN_THE_WORK: readonly LimitName[] = [
     LimitName.DoubtfulNewsletterEntry,
     LimitName.FormMailTotal,
     LimitName.FormReceipt,
+    LimitName.MagicLinkIpDay,
     LimitName.NewAddressMailIp,
     LimitName.NewAddressMailTotal,
     LimitName.NewsletterInvite,
