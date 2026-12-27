@@ -321,6 +321,7 @@ export class PretendStock {
         return {
             display_id: 1201,
             fulfillments: [
+                null,
                 {
                     canceled_at: null,
                     items:

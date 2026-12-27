@@ -7,6 +7,10 @@ import {
     SEARCH_INDEXES,
 } from '~/workflows/customers/read/person-rows';
 import {
+    CHANGED_CONTACTS_INDEX,
+    CHANGED_CONTACTS_STATISTIC,
+} from '~/workflows/orders/follow-contact';
+import {
     UNFINISHED_ORDERS_INDEX,
     UNFINISHED_ORDERS_STATISTIC,
 } from '~/workflows/place/unfinished-orders';
@@ -36,6 +40,8 @@ const INDEXES: readonly string[] = [
     ...PERSON_INDEXES,
     ...SEARCH_INDEXES,
     ...ORDER_SEARCH_INDEXES,
+    CHANGED_CONTACTS_INDEX,
+    CHANGED_CONTACTS_STATISTIC,
     UNFINISHED_ORDERS_INDEX,
     UNFINISHED_ORDERS_STATISTIC,
     HELD_CHOICES_INDEX,

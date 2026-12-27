@@ -17,7 +17,7 @@ import type { OrdersService } from '~/modules/orders/service';
 import type { LogActionInput } from '../access/log-action.ts';
 import { readActorOfChange } from '../place/change-state.ts';
 
-export async function requireLastChange(
+async function requireLastChange(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<StateChangeRow> {

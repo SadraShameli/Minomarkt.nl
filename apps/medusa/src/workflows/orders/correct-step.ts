@@ -31,10 +31,10 @@ import {
     readStateOfNow,
 } from '../place/change-state.ts';
 import { readLineOfStep } from './log-step.ts';
-import { withWholeStep } from './repair-steps.ts';
 import { checkedOrderId, orRefuse } from './staff-step.ts';
 import { takePickupBack } from './take-pickup-back.ts';
 import { undoReady } from './undo-ready.ts';
+import { withWholeOrder } from './whole-order.ts';
 
 export async function readStepBack(
     scope: MedusaContainer,
@@ -104,7 +104,7 @@ export const correctStep = createWorkflow(
     'correct-step',
     (input: WorkflowData<CorrectStepInput>) => {
         const orderId = checkedOrderId(input);
-        const changed = withWholeStep(orderId, () => {
+        const changed = withWholeOrder(orderId, () => {
             const plan = planCorrection(input);
             emitEventStep({
                 eventName: ShopEvent.OrderChanged,

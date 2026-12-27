@@ -26,7 +26,6 @@ import type { MoveKind } from '~/modules/pickup/stored-move';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { idOfActor, readStateOfNow } from '../place/change-state.ts';
-import { finishLastMove } from './follow-move.ts';
 
 export interface MovableOrder {
     readonly booking: MovedBooking;
@@ -94,7 +93,6 @@ export async function moveBooking(
     { actor, channel, kind }: MovedBy,
 ): Promise<StepResponse<MovedOrder, BookedPlace>> {
     const { order_id: orderId } = record;
-    await finishLastMove(scope, orderId);
     const [pickup, hours] = await Promise.all([
         readSettings(SettingGroup.Pickup, { fresh: true }),
         readSettings(SettingGroup.Hours, { fresh: true }),

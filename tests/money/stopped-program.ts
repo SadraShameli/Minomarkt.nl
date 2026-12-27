@@ -2,11 +2,14 @@ import { writeSync } from 'node:fs';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { changeContact } from '@minomarkt/medusa/src/workflows/orders/change-contact';
 import { changeOrder } from '@minomarkt/medusa/src/workflows/orders/change-order';
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
 import { delayOrder } from '@minomarkt/medusa/src/workflows/orders/delay-order';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
+import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
+import { refundByHand } from '@minomarkt/medusa/src/workflows/refunds/refund-by-hand';
 import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
 import { openScope } from '@minomarkt/medusa/tests/open-scope';
 
@@ -66,6 +69,14 @@ async function carryOut(
     asked: ActionToStop,
 ): Promise<void> {
     switch (asked.action) {
+        case StoppedAction.CancelOrder: {
+            await startCancel(scope, asked.input);
+            break;
+        }
+        case StoppedAction.ChangeContact: {
+            await changeContact(scope, asked.input);
+            break;
+        }
         case StoppedAction.ChangeOrder: {
             await changeOrder(scope, asked.input);
             break;
@@ -84,6 +95,10 @@ async function carryOut(
         }
         case StoppedAction.MoveOrder: {
             await moveOrder(scope).run({ input: asked.input });
+            break;
+        }
+        case StoppedAction.RefundByHand: {
+            await refundByHand(scope, asked.input);
             break;
         }
         case StoppedAction.RefundOrder: {

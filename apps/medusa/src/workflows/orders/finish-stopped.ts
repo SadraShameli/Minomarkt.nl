@@ -11,14 +11,11 @@ import {
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { subDays } from 'date-fns';
 import { z } from 'zod';
 
-import { doEach } from '~/lib/do-each';
-import { type StateChangeRow, StateReason } from '~/modules/orders/history';
+import type { StateChangeRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-import { findUnlogged, writeLog } from '~/modules/staff/access/log';
 
 import { isFromThisShop } from '../messages/mail-start.ts';
 import { readReservations } from '../stock/dish-stock.ts';
@@ -27,11 +24,10 @@ import {
     linesToFulfil,
     OrderedPieces,
 } from './complete-ready.ts';
-import { DAYS_TO_LOOK_BACK } from './follow-move.ts';
-import { entryOfStep, lineOfStep } from './log-step.ts';
+import { finishContact } from './follow-contact.ts';
+import { finishLastMove } from './follow-move.ts';
 import { takePickupBack } from './take-pickup-back.ts';
 import { undoReady } from './undo-ready.ts';
-import { withWholeOrder } from './whole-order.ts';
 
 const HalfStep = {
     PickupBack: 'pickup_back',
@@ -65,6 +61,11 @@ const FulfilledOrders = z.array(
 
 type FulfilledOrder = z.infer<typeof FulfilledOrders>[number];
 
+interface JudgedChange {
+    readonly change: StateChangeRow;
+    readonly isCancelling: boolean;
+}
+
 function halfStepOf(
     { changed_at: changedAt, to_state: state }: StateChangeRow,
     { fulfillments, items }: FulfilledOrder,
@@ -86,18 +87,30 @@ function halfStepOf(
     return isWhole ? null : HalfStep.Ready;
 }
 
-async function findHalfSteps(
-    scope: MedusaContainer,
-    lastChanges: readonly StateChangeRow[],
-): Promise<Map<string, HalfStep>> {
-    const changes = new Map(
-        lastChanges
-            .filter(
-                ({ to_state: state }) =>
-                    BEFORE_READY.has(state) || state === OrderState.Ready,
-            )
-            .map((change) => [change.order_id, change]),
+function toJudge(
+    changes: readonly StateChangeRow[],
+): Map<string, JudgedChange> {
+    const judged = [...Map.groupBy(changes, (one) => one.order_id)].flatMap(
+        ([orderId, ofOrder]) => {
+            const isCancelling =
+                ofOrder.at(-1)?.to_state === OrderState.CancelRequested;
+            const change = ofOrder.at(isCancelling ? -2 : -1);
+            return change &&
+                (BEFORE_READY.has(change.to_state) ||
+                    change.to_state === OrderState.Ready) &&
+                isFromThisShop(change.created_at, change.changed_at)
+                ? [[orderId, { change, isCancelling }] as const]
+                : [];
+        },
     );
+    return new Map(judged);
+}
+
+export async function findHalfSteps(
+    scope: MedusaContainer,
+    all: readonly StateChangeRow[],
+): Promise<Map<string, HalfStep>> {
+    const changes = toJudge(all);
     if (changes.size === 0) {
         return new Map();
     }
@@ -126,22 +139,17 @@ async function findHalfSteps(
     const heldLines = new Set(held.map(({ lineId }) => lineId));
     return new Map(
         orders.flatMap((order) => {
-            const change = changes.get(order.id);
-            const half = change && halfStepOf(change, order, heldLines);
-            return half ? [[order.id, half] as const] : [];
+            const judged = changes.get(order.id);
+            const half =
+                judged && halfStepOf(judged.change, order, heldLines);
+            const isLeft =
+                half && (!judged.isCancelling || half === HalfStep.PickupBack);
+            return isLeft ? [[order.id, half] as const] : [];
         }),
     );
 }
 
-function lastOf(changes: readonly StateChangeRow[]): StateChangeRow[] {
-    return [
-        ...new Map(changes.map((change) => [change.order_id, change])).values(),
-    ].filter(({ changed_at, created_at }) =>
-        isFromThisShop(created_at, changed_at),
-    );
-}
-
-function readChanges(
+export function readChanges(
     scope: MedusaContainer,
     orderIds: string[],
 ): Promise<StateChangeRow[]> {
@@ -183,83 +191,19 @@ const completeHalfStep = createWorkflow(
     },
 );
 
-const finishHalfStep = createStep(
-    { name: 'finish-half-step', maxRetries: 0 },
+export const finishStoppedStep = createStep(
+    { name: 'finish-stopped', maxRetries: 0 },
     async ({ orderId }: { orderId: string }, { container }) => {
-        const changes = await readChanges(container, [orderId]);
-        const half = await findHalfSteps(container, lastOf(changes));
+        const half = await findHalfSteps(
+            container,
+            await readChanges(container, [orderId]),
+        );
         const step = half.get(orderId);
         if (step !== undefined) {
             await completeHalfStep(container).run({ input: { orderId, step } });
         }
+        await finishLastMove(container, orderId);
+        await finishContact(container, orderId);
         return new StepResponse(step ?? null);
     },
 );
-
-export function withWholeStep<Result>(
-    orderId: string,
-    steps: () => Result,
-): Result {
-    return withWholeOrder(orderId, () => {
-        finishHalfStep({ orderId });
-        return steps();
-    });
-}
-
-const repairStep = createWorkflow(
-    'repair-step',
-    (input: WorkflowData<{ orderId: string }>) =>
-        new WorkflowResponse(withWholeStep(input.orderId, () => input.orderId)),
-);
-
-async function writeMissingLines(
-    scope: MedusaContainer,
-    changes: readonly StateChangeRow[],
-    since: Date,
-): Promise<number> {
-    const taken = [...Map.groupBy(changes, (change) => change.order_id)]
-        .flatMap(([, ofOrder]) =>
-            ofOrder.filter(
-                ({ reason }, place) =>
-                    reason !== StateReason.Undone &&
-                    ofOrder[place + 1]?.reason !== StateReason.Undone,
-            ),
-        )
-        .filter(
-            ({ changed_at, created_at }) =>
-                changed_at >= since && isFromThisShop(created_at, changed_at),
-        );
-    const lines = taken.flatMap((change) => {
-        const line = lineOfStep(change);
-        return line === null ? [] : [{ ...line, change }];
-    });
-    return doEach(await findUnlogged(scope, lines), async ({ change }) =>
-        writeLog(scope, await entryOfStep(scope, change)),
-    );
-}
-
-export async function repairSteps(
-    scope: MedusaContainer,
-    settled: Date,
-): Promise<number> {
-    const since = subDays(new Date(), DAYS_TO_LOOK_BACK);
-    const records = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords(
-            { updated_at: { $gte: since, $lte: settled } },
-            { select: ['id', 'order_id'], take: null },
-        );
-    if (records.length === 0) {
-        return 0;
-    }
-    const changes = await readChanges(
-        scope,
-        records.map((record) => record.order_id),
-    );
-    const written = await writeMissingLines(scope, changes, since);
-    const half = await findHalfSteps(scope, lastOf(changes));
-    const repaired = await doEach([...half.keys()], (orderId) =>
-        repairStep(scope).run({ input: { orderId } }),
-    );
-    return written + repaired;
-}

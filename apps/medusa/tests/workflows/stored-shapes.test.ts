@@ -22,6 +22,7 @@ import { LineNotes, NEW_NOTES, StoredNotes } from '~/workflows/cart/read-cart';
 import { VersionContent } from '~/workflows/catalogue/version-shapes';
 import { DataFile } from '~/workflows/customers/data-file';
 import { SourceStates } from '~/workflows/customers/erase-person';
+import { StoredContactChange } from '~/workflows/orders/follow-contact';
 import { OpenChange } from '~/workflows/orders/open-change';
 import { Placing } from '~/workflows/place/placing';
 import { type RefundRow, sharesOf } from '~/workflows/refunds/refund-shares';
@@ -269,6 +270,18 @@ const FIRST_STORED: readonly (readonly [string, z.ZodType, object])[] = [
                 { choiceId: 'choice_large', lineId: 'line_soup', pieces: 1 },
             ],
             dishes: [{ lineId: 'line_soup', pieces: 1 }],
+        },
+    ],
+    [
+        'last change of the contact of an order',
+        StoredContactChange,
+        {
+            at: MOMENT,
+            channel: Channel.Dashboard,
+            fields: ['phone'],
+            id: 'contact_1',
+            person: 'staff_sam',
+            removesEmail: false,
         },
     ],
     ['measuring of an order', OrderMeasuring, measuring],

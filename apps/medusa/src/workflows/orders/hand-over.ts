@@ -85,11 +85,13 @@ interface HandOverPlan {
 
 const OrderToDeliver = z.object({
     fulfillments: z.array(
-        z.object({
-            canceled_at: z.unknown(),
-            delivered_at: z.unknown(),
-            id: z.string(),
-        }),
+        z
+            .object({
+                canceled_at: z.unknown(),
+                delivered_at: z.unknown(),
+                id: z.string(),
+            })
+            .nullish(),
     ),
     items: z.array(
         z.object({
@@ -103,7 +105,7 @@ export function chooseDelivery({
     fulfillments,
     items,
 }: OrderToDeliver): Pick<HandOverPlan, 'delivery' | 'fulfillmentId'> | null {
-    const open = fulfillments.find(({ canceled_at }) => !canceled_at);
+    const open = fulfillments.find((one) => one && !one.canceled_at);
     if (!open) {
         return null;
     }

@@ -20,7 +20,6 @@ import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { PointsCause } from '~/modules/points/service';
 
-import { requireLastChange } from './log-step.ts';
 import { settleOrderPoints } from './order-points.ts';
 import { readOrderPoints } from './read-order-points.ts';
 
@@ -45,20 +44,19 @@ const takeCashBack = createStep(
         if (!cash) {
             return new StepResponse<string | null, string | null>(null, null);
         }
-        const { changed_at, person } = await requireLastChange(
-            container,
-            orderId,
+        const orders = container.resolve<OrdersService>(ORDERS_MODULE);
+        const [change] = await orders.listOrderStateChanges(
+            { order_id: orderId, to_state: OrderState.Ready },
+            { order: { changed_at: 'DESC', id: 'DESC' }, take: 1 },
         );
-        const [note] = await container
-            .resolve<OrdersService>(ORDERS_MODULE)
-            .listOrderNotes(
-                {
-                    created_at: { $gte: changed_at },
-                    order_id: orderId,
-                    person,
-                },
-                { order: { created_at: 'ASC' }, take: 1 },
-            );
+        if (!change) {
+            throw new Error(`Order ${orderId} never went back to ready.`);
+        }
+        const { changed_at: changedAt, person } = change;
+        const [note] = await orders.listOrderNotes(
+            { created_at: { $gte: changedAt }, order_id: orderId, person },
+            { order: { created_at: 'ASC' }, take: 1 },
+        );
         await payments.updateCashPayments({
             id: cash.id,
             taken_back_at: new Date(),

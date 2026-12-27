@@ -1,3 +1,7 @@
+import { Modules } from '@medusajs/framework/utils';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
 import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
@@ -8,12 +12,14 @@ import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { changeContact } from '@minomarkt/medusa/src/workflows/orders/change-contact';
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
 import { delayOrder } from '@minomarkt/medusa/src/workflows/orders/delay-order';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
 import { readLines } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';
+import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
 import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
 import { setVatRate } from '@minomarkt/medusa/src/workflows/vat/set-vat-rate';
@@ -24,6 +30,7 @@ import { RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     BookingState,
+    CancelCause,
     OrderState,
     VatClass,
     VatDay,
@@ -44,6 +51,7 @@ import { StoppedAction } from '../stop-at.ts';
 import { readMessages, readRefunds } from '../watch.ts';
 import { LONG_TEST, stopBeforeEveryWrite } from './every-write.ts';
 import {
+    expectCancelled,
     HELD_ONCE,
     NEVER_ORDERED,
     newStockedCart,
@@ -63,6 +71,13 @@ const DELAY_IN_MS = 15 * 60_000;
 
 const NEW_DAY = addDays(dayOf(new Date()), 4);
 const LAST_OLD_DAY = addDays(dayOf(new Date()), 3);
+
+const CONTACT = {
+    email: null,
+    firstName: 'Bep',
+    lastName: 'Voorbeeld',
+    phone: '0600000021',
+};
 
 type StateToCorrect = typeof OrderState.PickedUp | typeof OrderState.Ready;
 
@@ -111,13 +126,82 @@ function correction(orderId: string, seenState: StateToCorrect) {
     return { ...askedBy(owner), orderId, reason: REASON, seenState };
 }
 
-async function orderToCorrect(seenState: StateToCorrect) {
+async function cancel(orderId: string): Promise<void> {
+    await startCancel(shop.scope, {
+        ...askedBy(owner),
+        cause: CancelCause.Staff,
+        orderId,
+        reason: '',
+    });
+    await expectCancelled(shop, orderId);
+}
+
+async function expectPickedUp(orderId: string): Promise<void> {
+    await handOver(shop.scope, { ...askedBy(owner), orderId });
+    expect(await shop.readState(orderId)).toBe(OrderState.PickedUp);
+    expect(await readOpenFulfillments(shop, orderId)).toHaveLength(1);
+    expect(await shop.checkMoney(orderId)).toMatchObject({
+        openCents: 0,
+        paidCents: TOTAL_CENTS,
+    });
+}
+
+async function orderToMakeReady() {
     const { cart, readStock } = await newStockedCart(shop);
     const orderId = await orderUpTo(
         shop,
         owner,
         cart,
         WayToPay.Cash,
+        OrderState.Preparing,
+    );
+    return {
+        asked: {
+            action: StoppedAction.MakeReady,
+            input: { ...askedBy(owner), orderId },
+        },
+        orderId,
+        readStock,
+    } as const;
+}
+
+function moveTo(orderId: string, day: Day) {
+    return {
+        ...askedBy(owner),
+        orderId,
+        otherPreorderDay: false,
+        overTheLimit: false,
+        pickup: timeOn(day),
+    };
+}
+
+async function orderToMove() {
+    const orderId = await received(timeOn(LAST_OLD_DAY));
+    return {
+        asked: {
+            action: StoppedAction.MoveOrder,
+            input: moveTo(orderId, NEW_DAY),
+        },
+        orderId,
+    } as const;
+}
+
+async function readNetPerRate(orderId: string) {
+    return sumPerRate(await shop.readLedger(orderId))
+        .filter(({ netCents }) => netCents !== 0)
+        .map(({ netCents, vatRate }) => [vatRate, netCents]);
+}
+
+async function orderToCorrect(
+    seenState: StateToCorrect,
+    way: WayToPay = WayToPay.Cash,
+) {
+    const { cart, readStock } = await newStockedCart(shop);
+    const orderId = await orderUpTo(
+        shop,
+        owner,
+        cart,
+        way,
         seenState,
     );
     return {
@@ -181,7 +265,7 @@ describe('the job repair-orders, after a stop before any write', () => {
         'packs a ready order once and tells it once',
         async () => {
             const faults = await stopBeforeEveryWrite(shop, {
-                check: async ({ orderId, readStock }, runJob) => {
+                check: async ({ orderId, readStock }, { runJob }) => {
                     const state = await shop.readState(orderId);
                     await runJob();
                     if (state !== OrderState.Ready) {
@@ -216,24 +300,7 @@ describe('the job repair-orders, after a stop before any write', () => {
                         paidCents: TOTAL_CENTS,
                     });
                 },
-                make: async () => {
-                    const { cart, readStock } = await newStockedCart(shop);
-                    const orderId = await orderUpTo(
-                        shop,
-                        owner,
-                        cart,
-                        WayToPay.Cash,
-                        OrderState.Preparing,
-                    );
-                    return {
-                        asked: {
-                            action: StoppedAction.MakeReady,
-                            input: { ...askedBy(owner), orderId },
-                        },
-                        orderId,
-                        readStock,
-                    };
-                },
+                make: orderToMakeReady,
             });
             expect(faults).toEqual([]);
         },
@@ -244,7 +311,7 @@ describe('the job repair-orders, after a stop before any write', () => {
         'finishes a step back from ready',
         async () => {
             const faults = await stopBeforeEveryWrite(shop, {
-                check: async ({ orderId, readStock }, runJob) => {
+                check: async ({ orderId, readStock }, { runJob }) => {
                     await finishCorrection(orderId, OrderState.Ready, runJob);
                     expect(await shop.readState(orderId)).toBe(
                         OrderState.Preparing,
@@ -274,7 +341,7 @@ describe('the job repair-orders, after a stop before any write', () => {
                     .resolve<PaymentsService>(PAYMENTS_MODULE)
                     .listCashPayments({ order_id: orderId });
             const faults = await stopBeforeEveryWrite(shop, {
-                check: async ({ orderId, readStock }, runJob) => {
+                check: async ({ orderId, readStock }, { runJob }) => {
                     await finishCorrection(
                         orderId,
                         OrderState.PickedUp,
@@ -320,7 +387,7 @@ describe('the job repair-orders, after a stop before any write', () => {
         'tells and logs a delay once',
         async () => {
             const faults = await stopBeforeEveryWrite(shop, {
-                check: async ({ asked, orderId, start }, runJob) => {
+                check: async ({ asked, orderId, start }, { runJob }) => {
                     const isMoved =
                         (await startOf(orderId)).getTime() !== start.getTime();
                     await runJob();
@@ -369,7 +436,7 @@ describe('the job repair-orders, after a stop before any write', () => {
         'books the VAT of a move to a day with another rate once',
         async () => {
             const faults = await stopBeforeEveryWrite(shop, {
-                check: async ({ asked, orderId }, runJob) => {
+                check: async ({ asked, orderId }, { runJob }) => {
                     const isMoved = dayOf(await startOf(orderId)) === NEW_DAY;
                     await runJob();
                     if (!isMoved) {
@@ -397,22 +464,7 @@ describe('the job repair-orders, after a stop before any write', () => {
                         paidCents: DISH_CENTS,
                     });
                 },
-                make: async () => {
-                    const orderId = await received(timeOn(LAST_OLD_DAY));
-                    return {
-                        asked: {
-                            action: StoppedAction.MoveOrder,
-                            input: {
-                                ...askedBy(owner),
-                                orderId,
-                                otherPreorderDay: false,
-                                overTheLimit: false,
-                                pickup: timeOn(NEW_DAY),
-                            },
-                        },
-                        orderId,
-                    };
-                },
+                make: orderToMove,
             });
             expect(faults).toEqual([]);
         },
@@ -446,7 +498,7 @@ describe('the job repair-orders, after a stop before any write', () => {
                 };
             };
             const faults = await stopBeforeEveryWrite(shop, {
-                check: async ({ orderId, readStock }, runJob) => {
+                check: async ({ orderId, readStock }, { runJob }) => {
                     const refunds = await readRefunds(shop, orderId);
                     await runJob();
                     if (refunds.length === 0) {
@@ -477,6 +529,234 @@ describe('the job repair-orders, after a stop before any write', () => {
                         readStock,
                     };
                 },
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
+
+    it(
+        'lets a new contact follow everywhere, and logs it once',
+        async () => {
+            const readContact = (orderId: string) =>
+                shop.scope.resolve(Modules.ORDER).retrieveOrder(orderId, {
+                    relations: ['shipping_address'],
+                });
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ asked, orderId }, { runJob }) => {
+                    const { shipping_address: address } =
+                        await readContact(orderId);
+                    const [stopped] = await shop.scope
+                        .resolve<OrdersService>(ORDERS_MODULE)
+                        .listOrderRecords({ order_id: orderId });
+                    const { phoneKey } = personKeys(CONTACT);
+                    const isSaved = address?.first_name === CONTACT.firstName;
+                    if (!isSaved) {
+                        expect(stopped?.phone_key).not.toBe(phoneKey);
+                    }
+                    await runJob();
+                    if (!isSaved) {
+                        await changeContact(shop.scope, asked.input);
+                    }
+                    const order = await readContact(orderId);
+                    expect(order.email).toBeNull();
+                    expect(order.shipping_address).toMatchObject({
+                        first_name: CONTACT.firstName,
+                        last_name: CONTACT.lastName,
+                        phone: CONTACT.phone,
+                    });
+                    expect(JSON.stringify(order.metadata)).not.toContain(
+                        CONTACT.firstName,
+                    );
+                    const [record] = await shop.scope
+                        .resolve<OrdersService>(ORDERS_MODULE)
+                        .listOrderRecords({ order_id: orderId });
+                    expect(record).toMatchObject({
+                        email_key: null,
+                        phone_key: phoneKey,
+                    });
+                    expect(
+                        await peopleOf(orderId, StaffAction.OrderChange),
+                    ).toEqual([owner.staffId]);
+                },
+                make: async () => {
+                    const orderId = await received();
+                    return {
+                        asked: {
+                            action: StoppedAction.ChangeContact,
+                            input: {
+                                ...askedBy(owner),
+                                contact: CONTACT,
+                                orderId,
+                            },
+                        },
+                        orderId,
+                    } as const;
+                },
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
+});
+
+describe('the next action, at once after a stop before any write', () => {
+    async function readyAtLast(orderId: string): Promise<void> {
+        if ((await shop.readState(orderId)) !== OrderState.Ready) {
+            await makeReady(shop.scope).run({
+                input: { ...askedBy(owner), orderId },
+            });
+        }
+    }
+
+    async function correctAtLast(
+        orderId: string,
+        seenState: StateToCorrect,
+    ): Promise<void> {
+        if ((await shop.readState(orderId)) === seenState) {
+            await correctStep(shop.scope).run({
+                input: correction(orderId, seenState),
+            });
+        }
+    }
+
+    async function expectStock(
+        readStock: () => Promise<unknown>,
+        stock: object,
+    ): Promise<void> {
+        expect(await readStock()).toEqual([stock, stock]);
+    }
+
+    it(
+        'cancels an order that was made ready',
+        async () => {
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ orderId, readStock }) => {
+                    await cancel(orderId);
+                    await expectStock(readStock, NEVER_ORDERED);
+                },
+                make: orderToMakeReady,
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
+
+    it(
+        'hands over an order that was made ready',
+        async () => {
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ orderId, readStock }) => {
+                    await readyAtLast(orderId);
+                    await expectPickedUp(orderId);
+                    await expectStock(readStock, USED_ONCE);
+                },
+                make: orderToMakeReady,
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
+
+    it(
+        'makes an order ready again that went back from ready',
+        async () => {
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ orderId, readStock }) => {
+                    await correctAtLast(orderId, OrderState.Ready);
+                    await readyAtLast(orderId);
+                    await expectStock(readStock, USED_ONCE);
+                    await expectPickedUp(orderId);
+                },
+                make: () => orderToCorrect(OrderState.Ready),
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
+
+    it(
+        'cancels an order that went back from ready',
+        async () => {
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ orderId, readStock }) => {
+                    await cancel(orderId);
+                    await expectStock(readStock, NEVER_ORDERED);
+                },
+                make: () => orderToCorrect(OrderState.Ready),
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
+
+    it.each([WayToPay.Online, WayToPay.Cash])(
+        'cancels an order that went back from picked up, %s',
+        async (way) => {
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ orderId, readStock }) => {
+                    await correctAtLast(orderId, OrderState.PickedUp);
+                    await cancel(orderId);
+                    await expectStock(readStock, NEVER_ORDERED);
+                },
+                make: () => orderToCorrect(OrderState.PickedUp, way),
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
+
+    it.each([WayToPay.Online, WayToPay.Cash])(
+        'hands over an order that went back from picked up, %s',
+        async (way) => {
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ orderId, readStock }) => {
+                    await correctAtLast(orderId, OrderState.PickedUp);
+                    await expectPickedUp(orderId);
+                    await expectStock(readStock, USED_ONCE);
+                },
+                make: () => orderToCorrect(OrderState.PickedUp, way),
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
+
+    it(
+        'cancels an order that moved to another VAT rate',
+        async () => {
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ orderId }) => {
+                    await cancel(orderId);
+                    expect(await readNetPerRate(orderId)).toEqual([]);
+                },
+                make: orderToMove,
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
+
+    it(
+        'moves an order back that moved to another VAT rate',
+        async () => {
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ asked, orderId }) => {
+                    if (dayOf(await startOf(orderId)) !== NEW_DAY) {
+                        await moveOrder(shop.scope).run({ input: asked.input });
+                    }
+                    await moveOrder(shop.scope).run({
+                        input: moveTo(orderId, LAST_OLD_DAY),
+                    });
+                    expect(await readNetPerRate(orderId)).toEqual([
+                        [OLD_RATE, DISH_CENTS],
+                    ]);
+                    expect(
+                        await peopleOf(orderId, StaffAction.OrderMove),
+                    ).toEqual([owner.staffId, owner.staffId]);
+                    await shop.checkMoney(orderId);
+                },
+                make: orderToMove,
             });
             expect(faults).toEqual([]);
         },

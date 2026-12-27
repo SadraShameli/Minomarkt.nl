@@ -1,4 +1,5 @@
 import { repairOrders } from '@minomarkt/medusa/src/jobs/repair-orders';
+import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 
 import type { MoneyShop } from '../shop.ts';
 import {
@@ -12,18 +13,20 @@ export const LONG_TEST = 3 * 60 * 60_000;
 
 const MOST_WRITES = 400;
 const TURNS_OF_THE_JOB = 2;
-const MINUTES_BETWEEN_TURNS = 4;
+const MINUTES_BETWEEN_TURNS = 16;
 
 export interface OrderToStop {
     readonly asked: ActionToStop;
     readonly orderId: string;
 }
 
+export interface AfterTheStop {
+    readonly isStopped: boolean;
+    readonly runJob: (atOnce?: number) => Promise<void>;
+}
+
 export interface StoppedCase<Order extends OrderToStop> {
-    readonly check: (
-        order: Order,
-        runJob: () => Promise<void>,
-    ) => Promise<void>;
+    readonly check: (order: Order, after: AfterTheStop) => Promise<void>;
     readonly make: () => Promise<Order>;
 }
 
@@ -33,10 +36,24 @@ function messageOf(fault: unknown): string {
         : String(fault);
 }
 
-async function runJobTwice(shop: MoneyShop, orderId: string): Promise<void> {
+async function runJobs(
+    shop: MoneyShop,
+    orderId: string,
+    atOnce: number,
+    mayFail: () => boolean,
+): Promise<void> {
     for (let turn = 0; turn < TURNS_OF_THE_JOB; turn += 1) {
         await letTimePass(shop, orderId, MINUTES_BETWEEN_TURNS);
-        await repairOrders(shop.scope);
+        const answers = await Promise.allSettled(
+            Array.from({ length: atOnce }, async () => {
+                await syncPayments(shop.scope);
+                await repairOrders(shop.scope);
+            }),
+        );
+        const failed = answers.find(({ status }) => status === 'rejected');
+        if (failed?.status === 'rejected' && !mayFail()) {
+            throw failed.reason;
+        }
     }
 }
 
@@ -59,7 +76,16 @@ export async function stopBeforeEveryWrite<Order extends OrderToStop>(
             isPastTheLast = true;
         }
         try {
-            await check(order, () => runJobTwice(shop, order.orderId));
+            await check(order, {
+                isStopped,
+                runJob: (atOnce = 1) =>
+                    runJobs(
+                        shop,
+                        order.orderId,
+                        atOnce,
+                        () => faults.length > 0,
+                    ),
+            });
         } catch (error) {
             const point = isStopped
                 ? `Stopped before write ${write}, ${name}`

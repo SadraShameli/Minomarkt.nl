@@ -693,6 +693,33 @@ describe('a step back from picked up that stops halfway', () => {
     });
 });
 
+describe('a cancel that began on a half step back from picked up', () => {
+    it.each([WayToPay.Online, WayToPay.Cash])('ends at zero, %s', async (way) => {
+        const before = await readStock(shop.scope);
+        const orderId = await readyOrder(way);
+        await handOver(shop.scope, { ...askedBy(owner), orderId });
+        await onlyStep(shop.scope).run({
+            input: {
+                actor: owner,
+                from: OrderState.PickedUp,
+                kind: StepKind.Correction,
+                orderId,
+                to: OrderState.Ready,
+            },
+        });
+        await requestCancel(shop.scope).run({ input: { orderId } });
+        for (let turn = 0; turn < 2; turn += 1) {
+            await letTimePass(shop, orderId, 2);
+            await syncPayments(shop.scope);
+        }
+        expect(await shop.readState(orderId)).toBe(OrderState.Cancelled);
+        expect(await readStock(shop.scope)).toEqual(before);
+        const { backCents, openCents, paidCents } =
+            await shop.checkMoney(orderId);
+        expect([openCents, backCents]).toEqual([0, paidCents]);
+    });
+});
+
 describe('a step that stops before its log line', () => {
     const takeSteps = {
         [OrderState.Preparing]: () => preparedOrder(WayToPay.Cash),

@@ -8,6 +8,7 @@ import {
 import {
     cancelFulfillmentWorkflow,
     cancelOrderFulfillmentStep,
+    updateFulfillmentWorkflow,
 } from '@medusajs/medusa/core-flows';
 import { z } from 'zod';
 
@@ -15,7 +16,15 @@ import { returnDishStock } from '../stock/dish-stock.ts';
 
 const OrderToUndo = z.object({
     fulfillments: z
-        .array(z.object({ canceled_at: z.unknown(), id: z.string() }).nullish())
+        .array(
+            z
+                .object({
+                    canceled_at: z.unknown(),
+                    delivered_at: z.unknown(),
+                    id: z.string(),
+                })
+                .nullish(),
+        )
         .nullish(),
     items: z
         .array(
@@ -29,6 +38,7 @@ const OrderToUndo = z.object({
 
 interface FulfillmentToUndo {
     readonly fulfillmentId: string | null;
+    readonly isDelivered: boolean;
     readonly lines: { id: string; quantity: number }[];
 }
 
@@ -42,6 +52,7 @@ const planUndo = createStep(
                     entity: 'order',
                     fields: [
                         'fulfillments.canceled_at',
+                        'fulfillments.delivered_at',
                         'fulfillments.id',
                         'items.detail.fulfilled_quantity',
                         'items.id',
@@ -54,6 +65,7 @@ const planUndo = createStep(
         const open = fulfillments?.find((one) => one && !one.canceled_at);
         return new StepResponse<FulfillmentToUndo>({
             fulfillmentId: open?.id ?? null,
+            isDelivered: Boolean(open?.delivered_at),
             lines: open
                 ? (items ?? [])
                       .map(({ detail, id }) => ({
@@ -82,6 +94,18 @@ export function cancelOpenFulfillment(orderId: string): void {
                 reference_id: given.plan.fulfillmentId ?? '',
             })),
         );
+    });
+    when(
+        'open-fulfillment-was-delivered',
+        { plan },
+        (given) => given.plan.isDelivered,
+    ).then(() => {
+        updateFulfillmentWorkflow.runAsStep({
+            input: transform({ plan }, (given) => ({
+                delivered_at: null,
+                id: given.plan.fulfillmentId ?? '',
+            })),
+        });
     });
     when(
         'order-has-open-fulfillment',

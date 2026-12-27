@@ -1,13 +1,18 @@
 import path from 'node:path';
 
 import {
+    ChangeContactInput,
     ChangeOrderInput,
     CorrectStepInput,
     DelayOrderInput,
     MoveOrderInput,
     OrderStepInput,
 } from '@minomarkt/shared/shapes/order';
-import { RefundOrderInput } from '@minomarkt/shared/shapes/refund';
+import {
+    CancelOrderInput,
+    RefundByHandInput,
+    RefundOrderInput,
+} from '@minomarkt/shared/shapes/refund';
 import { RedisClient } from 'bun';
 import { z } from 'zod';
 
@@ -30,16 +35,27 @@ export const KILLS_AT_ONCE = z.coerce
     .parse(process.env.KILLS_AT_ONCE);
 
 export const StoppedAction = {
+    CancelOrder: 'cancel-order',
+    ChangeContact: 'change-contact',
     ChangeOrder: 'change-order',
     CorrectStep: 'correct-step',
     DelayOrder: 'delay-order',
     MakeReady: 'make-ready',
     MoveOrder: 'move-order',
+    RefundByHand: 'refund-by-hand',
     RefundOrder: 'refund-order',
 } as const;
 export type StoppedAction = (typeof StoppedAction)[keyof typeof StoppedAction];
 
 const ActionToStop = z.discriminatedUnion('action', [
+    z.object({
+        action: z.literal(StoppedAction.CancelOrder),
+        input: CancelOrderInput,
+    }),
+    z.object({
+        action: z.literal(StoppedAction.ChangeContact),
+        input: ChangeContactInput,
+    }),
     z.object({
         action: z.literal(StoppedAction.ChangeOrder),
         input: ChangeOrderInput,
@@ -59,6 +75,10 @@ const ActionToStop = z.discriminatedUnion('action', [
     z.object({
         action: z.literal(StoppedAction.MoveOrder),
         input: MoveOrderInput,
+    }),
+    z.object({
+        action: z.literal(StoppedAction.RefundByHand),
+        input: RefundByHandInput,
     }),
     z.object({
         action: z.literal(StoppedAction.RefundOrder),

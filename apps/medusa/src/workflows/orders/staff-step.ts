@@ -24,7 +24,7 @@ import { hasRole } from '~/modules/staff/access/require-staff';
 import { logAction } from '../access/log-action.ts';
 import { changeState, readAllowedStep } from '../place/change-state.ts';
 import { readLineOfStep } from './log-step.ts';
-import { withWholeStep } from './repair-steps.ts';
+import { withWholeOrder } from './whole-order.ts';
 
 export interface AskedAction {
     readonly action: StaffAction;
@@ -141,7 +141,7 @@ export function takeStaffStep(
     work: (orderId: WorkflowData<string>) => void,
 ) {
     const orderId = checkedOrderId(input);
-    return withWholeStep(orderId, () => {
+    return withWholeOrder(orderId, () => {
         checkStaffStep(
             transform({ input }, (given) => ({ ...given.input, to })),
         );

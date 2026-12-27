@@ -20,8 +20,8 @@ import type { PickupService } from '~/modules/pickup/service';
 import { readAttempts } from '../payments/attempts.ts';
 import { closeAttempt } from '../payments/close-attempt.ts';
 import { settlePayment } from '../payments/settle-payment.ts';
-import { withWholeStep } from './repair-steps.ts';
 import { checkedOrderId } from './staff-step.ts';
+import { withWholeOrder } from './whole-order.ts';
 
 const MOST_TRIES = 3;
 
@@ -77,7 +77,7 @@ export function afterOpenPayment(
     carryOut: () => void,
 ): WorkflowData<UnbookedPayment> {
     const orderId = checkedOrderId(input);
-    return withWholeStep(orderId, () => {
+    return withWholeOrder(orderId, () => {
         check();
         closeAttempt({ orderId });
         const unbooked = readUnbookedPayment({ orderId });
