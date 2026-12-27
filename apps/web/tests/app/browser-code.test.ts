@@ -30,6 +30,7 @@ const SHOWN_AT_ONCE = [
 ];
 
 const MOVES_BY_ITSELF = [
+    'features/account/sign-in/sign-in-column.tsx',
     'features/cart/page/cart-screen.tsx',
     'features/checkout/checkout-form.tsx',
     'features/checkout/checkout-steps.tsx',
