@@ -18,6 +18,7 @@ import {
     hasReceiptMail,
     mailReceipt,
     makeRefundReceipt,
+    readOrdersWithReceiptMail,
 } from '../workflows/documents/receipt-mail.ts';
 import {
     isFromThisShop,
@@ -123,15 +124,18 @@ async function findMails(
     const records = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderRecords({ picked_up_at: { $gte: start, $lte: until } });
-    return records
+    const orderIds = records
         .filter(({ created_at, received_at }) =>
             isFromThisShop(created_at, received_at),
         )
-        .map(
-            ({ order_id: orderId }) =>
-                () =>
-                    mailReceipt(scope, orderId),
-        );
+        .map(({ order_id }) => order_id);
+    if (orderIds.length === 0) {
+        return [];
+    }
+    const mailed = await readOrdersWithReceiptMail(scope, orderIds);
+    return orderIds
+        .filter((orderId) => !mailed.has(orderId))
+        .map((orderId) => () => mailReceipt(scope, orderId));
 }
 
 export async function findMissingDocuments(
@@ -140,15 +144,18 @@ export async function findMissingDocuments(
     const now = new Date();
     const since = subDays(now, DAYS_BACK);
     const until = subMinutes(now, MINUTES_FOR_THE_LISTENER);
-    const works = (
-        await Promise.all([
-            findPrints(scope, since),
-            findWaiting(scope),
-            findRefunds(scope, since, until),
-            findMails(scope, since, until),
-        ])
-    ).flat();
-    const faults: unknown[] = [];
+    const searches = await Promise.allSettled([
+        findPrints(scope, since),
+        findWaiting(scope),
+        findRefunds(scope, since, until),
+        findMails(scope, since, until),
+    ]);
+    const works = searches.flatMap((search) =>
+        search.status === 'fulfilled' ? search.value : [],
+    );
+    const faults: unknown[] = searches.flatMap((search): unknown[] =>
+        search.status === 'rejected' ? [search.reason] : [],
+    );
     for (const work of works) {
         try {
             await work();

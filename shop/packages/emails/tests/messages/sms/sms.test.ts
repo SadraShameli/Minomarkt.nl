@@ -5,6 +5,7 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import { OrderState } from '@minomarkt/shared/values/order';
 
 import type { MailOrSmsKind, ShopDetails } from '@minomarkt/emails/define';
 import { countParts, MOST_PARTS } from '@minomarkt/emails/lib/sms-text';
@@ -46,6 +47,28 @@ describe('counting parts', () => {
         ['ш'.repeat(71), 2],
     ])('%s', (text, parts) => {
         expect(countParts(text)).toBe(parts);
+    });
+});
+
+describe('the text about a delay', () => {
+    const present = (state: OrderState, pickupStartsAt: Date | null) => ({
+        now: new Date('2027-01-09T16:30:00.000Z'),
+        order: { pickupStartsAt, state },
+    });
+    const later = new Date('2027-01-09T17:15:00.000Z');
+
+    it.each([
+        ['with the present time', '18:15', OrderState.Preparing, later, true],
+        ['with an earlier time', '18:00', OrderState.Preparing, later, false],
+        ['of an ended order', '18:15', OrderState.PickedUp, later, false],
+        ['without a pickup time', '18:15', OrderState.Received, null, false],
+    ])('%s', (_name, start, state, startsAt, isUseful) => {
+        expect(
+            MESSAGES.find(MessageKind.OrderDelayedSms).isStillUseful(
+                { name: 'Noor', number: '1042', start },
+                present(state, startsAt),
+            ),
+        ).toBe(isUseful);
     });
 });
 

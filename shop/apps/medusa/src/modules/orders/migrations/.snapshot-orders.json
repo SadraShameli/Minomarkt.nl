@@ -1241,6 +1241,24 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_order_record_ended_at\" ON \"order_record\" (\"ended_at\") WHERE ended_at IS NOT NULL AND deleted_at IS NULL"
         },
         {
+          "keyName": "IDX_order_record_updated_at",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_order_record_updated_at\" ON \"order_record\" (\"updated_at\") WHERE deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_order_record_asked_account",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_order_record_asked_account\" ON \"order_record\" (\"received_at\") WHERE wants_account AND received_at IS NOT NULL AND deleted_at IS NULL"
+        },
+        {
           "keyName": "order_record_pkey",
           "columnNames": [
             "id"

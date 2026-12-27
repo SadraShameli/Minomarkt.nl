@@ -63,6 +63,7 @@ export function makeRoad() {
     const rows: MessageRow[] = [];
     const notifications: PretendNotification[] = [];
     const blocked = new Set<string>();
+    const bookings: { ends_at: Date; starts_at: Date }[] = [];
     const order = { state: 'ready', visible_number: 1042 };
     const provider = vi.fn<
         (sent: SentToProvider) => Promise<string | null>
@@ -169,7 +170,7 @@ export function makeRoad() {
             listBlockedAddresses: async (wanted: { email_key: string }) =>
                 blocked.has(wanted.email_key) ? [{ id: 'blocked_1' }] : [],
         },
-        [PICKUP_MODULE]: { listPickupBookings: async () => [] },
+        [PICKUP_MODULE]: { listPickupBookings: async () => bookings },
         [SYSTEM_MODULE]: system,
         [TELEGRAM_MODULE]: {
             listTelegramChats: async () => [
@@ -188,6 +189,7 @@ export function makeRoad() {
     } as unknown as MedusaContainer;
     return {
         blocked,
+        bookings,
         logger,
         notifications,
         order,

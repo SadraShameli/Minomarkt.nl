@@ -6,7 +6,7 @@ const EVERY_QUARTER = '*/15 * * * *';
 const LENGTH_TO_THE_MINUTE = 16;
 const MINUTES_PER_DAY = 24 * 60;
 
-function isDaily(times: string): boolean {
+export function isDaily(times: string): boolean {
     return ClockTime.safeParse(times).success;
 }
 
@@ -22,10 +22,13 @@ export function dueTurn(times: string, now: Date): string | null {
     if (!isDaily(times)) {
         return minuteOf(now);
     }
-    const today = dayOf(now);
+    const minute = new Date(minuteOf(now));
+    const today = dayOf(minute);
     const due = [today, addDays(today, -1)].find((day) => {
         const start = momentOf(day, times);
-        return start <= now && now <= addMinutes(start, CATCH_UP_MINUTES);
+        return (
+            start <= minute && minute <= addMinutes(start, CATCH_UP_MINUTES)
+        );
     });
     return due ?? null;
 }
@@ -59,6 +62,15 @@ export function nextTurn(times: string, now: Date): Date | null {
         }
     }
     return null;
+}
+
+export function isTriedAgain(
+    times: string,
+    turn: string,
+    failedAt: Date,
+): boolean {
+    const next = nextTurn(scheduleOf(times), failedAt);
+    return next !== null && dueTurn(times, next) === turn;
 }
 
 export function turnByHand(times: string, now: Date): string {

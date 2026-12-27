@@ -18,7 +18,7 @@ vi.mock('~/lib/jobs/run-job', () => ({
     }),
 }));
 vi.mock('~/jobs/morning-report', () => ({
-    config: { name: 'morning-report' },
+    default: { config: { name: 'morning-report' }, times: '09:00' },
 }));
 vi.mock('~/workflows/reports/read/owner-figures', () => ({
     readOwnerFiguresWithFaults: known.readOwnerFiguresWithFaults,
@@ -27,8 +27,9 @@ vi.mock('~/workflows/reports/send-report', () => ({
     sendReport: known.sendReport,
 }));
 
+let complete: boolean;
 let finishedAt: Date | null;
-const listJobRuns = vi.fn(async () => [{ finished_at: finishedAt }]);
+const listJobRuns = vi.fn(async () => [{ complete, finished_at: finishedAt }]);
 const scope = {
     resolve: () => ({ listJobRuns }),
 } as unknown as MedusaContainer;
@@ -40,6 +41,7 @@ function sentKinds(): string[] {
 beforeEach(() => {
     vi.clearAllMocks();
     vi.useFakeTimers({ now: new Date('2027-02-04T08:05:00.000Z') });
+    complete = true;
     finishedAt = new Date('2027-02-04T08:01:00.000Z');
     known.readOwnerFiguresWithFaults.mockResolvedValue({
         failed: ['search'],
@@ -94,6 +96,27 @@ describe('the figures for the owners', () => {
         finishedAt = null;
         await sendOwnerFigures(scope);
         expect(sentKinds()).toEqual([]);
+    });
+
+    it.each([
+        ['wait', 'is tried again', '2027-02-04T08:45:05.000Z', 0],
+        ['come', 'failed for the last time', '2027-02-04T09:00:05.000Z', 3],
+    ])('%s when the morning report %s', async (_does, _when, at, sent) => {
+        complete = false;
+        finishedAt = new Date(at);
+        vi.setSystemTime(finishedAt);
+        await sendOwnerFigures(scope);
+        expect(sentKinds()).toHaveLength(sent);
+    });
+
+    it('of a week still come when those of the day fail', async () => {
+        known.sendReport.mockRejectedValueOnce(new Error('invented fault'));
+        await expect(sendOwnerFigures(scope)).rejects.toThrow(AggregateError);
+        expect(sentKinds()).toEqual([
+            ReportKind.GoogleDay,
+            ReportKind.GoogleWeek,
+            ReportKind.GoogleMonth,
+        ]);
     });
 
     it('do not come more than an hour after it', async () => {

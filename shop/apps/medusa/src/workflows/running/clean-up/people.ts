@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { LinkKind, PrivacyState } from '@minomarkt/shared/values/people';
 import { SignupState } from '@minomarkt/shared/values/requests';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -100,18 +100,25 @@ export async function removeGuestsWithoutOrder(
 ): Promise<number> {
     const { cartDays } = await readSettings(SettingGroup.Ordering);
     const customers = scope.resolve(Modules.CUSTOMER);
-    const guests = {
-        created_at: { $lt: subDays(new Date(), cartDays) },
-        has_account: false,
-    };
+    const database = scope.resolve(ContainerRegistrationKeys.PG_CONNECTION);
+    const before = subDays(new Date(), cartDays);
+    const ownedByGuest = (table: 'cart' | 'order') =>
+        database(table)
+            .select('id')
+            .whereNull(`${table}.deleted_at`)
+            .whereRaw('?? = ??', [`${table}.customer_id`, 'customer.id']);
     return forEachRow(
-        (after) =>
-            customers.listCustomers(
-                { ...after, ...guests } as Parameters<
-                    typeof customers.listCustomers
-                >[0],
-                { order: { id: 'ASC' }, select: ['id'], take: ROWS_AT_ONCE },
-            ),
+        async ({ id: { $gt: last } }) =>
+            database('customer')
+                .select('id')
+                .where({ has_account: false })
+                .whereNull('deleted_at')
+                .where('created_at', '<', before)
+                .where('id', '>', last)
+                .whereNotExists(ownedByGuest('order'))
+                .whereNotExists(ownedByGuest('cart'))
+                .orderBy('id')
+                .limit(ROWS_AT_ONCE),
         async ({ id }) => {
             const ofGuest = { customer_id: id };
             const one = { select: ['id' as const], take: 1 };

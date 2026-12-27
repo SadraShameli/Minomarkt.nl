@@ -16,21 +16,18 @@ export async function removeLooseAddresses(
     before: Date = subDays(new Date(), DAYS_TO_GET_AN_OWNER),
 ): Promise<number> {
     const database = scope.resolve(ContainerRegistrationKeys.PG_CONNECTION);
+    const usedAs = (owner: string, addresses: string, column: string) =>
+        database(owner)
+            .select('id')
+            .whereRaw('?? = ??', [`${owner}.${column}`, `${addresses}.id`]);
     let removed = 0;
     for (const { addresses, owner } of OWNERS) {
         const loose = () =>
             database(addresses)
                 .select('id')
                 .where('created_at', '<', before)
-                .whereNotExists(
-                    database(owner)
-                        .select('id')
-                        .whereRaw('?? in (??, ??)', [
-                            `${addresses}.id`,
-                            `${owner}.shipping_address_id`,
-                            `${owner}.billing_address_id`,
-                        ]),
-                )
+                .whereNotExists(usedAs(owner, addresses, 'shipping_address_id'))
+                .whereNotExists(usedAs(owner, addresses, 'billing_address_id'))
                 .limit(ROWS_AT_ONCE);
         removed += await inBatches(
             async () => loose(),

@@ -44,4 +44,25 @@ describe('check-prices', () => {
         expect(new Set(seen).size).toBe(count);
         expect(seen).toHaveLength(count);
     });
+
+    it('compares the others when one price is broken', async () => {
+        keepPrices.mockImplementation(async (_scope, ids) => {
+            if (ids.includes('variant_1')) {
+                throw new Error('invented fault');
+            }
+        });
+        await expect(comparePrices(makeScope(201))).rejects.toThrow(
+            AggregateError,
+        );
+        const good = await Promise.all(
+            keepPrices.mock.results.map(async ({ value }, index) => {
+                const isGood = await value.then(
+                    () => true,
+                    () => false,
+                );
+                return isGood ? (keepPrices.mock.calls[index]?.[1] ?? []) : [];
+            }),
+        );
+        expect(new Set(good.flat()).size).toBe(200);
+    });
 });

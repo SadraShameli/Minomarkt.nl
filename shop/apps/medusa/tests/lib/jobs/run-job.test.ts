@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { MedusaError, Modules } from '@medusajs/framework/utils';
 import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -50,12 +51,18 @@ vi.mock('~/workflows/messages/raise-alert', () => ({
 const NOW = new Date('2027-01-09T08:00:00.000Z');
 const logger = { error: vi.fn() };
 
+let held: Set<string>;
 let runs: Run[];
 let scope: MedusaContainer;
 
 function makeSystem() {
     return {
-        claimJobRun: async ({ job, repeatsFailed, turn }: JobTurn) => {
+        claimJobRun: async ({
+            isAlone,
+            job,
+            repeatsFailed,
+            turn,
+        }: JobTurn) => {
             const found = runs.find(
                 (run) => run.job === job && run.turn === turn,
             );
@@ -73,8 +80,12 @@ function makeSystem() {
                 });
                 return id;
             }
-            const isFailed = !found.complete && found.finished_at !== null;
-            return repeatsFailed && isFailed ? found.id : null;
+            const isOver = isAlone || found.finished_at !== null;
+            if (!repeatsFailed || found.complete || !isOver) {
+                return null;
+            }
+            Object.assign(found, { finished_at: null, started_at: new Date() });
+            return found.id;
         },
         listJobRuns: async (
             { complete, finished_at, job, started_at }: Wanted,
@@ -104,6 +115,26 @@ function makeSystem() {
     };
 }
 
+const locking = {
+    execute: async <Result>(
+        key: string,
+        work: () => Promise<Result>,
+    ): Promise<Result> => {
+        if (held.has(key)) {
+            throw new MedusaError(
+                MedusaError.Types.CONFLICT,
+                'Timed-out acquiring lock.',
+            );
+        }
+        held.add(key);
+        try {
+            return await work();
+        } finally {
+            held.delete(key);
+        }
+    },
+};
+
 function nextMinute(): void {
     vi.setSystemTime(new Date(Date.now() + 60_000));
 }
@@ -112,10 +143,14 @@ beforeEach(() => {
     vi.useFakeTimers({ now: NOW });
     vi.resetAllMocks();
     settings.jobsStopped = false;
+    held = new Set();
     runs = [];
-    const system = makeSystem();
+    const services = new Map<string, unknown>([
+        [SYSTEM_MODULE, makeSystem()],
+        [Modules.LOCKING, locking],
+    ]);
     scope = {
-        resolve: (name: string) => (name === SYSTEM_MODULE ? system : logger),
+        resolve: (name: string) => services.get(name) ?? logger,
     } as unknown as MedusaContainer;
 });
 
@@ -222,6 +257,95 @@ describe('a job that fails', () => {
         }
         expect(runs).toHaveLength(3);
         expect(captureException).toHaveBeenCalledTimes(4);
+    });
+});
+
+describe('a job that takes longer than its interval', () => {
+    it('is not started a second time meanwhile', async () => {
+        const { promise, resolve } = Promise.withResolvers<void>();
+        const work = vi.fn(() => promise);
+        const job = defineJob({ name: 'invented', times: '* * * * *', work });
+        const first = job(scope);
+        nextMinute();
+        await job(scope);
+        expect(work).toHaveBeenCalledOnce();
+        resolve();
+        await first;
+        nextMinute();
+        await job(scope);
+        expect(work).toHaveBeenCalledTimes(2);
+    });
+
+    it('fails loud when the lock itself is broken', async () => {
+        vi.spyOn(locking, 'execute').mockRejectedValueOnce(
+            new Error('Connection is closed.'),
+        );
+        const work = vi.fn(async () => {});
+        const job = defineJob({ name: 'invented', times: '* * * * *', work });
+        await expect(job(scope)).rejects.toThrow('Connection is closed.');
+        expect(work).not.toHaveBeenCalled();
+    });
+});
+
+describe('a daily job that fails', () => {
+    const quarter = (number: number): void => {
+        vi.setSystemTime(new Date(NOW.getTime() + number * 15 * 60_000 + 900));
+    };
+
+    it('is tried again until it is good, without an alert', async () => {
+        const work = vi
+            .fn<() => Promise<void>>()
+            .mockRejectedValueOnce(new Error('invented fault'))
+            .mockResolvedValue();
+        const job = defineJob({ name: 'invented', times: '09:00', work });
+        for (const number of [0, 1, 2]) {
+            quarter(number);
+            await job(scope);
+        }
+        expect(work).toHaveBeenCalledTimes(2);
+        expect(runs).toHaveLength(1);
+        expect(runs[0]).toMatchObject({ complete: true });
+        expect(alert).not.toHaveBeenCalled();
+    });
+
+    it('alerts once, after its last try of the day', async () => {
+        const work = vi.fn(async () => {
+            throw new Error('invented fault');
+        });
+        const job = defineJob({ name: 'invented', times: '09:00', work });
+        for (const number of [0, 1, 2, 3]) {
+            quarter(number);
+            await job(scope);
+        }
+        expect(alert).not.toHaveBeenCalled();
+        for (const number of [4, 5]) {
+            quarter(number);
+            await job(scope);
+        }
+        expect(work).toHaveBeenCalledTimes(5);
+        expect(alert).toHaveBeenCalledOnce();
+        expect(alert.mock.calls[0]?.[0].input).toMatchObject({
+            kind: 'job_failed',
+            subject: { event: 'jobrun_1', id: 'invented', type: 'job' },
+        });
+    });
+
+    it('goes on when the program stopped halfway', async () => {
+        runs.push({
+            complete: false,
+            error: null,
+            finished_at: null,
+            id: 'jobrun_1',
+            job: 'invented',
+            result: null,
+            started_at: NOW,
+            turn: '2027-01-09',
+        });
+        const work = vi.fn(async () => {});
+        quarter(1);
+        await defineJob({ name: 'invented', times: '09:00', work })(scope);
+        expect(work).toHaveBeenCalledOnce();
+        expect(runs[0]).toMatchObject({ complete: true });
     });
 });
 

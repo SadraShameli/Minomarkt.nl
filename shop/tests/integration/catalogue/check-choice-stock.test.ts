@@ -17,7 +17,15 @@ import {
 } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { subHours } from 'date-fns';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
@@ -205,6 +213,20 @@ describe('the check of the stock of choices', () => {
         await setChoiceNumber(NUMBER);
         await checkChoiceStock(shop.scope);
         expect(await stockNow()).toEqual([NUMBER, 0]);
+    });
+
+    it('goes on after an order that cannot be read', async () => {
+        await newOrder(OrderState.Received);
+        await newOrder(OrderState.Received);
+        const read = vi
+            .spyOn(orders, 'listOrderStateChanges')
+            .mockRejectedValueOnce(new Error('invented fault'));
+        await expect(checkChoiceStock(shop.scope)).rejects.toThrow(
+            AggregateError,
+        );
+        read.mockRestore();
+        expect(await stockNow()).toEqual([NUMBER, PIECES]);
+        expect((await checkChoiceStock(shop.scope)).repaired).toBe(1);
     });
 
     it('tells once about stock that is held for no order', async () => {

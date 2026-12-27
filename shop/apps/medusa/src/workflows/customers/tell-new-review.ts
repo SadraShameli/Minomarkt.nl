@@ -3,6 +3,7 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { subDays } from 'date-fns';
 
+import { doEach } from '~/lib/do-each';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
@@ -33,9 +34,9 @@ async function tellReviews(
             rows.map((row) => row.dish_id),
         ),
     ]);
-    for (const review of reviews) {
+    await doEach(reviews, async (review) => {
         if (review.stars === null || review.text === null) {
-            continue;
+            return;
         }
         await raiseAlertAlone(scope).run({
             input: {
@@ -56,7 +57,7 @@ async function tellReviews(
                 },
             },
         });
-    }
+    });
 }
 
 export async function tellNewReview(

@@ -18,4 +18,8 @@ export const OutsideCopy = model
     .indexes([
         { on: ['service', 'subject'], unique: true },
         { on: ['service', 'next_attempt_at'] },
+        {
+            on: ['service', 'lease_until'],
+            where: 'lease_until IS NOT NULL',
+        },
     ]);

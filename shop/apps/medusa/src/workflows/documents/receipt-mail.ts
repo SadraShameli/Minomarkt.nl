@@ -16,7 +16,11 @@ import { DocumentKind } from '@minomarkt/shared/values/order';
 import type { StoredDocument } from '~/modules/documents/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
-import { SubjectType } from '../messages/person-message.ts';
+import {
+    subjectOf,
+    subjectText,
+    SubjectType,
+} from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { readRefundsOfSale } from '../order-messages/queue-refund-message.ts';
 import {
@@ -67,6 +71,24 @@ export async function hasReceiptMail(
             { select: ['id'], take: 1 },
         );
     return queued.length > 0;
+}
+
+export async function readOrdersWithReceiptMail(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+): Promise<ReadonlySet<string>> {
+    const queued = await scope
+        .resolve<SystemService>(SYSTEM_MODULE)
+        .listMessages(
+            {
+                kind: MessageKind.Receipt,
+                subject: orderIds.map((id) =>
+                    subjectText({ id, type: SubjectType.Order }),
+                ),
+            },
+            { select: ['subject'] },
+        );
+    return new Set(queued.map(({ subject }) => subjectOf(subject).id));
 }
 
 export async function kindOf(

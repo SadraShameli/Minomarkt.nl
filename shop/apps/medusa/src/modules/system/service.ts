@@ -54,6 +54,7 @@ const CLAIM_JOB_RUN = `
         and not "job_run"."complete"
         and (
             "job_run"."finished_at" is not null
+            or ?::boolean
             or "job_run"."started_at" < now() - interval '1 hour'
         )
     returning "id"
@@ -130,6 +131,7 @@ const FORGET_MESSAGES = `
 const EMPTY_SENT_MESSAGES = `
     update "message" set "values" = null, "updated_at" = now()
     where "state" = ? and "values" is not null and "sent_at" < ?
+        and "deleted_at" is null
 `;
 
 const COUNT_SEARCH_WORD = `
@@ -269,6 +271,7 @@ export interface Period {
 }
 
 export interface JobTurn {
+    readonly isAlone?: boolean;
     readonly job: string;
     readonly repeatsFailed: boolean;
     readonly turn: string;
@@ -530,6 +533,7 @@ export class SystemService extends MedusaService({
     }
 
     async claimJobRun({
+        isAlone = false,
         job,
         repeatsFailed,
         turn,
@@ -542,6 +546,7 @@ export class SystemService extends MedusaService({
                 job,
                 turn,
                 repeatsFailed,
+                isAlone,
             ]),
         );
         return claimed[0]?.id ?? null;

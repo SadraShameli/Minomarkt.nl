@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 
+import { doEach } from '../lib/do-each.ts';
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { linkInvitedStaff } from '../workflows/staff/link-invited-staff.ts';
 import { staffOf } from '../workflows/staff/staff-rules.ts';
@@ -22,12 +23,12 @@ export async function linkLostInvitations(
             { select: ['id'], take: waiting.length },
         );
     let linked = 0;
-    for (const { id } of users) {
+    await doEach(users, async ({ id }) => {
         const { result } = await linkInvitedStaff(scope).run({
             input: { userId: id },
         });
         linked += result.staffId === null ? 0 : 1;
-    }
+    });
     return { linked };
 }
 

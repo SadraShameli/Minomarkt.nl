@@ -17,6 +17,7 @@ import { captureException } from '@sentry/bun';
 import { subMinutes } from 'date-fns';
 import { z } from 'zod';
 
+import { doEach } from '~/lib/do-each';
 import { readProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
@@ -62,6 +63,11 @@ const PHASES = {
     [OrderState.CancelRequested]: ChoicePhase.Free,
     [OrderState.Cancelled]: ChoicePhase.Free,
 } as const satisfies Readonly<Record<OrderState, ChoicePhase>>;
+
+export const HELD_CHOICES_INDEX = `
+    create index if not exists "IDX_reservation_item_held"
+        on "reservation_item" ("created_at")
+        where "quantity" > 0 and "deleted_at" is null`;
 
 const HeldRows = z.array(
     z.object({ external_id: z.string(), inventory_item_id: z.string() }),
@@ -512,15 +518,18 @@ export async function checkChoiceStock(
     onlyOrder: string | null = null,
 ): Promise<ChoiceStockCheck> {
     const { forNobody, orders } = await readHoldsToCheck(scope, onlyOrder);
-    for (const row of forNobody) {
-        await tellHeldForNobody(scope, row);
-    }
     let repaired = 0;
     let wrong = forNobody.length;
-    for (const order of orders) {
-        const answer = await checkOrder(scope, order);
-        repaired += answer === 'repaired' ? 1 : 0;
-        wrong += answer === 'wrong' ? 1 : 0;
-    }
+    await doEach(
+        [
+            ...forNobody.map((row) => () => tellHeldForNobody(scope, row)),
+            ...orders.map((order) => async () => {
+                const answer = await checkOrder(scope, order);
+                repaired += answer === 'repaired' ? 1 : 0;
+                wrong += answer === 'wrong' ? 1 : 0;
+            }),
+        ],
+        (work) => work(),
+    );
     return { checked: orders.length, repaired, wrong };
 }

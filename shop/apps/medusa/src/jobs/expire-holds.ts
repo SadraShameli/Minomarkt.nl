@@ -1,9 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-    OrderStatus,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
     BookingState,
     CouponUseState,
@@ -23,6 +19,7 @@ import { POINTS_MODULE } from '../modules/points/index.ts';
 import type { PointsService } from '../modules/points/service.ts';
 import { expireHold } from '../workflows/payments/expire-hold.ts';
 import { freeLostOrder } from '../workflows/payments/free-lost-order.ts';
+import { readUnfinishedOrders } from '../workflows/place/unfinished-orders.ts';
 
 const CHECKOUT_MINUTES = 5;
 
@@ -62,15 +59,10 @@ async function readEndedOrders(scope: MedusaContainer): Promise<string[]> {
 }
 
 async function readLostOrders(scope: MedusaContainer): Promise<string[]> {
-    const unfinished = await scope.resolve(Modules.ORDER).listOrders(
-        {
-            created_at: { $lt: subMinutes(new Date(), CHECKOUT_MINUTES) },
-            metadata: { $ne: null },
-            status: { $ne: OrderStatus.CANCELED },
-        },
-        { select: ['id'] },
+    const orderIds = await readUnfinishedOrders(
+        scope,
+        subMinutes(new Date(), CHECKOUT_MINUTES),
     );
-    const orderIds = unfinished.map(({ id }) => id);
     if (orderIds.length === 0) {
         return [];
     }

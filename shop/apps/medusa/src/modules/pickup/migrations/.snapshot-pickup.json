@@ -267,6 +267,33 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_pickup_booking_hold_until\" ON \"pickup_booking\" (\"hold_until\") WHERE state = 'active' AND hold_until IS NOT NULL AND deleted_at IS NULL"
         },
         {
+          "keyName": "IDX_pickup_booking_of_order",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_pickup_booking_of_order\" ON \"pickup_booking\" (\"order_id\") WHERE order_id IS NOT NULL AND deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_pickup_booking_starts_at",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_pickup_booking_starts_at\" ON \"pickup_booking\" (\"starts_at\") WHERE state = 'active' AND order_id IS NOT NULL AND deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_pickup_booking_ends_at",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_pickup_booking_ends_at\" ON \"pickup_booking\" (\"ends_at\") WHERE state = 'active' AND order_id IS NOT NULL AND deleted_at IS NULL"
+        },
+        {
           "keyName": "pickup_booking_pkey",
           "columnNames": [
             "id"

@@ -22,4 +22,17 @@ export const PickupBooking = model
             on: ['hold_until'],
             where: "state = 'active' AND hold_until IS NOT NULL",
         },
+        {
+            name: 'IDX_pickup_booking_of_order',
+            on: ['order_id'],
+            where: 'order_id IS NOT NULL',
+        },
+        {
+            on: ['starts_at'],
+            where: "state = 'active' AND order_id IS NOT NULL",
+        },
+        {
+            on: ['ends_at'],
+            where: "state = 'active' AND order_id IS NOT NULL",
+        },
     ]);

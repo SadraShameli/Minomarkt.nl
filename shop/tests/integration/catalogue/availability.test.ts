@@ -2,7 +2,7 @@ import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
     type AvailabilityItem,
@@ -111,6 +111,32 @@ describe('a dish that is off until tomorrow', () => {
             offUntil: null,
             state: On,
         });
+    });
+
+    it('is told again when the first time failed', async () => {
+        const id = await makeDish();
+        await change(id, On, OffUntilTomorrow);
+        const midnight = nextMidnight(new Date());
+        const emit = vi
+            .spyOn(shop.scope.resolve(Modules.EVENT_BUS), 'emit')
+            .mockRejectedValueOnce(new Error('invented fault'));
+        await expect(
+            returnAvailability(shop.scope, midnight),
+        ).rejects.toThrow('invented fault');
+        expect((await readItem(id))?.state).toBe(On);
+        emit.mockClear();
+        await returnAvailability(shop.scope, midnight);
+        expect(emit).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({
+                    dishIds: expect.arrayContaining([id]),
+                }),
+            }),
+        );
+        emit.mockClear();
+        await returnAvailability(shop.scope, midnight);
+        expect(emit).not.toHaveBeenCalled();
+        emit.mockRestore();
     });
 
     it.each([Off, On])(

@@ -8,6 +8,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { findMissingDocuments } from '@minomarkt/medusa/src/jobs/missing-documents';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
@@ -15,6 +17,7 @@ import {
     handleJob,
     JobWork,
 } from '@minomarkt/medusa/src/workflows/printing/handle-print-job';
+import { readOrdersWithReceiptMail } from '@minomarkt/medusa/src/workflows/documents/receipt-mail';
 import { printFirst } from '@minomarkt/medusa/src/workflows/printing/print-receipt';
 import { inventDish, type InventedDish } from '../money/invented-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
@@ -92,6 +95,21 @@ describe('the job for missing documents', () => {
         expect(await jobsOf(shop, orderId)).toHaveLength(1);
     });
 
+    it('prints also when the search for refunds fails', async () => {
+        const orderId = await lostOrder(minutesAgo(11));
+        const search = vi
+            .spyOn(
+                shop.scope.resolve<PaymentsService>(PAYMENTS_MODULE),
+                'listRefundRecords',
+            )
+            .mockRejectedValueOnce(new Error('invented fault'));
+        await expect(findMissingDocuments(shop.scope)).rejects.toThrow(
+            AggregateError,
+        );
+        search.mockRestore();
+        expect(await jobsOf(shop, orderId)).toHaveLength(1);
+    });
+
     it('leaves a moved order alone', async () => {
         const orderId = await lostOrder(new Date());
         await runTwice();
@@ -142,5 +160,11 @@ describe('the job for missing documents', () => {
             .update({ updated_at: minutesAgo(20) });
         await runTwice();
         expect(await receiptMails(orderId)).toHaveLength(1);
+        expect([
+            ...(await readOrdersWithReceiptMail(shop.scope, [
+                orderId,
+                'order_invented',
+            ])),
+        ]).toEqual([orderId]);
     });
 });

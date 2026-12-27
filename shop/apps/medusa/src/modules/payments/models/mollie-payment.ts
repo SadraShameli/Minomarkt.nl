@@ -33,4 +33,9 @@ export const MolliePayment = model
         { on: ['state'], where: "state IN ('creating', 'open', 'pending')" },
         { on: ['outcome'], where: "outcome IN ('paid_back', 'shown')" },
         { on: ['paid_at'], where: 'paid_at IS NOT NULL' },
+        {
+            name: 'IDX_mollie_payment_not_settled',
+            on: ['state', 'created_at'],
+            where: "outcome = 'none'",
+        },
     ]);
