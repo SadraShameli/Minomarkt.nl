@@ -41,7 +41,7 @@ test.describe('with reduced motion', () => {
 test('focus shows a waiting part at once', async ({ page }) => {
     await page.goto(PAGE);
     const map = entrancesOf(page).filter({
-        has: page.getByRole('link', { name: 'Routebeschrijving' }),
+        has: page.locator('[data-map-route]'),
     });
     await expect(map).toHaveAttribute('data-entered', 'waiting');
     await expect(map).toHaveCSS('opacity', '0');

@@ -211,9 +211,11 @@ test.describe('without scripts', () => {
     test('the account asks for JavaScript', async ({ page }) => {
         await page.goto('/account/');
         await expect(
-            page.getByText(
-                'Voor je account heeft deze pagina JavaScript nodig.',
-            ),
+            page
+                .getByText(
+                    'Voor je account heeft deze pagina JavaScript nodig.',
+                )
+                .filter({ visible: true }),
         ).toBeVisible();
     });
 });

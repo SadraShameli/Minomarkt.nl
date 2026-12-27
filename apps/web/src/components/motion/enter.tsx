@@ -147,7 +147,7 @@ export function Enter({
             return;
         }
         const { entered } = element.dataset;
-        const isBelow = isBelowScreen(element);
+        const isBelow = isRevealed === undefined && isBelowScreen(element);
         if (entered === Entered.Opening && !isBelow && !hasReducedMotion()) {
             const started = styleMovementsOf(element);
             const wait = timeUntilStart(started[0]);

@@ -11,7 +11,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     const { icon } = await readSite();
     return {
         background_color: COLORS.white,
-        display: 'browser',
+        display: 'standalone',
         icons: icon === null ? [] : [{ sizes: 'any', src: icon.address }],
         lang: 'nl',
         name: SHOP_NAME,

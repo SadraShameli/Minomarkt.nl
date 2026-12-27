@@ -55,7 +55,7 @@ export async function ShopMap({
     return (
         <Enter
             className={cn(
-                'relative h-64.5 overflow-hidden rounded-corner-31-36 bg-white text-primary-950 desktop:h-140 narrow:h-95 large-text:h-115',
+                'relative h-64.5 overflow-hidden rounded-corner-31-36 bg-white text-primary-950 [--enter-y:90px] desktop:h-140 narrow:h-95 large-text:h-115',
                 className,
             )}
             effect={EntranceEffect.Rise}
