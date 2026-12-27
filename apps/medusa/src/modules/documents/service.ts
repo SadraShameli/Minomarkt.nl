@@ -108,7 +108,6 @@ export class DocumentsService extends MedusaService({
                         number,
                         order_id: orderId,
                         refund_id: refundId,
-                        replaces_number: last?.number ?? null,
                     },
                     context,
                 );
