@@ -57,7 +57,6 @@ export function PackageReceipt({
                 <aside
                     aria-labelledby={TITLE_ID}
                     data-bar-rival=""
-                    data-messages-beside=""
                 />
             }
         >
