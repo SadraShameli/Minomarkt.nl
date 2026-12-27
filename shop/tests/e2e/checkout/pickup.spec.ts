@@ -132,8 +132,8 @@ test(
             PLACES_PER_TIME - 1,
         );
         await Promise.all(both.map(({ submit }) => submit.click()));
-        const isReceived = ({ page: { url } }: CheckoutPage): boolean =>
-            url().includes('/order-received/');
+        const isReceived = (checkout: CheckoutPage): boolean =>
+            checkout.page.url().includes('/order-received/');
         const isRefused = async ({ form }: CheckoutPage): Promise<boolean> =>
             (await form.getByText(/Kies een ander tijdstip/).count()) > 0;
         await expect

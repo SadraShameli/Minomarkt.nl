@@ -451,6 +451,34 @@ describe('an address that was blocked in between', () => {
         ]);
     });
 
+    it('gets no SMS while the owner has switched them off', async () => {
+        state.settings = pretendSettings({}, false);
+        const row = addConfirmation();
+        expect(await send()).toBe('not_needed');
+        expect(row).toMatchObject({
+            channel: 'email',
+            kind: 'order_confirmed',
+            result: 'no_address',
+        });
+        expect(road.provider).not.toHaveBeenCalled();
+    });
+
+    it('gets no second SMS when the first one is there already', async () => {
+        const row = addConfirmation();
+        road.rows.push(
+            makeRow({
+                channel: 'sms',
+                id: 'msg_2',
+                key: 'order:order_1:order_confirmed_sms',
+                kind: 'order_confirmed_sms',
+                state: 'sent',
+            }),
+        );
+        expect(await send()).toBe('not_needed');
+        expect(row.kind).toBe('order_confirmed');
+        expect(road.provider).not.toHaveBeenCalled();
+    });
+
     it('gets nothing when the message has no SMS', async () => {
         const row = addMail();
         expect(await send()).toBe('not_needed');
