@@ -30,6 +30,7 @@ Everything else is meant to stay as it is today. If you notice something that is
 | --- | --- |
 | The last button says that ordering means paying, for example with "betalen" in it | The law asks for it |
 | Around the button stand the total, the pickup time, the way to pay, the details of the shop, and per kind of dish whether an order can be undone later | The law asks for it. Fresh food cannot be returned; for sealed drinks and packaged goods other words apply |
+| The checkout has a field for an email address, which may stay empty | You chose email, or else a text message. Today a guest cannot give an address there |
 | Without an email address a customer gets a text message with a link to the order | You asked for it; today texts are switched on but never go out, because the key is missing |
 | The checkout says that a request for a review follows, with a box "Liever niet" | You asked for a way to refuse |
 | A changed price or sold out dish opens a window with old and new, and the customer must agree | Nobody pays an amount they did not see |
