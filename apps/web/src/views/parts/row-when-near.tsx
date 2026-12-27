@@ -1,9 +1,10 @@
 'use client';
 
 import { useInView } from 'motion/react';
-import { Children, lazy, Suspense, useRef } from 'react';
+import { Children, useRef } from 'react';
 
 import type { MovingRowProps } from '~/components/page/moving-row';
+import { onDemand, useLatePart } from '~/lib/on-demand';
 import { cn } from '~/lib/utils';
 
 type RowProps = Pick<
@@ -20,9 +21,9 @@ type RowProps = Pick<
 
 const ONE_SCREEN_AHEAD = '100% 0px';
 
-const MovingRow = lazy(async () => ({
-    default: (await import('~/components/page/moving-row')).MovingRow,
-}));
+const movingRow = onDemand(
+    async () => (await import('~/components/page/moving-row')).MovingRow,
+);
 
 function StillRow({
     cardClassName,
@@ -69,17 +70,12 @@ function StillRow({
 export function RowWhenNear(props: RowProps) {
     const place = useRef<HTMLDivElement>(null);
     const isNear = useInView(place, { margin: ONE_SCREEN_AHEAD, once: true });
-    const still = <StillRow {...props} />;
+    const MovingRow = useLatePart(movingRow, isNear);
+    const Row = isNear && MovingRow !== null ? MovingRow : StillRow;
 
     return (
         <div ref={place}>
-            {isNear ? (
-                <Suspense fallback={still}>
-                    <MovingRow {...props} />
-                </Suspense>
-            ) : (
-                still
-            )}
+            <Row {...props} />
         </div>
     );
 }
