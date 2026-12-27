@@ -160,13 +160,6 @@ export const customers: PartRules = {
             '/admin/shop/coupons/:id/stop',
             StaffAction.CouponStop,
         ),
-        ownerRow(Method.Post, '/admin/promotions', StaffAction.CouponMake),
-        ownerRow(Method.Post, '/admin/promotions/:id', StaffAction.CouponMake),
-        ownerRow(
-            Method.Delete,
-            '/admin/promotions/:id',
-            StaffAction.CouponRemove,
-        ),
         {
             address: '/store/shop/privacy/file',
             limit: [LimitName.SiteForm],

@@ -7,10 +7,6 @@ import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { SHOP_COUPONS } from '@minomarkt/medusa/src/workflows/cart/check-coupon';
 import { CouponInput } from '@minomarkt/medusa/src/workflows/customers/coupon-input';
-import {
-    askMedusaCoupon,
-    askMedusaCouponChange,
-} from '@minomarkt/medusa/src/workflows/customers/medusa-coupon';
 import { findCouponRow } from '@minomarkt/medusa/src/workflows/customers/read/coupon-rows';
 import { readCoupon } from '@minomarkt/medusa/src/workflows/customers/read/coupons';
 import {
@@ -322,42 +318,5 @@ describe('changing a coupon', () => {
             startDeletingCoupon(shop.scope, act(), used, {}),
         );
         expect(problem?.code).toBe(ProblemCode.NotPossibleNow);
-    });
-});
-
-describe("Medusa's own address", () => {
-    it('changes nothing without our confirmation', async () => {
-        const code = newCode();
-        const body = {
-            application_method: {
-                allocation: 'across',
-                currency_code: 'eur',
-                target_type: 'items',
-                type: 'percentage',
-                value: 10,
-            },
-            code,
-            type: 'standard',
-        };
-        await questionOf(askMedusaCoupon(shop.scope, act(), body));
-        expect(await promotions(code)).toEqual([]);
-        const problem = await problemOf(
-            askMedusaCoupon(shop.scope, act(), { ...body, limit: 3 }),
-        );
-        expect(problem).toMatchObject({
-            values: { fields: [{ field: 'limit' }] },
-        });
-    });
-
-    it('keeps the conditions when only the state changes', async () => {
-        const coupon = couponOf();
-        const id = await make(coupon);
-        const { lines } = await questionOf(
-            askMedusaCouponChange(shop.scope, act(), id, {
-                status: 'inactive',
-            }),
-        );
-        expect(lines[0]).toBe(`Code: ${coupon.code}.`);
-        expect((await findCouponRow(shop.scope, id))?.isOn).toBe(true);
     });
 });

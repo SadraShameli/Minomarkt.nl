@@ -261,7 +261,7 @@ Decided per screen, read in the source of the dashboard 2.25.5. The place, the m
 | Forms for making and changing | No. "Nieuwe kortingscode" and "Wijzigen" open our `Drawer` | The form cannot be extended: only the forms of products and a few others ask `getFormFields`. It has fields that must stay empty: automatic, a limit of its own, allocation, tax-inclusive, maximum number. It has no minimum, no limit per person over account, email and phone, and no email addresses |
 | Campaigns | Hidden from the menu | Each coupon has one campaign without a budget, made by `save-coupon` |
 
-**Its addresses for writing** (`POST /admin/promotions`, `POST` and `DELETE /admin/promotions/:id`) are ours too: they run `save-coupon` with the fields that it knows, refuse every other one by name, and start nothing without a confirmation. The addresses below them for rules, and those of campaigns, stay refused by `ADMIN_RULES`. So the form that somebody opens by hand cannot go around the rules.
+**Its addresses for writing** (`POST /admin/promotions`, `POST` and `DELETE /admin/promotions/:id`), those for rules and those of campaigns are refused by `ADMIN_RULES`. So the form that somebody opens by hand changes nothing.
 
 ## Own code, and why
 

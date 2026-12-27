@@ -262,7 +262,7 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `disconnect-google-by-staff` | Owner | Takes Google off an account and mails a link for a password | P21 |
 | `correct-points`, `expire-points` | Owner, job | With key and lock per customer; by hand an order and an expiry date may be given | P21 |
 | `check-order-points` | Events of an order | Compares the points of an order with what they should be, and repairs or gives an alert | P21 |
-| `save-coupon` | Owner | Promotion, campaign and `coupon_rule` as one, with the one rule `shop_coupons` on the promotion. Also behind Medusa's own address for promotions | P21 |
+| `save-coupon` | Owner | Promotion, campaign and `coupon_rule` as one, with the one rule `shop_coupons` on the promotion. | P21 |
 | `approve-review`, `answer-review` | Owner | Approved, refused or back to waiting; saves or removes the answer | P21 |
 | `ask-to-erase-person` | Staff, with confirmation | Saves the request and sends `shop.privacy.confirmed`, so erasing by staff takes the same way as a customer's own request | P21 |
 | `erase-person`, `export-person` | Staff; `shop.privacy.confirmed` | Waits for open orders. Removes every sign-in identity, because Medusa's own workflow removes only the first | P21 |

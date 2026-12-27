@@ -119,11 +119,10 @@ export function carryOut(
         : saveUnderOwnLock();
 }
 
-export function askCoupon(
+function askCoupon(
     scope: MedusaContainer,
     act: StaffAct,
     change: CouponChange,
-    explanation: readonly string[] = [],
 ): Promise<never> {
     const action = ACTION_OF[change.work];
     const subject = change.promotionId;
@@ -135,7 +134,7 @@ export function askCoupon(
             act.person,
             action,
             { ...change },
-            [...lines, ...explanation],
+            lines,
             { subject },
         );
     });

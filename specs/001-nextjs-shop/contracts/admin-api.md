@@ -31,7 +31,7 @@ A middleware refuses every address that is not in the table `ADMIN_RULES`: metho
 | Product types | Read | Read |
 | Price lists | Refused | Read and write in Medusa's own screens, called "Aanbiedingen" (P10). The addresses that write are P10's routes on the same address: they run `set-offer`, so overlap, "was" price and price history are always right |
 | Stock, reservations | Read | Stock: read and write. Reservations: read |
-| Promotions, campaigns | Refused | Read, in Medusa's own pages, called "Kortingscodes", which P21 fills with widgets. Its plan shows per screen why Medusa's form cannot be used. `POST /admin/promotions` and `POST` and `DELETE /admin/promotions/:id` are P21's routes: they run `save-coupon`, so Medusa's own limits stay empty (M15). Rules and campaigns: refused |
+| Promotions, campaigns | Refused | Read, in Medusa's own pages, called "Kortingscodes", which P21 fills with widgets. Its plan shows per screen why Medusa's form cannot be used. Writing, also rules and campaigns: refused. Only `save-coupon` writes, at `/admin/shop/coupons`, so Medusa's own limits stay empty (M15) |
 | Customers, addresses, customer groups | Read | Read. Create, change and delete are replaced by `correct-customer` and `erase-person`, or refused |
 | Users, invites | Refused, except the own profile | Users: read. Inviting, changing and removing are refused, also reading an invitation, which holds its token: the page "Medewerkers" does all of it |
 | Regions, tax regions and rates, sales channels, locations, shipping options and profiles, price preferences, API keys, currencies | Refused | Read. Percentages change through our tax page |
@@ -102,7 +102,7 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 
 The points report, visitors, search words, Google, standard reports and every period other than today are for the owner. Staff may read the points of one customer. Staff see today, deposits, preorders and reviews. `periodAllowed(role, period)` of P19 decides, also in Telegram.
 
-**What the person saw goes along.** An address that replaces what is stored takes `seen` and refuses with `changed_meanwhile` when someone else changed it meanwhile, at the question and again before writing. For a coupon, an address of a customer, an offer, the chats and a staff member it is the `savedState` of the read answer; for name and phone, the hours of a day and the answer to a review it is the value itself. Medusa's own addresses for coupons and offers do not know it: the first changes nothing by itself, the second is Medusa's page of price lists.
+**What the person saw goes along.** An address that replaces what is stored takes `seen` and refuses with `changed_meanwhile` when someone else changed it meanwhile, at the question and again before writing. For a coupon, an address of a customer, an offer, the chats and a staff member it is the `savedState` of the read answer; for name and phone, the hours of a day and the answer to a review it is the value itself. Medusa's own address for offers does not know it: that is Medusa's page of price lists.
 
 **Several orders at once.** One confirmation names the action and the orders. At most 50 orders in one go. After that each order goes through its own workflow, with its own lock, key and log row. An order that no longer qualifies is skipped and named; the others go on. When a refund is refused, that order stays "cancel requested" with its own alert, as with one order.
 
