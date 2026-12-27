@@ -833,7 +833,7 @@ bun back/run.ts load
 
 - **Good:** "The newest state of the new shop is loaded".
 - "Nothing was kept of the move": `keep` of step 13 was forgotten. Do it now, when `write/out/numbers.json` is still that of the evening.
-- `WAITS` the agent of the way back: on the server everything belongs to the database user `shop`, which this computer does not have, so `load` stops at `role "shop" does not exist` until it restores without owners, as step 8 does.
+- On the server everything belongs to the database user `shop`. `load` restores without owners, as step 8 does. A real dump of that user comes first in the rehearsal, so look at this step there.
 
 **Every one of the seven days** the way back is tried on the copy of the old shop, which stands on this computer since the evening. Nothing goes to the old server, and its copy is not fetched again, because that shop has not changed since step 5:
 
