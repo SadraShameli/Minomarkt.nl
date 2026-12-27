@@ -128,4 +128,8 @@ The current `card-pile`, `moving-row`, `toast`, `header-bar` focus code, `popove
 
 **A button that waits keeps its size and its colour.** `Button` turns a small spinner over its hidden words as long as it is `aria-disabled` or `aria-busy`; its name stays for a screen reader, which hears "Even geduld" after 700 ms from the same place as for a link. Buttons that share one state give `aria-busy={false}` to the one that was not pressed: it only gets paler.
 
+**A grey shape waits 100 ms** (`shows-late-shape`, for `Skeleton` and `Unknown`), so an answer that comes at once shows no flash of grey. The first press on "Bestellen" before the window's own code is there fades the page as a link does.
+
+**A window gives the focus back only when nobody took it elsewhere** (`lib/focus-elsewhere.ts`): Base UI asks a `finalFocus` function after the closing movement, and then always moves the focus.
+
 **The scrollbar of the page always stays** (owner, 27 December 2026). No window, menu or search switches scrolling off, so nothing jumps: every window opens with `trap-focus` through `lib/use-window-root.ts`, never with the `modal` of Base UI, and the dark layer behind it holds the scrolling (`holds-scroll`). A test browser hides scrollbars: start Playwright without `--hide-scrollbars` to see a jump.
