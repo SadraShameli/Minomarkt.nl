@@ -39,7 +39,7 @@ packages/
   emails/       all mail, SMS and Telegram texts
   print/        receipt layout and the protocol of the connector
   connector/    the print connector in the shop
-  observing/    cleaning error reports
+  observability/ log lines, error reports and the counters of the limits
   theme/        Tailwind theme and fonts
 tests/          integration, money, telegram, e2e, load and the fakes
 docs/           deployment, testing, measuring
