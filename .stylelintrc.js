@@ -5,6 +5,7 @@ const TAILWIND_AT_RULES = [
     'plugin',
     'reference',
     'source',
+    'tailwind',
     'theme',
     'utility',
     'variant',
@@ -54,6 +55,10 @@ const config = {
         'nesting-selector-no-missing-scoping-root': [
             true,
             { ignoreAtRules: ['custom-variant', 'utility'] },
+        ],
+        'no-invalid-position-at-import-rule': [
+            true,
+            { ignoreAtRules: ['reference'] },
         ],
         'no-invalid-position-declaration': [
             true,

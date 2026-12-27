@@ -10,7 +10,6 @@ export {
     orderState,
     type OrderStateView,
     OrderTone,
-    type OrderWords,
 } from './order-state';
 export { OrderSteps } from './order-steps';
 export { type CardFieldsHandle, readCardToken } from './pay/card-fields';
