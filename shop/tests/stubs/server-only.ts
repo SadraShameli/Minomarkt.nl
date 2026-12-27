@@ -1,1 +1,1 @@
-export const isTestStub = true;
+export {};

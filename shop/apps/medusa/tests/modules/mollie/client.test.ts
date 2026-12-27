@@ -17,7 +17,6 @@ import {
     MollieResult,
     readChargeback,
     readChargebacksSince,
-    readMethods,
     readPayment,
     readRefund,
     readRefundsSince,
@@ -524,18 +523,11 @@ describe('no certain answer', () => {
     );
 });
 
-describe('reading the ways to pay', () => {
-    it('gives what Mollie offers', async () => {
-        expect(await readMethods()).toEqual({
-            result: MollieResult.Done,
-            value: expect.arrayContaining([{ id: PayMethod.Ideal }]),
-        });
-    });
-
-    it('gives no answer without a key', async () => {
+describe('reading without a key', () => {
+    it('gives no answer', async () => {
         readKey.mockResolvedValue({ ok: false, reason: 'missing' });
 
-        expect(await readMethods()).toMatchObject({
+        expect(await readPayment('tr_1')).toMatchObject({
             result: MollieResult.NoAnswer,
         });
     });

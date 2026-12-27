@@ -26,13 +26,13 @@ import { lineOfStep, readLineOfStep } from './log-step.ts';
 import { takePickupBack } from './take-pickup-back.ts';
 import { type StepOfFulfillment, undoReady } from './undo-ready.ts';
 
-export const StoppedStepKind = {
+const StoppedStepKind = {
     Line: 'line',
     PickupBack: 'pickup_back',
     Ready: 'ready',
     ReadyBack: 'ready_back',
 } as const;
-export type StoppedStepKind =
+type StoppedStepKind =
     (typeof StoppedStepKind)[keyof typeof StoppedStepKind];
 
 export interface StoppedStep extends StepOfFulfillment {

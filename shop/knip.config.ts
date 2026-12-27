@@ -5,6 +5,9 @@ const CODE = '**/*.{ts,tsx}';
 const config: KnipConfig = {
     ignoreBinaries: ['docker', 'k6'],
     ignoreExportsUsedInFile: { interface: true, type: true },
+    ignoreIssues: {
+        'packages/print/src/printing/**': ['exports', 'types'],
+    },
     workspaces: {
         '.': {
             entry: [

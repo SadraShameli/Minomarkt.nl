@@ -36,7 +36,7 @@ const Permission = {
 type Permission = (typeof Permission)[keyof typeof Permission];
 
 export const TEST_KEY_PREFIX = 'test_';
-export const TEST_INDEX_PREFIX = 'test_';
+const TEST_INDEX_PREFIX = 'test_';
 
 const PERMISSIONS: Readonly<Record<OutsideService, Readonly<Record<ShopMode, Permission>>>> = {
     'mollie': { local: Permission.Never, test: Permission.TestKey, live: Permission.Always },

@@ -28,7 +28,7 @@ function warningKey({ code, values }: ShopProblem): string {
     return 'group' in values ? `${code}:${values.group.id}` : code;
 }
 
-export function warningText(problem: ShopProblem): string {
+function warningText(problem: ShopProblem): string {
     switch (problem.code) {
         case ProblemCode.HasYourAllergen:
             return 'Bevat je allergenen';

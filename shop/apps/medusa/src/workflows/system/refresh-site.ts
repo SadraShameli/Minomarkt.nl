@@ -21,11 +21,11 @@ import { logAction } from '../access/log-action.ts';
 
 const LONGEST_ANSWER_MS = 5000;
 
-export const Cache = {
+const Cache = {
     Site: 'site',
 } as const;
 
-export type Cache = (typeof Cache)[keyof typeof Cache];
+type Cache = (typeof Cache)[keyof typeof Cache];
 
 export interface Refreshed {
     readonly emptied: readonly Cache[];

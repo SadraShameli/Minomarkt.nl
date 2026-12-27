@@ -36,7 +36,7 @@ import { type PrinterStatus, readPrinterStatus } from './printers.ts';
 const DAYS_OF_MESSAGES = 7;
 const KEEP_MS = 30_000;
 
-export const Concern = {
+const Concern = {
     BotDisconnected: 'bot_disconnected',
     CompanyNameMissing: 'company_name_missing',
     GooglePermission: 'google_permission',
@@ -52,7 +52,7 @@ export const Concern = {
     VatMissing: 'vat_missing',
 } as const;
 
-export type Concern = (typeof Concern)[keyof typeof Concern];
+type Concern = (typeof Concern)[keyof typeof Concern];
 
 export interface Attention {
     readonly concern: Concern;

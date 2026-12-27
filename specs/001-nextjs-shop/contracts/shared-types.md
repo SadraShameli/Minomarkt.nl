@@ -86,7 +86,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 | `Session`, `SignedIn`, `LinkView`, `GoogleFinished`, `EmailChanged`, `EmailUndone` and the inputs of `/account` | `shapes/sign-in.ts`: every way to sign in, passwords and change of address. `AccountPlace` is the fixed list of places to return to | P06 | P14 |
 | `Account`, `OwnOrders`, `OwnPoints`, `MessageChoices`, `SavedMessages`, `PreferredTime`, `ClaimedOrders` with their questions | `shapes/account.ts`: the pages of an account. `NewsletterChange` is `on`, `invited`, `busy`, `failed` | P06 | P14, P22 |
 | `SavedDishes`, `SaveDishInput`, `OwnAllergens`, `SaveAllergensInput`, `StockAlertInput` | `shapes/own-dishes.ts`: saved dishes, allergens to avoid with the state of the consent (`none`, `given`, `to_ask`), asking a stock alert | P06 | P11, P14 |
-| `PostcodeQuestion`, `FoundAddress`, `MedusaCustomer`, `MedusaAddress`, `CustomerInput`, `AddressInput` | `shapes/addresses.ts`: address by postcode; Medusa's own customer and addresses, without `metadata` | P06 | P14 |
+| `PostcodeQuestion`, `FoundAddress`, `MedusaCustomer`, `MedusaAddress`, `AddressInput` | `shapes/addresses.ts`: address by postcode; Medusa's own customer and addresses, without `metadata` | P06 | P14 |
 | `PrivacyInput`, `PrivacyAsked`; `NewsletterAnswer`; `SpamChallenge`; `RefusalInput` | `shapes/privacy.ts`, `newsletter.ts`, `spam-check.ts`, `refusals.ts` | P06 | P14, P20, P21, P22, P26 |
 
 ### `CartView`

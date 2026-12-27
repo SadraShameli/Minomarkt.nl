@@ -158,7 +158,7 @@ function explain(
     }
 }
 
-export const NO_ANSWER: OrderRefusal = {
+const NO_ANSWER: OrderRefusal = {
     key: 'problems.no_answer',
     kind: RefusalKind.NoAnswer,
     problem: null,

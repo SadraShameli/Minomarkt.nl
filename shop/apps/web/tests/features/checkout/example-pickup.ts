@@ -12,7 +12,7 @@ const END: Readonly<Record<string, string>> = {
     '18:30': '18:45',
 };
 
-export function dayWith(
+function dayWith(
     day: string,
     states: Readonly<Record<string, PickupTimeState>>,
 ): PickupDay {

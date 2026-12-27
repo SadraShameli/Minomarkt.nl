@@ -26,7 +26,7 @@ import {
 import type { ChoiceGroupInput, ChoiceInput } from './schemas.ts';
 import { requireSameState } from './state-of.ts';
 
-export const CHOICE_OPTION = 'Keuze';
+const CHOICE_OPTION = 'Keuze';
 
 const CURRENCY = 'eur';
 
@@ -152,7 +152,7 @@ async function requireTerms(
     }
 }
 
-export async function readChoiceProduct(
+async function readChoiceProduct(
     scope: MedusaContainer,
 ): Promise<Pick<ChoiceGroupPlan, 'optionId' | 'productId'>> {
     const [product] = await scope

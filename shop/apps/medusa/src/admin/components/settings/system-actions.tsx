@@ -39,7 +39,7 @@ function isRunning(progress: Progress | undefined): boolean {
     return progress != null && !progress.isReady;
 }
 
-export function RestartProgress() {
+function RestartProgress() {
     const { t } = useTranslation('settings');
     const { data, isError } = useQuery({
         queryFn: readProgress,

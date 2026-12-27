@@ -6,7 +6,7 @@ import { askShop } from '../access/ask-shop.ts';
 
 export const LOG = '/admin/shop/log';
 
-export const FILTERS = [
+const FILTERS = [
     'result',
     'person',
     'channel',

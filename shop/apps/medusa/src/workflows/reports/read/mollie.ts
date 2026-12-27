@@ -405,7 +405,7 @@ function mollieOfAllDays(money: MoneyRows): number {
     );
 }
 
-export function reasonOf(money: MoneyRows): DifferenceReason | null {
+function reasonOf(money: MoneyRows): DifferenceReason | null {
     const isByHand = money.refunds.some(
         ({ mollie_payment_id: id, state, way }) =>
             id !== null &&

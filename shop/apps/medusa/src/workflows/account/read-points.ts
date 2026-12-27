@@ -25,7 +25,7 @@ interface Row {
     readonly entry: Entry;
 }
 
-export function rowsOf(entries: readonly Entry[]): Row[] {
+function rowsOf(entries: readonly Entry[]): Row[] {
     const pending: Row[] = [];
     const final: Row[] = [];
     let balance = 0;

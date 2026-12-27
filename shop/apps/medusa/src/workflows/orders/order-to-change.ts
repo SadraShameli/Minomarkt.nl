@@ -153,7 +153,7 @@ function choicesWithIds(choices: OrderedChoices): LineChoices {
     }));
 }
 
-export function readPackages(
+function readPackages(
     lines: readonly ChangedLine[],
     items: readonly StoredItem[],
 ): Map<string, PackageLine> {

@@ -9,6 +9,7 @@ const Edits = z.object({
 
 export const keepOnlyFocusPoint: CollectionBeforeOperationHook = ({
     args,
+    operation,
     req,
 }) => {
     const { uploadEdits, ...query } = req.query;
@@ -22,6 +23,9 @@ export const keepOnlyFocusPoint: CollectionBeforeOperationHook = ({
     }
     if (req.file !== undefined) {
         req.query = { ...query, uploadEdits: edits.data };
+        return;
+    }
+    if (operation !== 'create' && operation !== 'update') {
         return;
     }
     const { x, y } = edits.data.focalPoint;

@@ -55,7 +55,7 @@ const ENTER_RATIO = 0.5;
 const ENTER_DEPTH = 24;
 const LATE_EDGE = 0.2;
 
-export function clamp(value: number, low = 0, high = 1): number {
+function clamp(value: number, low = 0, high = 1): number {
     return Math.min(high, Math.max(low, value));
 }
 

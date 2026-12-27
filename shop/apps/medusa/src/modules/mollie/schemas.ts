@@ -130,9 +130,6 @@ export const ChargebackAtMollie = z
 
 export type ChargebackAtMollie = z.output<typeof ChargebackAtMollie>;
 
-export const MethodAtMollie = z.object({ id: z.string() });
-
-export type MethodAtMollie = z.output<typeof MethodAtMollie>;
 
 export const SessionData = z.looseObject({
     mollieId: z.string().nullish(),

@@ -246,7 +246,7 @@ const requireRepaired = createStep(
     },
 );
 
-export const repairChoiceStock = createWorkflow(
+const repairChoiceStock = createWorkflow(
     'check-choice-stock',
     (input: WorkflowData<OrderToCheck>) => {
         const wrongIds = withWholeOrder(input.orderId, () => {

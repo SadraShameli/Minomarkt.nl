@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { askShop } from '../access/ask-shop.ts';
 
-export const STATUS = '/admin/shop/status';
+const STATUS = '/admin/shop/status';
 export const STATUS_KEY = ['shop', 'status'] as const;
 
 export const LOOK_EVERY_MS = 30_000;

@@ -136,7 +136,7 @@ function resultSections(
     ];
 }
 
-export function searchScreen({
+function searchScreen({
     dishes,
     orders: { count: orders, items, page, total },
     people,

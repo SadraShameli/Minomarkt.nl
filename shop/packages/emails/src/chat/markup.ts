@@ -6,13 +6,13 @@ const BETWEEN_LINES = '\n';
 const LAST_SPACE = /\s+\S*$/;
 const HALF_SIGN = /[\uD800-\uDBFF]$/;
 
-export const Look = {
+const Look = {
     Bold: 'b',
     Code: 'code',
     Italic: 'i',
 } as const;
 
-export type Look = (typeof Look)[keyof typeof Look];
+type Look = (typeof Look)[keyof typeof Look];
 
 export interface Part {
     readonly look?: Look;

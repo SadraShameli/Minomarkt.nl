@@ -15,12 +15,12 @@ export const ServiceStart = {
 } as const;
 export type ServiceStart = (typeof ServiceStart)[keyof typeof ServiceStart];
 
-export const StorePlace = {
+const StorePlace = {
     Cookie: 'cookie',
     Tab: 'tab',
     Browser: 'browser',
 } as const;
-export type StorePlace = (typeof StorePlace)[keyof typeof StorePlace];
+type StorePlace = (typeof StorePlace)[keyof typeof StorePlace];
 
 type Period = ((days: CartDays) => string) | string;
 

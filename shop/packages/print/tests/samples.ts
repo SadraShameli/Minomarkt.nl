@@ -23,7 +23,7 @@ type Cents = Partial<
     >
 >;
 
-export const NO_CENTS = {
+const NO_CENTS = {
     grossCents: 0,
     packageCents: 0,
     couponCents: 0,

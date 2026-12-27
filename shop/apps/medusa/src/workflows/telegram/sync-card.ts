@@ -60,7 +60,7 @@ function telegramOf(scope: MedusaContainer): TelegramService {
     return scope.resolve<TelegramService>(TELEGRAM_MODULE);
 }
 
-export function shouldHaveCard(
+function shouldHaveCard(
     { history }: Pick<OrderForStaff, 'history'>,
     { created_at, events }: Pick<OpenChat, 'created_at' | 'events'>,
 ): boolean {

@@ -46,7 +46,7 @@ const INPUTS: Readonly<
 
 const SEARCHED_BY: readonly AddressText[] = ['address_2', 'postal_code'];
 
-export function searchFault({ code }: Refusal): string {
+function searchFault({ code }: Refusal): string {
     switch (code) {
         case ProblemCode.PostcodeInvalid:
             return 'Ongeldige postcode.';

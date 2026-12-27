@@ -5,7 +5,7 @@ import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { runForgottenRequests } from '../workflows/customers/release-waiting-requests.ts';
 import { tellForgottenReviews } from '../workflows/customers/tell-new-review.ts';
 
-export function findLostWork(scope: MedusaContainer): Promise<JobResult> {
+function findLostWork(scope: MedusaContainer): Promise<JobResult> {
     return doTogether({
         requests: () => runForgottenRequests(scope),
         reviewsToldLate: () => tellForgottenReviews(scope),

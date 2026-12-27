@@ -142,7 +142,7 @@ const refuseTakenAddress: FieldHook = async ({
         value,
         originalDoc?.id,
     );
-    const name: unknown = owner?.[collection.admin.useAsTitle];
+    const name: unknown = owner?.[collection.admin.useAsTitle ?? 'id'];
     const refusal =
         owner === undefined
             ? collection.slug === 'pages'

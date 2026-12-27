@@ -45,7 +45,7 @@ const factorAnswer = z.object({
     secret: z.string(),
 });
 
-export function emailOf(person: StaffPerson): string {
+function emailOf(person: StaffPerson): string {
     const found = staff.find(({ key }) => key === person);
     if (found === undefined) {
         throw new Error(`The invented data has no ${person}.`);
@@ -53,7 +53,7 @@ export function emailOf(person: StaffPerson): string {
     return found.email;
 }
 
-export function passwordOf(person: StaffPerson): string {
+function passwordOf(person: StaffPerson): string {
     return readSetting(PASSWORD_SETTINGS[person]);
 }
 

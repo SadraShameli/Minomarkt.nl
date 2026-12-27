@@ -393,7 +393,7 @@ const takeHoldsAgain = createStep(
     },
 );
 
-export function alertsOfShortage({
+function alertsOfShortage({
     orderId,
     orderNumber,
     pointsShort,

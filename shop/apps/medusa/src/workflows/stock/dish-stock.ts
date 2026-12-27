@@ -651,7 +651,7 @@ export const freeDishStock = createStep(
     },
 );
 
-export function dishPiecesToGiveBack(
+function dishPiecesToGiveBack(
     asked: number,
     used: number,
     givenBefore: number,
