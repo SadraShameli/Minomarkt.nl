@@ -17,7 +17,6 @@ import {
     sumPerRate,
 } from '../src/columns.ts';
 import { sum } from '../src/divide.ts';
-import { isExactChange } from '../src/exact-change.ts';
 import { moveAmounts } from '../src/move-amounts.ts';
 import {
     centsLeftOn,
@@ -361,7 +360,7 @@ export function checkReturnedOrder(random: Random): void {
 function refundSame(
     [current, without]: readonly [RandomOrder, RandomOrder],
     random: Random,
-): { orders: [RandomOrder, RandomOrder]; shares: LineAmounts[] } | null {
+): [RandomOrder, RandomOrder] | null {
     const open = without.lines.filter(
         ({ part, pieces, refundedPieces }) =>
             part === 'goods' && pieces > refundedPieces,
@@ -379,20 +378,16 @@ function refundSame(
             refundOf(before.lines, { target }),
         );
         return {
-            order: {
-                ...before,
-                lines: afterRefund(before.lines, { lines }),
-                ledger: subtractRows(
-                    [...before.ledger, ...parts.flatMap(({ rows }) => rows)],
-                    [],
-                ),
-            },
-            shares: lines,
+            ...before,
+            lines: afterRefund(before.lines, { lines }),
+            ledger: subtractRows(
+                [...before.ledger, ...parts.flatMap(({ rows }) => rows)],
+                [],
+            ),
         };
     };
     try {
-        const { order: refunded, shares } = refund(current);
-        return { orders: [refunded, refund(without).order], shares };
+        return [refund(current), refund(without)];
     } catch (error) {
         if (error instanceof RangeError) {
             return null;
@@ -405,55 +400,28 @@ function keptIn({ lines }: RandomOrder): number {
     return centsLeftOn(withChargedBack(lines, []));
 }
 
-export function checkRefundedOrder(random: Random): number {
+export function checkRefundedOrder(random: Random): void {
     let without = refundSome(placeSome(random), random);
     let current = without;
-    let isChangedSince = false;
-    let refused = 0;
-    const refunds: LineAmounts[][] = [];
     for (const round of [1, 2, 3]) {
-        current = chargeBackSome(current, random);
-        if (random(0, 3) === 0) {
-            current = move(current);
-            without = move(without);
-        }
         const refunded =
-            random(0, 1) === 0 ? refundSame([current, without], random) : null;
-        if (refunded !== null) {
-            [current, without] = refunded.orders;
-            if (refunds.length > 0 || current.chargebacks.length > 0) {
-                refunds.push(refunded.shares);
-            }
-            checkOrder(current);
-        }
+            current.chargebacks.length === 0
+                ? refundSame([current, without], random)
+                : null;
+        [current, without] = refunded ?? [current, without];
+        current = chargeBackSome(current, random);
         const wish = wishFor(current, random, `new-${round}`);
-        const isExact =
-            refunds.length === 0 ||
-            isExactChange(
-                {
-                    lines: current.lines,
-                    newOrder: wish.input,
-                    packages: current.amounts.packages,
-                },
-                { isChangedSince, refunds },
-            );
-        if (isExact) {
-            current = change(current, wish);
-            without = change(without, wish);
-            isChangedSince = refunds.length > 0;
-            checkOrder(current);
-            check(
-                keptIn(current) === keptIn(without),
-                'a change that is allowed is exact',
-                { current, without },
-            );
-        } else {
-            refused += 1;
-        }
+        current = change(current, wish);
+        without = change(without, wish);
+        checkOrder(current);
+        check(
+            keptIn(current) === keptIn(without),
+            'a refund before the bank takes the money leaves a change exact',
+            { current, without },
+        );
         current = giveBackSome(current, random);
         checkOrder(current);
     }
-    return refused;
 }
 
 export function checkRandomOrder(random: Random): void {

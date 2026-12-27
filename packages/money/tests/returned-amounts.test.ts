@@ -24,7 +24,7 @@ import {
     PATH_ORDER,
     refundOf,
 } from './orders.ts';
-import { checkReturnedOrder } from './random-orders.ts';
+import { checkRefundedOrder, checkReturnedOrder } from './random-orders.ts';
 import { makeRandom, times } from './random.ts';
 
 const soup = (pieces: number) => order('soup', pieces, { lineId: 'soup' });
@@ -215,6 +215,13 @@ describe('what an order owes after the bank gave money back', () => {
         const random = makeRandom(27);
         for (const _ of times(1000, () => null)) {
             checkReturnedOrder(random);
+        }
+    });
+
+    it('keeps that for an order that was refunded before the bank came', () => {
+        const random = makeRandom(27);
+        for (const _ of times(1000, () => null)) {
+            checkRefundedOrder(random);
         }
     });
 });

@@ -9,7 +9,6 @@ import {
     pointsSpent,
     priceOfPiece,
     readPointsRules,
-    type RefundsAtBank,
     roundToCents,
 } from '@minomarkt/money';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
@@ -54,7 +53,7 @@ import { depositOf, type LineRow } from '~/workflows/place/save-line-amounts';
 import { readCodedLines } from '~/workflows/refunds/coded-lines';
 
 import { readPosition } from './order-points';
-import { readRefundsAtBank } from './refunds-at-bank';
+import { readWasRefundedAtBank } from './refunds-at-bank';
 
 export interface LineOnOrder {
     readonly choices: LineChoices;
@@ -88,7 +87,7 @@ export interface OrderToChange {
     readonly points: PointsRules;
     readonly pointsSpent: number;
     readonly record: OrderRow;
-    readonly refundsAtBank: RefundsAtBank | null;
+    readonly wasRefundedAtBank: boolean;
 }
 
 export type PackagesByKey = ReadonlyMap<string, PackageLine>;
@@ -352,7 +351,7 @@ export async function readOrderToChange(
         ordering,
         pointsSettings,
         order,
-        refundsAtBank,
+        wasRefundedAtBank,
     ] = await Promise.all([
         readRecord(orders, orderId),
         orders.listOrderLineAmounts(
@@ -376,7 +375,7 @@ export async function readOrderToChange(
         readSettings(SettingGroup.Ordering),
         readSettings(SettingGroup.Points),
         readStoredOrder(scope, orderId),
-        readRefundsAtBank(scope, orderId),
+        readWasRefundedAtBank(scope, orderId),
     ]);
     const items = await readItems(scope, rows);
     const allLines = codedLines.map((line): ChangedLine => {
@@ -475,6 +474,6 @@ export async function readOrderToChange(
         points: { ...readPointsRules(pointsSettings), valueHundredths },
         pointsSpent: pointsSpent(pointsDiscountCents, valueHundredths),
         record,
-        refundsAtBank,
+        wasRefundedAtBank,
     };
 }

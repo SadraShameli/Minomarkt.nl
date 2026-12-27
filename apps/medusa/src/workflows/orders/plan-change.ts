@@ -5,7 +5,6 @@ import {
     changeAmounts,
     type Discount,
     DiscountKind,
-    isExactChange,
     lineAmountsOf,
     pointsEarned,
     priceOfPiece,
@@ -697,12 +696,11 @@ export function planChange(
     if (isEmpty) {
         throwProblem(ProblemCode.CartEmpty, {});
     }
-    const input = {
+    const { amounts, differenceCents, rows } = changeAmounts({
         lines: order.allLines,
         newOrder: newOrderOf(order, lines, facts),
         packages: order.packages,
-    };
-    const { amounts, differenceCents, rows } = changeAmounts(input);
+    });
     const preview: Omit<ChangePreview, 'key'> = {
         orderId: order.orderId,
         lines: previewLines(order, wishes, lines, amounts),
@@ -717,11 +715,7 @@ export function planChange(
     const isChanged = preview.lines.some(
         ({ change: kind }) => kind !== LineChange.Same,
     );
-    if (
-        isChanged &&
-        order.refundsAtBank !== null &&
-        !isExactChange(input, order.refundsAtBank)
-    ) {
+    if (isChanged && order.wasRefundedAtBank) {
         throwProblem(ProblemCode.ChangeNotExact, {});
     }
     const state = {

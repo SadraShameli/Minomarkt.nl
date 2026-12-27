@@ -417,6 +417,5 @@ describe('money check 6: an order that changes', () => {
         expect(
             (await readOrder(shop.scope, orderId)).amounts.total.netCents,
         ).toBe(TOTAL_CENTS);
-        await changeDishes(shop, owner, orderId, { newDishes: newSoup() });
     });
 });
