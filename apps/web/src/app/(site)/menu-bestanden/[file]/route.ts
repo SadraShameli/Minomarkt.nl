@@ -3,19 +3,15 @@ import type { NextRequest } from 'next/server';
 import * as z from 'zod';
 
 import { readStaff } from '~/content/sign-in/medusa-staff';
-import { AskedScreens } from '~/features/menu-designs/files/design-page';
+import { PageQuestion } from '~/features/menu-designs/files/design-page';
 import {
     type FileFault,
     NOT_MADE,
     SIGNED_OUT,
 } from '~/features/menu-designs/files/file-fault';
-import { findMenuFile } from '~/features/menu-designs/files/file-names';
-import {
-    knownDesigns,
-    makeMenuFile,
-} from '~/features/menu-designs/files/make-file';
+import { menuFileName } from '~/features/menu-designs/files/file-names';
+import { makeMenuFile } from '~/features/menu-designs/files/make-file';
 import { FileType } from '~/features/menu-designs/format/file-type';
-import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
 import { loadDesigns } from '~/features/menu-designs/menu/load-designs';
 
 const HEADERS = {
@@ -28,14 +24,12 @@ const TYPES: Readonly<Record<FileType, string>> = {
     [FileType.Png]: 'image/png',
 };
 
-const Question = z.object({
-    screens: AskedScreens.nullable(),
-    theme: z.enum(ScreenTheme).nullable(),
-});
-
-interface Place {
-    readonly params: Promise<{ readonly file: string }>;
-}
+const Question = PageQuestion.extend({
+    design: z.string().min(1),
+    type: z.enum(FileType),
+}).refine(
+    ({ screens, type }) => type === FileType.Pdf || screens.length === 1,
+);
 
 function refuse(fault: FileFault, status: number): Response {
     return Response.json(fault, { headers: HEADERS, status });
@@ -48,19 +42,13 @@ function answerUnknown(): Response {
     });
 }
 
-export async function GET(
-    request: NextRequest,
-    { params }: Place,
-): Promise<Response> {
+export async function GET(request: NextRequest): Promise<Response> {
     if ((await readStaff(request.headers, request.method)) === null) {
         return refuse(SIGNED_OUT, 401);
     }
-    const { file: name } = await params;
-    const { searchParams } = request.nextUrl;
-    const question = Question.safeParse({
-        screens: searchParams.get('screens'),
-        theme: searchParams.get('theme'),
-    });
+    const question = Question.safeParse(
+        Object.fromEntries(request.nextUrl.searchParams),
+    );
     if (!question.success) {
         return answerUnknown();
     }
@@ -68,10 +56,8 @@ export async function GET(
     if (isProblem(loaded)) {
         return refuse(NOT_MADE, 503);
     }
-    const file = findMenuFile({ ...question.data, name }, knownDesigns(loaded));
-    if (file === null) {
-        return answerUnknown();
-    }
+    const { design: address, ...asked } = question.data;
+    const file = { ...asked, address };
     const { content, fault } = await makeMenuFile(file, loaded);
     if (fault !== null) {
         return refuse(fault, 503);
@@ -79,7 +65,7 @@ export async function GET(
     return new Response(content, {
         headers: {
             ...HEADERS,
-            'content-disposition': `attachment; filename="${name}"`,
+            'content-disposition': `attachment; filename="${menuFileName(file)}"`,
             'content-type': TYPES[file.type],
         },
     });

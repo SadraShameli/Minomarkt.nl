@@ -58,7 +58,7 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `/voorraadmelding/` | Confirm or stop a stock alert; one button | P20 |
 | `/winkelmail/` | Confirm the shop's new mailbox; one button, calls `POST /store/shop/mailbox/confirm` | P20 |
 | `/mijn-gegevens/` | Download the copy of the own data with the code of the mail; one button for a file to read (HTML) and one for a file for other programs (JSON), both call `POST /store/shop/privacy/file` | P21 |
-| `/menu-bestanden/<file>` | PNG or PDF of a menu design, without a slash at the end. For signed-in staff | P24 |
+| `/menu-bestanden/<file>?design=&screens=&theme=&type=` | PNG or PDF of a menu design, without a slash at the end. The parameters say what is made; the name is for the browser. For signed-in staff | P24 |
 | `/menu-scherm/<design>?screens=&theme=` | Screens of a menu design without the frame, for everyone and for the render service | P24 |
 | `/admin` | Payload, for the owner | P06 |
 | `/staff/start`, `/staff/callback`, `/staff/leave` | Hand-over between dashboard and Payload. `/staff/start?return=<path>` comes back to that page of the site, such as Menu TV | P06 |

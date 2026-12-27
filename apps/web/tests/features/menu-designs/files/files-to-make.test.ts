@@ -29,24 +29,25 @@ describe('the files of a download', () => {
         expect(filesOf({})).toEqual([
             {
                 address:
-                    '/menu-bestanden/menu-klassiek-1.png?screens=1&theme=light',
+                    '/menu-bestanden/menu-klassiek-1.png?design=klassiek&screens=1&theme=light&type=png',
                 name: 'menu-klassiek-1.png',
                 pages: '1',
             },
             {
                 address:
-                    '/menu-bestanden/menu-klassiek-2.png?screens=2&theme=light',
+                    '/menu-bestanden/menu-klassiek-2.png?design=klassiek&screens=2&theme=light&type=png',
                 name: 'menu-klassiek-2.png',
                 pages: '2',
             },
             {
                 address:
-                    '/menu-bestanden/menu-kaart.pdf?screens=1%2C2&theme=light',
+                    '/menu-bestanden/menu-kaart.pdf?design=kaart&screens=1%2C2&theme=light&type=pdf',
                 name: 'menu-kaart.pdf',
                 pages: '1,2',
             },
             {
-                address: '/menu-bestanden/menu-blad.pdf?screens=1&theme=light',
+                address:
+                    '/menu-bestanden/menu-blad.pdf?design=blad&screens=1&theme=light&type=pdf',
                 name: 'menu-blad.pdf',
                 pages: '1',
             },

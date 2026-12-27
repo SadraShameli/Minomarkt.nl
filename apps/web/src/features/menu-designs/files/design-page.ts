@@ -21,7 +21,7 @@ export interface AskedPage {
     readonly theme: ScreenTheme;
 }
 
-export const AskedScreens = z
+const AskedScreens = z
     .string()
     .transform((keys) => [
         ...new Set(keys.split(BETWEEN_SCREENS).filter(Boolean)),

@@ -16,47 +16,26 @@ export interface FileToMake {
 
 const FILES_PLACE = '/menu-bestanden/';
 
-function addressOf(
-    name: string,
-    screens: readonly BoardScreen[],
-    theme: ScreenTheme,
-): string {
-    const asked = new URLSearchParams({
-        screens: screens.map(({ key }) => key).join(','),
-        theme,
-    });
-
-    return `${FILES_PLACE}${encodeURIComponent(name)}?${asked}`;
-}
-
-function pictureOf(screen: BoardScreen, theme: ScreenTheme): FileToMake {
-    const name = menuFileName({
-        address: screen.design.address,
-        screen: screen.key,
-        theme,
-        type: FileType.Png,
-    });
-
-    return {
-        address: addressOf(name, [screen], theme),
-        name,
-        screens: [screen],
-    };
-}
-
-function documentOf(
+function fileOf(
     address: string,
     screens: readonly BoardScreen[],
     theme: ScreenTheme,
+    type: FileType,
 ): FileToMake {
-    const name = menuFileName({
-        address,
-        screen: null,
+    const keys = screens.map(({ key }) => key);
+    const name = menuFileName({ address, screens: keys, theme, type });
+    const question = new URLSearchParams({
+        design: address,
+        screens: keys.join(','),
         theme,
-        type: FileType.Pdf,
+        type,
     });
 
-    return { address: addressOf(name, screens, theme), name, screens };
+    return {
+        address: `${FILES_PLACE}${encodeURIComponent(name)}?${question}`,
+        name,
+        screens,
+    };
 }
 
 export function filesToMake({
@@ -73,9 +52,11 @@ export function filesToMake({
     const documents = Map.groupBy(pages, ({ design }) => design.address);
 
     return [
-        ...pictures.map((screen) => pictureOf(screen, theme)),
+        ...pictures.map((screen) =>
+            fileOf(screen.design.address, [screen], theme, FileType.Png),
+        ),
         ...Array.from(documents, ([address, own]) =>
-            documentOf(address, own, theme),
+            fileOf(address, own, theme, FileType.Pdf),
         ),
     ];
 }
