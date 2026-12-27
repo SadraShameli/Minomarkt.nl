@@ -588,7 +588,7 @@ export function setDetails(id: Id, input: Sent<SetDetailsInput, 'cartId'>) {
 
 export function placeOrder(
     id: Id,
-    input: Sent<PlaceOrderInput, 'cartId' | 'overTheLimit'>,
+    input: Sent<PlaceOrderInput, 'cartId' | 'language' | 'overTheLimit'>,
 ) {
     return askForVisitor(
         {

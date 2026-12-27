@@ -3,6 +3,7 @@ import {
     type WorkflowData,
 } from '@medusajs/framework/workflows-sdk';
 import type { MailOrSmsKind } from '@minomarkt/emails';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
 import type { NewLink } from '~/modules/people/service';
@@ -14,6 +15,7 @@ import { type AccountLinkKind, makeOneTimeLink } from './one-time-links';
 interface LinkMail {
     readonly customerId: string | null;
     readonly kind: Exclude<MailOrSmsKind, KindWithSms>;
+    readonly language?: Locale;
     readonly link: NewLink<AccountLinkKind>;
     readonly receiver?: string;
     readonly values?: object;
@@ -30,6 +32,7 @@ export function mailLink(
         transform({ link, mail }, ({ link: made, mail: given }) => ({
             key: `account:${given.kind}:${made.id}`,
             kind: given.kind,
+            language: given.language,
             receiver: given.receiver,
             subject:
                 given.customerId === null

@@ -24,6 +24,7 @@ import { saveOrderRecord } from '@minomarkt/medusa/src/workflows/place/save-orde
 import { readLedger } from '@minomarkt/medusa/src/workflows/place/write-amount-rows';
 import { sumPerRate } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { Locale } from '@minomarkt/shared/values/locale';
 import {
     BookingState,
     OrderSource,
@@ -64,6 +65,7 @@ const placeInvented = createWorkflow(
                 preorderDay: null,
                 wantsAccount: false,
                 note: 'Zonder ui',
+                language: Locale.Dutch,
             })),
         );
         saveLineAmounts(

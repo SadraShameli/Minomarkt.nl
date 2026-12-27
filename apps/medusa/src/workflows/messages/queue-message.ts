@@ -10,6 +10,7 @@ import {
 import { SmsFault } from '@minomarkt/emails/lib/alerts';
 import type { MessagesSettings } from '@minomarkt/shared/settings/messages';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import {
     AlertKind,
     MessageChannel,
@@ -33,6 +34,7 @@ import {
     type KindWithSms,
     SMS_WITHOUT_ADDRESS,
 } from './channels';
+import { languageOfSubject } from './language-of';
 import { isMessageOn } from './message-switches';
 import { readOpenChats } from './open-chats';
 import {
@@ -61,6 +63,7 @@ interface AnyMessage {
 
 interface ToPerson extends AnyMessage {
     readonly byHand?: boolean;
+    readonly language?: Locale;
     readonly place?: never;
     readonly receiver?: string | null;
 }
@@ -151,6 +154,7 @@ async function prepareForPerson(
         dueAt,
         key,
         kind,
+        language,
         receiver,
         smsValues,
         subject,
@@ -180,9 +184,9 @@ async function prepareForPerson(
     }
     const checked = message.values.parse(values);
     const checkedSms = smsMessage?.values.parse(smsValues);
+    const isForShop = message.group === MessageGroup.Shop;
     const contact = await contactFor(scope, {
-        mailbox:
-            message.group === MessageGroup.Shop ? settings.shopMailbox : null,
+        mailbox: isForShop ? settings.shopMailbox : null,
         receiver,
         subject,
     });
@@ -198,6 +202,9 @@ async function prepareForPerson(
         personMessage({
             dueAt: dueAt ? new Date(dueAt) : new Date(),
             key: chosenKey,
+            language: isForShop
+                ? DEFAULT_LOCALE
+                : (language ?? (await languageOfSubject(scope, subject))),
             message: route.message,
             place: null,
             receiver: route.receiver,

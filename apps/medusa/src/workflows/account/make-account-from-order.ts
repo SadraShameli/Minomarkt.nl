@@ -13,6 +13,7 @@ import { updateOrdersStep } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import { type Locale, StoredLocale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { CANCELLED_STATES } from '@minomarkt/shared/values/order-steps';
 import { LinkKind } from '@minomarkt/shared/values/people';
@@ -60,6 +61,7 @@ interface Judged extends AskedAccount {
     readonly getsLink: boolean;
     readonly isAsked: boolean;
     readonly isNew: boolean;
+    readonly language: Locale;
 }
 
 function ordersOf(scope: MedusaContainer): OrdersService {
@@ -122,11 +124,13 @@ const judgeAskedAccount = createStep(
             z.email().safeParse(asked.email).success &&
             (await findCustomerId(container, asked.email)) === null;
         const { kinds } = await readSettings(SettingGroup.Messages);
+        const { language } = await readRecord(ordersOf(container), orderId);
         const judged: Judged = {
             ...asked,
             getsLink: isNew && kinds[MessageKind.SignInLinkCheckout],
             isAsked,
             isNew,
+            language: StoredLocale.parse(language),
         };
         return new StepResponse(judged);
     },
@@ -186,7 +190,12 @@ const makeAccountFromOrder = createWorkflow(
                         phone: given.found.phone,
                     })),
                 );
-                changeProfile({ change: {}, customerId });
+                changeProfile({
+                    change: transform({ found }, (given) => ({
+                        language: given.found.language,
+                    })),
+                    customerId,
+                });
                 updateOrdersStep(
                     transform({ customerId, orderId }, (given) => ({
                         selector: { id: given.orderId },

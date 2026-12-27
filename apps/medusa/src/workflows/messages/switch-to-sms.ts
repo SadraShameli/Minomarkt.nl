@@ -38,7 +38,7 @@ async function smsFor(
 export async function switchToSms(
     scope: MedusaContainer,
     row: MessageRow,
-    { shop, sms }: SavedContent,
+    { language, shop, sms }: SavedContent,
 ): Promise<boolean> {
     const target = sms ? await smsFor(scope, row) : null;
     if (sms === null || target === null) {
@@ -76,7 +76,7 @@ export async function switchToSms(
         service_number: null,
         state: MessageState.Open,
         about: peopleIn(values),
-        values: sealContent({ shop, sms: null, values }),
+        values: sealContent({ language, shop, sms: null, values }),
     });
     return true;
 }

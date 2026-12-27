@@ -379,6 +379,10 @@ describe('a cart from before a change', () => {
             pointsWanted: 60,
         });
     });
+
+    it('is Dutch when it is from before the languages', () => {
+        expect(StoredNotes.parse({ pointsWanted: 60 }).language).toBe('nl');
+    });
 });
 
 describe('a request from before a change of its form', () => {

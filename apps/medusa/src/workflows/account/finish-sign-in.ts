@@ -15,6 +15,7 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { LimitName } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind, SignInWay } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
@@ -48,6 +49,7 @@ export interface NewAccount {
 }
 
 export interface FinishSignInInput extends Omit<NewAccount, 'phone'> {
+    readonly language: Locale;
     readonly staySignedIn: boolean;
     readonly visitor: string | null;
     readonly way: SignInWay;
@@ -259,6 +261,7 @@ export const finishSignIn = createWorkflow(
                 transform({ customerId, input }, (given) => ({
                     key: `account:${MessageKind.AccountCreated}:${given.customerId}`,
                     kind: MessageKind.AccountCreated,
+                    language: given.input.language,
                     subject: {
                         id: given.customerId,
                         type: ActorKind.Customer,
@@ -268,7 +271,8 @@ export const finishSignIn = createWorkflow(
             );
         });
         changeProfile({
-            change: transform({}, () => ({
+            change: transform({ input }, (given) => ({
+                language: given.input.language,
                 last_sign_in_at: new Date().toISOString(),
             })),
             customerId,

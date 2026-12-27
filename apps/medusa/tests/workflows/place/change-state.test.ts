@@ -37,6 +37,7 @@ const RECORD: OrderRow = {
     measuring: null,
     google_review_asked_at: null,
     wants_account: false,
+    language: 'nl',
     withdrawal_asked_at: null,
     placed_at: EARLIER,
     received_at: EARLIER,

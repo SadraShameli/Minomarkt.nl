@@ -8,6 +8,7 @@ import {
     MessageResult,
     MessageState,
 } from '../values/message-kinds.ts';
+import { StoredLocale } from '../values/locale.ts';
 import {
     AttentionKind,
     DocumentKind,
@@ -372,6 +373,7 @@ export const PlaceOrderInput = ActorInput.extend({
     overTheLimit: z.boolean(),
     origin: OrderOrigin,
     measuring: OrderMeasuring.nullable(),
+    language: StoredLocale,
 }).refine(
     ({ way, method, channel }) =>
         way === WayToPay.Cash ||

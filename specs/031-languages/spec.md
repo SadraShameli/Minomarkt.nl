@@ -109,13 +109,13 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 
 | Where                       | Field                                                 | Without it |
 | --------------------------- | ----------------------------------------------------- | ---------- |
-| Cart                        | `CartNotes.language`                                  | `nl`       |
+| Cart                        | `CartNotes.language`, written by `place-order`        | `nl`       |
 | Order                       | `order_record.language`                               | `nl`       |
 | Customer                    | `customer_profile.language`, the last one signed in with | `nl`    |
 | Mail or SMS that waits      | `language` in its saved content                       | `nl`       |
 
 - The site tells Medusa the language of the visitor in one header, `x-medusa-locale`. A route reads it with `languageOf(request)`.
-- The language at the press on the order button counts, not the one at the first dish.
+- The language at the press on the order button counts, not the one at the first dish: `place-order` writes it in the notes of the cart, and `finish-order` takes it from there, also when it is repaired later.
 - `queue-message` chooses once: the language it is given, else that of the order, else that of the customer, else Dutch. A message to the shop or to staff is always Dutch. A job that sends later uses what was saved.
 - Links in a mail open the page in the language of that mail. Photos and letters have no language.
 - An order that staff enter by hand gets the language of the customer, and Dutch for a guest.

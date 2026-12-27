@@ -1,4 +1,5 @@
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { z } from 'zod';
 
 import { PEOPLE_MODULE } from '~/modules/people/index';
@@ -11,6 +12,7 @@ const ProfileChange = z
     .object({
         confirmed_email: text,
         display_name: text,
+        language: z.enum(Locale),
         last_sign_in_at: moment,
         preferred_pickup_time: text,
         sessions_valid_after: moment,

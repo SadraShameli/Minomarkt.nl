@@ -19,6 +19,7 @@ import {
     startPreparing,
 } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { Locale } from '@minomarkt/shared/values/locale';
 import {
     OrderSource,
     OrderState,
@@ -109,6 +110,7 @@ export async function placeCashOrder(
         agreedChanges: [],
         cartId,
         expectedTotalCents: totalCents,
+        language: Locale.Dutch,
         measuring: null,
         method: null,
         orderPass: null,

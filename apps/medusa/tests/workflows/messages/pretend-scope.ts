@@ -8,6 +8,7 @@ import {
 import { pretendEventBus } from '@minomarkt/medusa/tests/workflows/pretend-event-bus';
 import { vi } from 'vitest';
 
+import { ORDERS_MODULE } from '~/modules/orders/index';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import { SYSTEM_MODULE } from '~/modules/system/index';
@@ -27,6 +28,7 @@ export interface Pretend {
     readonly chats: PretendChat[];
     readonly contact: Record<string, unknown>;
     readonly emit: ReturnType<typeof vi.fn>;
+    readonly languages: { customer: string | null; order: string };
     readonly logger: { error: ReturnType<typeof vi.fn> };
     readonly rows: AddedMessage[];
     readonly scope: MedusaContainer;
@@ -72,6 +74,7 @@ export function makePretend(): Pretend {
         shipping_address: { phone: '0612345678' },
     };
     const emit = vi.fn();
+    const languages: Pretend['languages'] = { customer: null, order: 'nl' };
     const logger = { error: vi.fn() };
     const scope = createMedusaContainer();
     scope.register(
@@ -108,6 +111,16 @@ export function makePretend(): Pretend {
             }: {
                 email_key: string;
             }) => (blocked.has(email_key) ? [{ id: 'blocked_1' }] : []),
+            listCustomerProfiles: async () =>
+                languages.customer === null
+                    ? []
+                    : [{ language: languages.customer }],
+        }),
+    );
+    scope.register(
+        ORDERS_MODULE,
+        asValue({
+            listOrderRecords: async () => [{ language: languages.order }],
         }),
     );
     scope.register(
@@ -128,5 +141,5 @@ export function makePretend(): Pretend {
     );
     scope.register(ContainerRegistrationKeys.LOGGER, asValue(logger));
     scope.register(Modules.EVENT_BUS, asValue(pretendEventBus(emit)));
-    return { blocked, chats, contact, emit, logger, rows, scope };
+    return { blocked, chats, contact, emit, languages, logger, rows, scope };
 }

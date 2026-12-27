@@ -133,6 +133,7 @@ async function planOrder(
             preorderDay: placing.preorderDay,
             wantsAccount: false,
             note: notes.note,
+            language: notes.language,
         },
         totalCents: placing.totalCents,
         who: { actor: placing.actor, channel: placing.channel, orderId },
