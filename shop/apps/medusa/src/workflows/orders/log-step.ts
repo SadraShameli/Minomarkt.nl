@@ -35,10 +35,7 @@ export const readLineOfStep = createStep(
         const change = await requireLastChange(container, orderId);
         const { channel, from_state: from, id, to_state: to } = change;
         const isBack = from !== null && CORRECT_STEPS[from].includes(to);
-        const line: LogActionInput = {
-            action: isBack
-                ? StaffAction.OrderCorrectStep
-                : StaffAction.OrderStep,
+        const taken = {
             channel,
             details: { from: from ?? undefined, to },
             key: `order-step:${id}`,
@@ -46,6 +43,9 @@ export const readLineOfStep = createStep(
             result: ActionResult.Done,
             subject: orderId,
         };
+        const line: LogActionInput = isBack
+            ? { ...taken, action: StaffAction.OrderCorrectStep }
+            : { ...taken, action: StaffAction.OrderStep };
         return new StepResponse(line);
     },
 );
