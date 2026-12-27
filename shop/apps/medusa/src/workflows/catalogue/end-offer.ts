@@ -102,7 +102,9 @@ export const planEndingOffers = createStep(
         ),
 );
 
-export function removeOffers(plan: WorkflowData<RemovedOffers>): void {
+export function removeOffers(
+    plan: RemovedOffers | WorkflowData<RemovedOffers>,
+): void {
     when(
         'offer-lists-end',
         { plan },
