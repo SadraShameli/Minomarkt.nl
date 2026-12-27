@@ -23,7 +23,10 @@ function decimalText(value: number | string): string {
 }
 
 export function cellText(cell: ReportCell): string {
-    switch (cell?.kind) {
+    if (cell === null) {
+        return '';
+    }
+    switch (cell.kind) {
         case ReportValueKind.Cents: {
             return decimalText(toEuros(cell.value));
         }
@@ -36,9 +39,6 @@ export function cellText(cell: ReportCell): string {
         }
         case ReportValueKind.Text: {
             return safeText(cell.value);
-        }
-        default: {
-            return '';
         }
     }
 }

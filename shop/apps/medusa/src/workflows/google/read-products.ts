@@ -4,6 +4,7 @@ import type { Category, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { z } from 'zod';
 
 import { readEnvironment } from '~/environment';
+import { textOrNull } from '~/lib/text-or-null';
 
 import { assembleCatalogue } from '../menu/read-catalogue.ts';
 import { readStoredCatalogue, variantOf } from '../menu/stored-catalogue.ts';
@@ -70,7 +71,7 @@ export async function readDishesForGoogle(
         .filter(({ hiddenFromList }) => !hiddenFromList)
         .map((dish): DishForGoogle => {
             const product = stored.dishes.find(({ id }) => id === dish.id);
-            const googleId = product?.metadata?.google_id || null;
+            const googleId = textOrNull(product?.metadata?.google_id);
             const variantId = product
                 ? variantOf(product, stored.dishChoices)?.id
                 : undefined;
@@ -104,5 +105,5 @@ export async function readOfferId(
             { select: ['id', 'metadata'], take: 1, withDeleted: true },
         );
     const metadata = WithNumber.parse(product?.metadata);
-    return offerIdOf(metadata?.google_id || dishId);
+    return offerIdOf(textOrNull(metadata?.google_id) ?? dishId);
 }

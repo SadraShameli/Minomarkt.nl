@@ -11,7 +11,9 @@ export async function askPhotos(
 ): Promise<PhotoList> {
     const { SITE_KEY, SITE_URL } = readEnvironment();
     const place = new URL('/internal/photos', SITE_URL);
-    for (const [name, value] of Object.entries(question)) {
+    const asked: [string, number | string | undefined][] =
+        Object.entries(question);
+    for (const [name, value] of asked) {
         if (value !== undefined && value !== '') {
             place.searchParams.set(name, String(value));
         }

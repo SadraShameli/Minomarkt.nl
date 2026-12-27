@@ -96,16 +96,14 @@ export async function asStaff<Result>(
             details: { problem },
             subject,
         } as const;
-        if (problem === undefined) {
-            await writeLog(scope, {
-                ...entry,
-                key: act.key,
-                person: act.actor,
-                result: ActionResult.Failed,
-            });
-        } else {
-            await writeRefused(scope, act.actor, entry);
-        }
+        await (problem === undefined
+            ? writeLog(scope, {
+                  ...entry,
+                  key: act.key,
+                  person: act.actor,
+                  result: ActionResult.Failed,
+              })
+            : writeRefused(scope, act.actor, entry));
         throw error;
     }
 }

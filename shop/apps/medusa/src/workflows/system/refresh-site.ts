@@ -52,7 +52,9 @@ async function emptySite(scope: MedusaContainer): Promise<boolean> {
             signal: AbortSignal.timeout(LONGEST_ANSWER_MS),
         });
         if (!answer.ok) {
-            throw Object.assign(new Error(), { status: answer.status });
+            throw Object.assign(new Error('The site was not refreshed'), {
+                status: answer.status,
+            });
         }
         return true;
     } catch (error) {

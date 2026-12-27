@@ -60,6 +60,8 @@ const GoogleId = z
     .object({ google_id: z.coerce.string().optional() })
     .nullish();
 
+const ProductsWithGoogleId = z.array(z.object({ metadata: GoogleId }));
+
 export async function readDishList(
     scope: MedusaContainer,
 ): Promise<ListedDish[]> {
@@ -124,12 +126,12 @@ export async function readDishForStaff(
     ]);
     const checkedBy = details?.allergens_checked_by ?? null;
     const people = await readPeople(scope, [checkedBy]);
-    const metadata = GoogleId.parse(data[0]?.metadata);
+    const [product] = ProductsWithGoogleId.parse(data);
     return {
         checkedBy: people.get(checkedBy ?? '') ?? null,
         choices,
         dish,
-        googleId: metadata?.google_id ?? id,
+        googleId: product?.metadata?.google_id ?? id,
         id,
         isAvailable: details?.available ?? true,
         offUntil: details?.off_until

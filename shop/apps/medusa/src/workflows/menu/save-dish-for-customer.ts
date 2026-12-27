@@ -72,7 +72,7 @@ export function roomAt(
     const at = justBefore(next.created_at);
     const moved: SavedMoment[] = [];
     let border = at;
-    for (const { created_at, id } of rows.slice(0, position).reverse()) {
+    for (const { created_at, id } of rows.slice(0, position).toReversed()) {
         if (created_at < border) {
             break;
         }

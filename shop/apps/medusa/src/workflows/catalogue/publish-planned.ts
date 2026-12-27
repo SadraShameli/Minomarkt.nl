@@ -26,7 +26,7 @@ import {
     type VersionContent,
 } from './write-version.ts';
 
-const TRIES_LATER: readonly ProblemCode[] = new Set([
+const TRIES_LATER: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.Busy,
     ProblemCode.ChangedMeanwhile,
 ]);
@@ -87,11 +87,9 @@ async function publish(
         productId,
         version,
     };
-    if (subject === VersionSubject.Package) {
-        await savePackage(scope).run({ input });
-    } else {
-        await saveDish(scope).run({ input });
-    }
+    await (subject === VersionSubject.Package
+        ? savePackage(scope).run({ input })
+        : saveDish(scope).run({ input }));
 }
 
 async function tellRefused(

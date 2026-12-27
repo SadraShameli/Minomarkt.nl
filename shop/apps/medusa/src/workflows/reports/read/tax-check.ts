@@ -20,17 +20,17 @@ import {
 import { CHARGEBACK_KINDS, REFUND_KINDS } from './money-facts.ts';
 import type { Period } from './period.ts';
 
-const ENDED_WITHOUT_PICKUP: readonly OrderState[] = new Set([
+const ENDED_WITHOUT_PICKUP: ReadonlySet<OrderState> = new Set([
     OrderState.Cancelled,
     OrderState.NotPickedUp,
 ]);
 
-const ACCEPTED: readonly RefundState[] = new Set([
+const ACCEPTED: ReadonlySet<RefundState> = new Set([
     RefundState.AtMollie,
     RefundState.Done,
 ]);
 
-const NOT_ACCEPTED_YET: readonly RefundState[] = new Set([
+const NOT_ACCEPTED_YET: ReadonlySet<RefundState> = new Set([
     RefundState.Requested,
     RefundState.Waiting,
 ]);

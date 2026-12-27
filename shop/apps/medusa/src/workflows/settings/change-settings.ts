@@ -140,7 +140,7 @@ async function followUp(
     works: readonly (() => Promise<unknown>)[],
 ): Promise<boolean> {
     const results = await Promise.allSettled(works.map((work) => work()));
-    const faults = results.flatMap((result) =>
+    const faults = results.flatMap((result): unknown[] =>
         result.status === 'rejected' ? [result.reason] : [],
     );
     for (const fault of faults) {

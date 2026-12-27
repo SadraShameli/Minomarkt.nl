@@ -9,7 +9,13 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { forEachRow, inBatches, ONE_BATCH, ROWS_AT_ONCE } from './batches.ts';
+import {
+    forEachRow,
+    inBatches,
+    ONE_BATCH,
+    ROWS_AT_ONCE,
+    StoredRows,
+} from './batches.ts';
 import { KEEP_DAYS, KEEP_YEARS } from './periods.ts';
 
 function peopleOf(scope: MedusaContainer): PeopleService {
@@ -105,16 +111,18 @@ export async function removeGuestsWithoutOrder(
             .whereRaw('?? = ??', [`${table}.customer_id`, 'customer.id']);
     return forEachRow(
         async ({ id: { $gt: last } }) =>
-            database('customer')
-                .select('id')
-                .where({ has_account: false })
-                .whereNull('deleted_at')
-                .where('created_at', '<', before)
-                .where('id', '>', last)
-                .whereNotExists(ownedByGuest('order'))
-                .whereNotExists(ownedByGuest('cart'))
-                .orderBy('id')
-                .limit(ROWS_AT_ONCE),
+            StoredRows.parse(
+                await database('customer')
+                    .select('id')
+                    .where({ has_account: false })
+                    .whereNull('deleted_at')
+                    .where('created_at', '<', before)
+                    .where('id', '>', last)
+                    .whereNotExists(ownedByGuest('order'))
+                    .whereNotExists(ownedByGuest('cart'))
+                    .orderBy('id')
+                    .limit(ROWS_AT_ONCE),
+            ),
         async ({ id }) => {
             const ofGuest = { customer_id: id };
             const one = { select: ['id' as const], take: 1 };

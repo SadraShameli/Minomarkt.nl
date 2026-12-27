@@ -128,7 +128,7 @@ export const TAX_KINDS: readonly string[] = [
     ReportName.TaxLines,
 ];
 
-const STAFF_KINDS: readonly string[] = new Set([
+const STAFF_KINDS: ReadonlySet<string> = new Set([
     ReportName.Figures,
     ReportName.Morning,
     ReportName.Evening,
@@ -138,19 +138,14 @@ const STAFF_KINDS: readonly string[] = new Set([
 ]);
 
 export function kindOf(asked: AskedReport): string {
-    switch (asked.report) {
-        case ReportName.Figures: {
-            return periodAllowed(Role.Staff, asked.question)
-                ? asked.report
-                : `${asked.report}-period`;
-        }
-        case ReportName.Standard: {
-            return `${asked.report}-${asked.name}`;
-        }
-        default: {
-            return asked.report;
-        }
+    if (asked.report === ReportName.Figures) {
+        return periodAllowed(Role.Staff, asked.question)
+            ? asked.report
+            : `${asked.report}-period`;
     }
+    return asked.report === ReportName.Standard
+        ? `${asked.report}-${asked.name}`
+        : asked.report;
 }
 
 export function actionFor(kind: string): StaffAction {
@@ -190,7 +185,10 @@ export function periodAsked(asked: AskedReport, now: Date): Period | null {
         case ReportName.TaxLines: {
             return asked.question.period;
         }
-        default: {
+        case ReportName.Deposits:
+        case ReportName.Evening:
+        case ReportName.Morning:
+        case ReportName.Preorders: {
             return lastDays(1, now);
         }
     }

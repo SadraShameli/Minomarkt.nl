@@ -55,8 +55,8 @@ async function eraseLinks(
     const database = scope.resolve(ContainerRegistrationKeys.PG_CONNECTION);
     return Removed.parse(
         await database('one_time_link')
-            .where((links) =>
-                links
+            .where((links) => {
+                void links
                     .whereRaw('lower("target") = any(?)', [[...emails]])
                     .orWhereRaw('lower("subject") = any(?)', [[...emails]])
                     .orWhereIn('subject', [
@@ -64,8 +64,8 @@ async function eraseLinks(
                         ...orderIds,
                         ...alertIds,
                     ])
-                    .orWhereIn('target', customerIds),
-            )
+                    .orWhereIn('target', customerIds);
+            })
             .whereNotIn('kind', [LinkKind.Privacy, LinkKind.ShopMailbox])
             .delete(),
     );

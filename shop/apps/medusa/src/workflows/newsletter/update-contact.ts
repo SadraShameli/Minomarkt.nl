@@ -17,6 +17,7 @@ import {
     isNewsletterOn,
     openBrevo,
 } from '~/lib/brevo/client';
+import { idsOf } from '~/lib/ids-of';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { fingerprintOf } from '~/lib/outside-copy';
 import { personKeys } from '~/lib/person-key';
@@ -27,6 +28,11 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 
 const LISTENER_MINUTES = 10;
+
+interface StoredCustomer {
+    readonly email: string | null;
+    readonly first_name: string | null;
+}
 
 type PickedUp = Pick<
     InferTypeOf<typeof OrderRecord>,
@@ -98,7 +104,7 @@ async function readPickedUp(
             filters: { customer_id: customerId },
         });
     return ordersOf(scope).listOrderRecords(
-        { order_id: data.map(({ id }) => id), state: OrderState.PickedUp },
+        { order_id: idsOf(data), state: OrderState.PickedUp },
         { order: { picked_up_at: 'DESC', order_id: 'DESC' } },
     );
 }
@@ -148,7 +154,7 @@ async function updateAfterPickup(
     if (customerId === undefined) {
         return null;
     }
-    const [customer] = await scope
+    const [customer]: StoredCustomer[] = await scope
         .resolve(Modules.CUSTOMER)
         .listCustomers(
             { has_account: true, id: customerId },

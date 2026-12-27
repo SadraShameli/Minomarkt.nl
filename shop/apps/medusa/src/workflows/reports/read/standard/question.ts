@@ -45,7 +45,12 @@ const LETTERS_OF_MONTH = 7;
 const LETTERS_OF_YEAR = 4;
 const MONTHS_IN_QUARTER = 3;
 
-export { Comparison, StandardPeriod, StandardReport, StockFilter };
+export {
+    Comparison,
+    StandardPeriod,
+    StandardReport,
+    StockFilter,
+} from './choices.ts';
 
 export const StandardQuestion = z.object({
     compare: z.enum(Comparison).nullable().default(null),

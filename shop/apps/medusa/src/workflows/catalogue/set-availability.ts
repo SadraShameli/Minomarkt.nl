@@ -137,11 +137,9 @@ async function writeRow(
         return;
     }
     const row = { ...values, available: available ?? true, id: rowId };
-    if (kind === AvailabilityKind.Dish) {
-        await scope.resolve<DishService>(DISH_MODULE).updateDishDetails(row);
-    } else {
-        await choices.updateChoices(row);
-    }
+    await (kind === AvailabilityKind.Dish
+        ? scope.resolve<DishService>(DISH_MODULE).updateDishDetails(row)
+        : choices.updateChoices(row));
 }
 
 async function dishesOfItem(

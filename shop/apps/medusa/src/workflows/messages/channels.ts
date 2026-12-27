@@ -5,6 +5,8 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
+import { textOrNull } from '~/lib/text-or-null';
+
 export type KindWithSms =
     | typeof MessageKind.OrderCancelled
     | typeof MessageKind.OrderConfirmed
@@ -42,7 +44,7 @@ export function usableOf(
     isBlocked: boolean,
 ): Usable {
     return {
-        email: isBlocked ? null : email?.trim() || null,
+        email: isBlocked ? null : textOrNull(email?.trim()),
         phone: phone ? cleanPhone(phone) : null,
     };
 }

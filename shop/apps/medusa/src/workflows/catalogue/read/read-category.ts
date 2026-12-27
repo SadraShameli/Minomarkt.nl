@@ -8,6 +8,7 @@ import {
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
+import { textOrNull } from '~/lib/text-or-null';
 
 import type { CategoryInput } from '../schemas.ts';
 import { stateOf } from '../state-of.ts';
@@ -15,7 +16,7 @@ import { stateOf } from '../state-of.ts';
 const text = z
     .string()
     .nullish()
-    .transform((value) => value || null);
+    .transform((value) => textOrNull(value));
 
 const StoredFields = z.object({
     hidden_places: z
@@ -30,7 +31,7 @@ const StoredFields = z.object({
     photo_id: z.coerce
         .string()
         .nullish()
-        .transform((id) => id || null),
+        .transform((id) => textOrNull(id)),
     search_description: text,
     search_title: text,
 });

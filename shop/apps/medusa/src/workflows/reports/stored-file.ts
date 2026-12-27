@@ -85,8 +85,7 @@ async function findOwnRow(
 ) {
     const [row] = await systemOf(scope).listReportFiles({ id }, { take: 1 });
     const isOpen =
-        row !== undefined &&
-        row.person === person.staffId &&
+        row?.person === person.staffId &&
         (row.ends_at === null || row.ends_at > new Date()) &&
         hasRole(person, STAFF_ACTIONS[actionFor(row.kind)].role);
     return isOpen ? row : throwProblem(ProblemCode.NotFound, {});

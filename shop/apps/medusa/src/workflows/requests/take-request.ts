@@ -18,7 +18,9 @@ import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 
 import { countAttempt } from '~/api/limits/count';
+import { filled } from '~/lib/filled';
 import { SmallLock } from '~/lib/locks';
+import { textOrNull } from '~/lib/text-or-null';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
 
@@ -106,7 +108,7 @@ function contactOf({ answers, form }: RequestInput) {
 }
 
 function pageOf({ page }: RequestInput): string | null {
-    return page.split(/[?#]/, 1)[0] || null;
+    return textOrNull(page.split(/[?#]/, 1)[0]);
 }
 
 async function moveToInbox(
@@ -270,13 +272,6 @@ function toldRequest(taken: Taken): MailRequest | null {
     return taken.as === TakenAs.New && taken.request.box !== RequestBox.Spam
         ? taken.request
         : null;
-}
-
-function filled<Value>(value: Value | null): Value {
-    if (value === null) {
-        throw new Error('A new request that is not spam was expected');
-    }
-    return value;
 }
 
 const planMailsStep = createStep(

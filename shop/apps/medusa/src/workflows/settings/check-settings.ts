@@ -532,10 +532,9 @@ const CHECKS: { readonly [Group in SettingGroup]: Check<Group> } = {
 async function runCheck<Group extends SettingGroup>(
     scope: MedusaContainer,
     group: Group,
+    { before, row }: Pick<Question<Group>, 'before' | 'row'>,
     { content, keys }: Pick<WantedSettings, 'content' | 'keys'>,
 ): Promise<string[]> {
-    const row = await readSettingRow(scope, group);
-    const before = contentOf(group, row);
     const changed = new Set(changedFields({ ...before }, content));
     if (changed.size === 0 && Object.keys(keys).length === 0) {
         return [];
@@ -544,9 +543,11 @@ async function runCheck<Group extends SettingGroup>(
     return CHECKS[group]({ after, before, changed, keys, row, scope });
 }
 
-export function checkSettings(
+export async function checkSettings(
     scope: MedusaContainer,
     { group, ...wanted }: WantedSettings,
 ): Promise<string[]> {
-    return runCheck(scope, group, wanted);
+    const row = await readSettingRow(scope, group);
+    const before = contentOf(group, row);
+    return runCheck(scope, group, { before, row }, wanted);
 }

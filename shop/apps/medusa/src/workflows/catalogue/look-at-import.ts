@@ -285,7 +285,7 @@ function termIds(
     const kinds = Object.values(TermKind);
     return [
         ...now.filter((id) => kinds.every((kind) => !books[kind].ids.has(id))),
-        ...kinds.flatMap((kind) => {
+        ...kinds.flatMap((kind): unknown[] => {
             const wanted = values.get(`${TERMS_FIELD}${kind}`);
             return Array.isArray(wanted)
                 ? wanted
@@ -431,7 +431,9 @@ async function planRow(
         changes: read.changes,
         dishId: sheet?.id ?? null,
         faults: read.faults,
-        name: cellIn(matched, titleOfField('title')) || sheet?.dish.title || '',
+        name:
+            cellIn(matched, titleOfField('title')) ||
+            (sheet?.dish.title ?? ''),
         notes: [],
         number,
     };

@@ -32,7 +32,7 @@ const stopStep = createStep(
             alert.email,
             async () => {
                 const present = await findAlert(container, alert.id);
-                if (present === null || present.stopped_at !== null) {
+                if (present?.stopped_at !== null) {
                     return null;
                 }
                 await peopleOf(container).updateStockAlerts({

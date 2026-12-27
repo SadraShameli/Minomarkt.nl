@@ -23,7 +23,7 @@ import type { RequestsService } from '~/modules/requests/service';
 
 const REPEAT_HOURS = 24;
 
-const CONTACT_KINDS: readonly RequestFieldKind[] = new Set([
+const CONTACT_KINDS: ReadonlySet<RequestFieldKind> = new Set([
     RequestFieldKind.Email,
     RequestFieldKind.Phone,
 ]);

@@ -345,7 +345,7 @@ async function eraseNow(
             ]),
         ),
     };
-    if (Object.values(states).every((state) => state?.isDone)) {
+    if (Object.values(states).every(({ isDone }) => isDone)) {
         const { orderIds } = plan.person;
         const result: EraseResult = {
             oldOrders: await readOldOrders(scope, orderIds),

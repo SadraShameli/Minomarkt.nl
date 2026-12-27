@@ -189,7 +189,7 @@ async function findJob(scope: MedusaContainer, id: string): Promise<JobRow> {
     return job ?? throwProblem(ProblemCode.NotFound, {});
 }
 
-const BEEN_RELEASED: readonly JobState[] = new Set([
+const BEEN_RELEASED: ReadonlySet<JobState> = new Set([
     JobState.Queued,
     JobState.Claimed,
     JobState.Submitting,

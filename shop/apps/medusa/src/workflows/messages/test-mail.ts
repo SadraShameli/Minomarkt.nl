@@ -58,7 +58,7 @@ async function readPicture(
 async function takePicturesAlong(
     html: string,
 ): Promise<Pick<MailContent, 'attachments' | 'html'>> {
-    const addresses = [...new Set(html.match(PICTURE) ?? [])];
+    const addresses = [...new Set(html.match(PICTURE))];
     const found = await Promise.all(
         addresses.map(async (address, index) => ({
             address,

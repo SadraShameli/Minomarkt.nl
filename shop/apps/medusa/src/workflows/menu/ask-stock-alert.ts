@@ -121,14 +121,9 @@ const saveAlertStep = createStep(
             return;
         }
         const people = container.resolve<PeopleService>(PEOPLE_MODULE);
-        if (saved.previous === null) {
-            await people.deleteStockAlerts(saved.id);
-        } else {
-            await people.updateStockAlerts({
-                ...saved.previous,
-                id: saved.id,
-            });
-        }
+        await (saved.previous === null
+            ? people.deleteStockAlerts(saved.id)
+            : people.updateStockAlerts({ ...saved.previous, id: saved.id }));
     },
 );
 

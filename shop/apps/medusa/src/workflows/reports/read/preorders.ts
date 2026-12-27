@@ -23,7 +23,7 @@ import {
     textBlock,
 } from './view.ts';
 
-const TO_PREPARE: readonly OrderState[] = new Set([
+const TO_PREPARE: ReadonlySet<OrderState> = new Set([
     OrderState.Received,
     OrderState.Preparing,
 ]);
