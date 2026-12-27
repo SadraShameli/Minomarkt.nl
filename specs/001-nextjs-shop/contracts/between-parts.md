@@ -218,6 +218,19 @@ A feature uses another feature through its `index.ts`. Only these files are also
 | `pickup-status/{order-hint,pass-cookie}` | A text without the screen part, and a cookie that only the server reads |
 | `search/server` | Runs on the server |
 
+### Fixed paths into a feature
+
+A feature is used through its `index.ts`. These files are used by their own path, because the index would load server code in the browser, or a heavy screen on every page. `shop/lint/crossed-border.ts` holds the same list.
+
+| Path under `features/` | Used by | Why not the index |
+| --- | --- | --- |
+| `account/account-dashboard`, `cart/page/cart-screen`, `cart/welcome/welcome-screen`, `checkout/checkout-screen`, `menu/card`, `menu/catalogue/catalogue-screen`, `menu-designs/board/board-page` | The block of that screen | A whole screen, needed on one page |
+| `cart/server/cart-cookie`, `cart/server/load-cart`, `menu/catalogue/read-catalogue`, `dish/page/page-facts`, `menu-designs/menu/load-designs` | Blocks | Server code; the index is loaded in the browser |
+| `menu/catalogue/catalogue-trail`, `menu/catalogue/selection`, `menu/catalogue/term-texts`, `menu-designs/words`, `order/pay/ways-to-pay`, `pickup-status/order-hint` | Blocks and views | Plain functions and texts, without the screens beside them |
+| `search/content/page-records` | `server/content.ts`, `content/plugins/search.ts`, `app/sitemap.ts` | Payload loads it, outside a page |
+| `cart/welcome/keep-visit`, `measuring/private-address`, `consent/choice` | `proxy.ts`, `lib/checkout-policy.ts` | Runs before every page |
+| `error-reports/early-errors`, `report-request-error`, `source-maps`, `start-server` | `instrumentation-client.ts`, `instrumentation.ts`, `next.config.ts` | Runs before the site itself |
+
 ### Places in the site's frame
 
 The site has two outer layouts: `app/(site)/layout.tsx` (P05) and `app/(checkout)/layout.tsx` (P13). Both put their content inside **one** shared component, `PageBase` of P05. It holds the language, theme and fonts; the place `early` as the first script of the head, so Tag Manager always starts with every choice refused; the place `providers` around everything; the messages; and the places `messagesFromCart` and `consent`. So the checkout has the same cart, coupon, points and cookie choice as the rest, and one line in `slots.tsx` reaches both.

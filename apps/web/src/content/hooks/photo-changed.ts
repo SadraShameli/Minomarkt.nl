@@ -19,6 +19,13 @@ const PASSED_ON = [
     'width',
 ] as const;
 
+const Earlier = z.record(z.string(), z.unknown());
+
+const Saved = z.object({
+    id: z.union([z.number(), z.string()]),
+    waitsForShop: z.boolean().nullish(),
+});
+
 const WaitingPhoto = z.object({ changedBy: z.string().min(1) });
 
 export const markChange: CollectionBeforeChangeHook = ({
@@ -27,19 +34,20 @@ export const markChange: CollectionBeforeChangeHook = ({
     originalDoc,
     req,
 }) => {
+    const before = Earlier.parse(originalDoc ?? {});
     const isChanged =
         operation === 'update' &&
         PASSED_ON.some(
             (field) =>
                 field in data &&
-                (data[field] ?? null) !== (originalDoc?.[field] ?? null),
+                (data[field] ?? null) !== (before[field] ?? null),
         );
     return isChanged && req.user
         ? { ...data, changedBy: req.user.medusaId, waitsForShop: true }
         : {
               ...data,
-              changedBy: originalDoc?.changedBy ?? null,
-              waitsForShop: originalDoc?.waitsForShop ?? false,
+              changedBy: before.changedBy ?? null,
+              waitsForShop: before.waitsForShop ?? false,
           };
 };
 
@@ -78,7 +86,12 @@ export async function passOnPhoto(
     return true;
 }
 
-export const passOnChange: CollectionAfterChangeHook = async ({ doc, req }) =>
-    doc.waitsForShop === true && (await passOnPhoto(req.payload, doc.id, req))
+export const passOnChange: CollectionAfterChangeHook = async ({
+    doc,
+    req,
+}): Promise<unknown> => {
+    const { id, waitsForShop } = Saved.parse(doc);
+    return waitsForShop === true && (await passOnPhoto(req.payload, id, req))
         ? { ...doc, waitsForShop: false }
         : doc;
+};

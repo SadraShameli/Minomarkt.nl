@@ -3,7 +3,7 @@ import { render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Cart } from '~/blocks/cart/cart';
-import { BlockPlace } from '~/views/types';
+import { BlockPlace, type BlocksView } from '~/views/types';
 
 const { CartScreen, Packages, content, shop } = vi.hoisted(() => ({
     CartScreen: vi.fn(() => null),
@@ -36,16 +36,16 @@ vi.mock('~/views/parts/read-trail', () => ({
     readPageBreadcrumb: () => Promise.resolve({ links: [] }),
     trailOf: () => [],
 }));
-vi.mock('~/views/render-blocks', () => ({
-    Blocks: ({ blocks }: { blocks: { blockType: string }[] }) =>
-        blocks.map(({ blockType }) => blockType).join(','),
-}));
+
+const Blocks: BlocksView = ({ blocks }) =>
+    blocks.map(({ blockType }) => blockType).join(',');
 
 const CART = { blockType: 'cart', id: 'cart' };
 
 async function show(own: object = {}, others: object[] = []) {
     const block = { ...CART, ...own };
     const view = await Cart({
+        Blocks,
         block,
         page: {
             address: '/cart/',

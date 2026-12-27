@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 
-import { readAskedOrder } from '~/features/order/order-address';
+import {
+    type OrderPlace,
+    readAskedOrder,
+} from '~/features/order/order-address';
 import { OrderPage } from '~/features/order/order-page';
 
 export const metadata: Metadata = {
@@ -8,8 +11,6 @@ export const metadata: Metadata = {
     title: 'Je bestelling',
 };
 
-export default async function OrderReceivedPage(
-    props: PageProps<'/afrekenen/order-received/[number]'>,
-) {
+export default async function OrderReceivedPage(props: OrderPlace) {
     return <OrderPage order={await readAskedOrder(props)} />;
 }

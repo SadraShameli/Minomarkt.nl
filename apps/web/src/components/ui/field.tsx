@@ -129,7 +129,11 @@ function FieldLabel({
     );
 }
 
-function FieldChoice({ className, ...props }: React.ComponentProps<'label'>) {
+function FieldChoice({
+    className,
+    children,
+    ...props
+}: React.ComponentProps<'label'>) {
     return (
         <label
             data-slot="field-choice"
@@ -138,7 +142,9 @@ function FieldChoice({ className, ...props }: React.ComponentProps<'label'>) {
                 className,
             )}
             {...props}
-        />
+        >
+            {children}
+        </label>
     );
 }
 

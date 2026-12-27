@@ -9,7 +9,8 @@ interface Shown {
 }
 
 function splitSizes(sizes: string): string[] {
-    const parts = [''];
+    const parts: string[] = [];
+    let part = '';
     let depth = 0;
     for (const letter of sizes) {
         if (letter === '(') {
@@ -18,12 +19,13 @@ function splitSizes(sizes: string): string[] {
             depth -= 1;
         }
         if (letter === ',' && depth === 0) {
-            parts.push('');
+            parts.push(part);
+            part = '';
         } else {
-            parts[parts.length - 1] += letter;
+            part += letter;
         }
     }
-    return parts.map((part) => part.trim());
+    return [...parts, part].map((size) => size.trim());
 }
 
 function enlarge(size: string, factor: number): string {

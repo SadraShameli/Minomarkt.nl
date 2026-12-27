@@ -52,8 +52,8 @@ function play(
     );
 }
 
-export function whenEnded(animation: Animation, done: () => void): void {
-    animation.finished.then(done, done);
+export function whenEnded(animation: Animation, tidyUp: () => void): void {
+    animation.finished.then(tidyUp, tidyUp);
 }
 
 export function partsOf(drawing: SVGSVGElement, name: string): SVGElement[] {

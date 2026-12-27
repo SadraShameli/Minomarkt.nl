@@ -7,6 +7,8 @@ import {
     useState,
 } from 'react';
 
+import { pixelsOf } from '~/lib/pixels-of';
+
 import {
     blockRegion,
     footerRegion,
@@ -58,7 +60,7 @@ function isStuck(part: HTMLElement): boolean {
 
     return (
         position === 'sticky' &&
-        part.getBoundingClientRect().top <= parseFloat(top) + NEARLY
+        part.getBoundingClientRect().top <= pixelsOf(top) + NEARLY
     );
 }
 

@@ -47,6 +47,10 @@ function isAtWindow(): boolean {
     return Reflect.get(asObject(window.history.state), WINDOW_MARK) === true;
 }
 
+function isGoingBack(): boolean {
+    return isReturning;
+}
+
 function keepScrollPlace(): void {
     const { history } = window;
     history.scrollRestoration = 'manual';
@@ -110,7 +114,7 @@ function arrive(event: PopStateEvent): void {
     } else {
         return;
     }
-    if (window.location.href === opened || isReturning) {
+    if (window.location.href === opened || isGoingBack()) {
         event.stopImmediatePropagation();
     }
 }

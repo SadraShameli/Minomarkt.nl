@@ -94,7 +94,7 @@ export function makeRecordFinder(payload: Payload): Finder['record'] {
         if (record === undefined) {
             throw new NotThereYet(`${collection} ${key}`);
         }
-        return Number(record.id);
+        return record.id;
     };
 }
 

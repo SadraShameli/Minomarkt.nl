@@ -16,6 +16,15 @@ describe('features', () => {
         [CART, '~/features/search/server/index.ts'],
         [CART, '~/features/consent/choice'],
         [CART, '~/features/order/pay/pay-address'],
+        ['apps/web/src/proxy.ts', '~/features/measuring/private-address'],
+        [
+            'apps/web/next.config.ts',
+            './src/features/error-reports/source-maps.ts',
+        ],
+        [
+            'apps/web/src/blocks/menu-book/sections.ts',
+            '~/features/menu/card',
+        ],
         [CART, '~/features/cart/server/change-cart'],
         [CART, './coupon-form'],
         [CART, '../menu'],
@@ -33,6 +42,7 @@ describe('features', () => {
         [CART, '~/features/menu/server/read-menu'],
         [CART, '~/features/consent/notice/root'],
         [PAGE, '~/features/menu/dish-card'],
+        [PAGE, '~/features/menu/card/menu-card'],
     ])('%s may not use %s', (file, source) => {
         expect(findCrossedBorder(file, source)).toBe(Border.Feature);
     });

@@ -181,7 +181,7 @@ export function PhoneMenu({
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <nav
                     aria-label="Menu"
-                    className="[--questions-line:color-mix(in_srgb,var(--color-primary-950)_24%,transparent)]"
+                    className="[--questions-line:--alpha(var(--color-primary-950)/24%)]"
                 >
                     <Accordion className="border-t-0">
                         {items.map((item) =>

@@ -73,7 +73,7 @@ import { WholeCookie } from './whole-cookie';
 import { Wings } from './wings';
 import { Wrap } from './wrap';
 
-export { DrawingName };
+export { DrawingName } from './names';
 
 interface ListedDrawing {
     readonly label: string;

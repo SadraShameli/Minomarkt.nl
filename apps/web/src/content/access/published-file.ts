@@ -1,4 +1,4 @@
-import { basename } from 'node:path';
+import path from 'node:path';
 
 import type { AccessArgs } from 'payload';
 import * as z from 'zod';
@@ -9,7 +9,7 @@ const AskedFile = z.object({
     filename: z
         .string()
         .min(1)
-        .refine((name) => basename(name) === name),
+        .refine((name) => path.basename(name) === name),
 });
 
 export function ownerOrPublishedFile({

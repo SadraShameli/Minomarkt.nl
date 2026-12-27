@@ -90,7 +90,7 @@ export function DishSlide({
     };
     const { lines, longest } = nameInLines(dish.name);
     const letters: MotionStyle = {
-        '--name-letters': String([...dish.name].length),
+        '--name-letters': String(Array.from(dish.name).length),
         '--title-letters': String(longest),
         '--title-lines': String(lines.length),
     };

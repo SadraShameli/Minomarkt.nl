@@ -62,6 +62,10 @@ const SCREEN_BLOCKS: Readonly<Record<string, string>> = {
     cart: 'cart',
 };
 
+const Saved = z
+    .object({ id: z.union([z.number(), z.string()]).optional() })
+    .nullish();
+
 const Blocks = z.array(z.looseObject({ blockType: z.string() })).catch([]);
 const OwnerValues = z.record(z.string(), z.unknown());
 
@@ -135,11 +139,12 @@ const refuseTakenAddress: FieldHook = async ({
     path,
     req,
     value,
-}) => {
+}): Promise<unknown> => {
     if (collection === null || typeof value !== 'string' || value === '') {
         return value;
     }
-    const owner = await findOwner(req, collection.slug, value, originalDoc?.id);
+    const ownId = Saved.parse(originalDoc)?.id;
+    const owner = await findOwner(req, collection.slug, value, ownId);
     const name =
         owner && OwnerValues.parse(owner)[collection.admin.useAsTitle ?? 'id'];
     const refusal =
@@ -163,7 +168,11 @@ const refuseTakenAddress: FieldHook = async ({
     return value;
 };
 
-const findFreeAddress: FieldHook = async ({ collection, req, value }) => {
+const findFreeAddress: FieldHook = async ({
+    collection,
+    req,
+    value,
+}): Promise<unknown> => {
     if (collection === null || typeof value !== 'string' || value === '') {
         return value;
     }

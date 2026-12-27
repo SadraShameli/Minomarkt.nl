@@ -12,7 +12,7 @@ export const AskedOrder = z.object({
 });
 export type AskedOrder = z.infer<typeof AskedOrder>;
 
-interface OrderPlace {
+export interface OrderPlace {
     readonly params: Promise<{ readonly number: string }>;
     readonly searchParams: Promise<
         Readonly<Record<string, string | string[] | undefined>>

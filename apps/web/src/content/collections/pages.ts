@@ -48,7 +48,7 @@ export const pages: CollectionConfig = {
             },
             hooks: {
                 beforeValidate: [
-                    ({ value }) =>
+                    ({ value }): unknown =>
                         typeof value === 'string' ? value.trim() : value,
                 ],
             },

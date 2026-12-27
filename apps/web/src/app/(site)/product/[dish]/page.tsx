@@ -24,7 +24,9 @@ import { addressOf } from '~/server/content-address';
 import { readPreviewCode } from '~/server/preview';
 import { readDish, readMenu } from '~/server/shop';
 
-type DishAddress = PageProps<'/product/[dish]'>;
+interface DishAddress {
+    readonly params: Promise<{ readonly dish: string }>;
+}
 
 async function readShownDish(params: DishAddress['params']) {
     const address = (await params).dish;

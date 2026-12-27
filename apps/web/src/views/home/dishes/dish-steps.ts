@@ -69,7 +69,7 @@ function linesOf(name: string, most: number): string[] {
     let line = '';
     for (const word of name.split(' ')) {
         const joined = `${line} ${word}`.trimStart();
-        if (line !== '' && [...joined].length > most) {
+        if (line !== '' && Array.from(joined).length > most) {
             lines.push(line);
             line = word;
         } else {
@@ -90,7 +90,7 @@ export function nameInLines(name: string): NameLines {
         lines,
         longest: Math.max(
             LEAST_LETTERS,
-            ...lines.map((line) => [...line].length),
+            ...lines.map((line) => Array.from(line).length),
         ),
     };
 }

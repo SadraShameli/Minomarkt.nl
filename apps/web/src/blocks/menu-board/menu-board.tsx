@@ -16,8 +16,8 @@ import {
 import { loadDesigns } from '~/features/menu-designs/menu/load-designs';
 import { word } from '~/features/menu-designs/words';
 import { readPageBreadcrumb, trailOf } from '~/views/parts/read-trail';
-import { Rest } from '~/views/parts/rest';
-import type { BlockProps } from '~/views/types';
+import { RestPanel } from '~/views/parts/rest-panel';
+import type { OuterBlockProps } from '~/views/types';
 
 const PLACES =
     '[--receipt-room:394px] [--receipt-width:350px] min-[1001px]:grid min-[1001px]:grid-cols-[minmax(0,1fr)] min-[1001px]:grid-rows-[auto_1fr]';
@@ -61,7 +61,12 @@ async function DesignsOfToday() {
     );
 }
 
-export async function MenuBoard({ block, page, searchParams }: BlockProps) {
+export async function MenuBoard({
+    Blocks,
+    block,
+    page,
+    searchParams,
+}: OuterBlockProps) {
     const trail = trailOf(await readPageBreadcrumb(page));
 
     return (
@@ -78,7 +83,8 @@ export async function MenuBoard({ block, page, searchParams }: BlockProps) {
                     trail={trail}
                 />
                 <DesignsOfToday />
-                <Rest
+                <RestPanel
+                    Blocks={Blocks}
                     blocks={page.blocks.filter(({ id }) => id !== block.id)}
                     page={page}
                     searchParams={searchParams}

@@ -36,7 +36,9 @@ export interface EntranceMoment {
     readonly wait: number;
 }
 
-export type Movement = Pick<Animation, 'finish' | 'finished'>;
+export type Movement = Pick<Animation, 'finish'> & {
+    readonly finished: Promise<unknown>;
+};
 
 type PlayInside = (moment: EntranceMoment) => readonly Movement[];
 

@@ -1,3 +1,5 @@
+import { pixelsOf } from '~/lib/pixels-of';
+
 export interface Box {
     readonly bottom: number;
     readonly left: number;
@@ -55,7 +57,7 @@ export function floorClearOf(
             from: screenHeight - bottom,
             to: screenHeight - top,
         }))
-        .sort((one, other) => one.from - other.from);
+        .toSorted((one, other) => one.from - other.from);
     let floor = lowest;
     for (const { from, to } of obstacles) {
         if (to > floor && from < floor + height) {
@@ -107,7 +109,7 @@ export function keyboardHeight(): number {
 }
 
 function restOf(own: HTMLElement): number {
-    return parseFloat(getComputedStyle(own).scrollPaddingBottom) || 0;
+    return pixelsOf(getComputedStyle(own).scrollPaddingBottom) || 0;
 }
 
 export function floorOfBars(own: HTMLElement): number {

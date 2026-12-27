@@ -449,7 +449,14 @@ function MessageStack({
                 ref={scroller}
                 style={{ '--toast-room': `${place.height}px` } as CSSProperties}
             >
-                <div className="relative" style={{ height: fullHeight }}>
+                <div
+                    className="relative h-(--messages-height)"
+                    style={
+                        {
+                            '--messages-height': `${fullHeight}px`,
+                        } as CSSProperties
+                    }
+                >
                     {children}
                     {toasts.map((toast) => {
                         const index = Math.max(0, active.indexOf(toast));

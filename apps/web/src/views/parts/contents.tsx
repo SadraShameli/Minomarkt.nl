@@ -16,6 +16,7 @@ import {
     CollapsibleContent,
     CollapsibleTrigger,
 } from '~/components/ui/collapsible';
+import { pixelsOf } from '~/lib/pixels-of';
 import { cn } from '~/lib/utils';
 
 import type { ReadingSection } from './headings';
@@ -52,12 +53,12 @@ export function passedSection({ left, screen, tops }: ReadingPlace): number {
 }
 
 function titleAt(id: string): Element | null {
-    const place = document.getElementById(id);
+    const place = document.querySelector(`#${CSS.escape(id)}`);
     return place?.querySelector('h2') ?? place;
 }
 
 function restingTop(contents: HTMLElement): number {
-    return Number.parseFloat(getComputedStyle(contents).top);
+    return pixelsOf(getComputedStyle(contents).top);
 }
 
 function scrollBeforeLeaving(contents: HTMLElement): number {

@@ -1,7 +1,7 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import * as z from 'zod';
 
-import { Panel, PanelTone } from '~/components/page/panels';
+import { PanelTone } from '~/components/page/panels';
 import { LinkKind } from '~/content/fields/link';
 import { readPageFacts } from '~/features/dish/page/page-facts';
 import {
@@ -26,10 +26,11 @@ import { addressOf } from '~/server/content-address';
 import { anchorsOf } from '~/views/anchors';
 import { MenuFacts } from '~/views/menu/menu-facts';
 import { ShopItemIds, Words } from '~/views/parts/block-values';
-import { Blocks } from '~/views/render-blocks';
-import type { PageContent, SearchParams } from '~/views/types';
+import { RestPanel } from '~/views/parts/rest-panel';
+import type { BlocksView, PageContent, SearchParams } from '~/views/types';
 
 interface OrderPageProps {
+    readonly Blocks: BlocksView;
     readonly page: PageContent;
     readonly path: string;
     readonly place: CataloguePlace | null;
@@ -78,6 +79,7 @@ function overviewOf(block: ContentBlock | undefined) {
 }
 
 export async function OrderPage({
+    Blocks,
     page,
     path,
     place,
@@ -91,6 +93,7 @@ export async function OrderPage({
     const placed = new Set([hero, overview, packages, facts]);
     const rest = page.blocks.filter((block) => !placed.has(block));
     const anchors = anchorsOf(page);
+    const heroTitle = hero === undefined ? '' : Hero.parse(hero).title;
     const { about, firstCategoryIds } = overviewOf(overview);
     const offered = packages && Packages.parse(packages);
     const [catalogue, { shop }] = await Promise.all([
@@ -116,7 +119,7 @@ export async function OrderPage({
                         : null
                 }
                 placeTexts={placeTexts}
-                title={(hero && Hero.parse(hero).title) || page.title}
+                title={heroTitle || page.title}
             >
                 {facts && (
                     <MenuFacts
@@ -125,16 +128,12 @@ export async function OrderPage({
                         tone={PanelTone.Light}
                     />
                 )}
-                {rest.length > 0 && (
-                    <Panel className="not-has-[[data-slot=block]:not(:empty)]:hidden">
-                        <Blocks
-                            blocks={rest}
-                            className="desktop:gap-[88px]"
-                            page={page}
-                            searchParams={searchParams}
-                        />
-                    </Panel>
-                )}
+                <RestPanel
+                    Blocks={Blocks}
+                    blocks={rest}
+                    page={page}
+                    searchParams={searchParams}
+                />
             </CatalogueScreen>
             <StructuredData
                 address={address}

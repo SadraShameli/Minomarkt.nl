@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import {
     APIError,
@@ -43,6 +43,8 @@ const EarlierPhoto = Described.extend({
     photoFocalY: z.number().nullish(),
 });
 
+const Saved = z.object({ filename: z.string().nullish(), id: z.number() });
+
 const Held = z.object({
     bytes: z.instanceof(Buffer),
     photo: LivePhoto,
@@ -50,9 +52,9 @@ const Held = z.object({
 
 const UpdateArguments = z.object({ id: z.union([z.number(), z.string()]) });
 
-async function readIfThere(path: string): Promise<Buffer | null> {
+async function readIfThere(file: string): Promise<Buffer | null> {
     try {
-        return await readFile(path);
+        return await readFile(file);
     } catch (error) {
         if (
             error instanceof Error &&
@@ -85,7 +87,7 @@ export const holdReplacedPhoto: CollectionBeforeOperationHook = async ({
     }
     const photo = LivePhoto.parse(record);
     const bytes = await readIfThere(
-        join(environment.PHOTOS_FOLDER, photo.filename),
+        path.join(environment.PHOTOS_FOLDER, photo.filename),
     );
     if (bytes !== null) {
         req.context[HELD] = { bytes, photo } satisfies z.infer<typeof Held>;
@@ -97,8 +99,12 @@ export const keepReplacedPhoto: CollectionAfterChangeHook = async ({
     req,
 }) => {
     const held = Held.safeParse(req.context[HELD]);
-    delete req.context[HELD];
-    if (!held.success || held.data.photo.filename === doc.filename) {
+    req.context[HELD] = undefined;
+    if (!held.success) {
+        return;
+    }
+    const { filename, id } = Saved.parse(doc);
+    if (held.data.photo.filename === filename) {
         return;
     }
     const { bytes, photo } = held.data;
@@ -110,7 +116,7 @@ export const keepReplacedPhoto: CollectionAfterChangeHook = async ({
             onlyDecoration: photo.onlyDecoration,
             photoFocalX: photo.focalX,
             photoFocalY: photo.focalY,
-            photoId: doc.id,
+            photoId: id,
         },
         depth: 0,
         file: {
@@ -154,7 +160,7 @@ export const putEarlierPhotoBack: PayloadHandler = async (req) => {
     }
     const earlier = EarlierPhoto.parse(docs[0]);
     const bytes = await readFile(
-        join(environment.PHOTOS_FOLDER, 'earlier', earlier.filename),
+        path.join(environment.PHOTOS_FOLDER, 'earlier', earlier.filename),
     );
     await payload.update({
         collection: MEDIA,

@@ -38,7 +38,7 @@ export function ownAddress(condition?: Condition): Field {
         },
         hooks: {
             beforeValidate: [
-                ({ value }) =>
+                ({ value }): unknown =>
                     typeof value === 'string' ? value.trim() : value,
             ],
         },

@@ -4,8 +4,12 @@ import {
     type PayloadRequest,
 } from 'payload';
 import { extractID } from 'payload/shared';
+import * as z from 'zod';
 
-type FolderId = number | string;
+const FolderId = z.union([z.number(), z.string()]);
+type FolderId = z.infer<typeof FolderId>;
+
+const Saved = z.object({ id: FolderId });
 
 const FOLDERS = 'payload-folders';
 
@@ -33,9 +37,9 @@ export const notBelowItself: CollectionBeforeValidateHook = async ({
     if (!originalDoc || !data?.folder) {
         return;
     }
-    const own = String(originalDoc.id);
+    const own = String(Saved.parse(originalDoc).id);
     const seen = new Set<string>();
-    let above: FolderId | null = extractID(data.folder);
+    let above: FolderId | null = FolderId.parse(extractID(data.folder));
     while (above !== null && !seen.has(String(above))) {
         if (String(above) === own) {
             throw new APIError(BELOW_ITSELF, 400, undefined, true);

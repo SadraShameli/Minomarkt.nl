@@ -75,7 +75,7 @@ function leaveToBrowser({
 }
 
 function neverChanges(): () => void {
-    return () => {};
+    return () => undefined;
 }
 
 function useHasScripts(): boolean {
@@ -86,10 +86,12 @@ function useHasScripts(): boolean {
     );
 }
 
-function OpeningLink(props: ComponentProps<'a'>) {
+function OpeningLink({ children, ...props }: ComponentProps<'a'>) {
     const hasScripts = useHasScripts();
     return (
-        <a data-press-waits="" {...props} {...(hasScripts ? {} : PLAIN_LINK)} />
+        <a data-press-waits="" {...props} {...(hasScripts ? {} : PLAIN_LINK)}>
+            {children}
+        </a>
     );
 }
 
@@ -277,7 +279,7 @@ export function HeaderBar({
                 ?.focus({ preventScroll: true });
         }
         setOnPhone(!window.matchMedia(WIDE).matches);
-        setPanel(value);
+        setPanel(typeof value === 'string' ? value : null);
     };
 
     return (

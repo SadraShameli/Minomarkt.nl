@@ -48,7 +48,7 @@ export function Pager({ addresses, className, current, label }: PagerProps) {
     const linkTo = (page: number) => {
         const address = addresses[page - 1];
         return address === undefined ? (
-            <a aria-disabled />
+            <span aria-disabled role="link" />
         ) : (
             <Link
                 href={address}

@@ -82,7 +82,7 @@ function categoryGroups(categories: readonly Category[]): CategoryGroup[] {
             name: isPizza ? PIZZAS : category.shortName,
             place: Math.min(
                 known?.place ?? Infinity,
-                category.homePosition || Infinity,
+                (category.homePosition ?? 0) || Infinity,
             ),
         });
     }

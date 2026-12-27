@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import type { Payload } from 'payload';
 import * as z from 'zod';
@@ -42,7 +42,7 @@ export async function countPhotos(payload: Payload): Promise<string[]> {
     const photos = await readPhotos(payload);
     const withoutFile = photos.filter(
         ({ filename }) =>
-            !existsSync(join(environment.PHOTOS_FOLDER, filename)),
+            !existsSync(path.join(environment.PHOTOS_FOLDER, filename)),
     );
     const withoutText = photos.filter(
         ({ alternativeText, onlyDecoration }) =>

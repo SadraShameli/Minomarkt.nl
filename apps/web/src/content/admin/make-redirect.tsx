@@ -40,13 +40,14 @@ export function MakeRedirect() {
     const router = useRouter();
     const { config } = useConfig();
     const { initialData } = useDocumentInfo();
+    const address: unknown = initialData?.address;
     const list = formatAdminURL({
         adminRoute: config.routes.admin,
         path: '/collections/unknown-addresses',
     });
     return (
         <RedirectButton
-            address={initialData?.address}
+            address={address}
             onMade={() => router.push(list)}
         />
     );
@@ -54,9 +55,10 @@ export function MakeRedirect() {
 
 export function MakeRedirectInList({ rowData }: DefaultCellComponentProps) {
     const router = useRouter();
+    const address: unknown = rowData.address;
     return (
         <RedirectButton
-            address={rowData.address}
+            address={address}
             onMade={() => router.refresh()}
         />
     );

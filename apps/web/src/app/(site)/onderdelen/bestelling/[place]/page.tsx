@@ -15,7 +15,9 @@ export const metadata: Metadata = {
 
 export default async function OrderExamplePage({
     params,
-}: PageProps<'/onderdelen/bestelling/[place]'>) {
+}: {
+    readonly params: Promise<{ readonly place: string }>;
+}) {
     const [{ place }, settings, pages] = await Promise.all([
         params,
         readSettings(),

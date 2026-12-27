@@ -42,8 +42,8 @@ afterEach(() => {
 
 describe('makeLists', () => {
     it('gives empty lists without any file', () => {
-        const { config, views } = makeLists(source);
-        expect(config).toContain('export const blocks: Block[] = [];');
+        const { blocks, config, views } = makeLists(source);
+        expect(blocks).toContain('export const blocks: Block[] = [];');
         expect(config).toContain('export const globals: GlobalConfig[] = [];');
         expect(config).toContain('export const plugins: Plugin[] = [];');
         expect(config).toContain('export const designs: MenuDesign[] = [];');
@@ -59,8 +59,8 @@ describe('makeLists', () => {
         write('content/plugins/moved-addresses.ts');
         writePiece('content/designs/table.ts', 'table');
         writePiece('content/designs/classic.ts', 'classic');
-        const { config } = makeLists(source);
-        expect(config).toContain(
+        const { blocks, config } = makeLists(source);
+        expect(blocks).toContain(
             'blocks: Block[] = [blockAccordion, blockSplitContent];',
         );
         expect(config).toContain(
@@ -76,11 +76,12 @@ describe('makeLists', () => {
 
     it('keeps the part that shows a block out of the list for Payload', () => {
         writeBlock('split-content', 'splitContent');
-        const { config, views } = makeLists(source);
-        expect(config).toContain(
+        const { blocks, config, views } = makeLists(source);
+        expect(blocks).toContain(
             "import { splitContent as blockSplitContent } from '~/blocks/split-content/config';",
         );
-        expect(config).not.toContain('blocks/split-content/split-content');
+        expect(blocks).not.toContain('blocks/split-content/split-content');
+        expect(config).toContain("export { blocks } from './made-blocks';");
         expect(views).toContain(
             "import { SplitContent as ViewSplitContent } from '~/blocks/split-content/split-content';",
         );
