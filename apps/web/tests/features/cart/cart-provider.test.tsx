@@ -78,7 +78,7 @@ function kept(pieces: number): CartAnswer {
 }
 
 function setCookie(value: string, seconds = 1000): void {
-    writeCookie('mino_cart_count', value, seconds);
+    writeCookie('mino_cart_size', value, seconds);
 }
 
 const pass = (milliseconds: number) =>
@@ -236,7 +236,7 @@ describe('CartProvider', () => {
         });
         expect(cart.count).toBe(3);
         expect(order.isBusy('kapsalon')).toBe(false);
-        expect(document.cookie).toContain('mino_cart_count=3.3');
+        expect(document.cookie).toContain('mino_cart_size=3.3');
     });
 
     it('counts a press in the header before the shop answers', async () => {

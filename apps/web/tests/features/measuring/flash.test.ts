@@ -45,7 +45,7 @@ afterEach(() => {
 describe('what the server keeps for the next page', () => {
     it('holds the names for 2 minutes', () => {
         expect(flashCookie(asked)).toEqual({
-            name: 'mino_analytics_flash',
+            name: 'mino_passed_events',
             value: 'sign_up,login',
             options: {
                 httpOnly: false,
@@ -76,32 +76,32 @@ describe('what the server keeps for the next page', () => {
 
 describe('what the next page sends', () => {
     it('sends each name once', () => {
-        visit('/account/', 'mino_analytics_flash=sign_up%2Clogin%2Cunknown');
+        visit('/account/', 'mino_passed_events=sign_up%2Clogin%2Cunknown');
         measureFlash();
         expect(senders.measureSignUp).toHaveBeenCalledOnce();
         expect(senders.measureLogin).toHaveBeenCalledOnce();
         expect(senders.measureReviewSubmit).not.toHaveBeenCalled();
-        expect(page.cookie).toContain('mino_analytics_flash=unknown;');
+        expect(page.cookie).toContain('mino_passed_events=unknown;');
     });
 
     it('removes the cookie when all is sent', () => {
-        visit('/gerecht/pizza/', `mino_analytics_flash=${ReviewSubmit}`);
+        visit('/gerecht/pizza/', `mino_passed_events=${ReviewSubmit}`);
         measureFlash();
         expect(senders.measureReviewSubmit).toHaveBeenCalledOnce();
-        expect(page.cookie).toContain('mino_analytics_flash=; Max-Age=0');
+        expect(page.cookie).toContain('mino_passed_events=; Max-Age=0');
     });
 
     it('waits on a private page', () => {
-        visit('/account/link/', 'mino_analytics_flash=login');
+        visit('/account/link/', 'mino_passed_events=login');
         measureFlash();
         expect(senders.measureLogin).not.toHaveBeenCalled();
-        expect(page.cookie).toBe('mino_analytics_flash=login');
+        expect(page.cookie).toBe('mino_passed_events=login');
     });
 
     it('leaves the lines for the cart', () => {
-        visit('/winkelmandje/', 'mino_analytics_flash=login%2Cline_1*2');
+        visit('/winkelmandje/', 'mino_passed_events=login%2Cline_1*2');
         measureFlash();
-        expect(page.cookie).toContain('mino_analytics_flash=line_1*2;');
+        expect(page.cookie).toContain('mino_passed_events=line_1*2;');
     });
 });
 
@@ -116,7 +116,7 @@ describe('ordering again', () => {
     const cart = { lines: [line], packages: [] };
 
     it('sends the pieces that were added, all in one event', () => {
-        visit('/winkelmandje/', 'mino_analytics_flash=line_1*2%2Cgone*1');
+        visit('/winkelmandje/', 'mino_passed_events=line_1*2%2Cgone*1');
         measureOrderedAgain(cart);
         expect(senders.measureAddToCart.mock.calls).toEqual([
             [
@@ -130,6 +130,6 @@ describe('ordering again', () => {
                 ],
             ],
         ]);
-        expect(page.cookie).toContain('mino_analytics_flash=; Max-Age=0');
+        expect(page.cookie).toContain('mino_passed_events=; Max-Age=0');
     });
 });
