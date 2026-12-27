@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
+import { LIVE_MS, LIVE_QUERY, useIsOld } from '~/admin/lib/fresh';
 import type { PrintBoard } from '~/workflows/printing/read/board-shape';
 import {
     BoardFault,
@@ -21,7 +22,7 @@ export function usePrintBoard() {
             ),
         queryKey: PRINT_KEYS.board,
         refetchInterval: ASK_EVERY_MS,
-        retry: false,
+        ...LIVE_QUERY,
     });
 
     useEffect(() => {
@@ -35,11 +36,12 @@ export function usePrintBoard() {
         return () => clearInterval(timer);
     }, []);
 
+    const isLate = useIsOld(dataUpdatedAt, LIVE_MS);
     const elapsed = Math.max(0, now.getTime() - dataUpdatedAt);
     return {
         board: data,
         isFetching,
-        isOld: error !== null,
+        isOld: error !== null || isLate,
         isSessionOver: error instanceof BoardFault && error.isSessionOver,
         now: data ? new Date(new Date(data.now).getTime() + elapsed) : now,
         readAt: new Date(dataUpdatedAt),

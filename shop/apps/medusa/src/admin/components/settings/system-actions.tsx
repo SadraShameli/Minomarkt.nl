@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
+import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { askShop } from '../access/ask-shop.ts';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 
@@ -47,7 +48,7 @@ export function RestartProgress() {
             isRunning(state.data) || state.status === 'error'
                 ? TIME_BETWEEN_LOOKS
                 : false,
-        retry: false,
+        ...LIVE_QUERY,
     });
     if (data == null) {
         return isError ? <Text size="small">{t('system.away')}</Text> : null;

@@ -1,8 +1,10 @@
 import { OrderState, PayState } from '@minomarkt/shared/values/order';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useLive } from '~/admin/lib/live';
 import OrderSearch from '~/admin/widgets/order-search';
 import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { showInDashboard } from '../components/orders/pretend-dashboard.tsx';
@@ -25,7 +27,17 @@ vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
 
 const ask = vi.fn();
 
+let known: QueryClient | null = null;
+
+function client(): QueryClient {
+    if (known === null) {
+        throw new Error('The list is not shown yet');
+    }
+    return known;
+}
+
 function Place() {
+    known = useQueryClient();
     return <p data-testid="place">{useLocation().search}</p>;
 }
 
@@ -144,5 +156,33 @@ describe('the list of orders', () => {
         show();
         await screen.findByRole('link', { name: 'card.open 1042' });
         expect(screen.queryByText('search.download')).toBeNull();
+    });
+
+    it('keeps the table when a next reading fails', async () => {
+        show();
+        await screen.findByRole('link', { name: 'card.open 1042' });
+        ask.mockRejectedValue(new TypeError('no network'));
+        await client().refetchQueries();
+        expect(await screen.findByText(/^old\.text/)).toBeTruthy();
+        expect(
+            screen.getByRole('link', { name: 'card.open 1042' }),
+        ).toBeTruthy();
+    });
+
+    it.each([
+        [OrderState.Ready, 10_000],
+        [OrderState.PickedUp, 60_000],
+    ])('asks again for %s every %i ms', async (state, everyMs) => {
+        ask.mockImplementation(async () =>
+            Response.json({
+                orders: [inventShort(1042, undefined, { state })],
+                page: 1,
+                perPage: 20,
+                total: 1,
+            }),
+        );
+        show();
+        await screen.findByRole('link', { name: 'card.open 1042' });
+        expect(vi.mocked(useLive).mock.lastCall?.[2]).toBe(everyMs);
     });
 });

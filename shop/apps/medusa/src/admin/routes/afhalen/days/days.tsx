@@ -18,6 +18,8 @@ import { useTranslation } from 'react-i18next';
 import { LiveKind } from '~/lib/live-change';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { OldContent } from '~/admin/components/old-content';
+import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { useLive } from '~/admin/lib/live';
 import { DayAnswer, DaysAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
@@ -199,7 +201,7 @@ export function Days({ onOpen }: BoardTabProps) {
     const client = useQueryClient();
     const { t } = useTranslation('orders');
     useLive([LiveKind.Order, LiveKind.Settings], [ORDER_KEYS.days]);
-    const { data, dataUpdatedAt, isError, refetch } = useQuery({
+    const query = useQuery({
         queryFn: () =>
             readOrders(
                 ORDER_ADDRESSES.days,
@@ -208,21 +210,19 @@ export function Days({ onOpen }: BoardTabProps) {
             ),
         queryKey: ORDER_KEYS.days,
         refetchOnWindowFocus: false,
-        retry: false,
+        ...LIVE_QUERY,
     });
+    const { data, isError, refetch } = query;
     return (
         <div className="flex flex-col gap-y-3">
-            {isError && (
+            <OldContent query={query} />
+            {isError && data === undefined && (
                 <InlineTip
                     label={t('refund.warning')}
                     role="alert"
                     variant="warning"
                 >
-                    {data === undefined
-                        ? t('faults.list')
-                        : t('faults.offline', {
-                              time: timeOf(new Date(dataUpdatedAt)),
-                          })}
+                    {t('faults.list')}
                     <Button
                         onClick={() => void refetch()}
                         size="small"

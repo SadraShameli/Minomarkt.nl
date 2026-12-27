@@ -7,8 +7,8 @@ import {
     LiveChange,
     type LiveKind,
 } from '~/lib/live-change';
+import { LIVE_MS } from './fresh.ts';
 
-const ASK_EVERY_MS = 10_000;
 const CONNECT_AGAIN_MS = 10_000;
 
 type Hear = (change: LiveChange) => void;
@@ -88,6 +88,7 @@ function watchConnection(watch: () => void): () => void {
 export function useLive(
     kinds: readonly LiveKind[],
     keys: readonly QueryKey[],
+    everyMs: number = LIVE_MS,
 ): { readonly isConnected: boolean } {
     const client = useQueryClient();
 
@@ -104,13 +105,11 @@ export function useLive(
     });
 
     useEffect(() => {
-        const leave = join((change) => hear(change));
-        const timer = setInterval(() => readAgain(), ASK_EVERY_MS);
-        return () => {
-            clearInterval(timer);
-            leave();
-        };
-    }, []);
+        const timer = setInterval(() => readAgain(), everyMs);
+        return () => clearInterval(timer);
+    }, [everyMs]);
+
+    useEffect(() => join((change) => hear(change)), []);
 
     return {
         isConnected: useSyncExternalStore(watchConnection, () => isConnected),

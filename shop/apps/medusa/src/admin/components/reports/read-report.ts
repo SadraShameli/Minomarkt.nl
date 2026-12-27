@@ -2,6 +2,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { ReportView } from '@minomarkt/shared/shapes/report';
 import { useQuery } from '@tanstack/react-query';
 
+import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { askShop } from '../access/ask-shop.ts';
 
 export const REPORTS_KEY = ['shop', 'reports'] as const;
@@ -51,7 +52,7 @@ export function useReport({ address, isEnabled = true, query }: AskedPart) {
         enabled: isEnabled,
         queryFn: () => readReport(asked),
         queryKey: [...REPORTS_KEY, asked],
-        retry: false,
+        ...LIVE_QUERY,
     });
 }
 

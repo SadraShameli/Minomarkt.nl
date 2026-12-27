@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { LiveKind } from '~/lib/live-change';
+import { OldContent } from '../components/old-content.tsx';
 import { OrderActions } from '../components/orders/order-actions.tsx';
 import { OrderSection } from '../components/orders/order-section.tsx';
 import {
@@ -23,6 +24,7 @@ import { StateBadge } from '../components/orders/state-badge.tsx';
 import { useLive } from '../lib/live.ts';
 import { momentText } from '../lib/moment-text.ts';
 import { ORDER_KEYS } from '../lib/orders/query-keys.ts';
+import { useOrder } from '../lib/orders/use-order.ts';
 
 function Status({ order }: { readonly order: OrderForStaff }) {
     const [opened, setOpened] = useState<OpenWindow | null>(null);
@@ -88,10 +90,14 @@ export default function OrderStatus({
     data: { id },
 }: DetailWidgetProps<AdminOrder>) {
     useLive([LiveKind.Order, LiveKind.Refund], [ORDER_KEYS.order(id)]);
+    const query = useOrder(id);
     return (
-        <OrderSection orderId={id} title="status">
-            {(order) => <Status order={order} />}
-        </OrderSection>
+        <div className="flex flex-col gap-y-3">
+            <OldContent query={query} />
+            <OrderSection orderId={id} title="status">
+                {(order) => <Status order={order} />}
+            </OrderSection>
+        </div>
     );
 }
 

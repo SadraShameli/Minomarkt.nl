@@ -12,15 +12,15 @@ import {
     useAvailability,
 } from '~/admin/components/catalogue/availability-switch';
 import { OffList } from '~/admin/components/catalogue/off-list';
+import { OldContent } from '~/admin/components/old-content';
 import { useLive } from '~/admin/lib/live';
 
 export default function AvailabilityPage() {
     const { t } = useTranslation('catalogue');
     const [words, setWords] = useState('');
     const asked = useDeferredValue(words.trim());
-    const { data, isError, isPlaceholderData, refetch } = useAvailability({
-        words: asked,
-    });
+    const query = useAvailability({ words: asked });
+    const { data, isError, isPlaceholderData, refetch } = query;
     useLive([LiveKind.Settings], [AVAILABILITY_KEY]);
     const reminder = <DeliveryReminder address={data?.deliveryUrl ?? ''} />;
     const readAgain = (): void => void refetch();
@@ -33,7 +33,8 @@ export default function AvailabilityPage() {
                     {t('availability.explanation')}
                 </Text>
             </div>
-            {(data === undefined || isError) && (
+            <OldContent className="mx-6 my-4" query={query} />
+            {data === undefined && (
                 <Text
                     className="px-6 py-4"
                     role={isError ? 'alert' : 'status'}

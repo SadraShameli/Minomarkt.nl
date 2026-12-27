@@ -20,10 +20,12 @@ import { useTranslation } from 'react-i18next';
 
 import { LiveKind } from '~/lib/live-change';
 import { OrderMessagesView } from '~/workflows/order-messages/shapes';
+import { LIVE_QUERY } from '../lib/fresh.ts';
 import { useLive } from '../lib/live.ts';
 import { momentText } from '../lib/moment-text.ts';
 import { askShop } from './access/ask-shop.ts';
 import { useConfirmedAction } from './access/use-confirmed-action.tsx';
+import { OldContent } from './old-content.tsx';
 
 type Address = `/admin/shop/orders/${string}/messages`;
 
@@ -263,10 +265,12 @@ export function OrderMessages({ orderId }: { readonly orderId: string }) {
     const queryKey = ['shop', 'order-messages', orderId];
     const client = useQueryClient();
     const { t } = useTranslation('messages');
-    const { data: view, isError } = useQuery({
+    const query = useQuery({
         queryFn: () => readView(address),
         queryKey,
+        ...LIVE_QUERY,
     });
+    const { data: view, isError } = query;
     useLive([LiveKind.Order, LiveKind.Refund], [queryKey]);
 
     const panel = {
@@ -297,6 +301,7 @@ export function OrderMessages({ orderId }: { readonly orderId: string }) {
                     </div>
                 )}
             </div>
+            <OldContent className="mx-6 my-4" query={query} />
             {view ? (
                 <SentMessages sent={view.sent} />
             ) : (

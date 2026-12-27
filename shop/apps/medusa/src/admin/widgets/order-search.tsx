@@ -27,8 +27,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 
 import { LiveKind } from '~/lib/live-change';
 import { OwnerOnly } from '../components/access/owner-only.tsx';
+import { OldContent } from '../components/old-content.tsx';
 import { SeveralOrders } from '../components/orders/several-orders.tsx';
 import { StateBadge } from '../components/orders/state-badge.tsx';
+import { LIVE_MS, LIVE_QUERY } from '../lib/fresh.ts';
 import { useLive } from '../lib/live.ts';
 import { momentText } from '../lib/moment-text.ts';
 import { FoundAnswer } from '../lib/orders/answers.ts';
@@ -43,6 +45,14 @@ import {
 
 const ALL = 'all';
 const PER_PAGE = 20;
+const CALM_MS = 60_000;
+
+const FINISHED: readonly OrderState[] = [
+    OrderState.PaymentExpired,
+    OrderState.PickedUp,
+    OrderState.NotPickedUp,
+    OrderState.Cancelled,
+];
 
 const FILTERS = [
     'words',
@@ -259,8 +269,7 @@ export default function OrderSearch() {
     const question = askedOf(search);
     const queryKey = ORDER_KEYS.search(question.toString());
     const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
-    useLive([LiveKind.Order, LiveKind.Refund], [ORDER_KEYS.searches]);
-    const { data, isError, isPending, refetch } = useQuery({
+    const query = useQuery({
         placeholderData: keepPreviousData,
         queryFn: () =>
             readOrders(
@@ -270,9 +279,18 @@ export default function OrderSearch() {
             ),
         queryKey,
         refetchOnWindowFocus: false,
-        retry: false,
+        ...LIVE_QUERY,
     });
+    const { data, isError, isPending, refetch } = query;
     const orders = data?.orders ?? [];
+    const everyMs = orders.some(({ state }) => !FINISHED.includes(state))
+        ? LIVE_MS
+        : CALM_MS;
+    useLive(
+        [LiveKind.Order, LiveKind.Refund],
+        [ORDER_KEYS.searches],
+        everyMs,
+    );
     const selection = useSelection(orders);
 
     function change(name: Filter | 'page', value: string): void {
@@ -337,7 +355,12 @@ export default function OrderSearch() {
                 </div>
             </div>
             <Filters onChange={change} question={question} />
-            {isError ? (
+            <OldContent
+                className="mx-6 mb-4"
+                everyMs={everyMs}
+                query={query}
+            />
+            {isError && data === undefined ? (
                 <div
                     className="flex flex-col items-start gap-y-4 px-6 py-4"
                     role="alert"

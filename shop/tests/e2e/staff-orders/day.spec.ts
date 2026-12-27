@@ -440,3 +440,40 @@ test('scenario 31: what the customer avoids stands above the dishes', async ({
         text.indexOf('Salade Boomgaard'),
     );
 });
+
+test('without internet every open page says from when it is', async ({
+    desk,
+    staffPage,
+}) => {
+    const order = await desk.order();
+    const context = staffPage.context();
+    const paths = [
+        '/afhalen',
+        '/afhalen?tab=days',
+        `/orders/${order.orderId}`,
+        '/orders',
+        '/bonnen',
+        '/beschikbaarheid',
+        '/aanvragen',
+        '/beoordelingen',
+    ];
+    const pages = [];
+    for (const path of paths) {
+        const page = await context.newPage();
+        await open(page, path);
+        await page.waitForLoadState('networkidle');
+        pages.push(page);
+    }
+    await context.setOffline(true);
+    for (const page of pages) {
+        await expect(
+            page.getByRole('alert').filter({ hasText: / is van .*\d\d:\d\d/ }).first(),
+        ).toBeVisible({ timeout: 45_000 });
+    }
+    await context.setOffline(false);
+    for (const page of pages) {
+        await expect(
+            page.getByRole('alert').filter({ hasText: / is van .*\d\d:\d\d/ }),
+        ).toHaveCount(0, { timeout: 45_000 });
+    }
+});

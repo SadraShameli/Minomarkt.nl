@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { momentText } from '~/admin/lib/moment-text';
+import { OldContent } from '../old-content.tsx';
 import { Chart } from './chart.tsx';
 import {
     type AskedPart,
@@ -105,12 +106,19 @@ export function ReportHead({ view }: { readonly view: ReportView }) {
 
 interface ReportProps extends AskedPart {
     readonly children?: (view: ReportView) => ReactNode;
+    readonly everyMs?: number | null;
     readonly mainTable?: TableChoices;
 }
 
-export function Report({ children, mainTable, ...asked }: ReportProps) {
+export function Report({
+    children,
+    everyMs = null,
+    mainTable,
+    ...asked
+}: ReportProps) {
     const { t } = useTranslation('reports');
-    const { data, error, isPending, refetch } = useReport(asked);
+    const report = useReport(asked);
+    const { data, error, isPending, refetch } = report;
     if (asked.isEnabled === false) {
         return <Text size="small">{t('choosePeriod')}</Text>;
     }
@@ -121,8 +129,8 @@ export function Report({ children, mainTable, ...asked }: ReportProps) {
             </Text>
         );
     }
-    if (error !== null) {
-        const fault = faultOf(error);
+    if (data === undefined) {
+        const fault = error === null ? ReportFault.Failed : faultOf(error);
         return (
             <Alert variant="warning">
                 {t(`faults.${fault}`)}
@@ -144,6 +152,7 @@ export function Report({ children, mainTable, ...asked }: ReportProps) {
     );
     return (
         <div className="flex flex-col gap-y-3">
+            <OldContent everyMs={everyMs} query={report} />
             <ReportHead view={data} />
             {children
                 ? children(data)

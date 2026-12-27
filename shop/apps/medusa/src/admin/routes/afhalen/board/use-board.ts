@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-query';
 
 import { LiveKind } from '~/lib/live-change';
+import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { useLive } from '~/admin/lib/live';
 import { BoardAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
@@ -31,7 +32,7 @@ export function useBoard(question: BoardQuestion) {
             ),
         queryKey,
         refetchOnWindowFocus: false,
-        retry: false,
+        ...LIVE_QUERY,
     });
 }
 

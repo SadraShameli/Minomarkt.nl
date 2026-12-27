@@ -11,6 +11,8 @@ import {
     type PrivacyRequestForStaff,
     readPrivacyRequests,
 } from '~/admin/lib/customers/data-api';
+import { OldContent } from '~/admin/components/old-content';
+import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { momentText } from '~/admin/lib/moment-text';
 
 const PER_PAGE = 20;
@@ -118,18 +120,29 @@ function numbersText(orders: readonly string[]): string {
 export function PrivacyRequests() {
     const { t } = useTranslation('customers');
     const [page, setPage] = useState(1);
-    const { data, isError, isPending, refetch } = useQuery({
+    const query = useQuery({
         queryFn: () => readPrivacyRequests(page),
         queryKey: [...PRIVACY_KEY, page],
         refetchInterval: ({ state }) =>
             state.data?.requests.some((one) => RUNNING.includes(one.state))
                 ? LOOK_AGAIN_MS
                 : false,
+        ...LIVE_QUERY,
     });
+    const { data, isPending, refetch } = query;
+    const isWaiting =
+        data?.requests.some(({ state }) => RUNNING.includes(state)) ?? false;
     return (
         <Block title={t('data.requests.title')}>
             {isPending && <Line>{t('loading')}</Line>}
-            {isError && <Fault onRetry={() => void refetch()} />}
+            {query.isError && data === undefined && (
+                <Fault onRetry={() => void refetch()} />
+            )}
+            <OldContent
+                className="mx-6 my-4"
+                everyMs={isWaiting ? LOOK_AGAIN_MS : null}
+                query={query}
+            />
             {data?.requests.length === 0 && (
                 <Line>{t('data.requests.none')}</Line>
             )}

@@ -23,17 +23,19 @@ import {
     ALL_MEASUREMENTS,
     MeasureBody,
 } from '~/workflows/running/measure-input';
+import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { momentText } from '~/admin/lib/moment-text';
 import { askShop } from '../access/ask-shop.ts';
 import {
     type ConfirmedAction,
     useConfirmedAction,
 } from '../access/use-confirmed-action.tsx';
+import { OldContent } from '../old-content.tsx';
 import { CALM_WHEN_WRONG, FieldFrame } from '../settings/field-frame.tsx';
+import { LOOK_EVERY_MS } from './read-status.ts';
 
 const SPEED = '/admin/shop/speed';
 const SPEED_KEY = ['shop', 'speed'] as const;
-const LOOK_EVERY_MS = 30_000;
 const EVERYTHING = 'all';
 const KILOBYTE = 1024;
 const TEXTS = 'status.speed';
@@ -319,11 +321,13 @@ export function Speed() {
     const client = useQueryClient();
     const [isFull, setIsFull] = useState(false);
     const { isRunning: isBusy, run } = useConfirmedAction();
-    const { data, isError } = useQuery({
+    const query = useQuery({
         queryFn: readSpeed,
         queryKey: SPEED_KEY,
         refetchInterval: LOOK_EVERY_MS,
+        ...LIVE_QUERY,
     });
+    const { data, isError } = query;
 
     async function act(action: ConfirmedAction): Promise<void> {
         const done = await run(action);
@@ -340,6 +344,7 @@ export function Speed() {
         <Container className="flex flex-col gap-y-4">
             <Heading level="h2">{t('status.blocks.speed')}</Heading>
             <Text size="small">{t(`${TEXTS}.explanation`)}</Text>
+            <OldContent everyMs={LOOK_EVERY_MS} query={query} />
             {data === undefined && (
                 <Text size="small">
                     {t(isError ? 'status.unread' : 'form.wait')}

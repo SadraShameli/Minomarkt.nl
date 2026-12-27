@@ -2,6 +2,7 @@ import { Container, Heading, Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
 import { momentText } from '~/admin/lib/moment-text';
+import { OldContent } from '../old-content.tsx';
 import { SystemActions } from '../settings/system-actions.tsx';
 import { Attention } from './attention.tsx';
 import { Block } from './block.tsx';
@@ -9,7 +10,7 @@ import { Connections, Copies } from './connections.tsx';
 import { Jobs } from './jobs.tsx';
 import { Alerts, FailedMessages, MessageCounts } from './messages.tsx';
 import { Printers } from './printers.tsx';
-import { type ShopStatus, useShopStatus } from './read-status.ts';
+import { LOOK_EVERY_MS, type ShopStatus, useShopStatus } from './read-status.ts';
 import { Speed } from './speed.tsx';
 import { Telegram } from './telegram.tsx';
 
@@ -31,7 +32,8 @@ function Failed({
 
 export function StatusPage() {
     const { t } = useTranslation('settings');
-    const { data, isError } = useShopStatus();
+    const query = useShopStatus();
+    const { data, isError } = query;
     if (data === undefined) {
         return (
             <Container>
@@ -45,6 +47,7 @@ export function StatusPage() {
     }
     return (
         <div className="flex flex-col gap-y-3">
+            <OldContent everyMs={LOOK_EVERY_MS} query={query} />
             <Container>
                 <Heading>{t('status.title')}</Heading>
                 <Text className="text-ui-fg-subtle" size="small">

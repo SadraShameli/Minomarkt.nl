@@ -91,7 +91,7 @@ Taken over from today's screens where they exist.
 | A day without free times | "Geen vrije afhaalmomenten op deze dag." |
 | No closings planned | "Er staan geen extra sluitingen gepland." |
 | While a list loads | Medusa's grey bars in the shape of the list |
-| No connection | "Geen verbinding. Deze lijst is van 17:42." with "Opnieuw proberen" |
+| No connection | "Geen verbinding. Dit is van 17:42." with "Opnieuw proberen", above what was read last. On every page that refreshes by itself, also when nothing answers for 30 seconds |
 | A list cannot be read | "Dit overzicht kon niet worden geladen. Probeer het opnieuw." |
 | An expired confirmation | "Deze bevestiging is verlopen." The window opens again with fresh figures |
 

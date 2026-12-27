@@ -9,6 +9,8 @@ import { useSearchParams } from 'react-router-dom';
 import { LiveKind } from '~/lib/live-change';
 import { Fault, Line } from '~/admin/components/customers/block';
 import { Pages } from '~/admin/components/customers/pages';
+import { OldContent } from '~/admin/components/old-content';
+import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { useLive } from '~/admin/lib/live';
 import { readReviews, REVIEWS_KEY } from './parts/read.ts';
 import { Review } from './parts/review.tsx';
@@ -61,14 +63,16 @@ export default function ReviewsPage() {
         TABS.find((one) => one === question.get('state')) ??
         ReviewState.Waiting;
     const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
-    const { data, isError, isPending, refetch } = useQuery({
+    const query = useQuery({
         queryFn: ({ client: known, queryKey }) =>
             readReviews(
                 question,
                 known.getQueryData(queryKey) !== undefined,
             ),
         queryKey: [...REVIEWS_KEY, question.toString()],
+        ...LIVE_QUERY,
     });
+    const { data, isError, isPending, refetch } = query;
     useLive([LiveKind.Review], [REVIEWS_KEY]);
 
     const refresh = (): Promise<unknown> =>
@@ -136,7 +140,10 @@ export default function ReviewsPage() {
                 />
             </div>
             {isPending && <Line>{t('loading')}</Line>}
-            {isError && <Fault onRetry={() => void refetch()} />}
+            {isError && data === undefined && (
+                <Fault onRetry={() => void refetch()} />
+            )}
+            <OldContent className="mx-6 my-4" query={query} />
             {data?.reviews.length === 0 && <Line>{emptyText}</Line>}
             {data?.reviews.map((review) => (
                 <Review

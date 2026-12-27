@@ -8,6 +8,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { LiveKind } from '~/lib/live-change';
 import { askShop } from '~/admin/components/access/ask-shop';
+import { OldContent } from '~/admin/components/old-content';
+import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { useLive } from '~/admin/lib/live';
 import { momentText } from '~/admin/lib/moment-text';
 import { RequestActions } from '../parts/actions.tsx';
@@ -121,11 +123,13 @@ export default function RequestPage() {
     const { t } = useTranslation('requests');
     const navigate = useNavigate();
     const client = useQueryClient();
-    const { data, isError, refetch } = useQuery({
+    const query = useQuery({
         queryFn: ({ client: cache, queryKey }) =>
             readRequest(id, cache.getQueryData(queryKey) !== undefined),
         queryKey: [...REQUESTS_KEY, 'one', id],
+        ...LIVE_QUERY,
     });
+    const { data, isError, refetch } = query;
     useLive([LiveKind.Request], [[...REQUESTS_KEY, 'one', id]]);
     const request = data?.request;
     useOpened(request);
@@ -156,6 +160,7 @@ export default function RequestPage() {
 
     return (
         <div className="flex flex-col gap-y-3">
+            <OldContent query={query} />
             <Container className="flex flex-col gap-y-4">
                 <Link className="text-ui-fg-interactive" to={LIST}>
                     {t('back')}

@@ -1,9 +1,9 @@
 import { Button, Container, InlineTip, Skeleton, Text } from '@medusajs/ui';
-import { timeOf } from '@minomarkt/shared/dates';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { OldContent } from '~/admin/components/old-content';
 import { OrderActions } from '~/admin/components/orders/order-actions';
 import { OrderCard } from '~/admin/components/orders/order-card';
 import type { OpenWindow } from '~/admin/components/orders/order-windows';
@@ -18,11 +18,12 @@ export interface BoardTabProps {
 
 export function BoardFrame({
     children,
-    query: { data, isError, refetch },
+    query,
 }: {
     readonly children: (board: BoardAnswer) => ReactNode;
     readonly query: BoardQuery;
 }) {
+    const { data, isError, refetch } = query;
     const { t } = useTranslation('orders');
     if (data === undefined && !isError) {
         return (
@@ -39,17 +40,14 @@ export function BoardFrame({
     }
     return (
         <>
-            {isError && (
+            <OldContent query={query} />
+            {isError && data === undefined && (
                 <InlineTip
                     label={t('refund.warning')}
                     role="alert"
                     variant="warning"
                 >
-                    {data === undefined
-                        ? t('faults.list')
-                        : t('faults.offline', {
-                              time: timeOf(new Date(data.readAt)),
-                          })}
+                    {t('faults.list')}
                     <Button
                         onClick={() => void refetch()}
                         size="small"
