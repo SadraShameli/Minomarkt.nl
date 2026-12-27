@@ -26,7 +26,7 @@ import {
     isPlaceWithoutLanguage,
     isWithoutSlash,
 } from '~/features/addresses/fixed-addresses';
-import { mayBeKept } from '~/features/addresses/kept-pages';
+import { headersOfPage } from '~/features/addresses/kept-pages';
 import { keepWelcomeVisit } from '~/features/cart/welcome/keep-visit';
 import { isPrivateAddress } from '~/features/measuring/private-address';
 import {
@@ -38,7 +38,6 @@ import {
 import { chosenLocale, localeOfBrowser } from '~/lib/i18n/choose-locale';
 import { LOCALE_COOKIE, LOCALE_COOKIE_SECONDS } from '~/lib/i18n/locale-cookie';
 import { LOCALE_HEADER } from '~/lib/i18n/locale-header';
-import { MADE_PER_VISIT } from '~/lib/made-per-visit';
 import { MISSING_PAGE } from '~/lib/missing-page';
 import { decodePath, isUnder } from '~/lib/paths';
 import { isPersonOpeningPage, isReading } from '~/lib/requests';
@@ -77,11 +76,6 @@ const MACHINE_ADDRESSES: readonly MachineAddress[] = [
 const ONLY_ON_THE_SITE = /^\/api(?=\/)/;
 
 const STOP_MESSAGES = 'mino_review_optout';
-
-const BROWSER = 'user-agent';
-const ASKED_FOR = 'sec-fetch-dest';
-const ASKED_BY_SCRIPT = 'empty';
-const WITHOUT_PAGES = [folders.api, folders.monitoring] as const;
 
 const ONLY_HTTPS = 'upgrade-insecure-requests';
 const HTTPS_PERIOD = 'max-age=15811200';
@@ -156,29 +150,12 @@ function passToMedusa(
     return NextResponse.rewrite(target, { request: { headers: signed } });
 }
 
-function headersForPage({ headers, plain }: Asked, path: string): Headers {
-    if (
-        headers.get(ASKED_FOR) === ASKED_BY_SCRIPT ||
-        WITHOUT_PAGES.some((folder) => isUnder(path, folder)) ||
-        mayBeKept(path, plain.nextUrl.search)
-    ) {
-        return headers;
-    }
-    const marked = new Headers(headers);
-    marked.set(
-        BROWSER,
-        `${headers.get(BROWSER) ?? ''} ${MADE_PER_VISIT}`.trim(),
-    );
-    return marked;
-}
-
 function showInside(
-    asked: Asked,
+    { headers: given, locale, plain }: Asked,
     path: string,
     init: ResponseInit = {},
 ): NextResponse {
-    const { locale, plain } = asked;
-    const headers = headersForPage(asked, path);
+    const headers = headersOfPage(given, path, plain.nextUrl.search);
     const target = new URL(plain.url);
     if (hasLanguage(path)) {
         target.pathname = insideLocalePath(path, locale);

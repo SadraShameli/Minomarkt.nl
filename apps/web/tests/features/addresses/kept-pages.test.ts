@@ -1,21 +1,34 @@
 import { describe, expect, it } from 'vitest';
 
-import { mayBeKept } from '~/features/addresses/kept-pages';
+import { headersOfPage } from '~/features/addresses/kept-pages';
 
-describe('a page that is kept for everybody', () => {
+const BROWSER = 'Mozilla/5.0 (example)';
+const BY_SCRIPT = { 'sec-fetch-dest': 'empty' } as const;
+
+function isPerVisit(path: string, search = '', more: object = {}): boolean {
+    const given = new Headers({ 'user-agent': BROWSER, ...more });
+    const name = headersOfPage(given, path, search).get('user-agent');
+    expect(given.get('user-agent')).toBe(BROWSER);
+    expect([BROWSER, `${BROWSER} MinoPerVisit`]).toContain(name);
+    return name !== BROWSER;
+}
+
+describe('a page that is made for one visit', () => {
     it.each([
         '/',
-        '/~/',
         '/menu/',
         '/contact/',
         '/kennisbank/deeg/',
         '/gerecht/pizza/',
         '/pakketten/feest/',
-    ])('may be %s', (path) => {
-        expect(mayBeKept(path, '')).toBe(true);
+        '/api/requests/start',
+        '/monitoring',
+    ])('is not %s', (path) => {
+        expect(isPerVisit(path)).toBe(false);
     });
 
     it.each([
+        '/~/',
         '/account/',
         '/account/bestellingen/',
         '/admin/collections/pages',
@@ -29,14 +42,20 @@ describe('a page that is kept for everybody', () => {
         '/voorbeeld/nl/pages/1/',
         '/winkelmandje/',
         '/zoeken/',
-    ])('is never %s', (path) => {
-        expect(mayBeKept(path, '')).toBe(false);
+    ])('is %s', (path) => {
+        expect(isPerVisit(path)).toBe(true);
     });
 
     it.each(['?gclid=a', '?kenmerk=pittig', '?key=secret'])(
-        'never comes from an address with %s',
+        'is every page with %s, also when a script asks',
         (search) => {
-            expect(mayBeKept('/menu/', search)).toBe(false);
+            expect(isPerVisit('/menu/', search)).toBe(true);
+            expect(isPerVisit('/menu/', search, BY_SCRIPT)).toBe(true);
         },
     );
+
+    it('is loaded by the scripts of the site as Next.js does it', () => {
+        expect(isPerVisit('/account/', '', BY_SCRIPT)).toBe(false);
+        expect(isPerVisit('/~/', '', BY_SCRIPT)).toBe(true);
+    });
 });
