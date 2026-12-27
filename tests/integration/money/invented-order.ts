@@ -29,6 +29,7 @@ import {
     AmountPart,
     BookingState,
     OrderSource,
+    OrderState,
     VatClass,
     WayToPay,
 } from '@minomarkt/shared/values/order';

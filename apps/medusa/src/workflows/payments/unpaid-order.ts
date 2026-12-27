@@ -5,6 +5,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type { PlacedOrder } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { UNPAID_STATES } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
@@ -18,11 +19,6 @@ import { readSettings } from '~/modules/system/settings/read';
 import { orderAddresses } from '../orders/order-addresses.ts';
 import { readCustomerOf } from '../orders/read-order-points.ts';
 import { readOrderRecord } from '../place/change-state.ts';
-
-export const UNPAID_STATES: readonly OrderState[] = [
-    OrderState.WaitingForPayment,
-    OrderState.PaymentExpired,
-];
 
 const OrderWithCoupons = z.object({
     promotions: z

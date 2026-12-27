@@ -27,6 +27,7 @@ import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, RefundState } from '@minomarkt/shared/values/order';
+import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
@@ -116,11 +117,6 @@ const KnownRefund = z.object({
     payment: z.object({ currency_code: z.string() }),
 });
 type KnownRefund = z.infer<typeof KnownRefund>;
-
-const OPEN_STATES: readonly RefundState[] = [
-    RefundState.Requested,
-    RefundState.Waiting,
-];
 
 export async function readRefund(
     scope: MedusaContainer,
@@ -232,7 +228,7 @@ async function chooseRoute(
         readOrderMoney(scope, orderId),
         scope
             .resolve<PaymentsService>(PAYMENTS_MODULE)
-            .listRefundRecords({ order_id: orderId, state: [...OPEN_STATES] }),
+            .listRefundRecords({ order_id: orderId, state: [...OPEN_REFUNDS] }),
     ]);
     const payment = money.paymentsNewestFirst.find(
         ({ paymentId }) =>
@@ -277,7 +273,7 @@ const prepareRefund = createStep(
     async ({ refundId, route }: RefundToSend, { container }) => {
         const refund = await readRefund(container, refundId);
         const { medusaId, mollieId } = await readPayments(container, refund);
-        const isOpen = OPEN_STATES.includes(refund.state);
+        const isOpen = OPEN_REFUNDS.includes(refund.state);
         if (route === RefundRoute.Mollie && mollieId === null) {
             throw new Error(`Refund ${refundId} has no payment at Mollie.`);
         }
@@ -443,7 +439,7 @@ const planRefusalAlert = createStep(
         const refund = await readRefund(container, refundId);
         if (
             answer !== RefundAnswer.Refused ||
-            !OPEN_STATES.includes(refund.state)
+            !OPEN_REFUNDS.includes(refund.state)
         ) {
             return new StepResponse<OrderAlert[]>([]);
         }
@@ -467,7 +463,7 @@ const saveAnswer = createStep(
     ) => {
         const payments = container.resolve<PaymentsService>(PAYMENTS_MODULE);
         const refund = await readRefund(container, refundId);
-        if (!OPEN_STATES.includes(refund.state)) {
+        if (!OPEN_REFUNDS.includes(refund.state)) {
             return new StepResponse<null, RefundRow | null>(null, null);
         }
         const now = new Date();
@@ -610,7 +606,7 @@ async function sendRecord(
     route: RefundRoute,
 ): Promise<SentRefund> {
     const { id: refundId, order_id: orderId } = refund;
-    if (!OPEN_STATES.includes(refund.state)) {
+    if (!OPEN_REFUNDS.includes(refund.state)) {
         return {
             refundId,
             answer:

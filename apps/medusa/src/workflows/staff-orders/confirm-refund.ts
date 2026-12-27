@@ -1,3 +1,4 @@
+import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 import { randomUUID } from 'node:crypto';
 
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
@@ -106,18 +107,13 @@ export const AgainWay = {
 } as const;
 export type AgainWay = (typeof AgainWay)[keyof typeof AgainWay];
 
-const NOT_ANSWERED: ReadonlySet<RefundState> = new Set([
-    RefundState.Requested,
-    RefundState.Waiting,
-]);
-
 export function wayToTryAgain(
     refund: Pick<RefundRow, 'id' | 'state'>,
     others: readonly Pick<RefundRow, 'retry_of' | 'state'>[],
     state: OrderState,
     isOfReturnedPayment: boolean,
 ): AgainWay | null {
-    if (NOT_ANSWERED.has(refund.state)) {
+    if (OPEN_REFUNDS.includes(refund.state)) {
         return AgainWay.Finish;
     }
     const isTried = others.some(

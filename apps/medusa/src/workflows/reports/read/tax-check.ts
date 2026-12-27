@@ -7,6 +7,7 @@ import {
     RefundPurpose,
     RefundState,
 } from '@minomarkt/shared/values/order';
+import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 import { z } from 'zod';
 
 import type { OrderRow } from '~/modules/orders/history';
@@ -28,11 +29,6 @@ const ENDED_WITHOUT_PICKUP: ReadonlySet<OrderState> = new Set([
 const ACCEPTED: ReadonlySet<RefundState> = new Set([
     RefundState.AtMollie,
     RefundState.Done,
-]);
-
-const NOT_ACCEPTED_YET: ReadonlySet<RefundState> = new Set([
-    RefundState.Requested,
-    RefundState.Waiting,
 ]);
 
 const SUMS_PER_ORDER = `
@@ -86,7 +82,7 @@ function costOf({ lines, refunds }: MoneyRows, column: 'net' | 'vat'): number {
         0,
     );
     const waiting = refunds
-        .filter(({ state }) => NOT_ACCEPTED_YET.has(state))
+        .filter(({ state }) => OPEN_REFUNDS.includes(state))
         .flatMap(sharesOf)
         .reduce((total, share) => total + share[`${column}Cents`], 0);
     return left + waiting;
@@ -97,7 +93,7 @@ function promisedDifference({ refunds }: MoneyRows): number {
         .filter(
             ({ purpose, state }) =>
                 purpose === RefundPurpose.Difference &&
-                NOT_ACCEPTED_YET.has(state),
+                OPEN_REFUNDS.includes(state),
         )
         .reduce((total, { amount_cents }) => total + amount_cents, 0);
 }

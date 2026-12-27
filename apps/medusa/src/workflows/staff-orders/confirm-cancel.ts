@@ -15,9 +15,11 @@ import {
     OrderState,
     PaymentOutcome,
     RefundSource,
-    RefundState,
 } from '@minomarkt/shared/values/order';
-import { ORDER_STEPS } from '@minomarkt/shared/values/order-steps';
+import {
+    OPEN_REFUNDS,
+    ORDER_STEPS,
+} from '@minomarkt/shared/values/order-steps';
 import {
     ActionResult,
     SettingGroup,
@@ -51,11 +53,6 @@ import { readOrder } from './read/read-order.ts';
 import { type MoneyBack, moneyBackText } from './refund-text.ts';
 
 const MOST_ORDERS = 50;
-
-const ON_THE_WAY: ReadonlySet<RefundState> = new Set([
-    RefundState.Requested,
-    RefundState.Waiting,
-]);
 
 const { reason, seenState } = CancelOrderInput.shape;
 
@@ -209,7 +206,7 @@ function backText({ back, order }: CancelFacts): string {
     if (back.length > 0) {
         return `Terug naar de klant: ${moneyBackText(back)}.`;
     }
-    if (order.refunds.some(({ state }) => ON_THE_WAY.has(state))) {
+    if (order.refunds.some(({ state }) => OPEN_REFUNDS.includes(state))) {
         return 'De terugbetaling is al aangevraagd en nog onderweg.';
     }
     return order.paidCents === 0

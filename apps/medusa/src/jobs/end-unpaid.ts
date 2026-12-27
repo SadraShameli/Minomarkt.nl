@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { UNPAID_STATES } from '@minomarkt/shared/values/order-steps';
 
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { ORDERS_MODULE } from '../modules/orders/index.ts';
@@ -6,7 +7,6 @@ import type { OrdersService } from '../modules/orders/service.ts';
 import { PICKUP_MODULE } from '../modules/pickup/index.ts';
 import type { PickupService } from '../modules/pickup/service.ts';
 import { endUnpaid } from '../workflows/payments/end-unpaid.ts';
-import { UNPAID_STATES } from '../workflows/payments/unpaid-order.ts';
 
 async function readPassed(scope: MedusaContainer): Promise<string[]> {
     const records = await scope

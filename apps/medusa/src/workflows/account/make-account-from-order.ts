@@ -14,7 +14,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { OrderState } from '@minomarkt/shared/values/order';
+import { CANCELLED_STATES } from '@minomarkt/shared/values/order-steps';
 import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
@@ -35,11 +35,6 @@ import { cleanAddress, isUsable, underAddressLocks } from './email-address.ts';
 import { findCustomerId, keepProfile, makeAccount } from './finish-sign-in.ts';
 import { makeOneTimeLink } from './one-time-links.ts';
 import { findLinkIdentity } from './use-sign-in-link.ts';
-
-export const ENDED_BY_CANCEL: readonly OrderState[] = [
-    OrderState.CancelRequested,
-    OrderState.Cancelled,
-];
 
 const OrderWithContact = z.object({
     customer: z.object({ has_account: z.boolean() }).nullish(),
@@ -82,7 +77,7 @@ async function isStillAsked(
     return (
         wants_account &&
         received_at !== null &&
-        !ENDED_BY_CANCEL.includes(state)
+        !CANCELLED_STATES.includes(state)
     );
 }
 

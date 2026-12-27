@@ -1,3 +1,4 @@
+import { UNPAID_STATES } from '@minomarkt/shared/values/order-steps';
 import { createHash } from 'node:crypto';
 
 import {
@@ -17,7 +18,7 @@ import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import { PRINT_TEXTS } from '@minomarkt/emails/lib/order-texts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
-import { JobState, OrderState } from '@minomarkt/shared/values/order';
+import { JobState } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
@@ -57,11 +58,6 @@ import { orderNotFound } from './order.ts';
 const SHOWN_JOBS = 4;
 const BETWEEN = ' · ';
 const UUID_PARTS = /^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/;
-
-const BEFORE_RECEIVED: ReadonlySet<OrderState> = new Set([
-    OrderState.WaitingForPayment,
-    OrderState.PaymentExpired,
-]);
 
 const FileSubject = z.tuple([
     z.string().regex(/^\d{1,9}$/),
@@ -172,7 +168,7 @@ export function receiptScreen(
         isProtected: true,
         rows: [
             print,
-            BEFORE_RECEIVED.has(state)
+            UNPAID_STATES.includes(state)
                 ? []
                 : [
                       fileButton(number, FileKind.Pdf),

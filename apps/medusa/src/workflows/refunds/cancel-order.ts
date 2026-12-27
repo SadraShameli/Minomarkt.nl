@@ -12,6 +12,7 @@ import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CancelOrderInput } from '@minomarkt/shared/shapes/refund';
 import { OrderState, RefundSource } from '@minomarkt/shared/values/order';
+import { UNPAID_STATES } from '@minomarkt/shared/values/order-steps';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
@@ -43,11 +44,6 @@ const BY_THE_SYSTEM: RefundReason = {
     source: RefundSource.System,
 };
 
-const UNPAID_STATES: ReadonlySet<OrderState> = new Set([
-    OrderState.WaitingForPayment,
-    OrderState.PaymentExpired,
-]);
-
 export function mayCancel(
     { actor }: Pick<CancelOrderInput, 'actor'>,
     state: OrderState,
@@ -55,7 +51,7 @@ export function mayCancel(
     return (
         actor.kind === ActorKind.Staff ||
         actor.kind === ActorKind.System ||
-        UNPAID_STATES.has(state)
+        UNPAID_STATES.includes(state)
     );
 }
 

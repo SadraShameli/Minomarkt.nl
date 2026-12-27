@@ -11,6 +11,7 @@ import {
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { BookingState, OrderState } from '@minomarkt/shared/values/order';
+import { CANCELLED_STATES } from '@minomarkt/shared/values/order-steps';
 import {
     ActionResult,
     StaffAction,
@@ -36,11 +37,6 @@ import { readOrderMoney } from '../place/read-order-money.ts';
 import { freeChoiceStock } from '../stock/choice-stock.ts';
 import { cancelOpenFulfillment } from './cancel-open-fulfillment.ts';
 import { freePlaceAndCoupons } from './free-holds.ts';
-
-const CANCELLED: ReadonlySet<OrderState> = new Set([
-    OrderState.CancelRequested,
-    OrderState.Cancelled,
-]);
 
 async function holdsPlace(
     scope: MedusaContainer,
@@ -88,7 +84,7 @@ const planFreeing = createStep(
     'plan-freeing',
     async ({ orderId }: { orderId: string }, { container }) => {
         const { state } = await readOrderRecord(container, orderId);
-        if (!CANCELLED.has(state)) {
+        if (!CANCELLED_STATES.includes(state)) {
             return refuseOrder(container, orderId);
         }
         const [hasPlace, line, points] = await Promise.all([

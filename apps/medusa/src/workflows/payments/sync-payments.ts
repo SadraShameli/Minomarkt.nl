@@ -12,6 +12,7 @@ import {
     PaymentOutcome,
     PaymentState,
 } from '@minomarkt/shared/values/order';
+import { UNPAID_STATES } from '@minomarkt/shared/values/order-steps';
 import { subDays, subMinutes } from 'date-fns';
 
 import { readProblem } from '~/lib/problem';
@@ -50,7 +51,6 @@ import {
     planUntoldRefunds,
     type SyncWork,
 } from './sync-refunds.ts';
-import { UNPAID_STATES } from './unpaid-order.ts';
 
 export const SYNC_PAYMENTS = 'sync-payments';
 

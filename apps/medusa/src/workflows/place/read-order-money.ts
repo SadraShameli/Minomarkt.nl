@@ -6,6 +6,7 @@ import {
     RefundPurpose,
     RefundState,
 } from '@minomarkt/shared/values/order';
+import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { CashPayment } from '~/modules/payments/models/cash-payment';
@@ -79,11 +80,6 @@ const BACK_STATES: readonly RefundState[] = [
     RefundState.Done,
 ];
 
-const ON_THE_WAY_STATES: readonly RefundState[] = [
-    RefundState.Requested,
-    RefundState.Waiting,
-];
-
 function sumOf<Row>(
     rows: readonly Row[],
     centsOf: (row: Row) => number,
@@ -105,7 +101,7 @@ function moneyOfPayment(
             (row) => row.amount_cents,
         );
     const refundedCents = refunded(BACK_STATES);
-    const onTheWayCents = refunded(ON_THE_WAY_STATES);
+    const onTheWayCents = refunded(OPEN_REFUNDS);
     const chargedBackCents = sumOf(
         chargebacks.filter((row) => row.reversed_on === null),
         (row) => row.amount_cents,
@@ -189,7 +185,7 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
     const bookedOnTheWay = sumOf(
         facts.refunds.filter(
             ({ id, state }) =>
-                ON_THE_WAY_STATES.includes(state) &&
+                OPEN_REFUNDS.includes(state) &&
                 facts.bookedRefundIds.includes(id),
         ),
         (row) => row.amount_cents,
@@ -200,7 +196,7 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
         facts.refunds.filter(
             ({ purpose, state }) =>
                 purpose === RefundPurpose.Difference &&
-                ON_THE_WAY_STATES.includes(state),
+                OPEN_REFUNDS.includes(state),
         ),
         (row) => row.amount_cents,
     );

@@ -10,6 +10,7 @@ import {
     RefundPurpose,
     RefundState,
 } from '@minomarkt/shared/values/order';
+import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 import { z } from 'zod';
 
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
@@ -28,16 +29,11 @@ const RefundsOfPayment = z.object({
     ),
 });
 
-const OPEN_STATES: ReadonlySet<RefundState> = new Set([
-    RefundState.Requested,
-    RefundState.Waiting,
-]);
-
 async function isToBook(
     scope: MedusaContainer,
     refund: RefundRow,
 ): Promise<boolean> {
-    if (OPEN_STATES.has(refund.state)) {
+    if (OPEN_REFUNDS.includes(refund.state)) {
         return true;
     }
     if (

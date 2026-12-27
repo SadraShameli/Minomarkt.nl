@@ -27,7 +27,10 @@ import {
     OrderState,
     RefundState,
 } from '@minomarkt/shared/values/order';
-import { ORDER_STEPS } from '@minomarkt/shared/values/order-steps';
+import {
+    ORDER_STEPS,
+    UNPAID_STATES,
+} from '@minomarkt/shared/values/order-steps';
 
 import { HOME_BUTTON } from './answer.ts';
 import {
@@ -53,11 +56,6 @@ import {
 export const TRY_CANCEL_AGAIN = 'again';
 
 const FORGOTTEN = 'forgotten';
-const BEFORE_RECEIVED: ReadonlySet<OrderState> = new Set([
-    OrderState.WaitingForPayment,
-    OrderState.PaymentExpired,
-]);
-
 const EVENT_OF_STATE: Readonly<Partial<Record<OrderState, ChatEvent>>> = {
     [OrderState.Received]: ChatEvent.Received,
     [OrderState.Preparing]: ChatEvent.Preparing,
@@ -119,7 +117,7 @@ function more({ number, state }: OrderForStaff): ScreenButton[] {
 }
 
 function rowsOfCard(order: OrderForStaff, now: Date): ScreenButton[][] {
-    const main = BEFORE_RECEIVED.has(order.state)
+    const main = UNPAID_STATES.includes(order.state)
         ? []
         : [...nextStepButtons(order), ...cancelAgain(order)];
     return [
@@ -177,7 +175,7 @@ function openSections(order: OrderForStaff): Section[] {
         {
             lines: [
                 ...timingLines(order),
-                ...(held !== null && BEFORE_RECEIVED.has(order.state)
+                ...(held !== null && UNPAID_STATES.includes(order.state)
                     ? [heldLine(held)]
                     : []),
             ],
