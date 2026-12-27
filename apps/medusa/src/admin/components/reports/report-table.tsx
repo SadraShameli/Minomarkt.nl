@@ -1,4 +1,4 @@
-import { Table, Text } from '@medusajs/ui';
+import { Button, Table, Text } from '@medusajs/ui';
 import {
     isNumber,
     type ReportCell,
@@ -93,13 +93,19 @@ function Heading({
         return <Table.HeaderCell>{column}</Table.HeaderCell>;
     }
     const state = sortState(sorting, place);
-    const arrow = { ascending: ' ↑', descending: ' ↓', none: '' }[state];
+    const arrow = { ascending: '↑', descending: '↓', none: '' }[state];
     return (
         <Table.HeaderCell aria-sort={state}>
-            <button onClick={() => sorting.onSort(place)} type="button">
+            <Button
+                className="text-ui-fg-subtle -mx-2 text-left"
+                onClick={() => sorting.onSort(place)}
+                size="small"
+                type="button"
+                variant="transparent"
+            >
                 {column}
-                <span aria-hidden="true">{arrow}</span>
-            </button>
+                {arrow !== '' && <span aria-hidden="true">{arrow}</span>}
+            </Button>
         </Table.HeaderCell>
     );
 }

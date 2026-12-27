@@ -4,12 +4,12 @@ For the hour after ordering is open again (step 22 of [evening.md](evening.md)).
 
 **What to expect.** Nothing leads from an address of the old shop to the new one (C88). Google does not carry the places of old addresses over without redirects. The new addresses start anew, and that takes weeks. Until Google drops an old result by itself, who presses it reads "niet gevonden".
 
-| Address                                                                                                                                                            | What happens                            |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| Home, `/menu/`, `/producten/`, `/pakketten/`, `/kennisbank/`, `/catering/`, `/contact/`, `/over-ons/`, `/winkel/`, `/welkom/`, and each package and article        | The same address, so its place can stay |
-| Dishes `/gerecht/`, categories `/categorie/`, tags `/kenmerk/`                                                                                                     | New, starts anew                        |
-| Allergens, diets, ingredients, cart, checkout, account                                                                                                             | Stay out of Google, as before           |
-| Another former address, such as an old name of a dish                                                                                                              | Gone                                    |
+| Address                                                                                                                                                     | What happens                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Home, `/menu/`, `/producten/`, `/pakketten/`, `/kennisbank/`, `/catering/`, `/contact/`, `/over-ons/`, `/winkel/`, `/welkom/`, and each package and article | The same address, so its place can stay |
+| Dishes `/gerecht/`, categories `/categorie/`, tags `/kenmerk/`                                                                                              | New, starts anew                        |
+| Allergens, diets, ingredients, cart, checkout, account                                                                                                      | Stay out of Google, as before           |
+| Another former address, such as an old name of a dish                                                                                                       | Gone                                    |
 
 `$SITE` is the address of the shop, as in `evening.md`. Account names and ids stand in the private notes, never here.
 
@@ -17,7 +17,7 @@ For the hour after ordering is open again (step 22 of [evening.md](evening.md)).
 
 Use the **domain property** of the shop: it covers `www`, `https` and every language. If there is also a property for one address, do the sitemap there too.
 
-1. **Sitemap.** Hand in `https://$SITE/sitemap.xml` and remove every other sitemap in the list. Good when it says "Success" with about as many addresses as the shop has pages, times the languages.
+1. **Sitemap.** Hand in `https://$SITE/sitemap.xml` and remove every other sitemap in the list. Good when it says "Success" with about as many addresses as the shop has pages, times the eight languages; a page without words of its own in a language is left out there.
 2. **Ask for indexing**, one address at a time, through "URL inspection". Google allows only some a day; asking twice does not help. In this order:
    1. `/`, `/menu/`, `/producten/`, `/catering/`
    2. The categories that sell most, such as kapsalon and pizza
@@ -46,16 +46,16 @@ Step 17 of the evening ended the old source. Look that one source is left, that 
 
 ## 4. Tag Manager and Analytics
 
-What the container must hold stands in [measuring.md](../../docs/measuring.md). **Publishing it needs the owner's word.** First the trigger of Clarity and the word of a search, as written there: until then Clarity records nothing. Then look through every trigger, variable, audience and report for these words:
+What the container must hold stands in [measuring.md](../../docs/measuring.md). The trigger of Clarity (`statistics_allowed`) and the paths were published in step 17 of the evening; look that this was done, because until then Clarity records nothing. **Every version needs the owner's word to publish.** Then look through every trigger, variable, audience and report for these words:
 
-| Old word                    | New                                                                                                              |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `/cart/`                    | `/winkelmandje/`                                                                                                 |
-| `/product/`                 | `/gerecht/`                                                                                                      |
-| `/product-category/`        | `/categorie/`                                                                                                    |
-| `/checkout/`                | `/afrekenen/`                                                                                                    |
-| `/?s=`                      | `/zoeken/?zoek=`                                                                                                 |
-| `order-received`            | Take the rule away: Tag Manager does not load on the page of an order, and the server counts `purchase`          |
+| Old word             | New                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------- |
+| `/cart/`             | `/winkelmandje/`                                                                                        |
+| `/product/`          | `/gerecht/`                                                                                             |
+| `/product-category/` | `/categorie/`                                                                                           |
+| `/checkout/`         | `/afrekenen/`                                                                                           |
+| `/?s=`               | `/zoeken/?zoek=`                                                                                        |
+| `order-received`     | Take the rule away: Tag Manager does not load on the page of an order, and the server counts `purchase` |
 
 A rule on `/winkelmandje/` or `/afrekenen/` sees only the Dutch pages. The other languages have their own words ([P31](../031-languages/spec.md#addresses)), so an event such as `view_cart` or `begin_checkout` is better than a path.
 

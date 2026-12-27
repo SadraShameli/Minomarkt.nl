@@ -1,3 +1,5 @@
+import { buyerRows } from '@minomarkt/print/receipt/connector-data';
+import { Buyer } from '@minomarkt/shared/shapes/receipt';
 import { DocumentKind } from '@minomarkt/shared/values/order';
 
 import { DOCUMENTS_MODULE } from '~/modules/documents/index';
@@ -41,10 +43,13 @@ export const documents: PersonSource = {
         return part(
             t('file.titles.documents'),
             rows.map(({ buyer_company: buyer, kind, made_on, number }) => ({
-                lines: lines(words, {
-                    madeOn: momentText(words, made_on),
-                    companyDetails: buyer ? JSON.stringify(buyer) : null,
-                }),
+                lines: [
+                    ...lines(words, { madeOn: momentText(words, made_on) }),
+                    ...buyerRows(
+                        { buyer: Buyer.nullable().parse(buyer) },
+                        words.locale,
+                    ),
+                ],
                 title: `${t(DOCUMENT_NAMES[kind])} ${number}`,
             })),
         );

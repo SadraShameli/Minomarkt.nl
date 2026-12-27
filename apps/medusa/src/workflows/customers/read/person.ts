@@ -19,7 +19,7 @@ import { SIGN_IN_LINK_PROVIDER } from '~/workflows/account/move-identities';
 import { toFoundPerson } from './find-people';
 import { readPersonRow } from './person-rows';
 
-const WAY_OF_PROVIDER: ReadonlyMap<string, SignInWay> = new Map([
+export const WAY_OF_PROVIDER: ReadonlyMap<string, SignInWay> = new Map([
     ['emailpass', SignInWay.Password],
     [SIGN_IN_LINK_PROVIDER, SignInWay.Link],
     ['google', SignInWay.Google],

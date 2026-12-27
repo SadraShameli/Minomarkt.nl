@@ -10,6 +10,14 @@ it('keeps a text in its own order between words from right to left', () => {
     expect(isolated('', Locale.Persian)).toBe('');
 });
 
+it.each(['+31200000000', '#1042', '−€11,50', '17:00–17:15', '9%'])(
+    'keeps %s from left to right between Persian words',
+    (text) => {
+        expect(isolated(text, Locale.Persian)).toBe(`\u2066${text}\u2069`);
+        expect(isolated(text, Locale.Dutch)).toBe(text);
+    },
+);
+
 it('reads a name with both scripts from the right', () => {
     const cola = 'Coca-Cola 330 میلی‌لیتر';
     expect(isolated(cola, Locale.Persian)).toBe(`\u2067${cola}\u2069`);

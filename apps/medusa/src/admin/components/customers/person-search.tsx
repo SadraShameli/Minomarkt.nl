@@ -33,10 +33,11 @@ function Result({
         .join(' ');
     return (
         <li>
-            <button
-                className="hover:bg-ui-bg-base-hover focus-visible:bg-ui-bg-base-hover focus-visible:shadow-borders-focus flex w-full flex-col items-start gap-y-1 px-6 py-4 text-left outline-none"
+            <Button
+                className="w-full flex-col items-start gap-y-1 rounded-none px-6 py-4 text-left"
                 onClick={() => onChoose(person)}
                 type="button"
+                variant="transparent"
             >
                 <span className="flex flex-wrap items-center gap-2">
                     <Text as="span" size="small" weight="plus">
@@ -61,7 +62,7 @@ function Result({
                     {lastOrderAt &&
                         ` · ${t('people.lastOrder', { day: dateText(lastOrderAt) })}`}
                 </Text>
-            </button>
+            </Button>
         </li>
     );
 }

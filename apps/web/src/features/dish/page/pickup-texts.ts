@@ -1,4 +1,4 @@
-import { keptTogether } from '@minomarkt/shared/amounts';
+import { isolated } from '@minomarkt/shared/isolated';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { Locale } from '@minomarkt/shared/values/locale';
@@ -29,7 +29,7 @@ export function pickupTexts(
     return {
         collect: {
             text: t('pickup.collect.text', {
-                place: keptTogether(place || SHOP_NAME, locale),
+                place: isolated(place || SHOP_NAME, locale),
             }),
             title: t('pickup.collect.title'),
         },

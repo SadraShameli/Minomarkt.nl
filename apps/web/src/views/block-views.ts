@@ -2,7 +2,7 @@ import { Accordion } from '~/blocks/accordion/accordion';
 import { AccountDashboard } from '~/blocks/account-dashboard/account-dashboard';
 import { Bundle } from '~/blocks/bundle/bundle';
 import { Cart } from '~/blocks/cart/cart';
-import { Checkout } from '~/blocks/checkout/checkout';
+import { CheckoutOnOtherPage } from '~/blocks/checkout/checkout';
 import { CompanyDetails } from '~/blocks/company-details/company-details';
 import { ConsentSwitches } from '~/blocks/consent-switches/consent-switches';
 import { CookieList } from '~/blocks/cookie-list/cookie-list';
@@ -30,7 +30,7 @@ export const blockViews = {
     'account-dashboard': AccountDashboard,
     bundle: Bundle,
     cart: Cart,
-    checkout: Checkout,
+    checkout: CheckoutOnOtherPage,
     'company-details': CompanyDetails,
     'consent-switches': ConsentSwitches,
     'cookie-list': CookieList,

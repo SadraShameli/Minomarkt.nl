@@ -184,6 +184,8 @@ Search by exact email address or phone number. Staff see what will be in it, and
 
 Not in it: notes of staff about others, keys, and anything of another person. Notes about this person are in it.
 
+Every label, state, way of paying and signing in, channel, dish and allergen is in the language of the file, never a code of the shop. What a person typed, and the text of a consent, stays as it was. The names of messages to staff stay Dutch, as those messages are.
+
 ### Erasing
 
 1. Staff search by exact email address or phone number and see what is found and what stays.
