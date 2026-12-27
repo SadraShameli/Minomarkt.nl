@@ -22,7 +22,7 @@ export const signIn: Translated<typeof source> = {
         forgotten: 'Nie pamiętasz hasła?',
         google: 'Kontynuuj z Google',
         next: 'Dalej',
-        nextText: 'Wyślemy Ci link do zalogowania się lub założenia konta.',
+        nextText: 'Logujesz się lub zakładasz konto linkiem z e-maila.',
         orByEmail: 'lub podaj adres e-mail',
         password: 'Hasło',
         signIn: 'Zaloguj się',
@@ -45,7 +45,7 @@ export const signIn: Translated<typeof source> = {
     newPassword: {
         ask: {
             button: 'Wyślij link',
-            text: 'Podaj swój adres e-mail. Wyślemy Ci link do ustawienia nowego hasła.',
+            text: 'Podaj swój adres e-mail i poproś o link do ustawienia nowego hasła.',
             title: 'Nie pamiętasz hasła',
         },
         changed: 'Twoje hasło zostało zmienione.',
@@ -60,7 +60,7 @@ export const signIn: Translated<typeof source> = {
             title: 'Hasło zapisane',
             toAccount: 'Przejdź do konta',
         },
-        sent: 'Jeśli istnieje konto z tym adresem e-mail, wyślemy link do ustawienia nowego hasła. E-mail nie dotarł? Sprawdź folder ze spamem albo skontaktuj się z nami.',
+        sent: 'Kliknij link w e-mailu, aby ustawić nowe hasło. E-mail nie dotarł? Sprawdź folder ze spamem. Możliwe, że nie ma konta z tym adresem e-mail. Jeśli nadal się nie udaje, skontaktuj się z nami.',
         undone: {
             cancelled:
                 'Zmiana została anulowana, a wszystkie urządzenia wylogowane. Wybierz teraz nowe hasło.',

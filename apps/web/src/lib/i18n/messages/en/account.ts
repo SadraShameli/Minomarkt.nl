@@ -107,7 +107,7 @@ export const account: Translated<typeof source> = {
             change: 'Change password',
             first: 'Set a password',
             firstText:
-                'You don’t have your own password yet. We’ll email you a link to choose one.',
+                'You don’t have your own password yet. Ask for a link to choose one.',
             forgotten: 'Forgot your password? Send a link by email',
             linkSent:
                 'Click the link in the email to choose your password. No email? Check your spam folder or contact us.',
@@ -120,7 +120,7 @@ export const account: Translated<typeof source> = {
         save: 'Save changes',
         saved: 'Your details have been saved.',
         savedConfirmEmail:
-            'Your details have been saved. Click the link in the email to {email} to confirm your new address. Until then we’ll keep using your old one.',
+            'Your details have been saved. Click the link in the email to {email} to confirm your new address. Until then we’ll keep using your old one. No email? Check your spam folder or contact us.',
         text: 'Update your name and email address.',
         title: 'Account',
     },

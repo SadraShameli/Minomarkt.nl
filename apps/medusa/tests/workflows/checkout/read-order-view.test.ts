@@ -28,7 +28,10 @@ vi.mock('~/workflows/orders/read/customer-order', () => ({
 vi.mock('~/workflows/messages/language-of', () => ({
     languageOfOrder: async () => 'nl',
 }));
-vi.mock('~/workflows/messages/person-message', () => ({ readMessagesWay }));
+vi.mock('~/workflows/messages/person-message', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    readMessagesWay,
+}));
 
 const KEY = 'k'.repeat(43);
 

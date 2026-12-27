@@ -189,7 +189,7 @@ const NO_MESSAGE = 'De klant krijgt geen bericht. Bel de klant zelf.';
 function lastUnpaidMessage({ history }: Pick<OrderForStaff, 'history'>) {
     return history
         .filter((entry) => entry.kind === HistoryKind.Message)
-        .findLast(
+        .find(
             ({ message }) =>
                 message === MessageKind.OrderUnpaid ||
                 message === MessageKind.OrderCancelledSms,

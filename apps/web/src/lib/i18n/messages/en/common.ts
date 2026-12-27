@@ -161,7 +161,8 @@ export const common: Translated<typeof source> = {
     },
     shoppingCentre: '{name} shopping centre',
     stockAlert: {
-        asked: 'Check your email. If you haven’t already set up this alert, you’ll find a link to confirm it.',
+        asked:
+            'Check your email. If you haven’t already set up this alert, click the link to confirm it. No email? Check your spam folder or contact us.',
         gone: 'This dish is back in stock or no longer on our site. Please refresh the page.',
         off: 'You can’t ask for an alert right now.',
         placeholder: 'Your email address',

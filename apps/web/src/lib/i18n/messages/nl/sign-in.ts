@@ -18,8 +18,7 @@ export const signIn = {
         forgotten: 'Wachtwoord vergeten?',
         google: 'Doorgaan met Google',
         next: 'Ga verder',
-        nextText:
-            'We mailen je een link om in te loggen of een account te maken.',
+        nextText: 'Je logt in of maakt een account met een link in je e-mail.',
         orByEmail: 'of met je e-mailadres',
         password: 'Wachtwoord',
         signIn: 'Inloggen',
@@ -42,7 +41,7 @@ export const signIn = {
     newPassword: {
         ask: {
             button: 'Stuur de link',
-            text: 'Vul je e-mailadres in. We sturen je een link om een nieuw wachtwoord aan te maken.',
+            text: 'Vul je e-mailadres in en vraag een link aan om een nieuw wachtwoord te kiezen.',
             title: 'Wachtwoord vergeten',
         },
         changed: 'Je wachtwoord is gewijzigd.',
@@ -57,7 +56,7 @@ export const signIn = {
             title: 'Wachtwoord opgeslagen',
             toAccount: 'Naar je account',
         },
-        sent: 'Als er een account bestaat voor dit e-mailadres, sturen we een link om je wachtwoord opnieuw in te stellen. Geen e-mail gekregen? Kijk bij je spam of neem contact met ons op.',
+        sent: 'Klik op de link in de e-mail om je wachtwoord opnieuw in te stellen. Geen e-mail gekregen? Kijk bij je spam. Misschien is er geen account met dit e-mailadres. Lukt het niet, neem dan contact met ons op.',
         undone: {
             cancelled:
                 'De wijziging is geannuleerd en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord.',

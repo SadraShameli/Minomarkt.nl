@@ -108,8 +108,13 @@ describe('messageText', () => {
         ['did not arrive', [told(MessageState.Failed)], NOTHING],
         [
             'went out the second time',
-            [told(MessageState.NotNeeded), told(MessageState.Sent)],
+            [told(MessageState.Sent), told(MessageState.NotNeeded)],
             ALREADY,
+        ],
+        [
+            'did not arrive the second time',
+            [told(MessageState.Failed), told(MessageState.Sent)],
+            NOTHING,
         ],
         ['was never made', [], MAIL],
         [

@@ -126,6 +126,7 @@ export const ALERT_VALUES = {
         ...aboutOrder,
         amountCents: Cents,
         cause: z.enum(SentBackCause),
+        tellsCustomer: z.boolean().default(false),
     }),
     [AlertKind.PaymentCheck]: z.object({
         alert: z.literal(AlertKind.PaymentCheck),

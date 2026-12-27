@@ -109,7 +109,7 @@ export const account: Translated<typeof source> = {
             change: 'Passwort ändern',
             first: 'Passwort festlegen',
             firstText:
-                'Du hast noch kein eigenes Passwort. Wir mailen dir einen Link, um eins zu wählen.',
+                'Du hast noch kein eigenes Passwort. Fordere einen Link an, um eins zu wählen.',
             forgotten: 'Passwort vergessen? Link per E-Mail senden',
             linkSent:
                 'Klick auf den Link in der E-Mail, um dein Passwort zu wählen. Keine E-Mail bekommen? Schau im Spam-Ordner nach oder melde dich bei uns.',
@@ -122,7 +122,7 @@ export const account: Translated<typeof source> = {
         save: 'Änderungen speichern',
         saved: 'Deine Daten sind gespeichert.',
         savedConfirmEmail:
-            'Deine Daten sind gespeichert. Klick auf den Link in der E-Mail an {email}, um deine neue Adresse zu bestätigen. Bis dahin gilt noch deine alte Adresse.',
+            'Deine Daten sind gespeichert. Klick auf den Link in der E-Mail an {email}, um deine neue Adresse zu bestätigen. Bis dahin gilt noch deine alte Adresse. Keine E-Mail bekommen? Schau im Spam-Ordner nach oder melde dich bei uns.',
         text: 'Aktualisiere deinen Namen und deine E-Mail-Adresse.',
         title: 'Konto',
     },

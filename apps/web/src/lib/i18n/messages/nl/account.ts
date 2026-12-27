@@ -104,7 +104,7 @@ export const account = {
             change: 'Wachtwoord wijzigen',
             first: 'Wachtwoord instellen',
             firstText:
-                'Je hebt nog geen eigen wachtwoord. We mailen je een link om er een te kiezen.',
+                'Je hebt nog geen eigen wachtwoord. Vraag een link aan om er een te kiezen.',
             forgotten: 'Wachtwoord vergeten? Stuur een link per e-mail',
             linkSent:
                 'Klik op de link in de e-mail om je wachtwoord te kiezen. Geen e-mail gekregen? Kijk bij je spam of neem contact met ons op.',
@@ -117,7 +117,7 @@ export const account = {
         save: 'Wijzigingen opslaan',
         saved: 'Je gegevens zijn opgeslagen.',
         savedConfirmEmail:
-            'Je gegevens zijn opgeslagen. Klik op de link in de e-mail aan {email} om je nieuwe e-mailadres te bevestigen. Tot die tijd blijft je oude adres gelden.',
+            'Je gegevens zijn opgeslagen. Klik op de link in de e-mail aan {email} om je nieuwe e-mailadres te bevestigen. Tot die tijd blijft je oude adres gelden. Geen e-mail gekregen? Kijk bij je spam of neem contact met ons op.',
         text: 'Werk je naam en e-mailadres bij.',
         title: 'Account',
     },

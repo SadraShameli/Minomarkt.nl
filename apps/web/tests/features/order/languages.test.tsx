@@ -72,6 +72,7 @@ describe.each(LOCALES)('an order in %s', (locale) => {
             view: {
                 ...mixedOrder(),
                 contact: { ...mixedOrder().contact, email: null },
+                messagesBy: null,
             },
             words,
         });

@@ -8,10 +8,19 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { SentBackCause } from '@minomarkt/emails/lib/alerts';
-import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    AlertKind,
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { SubjectType } from '~/workflows/messages/person-message';
+import { readSettings } from '~/modules/system/settings/read';
+import {
+    readMessagesWay,
+    SubjectType,
+} from '~/workflows/messages/person-message';
 import { queueMessage } from '~/workflows/messages/queue-message';
 import { type OrderAlert, raiseOrderAlerts } from '~/workflows/orders/alerts';
 import { readMessageOrder } from '~/workflows/orders/order-messages';
@@ -28,6 +37,10 @@ const readReturn = createStep(
     async ({ orderId, refundId }: ReturnToTell, { container }) => {
         const refund = await readRefundRecord(container, refundId);
         const { customer } = await readMessageOrder(container, orderId);
+        const [{ kinds }, way] = await Promise.all([
+            readSettings(SettingGroup.Messages),
+            readMessagesWay(container, customer.contact),
+        ]);
         const alert: OrderAlert = {
             kind: AlertKind.PaymentSentBack,
             subject: { type: SubjectType.Order, id: orderId, event: refundId },
@@ -40,6 +53,9 @@ const readReturn = createStep(
                     customer.state === OrderState.Cancelled
                         ? SentBackCause.OrderCancelled
                         : SentBackCause.PaidTwice,
+                tellsCustomer:
+                    way === MessageChannel.Email &&
+                    kinds[MessageKind.PaymentReturned],
             },
         };
         return new StepResponse({

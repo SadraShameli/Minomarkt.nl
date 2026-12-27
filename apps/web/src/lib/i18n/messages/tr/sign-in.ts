@@ -23,7 +23,7 @@ export const signIn: Translated<typeof source> = {
         google: 'Google ile devam et',
         next: 'Devam et',
         nextText:
-            'Giriş yapman ya da hesap oluşturman için sana e-postayla bir bağlantı göndereceğiz.',
+            'E-postadaki bir bağlantıyla giriş yapar ya da hesap oluşturursun.',
         orByEmail: 'ya da e-posta adresinle',
         password: 'Şifre',
         signIn: 'Giriş yap',
@@ -46,7 +46,7 @@ export const signIn: Translated<typeof source> = {
     newPassword: {
         ask: {
             button: 'Bağlantıyı gönder',
-            text: 'E-posta adresini gir. Yeni şifre oluşturman için sana bir bağlantı gönderelim.',
+            text: 'E-posta adresini gir ve yeni şifre seçmek için bir bağlantı iste.',
             title: 'Şifremi unuttum',
         },
         changed: 'Şifren değiştirildi.',
@@ -61,7 +61,7 @@ export const signIn: Translated<typeof source> = {
             title: 'Şifre kaydedildi',
             toAccount: 'Hesabına git',
         },
-        sent: 'Bu e-posta adresiyle bir hesap varsa, şifreni sıfırlaman için bir bağlantı göndeririz. E-posta gelmedi mi? Spam klasörüne bak ya da bize ulaş.',
+        sent: 'Şifreni sıfırlamak için e-postadaki bağlantıya tıkla. E-posta gelmedi mi? Spam klasörüne bak. Bu e-posta adresiyle bir hesap olmayabilir. Yine de olmazsa bize ulaş.',
         undone: {
             cancelled:
                 'Değişiklik iptal edildi ve tüm cihazlardan çıkış yapıldı. Şimdi yeni bir şifre seç.',

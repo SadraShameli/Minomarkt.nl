@@ -108,7 +108,7 @@ export const account: Translated<typeof source> = {
             change: 'Zmień hasło',
             first: 'Ustaw hasło',
             firstText:
-                'Nie masz jeszcze własnego hasła. Wyślemy Ci link, aby je ustawić.',
+                'Nie masz jeszcze własnego hasła. Poproś o link, aby je ustawić.',
             forgotten: 'Nie pamiętasz hasła? Wyślij link e-mailem',
             linkSent:
                 'Kliknij link w e-mailu, aby ustawić hasło. E-mail nie dotarł? Sprawdź folder ze spamem albo skontaktuj się z nami.',
@@ -120,7 +120,7 @@ export const account: Translated<typeof source> = {
         save: 'Zapisz zmiany',
         saved: 'Twoje dane zostały zapisane.',
         savedConfirmEmail:
-            'Twoje dane zostały zapisane. Kliknij link w e-mailu wysłanym na {email}, aby potwierdzić nowy adres. Do tego czasu obowiązuje stary.',
+            'Twoje dane zostały zapisane. Kliknij link w e-mailu wysłanym na {email}, aby potwierdzić nowy adres. Do tego czasu obowiązuje stary. E-mail nie dotarł? Sprawdź folder ze spamem albo skontaktuj się z nami.',
         text: 'Zaktualizuj swoje imię i adres e-mail.',
         title: 'Konto',
     },

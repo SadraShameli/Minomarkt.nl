@@ -23,7 +23,7 @@ export const signIn: Translated<typeof source> = {
         google: 'Weiter mit Google',
         next: 'Weiter',
         nextText:
-            'Wir mailen dir einen Link, um dich anzumelden oder ein Konto zu erstellen.',
+            'Du meldest dich mit einem Link aus einer E-Mail an oder erstellst so ein Konto.',
         orByEmail: 'oder mit deiner E-Mail-Adresse',
         password: 'Passwort',
         signIn: 'Anmelden',
@@ -46,7 +46,7 @@ export const signIn: Translated<typeof source> = {
     newPassword: {
         ask: {
             button: 'Link senden',
-            text: 'Gib deine E-Mail-Adresse ein. Wir schicken dir einen Link für ein neues Passwort.',
+            text: 'Gib deine E-Mail-Adresse ein und fordere einen Link an, um ein neues Passwort zu wählen.',
             title: 'Passwort vergessen',
         },
         changed: 'Dein Passwort wurde geändert.',
@@ -61,7 +61,7 @@ export const signIn: Translated<typeof source> = {
             title: 'Passwort gespeichert',
             toAccount: 'Zu deinem Konto',
         },
-        sent: 'Wenn es ein Konto mit dieser E-Mail-Adresse gibt, schicken wir einen Link, um dein Passwort neu festzulegen. Keine E-Mail bekommen? Schau im Spam-Ordner nach oder melde dich bei uns.',
+        sent: 'Klick auf den Link in der E-Mail, um dein Passwort neu festzulegen. Keine E-Mail bekommen? Schau im Spam-Ordner nach. Vielleicht gibt es kein Konto mit dieser E-Mail-Adresse. Klappt es nicht, melde dich bei uns.',
         undone: {
             cancelled:
                 'Die Änderung ist abgebrochen und alle Geräte sind abgemeldet. Wähle jetzt ein neues Passwort.',

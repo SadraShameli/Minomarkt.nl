@@ -106,7 +106,7 @@ export const account: Translated<typeof source> = {
             change: 'Şifreyi değiştir',
             first: 'Şifre belirle',
             firstText:
-                'Henüz kendi şifren yok. Şifreni belirlemen için sana e-postayla bir bağlantı göndereceğiz.',
+                'Henüz kendi şifren yok. Şifreni belirlemek için bir bağlantı iste.',
             forgotten: 'Şifreni mi unuttun? E-postayla bağlantı gönder',
             linkSent:
                 'Şifreni seçmek için e-postadaki bağlantıya tıkla. E-posta gelmedi mi? Spam klasörüne bak ya da bize ulaş.',
@@ -119,7 +119,7 @@ export const account: Translated<typeof source> = {
         save: 'Değişiklikleri kaydet',
         saved: 'Bilgilerin kaydedildi.',
         savedConfirmEmail:
-            'Bilgilerin kaydedildi. Yeni adresini onaylamak için {email} adresine gelen e-postadaki bağlantıya tıkla. O zamana kadar eski adresin geçerli.',
+            'Bilgilerin kaydedildi. Yeni adresini onaylamak için {email} adresine gelen e-postadaki bağlantıya tıkla. O zamana kadar eski adresin geçerli. E-posta gelmedi mi? Spam klasörüne bak ya da bize ulaş.',
         text: 'Adını ve e-posta adresini güncelle.',
         title: 'Hesap',
     },
