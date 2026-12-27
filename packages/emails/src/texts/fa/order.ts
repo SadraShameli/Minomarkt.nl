@@ -11,14 +11,14 @@ export const order: Translated<typeof source> = {
     },
     cash: 'نقدی هنگام تحویل',
     comma: '، ',
-    contact: 'مشخصات شما',
+    contact: 'آدرس صورتحساب',
     coupon: 'کد تخفیف {code}',
     creditCard: 'کارت اعتباری',
     details: 'جزئیات تحویل و سفارش',
     dishes: 'غذاها',
     facts: {
         collector: 'نام تحویل‌گیرنده',
-        deposit: 'شامل پول گرویی بطری',
+        deposit: 'شامل ودیعه ظرف',
         discounts: 'تخفیف‌ها',
         order: 'سفارش',
         paidOn: 'تاریخ پرداخت',
@@ -27,7 +27,7 @@ export const order: Translated<typeof source> = {
         pickupInShop: 'حضوری در رستوران',
         placedOn: 'تاریخ سفارش',
         pointsEarned: 'امتیاز Mino دریافت‌شده',
-        pointsExpected: 'امتیاز Mino بعد از تحویل',
+        pointsExpected: 'امتیاز پیش‌بینی‌شده Mino پس از تحویل',
         pointsSpent: 'امتیاز استفاده‌شده',
         refunded: 'مبلغ برگشتی',
         state: 'وضعیت سفارش',
@@ -43,7 +43,7 @@ export const order: Translated<typeof source> = {
     refunded:
         'مبلغ برگشتی را در صفحه سفارشتان هم می‌بینید. <link>دیدن سفارش</link>',
     reply: 'سؤالی دارید؟ به همین ایمیل جواب بدهید تا کمکتان کنیم.',
-    saving: '{amount} صرفه‌جویی می‌کنید',
+    saving: '⁦{amount}⁩ صرفه‌جویی می‌کنید',
     states: {
         cancel_requested: 'درخواست لغو ثبت شد',
         cancelled: 'لغو شد',
@@ -56,9 +56,9 @@ export const order: Translated<typeof source> = {
         waiting_for_payment: 'در انتظار پرداخت',
     },
     totals: {
-        deposit: 'گرویی بطری',
+        deposit: 'ودیعه ظرف',
         discount: 'تخفیف',
-        goods: 'جمع جزء',
+        goods: 'جمع اقلام',
         method: 'روش پرداخت',
         open: 'باقی‌مانده پرداخت',
         openCash: 'پرداخت هنگام تحویل',
@@ -66,5 +66,5 @@ export const order: Translated<typeof source> = {
         total: 'جمع کل',
     },
     vat: '(شامل {parts})',
-    vatPart: '{amount} مالیات {rate}',
+    vatPart: '⁦{amount}⁩ مالیات بر ارزش افزوده ⁦{rate}⁩',
 };

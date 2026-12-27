@@ -17,7 +17,7 @@ export const order: Translated<typeof source> = {
         payOnline: 'Сплатити онлайн',
         refresh: 'Оновити сторінку',
         review: 'Оцініть нас у Google',
-        signIn: 'Увійти або створити акаунт',
+        signIn: 'Увійти або створити кабінет',
         tryAgain: 'Спробувати ще раз',
         withdraw: 'Відмовитися від замовлення',
     },
@@ -43,13 +43,13 @@ export const order: Translated<typeof source> = {
         pointsEarned:
             'За це замовлення ви отримали {count, plural, one {{count} бал Mino} few {{count} бали Mino} many {{count} балів Mino} other {{count} бала Mino}}.',
         pointsExpected:
-            'Після отримання замовлення ви матимете {count, plural, one {{count} бал Mino} few {{count} бали Mino} many {{count} балів Mino} other {{count} бала Mino}}.',
+            'Після отримання замовлення вам нарахуємо {count, plural, one {{count} бал Mino} few {{count} бали Mino} many {{count} балів Mino} other {{count} бала Mino}}.',
         pointsGivenBack:
             '{count, plural, one {Ми повернули вам {count} використаний бал Mino.} few {Ми повернули вам {count} використані бали Mino.} many {Ми повернули вам {count} використаних балів Mino.} other {Ми повернули вам {count} використаного бала Mino.}}',
         pointsInvitation:
-            'З акаунтом ви отримуєте бали Mino за кожне замовлення.',
+            'Якщо у вас є кабінет, ви отримуєте бали Mino за кожне замовлення.',
         pointsTakenOff:
-            '{count, plural, one {Ми списали {count} бал Mino за це замовлення.} few {Ми списали {count} бали Mino за це замовлення.} many {Ми списали {count} балів Mino за це замовлення.} other {Ми списали {count} бала Mino за це замовлення.}}',
+            '{count, plural, one {Ми анулювали {count} бал Mino, нарахований за це замовлення.} few {Ми анулювали {count} бали Mino, нараховані за це замовлення.} many {Ми анулювали {count} балів Mino, нарахованих за це замовлення.} other {Ми анулювали {count} бала Mino з нарахувань за це замовлення.}}',
         timeChanged: 'Час отримання змінено.',
         withdrawalAsked:
             'Ми отримали ваш запит про відмову від цього замовлення.',
@@ -75,7 +75,7 @@ export const order: Translated<typeof source> = {
     },
     pay: {
         button: {
-            cash: 'Замовити й сплатити при отриманні',
+            cash: 'Замовити з оплатою під час отримання',
             confirm: 'Підтвердити замовлення',
             free: 'Оформити замовлення',
             now: 'Сплатити зараз',
@@ -138,7 +138,7 @@ export const order: Translated<typeof source> = {
     },
     refunds: {
         done: 'Повернено',
-        onItsWay: 'Повернення в дорозі',
+        onItsWay: 'Кошти повертаються на рахунок',
     },
     steps: {
         done: 'Готово',
@@ -165,7 +165,7 @@ export const order: Translated<typeof source> = {
             'Сплатити не можна: однієї зі страв уже немає. Замовте ще раз.',
         gonePoints:
             'Сплатити не можна: ваші бали більше не доступні. Замовте ще раз.',
-        held: 'Ми тримаємо ваш час отримання до {time}.',
+        held: 'Час отримання заброньовано за вами до {time}.',
         moneyBack: 'Кошти за це замовлення повернено.',
         moneyOnItsWay:
             'Ми не готуватимемо це замовлення. Ви отримаєте назад {amount}. Зазвичай кошти надходять за кілька робочих днів.',
@@ -179,7 +179,7 @@ export const order: Translated<typeof source> = {
         openByMail:
             'Щойно надійде оплата, ми надішлемо підтвердження на електронну пошту. Зазвичай це займає менше хвилини.',
         paidAfterTime:
-            'Оплата надійшла, але час отримання вже минув. Зателефонуйте нам, і ми домовимося про новий: {phone}.',
+            'Оплата надійшла, але час отримання вже минув. Зателефонуйте нам за номером {phone}, щоб домовитися про інший час.',
         paidWhenFull:
             'Оплата надійшла, але ваш час отримання тим часом зайняли. Ми зателефонуємо, щоб підібрати інший. Бажаєте повернути кошти? Телефонуйте: {phone}.',
         payAtPickup: 'Ви сплатите {amount}, коли забиратимете замовлення.',
@@ -202,7 +202,7 @@ export const order: Translated<typeof source> = {
         moneyBack: 'Кошти повернено',
         notConfirmed: 'Оплату не підтверджено',
         notPaid: 'Не сплачено',
-        notPickedUp: 'Не отримано',
+        notPickedUp: 'Не забрали',
         paymentReceived: 'Оплату отримано',
         pickedUp: 'Отримано',
         placed: 'Замовлення прийнято!',

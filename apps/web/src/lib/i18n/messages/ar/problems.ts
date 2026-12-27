@@ -44,18 +44,18 @@ export const problems: Translated<typeof source> = {
         cartEmpty: 'سلة طلباتك فارغة',
         checkDetails: 'تحقق من بياناتك وحاول مرة أخرى.',
         choiceOff: 'اختيارك في {group} لم يعد متوفرًا. اختر شيئًا آخر.',
-        choiceRequired: 'اختر شيئًا من {group}.',
+        choiceRequired: 'اختر خيارًا إضافيًا من {group}.',
         choiceTooFew:
             'اختر {minimum, plural, zero {{minimum} خيارات} one {خيارًا واحدًا} two {خيارين} few {{minimum} خيارات} many {{minimum} خيارًا} other {{minimum} خيار}} على الأقل من {group}.',
         choiceTooMany:
-            'يمكنك اختيار {maximum, plural, zero {{maximum} خيارات} one {خيارًا واحدًا} two {خيارين} few {{maximum} خيارات} many {{maximum} خيارًا} other {{maximum} خيار}} كحد أقصى من {group}.',
+            'يمكنك اختيار {maximum, plural, zero {{maximum} خيارات} one {خيار واحد} two {خيارين} few {{maximum} خيارات} many {{maximum} خيارًا} other {{maximum} خيار}} كحد أقصى من {group}.',
         confirmPickup: 'قبل المتابعة، أكّد أنك ستستلم هذا الطلب بنفسك.',
         coupon: {
             alreadyAdded: 'رمز الخصم «{code}» مطبّق بالفعل.',
             email: 'لاستخدام رمز الخصم «{code}»، أدخل بريدًا إلكترونيًا صحيحًا عند إتمام الطلب.',
             expired: 'رمز الخصم «{code}» انتهت صلاحيته.',
-            maximum: 'رمز الخصم «{code}» صالح حتى {amount}.',
-            minimum: 'رمز الخصم «{code}» صالح ابتداءً من {amount}.',
+            maximum: 'الحد الأقصى لاستخدام رمز الخصم «{code}» هو ⁦{amount}⁩.',
+            minimum: 'رمز الخصم «{code}» صالح ابتداءً من ⁦{amount}⁩.',
             notForAll: 'رمز الخصم «{code}» لا يسري على كل ما في سلتك.',
             notForThese:
                 'رمز الخصم «{code}» لا يسري على المنتجات التي في سلتك.',
@@ -69,7 +69,7 @@ export const problems: Translated<typeof source> = {
         couponGone: {
             gone: 'رمز الخصم «{code}» أُزيل من سلتك.',
             minimum:
-                'رمز الخصم «{code}» صالح ابتداءً من {amount}، لذلك أُزيل من طلبك.',
+                'رمز الخصم «{code}» صالح ابتداءً من ⁦{amount}⁩، لذلك أُزيل من طلبك.',
             otherCode:
                 'رمز الخصم «{code}» أُزيل من سلتك: رمز الخصم «{other}» لا يمكن جمعه مع رمز آخر.',
             points: 'أُزيل خصم نقاط Mino: رمز الخصم «{code}» لا يمكن جمعه مع نقاط Mino.',
@@ -80,14 +80,14 @@ export const problems: Translated<typeof source> = {
         dishMaximum: '{maximum}× {name} كحد أقصى لكل طلب.',
         gone: '{name} لم يعد متوفرًا.',
         itemsMaximum:
-            'الحد الأقصى لكل طلب: {maximum, plural, zero {{maximum} منتجات} one {منتج واحد} two {منتجان} few {{maximum} منتجات} many {{maximum} منتجًا} other {{maximum} منتج}}. كل طبق في الوجبة يُحسب.',
+            'الحد الأقصى لكل طلب: {maximum, plural, zero {{maximum} منتجات} one {منتج واحد} two {منتجان} few {{maximum} منتجات} many {{maximum} منتجًا} other {{maximum} منتج}}. كل طبق في الباقة يُحسب.',
         lineGone: 'هذا الطبق لم يعد في سلتك.',
         noTimes: 'لا توجد أوقات استلام الآن. تواصل معنا.',
         off: '{name} غير متوفر حاليًا.',
         orderingOff: 'الطلب عبر الإنترنت متوقف حاليًا.',
         orderingOffUntil:
             'الطلب عبر الإنترنت متوقف حاليًا. يمكنك الطلب من جديد ابتداءً من {moment}.',
-        packageGone: 'هذه الوجبة لم تعد متوفرة.',
+        packageGone: 'هذه الباقة لم تعد متوفرة.',
         paymentFailed:
             'لم نتمكن من بدء الدفع. حاول مرة أخرى أو اختر طريقة دفع أخرى. إذا تكرر ذلك، تواصل معنا.',
         paymentWaits: 'نجهّز عملية الدفع. يستغرق ذلك بضع ثوانٍ.',
@@ -106,7 +106,7 @@ export const problems: Translated<typeof source> = {
         },
         stockGone: 'نفد {name}.',
         stockLow: 'بقي فقط {left}× {name}.',
-        timeFull: 'للأسف امتلأ هذا الوقت قبل لحظات. اختر وقتًا آخر.',
+        timeFull: 'للأسف حُجزت كل الأماكن لهذا الموعد للتو. اختر موعدًا آخر.',
         timeMissing: 'اختر وقت الاستلام لإتمام الطلب.',
         timeOff: 'وقت الاستلام هذا غير متاح. اختر وقتًا آخر.',
         tooLong:
@@ -119,7 +119,7 @@ export const problems: Translated<typeof source> = {
             firstOrder:
                 'خصم الترحيب صالح لأول طلب لك عبر الإنترنت فقط. أزلنا الرمز، فتحقق من المجموع الجديد واطلب مرة أخرى.',
             minimum:
-                'خصم الترحيب صالح ابتداءً من {amount}. عندما تتجاوز هذا المبلغ من جديد يعود الخصم تلقائيًا.',
+                'خصم الترحيب صالح ابتداءً من ⁦{amount}⁩. عندما تتجاوز هذا المبلغ من جديد يعود الخصم تلقائيًا.',
             removed: 'أُزيل خصم الترحيب.',
             standsAlone:
                 'أُزيل خصم الترحيب: رمز الخصم «{code}» لا يمكن جمعه مع رمز آخر.',

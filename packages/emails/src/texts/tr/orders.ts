@@ -36,7 +36,7 @@ export const orders: Translated<typeof source> = {
         title: 'Siparişinle ilgili bir not var',
     },
     ready: {
-        subject: 'Sipariş {number} teslim almaya hazır',
+        subject: 'Sipariş {number} teslime hazır',
         text: 'Güzel haber: siparişin hazır, seni bekliyor.',
         title: 'Siparişin hazır',
     },
@@ -45,8 +45,8 @@ export const orders: Translated<typeof source> = {
         text: '{number} numaralı siparişini aldık, şimdi üzerinde çalışıyoruz.',
     },
     reminder: {
-        subject: 'Bugün {time} → sipariş {number} seni bekliyor',
-        subjectWithoutTime: 'Bugün → sipariş {number} seni bekliyor',
+        subject: 'Bugün {time} → {number} numaralı siparişini teslim al',
+        subjectWithoutTime: 'Bugün → {number} numaralı siparişini teslim al',
         text: 'Küçük bir hatırlatma: siparişini bugün teslim alıyorsun. Hazır olur olmaz sana haber veririz.',
         title: 'Hatırlatma: bugün teslim alma günün',
     },

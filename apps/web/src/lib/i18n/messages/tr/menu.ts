@@ -57,7 +57,7 @@ export const menu: Translated<typeof source> = {
     headings: {
         allergen: 'Kayıtlı alerjen içeren yemekler: {name}',
         category: '{name} sipariş et',
-        ingredient: 'İçinde bu olan yemekler: {name}',
+        ingredient: 'Şu malzemeyi içeren yemekler: {name}',
     },
     looking: 'Canın ne çekiyor?',
     noDishes: 'Yemek bulunamadı',

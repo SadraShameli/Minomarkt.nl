@@ -13,7 +13,7 @@ export const signIn: Translated<typeof source> = {
             title: 'Mino Points',
         },
         saved: {
-            text: 'Save your favourite dishes to find and order them quickly later.',
+            text: 'Save your favourite dishes so you can quickly find and order them later.',
             title: 'Favourites',
         },
         title: 'With an account',

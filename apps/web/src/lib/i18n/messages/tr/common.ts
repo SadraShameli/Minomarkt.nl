@@ -17,7 +17,7 @@ export const common: Translated<typeof source> = {
         coupon: 'İndirim kodu {code}',
         deposit: 'Depozito',
         depositInside: 'depozito dahil',
-        packageDiscount: 'Paket indirimi',
+        packageDiscount: 'Menü indirimi',
         points: 'Mino Puan',
         subtotal: 'Ara toplam',
         total: 'Toplam',
@@ -84,8 +84,8 @@ export const common: Translated<typeof source> = {
     },
     email: 'E-posta adresi',
     form: {
-        hide: 'Gizle<field>: şifre</field>',
-        show: 'Göster<field>: şifre</field>',
+        hide: '<field>Şifreyi </field>gizle',
+        show: '<field>Şifreyi </field>göster',
     },
     home: 'Ana sayfa',
     hours: {
@@ -136,11 +136,11 @@ export const common: Translated<typeof source> = {
         previousPage: 'Önceki sayfa',
     },
     period: {
-        both: '{days, plural, one {{days} gün} other {{days} gün}}, hesapla {accountDays, plural, one {{accountDays} gün} other {{accountDays} gün}}',
+        both: '{days, plural, one {{days} gün} other {{days} gün}}, hesabın varsa {accountDays, plural, one {{accountDays} gün} other {{accountDays} gün}}',
         same: '{days, plural, one {{days} gün} other {{days} gün}}',
     },
     pickupWindow:
-        'Ödeme sırasında bir teslim alma saati seçersin: {slot, plural, one {{slot} dakika} other {{slot} dakika}} aralıklarla, siparişinden en erken {lead, plural, one {{lead} dakika} other {{lead} dakika}} sonra, en fazla {days, plural, one {{days} gün} other {{days} gün}} öncesinden.',
+        'Ödeme sırasında teslim alma saatini {slot, plural, one {{slot} dakikalık} other {{slot} dakikalık}} aralıklarla sunulan saatlerden seçersin. Siparişini en erken {lead, plural, one {{lead} dakika} other {{lead} dakika}} sonra teslim alabilirsin. En fazla {days, plural, one {{days} gün} other {{days} gün}} önceden sipariş verebilirsin.',
     preorder: {
         closed: 'Ön sipariş kapandı',
         full: '{day} için yer kalmadı',
@@ -158,9 +158,9 @@ export const common: Translated<typeof source> = {
         was: 'Eski fiyat:',
     },
     stockAlert: {
-        asked: 'E-postana bak. Bu bildirim sende henüz yoksa, onaylaman için orada bir bağlantı var.',
+        asked: 'E-postana bak. Bu stok bildirimi henüz açık değilse e-postada bir onay bağlantısı bulacaksın.',
         gone: 'Bu yemek yeniden geldi ya da artık sitede yok. Sayfayı yenile.',
-        off: 'Şu an haber isteyemezsin.',
+        off: 'Şu an stok bildirimi isteyemezsin.',
         placeholder: 'E-posta adresin',
         question: 'Bu yemek yeniden gelince sana e-posta gönderelim mi?',
         send: 'Haber ver',

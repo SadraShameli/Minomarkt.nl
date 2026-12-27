@@ -8,7 +8,7 @@ export const account: Translated<typeof source> = {
         title: 'أكّد بريدك الإلكتروني الجديد',
     },
     changed: {
-        help: 'لم تكن أنت؟ إذن تواصل معنا على <phone></phone> أو <email></email>.',
+        help: 'لم تكن أنت؟ إذن تواصل معنا على ⁦<phone></phone>⁩ أو <email></email>.',
         text: 'تم تغيير البريد الإلكتروني لحسابك.',
         title: 'تم تغيير بريدك الإلكتروني',
     },

@@ -5,7 +5,7 @@ export const review: Translated<typeof source> = {
     dish: 'Oceń: {dish}',
     google: 'Chcesz podzielić się opinią także w Google? Dzięki temu inni łatwiej nas znajdą.',
     googleButton: 'Napisz opinię w Google',
-    question: 'Powiesz nam, jak wrażenia?',
+    question: 'Dasz nam znać, jak Ci smakowało?',
     stop: 'Dostajesz tę wiadomość, bo Twoje zamówienie zostało u nas odebrane. Nie chcesz próśb o opinię? <link>Wypisz się</link>',
     subject: 'Jak smakowało zamówienie {number}?',
     text: 'Dziękujemy za zamówienie u nas. Jesteśmy ciekawi, jak Ci smakowało.',

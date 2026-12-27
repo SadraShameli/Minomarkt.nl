@@ -7,7 +7,7 @@ export const problems: Translated<typeof source> = {
         addressInUse:
             'Ten adres e-mail należy już do innego konta. Twój adres e-mail nie został zmieniony.',
         addressInUseGoogle:
-            'Istnieje już konto z tym adresem e-mail. Zaloguj się linkiem z e-maila, a potem połącz Google w swoich danych.',
+            'Istnieje już konto z tym adresem e-mail. Zaloguj się linkiem z e-maila, a potem połącz konto Google w sekcji „Moje dane”.',
         askLater: 'Za dużo prób. Spróbuj później.',
         deadLink:
             'Ten link jest nieprawidłowy lub został już użyty. Poproś o nowy.',
@@ -21,7 +21,7 @@ export const problems: Translated<typeof source> = {
         noMailToday:
             'Dziś nie możemy już wysyłać e-maili dotyczących kont. Spróbuj jutro.',
         noMailTodayPassword:
-            'Dziś prawie nie możemy wysyłać e-maili dotyczących kont. Jeśli e-mail nie dotrze, spróbuj jutro.',
+            'Dziś możemy wysłać już tylko kilka e-maili dotyczących kont. Jeśli wiadomość nie dotrze, spróbuj jutro.',
         noMailTodaySignIn:
             'Dziś nie możemy wysłać Ci linku do logowania. Zaloguj się hasłem lub przez Google albo spróbuj jutro.',
         otherCustomer:
@@ -56,10 +56,10 @@ export const problems: Translated<typeof source> = {
         confirmPickup:
             'Zanim przejdziesz dalej, potwierdź, że to zamówienie z odbiorem własnym.',
         coupon: {
-            alreadyAdded: 'Kod rabatowy „{code}” jest już naliczony.',
+            alreadyAdded: 'Kod rabatowy „{code}” jest już zastosowany.',
             email: 'Aby użyć kodu rabatowego „{code}”, podaj przy kasie poprawny adres e-mail.',
             expired: 'Kod rabatowy „{code}” stracił ważność.',
-            maximum: 'Kod rabatowy „{code}” działa do kwoty {amount}.',
+            maximum: 'Kod rabatowy „{code}” działa do kwoty {amount} włącznie.',
             minimum: 'Kod rabatowy „{code}” działa od kwoty {amount}.',
             notForAll:
                 'Kod rabatowy „{code}” nie obejmuje wszystkich produktów w koszyku.',
@@ -69,7 +69,7 @@ export const problems: Translated<typeof source> = {
                 'Kod rabatowy „{code}” nie obejmuje produktów w promocji.',
             notYet: 'Kod rabatowy „{code}” jest nieważny.',
             standsAlone:
-                'Kod rabatowy „{code}” jest już naliczony i nie łączy się z innym kodem.',
+                'Kod rabatowy „{code}” jest już zastosowany i nie łączy się z innym kodem.',
             unknown: 'Kod rabatowy „{code}” nie istnieje.',
             used: 'Kod rabatowy „{code}” został już wykorzystany maksymalną liczbę razy.',
         },
@@ -100,7 +100,7 @@ export const problems: Translated<typeof source> = {
         paymentWaits: 'Przygotowujemy Twoją płatność. To potrwa kilka sekund.',
         points: 'Punktów Mino nie można teraz wymienić.',
         pointsGone:
-            'Liczba Twoich punktów Mino właśnie się zmieniła i nie wystarcza na ten rabat. Usunęliśmy rabat: sprawdź sumę i zamów ponownie.',
+            'Liczba Twoich punktów Mino właśnie się zmieniła i nie wystarcza na ten rabat. Usunęliśmy rabat: sprawdź łączną kwotę i ponownie spróbuj dokończyć zamówienie.',
         preorderClosed: '{name}: przedsprzedaż jest już zamknięta.',
         preorderDays:
             'W koszyku masz dania na różne dni odbioru. Złóż osobne zamówienie na każdy dzień.',
@@ -113,8 +113,9 @@ export const problems: Translated<typeof source> = {
         },
         stockGone: '{name}: chwilowo brak.',
         stockLow: 'Zostało tylko {left}× {name}.',
-        timeFull: 'Niestety ta godzina właśnie się zapełniła. Wybierz inną.',
-        timeMissing: 'Wybierz godzinę odbioru, aby dokończyć.',
+        timeFull:
+            'Niestety na tę godzinę nie ma już wolnych miejsc. Wybierz inną.',
+        timeMissing: 'Wybierz godzinę odbioru, aby dokończyć zamówienie.',
         timeOff: 'Ta godzina odbioru jest niedostępna. Wybierz inną.',
         tooLong:
             'Użyj nie więcej niż {maximum, plural, one {{maximum} znaku} few {{maximum} znaków} many {{maximum} znaków} other {{maximum} znaku}}.',

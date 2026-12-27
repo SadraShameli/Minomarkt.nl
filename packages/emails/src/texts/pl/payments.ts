@@ -4,14 +4,14 @@ import type { Translated } from '@minomarkt/shared/translated';
 export const payments: Translated<typeof source> = {
     amount: 'Kwota',
     failed: {
-        subject: 'Płatność za zamówienie w {shop} się nie powiodła',
+        subject: 'Nie udało się złożyć zamówienia w {shop}',
         text: 'Niestety płatność za Twoje zamówienie się nie powiodła. Spróbuj ponownie przyciskiem poniżej.',
-        title: 'Przykro nam, płatność się nie powiodła',
+        title: 'Przykro nam, nie udało się złożyć zamówienia',
     },
     link: {
         changed:
             'Twoje zamówienie zostało zmienione. Dopłać różnicę przez link poniżej albo przy odbiorze:',
-        text: 'Przygotowaliśmy dla Ciebie zamówienie. Zapłać przez link poniżej, kiedy Ci wygodnie:',
+        text: 'Utworzyliśmy dla Ciebie zamówienie. Zapłać przez link poniżej, kiedy Ci wygodnie:',
     },
     onHold: 'Mamy Twoje zamówienie. Zajmiemy się nim, gdy tylko płatność zostanie potwierdzona.',
     partRefunded: {

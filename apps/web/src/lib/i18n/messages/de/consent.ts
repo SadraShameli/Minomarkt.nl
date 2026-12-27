@@ -10,7 +10,7 @@ export const consent: Translated<typeof source> = {
     chosenTitle: 'Deine Auswahl',
     close: 'Schließen',
     explanation:
-        'Google Analytics und die Herkunft von Bestellungen laufen, bis du ablehnst. Andere Statistik und Marketing starten erst, wenn du zustimmst. Du kannst das jederzeit ändern.',
+        'Bis du ablehnst, nutzen wir Google Analytics und erfassen, woher die Bestellungen kommen. Weitere Statistiken und Marketing starten erst, wenn du zustimmst. Du kannst das jederzeit ändern.',
     kinds: {
         functional: {
             text: 'Nötig, damit die Seite funktioniert, zum Beispiel dein Warenkorb.',
@@ -21,7 +21,7 @@ export const consent: Translated<typeof source> = {
             title: 'Marketing',
         },
         statistics: {
-            text: 'Google Analytics und die Herkunft von Bestellungen laufen, bis du ablehnst. Clarity, Algolia-Messungen und Sentry-Aufnahmen starten erst, wenn du zustimmst.',
+            text: 'Bis du ablehnst, nutzen wir Google Analytics und erfassen, woher die Bestellungen kommen. Clarity, Algolia-Messungen und Sentry-Aufnahmen starten erst, wenn du zustimmst.',
             title: 'Statistik',
         },
     },

@@ -4,12 +4,12 @@ import type { Translated } from '@minomarkt/shared/translated';
 export const sms: Translated<typeof source> = {
     cancelled: 'Замовлення {number} у {shop} скасовано. Питання? {phone}',
     confirmed:
-        'Замовлення {number} у {shop} прийнято. Забрати: {moment}. {link}',
+        'Замовлення {number} у {shop} прийнято. Забрати: {moment}. Переглянути замовлення: {link}',
     delayed:
-        'Замовлення {number} у {shop} буде трохи пізніше. Новий час: {time}. Вибачте!',
+        'Замовлення {number} у {shop} буде готове трохи пізніше. Новий час самовивозу: {time}. Вибачте за очікування!',
     greeting: 'Вітаємо, {name}!',
     greetingWithoutName: 'Вітаємо!',
-    late: 'Оплата замовлення {number} надійшла, але час минув. Телефонуйте: {phone}',
+    late: 'Оплата замовлення {number} надійшла, але час самовивозу минув. Телефонуйте: {phone}',
     moment: '{day}, {time}',
     noMoment: 'ще не визначено',
     note: '{shop}, замовлення {number}:',

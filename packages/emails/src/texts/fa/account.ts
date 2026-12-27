@@ -8,7 +8,7 @@ export const account: Translated<typeof source> = {
         title: 'ایمیل جدیدتان را تأیید کنید',
     },
     changed: {
-        help: 'شما نبودید؟ پس با ما تماس بگیرید: <phone></phone> یا <email></email>.',
+        help: 'شما نبودید؟ پس با ما تماس بگیرید: ⁦<phone></phone>⁩ یا <email></email>.',
         text: 'ایمیل حساب شما تغییر کرد.',
         title: 'ایمیل شما تغییر کرد',
     },

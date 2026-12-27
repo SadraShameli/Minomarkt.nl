@@ -18,9 +18,9 @@ export const receipts: Translated<typeof source> = {
         subject: 'أُعيد مبلغ طلبك من {shop}، رقم {number}',
         text: 'أُعيد إليك مبلغ طلبك من {shop}.',
     },
-    refundedTotal: 'المبلغ المُعاد شامل الضريبة',
-    total: 'المجموع شامل الضريبة',
-    vat: 'ضريبة القيمة المضافة {rate}',
+    refundedTotal: 'المبلغ المُعاد شامل ضريبة القيمة المضافة',
+    total: 'المجموع شامل ضريبة القيمة المضافة',
+    vat: 'ضريبة القيمة المضافة ⁦{rate}⁩',
     vatNumber: 'الرقم الضريبي',
-    vatOnDeposit: 'ضريبة {rate} على تأمين العبوات',
+    vatOnDeposit: 'ضريبة القيمة المضافة ⁦{rate}⁩ على تأمين العبوات',
 };

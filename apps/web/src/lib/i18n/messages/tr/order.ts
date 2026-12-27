@@ -22,19 +22,19 @@ export const order: Translated<typeof source> = {
         withdraw: 'Siparişten cay',
     },
     cards: {
-        collector: 'Kim teslim alacak',
+        collector: 'Kim teslim alacak?',
         keepLink: 'Bağlantını sakla',
         note: 'Notlar',
         onward: 'Devam',
         order: 'Siparişin',
-        parking: '{place} önünde park etmek ücretsiz.',
+        parking: '{place} yakınında ücretsiz park edebilirsin.',
     },
     extras: {
         chargeback: 'Bankan ödemeni geri aldı. Bizi ara: {phone}.',
         difference: '{difference}. Bunu teslim alırken de ödeyebilirsin.',
         differenceAmount: 'Kalan tutar: {amount}',
         onlineFailed:
-            'Online ödeme olmadı. {amount} tutarını teslim alırken ödeyebilir veya tekrar deneyebilirsin.',
+            'Online ödeme tamamlanamadı. {amount} tutarını teslim alırken ödeyebilir veya tekrar deneyebilirsin.',
         onlineOpen:
             'Online ödemen devam ediyor. Olmazsa teslim alırken ödersin.',
         paidTwice: '{amount} fazla ödedin. Bu tutarı geri gönderdik.',
@@ -124,7 +124,7 @@ export const order: Translated<typeof source> = {
         },
         withdraw: {
             text: 'Bu siparişten cayma talebin bize ulaşır, biz de seninle iletişime geçeriz.',
-            title: 'Siparişten cayılsın mı?',
+            title: 'Siparişten caymak istiyor musun?',
             yes: 'Talebi gönder',
         },
     },
@@ -153,7 +153,7 @@ export const order: Translated<typeof source> = {
         cancelled:
             'Bu sipariş hazırlanmayacak. Aynı siparişi tek tıkla tekrar verebilirsin.',
         cancelRequested:
-            'Bu sipariş hazırlanmayacak. Para iadeni hallediyoruz. Sorun mu var? Bizi ara: {phone}.',
+            'Bu sipariş hazırlanmayacak. Para iaden için işlem yapıyoruz. Soruların varsa bizi ara: {phone}.',
         confirmedByMail: 'Onayı e-postayla göndereceğiz.',
         confirmedBySms: 'Bu sayfanın bağlantısını SMS ile göndereceğiz.',
         failed: 'Siparişin henüz ödenmedi, bu yüzden hazırlanmıyor.',
@@ -196,8 +196,8 @@ export const order: Translated<typeof source> = {
     titles: {
         cancelled: 'Sipariş iptal edildi',
         cancelling: 'Siparişini iptal ediyoruz',
-        failed: 'Ödeme olmadı',
-        moneyBack: 'Sipariş iade edildi',
+        failed: 'Ödeme tamamlanamadı',
+        moneyBack: 'Sipariş tutarı iade edildi',
         notConfirmed: 'Ödeme onaylanmadı',
         notPaid: 'Ödenmedi',
         notPickedUp: 'Teslim alınmadı',

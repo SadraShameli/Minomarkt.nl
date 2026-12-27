@@ -21,7 +21,7 @@ export const requests: Translated<typeof source> = {
         name: 'Name',
         people: 'Number of people',
         phone: 'Phone',
-        wishes: 'Your wishes',
+        wishes: 'Special requests',
     },
     hints: {
         date: 'dd/mm/yyyy',
@@ -49,6 +49,6 @@ export const requests: Translated<typeof source> = {
             'Almost done! Click the link in the email we’re sending you. Already on the list? Then you won’t get an email and there’s nothing to do.',
         title: 'Thank you!',
         waiting:
-            'We’ve got your sign-up. The email with the link to confirm it comes later. On a busy day that’s tomorrow.',
+            'We’ve received your sign-up request. We’ll email you a confirmation link later. On busy days, it may arrive tomorrow.',
     },
 };

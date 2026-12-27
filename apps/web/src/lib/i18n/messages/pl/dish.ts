@@ -21,7 +21,7 @@ export const dish: Translated<typeof source> = {
         kapsalon:
             '{count, plural, one {{count} kapsalon} few {{count} kapsalony} many {{count} kapsalonów} other {{count} kapsalonu}}',
         nuggets:
-            '{count, plural, =1 {nuggetsy z kurczaka} one {{count} nugget} few {{count} nuggetsy} many {{count} nuggetsów} other {{count} nuggetsa}}',
+            '{count, plural, =1 {nuggetsy z kurczaka} one {{count} nugget z kurczaka} few {{count} nuggetsy z kurczaka} many {{count} nuggetsów z kurczaka} other {{count} nuggetsa z kurczaka}}',
         pizza: '{count, plural, one {{count} pizza} few {{count} pizze} many {{count} pizz} other {{count} pizzy}}',
         platter:
             '{count, plural, one {{count} talerz} few {{count} talerze} many {{count} talerzy} other {{count} talerza}}',
@@ -31,7 +31,7 @@ export const dish: Translated<typeof source> = {
         wings: '{count, plural, one {{count} skrzydełko} few {{count} skrzydełka} many {{count} skrzydełek} other {{count} skrzydełka}}',
         wrap: '{count, plural, one {{count} wrap} few {{count} wrapy} many {{count} wrapów} other {{count} wrapa}}',
         wrapOrBun:
-            '{count, plural, one {{count} wrap lub bułka} few {{count} wrapy lub bułki} many {{count} wrapów lub bułek} other {{count} wrapa lub bułki}}',
+            '{count, plural, one {{count} wrap lub kanapka} few {{count} wrapy lub kanapki} many {{count} wrapów lub kanapek} other {{count} wrapa lub kanapki}}',
     },
     morePackages: 'Więcej zestawów',
     photo: 'Zdjęcie {number}',
@@ -45,7 +45,7 @@ export const dish: Translated<typeof source> = {
             'Wybierz opcje do każdego dania. Potem cały zestaw trafi do koszyka.',
         composeTitle: 'Skomponuj ten zestaw',
         halal: {
-            text: 'Całe nasze mięso jest halal i codziennie świeżo przygotowywane.',
+            text: 'Całe nasze mięso jest halal. Codziennie przygotowujemy je na świeżo.',
             title: '100% halal',
         },
         moment: 'Wybierz godzinę odbioru',
@@ -64,8 +64,8 @@ export const dish: Translated<typeof source> = {
     },
     related: 'Może też Ci posmakuje',
     reviews: {
-        about: 'Każdy może napisać opinię. Czytamy każdą opinię przed publikacją. „Potwierdzony zakup” oznacza, że widzieliśmy w zamówieniu zakup tego dania. Przy innych opiniach tego nie sprawdzaliśmy. Ocena to średnia wszystkich zatwierdzonych opinii z gwiazdkami.',
-        account: 'Przy opinii pojawi się imię z Twojego konta.',
+        about: 'Każdy może napisać opinię. Czytamy każdą opinię przed publikacją. „Potwierdzony zakup” oznacza, że na podstawie zamówienia potwierdziliśmy, że autor opinii kupił to danie. Przy innych opiniach tego nie sprawdzaliśmy. Ocena to średnia wszystkich zatwierdzonych opinii z gwiazdkami.',
+        account: 'Przy opinii pojawi się Twoja nazwa wyświetlana z konta.',
         agree: 'Wysyłając opinię, akceptujesz naszą <link>politykę prywatności</link>.',
         answer: 'Nasza odpowiedź',
         average: 'Średnio {score} na 5 gwiazdek',
@@ -92,5 +92,5 @@ export const dish: Translated<typeof source> = {
         write: 'Napisz opinię',
         yours: 'Twoja ocena',
     },
-    usage: 'Sposób przygotowania',
+    usage: 'Sposób użycia',
 };

@@ -10,11 +10,11 @@ export const payments: Translated<typeof source> = {
     },
     link: {
         changed: 'تغيّر طلبك. ادفع الفرق عبر الرابط أدناه أو عند الاستلام:',
-        text: 'أعددنا لك طلبًا. ادفع عبر الرابط أدناه متى شئت:',
+        text: 'أنشأنا طلبًا لك. ادفع عبر الرابط أدناه عندما تكون مستعدًا: ',
     },
     onHold: 'وصلنا طلبك، وسنبدأ في تحضيره فور تأكيد الدفع.',
     partRefunded: {
-        changed: 'تغيّر طلبك. سنعيد إليك الفرق وقدره {amount}.',
+        changed: 'تغيّر طلبك. سنعيد إليك الفرق وقدره ⁦{amount}⁩.',
         subject: 'أُعيد جزء من مبلغ طلبك {number} من {shop}',
         text: 'أُعيد إليك جزء من مبلغ طلبك. تجد التفاصيل أدناه.',
         title: 'إعادة جزء من المبلغ: الطلب {number}',
@@ -26,8 +26,8 @@ export const payments: Translated<typeof source> = {
         title: 'أُعيد مبلغ الطلب {number}',
     },
     returned: {
-        subject: 'سنعيد إليك {amount}',
-        text: 'وصلتنا منك دفعة زائدة. سنعيد {amount} إلى حسابك.',
+        subject: 'سنعيد إليك ⁦{amount}⁩',
+        text: 'وصلتنا منك دفعة زائدة. سنعيد ⁦{amount}⁩ إلى حسابك.',
         title: 'سنعيد إليك مالك',
     },
     unpaid: {

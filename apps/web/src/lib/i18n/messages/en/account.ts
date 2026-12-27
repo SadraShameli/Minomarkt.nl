@@ -20,7 +20,7 @@ export const account: Translated<typeof source> = {
         },
         labels: {
             address_1: 'Street',
-            address_2: 'Number and addition',
+            address_2: 'House number and suffix',
             address_name: 'Label (e.g. Home, Work)',
             city: 'City',
             company: 'Company',
@@ -50,7 +50,7 @@ export const account: Translated<typeof source> = {
         kept: 'We’ll keep your allergens.',
         no: 'No, delete them',
         question:
-            'You told us earlier that you want to avoid: {names}. We warn you about dishes that contain it. This is health information, so we ask for your consent. You can withdraw it at any time in your preferences.',
+            'You previously told us which allergens you want to avoid: {names}. We warn you about dishes containing any of them. This is health information, so we ask for your consent. You can withdraw it at any time in your preferences.',
         questionTitle: 'May we keep your allergens?',
         removed: 'Your allergens have been deleted. We won’t warn you anymore.',
         save: 'Save allergens',
@@ -199,7 +199,7 @@ export const account: Translated<typeof source> = {
             title: 'How was it?',
         },
         search: 'Search by dish or number',
-        text: 'See your orders and follow their status.',
+        text: 'View your orders and track their status.',
         today: 'Today',
     },
     overview: {
@@ -232,7 +232,7 @@ export const account: Translated<typeof source> = {
             'You’ll get an email with a link. We’ll only delete your account once you click it.',
         erased: 'Your addresses, favourites, allergens and Mino Points will be gone. You can’t undo this.',
         eraseQuestion: 'Delete account?',
-        kept: 'We keep the amounts and dishes of your orders for 7 years for tax purposes, without your name and contact details.',
+        kept: 'We keep a record of the dishes and amounts on each order for 7 years for tax purposes, without your name and contact details.',
         text: 'You can get a copy of your data or have your account deleted. You confirm it with a link in your email.',
         title: 'Your data',
         waitsForOrder:
@@ -268,7 +268,7 @@ export const account: Translated<typeof source> = {
             restored: 'Given back',
             reversed: 'Taken back',
         },
-        negative: 'We’ll settle this with your next points.',
+        negative: 'We’ll adjust your balance the next time you earn points.',
         none: 'You haven’t earned any points yet.',
         noneFound: 'No entries found',
         off: 'You can’t earn Mino Points at the moment.',
@@ -288,9 +288,9 @@ export const account: Translated<typeof source> = {
             },
             redeem: {
                 minimum:
-                    '{count, plural, one {You get a discount from {count} point.} other {You get a discount from {count} points.}}',
+                    '{count, plural, one {You get a discount once you have {count} point.} other {You get a discount once you have {count} points.}}',
                 minimumReward:
-                    '{count, plural, one {You get {reward} off from {count} point.} other {You get {reward} off from {count} points.}}',
+                    '{count, plural, one {You get {reward} off once you have {count} point.} other {You get {reward} off once you have {count} points.}}',
                 text: 'You use them at checkout.',
                 title: 'Use your points',
                 worth: 'Each point is worth {worth}.',

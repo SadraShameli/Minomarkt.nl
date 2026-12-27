@@ -31,7 +31,7 @@ export const payments: Translated<typeof source> = {
     },
     returned: {
         subject: 'Du bekommst {amount} zurück',
-        text: 'Du hast einmal zu viel bezahlt. {amount} gehen zurück auf dein Konto.',
+        text: 'Du hast einmal zu viel bezahlt. Wir erstatten dir {amount} auf dein Konto.',
         title: 'Du bekommst Geld zurück',
     },
     unpaid: {

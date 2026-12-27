@@ -10,8 +10,8 @@ export const requests: Translated<typeof source> = {
     },
     received: {
         closing: 'Sevgiler,',
-        preview: '{shop} için yazdığın mesaja teşekkürler.',
+        preview: '{shop} ekibine yazdığın için teşekkürler.',
         subject: 'Mesajını aldık',
-        text: '{shop} için yazdığın mesaja teşekkürler. Mesajın bize ulaştı, en kısa sürede sana dönüş yapacağız.',
+        text: '{shop} ekibine yazdığın için teşekkürler. Mesajın bize ulaştı, en kısa sürede sana dönüş yapacağız.',
     },
 };

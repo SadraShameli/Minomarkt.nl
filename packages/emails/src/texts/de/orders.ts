@@ -17,7 +17,7 @@ export const orders: Translated<typeof source> = {
         lateText:
             'Deine Zahlung ist da, aber deine Abholzeit war schon vorbei. Ruf uns unter {phone} an, dann finden wir eine neue Zeit.',
         noMoment: 'noch offen',
-        subject: 'Bestellung {number} ist da, Abholung: {moment}',
+        subject: 'Bestellung {number} ist eingegangen, Abholung: {moment}',
         text: 'Danke für deine Bestellung bei {shop}. Sie ist angekommen und wir legen los.',
     },
     details: {
@@ -41,7 +41,7 @@ export const orders: Translated<typeof source> = {
         title: 'Deine Bestellung ist fertig',
     },
     received: {
-        subject: 'Deine Bestellung bei {shop} ist da!',
+        subject: 'Deine Bestellung bei {shop} ist eingegangen!',
         text: 'Deine Bestellung {number} ist angekommen und wir kümmern uns jetzt darum.',
     },
     reminder: {

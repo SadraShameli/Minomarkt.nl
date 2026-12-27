@@ -38,7 +38,7 @@ export const link: Translated<typeof source> = {
         addressUndo: {
             button: 'This wasn’t me',
             text: 'We’ll restore your old email address and sign out all devices. Then you choose a new password.',
-            title: 'Wasn’t this you?',
+            title: 'Was it someone else?',
         },
         claim: {
             button: 'Confirm',
@@ -52,7 +52,7 @@ export const link: Translated<typeof source> = {
         },
         erase: {
             button: 'Delete account',
-            text: 'We’ll delete your account. This can’t be undone. We keep the amounts and dishes of your orders for 7 years for tax purposes, without your name and contact details.',
+            text: 'We’ll delete your account. This can’t be undone. We keep a record of the dishes and amounts on each order for 7 years for tax purposes, without your name and contact details.',
             title: 'Delete account',
         },
         newAccount: {
@@ -67,7 +67,7 @@ export const link: Translated<typeof source> = {
         },
     },
     privacy:
-        'Read in our <link>privacy policy</link> what we do with your data.',
+        'Read our <link>privacy policy</link> to find out how we use your data.',
     signingIn: 'Signing you in',
     signingInAs: 'Signing you in as <strong>{email}</strong>',
     toAccount: 'Go to your account',

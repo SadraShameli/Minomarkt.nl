@@ -12,7 +12,7 @@ export const order: Translated<typeof source> = {
         keepShopping: 'Weiter stöbern',
         myOrders: 'Meine Bestellungen ansehen',
         otherWay: 'Andere Zahlungsart',
-        payAgain: 'Noch mal bezahlen',
+        payAgain: 'Zahlung erneut versuchen',
         payDifference: 'Jetzt bezahlen',
         payOnline: 'Jetzt online bezahlen',
         refresh: 'Seite neu laden',
@@ -22,7 +22,7 @@ export const order: Translated<typeof source> = {
         withdraw: 'Bestellung widerrufen',
     },
     cards: {
-        collector: 'Wer holt ab',
+        collector: 'Wer holt ab?',
         keepLink: 'Speichere deinen Link',
         note: 'Anmerkungen',
         onward: 'Weiter',
@@ -40,7 +40,7 @@ export const order: Translated<typeof source> = {
         onlineOpen:
             'Deine Online-Zahlung läuft noch. Klappt sie nicht, zahlst du bei der Abholung.',
         paidTwice:
-            'Du hast {amount} zu viel bezahlt. Wir haben es dir zurückgeschickt.',
+            'Du hast {amount} zu viel bezahlt. Wir haben dir den Betrag erstattet.',
         paidTwiceStillOwed:
             'Du hast {amount} zu viel bezahlt. Du bekommst es noch von uns zurück.',
         pointsEarned:
@@ -78,7 +78,7 @@ export const order: Translated<typeof source> = {
     },
     pay: {
         button: {
-            cash: 'Zahlungspflichtig bestellen, bei Abholung zahlen',
+            cash: 'Bestellen und bei Abholung zahlen',
             confirm: 'Bestellung bestätigen',
             free: 'Bestellung abschicken',
             now: 'Jetzt bezahlen',
@@ -209,7 +209,7 @@ export const order: Translated<typeof source> = {
         notPickedUp: 'Nicht abgeholt',
         paymentReceived: 'Zahlung erhalten',
         pickedUp: 'Abgeholt',
-        placed: 'Bestellung ist da!',
+        placed: 'Bestellung aufgegeben!',
         ready: 'Abholbereit',
         waiting: 'Wir warten auf deine Zahlung',
     },

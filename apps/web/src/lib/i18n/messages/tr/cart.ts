@@ -47,7 +47,7 @@ export const cart: Translated<typeof source> = {
     overview: {
         checkOut: 'Ödemeye geç',
         firstPickup: 'En erken teslim alma: {day} · {time}',
-        noServiceCosts: 'Gel al siparişte servis ücreti yok',
+        noServiceCosts: 'Gel al siparişlerinde servis ücreti yok',
         noTimes: 'Uygun saat yok. <link>Bize ulaş.</link>',
         title: 'Özet',
     },
@@ -62,11 +62,11 @@ export const cart: Translated<typeof source> = {
         needed: '<sum>{amount}</sum> indirime <points>{needed}</points> {needed, plural, one {puan} other {puan}} kaldı',
         progress: 'Mino Puan indirimine ne kadar kaldığı',
         progressValue:
-            '{goal} {goal, plural, one {puan} other {puan}} içinden {balance}',
+            '{balance} / {goal} {goal, plural, one {puan} other {puan}}',
         signIn: 'Giriş yap veya hesap aç',
         spend: 'Puanları kullan',
         spendable:
-            '{balance} {balance, plural, one {Mino Puan} other {Mino Puan}} sahibisin. <sum>{amount}</sum> indirim için kullan.',
+            '{balance} {balance, plural, one {Mino Puanın} other {Mino Puanın}} var. <sum>{amount}</sum> indirim için {balance, plural, one {puanını} other {puanlarını}} kullan.',
     },
     retry: 'Tekrar dene',
     updated:
@@ -77,7 +77,7 @@ export const cart: Translated<typeof source> = {
         conditions: {
             first: 'Mino’daki ilk online siparişin için geçerli.',
             last: 'Sadece online sipariş ve gel al için; başka indirim kodlarıyla birlikte kullanılamaz.',
-            minimum: '{amount} ve üzeri siparişlerde.',
+            minimum: 'Ürün toplamı {amount} ve üzeriyse geçerli.',
             until: 'Son gün: {date}.',
         },
         copied: 'Kopyalandı',

@@ -10,7 +10,7 @@ export const consent: Translated<typeof source> = {
     chosenTitle: 'اختيارك',
     close: 'إغلاق',
     explanation:
-        'يعمل Google Analytics ومعرفة مصدر الطلبات إلى أن ترفض. أما بقية الإحصاءات والتسويق فلا تبدأ إلا بعد موافقتك. يمكنك التغيير في أي وقت.',
+        'نستخدم Google Analytics ونتتبّع مصدر الطلبات إلى أن ترفض ذلك. أما بقية الإحصاءات والتسويق فلا تبدأ إلا بعد موافقتك. يمكنك التغيير في أي وقت.',
     kinds: {
         functional: {
             text: 'ضرورية لعمل الموقع، مثل سلة طلباتك.',
@@ -21,7 +21,7 @@ export const consent: Translated<typeof source> = {
             title: 'التسويق',
         },
         statistics: {
-            text: 'يعمل Google Analytics ومعرفة مصدر الطلبات إلى أن ترفض. أما Clarity وقياسات Algolia وتسجيلات Sentry فلا تبدأ إلا بعد موافقتك.',
+            text: 'نستخدم Google Analytics ونتتبّع مصدر الطلبات إلى أن ترفض ذلك. أما Clarity وقياسات Algolia وتسجيلات Sentry فلا تبدأ إلا بعد موافقتك.',
             title: 'الإحصاءات',
         },
     },
@@ -29,13 +29,13 @@ export const consent: Translated<typeof source> = {
     off: 'إيقاف',
     on: 'تفعيل',
     open: 'إدارة الموافقة',
-    policy: 'سياسة الكوكيز',
+    policy: 'سياسة ملفات الارتباط',
     previous: 'السابق',
     progress: '{card} من {cards}',
     refuse: 'رفض',
     save: 'حفظ الاختيار',
-    saved: 'تم حفظ اختيارك. الإحصاءات {statistics, select, true {مفعّلة} other {متوقفة}}، والتسويق {marketing, select, true {مفعّل} other {متوقف}}. يمكنك التغيير في أي وقت من صفحة سياسة الكوكيز.',
+    saved: 'تم حفظ اختيارك. الإحصاءات {statistics, select, true {مفعّلة} other {متوقفة}}، والتسويق {marketing, select, true {مفعّل} other {متوقف}}. يمكنك التغيير في أي وقت من صفحة سياسة ملفات الارتباط.',
     switchSaved: 'تم الحفظ',
-    title: 'نستخدم الكوكيز',
+    title: 'نستخدم ملفات الارتباط',
     withoutScripts: 'لا يمكنك الاختيار هنا دون JavaScript.',
 };

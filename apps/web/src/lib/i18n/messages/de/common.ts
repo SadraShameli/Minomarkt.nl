@@ -32,9 +32,9 @@ export const common: Translated<typeof source> = {
     cart: {
         added: '{name} liegt im Warenkorb',
         addedPieces: '{pieces}× {name} im Warenkorb',
-        couponAdded: 'Der Rabattcode „{code}“ ist eingelöst.',
+        couponAdded: 'Der Rabattcode „{code}“ wurde angewendet.',
         couponRemoved: 'Der Rabattcode „{code}“ wurde entfernt.',
-        pointsAdded: 'Dein Rabatt mit Mino Punkten ist eingelöst.',
+        pointsAdded: 'Dein Rabatt mit Mino Punkten wurde angewendet.',
         pointsRemoved: 'Dein Rabatt mit Mino Punkten wurde entfernt.',
         removed: '{name} aus dem Warenkorb entfernt',
         unpaid: {
@@ -45,9 +45,9 @@ export const common: Translated<typeof source> = {
             title: 'Du hast eine Bestellung, die noch nicht bezahlt ist.',
         },
         view: 'Warenkorb ansehen',
-        welcomeAdded: 'Dein Willkommensrabatt ist eingelöst.',
+        welcomeAdded: 'Dein Willkommensrabatt wurde angewendet.',
         welcomeAddedAmount:
-            'Dein Willkommensrabatt von {amount} ist eingelöst.',
+            'Dein Willkommensrabatt von {amount} wurde angewendet.',
     },
     clearFilters: 'Filter löschen',
     clearSearch: 'Suche löschen',
@@ -123,7 +123,7 @@ export const common: Translated<typeof source> = {
     package: {
         add: 'In den Warenkorb',
         addWhole: 'Ganzes Paket in den Warenkorb',
-        compose: 'Auswählen',
+        compose: 'Zusammenstellen',
         contents: 'In diesem Paket',
         next: 'Nächste Pakete',
         previous: 'Vorherige Pakete',
@@ -161,7 +161,7 @@ export const common: Translated<typeof source> = {
         was: 'Ursprünglicher Preis:',
     },
     stockAlert: {
-        asked: 'Schau in deine E-Mails. Falls du diese Benachrichtigung noch nicht hattest, findest du dort einen Link zum Bestätigen.',
+        asked: 'Schau in deine E-Mails. Falls du diese Benachrichtigung noch nicht eingerichtet hast, findest du dort einen Link zum Bestätigen.',
         gone: 'Dieses Gericht ist wieder da oder steht nicht mehr auf der Seite. Lade die Seite neu.',
         off: 'Du kannst dich gerade nicht benachrichtigen lassen.',
         placeholder: 'Deine E-Mail-Adresse',

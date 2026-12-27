@@ -22,18 +22,18 @@ export const orders: Translated<typeof source> = {
     },
     details: {
         subject: 'Szczegóły zamówienia {number} w {shop}',
-        text: 'Oto szczegóły Twojego zamówienia, data: {date}.',
+        text: 'Oto szczegóły Twojego zamówienia z dnia {date}:',
         title: 'Szczegóły zamówienia {number}',
     },
     finished: {
         subject: 'Twoje zamówienie {number} jest zakończone',
-        text: 'Z Twoim zamówieniem wszystko już załatwione.',
+        text: 'Zrealizowaliśmy Twoje zamówienie.',
         title: 'Zamówienie zakończone',
     },
     note: {
-        subject: 'Wiadomość o Twoim zamówieniu w {shop}',
-        text: 'Mamy wiadomość do Twojego zamówienia:',
-        title: 'Wiadomość o Twoim zamówieniu',
+        subject: 'Dodano uwagę do Twojego zamówienia w {shop}',
+        text: 'Do Twojego zamówienia dodano uwagę:',
+        title: 'Dodano uwagę do Twojego zamówienia',
     },
     ready: {
         subject: 'Zamówienie {number} gotowe do odbioru',

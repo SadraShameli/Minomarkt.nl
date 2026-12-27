@@ -23,7 +23,7 @@ export const signIn: Translated<typeof source> = {
         google: 'Google ile devam et',
         next: 'Devam et',
         nextText:
-            'Giriş yapman ya da hesap oluşturman için sana bir bağlantı göndeririz.',
+            'Giriş yapman ya da hesap oluşturman için sana e-postayla bir bağlantı göndereceğiz.',
         orByEmail: 'ya da e-posta adresinle',
         password: 'Şifre',
         signIn: 'Giriş yap',
@@ -68,7 +68,7 @@ export const signIn: Translated<typeof source> = {
             confirmed:
                 'E-posta adresin onaylandı. Eski şifren artık çalışmıyor. Yeni bir şifre seç.',
             putBack:
-                'Eski e-posta adresin hesabına geri döndü ve tüm cihazlardan çıkış yapıldı. Şimdi yeni bir şifre seç.',
+                'Hesabında eski e-posta adresin yeniden geçerli oldu ve tüm cihazlardan çıkış yapıldı. Şimdi yeni bir şifre seç.',
         },
     },
     sent: {

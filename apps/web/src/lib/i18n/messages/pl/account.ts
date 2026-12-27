@@ -20,7 +20,7 @@ export const account: Translated<typeof source> = {
         },
         labels: {
             address_1: 'Ulica',
-            address_2: 'Numer i dodatek',
+            address_2: 'Numer domu z rozszerzeniem',
             address_name: 'Nazwa (np. Dom, Praca)',
             city: 'Miejscowość',
             company: 'Firma',
@@ -44,20 +44,20 @@ export const account: Translated<typeof source> = {
     },
     allergens: {
         consent:
-            'Tak, zapiszcie moje alergeny. To dane o zdrowiu. Używamy ich tylko po to, aby ostrzegać Cię przy daniach i zamówieniach.',
+            'Tak, zapiszcie moje alergeny. To dane o zdrowiu. Używamy ich wyłącznie do ostrzegania Cię o alergenach w daniach i zamówieniach.',
         consentMissing:
             'Najpierw wyraź zgodę, inaczej nie możemy zapisać Twoich alergenów.',
         kept: 'Twoje alergeny pozostają zapisane.',
         no: 'Nie, usuńcie je',
         question:
-            'Wcześniej zapisaliśmy, że chcesz unikać: {names}. Ostrzegamy Cię przy daniach, które to zawierają. To dane o zdrowiu, dlatego prosimy o Twoją zgodę. Możesz ją wycofać w każdej chwili w swoich preferencjach.',
+            'Na Twojej liście alergenów są już: {names}. Ostrzegamy Cię, gdy danie zawiera któryś z nich. To dane o zdrowiu, dlatego prosimy o Twoją zgodę. Możesz ją w każdej chwili wycofać w preferencjach.',
         questionTitle: 'Czy możemy zapisać Twoje alergeny?',
         removed:
             'Twoje alergeny zostały usunięte. Nie będziemy Cię już ostrzegać.',
         save: 'Zapisz alergeny',
         saved: 'Twoje alergeny zostały zapisane.',
         signedOut: 'Sesja wygasła. Zaloguj się ponownie i spróbuj jeszcze raz.',
-        text: 'Zaznacz alergeny, których mamy unikać w poleceniach i zamówieniach dla Ciebie.',
+        text: 'Zaznacz alergeny, których mamy unikać, gdy polecamy Ci dania i realizujemy Twoje zamówienia.',
         title: 'Alergie',
         withdraw: 'Wycofaj zgodę',
         yes: 'Tak, zapiszcie',
@@ -76,14 +76,14 @@ export const account: Translated<typeof source> = {
         pending:
             '{count, plural, one {Po odbiorze dopiszemy {count} punkt Mino.} few {Po odbiorze dopiszemy {count} punkty Mino.} many {Po odbiorze dopiszemy {count} punktów Mino.} other {Po odbiorze dopiszemy {count} punktu Mino.}}',
         received:
-            '{count, plural, one {Masz nowe punkty Mino: {count}.} few {Masz nowe punkty Mino: {count}.} many {Masz nowe punkty Mino: {count}.} other {Masz nowe punkty Mino: {count}.}}',
+            '{count, plural, one {Dopisaliśmy Ci {count} punkt Mino.} few {Dopisaliśmy Ci {count} punkty Mino.} many {Dopisaliśmy Ci {count} punktów Mino.} other {Dopisaliśmy Ci {count} punktu Mino.}}',
         sendLink: 'Wyślij link',
     },
     details: {
         currentPassword: 'Obecne hasło',
         currentPasswordHint: 'Potrzebne tylko przy zmianie adresu e-mail.',
         defaultAddress: {
-            text: 'Wypełnimy go za Ciebie przy zamówieniu. Możesz też zostawić puste.',
+            text: 'Przy składaniu zamówienia ten adres pojawi się automatycznie. Możesz też zostawić to pole puste.',
             title: 'Adres domyślny',
         },
         google: {
@@ -229,7 +229,7 @@ export const account: Translated<typeof source> = {
             'Dostaniesz e-mail z linkiem. Kliknij go, aby poprosić o kopię.',
         erase: 'Usuń konto',
         eraseAsked:
-            'Dostaniesz e-mail z linkiem. Usuniemy konto dopiero, gdy go klikniesz.',
+            'Dostaniesz e-mail z linkiem. Usuniemy konto, dopiero gdy go klikniesz.',
         erased: 'Znikną Twoje adresy, ulubione dania, alergeny i punkty Mino. Tego nie można cofnąć.',
         eraseQuestion: 'Usunąć konto?',
         kept: 'Kwoty i dania z zamówień przechowujemy przez 7 lat do celów podatkowych, bez imienia, nazwiska i danych kontaktowych.',
@@ -310,7 +310,7 @@ export const account: Translated<typeof source> = {
         toGoReward:
             '{count, plural, one {Jeszcze {count} punkt do {reward} rabatu.} few {Jeszcze {count} punkty do {reward} rabatu.} many {Jeszcze {count} punktów do {reward} rabatu.} other {Jeszcze {count} punktu do {reward} rabatu.}}',
         toGoWaiting:
-            'Jeszcze <points></points> punktów do <reward></reward> rabatu.',
+            'Brakujące punkty do rabatu <reward></reward>: <points></points>.',
         unit: '{count, plural, one {punkt} few {punkty} many {punktów} other {punktu}}',
         worth: 'Wartość {worth}',
     },

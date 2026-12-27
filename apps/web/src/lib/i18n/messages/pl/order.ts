@@ -38,7 +38,7 @@ export const order: Translated<typeof source> = {
         onlineOpen:
             'Płatność online jeszcze trwa. Jeśli się nie uda, zapłacisz przy odbiorze.',
         paidTwice: 'Nadpłata wyniosła {amount}. Już ją odesłaliśmy.',
-        paidTwiceStillOwed: 'Nadpłata wyniosła {amount}. Wkrótce ją zwrócimy.',
+        paidTwiceStillOwed: 'Nadpłata wyniosła {amount}. Zwrócimy Ci tę kwotę.',
         pointsEarned:
             'Za to zamówienie masz {count, plural, one {{count} punkt Mino} few {{count} punkty Mino} many {{count} punktów Mino} other {{count} punktu Mino}}.',
         pointsExpected:
@@ -62,7 +62,7 @@ export const order: Translated<typeof source> = {
         noAccess:
             'Użyj linku z potwierdzenia zamówienia. Nie masz go? Skontaktuj się z nami i przygotuj numer zamówienia.',
         outOfReach:
-            'Nie możemy teraz pokazać Twojego zamówienia. Spróbuj ponownie za kilka minut. Zamówienie jest bezpieczne.',
+            'Nie możemy teraz pokazać Twojego zamówienia. Spróbuj ponownie za kilka minut. Zamówienie pozostaje ważne.',
         title: 'Nie widać zamówienia',
     },
     keep: {
@@ -177,9 +177,9 @@ export const order: Translated<typeof source> = {
         openByMail:
             'Gdy tylko dotrze płatność, wyślemy potwierdzenie e-mailem. Zwykle trwa to niecałą minutę.',
         paidAfterTime:
-            'Płatność dotarła, ale termin odbioru już minął. Zadzwoń, ustalimy nowy: {phone}.',
+            'Płatność dotarła, ale termin odbioru już minął. Zadzwoń pod numer {phone}, a ustalimy nowy termin.',
         paidWhenFull:
-            'Płatność dotarła, ale Twój termin odbioru w międzyczasie się zapełnił. Zadzwonimy, żeby ustalić inny. Wolisz zwrot pieniędzy? Zadzwoń: {phone}.',
+            'Płatność dotarła, ale w międzyczasie zabrakło miejsc na wybraną godzinę odbioru. Zadzwonimy, żeby ustalić inny. Wolisz zwrot pieniędzy? Zadzwoń: {phone}.',
         payAtPickup: 'Zapłacisz {amount} przy odbiorze zamówienia.',
         pickedUp: 'Smacznego!',
         preparing: 'Przygotowujemy Twoje zamówienie.',
@@ -198,7 +198,7 @@ export const order: Translated<typeof source> = {
         cancelled: 'Zamówienie anulowane',
         cancelling: 'Anulujemy zamówienie',
         failed: 'Płatność się nie udała',
-        moneyBack: 'Zamówienie zwrócone',
+        moneyBack: 'Pieniądze za zamówienie zwrócone',
         notConfirmed: 'Płatność niepotwierdzona',
         notPaid: 'Niezapłacone',
         notPickedUp: 'Nieodebrane',

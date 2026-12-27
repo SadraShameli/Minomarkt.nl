@@ -7,7 +7,7 @@ export const problems: Translated<typeof source> = {
         addressInUse:
             'Diese E-Mail-Adresse gehört schon zu einem anderen Konto. Deine E-Mail-Adresse wurde nicht geändert.',
         addressInUseGoogle:
-            'Es gibt schon ein Konto mit dieser E-Mail-Adresse. Melde dich mit einem Link per E-Mail an und verbinde Google danach bei deinen Daten.',
+            'Es gibt schon ein Konto mit dieser E-Mail-Adresse. Melde dich mit einem Link per E-Mail an und verknüpfe anschließend unter „Meine Daten“ dein Google-Konto.',
         askLater: 'Zu viele Anfragen. Versuch es später noch einmal.',
         deadLink:
             'Dieser Link ist ungültig oder wurde schon benutzt. Fordere einen neuen an.',
@@ -56,10 +56,11 @@ export const problems: Translated<typeof source> = {
         confirmPickup:
             'Bestätige bitte noch, dass du diese Bestellung selbst abholst.',
         coupon: {
-            alreadyAdded: 'Der Rabattcode „{code}“ ist schon eingelöst.',
+            alreadyAdded: 'Der Rabattcode „{code}“ wurde bereits angewendet.',
             email: 'Gib an der Kasse eine gültige E-Mail-Adresse ein, um den Rabattcode „{code}“ zu nutzen.',
             expired: 'Der Rabattcode „{code}“ ist abgelaufen.',
-            maximum: 'Der Rabattcode „{code}“ gilt bis {amount}.',
+            maximum:
+                'Der Rabattcode „{code}“ gilt bis einschließlich {amount}.',
             minimum: 'Der Rabattcode „{code}“ gilt ab {amount}.',
             notForAll:
                 'Der Rabattcode „{code}“ gilt nicht für alles in deinem Warenkorb.',
@@ -68,8 +69,8 @@ export const problems: Translated<typeof source> = {
             notOnOffer: 'Der Rabattcode „{code}“ gilt nicht für Angebote.',
             notYet: 'Der Rabattcode „{code}“ ist nicht gültig.',
             standsAlone:
-                'Der Rabattcode „{code}“ ist schon eingelöst und lässt sich nicht mit einem anderen Code kombinieren.',
-            unknown: 'Der Rabattcode „{code}“ gibt es nicht.',
+                'Der Rabattcode „{code}“ wurde bereits angewendet und lässt sich nicht mit einem anderen Code kombinieren.',
+            unknown: 'Den Rabattcode „{code}“ gibt es nicht.',
             used: 'Der Rabattcode „{code}“ wurde schon so oft genutzt wie möglich.',
         },
         couponGone: {
@@ -100,7 +101,7 @@ export const problems: Translated<typeof source> = {
             'Wir bereiten deine Zahlung vor. Das dauert ein paar Sekunden.',
         points: 'Deine Mino Punkte lassen sich gerade nicht einlösen.',
         pointsGone:
-            'Dein Stand an Mino Punkten hat sich gerade geändert und reicht für diesen Rabatt nicht aus. Wir haben den Rabatt entfernt. Prüf die Summe und bestell noch einmal.',
+            'Dein Punktestand hat sich gerade geändert. Du hast jetzt zu wenige Mino Punkte für diesen Rabatt. Wir haben den Rabatt entfernt. Prüf den Gesamtbetrag und schließ deine Bestellung erneut ab.',
         preorderClosed: '{name} kann nicht mehr vorbestellt werden.',
         preorderDays:
             'In deinem Warenkorb sind Vorbestellungen für verschiedene Abholtage. Bestell für jeden Tag einzeln.',
@@ -114,7 +115,7 @@ export const problems: Translated<typeof source> = {
         stockGone: '{name} ist nicht vorrätig.',
         stockLow: 'Es gibt nur noch {left}× {name}.',
         timeFull:
-            'Diese Abholzeit ist leider gerade voll geworden. Wähl eine andere.',
+            'Diese Abholzeit ist leider gerade ausgebucht. Wähl eine andere.',
         timeMissing: 'Wähl noch eine Abholzeit aus.',
         timeOff: 'Diese Abholzeit ist nicht verfügbar. Wähl eine andere.',
         tooLong:

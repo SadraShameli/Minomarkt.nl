@@ -56,12 +56,12 @@ export const link: Translated<typeof source> = {
         },
         newAccount: {
             button: 'ساختن حساب',
-            text: 'شما یک حساب می‌سازید برای',
+            text: 'برای این ایمیل حساب می‌سازید:',
             title: 'ساختن حساب',
         },
         signIn: {
             button: 'ورود',
-            text: 'شما وارد می‌شوید با',
+            text: 'با این ایمیل وارد می‌شوید:',
             title: 'ورود',
         },
     },

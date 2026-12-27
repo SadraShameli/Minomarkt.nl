@@ -11,7 +11,7 @@ export const requests: Translated<typeof source> = {
     received: {
         closing: 'Pozdrawiamy,',
         preview: 'Dziękujemy za wiadomość do {shop}.',
-        subject: 'Mamy twoją wiadomość',
+        subject: 'Mamy Twoją wiadomość',
         text: 'Dziękujemy za wiadomość do {shop}. Dotarła do nas i odezwiemy się najszybciej, jak się da.',
     },
 };

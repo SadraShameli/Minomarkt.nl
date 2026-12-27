@@ -4,7 +4,7 @@ import type { Translated } from '@minomarkt/shared/translated';
 export const orders: Translated<typeof source> = {
     cancelled: {
         subject: 'Order {number} cancelled',
-        text: 'Your order {number} has been cancelled. Any questions? Get in touch, we’re happy to help.',
+        text: 'Your order {number} has been cancelled. Any questions? Get in touch. We’re happy to help.',
         title: 'Your order has been cancelled',
     },
     cancelledShort: {
@@ -22,7 +22,7 @@ export const orders: Translated<typeof source> = {
     },
     details: {
         subject: 'Details of order {number} at {shop}',
-        text: 'Here are the details of your order of {date}:',
+        text: 'Here are the details of the order you placed on {date}:',
         title: 'Details of order {number}',
     },
     finished: {

@@ -8,7 +8,7 @@ export const signIn: Translated<typeof source> = {
     newSmallPrint:
         '{expiry} Zakładając konto, akceptujesz naszą <link>politykę prywatności</link>. {notAsked}',
     newText:
-        'Witaj! Kliknij przycisk poniżej, aby założyć konto. Od razu będziesz po zalogowaniu.',
+        'Witaj! Kliknij przycisk poniżej, aby założyć konto. Od razu zalogujemy Cię na konto.',
     newTitle: 'Załóż konto',
     text: 'Kliknij przycisk poniżej, aby zalogować się na swoje konto w {shop}.',
     textAfterOrder:

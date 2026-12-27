@@ -26,7 +26,7 @@ export const frame: Translated<typeof source> = {
     },
     menu: 'منو',
     navigation: 'منوی اصلی',
-    search: 'جستجو',
+    search: 'جست‌وجو',
     seeAll: 'مشاهده همه',
     signIn: 'ورود',
     skip: 'رفتن به محتوا',

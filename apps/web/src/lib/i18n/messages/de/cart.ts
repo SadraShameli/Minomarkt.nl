@@ -43,7 +43,7 @@ export const cart: Translated<typeof source> = {
         saving: 'Du sparst <sum>{amount}</sum>',
     },
     notices: {
-        points: 'Dein Stand an Mino Punkten hat sich geändert. Prüf deinen Rabatt.',
+        points: 'Dein Mino-Punktestand hat sich geändert. Prüf deinen Rabatt.',
         unpaid: 'Diese Bestellung ist noch nicht bezahlt.',
     },
     overview: {
@@ -79,7 +79,7 @@ export const cart: Translated<typeof source> = {
         conditions: {
             first: 'Gilt für deine erste Online-Bestellung bei Mino.',
             last: 'Nur bei Online-Bestellung mit Abholung, nicht mit anderen Rabattcodes kombinierbar.',
-            minimum: 'Ab einem Bestellwert von {amount}.',
+            minimum: 'Ab einem Warenwert von {amount}.',
             until: 'Gültig bis einschließlich {date}.',
         },
         copied: 'Kopiert',

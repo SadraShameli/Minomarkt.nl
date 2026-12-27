@@ -24,7 +24,7 @@ export const common: Translated<typeof source> = {
         vatInside: '{percent} VAT included',
     },
     back: 'Back',
-    busy: 'Busy',
+    busy: 'Please wait',
     carousel: {
         label: 'carousel',
         slide: 'slide',
@@ -142,7 +142,7 @@ export const common: Translated<typeof source> = {
         same: '{days, plural, one {{days} day} other {{days} days}}',
     },
     pickupWindow:
-        'At checkout you pick a pickup time in slots of {slot, plural, one {{slot} minute} other {{slot} minutes}}, at least {lead, plural, one {{lead} minute} other {{lead} minutes}} after your order and up to {days, plural, one {{days} day} other {{days} days}} ahead.',
+        'At checkout you choose a pickup time in slots of {slot, plural, one {{slot} minute} other {{slot} minutes}}, at least {lead, plural, one {{lead} minute} other {{lead} minutes}} after your order and up to {days, plural, one {{days} day} other {{days} days}} ahead.',
     preorder: {
         closed: 'Pre-orders are closed',
         full: 'Fully booked for {day}',
@@ -160,7 +160,7 @@ export const common: Translated<typeof source> = {
         was: 'Original price:',
     },
     stockAlert: {
-        asked: 'Check your email. If you didn’t have this alert yet, you’ll find a link there to confirm it.',
+        asked: 'Check your email. If you haven’t already set up this alert, you’ll find a link to confirm it.',
         gone: 'This dish is back in stock or no longer on our site. Please refresh the page.',
         off: 'You can’t ask for an alert right now.',
         placeholder: 'Your email address',

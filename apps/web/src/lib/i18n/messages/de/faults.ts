@@ -13,6 +13,6 @@ export const faults: Translated<typeof source> = {
     retry: 'Noch einmal versuchen',
     title: 'Etwas ist schiefgelaufen',
     tooSlow:
-        'Das dauert zu lange. Prüf dein Internet und versuch es noch einmal.',
+        'Das dauert zu lange. Prüf deine Internetverbindung und versuch es noch einmal.',
     undo: 'Rückgängig',
 };

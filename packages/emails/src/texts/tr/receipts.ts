@@ -6,8 +6,8 @@ export const receipts: Translated<typeof source> = {
     number: 'Fiş numarası',
     open: 'Fişi gör',
     partRefunded: {
-        subject: '{shop} siparişinin bir kısmı iade edildi, no. {number}',
-        text: '{shop} siparişinin bir kısmı iade edildi.',
+        subject: '{shop} sipariş tutarının bir kısmı iade edildi, no. {number}',
+        text: '{shop} sipariş tutarının bir kısmı iade edildi.',
     },
     receipt: {
         subject: 'Sipariş {number} için fişin',
