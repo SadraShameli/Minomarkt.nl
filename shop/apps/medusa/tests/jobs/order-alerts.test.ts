@@ -138,7 +138,7 @@ beforeEach(() => {
     calls.collect.mockReturnValue(0);
     calls.readLeftOpen.mockResolvedValue([]);
     calls.repair.mockResolvedValue({
-        result: { chats: [], left: {}, orders: 0 },
+        result: { chats: [], left: {}, orders: 0, sms: false },
     });
     keys = [];
     moves = [];

@@ -76,9 +76,8 @@ async function invite(
     scope: MedusaContainer,
     email: string,
 ): Promise<OwnerLink> {
-    const [known] = await scope
-        .resolve(Modules.USER)
-        .listInvites({ accepted: false, email }, { take: 1 });
+    const invites = await scope.resolve(Modules.USER).listInvites({ email });
+    const known = invites.find(({ accepted }) => !accepted);
     const { result } = known
         ? await refreshInviteTokensWorkflow(scope).run({
               input: { invite_ids: [known.id] },

@@ -97,7 +97,7 @@ Lines and packages, each with its place in the cart (`position`, a number to com
 
 ### `OrderView`
 
-Number, state, pay state, lines, amounts, VAT per rate; pickup day and time; contact details; name and phone of another collector, only on old orders; last payment attempt with method and state; `hold until`; late (`over` or `full`) for a payment that came after its time; open difference; refunds with their state; chargeback; points; receipts that exist; the cooling-off period; what is possible now (pay, other way, change the order, cancel, order again, withdraw), each with the reason when it is not. It holds no internal note, no staff member and no key.
+Number, state, pay state, lines, amounts, VAT per rate; pickup day and time; contact details; name and phone of another collector, only on old orders; last payment attempt with method and state; `hold until`; late (`over` or `full`) for a payment that came after its time; open difference; refunds with their state; what was paid too much and went back (`returnedCents`), and what still has to go back (`returningCents`); chargeback; points; receipts that exist; the cooling-off period; what is possible now (pay, other way, change the order, cancel, order again, withdraw), each with the reason when it is not. It holds no internal note, no staff member and no key.
 
 ## `ShopProblem`
 

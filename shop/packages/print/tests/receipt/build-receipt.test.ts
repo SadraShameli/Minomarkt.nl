@@ -1,6 +1,5 @@
 import { Receipt } from '@minomarkt/shared/shapes/receipt';
 import {
-    AmountPart,
     DocumentKind,
     PayState,
     WayToPay,

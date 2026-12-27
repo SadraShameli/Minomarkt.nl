@@ -136,7 +136,7 @@ async function requireDishes(
 
 const ensurePackageType = createStep(
     'ensure-package-type',
-    async (_input: object, { container }) => {
+    async (_input: undefined, { container }) => {
         const products = container.resolve(Modules.PRODUCT);
         const [known] = await products.listProductTypes(
             { value: PACKAGE_TYPE },
@@ -193,7 +193,7 @@ export const savePackage = createWorkflow(
                 { input },
                 (data) => data.input.productId === null,
             ).then(() => {
-                const typeId = ensurePackageType({});
+                const typeId = ensurePackageType();
                 return makeProduct(
                     transform({ input, typeId }, (data) => ({
                         handle: data.input.change.handle,
