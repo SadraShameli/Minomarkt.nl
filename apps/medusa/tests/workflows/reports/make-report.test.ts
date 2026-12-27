@@ -9,9 +9,8 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readProblem } from '~/lib/problem';
-import { AskedReport } from '~/workflows/reports/asked-report';
+import { AskedReport, readCheckedTax } from '~/workflows/reports/asked-report';
 import { makeReport } from '~/workflows/reports/make-report';
-import { readCheckedTax } from '~/workflows/reports/make-tax-report';
 import { count, tableBlock } from '~/workflows/reports/read/view';
 
 const known = vi.hoisted(() => ({

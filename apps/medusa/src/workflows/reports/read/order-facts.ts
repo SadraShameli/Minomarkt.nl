@@ -25,7 +25,7 @@ import { bookingOfNow } from '~/workflows/staff-orders/read/order-facts';
 import type { MoneyToCount } from '~/workflows/staff-orders/read/order-money';
 
 import { isIn, momentsOf, monthsOf, type Period } from './period.ts';
-import { ReportDate } from './report-date.ts';
+import { ReportDate } from './standard/choices.ts';
 
 const ORDERS_AT_ONCE = 500;
 const OLDEST_FIRST = { placed_at: 'ASC', id: 'ASC' } as const;
@@ -37,7 +37,7 @@ const MAYBE_NEVER_RECEIVED: ReadonlySet<OrderState> = new Set([
     OrderState.Cancelled,
 ]);
 
-export { ReportDate } from './report-date.ts';
+export { ReportDate } from './standard/choices.ts';
 
 export const OtherWay = {
     Cash: WayToPay.Cash,

@@ -1,11 +1,18 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    createWorkflow,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { sumOf } from '@minomarkt/money';
 import { dayOf } from '@minomarkt/shared/dates';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readCheckedTax } from './make-tax-report.ts';
+import { type AlertInput, raiseAlert } from '../messages/raise-alert.ts';
 import { readDeposits } from './read/deposits.ts';
 import { readEveningReport } from './read/evening.ts';
 import { readMorningReport } from './read/morning.ts';
@@ -33,6 +40,7 @@ import {
 } from './read/standard/question.ts';
 import { readStandardReport } from './read/standard/read.ts';
 import { readTaxLinesReport } from './read/tax-lines.ts';
+import { readTax, type TaxReport } from './read/tax.ts';
 
 const REVIEW_DAYS = 30;
 
@@ -234,6 +242,45 @@ async function readView(
             return readTaxLinesReport(scope, asked.question.period, now);
         }
     }
+}
+
+type FiguresDiffer = Pick<AlertInput, 'subject' | 'values'>;
+
+const raiseFiguresDiffer = createWorkflow(
+    'make-tax-report',
+    ({ subject, values }: WorkflowData<FiguresDiffer>) =>
+        new WorkflowResponse(
+            raiseAlert(AlertKind.FiguresDiffer, subject, values),
+        ),
+);
+
+export async function readCheckedTax(
+    scope: MedusaContainer,
+    period: Period,
+    now: Date = new Date(),
+): Promise<TaxReport> {
+    const tax = await readTax(scope, period, now);
+    const differenceCents = sumOf(
+        tax.differences,
+        ({ expectedCents, foundCents }) => Math.abs(foundCents - expectedCents),
+    );
+    if (differenceCents > 0) {
+        await raiseFiguresDiffer(scope).run({
+            input: {
+                subject: {
+                    event: String(differenceCents),
+                    id: `${period.from}:${period.to}`,
+                    type: 'tax',
+                },
+                values: {
+                    differenceCents,
+                    from: period.from,
+                    until: period.to,
+                },
+            },
+        });
+    }
+    return tax;
 }
 
 export async function readAskedReport(

@@ -51,11 +51,11 @@ import {
     RefundAnswer as SentAnswer,
     sendRefund,
 } from '@minomarkt/medusa/src/workflows/refunds/send-refund';
-import { ReportDate } from '@minomarkt/medusa/src/workflows/reports/read/report-date';
+import { ReportDate } from '@minomarkt/medusa/src/workflows/reports/read/standard/choices';
 import {
     addUpFigures,
+    readCountedOrders,
     readFigures,
-    readOrdersWithMoney,
 } from '@minomarkt/medusa/src/workflows/reports/read/staff-figures';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { addMinutes, dayOf } from '@minomarkt/shared/dates';
@@ -1082,7 +1082,7 @@ describe('the figures of all these orders', () => {
         );
         const now = new Date();
         const inOneTime = addUpFigures(
-            await readOrdersWithMoney(shop.scope, {
+            await readCountedOrders(shop.scope, {
                 date: ReportDate.OrderDay,
                 period: { from: '2020-01-01', to: dayOf(now) },
                 placedBefore: null,
