@@ -154,10 +154,10 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
             showFault(answer);
         } else if (isProblem(answer)) {
             follow(answer);
-        } else if (answer.emailProblem !== null) {
-            showEmailProblem(answer.emailProblem);
-        } else {
+        } else if (answer.emailProblem === null) {
             confirm(answer.newEmail);
+        } else {
+            showEmailProblem(answer.emailProblem);
         }
     }
 
@@ -206,10 +206,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                                 </Field>
                             );
                         })}
-                        <Field
-                            invalid={emailError !== undefined}
-                            width="wide"
-                        >
+                        <Field invalid={emailError !== undefined} width="wide">
                             <FieldLabel>
                                 {wholeEmailWord('E-mailadres')}
                                 <span aria-hidden> *</span>

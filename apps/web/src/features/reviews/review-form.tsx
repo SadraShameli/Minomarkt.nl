@@ -128,10 +128,7 @@ function TextField({ error, label, ...input }: TextFieldProps) {
             <FieldLabel>
                 {label} <span aria-hidden>*</span>
             </FieldLabel>
-            <Input
-                {...input}
-                aria-required
-            />
+            <Input {...input} aria-required />
             <FieldError>{error}</FieldError>
         </Field>
     );

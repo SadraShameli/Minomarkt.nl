@@ -12,9 +12,7 @@ import {
     type KnownCustomer,
     SignedIn,
 } from '~/features/account/frame/signed-in';
-import {
-    PreferencesPage,
-} from '~/features/account/preferences/preferences-page';
+import { PreferencesPage } from '~/features/account/preferences/preferences-page';
 import { readAllergensOnce } from '~/features/account/server/own';
 import { readMenu } from '~/server/shop';
 

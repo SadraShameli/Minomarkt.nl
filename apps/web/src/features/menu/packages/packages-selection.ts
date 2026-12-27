@@ -15,10 +15,7 @@ import {
 
 import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import type { ListChoices } from '~/components/page/list-bar';
-import {
-    cleanWord,
-    severalValues,
-} from '~/features/menu/catalogue/selection';
+import { cleanWord, severalValues } from '~/features/menu/catalogue/selection';
 import { plainText, plainWords } from '~/lib/plain-words';
 
 export const PackagesParameter = {
@@ -78,9 +75,7 @@ function matching(
     const words = plainWords(word);
     const hasAll = (text: string): boolean => {
         const plain = plainText(text);
-        return (
-            words.length > 0 && words.every((one) => plain.includes(one))
-        );
+        return words.length > 0 && words.every((one) => plain.includes(one));
     };
     const byName = packages.filter(({ description, name, subtitle }) =>
         hasAll(`${name} ${subtitle} ${description}`),

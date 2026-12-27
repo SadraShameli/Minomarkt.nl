@@ -1,6 +1,6 @@
 import { RevealMovement } from '~/components/motion/details';
 import { Photo } from '~/components/photo/photo';
-import type { PhotoView } from '~/content/photo-from-media';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import { type Fact, Facts } from '~/views/parts/facts';

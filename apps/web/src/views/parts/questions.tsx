@@ -11,7 +11,7 @@ import { ArrowLink } from '~/components/page/arrow-link';
 import type { PageAction } from '~/components/page/page-actions';
 import { Panel, type PanelTone } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
-import type { PhotoView } from '~/content/photo-from-media';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { cn } from '~/lib/utils';
 import type { ContentValues } from '~/server/content';
 

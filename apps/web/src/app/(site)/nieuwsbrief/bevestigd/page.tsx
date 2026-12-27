@@ -10,7 +10,6 @@ import {
 } from '~/features/requests/newsletter-result';
 import { confirmNewsletter } from '~/server/shop';
 
-
 const confirm = cache(async (code: string): Promise<ResultKind> =>
     resultOf(await confirmNewsletter({ code })),
 );

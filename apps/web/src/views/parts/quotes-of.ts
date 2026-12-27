@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import type { PhotoView } from '~/content/photo-from-media';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 import {
     type ContentValues,
     type QuoteView,

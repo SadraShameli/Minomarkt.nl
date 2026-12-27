@@ -17,8 +17,8 @@ import {
     useOrderActions,
 } from '~/features/menu/order-actions';
 
-import { sampleLine, samplePackage } from './sample-cart';
 import { EXAMPLE_CART } from '../checkout/example-cart';
+import { sampleLine, samplePackage } from './sample-cart';
 
 const { actions, address, openPrivatePage } = vi.hoisted(() => ({
     actions: {

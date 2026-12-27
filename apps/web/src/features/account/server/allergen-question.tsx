@@ -3,9 +3,7 @@ import 'server-only';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { AllergenConsent } from '@minomarkt/shared/shapes/own-dishes';
 
-import {
-    AllergenConsentCard,
-} from '~/features/account/preferences/allergen-consent';
+import { AllergenConsentCard } from '~/features/account/preferences/allergen-consent';
 import { readSession } from '~/server/session';
 
 import { readAllergensOnce } from './own';

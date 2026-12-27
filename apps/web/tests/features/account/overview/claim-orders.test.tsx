@@ -72,9 +72,7 @@ describe('adding earlier orders', () => {
         });
         showClaim(true);
         fireEvent.click(screen.getByRole('button'));
-        await waitFor(() =>
-            expect(reload).toHaveBeenCalledOnce(),
-        );
+        await waitFor(() => expect(reload).toHaveBeenCalledOnce());
         expect(showMessage).not.toHaveBeenCalled();
     });
 

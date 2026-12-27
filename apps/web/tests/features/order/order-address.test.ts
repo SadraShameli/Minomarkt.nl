@@ -9,10 +9,7 @@ import {
 
 const KEY = 'invented-key-1';
 
-function ask(
-    number: string,
-    words: SearchParams = {},
-) {
+function ask(number: string, words: SearchParams = {}) {
     return readAskedOrder({
         params: Promise.resolve({ number }),
         searchParams: Promise.resolve(words),

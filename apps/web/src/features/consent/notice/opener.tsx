@@ -26,7 +26,7 @@ export function ConsentOpener() {
         <Button
             aria-haspopup="dialog"
             className={cn(
-                'mt-5.75 transition-[background-color,opacity,visibility] duration-250 desktop:fixed desktop:right-6 desktop:bottom-6 desktop:max-2xl:with-bar:bottom-above-bar desktop:z-54 desktop:mt-0 desktop:bg-white desktop:shadow-float desktop:hover:bg-primary-200 print:hidden noscript:hidden [:root:has([data-consent-notice])_&]:hidden',
+                'mt-5.75 transition-[background-color,opacity,visibility] duration-250 desktop:fixed desktop:right-6 desktop:bottom-6 desktop:z-54 desktop:mt-0 desktop:bg-white desktop:shadow-float desktop:hover:bg-primary-200 print:hidden noscript:hidden desktop:max-2xl:with-bar:bottom-above-bar [:root:has([data-consent-notice])_&]:hidden',
                 isAside && 'desktop:invisible desktop:opacity-0',
             )}
             ref={button}

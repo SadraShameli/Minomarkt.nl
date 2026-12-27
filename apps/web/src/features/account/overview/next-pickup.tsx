@@ -47,11 +47,7 @@ const PHOTO =
 const BIG_SIZES = '(max-width: 50em) 120px, 320px';
 const SMALL_SIZES = '(max-width: 50em) 120px, 160px';
 
-function OrderPhotos({
-    photos,
-}: {
-    readonly photos: readonly DishPhoto[];
-}) {
+function OrderPhotos({ photos }: { readonly photos: readonly DishPhoto[] }) {
     const isTrio = photos.length === 3;
 
     return (

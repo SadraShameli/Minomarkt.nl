@@ -7,7 +7,7 @@ import {
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { GeoCoordinates, ImageObject, PostalAddress } from 'schema-dts';
 
-import type { PhotoView } from '~/content/photo-from-media';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 
 import { withoutEmpty } from './without-empty';
 

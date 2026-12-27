@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { photoFromMedia } from '~/content/photo-from-media';
+import { photoFromMedia } from '~/content/utilities/photo-from-media';
 
 const RECORD = {
     alternativeText: 'Pizza met champignons',

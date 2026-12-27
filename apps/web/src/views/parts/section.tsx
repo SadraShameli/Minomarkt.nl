@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { type PageAction, PageActions } from '~/components/page/page-actions';
 import { Photo } from '~/components/photo/photo';
-import type { PhotoView } from '~/content/photo-from-media';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { unbroken } from '~/lib/unbroken';
 import type { TextView } from '~/server/content';
 

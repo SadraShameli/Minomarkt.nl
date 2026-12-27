@@ -1,6 +1,6 @@
 import type { AboutPageLeaf, ContactPageLeaf } from 'schema-dts';
 
-import type { PhotoView } from '~/content/photo-from-media';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 
 import { nodeId, NodeName, referTo } from './ids';
 import { fullAddress, pictureNode, type ShopFacts } from './shop-facts';

@@ -1,5 +1,5 @@
 import { Photo } from '~/components/photo/photo';
-import type { PhotoView } from '~/content/photo-from-media';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 
 const SIZES = '(max-width: 50em) calc(100vw - 40px), min(47vw, 640px)';
 

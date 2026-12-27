@@ -227,7 +227,7 @@ const CUSTOMERS_WITH_POINTS = `
     having sum("points") > 0
     order by "customer_id"`;
 
-const Rows = z.object({
+const CustomerRows = z.object({
     rows: z.array(z.object({ customer_id: z.string() })),
 });
 
@@ -237,5 +237,5 @@ export async function readCustomersWithPoints(
     const found: unknown = await scope
         .resolve(ContainerRegistrationKeys.PG_CONNECTION)
         .raw(CUSTOMERS_WITH_POINTS, [PointsState.Final]);
-    return Rows.parse(found).rows.map((row) => row.customer_id);
+    return CustomerRows.parse(found).rows.map((row) => row.customer_id);
 }

@@ -1,6 +1,6 @@
 import type { GroceryStoreLeaf } from 'schema-dts';
 
-import type { PhotoView } from '~/content/photo-from-media';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 
 import { nodeId, NodeName } from './ids';
 import { localBusiness } from './local-business';

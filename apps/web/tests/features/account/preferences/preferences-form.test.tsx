@@ -94,7 +94,7 @@ describe('PreferencesForm', () => {
     it('sends only what changed and shows what was saved', async () => {
         mocks.submitPreferences.mockResolvedValue({
             newsletterChange: null,
-                saved: { ...SAVED, pickupTime: '18:00', reminder: false },
+            saved: { ...SAVED, pickupTime: '18:00', reminder: false },
         });
         show();
         press('Afhaalherinnering');
@@ -122,7 +122,7 @@ describe('PreferencesForm', () => {
         const newsletter = newsletterChange === NewsletterChange.On;
         mocks.submitPreferences.mockResolvedValue({
             newsletterChange,
-                saved: { ...SAVED, newsletter },
+            saved: { ...SAVED, newsletter },
         });
         show();
         press('Nieuwsbrief');

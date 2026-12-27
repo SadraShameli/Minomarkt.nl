@@ -8,7 +8,7 @@ import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { Metadata } from 'next';
 
-import type { PhotoView } from '~/content/photo-from-media';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { isPrivateAddress } from '~/features/measuring';
 import type {
     ArticleView,

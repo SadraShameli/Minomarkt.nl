@@ -2,7 +2,6 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import * as z from 'zod';
 
 import { readPrivacyUrl } from '~/blocks/form/form';
-import { readPortions } from '~/blocks/form/portions';
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { TurningDrawing } from '~/components/drawings/turning-drawing';

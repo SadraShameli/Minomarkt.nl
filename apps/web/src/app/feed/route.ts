@@ -1,7 +1,7 @@
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { Feed, type Item } from 'feed';
 
-import type { PhotoView } from '~/content/photo-from-media';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { environment } from '~/environment';
 import { isPrivateAddress } from '~/features/measuring';
 import { type ArticleSummary, readArticles, readSite } from '~/server/content';

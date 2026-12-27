@@ -5,7 +5,7 @@ import { Enter } from '~/components/motion/enter';
 import { ActionButton } from '~/components/page/page-actions';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
-import type { PhotoView } from '~/content/photo-from-media';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { cn } from '~/lib/utils';
 import type { ContentBlock } from '~/server/content';
 import { actionOf } from '~/views/parts/actions';

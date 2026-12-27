@@ -19,7 +19,7 @@ function faultsOf(changes: Partial<AddressEntry>) {
     const checked = CheckedAddress.safeParse({ ...ENTRY, ...changes });
     return Object.fromEntries(
         (checked.error?.issues ?? []).map(({ message, path }) => [
-            path.join(),
+            path.join(','),
             message,
         ]),
     );

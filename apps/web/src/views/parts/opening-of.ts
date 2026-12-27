@@ -1,7 +1,7 @@
 import * as z from 'zod';
 
 import type { PageAction } from '~/components/page/page-actions';
-import type { PhotoView } from '~/content/photo-from-media';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 import type { ContentBlock } from '~/server/content';
 import type { PageContent } from '~/views/types';
 

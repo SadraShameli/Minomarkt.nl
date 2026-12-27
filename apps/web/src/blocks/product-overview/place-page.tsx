@@ -176,7 +176,7 @@ export function placeRoute(kind: PlaceKind) {
         describe: async (props: PlaceRouteProps) =>
             describePlace(await propsOf(props)),
         Page: async (props: PlaceRouteProps) => (
-            <PlacePage {...(await propsOf(props))} />
+            <PlacePage {...await propsOf(props)} />
         ),
     };
 }

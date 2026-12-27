@@ -1,7 +1,5 @@
 import type { CartPackage, CartView } from '@minomarkt/shared/shapes/cart';
-import {
-    EXAMPLE_CART,
-} from '@minomarkt/web/tests/features/checkout/example-cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CartAnswer } from '~/features/cart/cart-answer';

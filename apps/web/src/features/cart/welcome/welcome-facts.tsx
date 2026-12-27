@@ -9,7 +9,7 @@ import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
-import type { PhotoView } from '~/content/photo-from-media';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { DELIVERY_PLACE_MARK } from '~/features/measuring';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';

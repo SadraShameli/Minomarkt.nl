@@ -2,7 +2,7 @@ import { TermKind } from '@minomarkt/shared/values/catalogue';
 import type { Metadata } from 'next';
 import { describe, expect, it } from 'vitest';
 
-import type { PhotoView } from '~/content/photo-from-media';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 import {
     articleMetadata,
     categoryMetadata,
