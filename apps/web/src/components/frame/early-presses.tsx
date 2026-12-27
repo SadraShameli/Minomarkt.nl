@@ -8,12 +8,14 @@ import {
     MISSING_PART_ID,
     PRESSES_READY,
     type PressSettings,
+    TYPED_FIELD,
 } from './keep-presses';
 import { PressesReady } from './presses-ready';
 
 const SETTINGS: PressSettings = {
     missingPartId: MISSING_PART_ID,
     readyEvent: PRESSES_READY,
+    typedField: TYPED_FIELD,
 };
 
 export function EarlyPresses({ nonce }: { nonce?: string }) {
@@ -43,6 +45,9 @@ export function EarlyPressesAnswer() {
                 </span>
                 <div className="min-w-0 flex-1">
                     <p>{t('faults.missingPart')}</p>
+                    <p data-lost="" hidden>
+                        {t('faults.typedIsLost')}
+                    </p>
                     <Button
                         className="-mt-1 -mb-space-9-10 text-[15px] desktop:text-[17px]"
                         data-reload=""

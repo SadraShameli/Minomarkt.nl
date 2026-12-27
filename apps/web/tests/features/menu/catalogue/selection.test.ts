@@ -165,16 +165,14 @@ it('reads back every address it writes', () => {
 });
 
 describe('the address in another language', () => {
-    it.each(['/categorie/napoje/', '/categorie/drinken/'])(
-        'is one place at %s, with its own word outside',
-        (path) => {
-            const selection = selectionAt(path, IN_POLISH);
-            expect(selection.categories).toEqual(['drinken']);
-            expect(addressOfSelection(selection, IN_POLISH)).toBe(
-                '/categorie/napoje/',
-            );
-        },
-    );
+    it('is one place, with its own word outside', () => {
+        const selection = selectionAt('/categorie/napoje/', IN_POLISH);
+        expect(selection.categories).toEqual(['drinken']);
+        expect(addressOfSelection(selection, IN_POLISH)).toBe(
+            '/categorie/napoje/',
+        );
+        expect(placeOfPath('/categorie/drinken/', IN_POLISH)).toBeNull();
+    });
 
     it('keeps the filter that every language knows', () => {
         const both = inCategories(EVERYTHING, ['drinken', 'nagerechten']);

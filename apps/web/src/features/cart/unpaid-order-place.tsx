@@ -1,9 +1,7 @@
 'use client';
 
-import { useEffect, useEffectEvent } from 'react';
-
 import { showMissingPart } from '~/components/messages';
-import { onDemand, usePart } from '~/lib/on-demand';
+import { onDemand, useLatePart } from '~/lib/on-demand';
 
 import { type AskedOrder, OrderChoice } from './cart-store';
 
@@ -16,22 +14,10 @@ export function UnpaidOrderPlace({
 }: {
     readonly asked: AskedOrder | null;
 }) {
-    const UnpaidOrderQuestion = usePart(question);
-    const isAsked = asked !== null;
-
-    const leaveAsItIs = useEffectEvent((error: unknown): void => {
-        reportError(error);
+    const UnpaidOrderQuestion = useLatePart(question, asked !== null, () => {
         showMissingPart();
         asked?.choose(OrderChoice.Stay);
     });
-
-    useEffect(() => {
-        if (isAsked) {
-            question.load().catch((error: unknown) => {
-                leaveAsItIs(error);
-            });
-        }
-    }, [isAsked]);
 
     return UnpaidOrderQuestion && <UnpaidOrderQuestion asked={asked} />;
 }

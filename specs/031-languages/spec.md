@@ -56,10 +56,10 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 ### Addresses
 
 - Dutch addresses have Dutch words and no prefix (C86). Every other language has its code and its own words: `/pl/kategoria/dania/`, `/en/cookie-policy/`, `/de/kontakt/` (C84). The home page is `/en`, without a slash. How that works: [The words in an address](#the-words-in-an-address).
-- `/nl/...` goes to the address without `/nl` (307) and remembers Dutch. It is the link of the language menu.
+- `/nl/...` goes to the address without `/nl` (307) and remembers Dutch.
 - The codes of all languages are taken: no page of Payload gets one as its first part.
 - Without a prefix, and never in a language (`hasLanguage` in `packages/shared/src/locale-path.ts`, so `localizedPath` and `Link` leave them alone): `/api`, `/internal`, `/admin`, `/staff`, `/mail`, `/voorbeeld`, `/menu-scherm`, `/menu-bestanden`, `/feed`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/monitoring`. With a prefix they do not exist, and below them opens only what has a route: `[locale]` would take `/staff/cart/` for a page in the language "staff".
-- `proxy.ts` takes the prefix off first and makes the fixed words Dutch. All its rules look at that address, and every redirect gets the prefix and the words back.
+- `proxy.ts` takes the prefix off first and makes the fixed words Dutch. All its rules look at that address, and an address with another slash or capitals gets the prefix and the words back.
 - Every page names its own address as canonical, all languages with `hreflang`, and Dutch as `x-default`. A page of Payload, an article, a topic, a dish, a package, a category or a tag without a translated name is not offered to Google in that language: its canonical is the Dutch address, that language is not among its `hreflang`, and it is not in the sitemap for that language. Translated means that the name is saved in that language, also when it is the same word, as with Kapsalon: `titleLanguages` of Medusa, `server/content/title-languages.ts` for Payload. The page with all packages has every language as long as it shows the standard title.
 - The name, address and `@id` of the shop, the restaurant and the site are the same in the structured data of every language, because they are one shop. Its pages have the address of the language.
 - A town in a sentence is a text of its own (`findability.town`), because Ukrainian, Turkish, Arabic and Persian change or write it: в Алкмарі, Alkmaar’da, في ألكمار. Another town is shown as it is written in the settings.
@@ -76,19 +76,18 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 
 - **The code speaks Dutch addresses.** `address` of a dish, category or term is the Dutch word and stays the identity: in the filters, the cart, saved dishes, measuring, Algolia and Google Merchant. `localAddress` beside it is the word in the language that was asked, and only `routes.dish(dish)` and the others like it use it. They take the item, not a text, so the type check finds a link without its word.
 - **The Dutch word is also the word inside** (C86): the values in `routes.ts` and the folders below `app/[locale]/` are Dutch, such as `gerecht`, `categorie` and `winkelmandje`. Names of functions and types stay English. `TermKind` keeps `allergen` and `diet`, because they are stored; `TERM_FOLDERS` of Medusa and `routes` of the site give them their folder.
-- **Inside the site** the fixed words are the Dutch ones and the word of a dish is that of the language: `/pl/danie/frytki/` is `/pl/gerecht/frytki/`. A browser knows only the fixed table, so `usePathname` gives the same on both sides. A page finds its dish by either word.
-- **A wrong word is one redirect** (308), made in the proxy by the address book it has in memory: behind a prefix a Dutch word or the word of another language, and everywhere the former address of something that staff renamed. No page does it, and it costs no call per visit.
+- **Inside the site** the fixed words are the Dutch ones and the word of a dish is that of the language: `/pl/danie/frytki/` is `/pl/gerecht/frytki/`. A browser knows only the fixed table, so `usePathname` gives the same on both sides. A page finds its dish only by the word of its language.
+- **A wrong word is no address** (C87): behind a prefix a Dutch word or the word of another language gives the normal 404 page in the language of the prefix, for reading and for sending. `/pl/cart/`, `/de/dish/x/` and `/fa/producten/` do not exist. The proxy knows it for the fixed words from the table (`isInOneLanguage`), and for a dish, category or page from the address book it has in memory. Only the spelling of a right address is put right in one step: the slash at the end and capitals.
 - **One word belongs to one thing per folder, over all languages together.** "Salata" is a salad in Turkish and lettuce in Polish: with one each, the language menu would open the wrong page. Saving a word of another is refused, in Medusa and in Payload, and Dutch addresses count too. Not checked: the Dutch address of a category and the name of a tag, which staff change on Medusa's own screens; there the Dutch one wins.
 - **A word is saved, never made from the name**, so correcting a name changes no address. An old word stays in `local_address` (`is_current` is false) and keeps working; a page of Payload gets a redirect, as in Dutch.
 - The pages with a fixed place (home, cart, account, checkout, the list of articles) can have no word of their own in Payload.
 - Filters behind the question mark stay Dutch, also `_kb_category`: they are values, and they survive a change of language.
-- The language menu links with the words that are there; the proxy makes the last step to the word of the dish. `hreflang`, the sitemap and all other links are right at once.
-- A link with a word of another language keeps its number, key and everything else in that one redirect. Only reading is redirected: a POST is answered at once, so nothing that was sent is lost.
+- The language menu cannot know the word of a dish in seven other languages, also not without scripts. So its link says that it is a choice: `/de/gericht/frytki/?taal=1`. The proxy takes that mark off and goes once (307) to the page with its own word: `/de/gericht/pommes/`. Filters and the key of an order go along. `hreflang`, the sitemap and all other links are right at once.
 - Google Analytics gets the Dutch name of a dish and a package in every language (`googleName`), so one dish is one line in the reports, also beside `purchase`, which the server sends with the Dutch name.
 - The code knows no address of the shop before this one (C86). What Google knows of it is data in Payload's list of redirects.
 - Google sends people back to `/account/google/` without a prefix, the address that is known there. Mollie gets the address in the language of the order.
 - A link in the text of a category is a Dutch address in every language; `readMenu` gives it the word of the language.
-- An address that staff type by hand in Payload or at a dish gets the word of a dish or category by itself. One of a page that is not in the table takes one redirect; choose the page itself to avoid that. The same goes for a dish that "order again" could not add.
+- An address that staff type by hand in Payload gets the word of the page, article, dish or category by itself, and so does the link to a dish that "order again" could not add. A page typed by hand in Medusa (the button of a dish, the text of a category) gets only the words of the table: type there the address of a dish or category, or of a page of the table.
 
 ### Which language a visitor gets
 
@@ -270,9 +269,9 @@ The dashboard, Telegram, `menu-designs` and `components/ui` have no texts for cu
 - A cookie with an unknown language: as if there is none.
 - Two tabs in two languages: each tab keeps its own; the order gets the language of the tab that ordered.
 - An old redirect opened with a prefix: one step, with the prefix and the words of the language.
-- `/pl/cart/`, `/pl/warenkorb/`: one step to `/pl/koszyk/`. `/nl/koszyk/`: one step to `/winkelmandje/`. `/cart/` without a prefix does not exist.
+- `/pl/cart/`, `/pl/warenkorb/`, `/nl/koszyk/`: they do not exist. `/cart/` without a prefix does not exist either.
 - `/koszyk/` without a prefix: it does not exist, because without a prefix an address is Dutch.
-- The address book is not there yet: the page opens at the word that was asked when it is Dutch or of that language.
+- The address book is not there yet: the fixed words are checked all the same, and a dish opens only at its word in that language.
 - A language is ever removed: its code stays readable in stored orders and counts as Dutch in new mails.
 
 ## Own code, and why

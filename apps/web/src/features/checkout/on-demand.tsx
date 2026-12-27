@@ -2,6 +2,8 @@
 
 import dynamic from 'next/dynamic';
 
+import { askedAgain } from '~/components/late-part';
+
 export const CheckoutForm = dynamic(
-    async () => (await import('./checkout-form')).CheckoutForm,
+    askedAgain(async () => (await import('./checkout-form')).CheckoutForm),
 );

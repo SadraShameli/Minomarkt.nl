@@ -15,14 +15,14 @@ describe('the key of an order', () => {
         takeKeyOutOfAddress('invented');
         expect(window.location.search).toBe('');
         expect(languageSwitchUrl(addressWithKey(), 'ar')).toBe(
-            `/ar${ORDER}?key=invented`,
+            '/ar/checkout/order-received/1042/?key=invented&taal=1',
         );
     });
 
     it('is added to no other page', () => {
         window.history.replaceState(null, '', '/pakketten/?a=1');
         expect(languageSwitchUrl(addressWithKey(), 'ar')).toBe(
-            '/ar/deals/?a=1',
+            '/ar/deals/?a=1&taal=1',
         );
     });
 });

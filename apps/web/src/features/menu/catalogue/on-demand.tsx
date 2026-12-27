@@ -2,18 +2,22 @@
 
 import dynamic from 'next/dynamic';
 
+import { askedAgain } from '~/components/late-part';
+
 export const CatalogueBar = dynamic(
-    async () => (await import('./browser-parts')).CatalogueBar,
+    askedAgain(async () => (await import('./browser-parts')).CatalogueBar),
 );
 
 export const CatalogueList = dynamic(
-    async () => (await import('./browser-parts')).CatalogueList,
+    askedAgain(async () => (await import('./browser-parts')).CatalogueList),
 );
 
 export const CatalogueWishProvider = dynamic(
-    async () => (await import('./browser-parts')).CatalogueWishProvider,
+    askedAgain(
+        async () => (await import('./browser-parts')).CatalogueWishProvider,
+    ),
 );
 
 export const CategoryList = dynamic(
-    async () => (await import('./browser-parts')).CategoryList,
+    askedAgain(async () => (await import('./browser-parts')).CategoryList),
 );

@@ -1,3 +1,4 @@
+import { explicitLocalePath } from '@minomarkt/shared/locale-path';
 import {
     LANGUAGES,
     type Locale,
@@ -36,7 +37,7 @@ describe('the languages in the menu', () => {
         render(withMessages('nl', <LanguagePicker />));
         for (const locale of LOCALES) {
             expect(linkTo(locale).getAttribute('href')).toBe(
-                `/${locale}/pakketten/`,
+                `${explicitLocalePath('/pakketten/', locale)}?taal=1`,
             );
             expect(linkTo(locale).getAttribute('lang')).toBe(locale);
         }

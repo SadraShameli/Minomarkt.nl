@@ -168,16 +168,30 @@ describe('the word of a dish in a language', () => {
         [Locale.English, '/gerecht/test-pizza/'],
         [Locale.German, '/gerecht/pizza-test/'],
         [Locale.Dutch, '/gerecht/pizza-test/'],
-    ])('is the page itself in %s, and all others go there', (locale, own) => {
+    ])('is the only page of the dish in %s', (locale, own) => {
         for (const asked of [
             '/gerecht/pizza-probna/',
             '/gerecht/pizza-test/',
             '/gerecht/test-pizza/',
         ]) {
             expect(resolveIn(`${asked}?a=1`, book, locale)).toEqual(
-                asked === own ? page : moved(`${own}?a=1`),
+                asked === own ? page : gone,
             );
         }
+    });
+
+    it('is written in one way', () => {
+        expect(
+            resolveIn('/Gerecht/Pizza-Probna', book, Locale.Polish),
+        ).toEqual(moved('/gerecht/pizza-probna/'));
+    });
+
+    it('may be a fixed word that the owner typed as well', () => {
+        const typed = {
+            ...book,
+            local: new Map([['/contact/', { pl: '/kontakt/' }]]),
+        };
+        expect(resolveIn('/contact/', typed, Locale.Polish)).toEqual(page);
     });
 
     it('is right at once after an old redirect', () => {

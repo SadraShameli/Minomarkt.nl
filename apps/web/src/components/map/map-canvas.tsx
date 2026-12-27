@@ -1,7 +1,6 @@
 'use client';
 
 import { useInView } from 'motion/react';
-import dynamic from 'next/dynamic';
 import {
     useCallback,
     useEffect,
@@ -12,25 +11,15 @@ import {
 
 import { showMissingPart } from '~/components/messages';
 import { allowMap, isMapAllowed, useConsent } from '~/features/consent';
+import { onDemand, useLatePart } from '~/lib/on-demand';
 
 import { MapWaiting } from './map-waiting';
-import type { Coordinates, StartedMapProps } from './started-map';
+import type { Coordinates } from './started-map';
 
 const NEAR = '600px 0px';
 
-function MapNotLoaded({ onFail }: StartedMapProps) {
-    useEffect(() => onFail(), [onFail]);
-
-    return null;
-}
-
-const StartedMap = dynamic<StartedMapProps>(
-    () =>
-        import('./started-map').then(
-            (loaded) => loaded.StartedMap,
-            () => MapNotLoaded,
-        ),
-    { ssr: false },
+const startedMap = onDemand(
+    async () => (await import('./started-map')).StartedMap,
 );
 
 export type MapCanvasProps = {
@@ -79,6 +68,7 @@ export function MapCanvas({
     const canShow = apiKey !== '' && coordinates !== null;
     const isDue = isNear && (hasScrolled || !waitsForScroll);
     const isStarted = canShow && isAllowed && !hasFailed && (isAsked || isDue);
+    const StartedMap = useLatePart(startedMap, isStarted, fail);
 
     useEffect(() => {
         if (hasFailed && isAsked) {
@@ -112,7 +102,7 @@ export function MapCanvas({
                     }}
                 />
             )}
-            {isStarted && (
+            {isStarted && StartedMap && (
                 <StartedMap
                     apiKey={apiKey}
                     center={coordinates}

@@ -15,7 +15,7 @@ const FINE_POINTER = '(hover: hover) and (pointer: fine)';
 
 export type Coordinates = { readonly lat: number; readonly lng: number };
 
-export type StartedMapProps = {
+type StartedMapProps = {
     readonly apiKey: string;
     readonly center: Coordinates;
     readonly name: string;

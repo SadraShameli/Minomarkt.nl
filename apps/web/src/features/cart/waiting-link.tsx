@@ -7,6 +7,7 @@ import { type ComponentProps, useEffect, useEffectEvent, useRef } from 'react';
 import { MessageSource, MessageType, showMessage } from '~/components/messages';
 import { WaitingLimit } from '~/components/page/waiting';
 import { Link, useRouter } from '~/lib/i18n/navigation';
+import { useMove } from '~/lib/moving';
 import { holdPress } from '~/lib/press-guard';
 import { routes } from '~/lib/routes';
 
@@ -66,6 +67,7 @@ async function settle(store: CartStore, opensOrder: boolean) {
 
 export function useWaitingLinks(store: CartStore): void {
     const t = useTranslations('faults');
+    const move = useMove();
     const router = useRouter();
     const isFollowing = useRef(false);
 
@@ -86,7 +88,7 @@ export function useWaitingLinks(store: CartStore): void {
             release();
             const isEmpty = store.read().count === 0;
             if (mayLeave && !(pathname === routes.checkout.index && isEmpty)) {
-                router.push(`${pathname}${search}${hash}`);
+                move(() => router.push(`${pathname}${search}${hash}`));
             }
         },
     );

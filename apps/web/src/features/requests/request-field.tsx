@@ -7,6 +7,7 @@ import dynamic from 'next/dynamic';
 import { type RefCallback, Suspense } from 'react';
 
 import { FormField } from '~/components/form-fields';
+import { askedAgain } from '~/components/late-part';
 import { Input } from '~/components/ui/input';
 import { Textarea } from '~/components/ui/textarea';
 import type { Translator } from '~/lib/i18n/translator';
@@ -14,7 +15,9 @@ import { cn } from '~/lib/utils';
 
 import type { FieldName } from './texts';
 
-const DateField = dynamic(async () => (await import('./date-field')).DateField);
+const DateField = dynamic(
+    askedAgain(async () => (await import('./date-field')).DateField),
+);
 
 const LONGEST_LINE = 200;
 

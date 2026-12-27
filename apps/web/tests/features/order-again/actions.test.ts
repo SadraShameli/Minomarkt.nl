@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
     passMessages: vi.fn(),
     orderAgain: vi.fn(),
     readCartOfVisitor: vi.fn(),
+    readMenu: vi.fn(),
     set: vi.fn(),
 }));
 
@@ -48,6 +49,7 @@ interface Change {
 
 beforeEach(() => {
     vi.resetAllMocks();
+    mocks.readMenu.mockResolvedValue({ code: ProblemCode.Busy, values: {} });
     mocks.changeCart.mockImplementation(async ({ send }: Change) => {
         const answer = await send('cart_old');
         return { kept: undefined, problem: 'code' in answer ? answer : null };
