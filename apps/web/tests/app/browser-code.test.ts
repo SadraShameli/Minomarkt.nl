@@ -32,6 +32,14 @@ const SHOWN_AT_ONCE = [
 
 const PAGE_OF_PAYLOAD = '[locale]/(site)/[...path]';
 
+const PAGES_WITHOUT_A_FORM = [
+    '[locale]/(site)',
+    PAGE_OF_PAYLOAD,
+    '[locale]/(site)/categorie/[...category]',
+    '[locale]/(site)/gerecht/[dish]',
+    '[locale]/(site)/kennisbank/[article]',
+];
+
 const OF_SOME_DESIGNS = [
     'components/page/moving-row.tsx',
     'features/cart/page/cart-screen.tsx',
@@ -84,6 +92,20 @@ describe('the code that a page loads at once', () => {
             { withLate: false },
         );
         expect(packages.get('zod')).toBeUndefined();
+    });
+
+    it.each(PAGES_WITHOUT_A_FORM)('waits with the forms on %s', (name) => {
+        const page = pages.find((one) => one.name === name);
+        const { files, packages } = browserCode(
+            browserStarts(page?.starts ?? []),
+            { withLate: false },
+        );
+        expect(files.size).toBeGreaterThan(1);
+        expect(
+            [...packages.keys()].filter((address) =>
+                /^(?:@hookform\/|react-hook-form$)/.test(address),
+            ),
+        ).toEqual([]);
     });
 
     it('has no large part of one design on a page of Payload', () => {
