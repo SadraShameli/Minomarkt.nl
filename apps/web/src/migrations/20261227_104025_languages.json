@@ -238,6 +238,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -361,6 +367,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "pages_blocks_accordion_button_button_file_idx": {
+          "name": "pages_blocks_accordion_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -383,6 +404,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_accordion_button_file_id_media_id_fk": {
+          "name": "pages_blocks_accordion_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_accordion",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -1191,6 +1225,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -1265,6 +1305,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "pages_blocks_catering_occasions_parts_button_button_file_idx": {
+          "name": "pages_blocks_catering_occasions_parts_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -1300,6 +1355,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_catering_occasions_parts_button_file_i_6e02ae7d_fk": {
+          "name": "pages_blocks_catering_occasions_parts_button_file_i_6e02ae7d_fk",
+          "tableFrom": "pages_blocks_catering_occasions_parts",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -1828,6 +1896,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -1926,6 +2000,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "questions_button_file_id": {
+          "name": "questions_button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "questions_button_url": {
           "name": "questions_button_url",
           "type": "varchar",
@@ -1994,6 +2074,12 @@
         "reviews_button_package": {
           "name": "reviews_button_package",
           "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reviews_button_file_id": {
+          "name": "reviews_button_file_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -2093,6 +2179,21 @@
           "method": "btree",
           "with": {}
         },
+        "pages_blocks_catering_button_button_file_idx": {
+          "name": "pages_blocks_catering_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "pages_blocks_catering_amounts_amounts_article_idx": {
           "name": "pages_blocks_catering_amounts_amounts_article_idx",
           "columns": [
@@ -2153,6 +2254,21 @@
           "method": "btree",
           "with": {}
         },
+        "pages_blocks_catering_questions_button_questions_butto_2_idx": {
+          "name": "pages_blocks_catering_questions_button_questions_butto_2_idx",
+          "columns": [
+            {
+              "expression": "questions_button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "pages_blocks_catering_reviews_button_reviews_button_page_idx": {
           "name": "pages_blocks_catering_reviews_button_reviews_button_page_idx",
           "columns": [
@@ -2173,6 +2289,21 @@
           "columns": [
             {
               "expression": "reviews_button_article_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "pages_blocks_catering_reviews_button_reviews_button_file_idx": {
+          "name": "pages_blocks_catering_reviews_button_reviews_button_file_idx",
+          "columns": [
+            {
+              "expression": "reviews_button_file_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2204,6 +2335,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_catering_button_file_id_media_id_fk": {
+          "name": "pages_blocks_catering_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_catering",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -2250,6 +2394,19 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
+        "pages_blocks_catering_questions_button_file_id_media_id_fk": {
+          "name": "pages_blocks_catering_questions_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_catering",
+          "tableTo": "media",
+          "columnsFrom": [
+            "questions_button_file_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
         "pages_blocks_catering_reviews_button_page_id_pages_id_fk": {
           "name": "pages_blocks_catering_reviews_button_page_id_pages_id_fk",
           "tableFrom": "pages_blocks_catering",
@@ -2269,6 +2426,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "reviews_button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_catering_reviews_button_file_id_media_id_fk": {
+          "name": "pages_blocks_catering_reviews_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_catering",
+          "tableTo": "media",
+          "columnsFrom": [
+            "reviews_button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -2752,6 +2922,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -2861,6 +3037,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "pages_blocks_company_details_button_button_file_idx": {
+          "name": "pages_blocks_company_details_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -2883,6 +3074,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_company_details_button_file_id_media_id_fk": {
+          "name": "pages_blocks_company_details_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_company_details",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -3357,6 +3561,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -3443,6 +3653,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "details_button_file_id": {
+          "name": "details_button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "details_button_url": {
           "name": "details_button_url",
           "type": "varchar",
@@ -3510,6 +3726,12 @@
         "questions_button_package": {
           "name": "questions_button_package",
           "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "questions_button_file_id": {
+          "name": "questions_button_file_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -3623,6 +3845,21 @@
           "method": "btree",
           "with": {}
         },
+        "pages_blocks_contact_button_button_file_idx": {
+          "name": "pages_blocks_contact_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "pages_blocks_contact_details_button_details_button_page_idx": {
           "name": "pages_blocks_contact_details_button_details_button_page_idx",
           "columns": [
@@ -3643,6 +3880,21 @@
           "columns": [
             {
               "expression": "details_button_article_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "pages_blocks_contact_details_button_details_button_file_idx": {
+          "name": "pages_blocks_contact_details_button_details_button_file_idx",
+          "columns": [
+            {
+              "expression": "details_button_file_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -3697,6 +3949,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "pages_blocks_contact_questions_button_questions_button_f_idx": {
+          "name": "pages_blocks_contact_questions_button_questions_button_f_idx",
+          "columns": [
+            {
+              "expression": "questions_button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -3726,6 +3993,19 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
+        "pages_blocks_contact_button_file_id_media_id_fk": {
+          "name": "pages_blocks_contact_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_contact",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
         "pages_blocks_contact_details_button_page_id_pages_id_fk": {
           "name": "pages_blocks_contact_details_button_page_id_pages_id_fk",
           "tableFrom": "pages_blocks_contact",
@@ -3745,6 +4025,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "details_button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_contact_details_button_file_id_media_id_fk": {
+          "name": "pages_blocks_contact_details_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_contact",
+          "tableTo": "media",
+          "columnsFrom": [
+            "details_button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -3784,6 +4077,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "questions_button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_contact_questions_button_file_id_media_id_fk": {
+          "name": "pages_blocks_contact_questions_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_contact",
+          "tableTo": "media",
+          "columnsFrom": [
+            "questions_button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -5509,6 +5815,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "catering_button_file_id": {
+          "name": "catering_button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "catering_button_url": {
           "name": "catering_button_url",
           "type": "varchar",
@@ -5661,6 +5973,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "pages_blocks_home_catering_button_catering_button_file_idx": {
+          "name": "pages_blocks_home_catering_button_catering_button_file_idx",
+          "columns": [
+            {
+              "expression": "catering_button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -5709,6 +6036,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "catering_button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_home_catering_button_file_id_media_id_fk": {
+          "name": "pages_blocks_home_catering_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_home",
+          "tableTo": "media",
+          "columnsFrom": [
+            "catering_button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -5969,6 +6309,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "link_file_id": {
+          "name": "link_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "link_url": {
           "name": "link_url",
           "type": "varchar",
@@ -6058,6 +6404,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "pages_blocks_image_grid_items_link_link_file_idx": {
+          "name": "pages_blocks_image_grid_items_link_link_file_idx",
+          "columns": [
+            {
+              "expression": "link_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -6093,6 +6454,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "link_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_image_grid_items_link_file_id_media_id_fk": {
+          "name": "pages_blocks_image_grid_items_link_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_image_grid_items",
+          "tableTo": "media",
+          "columnsFrom": [
+            "link_file_id"
           ],
           "columnsTo": [
             "id"
@@ -6677,6 +7051,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -6793,6 +7173,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "pages_blocks_latest_articles_button_button_file_idx": {
+          "name": "pages_blocks_latest_articles_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -6815,6 +7210,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_latest_articles_button_file_id_media_id_fk": {
+          "name": "pages_blocks_latest_articles_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_latest_articles",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -7958,6 +8366,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -8067,6 +8481,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "pages_blocks_product_selection_button_button_file_idx": {
+          "name": "pages_blocks_product_selection_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -8089,6 +8518,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_product_selection_button_file_id_media_id_fk": {
+          "name": "pages_blocks_product_selection_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_product_selection",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -8276,6 +8718,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -8358,6 +8806,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "pages_blocks_shop_hero_buttons_button_button_file_idx": {
+          "name": "pages_blocks_shop_hero_buttons_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -8380,6 +8843,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_shop_hero_buttons_button_file_id_media_id_fk": {
+          "name": "pages_blocks_shop_hero_buttons_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_shop_hero_buttons",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -8805,6 +9281,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -8914,6 +9396,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "pages_blocks_slider_quote_button_button_file_idx": {
+          "name": "pages_blocks_slider_quote_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -8936,6 +9433,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_slider_quote_button_file_id_media_id_fk": {
+          "name": "pages_blocks_slider_quote_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_slider_quote",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -9301,6 +9811,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -9417,6 +9933,21 @@
           "method": "btree",
           "with": {}
         },
+        "pages_blocks_split_content_button_button_file_idx": {
+          "name": "pages_blocks_split_content_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "pages_blocks_split_content_photo_idx": {
           "name": "pages_blocks_split_content_photo_idx",
           "columns": [
@@ -9453,6 +9984,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_split_content_button_file_id_media_id_fk": {
+          "name": "pages_blocks_split_content_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_split_content",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -9666,6 +10210,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -9763,6 +10313,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "pages_blocks_split_icon_parts_button_button_file_idx": {
+          "name": "pages_blocks_split_icon_parts_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -9798,6 +10363,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "pages_blocks_split_icon_parts_button_file_id_media_id_fk": {
+          "name": "pages_blocks_split_icon_parts_button_file_id_media_id_fk",
+          "tableFrom": "pages_blocks_split_icon_parts",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -11332,6 +11910,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -11461,6 +12045,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "_pages_v_blocks_accordion_button_button_file_idx": {
+          "name": "_pages_v_blocks_accordion_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -11483,6 +12082,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_accordion_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_accordion_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_accordion",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -12309,6 +12921,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -12389,6 +13007,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "_pages_v_blocks_catering_occasions_parts_button_button_f_idx": {
+          "name": "_pages_v_blocks_catering_occasions_parts_button_button_f_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -12424,6 +13057,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_catering_occasions_parts_button_fil_c9716d29_fk": {
+          "name": "_pages_v_blocks_catering_occasions_parts_button_fil_c9716d29_fk",
+          "tableFrom": "_pages_v_blocks_catering_occasions_parts",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -12964,6 +13610,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -13062,6 +13714,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "questions_button_file_id": {
+          "name": "questions_button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "questions_button_url": {
           "name": "questions_button_url",
           "type": "varchar",
@@ -13130,6 +13788,12 @@
         "reviews_button_package": {
           "name": "reviews_button_package",
           "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reviews_button_file_id": {
+          "name": "reviews_button_file_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -13235,6 +13899,21 @@
           "method": "btree",
           "with": {}
         },
+        "_pages_v_blocks_catering_button_button_file_idx": {
+          "name": "_pages_v_blocks_catering_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "_pages_v_blocks_catering_amounts_amounts_article_idx": {
           "name": "_pages_v_blocks_catering_amounts_amounts_article_idx",
           "columns": [
@@ -13295,6 +13974,21 @@
           "method": "btree",
           "with": {}
         },
+        "_pages_v_blocks_catering_questions_button_questions_bu_2_idx": {
+          "name": "_pages_v_blocks_catering_questions_button_questions_bu_2_idx",
+          "columns": [
+            {
+              "expression": "questions_button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "_pages_v_blocks_catering_reviews_button_reviews_button_p_idx": {
           "name": "_pages_v_blocks_catering_reviews_button_reviews_button_p_idx",
           "columns": [
@@ -13315,6 +14009,21 @@
           "columns": [
             {
               "expression": "reviews_button_article_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_pages_v_blocks_catering_reviews_button_reviews_button_f_idx": {
+          "name": "_pages_v_blocks_catering_reviews_button_reviews_button_f_idx",
+          "columns": [
+            {
+              "expression": "reviews_button_file_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -13346,6 +14055,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_catering_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_catering_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_catering",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -13392,12 +14114,38 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
+        "_pages_v_blocks_catering_questions_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_catering_questions_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_catering",
+          "tableTo": "media",
+          "columnsFrom": [
+            "questions_button_file_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
         "_pages_v_blocks_catering_reviews_button_page_id_pages_id_fk": {
           "name": "_pages_v_blocks_catering_reviews_button_page_id_pages_id_fk",
           "tableFrom": "_pages_v_blocks_catering",
           "tableTo": "pages",
           "columnsFrom": [
             "reviews_button_page_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_catering_reviews_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_catering_reviews_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_catering",
+          "tableTo": "media",
+          "columnsFrom": [
+            "reviews_button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -13900,6 +14648,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -14015,6 +14769,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "_pages_v_blocks_company_details_button_button_file_idx": {
+          "name": "_pages_v_blocks_company_details_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -14024,6 +14793,19 @@
           "tableTo": "pages",
           "columnsFrom": [
             "button_page_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_company_details_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_company_details_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_company_details",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -14523,6 +15305,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -14609,6 +15397,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "details_button_file_id": {
+          "name": "details_button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "details_button_url": {
           "name": "details_button_url",
           "type": "varchar",
@@ -14676,6 +15470,12 @@
         "questions_button_package": {
           "name": "questions_button_package",
           "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "questions_button_file_id": {
+          "name": "questions_button_file_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -14795,6 +15595,21 @@
           "method": "btree",
           "with": {}
         },
+        "_pages_v_blocks_contact_button_button_file_idx": {
+          "name": "_pages_v_blocks_contact_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "_pages_v_blocks_contact_details_button_details_button_pa_idx": {
           "name": "_pages_v_blocks_contact_details_button_details_button_pa_idx",
           "columns": [
@@ -14815,6 +15630,21 @@
           "columns": [
             {
               "expression": "details_button_article_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_pages_v_blocks_contact_details_button_details_button_fi_idx": {
+          "name": "_pages_v_blocks_contact_details_button_details_button_fi_idx",
+          "columns": [
+            {
+              "expression": "details_button_file_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -14869,6 +15699,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "_pages_v_blocks_contact_questions_button_questions_but_2_idx": {
+          "name": "_pages_v_blocks_contact_questions_button_questions_but_2_idx",
+          "columns": [
+            {
+              "expression": "questions_button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -14898,12 +15743,38 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
+        "_pages_v_blocks_contact_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_contact_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_contact",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
         "_pages_v_blocks_contact_details_button_page_id_pages_id_fk": {
           "name": "_pages_v_blocks_contact_details_button_page_id_pages_id_fk",
           "tableFrom": "_pages_v_blocks_contact",
           "tableTo": "pages",
           "columnsFrom": [
             "details_button_page_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_contact_details_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_contact_details_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_contact",
+          "tableTo": "media",
+          "columnsFrom": [
+            "details_button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -14930,6 +15801,19 @@
           "tableTo": "pages",
           "columnsFrom": [
             "questions_button_page_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_contact_questions_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_contact_questions_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_contact",
+          "tableTo": "media",
+          "columnsFrom": [
+            "questions_button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -16729,6 +17613,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "catering_button_file_id": {
+          "name": "catering_button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "catering_button_url": {
           "name": "catering_button_url",
           "type": "varchar",
@@ -16887,6 +17777,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "_pages_v_blocks_home_catering_button_catering_button_fil_idx": {
+          "name": "_pages_v_blocks_home_catering_button_catering_button_fil_idx",
+          "columns": [
+            {
+              "expression": "catering_button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -16935,6 +17840,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "catering_button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_home_catering_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_home_catering_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_home",
+          "tableTo": "media",
+          "columnsFrom": [
+            "catering_button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -17195,6 +18113,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "link_file_id": {
+          "name": "link_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "link_url": {
           "name": "link_url",
           "type": "varchar",
@@ -17290,6 +18214,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "_pages_v_blocks_image_grid_items_link_link_file_idx": {
+          "name": "_pages_v_blocks_image_grid_items_link_link_file_idx",
+          "columns": [
+            {
+              "expression": "link_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -17325,6 +18264,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "link_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_image_grid_items_link_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_image_grid_items_link_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_image_grid_items",
+          "tableTo": "media",
+          "columnsFrom": [
+            "link_file_id"
           ],
           "columnsTo": [
             "id"
@@ -17921,6 +18873,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -18043,6 +19001,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "_pages_v_blocks_latest_articles_button_button_file_idx": {
+          "name": "_pages_v_blocks_latest_articles_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -18052,6 +19025,19 @@
           "tableTo": "pages",
           "columnsFrom": [
             "button_page_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_latest_articles_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_latest_articles_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_latest_articles",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -19244,6 +20230,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -19359,6 +20351,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "_pages_v_blocks_product_selection_button_button_file_idx": {
+          "name": "_pages_v_blocks_product_selection_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -19368,6 +20375,19 @@
           "tableTo": "pages",
           "columnsFrom": [
             "button_page_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_product_selection_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_product_selection_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_product_selection",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -19568,6 +20588,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -19656,6 +20682,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "_pages_v_blocks_shop_hero_buttons_button_button_file_idx": {
+          "name": "_pages_v_blocks_shop_hero_buttons_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -19665,6 +20706,19 @@
           "tableTo": "pages",
           "columnsFrom": [
             "button_page_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_shop_hero_buttons_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_shop_hero_buttons_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_shop_hero_buttons",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -20109,6 +21163,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -20224,6 +21284,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "_pages_v_blocks_slider_quote_button_button_file_idx": {
+          "name": "_pages_v_blocks_slider_quote_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -20246,6 +21321,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_slider_quote_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_slider_quote_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_slider_quote",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -20617,6 +21705,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -20739,6 +21833,21 @@
           "method": "btree",
           "with": {}
         },
+        "_pages_v_blocks_split_content_button_button_file_idx": {
+          "name": "_pages_v_blocks_split_content_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "_pages_v_blocks_split_content_photo_idx": {
           "name": "_pages_v_blocks_split_content_photo_idx",
           "columns": [
@@ -20775,6 +21884,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "button_article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_split_content_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_split_content_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_split_content",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -20988,6 +22110,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "button_file_id": {
+          "name": "button_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "button_url": {
           "name": "button_url",
           "type": "varchar",
@@ -21091,6 +22219,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "_pages_v_blocks_split_icon_parts_button_button_file_idx": {
+          "name": "_pages_v_blocks_split_icon_parts_button_button_file_idx",
+          "columns": [
+            {
+              "expression": "button_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -21113,6 +22256,19 @@
           "tableTo": "pages",
           "columnsFrom": [
             "button_page_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_pages_v_blocks_split_icon_parts_button_file_id_media_id_fk": {
+          "name": "_pages_v_blocks_split_icon_parts_button_file_id_media_id_fk",
+          "tableFrom": "_pages_v_blocks_split_icon_parts",
+          "tableTo": "media",
+          "columnsFrom": [
+            "button_file_id"
           ],
           "columnsTo": [
             "id"
@@ -25019,6 +26175,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "link_file_id": {
+          "name": "link_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "link_url": {
           "name": "link_url",
           "type": "varchar",
@@ -25116,6 +26278,21 @@
           "method": "btree",
           "with": {}
         },
+        "logos_link_link_file_idx": {
+          "name": "logos_link_link_file_idx",
+          "columns": [
+            {
+              "expression": "link_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "logos_updated_at_idx": {
           "name": "logos_updated_at_idx",
           "columns": [
@@ -25201,6 +26378,19 @@
           ],
           "onDelete": "set null",
           "onUpdate": "no action"
+        },
+        "logos_link_file_id_media_id_fk": {
+          "name": "logos_link_file_id_media_id_fk",
+          "tableFrom": "logos",
+          "tableTo": "media",
+          "columnsFrom": [
+            "link_file_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -25277,6 +26467,12 @@
         "version_link_package": {
           "name": "version_link_package",
           "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_link_file_id": {
+          "name": "version_link_file_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -25413,6 +26609,21 @@
           "columns": [
             {
               "expression": "version_link_article_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_logos_v_version_link_version_link_file_idx": {
+          "name": "_logos_v_version_link_version_link_file_idx",
+          "columns": [
+            {
+              "expression": "version_link_file_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -25596,6 +26807,19 @@
           ],
           "onDelete": "set null",
           "onUpdate": "no action"
+        },
+        "_logos_v_version_link_file_id_media_id_fk": {
+          "name": "_logos_v_version_link_file_id_media_id_fk",
+          "tableFrom": "_logos_v",
+          "tableTo": "media",
+          "columnsFrom": [
+            "version_link_file_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -25660,6 +26884,12 @@
         "package": {
           "name": "package",
           "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_id": {
+          "name": "file_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -25751,6 +26981,21 @@
           "method": "btree",
           "with": {}
         },
+        "menus_items_children_file_idx": {
+          "name": "menus_items_children_file_idx",
+          "columns": [
+            {
+              "expression": "file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "menus_items_children_photo_idx": {
           "name": "menus_items_children_photo_idx",
           "columns": [
@@ -25787,6 +27032,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "menus_items_children_file_id_media_id_fk": {
+          "name": "menus_items_children_file_id_media_id_fk",
+          "tableFrom": "menus_items_children",
+          "tableTo": "media",
+          "columnsFrom": [
+            "file_id"
           ],
           "columnsTo": [
             "id"
@@ -25975,6 +27233,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "file_id": {
+          "name": "file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "url": {
           "name": "url",
           "type": "varchar",
@@ -26070,6 +27334,21 @@
           "method": "btree",
           "with": {}
         },
+        "menus_items_file_idx": {
+          "name": "menus_items_file_idx",
+          "columns": [
+            {
+              "expression": "file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "menus_items_photo_idx": {
           "name": "menus_items_photo_idx",
           "columns": [
@@ -26106,6 +27385,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "menus_items_file_id_media_id_fk": {
+          "name": "menus_items_file_id_media_id_fk",
+          "tableFrom": "menus_items",
+          "tableTo": "media",
+          "columnsFrom": [
+            "file_id"
           ],
           "columnsTo": [
             "id"
@@ -26415,6 +27707,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "file_id": {
+          "name": "file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "url": {
           "name": "url",
           "type": "varchar",
@@ -26509,6 +27807,21 @@
           "method": "btree",
           "with": {}
         },
+        "_menus_v_version_items_children_file_idx": {
+          "name": "_menus_v_version_items_children_file_idx",
+          "columns": [
+            {
+              "expression": "file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "_menus_v_version_items_children_photo_idx": {
           "name": "_menus_v_version_items_children_photo_idx",
           "columns": [
@@ -26545,6 +27858,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_menus_v_version_items_children_file_id_media_id_fk": {
+          "name": "_menus_v_version_items_children_file_id_media_id_fk",
+          "tableFrom": "_menus_v_version_items_children",
+          "tableTo": "media",
+          "columnsFrom": [
+            "file_id"
           ],
           "columnsTo": [
             "id"
@@ -26733,6 +28059,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "file_id": {
+          "name": "file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "url": {
           "name": "url",
           "type": "varchar",
@@ -26834,6 +28166,21 @@
           "method": "btree",
           "with": {}
         },
+        "_menus_v_version_items_file_idx": {
+          "name": "_menus_v_version_items_file_idx",
+          "columns": [
+            {
+              "expression": "file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "_menus_v_version_items_photo_idx": {
           "name": "_menus_v_version_items_photo_idx",
           "columns": [
@@ -26870,6 +28217,19 @@
           "tableTo": "articles",
           "columnsFrom": [
             "article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_menus_v_version_items_file_id_media_id_fk": {
+          "name": "_menus_v_version_items_file_id_media_id_fk",
+          "tableFrom": "_menus_v_version_items",
+          "tableTo": "media",
+          "columnsFrom": [
+            "file_id"
           ],
           "columnsTo": [
             "id"
@@ -33784,6 +35144,7 @@
         "dish",
         "category",
         "package",
+        "file",
         "own_address"
       ]
     },
@@ -34197,6 +35558,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "2d9befbf-48db-4d76-af76-7cad08509d67",
+  "id": "316eeb23-dcba-4213-9cc4-d4758d34fbc5",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

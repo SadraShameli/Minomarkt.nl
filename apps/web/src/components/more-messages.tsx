@@ -1,6 +1,6 @@
 'use client';
 
-import { NextIntlClientProvider, useMessages } from 'next-intl';
+import { NextIntlClientProvider, useLocale, useMessages } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import type { Messages } from '~/lib/i18n/messages';
@@ -13,7 +13,10 @@ export function MoreMessages({
     readonly messages: Partial<Messages>;
 }) {
     return (
-        <NextIntlClientProvider messages={{ ...useMessages(), ...messages }}>
+        <NextIntlClientProvider
+            locale={useLocale()}
+            messages={{ ...useMessages(), ...messages }}
+        >
             {children}
         </NextIntlClientProvider>
     );

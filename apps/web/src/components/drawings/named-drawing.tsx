@@ -19,16 +19,14 @@ export function NamedDrawing({
     readonly name: DrawingName;
     readonly shadow?: DrawingShadow;
 }) {
-    const { movement, Picture } = DRAWINGS[name];
+    const { movement, picture } = DRAWINGS[name];
     const look = cn('block', shadow, className);
 
     return movement === null ? (
-        <span className={look}>
-            <Picture />
-        </span>
+        <span className={look}>{picture}</span>
     ) : (
         <MovingDrawing className={look} movement={movement}>
-            <Picture />
+            {picture}
         </MovingDrawing>
     );
 }

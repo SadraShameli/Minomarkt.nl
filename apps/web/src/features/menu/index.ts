@@ -34,6 +34,7 @@ export {
     type OrderActions,
     OrderActionsContext,
     type OrderAnswer,
+    type SeenLine,
     useOrderActions,
 } from './order-actions';
 export { OrderButton } from './order-button';

@@ -4,10 +4,20 @@ import type { link as source } from '~/lib/i18n/messages/nl/link';
 
 export const link: Translated<typeof source> = {
     dead: {
+        addressChange:
+            'Bu bağlantı çalışmıyor. Yeni e-posta adresini tekrar gir.',
+        addressChangeUsed:
+            'Bu bağlantı zaten kullanıldı. E-posta adresini bilgilerinde görebilirsin.',
+        addressUndo: 'Bu bağlantı çalışmıyor. Bir sorun mu var? Bize ulaş.',
         contact: 'Bize ulaş',
         details: 'Bilgilerine git',
         myAccount: 'Hesabım',
         newPassword: 'Yeni şifre iste',
+        other: 'Bu bağlantı geçersiz ya da zaten kullanıldı. Yenisini iste.',
+        signInExpired: 'Bu giriş bağlantısının süresi doldu. Yenisini iste.',
+        signInUnknown:
+            'Bu giriş bağlantısı geçersiz ya da zaten kullanıldı. Yenisini iste.',
+        signInUsed: 'Bu giriş bağlantısı zaten kullanıldı. Yenisini iste.',
         title: 'Bu bağlantı çalışmıyor',
     },
     done: {

@@ -8,6 +8,7 @@ import * as z from 'zod';
 
 import { sendNewPhoto } from '~/content/utilities/ask-shop-about-photo';
 import { photoFromMedia } from '~/content/utilities/photo-from-media';
+import { isShownKind } from '~/content/utilities/photo-kinds';
 
 const PASSED_ON = [
     'alternativeText',
@@ -39,6 +40,7 @@ export const markChange: CollectionBeforeChangeHook = ({
     const before = Earlier.parse(originalDoc ?? {});
     const isChanged =
         operation === 'update' &&
+        isShownKind(data.mimeType ?? before.mimeType) &&
         PASSED_ON.some(
             (field) =>
                 Object.hasOwn(data, field) &&

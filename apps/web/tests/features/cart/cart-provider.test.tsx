@@ -237,6 +237,72 @@ describe('CartProvider', () => {
         expect(document.cookie).toContain('mino_cart_count=3.3');
     });
 
+    it('counts a press in the header before the shop answers', async () => {
+        await open(1);
+        const { promise, resolve } = Promise.withResolvers<CartAnswer>();
+        actions.submitWish.mockReturnValue(promise);
+        act(() => {
+            void order.addDish({ choices: [], dishId: 'ayran', pieces: 2 });
+        });
+        expect(cart.count).toBe(3);
+        expect(order.amountOf('ayran')).toBe(2);
+        expect(cart.cart?.count).toBe(1);
+        await act(async () => {
+            resolve(kept(3));
+        });
+        await pass(0);
+        expect(cart.count).toBe(3);
+    });
+
+    it('counts a dish once that is added and then changed', async () => {
+        await open(1);
+        actions.submitWish.mockReturnValue(new Promise(() => undefined));
+        act(() => {
+            void order.addDish({ choices: [], dishId: 'ayran', pieces: 2 });
+        });
+        act(() => {
+            void order.setAmount('ayran', 3);
+        });
+        expect(order.amountOf('ayran')).toBe(3);
+        expect(cart.count).toBe(4);
+    });
+
+    it('takes a line away at once and puts it back when refused', async () => {
+        await open(2);
+        const { promise, resolve } = Promise.withResolvers<CartAnswer>();
+        actions.submitWish.mockReturnValue(promise);
+        act(() => {
+            void cart.store.change({ kind: 'remove_line', lineId: 'line_1' });
+        });
+        expect(cart.count).toBe(0);
+        expect(cart.shown?.lines).toEqual([]);
+        expect(cart.cart?.lines).toHaveLength(1);
+        await act(async () => {
+            resolve({
+                ...kept(2),
+                problem: { code: 'not_allowed', values: {} },
+            });
+        });
+        await pass(0);
+        expect(cart.count).toBe(2);
+        expect(cart.shown?.lines).toHaveLength(1);
+    });
+
+    it('never shows a half state when the answer comes', async () => {
+        await open(1);
+        actions.submitWish.mockResolvedValue(kept(3));
+        const counts: number[] = [];
+        cart.store.watch(() => {
+            counts.push(cart.store.read().count);
+        });
+        act(() => {
+            void order.addDish({ choices: [], dishId: 'kapsalon', pieces: 2 });
+        });
+        await pass(0);
+        expect(new Set(counts)).toEqual(new Set([3]));
+        expect(cart.waitsForTotal).toBe(false);
+    });
+
     it('adds an absent dish and removes one that goes to zero', async () => {
         await open(0);
         actions.submitWish.mockResolvedValue(kept(1));

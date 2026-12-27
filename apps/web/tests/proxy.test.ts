@@ -569,6 +569,45 @@ describe('the language in an address', () => {
         expect(getRewrittenUrl(response)).toMatch(/\/(?:en|nl)\/~\/$/);
     });
 
+    it.each([
+        '/staff/cart/',
+        '/print/afrekenen/',
+        '/mail/',
+        '/mail/other.png',
+        '/api/',
+        '/feed/cart/',
+        '/voorbeeld/cart/',
+        '/.well-known/other',
+        '/menu-scherm/kaart/cart/',
+    ])('is no way into the site at %s', async (path) => {
+        const response = await ask(path);
+        expect(response.status).toBe(404);
+        expect(getRewrittenUrl(response)).toBe(`${SITE}/nl/~/`);
+    });
+
+    it.each(['/favicon.ico', '/foo.php', '/en/foo.php'])(
+        'stands before a file that is not there: %s',
+        async (path) => {
+            const page = getRewrittenUrl(await ask(path));
+            expect(page).toMatch(/\/(?:en|nl)\/(?:favicon\.ico|foo\.php)$/);
+        },
+    );
+
+    it.each([
+        '/voorbeeld/',
+        '/voorbeeld/pages/7/',
+        '/mail/logo.png',
+        '/robots.txt',
+        '/llms.txt',
+        '/manifest.webmanifest',
+        '/feed/',
+        '/staff/callback',
+    ])('is left out at %s', async (path) => {
+        const response = await ask(path);
+        expect(response.status).toBe(200);
+        expect(getRewrittenUrl(response)).toBeNull();
+    });
+
     it('is taken off before the address book is asked', async () => {
         await ask('/pl/contact/');
         const [request, , locale] = answerFor.mock.calls[0] ?? [];

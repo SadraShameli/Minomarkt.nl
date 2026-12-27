@@ -18,7 +18,7 @@ export function CartBar({
     readonly canCheckOut: boolean;
     readonly totalCents: Cents;
 }) {
-    const { isWaiting } = useCart();
+    const { waitsForTotal } = useCart();
     const { mayOrder } = useVisitor();
 
     return (
@@ -29,7 +29,7 @@ export function CartBar({
             <p className="text-14-15 leading-[1.15]">
                 Totaal
                 <strong className="block text-20-22 leading-[1.1] font-extrabold tabular-nums">
-                    <Waiting isWaiting={isWaiting} render={<span />}>
+                    <Waiting isWaiting={waitsForTotal} render={<span />}>
                         <WaitingPart>
                             <GlidingNumber>
                                 {amountText(totalCents)}

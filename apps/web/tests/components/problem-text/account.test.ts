@@ -20,21 +20,6 @@ const NOTHING_TODAY =
 
 const TEXTS: readonly [ShopProblem, AccountMoment, string][] = [
     [
-        { code: 'link_used', values: {} },
-        AccountMoment.SignIn,
-        'Deze inloglink is al gebruikt. Vraag een nieuwe aan.',
-    ],
-    [
-        { code: 'link_expired', values: {} },
-        AccountMoment.SignIn,
-        'Deze inloglink is verlopen. Vraag een nieuwe aan.',
-    ],
-    [
-        { code: 'link_unknown', values: {} },
-        AccountMoment.SignIn,
-        'Deze inloglink is ongeldig of al gebruikt. Vraag een nieuwe aan.',
-    ],
-    [
         { code: 'sign_in_failed', values: {} },
         AccountMoment.SignIn,
         'Dit e-mailadres of wachtwoord klopt niet. Je kunt ook inloggen met een link per e-mail of met Google.',
@@ -167,17 +152,6 @@ describe('the same code at another moment', () => {
             ).toBe(PASSWORD_LINK);
         },
     );
-
-    it('tells the difference between a used and a dead change', () => {
-        const textOf = (code: 'link_expired' | 'link_used') =>
-            accountProblemText({ code, values: {} }, AccountMoment.EmailChange);
-        expect(textOf('link_used')).toBe(
-            'Deze link is al gebruikt. Je e-mailadres staat bij je gegevens.',
-        );
-        expect(textOf('link_expired')).toBe(
-            'Deze link werkt niet. Vul je nieuwe e-mailadres opnieuw in.',
-        );
-    });
 
     it('asks to use a link before Google is connected', () => {
         expect(

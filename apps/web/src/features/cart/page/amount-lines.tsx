@@ -36,10 +36,10 @@ function Amount({
 }
 
 function DishAmount({ cents }: { readonly cents: Cents }) {
-    const { changesDishes } = useCart();
+    const { waitsForGoods } = useCart();
 
     return (
-        <Waiting isWaiting={changesDishes} render={<span />}>
+        <Waiting isWaiting={waitsForGoods} render={<span />}>
             <Amount cents={cents} />
         </Waiting>
     );
@@ -50,14 +50,14 @@ export function AmountLines({
 }: {
     readonly cart: Pick<CartView, 'amounts' | 'coupons'>;
 }) {
-    const { isWaiting } = useCart();
+    const { waitsForTotal } = useCart();
     const { depositCents, goodsCents, lines, total } = amounts;
     const isDepositInside = !lines.some(
         ({ part }) => part === AmountPart.Deposit,
     );
 
     return (
-        <Waiting isWaiting={isWaiting}>
+        <Waiting isWaiting={waitsForTotal}>
             <dl className="text-17-19 tabular-nums">
                 <AmountRow label="Subtotaal">
                     <DishAmount cents={goodsCents - total.packageCents} />

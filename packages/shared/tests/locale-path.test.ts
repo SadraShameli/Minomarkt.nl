@@ -43,10 +43,23 @@ describe('the language of an address', () => {
         '//other.example.test/',
         '#gerechten',
         '?s=pizza',
+        '/api/media/file/kaart.pdf',
+        '/admin',
+        '/menu-bestanden/kaart?type=pdf',
+        '/robots.txt',
     ])('is never put before %s', (address) => {
         expect(localizedPath(address, Locale.English)).toBe(address);
         expect(explicitLocalePath(address, Locale.Dutch)).toBe(address);
     });
+
+    it.each(['/feeds/', '/apis/', '/foo.php', '/product/7.5-cola/'])(
+        'is put before a page that only looks like one without: %s',
+        (address) => {
+            expect(localizedPath(address, Locale.English)).toBe(
+                `/en${address}`,
+            );
+        },
+    );
 
     it('stands in the address of Dutch when it is a choice', () => {
         expect(explicitLocalePath('/', Locale.Dutch)).toBe('/nl');

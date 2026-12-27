@@ -24,7 +24,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     }
     return {
         rules: {
-            allow: apiRoutes.photoFiles,
+            allow: apiRoutes.mediaFiles,
             disallow: CLOSED_ADDRESSES,
             userAgent: EVERYBODY,
         },

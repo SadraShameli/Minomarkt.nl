@@ -1,9 +1,20 @@
 export const link = {
     dead: {
+        addressChange:
+            'Deze link werkt niet. Vul je nieuwe e-mailadres opnieuw in.',
+        addressChangeUsed:
+            'Deze link is al gebruikt. Je e-mailadres staat bij je gegevens.',
+        addressUndo:
+            'Deze link werkt niet. Klopt er iets niet? Neem contact op.',
         contact: 'Neem contact op',
         details: 'Naar je gegevens',
         myAccount: 'Mijn account',
         newPassword: 'Nieuw wachtwoord aanvragen',
+        other: 'Deze link is ongeldig of al gebruikt. Vraag een nieuwe aan.',
+        signInExpired: 'Deze inloglink is verlopen. Vraag een nieuwe aan.',
+        signInUnknown:
+            'Deze inloglink is ongeldig of al gebruikt. Vraag een nieuwe aan.',
+        signInUsed: 'Deze inloglink is al gebruikt. Vraag een nieuwe aan.',
         title: 'Deze link werkt niet',
     },
     done: {

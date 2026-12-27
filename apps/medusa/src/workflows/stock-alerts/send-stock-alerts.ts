@@ -9,6 +9,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import type { MailDish } from '@minomarkt/emails/lib/values';
+import { StoredLocale } from '@minomarkt/shared/values/locale';
 import {
     MessageKind,
     MessageResult,
@@ -60,6 +61,7 @@ const prepareStep = createStep(
         return new StepResponse({
             key: `account:${MessageKind.StockAlertBack}:${alertId}:${round}`,
             kind: MessageKind.StockAlertBack,
+            language: StoredLocale.parse(alert.language),
             receiver: alert.email,
             subject: { id: alertId, type: STOCK_ALERT },
             values: {

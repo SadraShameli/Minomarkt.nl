@@ -34,7 +34,7 @@ import { lookAtLink, readSettings } from '~/server/shop';
 import type { LinkMoment } from './link-address';
 import { LinkColumn } from './link-column';
 import { readLinkCode } from './link-cookie';
-import { textsOfLink } from './link-texts';
+import { deadLinkText, textsOfLink } from './link-texts';
 
 const NO_LINK: Refusal = { code: ProblemCode.LinkUnknown, values: {} };
 
@@ -81,11 +81,13 @@ async function DeadLink({
     readonly moment: LinkMoment;
     readonly problem: ShopProblem;
 }) {
-    const reason = accountProblemText(problem, moment ?? AccountMoment.Privacy);
     const [t, faults] = await Promise.all([
         getTranslations('link'),
         getTranslations('faults'),
     ]);
+    const about = moment ?? AccountMoment.Privacy;
+    const reason =
+        deadLinkText(t, problem, about) ?? accountProblemText(problem, about);
     const text = reason ?? faults('general');
 
     if (moment === AccountMoment.SignIn) {

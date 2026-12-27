@@ -10,6 +10,7 @@ export const LinkKind = {
     Dish: ShopItemKind.Dish,
     Category: ShopItemKind.Category,
     Package: ShopItemKind.Package,
+    File: 'file',
     OwnAddress: 'own_address',
 } as const;
 
@@ -23,6 +24,7 @@ const KINDS = [
     { label: 'Gerecht', value: LinkKind.Dish },
     { label: 'Categorie', value: LinkKind.Category },
     { label: 'Pakket', value: LinkKind.Package },
+    { label: 'Bestand', value: LinkKind.File },
     { label: 'Eigen adres', value: LinkKind.OwnAddress },
 ];
 
@@ -104,6 +106,14 @@ export function linkTarget(required: boolean): Field[] {
             name: 'package',
             required: true,
         }),
+        {
+            admin: { condition: isKind(LinkKind.File) },
+            label: 'Bestand',
+            name: 'file',
+            relationTo: 'media',
+            required: true,
+            type: 'upload',
+        },
         ownAddress(isKind(LinkKind.OwnAddress)),
     ];
 }

@@ -62,7 +62,7 @@ The card token is used once. It is never stored, logged or sent to Sentry.
 
 #### How long a cart lives
 
-One moment decides: `keptUntil`, which Medusa writes on the cart itself. The cookie ends at that moment and the clean-up removes nothing before it, with one hour in between.
+One moment decides: `keptUntil`, which Medusa writes on the cart itself. The cookie ends at that moment or at most one hour before it: the site writes it again only when the moment moved by an hour or more, because Next.js makes the whole page again after every written cookie. The clean-up removes nothing before the moment, with one hour in between.
 
 - Making a cart and every change of it set the moment to now plus `ordering.cartDays`, or `ordering.cartDaysAccount` for a cart of an account.
 - A look on the last day does the same, through `POST /cart/:id/visit`.
@@ -235,7 +235,7 @@ The answer for a cart or order is `none`, `part` with the names of the dishes, o
 
 Never longer than 60 seconds counts as long as Medusa or Payload answers. When one is silent, the last answer stays, so that the pages stay.
 
-The 60 seconds are the safety net for "within one minute" (story 6), also while two versions of the site run during a release. The cart and `place-order` always read the current price and stock, so an old page can never sell for an old price. The internal addresses of both programs are in [machine-addresses.md](machine-addresses.md#internal-addresses).
+The 60 seconds are the safety net for "within one minute" (story 6), also while two versions of the site run during a release. The cart and `place-order` always read the current price and stock, so an old page can never sell for an old price. Only the cards under "Lekker erbij" (`CartView.extras`) come from a menu that Medusa keeps for at most 60 seconds; adding one is checked like every dish. The internal addresses of both programs are in [machine-addresses.md](machine-addresses.md#internal-addresses).
 
 ## Cookies and storage
 

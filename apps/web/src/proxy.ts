@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 
 import {
     explicitLocalePath,
+    hasLanguage,
     localizedPath,
     splitLocale,
 } from '@minomarkt/shared/locale-path';
@@ -20,8 +21,8 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { answerFor } from '~/features/addresses';
 import {
-    hasLanguage,
     isFile,
+    isPlaceWithoutLanguage,
     isWithoutSlash,
 } from '~/features/addresses/fixed-addresses';
 import { keepWelcomeVisit } from '~/features/cart/welcome/keep-visit';
@@ -288,8 +289,14 @@ async function answer(
     if (isUnder(path, folders.internal) && !hasSiteKey(request)) {
         return new NextResponse(null, { status: 404 });
     }
+    const forMedusa = passToMedusa(request, headers);
+    if (forMedusa !== null) {
+        return forMedusa;
+    }
+    if (!hasLanguage(path) && !isPlaceWithoutLanguage(path)) {
+        return showInside(asked, MISSING_PAGE, { status: 404 });
+    }
     return (
-        passToMedusa(request, headers) ??
         sendToLanguage(asked) ??
         showAtHome(asked) ??
         (await answerFor(plain, headers, locale)) ??

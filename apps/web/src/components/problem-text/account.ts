@@ -18,11 +18,6 @@ export const AccountMoment = {
 
 export type AccountMoment = (typeof AccountMoment)[keyof typeof AccountMoment];
 
-type DeadLink =
-    | typeof ProblemCode.LinkExpired
-    | typeof ProblemCode.LinkUnknown
-    | typeof ProblemCode.LinkUsed;
-
 const ASK_LATER = 'Te veel aanvragen. Probeer het later opnieuw.';
 const NO_MAIL_TODAY =
     'We kunnen vandaag geen e-mails voor accounts versturen. Probeer het morgen opnieuw.';
@@ -35,33 +30,6 @@ const DAY_LIMITS: Readonly<Partial<Record<AccountMoment, string>>> = {
 };
 
 const DEAD_LINK = 'Deze link is ongeldig of al gebruikt. Vraag een nieuwe aan.';
-const DEAD_CHANGE =
-    'Deze link werkt niet. Vul je nieuwe e-mailadres opnieuw in.';
-const DEAD_UNDO = 'Deze link werkt niet. Klopt er iets niet? Neem contact op.';
-
-const DEAD_LINKS: Readonly<
-    Partial<Record<AccountMoment, Readonly<Record<DeadLink, string>>>>
-> = {
-    [AccountMoment.EmailChange]: {
-        [ProblemCode.LinkExpired]: DEAD_CHANGE,
-        [ProblemCode.LinkUnknown]: DEAD_CHANGE,
-        [ProblemCode.LinkUsed]:
-            'Deze link is al gebruikt. Je e-mailadres staat bij je gegevens.',
-    },
-    [AccountMoment.EmailUndo]: {
-        [ProblemCode.LinkExpired]: DEAD_UNDO,
-        [ProblemCode.LinkUnknown]: DEAD_UNDO,
-        [ProblemCode.LinkUsed]: DEAD_UNDO,
-    },
-    [AccountMoment.SignIn]: {
-        [ProblemCode.LinkExpired]:
-            'Deze inloglink is verlopen. Vraag een nieuwe aan.',
-        [ProblemCode.LinkUnknown]:
-            'Deze inloglink is ongeldig of al gebruikt. Vraag een nieuwe aan.',
-        [ProblemCode.LinkUsed]:
-            'Deze inloglink is al gebruikt. Vraag een nieuwe aan.',
-    },
-};
 
 function dayLimitText(moment: AccountMoment): string {
     return DAY_LIMITS[moment] ?? NO_MAIL_TODAY;
@@ -93,7 +61,7 @@ export function accountProblemText(
         case ProblemCode.LinkExpired:
         case ProblemCode.LinkUnknown:
         case ProblemCode.LinkUsed: {
-            return DEAD_LINKS[moment]?.[problem.code] ?? DEAD_LINK;
+            return DEAD_LINK;
         }
         case ProblemCode.SignInFailed: {
             return moment === AccountMoment.Google

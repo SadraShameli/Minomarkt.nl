@@ -4,10 +4,24 @@ import type { link as source } from '~/lib/i18n/messages/nl/link';
 
 export const link: Translated<typeof source> = {
     dead: {
+        addressChange:
+            'Dieser Link funktioniert nicht. Gib deine neue E-Mail-Adresse noch einmal ein.',
+        addressChangeUsed:
+            'Dieser Link wurde schon benutzt. Deine E-Mail-Adresse steht bei deinen Daten.',
+        addressUndo:
+            'Dieser Link funktioniert nicht. Stimmt etwas nicht? Kontaktiere uns.',
         contact: 'Kontaktiere uns',
         details: 'Zu deinen Daten',
         myAccount: 'Mein Konto',
         newPassword: 'Neues Passwort anfordern',
+        other:
+            'Dieser Link ist ungültig oder wurde schon benutzt. Fordere einen neuen an.',
+        signInExpired:
+            'Dieser Anmeldelink ist abgelaufen. Fordere einen neuen an.',
+        signInUnknown:
+            'Dieser Anmeldelink ist ungültig oder wurde schon benutzt. Fordere einen neuen an.',
+        signInUsed:
+            'Dieser Anmeldelink wurde schon benutzt. Fordere einen neuen an.',
         title: 'Dieser Link funktioniert nicht',
     },
     done: {

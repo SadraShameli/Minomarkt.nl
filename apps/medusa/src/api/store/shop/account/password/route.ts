@@ -5,14 +5,18 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
 import { answerFirst } from '~/api/answer-first';
 import { readInput } from '~/api/read-input';
+import { languageOf } from '~/api/store/shop/visitor';
 import { requireRoomForMail } from '~/workflows/account/allow-mail';
 import { askPasswordLink } from '~/workflows/account/passwords';
 
 export async function POST(
-    { body, scope }: MedusaRequest,
+    request: MedusaRequest,
     response: MedusaResponse<Received>,
 ): Promise<void> {
-    const { email } = readInput(PasswordLinkInput, body);
+    const { email } = readInput(PasswordLinkInput, request.body);
     await requireRoomForMail(MessageKind.PasswordReset);
-    await answerFirst(response, () => askPasswordLink(scope, email));
+    const language = languageOf(request);
+    await answerFirst(response, () =>
+        askPasswordLink(request.scope, email, language),
+    );
 }

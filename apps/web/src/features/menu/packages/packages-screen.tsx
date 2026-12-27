@@ -79,10 +79,10 @@ function PackagesOpening({
     view: { active, choices },
 }: Pick<PackagesScreenProps, 'text' | 'title' | 'trail' | 'view'>) {
     const pictures = Object.fromEntries(
-        [...new Set(choices.flatMap(({ packed }) => packed))].map((name) => {
-            const { Picture } = DRAWINGS[name];
-            return [name, <Picture key={name} />];
-        }),
+        [...new Set(choices.flatMap(({ packed }) => packed))].map((name) => [
+            name,
+            DRAWINGS[name].picture,
+        ]),
     );
 
     return (

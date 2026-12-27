@@ -4,10 +4,19 @@ import type { link as source } from '~/lib/i18n/messages/nl/link';
 
 export const link: Translated<typeof source> = {
     dead: {
+        addressChange: 'هذا الرابط لا يعمل. أدخل بريدك الجديد مرة أخرى.',
+        addressChangeUsed:
+            'تم استخدام هذا الرابط من قبل. ستجد بريدك ضمن بياناتك.',
+        addressUndo: 'هذا الرابط لا يعمل. هل هناك مشكلة؟ تواصل معنا.',
         contact: 'تواصل معنا',
         details: 'إلى بياناتك',
         myAccount: 'حسابي',
         newPassword: 'طلب كلمة مرور جديدة',
+        other: 'هذا الرابط غير صالح أو تم استخدامه من قبل. اطلب رابطًا جديدًا.',
+        signInExpired: 'انتهت صلاحية رابط الدخول هذا. اطلب رابطًا جديدًا.',
+        signInUnknown:
+            'رابط الدخول هذا غير صالح أو تم استخدامه من قبل. اطلب رابطًا جديدًا.',
+        signInUsed: 'تم استخدام رابط الدخول هذا من قبل. اطلب رابطًا جديدًا.',
         title: 'هذا الرابط لا يعمل',
     },
     done: {

@@ -18,7 +18,7 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy reads [d
     | `TEST_RECEIVERS`, `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`                                                     | May stay empty. `SENTRY_DSN` is the address for error reports, the last three send source maps during the build |
 
 4. "Deploy". An empty shop starts green. Then the data goes in, see "Restore".
-5. "Backups", service `database`, user `minomarkt`: `medusa` and `payload`, each every hour (`10 * * * *`, keep 48) and every night (`30 1 * * *`, keep 30). "Volume Backups": `<app>_photos`, every night, keep 14.
+5. "Backups", service `database`, user `minomarkt`: `medusa` and `payload`, each every hour (`10 * * * *`, keep 48) and every night (`30 1 * * *`, keep 30). "Volume Backups": `<app>_media`, every night, keep 14.
 
 Keep the settings also in the owner's own store: without `SETTINGS_KEY` and `MFA_ENCRYPTION_KEY` of the moment of a copy, no key and no second step in it can be read.
 
@@ -41,7 +41,7 @@ Orders after the copy are lost, so ask first whether it is needed.
 
 1. "Auto Deploy" off. "Containers": "Stop" at `worker`, `web`, `medusa` and `render`.
 2. In the terminal of `database`: `for name in medusa payload; do dropdb --username=minomarkt --force $name; createdb --username=minomarkt $name; done`
-3. "Backups", "Restore Backup": the copies of `medusa` and `payload` of the same hour. Photos only when they are gone: "Volume Backups", "Restore".
+3. "Backups", "Restore Backup": the copies of `medusa` and `payload` of the same hour. Media only when they are gone: "Volume Backups", "Restore".
 4. Only when the programs are newer than the copy, on the server in `/etc/dokploy/compose/<app>/code`: `docker compose -p <app> -f docker-compose.dokploy.yml run --rm --no-deps migrate`.
 5. "Containers": "Start" at `medusa` only, so nobody can order yet. In its terminal: `bun run cli after-restore --restored 2027-01-09T21:10:00+01:00 --confirm`, with the moment of the copy. It empties Redis, skips 100 numbers of orders and receipts, books the known payments and **lists the payments without an order: copy that list**.
 6. "Deploy". It starts the other programs, and `worker` writes the schedule of the jobs again. Then in the dashboard, "Instellingen", "Onderhoud": "Site opnieuw laden", or the site keeps showing pages of before the restore.
@@ -68,7 +68,7 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 | `migrate` runs Medusa's and Payload's own commands, with the packages in the image                 | Both make their own tables, there is no `migrate.js` of Drizzle                                  |
 | The site starts with `next start`, without `output: 'standalone'` and without one compiled program | Not proven with Payload, see below                                                               |
 | `medusa` and `worker` get 120 seconds to stop                                                      | A lock on an order or cart lasts 120 seconds, so work that has started can finish                |
-| A disk `photos`                                                                                    | Payload keeps the photos of the owner there                                                      |
+| A disk `media`                                                                                     | Payload keeps the photos and files of the owner there                                            |
 | Higher limits for memory                                                                           | Medusa, Payload and Chromium need more than one site                                             |
 
 **To try before `standalone`.** Payload 3.97 allows it, and `outputFileTracingRoot` is already the whole repository. The image would hold `.next/standalone` with `apps/web/server.js`, and `.next/static` beside it. Three things need a real build:

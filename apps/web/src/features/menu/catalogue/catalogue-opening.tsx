@@ -86,10 +86,10 @@ export function CatalogueOpening({
             layout={OpeningLayout.Plain}
             picture={
                 <OrderBag
-                    dishes={drawings.map((name) => {
-                        const { Picture } = DRAWINGS[name];
-                        return { name, picture: <Picture /> };
-                    })}
+                    dishes={drawings.map((name) => ({
+                        name,
+                        picture: DRAWINGS[name].picture,
+                    }))}
                 />
             }
             text={intro}

@@ -6,6 +6,7 @@ import type { SystemService } from '@minomarkt/medusa/src/modules/system/service
 import { noteStart } from '@minomarkt/medusa/src/workflows/requests/judge';
 import { takeRequest } from '@minomarkt/medusa/src/workflows/requests/take-request';
 import type { RequestInput } from '@minomarkt/shared/shapes/requests';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -36,7 +37,7 @@ function contact(changes: Partial<RequestInput> = {}): RequestInput {
 
 async function take(input: RequestInput, visitor = REAL_VISITOR) {
     const { result } = await takeRequest(shop.scope).run({
-        input: { input, visitor },
+        input: { input, language: Locale.Dutch, visitor },
     });
     return result;
 }

@@ -3,10 +3,18 @@ import { DEFAULT_LOCALE, type Locale, LOCALES } from './values/locale.ts';
 const DEFAULT_ALTERNATE = 'x-default';
 const OWN_PAGE = /^\/(?![/\\])/;
 const HOME = /^\/(?=$|[?#])/;
+const WITHOUT_LANGUAGE =
+    /^\/(?:\.well-known|_next|admin|api|feed|internal|mail|menu-bestanden|menu-scherm|monitoring|print|staff|voorbeeld)(?=$|[/?#])/;
+const FILES_OF_THE_SITE =
+    /^\/(?:llms\.txt|manifest\.webmanifest|robots\.txt|sitemap\.xml)(?=$|[?#])/;
 
 export interface LocalizedPath {
     readonly locale: Locale | null;
     readonly pathname: string;
+}
+
+export function hasLanguage(address: string): boolean {
+    return !WITHOUT_LANGUAGE.test(address) && !FILES_OF_THE_SITE.test(address);
 }
 
 export function splitLocale(pathname: string): LocalizedPath {
@@ -20,7 +28,7 @@ export function splitLocale(pathname: string): LocalizedPath {
 }
 
 export function explicitLocalePath(address: string, locale: Locale): string {
-    if (!OWN_PAGE.test(address)) {
+    if (!OWN_PAGE.test(address) || !hasLanguage(address)) {
         return address;
     }
     const { pathname } = splitLocale(address);
@@ -28,7 +36,7 @@ export function explicitLocalePath(address: string, locale: Locale): string {
 }
 
 export function localizedPath(address: string, locale: Locale): string {
-    if (!OWN_PAGE.test(address)) {
+    if (!OWN_PAGE.test(address) || !hasLanguage(address)) {
         return address;
     }
     return locale === DEFAULT_LOCALE

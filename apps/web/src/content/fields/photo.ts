@@ -1,5 +1,7 @@
 import type { UploadField } from 'payload';
 
+import { ONLY_PHOTOS } from '~/content/utilities/photo-kinds';
+
 import { adminOf, type FieldSettings } from './settings';
 
 export function photo({
@@ -11,6 +13,7 @@ export function photo({
 }: Partial<FieldSettings> = {}): UploadField {
     return {
         admin: adminOf({ condition, description }),
+        filterOptions: ONLY_PHOTOS,
         label,
         name,
         relationTo: 'media',
