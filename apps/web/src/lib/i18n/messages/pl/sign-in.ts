@@ -60,7 +60,7 @@ export const signIn: Translated<typeof source> = {
             title: 'Hasło zapisane',
             toAccount: 'Przejdź do konta',
         },
-        sent: 'Jeśli istnieje konto z tym adresem e-mail, dostaniesz e-mail z linkiem do ustawienia nowego hasła.',
+        sent: 'Jeśli istnieje konto z tym adresem e-mail, wyślemy link do ustawienia nowego hasła. E-mail nie dotarł? Sprawdź folder ze spamem albo skontaktuj się z nami.',
         undone: {
             cancelled:
                 'Zmiana została anulowana, a wszystkie urządzenia wylogowane. Wybierz teraz nowe hasło.',
@@ -72,8 +72,8 @@ export const signIn: Translated<typeof source> = {
     },
     sent: {
         back: 'Wróć do logowania',
-        text: 'W ciągu minuty dostaniesz e-mail z linkiem. Kliknij go, aby przejść dalej.',
-        title: 'E-mail wysłany',
+        text: 'Kliknij link w e-mailu, aby przejść dalej. E-mail nie dotarł? Sprawdź folder ze spamem albo skontaktuj się z nami.',
+        title: 'Sprawdź pocztę',
     },
     sessionEnded:
         'Sesja w międzyczasie wygasła. Zaloguj się, aby wrócić do poprzedniego miejsca.',

@@ -61,7 +61,7 @@ export const signIn: Translated<typeof source> = {
             title: 'Şifre kaydedildi',
             toAccount: 'Hesabına git',
         },
-        sent: 'Bu e-posta adresiyle bir hesap varsa, şifreni sıfırlaman için bağlantı içeren bir e-posta alacaksın.',
+        sent: 'Bu e-posta adresiyle bir hesap varsa, şifreni sıfırlaman için bir bağlantı göndeririz. E-posta gelmedi mi? Spam klasörüne bak ya da bize ulaş.',
         undone: {
             cancelled:
                 'Değişiklik iptal edildi ve tüm cihazlardan çıkış yapıldı. Şimdi yeni bir şifre seç.',
@@ -73,8 +73,8 @@ export const signIn: Translated<typeof source> = {
     },
     sent: {
         back: 'Girişe dön',
-        text: 'Bir dakika içinde bağlantı içeren bir e-posta alacaksın. Devam etmek için bağlantıya tıkla.',
-        title: 'E-posta gönderildi',
+        text: 'Devam etmek için e-postadaki bağlantıya tıkla. E-posta gelmedi mi? Spam klasörüne bak ya da bize ulaş.',
+        title: 'E-postana bak',
     },
     sessionEnded:
         'Bu arada oturumun kapanmış. Giriş yap, kaldığın yerden devam et.',

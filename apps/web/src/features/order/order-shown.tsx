@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { confirmationWay } from '@minomarkt/shared/confirmation-way';
 import { localizedPath } from '@minomarkt/shared/locale-path';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
@@ -26,7 +27,6 @@ import { OrderCards } from './order-cards';
 import { Unseen, unseenAfter } from './order-hidden';
 import { OrderOpening } from './order-opening';
 import {
-    isConfirmed,
     OrderAction,
     type OrderButton,
     OrderExtra,
@@ -132,11 +132,11 @@ function reviewOf(
 
 function linkToKeep(
     order: AskedOrder,
-    view: OrderView,
+    { messagesBy }: OrderView,
     ways: ConfirmationWays,
     { locale }: OrderWords,
 ): string | null {
-    return order.key !== null && !isConfirmed(view, ways)
+    return order.key !== null && confirmationWay(messagesBy, ways) === null
         ? new URL(
               localizedPath(privateAddress(order), locale),
               environment.SITE_ADDRESS,

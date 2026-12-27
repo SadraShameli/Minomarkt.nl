@@ -47,7 +47,7 @@ export const orders: Translated<typeof source> = {
     reminder: {
         subject: 'امروز {time} ← تحویل سفارش {number}',
         subjectWithoutTime: 'امروز ← تحویل سفارش {number}',
-        text: 'یک یادآوری کوتاه: امروز سفارشتان را تحویل می‌گیرید. همین که آماده شد خبرتان می‌کنیم.',
+        text: 'یک یادآوری کوتاه: امروز سفارشتان را تحویل می‌گیرید.',
         title: 'یادآوری: تحویل امروز',
     },
     thanks: 'از سفارش شما ممنونیم',

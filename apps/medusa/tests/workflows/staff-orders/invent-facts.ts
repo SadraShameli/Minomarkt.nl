@@ -295,9 +295,9 @@ export function inventFacts({
         coupons: [],
         customerId: null,
         documents: [],
-        getsMessages: true,
         logs: [],
         messages: [],
+        messagesBy: 'email',
         notes: [],
         order: {
             email: 'anna@example.test',

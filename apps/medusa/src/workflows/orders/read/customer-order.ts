@@ -80,7 +80,7 @@ import {
 
 import { AddressNotes, collectorOf } from './collector';
 
-export type CustomerOrder = OrderView &
+export type CustomerOrder = Omit<OrderView, 'messagesBy'> &
     Pick<MailOrder, 'address' | 'againAddress' | 'paidAt'>;
 
 type LineRow = InferTypeOf<typeof OrderLineAmount>;

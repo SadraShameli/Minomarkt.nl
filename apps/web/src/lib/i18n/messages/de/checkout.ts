@@ -14,10 +14,9 @@ export const checkout: Translated<typeof source> = {
         'Mir ist klar, dass ich meine Bestellung selbst abholen muss. Wir liefern nicht. Mit deiner Bestellung stimmst du unserer <link>Datenschutzerklärung</link> zu.',
     details: {
         addresses: 'Wähl eine gespeicherte Adresse',
-        confirmation: 'Deine Bestätigung geht an <strong>{email}</strong>.',
         firstName: 'Vorname',
         lastName: 'Nachname',
-        news: 'Nachrichten zu deiner Bestellung gehen an <strong>{email}</strong>.',
+        orderedAs: 'Du bestellst mit deinem Konto <strong>{email}</strong>.',
         otherAddress: 'Andere Adresse',
         title: 'Deine Daten',
     },

@@ -67,7 +67,7 @@ describe('adding earlier orders', () => {
         submitClaim.mockResolvedValue({ linkSent: true });
         showClaim(false);
         fireEvent.click(screen.getByRole('button', { name: 'Stuur de link' }));
-        await screen.findByText(/Je ontvangt binnen een minuut/);
+        await screen.findByText(/Klik op de link in de e-mail/);
         expect(screen.queryByRole('button')).toBeNull();
         expect(refresh).not.toHaveBeenCalled();
     });

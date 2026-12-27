@@ -14,10 +14,9 @@ export const checkout: Translated<typeof source> = {
         'می‌دانم که باید سفارشم را خودم تحویل بگیرم. ما ارسال نداریم. با ثبت سفارش، <link>سیاست حریم خصوصی</link> ما را می‌پذیرید.',
     details: {
         addresses: 'یک آدرس ذخیره‌شده انتخاب کنید',
-        confirmation: 'تأیید سفارش به <strong>{email}</strong> فرستاده می‌شود.',
         firstName: 'نام',
         lastName: 'نام خانوادگی',
-        news: 'پیام‌های سفارشتان به <strong>{email}</strong> فرستاده می‌شود.',
+        orderedAs: 'با حساب خودتان <strong>{email}</strong> سفارش می‌دهید.',
         otherAddress: 'آدرس دیگر',
         title: 'اطلاعات شما',
     },

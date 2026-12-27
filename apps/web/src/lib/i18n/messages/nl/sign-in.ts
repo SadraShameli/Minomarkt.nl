@@ -57,7 +57,7 @@ export const signIn = {
             title: 'Wachtwoord opgeslagen',
             toAccount: 'Naar je account',
         },
-        sent: 'Als er een account bestaat voor dit e-mailadres, ontvang je een e-mail met een link om je wachtwoord opnieuw in te stellen.',
+        sent: 'Als er een account bestaat voor dit e-mailadres, sturen we een link om je wachtwoord opnieuw in te stellen. Geen e-mail gekregen? Kijk bij je spam of neem contact met ons op.',
         undone: {
             cancelled:
                 'De wijziging is geannuleerd en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord.',
@@ -69,8 +69,8 @@ export const signIn = {
     },
     sent: {
         back: 'Terug naar inloggen',
-        text: 'Je ontvangt binnen een minuut een e-mail met een link. Klik daarop om verder te gaan.',
-        title: 'E-mail verzonden',
+        text: 'Klik op de link in de e-mail om verder te gaan. Geen e-mail gekregen? Kijk bij je spam of neem contact met ons op.',
+        title: 'Kijk in je e-mail',
     },
     sessionEnded:
         'Je was intussen uitgelogd. Log in, dan ga je verder waar je was.',

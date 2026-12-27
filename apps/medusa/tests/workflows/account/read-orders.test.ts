@@ -8,6 +8,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import { readOrders } from '~/workflows/account/read-orders';
 
+vi.mock('~/workflows/messages/person-message', () => ({
+    readMessagesWay: async () => null,
+}));
 vi.mock('~/workflows/orders/read/customer-order', () => ({
     readCustomerOrder: async (_: unknown, orderId: string) => ({
         orderId,

@@ -51,9 +51,9 @@ function Customer({ order }: { readonly order: OrderForStaff }) {
         customerId,
         endedAt,
         enteredBy,
-        getsMessages,
         language,
         marketingRefused,
+        messagesBy,
         origin,
     } = order;
     const languageName = foreignLanguageName(language);
@@ -96,7 +96,7 @@ function Customer({ order }: { readonly order: OrderForStaff }) {
                     value={email}
                 />
             )}
-            {!getsMessages && endedAt === null && (
+            {messagesBy === null && endedAt === null && (
                 <Text size="small" weight="plus">
                     {t('order.noMessages')}
                 </Text>

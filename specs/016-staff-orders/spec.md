@@ -148,7 +148,7 @@ Another person's screen follows within 10 seconds without reloading.
 ## Cancelling
 
 1. "Bestelling annuleren…" opens a window with: number, name, pickup time, amount and how it was paid.
-2. Under "Na je bevestiging" it says what will happen: the state becomes "Geannuleerd"; the amount that goes back and how ("€25,00 via iDEAL"), or "Er is niets betaald, dus er volgt geen terugbetaling"; which points come back; that the coupon can be used again; that the pickup place is free; and whether the customer gets a message by email or SMS, or must be called.
+2. Under "Na je bevestiging" it says what will happen: the state becomes "Geannuleerd"; the amount that goes back and how ("€25,00 via iDEAL"), or "Er is niets betaald, dus er volgt geen terugbetaling"; which points come back; that the coupon can be used again; that the pickup place is free; and whether the customer gets a message by email or SMS, or must be called: "De klant krijgt geen bericht. Bel de klant zelf." That is also said when the address is blocked, when that message is switched off, and when the message about an expired payment never went out.
 3. The window says that it cannot be undone and until what time the confirmation works, five minutes as now.
 4. The buttons are "Nee, terug" and "Annuleer en betaal €25,00 terug", or "Ja, annuleer de bestelling" when nothing goes back.
 5. The answer says what happened to the money: accepted by Mollie, waiting, or refused. When it is refused the order shows "Annuleren loopt" with the amount and what to do.
@@ -194,7 +194,7 @@ Only the owner. One page with four parts and the amounts beside them, kept while
 | Afhaaltijd | Day and time, with free places. A full time can be chosen and asks for a second confirmation                                                                                                              |
 | Betalen    | "Bij het afhalen" or "Online, met een betaallink". A coupon code and points when the customer has them                                                                                                    |
 
-"Controleer bestelling" gives the preview from the server: lines, discounts, deposit, VAT per rate, total, pickup time, way of paying and what the customer receives. "Bestelling plaatsen" confirms it. The order then goes the same way as an order from the site, with the owner as the person who made it. After placing, the order page opens. With a payment link it says "Wacht op betaling" and until when the time is held.
+"Controleer bestelling" gives the preview from the server: lines, discounts, deposit, VAT per rate, total, pickup time, way of paying and what the customer receives. A payment link is refused without an email address that works, or when its mail is switched off. "Bestelling plaatsen" confirms it. The order then goes the same way as an order from the site, with the owner as the person who made it. After placing, the order page opens. With a payment link it says "Wacht op betaling" and until when the time is held.
 
 A dish that sells out between preview and confirming gives the new preview with the reason. Nothing is placed. A preview holds nothing: no pickup place, stock, coupon or points. They are taken at the moment of confirming.
 

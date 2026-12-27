@@ -67,7 +67,7 @@ export const account: Translated<typeof source> = {
         added: '{count, plural, one {{count} earlier order has been added to your account.} other {{count} earlier orders have been added to your account.}}',
         found: 'We found earlier orders with your email address that aren’t in your account yet.',
         linkSent:
-            'You’ll get an email with a link within a minute. Click it to continue.',
+            'Click the link in the email to continue. No email? Check your spam folder or contact us.',
         morePending:
             '{count, plural, one {Another {count} Mino Point will be added after pickup.} other {Another {count} Mino Points will be added after pickup.}}',
         notConfirmed: 'Confirm your email address to add your earlier orders.',
@@ -110,9 +110,9 @@ export const account: Translated<typeof source> = {
                 'You don’t have your own password yet. We’ll email you a link to choose one.',
             forgotten: 'Forgot your password? Send a link by email',
             linkSent:
-                'We’ve sent you an email with a link to choose your password.',
+                'Click the link in the email to choose your password. No email? Check your spam folder or contact us.',
             linkSentBefore:
-                'We’ve only just sent you a link. Please wait a moment before asking for a new one.',
+                'You’ve only just asked for a link. Please wait a moment before asking for a new one.',
             sendLink: 'Send the link',
         },
         passwordForEmail:
@@ -228,10 +228,10 @@ export const account: Translated<typeof source> = {
         cancel: 'Cancel',
         copy: 'Request a copy of your data',
         copyAsked:
-            'You’ll get an email with a link. Click it to request your copy.',
+            'Click the link in the email to request your copy. No email? Check your spam folder or contact us.',
         erase: 'Delete account',
         eraseAsked:
-            'You’ll get an email with a link. We’ll only delete your account once you click it.',
+            'We’ll only delete your account once you click the link in the email. No email? Check your spam folder or contact us.',
         erased: 'Your addresses, favourites, allergens and Mino Points will be gone. You can’t undo this.',
         eraseQuestion: 'Delete account?',
         kept: 'We keep a record of the dishes and amounts on each order for 7 years for tax purposes, without your name and contact details.',

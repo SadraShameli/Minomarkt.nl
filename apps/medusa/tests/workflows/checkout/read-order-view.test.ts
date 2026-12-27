@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { OrderView } from '@minomarkt/shared/shapes/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readProblem } from '~/lib/problem';
@@ -7,16 +8,27 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import {
     type AskedOrder,
     findAskedOrder,
+    viewOfOrder,
 } from '~/workflows/checkout/read-order-view';
 
-const { readCustomerOf } = vi.hoisted(() => ({ readCustomerOf: vi.fn() }));
+const { readCustomerOf, readCustomerOrder, readMessagesWay } = vi.hoisted(
+    () => ({
+        readCustomerOf: vi.fn(),
+        readCustomerOrder: vi.fn(),
+        readMessagesWay: vi.fn(),
+    }),
+);
 
 vi.mock('~/workflows/orders/read-order-points', () => ({
     readCustomerOf,
 }));
 vi.mock('~/workflows/orders/read/customer-order', () => ({
-    readCustomerOrder: vi.fn(),
+    readCustomerOrder,
 }));
+vi.mock('~/workflows/messages/language-of', () => ({
+    languageOfOrder: async () => 'nl',
+}));
+vi.mock('~/workflows/messages/person-message', () => ({ readMessagesWay }));
 
 const KEY = 'k'.repeat(43);
 
@@ -81,4 +93,23 @@ describe('who may see an order', () => {
         readCustomerOf.mockResolvedValue(null);
         await expect(ask({ customerId: 'cus_1' })).rejects.toThrow();
     });
+});
+
+describe('the order that is shown', () => {
+    it.each(['email', null])(
+        'says how messages reach the customer: %s',
+        async (messagesBy) => {
+            vi.spyOn(OrderView, 'parse').mockImplementation(
+                (view) => view as OrderView,
+            );
+            const contact = { email: 'sam@example.test', phone: '0612345678' };
+            readCustomerOrder.mockResolvedValue({ contact, possible: {} });
+            readMessagesWay.mockResolvedValue(messagesBy);
+            expect(await viewOfOrder(scope, 'order_1')).toMatchObject({
+                contact,
+                messagesBy,
+            });
+            expect(readMessagesWay).toHaveBeenCalledWith(scope, contact);
+        },
+    );
 });

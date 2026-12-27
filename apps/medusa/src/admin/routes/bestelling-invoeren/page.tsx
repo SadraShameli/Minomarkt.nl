@@ -5,6 +5,7 @@ import { dayOf } from '@minomarkt/shared/dates';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import { PlacedOrder } from '@minomarkt/shared/shapes/order';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
+import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { PickupTimeState, WayToPay } from '@minomarkt/shared/values/order';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -117,21 +118,20 @@ function Part({
 }
 
 function confirmationFor(
-    { texts: { email } }: Draft['customer'],
     { way }: Draft['payment'],
-    { confirmsByMail, confirmsBySms }: EnteredPreview,
+    { confirmedBy }: EnteredPreview,
 ) {
     if (way === WayToPay.Online) {
-        return 'getsLink';
+        return confirmedBy === null ? 'getsLinkOnly' : 'getsLink';
     }
-    if (email.trim() !== '') {
-        return confirmsByMail ? 'getsMail' : 'getsNothing';
+    if (confirmedBy === null) {
+        return 'getsNothing';
     }
-    return confirmsBySms ? 'getsSms' : 'getsNothing';
+    return confirmedBy === MessageChannel.Email ? 'getsMail' : 'getsSms';
 }
 
 function PreviewOf({
-    draft: { customer, payment, pickup },
+    draft: { payment, pickup },
     preview,
 }: {
     readonly draft: Draft;
@@ -164,7 +164,7 @@ function PreviewOf({
             )}
             <Text size="small">{t(`entry.ways.${payment.way}`)}</Text>
             <Text size="small">
-                {t(`entry.${confirmationFor(customer, payment, preview)}`)}
+                {t(`entry.${confirmationFor(payment, preview)}`)}
             </Text>
             <Text className="text-ui-fg-subtle" size="small">
                 {t('entry.holdsNothing')}

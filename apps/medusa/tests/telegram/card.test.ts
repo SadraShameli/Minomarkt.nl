@@ -63,12 +63,12 @@ function buttonsOf(state: OrderState, now = BEFORE): string[] {
 
 describe('the card of an open order', () => {
     it('says that a customer who gets no messages must be called', () => {
-        const textFor = (getsMessages: boolean) =>
+        const textFor = (messagesBy: OrderForStaff['messagesBy']) =>
             toText(
-                cardOf(orderIn(OrderState.Received, { getsMessages }), BEFORE),
+                cardOf(orderIn(OrderState.Received, { messagesBy }), BEFORE),
             );
-        expect(textFor(false)).toContain('De klant krijgt geen berichten.');
-        expect(textFor(true)).not.toContain('krijgt geen berichten');
+        expect(textFor(null)).toContain('De klant krijgt geen berichten.');
+        expect(textFor('email')).not.toContain('krijgt geen berichten');
     });
 
     it('names the language of a customer who does not read Dutch', () => {

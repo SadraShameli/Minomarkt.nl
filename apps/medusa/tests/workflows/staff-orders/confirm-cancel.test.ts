@@ -1,9 +1,16 @@
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import {
+    MessageChannel,
+    MessageKind,
+    MessageState,
+} from '@minomarkt/shared/values/message-kinds';
+import {
+    HistoryKind,
     OrderState,
     PayMethod,
     RefundWay,
 } from '@minomarkt/shared/values/order';
+import { Channel } from '@minomarkt/shared/values/people';
 import { describe, expect, it, vi } from 'vitest';
 
 import { moneyBackText } from '~/workflows/staff-orders/change-text';
@@ -31,43 +38,96 @@ const ALL_ON = {
     [MessageKind.OrderCancelledSms]: true,
     [MessageKind.OrderUnpaid]: true,
 };
-const contact = { firstName: 'Noor', lastName: '', phone: '0612345678' };
 const received = {
-    contact: { ...contact, email: 'noor@example.test' },
+    history: [],
+    messagesBy: MessageChannel.Email,
     receivedAt: '2027-01-09T10:00:00.000Z',
     state: OrderState.Received,
 };
+const bySms = { ...received, messagesBy: MessageChannel.Sms };
+const nobody = { ...received, messagesBy: null };
+const expired = {
+    ...received,
+    receivedAt: null,
+    state: OrderState.PaymentExpired,
+};
+
+function told(
+    state: MessageState,
+    message: MessageKind = MessageKind.OrderUnpaid,
+): OrderForStaff['history'][number] {
+    return {
+        at: '2027-01-09T10:15:00.000Z',
+        by: MessageChannel.Email,
+        channel: Channel.System,
+        kind: HistoryKind.Message,
+        message,
+        person: null,
+        result: null,
+        state,
+    };
+}
+
+const ALREADY = 'De klant kreeg al bericht dat de bestelling niet is betaald.';
+const MAIL = 'De klant krijgt hierover een e-mail.';
+const NOTHING = 'De klant krijgt geen bericht. Bel de klant zelf.';
+const SMS = 'De klant krijgt hierover een sms.';
 
 describe('messageText', () => {
     it.each([
-        ['mail', received, ALL_ON, 'e-mail'],
+        ['a mail', received, ALL_ON, MAIL],
         [
-            'SMS without an address',
-            { ...received, contact: { ...contact, email: null } },
-            ALL_ON,
-            'sms',
+            'the short mail',
+            received,
+            { [MessageKind.OrderCancelledShort]: true },
+            MAIL,
         ],
+        ['an SMS', bySms, ALL_ON, SMS],
         [
-            'SMS when only the mail is off',
-            { ...received, contact: { ...contact, email: null } },
+            'an SMS when only the mail is off',
+            bySms,
             { [MessageKind.OrderCancelledSms]: true },
-            'sms',
+            SMS,
         ],
         [
             'no SMS to a customer with an address',
             received,
             { [MessageKind.OrderCancelledSms]: true },
-            'geen bericht',
+            NOTHING,
         ],
-        ['nothing when it is off', received, {}, 'geen bericht'],
-        [
-            'nothing new after it expired',
-            { ...received, receivedAt: null, state: OrderState.PaymentExpired },
-            ALL_ON,
-            'al bericht',
-        ],
+        ['nothing when it is off', received, {}, NOTHING],
+        ['nothing to who cannot be reached', nobody, ALL_ON, NOTHING],
     ])('names %s', (_, order, kinds, words) => {
-        expect(messageText(order, kinds, true)).toContain(words);
+        expect(messageText(order, kinds)).toBe(words);
+    });
+
+    it.each([
+        ['was sent', [told(MessageState.Sent)], ALREADY],
+        ['is on its way', [told(MessageState.Open)], ALREADY],
+        ['had no address', [told(MessageState.NotNeeded)], NOTHING],
+        ['did not arrive', [told(MessageState.Failed)], NOTHING],
+        [
+            'went out the second time',
+            [told(MessageState.NotNeeded), told(MessageState.Sent)],
+            ALREADY,
+        ],
+        ['was never made', [], MAIL],
+        [
+            'was another one',
+            [told(MessageState.Sent, MessageKind.PaymentFailed)],
+            MAIL,
+        ],
+    ])('after an expired payment, its message %s', (_, history, words) => {
+        expect(messageText({ ...expired, history }, ALL_ON)).toBe(words);
+    });
+
+    it('asks to call after an expired payment without an address', () => {
+        const order = {
+            ...expired,
+            history: [told(MessageState.Sent)],
+            messagesBy: null,
+        };
+        expect(messageText(order, ALL_ON)).toBe(NOTHING);
     });
 });
 

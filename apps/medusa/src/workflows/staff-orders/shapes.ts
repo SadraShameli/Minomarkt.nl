@@ -1,8 +1,8 @@
 import { Amounts } from '@minomarkt/shared/shapes/amounts';
 import { Dish, Package } from '@minomarkt/shared/shapes/catalogue';
 import { LineChoices } from '@minomarkt/shared/shapes/choices';
+import { MessagesWay } from '@minomarkt/shared/shapes/order';
 import { ShopProblem } from '@minomarkt/shared/shapes/problem';
-import { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
@@ -18,8 +18,9 @@ export const OrderMenu = z.object({
 });
 export type OrderMenu = z.infer<typeof OrderMenu>;
 
-export const EnteredPreview = ConfirmationWays.extend({
+export const EnteredPreview = z.object({
     amounts: Amounts,
+    confirmedBy: MessagesWay,
     lines: z.array(
         z.object({
             choices: LineChoices,

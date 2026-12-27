@@ -69,7 +69,7 @@ export const order: Translated<typeof source> = {
         copied: 'Copied',
         copy: 'Copy link',
         selected: 'Selected',
-        text: 'We won’t send you a confirmation. This link always shows how your order is doing. Keep it safe and don’t share it: anyone with the link can see your order. If anything changes, we’ll call you.',
+        text: 'We won’t send you a confirmation. This link always shows how your order is doing. Keep it safe and don’t share it: anyone with the link can see your order. If anything changes, we’ll let you know.',
     },
     pay: {
         button: {

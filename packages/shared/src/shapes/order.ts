@@ -72,6 +72,11 @@ export const OrderLine = z.object({
 });
 export type OrderLine = z.infer<typeof OrderLine>;
 
+export const MessagesWay = z
+    .enum([MessageChannel.Email, MessageChannel.Sms])
+    .nullable();
+export type MessagesWay = z.infer<typeof MessagesWay>;
+
 export const OrderReceipt = z.object({
     id: Id,
     kind: z.enum(DocumentKind),
@@ -103,6 +108,7 @@ const shared = {
     amounts: Amounts,
     pickup: z.nullable(ChosenTime),
     contact: Contact,
+    messagesBy: MessagesWay.default(null),
     collector: z.object({ name: z.string(), phone: z.string() }).nullable(),
     placedAt: Moment,
     receivedAt: Moment.nullable(),
@@ -256,7 +262,6 @@ export const OrderForStaff = z.object({
     origin: OrderOrigin,
     language: StoredLocale,
     marketingRefused: z.boolean(),
-    getsMessages: z.boolean(),
     allergensToAvoid: z.array(Term),
     linesToAvoid: z.array(Id),
     toCollectCents: Cents,

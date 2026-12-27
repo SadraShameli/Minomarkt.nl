@@ -1,6 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { Locale } from '@minomarkt/shared/values/locale';
+import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { render, screen, within } from '@testing-library/react';
@@ -101,14 +102,14 @@ describe('the order on its page', () => {
     it('gives the private link to keep only when no message comes', () => {
         const view = exampleOf(OrderRow.ReceivedPaid);
         const link = `https://shop.example.test${SHOWN_PAGE}`;
-        const guest = { ...view, contact: { ...view.contact, email: null } };
+        const blocked = { ...view, messagesBy: null };
         show(view);
-        show(guest, false, {
+        show({ ...view, messagesBy: MessageChannel.Sms }, false, {
             ...EXAMPLE_SETTINGS,
             messages: { ...EXAMPLE_SETTINGS.messages, confirmsBySms: true },
         });
         expect(screen.queryByText(link)).toBeNull();
-        show(guest);
+        show(blocked);
         expect(screen.getByText(link)).toBeDefined();
     });
 

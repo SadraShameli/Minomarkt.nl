@@ -67,7 +67,7 @@ export const account: Translated<typeof source> = {
         added: '{count, plural, one {{count} frühere Bestellung wurde deinem Konto hinzugefügt.} other {{count} frühere Bestellungen wurden deinem Konto hinzugefügt.}}',
         found: 'Wir haben frühere Bestellungen mit deiner E-Mail-Adresse gefunden, die noch nicht in deinem Konto stehen.',
         linkSent:
-            'Du bekommst innerhalb einer Minute eine E-Mail mit einem Link. Klick darauf, um weiterzumachen.',
+            'Klick auf den Link in der E-Mail, um weiterzumachen. Keine E-Mail bekommen? Schau im Spam-Ordner nach oder melde dich bei uns.',
         morePending:
             '{count, plural, one {Noch {count} Mino Punkt wird nach der Abholung gutgeschrieben.} other {Noch {count} Mino Punkte werden nach der Abholung gutgeschrieben.}}',
         notConfirmed:
@@ -112,9 +112,9 @@ export const account: Translated<typeof source> = {
                 'Du hast noch kein eigenes Passwort. Wir mailen dir einen Link, um eins zu wählen.',
             forgotten: 'Passwort vergessen? Link per E-Mail senden',
             linkSent:
-                'Wir haben dir eine E-Mail mit einem Link geschickt, um dein Passwort zu wählen.',
+                'Klick auf den Link in der E-Mail, um dein Passwort zu wählen. Keine E-Mail bekommen? Schau im Spam-Ordner nach oder melde dich bei uns.',
             linkSentBefore:
-                'Wir haben dir gerade erst einen Link geschickt. Warte kurz, bevor du einen neuen anforderst.',
+                'Du hast gerade erst einen Link angefordert. Warte kurz, bevor du einen neuen anforderst.',
             sendLink: 'Link senden',
         },
         passwordForEmail:
@@ -231,10 +231,10 @@ export const account: Translated<typeof source> = {
         cancel: 'Abbrechen',
         copy: 'Kopie deiner Daten anfordern',
         copyAsked:
-            'Du bekommst eine E-Mail mit einem Link. Klick darauf, um deine Kopie anzufordern.',
+            'Klick auf den Link in der E-Mail, um deine Kopie anzufordern. Keine E-Mail bekommen? Schau im Spam-Ordner nach oder melde dich bei uns.',
         erase: 'Konto löschen',
         eraseAsked:
-            'Du bekommst eine E-Mail mit einem Link. Erst wenn du darauf klickst, löschen wir dein Konto.',
+            'Wir löschen dein Konto erst, wenn du auf den Link in der E-Mail klickst. Keine E-Mail bekommen? Schau im Spam-Ordner nach oder melde dich bei uns.',
         erased: 'Deine Adressen, Favoriten, Allergene und Mino Punkte sind dann weg. Das lässt sich nicht rückgängig machen.',
         eraseQuestion: 'Konto löschen?',
         kept: 'Die Beträge und Gerichte deiner Bestellungen bewahren wir 7 Jahre für die Steuer auf, ohne deinen Namen und deine Kontaktdaten.',

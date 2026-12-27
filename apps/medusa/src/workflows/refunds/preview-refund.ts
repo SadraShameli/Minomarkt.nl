@@ -5,13 +5,17 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import type { OrderedLine, RefundAmounts } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
+import type { MessagesWay } from '@minomarkt/shared/shapes/order';
 import {
     type PreviewRefundInput,
     type RefundPreview,
     type RefundTarget,
     RefundWhat,
 } from '@minomarkt/shared/shapes/refund';
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
 import { OrderState, RefundWay } from '@minomarkt/shared/values/order';
 import { ORDER_STEPS } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -26,6 +30,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
+import { readMessagesWay } from '~/workflows/messages/person-message';
 import { readPosition, readTarget } from '~/workflows/orders/order-points';
 import { readOrderPoints } from '~/workflows/orders/read-order-points';
 import {
@@ -43,7 +48,18 @@ import { readCodedLines } from './coded-lines';
 import { divideRefund } from './save-refund-records';
 import { equalRefundWaitsUntil } from './send-refund';
 
-const OrdersWithEmail = z.array(z.object({ email: z.string().nullish() }));
+const OrdersWithContact = z.array(
+    z.object({
+        email: z.string().nullish(),
+        shipping_address: z.object({ phone: z.string().nullish() }).nullish(),
+    }),
+);
+
+interface RefundToTell {
+    readonly cancelsOrder: boolean;
+    readonly hasOrderPart: boolean;
+    readonly isEverything: boolean;
+}
 
 type StockQuestion = RefundPreview['stockQuestions'][number];
 
@@ -183,38 +199,51 @@ export function isCancel(
     );
 }
 
+export function messagesOfRefund(
+    way: MessagesWay,
+    kinds: Readonly<Partial<Record<MessageKind, boolean>>>,
+    { cancelsOrder, hasOrderPart, isEverything }: RefundToTell,
+): MessageKind[] {
+    if (way === null) {
+        return [];
+    }
+    const isByMail = way === MessageChannel.Email;
+    const ofCancel = isByMail
+        ? kinds[MessageKind.OrderCancelled]
+            ? MessageKind.OrderCancelled
+            : MessageKind.OrderCancelledShort
+        : MessageKind.OrderCancelledSms;
+    const ofRefund = isEverything
+        ? MessageKind.OrderRefunded
+        : MessageKind.OrderPartRefunded;
+    return [
+        ...(cancelsOrder ? [ofCancel] : []),
+        ...(isByMail && hasOrderPart ? [ofRefund] : []),
+    ].filter((kind) => kinds[kind]);
+}
+
 async function readMessages(
     scope: MedusaContainer,
     orderId: string,
-    cancelsOrder: boolean,
-    isEverything: boolean,
-    hasOrderPart: boolean,
+    refund: RefundToTell,
 ): Promise<MessageKind[]> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            { entity: 'order', fields: ['email'], filters: { id: orderId } },
-            { throwIfKeyNotFound: true },
-        );
-    const { kinds } = await readSettings(SettingGroup.Messages);
-    const [order] = OrdersWithEmail.parse(data);
-    const hasEmail = Boolean(order?.email);
-    const wanted: MessageKind[] = [];
-    if (cancelsOrder) {
-        wanted.push(
-            hasEmail
-                ? MessageKind.OrderCancelled
-                : MessageKind.OrderCancelledSms,
-        );
-    }
-    if (hasEmail && hasOrderPart) {
-        wanted.push(
-            isEverything
-                ? MessageKind.OrderRefunded
-                : MessageKind.OrderPartRefunded,
-        );
-    }
-    return wanted.filter((kind) => kinds[kind]);
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: ['email', 'shipping_address.phone'],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
+    const [order] = OrdersWithContact.parse(data);
+    const [{ kinds }, way] = await Promise.all([
+        readSettings(SettingGroup.Messages),
+        readMessagesWay(scope, {
+            email: order?.email,
+            phone: order?.shipping_address?.phone,
+        }),
+    ]);
+    return messagesOfRefund(way, kinds, refund);
 }
 
 function keyOf(preview: Omit<RefundPreview, 'key'>, facts: object): string {
@@ -298,13 +327,11 @@ export async function previewRefund(
         }),
         cancelsOrder,
         stateAfter: cancelsOrder ? OrderState.Cancelled : record.state,
-        messages: await readMessages(
-            scope,
-            orderId,
+        messages: await readMessages(scope, orderId, {
             cancelsOrder,
-            leftAfterCents === 0,
-            orderCents > 0,
-        ),
+            hasOrderPart: orderCents > 0,
+            isEverything: leftAfterCents === 0,
+        }),
     };
     const facts = { state: record.state, onTheWay: money.onTheWayCents };
     return { key: keyOf(preview, facts), ...preview };

@@ -67,7 +67,7 @@ export const account: Translated<typeof source> = {
         added: '{count, plural, one {{count} wcześniejsze zamówienie dodaliśmy do Twojego konta.} few {{count} wcześniejsze zamówienia dodaliśmy do Twojego konta.} many {{count} wcześniejszych zamówień dodaliśmy do Twojego konta.} other {{count} wcześniejszego zamówienia dodaliśmy do Twojego konta.}}',
         found: 'Mamy wcześniejsze zamówienia z Twoim adresem e-mail, których nie ma jeszcze na Twoim koncie.',
         linkSent:
-            'W ciągu minuty dostaniesz e-mail z linkiem. Kliknij go, aby przejść dalej.',
+            'Kliknij link w e-mailu, aby przejść dalej. E-mail nie dotarł? Sprawdź folder ze spamem albo skontaktuj się z nami.',
         morePending:
             '{count, plural, one {Po odbiorze dopiszemy jeszcze {count} punkt Mino.} few {Po odbiorze dopiszemy jeszcze {count} punkty Mino.} many {Po odbiorze dopiszemy jeszcze {count} punktów Mino.} other {Po odbiorze dopiszemy jeszcze {count} punktu Mino.}}',
         notConfirmed:
@@ -110,9 +110,10 @@ export const account: Translated<typeof source> = {
             firstText:
                 'Nie masz jeszcze własnego hasła. Wyślemy Ci link, aby je ustawić.',
             forgotten: 'Nie pamiętasz hasła? Wyślij link e-mailem',
-            linkSent: 'Wysłaliśmy Ci e-mail z linkiem do ustawienia hasła.',
+            linkSent:
+                'Kliknij link w e-mailu, aby ustawić hasło. E-mail nie dotarł? Sprawdź folder ze spamem albo skontaktuj się z nami.',
             linkSentBefore:
-                'Link wysłaliśmy przed chwilą. Poczekaj moment, zanim poprosisz o nowy.',
+                'Prośba o link została wysłana przed chwilą. Poczekaj moment, zanim poprosisz o nowy.',
             sendLink: 'Wyślij link',
         },
         passwordForEmail: 'Podaj obecne hasło, aby zmienić adres e-mail.',
@@ -228,10 +229,10 @@ export const account: Translated<typeof source> = {
         cancel: 'Anuluj',
         copy: 'Poproś o kopię swoich danych',
         copyAsked:
-            'Dostaniesz e-mail z linkiem. Kliknij go, aby poprosić o kopię.',
+            'Kliknij link w e-mailu, aby poprosić o kopię. E-mail nie dotarł? Sprawdź folder ze spamem albo skontaktuj się z nami.',
         erase: 'Usuń konto',
         eraseAsked:
-            'Dostaniesz e-mail z linkiem. Usuniemy konto, dopiero gdy go klikniesz.',
+            'Usuniemy konto, dopiero gdy klikniesz link w e-mailu. E-mail nie dotarł? Sprawdź folder ze spamem albo skontaktuj się z nami.',
         erased: 'Znikną Twoje adresy, ulubione dania, alergeny i punkty Mino. Tego nie można cofnąć.',
         eraseQuestion: 'Usunąć konto?',
         kept: 'Kwoty i dania z zamówień przechowujemy przez 7 lat do celów podatkowych, bez imienia, nazwiska i danych kontaktowych.',

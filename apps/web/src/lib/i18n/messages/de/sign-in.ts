@@ -61,7 +61,7 @@ export const signIn: Translated<typeof source> = {
             title: 'Passwort gespeichert',
             toAccount: 'Zu deinem Konto',
         },
-        sent: 'Wenn es ein Konto mit dieser E-Mail-Adresse gibt, bekommst du eine E-Mail mit einem Link, um dein Passwort neu festzulegen.',
+        sent: 'Wenn es ein Konto mit dieser E-Mail-Adresse gibt, schicken wir einen Link, um dein Passwort neu festzulegen. Keine E-Mail bekommen? Schau im Spam-Ordner nach oder melde dich bei uns.',
         undone: {
             cancelled:
                 'Die Änderung ist abgebrochen und alle Geräte sind abgemeldet. Wähle jetzt ein neues Passwort.',
@@ -73,8 +73,8 @@ export const signIn: Translated<typeof source> = {
     },
     sent: {
         back: 'Zurück zur Anmeldung',
-        text: 'Du bekommst innerhalb einer Minute eine E-Mail mit einem Link. Klick darauf, um weiterzumachen.',
-        title: 'E-Mail gesendet',
+        text: 'Klick auf den Link in der E-Mail, um weiterzumachen. Keine E-Mail bekommen? Schau im Spam-Ordner nach oder melde dich bei uns.',
+        title: 'Schau in deine E-Mails',
     },
     sessionEnded:
         'Du warst inzwischen abgemeldet. Melde dich an, dann geht es weiter, wo du warst.',

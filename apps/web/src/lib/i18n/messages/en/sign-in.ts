@@ -60,7 +60,7 @@ export const signIn: Translated<typeof source> = {
             title: 'Password saved',
             toAccount: 'Go to your account',
         },
-        sent: 'If there’s an account for this email address, you’ll get an email with a link to reset your password.',
+        sent: 'If there’s an account for this email address, we’ll send a link to reset your password. No email? Check your spam folder or contact us.',
         undone: {
             cancelled:
                 'The change is cancelled and all devices are signed out. Now choose a new password.',
@@ -72,8 +72,8 @@ export const signIn: Translated<typeof source> = {
     },
     sent: {
         back: 'Back to sign in',
-        text: 'You’ll get an email with a link within a minute. Click it to continue.',
-        title: 'Email sent',
+        text: 'Click the link in the email to continue. No email? Check your spam folder or contact us.',
+        title: 'Check your email',
     },
     sessionEnded:
         'You were signed out in the meantime. Sign in and pick up where you left off.',

@@ -44,7 +44,7 @@ export const orders = {
     reminder: {
         subject: 'Vandaag {time} → bestelling {number} ophalen',
         subjectWithoutTime: 'Vandaag → bestelling {number} ophalen',
-        text: 'Een korte herinnering aan je afhaalmoment van vandaag. We laten het je weten zodra je bestelling klaarstaat.',
+        text: 'Een korte herinnering aan je afhaalmoment van vandaag.',
         title: 'Herinnering: je afhaalmoment',
     },
     thanks: 'Bedankt voor je bestelling',

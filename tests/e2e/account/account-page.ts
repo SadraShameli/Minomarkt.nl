@@ -83,7 +83,7 @@ export class AccountPage {
         await this.email.fill(email);
         await this.button('Ga verder').click();
         await expect(
-            this.page.getByRole('heading', { name: said('E-mail verzonden') }),
+            this.page.getByRole('heading', { name: said('Kijk in je e-mail') }),
         ).toBeVisible();
     }
 

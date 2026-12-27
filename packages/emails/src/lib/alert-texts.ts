@@ -122,7 +122,7 @@ export function paymentCheckText(values: PaymentCheckValues): AlertText {
                             ? 'de bestelling al was betaald'
                             : 'de bestelling was geannuleerd'
                     }.`,
-                    'De klant krijgt hierover bericht. Je hoeft niets te doen.',
+                    'Je hoeft niets terug te betalen. Heeft de klant geen e-mailadres dat werkt? Bel dan zelf, want dan gaat er geen bericht uit.',
                 ],
             };
         }
