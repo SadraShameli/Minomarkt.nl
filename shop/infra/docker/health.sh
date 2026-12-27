@@ -25,6 +25,18 @@ answers_below() (
         && ((code >= 200 && code < $1))
 )
 
+end_when_hanging() {
+    if [[ -s $state/failures && $(<"$state/failures") == ...* && -n ${PROGRAM_ID:-} ]]; then
+        kill -KILL "$PROGRAM_ID"
+        exit 1
+    fi
+}
+
+if [[ -e $state/alive ]]; then
+    end_when_hanging
+    printf . >>"$state/failures"
+fi
+
 if answers_below 201 5 "$address"; then
     if [[ $SHOP_PROGRAM == web && ! -e $state/looked ]]; then
         for page in / /producten/ /cart/ /afrekenen/; do
@@ -40,10 +52,5 @@ if answers_below 201 5 "$address"; then
     exit 0
 fi
 
-if [[ -e $state/alive ]]; then
-    printf . >>"$state/failures"
-    if [[ $(<"$state/failures") == ...* && -n ${PROGRAM_ID:-} ]]; then
-        kill -KILL "$PROGRAM_ID"
-    fi
-fi
+end_when_hanging
 exit 1

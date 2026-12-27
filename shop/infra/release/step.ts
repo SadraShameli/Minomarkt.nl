@@ -253,7 +253,24 @@ function pageOpener(): (path: string) => Promise<Response> {
         });
 }
 
+async function emptyKeptPages(): Promise<void> {
+    const { SITE_KEY, SITE_URL } = readSettings();
+    const answer = await fetch(new URL('/internal/refresh', SITE_URL), {
+        body: JSON.stringify({ all: true }),
+        headers: {
+            'content-type': 'application/json',
+            'x-site-key': SITE_KEY,
+        },
+        method: 'POST',
+        signal: AbortSignal.timeout(ANSWER_MILLISECONDS),
+    });
+    if (!answer.ok) {
+        throw new StepProblem(`The kept pages stay: web answers ${answer.status}`);
+    }
+}
+
 async function openPages(): Promise<void> {
+    await emptyKeptPages();
     const open = pageOpener();
     const sitemap = await open('/sitemap.xml');
     const paths = sitemap.ok ? readPagePaths(await sitemap.text()) : [];

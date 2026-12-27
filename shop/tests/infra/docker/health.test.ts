@@ -137,6 +137,14 @@ describe('a program that hangs', () => {
         expect((await ended)[1]).toBe('SIGKILL');
     });
 
+    it('is ended when Docker stopped the three questions before', async () => {
+        const { ended } = start();
+        writeFileSync(join(state, 'alive'), '');
+        writeFileSync(join(state, 'failures'), '...');
+        expect(await check('medusa', { PORT: '1' })).not.toBe(0);
+        expect((await ended)[1]).toBe('SIGKILL');
+    });
+
     it('stays when a good answer came in between, or none came yet', async () => {
         const { ended, program } = start();
         const settings = { PORT: `${await open()}` };

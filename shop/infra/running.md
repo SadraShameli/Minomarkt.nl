@@ -123,7 +123,7 @@ Once for `live` and once for `test`, each a Compose service of its own.
 3. Under "Advanced", "Command", this one line, with the name of the service at each `<app>`. **Without it every release closes the shop for minutes**, because Dokploy's own command stops all programs first. The plan of P29 explains each part, and a test compares the line with the compose file.
 
    ```text
-   compose -p <app> -f ./shop/docker-compose.dokploy.yml build && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait database redis && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml run --rm -T --no-deps save && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml run --rm -T --no-deps migrate && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml rm --force render medusa worker web && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --no-recreate render medusa web && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait --no-recreate --scale render=2 render && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait render && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait --no-recreate --scale medusa=2 medusa && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait worker && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait medusa && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait --no-recreate --scale web=2 web && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait --remove-orphans web && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml run --rm -T --no-deps look && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml run --rm -T --no-deps open-pages
+   compose -p <app> -f ./shop/docker-compose.dokploy.yml build && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait database redis && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml run --rm -T --no-deps save && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml run --rm -T --no-deps migrate && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml rm --force render medusa worker web && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --no-recreate render medusa web && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait --no-recreate --scale render=2 render && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait render && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait --no-recreate --scale medusa=2 medusa && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait worker && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait medusa && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait --no-recreate --scale web=2 web && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait --remove-orphans web && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml run --rm -T --no-deps open-pages && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml run --rm -T --no-deps look
    ```
 
 4. Fill in "Environment". A name that is missing stops the deploy and is named in its log.
@@ -139,7 +139,7 @@ Once for `live` and once for `test`, each a Compose service of its own.
    | `PERSON_KEY` | The key of the old shop |
    | `TEST_RECEIVERS`, `SENTRY_ORGANIZATION`, `SENTRY_READ_KEY`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | May stay empty. The last two are only for the build, see "Error reports at Sentry" |
 
-5. "Deploy". Building needs no database and no secret. An empty server gets its databases and tables by itself.
+5. "Deploy". Building needs no database and no secret. An empty server gets its databases and tables by itself. **This first deploy ends red at `web`, and no address works yet**: an empty shop has no home page, and Dokploy joins its proxy to the shop only after a green deploy. Now the data goes in, with `database` running: a copy by "Restore", or the result of the move by step 10 of the evening. "Stop" `web`, `medusa`, `worker` and `render` before it, and "Deploy" after it: that one must be green.
 6. Make the copies of the next chapter, and in "Schedules" one entry: service `database`, shell `bash`, every day (`0 3 * * *`), command `find /saved -mindepth 1 -mtime +13 -delete`. Without it old customer data stays on the disk `saved`.
 7. Only for `live`, after the switch: "Auto Deploy" on, and the webhook address that Dokploy shows added to the repository at GitHub, for pushes, with content type `application/json`. GitHub must be able to reach that address. When it cannot, a release starts with the button "Deploy".
 
@@ -154,8 +154,8 @@ Once for `live` and once for `test`, each a Compose service of its own.
 | Build, `save`, `migrate` | Nothing changed for visitors. Tables only get something new, so the old version keeps working |
 | `render`, `medusa` or `web` beside the old one | The old copy stays and keeps the visitors. The programs before it in the line run the new version already; the next "Deploy" takes the bad copy away |
 | `worker`, which stops first and then starts | The shop is open, but messages and jobs wait until a good version runs: go the way back at once |
+| `open-pages` | Empties the kept pages, because a change during the release can have reached only the old copy, and opens each page once. A page that fails stops nothing and stands in the log. The deploy is red only when the site does not answer or its list of pages is empty |
 | `look` | The deploy is red and the new version runs. The log names the program and the fault |
-| `open-pages` | Stops nothing. The log names each page that failed. Repair it in the next release |
 
 4. A deploy that was cut off, or red: "Deploy" again is allowed. Each step can be done twice.
 5. "Is unhealthy" about an **old** container: "Stop" it under "Containers" and press "Deploy" again. It is then replaced instead of waited for.
@@ -235,7 +235,7 @@ Have ready: the owner's store with all settings and the key of the place for cop
 | --- | --- | --- |
 | 1 | Install Dokploy, give its proxy the certificates by DNS under the name in `CERTIFICATE_RESOLVER`, and add the place for copies under "S3 Destinations" | 25 |
 | 2 | "Setting up a place", steps 2 to 4, with the settings of the owner's store and the branch `release`. "Auto Deploy" stays off | 5 |
-| 3 | "Deploy". It builds the shop and starts it empty. When it stops at `web` or `look`, because an empty shop has no pages yet, that is no problem | 20 |
+| 3 | "Deploy". It builds the shop and starts it empty. It ends red at `web`, because an empty shop has no pages yet. That is right | 20 |
 | 4 | Steps 1 to 7 of the table above, with the photos. The programs are as new as the copy or newer, so step 5 always | 45 |
 | 5 | Look at the shop at the new server, with the shop's host name pointed there on your own computer only (its hosts file). Take that line out again | 5 |
 | 6 | On the owner's word: the address records point to the new server | 10 |
@@ -351,9 +351,9 @@ On the server, in the place `test`, with **invented data and the keys of test ac
 
 | # | Do | Good when |
 | --- | --- | --- |
-| 1 | "Setting up a place" for `test`, steps 1 to 6. Look at `free -g` during the build | Four host names have a certificate. The other projects on the server keep answering |
+| 1 | "Setting up a place" for `test`, steps 1 to 6. The data is that of the round's own shop with invented data: `pg_dump --format=custom` of both databases there, and `pg_restore` as in step 3 of "Restore". Look at `free -g` during the build | The second deploy is green. Four host names have a certificate. The other projects on the server keep answering |
 | 2 | Fill in keys of test accounts: Mollie's key that starts with `test_`, and `TEST_RECEIVERS` with addresses of the lead only | "Status" shows each as filled in |
-| 3 | Read the log of that first deploy | `look` says of each program that it is good, and pages say `noindex` |
+| 3 | Read the log of the green deploy | `look` says of each program that it is good, and pages say `noindex` |
 | 4 | **From `test` to `live`.** Read once more that no key and no receiver is real. Set `SHOP_MODE` to `live`, and "Deploy" | Every program says `live`, also the worker. Pages lose `noindex`. A new job runs at its first turn |
 | 5 | "Deploy" once more without a change | Green, and the first `web`, `medusa`, `worker` and `render` still run |
 | 6 | A release with a small change. During it ask for the menu and put a dish in the cart every second, from outside, and measure how long `worker` is away | No answer fails. The old `worker` stopped before the new one started. A filled-in checkout stays, and an open page goes on after it. The measured time goes in "Release" |
