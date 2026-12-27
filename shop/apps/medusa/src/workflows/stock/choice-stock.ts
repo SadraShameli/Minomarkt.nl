@@ -360,11 +360,13 @@ export async function readChoiceItems(
     }
     const service = scope.resolve<ChoicesService>(CHOICES_MODULE);
     const choiceIds = [...new Set(wanted.map(({ choiceId }) => choiceId))];
-    const choices = await service.listChoices({ id: choiceIds });
-    const ownOfDishes = await service.listDishChoices({
-        choice_id: choiceIds,
-        product_id: [...new Set(wanted.map(({ line }) => line.dishId))],
-    });
+    const [choices, ownOfDishes] = await Promise.all([
+        service.listChoices({ id: choiceIds }),
+        service.listDishChoices({
+            choice_id: choiceIds,
+            product_id: [...new Set(wanted.map(({ line }) => line.dishId))],
+        }),
+    ]);
     const chosen = wanted.flatMap(({ choiceId, externalId, line }) => {
         const choice = choices.find(({ id }) => id === choiceId);
         const own = ownOfDishes.find(

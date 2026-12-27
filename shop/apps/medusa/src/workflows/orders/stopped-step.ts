@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { subDays } from 'date-fns';
 
+import { mapInGroups } from '~/lib/do-each';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import type { StoppedWork } from '../payments/stopped-work.ts';
@@ -8,6 +9,7 @@ import { readStoppedStep, STATES_TO_FINISH } from './finish-step.ts';
 import { finishStoppedWork } from './whole-order.ts';
 
 const DAYS_TO_LOOK_BACK = 3;
+const ORDERS_AT_ONCE = 10;
 
 async function find(
     scope: MedusaContainer,
@@ -25,8 +27,8 @@ async function find(
             },
             { select: ['id', 'order_id'] },
         );
-    const stopped = await Promise.all(
-        records.map((record) => readStoppedStep(scope, record.order_id)),
+    const stopped = await mapInGroups(records, ORDERS_AT_ONCE, (record) =>
+        readStoppedStep(scope, record.order_id),
     );
     return stopped.flatMap((found) => (found === null ? [] : [found.orderId]));
 }
