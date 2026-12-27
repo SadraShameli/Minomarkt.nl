@@ -30,10 +30,13 @@ vi.mock('~/telegram/connection', () => ({
 }));
 vi.mock('~/workflows/messages/raise-alert', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
-    const step = sdk.createStep('raise-alert', async (alert: unknown) => {
-        raise(alert);
-        return new sdk.StepResponse(null);
-    });
+    const step = sdk.createStep(
+        'raise-alert',
+        async (alert: Record<string, unknown>) => {
+            raise(alert);
+            return new sdk.StepResponse(null);
+        },
+    );
     return {
         raiseAlert: (kind: string, subject: unknown, values: unknown) =>
             step({ kind, subject, values }),

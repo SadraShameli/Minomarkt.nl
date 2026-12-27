@@ -19,10 +19,13 @@ vi.mock('~/workflows/messages/raise-alert', async () => {
     const { createStep, StepResponse } = await import(
         '@medusajs/framework/workflows-sdk'
     );
-    const step = createStep('raise-alert', async (input: object) => {
-        raised(input);
-        return new StepResponse(null);
-    });
+    const step = createStep(
+        'raise-alert',
+        async (input: Record<string, unknown>) => {
+            raised(input);
+            return new StepResponse(null);
+        },
+    );
     return {
         raiseAlert: (kind: string, subject: object, values: object) =>
             step({ kind, subject, values }),
