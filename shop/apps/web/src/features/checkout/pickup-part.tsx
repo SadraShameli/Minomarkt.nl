@@ -88,7 +88,7 @@ function preorderText({ day }: NonNullable<CartView['preorder']>): string {
 }
 
 function goneText({ end, start }: ChosenTime): string {
-    return `Je afhaalmoment van ${start} - ${end} is niet meer beschikbaar. Kies een ander tijdstip.`;
+    return `Je afhaalmoment van ${start}–${end} is niet meer beschikbaar. Kies een ander tijdstip.`;
 }
 
 function MomentChoice({

@@ -112,7 +112,7 @@ describe('what stands with the last button', () => {
         show();
         expect(screen.getByText('€25,00')).toBeDefined();
         expect(
-            screen.getByText('Afhalen op zaterdag 9 januari, 18:00 - 18:15.'),
+            screen.getByText('Afhalen op zaterdag 9 januari, 18:00–18:15.'),
         ).toBeDefined();
         expect(screen.getByText('Je betaalt met iDEAL of Wero.')).toBeDefined();
         expect(screen.getByText(/Voor Cola heb je/)).toBeDefined();

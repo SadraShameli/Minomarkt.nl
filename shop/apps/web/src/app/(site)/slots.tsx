@@ -1,3 +1,4 @@
+import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ComponentType, ReactNode } from 'react';
 
@@ -20,6 +21,7 @@ type Provider = ComponentType<{ children: ReactNode }>;
 export interface MenuSection {
     readonly address: string;
     readonly name: string;
+    readonly photo: Photo | null;
 }
 
 type ReadMenuSections = () => Promise<readonly MenuSection[]>;
