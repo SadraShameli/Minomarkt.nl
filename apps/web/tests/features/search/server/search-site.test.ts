@@ -4,6 +4,7 @@ import { ListGroup } from '@minomarkt/shared/values/search';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { searchSite } from '~/features/search/server';
+import { forgetReadings } from '~/server/keep';
 
 const {
     countSearchWord,
@@ -189,6 +190,9 @@ describe('our own search takes over', () => {
     it('and gives way again when Algolia is back', async () => {
         searchForHits.mockRejectedValueOnce(new Error('Away'));
         await expect(searchSite('kip')).resolves.toEqual(OURS);
+        await expect(searchSite('kip')).resolves.toEqual(OURS);
+        expect(searchForHits).toHaveBeenCalledOnce();
+        forgetReadings();
         await expect(searchSite('kip')).resolves.toEqual(THEIRS);
     });
 
