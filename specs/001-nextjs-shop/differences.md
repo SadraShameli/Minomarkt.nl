@@ -161,7 +161,7 @@ These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give),
 
 **At the go, in writing:**
 
-1. The three lines about amounts with Your yes: 26 and 27 December 2026: a package that is sometimes 1 cent cheaper, the other division of the VAT in rare orders, and the rare orders in which the amount to pay differs by some cents. Yes or no.
+1. Answered with yes on 26 and 27 December 2026: the three lines about amounts: a package that is sometimes 1 cent cheaper, the other division of the VAT in rare orders, and the rare orders in which the amount to pay differs by some cents. Yes or no.
 2. Anything above with **Your choice** that you want differently. No answer means: as written.
 3. One yes for the list of young or little used packages in [research.md](research.md#every-young-or-little-used-package-c3).
 4. May the program that watches the shop, Uptime Kuma, run on Node.js in its own container on your second server?
