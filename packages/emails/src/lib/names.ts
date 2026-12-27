@@ -72,11 +72,6 @@ export const ORDER_STATE_NAMES = {
     [OrderState.Cancelled]: 'Geannuleerd',
 } as const satisfies Readonly<Record<OrderState, string>>;
 
-export const CUSTOMER_STATE_NAMES = {
-    ...ORDER_STATE_NAMES,
-    [OrderState.WaitingForPayment]: 'Wachtend op betaling',
-} as const satisfies Readonly<Record<OrderState, string>>;
-
 export const SOURCE_NAMES = {
     [OrderSource.GoogleBusiness]: 'Google Bedrijfsprofiel',
     [OrderSource.GoogleAds]: 'Google Ads',

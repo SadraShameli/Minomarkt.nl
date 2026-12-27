@@ -1,73 +1,97 @@
-import { amountText } from '@minomarkt/shared/amounts';
-import { dateText } from '@minomarkt/shared/format';
+import { amountText, keptTogether } from '@minomarkt/shared/amounts';
+import { dateText, percentText } from '@minomarkt/shared/format';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { AmountPart, DocumentKind } from '@minomarkt/shared/values/order';
 
 import type { ShopDetails } from '../define.ts';
-import { onSite } from '../lib/addresses.ts';
+import { pageOnSite } from '../lib/addresses.ts';
 import type { ReceiptValues } from '../lib/receipt-values.ts';
+import { textIn } from '../lib/text-in.ts';
 import { Action, Facts, Paragraph, ReplyHelp, Subheading } from './blocks.tsx';
 import { CustomerOrderMail } from './order-mail.tsx';
 
-const HUNDREDTHS = 100;
-
 interface ReceiptMailProps {
+    locale: Locale;
     shop: ShopDetails;
     text: string;
     title: string;
     values: ReceiptValues;
 }
 
-export function ReceiptMail({ shop, text, title, values }: ReceiptMailProps) {
+export function ReceiptMail({
+    locale,
+    shop,
+    text,
+    title,
+    values,
+}: ReceiptMailProps) {
     const { order, receipt, receiptAddress } = values;
     const { seller } = receipt;
+    const t = textIn(locale, 'receipts');
+    const phone = keptTogether(seller.phone, locale);
 
     return (
         <CustomerOrderMail
             closing={
                 <>
                     <Facts
+                        locale={locale}
                         rows={[
-                            { label: 'Bonnummer', value: receipt.number },
-                            { label: 'Datum', value: dateText(receipt.madeOn) },
+                            { label: t('number'), value: receipt.number },
+                            {
+                                label: t('date'),
+                                value: dateText(receipt.madeOn, locale),
+                            },
                             ...receipt.rates.map(
                                 ({ part, vatCents, vatRate }) => ({
-                                    label: `Btw ${vatRate / HUNDREDTHS}%${
+                                    label: t(
                                         part === AmountPart.Deposit
-                                            ? ' over statiegeld'
-                                            : ''
-                                    }`,
-                                    value: amountText(vatCents),
+                                            ? 'vatOnDeposit'
+                                            : 'vat',
+                                        { rate: percentText(vatRate, locale) },
+                                    ),
+                                    value: amountText(vatCents, { locale }),
                                 }),
                             ),
                             {
-                                label:
+                                label: t(
                                     receipt.kind === DocumentKind.RefundReceipt
-                                        ? 'Terugbetaald inclusief btw'
-                                        : 'Totaal inclusief btw',
-                                value: amountText(receipt.total.netCents),
+                                        ? 'refundedTotal'
+                                        : 'total',
+                                ),
+                                value: amountText(receipt.total.netCents, {
+                                    locale,
+                                }),
                             },
                         ]}
                     />
                     <Subheading>{seller.name}</Subheading>
                     <Paragraph>
-                        {seller.street}, {seller.postcode} {seller.city}
+                        {keptTogether(
+                            `${seller.street}, ${seller.postcode} ${seller.city}`,
+                            locale,
+                        )}
                     </Paragraph>
                     <Paragraph>
-                        {seller.phone} · {seller.email}
+                        {phone} · {seller.email}
                     </Paragraph>
                     <Paragraph>
                         KvK {seller.kvk}
-                        {seller.vat && ` · Btw ${seller.vat}`}
+                        {seller.vat &&
+                            ` · ${t('vatNumber', { number: seller.vat })}`}
                     </Paragraph>
-                    <ReplyHelp />
+                    <ReplyHelp locale={locale} />
                 </>
             }
+            locale={locale}
             order={order}
             shop={shop}
             text={text}
             title={title}
         >
-            <Action href={onSite(receiptAddress, shop)}>Bon bekijken</Action>
+            <Action href={pageOnSite(receiptAddress, shop, locale)}>
+                {t('open')}
+            </Action>
         </CustomerOrderMail>
     );
 }

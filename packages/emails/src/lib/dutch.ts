@@ -1,12 +1,19 @@
 import { dayText, dayWithoutYearText } from '@minomarkt/shared/format';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { Locale } from '@minomarkt/shared/values/locale';
 
-export function pickupText({ day, start, end }: ChosenTime): string {
-    return `${dayText(day)} · ${start}–${end}`;
+export function pickupText(
+    { day, start, end }: ChosenTime,
+    locale?: Locale,
+): string {
+    return `${dayText(day, locale)} · ${start}–${end}`;
 }
 
-export function pickupTextWithoutYear({ day, start, end }: ChosenTime): string {
-    return `${dayWithoutYearText(day)} · ${start}–${end}`;
+export function pickupTextWithoutYear(
+    { day, start, end }: ChosenTime,
+    locale?: Locale,
+): string {
+    return `${dayWithoutYearText(day, locale)} · ${start}–${end}`;
 }
 
 export function shortPickupText({ day, start }: ChosenTime): string {

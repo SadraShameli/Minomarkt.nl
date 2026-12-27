@@ -1,4 +1,26 @@
 import type { receipts as source } from '@minomarkt/emails/texts/nl/receipts';
 import type { Translated } from '@minomarkt/shared/translated';
 
-export const receipts: Translated<typeof source> = {};
+export const receipts: Translated<typeof source> = {
+    date: 'Tarih',
+    number: 'Fiş numarası',
+    open: 'Fişi gör',
+    partRefunded: {
+        subject: '{shop} siparişinin bir kısmı iade edildi, no. {number}',
+        text: '{shop} siparişinin bir kısmı iade edildi.',
+    },
+    receipt: {
+        subject: 'Sipariş {number} için fişin',
+        text: 'Bizden aldıkların:',
+        title: 'Fişin',
+    },
+    refunded: {
+        subject: '{shop} siparişinin parası iade edildi, no. {number}',
+        text: '{shop} siparişinin parası iade edildi.',
+    },
+    refundedTotal: 'KDV dahil iade',
+    total: 'KDV dahil toplam',
+    vat: 'KDV {rate}',
+    vatNumber: 'KDV no. {number}',
+    vatOnDeposit: 'Depozito için KDV {rate}',
+};

@@ -1,7 +1,12 @@
-import { amountText } from '@minomarkt/shared/amounts';
+import { amountText, keptTogether } from '@minomarkt/shared/amounts';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { Contact } from '@minomarkt/shared/shapes/people';
-import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
+import {
+    DEFAULT_LOCALE,
+    Direction,
+    directionOf,
+    type Locale,
+} from '@minomarkt/shared/values/locale';
 import { Fragment, type ReactNode } from 'react';
 import {
     Button,
@@ -15,8 +20,9 @@ import {
 } from 'react-email';
 
 import type { ShopDetails } from '../define.ts';
-import { type LinkAddress, onSite } from '../lib/addresses.ts';
+import { type LinkAddress, pageOnSite } from '../lib/addresses.ts';
 import { photoAddress } from '../lib/photo-address.ts';
+import { Edge, paddingAt } from '../lib/sides.ts';
 import { textIn } from '../lib/text-in.ts';
 import { fullName, type MailDish } from '../lib/values.ts';
 
@@ -33,6 +39,15 @@ interface Children {
 
 interface Target extends Children {
     href: string;
+}
+
+interface InLanguage {
+    locale?: Locale;
+}
+
+interface ToOrder extends InLanguage {
+    address: LinkAddress;
+    shop: ShopDetails;
 }
 
 export interface Fact {
@@ -67,10 +82,7 @@ export function Paragraph({ children }: Children) {
 export function Greeting({
     locale = DEFAULT_LOCALE,
     name,
-}: {
-    locale?: Locale;
-    name: string;
-}) {
+}: InLanguage & { name: string }) {
     const t = textIn(locale, 'frame');
 
     return (
@@ -88,12 +100,21 @@ export function SmallPrint({ children }: Children) {
     );
 }
 
-export function Title({ children, line }: Children & { line?: ReactNode }) {
+export function Title({
+    children,
+    line,
+    locale = DEFAULT_LOCALE,
+}: Children & InLanguage & { line?: ReactNode }) {
+    const height =
+        directionOf(locale) === Direction.RightToLeft
+            ? 'leading-[1.3]'
+            : 'leading-[1.15] tracking-[-0.5px]';
+
     return (
         <>
             <Heading
                 as="h2"
-                className={`m-0 mt-[34px] text-[28px] leading-[1.15] font-extrabold tracking-[-0.5px] ${line ? '' : 'mb-3.5'} ${LETTERS}`}
+                className={`m-0 mt-[34px] text-[28px] font-extrabold ${height} ${line ? '' : 'mb-3.5'} ${LETTERS}`}
             >
                 {children}
             </Heading>
@@ -161,6 +182,7 @@ export function Quote({
             )}
             <Text
                 className={`m-0 text-[20px] leading-[1.4] font-bold ${LETTERS}`}
+                dir="auto"
             >
                 <Lines text={children} />
             </Text>
@@ -171,8 +193,9 @@ export function Quote({
 export function Facts({
     hasColons = true,
     hasGap = true,
+    locale = DEFAULT_LOCALE,
     rows,
-}: {
+}: InLanguage & {
     hasColons?: boolean;
     hasGap?: boolean;
     rows: readonly Fact[];
@@ -183,6 +206,7 @@ export function Facts({
             cellPadding={0}
             cellSpacing={0}
             className={hasGap ? 'mb-6' : undefined}
+            dir={directionOf(locale)}
             role="presentation"
             width="100%"
         >
@@ -190,7 +214,7 @@ export function Facts({
                 {rows.map(({ href, label, value }, position) => (
                     <tr key={position}>
                         <td
-                            className={`phone:w-[36%] w-[46%] py-[11px] pr-3 align-top text-[17px] leading-[1.35] ${QUIET} ${LINE}`}
+                            className={`phone:w-[36%] w-[46%] py-[11px] ${paddingAt(Edge.End, '3', locale)} align-top text-[17px] leading-[1.35] ${QUIET} ${LINE}`}
                         >
                             {hasColons ? `${label}:` : label}{' '}
                         </td>
@@ -228,14 +252,20 @@ export function DishPhoto({
     );
 }
 
-export function Dish({ dish, shop }: { dish: MailDish; shop: ShopDetails }) {
+export function Dish({
+    dish,
+    locale = DEFAULT_LOCALE,
+    shop,
+}: InLanguage & { dish: MailDish; shop: ShopDetails }) {
     const card = 'font-mail text-primary-950 dark:text-primary-50';
 
     return (
         <Section className="mb-6 rounded-[24px] bg-primary-200 px-6 py-5 dark:bg-primary-900">
-            <Row>
+            <Row dir={directionOf(locale)}>
                 {dish.photo && (
-                    <Column className="phone:w-[54px] w-[68px] pr-4 align-middle">
+                    <Column
+                        className={`phone:w-[54px] w-[68px] ${paddingAt(Edge.End, '4', locale)} align-middle`}
+                    >
                         <DishPhoto photo={dish.photo} shop={shop} />
                     </Column>
                 )}
@@ -257,7 +287,7 @@ export function Dish({ dish, shop }: { dish: MailDish; shop: ShopDetails }) {
                         <Text
                             className={`m-0 mt-1 text-[18px] leading-[1.3] font-bold ${card}`}
                         >
-                            {amountText(dish.priceCents)}
+                            {amountText(dish.priceCents, { locale })}
                         </Text>
                     )}
                 </Column>
@@ -268,18 +298,19 @@ export function Dish({ dish, shop }: { dish: MailDish; shop: ShopDetails }) {
 
 export function DishLinks({
     links,
+    locale = DEFAULT_LOCALE,
     shop,
-}: {
+}: InLanguage & {
     links: readonly DishLink[];
     shop: ShopDetails;
 }) {
     return (
         <Section className="pb-6">
             {links.map(({ href, photo, text }) => (
-                <Row key={href}>
+                <Row dir={directionOf(locale)} key={href}>
                     {photo && (
                         <Column
-                            className={`phone:w-[54px] phone:pr-2.5 w-[68px] py-3 pr-[14px] align-middle ${LINE}`}
+                            className={`phone:w-[54px] phone:${paddingAt(Edge.End, '2.5', locale)} w-[68px] py-3 ${paddingAt(Edge.End, '[14px]', locale)} align-middle ${LINE}`}
                         >
                             <DishPhoto photo={photo} shop={shop} />
                         </Column>
@@ -295,14 +326,21 @@ export function DishLinks({
     );
 }
 
-export function ContactDetails({ contact }: { contact: Contact }) {
-    const lines = [fullName(contact), contact.phone, contact.email]
+export function ContactDetails({
+    contact,
+    locale = DEFAULT_LOCALE,
+}: InLanguage & { contact: Contact }) {
+    const lines = [
+        fullName(contact),
+        keptTogether(contact.phone, locale),
+        contact.email,
+    ]
         .filter(Boolean)
         .join('\n');
 
     return (
         <>
-            <Subheading>Factuuradres</Subheading>
+            <Subheading>{textIn(locale, 'order')('contact')}</Subheading>
             <Text
                 className={`m-0 mb-[18px] text-[18px] leading-[1.5] ${LETTERS}`}
             >
@@ -314,15 +352,18 @@ export function ContactDetails({ contact }: { contact: Contact }) {
 
 export function OrderAgain({
     address,
+    locale = DEFAULT_LOCALE,
     shop,
-}: {
-    address: LinkAddress;
-    shop: ShopDetails;
-}) {
+}: ToOrder) {
     return (
         <Paragraph>
-            Zin in hetzelfde?{' '}
-            <TextLink href={onSite(address, shop)}>Bestel dit opnieuw</TextLink>
+            {textIn(locale, 'order').rich('again', {
+                link: (words) => (
+                    <TextLink href={pageOnSite(address, shop, locale)}>
+                        {words}
+                    </TextLink>
+                ),
+            })}
         </Paragraph>
     );
 }
@@ -335,38 +376,40 @@ export function LastParagraph({ children }: Children) {
     );
 }
 
-export function OrderHelp({ shop }: { shop: ShopDetails }) {
+export function OrderHelp({
+    locale = DEFAULT_LOCALE,
+    shop,
+}: InLanguage & { shop: ShopDetails }) {
     return (
         <LastParagraph>
-            Als je hulp nodig hebt met je bestelling, neem dan contact met ons
-            op via{' '}
-            <TextLink href={`mailto:${shop.email}`}>{shop.email}</TextLink>.
+            {textIn(locale, 'order').rich('help', {
+                email: shop.email,
+                link: (words) => (
+                    <TextLink href={`mailto:${shop.email}`}>{words}</TextLink>
+                ),
+            })}
         </LastParagraph>
     );
 }
 
-export function ReplyHelp() {
-    return (
-        <LastParagraph>
-            Als je vragen hebt, reageer dan op deze e-mail en wij helpen je
-            verder.
-        </LastParagraph>
-    );
+export function ReplyHelp({ locale = DEFAULT_LOCALE }: InLanguage) {
+    return <LastParagraph>{textIn(locale, 'order')('reply')}</LastParagraph>;
 }
 
 export function RefundedOrder({
     address,
+    locale = DEFAULT_LOCALE,
     shop,
-}: {
-    address: LinkAddress;
-    shop: ShopDetails;
-}) {
+}: ToOrder) {
     return (
         <Paragraph>
-            Je terugbetaling staat ook bij je bestelling.{' '}
-            <TextLink href={onSite(address, shop)}>
-                Bekijk je bestelling
-            </TextLink>
+            {textIn(locale, 'order').rich('refunded', {
+                link: (words) => (
+                    <TextLink href={pageOnSite(address, shop, locale)}>
+                        {words}
+                    </TextLink>
+                ),
+            })}
         </Paragraph>
     );
 }
