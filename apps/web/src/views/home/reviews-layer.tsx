@@ -1,8 +1,8 @@
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { RevealMovement } from '~/components/motion/details';
 import { Words } from '~/components/page/words';
 import { Photo } from '~/components/photo/photo';
 import { unbroken } from '~/lib/unbroken';
-import { NamedDrawing } from '~/views/parts/named-drawing';
 
 import { GoogleStars } from './google-stars';
 import type { HomeQuote, HomeReviews } from './home-data';

@@ -6,6 +6,7 @@ import {
     createSerializer,
     parseAsInteger,
     parseAsString,
+    type SearchParams,
 } from 'nuqs/server';
 
 export const CatalogueParameter = {
@@ -54,10 +55,6 @@ export interface Selection {
     readonly place: CataloguePlace | null;
     readonly word: string;
 }
-
-export type AskedParameters = Readonly<
-    Record<string, string | string[] | undefined>
->;
 
 export interface FormerAddress {
     readonly from: string;
@@ -289,7 +286,7 @@ export const EVERYTHING: Selection = {
 };
 
 export function selectionOf(
-    asked: AskedParameters | URLSearchParams,
+    asked: SearchParams | URLSearchParams,
     place: CataloguePlace | null,
     book: CatalogueBook,
 ): Selection {
@@ -328,7 +325,7 @@ export function selectionOf(
     };
 }
 
-export function askedPage(asked: AskedParameters): number {
+export function askedPage(asked: SearchParams): number {
     return Math.max(1, loadValues({ ...asked }).page);
 }
 
@@ -386,7 +383,7 @@ function pathOf(address: string): string {
 }
 
 export function rightAddress(
-    asked: { readonly parameters: AskedParameters; readonly path: string },
+    asked: { readonly parameters: SearchParams; readonly path: string },
     selection: Selection,
     book: Pick<CatalogueBook, 'orderPage'>,
     pages: number,

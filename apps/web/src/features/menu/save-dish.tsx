@@ -24,9 +24,9 @@ import {
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
 
+import { submitSavedDish } from './actions';
 import { DishPhoto } from './dish-photo';
 import { PHOTO_SIZES } from './photo-sizes';
-import { submitSavedDish } from './save-dish-action';
 import { useVisitor, type Visitor } from './visitor';
 
 type SavableDish = Pick<

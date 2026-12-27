@@ -8,10 +8,15 @@ import {
     type MedusaCustomer,
     PostcodeQuestion,
 } from '@minomarkt/shared/shapes/addresses';
-import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import {
+    isProblem,
+    type Received,
+    type Refusal,
+} from '@minomarkt/shared/shapes/answers';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import * as z from 'zod';
 
+import { OTHER_OWNER } from '~/features/account/server/own';
 import {
     addAddress,
     changeAddress,
@@ -20,13 +25,7 @@ import {
     removeAddress,
 } from '~/server/shop';
 
-import { type AddressAnswer, AddressResult } from './answers';
-import {
-    ADDRESS_TEXTS,
-    AddressEntry,
-    CheckedAddress,
-    faultTextsOf,
-} from './schema';
+import { ADDRESS_TEXTS, AddressEntry, CheckedAddress } from './schema';
 
 const ChosenAddress = z.object({ id: Id, owner: Id });
 export type ChosenAddress = z.infer<typeof ChosenAddress>;
@@ -38,16 +37,10 @@ const SentAddress = z.object({
 });
 export type SentAddress = z.infer<typeof SentAddress>;
 
-const REFUSED: AddressAnswer = { result: AddressResult.Refused };
-
-function answerOf(answer: object | Refusal): AddressAnswer {
-    if (!isProblem(answer)) {
-        return { result: AddressResult.Done };
-    }
-    return answer.code === ProblemCode.NotAllowed
-        ? { result: AddressResult.SignedOut }
-        : REFUSED;
-}
+const REFUSED: Refusal = {
+    code: ProblemCode.DetailsMissing,
+    values: { fields: [] },
+};
 
 function hasSameTexts(saved: MedusaAddress, input: AddressInput): boolean {
     return ADDRESS_TEXTS.every(
@@ -58,17 +51,21 @@ function hasSameTexts(saved: MedusaAddress, input: AddressInput): boolean {
 async function asOwner(
     owner: Id,
     change: (customer: MedusaCustomer) => Promise<object | Refusal>,
-): Promise<AddressAnswer> {
-    const answer = await readCustomer();
-    if (isProblem(answer)) {
-        return answerOf(answer);
+): Promise<Received | Refusal> {
+    const known = await readCustomer();
+    if (isProblem(known)) {
+        return known;
     }
-    return answer.customer.id === owner
-        ? answerOf(await change(answer.customer))
-        : { result: AddressResult.OtherCustomer };
+    if (known.customer.id !== owner) {
+        return OTHER_OWNER;
+    }
+    const answer = await change(known.customer);
+    return isProblem(answer) ? answer : { received: true };
 }
 
-export async function submitAddress(sent: SentAddress): Promise<AddressAnswer> {
+export async function submitAddress(
+    sent: SentAddress,
+): Promise<Received | Refusal> {
     const parsed = SentAddress.safeParse(sent);
     if (!parsed.success) {
         return REFUSED;
@@ -76,10 +73,7 @@ export async function submitAddress(sent: SentAddress): Promise<AddressAnswer> {
     const { entry, id, owner } = parsed.data;
     const checked = CheckedAddress.safeParse(entry);
     if (!checked.success) {
-        return {
-            result: AddressResult.Faults,
-            texts: faultTextsOf(checked.error),
-        };
+        return REFUSED;
     }
     return asOwner(owner, (customer) => {
         const input = {
@@ -105,7 +99,7 @@ export async function submitAddress(sent: SentAddress): Promise<AddressAnswer> {
 
 export async function submitRemoval(
     chosen: ChosenAddress,
-): Promise<AddressAnswer> {
+): Promise<Received | Refusal> {
     const parsed = ChosenAddress.safeParse(chosen);
     return parsed.success
         ? asOwner(parsed.data.owner, () => removeAddress(parsed.data.id))
@@ -114,7 +108,7 @@ export async function submitRemoval(
 
 export async function submitDefault(
     chosen: ChosenAddress,
-): Promise<AddressAnswer> {
+): Promise<Received | Refusal> {
     const parsed = ChosenAddress.safeParse(chosen);
     return parsed.success
         ? asOwner(parsed.data.owner, () =>

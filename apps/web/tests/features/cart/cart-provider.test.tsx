@@ -9,25 +9,25 @@ import {
     useCart,
 } from '~/features/cart/cart-provider';
 import { JOIN_MS } from '~/features/cart/change-queue';
-import { writeCookie } from '~/features/consent/write-cookie';
 import type * as CartActions from '~/features/cart/server/cart-actions';
+import { writeCookie } from '~/features/consent/choice';
 import type * as MenuOrderActions from '~/features/menu/order-actions';
-import type { OrderActions } from '~/features/menu/order-actions';
-import { useOrderActions } from '~/features/menu/order-actions';
+import {
+    type OrderActions,
+    useOrderActions,
+} from '~/features/menu/order-actions';
 
-import { EXAMPLE_CART } from '../checkout/example-cart';
 import { sampleLine, samplePackage } from './sample-cart';
+import { EXAMPLE_CART } from '../checkout/example-cart';
 
 const { actions, address, openPrivatePage } = vi.hoisted(() => ({
     actions: {
         askCart: vi.fn(),
-        submitChangedLine: vi.fn(),
-        submitDish:
-            vi.fn<
-                (...sent: Parameters<typeof CartActions.submitDish>) => unknown
-            >(),
         submitDishForm: vi.fn(),
-        submitRemovedLine: vi.fn(),
+        submitWish:
+            vi.fn<
+                (...sent: Parameters<typeof CartActions.submitWish>) => unknown
+            >(),
     },
     address: { path: '/menu/' },
     openPrivatePage: vi.fn(),
@@ -220,7 +220,7 @@ describe('CartProvider', () => {
 
     it('shows a pressed amount at once and sends the last one', async () => {
         await open(1);
-        actions.submitChangedLine.mockResolvedValue(kept(3));
+        actions.submitWish.mockResolvedValue(kept(3));
         act(() => {
             void order.setAmount('kapsalon', 2);
         });
@@ -231,10 +231,10 @@ describe('CartProvider', () => {
         expect(order.isBusy('kapsalon')).toBe(true);
         await pass(JOIN_MS);
 
-        expect(actions.submitChangedLine).toHaveBeenCalledOnce();
-        expect(actions.submitChangedLine.mock.lastCall?.[0]).toMatchObject({
-            lineId: 'line_1',
-            pieces: 3,
+        expect(actions.submitWish).toHaveBeenCalledOnce();
+        expect(actions.submitWish.mock.lastCall?.[0].wish).toEqual({
+            change: { lineId: 'line_1', pieces: 3 },
+            kind: 'change_line',
         });
         expect(cart.count).toBe(3);
         expect(order.isBusy('kapsalon')).toBe(false);
@@ -243,19 +243,20 @@ describe('CartProvider', () => {
 
     it('adds an absent dish and removes one that goes to zero', async () => {
         await open(0);
-        actions.submitDish.mockResolvedValue(kept(1));
+        actions.submitWish.mockResolvedValue(kept(1));
         act(() => {
             void order.setAmount('kapsalon', 1);
         });
         await pass(JOIN_MS);
-        expect(actions.submitDish).toHaveBeenCalledOnce();
+        expect(actions.submitWish).toHaveBeenCalledOnce();
 
-        actions.submitRemovedLine.mockResolvedValue(kept(0));
+        actions.submitWish.mockResolvedValue(kept(0));
         act(() => {
             void order.setAmount('kapsalon', 0);
         });
         await pass(JOIN_MS);
-        expect(actions.submitRemovedLine.mock.lastCall?.[0]).toMatchObject({
+        expect(actions.submitWish.mock.lastCall?.[0].wish).toEqual({
+            kind: 'remove_line',
             lineId: 'line_1',
         });
         expect(cart.count).toBe(0);
@@ -269,7 +270,7 @@ describe('CartProvider', () => {
                     setTimeout(resolve, 500, kept(3));
                 }),
         );
-        actions.submitChangedLine.mockResolvedValue(kept(4));
+        actions.submitWish.mockResolvedValue(kept(4));
         render(
             <CartProvider>
                 <Page />
@@ -280,8 +281,8 @@ describe('CartProvider', () => {
         });
         await pass(500);
         await pass(0);
-        expect(actions.submitChangedLine.mock.lastCall?.[0]).toMatchObject({
-            pieces: 4,
+        expect(actions.submitWish.mock.lastCall?.[0].wish).toMatchObject({
+            change: { pieces: 4 },
         });
     });
 
@@ -291,7 +292,7 @@ describe('CartProvider', () => {
             code: 'too_many_of_dish',
             values: { dish: { id: 'kapsalon', name: 'Kapsalon' }, maximum: 2 },
         } as const;
-        actions.submitChangedLine.mockResolvedValue({ ...kept(2), problem });
+        actions.submitWish.mockResolvedValue({ ...kept(2), problem });
         const listener = vi.fn();
         cart.store.listen(listener);
         const answer = vi.fn();
@@ -309,7 +310,7 @@ describe('CartProvider', () => {
 
     it('never throws, and reads the cart after no answer', async () => {
         await open(1);
-        actions.submitDish.mockRejectedValue(new Error('No connection'));
+        actions.submitWish.mockRejectedValue(new Error('No connection'));
         actions.askCart.mockResolvedValue(kept(2));
         const answer = vi.fn();
         act(() => {
@@ -334,16 +335,16 @@ describe('CartProvider', () => {
             });
             await pass(0);
             await pass(0);
-            return actions.submitDish.mock.lastCall?.[0].key;
+            return actions.submitWish.mock.lastCall?.[0].key;
         };
         actions.askCart.mockResolvedValue(kept(1));
-        actions.submitDish.mockResolvedValueOnce({
+        actions.submitWish.mockResolvedValueOnce({
             kept: undefined,
             problem: BUSY,
         });
-        actions.submitDish.mockRejectedValueOnce(new Error('No answer'));
-        actions.submitDish.mockResolvedValueOnce(kept(2));
-        actions.submitDish.mockResolvedValueOnce(kept(3));
+        actions.submitWish.mockRejectedValueOnce(new Error('No answer'));
+        actions.submitWish.mockResolvedValueOnce(kept(2));
+        actions.submitWish.mockResolvedValueOnce(kept(3));
 
         const first = await add();
         expect(await add()).toBe(first);
@@ -354,7 +355,7 @@ describe('CartProvider', () => {
     it('makes a new key for a changed wish', async () => {
         await open(1);
         actions.askCart.mockResolvedValue(kept(1));
-        actions.submitDish.mockResolvedValue({
+        actions.submitWish.mockResolvedValue({
             kept: undefined,
             problem: BUSY,
         });
@@ -369,18 +370,18 @@ describe('CartProvider', () => {
             await pass(0);
             await pass(0);
         }
-        const keys = actions.submitDish.mock.calls.map(([sent]) => sent.key);
+        const keys = actions.submitWish.mock.calls.map(([sent]) => sent.key);
         expect(new Set(keys).size).toBe(3);
     });
 
     it('tells the cart from before the first try', async () => {
         await open(1);
         actions.askCart.mockResolvedValue(kept(2));
-        actions.submitDish.mockResolvedValueOnce({
+        actions.submitWish.mockResolvedValueOnce({
             kept: undefined,
             problem: BUSY,
         });
-        actions.submitDish.mockResolvedValueOnce(kept(2));
+        actions.submitWish.mockResolvedValueOnce(kept(2));
         const listener = vi.fn();
         cart.store.listen(listener);
         for (let press = 1; press <= 2; press += 1) {
@@ -403,7 +404,7 @@ describe('CartProvider', () => {
 
     it('does not double a first dish that arrived late', async () => {
         await open(0);
-        actions.submitDish.mockResolvedValue({
+        actions.submitWish.mockResolvedValue({
             kept: undefined,
             problem: BUSY,
         });
@@ -423,8 +424,7 @@ describe('CartProvider', () => {
         await pass(500);
         await pass(JOIN_MS);
 
-        expect(actions.submitDish).toHaveBeenCalledOnce();
-        expect(actions.submitChangedLine).not.toHaveBeenCalled();
+        expect(actions.submitWish).toHaveBeenCalledOnce();
         expect(order.amountOf('kapsalon')).toBe(1);
     });
 
@@ -482,7 +482,7 @@ describe('CartProvider', () => {
     it('goes to the order that was paid meanwhile', async () => {
         await open(1);
         const orderAddress = '/afrekenen/order-received/1042/?key=test';
-        actions.submitDish.mockResolvedValue({
+        actions.submitWish.mockResolvedValue({
             kept: null,
             problem: {
                 code: 'cart_already_ordered',
@@ -514,7 +514,7 @@ describe('a change while an order is being paid', () => {
 
     beforeEach(async () => {
         await open(1);
-        actions.submitDish.mockResolvedValueOnce({
+        actions.submitWish.mockResolvedValueOnce({
             ...kept(1),
             problem: {
                 code: 'cart_already_ordered',
@@ -533,16 +533,16 @@ describe('a change while an order is being paid', () => {
         expect(screen.getByRole('alertdialog').textContent).toContain(
             'Wil je die annuleren en je winkelmandje aanpassen?',
         );
-        expect(actions.submitDish).toHaveBeenCalledOnce();
+        expect(actions.submitWish).toHaveBeenCalledOnce();
         expect(openPrivatePage).not.toHaveBeenCalled();
         expect(cart.orderAddress).toBeNull();
         expect(answer).not.toHaveBeenCalled();
     });
 
     it('sends the same wish again after a yes', async () => {
-        actions.submitDish.mockResolvedValueOnce(kept(2));
+        actions.submitWish.mockResolvedValueOnce(kept(2));
         await choose('Annuleren en aanpassen');
-        const [first, second] = actions.submitDish.mock.calls.map(
+        const [first, second] = actions.submitWish.mock.calls.map(
             ([sent]) => sent,
         );
         expect(first).toMatchObject({ cancelsOrder: false });
@@ -554,7 +554,7 @@ describe('a change while an order is being paid', () => {
     it('goes on paying without a change', async () => {
         await choose('Verder met betalen');
         expect(openPrivatePage).toHaveBeenCalledExactlyOnceWith(orderAddress);
-        expect(actions.submitDish).toHaveBeenCalledOnce();
+        expect(actions.submitWish).toHaveBeenCalledOnce();
     });
 
     it('stays where it is when the question is closed', async () => {

@@ -1,10 +1,13 @@
+import {
+    DrawingShadow,
+    NamedDrawing,
+} from '~/components/drawings/named-drawing';
 import type { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
 import { OrderPageLink } from '~/components/page/order-page-link';
 
-import { AccountDrawing, DrawingShadow } from './account-drawing';
 import { ACCOUNT_HEADING, ACCOUNT_TEXT } from './account-frame';
 
 interface AccountEmptyProps {
@@ -40,7 +43,7 @@ export function AccountEmpty({ drawing, text, title }: AccountEmptyProps) {
                 className="w-[min(60%,220px)] justify-self-center desktop:w-[min(100%,480px)] desktop:justify-self-start"
                 effect={EntranceEffect.Rise}
             >
-                <AccountDrawing
+                <NamedDrawing
                     className="[&_svg]:h-auto [&_svg]:w-full"
                     name={drawing}
                     shadow={DrawingShadow.Large}

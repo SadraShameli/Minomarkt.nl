@@ -11,10 +11,9 @@ import {
     NativeSelectOption,
 } from '~/components/ui/native-select';
 
-import { faultId, fieldId } from './field-id';
+import { fieldId } from './schema';
 
 const ID = fieldId(CheckoutField.Time);
-const FAULT_ID = faultId(CheckoutField.Time);
 
 export function TimeSelect({
     chosen,
@@ -28,13 +27,11 @@ export function TimeSelect({
     readonly times: readonly PickupTime[];
 }) {
     return (
-        <Field className="mb-space-16-20" data-invalid={fault !== null}>
+        <Field className="mb-space-16-20" invalid={fault !== null}>
             <FieldLabel>
                 Tijdstip <span aria-hidden>*</span>
             </FieldLabel>
             <NativeSelect
-                aria-describedby={fault === null ? undefined : FAULT_ID}
-                aria-invalid={fault !== null}
                 aria-required
                 id={ID}
                 onChange={({ currentTarget }) => onChoose(currentTarget.value)}
@@ -58,7 +55,7 @@ export function TimeSelect({
                         );
                     })}
             </NativeSelect>
-            <FieldError id={FAULT_ID}>{fault}</FieldError>
+            <FieldError>{fault}</FieldError>
         </Field>
     );
 }

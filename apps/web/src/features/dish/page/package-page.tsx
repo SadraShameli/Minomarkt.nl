@@ -9,6 +9,7 @@ import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import Link from 'next/link';
 
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { PageBar } from '~/components/frame/page-bar';
@@ -37,7 +38,6 @@ import {
 import { pickupWindowText } from '~/features/pickup-status';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
-import { NamedDrawing } from '~/views/parts/named-drawing';
 
 import {
     type DrawnDishes,

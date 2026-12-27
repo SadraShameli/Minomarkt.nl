@@ -1,21 +1,16 @@
 'use client';
 
 import { Collapsible as CollapsiblePrimitive } from '@base-ui/react/collapsible';
-import * as React from 'react';
+import type * as React from 'react';
 
+import { useInBrowser } from '~/lib/use-in-browser';
 import { cn } from '~/lib/utils';
 
 const foldStyle =
     'overflow-clip transition-[height] duration-320 ease-soft data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none noscript:h-auto! print:visible! print:h-auto! print:[content-visibility:visible]!';
 
-const neverChanges = () => () => undefined;
-
 function useFoldingPanel() {
-    const isHydrated = React.useSyncExternalStore(
-        neverChanges,
-        () => true,
-        () => false,
-    );
+    const isHydrated = useInBrowser();
 
     return {
         foldClassName: cn(

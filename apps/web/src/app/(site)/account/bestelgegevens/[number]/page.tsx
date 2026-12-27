@@ -2,7 +2,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
 
-import { AccountOutOfReach } from '~/features/account/frame/out-of-reach';
+import { AccountOutOfReach } from '~/features/account/frame/faults';
 import { orderAddress } from '~/features/account/frame/sections';
 import {
     type KnownCustomer,
@@ -10,7 +10,7 @@ import {
 } from '~/features/account/frame/signed-in';
 import { OrderNotFound, OrderPage } from '~/features/account/orders/order-page';
 import { aroundCustomer } from '~/features/account/orders/order-summary';
-import { whenSignedIn } from '~/features/account/server/when-signed-in';
+import { whenSignedIn } from '~/features/account/server/own';
 import { readOrder } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Bestelgegevens' };
@@ -19,10 +19,6 @@ const NOT_YOURS: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.NotAllowed,
     ProblemCode.NotFound,
 ]);
-
-interface OwnOrderPageProps {
-    readonly params: Promise<{ readonly number: string }>;
-}
 
 async function OwnOrder({
     account,
@@ -52,7 +48,9 @@ async function OwnOrder({
     );
 }
 
-export default async function OwnOrderPage({ params }: OwnOrderPageProps) {
+export default async function OwnOrderPage({
+    params,
+}: PageProps<'/account/bestelgegevens/[number]'>) {
     const { number } = await params;
     const reading = whenSignedIn(() => readOrder({ key: null, number }));
 

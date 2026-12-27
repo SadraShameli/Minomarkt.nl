@@ -2,6 +2,7 @@ import 'server-only';
 
 import { cookies } from 'next/headers';
 
+import { privateCookie } from '~/lib/private-cookie';
 import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
 
 interface CustomerSession {
@@ -9,13 +10,7 @@ interface CustomerSession {
     readonly token: string;
 }
 
-const CUSTOMER_COOKIE = {
-    httpOnly: true,
-    name: '__Host-mino_customer',
-    path: '/',
-    sameSite: 'lax',
-    secure: true,
-} as const;
+const CUSTOMER_COOKIE = privateCookie('__Host-mino_customer');
 
 const MARKER_COOKIE = {
     ...CUSTOMER_COOKIE,

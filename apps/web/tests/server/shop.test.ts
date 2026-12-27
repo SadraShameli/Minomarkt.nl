@@ -8,6 +8,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { OwnDataKind } from '~/lib/own-data-kind';
 import {
     addDish,
     askReviewQuestion,
@@ -19,7 +20,6 @@ import {
     findAddress,
     makeCart,
     orderAgain,
-    OwnDataKind,
     placeOrder,
     readCart,
     readDish,

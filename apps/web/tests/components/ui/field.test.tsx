@@ -1,7 +1,14 @@
+import { render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { Field, FieldLabel } from '~/components/ui/field';
+import { Checkbox } from '~/components/ui/checkbox';
+import {
+    Field,
+    FieldDescription,
+    FieldError,
+    FieldLabel,
+} from '~/components/ui/field';
 import { Input } from '~/components/ui/input';
 import { InputGroupInput } from '~/components/ui/input-group';
 import { NativeSelect } from '~/components/ui/native-select';
@@ -37,5 +44,41 @@ describe('a field before any script has run', () => {
         page.innerHTML = renderToStaticMarkup(control);
 
         expect(page.querySelector('[name="one"]')?.id).toBe('own');
+    });
+});
+
+describe('a field with a hint and a fault', () => {
+    it.each([
+        ['input', <Input aria-required key="input" />],
+        ['grouped input', <InputGroupInput aria-required key="group" />],
+        ['textarea', <Textarea aria-required key="textarea" />],
+        ['select', <NativeSelect aria-required key="select" />],
+        ['checkbox', <Checkbox aria-required key="checkbox" />],
+    ])('tells both to its %s, the hint first', (_, control) => {
+        const fieldWith = (fault: string | null) => (
+            <Field invalid={fault !== null}>
+                <FieldLabel>Naam</FieldLabel>
+                {control}
+                <FieldDescription>Uitleg</FieldDescription>
+                <FieldError>{fault}</FieldError>
+            </Field>
+        );
+        const { rerender } = render(fieldWith(null));
+        const field = screen.getByLabelText('Naam');
+        const hint = screen.getByText('Uitleg');
+
+        expect(field.getAttribute('aria-describedby')).toBe(hint.id);
+        expect(field.getAttribute('aria-invalid')).not.toBe('true');
+        expect(field.getAttribute('aria-required')).toBe('true');
+
+        rerender(fieldWith('Vul je naam in.'));
+        const fault = screen.getByRole('alert');
+        expect(field.getAttribute('aria-describedby')).toBe(
+            `${hint.id} ${fault.id}`,
+        );
+        expect(field.getAttribute('aria-invalid')).toBe('true');
+
+        rerender(fieldWith(null));
+        expect(field.getAttribute('aria-describedby')).toBe(hint.id);
     });
 });

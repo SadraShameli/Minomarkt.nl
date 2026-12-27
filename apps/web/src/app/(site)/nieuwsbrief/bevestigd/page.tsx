@@ -10,11 +10,6 @@ import {
 } from '~/features/requests/newsletter-result';
 import { confirmNewsletter } from '~/server/shop';
 
-interface ConfirmedPageProps {
-    readonly searchParams: Promise<
-        Readonly<Record<string, string | string[] | undefined>>
-    >;
-}
 
 const confirm = cache(async (code: string): Promise<ResultKind> =>
     resultOf(await confirmNewsletter({ code })),
@@ -22,13 +17,13 @@ const confirm = cache(async (code: string): Promise<ResultKind> =>
 
 async function readResult({
     searchParams,
-}: ConfirmedPageProps): Promise<ResultKind> {
+}: PageProps<'/nieuwsbrief/bevestigd'>): Promise<ResultKind> {
     const link = CodeInput.safeParse(await searchParams);
     return link.success ? confirm(link.data.code) : ResultKind.Failed;
 }
 
 export async function generateMetadata(
-    props: ConfirmedPageProps,
+    props: PageProps<'/nieuwsbrief/bevestigd'>,
 ): Promise<Metadata> {
     return {
         referrer: 'strict-origin',
@@ -37,7 +32,9 @@ export async function generateMetadata(
     };
 }
 
-export default async function ConfirmedPage(props: ConfirmedPageProps) {
+export default async function ConfirmedPage(
+    props: PageProps<'/nieuwsbrief/bevestigd'>,
+) {
     return (
         <main>
             <NewsletterResult result={await readResult(props)} />

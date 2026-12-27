@@ -4,10 +4,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    UNTIL_BROWSER_CLOSES,
-    writeCookie,
-} from '~/features/consent/write-cookie';
+import { UNTIL_BROWSER_CLOSES, writeCookie } from '~/features/consent/choice';
 import { useVisitor, VisitorProvider } from '~/features/menu/visitor';
 
 const { readVisitorLists, usePathname } = vi.hoisted(() => ({
@@ -16,7 +13,7 @@ const { readVisitorLists, usePathname } = vi.hoisted(() => ({
 }));
 
 vi.mock('next/navigation', () => ({ usePathname }));
-vi.mock('~/features/menu/visitor-actions', () => ({ readVisitorLists }));
+vi.mock('~/features/menu/actions', () => ({ readVisitorLists }));
 
 function term(id: string, kind: Term['kind'] = TermKind.Allergen): Term {
     return {

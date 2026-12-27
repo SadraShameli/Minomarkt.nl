@@ -6,7 +6,6 @@ import * as React from 'react';
 
 import { Button } from '~/components/ui/button';
 import { fieldHeight, fieldLook } from '~/components/ui/input';
-import { TextareaControl } from '~/components/ui/textarea';
 import { cn } from '~/lib/utils';
 
 const controlLook =
@@ -96,19 +95,6 @@ function InputGroupButton({
     );
 }
 
-function InputGroupText({ className, ...props }: React.ComponentProps<'span'>) {
-    return (
-        <span
-            data-slot="input-group-text"
-            className={cn(
-                'flex items-center gap-2 text-16-17 font-bold',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
-
 function InputGroupInput({
     className,
     ...props
@@ -122,28 +108,4 @@ function InputGroupInput({
     );
 }
 
-function InputGroupTextarea({
-    className,
-    ...props
-}: React.ComponentProps<'textarea'>) {
-    return (
-        <TextareaControl
-            data-slot="input-group-control"
-            className={cn(
-                controlLook,
-                'field-sizing-content min-h-size-146-170 resize-none py-space-14-16',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
-
-export {
-    InputGroup,
-    InputGroupAddon,
-    InputGroupButton,
-    InputGroupInput,
-    InputGroupText,
-    InputGroupTextarea,
-};
+export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput };

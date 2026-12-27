@@ -27,6 +27,7 @@ import { passOnPhoto } from '~/content/hooks/photo-changed';
 import { blocks } from '~/content/lists/blocks';
 import { designs } from '~/content/lists/designs';
 import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 import {
     cleanAddress,
     MadeBy,
@@ -61,7 +62,6 @@ import {
 } from './content-view';
 import { openDrafts, showsDrafts } from './drafts';
 import { keep } from './keep';
-import type { PhotoView } from './photo';
 
 export type {
     ContentBlock,

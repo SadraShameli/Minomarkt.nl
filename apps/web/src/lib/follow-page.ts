@@ -1,5 +1,7 @@
 export const HEADER = 'header:not(main header)';
 
+export const ZOOMED_IN = 1.01;
+
 const AT_REST_MS = 150;
 
 type Move =
@@ -111,10 +113,21 @@ export function partsOf(
     );
 }
 
+export function followKeyboard(hear: () => void): () => void {
+    const view = window.visualViewport;
+    hear();
+    view?.addEventListener('resize', hear);
+    view?.addEventListener('scroll', hear);
+    return () => {
+        view?.removeEventListener('resize', hear);
+        view?.removeEventListener('scroll', hear);
+    };
+}
+
 export function keyboardHeight(): number {
     const view = window.visualViewport;
 
-    return view && view.scale <= 1.01
+    return view && view.scale <= ZOOMED_IN
         ? Math.max(0, window.innerHeight - view.height - view.offsetTop)
         : 0;
 }

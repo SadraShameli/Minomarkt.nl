@@ -1,6 +1,6 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 
-import type { PhotoView } from '~/server/photo';
+import type { PhotoView } from '~/content/photo-from-media';
 
 export function dishPhotos(
     ids: readonly string[],

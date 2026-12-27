@@ -1,18 +1,11 @@
-const HOST_COOKIE = {
-    httpOnly: true,
-    path: '/',
-    sameSite: 'lax',
-    secure: true,
-} as const;
+import { privateCookie } from '~/lib/private-cookie';
 
 export const STAFF_SESSION = {
-    ...HOST_COOKIE,
+    ...privateCookie('__Host-staff'),
     maxAge: 10 * 60 * 60,
-    name: '__Host-staff',
 } as const;
 
 export const STAFF_STATE = {
-    ...HOST_COOKIE,
+    ...privateCookie('__Host-staff_state'),
     maxAge: 10 * 60,
-    name: '__Host-staff_state',
 } as const;

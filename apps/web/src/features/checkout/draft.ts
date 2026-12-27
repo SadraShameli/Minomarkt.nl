@@ -7,9 +7,10 @@ import * as z from 'zod';
 
 import type { CartAnswer, KeptCart } from '~/features/cart/cart-answer';
 
+import { restBeforeAskingAgain } from './place-order';
+
 const DRAFT = 'mino-checkout-draft';
 const REST_AFTER_CHOICE_MS = 500;
-const REST_BEFORE_ASKING_AGAIN_MS = 2000;
 const MOST_TRIES = 3;
 
 const Draft = z
@@ -118,12 +119,6 @@ function sendable(waiting: Draft): Draft {
     return only(waiting, (name) => !wrong.has(name));
 }
 
-function rest(milliseconds: number): Promise<void> {
-    return new Promise((resolve) => {
-        setTimeout(resolve, milliseconds);
-    });
-}
-
 export class DetailsSaver {
     private waiting = readDraft();
 
@@ -223,7 +218,7 @@ export class DetailsSaver {
             if (!isUnknown || tries === MOST_TRIES) {
                 return answer;
             }
-            await rest(REST_BEFORE_ASKING_AGAIN_MS);
+            await restBeforeAskingAgain();
         }
     }
 }

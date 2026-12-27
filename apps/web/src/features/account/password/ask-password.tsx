@@ -3,7 +3,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import Link from 'next/link';
-import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { wholeEmailWord } from '~/components/page/title-measure';
@@ -45,7 +44,6 @@ interface AskPasswordProps {
 }
 
 export function AskPassword({ onSent, reason }: AskPasswordProps) {
-    const id = useId();
     const { formState, handleSubmit, register, setError } =
         useForm<AskPasswordEntry>({
             defaultValues: { email: '' },
@@ -92,7 +90,6 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
                 <EmailInput
                     {...register('email')}
                     error={errors.email?.message}
-                    id={`${id}-email`}
                 />
                 <Button
                     aria-disabled={isSubmitting}

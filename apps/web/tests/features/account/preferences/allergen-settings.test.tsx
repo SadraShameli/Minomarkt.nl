@@ -26,7 +26,7 @@ const { keepAllergens, showMessage, submitAllergens } = vi.hoisted(() => ({
     submitAllergens: vi.fn(),
 }));
 
-vi.mock('~/features/account/preferences/allergen-action', () => ({
+vi.mock('~/features/account/server/actions', () => ({
     submitAllergens,
 }));
 vi.mock('~/features/menu', () => ({ useVisitor: () => ({ keepAllergens }) }));

@@ -9,21 +9,17 @@ import { ArticleView } from '~/views/article/article-view';
 import { BlockBoundary } from '~/views/block-boundary';
 import { ArticleRecords } from '~/views/page-records';
 import { readMetadataFacts } from '~/views/parts/metadata-facts';
-import type { SearchParams } from '~/views/types';
 
-interface ArticlePageProps {
-    readonly params: Promise<{ readonly article: string }>;
-    readonly searchParams: SearchParams;
-}
-
-async function readShownArticle(params: ArticlePageProps['params']) {
+async function readShownArticle(
+    params: PageProps<'/kennisbank/[article]'>['params'],
+) {
     const { article } = await params;
     return readArticle(addressOf(LinkKind.Article, article));
 }
 
 export async function generateMetadata({
     params,
-}: ArticlePageProps): Promise<Metadata> {
+}: PageProps<'/kennisbank/[article]'>): Promise<Metadata> {
     const article = await readShownArticle(params);
     return article === null
         ? missingMetadata()
@@ -33,7 +29,7 @@ export async function generateMetadata({
 export default async function ArticlePage({
     params,
     searchParams,
-}: ArticlePageProps) {
+}: PageProps<'/kennisbank/[article]'>) {
     const article = await readShownArticle(params);
     if (article === null) {
         notFound();

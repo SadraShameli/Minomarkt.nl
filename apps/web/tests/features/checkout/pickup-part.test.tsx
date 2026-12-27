@@ -18,7 +18,7 @@ import { EXAMPLE_PICKUP, TODAY, TOMORROW } from './example-pickup';
 
 const { readTimes } = vi.hoisted(() => ({ readTimes: vi.fn() }));
 
-vi.mock('~/features/checkout/read-times', () => ({ readTimes }));
+vi.mock('~/features/checkout/actions', () => ({ readTimes }));
 vi.mock('~/features/checkout/checkout-parts', () => ({
     CheckoutSection: ({ children }: { children: ReactNode }) => children,
 }));

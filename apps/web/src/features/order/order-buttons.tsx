@@ -7,8 +7,6 @@ import type { Button } from '~/components/ui/button';
 import { OrderAgainButton } from '~/features/order-again';
 import { readSettings } from '~/server/shop';
 
-import { CancelOrder } from './cancel-order';
-import { ChangeOrder } from './change-order';
 import type { AskedOrder } from './order-address';
 import {
     ArrowLabel,
@@ -17,9 +15,9 @@ import {
     type OrderPlaces,
     placeOf,
 } from './order-links';
+import { CancelOrder, ChangeOrder, WithdrawOrder } from './order-question';
 import { OrderAction, type OrderButton } from './order-state';
 import { readShopPages } from './shop-pages';
-import { WithdrawOrder } from './withdraw-order';
 
 type ButtonLook = Pick<ComponentProps<typeof Button>, 'size' | 'variant'>;
 

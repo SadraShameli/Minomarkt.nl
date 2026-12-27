@@ -3,6 +3,10 @@ import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import type { ReactNode } from 'react';
 
+import {
+    DrawingShadow,
+    NamedDrawing,
+} from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { Digits } from '~/components/motion/digits';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
@@ -12,11 +16,7 @@ import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Parts } from '~/components/page/parts';
-import { pickupDayText, pickupTimeText } from '~/features/account/dates';
-import {
-    AccountDrawing,
-    DrawingShadow,
-} from '~/features/account/frame/account-drawing';
+import { pickupDayText } from '~/features/account/dates';
 import { AccountFrame } from '~/features/account/frame/account-frame';
 import {
     accountAddress,
@@ -36,7 +36,7 @@ import {
 } from '~/features/order';
 import { OrderButtons } from '~/features/order/order-buttons';
 import { ReceiptLinks } from '~/features/receipt';
-import { dateText } from '~/lib/dutch';
+import { dateText, pickupClockText } from '~/lib/dutch';
 
 const [BACK_BEAT, TITLE_BEAT, DATE_BEAT, TEXT_BEAT, MOMENT_BEAT, STEPS_BEAT] =
     beatsOf([
@@ -142,7 +142,7 @@ function OrderOpening({ order, state }: OrderPartProps) {
                             {momentLabel}
                         </h2>
                         <p className="col-start-2 row-span-2 row-start-1 text-[clamp(24px,6.7vw,37px)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums desktop:text-[44px]">
-                            <Digits>{pickupTimeText(pickup)}</Digits>
+                            <Digits>{pickupClockText(pickup)}</Digits>
                         </p>
                         <p className="self-start text-[16px] leading-[1.3] font-bold desktop:text-[20px]">
                             {pickupDayText(pickup.day, dayOf(new Date()))}
@@ -255,7 +255,7 @@ function PointsLines({ lines }: { readonly lines: readonly OrderExtraLine[] }) {
     return (
         lines.length > 0 && (
             <div className="mt-space-16-18 flex items-center gap-space-12-14 text-16-17 leading-[1.3]">
-                <AccountDrawing
+                <NamedDrawing
                     className="flex-none [&_svg]:size-11"
                     name={DrawingName.Coin}
                     shadow={DrawingShadow.Small}

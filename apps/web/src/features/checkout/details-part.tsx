@@ -16,10 +16,9 @@ import { Input } from '~/components/ui/input';
 
 import { CheckoutSection } from './checkout-parts';
 import type { DetailsSaver } from './draft';
-import { faultId, fieldId } from './field-id';
 import { ReviewNotice } from './review-notice';
 import { SavedAddresses } from './saved-addresses';
-import { type CheckoutEntry, EmailEntry } from './schema';
+import { type CheckoutEntry, EmailEntry, fieldId } from './schema';
 import type { Collector, SavedAddress } from './start-contact';
 import { CheckoutPart } from './steps-done';
 
@@ -67,15 +66,10 @@ function DetailField({
 }: DetailFieldProps) {
     const { control, register } = useFormContext<CheckoutEntry>();
     const { errors } = useFormState({ control, name: field });
-    const id = fieldId(field);
-    const hintId = `${id}-uitleg`;
     const fault = errors[field]?.message;
-    const describedBy = [hint && hintId, fault && faultId(field)]
-        .filter(Boolean)
-        .join(' ');
 
     return (
-        <Field data-invalid={fault !== undefined}>
+        <Field invalid={fault !== undefined}>
             <FieldLabel>
                 {label}
                 {required && <span aria-hidden> *</span>}
@@ -87,13 +81,11 @@ function DetailField({
                         onType(target.value),
                 })}
                 {...input}
-                aria-describedby={describedBy || undefined}
-                aria-invalid={fault !== undefined}
                 aria-required={required}
-                id={id}
+                id={fieldId(field)}
             />
-            {hint && <FieldDescription id={hintId}>{hint}</FieldDescription>}
-            <FieldError id={faultId(field)}>{fault}</FieldError>
+            {hint && <FieldDescription>{hint}</FieldDescription>}
+            <FieldError>{fault}</FieldError>
         </Field>
     );
 }

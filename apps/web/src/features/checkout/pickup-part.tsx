@@ -5,8 +5,6 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
-import { format, parseISO } from 'date-fns';
-import { nl } from 'date-fns/locale';
 import { type ComponentProps, type ReactNode, useState } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
@@ -16,17 +14,17 @@ import {
 } from '~/components/problem-text/checkout';
 import { Field, FieldError, FieldLabel } from '~/components/ui/field';
 import { Textarea } from '~/components/ui/textarea';
+import { pickupClockText, preorderDayText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 
 import { CheckoutSection } from './checkout-parts';
 import { DayTiles } from './day-tiles';
-import { faultId, fieldId } from './field-id';
 import { isStillFree, timeAt, timeForDay } from './fresh-times';
+import { fieldId } from './schema';
 import { CheckoutPart } from './steps-done';
 import { TimeSelect } from './time-select';
 
 const NOTE_ID = fieldId(CheckoutField.Note);
-const NOTE_FAULT_ID = faultId(CheckoutField.Note);
 
 interface PickupPartProps {
     readonly chosen: ChosenTime | null;
@@ -81,14 +79,13 @@ function ReasonOfNoTimes({
 }
 
 function preorderText({ day }: NonNullable<CartView['preorder']>): string {
-    const name = format(parseISO(day), 'EEEE d MMMM', { locale: nl });
     return unbroken(
-        `Je bestelling bevat een voorbestelling. Afhalen kan alleen op ${name}.`,
+        `Je bestelling bevat een voorbestelling. Afhalen kan alleen op ${preorderDayText(day)}.`,
     );
 }
 
-function goneText({ end, start }: ChosenTime): string {
-    return `Je afhaalmoment van ${start}–${end} is niet meer beschikbaar. Kies een ander tijdstip.`;
+function goneText(time: ChosenTime): string {
+    return `Je afhaalmoment van ${pickupClockText(time)} is niet meer beschikbaar. Kies een ander tijdstip.`;
 }
 
 function MomentChoice({
@@ -166,19 +163,15 @@ export function PickupPart({
                     />
                 </>
             )}
-            <Field data-invalid={noteFault !== null}>
+            <Field invalid={noteFault !== null}>
                 <FieldLabel>Opmerkingen</FieldLabel>
                 <Textarea
                     placeholder="Bijv. extra vet eraf, grof gehakt, etc."
                     {...note}
-                    aria-describedby={
-                        noteFault === null ? undefined : NOTE_FAULT_ID
-                    }
-                    aria-invalid={noteFault !== null}
                     className="min-h-size-96-112"
                     id={NOTE_ID}
                 />
-                <FieldError id={NOTE_FAULT_ID}>{noteFault}</FieldError>
+                <FieldError>{noteFault}</FieldError>
             </Field>
         </CheckoutSection>
     );

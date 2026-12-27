@@ -10,6 +10,11 @@ import {
 } from '~/components/problem-text/checkout';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import type { KeptCart } from '~/features/cart/cart-answer';
+import {
+    measureAddPaymentInfo,
+    measureCheckoutRejected,
+} from '~/features/measuring';
+import type { ChosenWay } from '~/features/order';
 
 import type { CheckoutEntry } from './schema';
 
@@ -54,9 +59,9 @@ const TIME_CODES: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.TimeNotOffered,
 ]);
 
-function rest(milliseconds: number): Promise<void> {
+export function restBeforeAskingAgain(): Promise<void> {
     return new Promise((resolve) => {
-        setTimeout(resolve, milliseconds);
+        setTimeout(resolve, REST_BEFORE_ASKING_AGAIN_MS);
     });
 }
 
@@ -84,7 +89,7 @@ export async function askForOrder<Sent, Answer extends AnyAnswer>(
         if (tries === MOST_TRIES) {
             return null;
         }
-        await rest(REST_BEFORE_ASKING_AGAIN_MS);
+        await restBeforeAskingAgain();
     }
 }
 
@@ -173,4 +178,27 @@ export function contentOf({
         ]),
         packages.map(({ key, pieces }) => [key, pieces]),
     ]);
+}
+
+export function measureSentOrder(
+    cart: CartView,
+    chosen: ChosenWay | null,
+): void {
+    if (chosen !== null) {
+        measureAddPaymentInfo(cart, chosen);
+    }
+}
+
+export function measureRefusal(problem: ShopProblem): void {
+    if (problem.code !== ProblemCode.CartAlreadyOrdered) {
+        measureCheckoutRejected(problem);
+    }
+}
+
+export function measureAnswer(answer: OrderAnswer | null): void {
+    if (answer === null) {
+        measureCheckoutRejected(null);
+    } else if ('problem' in answer) {
+        measureRefusal(answer.problem);
+    }
 }

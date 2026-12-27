@@ -1,7 +1,8 @@
 'use client';
 
 import { PayMethod } from '@minomarkt/shared/values/order';
-import { useSyncExternalStore } from 'react';
+
+import { useInBrowser } from '~/lib/use-in-browser';
 
 import {
     type ChosenWay,
@@ -22,8 +23,6 @@ interface WaysHere {
     readonly ways: WaysThatAreOn;
 }
 
-const neverChanges = () => () => undefined;
-
 function canUseApplePay(): boolean {
     return window.ApplePaySession?.canMakePayments() ?? false;
 }
@@ -32,11 +31,7 @@ export function useWaysHere(
     { payMethods, waysToPay }: WaysThatAreOn,
     wished: ChosenWay | null,
 ): WaysHere {
-    const hasApplePay = useSyncExternalStore(
-        neverChanges,
-        canUseApplePay,
-        () => false,
-    );
+    const hasApplePay = useInBrowser() && canUseApplePay();
     const ways = {
         payMethods: payMethods.filter(
             (method) => method !== PayMethod.ApplePay || hasApplePay,

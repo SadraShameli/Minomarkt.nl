@@ -7,12 +7,12 @@ import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import type { ReactNode } from 'react';
 
-import { readOwnAccount } from '~/features/account/server/own-account';
+import { readOwnAccount } from '~/features/account/server/own';
 import { SignInPage } from '~/features/account/sign-in/sign-in-page';
 import { readSession } from '~/server/session';
 import { readSettings } from '~/server/shop';
 
-import { AccountOutOfReach } from './out-of-reach';
+import { AccountOutOfReach } from './faults';
 
 const SESSION_ENDED =
     'Je was intussen uitgelogd. Log in, dan ga je verder waar je was.';

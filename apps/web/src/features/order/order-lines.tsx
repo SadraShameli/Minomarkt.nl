@@ -59,11 +59,18 @@ function DishPhoto({
 
 export function DishChoices({
     choices,
+    className,
 }: {
     readonly choices: OrderedDish['line']['choices'];
+    readonly className?: string;
 }) {
     return choices.length === 0 ? null : (
-        <ul className="mt-2 w-fit max-w-full rounded-[14px] bg-primary-100 px-2.75 py-2 text-[14px] leading-[1.4] wrap-break-word desktop:mt-2.5 desktop:rounded-[18px] desktop:px-4 desktop:py-2.5 desktop:text-[17px]">
+        <ul
+            className={cn(
+                'mt-2 w-fit max-w-full rounded-[14px] bg-primary-100 px-2.75 py-2 text-[14px] leading-[1.4] wrap-break-word desktop:mt-2.5 desktop:rounded-[18px] desktop:px-4 desktop:py-2.5 desktop:text-[17px]',
+                className,
+            )}
+        >
             {choices.map((choice, place) => (
                 <li
                     className="mr-1 inline-block max-w-full last:mr-0"

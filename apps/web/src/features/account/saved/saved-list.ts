@@ -5,6 +5,7 @@ import {
     DishCard,
     type Menu,
 } from '@minomarkt/shared/shapes/catalogue';
+import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
 import type { ListChoice } from '~/components/page/list-bar';
@@ -12,6 +13,7 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
+import { plainText, plainWords } from '~/lib/plain-words';
 
 export const SavedParameter = {
     Kind: 'soort',
@@ -34,36 +36,12 @@ export interface SavedList {
     readonly total: number;
 }
 
-type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
 type NamedCategory = Pick<Category, 'address' | 'id' | 'name' | 'position'>;
 
 const DISHES_PER_PAGE = 9;
-const MOST_WORDS = 6;
-const SHORTEST_WORD = 2;
-
-const MARKS = /\p{M}/gu;
-const BETWEEN_WORDS = /[\s#]+/u;
-const ONLY_DIGITS = /^\d+$/;
 
 const PageNumber = z.coerce.number().int().positive().catch(1);
 const Word = z.string().trim().catch('');
-
-function plain(text: string): string {
-    return text
-        .normalize('NFD')
-        .replaceAll(MARKS, '')
-        .replaceAll('’', "'")
-        .toLowerCase();
-}
-
-function wordsOf(search: string): string[] {
-    const words = plain(search)
-        .split(BETWEEN_WORDS)
-        .filter(
-            (word) => ONLY_DIGITS.test(word) || word.length >= SHORTEST_WORD,
-        );
-    return [...new Set(words)].slice(0, MOST_WORDS);
-}
 
 export function askedSaved(params: SearchParams): SavedQuestion {
     return {
@@ -133,9 +111,9 @@ export function savedListOf(
     );
     const kinds = kindsOf(saved, categories);
     const chosen = kinds.find(({ address }) => address === asked.kind);
-    const words = wordsOf(asked.word);
+    const words = plainWords(asked.word);
     const found = saved.filter(({ name }) => {
-        const text = plain(name);
+        const text = plainText(name);
         return words.every((word) => text.includes(word));
     });
     const shown = chosen

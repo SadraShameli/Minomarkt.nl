@@ -7,9 +7,7 @@ import useEmblaCarousel, {
 } from 'embla-carousel-react';
 import * as React from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { hasReducedMotion } from '~/components/motion/reduced';
-import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
 type CarouselApi = UseEmblaCarouselType[1];
@@ -197,70 +195,10 @@ function CarouselItem({
     });
 }
 
-function CarouselPrevious({
-    className,
-    variant = 'step',
-    size = 'icon',
-    ...props
-}: React.ComponentProps<typeof Button>) {
-    const { orientation, scrollPrev, canScrollPrev, isFitting } = useCarousel();
-
-    return (
-        <Button
-            data-slot="carousel-previous"
-            aria-label="Vorige"
-            variant={variant}
-            size={size}
-            className={cn(
-                'touch-manipulation noscript:hidden',
-                orientation === 'vertical' && 'rotate-90',
-                isFitting && 'hidden',
-                className,
-            )}
-            disabled={!canScrollPrev}
-            onClick={scrollPrev}
-            {...props}
-        >
-            <Icon name={IconName.Previous} />
-        </Button>
-    );
-}
-
-function CarouselNext({
-    className,
-    variant = 'step',
-    size = 'icon',
-    ...props
-}: React.ComponentProps<typeof Button>) {
-    const { orientation, scrollNext, canScrollNext, isFitting } = useCarousel();
-
-    return (
-        <Button
-            data-slot="carousel-next"
-            aria-label="Volgende"
-            variant={variant}
-            size={size}
-            className={cn(
-                'touch-manipulation noscript:hidden',
-                orientation === 'vertical' && 'rotate-90',
-                isFitting && 'hidden',
-                className,
-            )}
-            disabled={!canScrollNext}
-            onClick={scrollNext}
-            {...props}
-        >
-            <Icon name={IconName.Next} />
-        </Button>
-    );
-}
-
 export {
     type CarouselApi,
     Carousel,
     CarouselContent,
     CarouselItem,
-    CarouselPrevious,
-    CarouselNext,
     useCarousel,
 };

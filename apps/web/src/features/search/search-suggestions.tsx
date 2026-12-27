@@ -276,7 +276,6 @@ function SuggestionField({
                     onFocus={comeBack}
                     placeholder={placeholder}
                     ref={input}
-                    showTrigger={false}
                     style={letters}
                     type="search"
                 >

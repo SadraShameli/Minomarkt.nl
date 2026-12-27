@@ -2,6 +2,8 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import * as z from 'zod';
 
 import { readPrivacyUrl } from '~/blocks/form/form';
+import { readPortions } from '~/blocks/form/portions';
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { TurningDrawing } from '~/components/drawings/turning-drawing';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
@@ -15,7 +17,6 @@ import { readSettings } from '~/server/shop';
 import { actionOf, actionsOf } from '~/views/parts/actions';
 import { LinkValue, Words } from '~/views/parts/block-values';
 import { DrawingList, PartValues } from '~/views/parts/drawing-list';
-import { NamedDrawing } from '~/views/parts/named-drawing';
 import { neededBlock, otherBlocks, shownPart } from '~/views/parts/page-blocks';
 import { PanelTitle } from '~/views/parts/panel-title';
 import {

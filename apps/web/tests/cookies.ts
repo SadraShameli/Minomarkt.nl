@@ -1,10 +1,11 @@
 import type { ConsentKind } from '@minomarkt/shared/values/people';
 
-import { CHOICE_COOKIE, CHOICE_REVISION } from '~/features/consent/choice';
 import {
+    CHOICE_COOKIE,
+    CHOICE_REVISION,
     UNTIL_BROWSER_CLOSES,
     writeCookie,
-} from '~/features/consent/write-cookie';
+} from '~/features/consent/choice';
 
 const CHOSEN_AT = '2026-12-26T10:00:00.000Z';
 

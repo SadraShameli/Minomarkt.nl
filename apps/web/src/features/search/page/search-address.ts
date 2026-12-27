@@ -1,4 +1,5 @@
 import { ListGroup } from '@minomarkt/shared/shapes/search';
+import type { SearchParams } from 'nuqs/server';
 
 export const SearchParameter = {
     Kind: '_site_type',
@@ -16,10 +17,6 @@ const KIND_VALUES: Readonly<Record<ListGroup, string>> = {
 const LONGEST_WORD = 100;
 const CARDS_IN_ROW = 4;
 const GROUPS = Object.values(ListGroup);
-
-export type AskedParameters = Readonly<
-    Record<string, string | string[] | undefined>
->;
 
 export interface AskedSearch {
     readonly group: ListGroup | null;
@@ -43,7 +40,7 @@ export function kindValue(group: ListGroup): string {
     return KIND_VALUES[group];
 }
 
-export function askedSearch(asked: AskedParameters): AskedSearch {
+export function askedSearch(asked: SearchParams): AskedSearch {
     const kind = firstOf(asked[SearchParameter.Kind]);
     const page = Number(firstOf(asked[SearchParameter.Page]));
     const word = firstOf(asked[SearchParameter.Word])

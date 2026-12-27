@@ -7,14 +7,8 @@ import { cache } from 'react';
 import { DESIGNS } from '~/features/menu-designs/designs/registry';
 import { PageQuestion } from '~/features/menu-designs/files/design-page';
 import { loadDesigns } from '~/features/menu-designs/menu/load-designs';
-import type { SearchParams } from '~/views/types';
 
 import { PrintSheets } from './print-sheets';
-
-interface DesignPageProps {
-    readonly params: Promise<{ readonly design: string }>;
-    readonly searchParams: SearchParams;
-}
 
 const readDesign = cache(async (address: string) => {
     await connection();
@@ -31,7 +25,7 @@ const readDesign = cache(async (address: string) => {
 
 export async function generateViewport({
     params,
-}: DesignPageProps): Promise<Viewport> {
+}: PageProps<'/menu-scherm/[design]'>): Promise<Viewport> {
     const { design } = await readDesign((await params).design);
     return {
         initialScale: undefined,
@@ -42,7 +36,7 @@ export async function generateViewport({
 export default async function DesignPage({
     params,
     searchParams,
-}: DesignPageProps) {
+}: PageProps<'/menu-scherm/[design]'>) {
     const question = PageQuestion.safeParse(await searchParams);
     if (!question.success) {
         notFound();

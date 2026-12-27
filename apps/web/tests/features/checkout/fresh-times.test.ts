@@ -8,7 +8,7 @@ import {
 
 import { EXAMPLE_PICKUP, TODAY, TOMORROW } from './example-pickup';
 
-vi.mock('~/features/checkout/read-times', () => ({ readTimes: vi.fn() }));
+vi.mock('~/features/checkout/actions', () => ({ readTimes: vi.fn() }));
 
 const { days } = EXAMPLE_PICKUP;
 const FIRST = { day: TODAY, end: '18:30', start: '18:15' };

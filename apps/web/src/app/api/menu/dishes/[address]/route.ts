@@ -5,7 +5,7 @@ import { NEVER_KEPT, refuse } from '~/app/api/requests/refuse';
 
 export async function GET(
     _: Request,
-    { params }: { readonly params: Promise<{ readonly address: string }> },
+    { params }: RouteContext<'/api/menu/dishes/[address]'>,
 ): Promise<Response> {
     const answer = await readDishWindow((await params).address);
     return isProblem(answer)

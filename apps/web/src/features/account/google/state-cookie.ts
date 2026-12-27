@@ -4,15 +4,11 @@ import { GoogleStartInput } from '@minomarkt/shared/shapes/sign-in';
 import { cookies } from 'next/headers';
 import * as z from 'zod';
 
+import { privateCookie } from '~/lib/private-cookie';
+
 const SECONDS_KEPT = 20 * 60;
 
-const STATE_COOKIE = {
-    httpOnly: true,
-    name: '__Host-mino_google_state',
-    path: '/',
-    sameSite: 'lax',
-    secure: true,
-} as const;
+const STATE_COOKIE = privateCookie('__Host-mino_google_state');
 
 const KeptStart = GoogleStartInput.extend({
     state: z.string().min(1).max(500),

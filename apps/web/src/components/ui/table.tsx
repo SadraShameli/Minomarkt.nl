@@ -111,26 +111,9 @@ function TableCell({
     );
 }
 
-function TableCaption({
-    className,
-    ...props
-}: React.ComponentProps<'caption'>) {
-    return (
-        <caption
-            data-slot="table-caption"
-            className={cn(
-                'caption-top px-4 py-space-12-14 text-left text-16-18 font-bold desktop:px-6.5',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
-
 export {
     Table,
     TableBody,
-    TableCaption,
     TableCell,
     TableFooter,
     TableHead,

@@ -9,6 +9,14 @@ import {
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { EmailField } from '~/features/account/sign-in/schema';
 
+export const LINK_SENT =
+    'We hebben je een e-mail gestuurd met een link om je wachtwoord te kiezen.';
+
+export const LINK_SENT_BEFORE =
+    'We hebben je net al een link gestuurd. Wacht even voordat je een nieuwe aanvraagt.';
+
+export const PASSWORD_CHANGED = 'Je wachtwoord is gewijzigd.';
+
 export const LEAST_LETTERS = 8;
 
 export const AskPasswordEntry = z.object({ email: EmailField });

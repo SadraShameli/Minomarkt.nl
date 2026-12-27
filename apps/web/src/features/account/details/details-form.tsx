@@ -1,14 +1,20 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import { useRouter } from 'next/navigation';
-import { useEffect, useEffectEvent, useId } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import { showMessage } from '~/components/messages';
 import { wholeEmailWord } from '~/components/page/title-measure';
+import {
+    AccountMoment,
+    accountProblemText,
+} from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import {
     Field,
@@ -25,21 +31,16 @@ import {
     SaveRow,
 } from '~/features/account/account-part';
 import { AddressFields } from '~/features/account/addresses/address-fields';
-import {
-    AddressResult,
-    OTHER_CUSTOMER,
-} from '~/features/account/addresses/answers';
 import { keepDraft, takeDraft } from '~/features/account/form-draft';
 import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
+import { submitDetails } from '~/features/account/server/actions';
 import { PasswordField } from '~/features/account/sign-in/password-field';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { type DetailsFaults, submitDetails } from './actions';
-import { showFault } from './follow-refusal';
-import { savedMessage } from './saved-text';
+import { followRefusal, showFault } from './follow-refusal';
 import {
     ADDRESS_NAMES,
     checkedDetails,
@@ -47,6 +48,8 @@ import {
     type DetailsEntry,
     detailsOf,
     NAME_LABELS,
+    PASSWORD_FOR_EMAIL,
+    savedMessage,
 } from './schema';
 
 const NAMES = [
@@ -55,14 +58,8 @@ const NAMES = [
     { autoComplete: 'nickname', name: 'displayName', width: 'wide' },
 ] as const;
 
-const IN_ORDER = [
-    'firstName',
-    'lastName',
-    'displayName',
-    'email',
-    'currentPassword',
-    ...ADDRESS_NAMES,
-] as const;
+const NO_CONFIRMATION =
+    'We konden de bevestigingsmail niet versturen. Je e-mailadres is niet gewijzigd. Probeer het later opnieuw.';
 
 interface DetailsFormProps {
     readonly account: Account;
@@ -71,7 +68,6 @@ interface DetailsFormProps {
 }
 
 export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
-    const id = useId();
     const router = useRouter();
     const stored = detailsOf(account, address);
     const form = useForm<DetailsEntry>({
@@ -99,11 +95,40 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
         takeEarlier();
     }, []);
 
-    function showFaults(texts: DetailsFaults): void {
-        for (const name of IN_ORDER.toReversed()) {
-            const message = texts[name];
-            if (message !== undefined) {
-                form.setError(name, { message }, { shouldFocus: true });
+    function follow(problem: Refusal): void {
+        if (problem.code === ProblemCode.NotAllowed) {
+            keepDraft(draftOwner, form.getValues());
+        }
+        followRefusal(problem);
+        if (problem.code === ProblemCode.ChangedMeanwhile) {
+            router.refresh();
+        }
+    }
+
+    function showEmailProblem(problem: Refusal): void {
+        const text = accountProblemText(problem, AccountMoment.EmailChange);
+        const explain = (name: 'currentPassword' | 'email', message: string) =>
+            form.setError(name, { message }, { shouldFocus: true });
+        switch (problem.code) {
+            case ProblemCode.AddressInUse: {
+                explain('email', text ?? NO_CONFIRMATION);
+                break;
+            }
+            case ProblemCode.DetailsMissing:
+            case ProblemCode.WrongPassword: {
+                explain('currentPassword', text ?? PASSWORD_FOR_EMAIL);
+                break;
+            }
+            case ProblemCode.InvalidEmail: {
+                explain('email', 'Vul een geldig e-mailadres in.');
+                break;
+            }
+            case ProblemCode.NotAllowed: {
+                follow(problem);
+                break;
+            }
+            default: {
+                showFault(text ?? NO_CONFIRMATION);
             }
         }
     }
@@ -127,31 +152,12 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
         );
         if (typeof answer === 'string') {
             showFault(answer);
-            return;
-        }
-        switch (answer.result) {
-            case AddressResult.Done: {
-                confirm(answer.newEmail);
-                break;
-            }
-            case AddressResult.Faults: {
-                showFaults(answer.texts);
-                break;
-            }
-            case AddressResult.OtherCustomer: {
-                showFault(OTHER_CUSTOMER);
-                router.refresh();
-                break;
-            }
-            case AddressResult.Refused: {
-                showFault(answer.text);
-                break;
-            }
-            case AddressResult.SignedOut: {
-                keepDraft(draftOwner, form.getValues());
-                window.location.reload();
-                break;
-            }
+        } else if (isProblem(answer)) {
+            follow(answer);
+        } else if (answer.emailProblem !== null) {
+            showEmailProblem(answer.emailProblem);
+        } else {
+            confirm(answer.newEmail);
         }
     }
 
@@ -182,7 +188,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                             const error = errors[name]?.message;
                             return (
                                 <Field
-                                    data-invalid={error !== undefined}
+                                    invalid={error !== undefined}
                                     key={name}
                                     width={width}
                                 >
@@ -192,23 +198,16 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                                     </FieldLabel>
                                     <Input
                                         {...form.register(name)}
-                                        aria-describedby={
-                                            error && `${id}-${name}-error`
-                                        }
-                                        aria-invalid={error !== undefined}
                                         aria-required
                                         autoComplete={autoComplete}
                                         defaultValue={defaultValues?.[name]}
-                                        id={`${id}-${name}`}
                                     />
-                                    <FieldError id={`${id}-${name}-error`}>
-                                        {error}
-                                    </FieldError>
+                                    <FieldError>{error}</FieldError>
                                 </Field>
                             );
                         })}
                         <Field
-                            data-invalid={emailError !== undefined}
+                            invalid={emailError !== undefined}
                             width="wide"
                         >
                             <FieldLabel>
@@ -217,22 +216,15 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                             </FieldLabel>
                             <Input
                                 {...form.register('email')}
-                                aria-describedby={
-                                    emailError && `${id}-email-error`
-                                }
-                                aria-invalid={emailError !== undefined}
                                 aria-required
                                 autoCapitalize="none"
                                 autoComplete="email"
                                 defaultValue={defaultValues?.email}
-                                id={`${id}-email`}
                                 inputMode="email"
                                 spellCheck={false}
                                 type="text"
                             />
-                            <FieldError id={`${id}-email-error`}>
-                                {emailError}
-                            </FieldError>
+                            <FieldError>{emailError}</FieldError>
                         </Field>
                         {account.hasPassword && (
                             <PasswordField
@@ -242,7 +234,6 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                                 hint={wholeEmailWord(
                                     'Alleen nodig als je je e-mailadres wijzigt.',
                                 )}
-                                id={`${id}-password`}
                                 isOptional
                                 label="Huidig wachtwoord"
                             />

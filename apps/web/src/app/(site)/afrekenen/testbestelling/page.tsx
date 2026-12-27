@@ -8,7 +8,6 @@ import { orderingOffText } from '~/components/problem-text/checkout';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { TestOrderForm } from '~/features/pickup-status';
 import { checkOrderPass } from '~/server/shop';
-import type { SearchParams } from '~/views/types';
 
 export const metadata: Metadata = {
     referrer: 'strict-origin',
@@ -29,9 +28,7 @@ async function readFault(link: CodeInput | undefined): Promise<string | null> {
 
 export default async function TestOrderPage({
     searchParams,
-}: {
-    readonly searchParams: SearchParams;
-}) {
+}: PageProps<'/afrekenen/testbestelling'>) {
     await connection();
     const link = CodeInput.safeParse(await searchParams).data;
     const fault = await readFault(link);

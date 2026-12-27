@@ -11,7 +11,7 @@ import { NoticePage } from '~/components/page/notice-page';
 import { NoticeActions, NoticeSign } from '~/components/page/notice-sign';
 import { ActionButton } from '~/components/page/page-actions';
 
-import { NEWSLETTER_ANCHOR } from './field-names';
+import { NEWSLETTER_ANCHOR } from './texts';
 
 export const ResultKind = {
     Done: 'done',

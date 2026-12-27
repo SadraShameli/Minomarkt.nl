@@ -1,4 +1,5 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
 import { PanelTone } from '~/components/page/panels';
@@ -27,7 +28,7 @@ import { anchorsOf } from '~/views/anchors';
 import { MenuFacts } from '~/views/menu/menu-facts';
 import { ShopItemIds, Words } from '~/views/parts/block-values';
 import { RestPanel } from '~/views/parts/rest-panel';
-import type { BlocksView, PageContent, SearchParams } from '~/views/types';
+import type { BlocksView, PageContent } from '~/views/types';
 
 interface OrderPageProps {
     readonly Blocks: BlocksView;
@@ -35,7 +36,7 @@ interface OrderPageProps {
     readonly path: string;
     readonly place: CataloguePlace | null;
     readonly placeTexts: PlaceTexts | null;
-    readonly searchParams: SearchParams;
+    readonly searchParams: Promise<SearchParams>;
 }
 
 const PARAGRAPHS = /\n\s*\n/u;

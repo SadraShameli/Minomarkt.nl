@@ -16,6 +16,7 @@ import { ReviewDone } from '~/components/drawings/review-done';
 import { Icon, IconName } from '~/components/icons';
 import { showMessage } from '~/components/messages/messages';
 import { Enter } from '~/components/motion/enter';
+import { TrapField } from '~/components/page/trap-field';
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
 import {
@@ -64,7 +65,6 @@ interface StarChoiceProps {
 
 interface TextFieldProps extends ComponentProps<typeof Input> {
     readonly error: string | undefined;
-    readonly id: string;
     readonly label: string;
 }
 
@@ -122,20 +122,17 @@ function StarChoice({
     );
 }
 
-function TextField({ error, id, label, ...input }: TextFieldProps) {
+function TextField({ error, label, ...input }: TextFieldProps) {
     return (
-        <Field data-invalid={error !== undefined}>
+        <Field invalid={error !== undefined}>
             <FieldLabel>
                 {label} <span aria-hidden>*</span>
             </FieldLabel>
             <Input
                 {...input}
-                aria-describedby={error && `${id}-error`}
-                aria-invalid={error !== undefined}
                 aria-required
-                id={id}
             />
-            <FieldError id={`${id}-error`}>{error}</FieldError>
+            <FieldError>{error}</FieldError>
         </Field>
     );
 }
@@ -279,22 +276,17 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                         />
                     )}
                 />
-                <Field data-invalid={errors.text !== undefined}>
+                <Field invalid={errors.text !== undefined}>
                     <FieldLabel>
                         Wat vond je ervan? <span aria-hidden>*</span>
                     </FieldLabel>
                     <Textarea
                         {...register(ReviewField.Text)}
-                        aria-describedby={errors.text && 'review-text-error'}
-                        aria-invalid={errors.text !== undefined}
                         aria-required
                         className="min-h-size-146-170 resize-none"
-                        id="review-text"
                         maxLength={LONGEST_REVIEW}
                     />
-                    <FieldError id="review-text-error">
-                        {errors.text?.message}
-                    </FieldError>
+                    <FieldError>{errors.text?.message}</FieldError>
                 </Field>
                 {!isSignedIn && (
                     <div className="grid grid-cols-1 gap-space-16-20 desktop:grid-cols-2">
@@ -302,7 +294,6 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                             {...register(ReviewField.Name)}
                             autoComplete="name"
                             error={errors.name?.message}
-                            id="review-name"
                             label="Naam"
                             maxLength={LONGEST_REVIEWER_NAME}
                         />
@@ -310,29 +301,13 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                             {...register(ReviewField.Email)}
                             autoComplete="email"
                             error={errors.email?.message}
-                            id="review-email"
                             label="E-mailadres"
                             maxLength={LONGEST_EMAIL}
                             type="email"
                         />
                     </div>
                 )}
-                <div
-                    aria-hidden
-                    className="absolute -left-[10000px] size-px overflow-hidden"
-                >
-                    <Label htmlFor="review-trap">Laat dit veld leeg</Label>
-                    <Input
-                        autoComplete="off"
-                        data-1p-ignore
-                        data-bwignore="true"
-                        data-form-type="other"
-                        data-lpignore="true"
-                        id="review-trap"
-                        ref={trap}
-                        tabIndex={-1}
-                    />
-                </div>
+                <TrapField id="review-trap" ref={trap} />
                 <Button
                     aria-disabled={isSubmitting}
                     className="desktop:justify-self-start"

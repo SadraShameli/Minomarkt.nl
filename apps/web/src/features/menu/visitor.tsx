@@ -18,7 +18,7 @@ import {
 import { readCookie } from '~/features/consent/choice';
 import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
 
-import { readVisitorLists } from './visitor-actions';
+import { readVisitorLists } from './actions';
 
 interface KnownVisitor {
     readonly allergens: readonly Term[];

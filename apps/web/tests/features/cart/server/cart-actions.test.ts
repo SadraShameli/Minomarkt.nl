@@ -1,16 +1,16 @@
 import type { CartPackage, CartView } from '@minomarkt/shared/shapes/cart';
-import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
+import {
+    EXAMPLE_CART,
+} from '@minomarkt/web/tests/features/checkout/example-cart';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { refusalText } from '~/features/cart/refusal-text';
+import type { CartAnswer } from '~/features/cart/cart-answer';
+import { refusalText } from '~/features/cart/cart-texts';
+import { type CartWish, WishKind } from '~/features/cart/cart-wishes';
 import {
     askCart,
-    submitChangedLine,
-    submitDish,
     submitDishForm,
-    submitOpenedOrder,
-    submitRemovedPackage,
-    submitWelcome,
+    submitWish,
 } from '~/features/cart/server/cart-actions';
 import { loadCart } from '~/features/cart/server/load-cart';
 import { DirectOrderField } from '~/features/menu/direct-order-field';
@@ -30,14 +30,20 @@ const { cookie, passMessages, redirect, shop } = vi.hoisted(() => ({
     passMessages: vi.fn(),
     redirect: vi.fn(),
     shop: {
+        addCoupon: vi.fn(),
         addDish: vi.fn(),
         changeLine: vi.fn(),
+        changePackage: vi.fn(),
         keepCartLonger: vi.fn(),
         makeCart: vi.fn(),
         readCart: vi.fn(),
         rememberWelcome: vi.fn(),
+        removeCoupon: vi.fn(),
+        removeLine: vi.fn(),
         removePackage: vi.fn(),
         reopenCart: vi.fn(),
+        restoreLine: vi.fn(),
+        setPoints: vi.fn(),
     },
 }));
 
@@ -53,13 +59,19 @@ const KEY = 'press-0001';
 const VISITOR = { id: 'cart_1', keptUntil: 100 };
 const ADDRESS = '/afrekenen/order-received/1042/?key=secret';
 const VISIT = 'visit-0001';
-const DISH = { choices: [], dishId: 'kapsalon', key: KEY, pieces: 1 };
+const ORDER = { choices: [], dishId: 'kapsalon', pieces: 1 };
+const DISH = { ...ORDER, key: KEY };
+const ADD_DISH: CartWish = { kind: WishKind.AddDish, order: ORDER };
 const ORDERED = {
     code: 'cart_already_ordered',
     values: { address: ADDRESS },
 };
 const BUSY = { code: 'busy', values: {} } as const;
 const NOT_FOUND = { code: 'not_found', values: {} };
+
+function send(wish: CartWish, cancelsOrder = false): Promise<CartAnswer> {
+    return submitWish({ cancelsOrder, key: KEY, wish });
+}
 
 function cartWith(changes: Partial<CartView>): CartView {
     return { ...EXAMPLE_CART, ...changes };
@@ -92,9 +104,49 @@ afterEach(() => {
 });
 
 describe('a change of the cart', () => {
+    it.each<[CartWish, keyof typeof shop, unknown[]]>([
+        [
+            { code: ' ZOMER10 ', kind: WishKind.AddCoupon },
+            'addCoupon',
+            [{ code: 'ZOMER10', key: KEY }],
+        ],
+        [
+            { code: 'ZOMER10', kind: WishKind.RemoveCoupon },
+            'removeCoupon',
+            [{ code: 'ZOMER10', key: KEY }],
+        ],
+        [
+            {
+                change: { packageKey: 'box', pieces: 2 },
+                kind: WishKind.ChangePackage,
+            },
+            'changePackage',
+            ['box', { key: KEY, pieces: 2 }],
+        ],
+        [
+            { kind: WishKind.RemoveLine, lineId: 'line_1' },
+            'removeLine',
+            ['line_1', { key: KEY }],
+        ],
+        [
+            { kind: WishKind.Restore, removedKey: 'gone_1' },
+            'restoreLine',
+            ['gone_1', { key: KEY }],
+        ],
+        [
+            { kind: WishKind.SetPoints, points: 200 },
+            'setPoints',
+            [{ key: KEY, points: 200 }],
+        ],
+    ])('sends %o to its own address', async (wish, call, sent) => {
+        shop[call].mockResolvedValue(CHANGED);
+        expect((await send(wish)).kept?.cart).toBe(CHANGED);
+        expect(shop[call]).toHaveBeenCalledExactlyOnceWith('cart_1', ...sent);
+    });
+
     it('asks Medusa once and sets no cookie', async () => {
         shop.addDish.mockResolvedValue(CHANGED);
-        expect(await submitDish(DISH)).toEqual({
+        expect(await send(ADD_DISH)).toEqual({
             kept: { cart: CHANGED, keptUntil: 100 },
             problem: null,
         });
@@ -111,7 +163,7 @@ describe('a change of the cart', () => {
         });
         shop.addDish.mockResolvedValue(CHANGED);
 
-        const answer = await submitDish(DISH);
+        const answer = await send(ADD_DISH);
 
         expect(cookie.keepCart).toHaveBeenCalledWith('cart_9', EXAMPLE_CART);
         expect(shop.addDish).toHaveBeenCalledWith('cart_9', DISH);
@@ -121,10 +173,9 @@ describe('a change of the cart', () => {
 
     it('makes no cart for a line that is not there', async () => {
         cookie.readCartOfVisitor.mockResolvedValue(null);
-        const answer = await submitChangedLine({
-            key: KEY,
-            lineId: 'line_1',
-            pieces: 2,
+        const answer = await send({
+            change: { lineId: 'line_1', pieces: 2 },
+            kind: WishKind.ChangeLine,
         });
         expect(answer).toEqual({
             kept: null,
@@ -140,14 +191,14 @@ describe('a change of the cart', () => {
             cart: EXAMPLE_CART,
             cartId: 'cart_9',
         });
-        expect((await submitDish(DISH)).problem).toBeNull();
+        expect((await send(ADD_DISH)).problem).toBeNull();
         expect(shop.addDish).toHaveBeenLastCalledWith('cart_9', DISH);
     });
 
     it('gives a refusal together with the present cart', async () => {
         const problem = { code: 'too_heavy', values: { maximumKg: 50 } };
         shop.addDish.mockResolvedValue({ ...problem, cart: CHANGED });
-        expect(await submitDish(DISH)).toEqual({
+        expect(await send(ADD_DISH)).toEqual({
             kept: { cart: CHANGED, keptUntil: 100 },
             problem,
         });
@@ -156,11 +207,14 @@ describe('a change of the cart', () => {
     it('does not guess the cart when nothing answered', async () => {
         const problem = { code: 'busy', values: {} };
         shop.addDish.mockResolvedValue(problem);
-        expect(await submitDish(DISH)).toEqual({ kept: undefined, problem });
+        expect(await send(ADD_DISH)).toEqual({ kept: undefined, problem });
     });
 
     it('sends nothing that is wrong', async () => {
-        const answer = await submitDish({ ...DISH, pieces: 0 });
+        const answer = await send({
+            kind: WishKind.AddDish,
+            order: { ...ORDER, pieces: 0 },
+        });
         expect(answer.problem?.code).toBe('not_found');
         expect(shop.addDish).not.toHaveBeenCalled();
     });
@@ -169,7 +223,7 @@ describe('a change of the cart', () => {
 it('makes the cookie follow every change of the cart', async () => {
     shop.addDish.mockResolvedValue(CHANGED);
     cookie.endOf.mockReturnValue(200);
-    expect((await submitDish(DISH)).kept?.keptUntil).toBe(200);
+    expect((await send(ADD_DISH)).kept?.keptUntil).toBe(200);
     expect(cookie.keepCart).toHaveBeenCalledExactlyOnceWith('cart_1', CHANGED);
 });
 
@@ -234,10 +288,9 @@ describe('a cart that was ordered', () => {
         shop.changeLine.mockResolvedValueOnce(CHANGED);
         shop.reopenCart.mockResolvedValue(REOPENED);
 
-        const answer = await submitChangedLine({
-            key: KEY,
-            lineId: 'old_1',
-            pieces: 3,
+        const answer = await send({
+            change: { lineId: 'old_1', pieces: 3 },
+            kind: WishKind.ChangeLine,
         });
 
         expect(shop.reopenCart).toHaveBeenCalledWith(
@@ -263,7 +316,7 @@ describe('a cart that was ordered', () => {
         shop.removePackage.mockResolvedValueOnce(CHANGED);
         shop.reopenCart.mockResolvedValue(REOPENED);
 
-        await submitRemovedPackage({ key: KEY, packageKey: 'old_key' });
+        await send({ kind: WishKind.RemovePackage, packageKey: 'old_key' });
 
         const [newKey] = REOPENED.cart.packages.map(
             ({ key }: CartPackage) => key,
@@ -276,7 +329,7 @@ describe('a cart that was ordered', () => {
     it('is not opened while it is being paid', async () => {
         shop.addDish.mockResolvedValue({ ...ORDERED, cart: UNPAID });
         shop.reopenCart.mockResolvedValue(ORDERED);
-        expect(await submitDish(DISH)).toEqual({
+        expect(await send(ADD_DISH)).toEqual({
             kept: { cart: UNPAID, keptUntil: 100 },
             problem: ORDERED,
         });
@@ -289,7 +342,7 @@ describe('a cart that was ordered', () => {
         shop.addDish.mockResolvedValueOnce({ ...ORDERED, cart: UNPAID });
         shop.addDish.mockResolvedValueOnce(CHANGED);
         shop.reopenCart.mockResolvedValue(REOPENED);
-        const answer = await submitDish({ ...DISH, cancelsOrder: true });
+        const answer = await send(ADD_DISH, true);
         expect(shop.reopenCart.mock.lastCall?.[1]).toMatchObject({
             cancelsOrder: true,
         });
@@ -301,7 +354,7 @@ describe('a cart that was ordered', () => {
         shop.addDish.mockResolvedValue({ ...ORDERED, cart: UNPAID });
         shop.reopenCart.mockResolvedValue({ number: '1042' });
 
-        expect(await submitDish(DISH)).toEqual({
+        expect(await send(ADD_DISH)).toEqual({
             kept: null,
             problem: ORDERED,
         });
@@ -316,7 +369,7 @@ describe('a cart that was ordered', () => {
         };
         shop.addDish.mockResolvedValue({ ...ORDERED, cart: UNPAID });
         shop.reopenCart.mockResolvedValue(problem);
-        expect(await submitDish(DISH)).toEqual({
+        expect(await send(ADD_DISH)).toEqual({
             kept: { cart: UNPAID, keptUntil: 100 },
             problem,
         });
@@ -327,7 +380,7 @@ describe('a cart that was ordered', () => {
         shop.addDish.mockResolvedValueOnce(CHANGED);
         shop.reopenCart.mockResolvedValueOnce(BUSY);
         shop.reopenCart.mockResolvedValueOnce(REOPENED);
-        expect((await submitDish(DISH)).problem).toBeNull();
+        expect((await send(ADD_DISH)).problem).toBeNull();
         const [first, second] = shop.reopenCart.mock.calls;
         expect(second).toEqual(first);
     });
@@ -335,7 +388,7 @@ describe('a cart that was ordered', () => {
     it('does not guess the cart when it stays silent', async () => {
         shop.addDish.mockResolvedValue({ ...ORDERED, cart: UNPAID });
         shop.reopenCart.mockResolvedValue(BUSY);
-        expect(await submitDish(DISH)).toEqual({
+        expect(await send(ADD_DISH)).toEqual({
             kept: undefined,
             problem: BUSY,
         });
@@ -345,7 +398,7 @@ describe('a cart that was ordered', () => {
         cookie.readVisit.mockResolvedValue(VISIT);
         shop.rememberWelcome.mockResolvedValue({ ...ORDERED, cart: UNPAID });
         shop.readCart.mockResolvedValue(ORDERED);
-        expect(await submitWelcome({ key: KEY })).toEqual({
+        expect(await send({ kind: WishKind.RememberWelcome })).toEqual({
             kept: undefined,
             problem: null,
         });
@@ -357,7 +410,7 @@ describe('a cart that was ordered', () => {
     it('is opened again for the checkout', async () => {
         shop.readCart.mockResolvedValue(UNPAID);
         shop.reopenCart.mockResolvedValue(REOPENED);
-        expect((await submitOpenedOrder({ key: KEY })).kept).toEqual({
+        expect((await send({ kind: WishKind.OpenOrder })).kept).toEqual({
             cart: REOPENED.cart,
             keptUntil: 200,
         });
@@ -378,7 +431,7 @@ describe('a visit to the welcome page', () => {
             cartId: 'cart_9',
         });
         shop.addDish.mockResolvedValue(CHANGED);
-        await submitDish(DISH);
+        await send(ADD_DISH);
         expect(shop.rememberWelcome).toHaveBeenCalledExactlyOnceWith('cart_9', {
             key: VISIT,
         });
@@ -388,7 +441,8 @@ describe('a visit to the welcome page', () => {
 
     it('counts once when the script tells it as well', async () => {
         shop.readCart.mockResolvedValue(CHANGED);
-        expect((await submitWelcome({ key: KEY })).kept?.cart).toBe(CHANGED);
+        const answer = await send({ kind: WishKind.RememberWelcome });
+        expect(answer.kept?.cart).toBe(CHANGED);
         expect(shop.rememberWelcome).toHaveBeenCalledExactlyOnceWith('cart_1', {
             key: VISIT,
         });
@@ -396,7 +450,7 @@ describe('a visit to the welcome page', () => {
 
     it('makes no cart by itself', async () => {
         cookie.readCartOfVisitor.mockResolvedValue(null);
-        await submitWelcome({ key: KEY });
+        await send({ kind: WishKind.RememberWelcome });
         expect(shop.makeCart).not.toHaveBeenCalled();
         expect(cookie.forgetVisit).not.toHaveBeenCalled();
     });

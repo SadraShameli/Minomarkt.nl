@@ -10,13 +10,9 @@ export const metadata: Metadata = {
     title: 'Mijn gegevens',
 };
 
-interface OwnDataPageProps {
-    readonly searchParams: Promise<
-        Readonly<Record<string, string | string[] | undefined>>
-    >;
-}
-
-export default async function OwnDataPage({ searchParams }: OwnDataPageProps) {
+export default async function OwnDataPage({
+    searchParams,
+}: PageProps<'/mijn-gegevens'>) {
     const link = CodeInput.safeParse(await searchParams);
     if (!link.success) {
         notFound();

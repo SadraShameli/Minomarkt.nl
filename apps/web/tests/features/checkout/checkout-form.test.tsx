@@ -44,9 +44,11 @@ vi.mock('~/features/checkout/checkout-parts', () => ({
     CheckoutSection: ({ children }: { children: ReactNode }) => children,
     useCheckoutParts: () => ({ showFilled: vi.fn() }),
 }));
-vi.mock('~/features/checkout/read-times', () => ({ readTimes: vi.fn() }));
-vi.mock('~/features/checkout/save-details', () => ({ saveDetails }));
-vi.mock('~/features/checkout/submit-order', () => ({ submitOrder }));
+vi.mock('~/features/checkout/actions', () => ({
+    readTimes: vi.fn(),
+    saveDetails,
+    submitOrder,
+}));
 vi.mock('~/features/measuring', () => ({
     measureAddPaymentInfo: vi.fn(),
     measureBeginCheckout: vi.fn(),

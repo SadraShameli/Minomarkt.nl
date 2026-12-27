@@ -27,9 +27,9 @@ import {
 
 import { submitAddress } from './actions';
 import { AddressFields } from './address-fields';
-import { ADDRESS_SAVED, AddressResult } from './answers';
 import { expectFocus, FocusOpenedTitle } from './opened-title';
 import {
+    ADDRESS_SAVED,
     AddressEntry,
     type AddressText,
     CheckedAddress,
@@ -90,7 +90,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
     }, []);
 
     async function save(entry: AddressEntry): Promise<void> {
-        const answer = await change({
+        await change({
             ask: () => submitAddress({ entry, id, owner }),
             onDone: () => {
                 showMessage({
@@ -105,14 +105,6 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                 keepDraft(draftOwner, form.getValues());
             },
         });
-        if (answer?.result === AddressResult.Faults) {
-            for (const name of NAMES.toReversed()) {
-                const message = answer.texts[name];
-                if (message !== undefined) {
-                    form.setError(name, { message }, { shouldFocus: true });
-                }
-            }
-        }
     }
 
     return (

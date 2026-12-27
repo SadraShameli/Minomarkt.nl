@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo, useState } from 'react';
 
 import type { DesignSettings, DesignValues } from '~/features/menu-designs';
 import type {
@@ -13,6 +13,7 @@ import type { ScreenTheme } from '~/features/menu-designs/format/screen-format';
 import { Surface } from '~/features/menu-designs/kit/surface';
 import type { MenuData } from '~/features/menu-designs/menu/menu-data';
 import { indexMenu } from '~/features/menu-designs/menu/menu-index';
+import { useInBrowser } from '~/lib/use-in-browser';
 
 import { ReadyMark } from './ready-mark';
 
@@ -24,20 +25,8 @@ interface PrintSheetsProps {
     readonly values: DesignValues<DesignSettings>;
 }
 
-function neverChanges(): () => void {
-    return () => undefined;
-}
-
-function useIsInBrowser(): boolean {
-    return useSyncExternalStore(
-        neverChanges,
-        () => true,
-        () => false,
-    );
-}
-
 export function PrintSheets(props: PrintSheetsProps) {
-    return useIsInBrowser() && <Sheets {...props} />;
+    return useInBrowser() && <Sheets {...props} />;
 }
 
 function Sheets({ asked, designKey, menu, theme, values }: PrintSheetsProps) {

@@ -14,15 +14,6 @@ function AlertDialog(props: AlertDialogPrimitive.Root.Props) {
     return <AlertDialogPrimitive.Root {...props} {...root} />;
 }
 
-function AlertDialogTrigger({ ...props }: AlertDialogPrimitive.Trigger.Props) {
-    return (
-        <AlertDialogPrimitive.Trigger
-            data-slot="alert-dialog-trigger"
-            {...props}
-        />
-    );
-}
-
 function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
     return (
         <AlertDialogPrimitive.Portal
@@ -94,22 +85,6 @@ function AlertDialogFooter({
     );
 }
 
-function AlertDialogMedia({
-    className,
-    ...props
-}: React.ComponentProps<'div'>) {
-    return (
-        <div
-            data-slot="alert-dialog-media"
-            className={cn(
-                'grid size-size-44-52 place-items-center rounded-full bg-primary-100 [&_svg]:size-size-22-24',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
-
 function AlertDialogTitle({
     className,
     ...props
@@ -166,9 +141,5 @@ export {
     AlertDialogDescription,
     AlertDialogFooter,
     AlertDialogHeader,
-    AlertDialogMedia,
-    AlertDialogOverlay,
-    AlertDialogPortal,
     AlertDialogTitle,
-    AlertDialogTrigger,
 };

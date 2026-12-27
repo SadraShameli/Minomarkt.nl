@@ -1,8 +1,5 @@
-import { mergeProps } from '@base-ui/react/merge-props';
-import { useRender } from '@base-ui/react/use-render';
 import { cva, type VariantProps } from 'class-variance-authority';
 
-import { Separator } from '~/components/ui/separator';
 import { cn } from '~/lib/utils';
 
 const buttonGroupVariants = cva(
@@ -38,50 +35,4 @@ function ButtonGroup({
     );
 }
 
-function ButtonGroupText({
-    className,
-    render,
-    ...props
-}: useRender.ComponentProps<'div'>) {
-    return useRender({
-        defaultTagName: 'div',
-        props: mergeProps<'div'>(
-            {
-                className: cn(
-                    "flex items-center gap-2 rounded-pill bg-primary-100 px-space-16-20 text-16-17 font-bold [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-size-18-20",
-                    className,
-                ),
-            },
-            props,
-        ),
-        render,
-        state: {
-            slot: 'button-group-text',
-        },
-    });
-}
-
-function ButtonGroupSeparator({
-    className,
-    orientation = 'vertical',
-    ...props
-}: React.ComponentProps<typeof Separator>) {
-    return (
-        <Separator
-            data-slot="button-group-separator"
-            orientation={orientation}
-            className={cn(
-                'relative self-stretch bg-primary-300 data-horizontal:w-auto data-vertical:h-auto',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
-
-export {
-    ButtonGroup,
-    ButtonGroupSeparator,
-    ButtonGroupText,
-    buttonGroupVariants,
-};
+export { ButtonGroup };

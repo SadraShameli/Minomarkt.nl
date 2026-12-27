@@ -36,16 +36,8 @@ function Dialog(props: DialogPrimitive.Root.Props) {
     return <DialogPrimitive.Root {...props} {...root} />;
 }
 
-function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
-    return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
-}
-
 function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
     return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
-}
-
-function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
-    return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
 function DialogOverlay({
@@ -99,33 +91,6 @@ function DialogContent({
     );
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
-    return (
-        <div
-            data-slot="dialog-header"
-            className={cn(
-                'flex min-h-18 flex-none flex-col justify-center gap-2 py-3 pr-[66px] pl-(--window-pad) desktop:min-h-[92px] desktop:pt-(--window-pad) desktop:pr-24 desktop:pb-space-14-16 low:pt-6',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
-
-function DialogBody({ className, ...props }: React.ComponentProps<'div'>) {
-    return (
-        <div
-            data-slot="dialog-body"
-            className={cn(
-                windowBodyStyle,
-                'px-(--window-pad) pb-space-23-28',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
-
 function DialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
     return (
         <div
@@ -139,44 +104,10 @@ function DialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
     );
 }
 
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-    return (
-        <DialogPrimitive.Title
-            data-slot="dialog-title"
-            className={cn(
-                'text-[clamp(22px,7vw,28px)] leading-none font-extrabold tracking-[-0.03em] text-balance wrap-break-word desktop:text-37-44 desktop:leading-[0.96] narrow:text-30-36',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
-
-function DialogDescription({
-    className,
-    ...props
-}: DialogPrimitive.Description.Props) {
-    return (
-        <DialogPrimitive.Description
-            data-slot="dialog-description"
-            className={cn('text-16-18 text-pretty wrap-break-word', className)}
-            {...props}
-        />
-    );
-}
-
 export {
     Dialog,
-    DialogBody,
-    DialogClose,
     DialogContent,
-    DialogDescription,
     DialogFooter,
-    DialogHeader,
-    DialogOverlay,
-    DialogPortal,
-    DialogTitle,
-    DialogTrigger,
     windowBodyStyle,
     windowCloseVariants,
     windowOverlayStyle,

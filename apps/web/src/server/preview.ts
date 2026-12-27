@@ -6,6 +6,7 @@ import { cookies, draftMode } from 'next/headers';
 import * as z from 'zod';
 
 import { LinkKind } from '~/content/fields/link';
+import { privateCookie } from '~/lib/private-cookie';
 
 import { PREVIEW_COOKIE } from './preview-cookie';
 
@@ -29,12 +30,8 @@ function parse(text: string | undefined): unknown {
 export async function startPreview(preview: Preview): Promise<void> {
     (await draftMode()).enable();
     (await cookies()).set({
-        httpOnly: true,
+        ...privateCookie(PREVIEW_COOKIE),
         maxAge: PREVIEW_SECONDS,
-        name: PREVIEW_COOKIE,
-        path: '/',
-        sameSite: 'lax',
-        secure: true,
         value: JSON.stringify(preview),
     });
 }

@@ -1,3 +1,4 @@
+import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
 const PRIVATE_PAGE = '/afrekenen/order-received/';
@@ -12,11 +13,9 @@ export const AskedOrder = z.object({
 });
 export type AskedOrder = z.infer<typeof AskedOrder>;
 
-export interface OrderPlace {
+interface OrderPlace {
     readonly params: Promise<{ readonly number: string }>;
-    readonly searchParams: Promise<
-        Readonly<Record<string, string | string[] | undefined>>
-    >;
+    readonly searchParams: Promise<SearchParams>;
 }
 
 export async function readAskedOrder({
