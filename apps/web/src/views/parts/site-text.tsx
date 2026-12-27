@@ -10,6 +10,7 @@ import {
     type JSXConverters,
     RichText,
 } from '@payloadcms/richtext-lexical/react';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import * as z from 'zod';
 
@@ -52,13 +53,33 @@ function TextPhoto({ node }: { readonly node: unknown }) {
     return value && <Photo photo={value} sizes={TEXT_PHOTO_SIZES} />;
 }
 
-function tableName(parent: TextNode, place: number): string {
+function titleAbove(parent: TextNode, place: number): string {
     const heading = parent.children
         ?.slice(0, place)
         .findLast(({ type }) => type === 'heading');
-    const title = heading ? wordsOf(heading).trim() : '';
 
-    return title === '' ? 'Tabel' : `Tabel: ${title}`;
+    return heading ? wordsOf(heading).trim() : '';
+}
+
+function TableFrame({
+    children,
+    title,
+}: {
+    readonly children: ReactNode;
+    readonly title: string;
+}) {
+    const t = useTranslations('common.views');
+
+    return (
+        <div
+            aria-label={title === '' ? t('table') : t('tableOf', { title })}
+            className="typeset-scroll"
+            role="region"
+            tabIndex={0}
+        >
+            {children}
+        </div>
+    );
 }
 
 function convertTable({
@@ -72,12 +93,7 @@ function convertTable({
     const headerRows = firstPlainRow === -1 ? 0 : firstPlainRow;
 
     return (
-        <div
-            aria-label={tableName(parent, childIndex)}
-            className="typeset-scroll"
-            role="region"
-            tabIndex={0}
-        >
+        <TableFrame title={titleAbove(parent, childIndex)}>
             <table>
                 {headerRows > 0 && (
                     <thead>
@@ -86,7 +102,7 @@ function convertTable({
                 )}
                 <tbody>{nodesToJSX({ nodes: rows.slice(headerRows) })}</tbody>
             </table>
-        </div>
+        </TableFrame>
     );
 }
 

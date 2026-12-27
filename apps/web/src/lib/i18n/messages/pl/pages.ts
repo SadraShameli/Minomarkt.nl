@@ -6,7 +6,6 @@ export const pages: Translated<typeof source> = {
     alert: {
         confirm: {
             asking: {
-                text: 'Chcesz dostać e-mail, gdy to danie wróci?',
                 title: 'Potwierdź powiadomienie',
             },
             button: 'Potwierdź',
@@ -36,7 +35,6 @@ export const pages: Translated<typeof source> = {
             },
         },
     },
-    allPackages: 'Zobacz wszystkie zestawy',
     article: {
         cateringText:
             'Podaj nam datę, liczbę osób i życzenia. Odezwiemy się w sprawie menu, ceny i odbioru.',
@@ -50,8 +48,6 @@ export const pages: Translated<typeof source> = {
     },
     articles: {
         all: 'Wszystko',
-        clearFilters: 'Wyczyść filtry',
-        clearWord: 'Wyczyść wyszukiwanie',
         count:
             '{count, plural, one {{count} artykuł} few {{count} artykuły} many {{count} artykułów} other {{count} artykułu}}',
         noAnswer: 'Wyszukiwanie chwilowo nie działa. Spróbuj za moment.',
@@ -70,12 +66,10 @@ export const pages: Translated<typeof source> = {
         steps: 'Jak to działa',
     },
     contact: {
-        email: 'E-mail',
         message: 'Napisz do nas',
         route: 'Dojazd',
     },
     facts: {
-        address: 'Adres',
         daily: 'Codziennie od {opens} do {closes}',
         day: '{day} od {opens} do {closes}',
         delivery: 'Dostawa',
@@ -87,7 +81,6 @@ export const pages: Translated<typeof source> = {
         parking: 'Parking',
         parkingFree: 'Parking jest bezpłatny: {place}.',
         pay: 'Płatność',
-        phone: 'Telefon',
         pickup: 'Odbiór jedzenia',
         ways: {
             applepay: 'przez Apple Pay',
@@ -133,13 +126,11 @@ export const pages: Translated<typeof source> = {
         trail: 'Newsletter',
         waiting: {
             text: 'Nie udało się teraz dokończyć zapisu. Kliknij link w e-mailu ponownie za kilka minut.',
-            title: 'Chwila cierpliwości',
         },
     },
     orderFood: 'Zamów jedzenie',
     ourPackages: 'Zobacz nasze zestawy',
     ownData: {
-        busy: 'Chwileczkę',
         deadLink:
             'Ten link już nie działa. Poproś o swoje dane ponownie na swoim koncie.',
         fileName: 'moje-dane',
@@ -154,7 +145,6 @@ export const pages: Translated<typeof source> = {
     packages: {
         googleText:
             'Zestawy w [winkel]: pizza, döner, kapsalon i przekąski razem taniej. Zamów i odbierz na ciepło: [plaats].',
-        name: 'Zestawy',
         question: 'Na co masz ochotę?',
         text: 'Pizza, döner, kapsalon, przekąski i napoje w jednym korzystnym zamówieniu: od posiłku dla siebie po zestaw dla całej rodziny. Skomponuj swój zestaw i odbierz go na ciepło: [plaats].',
         title: 'Zestawy i menu',
@@ -197,8 +187,6 @@ export const pages: Translated<typeof source> = {
             },
         },
     },
-    table: 'Tabela',
-    tableOf: 'Tabela: {title}',
     usual: {
         allArticles: 'Wszystkie artykuły',
         articles: 'Z naszego poradnika',

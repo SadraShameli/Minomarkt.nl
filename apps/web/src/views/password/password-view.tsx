@@ -1,6 +1,7 @@
 'use client';
 
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { useTranslations } from 'next-intl';
 import { startTransition, useActionState } from 'react';
 
 import { Lock } from '~/components/drawings/lock';
@@ -9,9 +10,9 @@ import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { FormField } from '~/components/form-fields';
 import { NoticePage } from '~/components/page/notice-page';
 import { NoticeForm, NoticeSign } from '~/components/page/notice-sign';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
+import type { Translator } from '~/lib/i18n/translator';
 import { routes } from '~/lib/routes';
 
 import { openPageWithPassword, type PasswordAnswer } from './open-page-action';
@@ -19,29 +20,31 @@ import { openPageWithPassword, type PasswordAnswer } from './open-page-action';
 const FIELD = 'page-password';
 const FAULT = `${FIELD}-error`;
 const MINUTE = 60;
-const TRAIL = [
-    { title: 'Home', url: routes.home },
-    { title: 'Beveiligde pagina' },
-];
 const NOTHING_TRIED: PasswordAnswer = { problem: null, refusals: 0 };
 
-function passwordProblemText(problem: ShopProblem): string {
+function passwordProblemText(
+    problem: ShopProblem,
+    t: Translator<'pages.password'>,
+): string | null {
     switch (problem.code) {
         case ProblemCode.WrongPassword: {
-            return 'Dit wachtwoord klopt niet.\nProbeer het opnieuw.';
+            return t('wrong');
         }
         case ProblemCode.TooManyAttempts: {
-            const minutes = Math.ceil(problem.values.waitSeconds / MINUTE);
-            const wait = minutes === 1 ? '1 minuut' : `${minutes} minuten`;
-            return `Je hebt dit te vaak geprobeerd.\nProbeer het over ${wait} opnieuw.`;
+            return t('wait', {
+                count: Math.ceil(problem.values.waitSeconds / MINUTE),
+            });
         }
         default: {
-            return GENERAL_FAULT;
+            return null;
         }
     }
 }
 
 export function PasswordView({ address }: { readonly address: string }) {
+    const common = useTranslations('common');
+    const faults = useTranslations('faults');
+    const t = useTranslations('pages.password');
     const [{ problem, refusals }, open, isOpening] = useActionState(
         openPageWithPassword,
         NOTHING_TRIED,
@@ -49,7 +52,12 @@ export function PasswordView({ address }: { readonly address: string }) {
     const isRefused = problem !== null;
 
     return (
-        <NoticePage isAnswer={isRefused} trail={TRAIL}>
+        <NoticePage isAnswer={isRefused} 
+            trail={[
+                { title: common('home'), url: routes.home },
+                { title: t('trail') },
+            ]}
+        >
             <NoticeSign
                 face={{
                     action: (
@@ -67,9 +75,13 @@ export function PasswordView({ address }: { readonly address: string }) {
                                 value={address}
                             />
                             <FormField
-                                error={problem && passwordProblemText(problem)}
+                                error={
+                                    problem &&
+                                    (passwordProblemText(problem, t) ??
+                                        faults('general'))
+                                }
                                 errorProps={{ id: FAULT }}
-                                label="Wachtwoord"
+                                label={t('field')}
                             >
                                 <Input
                                     aria-describedby={
@@ -90,7 +102,7 @@ export function PasswordView({ address }: { readonly address: string }) {
                                 type="submit"
                                 variant="dark"
                             >
-                                Pagina openen
+                                {t('open')}
                             </Button>
                         </NoticeForm>
                     ),
@@ -99,8 +111,8 @@ export function PasswordView({ address }: { readonly address: string }) {
                             <Lock />
                         </MovingDrawing>
                     ),
-                    text: 'Vul het wachtwoord in om de pagina te openen.',
-                    title: 'Deze pagina is beveiligd',
+                    text: t('text'),
+                    title: t('title'),
                 }}
                 refusals={refusals}
             />

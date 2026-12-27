@@ -13,8 +13,9 @@ import { orderingFacts } from './facts-from-settings';
 const Values = z.object({ title: Words });
 
 export async function OrderingFacts({ block }: BlockProps) {
-    const [answer, locale, t] = await Promise.all([
+    const [answer, common, locale, t] = await Promise.all([
         readSettings(),
+        getTranslations('common'),
         getLocale(),
         getTranslations('pages.facts'),
     ]);
@@ -33,7 +34,7 @@ export async function OrderingFacts({ block }: BlockProps) {
                     </h2>
                 )}
                 <dl>
-                    {orderingFacts(settings, { locale, t }).map(
+                    {orderingFacts(settings, { common, locale, t }).map(
                         ({ label, link, text }) => (
                         <div
                             className="grid grid-cols-[minmax(0,1fr)] gap-x-space-20-24 gap-y-1 border-b border-dark-100 py-space-11-12 last:border-b-0 @min-[520px]:grid-cols-[var(--spacing-size-138-160)_minmax(0,1fr)]"

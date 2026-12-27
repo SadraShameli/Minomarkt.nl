@@ -6,7 +6,6 @@ export const pages: Translated<typeof source> = {
     alert: {
         confirm: {
             asking: {
-                text: 'هل تريد رسالة عندما يعود هذا الطبق؟',
                 title: 'أكّد تنبيه التوفر',
             },
             button: 'تأكيد',
@@ -36,7 +35,6 @@ export const pages: Translated<typeof source> = {
             },
         },
     },
-    allPackages: 'عرض كل الباقات',
     article: {
         cateringText:
             'أخبرنا بالتاريخ وعدد الأشخاص وما ترغب به. سنتواصل معك بشأن القائمة والسعر والاستلام.',
@@ -51,8 +49,6 @@ export const pages: Translated<typeof source> = {
     },
     articles: {
         all: 'الكل',
-        clearFilters: 'مسح التصفية',
-        clearWord: 'مسح البحث',
         count:
             '{count, plural, zero {لا مقالات} one {مقال واحد} two {مقالان} few {{count} مقالات} many {{count} مقالًا} other {{count} مقال}}',
         noAnswer: 'البحث لا يعمل الآن. حاول مرة أخرى بعد قليل.',
@@ -71,12 +67,10 @@ export const pages: Translated<typeof source> = {
         steps: 'كيف تطلب',
     },
     contact: {
-        email: 'البريد',
         message: 'أرسل لنا رسالة',
         route: 'الطريق',
     },
     facts: {
-        address: 'العنوان',
         daily: 'يوميًا من {opens} إلى {closes}',
         day: '{day} من {opens} إلى {closes}',
         delivery: 'التوصيل',
@@ -88,7 +82,6 @@ export const pages: Translated<typeof source> = {
         parking: 'موقف السيارات',
         parkingFree: 'موقف السيارات مجاني: {place}.',
         pay: 'الدفع',
-        phone: 'الهاتف',
         pickup: 'استلام الطعام',
         ways: {
             applepay: 'عبر Apple Pay',
@@ -133,13 +126,11 @@ export const pages: Translated<typeof source> = {
         trail: 'النشرة البريدية',
         waiting: {
             text: 'لم نتمكن من إتمام اشتراكك الآن. اضغط على الرابط في الرسالة مرة أخرى بعد بضع دقائق.',
-            title: 'لحظة من فضلك',
         },
     },
     orderFood: 'اطلب الطعام',
     ourPackages: 'اطّلع على باقاتنا',
     ownData: {
-        busy: 'لحظة من فضلك',
         deadLink: 'لم يعد هذا الرابط يعمل. اطلب بياناتك من جديد من حسابك.',
         fileName: 'my-details',
         machine: 'كملف بيانات (JSON)',
@@ -152,7 +143,6 @@ export const pages: Translated<typeof source> = {
     packages: {
         googleText:
             'وجبات وباقات [winkel]: اطلب البيتزا والدونر والكابسالون والمقبلات معًا بسعر موفّر واستلمها ساخنة في [plaats].',
-        name: 'الباقات',
         question: 'ماذا تشتهي؟',
         text: 'بيتزا ودونر وكابسالون ومقبلات ومشروبات معًا في طلب واحد بسعر موفّر، من وجبة لك وحدك إلى باقة لكل العائلة. اختر باقتك واستلمها ساخنة في [plaats].',
         title: 'الباقات والوجبات',
@@ -195,8 +185,6 @@ export const pages: Translated<typeof source> = {
             },
         },
     },
-    table: 'جدول',
-    tableOf: 'جدول: {title}',
     usual: {
         allArticles: 'كل المقالات',
         articles: 'من دليل الطعام',

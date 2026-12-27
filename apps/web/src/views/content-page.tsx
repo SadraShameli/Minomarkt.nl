@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import type { SearchParams } from 'nuqs/server';
 import { cache } from 'react';
 
+import { PartMessages } from '~/components/part-messages';
 import {
     closedMetadata,
     contentPageMetadata,
@@ -121,7 +122,9 @@ export async function ContentPage({
     return (
         <main>
             {page.needsPassword ? (
-                <PasswordView address={page.address} />
+                <PartMessages parts={['pages']}>
+                    <PasswordView address={page.address} />
+                </PartMessages>
             ) : (
                 <OpenPageView page={page} searchParams={searchParams} />
             )}

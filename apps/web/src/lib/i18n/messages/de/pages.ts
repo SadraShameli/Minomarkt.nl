@@ -6,7 +6,6 @@ export const pages: Translated<typeof source> = {
     alert: {
         confirm: {
             asking: {
-                text: 'Möchtest du eine E-Mail, wenn es dieses Gericht wieder gibt?',
                 title: 'Bestätige deine Verfügbarkeits\u00ADmeldung',
             },
             button: 'Bestätigen',
@@ -36,7 +35,6 @@ export const pages: Translated<typeof source> = {
             },
         },
     },
-    allPackages: 'Alle Pakete ansehen',
     article: {
         cateringText:
             'Sag uns das Datum, die Anzahl der Personen und deine Wünsche. Wir melden uns bei dir wegen Menü, Preis und Abholung.',
@@ -51,8 +49,6 @@ export const pages: Translated<typeof source> = {
     },
     articles: {
         all: 'Alle',
-        clearFilters: 'Filter löschen',
-        clearWord: 'Suche löschen',
         count: '{count, plural, one {{count} Artikel} other {{count} Artikel}}',
         noAnswer:
             'Die Suche klappt gerade nicht. Versuch es gleich noch einmal.',
@@ -71,12 +67,10 @@ export const pages: Translated<typeof source> = {
         steps: 'So funktioniert’s',
     },
     contact: {
-        email: 'E-Mail',
         message: 'Schreib uns',
         route: 'Route',
     },
     facts: {
-        address: 'Adresse',
         daily: 'Täglich von {opens} bis {closes} Uhr',
         day: '{day} von {opens} bis {closes} Uhr',
         delivery: 'Lieferung',
@@ -88,7 +82,6 @@ export const pages: Translated<typeof source> = {
         parking: 'Parken',
         parkingFree: 'Parken ist kostenlos: {place}.',
         pay: 'Bezahlen',
-        phone: 'Telefon',
         pickup: 'Essen abholen',
         ways: {
             applepay: 'mit Apple Pay',
@@ -135,13 +128,11 @@ export const pages: Translated<typeof source> = {
         trail: 'Newsletter',
         waiting: {
             text: 'Wir konnten deine Anmeldung gerade nicht abschließen. Klick in ein paar Minuten noch einmal auf den Link in der E-Mail.',
-            title: 'Einen Moment',
         },
     },
     orderFood: 'Essen bestellen',
     ourPackages: 'Schau dir unsere Pakete an',
     ownData: {
-        busy: 'Einen Moment',
         deadLink:
             'Dieser Link funktioniert nicht mehr. Fordere deine Daten in deinem Konto noch einmal an.',
         fileName: 'meine-daten',
@@ -156,7 +147,6 @@ export const pages: Translated<typeof source> = {
     packages: {
         googleText:
             'Menüs und Pakete bei [winkel]: Pizza, Döner, Kapsalon und Snacks günstig zusammen bestellen und warm abholen in [plaats].',
-        name: 'Pakete',
         question: 'Worauf hast du Lust?',
         text: 'Pizza, Döner, Kapsalon, Snacks und Getränke zusammen zum kleinen Preis, vom Menü für dich allein bis zum Paket für die ganze Familie. Stell dein Paket zusammen und hol es warm ab in [plaats].',
         title: 'Pakete und Menüs',
@@ -199,8 +189,6 @@ export const pages: Translated<typeof source> = {
             },
         },
     },
-    table: 'Tabelle',
-    tableOf: 'Tabelle: {title}',
     usual: {
         allArticles: 'Alle Artikel',
         articles: 'Aus unserem Ratgeber',

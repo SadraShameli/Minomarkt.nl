@@ -6,7 +6,6 @@ export const pages: Translated<typeof source> = {
     alert: {
         confirm: {
             asking: {
-                text: 'Would you like an email when this dish is back?',
                 title: 'Confirm your stock alert',
             },
             button: 'Confirm',
@@ -36,7 +35,6 @@ export const pages: Translated<typeof source> = {
             },
         },
     },
-    allPackages: 'See all meal deals',
     article: {
         cateringText:
             'Tell us the date, how many people and what you’d like. We’ll get back to you about the menu, the price and pick-up.',
@@ -51,8 +49,6 @@ export const pages: Translated<typeof source> = {
     },
     articles: {
         all: 'All',
-        clearFilters: 'Clear filters',
-        clearWord: 'Clear search',
         count:
             '{count, plural, one {{count} article} other {{count} articles}}',
         noAnswer: 'Search isn’t working right now. Try again in a moment.',
@@ -71,12 +67,10 @@ export const pages: Translated<typeof source> = {
         steps: 'How it works',
     },
     contact: {
-        email: 'Email',
         message: 'Send us a message',
         route: 'Directions',
     },
     facts: {
-        address: 'Address',
         daily: 'Daily from {opens} to {closes}',
         day: '{day} from {opens} to {closes}',
         delivery: 'Delivery',
@@ -88,7 +82,6 @@ export const pages: Translated<typeof source> = {
         parking: 'Parking',
         parkingFree: 'Parking is free at {place}.',
         pay: 'Paying',
-        phone: 'Phone',
         pickup: 'Food pick-up',
         ways: {
             applepay: 'with Apple Pay',
@@ -135,13 +128,11 @@ export const pages: Translated<typeof source> = {
         trail: 'Newsletter',
         waiting: {
             text: 'We couldn’t finish your sign-up just now. Click the link in the email again in a few minutes.',
-            title: 'One moment',
         },
     },
     orderFood: 'Order food',
     ourPackages: 'Have a look at our meal deals',
     ownData: {
-        busy: 'One moment',
         deadLink:
             'This link no longer works. Ask for your details again in your account.',
         fileName: 'my-details',
@@ -156,7 +147,6 @@ export const pages: Translated<typeof source> = {
     packages: {
         googleText:
             'Meal deals at [winkel]: order pizza, döner, kapsalon and snacks together for less and pick them up hot in [plaats].',
-        name: 'Meal deals',
         question: 'What are you in the mood for?',
         text: 'Pizza, döner, kapsalon, snacks and drinks in one great-value order, from a meal for yourself to a bundle for the whole family. Put yours together and pick it up hot in [plaats].',
         title: 'Meal deals and bundles',
@@ -199,8 +189,6 @@ export const pages: Translated<typeof source> = {
             },
         },
     },
-    table: 'Table',
-    tableOf: 'Table: {title}',
     usual: {
         allArticles: 'All articles',
         articles: 'From our food guide',

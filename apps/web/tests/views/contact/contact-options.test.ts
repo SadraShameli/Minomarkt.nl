@@ -1,3 +1,5 @@
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import { DrawingName } from '~/components/drawings';
@@ -19,6 +21,11 @@ const COMPANY = {
     socials: [{ icon: 'whatsapp', name: 'WhatsApp', url: CHAT }] as const,
 };
 
+const WORDS = {
+    common: translatorIn(Locale.Dutch, 'common'),
+    t: translatorIn(Locale.Dutch, 'pages'),
+};
+
 type Company = Parameters<typeof contactOptions>[0];
 
 function drawingsOf(changed: Partial<Company>): DrawingName[] {
@@ -26,6 +33,7 @@ function drawingsOf(changed: Partial<Company>): DrawingName[] {
         { ...COMPANY, socials: [...COMPANY.socials], ...changed },
         ROUTE,
         '',
+        WORDS,
     ).map(({ drawing }) => drawing);
 }
 
@@ -35,6 +43,7 @@ describe('contactOptions', () => {
             { ...COMPANY, socials: [...COMPANY.socials] },
             ROUTE,
             '',
+            WORDS,
         );
         expect(
             options.map(({ address, opensNewTab, title }) => [
@@ -69,6 +78,7 @@ describe('contactOptions', () => {
             { ...COMPANY, socials: [] },
             ROUTE,
             'Even bellen',
+            WORDS,
         );
         expect(phone?.title).toBe('Even bellen');
     });

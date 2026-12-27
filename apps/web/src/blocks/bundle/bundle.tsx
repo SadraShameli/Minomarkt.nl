@@ -34,7 +34,7 @@ export async function Bundle({ block }: BlockProps) {
     if (menu === null || packages.length === 0) {
         return null;
     }
-    const t = await getTranslations('pages');
+    const t = await getTranslations('common');
     const looks = looksInRow(packages.length);
 
     return (

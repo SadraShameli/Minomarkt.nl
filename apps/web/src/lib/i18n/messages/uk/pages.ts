@@ -6,7 +6,6 @@ export const pages: Translated<typeof source> = {
     alert: {
         confirm: {
             asking: {
-                text: 'Хочете лист, коли ця страва знову з’явиться?',
                 title: 'Підтвердьте сповіщення',
             },
             button: 'Підтвердити',
@@ -36,7 +35,6 @@ export const pages: Translated<typeof source> = {
             },
         },
     },
-    allPackages: 'Усі набори',
     article: {
         cateringText:
             'Повідомте нам дату, кількість людей і побажання. Ми зв’яжемося з вами щодо меню, ціни та отримання.',
@@ -50,8 +48,6 @@ export const pages: Translated<typeof source> = {
     },
     articles: {
         all: 'Усе',
-        clearFilters: 'Скинути фільтри',
-        clearWord: 'Очистити пошук',
         count:
             '{count, plural, one {{count} стаття} few {{count} статті} many {{count} статей} other {{count} статті}}',
         noAnswer: 'Пошук зараз не працює. Спробуйте трохи згодом.',
@@ -70,12 +66,10 @@ export const pages: Translated<typeof source> = {
         steps: 'Як це працює',
     },
     contact: {
-        email: 'Ел. пошта',
         message: 'Напишіть нам',
         route: 'Маршрут',
     },
     facts: {
-        address: 'Адреса',
         daily: 'Щодня з {opens} до {closes}',
         day: '{day} з {opens} до {closes}',
         delivery: 'Доставка',
@@ -87,7 +81,6 @@ export const pages: Translated<typeof source> = {
         parking: 'Паркування',
         parkingFree: 'Паркування безкоштовне: {place}.',
         pay: 'Оплата',
-        phone: 'Телефон',
         pickup: 'Самовивіз',
         ways: {
             applepay: 'через Apple Pay',
@@ -133,13 +126,11 @@ export const pages: Translated<typeof source> = {
         trail: 'Розсилка',
         waiting: {
             text: 'Зараз не вдалося завершити підписку. Натисніть посилання в листі ще раз за кілька хвилин.',
-            title: 'Зачекайте трохи',
         },
     },
     orderFood: 'Замовити їжу',
     ourPackages: 'Перегляньте наші набори',
     ownData: {
-        busy: 'Зачекайте',
         deadLink:
             'Це посилання більше не працює. Замовте свої дані ще раз у своєму акаунті.',
         fileName: 'my-details',
@@ -154,7 +145,6 @@ export const pages: Translated<typeof source> = {
     packages: {
         googleText:
             'Набори від [winkel]: піца, донер, капсалон і снеки разом дешевше. Замовте й заберіть гарячим: [plaats].',
-        name: 'Набори',
         question: 'Чого б вам хотілося?',
         text: 'Піца, донер, капсалон, снеки й напої в одному вигідному замовленні: від обіду для себе до набору для всієї родини. Складіть свій набір і заберіть його гарячим: [plaats].',
         title: 'Набори та комбо',
@@ -197,8 +187,6 @@ export const pages: Translated<typeof source> = {
             },
         },
     },
-    table: 'Таблиця',
-    tableOf: 'Таблиця: {title}',
     usual: {
         allArticles: 'Усі статті',
         articles: 'З нашого довідника',

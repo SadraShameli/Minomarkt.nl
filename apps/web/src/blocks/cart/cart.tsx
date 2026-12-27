@@ -58,13 +58,14 @@ export async function Cart({
 }: OuterBlockProps) {
     const { showsExtras, text, title } = Values.parse(block);
     const { blocks } = page;
-    const [favourites, links, loaded, menu, settings, t, told, trail] =
+    const [favourites, links, loaded, menu, settings, common, t, told, trail] =
         await Promise.all([
             readFavourites(),
             readPageLinks(),
             loadCart(),
             readMenu(),
             readSettings(),
+            getTranslations('common'),
             getTranslations('pages'),
             readToldCoupons(),
             readPageBreadcrumb(page).then(trailOf),
@@ -105,7 +106,7 @@ export async function Cart({
                         <PackageRow
                             dishes={menu.dishes}
                             link={{
-                                title: t('allPackages'),
+                                title: common('allPackages'),
                                 url: routes.packages,
                             }}
                             packages={offered}

@@ -98,7 +98,7 @@ export function FormTextField({
 }
 
 export function FormEmailField({ label, ...field }: FormEmailFieldProps) {
-    const t = useTranslations('common.form');
+    const t = useTranslations('common');
 
     return (
         <FormTextField

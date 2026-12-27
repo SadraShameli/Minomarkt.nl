@@ -49,6 +49,7 @@ function settings(changes: Partial<FactSettings> = {}): FactSettings {
 }
 
 const IN_DUTCH = {
+    common: translatorIn(Locale.Dutch, 'common'),
     locale: Locale.Dutch,
     t: translatorIn(Locale.Dutch, 'pages.facts'),
 };
@@ -71,6 +72,7 @@ function payingWith(
 describe('the practical facts', () => {
     it.each(LOCALES)('are all there in %s', (locale) => {
         const facts = orderingFacts(settings(), {
+            common: translatorIn(locale, 'common'),
             locale,
             t: translatorIn(locale, 'pages.facts'),
         });

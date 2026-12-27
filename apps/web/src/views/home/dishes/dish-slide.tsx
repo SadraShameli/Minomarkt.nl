@@ -70,7 +70,7 @@ export function DishSlide({
     slideId,
     state,
 }: DishSlideProps) {
-    const t = useTranslations('common.views');
+    const t = useTranslations('common.order');
     const slide = useRef<HTMLElement>(null);
     const photo = useRef<HTMLDivElement>(null);
     const { mayOrder } = useVisitor();
@@ -160,11 +160,8 @@ export function DishSlide({
                         dish={dish}
                         onClick={measureOpening}
                     >
-                        {t.rich('order', {
-                            dish: (words) => (
-                                <span className="sr-only">{words}</span>
-                            ),
-                        })}
+                        {t('action')}
+                        <span className="sr-only"> {dish.name}</span>
                     </OrderButton>
                 )}
             </div>

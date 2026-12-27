@@ -17,6 +17,11 @@ export interface ContactOption {
     readonly title: string;
 }
 
+interface ContactWords {
+    readonly common: Translator<'common'>;
+    readonly t: Translator<'pages'>;
+}
+
 const PHONE = 'tel:';
 const WHATSAPP = 'whatsapp';
 
@@ -24,7 +29,7 @@ export function contactOptions(
     { address: { street }, email, phone, socials }: Company,
     routeUrl: string,
     phoneText: string,
-    t: Translator<'pages'>,
+    { common, t }: ContactWords,
 ): ContactOption[] {
     const whatsapp = socials.find(({ icon }) => icon === WHATSAPP);
     const options: (ContactOption | false)[] = [
@@ -47,7 +52,7 @@ export function contactOptions(
             drawing: DrawingName.Envelope,
             opensNewTab: false,
             text: email,
-            title: t('contact.email'),
+            title: common('contact.email'),
         },
         street !== '' && {
             address: routeUrl,

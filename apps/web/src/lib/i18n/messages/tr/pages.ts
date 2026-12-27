@@ -6,7 +6,6 @@ export const pages: Translated<typeof source> = {
     alert: {
         confirm: {
             asking: {
-                text: 'Bu yemek geri geldiğinde sana e-posta gönderelim mi?',
                 title: 'Stok bildirimini onayla',
             },
             button: 'Onayla',
@@ -36,7 +35,6 @@ export const pages: Translated<typeof source> = {
             },
         },
     },
-    allPackages: 'Tüm paketleri gör',
     article: {
         cateringText:
             'Bize tarihi, kişi sayısını ve isteklerini söyle. Menü, fiyat ve teslim alma için sana dönüş yaparız.',
@@ -51,8 +49,6 @@ export const pages: Translated<typeof source> = {
     },
     articles: {
         all: 'Tümü',
-        clearFilters: 'Filtreleri temizle',
-        clearWord: 'Aramayı temizle',
         count: '{count, plural, one {{count} yazı} other {{count} yazı}}',
         noAnswer: 'Arama şu an çalışmıyor. Birazdan tekrar dene.',
         none: 'Yazı bulunamadı',
@@ -70,12 +66,10 @@ export const pages: Translated<typeof source> = {
         steps: 'Nasıl işliyor?',
     },
     contact: {
-        email: 'E-posta',
         message: 'Bize yaz',
         route: 'Yol tarifi',
     },
     facts: {
-        address: 'Adres',
         daily: 'Her gün {opens}–{closes}',
         day: '{day} {opens}–{closes}',
         delivery: 'Eve teslimat',
@@ -87,7 +81,6 @@ export const pages: Translated<typeof source> = {
         parking: 'Otopark',
         parkingFree: 'Otopark ücretsiz: {place}.',
         pay: 'Ödeme',
-        phone: 'Telefon',
         pickup: 'Yemek teslim alma',
         ways: {
             applepay: 'Apple Pay ile',
@@ -133,13 +126,11 @@ export const pages: Translated<typeof source> = {
         trail: 'Bülten',
         waiting: {
             text: 'Kaydını şu an tamamlayamadık. Birkaç dakika sonra e-postadaki bağlantıya tekrar tıkla.',
-            title: 'Biraz sabır',
         },
     },
     orderFood: 'Yemek siparişi',
     ourPackages: 'Paketlerimize göz at',
     ownData: {
-        busy: 'Biraz sabır',
         deadLink:
             'Bu bağlantı artık çalışmıyor. Bilgilerini hesabından tekrar iste.',
         fileName: 'bilgilerim',
@@ -154,7 +145,6 @@ export const pages: Translated<typeof source> = {
     packages: {
         googleText:
             '[winkel] menüleri ve paketleri: pizza, döner, kapsalon ve atıştırmalıkları birlikte uygun fiyata sipariş et, sıcak sıcak al: [plaats].',
-        name: 'Paketler',
         question: 'Canın ne çekiyor?',
         text: 'Pizza, döner, kapsalon, atıştırmalıklar ve içecekler tek bir avantajlı siparişte: tek kişilik menüden tüm aileye yetecek pakete kadar. Paketini oluştur, sıcak sıcak gel al: [plaats].',
         title: 'Paketler ve menüler',
@@ -197,8 +187,6 @@ export const pages: Translated<typeof source> = {
             },
         },
     },
-    table: 'Tablo',
-    tableOf: 'Tablo: {title}',
     usual: {
         allArticles: 'Tüm yazılar',
         articles: 'Yemek rehberimizden',

@@ -2,7 +2,6 @@ export const pages = {
     alert: {
         confirm: {
             asking: {
-                text: 'Wil je een e-mail als dit gerecht er weer is?',
                 title: 'Bevestig je voorraad\u00ADmelding',
             },
             button: 'Bevestigen',
@@ -32,7 +31,6 @@ export const pages = {
             },
         },
     },
-    allPackages: 'Bekijk alle pakketten',
     article: {
         cateringText:
             'Vertel ons de datum, het aantal personen en je wensen. We nemen contact met je op over het menu, de prijs en het afhalen.',
@@ -47,8 +45,6 @@ export const pages = {
     },
     articles: {
         all: 'Alles',
-        clearFilters: 'Wis filters',
-        clearWord: 'Wis zoekwoord',
         count:
             '{count, plural, one {{count} artikel} other {{count} artikelen}}',
         noAnswer: 'Zoeken lukt nu even niet. Probeer het zo opnieuw.',
@@ -67,12 +63,10 @@ export const pages = {
         steps: 'Zo werkt het',
     },
     contact: {
-        email: 'E-mail',
         message: 'Stuur een appje',
         route: 'Route',
     },
     facts: {
-        address: 'Adres',
         daily: 'Dagelijks van {opens} tot {closes}',
         day: '{day} van {opens} tot {closes}',
         delivery: 'Bezorgen',
@@ -84,7 +78,6 @@ export const pages = {
         parking: 'Parkeren',
         parkingFree: 'Parkeren is gratis bij {place}.',
         pay: 'Betalen',
-        phone: 'Telefoon',
         pickup: 'Eten afhalen',
         ways: {
             applepay: 'met Apple Pay',
@@ -130,13 +123,11 @@ export const pages = {
         trail: 'Nieuwsbrief',
         waiting: {
             text: 'We konden je aanmelding nu niet afronden. Klik over een paar minuten opnieuw op de link in de e-mail.',
-            title: 'Even geduld',
         },
     },
     orderFood: 'Eten bestellen',
     ourPackages: 'Bekijk onze pakketten',
     ownData: {
-        busy: 'Even geduld',
         deadLink:
             'Deze link werkt niet meer. Vraag je gegevens opnieuw aan in je account.',
         fileName: 'mijn-gegevens',
@@ -151,7 +142,6 @@ export const pages = {
     packages: {
         googleText:
             'Maaltijddeals en pakketten bij [winkel]: pizza, döner, kapsalon en snacks voordelig samen bestellen en warm afhalen in [plaats].',
-        name: 'Pakketten',
         question: 'Waar heb je trek in?',
         text: 'Pizza, döner, kapsalon, snacks en drinken samen in één voordelige bestelling, van een maaltijd voor jezelf tot een pakket voor het hele gezin. Stel je pakket samen en haal het warm op in [plaats].',
         title: 'Pakketten en maaltijddeals',
@@ -194,8 +184,6 @@ export const pages = {
             },
         },
     },
-    table: 'Tabel',
-    tableOf: 'Tabel: {title}',
     usual: {
         allArticles: 'Alle artikelen',
         articles: 'Uit de kennisbank',

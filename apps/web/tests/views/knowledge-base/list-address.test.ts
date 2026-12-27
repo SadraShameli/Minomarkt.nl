@@ -1,3 +1,5 @@
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -33,6 +35,7 @@ function listFor(
     found = articles,
 ) {
     return articlesListOf({
+        allLabel: 'Alles',
         address: ADDRESS,
         articles,
         asked: askedArticles(params),
@@ -132,12 +135,19 @@ describe('the list of articles', () => {
         const only = { page: 1, topic: '', word: 'x' };
         const both = { ...only, topic: 'koken' };
         const topic = { ...both, word: '' };
-        expect([only, both, topic].map(emptyAdvice)).toEqual([
+        expect([only, both, topic].map((question) =>
+                emptyAdvice(
+                    question,
+                    translatorIn(Locale.Dutch, 'pages.articles'),
+                ),
+            )).toEqual([
             'Probeer een ander woord.',
             'Probeer een ander woord of wis de filters.',
             'Kies een ander filter.',
         ]);
-        expect([only, both, topic].map(clearLabel)).toEqual([
+        expect([only, both, topic].map((question) =>
+                clearLabel(question, translatorIn(Locale.Dutch, 'common')),
+            )).toEqual([
             'Wis zoekwoord',
             'Wis filters',
             'Wis filters',

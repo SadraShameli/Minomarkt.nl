@@ -9,6 +9,7 @@ import { phoneInGroups } from '~/components/page/contact-details';
 import { payOptions } from '~/features/order/pay/ways-to-pay';
 import { pickupWindowText } from '~/features/pickup-status/order-hint';
 import type { Translator } from '~/lib/i18n/translator';
+import { nameList } from '~/lib/name-list';
 
 export const DELIVERY_SERVICE = 'Thuisbezorgd';
 
@@ -24,6 +25,7 @@ export type FactSettings = Pick<
 >;
 
 interface InLanguage {
+    readonly common: Translator<'common'>;
     readonly locale: Locale;
     readonly t: Translator<'pages.facts'>;
 }
@@ -78,19 +80,23 @@ function pickupHours(
     ) {
         return t('daily', { closes: first.closes, opens: first.opens });
     }
-    return open
-        .map(({ closes, opens, weekday }) =>
+    return nameList(
+        open.map(({ closes, opens, weekday }) =>
             t('day', { closes, day: dayName(weekday, locale), opens }),
-        )
-        .join(', ');
+        ),
+        locale,
+    );
 }
 
-function howToPay({ ordering }: FactSettings, { t }: InLanguage): string {
+function howToPay(
+    { ordering }: FactSettings,
+    { locale, t }: InLanguage,
+): string {
     const ways = payOptions(ordering).map((option) => t(`ways.${option}`));
     const last = ways.pop() ?? '';
     return ways.length === 0
         ? last
-        : t('waysToPay', { last, ways: ways.join(', ') });
+        : t('waysToPay', { last, ways: nameList(ways, locale) });
 }
 
 function delivery(settings: FactSettings, { t }: InLanguage): string {
@@ -107,16 +113,16 @@ export function orderingFacts(
     settings: FactSettings,
     language: InLanguage,
 ): OrderingFact[] {
-    const { locale, t } = language;
+    const { common, locale, t } = language;
     const { phone } = settings.company;
     const shownPhone = phoneInGroups(phone);
     const facts: OrderingFact[] = [
         {
-            label: t('address'),
+            label: common('contact.address'),
             text: startWithCapital(whereToCollect(settings), locale),
         },
         {
-            label: t('phone'),
+            label: common('contact.phone'),
             link: { title: shownPhone, url: `tel:${phone}` },
             text: shownPhone,
         },
