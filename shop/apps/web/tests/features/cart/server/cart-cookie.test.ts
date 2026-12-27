@@ -99,7 +99,7 @@ describe('the cookies of the cart', () => {
 
     it('remembers for one visit which coupons were told', async () => {
         await keepToldCoupons(['LENTE']);
-        const [[told]] = store.set.mock.calls;
+        const [told] = store.set.mock.lastCall ?? [];
         expect(told).toMatchObject({ httpOnly: true, maxAge: 1800 });
         store.get.mockReturnValue(told);
         expect(await readToldCoupons()).toEqual(['LENTE']);
