@@ -17,18 +17,20 @@ import { z } from 'zod';
 const OrderToUndo = z.object({
     fulfillments: z
         .array(
-            z.object({
-                canceled_at: z.unknown(),
-                id: z.string(),
-                items: z.array(
-                    z.object({
-                        inventory_item_id: z.string().nullable(),
-                        line_item_id: z.string().nullable(),
-                        quantity: z.coerce.number(),
-                    }),
-                ),
-                location_id: z.string(),
-            }),
+            z
+                .object({
+                    canceled_at: z.unknown(),
+                    id: z.string(),
+                    items: z.array(
+                        z.object({
+                            inventory_item_id: z.string().nullable(),
+                            line_item_id: z.string().nullable(),
+                            quantity: z.coerce.number(),
+                        }),
+                    ),
+                    location_id: z.string(),
+                })
+                .nullish(),
         )
         .nullish(),
     items: z
@@ -103,8 +105,8 @@ const planUndo = createStep(
                 { throwIfKeyNotFound: true },
             );
         const { fulfillments, items } = OrderToUndo.parse(data[0]);
-        const open = fulfillments?.find(({ canceled_at }) => !canceled_at);
-        if (open === undefined) {
+        const open = fulfillments?.find((one) => one && !one.canceled_at);
+        if (!open) {
             return new StepResponse<FulfillmentToUndo>({
                 fulfillmentId: null,
                 lines: [],

@@ -49,6 +49,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { askedBy } from '../integration/money/invented-order.ts';
+import { changeDishes } from './change.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
@@ -398,6 +399,28 @@ describe('a ready order whose stock changed meanwhile', () => {
         });
         expect(await shop.readState(orderId)).toBe(OrderState.Cancelled);
     }
+
+    it('has counted, uncounted and added dishes in one fulfilment', async () => {
+        const [counted, uncounted, added] = await Promise.all([
+            shop.newDish({ priceCents: 1950, stock: STOCK }),
+            shop.newDish({ priceCents: 1950 }),
+            shop.newDish({ priceCents: 1950 }),
+        ]);
+        const { orderId } = await shop.order(
+            { dishes: [{ dishId: counted.id }, { dishId: uncounted.id }] },
+            WayToPay.Cash,
+        );
+        await changeDishes(shop, owner, orderId, {
+            newDishes: [{ choices: [], dishId: added.id, pieces: 1 }],
+        });
+        for (const step of [startPreparing, makeReady]) {
+            await step(shop.scope).run({
+                input: { ...askedBy(owner), orderId },
+            });
+        }
+        expect(await readFulfillments(orderId)).toHaveLength(1);
+        await expectCancelled(orderId);
+    });
 
     it('is cancelled when the number was set below zero', async () => {
         const { changed, orderId } = await readyOf(1);

@@ -25,9 +25,9 @@ import {
     OrderedPieces,
 } from './complete-ready.ts';
 
-const Fulfillments = z.array(
-    z.object({ canceled_at: z.unknown(), id: z.string() }),
-);
+const Fulfillments = z
+    .array(z.object({ canceled_at: z.unknown(), id: z.string() }).nullish())
+    .transform((rows) => rows.filter((row) => row != null));
 
 const readHalfReady = createStep(
     'read-half-ready',

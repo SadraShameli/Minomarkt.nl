@@ -46,11 +46,13 @@ const FulfilledOrders = z.array(
     z.object({
         fulfillments: z
             .array(
-                z.object({
-                    canceled_at: z.unknown(),
-                    created_at: z.coerce.date(),
-                    delivered_at: z.coerce.date().nullable(),
-                }),
+                z
+                    .object({
+                        canceled_at: z.unknown(),
+                        created_at: z.coerce.date(),
+                        delivered_at: z.coerce.date().nullable(),
+                    })
+                    .nullish(),
             )
             .nullish(),
         id: z.string(),
@@ -65,7 +67,7 @@ function halfStepOf(
     { fulfillments, items }: FulfilledOrder,
     heldLines: ReadonlySet<string>,
 ): HalfStep | null {
-    const open = fulfillments?.find(({ canceled_at }) => !canceled_at);
+    const open = fulfillments?.find((one) => one && !one.canceled_at);
     if (BEFORE_READY.has(state)) {
         return open && open.created_at < changedAt ? HalfStep.ReadyBack : null;
     }
@@ -75,7 +77,7 @@ function halfStepOf(
     const lines = items ?? [];
     const isWhole =
         lines.every(({ quantity }) => quantity === 0) ||
-        (open !== undefined &&
+        (Boolean(open) &&
             linesToFulfil(lines).length === 0 &&
             !lines.some(({ id }) => heldLines.has(id)));
     return isWhole ? null : HalfStep.Ready;

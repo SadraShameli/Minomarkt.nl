@@ -25,11 +25,13 @@ import { settleOrderPoints } from './order-points.ts';
 import { readOrderPoints } from './read-order-points.ts';
 
 const Fulfillments = z.array(
-    z.object({
-        canceled_at: z.unknown(),
-        delivered_at: z.unknown(),
-        id: z.string(),
-    }),
+    z
+        .object({
+            canceled_at: z.unknown(),
+            delivered_at: z.unknown(),
+            id: z.string(),
+        })
+        .nullish(),
 );
 
 const takeCashBack = createStep(
@@ -127,7 +129,7 @@ const readDelivered = createStep(
                 { throwIfKeyNotFound: true },
             );
         const delivered = Fulfillments.parse(data[0]?.fulfillments ?? []).find(
-            ({ canceled_at, delivered_at }) => !canceled_at && delivered_at,
+            (one) => one && !one.canceled_at && one.delivered_at,
         );
         return new StepResponse({ id: delivered?.id ?? null });
     },
