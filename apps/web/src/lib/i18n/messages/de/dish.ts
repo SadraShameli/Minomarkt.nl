@@ -46,7 +46,7 @@ export const dish: Translated<typeof source> = {
         composeTitle: 'Stell dieses Paket zusammen',
         halal: {
             text: 'Unser gesamtes Fleisch ist halal und wird jeden Tag frisch zubereitet.',
-            title: '100 % halal',
+            title: '100\u00A0% halal',
         },
         moment: 'Wähl deine Abholzeit',
         order: {
