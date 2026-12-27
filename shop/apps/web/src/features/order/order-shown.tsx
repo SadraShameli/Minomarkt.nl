@@ -50,18 +50,18 @@ export interface ShownOrder {
 
 const MILLISECONDS = 1000;
 
-const NOT_SETTLED: readonly PaymentState[] = new Set([
+const NOT_SETTLED: ReadonlySet<PaymentState> = new Set([
     PaymentState.Creating,
     PaymentState.Open,
     PaymentState.Pending,
 ]);
 
-const BELOW_THE_STEPS: readonly OrderAction[] = new Set([
+const BELOW_THE_STEPS: ReadonlySet<OrderAction> = new Set([
     OrderAction.Again,
     OrderAction.Contact,
 ]);
 
-const ALWAYS_BELOW: readonly OrderAction[] = new Set([
+const ALWAYS_BELOW: ReadonlySet<OrderAction> = new Set([
     OrderAction.Review,
     OrderAction.Withdraw,
 ]);

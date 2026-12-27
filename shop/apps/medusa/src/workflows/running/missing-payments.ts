@@ -10,7 +10,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 
 const MINUTES_BEFORE = 10;
 
-const WITH_MONEY: readonly string[] = new Set([
+const WITH_MONEY: ReadonlySet<string> = new Set([
     PaymentState.Open,
     PaymentState.Paid,
     PaymentState.Pending,

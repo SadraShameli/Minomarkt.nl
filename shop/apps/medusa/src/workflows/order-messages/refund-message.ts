@@ -3,7 +3,7 @@ import { RefundPurpose, RefundState } from '@minomarkt/shared/values/order';
 
 import type { RefundRow } from '../refunds/refund-shares.ts';
 
-const OPEN_STATES: readonly RefundState[] = new Set([
+const OPEN_STATES: ReadonlySet<RefundState> = new Set([
     RefundState.Requested,
     RefundState.Waiting,
 ]);

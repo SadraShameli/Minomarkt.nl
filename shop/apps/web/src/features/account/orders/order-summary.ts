@@ -8,12 +8,12 @@ import { type OrderAround, orderState, OrderTone } from '~/features/order';
 
 const MOST_PHOTOS = 3;
 
-const UNPAID_STATES: readonly OrderState[] = new Set([
+const UNPAID_STATES: ReadonlySet<OrderState> = new Set([
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
 ]);
 
-const FOLLOWED_STATES: readonly OrderState[] = new Set([
+const FOLLOWED_STATES: ReadonlySet<OrderState> = new Set([
     OrderState.WaitingForPayment,
     ...TO_BE_PICKED_UP,
 ]);

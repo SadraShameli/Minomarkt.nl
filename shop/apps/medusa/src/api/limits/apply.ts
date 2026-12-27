@@ -37,7 +37,7 @@ const SHOP_ADDRESS = '/admin/shop/';
 
 const ORDER_SEARCH = '/admin/shop/orders/search';
 
-const COUNTER_ACTIONS: readonly StaffAction[] = new Set([
+const COUNTER_ACTIONS: ReadonlySet<StaffAction> = new Set([
     StaffAction.AvailabilitySet,
     StaffAction.OrderCancel,
     StaffAction.OrderCancelMany,
@@ -52,7 +52,7 @@ const COUNTER_ACTIONS: readonly StaffAction[] = new Set([
     StaffAction.PrintJob,
 ]);
 
-const COUNTER_ADDRESSES: readonly string[] = new Set([
+const COUNTER_ADDRESSES: ReadonlySet<string> = new Set([
     '/admin/shop/board',
     '/admin/shop/confirmations/cancel',
     '/admin/shop/orders/:id',

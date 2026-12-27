@@ -46,7 +46,7 @@ import {
 } from './cancel-open-fulfillment.ts';
 import { freePlaceAndCoupons } from './free-holds.ts';
 
-const CANCELLED: readonly OrderState[] = new Set([
+const CANCELLED: ReadonlySet<OrderState> = new Set([
     OrderState.CancelRequested,
     OrderState.Cancelled,
 ]);

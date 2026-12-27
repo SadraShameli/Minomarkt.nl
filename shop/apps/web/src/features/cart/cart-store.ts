@@ -77,7 +77,7 @@ interface Running {
 
 const READING = 'read';
 
-const DISCOUNT_WISHES: readonly WishKind[] = new Set([
+const DISCOUNT_WISHES: ReadonlySet<WishKind> = new Set([
     WishKind.AddCoupon,
     WishKind.RememberWelcome,
     WishKind.RemoveCoupon,

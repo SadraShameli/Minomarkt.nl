@@ -48,7 +48,7 @@ const ALL = 'all';
 const PER_PAGE = 20;
 const CALM_MS = 60_000;
 
-const FINISHED: readonly OrderState[] = new Set([
+const FINISHED: ReadonlySet<OrderState> = new Set([
     OrderState.PaymentExpired,
     OrderState.PickedUp,
     OrderState.NotPickedUp,

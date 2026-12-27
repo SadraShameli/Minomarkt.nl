@@ -15,7 +15,7 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import { readRefundedInFull } from '~/modules/payments/refunded-in-full';
 import type { PaymentsService } from '~/modules/payments/service';
 
-const FREED_ALREADY: readonly OrderState[] = new Set([
+const FREED_ALREADY: ReadonlySet<OrderState> = new Set([
     OrderState.CancelRequested,
     OrderState.Cancelled,
     OrderState.PaymentExpired,

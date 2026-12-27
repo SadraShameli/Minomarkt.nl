@@ -19,7 +19,7 @@ import {
 
 export const GOOGLE_PROVIDER = 'google';
 
-const NAMED_BY_ADDRESS: readonly string[] = new Set([
+const NAMED_BY_ADDRESS: ReadonlySet<string> = new Set([
     PASSWORD_PROVIDER,
     OLD_PASSWORD_PROVIDER,
     SIGN_IN_LINK_PROVIDER,

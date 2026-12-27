@@ -43,7 +43,7 @@ const FIRST_STATES: readonly OrderState[] = [
     OrderState.Received,
 ];
 
-const FINAL_STATES: readonly OrderState[] = new Set([
+const FINAL_STATES: ReadonlySet<OrderState> = new Set([
     OrderState.PickedUp,
     OrderState.NotPickedUp,
     OrderState.Cancelled,

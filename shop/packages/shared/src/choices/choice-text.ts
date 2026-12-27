@@ -1,6 +1,6 @@
 import type { LineChoice } from '../shapes/choices.ts';
 
-const PLAIN_ANSWERS: readonly string[] = new Set(['geen', 'ja', 'nee']);
+const PLAIN_ANSWERS: ReadonlySet<string> = new Set(['geen', 'ja', 'nee']);
 
 export function choiceText({
     groupTitle,

@@ -101,12 +101,12 @@ export interface Compared {
     readonly returned: readonly ShopItem[];
 }
 
-const OPEN_REFUNDS: readonly RefundState[] = new Set([
+const OPEN_REFUNDS: ReadonlySet<RefundState> = new Set([
     RefundState.Requested,
     RefundState.Waiting,
 ]);
 
-const NOTHING_HAPPENED: readonly ItemState[] = new Set([
+const NOTHING_HAPPENED: ReadonlySet<ItemState> = new Set([
     ItemState.NotPaid,
     ItemState.Failed,
 ]);

@@ -41,7 +41,7 @@ export const StoredFileQuestion = z.object({
     id: z.string().trim().min(1).max(200),
 });
 
-const REQUESTED: readonly string[] = new Set([
+const REQUESTED: ReadonlySet<string> = new Set([
     ReportName.Deposits,
     ReportName.Points,
     ReportName.Preorders,

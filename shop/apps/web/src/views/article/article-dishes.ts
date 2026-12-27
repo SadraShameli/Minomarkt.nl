@@ -8,7 +8,7 @@ const MOST_DISHES = 4;
 const ANY_SITE = 'https://shop.example.test';
 const DISH_LINK = /\/product\/([^/]+)\/?$/;
 const CATEGORY_LINK = /\/product-category\/(?:[^/]+\/)*?([^/]+)\/?$/;
-const NOT_THERE: readonly DishAvailability[] = new Set([
+const NOT_THERE: ReadonlySet<DishAvailability> = new Set([
     DishAvailability.NoPrice,
     DishAvailability.SoldOut,
 ]);

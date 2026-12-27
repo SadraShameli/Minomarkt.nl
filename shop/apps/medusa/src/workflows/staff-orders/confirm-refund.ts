@@ -109,7 +109,7 @@ export const AgainWay = {
 } as const;
 export type AgainWay = (typeof AgainWay)[keyof typeof AgainWay];
 
-const NOT_ANSWERED: readonly RefundState[] = new Set([
+const NOT_ANSWERED: ReadonlySet<RefundState> = new Set([
     RefundState.Requested,
     RefundState.Waiting,
 ]);

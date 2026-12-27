@@ -15,7 +15,7 @@ function withoutContent(error: unknown): unknown {
         : error;
 }
 
-const REFUSED_STATUSES: readonly number[] = new Set([400, 403]);
+const REFUSED_STATUSES: ReadonlySet<number> = new Set([400, 403]);
 
 export function isRefused(error: unknown): error is GrammyError {
     return (

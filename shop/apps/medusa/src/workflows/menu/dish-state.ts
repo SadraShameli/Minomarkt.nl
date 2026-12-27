@@ -4,7 +4,7 @@ import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 
 const MIDNIGHT = '00:00';
 
-const ORDERABLE: readonly DishAvailability[] = new Set([
+const ORDERABLE: ReadonlySet<DishAvailability> = new Set([
     DishAvailability.Available,
     DishAvailability.PreorderOpen,
 ]);

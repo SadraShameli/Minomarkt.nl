@@ -36,7 +36,7 @@ const ACTIONS: Readonly<Record<JobState, readonly JobAction[]>> = {
     [JobState.Cancelled]: [JobAction.PrintAgain],
 };
 
-const NEEDS_DEFAULT_STATION: readonly JobAction[] = new Set([
+const NEEDS_DEFAULT_STATION: ReadonlySet<JobAction> = new Set([
     JobAction.Release,
     JobAction.PrintAgain,
 ]);

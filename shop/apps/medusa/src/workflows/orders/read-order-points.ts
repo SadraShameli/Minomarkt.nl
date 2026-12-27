@@ -19,7 +19,7 @@ import { depositOf, readLineRows } from '../place/save-line-amounts.ts';
 import { readRows, standingRows } from '../place/write-amount-rows.ts';
 import type { OrderPointsInput } from './order-points.ts';
 
-const REFUND_KINDS: readonly AmountRowKind[] = new Set([
+const REFUND_KINDS: ReadonlySet<AmountRowKind> = new Set([
     AmountRowKind.Refund,
     AmountRowKind.RefundFailed,
 ]);

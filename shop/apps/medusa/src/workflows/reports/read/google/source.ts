@@ -47,7 +47,7 @@ const SOURCE_REASONS: Readonly<Record<SourceFault, string>> = {
         'Vul de gegevens van Google in bij de instellingen.',
 };
 
-const CONNECTION_FAULTS: readonly GoogleFault[] = new Set([
+const CONNECTION_FAULTS: ReadonlySet<GoogleFault> = new Set([
     GoogleFault.ClientChanged,
     GoogleFault.ClientMissing,
     GoogleFault.ClientRefused,

@@ -11,7 +11,7 @@ import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { type Messages, type ShopMessage, STATUS_KEY } from './read-status.ts';
 
 const ORDER = 'order';
-const SHOWN_STATES: readonly MessageState[] = new Set([
+const SHOWN_STATES: ReadonlySet<MessageState> = new Set([
     MessageState.Open,
     MessageState.Failed,
     MessageState.NotNeeded,

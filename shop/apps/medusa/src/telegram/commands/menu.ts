@@ -28,7 +28,7 @@ import type { ShopContext } from '../context.ts';
 import type { TelegramPart } from '../part.ts';
 import type { Screen, ScreenButton } from '../screen.ts';
 
-const PAST_THEIR_TIME: readonly BoardGroup[] = new Set([
+const PAST_THEIR_TIME: ReadonlySet<BoardGroup> = new Set([
     BoardGroup.Late,
     BoardGroup.LateReady,
     BoardGroup.Earlier,

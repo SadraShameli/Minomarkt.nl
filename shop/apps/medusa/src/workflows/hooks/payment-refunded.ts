@@ -28,7 +28,7 @@ const RefundsOfPayment = z.object({
     ),
 });
 
-const OPEN_STATES: readonly RefundState[] = new Set([
+const OPEN_STATES: ReadonlySet<RefundState> = new Set([
     RefundState.Requested,
     RefundState.Waiting,
 ]);

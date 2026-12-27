@@ -3,7 +3,7 @@ import { startListsAgain } from './list-views';
 import { isPrivateAddress } from './private-address';
 
 const PAGE_NUMBER = '_paged';
-const PAGE_PARAMETERS: readonly string[] = new Set(['s', PAGE_NUMBER]);
+const PAGE_PARAMETERS: ReadonlySet<string> = new Set(['s', PAGE_NUMBER]);
 const METHODS = ['pushState', 'replaceState'] as const;
 
 type ChangeAddress = History['pushState'];

@@ -50,7 +50,7 @@ const TOP = 1;
 const COMING_BACK = 1;
 const ROOM_AHEAD = 0.5;
 
-const CATALOGUE_PAGES: readonly string[] = new Set([
+const CATALOGUE_PAGES: ReadonlySet<string> = new Set([
     'allergen',
     'diet',
     'ingredient',

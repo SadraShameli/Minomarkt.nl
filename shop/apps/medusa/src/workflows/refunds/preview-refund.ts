@@ -41,7 +41,7 @@ import { equalRefundWaitsUntil } from './send-refund.ts';
 
 type StockQuestion = RefundPreview['stockQuestions'][number];
 
-const COOKED_STATES: readonly OrderState[] = new Set([
+const COOKED_STATES: ReadonlySet<OrderState> = new Set([
     OrderState.Ready,
     OrderState.PickedUp,
     OrderState.NotPickedUp,

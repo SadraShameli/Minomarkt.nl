@@ -11,14 +11,14 @@ import { preorderDayText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-const LOST_CHOICE: readonly ProblemCode[] = new Set([
+const LOST_CHOICE: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.ChoiceOff,
     ProblemCode.ChoiceRequired,
     ProblemCode.ChoiceTooFew,
     ProblemCode.ChoiceTooMany,
 ]);
 
-const NOT_OFFERED: readonly ProblemCode[] = new Set([
+const NOT_OFFERED: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.DishGone,
     ProblemCode.DishOff,
 ]);

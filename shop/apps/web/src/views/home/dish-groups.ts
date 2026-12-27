@@ -16,7 +16,7 @@ const MOST_DISHES = 6;
 const FAVOURITES = { address: null, key: 'favourites', name: 'Favorieten' };
 const PIZZAS = 'Pizza’s';
 
-const NOT_ON_SALE: readonly DishAvailability[] = new Set([
+const NOT_ON_SALE: ReadonlySet<DishAvailability> = new Set([
     DishAvailability.NoPrice,
     DishAvailability.SoldOut,
 ]);

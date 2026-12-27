@@ -45,7 +45,7 @@ const NO_ANSWER_TEXTS: Readonly<Record<WayToPay, string>> = {
         'Er ging iets mis. Kijk eerst of er al geld is afgeschreven voordat je opnieuw bestelt.',
 };
 
-const TIME_CODES: readonly ProblemCode[] = new Set([
+const TIME_CODES: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.DayClosed,
     ProblemCode.NoTimeLeft,
     ProblemCode.PreorderOtherDay,

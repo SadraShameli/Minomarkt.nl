@@ -109,7 +109,7 @@ async function readWaitingMailbox(
     return isOpen ? link.target : null;
 }
 
-const ABOUT_SMS: readonly string[] = new Set([
+const ABOUT_SMS: ReadonlySet<string> = new Set([
     AlertKind.SmsFailed,
     MessageKind.ShopSmsFailed,
 ]);

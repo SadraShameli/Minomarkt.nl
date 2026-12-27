@@ -77,7 +77,7 @@ const PLACE_FOLDERS: Readonly<Record<PlaceKind, string>> = {
     [PlaceKind.Tag]: 'product-tag',
 };
 
-const FIXED_KINDS: readonly PlaceKind[] = new Set([
+const FIXED_KINDS: ReadonlySet<PlaceKind> = new Set([
     PlaceKind.Allergen,
     PlaceKind.Diet,
     PlaceKind.Tag,

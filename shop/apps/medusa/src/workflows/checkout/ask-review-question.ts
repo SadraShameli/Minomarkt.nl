@@ -17,7 +17,7 @@ interface AskedOrderId {
     readonly orderId: string;
 }
 
-const RECEIVED: readonly OrderState[] = new Set([
+const RECEIVED: ReadonlySet<OrderState> = new Set([
     OrderState.Received,
     OrderState.Preparing,
     OrderState.Ready,
