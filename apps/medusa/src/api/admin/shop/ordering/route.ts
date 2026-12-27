@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
@@ -67,7 +65,7 @@ export async function POST(
             channel,
         }),
     );
-    const act = { actor: actorOf(person), channel, key: randomUUID() };
+    const act = { actor: actorOf(person), channel, key: crypto.randomUUID() };
     const { result } = wanted.on
         ? await startOrdering(scope).run({ input: act })
         : await stopOrdering(scope).run({

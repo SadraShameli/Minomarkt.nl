@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
@@ -44,7 +42,7 @@ export function guest() {
     return {
         actor: { kind: ActorKind.Guest },
         channel: Channel.Site,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
     };
 }
 

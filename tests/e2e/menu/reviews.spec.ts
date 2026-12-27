@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { WayToPay } from '@minomarkt/shared/values/order';
@@ -42,7 +40,7 @@ async function openForm(page: Page, address: string): Promise<Locator> {
 }
 
 function ownText(): string {
-    return `Verzonnen mening ${randomUUID().slice(0, 8)}`;
+    return `Verzonnen mening ${crypto.randomUUID().slice(0, 8)}`;
 }
 
 async function choose(form: Locator, text: string): Promise<void> {
@@ -257,7 +255,7 @@ test('a review keeps its own direction on every page', async ({
         'An approved review counts for the whole shop.',
     );
     test.setTimeout(3 * LONGEST_CACHE_MS);
-    const key = randomUUID().slice(0, 8);
+    const key = crypto.randomUUID().slice(0, 8);
     const written = [
         { end: 'right', text: `${ownText()} is lekker.` },
         { end: 'left', text: `طعام ${key} لذيذ.` },

@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -92,7 +91,7 @@ async function press(
     const response = await shop.ask(
         `/store/shop/orders/${number}/${action}?key=${key}`,
         {
-            body: JSON.stringify({ key: randomUUID(), ...body }),
+            body: JSON.stringify({ key: crypto.randomUUID(), ...body }),
             headers: {
                 'content-type': 'application/json',
                 'x-visitor-ip': `203.0.113.${visitors}`,
@@ -150,7 +149,7 @@ beforeAll(async () => {
     const port = await findFreePort();
     mollieAddress = `http://127.0.0.1:${port}`;
     mollie = startMollie({
-        file: path.join(tmpdir(), `mollie-${randomUUID()}.json`),
+        file: path.join(tmpdir(), `mollie-${crypto.randomUUID()}.json`),
         port,
     });
     shop = await startShop({
@@ -237,7 +236,7 @@ describe('the buttons of an order that is not paid', () => {
                 input: {
                     cancelsOrder: true,
                     cartId: null,
-                    key: randomUUID(),
+                    key: crypto.randomUUID(),
                 },
                 language: DEFAULT_LOCALE,
             }),

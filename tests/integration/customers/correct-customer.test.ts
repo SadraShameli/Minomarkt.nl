@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Modules } from '@medusajs/framework/utils';
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
@@ -282,7 +280,7 @@ describe('correcting an account', () => {
     });
 
     it('keeps a way to sign in when Google goes off', async () => {
-        await accounts.addGoogle(email, randomUUID(), customerId);
+        await accounts.addGoogle(email, crypto.randomUUID(), customerId);
         const alone = {
             withPasswordLink: false,
             work: CorrectionWork.Google,

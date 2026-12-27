@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Modules } from '@medusajs/framework/utils';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
@@ -186,7 +184,7 @@ describe('answering a review', () => {
 describe('reading reviews', () => {
     it('scenario 9: marks a real buyer and names a dish that is gone', async () => {
         const orderId = await makeOrder(shop.scope, {});
-        const lineId = `item_${randomUUID()}`;
+        const lineId = `item_${crypto.randomUUID()}`;
         await shop.scope
             .resolve<OrdersService>(ORDERS_MODULE)
             .createOrderLineAmounts({

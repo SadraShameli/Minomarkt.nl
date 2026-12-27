@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Modules } from '@medusajs/framework/utils';
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
@@ -69,7 +67,7 @@ async function makeOrder(
     lastNumber += 1;
     const orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
     await orders.createOrderRecords({
-        access_key: randomUUID(),
+        access_key: crypto.randomUUID(),
         channel: Channel.Site,
         email_key: personKeys({ email: address }).emailKey ?? null,
         order_id: id,
@@ -117,7 +115,7 @@ function confirm(address = email) {
     return people().changeProfile(customerId, { confirmed_email: address });
 }
 
-function claim(key: string = randomUUID()) {
+function claim(key: string = crypto.randomUUID()) {
     return claimOrders(shop.scope, {
         customerId,
         key,
@@ -154,7 +152,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-    email = `noor-${randomUUID()}@example.test`;
+    email = `noor-${crypto.randomUUID()}@example.test`;
     customerId = await makeAccount(email);
 });
 
@@ -192,7 +190,7 @@ describe('earlier orders of a guest', () => {
     it('give the same answer to the same key', async () => {
         await confirm();
         await makeGuestOrder(OrderState.PickedUp);
-        const key = randomUUID();
+        const key = crypto.randomUUID();
         const first = await claim(key);
         expect(first).toMatchObject({ orders: 1 });
         expect(await claim(key)).toEqual(first);
@@ -252,7 +250,7 @@ describe('one order, added by the owner', () => {
                 channel: Channel.Dashboard,
                 customerId,
                 emailKey: null,
-                key: randomUUID(),
+                key: crypto.randomUUID(),
                 orderId,
             },
         });

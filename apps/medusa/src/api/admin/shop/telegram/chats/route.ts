@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
@@ -32,7 +30,7 @@ export async function POST(
     const person = await requireStaff(scope, auth, StaffAction.SettingsChange);
     const { chats, seen } = readBody(ChatsBody, body);
     const { result } = await saveChats(scope).run({
-        input: { chats, key: randomUUID(), person, seen },
+        input: { chats, key: crypto.randomUUID(), person, seen },
     });
     if (!result.isChanged) {
         response.json({ isFollowedUp: true });

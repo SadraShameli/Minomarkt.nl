@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { AuthIdentityDTO } from '@medusajs/framework/types';
 import {
     connectGoogle,
@@ -20,14 +18,23 @@ async function answerOfGoogle(
     address = email,
     customerId?: string,
 ): Promise<AuthIdentityDTO> {
-    const { id } = await accounts.addGoogle(address, randomUUID(), customerId);
+    const { id } = await accounts.addGoogle(
+        address,
+        crypto.randomUUID(),
+        customerId,
+    );
     return accounts.auth.retrieveAuthIdentity(id, {
         relations: ['provider_identities'],
     });
 }
 
 function signIn(identity: AuthIdentityDTO) {
-    return signInWithGoogle(shop.scope, identity, randomUUID(), Locale.Dutch);
+    return signInWithGoogle(
+        shop.scope,
+        identity,
+        crypto.randomUUID(),
+        Locale.Dutch,
+    );
 }
 
 async function signInWith(password: string): Promise<number> {
@@ -80,7 +87,7 @@ describe('signing in with Google', () => {
     it('ends an unproven password when Google proves the address', async () => {
         const id = await accounts.makeAccount(email, false);
         await accounts.addPassword(email, id, PASSWORD);
-        await accounts.addGoogle(newAddress(), randomUUID(), id);
+        await accounts.addGoogle(newAddress(), crypto.randomUUID(), id);
         const identity = await answerOfGoogle(email, id);
         const earlier = await accounts.tokenOf(id);
         const { passwordCode, token } = await signIn(identity);
@@ -125,7 +132,7 @@ describe('signing in with Google', () => {
         const { id: identityId } = await accounts.auth.createAuthIdentities({
             app_metadata: { customer_id: id },
             provider_identities: [
-                { entity_id: randomUUID(), provider: 'google' },
+                { entity_id: crypto.randomUUID(), provider: 'google' },
             ],
         });
         const identity = await accounts.auth.retrieveAuthIdentity(identityId, {
@@ -138,7 +145,7 @@ describe('signing in with Google', () => {
     it('is refused without an address and without an account', async () => {
         const { id } = await accounts.auth.createAuthIdentities({
             provider_identities: [
-                { entity_id: randomUUID(), provider: 'google' },
+                { entity_id: crypto.randomUUID(), provider: 'google' },
             ],
         });
         const identity = await accounts.auth.retrieveAuthIdentity(id, {

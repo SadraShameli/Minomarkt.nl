@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
@@ -84,7 +82,7 @@ export async function chooseBefore(
             value: encodeURIComponent(
                 JSON.stringify({
                     categories,
-                    consentId: randomUUID(),
+                    consentId: crypto.randomUUID(),
                     consentTimestamp: now,
                     lastConsentTimestamp: now,
                     revision: 1,

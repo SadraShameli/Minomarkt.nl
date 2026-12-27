@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Modules } from '@medusajs/framework/utils';
 import { makeForgottenAccounts } from '@minomarkt/medusa/src/jobs/order-accounts';
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
@@ -64,7 +62,7 @@ async function makeOrder({
     });
     lastNumber += 1;
     await orders().createOrderRecords({
-        access_key: randomUUID(),
+        access_key: crypto.randomUUID(),
         channel: Channel.Site,
         email_key: personKeys({ email: address }).emailKey ?? null,
         order_id: id,
@@ -142,7 +140,7 @@ describe('an order that asked for an account', () => {
             amount: 1,
             coupon_cents: 0,
             gross_cents: 1200,
-            line_item_id: `item_${randomUUID()}`,
+            line_item_id: `item_${crypto.randomUUID()}`,
             name: 'Soep',
             net_cents: 1200,
             order_id: orderId,

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { DOCUMENTS_MODULE } from '@minomarkt/medusa/src/modules/documents/index';
 import type { DocumentsService } from '@minomarkt/medusa/src/modules/documents/service';
 import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
@@ -136,7 +134,7 @@ async function giveBack(
         cash_payment_id: payment.id,
         change_id: changeId,
         done_at: now,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         lines: purpose === RefundPurpose.Order ? shares : [],
         order_id: orderId,
         purpose,
@@ -282,7 +280,7 @@ describe('a refund receipt', () => {
         const refund = await payments.createRefundRecords({
             amount_cents: SOUP_CENTS,
             done_at: now,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             mollie_payment_id: payment.id,
             order_id: orderId,
             purpose: RefundPurpose.Order,

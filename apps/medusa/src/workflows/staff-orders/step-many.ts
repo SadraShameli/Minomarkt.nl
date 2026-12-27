@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
 import { captureError } from '@minomarkt/observability/logger';
@@ -164,7 +162,7 @@ async function askSeveral(
         checked.done.includes(orderId),
     );
     const agreed: AgreedOrders = {
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         orders: wanted,
         skipped: checked.skipped,
     };

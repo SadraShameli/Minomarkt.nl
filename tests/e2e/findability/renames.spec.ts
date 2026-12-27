@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { type APIRequestContext, mergeTests } from '@playwright/test';
 import { z } from 'zod';
 
@@ -37,7 +35,7 @@ const TEXT = {
 } as const;
 
 function ownAddress(): string {
-    return `verzonnen-${randomUUID()}`;
+    return `verzonnen-${crypto.randomUUID()}`;
 }
 
 function untilStatus(

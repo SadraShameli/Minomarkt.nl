@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { Role } from '@minomarkt/shared/values/people';
 import {
     type APIRequestContext,
@@ -62,7 +60,7 @@ export async function makePerson(
     role: Role,
     name?: string,
 ): Promise<OwnPerson> {
-    const key = randomUUID();
+    const key = crypto.randomUUID();
     const person = {
         email: `${key}@example.test`,
         id: `staff_${key}`,

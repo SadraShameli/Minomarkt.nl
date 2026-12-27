@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { momentOf } from '@minomarkt/shared/dates';
 import { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import { JobState, PaperLayout } from '@minomarkt/shared/values/order';
@@ -124,7 +122,7 @@ test('an order that changed is not printed (scenario 4)', async ({
         `/admin/shop/orders/${order.id}/delay`,
         {
             data: {
-                key: randomUUID(),
+                key: crypto.randomUUID(),
                 seenStart: momentOf(day, start).toISOString(),
                 seenState: order.state,
             },

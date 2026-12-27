@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
@@ -241,7 +239,12 @@ export async function startDayHours(
     const asked =
         'confirmation' in body
             ? await readConfirmed(scope, asker, action, body, Asked)
-            : { day, hours: body.hours, key: randomUUID(), seen: body.seen };
+            : {
+                  day,
+                  hours: body.hours,
+                  key: crypto.randomUUID(),
+                  seen: body.seen,
+              };
     if (asked.day !== day) {
         throwProblem(ProblemCode.NotFound, {});
     }

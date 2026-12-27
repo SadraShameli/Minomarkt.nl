@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import {
@@ -118,7 +116,7 @@ interface WantedPrice {
 }
 
 export function ownName(name: string): string {
-    return `${name} ${randomUUID().slice(0, 8)}`;
+    return `${name} ${crypto.randomUUID().slice(0, 8)}`;
 }
 
 function addressFor(name: string): string {

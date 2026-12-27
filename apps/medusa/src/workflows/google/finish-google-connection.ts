@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
@@ -162,7 +162,7 @@ async function writeUnfinished(
         action: StaffAction.GoogleConnect,
         channel: Channel.Dashboard,
         details: {},
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         person: actorOf(person),
         result,
         subject: null,

@@ -1,7 +1,5 @@
 'use server';
 
-import { randomUUID } from 'node:crypto';
-
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -127,7 +125,7 @@ export async function submitDishForm(form: FormData): Promise<void> {
     const pieces = Number(form.get(DirectOrderField.Pieces));
     const answer = await submitWish({
         cancelsOrder: false,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         owner: null,
         wish: {
             kind: WishKind.AddDish,

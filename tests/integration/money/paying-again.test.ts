@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -153,7 +152,7 @@ beforeAll(async () => {
     mollieAddress = `http://127.0.0.1:${port}`;
     mollie = startMollie({
         port,
-        file: path.join(tmpdir(), `mollie-${randomUUID()}.json`),
+        file: path.join(tmpdir(), `mollie-${crypto.randomUUID()}.json`),
     });
     shop = await startShop({
         settings: { MOLLIE_API_ENDPOINT: mollieAddress },

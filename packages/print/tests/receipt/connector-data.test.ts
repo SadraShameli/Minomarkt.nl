@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { connectorData } from '@minomarkt/print/receipt/connector-data';
 import { ClaimAnswer } from '@minomarkt/shared/shapes/print-connector';
 import { describe, expect, it } from 'vitest';
@@ -31,7 +29,7 @@ describe('the data for the connector', () => {
         const data = connectorData(inventReceipt());
         const answer = {
             job: {
-                id: randomUUID(),
+                id: crypto.randomUUID(),
                 attempt: 1,
                 layout: 'thermal',
                 leaseToken: 'a'.repeat(64),

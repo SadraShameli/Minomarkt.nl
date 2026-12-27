@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
@@ -108,7 +106,7 @@ describe('correcting points', () => {
     });
 
     it('books once when the answer was lost and it is sent again', async () => {
-        const key = randomUUID();
+        const key = crypto.randomUUID();
         const { code } = await questionOf(ask({ key }));
         await confirm(code);
         expect(await ask({ key })).toEqual({ balance: 50 });

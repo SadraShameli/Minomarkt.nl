@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { asValue } from '@medusajs/framework/awilix';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
@@ -40,7 +38,7 @@ function makeScope() {
 
 async function refresh() {
     const { result } = await refreshSearch(makeScope()).run({
-        context: { transactionId: randomUUID() },
+        context: { transactionId: crypto.randomUUID() },
     });
     return result;
 }

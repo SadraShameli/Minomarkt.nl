@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
@@ -34,7 +32,7 @@ export function guest() {
     return {
         actor: { kind: ActorKind.Guest },
         channel: Channel.Site,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
     };
 }
 
@@ -106,7 +104,7 @@ export async function fillTime(
     for (let at = alreadyTaken; at < rules.pickup.ordersPerSlot; at += 1) {
         await service.take(scope, {
             ...rules,
-            owner: { cartId: `cart_${randomUUID()}` },
+            owner: { cartId: `cart_${crypto.randomUUID()}` },
             wanted: { rule: TimeRule.Offered, chosen, onlyDay: null },
             holdUntil: null,
             mayGoOver: null,

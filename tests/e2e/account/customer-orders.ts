@@ -1,4 +1,4 @@
-import { randomInt, randomUUID } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 
 import { dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
@@ -99,7 +99,7 @@ export class CustomerOrders {
                 `/admin/shop/orders/${orderId}/step`,
                 {
                     data: {
-                        key: randomUUID(),
+                        key: crypto.randomUUID(),
                         seenState: STEPS[place],
                         to,
                     },

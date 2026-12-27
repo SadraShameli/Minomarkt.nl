@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { transform } from '@medusajs/framework/workflows-sdk';
@@ -140,7 +138,7 @@ const WAIT_SECONDS = 30;
 const HOLD_SECONDS = 120;
 
 export function withStaffLock<Result>(steps: () => Result): Result {
-    const ownerId = transform({}, () => randomUUID());
+    const ownerId = transform({}, () => crypto.randomUUID());
     acquireLockStep({
         key: STAFF,
         ownerId,

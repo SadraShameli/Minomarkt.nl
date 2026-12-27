@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
@@ -206,7 +204,7 @@ export function handingOver(
             },
         },
         content: {
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             orders: orderIds.map((orderId) => ({
                 orderId,
                 seenState: OrderState.Ready,
@@ -275,7 +273,7 @@ export async function inventOrder(
 }
 
 export function askedBy<By extends Actor>(actor: By) {
-    return { actor, channel: Channel.Dashboard, key: randomUUID() };
+    return { actor, channel: Channel.Dashboard, key: crypto.randomUUID() };
 }
 
 export async function problemOf(work: Promise<unknown>) {

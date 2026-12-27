@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
@@ -133,7 +131,7 @@ describe('a line', () => {
 
     it('changes once for one key', async () => {
         const visitor = await Visitor.withCart(shop);
-        const key = randomUUID();
+        const key = crypto.randomUUID();
         const body = { choices: [], dishId: toast.productId, pieces: 1 };
         await visitor.change('dishes', body, key);
         const cart = await visitor.change('dishes', body, key);

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { transform } from '@medusajs/framework/workflows-sdk';
@@ -47,7 +45,7 @@ function withLock<Result>(
     id: string | string[],
     steps: (ownerId: string) => Result,
 ): Result {
-    const ownerId = transform({}, () => randomUUID());
+    const ownerId = transform({}, () => crypto.randomUUID());
     acquireLockStep({
         key: id,
         ownerId,

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { PlacedOrder } from '@minomarkt/shared/shapes/order';
 import {
     OrderState,
@@ -54,7 +52,7 @@ export async function takeSteps(
         const { state } = await readOrder(page, orderId);
         const answer = await page.request.post(
             dashboard(`/admin/shop/orders/${orderId}/step`),
-            { data: { key: randomUUID(), seenState: state, to } },
+            { data: { key: crypto.randomUUID(), seenState: state, to } },
         );
         expect(answer.ok(), `to ${to}: ${answer.status()}`).toBe(true);
     }
@@ -69,7 +67,7 @@ export function handOver(page: Page, orderId: string): Promise<void> {
 }
 
 export async function makeAccount(points = 0): Promise<InventedAccount> {
-    const key = randomUUID();
+    const key = crypto.randomUUID();
     const account = {
         email: `${key}@example.test`,
         id: `cus_${key}`,

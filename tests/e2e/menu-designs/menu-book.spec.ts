@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { CategoryPlace } from '@minomarkt/shared/values/catalogue';
 import type { Page } from '@playwright/test';
 
@@ -42,7 +40,7 @@ test('5.1 and 5.3 the automatic menu has every category in the order of the shop
         project.name !== ONE_PROJECT,
         'The content belongs to the whole shop, so one browser changes it.',
     );
-    const address = `verzonnen-menu-${randomUUID().slice(0, 8)}`;
+    const address = `verzonnen-menu-${crypto.randomUUID().slice(0, 8)}`;
     await content.make('pages', {
         _status: 'published',
         address,

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     createWorkflow,
@@ -98,7 +96,7 @@ async function newOrder(state: OrderState) {
     const lineId = order.items?.[0]?.id ?? '';
     lastNumber += 1;
     await orders.createOrderRecords({
-        access_key: randomUUID(),
+        access_key: crypto.randomUUID(),
         channel: Channel.Site,
         order_id: order.id,
         placed_at: subHours(new Date(), 1),
@@ -227,7 +225,7 @@ describe('the check of the stock of choices', () => {
     });
 
     it('tells once about stock that is held for no order', async () => {
-        await reserve(`ordli_${randomUUID().replaceAll('-', '')}`, 1);
+        await reserve(`ordli_${crypto.randomUUID().replaceAll('-', '')}`, 1);
         expect((await checkChoiceStock(shop.scope)).wrong).toBe(1);
         await checkChoiceStock(shop.scope);
         const alerts = await shop.scope

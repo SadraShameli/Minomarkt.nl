@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { momentOf } from '@minomarkt/shared/dates';
@@ -118,7 +116,7 @@ export const command = defineCommand({
                     input: {
                         ...FROM_HERE,
                         actor: actorOf(person),
-                        key: randomUUID(),
+                        key: crypto.randomUUID(),
                         orderId: order.id,
                         otherPreorderDay: false,
                         overTheLimit: isFull,

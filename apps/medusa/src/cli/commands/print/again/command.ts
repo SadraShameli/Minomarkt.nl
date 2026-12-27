@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { PRINT_TEXTS } from '@minomarkt/emails/lib/order-texts';
 import { JobState } from '@minomarkt/shared/values/order';
@@ -76,9 +74,9 @@ export const command = defineCommand({
                     made = await printAgain(scope, {
                         actor: actorOf(person),
                         channel: Channel.System,
-                        key: randomUUID(),
+                        key: crypto.randomUUID(),
                         orderId,
-                        requestId: randomUUID(),
+                        requestId: crypto.randomUUID(),
                     });
                 } catch (error) {
                     throw new Error(textIfRefused(error), { cause: error });

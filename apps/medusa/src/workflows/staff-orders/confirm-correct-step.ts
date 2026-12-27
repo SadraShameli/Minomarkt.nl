@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
 import { amountText } from '@minomarkt/shared/amounts';
@@ -92,7 +90,7 @@ export async function startCorrecting(
                 scope,
                 asker.person,
                 StaffAction.OrderCorrectStep,
-                { ...wanted, key: randomUUID(), orderId },
+                { ...wanted, key: crypto.randomUUID(), orderId },
                 [
                     `Bestelling #${order.number} gaat van ‘${ORDER_STATE_NAMES[order.state]}’ terug naar ‘${ORDER_STATE_NAMES[to]}’.`,
                     ...effectsOf(order),

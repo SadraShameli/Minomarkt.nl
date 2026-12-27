@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { expect, type Locator, type Page } from '@playwright/test';
@@ -52,7 +50,7 @@ export async function makeCoupon(
         readonly startsOn?: string | null;
     } = {},
 ): Promise<string> {
-    const code = `${OWN_COUPON}${randomUUID().slice(0, 8).toUpperCase()}`;
+    const code = `${OWN_COUPON}${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     await sendConfirmed(owner, '/admin/shop/coupons', {
         code,
         conditions: { ...NO_CONDITIONS, ...conditions },

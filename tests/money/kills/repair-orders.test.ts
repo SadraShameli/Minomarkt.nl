@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Modules } from '@medusajs/framework/utils';
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
@@ -789,7 +787,7 @@ describe('the next action, at once after a stop before any write', () => {
                             channel: Channel.Site,
                             customerId,
                             emailKey: oldKey,
-                            key: randomUUID(),
+                            key: crypto.randomUUID(),
                             orderId,
                         },
                     });

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { LimitName } from '@minomarkt/shared/limits';
 import {
     MessageChannel,
@@ -28,11 +26,11 @@ export function said(text: string): RegExp {
 }
 
 export function inventEmail(): string {
-    return `noor-${randomUUID().slice(0, 8)}@example.test`;
+    return `noor-${crypto.randomUUID().slice(0, 8)}@example.test`;
 }
 
 export function inventPassword(): string {
-    return `verzonnen ${randomUUID().slice(0, 8)}`;
+    return `verzonnen ${crypto.randomUUID().slice(0, 8)}`;
 }
 
 const MAIL_LIMITS = [
