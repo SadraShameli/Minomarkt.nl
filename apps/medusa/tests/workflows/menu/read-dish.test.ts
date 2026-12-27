@@ -5,7 +5,7 @@ import {
 } from '@minomarkt/shared/values/catalogue';
 import { expect, it } from 'vitest';
 
-import { relatedDishes } from '~/workflows/menu/related-dishes';
+import { relatedDishes } from '~/workflows/menu/read-dish';
 
 import { makeDish } from './examples.ts';
 

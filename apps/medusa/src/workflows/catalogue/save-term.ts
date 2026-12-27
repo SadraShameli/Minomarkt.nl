@@ -32,7 +32,7 @@ import {
 import { TermInput } from './schemas.ts';
 import { asStaff, type CatalogueAct, CatalogueWork } from './staff-work.ts';
 import { requireSameState } from './state-of.ts';
-import { tellDishesChanged } from './tell-dishes.ts';
+import { tellDishesChanged } from './subjects.ts';
 
 export const NewTermBody = TermInput.extend({ kind: z.enum(TermKind) });
 export type NewTermBody = z.infer<typeof NewTermBody>;

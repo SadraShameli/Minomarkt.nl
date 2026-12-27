@@ -18,16 +18,16 @@ import { hashLinkCode } from '~/modules/people/link-code';
 
 import { readCatalogue } from '../menu/read-catalogue.ts';
 import { queueMessage } from '../messages/queue-message.ts';
-import { mailDishOf } from './alert-dish.ts';
 import {
     findAlert,
+    mailDishOf,
     peopleOf,
     requireStockAlerts,
     STOCK_ALERT,
     type StockAlertRow,
+    stopAddressOf,
     underAddressLock,
 } from './open-alert.ts';
-import { stopAddressOf } from './stop-code.ts';
 
 interface Confirmed {
     readonly alertId: string;

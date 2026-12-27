@@ -42,7 +42,7 @@ import {
     CatalogueWork,
     staffIdOf,
 } from './staff-work.ts';
-import { tellDishesChanged } from './tell-dishes.ts';
+import { tellDishesChanged } from './subjects.ts';
 import { writeVariantStock } from './variant-stock.ts';
 
 export const SaveChoiceGroupBody = z.strictObject({

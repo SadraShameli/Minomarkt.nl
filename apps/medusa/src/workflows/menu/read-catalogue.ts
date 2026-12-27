@@ -32,7 +32,6 @@ import {
 } from './dish-choices.ts';
 import { offerNow } from './dish-price.ts';
 import { availabilityOf, isOrderable, preorderOf } from './dish-state.ts';
-import { dishText } from './dish-text.ts';
 import { lastOf, momentsOf } from './last-change.ts';
 import {
     type PhotoFacts,
@@ -61,9 +60,27 @@ export type CardDish = SaleDish & Pick<Dish, 'categoryIds' | 'rating'>;
 
 export type SalePackage = Omit<Package, 'updatedAt'>;
 
+interface TextOfDish {
+    readonly ingredients: readonly string[];
+    readonly name: string;
+    readonly shortText: string;
+}
+
 interface Placed {
     readonly googleId: string;
     readonly position: number;
+}
+
+export function dishText({ ingredients, name, shortText }: TextOfDish): string {
+    const text = shortText.trim();
+    if (text !== '') {
+        return text;
+    }
+    const wholeName = name.toLowerCase();
+    const isInName = ingredients.every((ingredient) =>
+        wholeName.includes(ingredient.toLowerCase()),
+    );
+    return isInName ? '' : ingredients.join(', ');
 }
 
 function inOrder(one: Placed, other: Placed): number {

@@ -21,16 +21,16 @@ import {
     type QueueAnswer,
     queueMessage,
 } from '../messages/queue-message.ts';
-import { mailDishOf } from './alert-dish.ts';
 import {
     areStockAlertsOn,
     findAlert,
+    mailDishOf,
     peopleOf,
     STOCK_ALERT,
     type StockAlertRow,
+    stopAddressOf,
     underAddressLock,
 } from './open-alert.ts';
-import { stopAddressOf } from './stop-code.ts';
 
 interface AlertToSend {
     readonly alertId: string;

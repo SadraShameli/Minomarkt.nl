@@ -14,8 +14,8 @@ import { Link } from 'react-router-dom';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useSiteAddress } from '~/admin/components/catalogue/catalogue-client';
 import { usePackages } from '~/admin/components/catalogue/package-client';
-import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
 import type { ListedPackage } from '~/workflows/catalogue/read/read-packages';
+import { PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
 
 const COLUMNS = ['photo', 'name', 'status'] as const;
 

@@ -14,8 +14,10 @@ import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/ser
 import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
 import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/service';
 import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
-import { readDish } from '@minomarkt/medusa/src/workflows/menu/read-dish';
-import { readPackage } from '@minomarkt/medusa/src/workflows/menu/read-package';
+import {
+    readDish,
+    readPackage,
+} from '@minomarkt/medusa/src/workflows/menu/read-dish';
 import {
     DishPage,
     Menu,

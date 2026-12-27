@@ -21,8 +21,8 @@ import type { StockAlert } from '~/modules/people/models/stock-alert';
 import type { PeopleService } from '~/modules/people/service';
 
 import { queueMessage } from '../messages/queue-message.ts';
-import { mailDishOf } from '../stock-alerts/alert-dish.ts';
 import {
+    mailDishOf,
     requireStockAlerts,
     STOCK_ALERT,
     underAddressLock,

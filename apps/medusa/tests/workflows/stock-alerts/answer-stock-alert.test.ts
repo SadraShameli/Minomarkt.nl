@@ -7,7 +7,7 @@ import { confirmStockAlert } from '~/workflows/stock-alerts/confirm-stock-alert'
 import {
     readStopCode,
     stopAddressOf,
-} from '~/workflows/stock-alerts/stop-code';
+} from '~/workflows/stock-alerts/open-alert';
 import { stopStockAlert } from '~/workflows/stock-alerts/stop-stock-alert';
 
 import { makeDish } from '../menu/examples.ts';

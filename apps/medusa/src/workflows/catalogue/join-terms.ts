@@ -38,7 +38,7 @@ import {
     CatalogueWork,
     staffIdOf,
 } from './staff-work.ts';
-import { tellDishesChanged } from './tell-dishes.ts';
+import { tellDishesChanged } from './subjects.ts';
 import { writeVersion } from './write-version.ts';
 
 export const JoinTermsBody = z.strictObject({ other: Id });

@@ -14,6 +14,7 @@ import {
     assembleCatalogue,
     assemblePackages,
     assembleSale,
+    dishText,
 } from '~/workflows/menu/read-catalogue';
 import type {
     StoredCatalogue,
@@ -594,5 +595,18 @@ describe('the menu of a cart', () => {
             ...assemblePackages(dishes, stored)[0],
             updatedAt: offered?.updatedAt,
         }).toEqual(offered);
+    });
+});
+
+describe('the text of a dish', () => {
+    it.each([
+        ['the short text', ' Met saus. ', ['kaas'], 'Met saus.'],
+        ['the ingredients', '', ['Kaas', 'ui'], 'Kaas, ui'],
+        ['nothing when the name has them all', '', ['kaas'], ''],
+        ['nothing without ingredients', '', [], ''],
+    ])('gives %s', (_, shortText, ingredients, expected) => {
+        expect(dishText({ ingredients, name: 'Pizza Kaas', shortText })).toBe(
+            expected,
+        );
     });
 });

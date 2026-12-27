@@ -28,7 +28,7 @@ import { readPackageList } from './read/read-packages.ts';
 import { dishesWithTerms } from './save-term.ts';
 import { asStaff, type CatalogueAct, CatalogueWork } from './staff-work.ts';
 import { refuseOtherState } from './state-of.ts';
-import { tellDishesChanged } from './tell-dishes.ts';
+import { tellDishesChanged } from './subjects.ts';
 
 const MOST_IN_LIST = 2000;
 const MOST_IN_LOG = 200;

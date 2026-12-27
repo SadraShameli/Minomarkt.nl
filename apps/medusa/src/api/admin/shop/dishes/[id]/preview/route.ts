@@ -10,7 +10,7 @@ import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type PreviewAddress,
     readPreviewAddress,
-} from '~/workflows/catalogue/read/read-preview-address';
+} from '~/workflows/catalogue/preview-code';
 
 export async function POST(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

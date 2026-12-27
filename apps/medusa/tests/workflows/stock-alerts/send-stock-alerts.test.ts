@@ -13,6 +13,9 @@ const calls = vi.hoisted(() => ({
     readSettings: vi.fn(),
 }));
 
+vi.mock('~/environment', () => ({
+    readEnvironment: () => ({ PERSON_KEY: 'invented-person-key' }),
+}));
 vi.mock('~/lib/person-key', () => ({
     personKeys: () => ({ emailKey: 'invented-key' }),
 }));
@@ -21,9 +24,6 @@ vi.mock('~/modules/system/settings/read', () => ({
 }));
 vi.mock('~/workflows/menu/read-catalogue', () => ({
     readCatalogue: calls.readCatalogue,
-}));
-vi.mock('~/workflows/stock-alerts/stop-code', () => ({
-    stopAddressOf: (id: string) => `/voorraadmelding/?stop=${id}`,
 }));
 vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
@@ -68,7 +68,9 @@ describe('a dish that is back', () => {
                 receiver: 'gast@example.test',
                 values: expect.objectContaining({
                     dishAddress: '/product/dish/',
-                    stopAddress: '/voorraadmelding/?stop=stockal_1',
+                    stopAddress: expect.stringContaining(
+                        '/voorraadmelding/?stop=stockal_1.',
+                    ) as unknown,
                 }) as unknown,
             }),
         );

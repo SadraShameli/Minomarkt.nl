@@ -1,3 +1,4 @@
+import type { AuthenticatedMedusaRequest } from '@medusajs/framework/http';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     MedusaError,
@@ -11,8 +12,10 @@ import {
     ProblemCode,
     type ShopProblem,
 } from '@minomarkt/shared/problems';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem, throwProblem } from '~/lib/problem';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 
 import { readDishVariantIds } from './dish-variant.ts';
 import {
@@ -22,6 +25,7 @@ import {
     type OfferPrice,
     readOffersOfVariants,
 } from './offer-rows.ts';
+import { asStaff, type CatalogueAct } from './staff-work.ts';
 import { readMedusaPrices } from './write-price-change.ts';
 
 const CURRENCY = 'eur';
@@ -112,6 +116,22 @@ export async function withOfferSentence<Result>(
             sentenceOfOffer(problem),
         );
     }
+}
+
+export async function asOfferWork<Result>(
+    { auth_context: auth, scope }: AuthenticatedMedusaRequest,
+    subject: string | null,
+    run: (act: CatalogueAct) => Promise<Result>,
+): Promise<Result> {
+    const person = await requireStaff(scope, auth, StaffAction.CatalogueEdit);
+    return withOfferSentence(() =>
+        asStaff(
+            scope,
+            person,
+            { action: StaffAction.CatalogueEdit, subject },
+            run,
+        ),
+    );
 }
 
 export function isSameDays(one: OfferDays, other: OfferDays): boolean {

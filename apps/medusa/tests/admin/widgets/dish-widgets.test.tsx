@@ -8,7 +8,7 @@ import DishPreorder from '~/admin/widgets/dish-preorder';
 import DishPriceVat from '~/admin/widgets/dish-price-vat';
 import DishStockAvailability from '~/admin/widgets/dish-stock-availability';
 import DishVisibility from '~/admin/widgets/dish-visibility';
-import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
+import { PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
 
 import {
     DISH_ID,
