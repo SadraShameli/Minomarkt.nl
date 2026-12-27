@@ -43,6 +43,23 @@ async function readOpen(scope: MedusaContainer, id: string) {
     return row ?? null;
 }
 
+async function tryToHandle(
+    scope: MedusaContainer,
+    botId: string,
+    update: Update,
+): Promise<{ readonly error: unknown } | null> {
+    try {
+        const bot = await openBot(scope, botId);
+        if (bot === null) {
+            throw new Error('The key of this bot cannot be read');
+        }
+        await bot.handleUpdate(update);
+        return null;
+    } catch (error) {
+        return { error };
+    }
+}
+
 async function handleOpen(scope: MedusaContainer, id: string): Promise<void> {
     const row = await readOpen(scope, id);
     if (row === null) {
@@ -52,13 +69,9 @@ async function handleOpen(scope: MedusaContainer, id: string): Promise<void> {
     const { attempts, bot: botId, content, received_at: receivedAt } = row;
     const update = SavedUpdate.parse(content);
     noteArrival(update, receivedAt);
-    try {
-        const bot = await openBot(scope, botId);
-        if (bot === null) {
-            throw new Error('The key of this bot cannot be read');
-        }
-        await bot.handleUpdate(update);
-    } catch (error) {
+    const failure = await tryToHandle(scope, botId, update);
+    if (failure !== null) {
+        const { error } = failure;
         await telegram.updateTelegramUpdates({
             attempts: attempts + 1,
             error: error instanceof Error ? error.name : 'unknown',

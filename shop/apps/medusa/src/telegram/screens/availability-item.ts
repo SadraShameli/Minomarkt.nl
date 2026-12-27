@@ -79,7 +79,7 @@ function readSubject<Schema extends z.ZodType>(
 }
 
 export function shortenName(name: string): string {
-    const signs = [...name];
+    const signs = Array.from(name);
     return signs.length > LONGEST_NAME
         ? `${signs.slice(0, LONGEST_NAME - 1).join('')}…`
         : name;

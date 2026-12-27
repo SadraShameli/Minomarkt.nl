@@ -57,7 +57,7 @@ export function countText(count: number): string {
 function shortName(name: string): string {
     const [first = '', ...others] = name.split(' ');
     const last = others.at(-1);
-    return last ? `${first} ${[...last][0]}.` : first;
+    return last ? `${first} ${Array.from(last)[0]}.` : first;
 }
 
 export function orderListLine({

@@ -158,7 +158,7 @@ function readKind(
             return readDiscount(text);
         }
         case FieldKind.Text: {
-            return longest === undefined || [...text].length <= longest
+            return longest === undefined || Array.from(text).length <= longest
                 ? text
                 : null;
         }

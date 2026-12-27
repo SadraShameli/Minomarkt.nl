@@ -67,16 +67,15 @@ const part: TelegramPart = {
                     confirmation,
                     subject,
                 ) => {
-                    const customerId = subject ?? '';
                     const { balance } = await startCorrectingPoints(
                         scope,
                         { channel: Channel.Telegram, person },
-                        customerId,
+                        subject ?? '',
                         { confirmation },
                     );
                     return resultScreen(
                         `Het saldo is aangepast. Het nieuwe saldo is ${balance} punten.`,
-                        customerButton(customerId),
+                        customerButton(subject ?? ''),
                     );
                 },
             },

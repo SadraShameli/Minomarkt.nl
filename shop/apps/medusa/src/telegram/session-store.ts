@@ -82,11 +82,9 @@ async function write(
         { key },
         { select: ['id'], take: 1 },
     );
-    if (earlier) {
-        await service.updateTelegramSessions({ id: earlier.id, ...row });
-    } else {
-        await service.createTelegramSessions({ key, ...row });
-    }
+    await (earlier
+        ? service.updateTelegramSessions({ id: earlier.id, ...row })
+        : service.createTelegramSessions({ key, ...row }));
 }
 
 async function remove(scope: MedusaContainer, key: string): Promise<void> {

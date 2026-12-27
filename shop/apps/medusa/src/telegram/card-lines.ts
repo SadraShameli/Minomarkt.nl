@@ -21,11 +21,11 @@ const SHOWN_ACTIVITY = 3;
 const BETWEEN = ' · ';
 
 function join(...parts: readonly (string | null)[]): string {
-    return parts.filter((part) => part).join(BETWEEN);
+    return parts.filter(Boolean).join(BETWEEN);
 }
 
 function shorten(text: string): string {
-    const signs = [...text];
+    const signs = Array.from(text);
     return signs.length > LONGEST_NOTE
         ? `${signs.slice(0, LONGEST_NOTE - 1).join('')}…`
         : text;
@@ -197,7 +197,16 @@ export function historyText(entry: HistoryEntry): string {
         case HistoryKind.Note: {
             return shorten(entry.text);
         }
-        default: {
+        case HistoryKind.Action:
+        case HistoryKind.Change:
+        case HistoryKind.Chargeback:
+        case HistoryKind.Coupon:
+        case HistoryKind.Move:
+        case HistoryKind.Payment:
+        case HistoryKind.Points:
+        case HistoryKind.Print:
+        case HistoryKind.Refund:
+        case HistoryKind.State: {
             return textOfEntry(entry);
         }
     }

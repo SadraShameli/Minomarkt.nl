@@ -151,7 +151,7 @@ async function open(context: ShopContext): Promise<Screen> {
         return showPrinter(context, { page: 1 });
     }
     const asked = readNumbered(rest);
-    if (asked === null || asked.rest !== '') {
+    if (asked?.rest !== '') {
         return usageScreen(
             'Bekijk de bon van een bestelling met ‘status’, of druk de bon opnieuw af met ‘opnieuw’.',
             `/printer ${isAgain ? AGAIN : 'status'} 1652`,

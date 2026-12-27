@@ -53,7 +53,7 @@ import {
 export const TRY_CANCEL_AGAIN = 'again';
 
 const FORGOTTEN = 'forgotten';
-const BEFORE_RECEIVED: readonly OrderState[] = new Set([
+const BEFORE_RECEIVED: ReadonlySet<OrderState> = new Set([
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
 ]);

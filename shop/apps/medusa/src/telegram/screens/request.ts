@@ -144,7 +144,7 @@ function daysText(days: Days): string {
 }
 
 function shorten(text: string): string {
-    const signs = [...text.replaceAll(/\s+/g, ' ')];
+    const signs = Array.from(text.replaceAll(/\s+/g, ' '));
     return signs.length > LONGEST_PREVIEW
         ? `${signs.slice(0, LONGEST_PREVIEW - 1).join('')}…`
         : signs.join('');

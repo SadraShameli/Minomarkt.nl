@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import path from 'node:path';
 
 import type { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import type { Role } from '@minomarkt/shared/values/people';
@@ -16,7 +16,7 @@ import type {
     TelegramPart,
 } from '../part.ts';
 
-const FOLDERS = [__dirname, join(__dirname, '../screens')];
+const FOLDERS = [__dirname, path.join(__dirname, '../screens')];
 const OPENS_THE_MENU = 'start';
 const MOST_WRONG_LETTERS = 2;
 
@@ -53,9 +53,9 @@ export function findCommand(typed: string): FoundCommand | null {
 
 function wrongLetters(one: string, other: string): number {
     let row = Array.from({ length: other.length + 1 }, (_, place) => place);
-    for (const [place, letter] of [...one].entries()) {
+    for (const [place, letter] of Array.from(one).entries()) {
         const next = [place + 1];
-        for (const [column, wanted] of [...other].entries()) {
+        for (const [column, wanted] of Array.from(other).entries()) {
             next.push(
                 Math.min(
                     (next[column] ?? 0) + 1,
