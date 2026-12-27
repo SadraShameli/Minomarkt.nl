@@ -27,12 +27,14 @@ import {
 import { throwProblem } from '../../lib/problem.ts';
 import { PEOPLE_MODULE } from '../../modules/people/index.ts';
 import type { PeopleService } from '../../modules/people/service.ts';
+import { findMember } from '../../modules/staff/access/staff-person.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { startSession } from './customer-token.ts';
 import { cleanAddress, isConfirmed, isUsable } from './email-address.ts';
 
 const OfCustomer = z.object({ customer_id: z.string().min(1) });
+const OfStaff = z.object({ user_id: z.string().min(1) });
 
 export interface NewAccount {
     readonly authIdentityId: string;
@@ -105,6 +107,18 @@ async function requireConfirmed(
     }
 }
 
+async function requireStaffAddress(
+    scope: MedusaContainer,
+    metadata: Record<string, unknown> | null | undefined,
+    email: string,
+): Promise<void> {
+    const staff = OfStaff.safeParse(metadata);
+    const member = staff.success ? await findMember(scope, staff.data) : null;
+    if (member === null || cleanAddress(member.email) !== email) {
+        throwProblem(ProblemCode.SignInFailed, {});
+    }
+}
+
 export async function findAccount(
     scope: MedusaContainer,
     input: FinishSignInInput,
@@ -120,6 +134,9 @@ export async function findAccount(
     }
     if (!isUsable(email)) {
         return throwProblem(ProblemCode.InvalidEmail, {});
+    }
+    if (way === SignInWay.Password) {
+        await requireStaffAddress(scope, identity.app_metadata, email);
     }
     const customerId = await findCustomerId(scope, email);
     if (customerId !== null && way !== SignInWay.Link) {

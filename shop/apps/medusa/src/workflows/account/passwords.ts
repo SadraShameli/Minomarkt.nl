@@ -37,6 +37,7 @@ import {
     useOneTimeLink,
 } from './one-time-links.ts';
 import {
+    dropLoosePasswordsStep,
     findPassword,
     requireNewPassword,
     savePassword,
@@ -139,6 +140,7 @@ const setByLink = createWorkflow(
             code: input.code,
             kind: LinkKind.SetPassword,
         });
+        dropLoosePasswordsStep(input.account.email);
         dropWays(input.account.email);
         noteConfirmedAddress(
             transform({ input }, ({ input: { account } }) => ({

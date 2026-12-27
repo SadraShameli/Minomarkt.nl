@@ -9,6 +9,7 @@ import * as z from 'zod';
 
 import { throwUnauthorized } from '../../../../lib/session.ts';
 import { linkInvitedStaff } from '../../../../workflows/staff/link-invited-staff.ts';
+import { findInvitedAddress } from '../../../../workflows/staff/open-invitation.ts';
 
 const Invitation = z.object({ token: z.string().min(1) });
 
@@ -27,12 +28,20 @@ export async function POST(
     if (auth.actor_id || !invitation.success) {
         return throwUnauthorized();
     }
+    const email = await findInvitedAddress(
+        scope,
+        invitation.data.token,
+        auth.auth_identity_id,
+    ).catch(throwUnauthorized);
+    if (email === null) {
+        return throwUnauthorized();
+    }
     const { result } = await acceptInviteWorkflow(scope)
         .run({
             input: {
                 auth_identity_id: auth.auth_identity_id,
                 invite_token: invitation.data.token,
-                user: validatedBody,
+                user: { ...validatedBody, email },
             },
         })
         .catch(throwUnauthorized);
