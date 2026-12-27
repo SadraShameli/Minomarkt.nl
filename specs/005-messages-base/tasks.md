@@ -116,8 +116,8 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `message-overview.test.ts`
 
 - [x] **P04-T015 [P] The job for outside services**
-  - Files: `apps/medusa/src/jobs/outside-copies.ts`, `apps/medusa/src/outside-copies/README.md`
-  - Does: every 5 minutes, with `defineJob`: reads the files of `outside-copies/`, takes the open rows of each service in `outside_copy`, starts its `send` when its waiting time is over, asks `findMissing` for subjects that have no row and makes one, notes the result, and closes a row past its greatest age. The README says what a file holds and which part makes which: `algolia` P15, `brevo` P22, `algolia_orders` and `google_analytics` P26, `merchant` P27
+  - Files: `apps/medusa/src/jobs/outside-copies.ts`
+  - Does: every 5 minutes, with `defineJob`: reads the files of `outside-copies/`, takes the open rows of each service in `outside_copy`, starts its `send` when its waiting time is over, asks `findMissing` for subjects that have no row and makes one, notes the result, and closes a row past its greatest age. Which part makes which file: `algolia` P15, `brevo` P22, `algolia_orders` and `google_analytics` P26, `merchant` P27
   - Lines: FR-065
   - Waits for: P04-T007, P04-T009
   - Done when: a new service needs one file and no change here, and a service that fails does not stop the others

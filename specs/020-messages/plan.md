@@ -25,7 +25,7 @@ All under `shop/`.
 ```text
 packages/emails/src/
 ├── layout/                    tailwind.tsx, layout.tsx, blocks.tsx, order.tsx
-├── lib/                       order-content.ts, dutch.ts, sender.ts, MAIL-RECORDS.md
+├── lib/                       order-content.ts, dutch.ts, sender.ts
 ├── messages/index.ts          the list
 ├── messages/orders/           one file per kind of table A
 ├── messages/customers/        one file per kind of tables B, C and D, and newsletter-template.ts

@@ -186,8 +186,8 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Tests: `send-order-message.test.ts` (every state, double click, no address, switched off), browser test `tests/e2e/messages/send-again.spec.ts`
 
 - [x] **P20-T016 [P] Senders, reply address and the mailbox**
-  - Files: `packages/emails/src/lib/sender.ts`, `packages/emails/src/lib/MAIL-RECORDS.md`
-  - Does: one function that gives sender, reply address and route per kind. The document lists which sender records Lettermint, Brevo and the mailbox need, that the mailbox's own records stay, and what is checked on which day, without real addresses. Setting them waits for the owner's word
+  - Files: `packages/emails/src/lib/sender.ts`, `infra/running.md`
+  - Does: one function that gives sender, reply address and route per kind. Its chapter "Sender records of the shop's mail" lists which sender records Lettermint, Brevo and the mailbox need, that the mailbox's own records stay, and what is checked on which day, without real addresses. Setting them waits for the owner's word
   - Lines:
     - FR-066
   - Waits for: P04-T001, T003; P20-T001
