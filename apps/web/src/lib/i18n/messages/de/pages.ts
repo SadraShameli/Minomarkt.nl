@@ -44,7 +44,7 @@ export const pages: Translated<typeof source> = {
         more: 'Mehr aus unserem Ratgeber',
         orderAction: 'Online bestellen',
         orderText:
-            'Bestell online bei {shop} und hol dein Essen warm ab: {place}.',
+            'Bestell online bei {shop} und hol dein Essen in {place} warm ab.',
         orderTitle: 'Appetit bekommen?',
     },
     articles: {
@@ -67,20 +67,20 @@ export const pages: Translated<typeof source> = {
         steps: 'So funktioniert’s',
     },
     contact: {
-        message: 'Schreib uns',
+        message: 'Per WhatsApp schreiben',
         route: 'Route',
     },
     cookies: {
         head: {
             name: 'Name',
-            period: 'Dauer',
+            period: 'Speicherdauer',
             purpose: 'Zweck',
             sharing: 'Weitergabe von Daten',
             title: 'Cookies',
             use: 'Wofür',
         },
         nothingStored: 'Dieser Dienst setzt keine Cookies auf unserer Seite.',
-        notShared: 'Diese Daten werden nicht weitergegeben.',
+        notShared: 'Diese Daten werden nicht an Dritte weitergegeben.',
         periods: {
             browser: 'Bis du den Browser schließt',
             cartOrTab:
@@ -113,7 +113,7 @@ export const pages: Translated<typeof source> = {
             accountLink:
                 'Speichert den Link aus deiner E-Mail, bis du auf den Knopf klickst',
             analyticsFlash:
-                'Zählt Anmeldung, neues Konto, Bewertung oder erneute Bestellung nach einer neuen Seite',
+                'Erfasst nach einem Seitenwechsel Anmeldungen, Kontoerstellungen, Bewertungen und erneute Bestellungen',
             cart: 'Speichert deinen Warenkorb',
             cartCount: 'Zeigt, wie viel in deinem Warenkorb liegt',
             checkoutDraft: 'Speichert, was du an der Kasse eingibst',
@@ -129,11 +129,11 @@ export const pages: Translated<typeof source> = {
             map: 'Merkt sich, dass du die Karte sehen willst',
             menuBoard: 'Merkt sich deine Auswahl auf der Seite Menu TV',
             messages:
-                'Bringt eine Nachricht auf die nächste Seite, zum Beispiel was sich nach dem Anmelden oder erneuten Bestellen in deinem Warenkorb geändert hat',
+                'Zeigt auf der nächsten Seite eine Nachricht an, etwa zu Änderungen im Warenkorb nach dem Anmelden oder erneuten Bestellen',
             orderAgain:
-                'Sorgt dafür, dass ein Link zum erneuten Bestellen nur einmal bestellt',
+                'Sorgt dafür, dass ein Link zum erneuten Bestellen nur eine Bestellung auslöst',
             orderPass:
-                'Lässt den Inhaber eine Testbestellung aufgeben, während Bestellen aus ist. Besucher bekommen dieses Cookie nicht',
+                'Lässt den Inhaber eine Testbestellung aufgeben, während die Bestellfunktion deaktiviert ist. Besucher bekommen dieses Cookie nicht',
             origin: 'Merkt sich, über welche Seite du kamst',
             pagePassword:
                 'Merkt sich, dass du das Passwort einer geschützten Seite eingegeben hast',
@@ -154,7 +154,8 @@ export const pages: Translated<typeof source> = {
             staffReload:
                 'Verhindert, dass die Verwaltung immer wieder neu lädt',
             staffState: 'Verbindet die Anmeldung mit diesem Browser',
-            staffTheme: 'Merkt sich hell oder dunkel in der Verwaltung',
+            staffTheme:
+                'Speichert, ob in der Verwaltung der helle oder der dunkle Modus gewählt ist',
             toldCoupons:
                 'Merkt sich, über welchen verfallenen Rabattcode du nach dem Anmelden schon Bescheid weißt',
             welcome:
@@ -203,7 +204,7 @@ export const pages: Translated<typeof source> = {
             },
             sentry: {
                 name: 'Sentry-Aufzeichnungen',
-                use: 'Zeichnet manchmal auf, wie eine Seite funktioniert, damit wir Fehler finden. Aller Text und alles, was du eingibst, ist verborgen. Startet erst nach deiner Einwilligung. Fehlermeldungen und Messungen der Geschwindigkeit können auch ohne Einwilligung an Sentry gehen. Was darin steht, liest du in unserer Datenschutzerklärung.',
+                use: 'Zeichnet manchmal auf, wie eine Seite funktioniert, damit wir Fehler finden. Alle Texte und Eingaben sind ausgeblendet. Startet erst nach deiner Einwilligung. Fehlermeldungen und Messungen der Geschwindigkeit können auch ohne Einwilligung an Sentry gehen. Was darin steht, liest du in unserer Datenschutzerklärung.',
             },
             shop: {
                 name: 'Mino Grill & Toast',
@@ -230,7 +231,7 @@ export const pages: Translated<typeof source> = {
         ownPickup:
             '{shop} liefert nicht selbst. Du bestellst online und holst dein Essen hier ab: {place}.',
         parking: 'Parken',
-        parkingFree: 'Parken ist kostenlos: {place}.',
+        parkingFree: 'Parken ist bei {place} kostenlos.',
         pay: 'Bezahlen',
         pickup: 'Essen abholen',
         waysToPay: '{ways} oder {last}',

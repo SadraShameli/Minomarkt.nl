@@ -38,7 +38,7 @@ export const cart: Translated<typeof source> = {
         pieces: 'تعداد: {pieces}',
         remove: 'حذف {name}',
         removePackage: 'حذف پک {name}',
-        saving: '<sum>{amount}</sum> صرفه‌جویی',
+        saving: '<sum>⁦{amount}⁩</sum> صرفه‌جویی',
     },
     notices: {
         points: 'امتیاز Mino شما تغییر کرده است. تخفیفتان را بررسی کنید.',
@@ -56,34 +56,34 @@ export const cart: Translated<typeof source> = {
     points: {
         guest: 'با حساب کاربری، با هر سفارش امتیاز Mino می‌گیرید.',
         guestEarns:
-            'با حساب کاربری، از این سفارش <points>{earned}</points> {earned, plural, one {امتیاز Mino} other {امتیاز Mino}} (<sum>{amount}</sum>) می‌گیرید.',
+            'با حساب کاربری، از این سفارش <points>{earned}</points> {earned, plural, one {امتیاز Mino} other {امتیاز Mino}} (<sum>⁦{amount}⁩</sum>) می‌گیرید.',
         memberEarns:
-            'از این سفارش <points>{earned}</points> {earned, plural, one {امتیاز Mino} other {امتیاز Mino}} (<sum>{amount}</sum>) می‌گیرید.',
-        needed: '<points>{needed}</points> {needed, plural, one {امتیاز} other {امتیاز}} دیگر تا <sum>{amount}</sum> تخفیف',
-        progress: 'پیشرفت تا تخفیف امتیاز Mino',
+            'از این سفارش <points>{earned}</points> {earned, plural, one {امتیاز Mino} other {امتیاز Mino}} (<sum>⁦{amount}⁩</sum>) می‌گیرید.',
+        needed: '<points>{needed}</points> {needed, plural, one {امتیاز} other {امتیاز}} دیگر تا <sum>⁦{amount}⁩</sum> تخفیف',
+        progress: 'امتیازهای جمع‌شده برای تخفیف Mino',
         progressValue:
             '{balance} از {goal} {goal, plural, one {امتیاز} other {امتیاز}}',
         signIn: 'ورود یا ساخت حساب کاربری',
         spend: 'استفاده از امتیاز',
         spendable:
-            '{balance} {balance, plural, one {امتیاز Mino} other {امتیاز Mino}} دارید. آن را به <sum>{amount}</sum> تخفیف تبدیل کنید.',
+            '{balance} {balance, plural, one {امتیاز Mino} other {امتیاز Mino}} دارید. آن را به <sum>⁦{amount}⁩</sum> تخفیف تبدیل کنید.',
     },
     retry: 'دوباره امتحان کنید',
     updated:
-        'سبد خرید به‌روز شد: {count, plural, one {{count} محصول} other {{count} محصول}}، جمع کل {total}',
+        'سبد خرید به‌روز شد: {count, plural, one {{count} محصول} other {{count} محصول}}، جمع کل ⁦{total}⁩',
     welcome: {
         applied: 'تخفیف خوش‌آمد در سبد خریدتان هست.',
         available: 'خودش در سبد خرید اعمال می‌شود.',
         conditions: {
             first: 'برای اولین سفارش آنلاین شما از Mino.',
-            last: 'فقط برای سفارش آنلاین با تحویل حضوری؛ با کدهای تخفیف دیگر همراه نمی‌شود.',
-            minimum: 'برای خرید از {amount} به بالا.',
+            last: 'فقط برای سفارش آنلاین با تحویل حضوری؛ هم‌زمان با کدهای تخفیف دیگر قابل استفاده نیست.',
+            minimum: 'حداقل مبلغ خرید محصولات: ⁦{amount}⁩',
             until: 'معتبر تا پایان {date}.',
         },
         copied: 'کپی شد',
         copy: 'کپی',
         discount: 'تخفیف',
-        label: '{amount} تخفیف',
+        label: '⁦{amount}⁩ تخفیف',
         orCode: 'یا از این کد استفاده کنید',
         order: 'غذایتان را انتخاب کنید',
         selected: 'انتخاب شد',

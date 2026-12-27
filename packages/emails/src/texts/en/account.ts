@@ -8,13 +8,13 @@ export const account: Translated<typeof source> = {
         title: 'Confirm your new email address',
     },
     changed: {
-        help: 'Wasn’t this you? Then contact us on <phone></phone> or at <email></email>.',
+        help: 'If you didn’t make this change, call us on <phone></phone> or email us at <email></email>.',
         text: 'The email address of your account has been changed.',
         title: 'Your email address has been changed',
     },
     changeNotice: {
         button: 'This wasn’t me',
-        expiry: 'This button puts back your old email address, even if it has already been changed. The button works for {period} and only once.',
+        expiry: 'Use this button to restore your old email address, even if the change has already gone through. You can use it once within {period}.',
         text: 'Someone asked to change the email address of your account at {shop} to {email}. Was this you? Then you don’t have to do anything.',
         title: 'Your email address is being changed',
     },
@@ -34,7 +34,7 @@ export const account: Translated<typeof source> = {
     },
     linkExpiry: 'This link works for {period} and only once.',
     passwordChanged: {
-        help: 'Wasn’t this you? Then contact us right away.',
+        help: 'If you didn’t change your password, please contact us immediately.',
         text: 'The password of your account at {shop} has been changed.',
         title: 'Your password has been changed',
     },

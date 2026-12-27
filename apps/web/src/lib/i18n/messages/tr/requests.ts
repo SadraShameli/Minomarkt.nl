@@ -33,7 +33,7 @@ export const requests: Translated<typeof source> = {
     refused: {
         notSent: 'Gönderilemedi. Tekrar dene ya da bizi ara.',
         signupCancelled: 'Kaydın tamamlanmadı. Kaydolmak istersen bize ulaş.',
-        signupFailed: 'Kayıt olmadı. Daha sonra tekrar dene.',
+        signupFailed: 'Kayıt tamamlanamadı. Daha sonra tekrar dene.',
         tooMany: 'Çok fazla istek gönderildi. Daha sonra tekrar dene.',
     },
     send: {
@@ -48,6 +48,6 @@ export const requests: Translated<typeof source> = {
             'Neredeyse tamam! Sana gönderdiğimiz e-postadaki bağlantıya tıkla. Zaten listede misin? O zaman e-posta gelmez, bir şey yapman gerekmez.',
         title: 'Teşekkürler!',
         waiting:
-            'Kaydını aldık. Onay bağlantısının olduğu e-posta daha sonra gelecek. Yoğun bir günde bu yarın olur.',
+            'Kaydını aldık. Onay bağlantısının olduğu e-posta daha sonra gelecek. Bugün yoğunsak e-posta yarın gelir.',
     },
 };

@@ -5,7 +5,7 @@ import type { frame as source } from '~/lib/i18n/messages/nl/frame';
 export const frame: Translated<typeof source> = {
     account: 'Konto',
     bar: {
-        label: 'Zamówienie',
+        label: 'Zamawianie',
         order: 'Zamów online',
     },
     cart: 'Koszyk',
@@ -16,7 +16,7 @@ export const frame: Translated<typeof source> = {
     footer: {
         follow: 'Obserwuj nas',
         navigation: 'Menu na dole strony',
-        partners: 'Punkt paczek',
+        partners: 'Punkt paczkowy',
         route: 'Wyznacz trasę',
         visit: 'Odwiedź nas',
     },

@@ -16,7 +16,7 @@ export const frame: Translated<typeof source> = {
     footer: {
         follow: 'Ми в соцмережах',
         navigation: 'Меню внизу сайту',
-        partners: 'Пункт посилок',
+        partners: 'Пункт видачі посилок',
         route: 'Як дістатися',
         visit: 'Завітайте до нас',
     },

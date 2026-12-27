@@ -155,7 +155,7 @@ export const privacy: Translated<typeof source> = {
             picked_up: 'تم الاستلام',
             preparing: 'قيد التحضير',
             ready: 'جاهز للاستلام',
-            received: 'وصلنا',
+            received: 'وصلنا طلبك',
             waiting_for_payment: 'بانتظار الدفع',
         },
         title: 'بياناتي',

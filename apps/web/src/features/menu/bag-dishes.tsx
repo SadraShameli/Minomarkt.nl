@@ -1,11 +1,11 @@
 'use client';
 
-import { AnimatePresence, motion } from 'motion/react';
-import { type ReactNode, type Ref, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
+import { type ReactNode, type Ref, useRef, useState } from 'react';
 
 import { OrderBagBack } from '~/components/drawings/order-bag-back';
 import { OrderBagFront } from '~/components/drawings/order-bag-front';
-import { useReducedMotion } from '~/components/motion/reduced';
+import { useLeaving } from '~/components/motion/presence';
 import type { MotionStyle } from '~/components/motion/timing';
 import { cn } from '~/lib/utils';
 
@@ -28,9 +28,48 @@ interface BagDishesProps {
     readonly ref?: Ref<HTMLDivElement>;
 }
 
+interface PackedDishProps {
+    readonly className: string;
+    readonly dishClassName: string | undefined;
+    readonly picture: ReactNode;
+    readonly style: MotionStyle;
+}
+
 const FIRST_FILL_MS = 650;
 const NEXT_FILL_MS = 260;
 const EACH_DISH_MS = 110;
+
+function PackedDish({
+    className,
+    dishClassName,
+    picture,
+    style,
+}: PackedDishProps) {
+    const dish = useRef<HTMLSpanElement>(null);
+    const isLeaving = useLeaving(dish);
+
+    return (
+        <span
+            className={cn(
+                'absolute aspect-square transition-[translate] duration-260 ease-[cubic-bezier(0.5,0,0.9,0.5)] motion-reduce:transition-none',
+                className,
+                isLeaving &&
+                    '[translate:var(--sunk-x)_var(--sunk-y)] motion-reduce:opacity-0',
+            )}
+            ref={dish}
+            style={style}
+        >
+            <span
+                className={cn(
+                    'block size-full transition-[translate] delay-(--fill-wait) duration-720 ease-[cubic-bezier(0.34,1.45,0.64,1)] motion-reduce:transition-none starting:[translate:var(--sunk-x)_var(--sunk-y)] [&_svg]:size-full [&_svg]:overflow-visible',
+                    dishClassName,
+                )}
+            >
+                {picture}
+            </span>
+        </span>
+    );
+}
 
 export function BagDishes({
     className,
@@ -40,7 +79,6 @@ export function BagDishes({
     ref,
 }: BagDishesProps) {
     const names = dishes.map(({ name }) => name).join(',');
-    const isStill = useReducedMotion();
     const [firstNames] = useState(names);
     const firstWait = names === firstNames ? FIRST_FILL_MS : NEXT_FILL_MS;
 
@@ -67,32 +105,13 @@ export function BagDishes({
                             '--sunk-y': place.sunkY,
                         };
                         return (
-                            <motion.span
-                                className={cn(
-                                    'absolute aspect-square',
-                                    place.className,
-                                )}
-                                exit={
-                                    isStill
-                                        ? { opacity: 0 }
-                                        : { x: place.sunkX, y: place.sunkY }
-                                }
+                            <PackedDish
+                                className={place.className}
+                                dishClassName={dishClassName}
                                 key={`${names}:${name}`}
-                                transition={{
-                                    duration: isStill ? 0 : 0.26,
-                                    ease: [0.5, 0, 0.9, 0.5],
-                                }}
-                            >
-                                <span
-                                    className={cn(
-                                        'block size-full transition-[translate] delay-(--fill-wait) duration-720 ease-[cubic-bezier(0.34,1.45,0.64,1)] motion-reduce:transition-none starting:[translate:var(--sunk-x)_var(--sunk-y)] [&_svg]:size-full [&_svg]:overflow-visible',
-                                        dishClassName,
-                                    )}
-                                    style={style}
-                                >
-                                    {picture}
-                                </span>
-                            </motion.span>
+                                picture={picture}
+                                style={style}
+                            />
                         );
                     })}
                 </AnimatePresence>

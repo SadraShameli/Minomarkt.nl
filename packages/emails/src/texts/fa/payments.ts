@@ -4,9 +4,9 @@ import type { Translated } from '@minomarkt/shared/translated';
 export const payments: Translated<typeof source> = {
     amount: 'مبلغ',
     failed: {
-        subject: 'پرداخت سفارش شما در {shop} انجام نشد',
+        subject: 'ثبت سفارش شما در {shop} ناموفق بود',
         text: 'متأسفانه پرداخت سفارشتان انجام نشد. با دکمه زیر دوباره امتحان کنید.',
-        title: 'متأسفیم، پرداخت انجام نشد',
+        title: 'متأسفیم، ثبت سفارشتان ناموفق بود',
     },
     link: {
         changed:
@@ -15,7 +15,8 @@ export const payments: Translated<typeof source> = {
     },
     onHold: 'سفارشتان به دستمان رسید. همین که پرداخت تأیید شود، شروع می‌کنیم.',
     partRefunded: {
-        changed: 'سفارش شما تغییر کرد. مابه‌التفاوت {amount} به شما برمی‌گردد.',
+        changed:
+            'سفارش شما تغییر کرد. مابه‌التفاوت ⁦{amount}⁩ به شما برمی‌گردد.',
         subject: 'بخشی از پول سفارش {number} شما در {shop} برگشت داده شد',
         text: 'بخشی از پول سفارشتان را برگرداندیم. جزئیات را پایین می‌بینید.',
         title: 'برگشت بخشی از پول: سفارش {number}',
@@ -27,8 +28,8 @@ export const payments: Translated<typeof source> = {
         title: 'پول سفارش {number} برگشت داده شد',
     },
     returned: {
-        subject: '{amount} به شما برمی‌گردد',
-        text: 'یک پرداخت اضافه از شما دریافت کردیم. {amount} به حسابتان برمی‌گردد.',
+        subject: '⁦{amount}⁩ به شما برمی‌گردد',
+        text: 'یک پرداخت اضافه از شما دریافت کردیم. ⁦{amount}⁩ به حسابتان برمی‌گردد.',
         title: 'پولتان برمی‌گردد',
     },
     unpaid: {

@@ -5,7 +5,7 @@ import type { requests as source } from '~/lib/i18n/messages/nl/requests';
 export const requests: Translated<typeof source> = {
     faults: {
         date: 'Wpisz datę w formacie dd/mm/rrrr.',
-        dateTooEarly: 'Wybierz datę od jutra.',
+        dateTooEarly: 'Wybierz jutro lub późniejszą datę.',
         email: 'Wpisz poprawny adres e-mail.',
         emailTooLong:
             'Ten adres e-mail jest za długi. Maksymalna liczba znaków: {maximum}.',
@@ -46,9 +46,9 @@ export const requests: Translated<typeof source> = {
         catering: 'Zadzwonimy najszybciej, jak się da.',
         contact: 'Odezwiemy się najszybciej, jak się da.',
         newsletter:
-            'Prawie gotowe! Kliknij link w e-mailu, który do ciebie wysyłamy. Jesteś już na liście? Wtedy e-mail nie przyjdzie i nic nie musisz robić.',
+            'Prawie gotowe! Kliknij link w e-mailu, który do Ciebie wysyłamy. Jesteś już na liście? Wtedy e-mail nie przyjdzie i nic nie musisz robić.',
         title: 'Dziękujemy!',
         waiting:
-            'Mamy twoje zgłoszenie. E-mail z linkiem do potwierdzenia przyjdzie później. W pracowity dzień będzie to jutro.',
+            'Mamy Twoje zgłoszenie. E-mail z linkiem do potwierdzenia przyjdzie później. Jeśli mamy dużo zgłoszeń, może dotrzeć dopiero jutro.',
     },
 };

@@ -5,7 +5,7 @@ export const sms: Translated<typeof source> = {
     cancelled:
         'Bestellung {number} bei {shop} wurde storniert. Fragen? Ruf an: {phone}.',
     confirmed:
-        'Bestellung {number} bei {shop} ist da. Abholung: {moment}. Deine Bestellung: {link}',
+        'Bestellung {number} bei {shop} ist eingegangen. Abholung: {moment}. Deine Bestellung: {link}',
     delayed:
         'Deine Bestellung {number} bei {shop} dauert etwas länger. Neue Abholzeit: {time}. Sorry für die Wartezeit!',
     greeting: 'Hallo {name}!',

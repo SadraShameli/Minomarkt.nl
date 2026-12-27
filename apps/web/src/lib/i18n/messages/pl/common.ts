@@ -32,7 +32,7 @@ export const common: Translated<typeof source> = {
     cart: {
         added: '{name}: dodano do koszyka',
         addedPieces: '{pieces}× {name}: dodano do koszyka',
-        couponAdded: 'Kod rabatowy „{code}” został naliczony.',
+        couponAdded: 'Kod rabatowy „{code}” został zastosowany.',
         couponRemoved: 'Kod rabatowy „{code}” został usunięty.',
         pointsAdded: 'Rabat za punkty Mino został naliczony.',
         pointsRemoved: 'Rabat za punkty Mino został usunięty.',
@@ -92,7 +92,7 @@ export const common: Translated<typeof source> = {
         closed: 'Zamknięte',
         day: 'Dzień',
         range: '{first} – {last}',
-        shop: 'Sklep i punkt paczek',
+        shop: 'Sklep i punkt paczkowy',
     },
     invalidEmail: 'Wpisz poprawny adres e-mail.',
     list: {
@@ -141,7 +141,7 @@ export const common: Translated<typeof source> = {
         same: '{days, plural, one {{days} dzień} few {{days} dni} many {{days} dni} other {{days} dnia}}',
     },
     pickupWindow:
-        'Przy kasie wybierasz godzinę odbioru: co {slot, plural, one {{slot} minutę} few {{slot} minuty} many {{slot} minut} other {{slot} minuty}}, najwcześniej {lead, plural, one {{lead} minutę} few {{lead} minuty} many {{lead} minut} other {{lead} minuty}} po zamówieniu, z wyprzedzeniem do: {days, plural, one {{days} dzień} few {{days} dni} many {{days} dni} other {{days} dnia}}.',
+        'Przy składaniu zamówienia wybierasz godzinę odbioru. Terminy są dostępne co {slot, plural, one {{slot} minutę} few {{slot} minuty} many {{slot} minut} other {{slot} minuty}}, najwcześniej {lead, plural, one {{lead} minutę} few {{lead} minuty} many {{lead} minut} other {{lead} minuty}} po złożeniu zamówienia. Możesz zamówić maksymalnie {days, plural, one {{days} dzień} few {{days} dni} many {{days} dni} other {{days} dnia}} wcześniej.',
     preorder: {
         closed: 'Przedsprzedaż zakończona',
         full: 'Brak miejsc: {day}',
@@ -165,7 +165,8 @@ export const common: Translated<typeof source> = {
         placeholder: 'Twój adres e-mail',
         question: 'Dać Ci znać mailem, gdy to danie wróci?',
         send: 'Powiadom mnie',
-        tooMany: 'Ta prośba poszła już kilka razy. Spróbuj ponownie później.',
+        tooMany:
+            'Mamy już kilka takich próśb od Ciebie. Spróbuj ponownie później.',
     },
     toHome: 'Wróć na stronę główną',
     trail: 'Ścieżka strony',
@@ -187,7 +188,7 @@ export const common: Translated<typeof source> = {
         previousReview: 'Poprzednia opinia',
         rateUs: 'Oceń nas w Google',
         slicesLeft:
-            'Zostało: {count, plural, one {{count} kawałek} few {{count} kawałki} many {{count} kawałków} other {{count} kawałka}} {dish, select, baklava {baklawy} turkish {tureckiej pizzy} other {pizzy}}',
+            '{count, plural, one {Został {count} kawałek} few {Zostały {count} kawałki} many {Zostało {count} kawałków} other {Zostało {count} kawałka}} {dish, select, baklava {baklawy} turkish {tureckiej pizzy} other {pizzy}}',
         table: 'Tabela',
         tableOf: 'Tabela: {title}',
         takeSlice:
@@ -209,7 +210,7 @@ export const common: Translated<typeof source> = {
         fewerChoices: 'Pokaż mniej opcji',
         lost: 'Twój wybór w „{group}” nie jest już dostępny. Wybierz coś innego.',
         lostOptional:
-            'Twój wybór w „{group}” nie jest już dostępny. Wybierz coś innego albo zamów bez.',
+            'Twój wybór w „{group}” nie jest już dostępny. Wybierz coś innego albo pomiń tę opcję.',
         next: 'Dalej',
         optional: 'Opcjonalne',
         optionalMost: 'Opcjonalne, maks. {maximum}',

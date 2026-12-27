@@ -4,9 +4,9 @@ import type { Translated } from '@minomarkt/shared/translated';
 export const payments: Translated<typeof source> = {
     amount: 'Amount',
     failed: {
-        subject: 'The payment for your order at {shop} didn’t go through',
+        subject: 'Your order at {shop} didn’t go through',
         text: 'Unfortunately the payment for your order didn’t go through. Try again with the button below.',
-        title: 'Sorry, your payment didn’t go through',
+        title: 'Sorry, your order didn’t go through',
     },
     link: {
         changed:
@@ -29,7 +29,7 @@ export const payments: Translated<typeof source> = {
     },
     returned: {
         subject: 'You’re getting {amount} back',
-        text: 'You paid us once too often. {amount} is on its way back to your account.',
+        text: 'We received an extra payment from you. We’re refunding {amount} to your account.',
         title: 'You’re getting money back',
     },
     unpaid: {

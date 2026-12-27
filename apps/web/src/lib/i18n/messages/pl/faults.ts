@@ -7,7 +7,7 @@ export const faults: Translated<typeof source> = {
     general: 'Coś poszło nie tak. Spróbuj ponownie.',
     missingPart: 'Nie udało się wczytać tej części.',
     outdated:
-        'Strona została właśnie odświeżona. Wczytaj ją ponownie i spróbuj jeszcze raz.',
+        'Właśnie zaktualizowaliśmy sklep. Odśwież stronę i spróbuj jeszcze raz.',
     page: 'Nie udało się wczytać tej strony. Spróbuj ponownie albo zadzwoń.',
     reload: 'Odśwież stronę',
     retry: 'Spróbuj ponownie',

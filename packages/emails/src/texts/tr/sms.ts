@@ -3,11 +3,11 @@ import type { Translated } from '@minomarkt/shared/translated';
 
 export const sms: Translated<typeof source> = {
     cancelled:
-        '{shop} siparişin {number} iptal edildi. Soruların mı var? Ara: {phone}.',
+        '{shop} – {number} numaralı siparişin iptal edildi. Soruların mı var? Ara: {phone}.',
     confirmed:
-        '{shop} siparişin {number} alındı. Teslim alma: {moment}. Siparişin: {link}',
+        '{shop} – {number} numaralı siparişin alındı. Teslim alma: {moment}. Siparişin: {link}',
     delayed:
-        '{shop} siparişin {number} biraz gecikecek. Yeni teslim alma saati: {time}. Beklettiğimiz için üzgünüz!',
+        '{shop} – {number} numaralı siparişin biraz gecikecek. Yeni teslim alma saati: {time}. Beklettiğimiz için üzgünüz!',
     greeting: 'Merhaba {name}!',
     greetingWithoutName: 'Merhaba!',
     late: 'Sipariş {number} için ödemen geldi ama teslim alma saatin geçmişti. Bizi ara: {phone}.',
@@ -15,6 +15,6 @@ export const sms: Translated<typeof source> = {
     noMoment: 'henüz belli değil',
     note: '{shop}, sipariş {number} hakkında:',
     noteRest: '... Devamı için bizi ara: {phone}',
-    ready: '{shop} siparişin {number} hazır, seni bekliyor.',
+    ready: '{shop} – {number} numaralı siparişin hazır, seni bekliyor.',
     unpaid: 'Ödeme tamamlanamadığı için sipariş {number} iptal edildi. Hesabından para çekilmedi.',
 };

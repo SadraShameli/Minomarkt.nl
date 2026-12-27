@@ -1,19 +1,19 @@
 'use client';
 
 import { ConsentKind } from '@minomarkt/shared/values/people';
-import { motion, type MotionValue, useTransform } from 'motion/react';
-import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+import { type PointerEvent, type ReactNode, useRef } from 'react';
 
 import { Basket } from '~/components/drawings/basket';
 import { Cookie } from '~/components/drawings/cookie';
 import { CookieStacks } from '~/components/drawings/cookie-stacks';
 import { Megaphone } from '~/components/drawings/megaphone';
+import { hasReducedMotion } from '~/components/motion/reduced';
+import type { MotionStyle } from '~/components/motion/timing';
 import { Progress, ProgressValue } from '~/components/ui/progress';
-import { forwardOf } from '~/lib/i18n/forward';
 import { cn } from '~/lib/utils';
 
-import { type BEHIND, FLAT, openingOf, poseBehind } from './pile';
+import { type BEHIND, openingOf, poseBehind } from './pile';
 
 export const START = 'start';
 
@@ -34,51 +34,44 @@ const DRAWINGS = {
     [ConsentKind.Marketing]: Megaphone,
 } as const;
 
-const WORDS_LEAVE = { duration: 0.12, ease: 'easeInOut' } as const;
-const WORDS_COME = {
-    delay: 0.126,
-    duration: 0.174,
-    ease: [0.33, 1, 0.68, 1],
-} as const;
-const WORDS_AWAY = { after: 22, before: -18 } as const;
-const ROCK = { rotate: [0, -10, 6, 0] };
-const ROCKING = { duration: 0.9, ease: [0.45, 0, 0.3, 1] } as const;
+const ROCK_EASING = 'cubic-bezier(0.45, 0, 0.3, 1)';
+const ROCK_MS = 900;
+const ROCK: Keyframe[] = [0, -10, 6, 0].map((degrees) => ({
+    easing: ROCK_EASING,
+    rotate: `${degrees}deg`,
+}));
 
 type SheetProps = {
     readonly isShown: boolean;
     readonly isSmallScreen: boolean;
-    readonly leanX: MotionValue<number>;
-    readonly leanY: MotionValue<number>;
     readonly order: number;
     readonly sheet: (typeof BEHIND)[number];
 };
 
-export function Sheet({
-    isShown,
-    isSmallScreen,
-    leanX,
-    leanY,
-    order,
-    sheet,
-}: SheetProps) {
-    const x = useTransform(leanX, (lean) => -sheet.depth * lean);
-    const y = useTransform(leanY, (lean) => -sheet.depth * lean);
+export function Sheet({ isShown, isSmallScreen, order, sheet }: SheetProps) {
+    const { rotate, x, y } = poseBehind(sheet, isSmallScreen);
+    const depth: MotionStyle = { '--depth': `${-sheet.depth}px` };
+    const pose: MotionStyle = {
+        ...openingOf(order),
+        '--pose-rotate': `${rotate}deg`,
+        '--pose-x': `${x}px`,
+        '--pose-y': `${y}px`,
+    };
 
     return (
-        <motion.div
+        <div
             aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{ x, y }}
+            className="pointer-events-none absolute inset-0 [translate:calc(var(--lean-x,0)*var(--depth))_calc(var(--lean-y,0)*var(--depth))]"
+            style={depth}
         >
-            <motion.div
-                animate={
+            <div
+                className={cn(
+                    'absolute inset-0 origin-bottom overflow-clip rounded-[28px] bg-primary-100 shadow-card-pile transition-[opacity,rotate,translate] motion-reduce:transition-[opacity] desktop:rounded-2xl starting:[rotate:none] starting:[translate:none] starting:opacity-0',
                     isShown
-                        ? { ...poseBehind(sheet, isSmallScreen), opacity: 1 }
-                        : { ...FLAT, opacity: 0 }
-                }
-                className="absolute inset-0 origin-bottom overflow-clip rounded-[28px] bg-primary-100 shadow-card-pile desktop:rounded-2xl"
-                initial={{ ...FLAT, opacity: 0 }}
-                transition={openingOf(order)}
+                        ? '[rotate:var(--pose-rotate)] [translate:var(--pose-x)_var(--pose-y)]'
+                        : 'opacity-0',
+                )}
+                style={pose}
             >
                 <div
                     className={cn(
@@ -86,67 +79,79 @@ export function Sheet({
                         sheet.look,
                     )}
                 />
-            </motion.div>
-        </motion.div>
+            </div>
+        </div>
     );
 }
 
 type WordsProps = {
     readonly children: ReactNode;
-    readonly hold: MotionValue<number>;
     readonly isCurrent: boolean;
     readonly isPassed: boolean;
     readonly label: string;
 };
 
-export function Words({
-    children,
-    hold,
-    isCurrent,
-    isPassed,
-    label,
-}: WordsProps) {
-    const forward = forwardOf(useLocale());
-
+export function Words({ children, isCurrent, isPassed, label }: WordsProps) {
     return (
-        <motion.div
-            animate={{
-                opacity: isCurrent ? 1 : 0,
-                x: isCurrent
-                    ? 0
-                    : (isPassed ? WORDS_AWAY.before : WORDS_AWAY.after) *
-                      forward,
-            }}
+        <div
             aria-describedby={`${label}-text`}
             aria-labelledby={`${label}-title`}
-            className="[grid-area:1/1]"
+            className={cn(
+                'transition-[opacity,translate] [grid-area:1/1] motion-reduce:transition-[opacity]',
+                isCurrent
+                    ? 'delay-126 duration-174 ease-[cubic-bezier(0.33,1,0.68,1)]'
+                    : 'opacity-0 duration-120 ease-[ease-in-out]',
+                !isCurrent &&
+                    (isPassed
+                        ? '-translate-x-4.5 rtl:translate-x-4.5'
+                        : 'translate-x-5.5 rtl:-translate-x-5.5'),
+            )}
             data-current={isCurrent ? '' : undefined}
             inert={!isCurrent}
-            initial={false}
             role="group"
-            transition={isCurrent ? WORDS_COME : WORDS_LEAVE}
         >
-            <motion.div
-                className="flex h-full flex-col"
-                style={{ x: isCurrent ? hold : 0 }}
+            <div
+                className={cn(
+                    'flex h-full translate-x-(--card-drag) flex-col',
+                    isCurrent &&
+                        'transition-[translate] duration-250 ease-[ease-in-out] in-data-dragged:transition-none motion-reduce:transition-none',
+                )}
             >
                 {children}
-            </motion.div>
-        </motion.div>
+            </div>
+        </div>
     );
 }
 
 export function CardDrawing({ name }: { readonly name: CardName }) {
     const Drawing = DRAWINGS[name];
+    const rocking = useRef<Animation | null>(null);
+
+    const rock = ({ currentTarget, pointerType }: PointerEvent): void => {
+        if (pointerType !== 'touch' && !hasReducedMotion()) {
+            rocking.current?.cancel();
+            rocking.current = currentTarget.animate(ROCK, ROCK_MS);
+        }
+    };
+    const calmDown = ({ currentTarget }: PointerEvent): void => {
+        if (rocking.current?.playState === 'running') {
+            const { rotate } = getComputedStyle(currentTarget);
+            rocking.current.cancel();
+            rocking.current = currentTarget.animate(
+                [{ easing: ROCK_EASING, rotate }, { rotate: '0deg' }],
+                ROCK_MS,
+            );
+        }
+    };
 
     return (
-        <motion.div
+        <div
             className="h-full flex-none short:hidden [&_svg]:h-full [&_svg]:w-auto"
-            transition={ROCKING}
-            whileHover={ROCK}
+            onPointerEnter={rock}
+            onPointerLeave={calmDown}
         >
             <Drawing />
-        </motion.div>
+        </div>
     );
 }
 

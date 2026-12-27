@@ -38,7 +38,7 @@ export const dish: Translated<typeof source> = {
     photos: 'عکس‌ها',
     pickup: {
         collect: {
-            text: 'غذای شما گرم و آماده است: {place}. پارکینگ رایگان است.',
+            text: 'غذایتان در {place} گرم و آماده تحویل است. پارکینگ رایگان است.',
             title: 'غذای خود را تحویل بگیرید',
         },
         compose:
@@ -59,7 +59,7 @@ export const dish: Translated<typeof source> = {
     receipt: {
         apart: 'سفارش جداگانه',
         price: 'قیمت پک',
-        saving: 'صرفه‌جویی پک',
+        saving: 'صرفه‌جویی با خرید پک',
         title: 'جزئیات قیمت',
     },
     related: 'شاید این‌ها را هم دوست داشته باشید',

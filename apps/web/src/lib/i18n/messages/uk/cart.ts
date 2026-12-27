@@ -77,7 +77,7 @@ export const cart: Translated<typeof source> = {
         conditions: {
             first: 'На ваше перше онлайн-замовлення в Mino.',
             last: 'Лише для онлайн-замовлень із самовивозом, не поєднується з іншими промокодами.',
-            minimum: 'Для замовлень від {amount}.',
+            minimum: 'Якщо сума за товари становить щонайменше {amount}.',
             until: 'Діє до {date} включно.',
         },
         copied: 'Скопійовано',

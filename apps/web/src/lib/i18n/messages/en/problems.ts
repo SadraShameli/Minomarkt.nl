@@ -7,7 +7,7 @@ export const problems: Translated<typeof source> = {
         addressInUse:
             'This email address already belongs to another account. Your email address hasn’t changed.',
         addressInUseGoogle:
-            'There’s already an account with this email address. Sign in with a link by email, then connect Google in your details.',
+            'An account already exists for this email address. Sign in using the link in your email, then connect your Google account under My details.',
         askLater: 'Too many requests. Please try again later.',
         deadLink:
             'This link is invalid or has already been used. Request a new one.',
@@ -19,7 +19,7 @@ export const problems: Translated<typeof source> = {
         noMailToday:
             'We can’t send any more account emails today. Please try again tomorrow.',
         noMailTodayPassword:
-            'We can hardly send any account emails today. If you don’t get an email, please try again tomorrow.',
+            'We can only send a few account emails today. If you don’t receive one, please try again tomorrow.',
         noMailTodaySignIn:
             'We can’t email you a sign-in link today. Sign in with your password or with Google, or try again tomorrow.',
         otherCustomer:
@@ -33,7 +33,7 @@ export const problems: Translated<typeof source> = {
             'This email address or password isn’t right. You can also sign in with a link by email or with Google.',
         signInFailedGoogle:
             'Signing in with Google didn’t work. Try again or choose another way.',
-        staffAddress: 'Please sign in at the address for staff.',
+        staffAddress: 'Please use the staff sign-in page.',
         tooManySignIns:
             'Too many sign-in attempts. Please try again in a few minutes.',
         wrongPassword: 'This password isn’t right. Please try again.',
@@ -58,7 +58,8 @@ export const problems: Translated<typeof source> = {
             email: 'Enter a valid email address at checkout to use discount code “{code}”.',
             expired: 'Discount code “{code}” has expired.',
             maximum: 'Discount code “{code}” works for orders up to {amount}.',
-            minimum: 'Discount code “{code}” works from {amount}.',
+            minimum:
+                'Discount code “{code}” applies to orders of {amount} or more.',
             notForAll:
                 'Discount code “{code}” doesn’t work for everything in your cart.',
             notForThese:
@@ -74,7 +75,7 @@ export const problems: Translated<typeof source> = {
         couponGone: {
             gone: 'Discount code “{code}” has been taken out of your cart.',
             minimum:
-                'Discount code “{code}” works from {amount} and has been taken off your order.',
+                'We’ve removed discount code “{code}” from your order. It only applies to orders of {amount} or more.',
             otherCode:
                 'Discount code “{code}” has been taken out of your cart: discount code “{other}” can’t be combined with another code.',
             points: 'Your Mino Points discount has been removed: discount code “{code}” can’t be combined with Mino Points.',
@@ -114,7 +115,7 @@ export const problems: Translated<typeof source> = {
         stockLow: 'Only {left}× {name} left.',
         timeFull:
             'Sorry, this pickup time has just filled up. Pick another time.',
-        timeMissing: 'Pick a pickup time to finish your order.',
+        timeMissing: 'Choose a pickup time to finish your order.',
         timeOff: 'This pickup time isn’t available. Pick another time.',
         tooLong:
             'Use no more than {maximum, plural, one {{maximum} character} other {{maximum} characters}}.',
@@ -126,7 +127,7 @@ export const problems: Translated<typeof source> = {
             firstOrder:
                 'The welcome discount is only for your first online order. We’ve removed the code, so check the new total and order again.',
             minimum:
-                'Your welcome discount works from {amount}. Go over that again and it comes back by itself.',
+                'Your welcome discount applies to orders of {amount} or more. We’ll automatically reapply it when your order qualifies again.',
             removed: 'Your welcome discount has been removed.',
             standsAlone:
                 'Your welcome discount has been removed: discount code “{code}” can’t be combined with another code.',

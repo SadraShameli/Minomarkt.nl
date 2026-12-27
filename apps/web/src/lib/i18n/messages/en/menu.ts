@@ -55,7 +55,7 @@ export const menu: Translated<typeof source> = {
         toCart: 'View cart',
     },
     headings: {
-        allergen: 'Dishes with registered allergen: {name}',
+        allergen: 'Dishes listing {name} as an allergen',
         category: 'Order {name}',
         ingredient: 'Dishes with {name}',
     },

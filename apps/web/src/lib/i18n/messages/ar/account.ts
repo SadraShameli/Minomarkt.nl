@@ -44,13 +44,13 @@ export const account: Translated<typeof source> = {
     },
     allergens: {
         consent:
-            'نعم، احفظوا مسببات الحساسية الخاصة بي. هذه بيانات صحية، ولا نستخدمها إلا لتنبيهك عند الأطباق والطلبات.',
+            'نعم، احفظوا قائمة مسببات الحساسية التي أتجنبها. هذه بيانات صحية نستخدمها فقط لتنبيهك إذا احتوى طبق أو طلب على أحدها.',
         consentMissing:
             'وافق أولًا، وإلا فلا يمكننا حفظ مسببات الحساسية الخاصة بك.',
         kept: 'ستبقى مسببات الحساسية محفوظة.',
         no: 'لا، احذفوها',
         question:
-            'سبق أن حفظت أنك تريد تجنب: {names}. ننبهك عند الأطباق التي تحتوي عليها. هذه بيانات صحية، ولذلك نطلب موافقتك. يمكنك سحبها في أي وقت من تفضيلاتك.',
+            'سبق أن حدّدت ما تريد تجنّبه: {names}. ننبهك إذا احتوى طبق على أيّ منها. هذه بيانات صحية، لذا نطلب موافقتك. يمكنك سحبها في أي وقت من تفضيلاتك.',
         questionTitle: 'هل يمكننا حفظ مسببات الحساسية لديك؟',
         removed: 'تم حذف مسببات الحساسية، ولن ننبهك بعد الآن.',
         save: 'حفظ مسببات الحساسية',
@@ -67,13 +67,13 @@ export const account: Translated<typeof source> = {
         found: 'وجدنا طلبات سابقة ببريدك الإلكتروني لم تُربط بحسابك بعد.',
         linkSent: 'ستصلك خلال دقيقة رسالة فيها رابط. اضغط عليه للمتابعة.',
         morePending:
-            '{count, plural, zero {ستُضاف بعد الاستلام أيضًا {count} نقطة Mino.} one {ستُضاف بعد الاستلام أيضًا نقطة Mino واحدة.} two {ستُضاف بعد الاستلام أيضًا نقطتان Mino.} few {ستُضاف بعد الاستلام أيضًا {count} نقاط Mino.} many {ستُضاف بعد الاستلام أيضًا {count} نقطة Mino.} other {ستُضاف بعد الاستلام أيضًا {count} نقطة Mino.}}',
+            '{count, plural, zero {ستُضاف بعد الاستلام أيضًا {count} نقطة Mino.} one {ستُضاف بعد الاستلام أيضًا نقطة Mino واحدة.} two {ستُضاف بعد الاستلام أيضًا نقطتا Mino.} few {ستُضاف بعد الاستلام أيضًا {count} نقاط Mino.} many {ستُضاف بعد الاستلام أيضًا {count} نقطة Mino.} other {ستُضاف بعد الاستلام أيضًا {count} نقطة Mino.}}',
         notConfirmed: 'أكّد بريدك الإلكتروني لإضافة طلباتك السابقة.',
         nothingLeft: 'طلباتك السابقة موجودة في حسابك بالفعل.',
         pending:
-            '{count, plural, zero {ستُضاف بعد الاستلام {count} نقطة Mino.} one {ستُضاف بعد الاستلام نقطة Mino واحدة.} two {ستُضاف بعد الاستلام نقطتان Mino.} few {ستُضاف بعد الاستلام {count} نقاط Mino.} many {ستُضاف بعد الاستلام {count} نقطة Mino.} other {ستُضاف بعد الاستلام {count} نقطة Mino.}}',
+            '{count, plural, zero {ستُضاف بعد الاستلام {count} نقطة Mino.} one {ستُضاف بعد الاستلام نقطة Mino واحدة.} two {ستُضاف بعد الاستلام نقطتا Mino.} few {ستُضاف بعد الاستلام {count} نقاط Mino.} many {ستُضاف بعد الاستلام {count} نقطة Mino.} other {ستُضاف بعد الاستلام {count} نقطة Mino.}}',
         received:
-            '{count, plural, zero {حصلت على {count} نقطة Mino.} one {حصلت على نقطة Mino واحدة.} two {حصلت على نقطتين Mino.} few {حصلت على {count} نقاط Mino.} many {حصلت على {count} نقطة Mino.} other {حصلت على {count} نقطة Mino.}}',
+            '{count, plural, zero {حصلت على {count} نقطة Mino.} one {حصلت على نقطة Mino واحدة.} two {حصلت على نقطتي Mino.} few {حصلت على {count} نقاط Mino.} many {حصلت على {count} نقطة Mino.} other {حصلت على {count} نقطة Mino.}}',
         sendLink: 'إرسال الرابط',
     },
     details: {
@@ -133,9 +133,9 @@ export const account: Translated<typeof source> = {
             saved: 'المفضلة',
         },
         order: 'اطلب الطعام',
-        otherFilter: 'اختر تصفية أخرى.',
+        otherFilter: 'اختر فلترًا آخر.',
         otherWord: 'جرّب كلمة أخرى.',
-        otherWordOrFilter: 'جرّب كلمة أخرى أو امسح التصفية.',
+        otherWordOrFilter: 'جرّب كلمة أخرى أو امسح الفلاتر.',
         retry: 'حاول مرة أخرى',
         signOut: 'تسجيل الخروج',
         tabs: {
@@ -210,10 +210,10 @@ export const account: Translated<typeof source> = {
         tiles: {
             addresses: 'المحفوظة: {count}',
             details: 'الاسم والبريد وكلمة المرور',
-            points: '{count, plural, zero {{count} نقطة Mino} one {{count} نقطة Mino} two {{count} نقطة Mino} few {{count} نقاط Mino} many {{count} نقطة Mino} other {{count} نقطة Mino}}',
+            points: '{count, plural, zero {{count} نقطة Mino} one {نقطة Mino واحدة} two {نقطتا Mino} few {{count} نقاط Mino} many {{count} نقطة Mino} other {{count} نقطة Mino}}',
             pointsToGo:
-                '{count, plural, zero {بقيت {count} نقطة لخصم {reward}} one {بقيت نقطة واحدة لخصم {reward}} two {بقيت نقطتان لخصم {reward}} few {بقيت {count} نقاط لخصم {reward}} many {بقيت {count} نقطة لخصم {reward}} other {بقيت {count} نقطة لخصم {reward}}}',
-            pointsWorth: 'رصيد بقيمة {worth}',
+                '{count, plural, zero {بقيت {count} نقطة لخصم ⁦{reward}⁩} one {بقيت نقطة واحدة لخصم ⁦{reward}⁩} two {بقيت نقطتان لخصم ⁦{reward}⁩} few {بقيت {count} نقاط لخصم ⁦{reward}⁩} many {بقيت {count} نقطة لخصم ⁦{reward}⁩} other {بقيت {count} نقطة لخصم ⁦{reward}⁩}}',
+            pointsWorth: 'رصيد بقيمة ⁦{worth}⁩',
             preferences: 'الحساسية وموعد الاستلام',
             saved: '{count, plural, zero {لا أطباق محفوظة} one {طبق واحد محفوظ} two {طبقان محفوظان} few {{count} أطباق محفوظة} many {{count} طبقًا محفوظًا} other {{count} طبق محفوظ}}',
         },
@@ -235,9 +235,9 @@ export const account: Translated<typeof source> = {
     points: {
         count: '{count, plural, zero {لا عمليات} one {عملية واحدة} two {عمليتان} few {{count} عمليات} many {{count} عملية} other {{count} عملية}}',
         earning:
-            'تجمع {rate} {count, plural, zero {نقطة} one {نقطة} two {نقطة} few {نقاط} many {نقطة} other {نقطة}} مقابل كل {euro}.',
+            'تجمع {count, plural, zero {{rate} نقطة} one {نقطة واحدة} two {نقطتين} few {{rate} نقاط} many {{rate} نقطة} other {{rate} نقطة}} مقابل كل ⁦{euro}⁩.',
         enough: 'لديك نقاط كافية للخصم. استبدلها عند إتمام الطلب.',
-        enoughFor: 'يمكنك الآن الحصول على خصم {discount} عند إتمام الطلب.',
+        enoughFor: 'يمكنك الآن الحصول على خصم ⁦{discount}⁩ عند إتمام الطلب.',
         expiresNext:
             '{count, plural, zero {تنتهي صلاحية {count} نقطة في {date}.} one {تنتهي صلاحية نقطة واحدة في {date}.} two {تنتهي صلاحية نقطتين في {date}.} few {تنتهي صلاحية {count} نقاط في {date}.} many {تنتهي صلاحية {count} نقطة في {date}.} other {تنتهي صلاحية {count} نقطة في {date}.}}',
         expiry: {
@@ -268,26 +268,26 @@ export const account: Translated<typeof source> = {
         off: 'جمع نقاط Mino متوقف حاليًا.',
         pages: 'صفحات سجل النقاط',
         progress: 'تقدمك نحو خصم نقاط Mino',
-        progressValue: '{balance} من {target} نقطة',
+        progressValue: 'النقاط: {balance} من {target}',
         reversedWithOrder:
-            'إذا أُلغي طلب أو أُعيد مبلغه، نتراجع عن نقاطه أيضًا.',
+            'إذا أُلغي طلب أو رددنا مبلغه، نلغي أيضًا النقاط التي كسبتها منه.',
         steps: {
             collect: {
                 text: 'تُضاف نقاطك بعد الاستلام.',
                 title: 'استلم طلبك',
             },
             earn: {
-                deposit: 'لا يُحتسب مبلغ التأمين.',
+                deposit: 'لا يُحتسب تأمين العبوات.',
                 title: 'اجمع النقاط مع كل طلب',
             },
             redeem: {
                 minimum:
                     '{count, plural, zero {تحصل على خصم ابتداءً من {count} نقطة.} one {تحصل على خصم ابتداءً من نقطة واحدة.} two {تحصل على خصم ابتداءً من نقطتين.} few {تحصل على خصم ابتداءً من {count} نقاط.} many {تحصل على خصم ابتداءً من {count} نقطة.} other {تحصل على خصم ابتداءً من {count} نقطة.}}',
                 minimumReward:
-                    '{count, plural, zero {تحصل على خصم {reward} ابتداءً من {count} نقطة.} one {تحصل على خصم {reward} ابتداءً من نقطة واحدة.} two {تحصل على خصم {reward} ابتداءً من نقطتين.} few {تحصل على خصم {reward} ابتداءً من {count} نقاط.} many {تحصل على خصم {reward} ابتداءً من {count} نقطة.} other {تحصل على خصم {reward} ابتداءً من {count} نقطة.}}',
+                    '{count, plural, zero {تحصل على خصم ⁦{reward}⁩ ابتداءً من {count} نقطة.} one {تحصل على خصم ⁦{reward}⁩ ابتداءً من نقطة واحدة.} two {تحصل على خصم ⁦{reward}⁩ ابتداءً من نقطتين.} few {تحصل على خصم ⁦{reward}⁩ ابتداءً من {count} نقاط.} many {تحصل على خصم ⁦{reward}⁩ ابتداءً من {count} نقطة.} other {تحصل على خصم ⁦{reward}⁩ ابتداءً من {count} نقطة.}}',
                 text: 'تستبدلها عند إتمام الطلب.',
                 title: 'استبدل نقاطك',
-                worth: 'قيمة كل نقطة {worth}.',
+                worth: 'قيمة كل نقطة ⁦{worth}⁩.',
             },
         },
         table: {
@@ -301,16 +301,16 @@ export const account: Translated<typeof source> = {
         },
         toGo: '{count, plural, zero {بقيت {count} نقطة لتحصل على خصم.} one {بقيت نقطة واحدة لتحصل على خصم.} two {بقيت نقطتان لتحصل على خصم.} few {بقيت {count} نقاط لتحصل على خصم.} many {بقيت {count} نقطة لتحصل على خصم.} other {بقيت {count} نقطة لتحصل على خصم.}}',
         toGoReward:
-            '{count, plural, zero {بقيت {count} نقطة لتحصل على خصم {reward}.} one {بقيت نقطة واحدة لتحصل على خصم {reward}.} two {بقيت نقطتان لتحصل على خصم {reward}.} few {بقيت {count} نقاط لتحصل على خصم {reward}.} many {بقيت {count} نقطة لتحصل على خصم {reward}.} other {بقيت {count} نقطة لتحصل على خصم {reward}.}}',
+            '{count, plural, zero {بقيت {count} نقطة لتحصل على خصم ⁦{reward}⁩.} one {بقيت نقطة واحدة لتحصل على خصم ⁦{reward}⁩.} two {بقيت نقطتان لتحصل على خصم ⁦{reward}⁩.} few {بقيت {count} نقاط لتحصل على خصم ⁦{reward}⁩.} many {بقيت {count} نقطة لتحصل على خصم ⁦{reward}⁩.} other {بقيت {count} نقطة لتحصل على خصم ⁦{reward}⁩.}}',
         toGoWaiting:
-            'بقي <points></points> نقطة لتحصل على خصم <reward></reward>.',
-        unit: '{count, plural, zero {نقطة} one {نقطة} two {نقطة} few {نقاط} many {نقطة} other {نقطة}}',
-        worth: 'القيمة {worth}',
+            'للحصول على خصم ⁦<reward></reward>⁩، تبقّى لك من النقاط: <points></points>.',
+        unit: '{count, plural, zero {نقطة} one {نقطة} two {نقطتان} few {نقاط} many {نقطة} other {نقطة}}',
+        worth: 'القيمة ⁦{worth}⁩',
     },
     preferences: {
         messages: {
             newsletter: {
-                text: 'عروض وأطباق جديدة ومذاقات الموسم.',
+                text: 'عروض ترويجية وأطباق جديدة وعروض موسمية.',
                 title: 'النشرة البريدية',
             },
             reminder: {

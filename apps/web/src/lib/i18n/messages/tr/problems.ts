@@ -7,7 +7,7 @@ export const problems: Translated<typeof source> = {
         addressInUse:
             'Bu e-posta adresi başka bir hesaba ait. E-posta adresin değişmedi.',
         addressInUseGoogle:
-            'Bu e-posta adresiyle zaten bir hesap var. E-postayla gelen bağlantıyla giriş yap, sonra bilgilerinden Google’ı bağla.',
+            'Bu e-posta adresiyle zaten bir hesap var. E-postayla gelen bağlantıyla giriş yap, ardından Bilgilerim bölümünden Google hesabını bağla.',
         askLater: 'Çok fazla istek geldi. Daha sonra tekrar dene.',
         deadLink: 'Bu bağlantı geçersiz ya da zaten kullanıldı. Yenisini iste.',
         googleInUse: 'Bu Google hesabı başka bir hesaba ait.',
@@ -31,7 +31,7 @@ export const problems: Translated<typeof source> = {
         signInFailed:
             'E-posta adresi ya da şifre yanlış. E-postayla gelen bir bağlantıyla ya da Google ile de giriş yapabilirsin.',
         signInFailedGoogle:
-            'Google ile giriş olmadı. Tekrar dene ya da başka bir yol seç.',
+            'Google ile giriş yapılamadı. Tekrar dene ya da başka bir yol seç.',
         staffAddress: 'Çalışanlar için olan adresten giriş yap.',
         tooManySignIns:
             'Çok fazla giriş denemesi oldu. Birkaç dakika sonra tekrar dene.',
@@ -44,7 +44,7 @@ export const problems: Translated<typeof source> = {
         cartEmpty: 'Sepetin boş',
         checkDetails: 'Bilgilerini kontrol et ve tekrar dene.',
         choiceOff: '{group} için seçtiğin artık yok. Başka bir şey seç.',
-        choiceRequired: '{group} için bir seçim yap.',
+        choiceRequired: '{group} için bir seçim daha yap.',
         choiceTooFew:
             '{group} için en az {minimum, plural, one {{minimum} seçim} other {{minimum} seçim}} yap.',
         choiceTooMany:
@@ -55,7 +55,7 @@ export const problems: Translated<typeof source> = {
             email: '“{code}” indirim kodunu kullanmak için ödeme sırasında geçerli bir e-posta adresi gir.',
             expired: '“{code}” indirim kodu artık geçerli değil.',
             maximum:
-                '“{code}” indirim kodu en fazla {amount} tutarında geçerli.',
+                '“{code}” indirim kodu {amount} ve altındaki tutarlar için geçerli.',
             minimum: '“{code}” indirim kodu {amount} ve üzeri için geçerli.',
             notForAll:
                 '“{code}” indirim kodu sepetindeki tüm ürünler için geçerli değil.',
@@ -96,10 +96,10 @@ export const problems: Translated<typeof source> = {
         paymentWaits: 'Ödemeni hazırlıyoruz. Birkaç saniye sürer.',
         points: 'Mino Puanların şu an kullanılamıyor.',
         pointsGone:
-            'Mino Puan bakiyen az önce değişti ve bu indirim için yetmiyor. İndirimi kaldırdık; toplamı kontrol et ve siparişini tekrar ver.',
+            'Mino Puan bakiyen az önce değişti ve bu indirim için yetmiyor. İndirimi kaldırdık; toplamı kontrol et ve siparişini yeniden tamamla.',
         preorderClosed: '{name} için ön sipariş kapandı.',
         preorderDays:
-            'Sepetinde farklı günler için ön siparişler var. Her gün için ayrı sipariş ver.',
+            'Sepetinde farklı günlerde teslim alınacak ön siparişler var. Her teslim alma günü için ayrı sipariş ver.',
         required: {
             email: 'E-posta adresini gir.',
             firstName: 'Adını gir.',

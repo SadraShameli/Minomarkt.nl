@@ -44,18 +44,18 @@ export const account: Translated<typeof source> = {
     },
     allergens: {
         consent:
-            'Evet, alerjenlerimi kaydedin. Bunlar sağlık bilgileridir. Bunları yalnızca seni yemeklerde ve siparişlerde uyarmak için kullanırız.',
+            'Evet, alerjenlerimin kaydedilmesini kabul ediyorum. Bunlar sağlık verileridir. Bu bilgileri yalnızca yemeklerde ve siparişlerinde bu alerjenler varsa seni uyarmak için kullanırız.',
         consentMissing: 'Önce onay ver, yoksa alerjenlerini kaydedemeyiz.',
         kept: 'Alerjenlerin kayıtlı kalacak.',
         no: 'Hayır, silin',
         question:
-            'Daha önce şunlardan kaçınmak istediğini kaydettin: {names}. İçinde bunlar olan yemeklerde seni uyarıyoruz. Bunlar sağlık bilgileri olduğu için onayını istiyoruz. Onayını istediğin zaman tercihlerinden geri çekebilirsin.',
+            'Daha önce şu alerjenlerden kaçınmak istediğini kaydettin: {names}. Bu alerjenleri içeren yemeklerde seni uyarıyoruz. Bunlar sağlık verileri olduğu için onayını istiyoruz. Onayını istediğin zaman tercihlerinden geri çekebilirsin.',
         questionTitle: 'Alerjenlerini kaydedebilir miyiz?',
         removed: 'Alerjenlerin silindi. Artık seni uyarmayacağız.',
         save: 'Alerjenleri kaydet',
         saved: 'Alerjenlerin kaydedildi.',
         signedOut: 'Oturumun kapanmış. Yeniden giriş yapıp bir daha dene.',
-        text: 'Önerilerde ve siparişlerde senin için hangi alerjenlerden kaçınalım, seç.',
+        text: 'Önerilerde ve siparişlerde senin için kaçınmamızı istediğin alerjenleri seç.',
         title: 'Alerjiler',
         withdraw: 'Onayı geri çek',
         yes: 'Evet, kalsın',
@@ -106,7 +106,7 @@ export const account: Translated<typeof source> = {
             change: 'Şifreyi değiştir',
             first: 'Şifre belirle',
             firstText:
-                'Henüz kendi şifren yok. Şifre seçmen için sana bir bağlantı göndeririz.',
+                'Henüz kendi şifren yok. Şifreni belirlemen için sana e-postayla bir bağlantı göndereceğiz.',
             forgotten: 'Şifreni mi unuttun? E-postayla bağlantı gönder',
             linkSent:
                 'Şifreni seçmen için sana bağlantı içeren bir e-posta gönderdik.',
@@ -143,7 +143,7 @@ export const account: Translated<typeof source> = {
         signOut: 'Çıkış yap',
         tabs: {
             addresses: 'Adresler',
-            details: 'Hesap',
+            details: 'Hesap bilgileri',
             label: 'Bilgilerim',
             preferences: 'Tercihler',
         },
@@ -231,7 +231,7 @@ export const account: Translated<typeof source> = {
             'Bağlantı içeren bir e-posta alacaksın. Hesabını ancak o bağlantıya tıklarsan sileriz.',
         erased: 'Adreslerin, favorilerin, alerjenlerin ve Mino Puanların silinir. Bu geri alınamaz.',
         eraseQuestion: 'Hesap silinsin mi?',
-        kept: 'Siparişlerinin tutarlarını ve yemeklerini vergi için 7 yıl saklarız; adın ve iletişim bilgilerin olmadan.',
+        kept: 'Vergi mevzuatı gereği sipariş tutarlarını ve sipariş ettiğin yemeklerin listesini adın ve iletişim bilgilerin olmadan 7 yıl saklarız.',
         text: 'Verilerinin bir kopyasını alabilir ya da hesabını sildirebilirsin. Bunu e-postana gelen bağlantıyla onaylarsın.',
         title: 'Verilerin',
         waitsForOrder:
@@ -247,10 +247,10 @@ export const account: Translated<typeof source> = {
             '{count, plural, one {{count} puanın süresi {date} tarihinde doluyor.} other {{count} puanın süresi {date} tarihinde doluyor.}}',
         expiry: {
             inactivity:
-                '{count, plural, one {{count} gün boyunca yeni puan ya da indirim olmazsa puanların silinir.} other {{count} gün boyunca yeni puan ya da indirim olmazsa puanların silinir.}}',
+                '{count, plural, one {{count} gün boyunca puan kazanmaz ya da puanlarını indirim için kullanmazsan puanların silinir.} other {{count} gün boyunca puan kazanmaz ya da puanlarını indirim için kullanmazsan puanların silinir.}}',
             never: 'Puanlarının süresi dolmaz.',
             rolling:
-                '{count, plural, one {Puanlar, kazandıktan {count} gün sonra silinir.} other {Puanlar, kazandıktan {count} gün sonra silinir.}}',
+                '{count, plural, one {Puanların, onları kazandıktan {count} gün sonra silinir.} other {Puanların, onları kazandıktan {count} gün sonra silinir.}}',
         },
         filters: {
             earned: 'Kazanılan',
@@ -262,7 +262,7 @@ export const account: Translated<typeof source> = {
             earned: 'Kazanıldı',
             expired: 'Süresi doldu',
             manual: 'Düzeltme',
-            pending: 'Yolda',
+            pending: 'Beklemede',
             redeemed: 'Kullanıldı',
             restored: 'İade edildi',
             reversed: 'Geri alındı',
@@ -314,7 +314,7 @@ export const account: Translated<typeof source> = {
     preferences: {
         messages: {
             newsletter: {
-                text: 'Fırsatlar, yeni yemekler ve sezon lezzetleri.',
+                text: 'Fırsatlar, yeni yemekler ve mevsime özel kampanyalar.',
                 title: 'Bülten',
             },
             reminder: {
@@ -330,14 +330,14 @@ export const account: Translated<typeof source> = {
         pickupTime: {
             none: 'Tercih yok',
             text: 'Uygunsa ödeme sırasında bu saati senin için seçeriz.',
-            title: 'Tercih ettiğin saat',
+            title: 'Tercih edilen teslim alma saati',
         },
         save: 'Tercihleri kaydet',
         saved: 'Tercihler kaydedildi.',
         savedNewsletterBusy:
             'Bülten dışında tercihlerin kaydedildi. Bugün artık onay e-postası gönderemiyoruz. Bülteni yarın tekrar aç.',
         savedNewsletterFailed:
-            'Tercihlerin kaydedildi ama bülten kaydı olmadı. Daha sonra tekrar dene.',
+            'Tercihlerin kaydedildi ama bültene kaydını tamamlayamadık. Daha sonra tekrar dene.',
         savedNewsletterInvited:
             'Tercihler kaydedildi. Bültene kaydolmak için sana gönderdiğimiz e-postadaki bağlantıya tıkla.',
     },

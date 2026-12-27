@@ -55,7 +55,7 @@ export const common: Translated<typeof source> = {
         email: 'Ел. пошта',
         phone: 'Телефон',
         registration: 'Реєстр. № (KvK)',
-        vat: 'Податковий №',
+        vat: '№ платника ПДВ',
     },
     count: {
         dishes: '{count, plural, one {{count} страва} few {{count} страви} many {{count} страв} other {{count} страви}}',
@@ -92,7 +92,7 @@ export const common: Translated<typeof source> = {
         closed: 'Зачинено',
         day: 'День',
         range: '{first} – {last}',
-        shop: 'Магазин і пункт посилок',
+        shop: 'Магазин і пункт видачі посилок',
     },
     invalidEmail: 'Введіть правильну електронну адресу.',
     list: {
@@ -143,7 +143,7 @@ export const common: Translated<typeof source> = {
     pickupWindow:
         'Під час оформлення ви обираєте час самовивозу: через кожні {slot, plural, one {{slot} хвилину} few {{slot} хвилини} many {{slot} хвилин} other {{slot} хвилини}}, щонайменше через {lead, plural, one {{lead} хвилину} few {{lead} хвилини} many {{lead} хвилин} other {{lead} хвилини}} після замовлення й не більше ніж за {days, plural, one {{days} день} few {{days} дні} many {{days} днів} other {{days} дня}} наперед.',
     preorder: {
-        closed: 'Попереднє замовлення завершено',
+        closed: 'Попередні замовлення більше не приймаємо',
         full: 'Місць немає: {day}',
         open: 'Попереднє замовлення: {day}',
         until: 'Замовте до: {day}, {time}',

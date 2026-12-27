@@ -18,7 +18,7 @@ export const stock: Translated<typeof source> = {
     },
     confirmed: {
         subject: 'Stok bildirimin açık: {dish}',
-        text: 'Bu yemek yeniden sipariş edilebilir olunca sana haber vereceğiz.',
+        text: 'Bu yemeği yeniden sipariş edebileceğin zaman sana haber vereceğiz.',
         title: 'Stok bildirimin açık',
     },
     stop: 'Bu e-postayı alıyorsun çünkü bu adresle stok bildirimi istedin. Artık istemiyor musun? <link>Bildirimi kapat</link>',

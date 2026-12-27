@@ -15,9 +15,9 @@ export const dish: Translated<typeof source> = {
         cola: '{count, plural, one {{count} Cola} other {{count} Cola}}',
         dish: '{count, plural, one {{count} Gericht} other {{count} Gerichte}}',
         drink: '{count, plural, one {{count} Getränk} other {{count} Getränke}}',
-        fries: '{count, plural, one {{count} Pommes} other {{count} Pommes}}',
+        fries: '{count, plural, one {{count} Portion Pommes} other {{count} Portionen Pommes}}',
         friesOorlog:
-            '{count, plural, one {{count} Patat Oorlog} other {{count} Patat Oorlog}}',
+            '{count, plural, one {{count} Portion Patat Oorlog} other {{count} Portionen Patat Oorlog}}',
         kapsalon:
             '{count, plural, one {{count} Kapsalon} other {{count} Kapsalons}}',
         nuggets:
@@ -38,7 +38,7 @@ export const dish: Translated<typeof source> = {
     photos: 'Fotos',
     pickup: {
         collect: {
-            text: 'Dein Essen steht warm für dich bereit: {place}. Parken ist kostenlos.',
+            text: 'Dein Essen steht in {place} warm für dich bereit. Parken ist kostenlos.',
             title: 'Hol dein Essen ab',
         },
         compose:
@@ -64,7 +64,7 @@ export const dish: Translated<typeof source> = {
     },
     related: 'Das passt dazu',
     reviews: {
-        about: 'Jeder kann eine Bewertung schreiben. Wir lesen jede Bewertung, bevor sie online geht. Steht „Verifizierter Kauf“ dabei, haben wir an der Bestellung gesehen, dass dieses Gericht wirklich gekauft wurde. Bei anderen Bewertungen haben wir das nicht geprüft. Die Note ist der Durchschnitt aller freigegebenen Bewertungen mit Sternen.',
+        about: 'Jeder kann eine Bewertung schreiben. Wir lesen jede Bewertung, bevor sie online geht. Steht „Verifizierter Kauf“ dabei, haben wir anhand der Bestellung geprüft, dass die Person, die die Bewertung geschrieben hat, dieses Gericht auch gekauft hat. Bei anderen Bewertungen haben wir das nicht geprüft. Die Note ist der Durchschnitt aller freigegebenen Bewertungen mit Sternen.',
         account: 'Deine Bewertung erscheint mit dem Namen aus deinem Konto.',
         agree: 'Mit deiner Bewertung stimmst du unserer <link>Datenschutzerklärung</link> zu.',
         answer: 'Unsere Antwort',

@@ -31,11 +31,11 @@ export const search: Translated<typeof source> = {
         title: 'Search isn’t working right now',
     },
     onSite: 'Search the site',
-    otherWord: 'Try another search word',
+    otherWord: 'Try another search term',
     pager: 'Pages of {title}',
     start: 'What are you looking for?',
     suggestions: 'Search suggestions',
-    tryWord: 'Try a search word',
+    tryWord: 'Try a search term',
     words: {
         baklava: 'baklava',
         burger: 'burger',

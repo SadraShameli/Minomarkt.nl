@@ -15,9 +15,9 @@ export const dish: Translated<typeof source> = {
         cola: '{count, plural, one {{count} cola} other {{count} colas}}',
         dish: '{count, plural, one {{count} dish} other {{count} dishes}}',
         drink: '{count, plural, one {{count} drink} other {{count} drinks}}',
-        fries: '{count, plural, one {{count} fries} other {{count} fries}}',
+        fries: '{count, plural, one {{count} portion of fries} other {{count} portions of fries}}',
         friesOorlog:
-            '{count, plural, one {{count} patat oorlog} other {{count} patat oorlog}}',
+            '{count, plural, one {{count} portion of patat oorlog} other {{count} portions of patat oorlog}}',
         kapsalon:
             '{count, plural, one {{count} kapsalon} other {{count} kapsalons}}',
         nuggets:
@@ -59,7 +59,7 @@ export const dish: Translated<typeof source> = {
     receipt: {
         apart: 'Ordered separately',
         price: 'Deal price',
-        saving: 'Deal saving',
+        saving: 'You save',
         title: 'Price overview',
     },
     related: 'You might also like',

@@ -5,7 +5,7 @@ import type { cart as source } from '~/lib/i18n/messages/nl/cart';
 export const cart: Translated<typeof source> = {
     again: {
         added: '{count, plural, one {{count} item} other {{count} items}} added again.',
-        apart: 'The items from {name} are in your cart one by one, without the deal discount.',
+        apart: 'We’ve added the items from {name} to your cart separately, without the meal deal discount.',
         notAdded: '{name} wasn’t added.',
         notAsPackage: '{name} can’t be added as a deal.',
         nothing: 'None of the items from this order could be added again.',
@@ -77,8 +77,8 @@ export const cart: Translated<typeof source> = {
         conditions: {
             first: 'For your first online order at Mino.',
             last: 'Only for online orders with pickup, not together with other discount codes.',
-            minimum: 'When you order for {amount} or more.',
-            until: 'Valid until {date}.',
+            minimum: 'When you spend {amount} or more on items.',
+            until: 'Valid up to and including {date}.',
         },
         copied: 'Copied',
         copy: 'Copy',

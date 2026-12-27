@@ -52,7 +52,7 @@ export const dish: Translated<typeof source> = {
             text: 'Menünün tamamını tek seferde sepetine eklersin.',
             title: 'Bu menüyü sipariş et',
         },
-        title: 'Gel al nasıl işler',
+        title: 'Gel al nasıl işliyor?',
     },
     productNumber: 'Ürün numarası: {number}',
     receipt: {
@@ -91,5 +91,5 @@ export const dish: Translated<typeof source> = {
         write: 'Değerlendirme yaz',
         yours: 'Puanın',
     },
-    usage: 'Hazırlama önerisi',
+    usage: 'Kullanım talimatı',
 };

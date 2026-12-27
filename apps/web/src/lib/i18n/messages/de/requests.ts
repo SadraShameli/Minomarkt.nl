@@ -51,6 +51,6 @@ export const requests: Translated<typeof source> = {
             'Fast geschafft! Klick auf den Link in der E-Mail, die wir dir schicken. Stehst du schon auf der Liste? Dann bekommst du keine E-Mail und musst nichts tun.',
         title: 'Danke!',
         waiting:
-            'Deine Anmeldung ist da. Die E-Mail mit dem Bestätigungslink kommt später. An einem vollen Tag ist das morgen.',
+            'Deine Anmeldung ist da. Die E-Mail mit dem Bestätigungslink kommt später. Wenn viel los ist, kommt sie erst morgen.',
     },
 };

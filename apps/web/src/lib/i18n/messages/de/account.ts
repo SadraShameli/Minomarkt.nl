@@ -50,7 +50,7 @@ export const account: Translated<typeof source> = {
         kept: 'Deine Allergene bleiben gespeichert.',
         no: 'Nein, löschen',
         question:
-            'Du hast früher gespeichert, dass du das vermeiden möchtest: {names}. Wir warnen dich bei Gerichten, die das enthalten. Das sind Gesundheitsdaten, deshalb bitten wir dich um deine Zustimmung. Du kannst sie jederzeit bei deinen Vorlieben widerrufen.',
+            'Du hast angegeben, dass du folgende Allergene meiden möchtest: {names}. Wir warnen dich bei Gerichten, die sie enthalten. Das sind Gesundheitsdaten, deshalb bitten wir dich um deine Zustimmung. Du kannst sie jederzeit in deinen Einstellungen widerrufen.',
         questionTitle: 'Dürfen wir deine Allergene speichern?',
         removed: 'Deine Allergene sind gelöscht. Wir warnen dich nicht mehr.',
         save: 'Allergene speichern',
@@ -146,9 +146,9 @@ export const account: Translated<typeof source> = {
         signOut: 'Abmelden',
         tabs: {
             addresses: 'Adressen',
-            details: 'Konto',
+            details: 'Kontodetails',
             label: 'Meine Daten',
-            preferences: 'Vorlieben',
+            preferences: 'Einstellungen',
         },
         titles: {
             account: 'Mein Konto',
@@ -279,7 +279,7 @@ export const account: Translated<typeof source> = {
         progress: 'Fortschritt bis zu deinem Mino-Punkte-Rabatt',
         progressValue: '{balance} von {target} Punkten',
         reversedWithOrder:
-            'Wird eine Bestellung storniert oder erstattet, machen wir die Punkte rückgängig.',
+            'Wird eine Bestellung storniert oder erstattet, buchen wir die dafür gesammelten Punkte zurück.',
         steps: {
             collect: {
                 text: 'Deine Punkte werden nach der Abholung gutgeschrieben.',
@@ -333,18 +333,18 @@ export const account: Translated<typeof source> = {
             title: 'Nachrichten',
         },
         pickupTime: {
-            none: 'Keine Vorliebe',
+            none: 'Keine Präferenz',
             text: 'Beim Bestellen wählen wir diese Abholzeit aus, wenn sie frei ist.',
-            title: 'Liebste Abholzeit',
+            title: 'Gewünschte Abholzeit',
         },
-        save: 'Vorlieben speichern',
-        saved: 'Vorlieben gespeichert.',
+        save: 'Einstellungen speichern',
+        saved: 'Einstellungen gespeichert.',
         savedNewsletterBusy:
-            'Deine Vorlieben sind gespeichert, nur der Newsletter nicht. Wir können heute keine Bestätigungsmails mehr senden. Schalte den Newsletter morgen noch einmal ein.',
+            'Deine Einstellungen sind gespeichert, nur der Newsletter nicht. Wir können heute keine Bestätigungsmails mehr senden. Schalte den Newsletter morgen noch einmal ein.',
         savedNewsletterFailed:
-            'Deine Vorlieben sind gespeichert, aber die Anmeldung zum Newsletter hat nicht geklappt. Versuch es später noch einmal.',
+            'Deine Einstellungen sind gespeichert, aber die Anmeldung zum Newsletter hat nicht geklappt. Versuch es später noch einmal.',
         savedNewsletterInvited:
-            'Vorlieben gespeichert. Klick auf den Link in der E-Mail, die wir dir schicken, um dich zum Newsletter anzumelden.',
+            'Einstellungen gespeichert. Klick auf den Link in der E-Mail, die wir dir schicken, um dich zum Newsletter anzumelden.',
     },
     saved: {
         empty: 'Deine Merkliste ist noch leer.',

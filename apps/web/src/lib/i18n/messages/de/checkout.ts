@@ -11,7 +11,7 @@ export const checkout: Translated<typeof source> = {
         was: 'Vorher:',
     },
     collect:
-        'Mir ist klar, dass ich meine Bestellung selbst abhole. Wir liefern nicht. Mit deiner Bestellung stimmst du unserer <link>Datenschutzerklärung</link> zu.',
+        'Mir ist klar, dass ich meine Bestellung selbst abholen muss. Wir liefern nicht. Mit deiner Bestellung stimmst du unserer <link>Datenschutzerklärung</link> zu.',
     details: {
         addresses: 'Wähl eine gespeicherte Adresse',
         confirmation: 'Deine Bestätigung geht an <strong>{email}</strong>.',
@@ -23,7 +23,7 @@ export const checkout: Translated<typeof source> = {
     },
     empty: 'Leg zuerst etwas in den Warenkorb, dann kannst du bestellen.',
     noAnswer: {
-        cash: 'Etwas ist schiefgelaufen. Versuch es noch einmal. Unsicher, ob deine Bestellung da ist? Ruf uns kurz an.',
+        cash: 'Etwas ist schiefgelaufen. Versuch es noch einmal. Bist du unsicher, ob deine Bestellung bei uns eingegangen ist? Ruf uns kurz an.',
         online: 'Etwas ist schiefgelaufen. Schau erst nach, ob schon Geld abgebucht wurde, bevor du noch einmal bestellst.',
     },
     orders: 'Zu deinen Bestellungen',
@@ -33,7 +33,7 @@ export const checkout: Translated<typeof source> = {
         full: '{time} (voll)',
         gone: 'Deine Abholzeit {time} ist nicht mehr frei. Wähl eine andere.',
         note: 'Anmerkungen',
-        noteExample: 'Z. B. Fett weg, grob gehackt usw.',
+        noteExample: 'Z. B. überschüssiges Fett entfernen, grob hacken',
         noTimes:
             'Gerade gibt es keine Abholzeiten. <link>Melde dich bei uns.</link>',
         preorder:

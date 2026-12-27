@@ -43,7 +43,7 @@ export const search: Translated<typeof source> = {
         kapsalon: 'Kapsalon',
         pizza: 'بيتزا',
         salad: 'سلطة',
-        sandwich: 'ساندويتش',
+        sandwich: 'سندويش',
         turkishPizza: 'بيتزا تركية',
     },
 };

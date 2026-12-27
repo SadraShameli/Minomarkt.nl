@@ -63,10 +63,10 @@ export const menu: Translated<typeof source> = {
     noDishes: 'لم نجد أطباقًا',
     orderPage: 'طلب الطعام',
     packages: {
-        compose: 'كوّن وجبتك',
-        none: 'لم نجد وجبات',
-        pages: 'صفحات الوجبات',
-        search: 'ابحث عن وجبة',
-        snacks: 'بطاطا ومقبلات',
+        compose: 'كوّن باقتك',
+        none: 'لم نجد باقات',
+        pages: 'صفحات الباقات',
+        search: 'ابحث عن باقة',
+        snacks: 'بطاطا وسناكات',
     },
 };

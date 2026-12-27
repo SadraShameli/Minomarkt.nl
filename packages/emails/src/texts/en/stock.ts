@@ -14,7 +14,7 @@ export const stock: Translated<typeof source> = {
         subject: 'Confirm your stock alert: {dish}',
         text: 'Want to hear from us when this dish is back? Then confirm your email address.',
         title: 'Confirm your stock alert',
-        why: 'You’re getting this email because someone asked for a stock alert with this email address. Wasn’t this you? Contact us if you keep getting these emails.',
+        why: 'Someone requested a stock alert using this email address. If you didn’t request it and keep receiving these emails, please contact us.',
     },
     confirmed: {
         subject: 'Your stock alert is on: {dish}',

@@ -5,13 +5,13 @@ import type { checkout as source } from '~/lib/i18n/messages/nl/checkout';
 export const checkout: Translated<typeof source> = {
     changes: {
         description: 'Nothing has been ordered yet. Is this okay?',
-        gone: 'Gone',
+        gone: 'Removed',
         leave: 'Back to your order',
         now: 'Now:',
         was: 'Was:',
     },
     collect:
-        'I understand that I pick up my order myself. We don’t deliver. By placing your order you agree to our <link>privacy policy</link>.',
+        'I understand that I must pick up my order myself. We don’t deliver. By placing your order you agree to our <link>privacy policy</link>.',
     details: {
         addresses: 'Choose a saved address',
         confirmation: 'Your confirmation goes to <strong>{email}</strong>.',
@@ -37,7 +37,7 @@ export const checkout: Translated<typeof source> = {
         noTimes:
             'There are no pickup times right now. <link>Contact us.</link>',
         preorder:
-            'Your order has a pre-order in it. You can only pick it up on {day}.',
+            'Your order includes a pre-ordered item. You can only pick it up on {day}.',
         time: 'Time',
         timeChoice: 'Pick a time',
         title: 'Pickup',
@@ -55,7 +55,7 @@ export const checkout: Translated<typeof source> = {
         title: 'Your order',
     },
     testOrder: {
-        button: 'To the dishes',
+        button: 'View dishes',
         text: 'You can now place one test order.',
         title: 'Test order',
     },

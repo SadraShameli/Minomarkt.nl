@@ -41,7 +41,7 @@ export const signIn: Translated<typeof source> = {
         tooShort: 'Мінімальна кількість символів: {minimum}.',
     },
     needsScripts:
-        'Для кабінету цій сторінці потрібен JavaScript. Увімкніть його та спробуйте ще раз.',
+        'Щоб користуватися кабінетом на цій сторінці, увімкніть JavaScript і спробуйте ще раз.',
     newPassword: {
         ask: {
             button: 'Надіслати посилання',

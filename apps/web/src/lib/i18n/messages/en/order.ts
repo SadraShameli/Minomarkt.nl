@@ -37,7 +37,7 @@ export const order: Translated<typeof source> = {
         onlineFailed:
             'The online payment didn’t go through. Pay {amount} at pickup, or try again.',
         onlineOpen:
-            'Your online payment is still in progress. If it doesn’t work, you can pay at pickup.',
+            'Your online payment is still in progress. If it doesn’t work, you’ll pay at pickup.',
         paidTwice: 'You paid {amount} too much. We have sent it back.',
         paidTwiceStillOwed:
             'You paid {amount} too much. We will send it back to you.',

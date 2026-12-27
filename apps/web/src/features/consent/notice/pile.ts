@@ -1,4 +1,4 @@
-import type { Transition } from 'motion/react';
+import type { CSSProperties } from 'react';
 
 export interface Pose {
     readonly rotate: number;
@@ -11,8 +11,6 @@ interface Spring {
     readonly strength: number;
 }
 
-export const FLAT: Pose = { rotate: 0, x: 0, y: 0 };
-
 export const BEHIND = [
     { depth: 20, look: 'opacity-55', rotate: -1.7, x: -12, y: -16 },
     { depth: 40, look: 'opacity-80', rotate: -3.4, x: -22, y: -31 },
@@ -21,8 +19,11 @@ export const BEHIND = [
 
 const SMALL_SCREEN = 0.5;
 const OPENING: Spring = { damping: 0.52, strength: 9.5 };
-const OPENING_WAIT = 0.17;
-const OPENING_STEP = 0.055;
+const OPENING_WAIT = 170;
+const OPENING_STEP = 55;
+const OPENING_TIME = 1600;
+const CURVE_POINTS = 64;
+const SECOND = 1000;
 const LEAN = { downwards: 0.6, reach: 460, strength: 0.2 };
 const SWIPE_START = 9;
 
@@ -34,12 +35,26 @@ export function poseBehind(
     return { rotate: rotate * strength, x: x * strength, y: y * strength };
 }
 
-export function openingOf(order: number): Transition {
+export function springAt(seconds: number): number {
+    const slowing = OPENING.damping * OPENING.strength;
+    const swing = OPENING.strength * Math.sqrt(1 - OPENING.damping ** 2);
+    return (
+        1 -
+        Math.exp(-slowing * seconds) *
+            (Math.cos(swing * seconds) +
+                (slowing / swing) * Math.sin(swing * seconds))
+    );
+}
+
+const OPENING_CURVE = Array.from({ length: CURVE_POINTS + 1 }, (_, point) =>
+    springAt(((point / CURVE_POINTS) * OPENING_TIME) / SECOND).toFixed(3),
+).join(', ');
+
+export function openingOf(order: number): CSSProperties {
     return {
-        damping: 2 * OPENING.damping * OPENING.strength,
-        delay: OPENING_WAIT + OPENING_STEP * order,
-        stiffness: OPENING.strength ** 2,
-        type: 'spring',
+        transitionDelay: `${OPENING_WAIT + OPENING_STEP * order}ms`,
+        transitionDuration: `${OPENING_TIME}ms`,
+        transitionTimingFunction: `linear(${OPENING_CURVE})`,
     };
 }
 

@@ -51,7 +51,7 @@ export const link: Translated<typeof source> = {
         },
         erase: {
             button: 'Hesabı sil',
-            text: 'Hesabını sileceğiz. Bu geri alınamaz. Siparişlerinin tutarlarını ve yemeklerini vergi için 7 yıl saklarız; adın ve iletişim bilgilerin olmadan.',
+            text: 'Hesabını sileceğiz. Bu geri alınamaz. Vergi mevzuatı gereği sipariş tutarlarını ve sipariş ettiğin yemeklerin listesini adın ve iletişim bilgilerin olmadan 7 yıl saklarız.',
             title: 'Hesabı sil',
         },
         newAccount: {

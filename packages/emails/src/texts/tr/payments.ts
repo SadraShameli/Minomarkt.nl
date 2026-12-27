@@ -17,15 +17,15 @@ export const payments: Translated<typeof source> = {
     partRefunded: {
         changed:
             'Siparişin değişti. Aradaki farkı sana iade ediyoruz: {amount}.',
-        subject: '{shop} siparişinin bir kısmı iade edildi: {number}',
-        text: 'Siparişinin bir kısmı iade edildi. Ayrıntıları aşağıda bulabilirsin.',
+        subject: '{shop} sipariş tutarının bir kısmı iade edildi: {number}',
+        text: 'Sipariş tutarının bir kısmı iade edildi. Ayrıntıları aşağıda bulabilirsin.',
         title: 'Kısmi iade: sipariş {number}',
     },
     pay: 'Siparişi öde',
     refunded: {
         subject: '{shop} siparişinin parası iade edildi: {number}',
         text: 'Siparişinin parası iade edildi. Ayrıntıları aşağıda bulabilirsin.',
-        title: 'Sipariş iade edildi: {number}',
+        title: 'Sipariş tutarı iade edildi: {number}',
     },
     returned: {
         subject: 'Sana para iade ediyoruz: {amount}',

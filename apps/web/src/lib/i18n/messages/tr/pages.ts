@@ -10,7 +10,7 @@ export const pages: Translated<typeof source> = {
             },
             button: 'Onayla',
             done: {
-                text: 'Bu yemek tekrar sipariş edilebilir olunca sana haber veririz.',
+                text: 'Bu yemeği yeniden sipariş edebileceğin zaman sana haber vereceğiz.',
                 title: 'Stok bildirimin açık',
             },
             failed: {
@@ -38,7 +38,7 @@ export const pages: Translated<typeof source> = {
     article: {
         cateringText:
             'Bize tarihi, kişi sayısını ve isteklerini söyle. Menü, fiyat ve teslim alma için sana dönüş yaparız.',
-        cateringTitle: 'Kalabalık bir grup mu?',
+        cateringTitle: 'Grup için yemek mi arıyorsun?',
         changed: 'Güncelleme: <time>{date}</time>',
         minutes: '{minutes} dk okuma',
         more: 'Yemek rehberimizden daha fazlası',
@@ -66,13 +66,13 @@ export const pages: Translated<typeof source> = {
         steps: 'Nasıl işliyor?',
     },
     contact: {
-        message: 'Bize yaz',
+        message: 'WhatsApp’tan yaz',
         route: 'Yol tarifi',
     },
     cookies: {
         head: {
             name: 'Ad',
-            period: 'Süre',
+            period: 'Saklama süresi',
             purpose: 'Amaç',
             sharing: 'Veri paylaşımı',
             title: 'Çerezler',
@@ -101,7 +101,7 @@ export const pages: Translated<typeof source> = {
             orderOrTab: 'Sipariş verene ya da sekmeyi kapatana kadar',
             refusal: 'İstatistikleri reddedene ya da kendin silene kadar',
             seen: 'Görene kadar, en fazla 10 dakika',
-            signedIn: 'Girişin açık kaldığı sürece',
+            signedIn: 'Oturumun açık kaldığı sürece',
             tab: 'Sekmeyi kapatana kadar',
             testOrder: '60 dakika ya da sipariş gelene kadar',
             year: '1 yıl',
@@ -111,12 +111,12 @@ export const pages: Translated<typeof source> = {
             accountLink:
                 'Düğmeye tıklayana kadar e-postandaki bağlantıyı saklar',
             analyticsFlash:
-                'Yeni sayfadan sonra girişi, yeni hesabı, değerlendirmeyi ya da tekrar siparişi sayar',
+                'Yeni bir sayfa açıldığında giriş yapma, hesap oluşturma, değerlendirme yazma ya da tekrar sipariş verme işlemlerini sayar',
             cart: 'Sepetini saklar',
             cartCount: 'Sepetinde kaç ürün olduğunu gösterir',
             checkoutDraft: 'Ödeme sırasında yazdıklarını saklar',
             choice: 'Çerez tercihini hatırlar',
-            customer: 'Girişini açık tutar',
+            customer: 'Oturumunu açık tutar',
             dishPreview: 'Bir yemeği yayına girmeden önce gösterir',
             formDraft: 'Hesabındaki bir forma yazdıklarını saklar',
             googleState: 'Google girişini yalnızca senin tamamlamanı sağlar',
@@ -125,7 +125,7 @@ export const pages: Translated<typeof source> = {
             map: 'Haritayı görmek istediğini hatırlar',
             menuBoard: 'Menu TV sayfasındaki seçimlerini hatırlar',
             messages:
-                'Bir mesajı sonraki sayfaya taşır; örneğin giriş yaptıktan ya da tekrar sipariş verdikten sonra sepetinde ne değiştiğini',
+                'Giriş yaptıktan ya da tekrar sipariş verdikten sonra sepetinde nelerin değiştiği gibi bilgileri bir sonraki sayfada mesaj olarak gösterir',
             orderAgain:
                 'Tekrar sipariş bağlantısının yalnızca bir kez çalışmasını sağlar',
             orderPass:
@@ -139,7 +139,7 @@ export const pages: Translated<typeof source> = {
             searcher: 'Arama yapan ziyaretçiyi tanır',
             searchWord: 'Hangi kelimeyle bir sonuç seçtiğini hatırlar',
             signedIn: 'Hakkında bilgi tutmadan giriş yaptığını hatırlar',
-            staff: 'Bir çalışanın girişini açık tutar',
+            staff: 'Bir çalışanın oturumunu açık tutar',
             staffLanguage: 'Yönetim panelinin dilini hatırlar',
             staffLook: 'Yönetim panelinin dilini ve renklerini hatırlar',
             staffNotices:
@@ -148,7 +148,7 @@ export const pages: Translated<typeof source> = {
             staffState: 'Girişi bu tarayıcıya bağlar',
             staffTheme: 'Yönetim panelinde açık ya da koyu görünümü hatırlar',
             toldCoupons:
-                'Girişten sonra hangi süresi dolmuş indirim kodunu zaten okuduğunu hatırlar',
+                'Giriş yaptıktan sonra süresi dolan hangi indirim kodlarına ilişkin bildirimi okuduğunu hatırlar',
             welcome:
                 'Hoş geldin indirimini alabilmen için hoş geldin sayfasına uğradığını hatırlar',
         },
@@ -179,7 +179,7 @@ export const pages: Translated<typeof source> = {
             },
             maps: {
                 name: 'Google Maps',
-                use: 'Mağazamızın olduğu haritayı gösterir. Yalnızca iznin olursa ya da Haritayı göster’e tıklarsan yüklenir. O zaman IP adresin Google’a gider.',
+                use: 'Mağazamızın olduğu haritayı gösterir. Yalnızca iznin olursa ya da “Haritayı göster” düğmesine tıklarsan yüklenir. O zaman IP adresin Google’a gider.',
             },
             mollie: {
                 name: 'Mollie',
@@ -217,7 +217,7 @@ export const pages: Translated<typeof source> = {
         day: '{day} {opens}–{closes}',
         delivery: 'Eve teslimat',
         elsewhere:
-            'Eve gelsin mi istiyorsun? Adresinin teslimat bölgesinde olup olmadığına {service} üzerinden bak.',
+            'Yemeğin evine gelsin mi? Adresinin teslimat bölgesinde olup olmadığına {service} üzerinden bak.',
         order: 'Sipariş',
         ownPickup:
             '{shop} kendisi eve teslimat yapmıyor. Online sipariş verip yemeğini buradan alırsın: {place}.',
@@ -235,8 +235,7 @@ export const pages: Translated<typeof source> = {
     },
     legal: {
         consent: 'İzinleri yönet',
-        dutchCounts:
-            'Bu çeviri sana yardımcı olmak içindir. Geçerli olan Hollandaca metindir.',
+        dutchCounts: 'Geçerli olan Hollandaca metindir.',
         dutchText: 'Hollandaca metni oku',
     },
     link: {
@@ -251,12 +250,12 @@ export const pages: Translated<typeof source> = {
     newsletter: {
         again: 'Tekrar kaydol',
         done: {
-            text: 'Aramıza hoş geldin! Artık bültenimiz sana gelecek. İstediğin zaman her e-postanın altından çıkabilirsin.',
+            text: 'Aramıza hoş geldin! Artık bültenimiz sana gelecek. Her e-postanın sonundaki bağlantıyla istediğin zaman abonelikten çıkabilirsin.',
             title: 'Kaydoldun',
         },
         failed: {
             text: 'Bu bağlantının süresi dolmuş ya da daha önce kullanılmış. Bu sayfanın altından tekrar kaydol.',
-            title: 'Kayıt olmadı',
+            title: 'Kayıt tamamlanamadı',
         },
         trail: 'Bülten',
         waiting: {
@@ -316,7 +315,7 @@ export const pages: Translated<typeof source> = {
         },
         review: {
             asking: {
-                text: 'Senden değerlendirme istememizi istemiyor musun? Siparişlerinle ilgili mesajlar gelmeye devam eder.',
+                text: 'Artık değerlendirme isteği almak istemiyor musun? Siparişlerinle ilgili mesajlar gelmeye devam eder.',
                 title: 'Değerlendirme istekleri gelmesin mi?',
             },
             done: {

@@ -33,7 +33,7 @@ export const checkout: Translated<typeof source> = {
         full: '{time} (brak miejsc)',
         gone: 'Godzina odbioru {time} jest już niedostępna. Wybierz inną.',
         note: 'Uwagi',
-        noteExample: 'Np. bez tłuszczu, grubo mielone itp.',
+        noteExample: 'Np. odkroić nadmiar tłuszczu, grubo zmielić mięso',
         noTimes:
             'Nie ma teraz wolnych godzin odbioru. <link>Skontaktuj się z nami.</link>',
         preorder:

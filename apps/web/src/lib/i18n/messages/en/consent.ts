@@ -5,15 +5,15 @@ import type { consent as source } from '~/lib/i18n/messages/nl/consent';
 export const consent: Translated<typeof source> = {
     accept: 'Accept',
     alwaysOn: 'Always on',
-    choosePerKind: 'Choose per type',
-    chosen: 'Statistics are {statistics, select, true {on} other {off}}, marketing is {marketing, select, true {on} other {off}}. You can change this here at any time.',
+    choosePerKind: 'Choose by type',
+    chosen: 'Statistics are {statistics, select, true {on} other {off}}. Marketing is {marketing, select, true {on} other {off}}. You can change this here at any time.',
     chosenTitle: 'Your choice',
     close: 'Close',
     explanation:
-        'Google Analytics and the source of orders run until you decline. Other statistics and marketing only start after you say yes. You can change this at any time.',
+        'We use Google Analytics and track which sites orders come from until you decline. Other statistics and marketing only start after you say yes. You can change this at any time.',
     kinds: {
         functional: {
-            text: 'Needed to make the site work, such as your cart.',
+            text: 'Needed for features such as your cart to work.',
             title: 'Functional',
         },
         marketing: {
@@ -21,7 +21,7 @@ export const consent: Translated<typeof source> = {
             title: 'Marketing',
         },
         statistics: {
-            text: 'Google Analytics and the source of orders run until you decline. Clarity, Algolia statistics and Sentry recordings only start when you say yes.',
+            text: 'We use Google Analytics and track which sites orders come from until you decline. Clarity, Algolia statistics and Sentry recordings only start when you say yes.',
             title: 'Statistics',
         },
     },

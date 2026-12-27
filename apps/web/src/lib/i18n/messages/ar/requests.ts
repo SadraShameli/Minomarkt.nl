@@ -4,7 +4,7 @@ import type { requests as source } from '~/lib/i18n/messages/nl/requests';
 
 export const requests: Translated<typeof source> = {
     faults: {
-        date: 'اكتب التاريخ هكذا: يوم/شهر/سنة.',
+        date: 'أدخل التاريخ بصيغة ⁦DD/MM/YYYY⁩.',
         dateTooEarly: 'اختر تاريخًا ابتداءً من الغد.',
         email: 'اكتب بريدًا إلكترونيًا صحيحًا.',
         emailTooLong:
@@ -24,7 +24,7 @@ export const requests: Translated<typeof source> = {
         wishes: 'الطلبات',
     },
     hints: {
-        date: 'يوم/شهر/سنة',
+        date: '⁦DD/MM/YYYY⁩',
         email: 'بريدك الإلكتروني',
         wishes: 'مثلًا: الوقت، الأطباق، الحساسية',
     },

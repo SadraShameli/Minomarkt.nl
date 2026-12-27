@@ -68,7 +68,7 @@ export const cart: Translated<typeof source> = {
         signIn: 'Zaloguj się lub załóż konto',
         spend: 'Wymień punkty',
         spendable:
-            'Masz {balance} {balance, plural, one {punkt Mino} few {punkty Mino} many {punktów Mino} other {punktu Mino}}. Wymień je na rabat <sum>{amount}</sum>.',
+            'Masz {balance} {balance, plural, one {punkt Mino} few {punkty Mino} many {punktów Mino} other {punktu Mino}}. Wykorzystaj saldo, aby uzyskać rabat <sum>{amount}</sum>.',
     },
     retry: 'Spróbuj ponownie',
     updated:
@@ -79,7 +79,7 @@ export const cart: Translated<typeof source> = {
         conditions: {
             first: 'Na Twoje pierwsze zamówienie online w Mino.',
             last: 'Tylko przy zamówieniu online z odbiorem, nie łączy się z innymi kodami.',
-            minimum: 'Od {amount} w koszyku.',
+            minimum: 'Przy zakupie produktów za co najmniej {amount}.',
             until: 'Ważny do {date} włącznie.',
         },
         copied: 'Skopiowano',

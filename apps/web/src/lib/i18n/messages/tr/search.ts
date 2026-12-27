@@ -17,7 +17,7 @@ export const search: Translated<typeof source> = {
     findDish: 'Yemek ara',
     groups: {
         articles: 'Yemek rehberi',
-        bundles: 'Paketler',
+        bundles: 'Fırsat menüleri',
         pages: 'Sayfalar',
         products: 'Yemekler',
     },

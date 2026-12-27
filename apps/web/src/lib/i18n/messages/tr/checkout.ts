@@ -14,7 +14,8 @@ export const checkout: Translated<typeof source> = {
         'Siparişimi kendim almam gerektiğini biliyorum. Biz teslimat yapmıyoruz. Sipariş vererek <link>gizlilik politikamızı</link> kabul edersin.',
     details: {
         addresses: 'Kayıtlı bir adres seç',
-        confirmation: 'Onayın şu adrese gidiyor: <strong>{email}</strong>.',
+        confirmation:
+            'Sipariş onayını <strong>{email}</strong> adresine göndereceğiz.',
         firstName: 'Ad',
         lastName: 'Soyad',
         news: 'Siparişinle ilgili mesajlar şu adrese gidiyor: <strong>{email}</strong>.',
@@ -33,7 +34,7 @@ export const checkout: Translated<typeof source> = {
         full: '{time} (dolu)',
         gone: 'Seçtiğin {time} saati artık uygun değil. Başka bir saat seç.',
         note: 'Notlar',
-        noteExample: 'Örn. yağsız olsun, kalın kıyma vb.',
+        noteExample: 'Örn. fazla yağı alınsın, iri kıyılsın.',
         noTimes:
             'Şu an teslim alma saati yok. <link>Bizimle iletişime geç.</link>',
         preorder:

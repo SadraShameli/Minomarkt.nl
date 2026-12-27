@@ -37,7 +37,7 @@ export const pages: Translated<typeof source> = {
     },
     article: {
         cateringText:
-            'Tell us the date, how many people and what you’d like. We’ll get back to you about the menu, the price and pick-up.',
+            'Tell us the date, how many people and what you’d like. We’ll get back to you about the menu, the price and pickup.',
         cateringTitle: 'Food for a group?',
         changed: 'Updated <time>{date}</time>',
         minutes: '{minutes} min read',
@@ -66,7 +66,7 @@ export const pages: Translated<typeof source> = {
         steps: 'How it works',
     },
     contact: {
-        message: 'Send us a message',
+        message: 'Message us on WhatsApp',
         route: 'Directions',
     },
     cookies: {
@@ -83,7 +83,7 @@ export const pages: Translated<typeof source> = {
         periods: {
             browser: 'Until you close the browser',
             cartOrTab:
-                'Until the dishes are in your basket, or until you close the tab',
+                'Until the dishes are in your cart, or until you close the tab',
             cleared: 'Until you clear them',
             customer:
                 '14 days with “Stay signed in”, otherwise until you close the browser, 2 days at most',
@@ -112,22 +112,23 @@ export const pages: Translated<typeof source> = {
             accountLink:
                 'Keeps the link from your email until you click the button',
             analyticsFlash:
-                'Counts a sign-in, a new account, a review or a repeat order after a new page',
-            cart: 'Keeps your basket',
-            cartCount: 'Shows how much is in your basket',
+                'Counts sign-ins, new accounts, reviews and repeat orders after you move to another page',
+            cart: 'Keeps your cart',
+            cartCount: 'Shows how many items are in your cart',
             checkoutDraft: 'Keeps what you fill in at the checkout',
             choice: 'Remembers your cookie choice',
             customer: 'Keeps you signed in',
             dishPreview: 'Shows a dish before it goes online',
             formDraft: 'Keeps what you fill in on a form in your account',
             googleState: 'Makes sure only you finish signing in with Google',
-            joinPages: 'Joins the pages of one visit',
+            joinPages: 'Groups page views from the same visit',
             language: 'Remembers the language you chose',
             map: 'Remembers that you want to see the map',
             menuBoard: 'Remembers your choices on the Menu TV page',
             messages:
-                'Takes a message to the next page, such as what changed in your basket after signing in or ordering again',
-            orderAgain: 'Makes sure an order-again link only orders once',
+                'Takes a message to the next page, such as what changed in your cart after signing in or ordering again',
+            orderAgain:
+                'Makes sure a reorder link can only place an order once',
             orderPass:
                 'Lets the owner place one test order while ordering is off. Visitors don’t get this cookie',
             origin: 'Remembers which site you came from',
@@ -138,16 +139,19 @@ export const pages: Translated<typeof source> = {
             returning: 'Recognises a returning visitor',
             searchChoice: 'Remembers which search result you chose',
             searcher: 'Recognises a visitor who searches',
-            searchWord: 'Remembers for which search word you chose a result',
+            searchWord:
+                'Remembers which search term led you to select a result',
             signedIn:
                 'Remembers that you’re signed in, without any details about you',
             staff: 'Keeps a staff member signed in',
-            staffLanguage: 'Remembers the language of the admin',
-            staffLook: 'Remembers the language and colours of the admin',
-            staffNotices: 'Remembers which notices in the admin have been read',
-            staffReload: 'Stops the admin from loading over and over',
+            staffLanguage: 'Remembers the language of the dashboard',
+            staffLook: 'Remembers the language and colours of the dashboard',
+            staffNotices:
+                'Remembers which notices in the dashboard have been read',
+            staffReload: 'Stops the dashboard from loading over and over',
             staffState: 'Links the sign-in to this browser',
-            staffTheme: 'Remembers light or dark in the admin',
+            staffTheme:
+                'Remembers whether the dashboard is in light or dark mode',
             toldCoupons:
                 'Remembers which expired discount code you’ve already been told about after signing in',
             welcome:
@@ -160,7 +164,7 @@ export const pages: Translated<typeof source> = {
             },
             algolia: {
                 name: 'Search by Algolia',
-                use: 'Finds dishes and pages when you type a search word. Algolia then gets your search words and your IP address.',
+                use: 'Finds dishes and pages when you type a search term. Algolia then gets your search terms and your IP address.',
             },
             algoliaMeasuring: {
                 name: 'Algolia statistics',
@@ -188,7 +192,7 @@ export const pages: Translated<typeof source> = {
             },
             origin: {
                 name: 'Where orders come from',
-                use: 'Keeps with an order which site you came from. Runs until you refuse.',
+                use: 'Records which site you came from when you place an order. This continues until you decline.',
             },
             reviews: {
                 name: 'Google customer reviews',
@@ -200,7 +204,7 @@ export const pages: Translated<typeof source> = {
             },
             shop: {
                 name: 'Mino Grill & Toast',
-                use: 'Your basket, ordering, signing in to your account and your cookie choice.',
+                use: 'Your cart, ordering, signing in to your account and your cookie choice.',
             },
             staff: {
                 name: 'Staff only',
@@ -221,11 +225,11 @@ export const pages: Translated<typeof source> = {
             'Rather have it delivered? Check on {service} whether your address is in the delivery area.',
         order: 'Ordering',
         ownPickup:
-            '{shop} doesn’t deliver itself. You order online and pick up your food at {place}.',
+            '{shop} doesn’t offer its own delivery service. You order online and pick up your food at {place}.',
         parking: 'Parking',
         parkingFree: 'Parking is free at {place}.',
         pay: 'Paying',
-        pickup: 'Food pick-up',
+        pickup: 'Food pickup',
         waysToPay: '{ways} or {last}',
     },
     home: {
@@ -236,8 +240,7 @@ export const pages: Translated<typeof source> = {
     },
     legal: {
         consent: 'Manage consent',
-        dutchCounts:
-            'This is a translation to help you. The Dutch text is the one that counts.',
+        dutchCounts: 'The Dutch text takes precedence.',
         dutchText: 'Read the Dutch text',
     },
     link: {
@@ -268,15 +271,15 @@ export const pages: Translated<typeof source> = {
     orderFood: 'Order food',
     ownData: {
         deadLink:
-            'This link no longer works. Ask for your details again in your account.',
+            'This link no longer works. Ask for your data again in your account.',
         fileName: 'my-details',
         machine: 'As a data file (JSON)',
-        readable: 'Download my details',
+        readable: 'Download my data',
         saved: 'Done. The file is in your downloads.',
-        text: 'Download a copy of your details here. You can do this for 7 days, as often as you like. Keep the file somewhere safe. With the data file, another program can read your details.',
-        title: 'My details',
+        text: 'Download a copy of your data here. You can do this for 7 days, as often as you like. Keep the file somewhere safe. With the data file, another program can read your data.',
+        title: 'My data',
         wrongLink:
-            'This link isn’t right. Ask for your details again in your account.',
+            'This link isn’t right. Ask for your data again in your account.',
     },
     packages: {
         googleText:
@@ -308,11 +311,11 @@ export const pages: Translated<typeof source> = {
         page: 'Unsubscribe',
         reminder: {
             asking: {
-                text: 'Don’t want pick-up reminders from us? You’ll still get other messages about your orders.',
-                title: 'Stop pick-up reminders?',
+                text: 'Don’t want pickup reminders from us? You’ll still get other messages about your orders.',
+                title: 'Stop pickup reminders?',
             },
             done: {
-                text: 'We won’t send you pick-up reminders. You’ll still get other messages about your orders.',
+                text: 'We won’t send you pickup reminders. You’ll still get other messages about your orders.',
                 title: 'You’re unsubscribed',
             },
         },

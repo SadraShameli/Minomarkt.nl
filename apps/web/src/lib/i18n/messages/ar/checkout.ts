@@ -30,12 +30,13 @@ export const checkout: Translated<typeof source> = {
     payment: 'الدفع',
     pickup: {
         day: 'التاريخ',
-        full: '{time} (ممتلئ)',
+        full: '{time} (مكتمل الحجز)',
         gone: 'وقت الاستلام {time} لم يعد متاحًا. اختر وقتًا آخر.',
         note: 'ملاحظات',
-        noteExample: 'مثلًا: إزالة الدهن، فرم خشن، إلخ.',
+        noteExample: 'مثلًا: إزالة الدهون الزائدة، فرم خشن، إلخ.',
         noTimes: 'لا توجد أوقات استلام الآن. <link>تواصل معنا.</link>',
-        preorder: 'في طلبك طلب مسبق. يمكن الاستلام فقط يوم {day}.',
+        preorder:
+            'يتضمن طلبك صنفًا بالطلب المسبق. لا يمكن استلامه إلا يوم {day}.',
         time: 'الوقت',
         timeChoice: 'اختر وقتًا',
         title: 'الاستلام',

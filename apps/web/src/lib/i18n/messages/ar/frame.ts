@@ -6,7 +6,7 @@ export const frame: Translated<typeof source> = {
     account: 'الحساب',
     bar: {
         label: 'الطلب',
-        order: 'اطلب الآن',
+        order: 'اطلب عبر الإنترنت',
     },
     cart: 'سلة الطلبات',
     cartCount:
