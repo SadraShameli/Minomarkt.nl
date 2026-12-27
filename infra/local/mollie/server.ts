@@ -196,6 +196,10 @@ function link(href: string, type = HAL): { href: string; type: string } {
     return { href, type };
 }
 
+function documentation(page: string): { href: string; type: string } {
+    return link(`https://docs.mollie.com/reference/${page}`, 'text/html');
+}
+
 function refuse(refusal: Refusal): Answer {
     return {
         status: refusal.status,
@@ -206,10 +210,7 @@ function refuse(refusal: Refusal): Answer {
             detail: refusal.message,
             ...(refusal.field && { field: refusal.field }),
             _links: {
-                documentation: link(
-                    'https://docs.mollie.com/reference/handling-errors',
-                    'text/html',
-                ),
+                documentation: documentation('handling-errors'),
             },
         },
     };
@@ -231,6 +232,7 @@ function writeRefund(refund: Refund, root: string): object {
         _links: {
             self: link(`${payment}/refunds/${refund.id}`),
             payment: link(payment),
+            documentation: documentation('get-refund'),
         },
     };
 }
@@ -249,6 +251,7 @@ function writeChargeback(chargeback: Chargeback, root: string): object {
         _links: {
             self: link(`${payment}/chargebacks/${chargeback.id}`),
             payment: link(payment),
+            documentation: documentation('get-chargeback'),
         },
     };
 }
@@ -470,6 +473,7 @@ export function startMollie(settings: Settings): PretendMollie {
                                 ? pageLink(rows[Math.max(0, start - limit)])
                                 : null,
                         next: pageLink(rows[start + limit]),
+                        documentation: documentation(`list-${name}`),
                     },
                 },
             };
@@ -705,7 +709,11 @@ export function startMollie(settings: Settings): PretendMollie {
                                         writeMethod(id, origin),
                                     ),
                                 },
-                                _links: { self: link(request.url) },
+                                _links: {
+                                    self: link(request.url),
+                                    documentation:
+                                        documentation('list-methods'),
+                                },
                             },
                         };
                     }),
