@@ -80,6 +80,23 @@ describe('useLive', () => {
         expect(readAgain).toHaveBeenCalledTimes(3);
     });
 
+    it('asks slower for a page that wants that', () => {
+        const Calm = () => {
+            useLive([LiveKind.Order], [['shop', 'calm']], 60_000);
+            return null;
+        };
+        const page = render(
+            <QueryClientProvider client={client}>
+                <Calm />
+            </QueryClientProvider>,
+        );
+        act(() => vi.advanceTimersByTime(59_000));
+        expect(readAgain).not.toHaveBeenCalled();
+        act(() => vi.advanceTimersByTime(1000));
+        expect(readAgain).toHaveBeenCalledOnce();
+        page.unmount();
+    });
+
     it('says whether it is connected and connects again', () => {
         const page = show(LiveKind.Order);
         const [first] = PretendSource.opened;

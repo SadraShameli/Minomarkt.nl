@@ -5,12 +5,13 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
+import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { askShop } from '../access/ask-shop.ts';
 
 export const STATUS = '/admin/shop/status';
 export const STATUS_KEY = ['shop', 'status'] as const;
 
-const LOOK_EVERY_MS = 30_000;
+export const LOOK_EVERY_MS = 30_000;
 
 const moment = z.string().nullable();
 const text = z.string().nullable();
@@ -185,5 +186,6 @@ export function useShopStatus() {
         queryFn: readStatus,
         queryKey: STATUS_KEY,
         refetchInterval: LOOK_EVERY_MS,
+        ...LIVE_QUERY,
     });
 }

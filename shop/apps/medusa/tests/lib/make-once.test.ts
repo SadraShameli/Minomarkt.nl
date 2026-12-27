@@ -1,0 +1,62 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { Modules } from '@medusajs/framework/utils';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { makeOnce } from '~/lib/make-once';
+
+vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+
+const KEY = 'invented-press';
+const kept = new Map<string, unknown>();
+const cache = {
+    get: vi.fn(async ({ key }: { key: string }) => kept.get(key) ?? null),
+    set: vi.fn(async ({ data, key }: { data: unknown; key: string }) => {
+        kept.set(key, data);
+    }),
+};
+const locking = {
+    execute: (_key: string, work: () => Promise<unknown>) => work(),
+};
+const scope = {
+    resolve: (name: string) => (name === Modules.LOCKING ? locking : cache),
+} as unknown as MedusaContainer;
+
+let made = 0;
+const make = async () => {
+    made += 1;
+    return { productId: `prod_${made}` };
+};
+
+beforeEach(() => {
+    made = 0;
+    kept.clear();
+});
+
+describe('makeOnce', () => {
+    it('gives the first answer to the same press', async () => {
+        const first = await makeOnce(scope, KEY, make);
+        expect(await makeOnce(scope, KEY, make)).toEqual(first);
+        expect(made).toBe(1);
+    });
+
+    it('makes again for another press, and without a key', async () => {
+        await makeOnce(scope, KEY, make);
+        await makeOnce(scope, 'another-press', make);
+        await makeOnce(scope, undefined, make);
+        expect(made).toBe(3);
+    });
+
+    it('keeps nothing of work that failed', async () => {
+        const fail = () => Promise.reject(new Error('refused'));
+        await expect(makeOnce(scope, KEY, fail)).rejects.toThrow('refused');
+        await makeOnce(scope, KEY, make);
+        expect(made).toBe(1);
+    });
+
+    it('still answers when the answer cannot be kept', async () => {
+        cache.set.mockRejectedValueOnce(new Error('Redis is away'));
+        expect(await makeOnce(scope, KEY, make)).toEqual({
+            productId: 'prod_1',
+        });
+    });
+});

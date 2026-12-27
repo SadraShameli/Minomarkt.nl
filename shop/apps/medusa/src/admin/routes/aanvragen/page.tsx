@@ -17,6 +17,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { LiveKind } from '~/lib/live-change';
 import { RequestView } from '~/workflows/requests/request-views';
 import { useStaff } from '~/admin/components/access/use-staff';
+import { OldContent } from '~/admin/components/old-content';
+import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { useLive } from '~/admin/lib/live';
 import { useHandleMany } from './parts/actions.tsx';
 import { readRequests, REQUESTS_KEY } from './parts/read.ts';
@@ -61,7 +63,7 @@ export default function RequestsPage() {
             (one) => one === question.get('view'),
         ) ?? RequestView.Inbox;
     const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
-    const { data, isError, isPending, refetch } = useQuery({
+    const query = useQuery({
         placeholderData: keepPreviousData,
         queryFn: ({ client, queryKey }) =>
             readRequests(
@@ -69,7 +71,9 @@ export default function RequestsPage() {
                 client.getQueryData(queryKey) !== undefined,
             ),
         queryKey: [...REQUESTS_KEY, 'list', question.toString()],
+        ...LIVE_QUERY,
     });
+    const { data, isError, isPending, refetch } = query;
     const handleMany = useHandleMany(refetch);
     useLive([LiveKind.Request], [REQUESTS_KEY]);
 
@@ -106,6 +110,7 @@ export default function RequestsPage() {
                     ))}
                 </Tabs.List>
             </Tabs>
+            <OldContent className="mx-6 mb-4" query={query} />
             {isError && data === undefined ? (
                 <div className="flex flex-col items-start gap-y-4 px-6 py-4">
                     <Text>{t('failed')}</Text>

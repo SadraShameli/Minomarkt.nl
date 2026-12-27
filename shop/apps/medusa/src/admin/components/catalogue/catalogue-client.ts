@@ -11,7 +11,7 @@ import {
     useQuery,
     useQueryClient,
 } from '@tanstack/react-query';
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -27,6 +27,7 @@ import { DishVersion } from '~/workflows/catalogue/version-shapes';
 import { askShop } from '../access/ask-shop.ts';
 import {
     type ConfirmedAction,
+    type Refuse,
     useConfirmedAction,
 } from '../access/use-confirmed-action.tsx';
 import { readSettings } from '../settings/read-settings.ts';
@@ -277,10 +278,16 @@ export type SaveOutcome =
     | { readonly answer: unknown; readonly isSaved: true }
     | { readonly isSaved: false; readonly wrong: readonly WrongField[] };
 
+interface UnansweredWork {
+    readonly asked: string;
+    readonly key: string;
+}
+
 export function useCatalogueSave() {
     const { t } = useTranslation('catalogue');
     const { isRunning, run } = useConfirmedAction();
     const queryClient = useQueryClient();
+    const unanswered = useRef<UnansweredWork | null>(null);
 
     function stockNowOf(problem: ShopProblem): string {
         return problem.code === ProblemCode.StockChanged
@@ -316,11 +323,13 @@ export function useCatalogueSave() {
         }
     }
 
-    function explain(problem: ShopProblem | null): void {
+    const explain: Refuse = (problem, isUnanswered) => {
         const general = t('access:problems.general');
         toast.warning(
             problem === null
-                ? general
+                ? isUnanswered
+                    ? t('access:problems.no_answer')
+                    : general
                 : t(
                       [
                           `problems.${problem.code}`,
@@ -333,10 +342,10 @@ export function useCatalogueSave() {
                       },
                   ),
         );
-    }
+    };
 
-    function readAgain(): Promise<unknown> {
-        return Promise.all(
+    async function readAgain(): Promise<void> {
+        await Promise.all(
             [CATALOGUE_KEY, ...MEDUSA_KEYS.map((key) => [key])].map(
                 (queryKey) => queryClient.invalidateQueries({ queryKey }),
             ),
@@ -344,10 +353,22 @@ export function useCatalogueSave() {
     }
 
     async function save(action: ConfirmedAction): Promise<SaveOutcome> {
-        const outcome = await run({ onRefused: explain, ...action });
+        const asked = JSON.stringify([action.address, action.body]);
+        const { current: before } = unanswered;
+        const actionKey =
+            before?.asked === asked ? before.key : crypto.randomUUID();
+        const outcome = await run({
+            actionKey,
+            onRefused: explain,
+            ...action,
+        });
+        unanswered.current = null;
         if (!outcome.isDone) {
             const problem = 'problem' in outcome ? outcome.problem : null;
-            if (problem?.code === ProblemCode.StockChanged) {
+            if ('isUnanswered' in outcome) {
+                unanswered.current = { asked, key: actionKey };
+                void readAgain();
+            } else if (problem?.code === ProblemCode.StockChanged) {
                 await readAgain();
             }
             return { isSaved: false, wrong: wrongFieldsOf(problem) };

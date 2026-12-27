@@ -18,6 +18,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ShopProblem } from '@minomarkt/shared/problems';
 import { Channel } from '@minomarkt/shared/values/people';
 import { FormKind } from '@minomarkt/shared/values/requests';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { Access, Method, ProofPlace } from '../rules/types.ts';
@@ -33,6 +34,32 @@ import type { LimitAnswer } from './count.ts';
 import { readVisitor } from './visitor.ts';
 
 const SHOP_ADDRESS = '/admin/shop/';
+
+const ORDER_SEARCH = '/admin/shop/orders/search';
+
+const COUNTER_ACTIONS: readonly StaffAction[] = [
+    StaffAction.AvailabilitySet,
+    StaffAction.OrderCancel,
+    StaffAction.OrderCancelMany,
+    StaffAction.OrderCorrectStep,
+    StaffAction.OrderDelay,
+    StaffAction.OrderHandOverMany,
+    StaffAction.OrderMove,
+    StaffAction.OrderNote,
+    StaffAction.OrderStep,
+    StaffAction.OrderStepMany,
+    StaffAction.PrintAgain,
+    StaffAction.PrintJob,
+];
+
+const COUNTER_ADDRESSES: readonly string[] = [
+    '/admin/shop/board',
+    '/admin/shop/confirmations/cancel',
+    '/admin/shop/orders/:id',
+    '/admin/shop/pickup/days/:day',
+    '/admin/shop/printing/board',
+];
+
 const STAFF_PASSWORD_LINK = '/auth/user/emailpass/reset-password';
 const OWN_REFRESH = '1';
 
@@ -170,13 +197,26 @@ export function limitsOf({
     if (rule.limit !== undefined) {
         return rule.limit;
     }
+    const isAtCounter =
+        COUNTER_ADDRESSES.includes(rule.address) ||
+        ('action' in rule &&
+            rule.action !== undefined &&
+            COUNTER_ACTIONS.includes(rule.action));
     if ('view' in rule && rule.view) {
-        return request.get('x-own-refresh') === OWN_REFRESH
-            ? [LimitName.AdminOwnRefresh]
-            : [LimitName.AdminPersonalData];
+        if (isAtCounter) {
+            return [LimitName.CounterView];
+        }
+        if (request.get('x-own-refresh') === OWN_REFRESH) {
+            return [LimitName.AdminOwnRefresh];
+        }
+        return [
+            rule.address === ORDER_SEARCH
+                ? LimitName.AdminPersonList
+                : LimitName.AdminPersonalData,
+        ];
     }
     return rule.address.startsWith(SHOP_ADDRESS) && rule.method !== Method.Get
-        ? [LimitName.AdminInteraction]
+        ? [isAtCounter ? LimitName.CounterWork : LimitName.AdminInteraction]
         : [];
 }
 

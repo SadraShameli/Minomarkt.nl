@@ -4,6 +4,7 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { ACTION_KEY_HEADER, makeOnce } from '~/lib/make-once';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type ListedGroup,
@@ -25,15 +26,17 @@ export async function GET(
 }
 
 export async function POST(
-    { auth_context: auth, body, scope }: AuthenticatedMedusaRequest,
+    { auth_context: auth, body, headers, scope }: AuthenticatedMedusaRequest,
     response: MedusaResponse<SavedChoiceGroup>,
 ): Promise<void> {
     const person = await requireStaff(scope, auth, StaffAction.CatalogueEdit);
     response.json(
-        await startSavingGroup(scope, person, {
-            groupId: null,
-            state: null,
-            wanted: readInput(ChoiceGroupInput, body),
-        }),
+        await makeOnce(scope, headers[ACTION_KEY_HEADER], () =>
+            startSavingGroup(scope, person, {
+                groupId: null,
+                state: null,
+                wanted: readInput(ChoiceGroupInput, body),
+            }),
+        ),
     );
 }

@@ -1,4 +1,4 @@
-import { Button, Container, Heading, Text } from '@medusajs/ui';
+import { Button, Container, Heading, Text, toast } from '@medusajs/ui';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import { dayOf } from '@minomarkt/shared/dates';
@@ -46,6 +46,7 @@ import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 interface Draft {
     readonly customer: CustomerDraft;
     readonly day: string;
+    readonly key: string;
     readonly lines: readonly DraftLine[];
     readonly payment: PaymentDraft;
     readonly pickup: ChosenTime | null;
@@ -59,6 +60,7 @@ function emptyDraft(): Draft {
             texts: { email: '', firstName: '', lastName: '', phone: '' },
         },
         day: dayOf(new Date()),
+        key: crypto.randomUUID(),
         lines: [],
         payment: { couponCode: '', points: '', way: WayToPay.Cash },
         pickup: null,
@@ -173,6 +175,7 @@ function Entry({
 }) {
     const navigate = useNavigate();
     const [isLooking, setIsLooking] = useState(false);
+    const [isUnanswered, setIsUnanswered] = useState(false);
     const [preview, setPreview] = useState<EnteredPreview | null>(null);
     const [refused, setRefused] = useState<Refused | null>(null);
     const { isRunning, run } = useConfirmedAction();
@@ -221,6 +224,7 @@ function Entry({
             body: {
                 ...body,
                 expectedTotalCents: amounts.total.netCents,
+                key: draft.key,
             },
             cancelText: t('cancel.back'),
             confirmText: t('entry.place'),
@@ -229,8 +233,14 @@ function Entry({
         });
         if (placed.isDone) {
             const { orderId } = PlacedOrder.parse(placed.answer);
+            if (isUnanswered) {
+                toast.info(t('entry.placedOnce'));
+            }
             refresh();
             void navigate(`/orders/${orderId}`);
+        } else if ('isUnanswered' in placed) {
+            setIsUnanswered(true);
+            setRefused({ isUnanswered: true, problem: null });
         } else if (refusals.length > 0) {
             refresh();
             await look({ problem: refusals[0] ?? null });

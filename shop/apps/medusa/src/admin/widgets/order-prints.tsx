@@ -27,6 +27,8 @@ import {
     JobButtons,
     usePrintWork,
 } from '../components/printing/job-buttons.tsx';
+import { OldContent } from '../components/old-content.tsx';
+import { LIVE_QUERY } from '../lib/fresh.ts';
 import { momentText } from '../lib/moment-text.ts';
 import { useOrder } from '../lib/orders/use-order.ts';
 import {
@@ -192,6 +194,7 @@ export default function OrderPrints({
         queryFn: () => readPrintBoard(true, id),
         queryKey: PRINT_KEYS.order(id),
         refetchInterval: ASK_EVERY_MS,
+        ...LIVE_QUERY,
     });
     const prints = board.data;
 
@@ -218,6 +221,7 @@ export default function OrderPrints({
                     />
                 )}
             </div>
+            <OldContent className="mx-6 my-4" query={board} />
             {hasFailed && (
                 <div className="flex flex-col items-start gap-y-4 px-6 py-4">
                     <Text size="small">{t('order.failed')}</Text>

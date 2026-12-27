@@ -23,7 +23,7 @@ Most limits count by address: they stand in the row of `api/rules/<part>.ts`, an
 
 ## Addresses that count nothing
 
-Every change under `/admin/shop` counts under `AdminInteraction` by itself. An address that is asked with `POST` but only calculates or shows a preview gets `limit: []` in its rule. Without that, looking uses up the 10 changes per minute of the same action.
+Every change under `/admin/shop` counts under `AdminInteraction` by itself, except the work of a busy evening: that counts under `CounterWork`, and its pages under `CounterView`, so nobody at the counter meets a limit. The lists stand in `apply.ts` and, for Telegram, in `telegram/access.ts`. An address that is asked with `POST` but only calculates or shows a preview gets `limit: []` in its rule. Without that, looking uses up the 10 changes per minute of the same action.
 
 ## On the site
 

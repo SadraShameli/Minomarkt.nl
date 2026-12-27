@@ -383,12 +383,14 @@ The names are the ones in the code. The last column is what happens when the cou
 | Measuring refusal | 30 in 1 hour | Let through |
 | Own search | 300 in 1 hour | Let through |
 
-**New in the new shop.** Today nothing limits these two. They are added because one starts a browser on the server and the other can be guessed:
+**New in the new shop.** Today nothing limits these. The first two are added because one starts a browser on the server and the other can be guessed. The last two take the work of a busy evening out of "Admin interaction" and "Admin personal data", which today count only in Telegram: they only stop a program that runs wild:
 
 | New limit | Limit | Without counter |
 | --- | --- | --- |
 | Menu files | 120 in 10 minutes | Refuse |
 | Page password | 10 in 15 minutes | Refuse |
+| Counter work | 300 in 1 minute | Let through |
+| Counter view | 300 in 1 minute | Let through |
 
 A page that refreshes itself is not counted by "Admin personal data", so two open pages of the dashboard never block each other.
 

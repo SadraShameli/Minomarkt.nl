@@ -1,5 +1,4 @@
 import { Button, StatusBadge, Text, toast } from '@medusajs/ui';
-import type { ShopProblem } from '@minomarkt/shared/problems';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +8,8 @@ import {
     type AvailabilityItem,
     AvailabilityState,
 } from '~/workflows/catalogue/availability';
+import type { Refuse } from '~/admin/components/access/use-confirmed-action';
+import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { momentText } from '~/admin/lib/moment-text';
 import {
     CATALOGUE_KEY,
@@ -31,6 +32,7 @@ export function useAvailability(
                 Availability,
             ),
         queryKey: [...AVAILABILITY_KEY, question],
+        ...LIVE_QUERY,
     });
 }
 
@@ -73,11 +75,13 @@ export function AvailabilitySwitch({
     const isOn = state === AvailabilityState.On;
     const isSoldOut = stock === 0;
 
-    function refuse(problem: ShopProblem | null): void {
+    const refuse: Refuse = (problem, isUnanswered) => {
         const general = t('access:problems.general');
         toast.warning(
             problem === null
-                ? general
+                ? isUnanswered
+                    ? t('access:problems.no_answer')
+                    : general
                 : t(
                       [
                           `dish.stock.problems.${problem.code}`,
@@ -87,7 +91,7 @@ export function AvailabilitySwitch({
                   ),
         );
         onRefused();
-    }
+    };
 
     async function change(wanted: AvailabilityState): Promise<void> {
         const { isSaved } = await save({

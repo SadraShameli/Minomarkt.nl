@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 
+import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { askShop } from '../access/ask-shop.ts';
 import {
     addressOf,
@@ -126,6 +127,7 @@ export function StoredFile() {
             state.data === undefined || state.data === FileOutcome.Working
                 ? ASK_EVERY_MS
                 : false,
+        ...LIVE_QUERY,
     });
     if (id === '') {
         return null;

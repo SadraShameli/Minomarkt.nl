@@ -243,7 +243,7 @@ export async function readToTell(
     if (!closing) {
         return [];
     }
-    const closedAt = closing.updated_at;
+    const closedAt = closing.closed_at ?? closing.updated_at;
     const affected = affectedOrders(
         day,
         closedAt,

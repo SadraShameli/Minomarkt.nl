@@ -6,6 +6,7 @@ import { Choice } from '~/admin/components/reports/fields';
 import { REPORTS_KEY } from '~/admin/components/reports/read-report';
 import { Report } from '~/admin/components/reports/report';
 import { useQuestion } from '~/admin/components/reports/use-question';
+import { LIVE_MS } from '~/admin/lib/fresh';
 import { useLive } from '~/admin/lib/live';
 
 const FIGURES = 'figures';
@@ -30,7 +31,11 @@ export function Today() {
                 />
                 <Downloads query={{ report }} />
             </div>
-            <Report address="/admin/shop/figures" query={{ report }} />
+            <Report
+                address="/admin/shop/figures"
+                everyMs={LIVE_MS}
+                query={{ report }}
+            />
         </>
     );
 }

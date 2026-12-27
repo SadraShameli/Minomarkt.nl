@@ -267,13 +267,14 @@ describe('the limits', () => {
     });
 
     it.each([
-        ['/open', typed('/open')],
-        ['os', tapped('2:a:os:1234.ready:')],
-        ['ox', tapped('2:c:ox:invented:')],
-    ])('refuse %s per person', async (name, update) => {
+        ['counter_work', '/open', typed('/open')],
+        ['counter_work', 'os', tapped('2:a:os:1234.ready:')],
+        ['counter_work', 'ox', tapped('2:c:ox:invented:')],
+        ['admin_interaction', '/webhook', typed('/webhook')],
+    ])('count %s for %s, per person', async (limit, name, update) => {
         await receive(update);
         expect(countAttempt).toHaveBeenCalledExactlyOnceWith(
-            'admin_interaction',
+            limit,
             `staff_1|telegram|${name}`,
         );
         expect(work).not.toHaveBeenCalled();

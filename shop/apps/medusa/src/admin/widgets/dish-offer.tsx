@@ -10,7 +10,6 @@ import {
     usePrompt,
 } from '@medusajs/ui';
 import { amountText } from '@minomarkt/shared/amounts';
-import type { ShopProblem } from '@minomarkt/shared/problems';
 import { type ComponentProps, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -20,6 +19,7 @@ import {
     OfferState,
 } from '~/workflows/catalogue/offer-shapes';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
+import type { Refuse } from '../components/access/use-confirmed-action.tsx';
 import {
     type SaveOutcome,
     useCatalogueSave,
@@ -64,7 +64,7 @@ function useOfferSave(dishId: string) {
     const { t } = useTranslation('catalogue');
     const { isSaving, save } = useCatalogueSave();
 
-    function explain(problem: ShopProblem | null): void {
+    const explain: Refuse = (problem, isUnanswered) => {
         const refusal = refusalOfOffer(problem, dishId);
         const general = t('access:problems.general');
         if (refusal !== null) {
@@ -75,7 +75,9 @@ function useOfferSave(dishId: string) {
         }
         toast.warning(
             problem === null
-                ? general
+                ? isUnanswered
+                    ? t('access:problems.no_answer')
+                    : general
                 : t(
                       [
                           `dish.offer.refusals.${problem.code}`,
@@ -84,7 +86,7 @@ function useOfferSave(dishId: string) {
                       { defaultValue: general },
                   ),
         );
-    }
+    };
 
     return {
         isSaving,

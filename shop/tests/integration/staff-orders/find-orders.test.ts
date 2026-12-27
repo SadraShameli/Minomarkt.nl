@@ -1,4 +1,7 @@
-import { Modules } from '@medusajs/framework/utils';
+import {
+    ContainerRegistrationKeys,
+    Modules,
+} from '@medusajs/framework/utils';
 import {
     AmountPart,
     BookingState,
@@ -7,6 +10,8 @@ import {
     PaymentState,
     PayMethod,
     PayState,
+    RefundSource,
+    RefundWay,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
@@ -23,6 +28,11 @@ import {
     findOrders,
     OrderQuestion,
 } from '@minomarkt/medusa/src/workflows/staff-orders/read/find-orders';
+import {
+    byContact,
+    byDish,
+    byPickup,
+} from '@minomarkt/medusa/src/workflows/staff-orders/read/order-search';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { type StartedShop, startShop } from '../start.ts';
 
@@ -77,6 +87,7 @@ const ORDERS: readonly Invented[] = [
 ];
 
 let shop: StartedShop;
+let nextNumber = 910_000;
 
 async function place(given: Invented): Promise<void> {
     const { scope } = shop;
@@ -201,6 +212,107 @@ describe('findOrders', () => {
 
     it('never matches the address of the shop', async () => {
         expect(await find({ words: 'Verzonnenstraat' })).toEqual([]);
+    });
+});
+
+describe('the state of payment', () => {
+    it.each([
+        ['nothing', [], PayState.ToPay],
+        ['a refund on its way', [['waiting', 'order', 500]], PayState.Paid],
+        ['a part back', [['done', 'order', 200]], PayState.PartRefunded],
+        ['all back', [['at_mollie', 'cancel', 500]], PayState.Refunded],
+        ['a refund that failed', [['failed', 'order', 500]], PayState.Paid],
+        ['a difference back', [['done', 'difference', 100]], PayState.Paid],
+        [
+            'a difference and the rest back',
+            [
+                ['done', 'difference', 100],
+                ['done', 'order', 400],
+            ],
+            PayState.Refunded,
+        ],
+        ['the bank took it back', 'chargeback', PayState.ChargedBack],
+    ] as const)('is the same in the list for %s', async (what, back, state) => {
+        nextNumber += 1;
+        const number = nextNumber;
+        await place({
+            dish: 'Betaalproef',
+            email: `betaal-${number}@example.test`,
+            isPaid: what !== 'nothing',
+            name: ['Bo', 'Betaalproef'],
+            number,
+            phone: '+31600000099',
+            placedAt: '2027-01-07T10:00:00Z',
+            startsAt: '2027-01-07T17:00:00Z',
+            state: OrderState.Received,
+        });
+        const payments = shop.scope.resolve<PaymentsService>(PAYMENTS_MODULE);
+        const [payment] = await payments.listMolliePayments({
+            key: `mino-${number}`,
+        });
+        if (back === 'chargeback') {
+            await payments.createChargebacks({
+                amount_cents: 500,
+                charged_back_on: '2027-01-08',
+                mollie_id: `chb_${number}`,
+                mollie_payment_id: payment?.id ?? '',
+            });
+        } else {
+            for (const [place, [refund, purpose, cents]] of back.entries()) {
+                await payments.createRefundRecords({
+                    amount_cents: cents,
+                    key: `refund-${number}-${place}`,
+                    mollie_payment_id: payment?.id ?? '',
+                    mollie_refund_id: `re_${number}_${place}`,
+                    order_id: payment?.order_id ?? '',
+                    purpose,
+                    requested_at: new Date('2027-01-08T10:00:00Z'),
+                    source: RefundSource.Staff,
+                    state: refund,
+                    way: RefundWay.Online,
+                });
+            }
+        }
+        const { orders } = await findOrders(
+            shop.scope,
+            OrderQuestion.parse({ words: String(number) }),
+        );
+        expect(orders[0]?.payState).toBe(state);
+        for (const payState of Object.values(PayState)) {
+            expect(await find({ payState, words: String(number) })).toEqual(
+                payState === state ? [number] : [],
+            );
+        }
+    });
+});
+
+describe('a search that finds much', () => {
+    it('gives a page and the whole number', async () => {
+        const { orders, total } = await findOrders(
+            shop.scope,
+            OrderQuestion.parse({ dish: 'betaalproef', page: 2 }),
+        );
+        expect(orders).toEqual([]);
+        expect(total).toBeGreaterThan(0);
+    });
+
+    it.each([
+        ['IDX_order_line_amount_name_words', byDish('stoofpot')],
+        ['IDX_order_address_last_name_words', byContact('voorbeeld', null, [])],
+        ['IDX_order_email_words', byContact('voorbeeld', null, [])],
+        ['IDX_pickup_booking_start_time', byPickup(null, '18:15')],
+    ])('can use %s', async (index, { sql, values }) => {
+        const database = shop.scope.resolve(
+            ContainerRegistrationKeys.PG_CONNECTION,
+        );
+        const plan = await database.transaction(async (transaction) => {
+            await transaction.raw('set local enable_seqscan = off');
+            return transaction.raw(
+                `explain select 1 from "order_record" as "record" where ${sql}`,
+                [...values],
+            );
+        });
+        expect(JSON.stringify(plan.rows)).toContain(index);
     });
 });
 

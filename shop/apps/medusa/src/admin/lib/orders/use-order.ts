@@ -1,6 +1,7 @@
 import { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { LIVE_QUERY } from '../fresh.ts';
 import { ORDER_ADDRESSES } from './api.ts';
 import { ORDER_KEYS } from './query-keys.ts';
 import { readOrders } from './read.ts';
@@ -19,7 +20,7 @@ export function useOrder(orderId: string) {
             ),
         queryKey,
         refetchOnWindowFocus: false,
-        retry: false,
+        ...LIVE_QUERY,
         staleTime: FRESH_FOR_MS,
     });
 }

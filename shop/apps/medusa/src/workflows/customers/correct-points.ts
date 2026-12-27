@@ -13,6 +13,7 @@ import {
 import { dayOf, momentOf } from '@minomarkt/shared/dates';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import {
+    ActionKey,
     Day,
     Id,
     LONGEST_SHORT_REASON,
@@ -63,6 +64,12 @@ export const PointsCorrection = z.strictObject({
 });
 
 export type PointsCorrection = z.infer<typeof PointsCorrection>;
+
+export const AskedCorrection = PointsCorrection.extend({
+    key: ActionKey.default(() => randomUUID()),
+});
+
+type AskedCorrection = z.infer<typeof AskedCorrection>;
 
 const PreparedCorrection = z.object({
     customerId: Id,
@@ -232,12 +239,19 @@ async function ask(
     scope: MedusaContainer,
     { person }: StaffAct,
     customerId: string,
-    correction: PointsCorrection,
-): Promise<never> {
+    { key, ...correction }: AskedCorrection,
+): Promise<CorrectedPoints> {
+    if (await isReferenceBooked(scope, key)) {
+        const { balance } = await scope
+            .resolve<PointsService>(POINTS_MODULE)
+            .readBalance(customerId);
+        return { balance };
+    }
     const { content, lines } = await planCorrection(
         scope,
         customerId,
         correction,
+        keyOfReference(key),
     );
     return askConfirmation(
         scope,
@@ -295,7 +309,7 @@ export async function startCorrectingPoints(
     scope: MedusaContainer,
     act: StaffAct,
     customerId: string,
-    body: Confirmed | PointsCorrection,
+    body: AskedCorrection | Confirmed,
 ): Promise<CorrectedPoints> {
     const { channel, person } = act;
     const action = StaffAction.PointsCorrect;

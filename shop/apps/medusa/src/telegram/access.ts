@@ -1,8 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
+    ActionCode,
     ButtonKind,
     readButton,
-    type ScreenCode,
+    ScreenCode,
 } from '@minomarkt/emails/chat/buttons';
 import { code } from '@minomarkt/emails/chat/markup';
 import { ButtonText, StrangerText } from '@minomarkt/emails/chat/texts';
@@ -181,6 +182,37 @@ export function admit(
     };
 }
 
+const COUNTER_WORK: readonly string[] = [
+    '/aan',
+    '/bestelling',
+    '/notitie',
+    '/notities',
+    '/open',
+    '/opgehaald',
+    '/uit',
+    '/vandaag',
+    '/verzet',
+    '/voorraad',
+    '/zoek',
+    ActionCode.AvailabilitySet,
+    ActionCode.HandOverMany,
+    ActionCode.OrderCancel,
+    ActionCode.OrderDelay,
+    ActionCode.OrderMove,
+    ActionCode.OrderNote,
+    ActionCode.OrderStep,
+    ActionCode.PrintAgain,
+];
+
+const COUNTER_SCREENS: readonly ScreenCode[] = [
+    ScreenCode.HandOver,
+    ScreenCode.Notes,
+    ScreenCode.Open,
+    ScreenCode.Order,
+    ScreenCode.OrderMore,
+    ScreenCode.Today,
+];
+
 function workOf(asked: Asked): string | null {
     if (asked.kind === AskedKind.Command) {
         return `/${asked.name}`;
@@ -199,7 +231,13 @@ export const limitWork: MiddlewareFn<ShopContext> = async (
 ) => {
     const work = workOf(asked);
     if (work !== null) {
-        await requireRoom(LimitName.AdminInteraction, person, work);
+        await requireRoom(
+            COUNTER_WORK.includes(work)
+                ? LimitName.CounterWork
+                : LimitName.AdminInteraction,
+            person,
+            work,
+        );
     }
     await next();
 };
@@ -228,7 +266,13 @@ export async function openPersonal(
     screen: ScreenCode,
     subject: string,
 ): Promise<void> {
-    await requireRoom(LimitName.AdminPersonalData, person, screen);
+    await requireRoom(
+        COUNTER_SCREENS.includes(screen)
+            ? LimitName.CounterView
+            : LimitName.AdminPersonalData,
+        person,
+        screen,
+    );
     await logView(scope, {
         channel: Channel.Telegram,
         person: actorOf(person),

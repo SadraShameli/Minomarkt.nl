@@ -89,6 +89,8 @@ These sentences are not in the shop today.
 | A mail about an order that is not paid yet names the amount that is still open. Paying in the shop is called "Contant bij afhalen" | Today the mail does not say what the customer still has to pay |
 | A mail about money back does not show the reason that staff typed. It has one extra sentence: the receipt of the refund is on the page of the order | Staff write the reason for themselves; the customer does get a receipt |
 | The mail about an order that was not paid says "Niet betaald" as its status, not "Geannuleerd" | It says what happened, and while the pickup time is still free the customer can pay after all |
+| Staff meet no limit in the work of a busy evening: steps, delays, notes, receipts and switching dishes on and off, also in Telegram. Today Telegram refuses the eleventh press of one button within a minute | The kitchen may never have to wait for the shop |
+| Above a page that cannot refresh stands from when it is, also when the tablet has no internet | Today the board looks up to date then |
 | The mail that welcomes a new customer has no button to set a password any more. Only a guest for whom staff make an account gets that button | A new customer signs in with the link from a mail or with Google, and can choose a password in the account. Today every welcome mail has the button |
 | After 10 wrong passwords for a closed page, or 120 menu files in 10 minutes, a visitor has to wait | Today nothing stops guessing or overloading the server |
 

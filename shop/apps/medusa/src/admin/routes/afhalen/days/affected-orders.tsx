@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { StateBadge } from '~/admin/components/orders/state-badge';
+import { LIVE_QUERY } from '~/admin/lib/fresh';
 import {
     actionsFor,
     OrderAction,
@@ -137,6 +138,7 @@ export function AffectedOrders({
                 client.getQueryData(ORDER_KEYS.day(day)) !== undefined,
             ),
         queryKey: ORDER_KEYS.day(day),
+        ...LIVE_QUERY,
     });
     if (data === undefined) {
         return isError ? (

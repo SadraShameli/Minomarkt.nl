@@ -41,7 +41,7 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | Sent mail, SMS and Telegram | Notification, with a unique key | See [contracts/events-and-messages.md](contracts/events-and-messages.md) |
 | VAT | Tax region NL with a low and a high rate, and one rule per dish | No rate for "everything else". The percentage comes from `vat_rate`. A dish without a rule cannot be published |
 
-Medusa's own tables get four indexes of ours, for finding people: the digits of the phone number on `order_address` and `customer` (with the extension `pg_trgm`, so a part of a number is found), and the address in small letters on `order` and `customer`. The migration script `search-indexes.ts` makes them, because it runs after the tables of every module. The script `job-indexes.ts` makes two more, so a job that runs every few minutes never reads the orders of years: on `order` only those that are not finished (`metadata.placing`; a moved order has `old_id` instead; with a statistic, because without it PostgreSQL thinks that nearly every order has it and reads them all), and on `reservation_item` only the pieces that are still held.
+Medusa's own tables get four indexes of ours, for finding people: the digits of the phone number on `order_address` and `customer` (with the extension `pg_trgm`, so a part of a number is found), and the address in small letters on `order` and `customer`. The migration script `search-indexes.ts` makes them, because it runs after the tables of every module. The script `job-indexes.ts` makes two more, so a job that runs every few minutes never reads the orders of years: on `order` only those that are not finished (`metadata.placing`; a moved order has `old_id` instead; with a statistic, because without it PostgreSQL thinks that nearly every order has it and reads them all), and on `reservation_item` only the pieces that are still held. `order-search-indexes.ts` does the same for finding orders: the words in the name and address of a customer and in the name of a dish, and the start time and order of a pickup booking.
 
 ## Own tables, by module
 
@@ -77,7 +77,7 @@ Each module is a folder in `shop/apps/medusa/src/modules/`.
 | Table | Fields |
 | --- | --- |
 | `pickup_booking` | day, starts at, ends at, `cart_id`, `order_id`, `hold_until`, state (`active`, `freed`), over the limit, person. Unique while active, per cart and per order |
-| `pickup_day` | day, closed, opens, closes, reason, person |
+| `pickup_day` | day, closed, closed_at (stays when the day gets other hours), opens, closes, reason, person |
 
 Weekly hours are a setting. Counting works as in M14: overlapping active bookings, under one lock per day.
 

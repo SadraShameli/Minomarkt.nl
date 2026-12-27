@@ -31,4 +31,20 @@ describe('askShop', () => {
         await askShop(BOARD);
         expect(sentHeaders().has('content-type')).toBe(false);
     });
+
+    it.each([
+        ['502 of the proxy', () => new Response('Bad gateway', { status: 502 })],
+        [
+            'an answer that breaks off',
+            () =>
+                new Response(
+                    new ReadableStream({
+                        start: (stream) => stream.error(new TypeError('cut')),
+                    }),
+                ),
+        ],
+    ])('takes %s for no answer', async (_what, answer) => {
+        ask.mockResolvedValue(answer());
+        await expect(askShop(BOARD, { body: {} })).rejects.toThrow();
+    });
 });

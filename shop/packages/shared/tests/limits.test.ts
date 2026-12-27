@@ -104,10 +104,10 @@ describe('the place of a limit', () => {
         },
     );
 
-    it('counts 32 limits by address', () => {
+    it('counts 34 limits by address', () => {
         const byAddress = Object.values(LIMITS).filter(({ places }) =>
             places.includes(LimitPlace.Address),
         );
-        expect(byAddress).toHaveLength(32);
+        expect(byAddress).toHaveLength(34);
     });
 });
