@@ -76,6 +76,7 @@ describe('the addresses of an account', () => {
             'account/link',
             [
                 LimitName.MagicLinkIp,
+                LimitName.MagicLinkIpDay,
                 LimitName.MagicLinkEmail,
                 LimitName.MagicLinkEmailTotal,
             ],
@@ -84,6 +85,7 @@ describe('the addresses of an account', () => {
             'account/password',
             [
                 LimitName.LostPasswordIp,
+                LimitName.MagicLinkIpDay,
                 LimitName.LostPasswordIdentifier,
                 LimitName.LostPasswordIdentifierTotal,
             ],

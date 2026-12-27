@@ -6,7 +6,6 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import {
-    answerWithoutCounter,
     countAttempt,
     giveBackAttempt,
     isReached,
@@ -53,27 +52,12 @@ async function requireRoom(
     }
 }
 
-export async function countVisitor(
-    limit: LimitName,
-    visitor: string | null,
-): Promise<void> {
-    const { allowed, waitSeconds } =
-        visitor === null
-            ? answerWithoutCounter(limit, 'No subject')
-            : await countAttempt(limit, visitor);
-    if (!allowed) {
-        throwProblem(ProblemCode.TooManyAttempts, { limit, waitSeconds });
-    }
-}
-
 export async function requireRoomForMail(
     scope: MedusaContainer,
     kind: MessageKind,
-    visitor: string | null,
 ): Promise<void> {
     await requireSwitchedOn(kind);
     await requireMonthRoom(scope, kind);
-    await countVisitor(LimitName.MagicLinkIpDay, visitor);
     await requireRoom(scope, kind, await isReached(LimitName.AccountMailTotal));
 }
 

@@ -51,6 +51,7 @@ export const account: PartRules = {
             address: '/store/shop/account/link',
             limit: [
                 LimitName.MagicLinkIp,
+                LimitName.MagicLinkIpDay,
                 LimitName.MagicLinkEmail,
                 LimitName.MagicLinkEmailTotal,
             ],
@@ -104,6 +105,7 @@ export const account: PartRules = {
             address: '/store/shop/account/password',
             limit: [
                 LimitName.LostPasswordIp,
+                LimitName.MagicLinkIpDay,
                 LimitName.LostPasswordIdentifier,
                 LimitName.LostPasswordIdentifierTotal,
             ],

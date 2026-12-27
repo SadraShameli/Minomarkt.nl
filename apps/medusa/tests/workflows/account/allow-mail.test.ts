@@ -18,7 +18,6 @@ import {
 } from '~/workflows/account/allow-mail';
 
 const calls = vi.hoisted(() => ({
-    answerWithoutCounter: vi.fn(),
     captureError: vi.fn(),
     countAttempt: vi.fn(),
     giveBackAttempt: vi.fn(),
@@ -49,7 +48,7 @@ const countOne = createWorkflow('test-count-account-mail', () => {
 
 const VISITOR = '192.0.2.1';
 
-const ask = () => requireRoomForMail(scope, MessageKind.SignInLink, VISITOR);
+const ask = () => requireRoomForMail(scope, MessageKind.SignInLink);
 const askNew = () => mayMailNewAddress(scope, VISITOR);
 
 function alertOf(limit: LimitName | MailMonth, period = '2027-01-09') {
@@ -184,10 +183,7 @@ describe('the mails for accounts of one month', () => {
         used(MessageKind.SignInLinkNew, MAIL_MONTHS[MailMonth.Strangers]);
         await expect(ask()).resolves.toBeUndefined();
         expect(await askNew()).toBe(false);
-        expect(calls.countAttempt).toHaveBeenCalledExactlyOnceWith(
-            LimitName.MagicLinkIpDay,
-            VISITOR,
-        );
+        expect(calls.countAttempt).not.toHaveBeenCalled();
         expect(calls.raise).toHaveBeenCalledExactlyOnceWith(
             alertOf(MailMonth.Strangers, '2027-01'),
         );

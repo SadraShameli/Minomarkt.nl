@@ -20,7 +20,11 @@ import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind, SignInWay } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { giveBackAttempt } from '~/api/limits/count';
+import {
+    answerWithoutCounter,
+    countAttempt,
+    giveBackAttempt,
+} from '~/api/limits/count';
 import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
@@ -28,7 +32,6 @@ import { findMember } from '~/modules/staff/access/staff-person';
 import { queueMessage } from '~/workflows/messages/queue-message';
 import { raiseAlert } from '~/workflows/messages/raise-alert';
 
-import { countVisitor } from './allow-mail';
 import { changeProfile } from './change-profile';
 import { codeForNewPassword, confirmAddress } from './confirmed-address';
 import { startSession } from './customer-token';
@@ -152,8 +155,17 @@ const findAccountStep = createStep(
 const countNewAccount = createStep(
     'count-new-account',
     async ({ visitor }: { readonly visitor: string | null }) => {
-        await countVisitor(LimitName.RegisterIp, visitor);
-        return new StepResponse(undefined, visitor);
+        const limit = LimitName.RegisterIp;
+        const { allowed, waitSeconds } =
+            visitor === null
+                ? answerWithoutCounter(limit, 'No subject')
+                : await countAttempt(limit, visitor);
+        return allowed
+            ? new StepResponse(undefined, visitor)
+            : throwProblem(ProblemCode.TooManyAttempts, {
+                  limit,
+                  waitSeconds,
+              });
     },
     async (visitor) => {
         if (visitor) {
