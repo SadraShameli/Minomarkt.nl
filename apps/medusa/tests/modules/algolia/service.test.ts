@@ -332,7 +332,7 @@ describe('reading', () => {
         ]);
     });
 
-    it('gives what was found and the name of the list', async () => {
+    it('gives what was found', async () => {
         await expect(makeProvider().search(makeQuery())).resolves.toEqual({
             hits: [
                 {
@@ -341,7 +341,6 @@ describe('reading', () => {
                 },
             ],
             metadata: { skip: 10, take: 5, count: 31 },
-            provider_metadata: { index: LIST },
         });
         expect(client.searchSingleIndex).toHaveBeenCalledWith({
             indexName: LIST,
@@ -417,7 +416,6 @@ describe('when nothing may be sent', () => {
         await expect(provider.search(makeQuery())).resolves.toEqual({
             hits: [],
             metadata: { skip: 10, take: 5, count: 0 },
-            provider_metadata: { index: LIST },
         });
         expect(algoliasearch).not.toHaveBeenCalled();
     });

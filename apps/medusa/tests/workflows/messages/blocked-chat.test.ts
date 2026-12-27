@@ -3,8 +3,10 @@ import { createMedusaContainer } from '@medusajs/framework/utils';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
-import { clearBlockedChat } from '~/workflows/messages/clear-blocked-chat';
-import { reportBlockedChat } from '~/workflows/messages/report-blocked-chat';
+import {
+    clearBlockedChat,
+    reportBlockedChat,
+} from '~/workflows/messages/blocked-chat';
 
 const { raise } = vi.hoisted(() => ({ raise: vi.fn() }));
 

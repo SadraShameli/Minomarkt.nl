@@ -1,11 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
 import { SmsFault } from '@minomarkt/emails/lib/alerts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
@@ -379,17 +372,3 @@ export async function sendMessageAgain(
     const row = await sendOneMessage(scope, { messageId });
     return row ?? throwProblem(ProblemCode.NotFound, {});
 }
-
-const sendMessageStep = createStep(
-    'send-message',
-    async (input: SendMessageInput, { container }) => {
-        const row = await sendOneMessage(container, input);
-        return new StepResponse(row?.state ?? null);
-    },
-);
-
-export const sendMessage = createWorkflow(
-    'send-message',
-    (input: WorkflowData<SendMessageInput>) =>
-        new WorkflowResponse(sendMessageStep(input)),
-);

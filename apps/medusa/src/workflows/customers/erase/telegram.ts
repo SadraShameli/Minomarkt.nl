@@ -13,13 +13,11 @@ export const telegram: PersonSource = {
         let erased = 0;
         let failed = 0;
         for (let start = 0; start < orderIds.length; start += ORDERS_AT_ONCE) {
-            const { result } = await forgetCard(scope).run({
-                input: {
-                    orderIds: orderIds.slice(start, start + ORDERS_AT_ONCE),
-                },
+            const forgotten = await forgetCard(scope, {
+                orderIds: orderIds.slice(start, start + ORDERS_AT_ONCE),
             });
-            erased += result.done;
-            failed += result.failed;
+            erased += forgotten.done;
+            failed += forgotten.failed;
         }
         return { erased, isDone: failed === 0 };
     },

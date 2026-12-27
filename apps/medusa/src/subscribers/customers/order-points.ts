@@ -1,6 +1,6 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { checkOrderPoints } from '~/workflows/customers/check-order-points';
 
 const listener = listen(
@@ -14,7 +14,6 @@ const listener = listen(
     async ({ content: { orderId }, scope }) => {
         await checkOrderPoints(scope).run({ input: { orderId } });
     },
-    { foundBy: FinderJob.ExpirePoints },
 );
 
 export default listener;

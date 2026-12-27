@@ -18,7 +18,7 @@ vi.mock('~/modules/system/settings/read', () => ({ readKey }));
 vi.mock('~/workflows/messages/block-address', async () => {
     const { z } = await import('zod');
     return {
-        blockAddress: () => ({ run }),
+        blockAddress: run,
         MailReport: z.object({
             data: z.record(z.string(), z.unknown()),
             event: z.string(),
@@ -81,12 +81,13 @@ describe('the address for reports about mail', () => {
 
     it('hands over a genuine report and answers 200', async () => {
         expect(await post(headersFor(body, NOW))).toBe(200);
-        expect(run).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({
+        expect(run).toHaveBeenCalledExactlyOnceWith(
+            expect.anything(),
+            expect.objectContaining({
                 event: 'message.hard_bounced',
                 id: 'report_1',
-            }) as unknown,
-        });
+            }),
+        );
     });
 
     it.each([

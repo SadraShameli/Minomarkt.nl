@@ -187,7 +187,7 @@ describe('the card of an order', () => {
             id: record?.id ?? '',
             state: OrderState.PickedUp,
         });
-        await forgetCard(shop.scope).run({ input: {} });
+        await forgetCard(shop.scope, {});
         const { buttons, text } = await cardOf(order);
         expect(text).not.toMatch(/Verzonnen|612345678|Soep/);
         expect(buttons).toEqual([]);

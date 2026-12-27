@@ -116,7 +116,7 @@ describe('sending a report', () => {
     it('still reaches the other chats when one fails', async () => {
         known.fails.add('group');
         await expect(sendReport(scope, report())).rejects.toThrow(
-            'Not every chat',
+            'Not every item',
         );
         expect([...known.keys]).toEqual(['report:evening:2027-01-09:owner']);
     });

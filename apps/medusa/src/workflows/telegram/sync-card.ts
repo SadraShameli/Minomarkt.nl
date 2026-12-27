@@ -1,11 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { HistoryKind } from '@minomarkt/shared/values/order';
@@ -28,9 +21,11 @@ import { connectBot } from '~/telegram/connection';
 import { isRefused, reportFault } from '~/telegram/faults';
 import type { ScreenMessage } from '~/telegram/screen';
 
-import { clearBlockedChat } from '../messages/clear-blocked-chat.ts';
+import {
+    clearBlockedChat,
+    reportBlockedChat,
+} from '../messages/blocked-chat.ts';
 import { type OpenChat, readOpenChats } from '../messages/open-chats.ts';
-import { reportBlockedChat } from '../messages/report-blocked-chat.ts';
 import { readOrder } from '../staff-orders/read/read-order.ts';
 import { moveChat } from './move-chat.ts';
 
@@ -39,10 +34,6 @@ const TOPIC_IS_GONE = /thread not found/i;
 const NOT_CHANGED = /message is not modified/i;
 const CHAT_IS_CLOSED =
     /chat not found|not enough rights|have no rights|chat_write_forbidden/i;
-
-export interface SyncCardInput {
-    readonly orderId: string;
-}
 
 const CardOutcome = {
     Changed: 'changed',
@@ -281,23 +272,12 @@ export async function syncCards(
     return failed;
 }
 
-const syncCardStep = createStep(
-    'sync-card',
-    async ({ orderId }: SyncCardInput, { container }) => {
-        const failed = await syncCards(
-            container,
-            orderId,
-            await readOpenChats(container),
-        );
-        if (failed > 0) {
-            throw new Error(`The card is behind in ${failed} chats`);
-        }
-        return new StepResponse({ orderId });
-    },
-);
-
-export const syncCard = createWorkflow(
-    'sync-card',
-    (input: WorkflowData<SyncCardInput>) =>
-        new WorkflowResponse(syncCardStep(input)),
-);
+export async function syncCard(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<void> {
+    const failed = await syncCards(scope, orderId, await readOpenChats(scope));
+    if (failed > 0) {
+        throw new Error(`The card is behind in ${failed} chats`);
+    }
+}

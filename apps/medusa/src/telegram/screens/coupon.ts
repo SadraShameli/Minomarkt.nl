@@ -1,19 +1,12 @@
-import {
-    ActionCode,
-    ButtonKind,
-    ScreenCode,
-    writeButton,
-} from '@minomarkt/emails/chat/buttons';
+import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { code, type Line } from '@minomarkt/emails/chat/markup';
 import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
 import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { CouponState } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem } from '~/lib/problem';
 import { CouponWork } from '~/workflows/customers/coupon-input';
 import {
     type CouponForStaff,
@@ -24,11 +17,11 @@ import {
 } from '~/workflows/customers/read/coupons';
 import { startChangingCoupon } from '~/workflows/customers/start-coupon';
 
-import { HOME_BUTTON } from '../answer.ts';
+import { HOME_BUTTON, orMissing } from '../answer.ts';
 import { resultScreen, showQuestion } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
 import { type ListPlace, readPlace, subjectIn, toList } from '../list-place.ts';
-import { toScreen } from '../order-list.ts';
+import { refreshButton, toAction, toScreen } from '../order-list.ts';
 import { readPage } from '../pages.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import type { PageOf, Screen, ScreenButton } from '../screen.ts';
@@ -56,9 +49,8 @@ export const COUPONS_BUTTON = toScreen(
 );
 
 const NEW_COUPON: ScreenButton = {
-    data: writeButton({ code: ActionCode.CouponMake, kind: ButtonKind.Action }),
+    ...toAction(ActionCode.CouponMake, `${Sign.Add} Nieuwe kortingscode`),
     style: 'primary',
-    text: `${Sign.Add} Nieuwe kortingscode`,
 };
 
 function signOf({ state }: CouponForStaff): Sign {
@@ -114,12 +106,7 @@ export function couponsScreen(
     return {
         back: [
             toScreen(ScreenCode.Admin, ButtonText.Back),
-            toScreen(
-                ScreenCode.Coupons,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                subject,
-                page,
-            ),
+            refreshButton(ScreenCode.Coupons, subject, page),
             HOME_BUTTON,
         ],
         isPrivate: true,
@@ -176,12 +163,7 @@ export function couponScreen(
     return {
         back: [
             place === null ? COUPONS_BUTTON : toList(place),
-            toScreen(
-                ScreenCode.Coupon,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                subjectIn(id, place),
-                place?.page,
-            ),
+            refreshButton(ScreenCode.Coupon, subjectIn(id, place), place?.page),
         ],
         isPrivate: true,
         isProtected: coupon.conditions.allowedEmails.length > 0,
@@ -190,14 +172,7 @@ export function couponScreen(
                 { copy: coupon.code, text: `${Sign.Copy} Kopieer code` },
                 ...(canStop
                     ? [
-                          {
-                              data: writeButton({
-                                  code: ActionCode.CouponStop,
-                                  kind: ButtonKind.Action,
-                                  subject: id,
-                              }),
-                              text: 'Schakel uit',
-                          },
+                          toAction(ActionCode.CouponStop, 'Schakel uit', id),
                       ]
                     : []),
             ],
@@ -252,17 +227,14 @@ async function showCoupon(
     pressed: Pressed,
 ): Promise<Screen> {
     const { id, place } = readPlace(pressed);
-    try {
-        return couponScreen(await readCoupon(scope, id), place);
-    } catch (error) {
-        if (readProblem(error)?.code !== ProblemCode.NotFound) {
-            throw error;
-        }
-        return resultScreen(
-            'Deze kortingscode is niet beschikbaar.',
-            COUPONS_BUTTON,
-        );
-    }
+    return orMissing(
+        async () => couponScreen(await readCoupon(scope, id), place),
+        () =>
+            resultScreen(
+                'Deze kortingscode is niet beschikbaar.',
+                COUPONS_BUTTON,
+            ),
+    );
 }
 
 const part: TelegramPart = {

@@ -1,14 +1,13 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { addDays, addMinutes, dayOf, momentOf } from '@minomarkt/shared/dates';
-import { ClockTime } from '@minomarkt/shared/shapes/basics';
+import { subMilliseconds } from 'date-fns';
 
+import { isDaily, nextTurn } from '~/lib/jobs/dutch-clock';
 import {
     type JobForStaff,
     readJobs,
 } from '~/workflows/messages/message-overview';
 
-const MINUTES_PER_HOUR = 60;
-const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 const LATE_AFTER_MINUTES = 60;
 const LATE_AFTER_TURNS = 2;
 
@@ -33,25 +32,11 @@ export interface JobStatus {
     readonly times: string;
 }
 
-export function isDaily(times: string): boolean {
-    return ClockTime.safeParse(times).success;
-}
-
-function minutesBetweenTurns(times: string): number {
-    const [minute = '', hour = ''] = times.split(' ');
-    if (minute === '*') {
-        return 1;
-    }
-    const step = /^\*\/(\d+)$/.exec(minute)?.[1];
-    if (step !== undefined) {
-        return Number(step);
-    }
-    return hour === '*' ? MINUTES_PER_HOUR : MINUTES_PER_DAY;
-}
-
 function wantedSince(times: string, now: Date): Date {
     if (!isDaily(times)) {
-        return addMinutes(now, -LATE_AFTER_TURNS * minutesBetweenTurns(times));
+        const next = nextTurn(times, now);
+        const between = nextTurn(times, next).getTime() - next.getTime();
+        return subMilliseconds(now, LATE_AFTER_TURNS * between);
     }
     const today = momentOf(dayOf(now), times);
     return addMinutes(today, LATE_AFTER_MINUTES) <= now

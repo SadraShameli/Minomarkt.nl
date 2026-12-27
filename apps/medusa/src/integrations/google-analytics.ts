@@ -34,9 +34,7 @@ export default defineOutsideCopy({
     waits: MEASURING_WAITS,
     maximumAge: MEASURING_AGE,
     send: async (scope, subject) => {
-        const { result } = await sendOrderEvent(scope).run({
-            input: Subject.parse(subject),
-        });
+        const result = await sendOrderEvent(scope, Subject.parse(subject));
         return toSentCopy(scope, { service, subject }, result);
     },
     findMissing: async (since, scope) => {

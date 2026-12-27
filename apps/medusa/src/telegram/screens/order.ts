@@ -1,15 +1,13 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { Sign } from '@minomarkt/emails/chat/texts';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '~/lib/problem';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import { readOrderFacts } from '~/workflows/staff-orders/read/order-facts';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
 
 import { openPersonal } from '../access.ts';
-import { HOME_BUTTON } from '../answer.ts';
+import { HOME_BUTTON, orMissing } from '../answer.ts';
 import { orderScreen } from '../card.ts';
 import type { ShopContext } from '../context.ts';
 import { readPlace, toList } from '../list-place.ts';
@@ -42,20 +40,18 @@ export async function showOrder(
     number: string,
     list: ScreenButton | null = null,
 ): Promise<Screen> {
-    try {
-        const record = await findRecord(shop.scope, number);
-        await openPersonal(shop, ScreenCode.Order, record.order_id);
-        return orderScreen(
-            assembleOrder(await readOrderFacts(shop.scope, record)),
-            new Date(),
-            list,
-        );
-    } catch (error) {
-        if (readProblem(error)?.code !== ProblemCode.NotFound) {
-            throw error;
-        }
-        return orderNotFound(number);
-    }
+    return orMissing(
+        async () => {
+            const record = await findRecord(shop.scope, number);
+            await openPersonal(shop, ScreenCode.Order, record.order_id);
+            return orderScreen(
+                assembleOrder(await readOrderFacts(shop.scope, record)),
+                new Date(),
+                list,
+            );
+        },
+        () => orderNotFound(number),
+    );
 }
 
 const part: TelegramPart = {

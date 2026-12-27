@@ -5,6 +5,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subDays } from 'date-fns';
 
 import { PermissionState } from '~/lib/google/permissions';
+import { isDaily } from '~/lib/jobs/dutch-clock';
 import {
     type MessageForStaff,
     type MessageOverview,
@@ -25,7 +26,7 @@ import {
     readConnections,
     Service,
 } from './connections.ts';
-import { isDaily, JobHealth, type JobStatus, readJobStatus } from './jobs.ts';
+import { JobHealth, type JobStatus, readJobStatus } from './jobs.ts';
 import { type Part, readPart } from './part.ts';
 import { type PrinterStatus, readPrinterStatus } from './printers.ts';
 

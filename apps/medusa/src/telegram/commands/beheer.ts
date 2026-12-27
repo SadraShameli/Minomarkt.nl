@@ -1,9 +1,4 @@
-import {
-    ActionCode,
-    ButtonKind,
-    ScreenCode,
-    writeButton,
-} from '@minomarkt/emails/chat/buttons';
+import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { italic } from '@minomarkt/emails/chat/markup';
 import { Sign } from '@minomarkt/emails/chat/texts';
 import { Role } from '@minomarkt/shared/values/people';
@@ -12,13 +7,9 @@ import { readClosings } from '~/workflows/staff-orders/read/pickup-days';
 
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
-import { toScreen } from '../order-list.ts';
+import { toAction, toScreen } from '../order-list.ts';
 import type { TelegramPart } from '../part.ts';
-import type { Screen, ScreenButton } from '../screen.ts';
-
-function toAction(code: ActionCode, text: string): ScreenButton {
-    return { data: writeButton({ code, kind: ButtonKind.Action }), text };
-}
+import type { Screen } from '../screen.ts';
 
 export function adminScreen(closings: number): Screen {
     return {

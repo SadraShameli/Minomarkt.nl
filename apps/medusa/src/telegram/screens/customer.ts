@@ -1,9 +1,4 @@
-import {
-    ActionCode,
-    ButtonKind,
-    ScreenCode,
-    writeButton,
-} from '@minomarkt/emails/chat/buttons';
+import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import {
     bold,
     code,
@@ -12,7 +7,6 @@ import {
     type Section,
 } from '@minomarkt/emails/chat/markup';
 import {
-    ButtonText,
     shortDayText,
     shortMomentText,
     Sign,
@@ -25,10 +19,8 @@ import {
 import { fullName } from '@minomarkt/emails/lib/values';
 import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind, Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '~/lib/problem';
 import {
     findPeople,
     type FoundPerson,
@@ -49,10 +41,10 @@ import {
 } from '~/workflows/customers/read/points-history';
 
 import { openPersonal } from '../access.ts';
-import { HOME_BUTTON, textScreen } from '../answer.ts';
+import { HOME_BUTTON, orMissing, textScreen } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { type ListPlace, readPlace, subjectIn, toList } from '../list-place.ts';
-import { countText, toScreen } from '../order-list.ts';
+import { countText, refreshButton, toAction, toScreen } from '../order-list.ts';
 import { readPage } from '../pages.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import {
@@ -60,6 +52,7 @@ import {
     pageOf,
     type Screen,
     type ScreenButton,
+    shorten,
 } from '../screen.ts';
 import { readArgument, saveArgument } from '../session-store.ts';
 
@@ -69,13 +62,6 @@ const LONGEST_NAME = 48;
 const WORDS_MARK = '~';
 const SCREEN_SUBJECT = 'customers';
 const NO_POINTS: PointsLine[] = [];
-
-function shorten(text: string): string {
-    const signs = Array.from(text);
-    return signs.length > LONGEST_NAME
-        ? `${signs.slice(0, LONGEST_NAME - 1).join('')}…`
-        : text;
-}
 
 function join(...parts: readonly (string | null)[]): string {
     return parts.filter(Boolean).join(BETWEEN);
@@ -92,6 +78,7 @@ function idOf({
 function nameOf({ contact }: Pick<FoundPerson, 'contact'>): string {
     return shorten(
         [fullName(contact), contact.email].find(Boolean) ?? 'Zonder naam',
+        LONGEST_NAME,
     );
 }
 
@@ -171,7 +158,7 @@ function peopleScreen(
         ],
         sign: Sign.Customer,
         title: isSearch
-            ? `“${shorten(words)}” · ${people.length} ${
+            ? `“${shorten(words, LONGEST_NAME)}” · ${people.length} ${
                   people.length === 1 ? 'klant' : 'klanten'
               }`
             : 'Klanten & punten',
@@ -234,14 +221,11 @@ function pointsSection(
 }
 
 function correctButton(customerId: string): ScreenButton {
-    return {
-        data: writeButton({
-            code: ActionCode.PointsCorrect,
-            kind: ButtonKind.Action,
-            subject: customerId,
-        }),
-        text: `${Sign.Points} Punten corrigeren…`,
-    };
+    return toAction(
+        ActionCode.PointsCorrect,
+        `${Sign.Points} Punten corrigeren…`,
+        customerId,
+    );
 }
 
 export function customerButton(id: string): ScreenButton {
@@ -284,9 +268,8 @@ export function personScreen(
             place === null
                 ? toScreen(ScreenCode.Customer, '‹ Klantaccounts')
                 : toList(place),
-            toScreen(
+            refreshButton(
                 ScreenCode.Customer,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
                 subjectIn(id, place),
                 place?.page,
             ),
@@ -340,15 +323,8 @@ export function customerNotFound(): Screen {
     };
 }
 
-async function orNotFound(work: () => Promise<Screen>): Promise<Screen> {
-    try {
-        return await work();
-    } catch (error) {
-        if (readProblem(error)?.code !== ProblemCode.NotFound) {
-            throw error;
-        }
-        return customerNotFound();
-    }
+function orNotFound(work: () => Promise<Screen>): Promise<Screen> {
+    return orMissing(work, customerNotFound);
 }
 
 async function showPeople(
@@ -508,6 +484,12 @@ async function showAsked(
 }
 
 const part: TelegramPart = {
+    command: {
+        name: 'klant',
+        open: (context) =>
+            showNewSearch(context, wordsOf(context).replaceAll(/\s+/g, ' ')),
+        screen: ScreenCode.Customer,
+    },
     screens: [
         { code: ScreenCode.Customer, open: showAsked, role: Role.Staff },
         { code: ScreenCode.CustomerOrders, open: showOrders, role: Role.Staff },

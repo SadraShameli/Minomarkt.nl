@@ -6,17 +6,19 @@ import listener, { config } from '~/subscribers/messages/message-queued';
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
 vi.mock('~/workflows/messages/send-message', () => ({
-    sendMessage: () => ({ run }),
+    sendOneMessage: run,
 }));
+
+const container = {};
 
 it('sends the message that was queued', async () => {
     await listener({
-        container: { resolve: vi.fn() },
+        container,
         event: { data: { messageId: 'msg_1' }, name: 'shop.message.queued' },
         pluginOptions: {},
     } as unknown as SubscriberArgs);
     expect(config).toEqual({ event: ['shop.message.queued'] });
-    expect(run).toHaveBeenCalledExactlyOnceWith({
-        input: { messageId: 'msg_1' },
+    expect(run).toHaveBeenCalledExactlyOnceWith(container, {
+        messageId: 'msg_1',
     });
 });

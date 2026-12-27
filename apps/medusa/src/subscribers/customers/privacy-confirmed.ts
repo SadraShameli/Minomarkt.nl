@@ -1,6 +1,6 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { requirePrivacyRequest } from '~/workflows/customers/export-person';
 import { runRequest } from '~/workflows/customers/run-privacy-requests';
 
@@ -10,7 +10,6 @@ const listener = listen(
     async ({ content: { requestId }, scope }) => {
         await runRequest(scope, await requirePrivacyRequest(scope, requestId));
     },
-    { foundBy: FinderJob.PrivacyRequests },
 );
 
 export default listener;

@@ -1,9 +1,11 @@
 import {
+    type ActionCode,
     ButtonKind,
     ScreenCode,
     writeButton,
 } from '@minomarkt/emails/chat/buttons';
 import {
+    ButtonText,
     shortDayText,
     shortMomentText,
     Sign,
@@ -35,6 +37,30 @@ export function toScreen(
 ): ScreenButton {
     return {
         data: writeButton({ code, kind: ButtonKind.Screen, page, subject }),
+        text,
+    };
+}
+
+export function refreshButton(
+    code: ScreenCode,
+    subject = '',
+    page = 1,
+): ScreenButton {
+    return toScreen(
+        code,
+        `${Sign.Refresh} ${ButtonText.Refresh}`,
+        subject,
+        page,
+    );
+}
+
+export function toAction(
+    code: ActionCode,
+    text: string,
+    subject = '',
+): ScreenButton {
+    return {
+        data: writeButton({ code, kind: ButtonKind.Action, subject }),
         text,
     };
 }

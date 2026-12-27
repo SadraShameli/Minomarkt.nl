@@ -41,7 +41,7 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 
 | # | Line | Built in | See it |
 | --- | --- | --- | --- |
-| 202 | /opgehaald | `M/telegram/commands/opgehaald.ts` | look |
+| 202 | /opgehaald | `M/telegram/screens/hand-over-many.ts` | look |
 | 217 | /coupon | `M/telegram/commands/coupon.ts` | look |
 | 220 | /formulieren | `M/telegram/commands/formulieren.ts` | look |
 | 223 | /reviews | `packages/shared/src/settings/reviews.ts` | look |
@@ -240,8 +240,8 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 | --- | --- | --- | --- |
 | 767 | In the browser: form_error | `W/features/requests/use-request-form.ts` | look |
 | 768 | In the browser: generate_lead | `W/features/requests/use-request-form.ts` | look |
-| 775 | From the server: order_placed | `M/subscribers/google-analytics/placed.ts` | look |
-| 776 | From the server: purchase | `M/subscribers/google-analytics/picked-up.ts` | look |
+| 775 | From the server: order_placed | `M/subscribers/google-analytics.ts` | look |
+| 776 | From the server: purchase | `M/subscribers/google-analytics.ts` | look |
 
 ## Limits on attempts
 

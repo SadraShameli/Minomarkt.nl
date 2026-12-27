@@ -9,6 +9,7 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import type { ReportKind } from '@minomarkt/shared/values/message-kinds';
 
+import { doEach } from '~/lib/do-each';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 
@@ -63,24 +64,15 @@ export async function sendReport(
         return 0;
     }
     const values = await report.read();
-    const faults: unknown[] = [];
-    for (const [key, chat] of waiting) {
-        try {
-            await queueReport(scope).run({
-                input: {
-                    key,
-                    kind: report.kind,
-                    place: chat,
-                    subject: { id: report.day, type: 'report' },
-                    values,
-                },
-            });
-        } catch (error) {
-            faults.push(error);
-        }
-    }
-    if (faults.length > 0) {
-        throw new AggregateError(faults, 'Not every chat got the report');
-    }
-    return waiting.size;
+    return doEach([...waiting], ([key, chat]) =>
+        queueReport(scope).run({
+            input: {
+                key,
+                kind: report.kind,
+                place: chat,
+                subject: { id: report.day, type: 'report' },
+                values,
+            },
+        }),
+    );
 }

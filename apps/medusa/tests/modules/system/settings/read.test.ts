@@ -31,7 +31,7 @@ vi.mock('~/modules/system/settings/row', async (importOriginal) => ({
 }));
 
 vi.mock('~/workflows/settings/report-unreadable-key', () => ({
-    reportUnreadableKey: () => ({ run }),
+    reportUnreadableKey: run,
 }));
 
 vi.mock('@medusajs/framework', () => ({

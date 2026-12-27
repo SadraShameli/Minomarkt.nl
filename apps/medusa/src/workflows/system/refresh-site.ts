@@ -15,22 +15,16 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { readEnvironment } from '~/environment';
+import { tellSite } from '~/lib/ask-site';
 import { describeError } from '~/lib/describe-error';
 
 import { logAction } from '../access/log-action.ts';
 
-const LONGEST_ANSWER_MS = 5000;
-
-const Cache = {
-    Site: 'site',
-} as const;
-
-type Cache = (typeof Cache)[keyof typeof Cache];
+const SITE = ['site'] as const;
 
 export interface Refreshed {
-    readonly emptied: readonly Cache[];
-    readonly unanswered: readonly Cache[];
+    readonly emptied: readonly string[];
+    readonly unanswered: readonly string[];
 }
 
 export interface SystemActInput {
@@ -40,22 +34,8 @@ export interface SystemActInput {
 }
 
 async function emptySite(scope: MedusaContainer): Promise<boolean> {
-    const { SITE_KEY, SITE_URL } = readEnvironment();
     try {
-        const answer = await fetch(new URL('/internal/refresh', SITE_URL), {
-            body: JSON.stringify({ all: true }),
-            headers: {
-                'content-type': 'application/json',
-                'x-site-key': SITE_KEY,
-            },
-            method: 'POST',
-            signal: AbortSignal.timeout(LONGEST_ANSWER_MS),
-        });
-        if (!answer.ok) {
-            throw Object.assign(new Error('The site was not refreshed'), {
-                status: answer.status,
-            });
-        }
+        await tellSite('/internal/refresh', { all: true });
         return true;
     } catch (error) {
         scope
@@ -70,8 +50,8 @@ const emptyCachesStep = createStep(
     async (_: SystemActInput, { container }) => {
         const isEmptied = await emptySite(container);
         return new StepResponse<Refreshed>({
-            emptied: isEmptied ? [Cache.Site] : [],
-            unanswered: isEmptied ? [] : [Cache.Site],
+            emptied: isEmptied ? SITE : [],
+            unanswered: isEmptied ? [] : SITE,
         });
     },
 );

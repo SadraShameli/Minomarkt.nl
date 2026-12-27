@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { SiteCleanUp } from '@minomarkt/shared/shapes/site-clean-up';
 import { subDays } from 'date-fns';
 
-import { readEnvironment } from '~/environment';
+import { askSite } from '~/lib/ask-site';
 import { PRINTING_MODULE } from '~/modules/printing/index';
 import type { PrintingService } from '~/modules/printing/service';
 import type { Forgotten } from '~/telegram/forget';
@@ -27,22 +27,20 @@ function countOrFail({ done, failed }: Forgotten): number {
 }
 
 export async function forgetCards(scope: MedusaContainer): Promise<number> {
-    const { result } = await forgetCard(scope).run({ input: {} });
-    return countOrFail(result);
+    return countOrFail(await forgetCard(scope, {}));
 }
 
 export async function forgetTelegramMessages(
     scope: MedusaContainer,
 ): Promise<number> {
-    const { result } = await forgetMessages(scope).run();
-    return countOrFail(result);
+    return countOrFail(await forgetMessages(scope));
 }
 
 export async function forgetReceivers(scope: MedusaContainer): Promise<number> {
-    const { result } = await forgetReceiver(scope).run({
-        input: { before: oldestTechnical() },
+    const { messages, notifications } = await forgetReceiver(scope, {
+        before: oldestTechnical(),
     });
-    return result.messages + result.notifications;
+    return messages + notifications;
 }
 
 export async function clearPrintContent(
@@ -60,15 +58,10 @@ export async function clearPrintContent(
 }
 
 export async function cleanUpSite(): Promise<number> {
-    const { SITE_KEY, SITE_URL } = readEnvironment();
-    const answer = await fetch(new URL('/internal/clean-up', SITE_URL), {
-        headers: { 'x-site-key': SITE_KEY },
+    const answer = await askSite('/internal/clean-up', {
+        longestMs: LONGEST_ANSWER_MS,
         method: 'POST',
-        signal: AbortSignal.timeout(LONGEST_ANSWER_MS),
     });
-    if (!answer.ok) {
-        throw new Error(`The site did not clean up: ${answer.status}.`);
-    }
     const { finishedJobs, photosPassedOn, photosWaiting, unknownAddresses } =
         SiteCleanUp.parse(await answer.json());
     if (photosWaiting > 0) {

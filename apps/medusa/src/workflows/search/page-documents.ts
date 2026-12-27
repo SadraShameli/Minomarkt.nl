@@ -5,7 +5,7 @@ import {
 } from '@minomarkt/shared/shapes/search';
 import { z } from 'zod';
 
-import { readEnvironment } from '~/environment';
+import { askSite } from '~/lib/ask-site';
 
 import {
     contentOf,
@@ -16,7 +16,6 @@ import {
 
 export const PAGE_PREFIX = 'page:';
 
-const LONGEST_ANSWER_MS = 10_000;
 const WEIGHTS = { [ListGroup.Articles]: 1.5, [ListGroup.Pages]: 1 } as const;
 
 function toDocument(page: SearchPage): ListDocument {
@@ -40,14 +39,7 @@ function toDocument(page: SearchPage): ListDocument {
 }
 
 export async function readPageDocuments(): Promise<ListDocument[]> {
-    const { SITE_KEY, SITE_URL } = readEnvironment();
-    const answer = await fetch(new URL('/internal/search-pages', SITE_URL), {
-        headers: { 'x-site-key': SITE_KEY },
-        signal: AbortSignal.timeout(LONGEST_ANSWER_MS),
-    });
-    if (!answer.ok) {
-        throw new Error(`The site gave no pages: ${answer.status}.`);
-    }
+    const answer = await askSite('/internal/search-pages');
     return z
         .array(SearchPage)
         .parse(await answer.json())

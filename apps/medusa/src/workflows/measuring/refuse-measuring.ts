@@ -1,21 +1,10 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
 import { VisitorNumber } from '@minomarkt/shared/shapes/refusals';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 
 import { inBatches, ONE_BATCH } from '../running/clean-up/batches.ts';
-
-export interface RefuseMeasuringInput {
-    readonly clientId: string;
-}
 
 export async function forgetVisitorNumber(
     scope: MedusaContainer,
@@ -34,17 +23,3 @@ export async function forgetVisitorNumber(
             }),
     );
 }
-
-const forgetVisitorNumberStep = createStep(
-    'forget-visitor-number',
-    async ({ clientId }: RefuseMeasuringInput, { container }) => {
-        await forgetVisitorNumber(container, clientId);
-        return new StepResponse({ received: true } as const);
-    },
-);
-
-export const refuseMeasuring = createWorkflow(
-    'refuse-measuring',
-    (input: WorkflowData<RefuseMeasuringInput>) =>
-        new WorkflowResponse(forgetVisitorNumberStep(input)),
-);

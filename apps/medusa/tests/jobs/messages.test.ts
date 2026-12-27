@@ -5,7 +5,9 @@ import { sendDueMessages } from '~/jobs/messages';
 
 const { followSms, run } = vi.hoisted(() => ({
     followSms: vi.fn(),
-    run: vi.fn<(options: { input: { messageId: string } }) => Promise<void>>(),
+    run: vi.fn<
+        (scope: unknown, input: { messageId: string }) => Promise<void>
+    >(),
 }));
 
 vi.mock('~/lib/jobs/run-job', () => ({
@@ -13,7 +15,7 @@ vi.mock('~/lib/jobs/run-job', () => ({
 }));
 vi.mock('~/workflows/messages/follow-sms', () => ({ followSms }));
 vi.mock('~/workflows/messages/send-message', () => ({
-    sendMessage: () => ({ run }),
+    sendOneMessage: run,
 }));
 
 const system = { emptySentMessages: vi.fn(), listMessages: vi.fn() };
@@ -33,7 +35,7 @@ describe('the job messages', () => {
             found: 12,
         });
         expect(
-            run.mock.calls.map(([{ input }]) => input.messageId).toSorted(),
+            run.mock.calls.map(([, { messageId }]) => messageId).toSorted(),
         ).toEqual(ids.toSorted());
         expect(followSms).toHaveBeenCalledOnce();
         expect(system.emptySentMessages).toHaveBeenCalledOnce();

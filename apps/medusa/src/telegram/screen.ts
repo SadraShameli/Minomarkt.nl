@@ -49,6 +49,13 @@ export interface ScreenMessage {
     readonly isProtected: boolean;
 }
 
+export function shorten(text: string, longest: number): string {
+    const signs = Array.from(text);
+    return signs.length > longest
+        ? `${signs.slice(0, longest - 1).join('')}…`
+        : text;
+}
+
 export interface PageOf<Item> {
     readonly items: readonly Item[];
     readonly page: number;

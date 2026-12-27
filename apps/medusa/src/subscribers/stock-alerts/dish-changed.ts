@@ -1,6 +1,6 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { sendStockAlerts } from '~/workflows/stock-alerts/send-stock-alerts';
 
 const listener = listen(
@@ -9,7 +9,6 @@ const listener = listen(
     async ({ content: { dishIds }, scope }) => {
         await sendStockAlerts(scope, dishIds);
     },
-    { foundBy: FinderJob.Reminders },
 );
 
 export default listener;

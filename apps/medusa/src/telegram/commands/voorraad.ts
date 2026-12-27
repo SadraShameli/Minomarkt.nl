@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { code, type Line } from '@minomarkt/emails/chat/markup';
-import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
+import { Sign } from '@minomarkt/emails/chat/texts';
 import { Role } from '@minomarkt/shared/values/people';
 
 import type { AvailabilityItem } from '~/workflows/catalogue/availability';
@@ -12,7 +12,7 @@ import {
 
 import { HOME_BUTTON, textScreen } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
-import { toScreen, wordsOf } from '../order-list.ts';
+import { refreshButton, toScreen, wordsOf } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import { pageOf, type Screen, type ScreenButton } from '../screen.ts';
 import { itemButton, shortenName } from '../screens/availability-item.ts';
@@ -101,12 +101,7 @@ export function stockScreen(
     const { items, page, total } = pageOf(all, wanted);
     return {
         back: [
-            toScreen(
-                ScreenCode.Stock,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                subject,
-                page,
-            ),
+            refreshButton(ScreenCode.Stock, subject, page),
             HOME_BUTTON,
         ],
         isPrivate: true,
@@ -167,13 +162,17 @@ export async function searchStock(context: ShopContext): Promise<Screen> {
     return openList(context, { page: 1, subject });
 }
 
-const part: TelegramPart = {
-    command: {
-        name: 'voorraad',
-        open: searchStock,
-        screen: ScreenCode.Stock,
+const parts: readonly TelegramPart[] = [
+    {
+        command: {
+            name: 'voorraad',
+            open: searchStock,
+            screen: ScreenCode.Stock,
+        },
+        screens: [{ code: ScreenCode.Stock, open: openList, role: Role.Staff }],
     },
-    screens: [{ code: ScreenCode.Stock, open: openList, role: Role.Staff }],
-};
+    { command: { name: 'aan', open: searchStock } },
+    { command: { name: 'uit', open: searchStock } },
+];
 
-export default part;
+export default parts;

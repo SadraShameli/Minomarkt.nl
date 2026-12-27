@@ -19,9 +19,7 @@ export default defineOutsideCopy({
     waits: MEASURING_WAITS,
     maximumAge: MEASURING_AGE,
     send: async (scope, subject) => {
-        const { result } = await sendAlgoliaOrder(scope).run({
-            input: { orderId: subject },
-        });
+        const result = await sendAlgoliaOrder(scope, { orderId: subject });
         return toSentCopy(scope, { service, subject }, result);
     },
     findMissing: (since, scope) =>

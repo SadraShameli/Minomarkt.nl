@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { subDays } from 'date-fns';
 
+import { doEach } from '../lib/do-each.ts';
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { ORDERS_MODULE } from '../modules/orders/index.ts';
 import type { OrdersService } from '../modules/orders/service.ts';
@@ -35,24 +36,21 @@ async function findUnplanned(scope: MedusaContainer): Promise<string[]> {
 export async function askForReviews(
     scope: MedusaContainer,
 ): Promise<JobResult> {
-    const faults: unknown[] = [];
     const missing = await findUnplanned(scope);
-    for (const orderId of missing) {
-        try {
-            await planReviewRequest(scope).run({ input: { orderId } });
-        } catch (error) {
-            faults.push(error);
-        }
-    }
-    try {
-        const states = await sendReviewRequests(scope);
-        if (faults.length === 0) {
-            return { missing: missing.length, ...states };
-        }
-    } catch (error) {
-        faults.push(error);
-    }
-    throw new AggregateError(faults, 'Not every review request was handled');
+    let states: JobResult = {};
+    await doEach(
+        [
+            ...missing.map(
+                (orderId) => () =>
+                    planReviewRequest(scope).run({ input: { orderId } }),
+            ),
+            async () => {
+                states = await sendReviewRequests(scope);
+            },
+        ],
+        (work: () => Promise<unknown>) => work(),
+    );
+    return { missing: missing.length, ...states };
 }
 
 const reviewRequests = defineJob({

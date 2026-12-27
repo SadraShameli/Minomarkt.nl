@@ -58,11 +58,8 @@ let rows: CopyRow[] = [];
 let location: object;
 let present: object;
 
-async function sync(previewOnly = false): Promise<MenuRun> {
-    const { result } = await syncGoogleMenu(scopeWithCopies(rows)).run({
-        input: { previewOnly },
-    });
-    return result;
+function sync(previewOnly = false): Promise<MenuRun> {
+    return syncGoogleMenu(scopeWithCopies(rows), { previewOnly });
 }
 
 function sentMenus(): unknown[] {

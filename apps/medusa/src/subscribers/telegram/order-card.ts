@@ -1,6 +1,6 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { syncCard } from '~/workflows/telegram/sync-card';
 
 const listener = listen(
@@ -13,9 +13,8 @@ const listener = listen(
     ],
     'telegram/order-card',
     async ({ content: { orderId }, scope }) => {
-        await syncCard(scope).run({ input: { orderId } });
+        await syncCard(scope, orderId);
     },
-    { foundBy: FinderJob.OrderAlerts },
 );
 
 export default listener;

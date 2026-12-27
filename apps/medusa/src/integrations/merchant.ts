@@ -1,4 +1,5 @@
 import { defineOutsideCopy } from '../lib/outside-copy.ts';
+import { openMerchant } from '../workflows/google/merchant-center.ts';
 import { readDishesForGoogle } from '../workflows/google/read-products.ts';
 import { MERCHANT, syncProduct } from '../workflows/google/sync-product.ts';
 
@@ -12,6 +13,16 @@ export default defineOutsideCopy({
         { hours: 1 },
     ],
     maximumAge: null,
-    send: async (scope, dishId) =>
-        syncProduct(scope, dishId, await readDishesForGoogle(scope)),
+    send: async (scope, dishId) => {
+        const merchant = await openMerchant(scope);
+        return (
+            merchant &&
+            syncProduct(
+                scope,
+                merchant,
+                dishId,
+                await readDishesForGoogle(scope),
+            )
+        );
+    },
 });

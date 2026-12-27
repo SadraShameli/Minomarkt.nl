@@ -15,7 +15,6 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { FinderJob } from '~/lib/listen';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { BotConnection, type BotStatus } from '~/modules/system/status/chats';
@@ -23,7 +22,7 @@ import { readStatus, type ShopHealth } from '~/modules/system/status/collect';
 import type { PrinterStatus } from '~/modules/system/status/printers';
 
 import type { ShopContext } from '../context.ts';
-import { toScreen } from '../order-list.ts';
+import { refreshButton, toScreen } from '../order-list.ts';
 import type { TelegramPart } from '../part.ts';
 import type { Screen } from '../screen.ts';
 
@@ -40,12 +39,12 @@ export const CONNECTION_TEXTS = {
 
 const JOBS = [
     {
-        job: FinderJob.OrderAlerts,
+        job: 'order-alerts',
         kinds: [AlertKind.OrderDue, AlertKind.OrderOverdue],
         name: 'Keuken- en afhaalmeldingen',
     },
     {
-        job: FinderJob.Reminders,
+        job: 'reminders',
         kinds: [MessageKind.OrderReminder],
         name: 'Afhaalherinneringen',
     },
@@ -111,10 +110,7 @@ export function statusScreen(
     return {
         back: [
             toScreen(ScreenCode.Admin, ButtonText.Back),
-            toScreen(
-                ScreenCode.Status,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-            ),
+            refreshButton(ScreenCode.Status),
         ],
         isPrivate: true,
         isProtected: false,

@@ -1,6 +1,6 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { queueRefundMessage } from '~/workflows/order-messages/queue-refund-message';
 
 const listener = listen(
@@ -9,7 +9,6 @@ const listener = listen(
     async ({ content, scope }) => {
         await queueRefundMessage(scope).run({ input: content });
     },
-    { foundBy: FinderJob.Reminders },
 );
 
 export default listener;

@@ -25,7 +25,7 @@ import { readShopDetails } from '~/workflows/messages/shop-details';
 
 import { withNotice } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
-import { toScreen, wordsOf } from '../order-list.ts';
+import { refreshButton, toScreen, wordsOf } from '../order-list.ts';
 import type { TelegramPart } from '../part.ts';
 import { PAGE_SIZE, type Screen } from '../screen.ts';
 import { shortenName } from '../screens/availability-item.ts';
@@ -111,12 +111,7 @@ function logScreen(
     return {
         back: [
             toScreen(ScreenCode.Admin, ButtonText.Back),
-            toScreen(
-                ScreenCode.Log,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                subject,
-                page,
-            ),
+            refreshButton(ScreenCode.Log, subject, page),
         ],
         isPrivate: true,
         isProtected: true,

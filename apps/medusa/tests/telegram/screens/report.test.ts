@@ -4,11 +4,9 @@ import type { ReportView } from '@minomarkt/shared/shapes/report';
 import { ReportKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import avond from '~/telegram/commands/avond';
-import ochtend from '~/telegram/commands/ochtend';
-import reviews from '~/telegram/commands/reviews';
+import { joinParts } from '~/telegram/commands/index';
+import reports from '~/telegram/commands/rapporten';
 import type { ShopContext } from '~/telegram/context';
-import type { TelegramPart } from '~/telegram/part';
 import { toMessage } from '~/telegram/screen';
 import { reportScreen } from '~/telegram/screens/report';
 import { readAskedReport } from '~/workflows/reports/asked-report';
@@ -54,11 +52,16 @@ const shop = {
     siteUrl: 'https://example.test',
 };
 
-async function open(part: TelegramPart, page = 1) {
+const { commands, screens } = joinParts(reports);
+
+async function open(name: 'avond' | 'ochtend' | 'reviews', page = 1) {
+    const command = commands.get(name);
     const screen =
-        page === 1
-            ? await part.command?.open(context)
-            : await part.screens?.[0]?.open(context, { page, subject: '' });
+        page === 1 || command?.screen === undefined
+            ? await command?.open(context)
+            : await screens
+                  .get(command.screen)
+                  ?.open(context, { page, subject: '' });
     if (!screen) {
         throw new Error('Nothing was shown');
     }
@@ -71,12 +74,12 @@ beforeEach(() => {
 
 describe('a report in Telegram', () => {
     it.each([
-        [ReportKind.Morning, ochtend, 'morning'],
-        [ReportKind.Evening, avond, 'evening'],
-    ])(
+        [ReportKind.Morning, 'ochtend', 'morning'],
+        [ReportKind.Evening, 'avond', 'evening'],
+    ] as const)(
         '%s: the job and the command show the same',
-        async (kind, part, report) => {
-            const { text } = await open(part);
+        async (kind, name, report) => {
+            const { text } = await open(name);
             expect(CHAT_MESSAGES.find(kind).write(view, shop).text).toBe(text);
             expect(readAskedReport).toHaveBeenCalledWith(
                 context.shop.scope,
@@ -88,11 +91,11 @@ describe('a report in Telegram', () => {
 
     it('names the date on every page', async () => {
         for (const page of [1, 2]) {
-            expect((await open(ochtend, page)).text).toContain(
+            expect((await open('ochtend', page)).text).toContain(
                 'Afhaaldag: 9 jan 2027',
             );
         }
-        expect((await open(ochtend, 2)).text).toContain('Gerecht 12');
+        expect((await open('ochtend', 2)).text).toContain('Gerecht 12');
     });
 
     it('leads from the message of the job to the next page', () => {
@@ -135,7 +138,7 @@ describe('a report in Telegram', () => {
     });
 
     it('leads to the reviews that wait', async () => {
-        const { reply_markup: keyboard } = await open(reviews);
+        const { reply_markup: keyboard } = await open('reviews');
         expect(JSON.stringify(keyboard?.inline_keyboard)).toContain(
             'https://dashboard.example.test/app/beoordelingen',
         );

@@ -1,11 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
 import { subDays } from 'date-fns';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
@@ -94,7 +87,7 @@ async function readForgotten(
     );
 }
 
-async function forgetCards(
+export async function forgetCard(
     scope: MedusaContainer,
     { orderIds }: ForgetCardInput,
 ): Promise<Forgotten> {
@@ -143,15 +136,3 @@ async function forgetCards(
             ),
     );
 }
-
-const forgetCardStep = createStep(
-    'forget-card',
-    async (input: ForgetCardInput, { container }) =>
-        new StepResponse(await forgetCards(container, input)),
-);
-
-export const forgetCard = createWorkflow(
-    'forget-card',
-    (input: WorkflowData<ForgetCardInput>) =>
-        new WorkflowResponse(forgetCardStep(input)),
-);

@@ -14,6 +14,7 @@ import { isRefused, reportFault } from './faults.ts';
 import { endOldForm } from './forms/base.ts';
 import { makeWork } from './handlers.ts';
 import { refuseLate } from './late.ts';
+import { followChats } from './membership.ts';
 import { formStorage } from './session-store.ts';
 
 interface OpenBot {
@@ -72,6 +73,7 @@ export async function makeBot(
     bot.api.config.use(...api.config.installedTransformers());
     bot.use(
         answerEveryTap,
+        followChats(scope, id),
         admit(scope, id),
         showFaults,
         refuseLate,

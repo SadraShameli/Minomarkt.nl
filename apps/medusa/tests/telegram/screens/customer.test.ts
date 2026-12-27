@@ -5,7 +5,6 @@ import { ActorKind, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throwProblem } from '~/lib/problem';
-import klant from '~/telegram/commands/klant';
 import punten from '~/telegram/commands/punten';
 import type { ShopContext } from '~/telegram/context';
 import { openForm } from '~/telegram/forms/base';
@@ -111,7 +110,7 @@ beforeEach(() => {
 describe('/klant', () => {
     it('finds a guest without an email address by phone', async () => {
         vi.mocked(findPeople).mockResolvedValue([guest]);
-        const screen = await klant.command?.open(contextOf('0612345678'));
+        const screen = await part.command?.open(contextOf('0612345678'));
         expect(findPeople).toHaveBeenCalledWith(scope, '0612345678');
         expect(shown(screen)).toContain(
             'Anna Voorbeeld · +31612345678 · 3 bestellingen · gast',
@@ -135,6 +134,17 @@ describe('/klant', () => {
         expect(toText(personScreen(account, [], Role.Staff))).not.toContain(
             'Punten corrigeren…',
         );
+    });
+
+    it('cuts a long name at 48 signs', () => {
+        const contact = {
+            ...account.contact,
+            firstName: 'a'.repeat(60),
+            lastName: '',
+        };
+        expect(
+            personScreen({ ...account, contact }, [], Role.Staff).title,
+        ).toBe(`${'a'.repeat(47)}…`);
     });
 
     it('shows a guest without points', () => {

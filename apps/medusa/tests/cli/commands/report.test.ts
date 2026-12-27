@@ -28,7 +28,7 @@ vi.mock('~/modules/staff/access/log', async (load) => ({
     writeLog: calls.writeLog,
 }));
 vi.mock('~/workflows/google/sync-google-menu', () => ({
-    syncGoogleMenu: () => ({ run: calls.sync }),
+    syncGoogleMenu: calls.sync,
 }));
 vi.mock('~/workflows/messages/open-chats', () => ({
     readOpenChats: async () => [{ label: 'Keuken' }, { label: 'Balie' }],
@@ -143,12 +143,16 @@ describe('the command report', () => {
 describe('the command google-menu', () => {
     it('prints the menu with --dry-run, and only previews', async () => {
         calls.sync.mockResolvedValue({
-            result: { categories: 1, dishes: 1, menu, state: 'preview' },
+            categories: 1,
+            dishes: 1,
+            menu,
+            state: 'preview',
         });
         const { output } = await runCli('google-menu', '--dry-run');
-        expect(calls.sync).toHaveBeenCalledExactlyOnceWith({
-            input: { previewOnly: true },
-        });
+        expect(calls.sync).toHaveBeenCalledExactlyOnceWith(
+            expect.anything(),
+            { previewOnly: true },
+        );
         expect(output).toContain('Er is niets naar Google gestuurd');
         expect(output).toContain('Pizza Voorbeeld: €12,05');
         expect(output).toContain('Pizza Voorbeeld, groot: €15,50');
@@ -157,7 +161,9 @@ describe('the command google-menu', () => {
 
     it('sends the menu and logs who did it', async () => {
         calls.sync.mockResolvedValue({
-            result: { categories: 1, dishes: 1, state: 'sent' },
+            categories: 1,
+            dishes: 1,
+            state: 'sent',
         });
         const { output } = await runCli('google-menu', ...OWNER_CONFIRMS);
         expect(output).toContain('Google heeft de menukaart geaccepteerd');
@@ -174,7 +180,7 @@ describe('the command google-menu', () => {
     });
 
     it('fails with the reason, and logs that too', async () => {
-        calls.sync.mockResolvedValue({ result: { state: 'off' } });
+        calls.sync.mockResolvedValue({ state: 'off' });
         const { exitCode, output } = await runCli(
             'google-menu',
             ...OWNER_CONFIRMS,
