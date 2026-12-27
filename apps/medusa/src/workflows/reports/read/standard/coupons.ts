@@ -28,6 +28,8 @@ import {
 const AMOUNT_COLUMNS = ['Bestellingen', 'Korting'];
 const REMOVED = 'Verwijderde code';
 
+const DiscountKind = z.enum(ApplicationMethodType);
+
 const OrderWithDiscounts = z.object({
     id: z.string(),
     items: z
@@ -120,18 +122,16 @@ async function readUsedCoupons(
 
 function kindOf(promotion: Promotion | null): string | null {
     const method = promotion?.application_method;
-    if (!method?.type) {
+    const kind = DiscountKind.safeParse(method?.type).data;
+    if (!method || kind === undefined) {
         return null;
     }
-    switch (method.type) {
+    switch (kind) {
         case ApplicationMethodType.PERCENTAGE: {
             return `${method.value}% korting`;
         }
         case ApplicationMethodType.FIXED: {
             return 'Vast bedrag';
-        }
-        default: {
-            return null;
         }
     }
 }
