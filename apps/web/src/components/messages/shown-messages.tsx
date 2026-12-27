@@ -3,6 +3,7 @@
 import { ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { TYPED_FIELD } from '~/components/frame/keep-presses';
 import { ButtonLink } from '~/components/page/button-link';
 import { toastActionStyle } from '~/components/ui/sonner';
 import { documentLocale } from '~/lib/i18n/document-locale';
@@ -27,8 +28,6 @@ interface StandingMessage {
 
 const SHOWN_MS = { computer: 6000, phone: 4000 } as const;
 const PHONE_QUERY = '(width < 801px)';
-const TYPED_FIELD =
-    'form :is(input:not([type="checkbox"], [type="radio"], [type="search"]), textarea):is(:user-valid, :user-invalid)';
 
 let standing: readonly StandingMessage[] = [];
 

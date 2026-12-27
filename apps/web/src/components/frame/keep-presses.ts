@@ -1,14 +1,18 @@
 export const PRESSES_READY = 'shop:presses-ready';
 export const MISSING_PART_ID = 'missing-part';
+export const TYPED_FIELD =
+    'form :is(input:not([type="checkbox"], [type="radio"], [type="search"]), textarea):is(:user-valid, :user-invalid)';
 
 export interface PressSettings {
     readonly missingPartId: string;
     readonly readyEvent: string;
+    readonly typedField: string;
 }
 
 export function keepPresses({
     missingPartId,
     readyEvent,
+    typedField,
 }: PressSettings): void {
     const SCRIPTED =
         'button[type="button"], form[method="post" i]:not([action]) [type="submit"], [role="button"], [data-press-waits], [role="checkbox"], [role="radio"], [role="switch"]';
@@ -93,13 +97,22 @@ export function keepPresses({
         kept.push(control);
     };
 
+    const reload = (message: HTMLElement): void => {
+        const warning = message.querySelector<HTMLElement>('[data-lost]');
+        if (warning?.hidden && document.querySelector(typedField)) {
+            warning.hidden = false;
+        } else {
+            window.location.reload();
+        }
+    };
+
     const answerMissingPart = ({ target }: MouseEvent): void => {
         const message = missingPart();
         if (!message || !(target instanceof Element)) {
             return;
         }
         if (target.closest('[data-reload]') && message.contains(target)) {
-            window.location.reload();
+            reload(message);
         } else if (target.closest('[data-close]') && message.contains(target)) {
             message.hidden = true;
         }
