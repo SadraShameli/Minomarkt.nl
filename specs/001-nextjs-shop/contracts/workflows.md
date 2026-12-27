@@ -355,6 +355,7 @@ No route, job or event starts these. They exist because Medusa cannot put one co
 | `end-refund` | `sync-payments` | What Mollie says about a refund at last: done or failed, with rows or alert | P02 |
 | `save-refunds`, `save-return` | `sendRefund` | Step 1: the records, for an order and for a payment that goes back by itself | P02 |
 | `send-one-refund`, `keep-refund-answer` | `sendRefund` | Steps 2 and 3, per record | P02 |
+| `refund-by-hand-at-medusa`, `keep-refund-of-medusa` | `tellMedusa`, for `refund-by-hand` and `sync-payments` | Cash given back by hand, told to Medusa with `refundPaymentWorkflow`; then the id of that refund. Both take `withWholeOrder`, so a credit line that stopped halfway is thrown away first. Two runs, because the refund at Medusa cannot be undone when the second fails | P02 |
 | `return-payment` | The function `returnPayment`, for a payment that may not be booked | Message to the customer and alerts, after `sendRefund` | P02 |
 | `tell-cancel` | `finish-cancel` | Messages and alerts of a cancelled order | P02 |
 | `book-difference-of-change`, `queue-order-details` | `change-order` | Medusa's payment collection of the difference and the state; the message with the changed order | P02 |

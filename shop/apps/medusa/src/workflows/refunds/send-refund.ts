@@ -81,7 +81,7 @@ interface RefundToSend {
     readonly route: RefundRoute;
 }
 
-interface MedusaRefund {
+export interface MedusaRefund {
     readonly payment_id: string;
     readonly amount: string;
     readonly idempotency_key: string;
@@ -106,12 +106,15 @@ const RefundedPayment = z.object({
 
 type RefundedPayment = z.infer<typeof RefundedPayment>;
 
+const KnownRefund = z.object({ id: z.string() });
+type KnownRefund = z.infer<typeof KnownRefund>;
+
 const OPEN_STATES: readonly RefundState[] = [
     RefundState.Requested,
     RefundState.Waiting,
 ];
 
-async function readRefund(
+export async function readRefund(
     scope: MedusaContainer,
     refundId: string,
 ): Promise<RefundRow> {
@@ -166,6 +169,21 @@ export async function readAtMedusa(
             filters: { id: paymentId },
         });
     return data[0] ? RefundedPayment.parse(data[0]) : null;
+}
+
+export async function readRefundAtMedusa(
+    scope: MedusaContainer,
+    refundId: string,
+): Promise<KnownRefund | null> {
+    const { key } = await readRefund(scope, refundId);
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'refund',
+            fields: ['id'],
+            filters: { idempotency_key: key },
+        });
+    return data[0] ? KnownRefund.parse(data[0]) : null;
 }
 
 export function leftAtMedusa(
