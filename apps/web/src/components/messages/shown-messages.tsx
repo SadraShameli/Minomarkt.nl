@@ -10,7 +10,11 @@ import { pageFaults } from '~/lib/i18n/page-faults';
 import { holdPress } from '~/lib/press-guard';
 import { unbroken } from '~/lib/unbroken';
 
-import { MessageSource, MessageType, type ScreenMessage } from './messages';
+import {
+    MessageSource,
+    MessageType,
+    type ScreenMessage,
+} from './screen-message';
 
 export { Toaster } from '~/components/ui/sonner';
 
