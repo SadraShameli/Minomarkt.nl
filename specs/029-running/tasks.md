@@ -44,7 +44,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Done when: a payment with an order is left to `sync-payments`, one without is shown once with amount, time and description
 - [x] **P29-T009** [P] Write the job that watches the copies.
   - Files: `apps/medusa/src/jobs/backup-check.ts`, `apps/medusa/src/workflows/running/read-backup-state.ts`, `apps/medusa/src/workflows/running/read-backup-state.test.ts`
-  - Holds: every 5 minutes the last change sent; at 06:00 also the last copy, last photo copy and last restore test; writes the settings of the group `errors` in Redis again; the alert `backup_late` once per fault, with what to do
+  - Holds: every 5 minutes the last change sent; at 06:00 also the last copy, last photo copy and last restore test; the alert `backup_late` once per fault, with what to do
   - Lines: FR-083, FR-084
   - Waits for: P29-T005, P04-T002, P04-T007
   - Done when: a change that is not sent for 5 minutes and a copy older than 26 hours both count as "not good"
@@ -52,14 +52,14 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 ## Watching
 
 - [x] **P29-T010** [P] Write the package that cleans error reports.
-  - Files: `packages/observing/{package.json,tsconfig.json}`, `packages/observing/src/{clean,sentry,settings,index}.ts`, `packages/observing/src/clean.test.ts`
-  - Holds: the list of what may leave; the search in texts; the settings of group `errors` with P28's field names, followed through Redis. The private example `staff-sign-in/shop/apps/medusa/instrument.ts` may be the start
+  - Files: `packages/observing/{package.json,tsconfig.json}`, `packages/observing/src/{clean,sentry,report-options,index}.ts`, `packages/observing/src/clean.test.ts`
+  - Holds: the list of what may leave; the search in texts; the address from `SENTRY_DSN` and fixed shares. The private example `staff-sign-in/shop/apps/medusa/instrument.ts` may be the start
   - Lines: FR-071, FR-084
   - Waits for: P01-T003, P03-T022
   - Done when: an invented name, phone number, email address, private link, cookie and internet address are each caught by a test
 - [x] **P29-T011** [P] Send the errors of all programs.
-  - Files: `apps/medusa/instrument.ts`, `apps/render/instrument.ts`, `apps/web/src/instrumentation.ts`, `apps/web/src/instrumentation-client.ts`, `apps/web/src/app/global-error.tsx`, `apps/medusa/src/subscribers/errors/settings-changed.ts`
-  - Holds: the subscriber on `shop.settings.changed` that puts new values of the group `errors` in Redis; `--preload` for Medusa, worker and render; the site through Sentry's own Next.js package; replay with everything hidden and only after a yes; the general sentence for customers with the "try again" button
+  - Files: `apps/medusa/instrument.ts`, `apps/render/instrument.ts`, `apps/web/src/instrumentation.ts`, `apps/web/src/instrumentation-client.ts`, `apps/web/src/app/global-error.tsx`
+  - Holds: `--preload` for Medusa, worker and render; the site through Sentry's own Next.js package; replay with everything hidden and only after a yes; the general sentence for customers with the "try again" button
   - Lines: FR-084, FR-072
   - Waits for: P29-T010, P01-T005, P01-T006, P01-T007
   - Done when: without a key nothing is sent and nothing breaks, and in the modes `local` and `test` nothing leaves
@@ -160,7 +160,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-071, FR-083, FR-084
   - Waits for: P29-T008, P29-T011, P29-T012, P29-T013, P29-T019, P29-T020
   - Done when: scenarios 1, 5 to 8, 13 and 14 of the spec each have a test
-  - Written: 1 in `after-restore.test.ts`, 6 in `shop-state.test.ts`, 8 in `errors.spec.ts`, 13 in `clean-up-orders.test.ts`, 14 in `clean-up.test.ts`; the day before and after each period in `clean-up-kinds.test.ts`
+  - Written: 1 in `after-restore.test.ts`, 6 in `shop-state.test.ts`, 8 in `sentry.test.ts` and `clean.test.ts`, 13 in `clean-up-orders.test.ts`, 14 in `clean-up.test.ts`; the day before and after each period in `clean-up-kinds.test.ts`
   - Still to write in `tests/e2e/running/shop-check.spec.ts`: 5 and 7, with `infra/watch/check-shop.ts` (P29-T013)
 - [x] **P29-T026** Write the guide.
   - Files: `infra/running.md`

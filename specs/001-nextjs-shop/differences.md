@@ -148,6 +148,7 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | Erasing a customer also removes the account | Today you must do that by hand afterwards |
 | Old data goes by itself: orders after 7 years, form requests 1 year after they are closed. A request that nobody touched for a year closes by itself | You asked for these periods, and the law does not allow keeping it longer without a reason. Today orders and requests stay until somebody removes them |
 | What visitors search for, and what they do not find, stands on the page "Cijfers", for you only | Today it is a page of a plugin in WordPress |
+| The settings page for error reports of Sentry is gone | The address of Sentry stands with the other settings of the server, as in your other projects. How much is measured stays as it is today. Names and email addresses are never sent, as today |
 | Measuring slow pages stands on the page "Status", as the block "Snelheidsmeting" | Today it is a page of its own in WordPress. It measures the same pages, but the figures for Prometheus and Pyroscope stop: Sentry takes their place. Today both only work when a setting on the server is on |
 | The export of orders is on the page "Cijfers", for you only. The file can be downloaded for 24 hours | A file with names and addresses must not stay around |
 | While ordering is off, you can make a link that allows one test order. It works for 60 minutes; for everybody else ordering stays off | Today off means off for everybody, so you cannot try whether ordering works before you open it |

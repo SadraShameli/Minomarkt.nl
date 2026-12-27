@@ -2,21 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import writeWorkerState, { config, WORKER_STATE } from '~/jobs/worker-state';
 
-const { set, writeErrorSettings } = vi.hoisted(() => ({
-    set: vi.fn(),
-    writeErrorSettings: vi.fn(),
-}));
+const { set } = vi.hoisted(() => ({ set: vi.fn() }));
 
 vi.mock('~/lib/redis', () => ({
     withRedis: (work: (redis: unknown) => unknown) => work({ set }),
 }));
 
-vi.mock('~/workflows/running/write-error-settings', () => ({
-    writeErrorSettings,
-}));
-
 beforeEach(() => {
-    writeErrorSettings.mockReset().mockResolvedValue(undefined);
     set.mockReset().mockResolvedValue('OK');
     vi.stubEnv('SHOP_MODE', 'live');
     vi.stubEnv('SHOP_COMMIT', '0123abc');
@@ -49,12 +41,6 @@ describe('the note of the worker', () => {
             commit: null,
             mode: 'live',
         });
-    });
-
-    it('stands there also when the settings cannot be read', async () => {
-        writeErrorSettings.mockRejectedValue(new Error('no database'));
-        await expect(writeWorkerState()).rejects.toThrow('no database');
-        expect(set).toHaveBeenCalledOnce();
     });
 
     it('fails loud without Redis', async () => {

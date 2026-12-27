@@ -149,7 +149,6 @@ export const ConfirmationWays = z.object({
 });
 export type ConfirmationWays = z.infer<typeof ConfirmationWays>;
 
-const share = z.number().min(0).max(1);
 
 export const SiteSettings = z.object({
     company: CompanyForSite,
@@ -183,13 +182,6 @@ export const SiteSettings = z.object({
         appId: z.string(),
         searchKey: z.string(),
         listName: Id.nullable(),
-    }),
-    errors: z.object({
-        browserDsn: z.string(),
-        browserTraces: share,
-        sessionReplays: share,
-        errorReplays: share,
-        environment: z.string(),
     }),
     keys: z.object({
         googleMapsKey: z.string(),

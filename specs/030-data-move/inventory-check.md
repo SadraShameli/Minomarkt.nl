@@ -286,18 +286,18 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md), with the numbe
 | 376 | Search: Application ID | `M/admin/components/settings/groups/search.tsx` | built | **look** |
 | 377 | Search: Search API Key | `M/admin/components/settings/groups/search.tsx`, `W/features/search/server/search-algolia.ts` | built | **look** |
 | 378 | Search: Write API Key | `M/admin/components/settings/groups/search.tsx`, `M/modules/algolia/client.ts` | built | `integration/running/test-mode.test.ts` |
-| 379 | Error reports: General | `M/admin/components/settings/groups/errors.tsx` | built | **look** |
-| 380 | Error reports: Sentry inschakelen | `M/admin/components/settings/groups/errors.tsx`, `packages/observing/src/report-options.ts` | built | `sentry.test.ts` |
-| 381 | Error reports: Omgeving | `M/admin/components/settings/groups/errors.tsx`, `packages/observing/src/report-options.ts` | built | `sentry.test.ts` |
-| 382 | Error reports: Stuur PII mee | `M/admin/components/settings/groups/errors.tsx`, `M/api/middlewares.ts`, `W/features/error-reports/report-request-error.ts` | built | `api/error-reports.test.ts` |
-| 383 | Error reports: PHP | `M/admin/components/settings/groups/errors.tsx` | built | **look** |
-| 384 | Error reports: PHP DSN | `M/admin/components/settings/groups/errors.tsx`, `packages/observing/src/sentry.ts` | built | `api/error-reports.test.ts` |
-| 385 | Error reports: Traces sample rate | `M/admin/components/settings/groups/errors.tsx`, `packages/observing/src/report-options.ts` | built | `sentry.test.ts` |
-| 386 | Error reports: Browser | `M/admin/components/settings/groups/errors.tsx` | built | **look** |
-| 387 | Error reports: Browser DSN | `M/admin/components/settings/groups/errors.tsx`, `M/workflows/settings/read/site-settings.ts`, `W/features/error-reports/report-settings.tsx` | built | `workflows/settings/read/site-settings.test.ts` |
-| 388 | Error reports: Browser traces sample rate | `M/admin/components/settings/groups/errors.tsx`, `packages/observing/src/report-options.ts` | built | `sentry.test.ts` |
-| 389 | Error reports: Session replay rate | `M/admin/components/settings/groups/errors.tsx`, `W/features/error-reports/start-browser.ts` | built | `features/error-reports/start-browser.test.tsx` |
-| 390 | Error reports: Error replay rate | `M/admin/components/settings/groups/errors.tsx`, `W/features/error-reports/start-browser.ts` | built | `features/error-reports/start-browser.test.tsx` |
+| 379 | Error reports: General | `packages/observing/src/report-options.ts`, `W/features/error-reports/start-browser.ts` | setting of the place, no page | `sentry.test.ts` |
+| 380 | Error reports: Sentry inschakelen | `packages/observing/src/report-options.ts`, `W/features/error-reports/start-browser.ts` | setting of the place, no page | `sentry.test.ts` |
+| 381 | Error reports: Omgeving | `packages/observing/src/report-options.ts`, `W/features/error-reports/start-browser.ts` | setting of the place, no page | `sentry.test.ts` |
+| 382 | Error reports: Stuur PII mee | `packages/observing/src/report-options.ts`, `W/features/error-reports/start-browser.ts` | setting of the place, no page | `sentry.test.ts` |
+| 383 | Error reports: PHP | `packages/observing/src/report-options.ts`, `W/features/error-reports/start-browser.ts` | setting of the place, no page | `sentry.test.ts` |
+| 384 | Error reports: PHP DSN | `packages/observing/src/report-options.ts`, `W/features/error-reports/start-browser.ts` | setting of the place, no page | `sentry.test.ts` |
+| 385 | Error reports: Traces sample rate | `packages/observing/src/report-options.ts`, `W/features/error-reports/start-browser.ts` | setting of the place, no page | `sentry.test.ts` |
+| 386 | Error reports: Browser | `packages/observing/src/report-options.ts`, `W/features/error-reports/start-browser.ts` | setting of the place, no page | `sentry.test.ts` |
+| 387 | Error reports: Browser DSN | `packages/observing/src/report-options.ts`, `W/features/error-reports/start-browser.ts` | setting of the place, no page | `sentry.test.ts` |
+| 388 | Error reports: Browser traces sample rate | `packages/observing/src/report-options.ts`, `W/features/error-reports/start-browser.ts` | setting of the place, no page | `sentry.test.ts` |
+| 389 | Error reports: Session replay rate | `packages/observing/src/report-options.ts`, `W/features/error-reports/start-browser.ts` | setting of the place, no page | `sentry.test.ts` |
+| 390 | Error reports: Error replay rate | `packages/observing/src/report-options.ts`, `W/features/error-reports/start-browser.ts` | setting of the place, no page | `sentry.test.ts` |
 | 391 | Welcome offer: Welkomstaanbieding actief | `M/admin/components/settings/groups/welcome.tsx`, `M/workflows/cart/apply-remembered.ts`, `W/features/cart/welcome/read-welcome.ts` | built | `workflows/cart/apply-remembered.test.ts` |
 | 392 | Welcome offer: Kortingscode | `M/admin/components/settings/groups/welcome.tsx`, `M/workflows/cart/apply-remembered.ts` | built | `workflows/cart/apply-remembered.test.ts` |
 | 393 | Welcome offer: Welkomstpagina | `M/admin/components/settings/groups/welcome.tsx`, `W/features/cart/welcome/read-welcome.ts` | different on purpose | `features/cart/welcome/read-welcome.test.ts` |

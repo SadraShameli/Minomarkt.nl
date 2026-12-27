@@ -160,13 +160,6 @@ describe('what leaves through the address of the site', () => {
                 'tagManagerId',
             ],
             search: ['appId', 'enabled', 'listName', 'searchKey'],
-            errors: [
-                'browserDsn',
-                'browserTraces',
-                'environment',
-                'errorReplays',
-                'sessionReplays',
-            ],
             keys: [
                 'googleMapsKey',
                 'googleMapsPlaceId',
@@ -222,16 +215,6 @@ describe('what leaves through the address of the site', () => {
         expect(await services()).toEqual({ addressSearch: true, sms: false });
         saved.keys = { smsEnabled: true };
         expect(await services()).toEqual({ addressSearch: true, sms: true });
-    });
-
-    it('uses the address of the server when the browser has none', async () => {
-        const serverDsn = 'https://errors.example.test/1';
-        saved.errors = { serverDsn };
-        const errors = async () =>
-            (await readSiteSettings(makeScope())).errors.browserDsn;
-        expect(await errors()).toBe(serverDsn);
-        saved.errors = { enabled: false, serverDsn };
-        expect(await errors()).toBe('');
     });
 });
 

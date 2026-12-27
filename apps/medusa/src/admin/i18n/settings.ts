@@ -70,10 +70,6 @@ const groups = {
         title: 'Zoeken',
         explanation: 'De verbinding met Algolia.',
     },
-    [SettingGroup.Errors]: {
-        title: 'Foutmeldingen',
-        explanation: 'Wat Sentry krijgt als er iets misgaat.',
-    },
     [SettingGroup.Keys]: {
         title: 'Sleutels van diensten',
         explanation: 'Mollie, Lettermint, Bird, Google Maps en Postcode.eu.',

@@ -89,11 +89,9 @@ beforeEach(() => {
                 ? { legalName: 'Invented', vat: 'NL000000000B00' }
                 : group === 'search'
                   ? { appId: 'APP', searchKey: 'key' }
-                  : group === 'errors'
-                    ? { serverDsn: 'https://errors.example.test/1' }
-                    : group === 'keys'
-                      ? { smsEnabled: true }
-                      : {},
+                  : group === 'keys'
+                    ? { smsEnabled: true }
+                    : {},
         ),
     );
     calls.readTelegramStatus.mockResolvedValue({ bots: [], chats: [] });

@@ -11,6 +11,7 @@ import {
     SettingGroup,
 } from '@minomarkt/shared/values/staff-actions';
 
+import { readEnvironment } from '~/environment';
 import { connectionState } from '~/lib/google/connection';
 import type { GoogleConnectionState } from '~/lib/google/permissions';
 import {
@@ -148,8 +149,7 @@ export async function readConnections(
 ): Promise<ConnectionsStatus> {
     const system = scope.resolve<SystemService>(SYSTEM_MODULE);
     const fresh = { fresh: true };
-    const [errors, keys, newsletter, search, google] = await Promise.all([
-        readSettings(SettingGroup.Errors, fresh),
+    const [keys, newsletter, search, google] = await Promise.all([
         readSettings(SettingGroup.Keys, fresh),
         readSettings(SettingGroup.Newsletter, fresh),
         readSettings(SettingGroup.Search, fresh),
@@ -169,7 +169,9 @@ export async function readConnections(
     const addressKey = postcode.key === KeyHealth.Set ? secret : postcode;
     const hasSearchKey = search.appId !== '' && search.searchKey !== '';
     const sentryKey =
-        errors.serverDsn === '' ? KeyHealth.Missing : KeyHealth.Set;
+        readEnvironment().SENTRY_DSN === undefined
+            ? KeyHealth.Missing
+            : KeyHealth.Set;
     const base = { answer: null, isOn: true, isTest: false, ...NO_TRAFFIC };
     const looks: readonly (() => Promise<ServiceStatus>)[] = [
         async () => ({
@@ -245,7 +247,6 @@ export async function readConnections(
         ...asked,
         {
             ...base,
-            isOn: errors.enabled,
             key: sentryKey,
             service: Service.Sentry,
         },

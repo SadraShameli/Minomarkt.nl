@@ -1,15 +1,7 @@
-import type { Instrumentation } from 'next';
+import { captureRequestError } from '@sentry/nextjs';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
 
-export const onRequestError: Instrumentation.onRequestError = async (
-    ...failure
-) => {
-    if (process.env.NEXT_RUNTIME === 'nodejs') {
-        const { reportRequestError } =
-            await import('~/features/error-reports/report-request-error');
-        await reportRequestError(...failure);
-    }
-};
+export const onRequestError = captureRequestError;
 
 export async function register(): Promise<void> {
     if (

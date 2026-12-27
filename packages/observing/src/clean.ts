@@ -235,16 +235,7 @@ function cleanSampling({
         : undefined;
 }
 
-function cleanUser(
-    { user }: Report,
-    sendPersonalData: boolean,
-): Report['user'] {
-    return sendPersonalData && user
-        ? { email: user.email, id: user.id }
-        : undefined;
-}
-
-export function cleanReport(report: Report, sendPersonalData: boolean) {
+export function cleanReport(report: Report) {
     const { exception, logentry, request, tags } = report;
     return {
         contexts: cleanContexts(report),
@@ -274,6 +265,5 @@ export function cleanReport(report: Report, sendPersonalData: boolean) {
         timestamp: report.timestamp,
         transaction: cleanOptional(report.transaction, cleanPlace),
         transaction_info: report.transaction_info,
-        user: cleanUser(report, sendPersonalData),
     };
 }

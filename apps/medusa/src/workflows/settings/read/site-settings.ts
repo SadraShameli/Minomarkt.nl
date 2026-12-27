@@ -125,7 +125,6 @@ export async function readSiteSettings(
         messages,
         google,
         search,
-        errors,
         keys,
         mapsKey,
         mollieKey,
@@ -145,7 +144,6 @@ export async function readSiteSettings(
         readSettings(SettingGroup.Messages, now),
         readSettings(SettingGroup.Google, now),
         readSettings(SettingGroup.Search, now),
-        readSettings(SettingGroup.Errors, now),
         readSettings(SettingGroup.Keys, now),
         readKey(SettingGroup.Keys, 'googleMapsKey'),
         readKey(SettingGroup.Keys, 'mollieKey'),
@@ -173,12 +171,6 @@ export async function readSiteSettings(
         },
         google,
         search: { ...search, listName },
-        errors: {
-            ...errors,
-            browserDsn: errors.enabled
-                ? errors.browserDsn || errors.serverDsn
-                : '',
-        },
         keys: {
             ...keys,
             googleMapsKey: mapsKey.ok ? mapsKey.value : '',

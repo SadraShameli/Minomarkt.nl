@@ -38,6 +38,7 @@ RUN address=http://build.example.test \
     ALTCHA_SECRET=$key \
     nice --adjustment=19 taskset --cpu-list 0-3 bun run build
 WORKDIR /shop/apps/web
+ARG NEXT_PUBLIC_SENTRY_DSN
 ARG SENTRY_ORG
 ARG SENTRY_PROJECT
 RUN --mount=type=cache,target=/shop/apps/web/.next/cache \

@@ -44,6 +44,7 @@ const environmentSchema = z.object({
             error: 'The pretend Telegram works only with SHOP_MODE=local',
         })
         .optional(),
+    SENTRY_DSN: z.string().optional(),
     SENTRY_ORGANIZATION: z.string().optional(),
     SENTRY_READ_KEY: z.string().optional(),
     MEASUREMENTS_FOLDER: z.string().startsWith('/').optional(),

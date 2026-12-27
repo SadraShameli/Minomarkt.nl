@@ -6,11 +6,7 @@ import { environment } from '~/environment';
 
 export async function startObserving(): Promise<void> {
     const { MEASUREMENTS_FOLDER, REDIS_URL } = environment;
-    await startReports({
-        program: 'web',
-        redisAddress: REDIS_URL,
-        start: init,
-    });
+    startReports({ program: 'web', start: init });
     if (MEASUREMENTS_FOLDER) {
         await followMeasuring({
             folder: MEASUREMENTS_FOLDER,

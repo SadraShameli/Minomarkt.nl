@@ -62,7 +62,7 @@ Style: 4 spaces, single quotes, lines of at most 80 characters, a comma after th
 - A feature uses another feature only through its `index.ts`, or a path that between-parts.md fixes.
 - A Medusa module knows no other module. Workflows and `links/` join them.
 - Every call to an outside service first asks `mayLeave(service, receiver?)` of `packages/shared/src/mode.ts`. Without `SHOP_MODE` the shop is `test`.
-- Settings of a place (keys, addresses, mode) are read when a program starts, in `src/environment.ts`. No `NEXT_PUBLIC_` value depends on a place.
+- Settings of a place (keys, addresses, mode) are read when a program starts, in `src/environment.ts`. Only `NEXT_PUBLIC_SENTRY_DSN` depends on a place, as in sadra.nl: the build gets it.
 - Keys the owner can change are read with `readKey` at each use, and never logged.
 
 The folder tree is in [plan.md](specs/001-nextjs-shop/plan.md#folder).

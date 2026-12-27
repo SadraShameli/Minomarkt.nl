@@ -7,7 +7,6 @@
 ```text
 packages/observing/ cleaning of error reports, Sentry's settings, measuring
 apps/medusa/        instrument.ts, src/workflows/running/, src/jobs/clean-up.ts,
-                         src/subscribers/errors/settings-changed.ts,
                          src/scripts/measure.ts, src/scripts/after-restore.ts
 apps/web/           src/instrumentation.ts, src/instrumentation-client.ts, src/app/global-error.tsx
 infra/
@@ -153,7 +152,7 @@ Dokploy 0.32.0 has no message for a full disk, and tells every good copy as well
 
 ## Error reports
 
-`packages/observing` holds one list of what may leave: kind of error, place in the code, commit, program, address without its search part, and with every part that holds a number, an `@` or more than 30 characters replaced. Everything else goes, also cookies, bodies, headers, internet addresses and parts of database questions. Texts are searched for email addresses, phone numbers and private links. The settings are group `errors`, with the fields of [P28](../028-settings/plan.md). This part's subscriber on `shop.settings.changed` puts new values in Redis, where every program reads them, so they count at once; a new address of Sentry counts after a restart. When that event got lost, or Redis was emptied, the job `worker-state` writes the group again within a minute. When the owner switches `sendPersonalData` on, only the account number and email address are added. **Log lines.** `startReports` also cleans what every program writes to its own log: of each address the part after `?` or `#` and a name with password go, the rest stays readable. That counts for the lines of Next.js and Medusa themselves too, such as the one of Next.js with the whole address when Medusa is away. Session replay stays possible as today, hides all text and input, and runs only after a yes to statistics.
+`packages/observing` holds one list of what may leave: kind of error, place in the code, commit, program, address without its search part, and with every part that holds a number, an `@` or more than 30 characters replaced. Everything else goes, also cookies, bodies, headers, internet addresses and parts of database questions. Texts are searched for email addresses, phone numbers and private links. The address stands in `SENTRY_DSN`; the shares are fixed numbers in `report-options.ts`. No person is ever named. **Log lines.** `startReports` also cleans what every program writes to its own log: of each address the part after `?` or `#` and a name with password go, the rest stays readable. That counts for the lines of Next.js and Medusa themselves too, such as the one of Next.js with the whole address when Medusa is away. Session replay stays possible as today, hides all text and input, and runs only after a yes to statistics.
 
 ## Clean-up
 

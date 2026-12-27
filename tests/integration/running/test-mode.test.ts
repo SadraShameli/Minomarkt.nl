@@ -68,7 +68,6 @@ import {
     readMode,
     ShopMode,
 } from '@minomarkt/shared/mode';
-import { ErrorsSettings } from '@minomarkt/shared/settings/errors';
 import { GooglePermission } from '@minomarkt/shared/settings/google';
 import { PaymentType } from '@minomarkt/shared/shapes/measuring';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -215,12 +214,6 @@ async function saveLiveSettings(): Promise<void> {
             refreshToken: 'invented-refresh-token',
         },
     );
-    await save(SettingGroup.Errors, {
-        browserDsn: 'https://a@o1.ingest.de.sentry.io/1',
-        enabled: true,
-        serverDsn: 'https://a@o1.ingest.de.sentry.io/2',
-        serverTraces: 1,
-    });
 }
 
 beforeAll(async () => {
@@ -230,6 +223,7 @@ beforeAll(async () => {
         settings: {
             ...outside.settings,
             MEDUSA_DISABLE_TELEMETRY: 'true',
+            SENTRY_DSN: 'https://a@o1.ingest.de.sentry.io/2',
             SENTRY_ORGANIZATION: 'invented',
             SENTRY_READ_KEY: 'invented-read-key',
             TEST_RECEIVERS: Object.values(TESTER).join(','),
@@ -513,15 +507,7 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
     },
     [OutsideService.ErrorReports]: async () => {
         const start = vi.fn();
-        await startReports({
-            program: 'invented',
-            read: async () =>
-                ErrorsSettings.parse({
-                    serverDsn: 'https://a@o1.ingest.de.sentry.io/2',
-                }),
-            redisAddress: shop.settings.REDIS_URL ?? '',
-            start,
-        });
+        startReports({ program: 'invented', start });
         expect(start).not.toHaveBeenCalled();
         const until = new Date();
         expect(

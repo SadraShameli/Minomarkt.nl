@@ -136,7 +136,7 @@ Once for `live` and once for `test`, each a Compose service of its own.
     | `SITE_KEY`, `SETTINGS_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `MFA_ENCRYPTION_KEY`, `PAYLOAD_SECRET`, `ALTCHA_SECRET` | `openssl rand -hex 32`, each its own                                                                              |
     | `MEDUSA_PUBLISHABLE_KEY`                                                                                           | `pk_` and then `openssl rand -hex 32`. Every release gives this key to Medusa, also in a new or restored database |
     | `PERSON_KEY`                                                                                                       | The key of the old shop                                                                                           |
-    | `TEST_RECEIVERS`, `SENTRY_ORGANIZATION`, `SENTRY_READ_KEY`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`                  | May stay empty. The last two are only for the build, see "Error reports at Sentry"                                |
+    | `TEST_RECEIVERS`, `SENTRY_DSN`, `SENTRY_ORGANIZATION`, `SENTRY_READ_KEY`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`                  | May stay empty. The last two are only for the build, see "Error reports at Sentry"                                |
 
 5. "Deploy". Building needs no database and no secret. An empty server gets its databases and tables by itself. **This first deploy ends red at `web`, and no address works yet**: an empty shop has no home page, and Dokploy joins its proxy to the shop only after a green deploy. Now the data goes in, with `database` running: a copy by "Restore", or the result of the move by "The first data of the new server" in [evening.md](../specs/030-data-move/evening.md#the-first-data-of-the-new-server). "Stop" `web`, `medusa`, `worker` and `render` before it, and "Deploy" after it: that one must be green.
 6. Make the copies of the next chapter, and in "Schedules" one entry: service `database`, shell `bash`, every day (`0 3 * * *`), command `find /saved -mindepth 1 -mtime +13 -delete`. Without it old customer data stays on the disk `saved`.
@@ -273,7 +273,7 @@ What the shop itself notices goes to staff by Telegram and mail as in the table 
 
 ## Error reports at Sentry
 
-The addresses and the shares stand in the dashboard, under "Foutmeldingen". Without an address, with the switch off, and in the modes `local` and `test` nothing goes to Sentry.
+The address stands in Dokploy as `SENTRY_DSN`, for the programs and for the build of the site. After another address: "Deploy". Without it, and in the modes `local` and `test`, nothing goes to Sentry. One in ten visits is measured, and the browser records only after an error and a yes to statistics.
 
 **Readable errors.** Our own code on the site is squeezed together. A build with these three settings in Dokploy sends the source maps to Sentry, so a report names our own file and line. Without them the build works too, and says that it sends nothing. A wrong token does not stop the build: the log says so, and the errors of that version stay unreadable.
 
@@ -285,7 +285,7 @@ The addresses and the shares stand in the dashboard, under "Foutmeldingen". With
 
 The maps are deleted before the image is made, and a build that leaves one behind fails. The release at Sentry has the name of the version, the moment of the build in UTC, as in every report of the site, Medusa and the worker. Medusa, its worker and `render` need no maps: their code is not squeezed.
 
-**Reports of visitors** go to `/monitoring` on the site, which passes them on, so an ad blocker does not hide a fault. It takes only reports for the address in the settings, at most 1 MB each and 200 in 10 minutes for one visitor, and leaves out the visitor's internet address and the page they came from.
+**Reports of visitors** go to `/monitoring` on the site, which passes them on, so an ad blocker does not hide a fault. It takes only reports for that address, at most 1 MB each and 200 in 10 minutes for one visitor, and leaves out the visitor's internet address and the page they came from.
 
 ## Sender records of the shop's mail
 

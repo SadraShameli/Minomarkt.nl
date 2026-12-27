@@ -92,6 +92,7 @@ const { services } = z
     );
 const ONLY_HERE = new Set(['MOLLIE_API_ENDPOINT', 'TELEGRAM_API_ROOT']);
 const ONLY_ON_THE_SERVER = new Set([
+    'SENTRY_DSN',
     'SENTRY_ORGANIZATION',
     'SENTRY_READ_KEY',
     'TEST_RECEIVERS',

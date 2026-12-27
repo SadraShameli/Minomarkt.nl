@@ -1,10 +1,9 @@
 import { LimitName } from '@minomarkt/shared/limits';
+import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { handleTunnelRequest } from '@sentry/nextjs';
 
 import { visitorAddress } from '~/lib/visitor-address';
 import { startTry } from '~/server/wrong-tries';
-
-import { readReportSettings } from './read-report-settings';
 
 const MOST_BYTES = 1024 ** 2;
 const UNKNOWN_VISITOR = 'unknown';
@@ -36,8 +35,8 @@ function answer(status: number, headers = new Headers()): Response {
 }
 
 export async function passOnReport(request: Request): Promise<Response> {
-    const settings = await readReportSettings();
-    if (settings === null) {
+    const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+    if (!dsn || !mayLeave(OutsideService.ErrorReports)) {
         return answer(Status.NotFound);
     }
     const bytes = Number(request.headers.get('content-length'));
@@ -63,7 +62,7 @@ export async function passOnReport(request: Request): Promise<Response> {
             headers: pick(request.headers, PASSED_ON),
             method: 'POST',
         }),
-        { allowedDsns: [settings.browserDsn] },
+        { allowedDsns: [dsn] },
     );
     await taken.body?.cancel();
     return answer(taken.status, pick(taken.headers, PASSED_BACK));

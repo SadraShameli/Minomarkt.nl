@@ -43,9 +43,6 @@ vi.mock('~/workflows/running/missing-payments', () => ({
         return calls.missing;
     },
 }));
-vi.mock('~/workflows/running/write-error-settings', () => ({
-    writeErrorSettings: vi.fn(),
-}));
 vi.mock('~/workflows/system/restart', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     const step = sdk.createStep('restart', async () => {

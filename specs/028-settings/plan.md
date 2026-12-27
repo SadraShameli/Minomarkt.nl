@@ -239,20 +239,15 @@ Chats are rows of `telegram_chat`, people are rows of `staff_member` and `staff_
 
 ### Error reports
 
-| Line | Label | Field | Kind and check | Start value |
-| --- | --- | --- | --- | --- |
-| General | Algemeen | Page of group `errors`, block 1 | | |
-| Sentry inschakelen | Sentry inschakelen | `errors.enabled` | On or off; counts at once | On |
-| Omgeving | Omgeving | `errors.environment` | Text; empty means by itself (`production`, `rehearsal` or `local`) | Same as now |
-| Stuur PII mee | Persoonsgegevens meesturen | `errors.sendPersonalData` | On or off. Off removes everything; on adds only the number of the account and the email address, as today, with a warning about the privacy text | Off |
-| PHP | Server | Block 2 | | |
-| PHP DSN | Server-DSN | `errors.serverDsn` | Sentry address; counts after a restart | Same as now |
-| Traces sample rate | Aandeel metingen, server | `errors.serverTraces` | 0 to 1, steps of 0.01; counts at once | Same as now |
-| Browser | Browser | Block 3 | | |
-| Browser DSN | Browser-DSN | `errors.browserDsn` | Sentry address; empty means the one of the server | Same as now |
-| Browser traces sample rate | Aandeel metingen, browser | `errors.browserTraces` | 0 to 1 | Same as now |
-| Session replay rate | Aandeel opnamen | `errors.sessionReplays` | 0 to 1 | Same as now |
-| Error replay rate | Aandeel opnamen bij een fout | `errors.errorReplays` | 0 to 1; empty is off | Same as now |
+No page any more: these are settings of the place in Dokploy and fixed numbers, as in sadra.nl.
+
+| Line | Now |
+| --- | --- |
+| Sentry inschakelen, PHP DSN, Browser DSN | `SENTRY_DSN`. Empty is off. The build gives the browser the same address |
+| Omgeving | `production`, from `NODE_ENV`. The modes `local` and `test` send nothing |
+| Stuur PII mee | Never |
+| Traces sample rate, Browser traces sample rate | 0.1, as today |
+| Session replay rate, Error replay rate | 0 and 1, as today, only after a yes to statistics |
 
 ### Welcome offer
 

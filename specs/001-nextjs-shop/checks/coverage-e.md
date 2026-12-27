@@ -75,18 +75,18 @@ Nothing. Line 382, "Stuur PII mee", was open at `214f25f7` and is built since: w
 | 376 | Search: Application ID | admin/components/settings/groups/search.tsx `appId` | the current value, by the move | the same two files | built |
 | 377 | Search: Search API Key | admin/components/settings/groups/search.tsx `searchKey` | the current value, by the move | apps/web/src/features/search/server/search-algolia.ts | built |
 | 378 | Search: Write API Key | admin/components/settings/groups/search.tsx `writeKey` | the current value, by the move | modules/algolia/client.ts | built |
-| 379 | Error reports: General | admin/components/settings/groups/errors.tsx | block | - | built |
-| 380 | Error reports: Sentry inschakelen | admin/components/settings/groups/errors.tsx `enabled` | on = today | packages/observing/src/report-options.ts | built |
-| 381 | Error reports: Omgeving | admin/components/settings/groups/errors.tsx `environment` | the current value, by the move | packages/observing/src/report-options.ts. Empty gives `production`, the name Sentry itself uses; the other modes send nothing | built |
-| 382 | Error reports: Stuur PII mee | admin/components/settings/groups/errors.tsx `sendPersonalData` | off = today by its default; the current value, by the move | api/middlewares.ts `nameInReports`, apps/web/src/features/error-reports/report-request-error.ts, packages/observing/src/clean.ts | built |
-| 383 | Error reports: PHP | admin/components/settings/groups/errors.tsx | block | - | built |
-| 384 | Error reports: PHP DSN | admin/components/settings/groups/errors.tsx `serverDsn` | the current value, by the move | packages/observing/src/sentry.ts | built |
-| 385 | Error reports: Traces sample rate | admin/components/settings/groups/errors.tsx `serverTraces` | 0; the current value, by the move | packages/observing/src/report-options.ts | built |
-| 386 | Error reports: Browser | admin/components/settings/groups/errors.tsx | block | - | built |
-| 387 | Error reports: Browser DSN | admin/components/settings/groups/errors.tsx `browserDsn` | the current value, by the move; empty uses the one of the server | workflows/settings/read/site-settings.ts, apps/web/src/features/error-reports/report-settings.tsx | built |
-| 388 | Error reports: Browser traces sample rate | admin/components/settings/groups/errors.tsx `browserTraces` | 0; the current value, by the move | packages/observing/src/report-options.ts | built |
-| 389 | Error reports: Session replay rate | admin/components/settings/groups/errors.tsx `sessionReplays` | 0; the current value, by the move | apps/web/src/features/error-reports/start-browser.ts | built |
-| 390 | Error reports: Error replay rate | admin/components/settings/groups/errors.tsx `errorReplays` | 0; the current value, by the move (the old form starts at 1) | apps/web/src/features/error-reports/start-browser.ts | built |
+| 379 | Error reports: General | packages/observing/src/report-options.ts, apps/web/src/features/error-reports/start-browser.ts | no page any more | setting of the place or fixed number | built |
+| 380 | Error reports: Sentry inschakelen | packages/observing/src/report-options.ts, apps/web/src/features/error-reports/start-browser.ts | `SENTRY_DSN`: empty is off | setting of the place or fixed number | built |
+| 381 | Error reports: Omgeving | packages/observing/src/report-options.ts, apps/web/src/features/error-reports/start-browser.ts | `production`, from `NODE_ENV` | setting of the place or fixed number | built |
+| 382 | Error reports: Stuur PII mee | packages/observing/src/report-options.ts, apps/web/src/features/error-reports/start-browser.ts | never | setting of the place or fixed number | built |
+| 383 | Error reports: PHP | packages/observing/src/report-options.ts, apps/web/src/features/error-reports/start-browser.ts | no page any more | setting of the place or fixed number | built |
+| 384 | Error reports: PHP DSN | packages/observing/src/report-options.ts, apps/web/src/features/error-reports/start-browser.ts | `SENTRY_DSN` | setting of the place or fixed number | built |
+| 385 | Error reports: Traces sample rate | packages/observing/src/report-options.ts, apps/web/src/features/error-reports/start-browser.ts | 0.1, as today | setting of the place or fixed number | built |
+| 386 | Error reports: Browser | packages/observing/src/report-options.ts, apps/web/src/features/error-reports/start-browser.ts | no page any more | setting of the place or fixed number | built |
+| 387 | Error reports: Browser DSN | packages/observing/src/report-options.ts, apps/web/src/features/error-reports/start-browser.ts | `NEXT_PUBLIC_SENTRY_DSN`, the same address, given to the build | setting of the place or fixed number | built |
+| 388 | Error reports: Browser traces sample rate | packages/observing/src/report-options.ts, apps/web/src/features/error-reports/start-browser.ts | 0.1, as today | setting of the place or fixed number | built |
+| 389 | Error reports: Session replay rate | packages/observing/src/report-options.ts, apps/web/src/features/error-reports/start-browser.ts | 0, as today | setting of the place or fixed number | built |
+| 390 | Error reports: Error replay rate | packages/observing/src/report-options.ts, apps/web/src/features/error-reports/start-browser.ts | 1, as today | setting of the place or fixed number | built |
 | 391 | Welcome offer: Welkomstaanbieding actief | admin/components/settings/groups/welcome.tsx `enabled` | off; the current value, by the move | workflows/cart/apply-remembered.ts, apps/web/src/features/cart/welcome/read-welcome.ts | built |
 | 392 | Welcome offer: Kortingscode | admin/components/settings/groups/welcome.tsx `promotionId` | the current value, by the move | workflows/cart/apply-remembered.ts | built |
 | 393 | Welcome offer: Welkomstpagina | admin/components/settings/groups/welcome.tsx, a row that opens Payload | `/welkom/` | apps/web/src/features/cart/welcome/read-welcome.ts | different on purpose: chosen in Payload, [plan of P28](../../028-settings/plan.md) |

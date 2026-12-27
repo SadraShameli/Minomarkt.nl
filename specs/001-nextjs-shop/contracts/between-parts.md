@@ -35,7 +35,7 @@ The worker loads no routes. Its state is the note that the job `worker-state` wr
 | `restart:started:<program>` | Every program at its start (P01) | The id it found at its start, empty without a mark. Written when the program answers its health address; removed just before it stops |
 | `state:worker` | Job `worker-state` (P01), every minute, ends after 3 minutes | `{ commit, mode }` of the worker, because it has no routes |
 
-**Settings of the error reports.** The key `settings:errors` holds the whole group `errors` as JSON. Medusa writes it at `shop.settings.changed`, and the job `worker-state` writes it again every minute (P29). Every program looks at it every 10 seconds, through `packages/observing`.
+**Settings of the error reports.** `SENTRY_DSN` is a setting of the place, for every program; the build of the site gets the same address as `NEXT_PUBLIC_SENTRY_DSN`.
 
 Every program looks every 10 seconds, in one file of P01, `infra/docker/restart-watch.ts`, which the start command of the image loads first. A program stops in the normal way when the mark is new to it **and** the program before it in the order has started with that id. The server in front starts it again. So never two stop at the same time, and commands such as `medusa exec` do not watch. When a program does not come back within 5 minutes, the next ones stay up and "Status" says so.
 
@@ -229,7 +229,7 @@ A feature is used through its `index.ts`. These files are used by their own path
 | `menu/catalogue/catalogue-trail`, `menu/catalogue/selection`, `menu/catalogue/term-texts`, `menu-designs/words`, `order/pay/ways-to-pay`, `pickup-status/order-hint` | Blocks and views | Plain functions and texts, without the screens beside them |
 | `search/content/page-records` | `server/content.ts`, `content/plugins/search.ts`, `app/sitemap.ts` | Payload loads it, outside a page |
 | `cart/welcome/keep-visit`, `measuring/private-address`, `consent/choice` | `proxy.ts`, `lib/checkout-policy.ts` | Runs before every page |
-| `error-reports/early-errors`, `report-request-error`, `source-maps`, `start-server` | `instrumentation-client.ts`, `instrumentation.ts`, `next.config.ts` | Runs before the site itself |
+| `error-reports/early-errors`, `source-maps`, `start-server` | `instrumentation-client.ts`, `instrumentation.ts`, `next.config.ts` | Runs before the site itself |
 
 ### Places in the site's frame
 

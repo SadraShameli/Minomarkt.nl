@@ -59,7 +59,7 @@ Medusa's bus on Redis tries an event **once** when nothing else is set: one faul
 | `shop.dish.changed`: site, search lists, Merchant Center, checks of the dish | The site keeps nothing longer than 60 seconds; `outside-copies` repairs both search lists every 5 minutes and makes a missing one again, `refresh-search` makes both again every night; the first step of `google-menu`; the job `offers` for `dish_no_vat` and `preorder_no_limit` | P06, P15, P27, P10 |
 | Medusa's events for products, variants, categories, tags, price lists and stock levels: sending `shop.dish.changed` | The same nets as the row above: 60 seconds at the site, `outside-copies` and `refresh-search`, `google-menu`, `offers` | P10 |
 | `shop.address.changed`, renamed addresses | `moved-addresses` | P25 |
-| `shop.settings.changed`: site, search, error reports | 60 seconds; `refresh-search`; `worker-state` writes the group `errors` in Redis again | P06, P15, P29 |
+| `shop.settings.changed`: site, search | 60 seconds; `refresh-search` | P06, P15 |
 | `user.created`: linking an accepted invitation | `invitations` | P28 |
 | `auth.password_reset`, `auth.verification_requested` for staff | None: the person asks again, and nothing else hangs on it | P20 |
 | `auth.credentials_updated` for staff | None: the password is changed, only the notice is missing | P20 |
