@@ -87,6 +87,7 @@ it.each([Locale.Arabic, Locale.Persian])(
         );
         expect(page).toContain('\u2068+31600000000\u2069');
         expect(page).toContain('\u2068#1234\u2069');
+        expect(page).toContain('\u206617:00\u00A0-\u00A017:15\u2069');
     },
 );
 
