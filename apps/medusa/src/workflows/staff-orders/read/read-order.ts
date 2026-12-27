@@ -89,7 +89,7 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
         late: lateOf(facts),
         paidCents: money.paidCents,
         openCents: money.openCents,
-        owedCents: money.owedDifferenceCents,
+        owedCents: money.owedCents,
         points,
         receipts: facts.documents.map(({ id, kind, made_on, number }) => ({
             id,
