@@ -44,6 +44,7 @@ async function open({
     window.history.replaceState(null, '', path);
     const consent = await import('~/features/consent/consent');
     const { TagManager } = await import('~/features/measuring/tag-manager');
+    await consent.prepareChoice();
     consent.startConsent();
     render(
         <TagManager

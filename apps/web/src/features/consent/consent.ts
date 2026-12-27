@@ -2,14 +2,9 @@
 
 import { ConsentKind, MeasuringChoice } from '@minomarkt/shared/values/people';
 import { useSyncExternalStore } from 'react';
-import {
-    acceptCategory,
-    eraseCookies,
-    reset,
-    run,
-} from 'vanilla-cookieconsent';
 
 import { connectMeasure } from '~/lib/measure';
+import { onDemand } from '~/lib/on-demand';
 
 import {
     type AskedKind,
@@ -42,6 +37,10 @@ const ASKED_KINDS: readonly AskedKind[] = [
     ConsentKind.Marketing,
 ];
 
+const cookieLibrary = onDemand(() => import('vanilla-cookieconsent'));
+
+type CookieLibrary = Awaited<ReturnType<typeof cookieLibrary.load>>;
+
 const changeListeners = new Set<() => void>();
 const refusalListeners = new Set<() => void>();
 let known: Consent | null = null;
@@ -64,7 +63,7 @@ function allowedKinds(choice: Choice): AskedKind[] {
     return ASKED_KINDS.filter((kind) => choice[kind]);
 }
 
-function runLibrary(): void {
+function runLibrary({ run }: CookieLibrary): void {
     void run({
         autoClearCookies: false,
         autoShow: false,
@@ -111,16 +110,16 @@ function clearValues(openStore: () => Storage, names: readonly string[]): void {
     }
 }
 
-function clearKind(kind: AskedKind): void {
+function clearKind(kind: AskedKind, { eraseCookies }: CookieLibrary): void {
     eraseCookies(cookiesToClear(kind));
     clearValues(() => window.sessionStorage, tabValuesToClear(kind));
     clearValues(() => window.localStorage, browserValuesToClear(kind));
 }
 
-function clearRefused(consent: Consent): void {
+function clearRefused(consent: Consent, library: CookieLibrary): void {
     for (const kind of ASKED_KINDS) {
         if (consent[kind] === MeasuringChoice.Refused) {
-            clearKind(kind);
+            clearKind(kind, library);
         }
     }
 }
@@ -154,19 +153,31 @@ function tellChange(): void {
     }
 }
 
+async function clearWhenLoaded(): Promise<void> {
+    try {
+        const library = await cookieLibrary.load();
+        clearRefused(currentConsent(), library);
+    } catch (error) {
+        reportError(error);
+    }
+}
+
 function followOtherTabs(): void {
     const before = knownConsent();
     const consent = currentConsent();
     if (isSame(before, consent)) {
         return;
     }
-    reset();
-    runLibrary();
+    cookieLibrary.read()?.reset();
     if (!runsUntilRefused(ConsentKind.Statistics, consent)) {
         stopStatistics();
     }
-    clearRefused(consent);
+    void clearWhenLoaded();
     tellChange();
+}
+
+export async function prepareChoice(): Promise<void> {
+    await cookieLibrary.load().catch(() => undefined);
 }
 
 export function startConsent(): void {
@@ -174,7 +185,6 @@ export function startConsent(): void {
         return;
     }
     isStarted = true;
-    runLibrary();
     if (!runsUntilRefused(ConsentKind.Statistics)) {
         connectMeasure(null);
     }
@@ -182,17 +192,37 @@ export function startConsent(): void {
     window.addEventListener('pageshow', followOtherTabs);
 }
 
+function store(choice: Choice, library: CookieLibrary): void {
+    const consent = consentOf(choice, false);
+    runLibrary(library);
+    library.acceptCategory(allowedKinds(choice));
+    library.eraseCookies(MAP_COOKIE);
+    keep(consent);
+    clearRefused(consent, library);
+    tellChange();
+}
+
+async function storeWhenLoaded(choice: Choice): Promise<void> {
+    try {
+        store(choice, await cookieLibrary.load());
+    } catch (error) {
+        reportError(error);
+    }
+}
+
 export function saveChoice(choice: Choice): void {
     startConsent();
     if (!choice.statistics) {
         stopStatistics();
     }
-    acceptCategory(allowedKinds(choice));
-    const consent = consentOf(choice, false);
-    eraseCookies(MAP_COOKIE);
-    keep(consent);
-    clearRefused(consent);
-    tellChange();
+    const library = cookieLibrary.read();
+    if (library === null) {
+        keep(consentOf(choice, false));
+        tellChange();
+        void storeWhenLoaded(choice);
+    } else {
+        store(choice, library);
+    }
 }
 
 export function allowMap(): void {
