@@ -3,8 +3,9 @@ import { WayToPay } from '@minomarkt/shared/values/order';
 
 import { cartProblemText } from '~/components/problem-text/cart';
 import { checkoutProblemTexts } from '~/components/problem-text/checkout';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
+import type { ShopWords } from '~/components/problem-text/shop-words';
 import { askForOrder } from '~/features/checkout/place-order';
+import type { Translator } from '~/lib/i18n/translator';
 
 import type { PaymentAnswer, SentPayment } from './actions';
 import type { ChosenWay } from './pay/ways-to-pay';
@@ -26,23 +27,20 @@ export type PaymentResult =
           readonly text: string;
       };
 
-const NO_ANSWER_TEXTS: Readonly<Record<WayToPay, string>> = {
-    [WayToPay.Cash]: GENERAL_FAULT,
-    [WayToPay.Online]:
-        'Er ging iets mis. Kijk eerst of er al geld is afgeschreven voordat je opnieuw betaalt.',
-};
-
 export async function sendPayment(
     submit: (sent: SentPayment) => Promise<PaymentAnswer>,
     sent: Omit<SentPayment, 'method'>,
     { method, way }: ChosenWay,
+    t: Translator<'order'>,
+    words: ShopWords,
 ): Promise<PaymentResult> {
+    const fault = words.faults('general');
     const answer = await askForOrder(submit, { ...sent, method });
     if (answer === null) {
         return {
             after: AfterPaying.Stay,
             mayHavePaid: true,
-            text: NO_ANSWER_TEXTS[way],
+            text: way === WayToPay.Online ? t('pay.unsure') : fault,
         };
     }
     if ('next' in answer) {
@@ -54,14 +52,14 @@ export async function sendPayment(
             return {
                 after: AfterPaying.Stay,
                 mayHavePaid: false,
-                text: checkoutProblemTexts(problem)?.[0]?.text ?? GENERAL_FAULT,
+                text: checkoutProblemTexts(problem, words)?.[0]?.text ?? fault,
             };
         }
         case ProblemCode.TooManyAttempts: {
             return {
                 after: AfterPaying.Stay,
                 mayHavePaid: false,
-                text: cartProblemText(problem) ?? GENERAL_FAULT,
+                text: cartProblemText(problem, words) ?? fault,
             };
         }
         default: {

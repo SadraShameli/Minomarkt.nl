@@ -3,9 +3,10 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { ActionInput, isProblem } from '@minomarkt/shared/shapes/answers';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
+import { readShopWords } from '~/components/problem-text/read-shop-words';
 import {
     keepCart,
     readCartOfVisitor,
@@ -44,6 +45,14 @@ const SentPress = ActionInput.extend({ order: AskedOrder });
 
 export type PaymentAnswer =
     { readonly next: string } | { readonly problem: ShopProblem } | null;
+
+async function refused(problem: ShopProblem): Promise<PressAnswer> {
+    const [t, words] = await Promise.all([
+        getTranslations('order'),
+        readShopWords(),
+    ]);
+    return afterRefusal(problem, t, words);
+}
 
 export async function claimReviewQuestion(sent: AskedOrder): Promise<boolean> {
     const order = AskedOrder.safeParse(sent);
@@ -85,7 +94,7 @@ export async function submitChange(sent: OrderPress): Promise<PressAnswer> {
         key,
     });
     if (isProblem(answer)) {
-        return afterRefusal(answer);
+        return refused(answer);
     }
     if (!('cartId' in answer)) {
         return LOOK_AGAIN;
@@ -101,7 +110,7 @@ export async function submitCancel(sent: OrderPress): Promise<PressAnswer> {
     }
     const { key, order } = press.data;
     const answer = await cancelOrder(order, { key });
-    return isProblem(answer) ? afterRefusal(answer) : LOOK_AGAIN;
+    return isProblem(answer) ? refused(answer) : LOOK_AGAIN;
 }
 
 export async function submitWithdrawal(sent: OrderPress): Promise<PressAnswer> {
@@ -111,7 +120,7 @@ export async function submitWithdrawal(sent: OrderPress): Promise<PressAnswer> {
     }
     const { key, order } = press.data;
     const answer = await askWithdrawal(order, { key });
-    return isProblem(answer) ? afterRefusal(answer) : LOOK_AGAIN;
+    return isProblem(answer) ? refused(answer) : LOOK_AGAIN;
 }
 
 function readText(sent: FormData, name: string): string {
