@@ -26,6 +26,17 @@ describe('when a page is made', () => {
         expect(sourceOf('(checkout)/layout.tsx')).toContain('await headers()');
     });
 
+    it.each([
+        ['(checkout)/afrekenen/page.tsx', 'searchParams', 'describeContentPage('],
+        ['(site)/account/page.tsx', 'searchParams', 'readPage('],
+        ['(site)/voorraadmelding/page.tsx', 'searchParams', 'readSettings('],
+    ])('is known in %s before it asks for data', (file, question, reading) => {
+        const [, body = ''] = sourceOf(file).split(/export (?:default )?async/);
+        const asked = body.indexOf(`await ${question};`);
+        expect(asked).toBeGreaterThan(-1);
+        expect(body.indexOf(reading)).toBeGreaterThan(asked);
+    });
+
     it('is never set by a page itself, because its layout decides', () => {
         const pages = globSync('**/{layout,page}.tsx', { cwd: APP });
         expect(pages).toContain(

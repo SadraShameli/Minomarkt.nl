@@ -18,6 +18,7 @@ interface CheckoutPageProps {
 export async function generateMetadata({
     searchParams,
 }: CheckoutPageProps): Promise<Metadata> {
+    await searchParams;
     return {
         ...(await describeContentPage(ADDRESS, searchParams)),
         robots: { follow: false, index: false },

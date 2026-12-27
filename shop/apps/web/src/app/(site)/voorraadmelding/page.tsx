@@ -22,10 +22,8 @@ interface StockAlertPageProps {
 export default async function StockAlertPage({
     searchParams,
 }: StockAlertPageProps) {
-    const [settings, given] = await Promise.all([
-        readSettings(),
-        searchParams,
-    ]);
+    const given = await searchParams;
+    const settings = await readSettings();
     if (!isProblem(settings) && !settings.messages.stockAlertConfirm) {
         notFound();
     }
