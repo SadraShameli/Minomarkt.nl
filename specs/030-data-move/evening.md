@@ -625,7 +625,7 @@ Then, in Dokploy, the button "Deploy". Follow the log under "Deployments". The c
 | `build`                 | Builds `COMMIT` on the server                                                                                                                            | Nothing changed. Press "Deploy" again when there is room                                        |
 | `up ... database redis` | Starts the database and Redis when they do not run, and never replaces them                                                                              | Nothing changed. "Containers" shows the state of `database` and `redis`, and their log says why |
 | `run ... migrate`       | Puts the tables right, makes the nine search lists with live names, 8 at Algolia, and gives `site` and `medusa` their rights on the databases of tonight | No program starts. Read the last lines: see below                                               |
-| `up`                    | Starts the programs. It runs `migrate` once more, which finds nothing to do, and waits at most 10 minutes until all are healthy                          | The log names the program                                                                       |
+| `up`                    | Starts the programs and waits at most 10 minutes until all are healthy. It never runs `migrate`                                                          | The log names the program                                                                       |
 
 That ordering is off is seen in step 14.
 

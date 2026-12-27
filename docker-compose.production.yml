@@ -68,11 +68,9 @@ x-medusa-environment: &medusa-environment
 
 services:
     migrate:
-        <<: *app
-        build:
-            <<: *build
-            target: medusa
-        image: localhost/${APP_NAME}/medusa:current
+        <<: *medusa
+        profiles:
+            - deploy
         command:
             - bash
             - -ec
@@ -127,8 +125,6 @@ services:
         expose:
             - '3000'
         depends_on:
-            migrate:
-                condition: service_completed_successfully
             medusa:
                 condition: service_healthy
         networks:
@@ -181,7 +177,11 @@ services:
                     pids: 256
 
     medusa:
-        <<: *medusa
+        <<: *app
+        build:
+            <<: *build
+            target: medusa
+        image: localhost/${APP_NAME}/medusa:current
         environment:
             <<: [*app-environment, *report-environment, *answer-environment, *medusa-environment]
             WORKER_MODE: server
@@ -190,8 +190,10 @@ services:
         expose:
             - '9000'
         depends_on:
-            migrate:
-                condition: service_completed_successfully
+            database:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
         networks:
             - backend
             - edge
@@ -223,8 +225,6 @@ services:
         tmpfs:
             - /tmp:size=64m
         depends_on:
-            migrate:
-                condition: service_completed_successfully
             web:
                 condition: service_healthy
         networks:

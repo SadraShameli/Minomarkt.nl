@@ -29,7 +29,7 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy reads [d
     | `build`                      | Builds the images                                                                                                                     |
     | `up ... database redis`      | Starts both when they do not run, as at the first deploy. `--no-recreate`: it never replaces them under the running shop              |
     | `run ... migrate`            | Changes the tables and gives the logins their rights. `--no-deps`: without it Compose would replace a changed database or Redis first |
-    | `up ... --remove-orphans`    | Replaces everything that changed, also the database and Redis, and starts it. `migrate` runs once more and finds nothing to do        |
+    | `up ... --remove-orphans`    | Replaces everything that changed, also the database and Redis, and starts it. Never `migrate`, so the shop is away for about 7 seconds |
 
 4. "Environment". A missing name stops the deploy and stands in its log.
 
@@ -75,7 +75,7 @@ Traefik asks Let's Encrypt for a certificate by itself, but only for an address 
 ## Release
 
 1. Look at the room on the server: `df -h /` and `free -g`. The shop may take 8.25 GB.
-2. Merge to `release`, or press "Deploy". The images are built, `migrate` changes the tables, and only then the programs start again one after the other. The shop is away during that last part, so release while it is closed.
+2. Merge to `release`, or press "Deploy". The images are built, `migrate` changes the tables, and only then the programs start again one after the other. The shop is away during that last part, so release while it is closed. `migrate` has the profile `deploy`, so an `up` by hand never changes a table: run the step before it too.
 3. Open the home page, the menu, the cart, the checkout and "Status" in the dashboard.
 
 When one of the first three steps fails, the old shop keeps running. When a program does not get healthy within 10 minutes, the deploy is red and the log names it. There is no older version to go back to: a fault is repaired with the next release.
