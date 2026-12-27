@@ -67,6 +67,9 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C59 | The new shop is the repository: `apps`, `packages` and the rest at the top, set up as shiftpilot and sadra.nl. No WordPress, no uploads and no `shop/` folder on this branch (27 December 2026) | Yes |
 | C60 | There is no way back to the old shop. We switch once. No program, copy or plan for going back, no seven days of keeping it ready (27 December 2026). This replaces every way back in the plans | Yes |
 | C61 | PostgreSQL 19, health checks, compose files, Dockerfile and scripts exactly as in sadra.nl. A difference only when Medusa or Payload asks for it, with the reason written down (27 December 2026). This makes C40 stricter | Yes |
+| C62 | "Snelheidsmeting" goes: the page, the recorder and its command. Sentry shows what is slow (27 December 2026). This replaces the wish in the inventory | Yes |
+| C63 | "Vorige foto terugzetten" goes. Payload's media library is the only place for photos, with no second hidden one beside it (27 December 2026) | Yes |
+| C64 | All commands of `shop` stay, all 24 groups, as WP-CLI has them today (27 December 2026) | Yes |
 
 ## Independent reviews
 
