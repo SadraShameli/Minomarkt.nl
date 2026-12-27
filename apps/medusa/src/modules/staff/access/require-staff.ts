@@ -1,6 +1,7 @@
 import type { AuthContext } from '@medusajs/framework/http';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
@@ -123,7 +124,7 @@ export async function requireStaffSettingUp(
         throwUnauthorized();
     }
     await noteSignIn(scope, auth, member);
-    return toStaffPerson(member, isSetUp);
+    return toStaffPerson(member, isSetUp || readMode() === ShopMode.Local);
 }
 
 export async function requireStaff(

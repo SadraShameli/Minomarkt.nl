@@ -204,6 +204,14 @@ describe('requireStaff', () => {
         });
     });
 
+    it('asks no second step on the own computer', async () => {
+        vi.stubEnv('SHOP_MODE', 'local');
+        factors = [];
+        const auth = { ...AUTH, mfa_challenge_completed_at: null };
+        await expect(requireStaff(scope, auth)).resolves.toEqual(PERSON);
+        vi.unstubAllEnvs();
+    });
+
     it('refuses an action of the owner and writes it down', async () => {
         const problem = await problemOf(
             requireStaff(scope, AUTH, StaffAction.OrderRefund),
