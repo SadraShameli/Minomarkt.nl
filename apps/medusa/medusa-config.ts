@@ -35,7 +35,24 @@ module.exports = utils.defineConfig({
         disable:
             environment.WORKER_MODE === settings.WorkerMode.Worker ||
             environment.DASHBOARD === settings.Dashboard.Off,
-        vite: () => ({ resolve: { tsconfigPaths: true } }),
+        vite: () => ({
+            build: {
+                rolldownOptions: {
+                    output: {
+                        codeSplitting: {
+                            groups: [
+                                {
+                                    name: 'packages',
+                                    tags: ['$initial'],
+                                    test: /node_modules(?!.*dashboard[\\/]dist[\\/]app\.mjs)/,
+                                },
+                            ],
+                        },
+                    },
+                },
+            },
+            resolve: { tsconfigPaths: true },
+        }),
     },
     plugins: [
         {
