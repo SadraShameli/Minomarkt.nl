@@ -117,6 +117,37 @@ describe('a dish on a design', () => {
         ]);
     });
 
+    it('never shows a price that nobody can pay', () => {
+        const sauces = sampleGroup('sauces', [
+            sampleChoice('Knoflook', { priceCents: 100 }),
+            sampleChoice('Sambal', { priceCents: 150 }),
+        ]);
+        const sides = sampleGroup(
+            'sides',
+            [
+                sampleChoice('Patat', { priceCents: 200 }),
+                sampleChoice('Rijst', { priceCents: 350 }),
+            ],
+            { title: KnownGroup.Side },
+        );
+        const item = toMenuItem(
+            sampleDish('schotel', {
+                choiceGroups: [SIZES, sauces, sides],
+                offer: { endsAt: null, priceCents: 1000, wasCents: 1200 },
+            }),
+            DepositMode.Off,
+            DUTCH_MENU,
+        );
+        expect(item.price).toMatchObject({ now: '€13,00', was: '€15,00' });
+        expect(sizesOf(item).map(({ price }) => price)).toEqual([
+            '€13,00',
+            '€17,00',
+        ]);
+        expect(dearerSides(item)).toMatchObject([
+            { label: 'Rijst', surcharge: '€1,50' },
+        ]);
+    });
+
     it('keeps an offer and the deposit apart from the price', () => {
         const dish = sampleDish('cola', {
             depositCents: 15,
