@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
+import { LETTERS } from '~/fonts/fonts';
 
 interface Fault {
     readonly error: Error & { digest?: string };
@@ -19,7 +20,7 @@ export default function GlobalError({ error }: Fault) {
     }, [error]);
 
     return (
-        <html lang="nl">
+        <html className={LETTERS} lang="nl">
             <body>
                 <title>Er ging iets mis</title>
                 <main className="mx-auto flex min-h-dvh max-w-prose flex-col items-center justify-center gap-space-20-24 px-space-16-20 text-center">

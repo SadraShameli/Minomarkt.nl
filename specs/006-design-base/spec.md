@@ -74,7 +74,7 @@ This part shows data and never fetches it. Its parts get typed values from the p
 | Tailwind's own colours, corners, shadows and text sizes | Switched off (`--color-*: initial` and so on), so a class outside our list gives nothing |
 | Sizes that differ on a phone | One name per size (`p-space-24`, `size-size-52`, `text-19`, `rounded-corner-28`). Below 801 pixels the theme gives the phone value, as `space()`, `size()`, `corner()`, `line()`, `text()` and `below()` do today. The list is the 208 rows of the private theme table |
 | Screens | `desktop` from 801, `navigation` from 1081, `sm` 576, `md` 768, `lg` 992, `xl` 1200, `2xl` 1400, and the named ones: `beside`, `short`, `smallest`, `low`, `lowest`, `narrow`, `tablet`, `upright`, `large-text` |
-| Letters | Gabarito 500 to 800 with the four measured stand-in faces, so nothing jumps when the font arrives. `@font-face` in `fonts.css` with `swap`, from our own address, so every layout can use it; the layout asks early for the Latin file |
+| Letters | Gabarito 500 to 800 through `next/font/local`, in `apps/web/src/fonts/fonts.ts`, with the stand-in letters that Next.js measures itself. Every layout with its own `<html>` puts `LETTERS` on it. The mails load the same file from `/mail/gabarito-latin.woff2` |
 | Vazirmatn | Only the letters of the halal mark, for the menu designs (P24) |
 | Rich text | shadcn Typeset with one preset `typeset-site`, for articles, legal texts and answers |
 | `cn` | Knows the own names of spacing, sizes, corners and text, so two classes of one kind never both stay |
