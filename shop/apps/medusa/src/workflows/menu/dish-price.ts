@@ -57,13 +57,20 @@ export function wasPriceCents(
     return lowest > offerCents ? lowest : null;
 }
 
+export function isRunning(
+    { from }: MedusaPrice['offers'][number],
+    now: Date,
+): boolean {
+    return from === null || from <= now;
+}
+
 export function offerNow(
     { offers }: MedusaPrice,
     rows: readonly PriceRow[],
     now: Date,
 ): Offer | null {
     const [offer] = offers
-        .filter(({ from }) => from === null || from <= now)
+        .filter((one) => isRunning(one, now))
         .toSorted((one, other) => one.offerCents - other.offerCents);
     return offer
         ? {

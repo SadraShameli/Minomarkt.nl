@@ -3,13 +3,12 @@ import {
     ContainerRegistrationKeys,
     ProductStatus,
 } from '@medusajs/framework/utils';
-import { Photo } from '@minomarkt/shared/shapes/catalogue';
+import { Photo, type Rating } from '@minomarkt/shared/shapes/catalogue';
 import {
     CategoryKind,
     CategoryPlace,
 } from '@minomarkt/shared/values/catalogue';
 import type { VatClass } from '@minomarkt/shared/values/order';
-import { ReviewState } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
@@ -27,8 +26,6 @@ import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackageDetails } from '~/modules/packages/models/package-details';
 import type { PackageItem } from '~/modules/packages/models/package-item';
 import type { PackagesService } from '~/modules/packages/service';
-import { REVIEWS_MODULE } from '~/modules/reviews/index';
-import type { ReviewsService } from '~/modules/reviews/service';
 import { readVatClasses } from '../catalogue/read-vat-classes.ts';
 import {
     type PriceOfVariant,
@@ -36,6 +33,12 @@ import {
     readMedusaPrices,
 } from '../catalogue/write-price-change.ts';
 import { freePiecesAt, readFreePieces } from '../stock/stock-levels.ts';
+import { isRunning } from './dish-price.ts';
+import {
+    readLastPrices,
+    readLastVersions,
+    readRatings,
+} from './menu-history.ts';
 
 const HIDDEN: readonly string[] = Object.values(HiddenProduct);
 
@@ -134,11 +137,6 @@ const ChoiceWithTerms = z.object({
     dish_terms: manyOf(WithId),
 });
 
-export interface Stars {
-    readonly dishId: string;
-    readonly stars: number;
-}
-
 export interface StoredCatalogue {
     readonly categories: readonly StoredCategory[];
     readonly choices: readonly InferTypeOf<typeof Choice>[];
@@ -151,13 +149,14 @@ export interface StoredCatalogue {
     readonly packageDetails: readonly InferTypeOf<typeof PackageDetails>[];
     readonly packageItems: readonly InferTypeOf<typeof PackageItem>[];
     readonly packages: readonly StoredProduct[];
+    readonly priceMoments: ReadonlyMap<string, Date>;
     readonly priceRows: ReadonlyMap<string, readonly PriceRow[]>;
     readonly prices: ReadonlyMap<string, PriceOfVariant>;
-    readonly stars: readonly Stars[];
+    readonly ratings: ReadonlyMap<string, Rating>;
     readonly stock: ReadonlyMap<string, number>;
     readonly terms: readonly InferTypeOf<typeof DishTerm>[];
     readonly vatClasses: ReadonlyMap<string, VatClass>;
-    readonly versionMoments: ReadonlyMap<string, readonly Date[]>;
+    readonly versionMoments: ReadonlyMap<string, Date>;
 }
 
 function queryOf(scope: MedusaContainer) {
@@ -294,42 +293,20 @@ async function readStock(
     );
 }
 
-async function readStars(
-    scope: MedusaContainer,
-    onlyIds: readonly string[] | null,
-): Promise<Stars[]> {
-    const rows = await scope
-        .resolve<ReviewsService>(REVIEWS_MODULE)
-        .listReviews(
-            {
-                ...(onlyIds !== null && { dish_id: [...onlyIds] }),
-                state: ReviewState.Approved,
-            },
-            { select: ['dish_id', 'stars'] },
-        );
-    return rows.flatMap(({ dish_id, stars }) =>
-        stars === null ? [] : [{ dishId: dish_id, stars }],
-    );
-}
-
-async function readVersionMoments(
+async function readRowsOfOffers(
     service: DishService,
-    onlyIds: readonly string[] | null,
-): Promise<ReadonlyMap<string, readonly Date[]>> {
-    const versions = await service.listCatalogueVersions(
-        onlyIds === null ? {} : { product_id: [...onlyIds] },
-        { select: ['id', 'product_id', 'saved_at'] },
+    variantIds: readonly string[],
+    prices: StoredCatalogue['prices'],
+    now: Date,
+): Promise<StoredCatalogue['priceRows']> {
+    const inOffer = variantIds.filter((id) =>
+        prices.get(id)?.offers.some((offer) => isRunning(offer, now)),
     );
-    const perProduct = Map.groupBy(
-        versions,
-        ({ product_id }) => product_id,
-    );
-    return new Map(
-        [...perProduct].map(([productId, rows]) => [
-            productId,
-            rows.map(({ saved_at }) => saved_at),
-        ]),
-    );
+    const rows =
+        inOffer.length === 0
+            ? []
+            : await service.listPriceChanges({ variant_id: inOffer });
+    return Map.groupBy(rows, ({ variant_id }) => variant_id);
 }
 
 export function variantOf(
@@ -363,7 +340,7 @@ export async function readStoredCatalogue(
         allGroups,
         allPackageDetails,
         allPackageItems,
-        stars,
+        ratings,
         terms,
         vatClasses,
         versionMoments,
@@ -381,13 +358,13 @@ export async function readStoredCatalogue(
             onlyIds === null ? {} : { package_id: [...onlyIds] },
             { order: { position: 'ASC' } },
         ),
-        readStars(scope, onlyIds),
+        readRatings(scope, onlyIds),
         dishService.listDishTerms(
             {},
             { order: { position: 'ASC', name: 'ASC' } },
         ),
         readVatClasses(scope, onlyIds),
-        readVersionMoments(dishService, onlyIds),
+        readLastVersions(scope, onlyIds),
     ]);
     const isPackage = ({ type }: StoredProduct): boolean =>
         type?.value === PACKAGE_TYPE;
@@ -420,11 +397,17 @@ export async function readStoredCatalogue(
             ...dishChoices.flatMap(({ variant_id }) => variant_id ?? []),
         ]),
     ];
-    const [priceRows, prices, stock] = await Promise.all([
-        dishService.listPriceChanges({ variant_id: dishVariantIds }),
+    const [priceMoments, prices, stock] = await Promise.all([
+        readLastPrices(scope, dishVariantIds, now),
         readMedusaPrices(scope, pricedIds, now),
         readStock(scope, countedIds),
     ]);
+    const priceRows = await readRowsOfOffers(
+        dishService,
+        dishVariantIds,
+        prices,
+        now,
+    );
 
     return {
         categories,
@@ -442,9 +425,10 @@ export async function readStoredCatalogue(
             packageIds.has(package_id),
         ),
         packages,
-        priceRows: Map.groupBy(priceRows, ({ variant_id }) => variant_id),
+        priceMoments,
+        priceRows,
         prices,
-        stars,
+        ratings,
         stock,
         terms,
         vatClasses,
