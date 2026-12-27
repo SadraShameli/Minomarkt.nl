@@ -48,12 +48,14 @@ function likenessOf({ lines }: PackageCopy): string {
         first?.package.price,
         first?.package.items,
         lines
-            .map(({ choices, package: { itemId } }) => [
-                itemId,
-                choices
-                    .map(({ choiceId, groupId }) => `${groupId}:${choiceId}`)
-                    .toSorted(),
-            ])
+            .map(({ choices, package: { itemId } }) =>
+                [
+                    itemId,
+                    ...choices
+                        .map(({ choiceId, groupId }) => `${groupId}:${choiceId}`)
+                        .toSorted(),
+                ].join(' '),
+            )
             .toSorted(),
     ]);
 }
