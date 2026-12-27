@@ -1,8 +1,9 @@
 import { Input, Label, Text } from '@medusajs/ui';
 import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
-import { Day, LONGEST_REASON, Reason } from '@minomarkt/shared/shapes/basics';
+import { Day, Reason } from '@minomarkt/shared/shapes/basics';
 import { OrderForStaff } from '@minomarkt/shared/shapes/order';
+import { LONGEST_REASON } from '@minomarkt/shared/values/lengths';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

@@ -3,11 +3,11 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Term } from '@minomarkt/shared/shapes/choices';
-import {
-    AllergenConsent,
-    type OwnAllergens,
-    type SaveAllergensInput,
+import type {
+    OwnAllergens,
+    SaveAllergensInput,
 } from '@minomarkt/shared/shapes/own-dishes';
+import { AllergenConsent } from '@minomarkt/shared/values/people';
 import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {

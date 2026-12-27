@@ -3,9 +3,10 @@ import { randomUUID } from 'node:crypto';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { dayText } from '@minomarkt/shared/format';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { Moment } from '@minomarkt/shared/shapes/basics';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import {

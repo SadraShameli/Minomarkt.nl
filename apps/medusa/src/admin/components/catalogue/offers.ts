@@ -1,8 +1,5 @@
-import {
-    DetailFault,
-    ProblemCode,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 

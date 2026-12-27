@@ -9,9 +9,9 @@ import {
 } from '@medusajs/ui';
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
-import type { ShopProblem } from '@minomarkt/shared/problems';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import type { OrderForStaff, OrderLine } from '@minomarkt/shared/shapes/order';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { ChangePreview } from '@minomarkt/shared/shapes/refund';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { useId, useState } from 'react';

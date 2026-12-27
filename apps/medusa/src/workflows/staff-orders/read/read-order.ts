@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
-import { StoredLocale } from '@minomarkt/shared/values/locale';
 import {
     OrderSource,
     PaymentOutcome,

@@ -1,3 +1,4 @@
+import { RequestForms } from '@minomarkt/shared/request-forms';
 import {
     Amounts,
     LineAmounts,
@@ -18,7 +19,7 @@ import { CustomerReview, GuestReview } from '@minomarkt/shared/shapes/people';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { receiptDataSchema } from '@minomarkt/shared/shapes/receipt';
 import { SendRefundInput } from '@minomarkt/shared/shapes/refund';
-import { RequestForms, RequestInput } from '@minomarkt/shared/shapes/requests';
+import { RequestInput } from '@minomarkt/shared/shapes/requests';
 import { describe, expect, it } from 'vitest';
 
 const noConditions = {

@@ -1,5 +1,6 @@
-import { ListGroup, SearchPage } from '@minomarkt/shared/shapes/search';
+import { SearchPage } from '@minomarkt/shared/shapes/search';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import { z } from 'zod';
 
 import { askSite } from '~/lib/ask-site';

@@ -1,4 +1,4 @@
-import { AllergenConsent } from '@minomarkt/shared/shapes/own-dishes';
+import { AllergenConsent } from '@minomarkt/shared/values/people';
 import { describe, expect, it } from 'vitest';
 
 import { consentOf } from '~/workflows/menu/save-allergens';

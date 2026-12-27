@@ -1,4 +1,4 @@
-import { DeviceType, PageType } from '@minomarkt/shared/shapes/measuring';
+import { DeviceType, PageType } from '@minomarkt/shared/values/measuring';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {

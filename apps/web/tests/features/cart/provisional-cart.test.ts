@@ -8,11 +8,12 @@ import {
 import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { describe, expect, it } from 'vitest';
 
-import { type CartWish, WishKind } from '~/features/cart/cart-wishes';
+import type { CartWish } from '~/features/cart/cart-wishes';
 import {
     type PendingWish,
     provisionalCart,
 } from '~/features/cart/provisional-cart';
+import { WishKind } from '~/features/cart/wish-kind';
 
 import { sampleLine, samplePackage } from './sample-cart';
 

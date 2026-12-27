@@ -1,5 +1,5 @@
-import { Id } from '@minomarkt/shared/shapes/basics';
-import * as z from 'zod';
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import * as z from 'zod/mini';
 
 const STORAGE_NAME = 'mino-form-draft';
 const LONGEST_KEPT_MS = 60 * 60 * 1000;
@@ -10,7 +10,7 @@ export type DraftValues = z.infer<typeof DraftValues>;
 
 const Draft = z.object({
     address: z.string(),
-    customerId: Id,
+    customerId: z.string(),
     keptAt: z.number(),
     values: DraftValues,
 });

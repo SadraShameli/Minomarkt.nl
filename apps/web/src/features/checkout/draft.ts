@@ -1,7 +1,8 @@
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ActionKey } from '@minomarkt/shared/shapes/basics';
 import { CartDetails, type CartView } from '@minomarkt/shared/shapes/cart';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 

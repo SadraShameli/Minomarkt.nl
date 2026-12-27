@@ -1,6 +1,7 @@
 import * as z from 'zod';
 
-import { Id, LONGEST_NAME } from './basics.ts';
+import { LONGEST_NAME } from '../values/lengths.ts';
+import { Id } from './basics.ts';
 
 const name = z.string().trim().max(LONGEST_NAME);
 const medusaText = z.string().nullable();

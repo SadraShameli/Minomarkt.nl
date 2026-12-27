@@ -1,8 +1,7 @@
 import * as z from 'zod';
 
-import { ShopProblem } from '../problems.ts';
 import { DishUnit } from '../values/catalogue.ts';
-import { StoredLocale } from '../values/locale.ts';
+import { LONGEST_NOTE } from '../values/lengths.ts';
 import {
     AlertKind,
     MessageChannel,
@@ -36,7 +35,6 @@ import {
     Cents,
     Day,
     Id,
-    LONGEST_NOTE,
     Moment,
     Pieces,
     Reason,
@@ -45,9 +43,11 @@ import {
 import { DishOrder, PackageOrder } from './cart.ts';
 import { OrderedPackage, Photo } from './catalogue.ts';
 import { ChoiceAnswers, OrderedChoices, Term } from './choices.ts';
+import { StoredLocale } from './locale.ts';
 import { MeasuredItem, OrderMeasuring, OrderOrigin } from './measuring.ts';
 import { Contact, ContactInput } from './people.ts';
 import { ChosenTime } from './pickup.ts';
+import { ShopProblem } from './problem.ts';
 import { ActorInput, NamedPerson } from './staff.ts';
 
 export const OrderLine = z.object({

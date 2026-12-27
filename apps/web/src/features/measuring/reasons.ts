@@ -1,6 +1,6 @@
-import type { ShopProblem } from '@minomarkt/shared/problems';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { PaymentType, RejectReason } from '@minomarkt/shared/shapes/measuring';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
+import { PaymentType, RejectReason } from '@minomarkt/shared/values/measuring';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 
 const REASONS: Readonly<Partial<Record<ProblemCode, RejectReason>>> = {

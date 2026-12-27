@@ -1,7 +1,8 @@
 'use client';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { type CartView, POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { POINTS_DISCOUNT } from '@minomarkt/shared/values/order';
 import { X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -15,7 +16,8 @@ import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
 import { useCart } from '~/features/cart/cart-provider';
 import { refusalText } from '~/features/cart/cart-texts';
-import { type CartWish, WishKind } from '~/features/cart/cart-wishes';
+import type { CartWish } from '~/features/cart/cart-wishes';
+import { WishKind } from '~/features/cart/wish-kind';
 import { discountText } from '~/lib/extra-amount';
 import type { Translator } from '~/lib/i18n/translator';
 import { holdPress } from '~/lib/press-guard';

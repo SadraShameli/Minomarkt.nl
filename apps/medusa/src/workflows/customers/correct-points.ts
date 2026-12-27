@@ -12,13 +12,8 @@ import {
 import { dayOf, momentOf } from '@minomarkt/shared/dates';
 import { dayText } from '@minomarkt/shared/format';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
-import {
-    ActionKey,
-    Day,
-    Id,
-    LONGEST_SHORT_REASON,
-    Moment,
-} from '@minomarkt/shared/shapes/basics';
+import { ActionKey, Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_SHORT_REASON } from '@minomarkt/shared/values/lengths';
 import { PointsExpiry } from '@minomarkt/shared/values/order';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import {

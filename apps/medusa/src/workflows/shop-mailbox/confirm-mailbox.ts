@@ -10,7 +10,7 @@ import {
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { CodeInput } from '@minomarkt/shared/shapes/answers';
+import type { CodeInput } from '@minomarkt/shared/shapes/basics';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind, Channel, LinkKind } from '@minomarkt/shared/values/people';
 import {

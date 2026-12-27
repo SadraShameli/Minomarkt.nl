@@ -7,10 +7,8 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    POINTS_DISCOUNT,
-    type SetPointsInput,
-} from '@minomarkt/shared/shapes/cart';
+import type { SetPointsInput } from '@minomarkt/shared/shapes/cart';
+import { POINTS_DISCOUNT } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';

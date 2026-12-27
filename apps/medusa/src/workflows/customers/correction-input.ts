@@ -1,9 +1,6 @@
 import { cleanPhone } from '@minomarkt/shared/phone';
-import {
-    Id,
-    LONGEST_EMAIL,
-    LONGEST_NAME,
-} from '@minomarkt/shared/shapes/basics';
+import { Id } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_EMAIL, LONGEST_NAME } from '@minomarkt/shared/values/lengths';
 import { z } from 'zod';
 
 const DUTCH_POSTCODE = /^\d{4}[A-Z]{2}$/;

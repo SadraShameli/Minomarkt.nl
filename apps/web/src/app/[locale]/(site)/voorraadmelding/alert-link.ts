@@ -1,4 +1,4 @@
-import { CodeInput } from '@minomarkt/shared/shapes/answers';
+import { CodeInput } from '@minomarkt/shared/shapes/basics';
 import * as z from 'zod';
 
 export const AlertAct = {

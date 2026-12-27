@@ -1,5 +1,6 @@
 import { Label, Textarea, toast } from '@medusajs/ui';
-import { LONGEST_REASON, Reason } from '@minomarkt/shared/shapes/basics';
+import { Reason } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_REASON } from '@minomarkt/shared/values/lengths';
 import type { OrderState } from '@minomarkt/shared/values/order';
 import { CORRECT_STEPS } from '@minomarkt/shared/values/order-steps';
 import { useId, useState } from 'react';

@@ -6,9 +6,10 @@ import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
 import { fullName } from '@minomarkt/emails/lib/values';
 import { captureError } from '@minomarkt/observability/logger';
 import { amountText } from '@minomarkt/shared/amounts';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActionKey, type Cents, Id } from '@minomarkt/shared/shapes/basics';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { CancelOrderInput, RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {

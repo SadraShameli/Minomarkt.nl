@@ -2,7 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { MedusaError, Modules, ProductStatus } from '@medusajs/framework/utils';
 import type { AdminUpdateProductType } from '@medusajs/medusa/api/admin/products/validators';
 import { problemText } from '@minomarkt/emails/lib/problem-texts';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
 import { readProblem, throwProblem } from '~/lib/problem';

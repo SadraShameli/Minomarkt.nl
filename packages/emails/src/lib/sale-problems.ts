@@ -4,9 +4,11 @@ import {
     CouponAddress,
     CouponMoment,
     ProblemCode,
-    type ProblemValues,
-    type ShopProblem,
 } from '@minomarkt/shared/problems';
+import type {
+    ProblemValues,
+    ShopProblem,
+} from '@minomarkt/shared/shapes/problem';
 
 function pieces(count: number): string {
     return count === 1 ? '1 stuk' : `${count} stuks`;

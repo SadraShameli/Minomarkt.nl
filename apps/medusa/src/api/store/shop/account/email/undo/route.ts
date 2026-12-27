@@ -1,5 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
-import { CodeInput } from '@minomarkt/shared/shapes/answers';
+import { CodeInput } from '@minomarkt/shared/shapes/basics';
 import type { EmailUndone } from '@minomarkt/shared/shapes/sign-in';
 
 import { readInput } from '~/api/read-input';

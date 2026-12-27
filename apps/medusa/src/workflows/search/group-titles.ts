@@ -1,5 +1,5 @@
-import { GROUP_TITLES, ListGroup } from '@minomarkt/shared/shapes/search';
 import { Locale } from '@minomarkt/shared/values/locale';
+import { GROUP_TITLES, ListGroup } from '@minomarkt/shared/values/search';
 
 const { Articles, Dishes, Packages, Pages } = ListGroup;
 

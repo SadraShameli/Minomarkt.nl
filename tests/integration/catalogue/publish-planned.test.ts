@@ -10,7 +10,8 @@ import {
     readDishContent,
     readPackageContent,
 } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';

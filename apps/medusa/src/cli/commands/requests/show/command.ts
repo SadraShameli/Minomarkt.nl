@@ -1,9 +1,7 @@
 import { shortMomentText } from '@minomarkt/shared/format';
+import { RequestForms } from '@minomarkt/shared/request-forms';
 import { Id } from '@minomarkt/shared/shapes/basics';
-import {
-    RequestForms,
-    type RequestForStaff,
-} from '@minomarkt/shared/shapes/requests';
+import type { RequestForStaff } from '@minomarkt/shared/shapes/requests';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { defineCommand } from 'citty';

@@ -1,5 +1,5 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { NewsletterChange } from '@minomarkt/shared/shapes/account';
+import { NewsletterChange } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { submitPreferences } from '~/features/account/preferences/actions';

@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-import { CodeInput } from '@minomarkt/shared/shapes/answers';
+import { CodeInput } from '@minomarkt/shared/shapes/basics';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { PACKAGE_TYPE } from '~/lib/hidden-products';

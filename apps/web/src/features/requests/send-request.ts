@@ -3,7 +3,8 @@
 import { cleanPhone } from '@minomarkt/shared/phone';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { requestFaults } from '@minomarkt/shared/request-faults';
-import { RequestForms, RequestInput } from '@minomarkt/shared/shapes/requests';
+import { RequestForms } from '@minomarkt/shared/request-forms';
+import { RequestInput } from '@minomarkt/shared/shapes/requests';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { headers } from 'next/headers';
 import * as z from 'zod';

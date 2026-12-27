@@ -1,5 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
-import type { Received } from '@minomarkt/shared/shapes/answers';
+import type { Received } from '@minomarkt/shared/shapes/basics';
 import { StockAlertInput } from '@minomarkt/shared/shapes/own-dishes';
 
 import { readInput } from '~/api/read-input';

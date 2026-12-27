@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { TotalChangeSubject } from '@minomarkt/shared/values/order';
 import { z } from 'zod';

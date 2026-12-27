@@ -1,7 +1,8 @@
 'use client';
 
 import { amountText } from '@minomarkt/shared/amounts';
-import type { ProblemCode, ProblemValues } from '@minomarkt/shared/problems';
+import type { ProblemCode } from '@minomarkt/shared/problems';
+import type { ProblemValues } from '@minomarkt/shared/shapes/problem';
 import { TotalChangeKind } from '@minomarkt/shared/values/order';
 import { useLocale, useTranslations } from 'next-intl';
 

@@ -1,10 +1,10 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { timeOf } from '@minomarkt/shared/dates';
-import {
-    ProblemCode,
-    type ProblemValues,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type {
+    ProblemValues,
+    ShopProblem,
+} from '@minomarkt/shared/shapes/problem';
 import { OrderState } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 

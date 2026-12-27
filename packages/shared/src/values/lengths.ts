@@ -1,0 +1,11 @@
+export const LONGEST_AMOUNT = 99;
+export const LONGEST_EMAIL = 100;
+export const LONGEST_FORM_NAME = 200;
+export const LONGEST_FORM_TEXT = 5000;
+export const LONGEST_ID = 200;
+export const LONGEST_NAME = 100;
+export const LONGEST_NOTE = 1000;
+export const LONGEST_REASON = 200;
+export const LONGEST_REVIEW = 2000;
+export const LONGEST_REVIEWER_NAME = 245;
+export const LONGEST_SHORT_REASON = 120;

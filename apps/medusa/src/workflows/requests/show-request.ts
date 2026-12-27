@@ -1,6 +1,6 @@
 import type { InferTypeOf } from '@medusajs/framework/types';
 import type { MailRequest } from '@minomarkt/emails/lib/values';
-import { RequestForms } from '@minomarkt/shared/shapes/requests';
+import { RequestForms } from '@minomarkt/shared/request-forms';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 import { z } from 'zod';
 

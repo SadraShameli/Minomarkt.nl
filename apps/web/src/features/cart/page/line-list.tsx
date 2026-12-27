@@ -6,7 +6,8 @@ import { AnimatePresence } from 'motion/react';
 import { useRef } from 'react';
 
 import { useCart } from '~/features/cart/cart-provider';
-import { type CartWish, WishKind } from '~/features/cart/cart-wishes';
+import type { CartWish } from '~/features/cart/cart-wishes';
+import { WishKind } from '~/features/cart/wish-kind';
 import { holdPress } from '~/lib/press-guard';
 
 import { cartEntries, type CartEntry } from './cart-entries';

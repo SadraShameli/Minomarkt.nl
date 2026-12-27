@@ -2,10 +2,10 @@ import type { MedusaContainer, SearchOptions } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import {
     FoundKind,
-    ListGroup,
     type SearchFound,
     type SearchQuestion,
 } from '@minomarkt/shared/shapes/search';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import { z } from 'zod';
 
 import { EXACT_WORDS } from './index-settings';

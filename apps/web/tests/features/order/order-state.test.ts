@@ -1,5 +1,6 @@
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderView } from '@minomarkt/shared/shapes/order';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { Locale } from '@minomarkt/shared/values/locale';
 import {
     LatePayment,

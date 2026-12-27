@@ -1,4 +1,4 @@
-import { ListName } from '@minomarkt/shared/shapes/measuring';
+import { ListName } from '@minomarkt/shared/values/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { useLocale, useTranslations } from 'next-intl';
 import { Fragment, useEffect, useRef } from 'react';

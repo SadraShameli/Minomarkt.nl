@@ -1,5 +1,3 @@
-import { cleanPhone } from '@minomarkt/shared/phone';
-
 export const CheckoutPart = {
     Details: 'gegevens',
     Pickup: 'afhalen',
@@ -21,27 +19,6 @@ export const NO_PART: PartMarks = {
     [CheckoutPart.Pickup]: false,
     [CheckoutPart.Payment]: false,
 };
-
-export interface FilledIn {
-    readonly firstName: string;
-    readonly hasTime: boolean;
-    readonly isPickupConfirmed: boolean;
-    readonly phone: string;
-}
-
-export function filledParts({
-    firstName,
-    hasTime,
-    isPickupConfirmed,
-    phone,
-}: FilledIn): PartMarks {
-    return {
-        [CheckoutPart.Details]:
-            firstName.trim() !== '' && cleanPhone(phone) !== null,
-        [CheckoutPart.Pickup]: hasTime,
-        [CheckoutPart.Payment]: isPickupConfirmed,
-    };
-}
 
 export function partInView(
     reached: PartMarks,

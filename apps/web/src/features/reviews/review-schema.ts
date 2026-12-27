@@ -1,10 +1,9 @@
-import {
-    DetailFault,
-    ProblemCode,
-    type ProblemValues,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { CustomerReview, GuestReview } from '@minomarkt/shared/shapes/people';
+import type {
+    ProblemValues,
+    ShopProblem,
+} from '@minomarkt/shared/shapes/problem';
 import type * as z from 'zod';
 
 import type { Translator } from '~/lib/i18n/translator';

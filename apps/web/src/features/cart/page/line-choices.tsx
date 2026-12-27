@@ -1,8 +1,9 @@
 'use client';
 
 import { dayWithoutYearText } from '@minomarkt/shared/format';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CartLine } from '@minomarkt/shared/shapes/cart';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { ExclamationMark } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 

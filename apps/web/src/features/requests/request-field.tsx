@@ -1,6 +1,8 @@
 'use client';
 
-import type { RequestField as FieldSettings } from '@minomarkt/shared/shapes/requests';
+import type {
+    RequestField as FieldSettings,
+} from '@minomarkt/shared/request-forms';
 import { RequestFieldKind } from '@minomarkt/shared/values/requests';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';

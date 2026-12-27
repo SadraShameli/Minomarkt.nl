@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { MailRequest } from '@minomarkt/emails/lib/values';
-import { RequestForms } from '@minomarkt/shared/shapes/requests';
+import { RequestForms } from '@minomarkt/shared/request-forms';
 
 import { eraseSignups } from '~/workflows/newsletter/end-signups';
 import {

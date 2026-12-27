@@ -1,4 +1,5 @@
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';

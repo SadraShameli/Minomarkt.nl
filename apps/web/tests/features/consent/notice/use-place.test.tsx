@@ -1,4 +1,4 @@
-import { PageType } from '@minomarkt/shared/shapes/measuring';
+import { PageType } from '@minomarkt/shared/values/measuring';
 import { describe, expect, it, vi } from 'vitest';
 
 import {

@@ -1,5 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
-import { CodeInput, type Received } from '@minomarkt/shared/shapes/answers';
+import { CodeInput, type Received } from '@minomarkt/shared/shapes/basics';
 
 import { readBody } from '~/workflows/settings/input';
 import { confirmMailbox } from '~/workflows/shop-mailbox/confirm-mailbox';

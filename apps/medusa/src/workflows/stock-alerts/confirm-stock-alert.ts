@@ -9,8 +9,8 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { CodeInput } from '@minomarkt/shared/shapes/answers';
-import { StoredLocale } from '@minomarkt/shared/values/locale';
+import type { CodeInput } from '@minomarkt/shared/shapes/basics';
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 

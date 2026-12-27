@@ -1,6 +1,6 @@
 import type { Logger } from '@medusajs/framework/types';
 import { sentAddress, sentBody } from '@minomarkt/medusa/tests/sent-request';
-import { PaymentType } from '@minomarkt/shared/shapes/measuring';
+import { PaymentType } from '@minomarkt/shared/values/measuring';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {

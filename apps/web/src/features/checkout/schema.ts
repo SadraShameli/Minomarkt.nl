@@ -1,15 +1,12 @@
 import { cleanPhone } from '@minomarkt/shared/phone';
-import {
-    DetailFault,
-    ProblemCode,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
+import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import {
     LONGEST_EMAIL,
     LONGEST_NAME,
     LONGEST_NOTE,
-} from '@minomarkt/shared/shapes/basics';
-import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+} from '@minomarkt/shared/values/lengths';
 import * as z from 'zod';
 
 import {

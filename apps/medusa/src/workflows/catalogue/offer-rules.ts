@@ -7,11 +7,8 @@ import {
     PriceListType,
 } from '@medusajs/framework/utils';
 import { problemText } from '@minomarkt/emails/lib/problem-texts';
-import {
-    DetailFault,
-    ProblemCode,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem, throwProblem } from '~/lib/problem';

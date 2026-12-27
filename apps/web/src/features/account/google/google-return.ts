@@ -1,8 +1,6 @@
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
-import {
-    GooglePurpose,
-    type GoogleStartInput,
-} from '@minomarkt/shared/shapes/sign-in';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { GoogleStartInput } from '@minomarkt/shared/shapes/sign-in';
+import { GooglePurpose } from '@minomarkt/shared/values/people';
 
 import {
     AccountMoment,
@@ -65,11 +63,13 @@ export function readGoogleReturn(
     const code =
         TOLD_CODES.find((known) => known === answer) ??
         ProblemCode.SignInFailed;
-    const problem = ShopProblem.parse({ code, values: {} });
     return {
         kind: 'error',
         text:
-            accountProblemText(t, problem, AccountMoment.Google) ??
-            t('askLater'),
+            accountProblemText(
+                t,
+                { code, values: {} },
+                AccountMoment.Google,
+            ) ?? t('askLater'),
     };
 }

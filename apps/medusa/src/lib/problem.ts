@@ -1,9 +1,9 @@
 import { MedusaError } from '@medusajs/framework/utils';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import {
-    ProblemCode,
     type ProblemValues,
     ShopProblem,
-} from '@minomarkt/shared/problems';
+} from '@minomarkt/shared/shapes/problem';
 import { z } from 'zod';
 
 const PREFIX = 'shop:';

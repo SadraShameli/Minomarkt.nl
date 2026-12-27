@@ -15,7 +15,6 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Amounts, RateAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { Day } from '@minomarkt/shared/shapes/basics';
-import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import type { Dish, PackageLine } from '@minomarkt/shared/shapes/catalogue';
 import type {
     ChoiceAnswers,
@@ -32,6 +31,7 @@ import {
     DepositMode,
     LineChange,
     OrderState,
+    POINTS_DISCOUNT,
     RefundWay,
     type VatClass,
     WayToPay,

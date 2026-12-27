@@ -1,6 +1,6 @@
 import type { LiteClient } from 'algoliasearch/lite';
 import type { InstantSearchProps } from 'react-instantsearch';
-import * as z from 'zod';
+import * as z from 'zod/mini';
 
 import { inTime } from '~/lib/in-time';
 
@@ -22,12 +22,13 @@ const SHOWN_FIELDS = ['title', 'group', 'excerpt', 'url', 'image'];
 
 const Requests = z.array(
     z.object({
-        params: z
-            .object({
-                hitsPerPage: z.number().default(HITS_IN_FIELD),
-                query: z.string().default(''),
-            })
-            .prefault({}),
+        params: z.prefault(
+            z.object({
+                hitsPerPage: z._default(z.number(), HITS_IN_FIELD),
+                query: z._default(z.string(), ''),
+            }),
+            {},
+        ),
     }),
 );
 

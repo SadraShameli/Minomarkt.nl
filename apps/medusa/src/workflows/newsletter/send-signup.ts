@@ -10,7 +10,8 @@ import {
 import { captureError } from '@minomarkt/observability/logger';
 import { LimitName } from '@minomarkt/shared/limits';
 import { localizedPath } from '@minomarkt/shared/locale-path';
-import { type Locale, StoredLocale } from '@minomarkt/shared/values/locale';
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { RequestBox, SignupState } from '@minomarkt/shared/values/requests';
 

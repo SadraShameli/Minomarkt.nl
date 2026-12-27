@@ -18,7 +18,8 @@ import {
 
 import type { SeenLine } from '~/features/menu';
 
-import { type CartWish, WishKind } from './cart-wishes';
+import type { CartWish } from './cart-wishes';
+import { WishKind } from './wish-kind';
 
 export interface PendingWish {
     readonly seen: SeenLine | null;

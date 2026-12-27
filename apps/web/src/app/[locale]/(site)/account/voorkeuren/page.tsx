@@ -1,6 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { AccountPlace } from '@minomarkt/shared/values/people';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 

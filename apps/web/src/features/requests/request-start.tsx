@@ -1,9 +1,7 @@
 'use client';
 
-import {
-    type CateringAnswers,
-    RequestForms,
-} from '@minomarkt/shared/shapes/requests';
+import { RequestForms } from '@minomarkt/shared/request-forms';
+import type { CateringAnswers } from '@minomarkt/shared/shapes/requests';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { type SubmitEvent, useId, useState } from 'react';
 

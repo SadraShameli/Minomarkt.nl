@@ -1,5 +1,5 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
-import { ListName } from '@minomarkt/shared/shapes/measuring';
+import { ListName } from '@minomarkt/shared/values/measuring';
 import * as z from 'zod';
 
 import { canBeOrdered, DishCard, ShownDish } from '~/features/menu';

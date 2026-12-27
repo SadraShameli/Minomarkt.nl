@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { ProblemCode, ShopProblem } from '../src/problems.ts';
+import { ProblemCode } from '../src/problems.ts';
+import { ShopProblem } from '../src/shapes/problem.ts';
 
 const named = { id: 'invented_1', name: 'Verzonnen pakket' };
 

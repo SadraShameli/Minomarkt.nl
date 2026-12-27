@@ -6,10 +6,10 @@ import {
     type PageType,
     VitalRating,
     WebVital,
-} from '@minomarkt/shared/shapes/measuring';
+} from '@minomarkt/shared/values/measuring';
 import { useReportWebVitals } from 'next/web-vitals';
 import { useEffect } from 'react';
-import * as z from 'zod';
+import * as z from 'zod/mini';
 
 import { onConsentChange } from '~/features/consent/consent';
 

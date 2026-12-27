@@ -1,7 +1,5 @@
-import {
-    RequestForms,
-    RequestForStaff,
-} from '@minomarkt/shared/shapes/requests';
+import { RequestForms } from '@minomarkt/shared/request-forms';
+import { RequestForStaff } from '@minomarkt/shared/shapes/requests';
 import { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { FormKind, RequestFieldKind } from '@minomarkt/shared/values/requests';
 import { z } from 'zod';

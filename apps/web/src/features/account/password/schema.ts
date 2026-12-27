@@ -1,6 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
-import * as z from 'zod';
+import * as z from 'zod/mini';
 
 import {
     AccountMoment,
@@ -32,29 +32,38 @@ export function askFault(
 
 export function newPasswordEntry(t: SignInWords) {
     const required = (field: string) =>
-        z.string().min(1, {
+        z.minLength(1, {
             abort: true,
             error: t('errors.required', { field }),
         });
 
     return z
         .object({
-            password: required(t('newPassword.choose.password')).refine(
-                (password) => password.trim().length >= LEAST_LETTERS,
-                { error: t('errors.tooShort', { minimum: LEAST_LETTERS }) },
-            ),
-            repeated: required(t('newPassword.choose.repeated')),
+            password: z
+                .string()
+                .check(
+                    required(t('newPassword.choose.password')),
+                    z.refine(
+                        (password) => password.trim().length >= LEAST_LETTERS,
+                        t('errors.tooShort', { minimum: LEAST_LETTERS }),
+                    ),
+                ),
+            repeated: z
+                .string()
+                .check(required(t('newPassword.choose.repeated'))),
         })
-        .refine(({ password, repeated }) => password === repeated, {
-            error: t('errors.passwordsDiffer'),
-            path: ['repeated'],
-            when: ({ value }) =>
-                z
-                    .object({
-                        password: z.string(),
-                        repeated: z.string().min(1),
-                    })
-                    .safeParse(value).success,
-        });
+        .check(
+            z.refine(({ password, repeated }) => password === repeated, {
+                error: t('errors.passwordsDiffer'),
+                path: ['repeated'],
+                when: ({ value }) =>
+                    z
+                        .object({
+                            password: z.string(),
+                            repeated: z.string().check(z.minLength(1)),
+                        })
+                        .safeParse(value).success,
+            }),
+        );
 }
 export type NewPasswordEntry = z.infer<ReturnType<typeof newPasswordEntry>>;

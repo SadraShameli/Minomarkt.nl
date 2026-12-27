@@ -2,7 +2,7 @@ import { Combobox } from '@medusajs/dashboard/components';
 import { Button, Drawer, Text, toast, usePrompt } from '@medusajs/ui';
 import { DiscountKind } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import {

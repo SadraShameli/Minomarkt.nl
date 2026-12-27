@@ -1,7 +1,7 @@
 import { cleanPhone } from '@minomarkt/shared/phone';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
-import { LONGEST_NAME } from '@minomarkt/shared/shapes/basics';
-import * as z from 'zod';
+import { LONGEST_NAME } from '@minomarkt/shared/values/lengths';
+import * as z from 'zod/mini';
 
 import type { AccountTexts } from '~/features/account/account-texts';
 import type { SignInWords } from '~/features/account/sign-in/schema';
@@ -35,8 +35,13 @@ export interface AddressTexts {
 export function optional({ signIn }: Pick<AddressTexts, 'signIn'>) {
     return z
         .string()
-        .trim()
-        .max(LONGEST_NAME, signIn('errors.tooLong', { maximum: LONGEST_NAME }));
+        .check(
+            z.trim(),
+            z.maxLength(
+                LONGEST_NAME,
+                signIn('errors.tooLong', { maximum: LONGEST_NAME }),
+            ),
+        );
 }
 
 function missing({ account, signIn }: AddressTexts, name: AddressText): string {
@@ -48,33 +53,39 @@ function missing({ account, signIn }: AddressTexts, name: AddressText): string {
 function required(texts: AddressTexts, name: AddressText) {
     return z
         .string()
-        .trim()
-        .min(1, missing(texts, name))
-        .max(
-            LONGEST_NAME,
-            texts.signIn('errors.tooLong', { maximum: LONGEST_NAME }),
+        .check(
+            z.trim(),
+            z.minLength(1, missing(texts, name)),
+            z.maxLength(
+                LONGEST_NAME,
+                texts.signIn('errors.tooLong', { maximum: LONGEST_NAME }),
+            ),
         );
 }
 
 export function phoneOrNothing(texts: AddressTexts) {
-    return optional(texts).refine(
-        (phone) => phone === '' || cleanPhone(phone) !== null,
-        texts.account('addresses.errors.phone'),
+    return optional(texts).check(
+        z.refine(
+            (phone) => phone === '' || cleanPhone(phone) !== null,
+            texts.account('addresses.errors.phone'),
+        ),
     );
 }
 
+const TypedPostcode = z.pipe(z.string(), z.transform(cleanPostcode));
+
 export function postcodeOrNothing({ account }: Pick<AddressTexts, 'account'>) {
-    return z
-        .string()
-        .transform(cleanPostcode)
-        .pipe(
-            z
-                .string()
-                .refine(
+    return z.pipe(
+        TypedPostcode,
+        z
+            .string()
+            .check(
+                z.refine(
                     (postcode) => postcode === '' || isPostcode(postcode),
                     account('addresses.errors.postcode'),
                 ),
-        );
+            ),
+    );
 }
 
 export const AddressEntry = z.object({
@@ -102,18 +113,18 @@ export function checkedAddress(texts: AddressTexts) {
         is_default_shipping: z.boolean(),
         last_name: optional(texts),
         phone: phoneOrNothing(texts),
-        postal_code: z
-            .string()
-            .transform(cleanPostcode)
-            .pipe(
-                z
-                    .string()
-                    .min(1, missing(texts, 'postal_code'))
-                    .regex(
+        postal_code: z.pipe(
+            TypedPostcode,
+            z
+                .string()
+                .check(
+                    z.minLength(1, missing(texts, 'postal_code')),
+                    z.regex(
                         DUTCH_POSTCODE,
                         texts.account('addresses.errors.postcode'),
                     ),
-            ),
+                ),
+        ),
     });
 }
 

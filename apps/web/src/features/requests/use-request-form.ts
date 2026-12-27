@@ -1,6 +1,6 @@
 'use client';
 
-import { RequestForms } from '@minomarkt/shared/shapes/requests';
+import { RequestForms } from '@minomarkt/shared/request-forms';
 import {
     type FormKind,
     RequestFieldKind,

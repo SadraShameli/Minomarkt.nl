@@ -2,16 +2,13 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { priceOfPiece, roundToCents } from '@minomarkt/money';
 import { cleanPhone } from '@minomarkt/shared/phone';
-import {
-    DetailFault,
-    ProblemCode,
-    type ProblemValues,
-} from '@minomarkt/shared/problems';
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import type { TotalChange } from '@minomarkt/shared/shapes/amounts';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { PlaceOrderInput } from '@minomarkt/shared/shapes/order';
 import { ContactInput } from '@minomarkt/shared/shapes/people';
+import type { ProblemValues } from '@minomarkt/shared/shapes/problem';
 import {
     DepositMode,
     TotalChangeKind,

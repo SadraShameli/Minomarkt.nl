@@ -2,8 +2,7 @@ import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
 } from '@medusajs/framework/http';
-import { ActionInput } from '@minomarkt/shared/shapes/answers';
-import { Id } from '@minomarkt/shared/shapes/basics';
+import { ActionInput, Id } from '@minomarkt/shared/shapes/basics';
 import type { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';

@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
-import type { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import type { AccountPlace } from '@minomarkt/shared/values/people';
 import { useTranslations } from 'next-intl';
 import {
     type ComponentProps,
@@ -14,7 +14,7 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { Controller, useForm } from 'react-hook-form';
-import type * as z from 'zod';
+import type * as z from 'zod/mini';
 
 import { FormEmailField, FormPasswordField } from '~/components/form-fields';
 import { wholeEmailWord } from '~/components/page/title-measure';
@@ -135,7 +135,7 @@ export function SignInCard({
     const signInFault = useSignInFault();
     const [isPasswordShown, setIsPasswordShown] = useState(false);
     const schema = useMemo(
-        (): z.ZodType<SignInEntry, SignInEntry> =>
+        (): z.ZodMiniType<SignInEntry, SignInEntry> =>
             (isPasswordShown ? passwordEntry : linkEntry)({
                 common,
                 signIn: t,

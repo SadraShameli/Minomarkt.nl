@@ -1,5 +1,5 @@
-import type { ShopProblem } from '@minomarkt/shared/problems';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 
 export interface KeptCart {
     readonly cart: CartView;

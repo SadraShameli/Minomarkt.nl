@@ -1,7 +1,8 @@
 import { Input, Label, Text, toast } from '@medusajs/ui';
 import { dayOf } from '@minomarkt/shared/dates';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
+import { LONGEST_SHORT_REASON } from '@minomarkt/shared/values/lengths';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

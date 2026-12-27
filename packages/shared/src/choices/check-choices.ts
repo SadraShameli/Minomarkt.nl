@@ -1,4 +1,4 @@
-import { ProblemCode, type ShopProblem } from '../problems.ts';
+import { ProblemCode } from '../problems.ts';
 import type { Dish } from '../shapes/catalogue.ts';
 import type {
     Choice,
@@ -6,6 +6,7 @@ import type {
     ChoiceGroup,
     LineChoices,
 } from '../shapes/choices.ts';
+import type { ShopProblem } from '../shapes/problem.ts';
 import { ChoiceKind } from '../values/catalogue.ts';
 import { answersOf, visibleGroups } from './visible-groups.ts';
 

@@ -1,6 +1,6 @@
-import { AlgoliaClick } from '@minomarkt/shared/shapes/measuring';
+import { AlgoliaClick } from '@minomarkt/shared/shapes/algolia-click';
 import { ConsentKind } from '@minomarkt/shared/values/people';
-import * as z from 'zod';
+import * as z from 'zod/mini';
 
 import {
     isAllowed,

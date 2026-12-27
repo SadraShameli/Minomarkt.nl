@@ -2,7 +2,7 @@
 
 import type { Account } from '@minomarkt/shared/shapes/account';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { AccountPlace, GooglePurpose } from '@minomarkt/shared/shapes/sign-in';
+import { AccountPlace, GooglePurpose } from '@minomarkt/shared/values/people';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 

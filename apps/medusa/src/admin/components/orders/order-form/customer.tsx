@@ -1,5 +1,5 @@
 import { Button, Label, Text, Textarea } from '@medusajs/ui';
-import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';

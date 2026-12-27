@@ -1,7 +1,8 @@
 import type { Dish, Menu, Package } from '@minomarkt/shared/shapes/catalogue';
-import { ListName } from '@minomarkt/shared/shapes/measuring';
-import { ListGroup, type SearchPage } from '@minomarkt/shared/shapes/search';
+import type { SearchPage } from '@minomarkt/shared/shapes/search';
+import { ListName } from '@minomarkt/shared/values/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 

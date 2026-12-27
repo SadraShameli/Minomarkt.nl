@@ -1,7 +1,5 @@
-import {
-    type BrowserEvent,
-    BrowserEventName,
-} from '@minomarkt/shared/shapes/measuring';
+import type { BrowserEvent } from '@minomarkt/shared/shapes/measuring';
+import { BrowserEventName } from '@minomarkt/shared/values/measuring';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const login: BrowserEvent = { name: BrowserEventName.Login };

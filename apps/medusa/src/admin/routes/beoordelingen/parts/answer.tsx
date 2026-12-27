@@ -1,5 +1,5 @@
 import { Button, Label, Text, Textarea } from '@medusajs/ui';
-import { LONGEST_REVIEW } from '@minomarkt/shared/shapes/people';
+import { LONGEST_REVIEW } from '@minomarkt/shared/values/lengths';
 import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

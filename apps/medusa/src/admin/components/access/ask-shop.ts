@@ -1,4 +1,4 @@
-import { ShopProblem } from '@minomarkt/shared/problems';
+import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 
 export type ShopAnswer =
     | { readonly answer: unknown; readonly isDone: true }

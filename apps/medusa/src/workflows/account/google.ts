@@ -16,17 +16,21 @@ import {
 import { captureError } from '@minomarkt/observability/logger';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
+import type {
+    GoogleFinished,
+    GoogleFinishInput,
+    GoogleStart,
+    GoogleStartInput,
+    SignedInWithProof,
+} from '@minomarkt/shared/shapes/sign-in';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     AccountPlace,
-    type GoogleFinished,
-    type GoogleFinishInput,
+    ActorKind,
     GooglePurpose,
-    type GoogleStart,
-    type GoogleStartInput,
-    type SignedInWithProof,
-} from '@minomarkt/shared/shapes/sign-in';
-import { type Locale, StoredLocale } from '@minomarkt/shared/values/locale';
-import { ActorKind, SignInWay } from '@minomarkt/shared/values/people';
+    SignInWay,
+} from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';

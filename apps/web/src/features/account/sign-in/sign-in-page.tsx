@@ -4,7 +4,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import {
     type AccountPlace,
     GooglePurpose,
-} from '@minomarkt/shared/shapes/sign-in';
+} from '@minomarkt/shared/values/people';
 
 import { PartMessages } from '~/components/part-messages';
 import { GoogleButton } from '~/features/account/google/google-button';

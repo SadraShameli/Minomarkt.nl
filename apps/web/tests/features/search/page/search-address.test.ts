@@ -1,4 +1,4 @@
-import { ListGroup } from '@minomarkt/shared/shapes/search';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import { describe, expect, it } from 'vitest';
 
 import {

@@ -19,8 +19,9 @@ import {
 import { SmsValues } from '@minomarkt/emails/lib/values';
 import { keptTogether } from '@minomarkt/shared/amounts';
 import { dayWithoutYearText } from '@minomarkt/shared/format';
-import { ClockTime, LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
+import { ClockTime } from '@minomarkt/shared/shapes/basics';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     MessageChannel,

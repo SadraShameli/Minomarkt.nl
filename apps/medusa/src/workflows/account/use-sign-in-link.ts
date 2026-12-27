@@ -10,13 +10,16 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    AccountPlace,
-    type LinkView,
-    type SignedInByLink,
+import type {
+    LinkView,
+    SignedInByLink,
 } from '@minomarkt/shared/shapes/sign-in';
 import type { Locale } from '@minomarkt/shared/values/locale';
-import { LinkKind, SignInWay } from '@minomarkt/shared/values/people';
+import {
+    AccountPlace,
+    LinkKind,
+    SignInWay,
+} from '@minomarkt/shared/values/people';
 
 import { throwProblem } from '~/lib/problem';
 import { peopleOf } from '~/modules/people/people-of';

@@ -1,7 +1,6 @@
 import 'server-only';
 
-import { CodeInput } from '@minomarkt/shared/shapes/answers';
-import { Id } from '@minomarkt/shared/shapes/basics';
+import { CodeInput, Id } from '@minomarkt/shared/shapes/basics';
 import { cookies, draftMode } from 'next/headers';
 import * as z from 'zod';
 

@@ -2,8 +2,8 @@ import {
     CouponAddress,
     DetailFault,
     ProblemCode,
-    type ShopProblem,
 } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';

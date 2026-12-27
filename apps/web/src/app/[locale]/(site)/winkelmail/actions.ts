@@ -1,7 +1,8 @@
 'use server';
 
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import { CodeInput, type Received } from '@minomarkt/shared/shapes/answers';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { CodeInput, type Received } from '@minomarkt/shared/shapes/basics';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 
 import { confirmMailbox } from '~/server/shop';
 

@@ -3,12 +3,13 @@ import {
     ContainerRegistrationKeys,
     ProductStatus,
 } from '@medusajs/framework/utils';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type {
     Package,
     PackageLine,
     PackagePrice,
 } from '@minomarkt/shared/shapes/catalogue';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 

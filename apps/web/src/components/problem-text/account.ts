@@ -1,9 +1,6 @@
 import { LimitName, LIMITS, LimitText } from '@minomarkt/shared/limits';
-import {
-    MailLimitPeriod,
-    ProblemCode,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
+import { MailLimitPeriod, ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
 import type { Translator } from '~/lib/i18n/translator';

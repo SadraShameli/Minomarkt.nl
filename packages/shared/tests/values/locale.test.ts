@@ -1,3 +1,4 @@
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import {
     DEFAULT_LOCALE,
     Direction,
@@ -6,7 +7,6 @@ import {
     Locale,
     localeOr,
     LOCALES,
-    StoredLocale,
 } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 

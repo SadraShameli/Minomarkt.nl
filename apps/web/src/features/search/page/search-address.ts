@@ -1,4 +1,4 @@
-import { ListGroup } from '@minomarkt/shared/shapes/search';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import type { SearchParams } from 'nuqs/server';
 
 import { routes } from '~/lib/routes';

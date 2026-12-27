@@ -1,7 +1,8 @@
 import * as z from 'zod';
 
+import { LONGEST_SHORT_REASON } from '../values/lengths.ts';
 import { PickupTimeState, Weekday } from '../values/order.ts';
-import { ClockTime, Day, LONGEST_SHORT_REASON, Moment } from './basics.ts';
+import { ClockTime, Day, Moment } from './basics.ts';
 import { ActorInput, NamedPerson } from './staff.ts';
 
 export const ChosenTime = z.object({

@@ -1,4 +1,4 @@
-import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import { AccountPlace } from '@minomarkt/shared/values/people';
 
 import { folders, routes } from '~/lib/routes';
 

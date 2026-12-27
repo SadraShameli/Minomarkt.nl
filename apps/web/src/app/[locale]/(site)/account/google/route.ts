@@ -1,11 +1,9 @@
 import { localizedPath } from '@minomarkt/shared/locale-path';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import {
-    GoogleFinishInput,
-    GooglePurpose,
-} from '@minomarkt/shared/shapes/sign-in';
+import { GoogleFinishInput } from '@minomarkt/shared/shapes/sign-in';
 import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
+import { GooglePurpose } from '@minomarkt/shared/values/people';
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { environment } from '~/environment';

@@ -13,7 +13,7 @@ import {
     WithoutCounter,
 } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { ShopProblem } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { Channel } from '@minomarkt/shared/values/people';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';

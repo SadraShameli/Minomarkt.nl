@@ -6,7 +6,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { CodeInput } from '@minomarkt/shared/shapes/answers';
+import type { CodeInput } from '@minomarkt/shared/shapes/basics';
 
 import { throwProblem } from '~/lib/problem';
 

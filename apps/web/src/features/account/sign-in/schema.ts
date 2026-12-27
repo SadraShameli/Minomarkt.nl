@@ -1,5 +1,5 @@
-import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
-import * as z from 'zod';
+import { LONGEST_EMAIL } from '@minomarkt/shared/values/lengths';
+import * as z from 'zod/mini';
 
 import type { Translator } from '~/lib/i18n/translator';
 
@@ -12,15 +12,19 @@ export interface SignInTexts {
 
 export function emailField({ common, signIn }: SignInTexts) {
     const missing = signIn('errors.required', { field: common('email') });
-    return z
-        .string({ error: missing })
-        .trim()
-        .min(1, { abort: true, error: missing })
-        .max(LONGEST_EMAIL, {
-            abort: true,
-            error: signIn('errors.emailTooLong', { maximum: LONGEST_EMAIL }),
-        })
-        .pipe(z.email({ error: common('invalidEmail') }));
+    return z.pipe(
+        z.string({ error: missing }).check(
+            z.trim(),
+            z.minLength(1, { abort: true, error: missing }),
+            z.maxLength(LONGEST_EMAIL, {
+                abort: true,
+                error: signIn('errors.emailTooLong', {
+                    maximum: LONGEST_EMAIL,
+                }),
+            }),
+        ),
+        z.email({ error: common('invalidEmail') }),
+    );
 }
 
 export function linkEntry(texts: SignInTexts) {
@@ -32,12 +36,15 @@ export function linkEntry(texts: SignInTexts) {
 }
 
 export function passwordEntry(texts: SignInTexts) {
-    return linkEntry(texts).extend({
-        password: z.string().min(1, {
-            error: texts.signIn('errors.required', {
-                field: texts.signIn('card.password'),
-            }),
-        }),
+    return z.extend(linkEntry(texts), {
+        password: z.string().check(
+            z.minLength(
+                1,
+                texts.signIn('errors.required', {
+                    field: texts.signIn('card.password'),
+                }),
+            ),
+        ),
     });
 }
 

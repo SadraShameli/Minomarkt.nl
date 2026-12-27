@@ -1,4 +1,5 @@
-import { ListGroup, SearchPage } from '@minomarkt/shared/shapes/search';
+import { SearchPage } from '@minomarkt/shared/shapes/search';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import type { FlattenedField } from 'payload';
 import * as z from 'zod';
 

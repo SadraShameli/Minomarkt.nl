@@ -1,4 +1,5 @@
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 
 import { textOrNull } from '~/lib/text-or-null';
 import { checkLimits, type OrderLimits } from '~/workflows/cart/check-limits';

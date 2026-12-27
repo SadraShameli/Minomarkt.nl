@@ -2,10 +2,8 @@ import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { Sign } from '@minomarkt/emails/chat/texts';
 import { shortDayText } from '@minomarkt/shared/format';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    type Day,
-    LONGEST_SHORT_REASON,
-} from '@minomarkt/shared/shapes/basics';
+import type { Day } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_SHORT_REASON } from '@minomarkt/shared/values/lengths';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 

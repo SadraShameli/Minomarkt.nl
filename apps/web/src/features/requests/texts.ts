@@ -1,20 +1,14 @@
-import {
-    DetailFault,
-    ProblemCode,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { dayOfTyped } from '@minomarkt/shared/request-days';
 import type { RequestFault } from '@minomarkt/shared/request-faults';
 import {
-    isProblem,
-    type Received,
-    type Refusal,
-} from '@minomarkt/shared/shapes/answers';
-import type { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
-import {
     type RequestField,
     RequestForms,
-} from '@minomarkt/shared/shapes/requests';
+} from '@minomarkt/shared/request-forms';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import type { Received } from '@minomarkt/shared/shapes/basics';
+import type { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import {
     FormKind,
     RequestFieldKind,

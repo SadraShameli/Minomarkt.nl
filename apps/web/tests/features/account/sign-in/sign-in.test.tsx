@@ -1,6 +1,6 @@
 import { LimitName } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import { AccountPlace } from '@minomarkt/shared/values/people';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

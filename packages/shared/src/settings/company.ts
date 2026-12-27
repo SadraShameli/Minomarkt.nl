@@ -1,8 +1,8 @@
 import * as z from 'zod';
 
 import { cleanPhone } from '../phone.ts';
-import { LONGEST_EMAIL } from '../shapes/basics.ts';
 import { CompanyForSite, SocialIcon } from '../shapes/site-settings.ts';
+import { LONGEST_EMAIL } from '../values/lengths.ts';
 import { HttpsAddress, orEmpty, RequiredText, ShortText } from './fields.ts';
 
 const { shape } = CompanyForSite;

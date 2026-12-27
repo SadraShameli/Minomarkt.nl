@@ -11,9 +11,10 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
-import { ProblemCode, type ProblemValues } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { Moment } from '@minomarkt/shared/shapes/basics';
-import { LONGEST_REVIEW } from '@minomarkt/shared/shapes/people';
+import type { ProblemValues } from '@minomarkt/shared/shapes/problem';
+import { LONGEST_REVIEW } from '@minomarkt/shared/values/lengths';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import {
     ActionResult,

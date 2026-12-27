@@ -3,7 +3,7 @@ import type {
     BrowserEvent,
     MeasuredItem,
 } from '@minomarkt/shared/shapes/measuring';
-import { BrowserEventName } from '@minomarkt/shared/shapes/measuring';
+import { BrowserEventName } from '@minomarkt/shared/values/measuring';
 import { FormKind } from '@minomarkt/shared/values/requests';
 
 const CURRENCY = 'EUR';

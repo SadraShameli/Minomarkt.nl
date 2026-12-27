@@ -1,5 +1,6 @@
 import { LimitName } from '@minomarkt/shared/limits';
-import { type ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import type { ProblemCode } from '@minomarkt/shared/problems';
+import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';

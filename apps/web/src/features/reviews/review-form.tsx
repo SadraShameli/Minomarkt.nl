@@ -1,12 +1,13 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import {
+    LONGEST_EMAIL,
     LONGEST_REVIEW,
     LONGEST_REVIEWER_NAME,
-} from '@minomarkt/shared/shapes/people';
+} from '@minomarkt/shared/values/lengths';
 import { Star } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';

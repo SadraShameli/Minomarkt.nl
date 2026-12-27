@@ -1,6 +1,7 @@
 import { problemText } from '@minomarkt/emails/chat/problems';
 import { STATE_SIGNS } from '@minomarkt/emails/chat/texts';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 

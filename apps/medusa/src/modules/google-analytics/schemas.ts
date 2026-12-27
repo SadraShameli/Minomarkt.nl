@@ -1,4 +1,4 @@
-import { PaymentType } from '@minomarkt/shared/shapes/measuring';
+import { PaymentType } from '@minomarkt/shared/values/measuring';
 import { z } from 'zod';
 
 export const OrderEventName = {

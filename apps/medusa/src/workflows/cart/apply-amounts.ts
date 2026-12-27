@@ -13,9 +13,12 @@ import {
     toEuros,
 } from '@minomarkt/money';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
-import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
-import { AmountPart, type DepositMode } from '@minomarkt/shared/values/order';
+import {
+    AmountPart,
+    type DepositMode,
+    POINTS_DISCOUNT,
+} from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 

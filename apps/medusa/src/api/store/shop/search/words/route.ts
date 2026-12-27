@@ -1,5 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
-import type { Received } from '@minomarkt/shared/shapes/answers';
+import type { Received } from '@minomarkt/shared/shapes/basics';
 import { SearchWordInput } from '@minomarkt/shared/shapes/search';
 
 import { countSearchWord } from '~/workflows/search/count-search-word';

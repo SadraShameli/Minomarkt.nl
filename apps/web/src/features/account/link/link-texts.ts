@@ -1,4 +1,5 @@
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { LinkView } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind, PrivacyKind } from '@minomarkt/shared/values/people';
 

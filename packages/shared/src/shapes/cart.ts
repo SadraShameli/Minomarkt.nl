@@ -1,29 +1,23 @@
 import * as z from 'zod';
 
-import { ShopProblem } from '../problems.ts';
 import { DishUnit } from '../values/catalogue.ts';
+import {
+    LONGEST_AMOUNT,
+    LONGEST_EMAIL,
+    LONGEST_NAME,
+    LONGEST_NOTE,
+} from '../values/lengths.ts';
 import { Locale } from '../values/locale.ts';
 import { CartSubject, PayMethod, WayToPay } from '../values/order.ts';
 import { MeasuringChoice } from '../values/people.ts';
 import { Amounts } from './amounts.ts';
-import {
-    ActionKey,
-    Cents,
-    Id,
-    LONGEST_EMAIL,
-    LONGEST_NAME,
-    LONGEST_NOTE,
-    Moment,
-    Pieces,
-} from './basics.ts';
+import { ActionKey, Cents, Id, Moment, Pieces } from './basics.ts';
 import { DishCard, PackageLine, Photo, Preorder } from './catalogue.ts';
 import { ChoiceAnswers, LineChoices } from './choices.ts';
 import { Contact } from './people.ts';
 import { ChosenTime } from './pickup.ts';
+import { ShopProblem } from './problem.ts';
 import { ActorInput } from './staff.ts';
-
-export const LONGEST_AMOUNT = 99;
-export const POINTS_DISCOUNT = 'points';
 
 export const RemovedLine = z.object({
     key: Id,

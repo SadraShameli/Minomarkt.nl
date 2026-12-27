@@ -1,6 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { AccountPlace, GooglePurpose } from '@minomarkt/shared/shapes/sign-in';
 import { Locale } from '@minomarkt/shared/values/locale';
+import { AccountPlace, GooglePurpose } from '@minomarkt/shared/values/people';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { expect, it } from 'vitest';
 

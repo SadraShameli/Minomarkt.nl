@@ -1,5 +1,5 @@
-import { ListGroup } from '@minomarkt/shared/shapes/search';
-import * as z from 'zod';
+import { ListGroup } from '@minomarkt/shared/values/search';
+import * as z from 'zod/mini';
 
 import { MARK_END, MARK_START } from './search-client';
 
@@ -7,12 +7,12 @@ const MARKED = new RegExp(`${MARK_START}(.*?)${MARK_END}`, 'gsu');
 const HALF = 0.5;
 
 const Hit = z.object({
-    _highlightResult: z
-        .object({ title: z.object({ value: z.string() }) })
-        .optional(),
-    excerpt: z.string().nullish(),
+    _highlightResult: z.optional(
+        z.object({ title: z.object({ value: z.string() }) }),
+    ),
+    excerpt: z.nullish(z.string()),
     group: z.enum(ListGroup),
-    image: z.string().nullish(),
+    image: z.nullish(z.string()),
     objectID: z.string(),
     title: z.string(),
     url: z.string(),
