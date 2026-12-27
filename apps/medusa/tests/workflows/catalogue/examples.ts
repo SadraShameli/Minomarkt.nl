@@ -11,8 +11,6 @@ export const dish: DishVersion = {
     choices: [],
     description: null,
     details: {
-        allergens_checked_at: null,
-        allergens_checked_by: null,
         deposit_cents: 0,
         extras: [],
         hidden: false,

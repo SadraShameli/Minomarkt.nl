@@ -25,7 +25,6 @@ export interface MenuOption extends FactValue {
 
 export interface MenuItem {
     readonly allergens: string;
-    readonly allergensChecked: boolean;
     readonly description: string;
     readonly id: Id;
     readonly image: Photo | null;
@@ -90,7 +89,6 @@ export function toMenuItem(dish: Dish, depositMode: DepositMode): MenuItem {
     const wasCents = offer?.wasCents ?? null;
     return {
         allergens: namesOf(dish, TermKind.Allergen).join(LIST_SEPARATOR),
-        allergensChecked: dish.allergensChecked,
         description: descriptionOf(dish),
         id: dish.id,
         image: dish.photo,

@@ -408,7 +408,7 @@ async function checkRow(
     const { details, ...content } = sheet.dish;
     if (details !== null) {
         const dish = { ...content, details };
-        await planDish(scope, sheet.id, dish, withChange(dish, change, null));
+        await planDish(scope, sheet.id, dish, withChange(dish, change));
     }
 }
 

@@ -305,7 +305,6 @@ function toSaleDish(
             ...(isSpicy ? [DishLabel.Spicy] : []),
         ],
         terms,
-        allergensChecked: (details?.allergens_checked_at ?? null) !== null,
         availability: availabilityOf(
             {
                 isOff:

@@ -14,7 +14,6 @@ const PHOTO = { address: '/pizza.webp', alternativeText: '', id: '1' };
 function dish(id: string, changes: Partial<Dish> = {}): Dish {
     return {
         address: id,
-        allergensChecked: true,
         availability: DishAvailability.Available,
         categoryIds: [],
         depositCents: 0,

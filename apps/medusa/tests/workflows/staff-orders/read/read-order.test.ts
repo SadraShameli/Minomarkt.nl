@@ -76,9 +76,7 @@ const CASH = inventRecord({ way_to_pay: WayToPay.Cash });
 describe('the dishes of an order', () => {
     it('shows an old order with a dish that is gone', () => {
         const order = read({
-            allergens: new Map([
-                ['line_soup', { allergens: [], allergensChecked: false }],
-            ]),
+            allergens: new Map(),
             money: {
                 lines: [
                     inventLine({
@@ -99,7 +97,6 @@ describe('the dishes of an order', () => {
         expect(order.lines).toMatchObject([
             {
                 address: null,
-                allergensChecked: false,
                 choices: [{ label: 'Ja', priceCents: 50 }],
                 dishId: null,
                 name: 'Soep',
@@ -243,9 +240,7 @@ describe('the dishes of an order', () => {
 
     it('marks the dish that holds an avoided allergen', () => {
         const gluten = inventTerm('gluten');
-        const allergens = new Map([
-            ['line_soup', { allergens: [gluten], allergensChecked: true }],
-        ]);
+        const allergens = new Map([['line_soup', { allergens: [gluten] }]]);
         expect(
             read({ allergens, allergensToAvoid: [gluten] }).linesToAvoid,
         ).toEqual(['line_soup']);

@@ -289,9 +289,7 @@ export function inventFacts({
 } = {}): OrderFacts {
     return {
         alerts: [],
-        allergens: new Map([
-            ['line_soup', { allergens: [], allergensChecked: true }],
-        ]),
+        allergens: new Map([['line_soup', { allergens: [] }]]),
         allergensToAvoid: [],
         booking: inventBooking(),
         changes: [],

@@ -22,7 +22,6 @@ export function makeDish(id: string, values: Partial<Dish> = {}): Dish {
         depositCents: 0,
         labels: [],
         terms: [],
-        allergensChecked: true,
         availability: DishAvailability.Available,
         preorder: null,
         hasChoices: false,

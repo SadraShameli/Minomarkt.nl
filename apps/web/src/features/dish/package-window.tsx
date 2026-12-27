@@ -298,7 +298,6 @@ export function PackageWindow({
         });
     const orderText = isLast ? 'Bestellen' : 'Volgende';
     const submitText = change ? 'Opslaan' : orderText;
-    const photo = offered.squarePhoto ?? offered.photo;
 
     return (
         <form method="post" noValidate onSubmit={submit} ref={form}>
@@ -345,15 +344,6 @@ export function PackageWindow({
                                 parts={parts.filter(isDishWithoutStep)}
                             />
                         </div>
-                        {photo && (
-                            <div className="[container-type:size] grid min-h-0 flex-[1_1_0] items-end justify-center max-desktop:hidden">
-                                <DishPhoto
-                                    className="w-[min(100cqw,100cqh-24px,340px)] rounded-corner-24-28 [@container_(max-height:143px)]:hidden"
-                                    photo={photo}
-                                    sizes={PHOTO_SIZES.packageWindow}
-                                />
-                            </div>
-                        )}
                     </>
                 }
                 sideKind={WindowSide.Steps}

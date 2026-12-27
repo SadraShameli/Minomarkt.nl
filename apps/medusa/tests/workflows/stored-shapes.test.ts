@@ -128,8 +128,6 @@ const dishVersion = {
     ],
     details: {
         ...search,
-        allergens_checked_at: MOMENT,
-        allergens_checked_by: null,
         deposit_cents: 0,
         extras: [],
         hidden: false,

@@ -24,7 +24,6 @@ export function inventDish({
     stock,
 }: DishChanges = {}): DishForStaff {
     return {
-        checkedBy: null,
         choices: { groups: [], state: 'state_1' },
         dish: {
             allow_backorder: false,
@@ -33,8 +32,6 @@ export function inventDish({
             choices: [],
             description: null,
             details: {
-                allergens_checked_at: null,
-                allergens_checked_by: null,
                 deposit_cents: 0,
                 extras: [],
                 hidden: false,

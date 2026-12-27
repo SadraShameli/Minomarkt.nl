@@ -27,8 +27,6 @@ vi.mock('@medusajs/dashboard/components', () => ({
 }));
 
 const DETAILS = {
-    allergens_checked_at: '2027-01-04T09:00:00.000Z',
-    allergens_checked_by: 'staff_1',
     deposit_cents: 0,
     extras: ['prod_2', 'prod_3'],
     hidden: false,
@@ -52,7 +50,6 @@ const DETAILS = {
 };
 
 const DISH = {
-    checkedBy: { id: 'staff_1', name: 'Verzonnen Eigenaar' },
     choices: { groups: [], state: 'state' },
     dish: {
         allow_backorder: false,
@@ -184,11 +181,6 @@ describe('the photos of a dish', () => {
 });
 
 describe('the terms of a dish', () => {
-    it('say who checked the allergens', async () => {
-        show(DishTerms);
-        expect(await screen.findByText('dishParts.checkedBy')).toBeDefined();
-    });
-
     it('keep the other kinds when one kind changes', async () => {
         const asked = show(DishTerms);
         await waitFor(() => expect(boxWith('tomaat')).toBeDefined());
@@ -196,14 +188,6 @@ describe('the terms of a dish', () => {
         expect(await savedBy(asked)).toEqual({
             change: { term_ids: ['melk', 'tomaat'] },
             version: 'version_1',
-        });
-    });
-
-    it('take back the check of the allergens', async () => {
-        const asked = show(DishTerms);
-        fireEvent.click(await screen.findByRole('switch'));
-        expect(await savedBy(asked)).toMatchObject({
-            change: { allergens_checked: false },
         });
     });
 });

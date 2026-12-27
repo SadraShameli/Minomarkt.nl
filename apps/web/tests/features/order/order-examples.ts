@@ -133,7 +133,6 @@ function orderWith(
             {
                 address: 'kapsalon',
                 allergens: [],
-                allergensChecked: true,
                 amounts: amounts.lines,
                 choices: [],
                 dishId: 'prod_1',

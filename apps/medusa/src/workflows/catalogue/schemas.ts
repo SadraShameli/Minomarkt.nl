@@ -99,7 +99,6 @@ const DishDetailsInput = z.strictObject({
 
 const DishInput = z.strictObject({
     ...Shown,
-    allergens_checked: z.boolean(),
     allow_backorder: z.boolean(),
     category_ids: Ids,
     details: DishDetailsInput.partial(),

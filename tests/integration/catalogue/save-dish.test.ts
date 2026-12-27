@@ -160,15 +160,11 @@ describe('saving a dish', () => {
             vat_class: VatClass.High,
             weight: 350,
         } satisfies DishChange;
-        const result = await save(id, { ...change, allergens_checked: true });
+        const result = await save(id, change);
         const { details, ...content } = await readDishContent(shop.scope, id);
         const { details: wanted, ...rest } = change;
         expect(content).toMatchObject(rest);
-        expect(details).toMatchObject({
-            ...wanted,
-            allergens_checked_at: expect.any(String) as unknown,
-            allergens_checked_by: owner.id,
-        });
+        expect(details).toMatchObject(wanted);
         expect(result.isPreorderWithoutStock).toBe(true);
         const rules = await shop.scope
             .resolve(Modules.TAX)
@@ -404,7 +400,6 @@ describe('the addresses', () => {
     it("forget the planned moment in Medusa's own screen", async () => {
         const asOther = await signIn(shop, Role.Owner);
         const id = await makeDish({
-            allergens_checked: true,
             details: { publish_at: '2027-03-01T10:00:00.000Z' },
         });
         const { status } = await asOther('POST', `/admin/products/${id}`, {

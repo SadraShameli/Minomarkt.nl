@@ -49,7 +49,6 @@ export function sampleGroup(
 export function sampleDish(id: string, changes: Partial<Dish> = {}): Dish {
     return {
         address: id,
-        allergensChecked: true,
         availability: DishAvailability.Available,
         categoryIds: [],
         choiceGroups: [],

@@ -29,7 +29,6 @@ const categories = [
 
 const dish: Dish = {
     address: 'pizza-test',
-    allergensChecked: true,
     availability: DishAvailability.Available,
     categoryIds: ['pizzas'],
     choiceGroups: [],

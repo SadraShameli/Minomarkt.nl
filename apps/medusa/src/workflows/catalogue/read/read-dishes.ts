@@ -3,7 +3,6 @@ import {
     ContainerRegistrationKeys,
     ProductStatus,
 } from '@medusajs/framework/utils';
-import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { z } from 'zod';
 
 import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
@@ -19,7 +18,6 @@ import {
     type DishVersion,
     readDishContent,
 } from '~/workflows/catalogue/write-version';
-import { readPeople } from '~/workflows/settings/read/owner-settings';
 
 import { type DishChoicesForOwner, readDishChoices } from './read-dish-choices';
 
@@ -48,7 +46,6 @@ export interface ListedDish {
 }
 
 export interface DishForStaff {
-    readonly checkedBy: NamedPerson | null;
     readonly choices: DishChoicesForOwner;
     readonly dish: DishVersion;
     readonly googleId: string;
@@ -127,11 +124,8 @@ export async function readDishForStaff(
             filters: { id },
         }),
     ]);
-    const checkedBy = details?.allergens_checked_by ?? null;
-    const people = await readPeople(scope, [checkedBy]);
     const [product] = ProductsWithGoogleId.parse(data);
     return {
-        checkedBy: people.get(checkedBy ?? '') ?? null,
         choices,
         dish,
         googleId: product?.metadata?.google_id ?? id,

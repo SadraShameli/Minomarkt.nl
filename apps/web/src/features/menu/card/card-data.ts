@@ -95,7 +95,6 @@ type DishWithExtras = Omit<CardDish, 'extras'> & {
 
 const SIZES = 'formaat';
 const ANCHOR_START = 'menu-';
-const NOT_CHECKED = 'nog niet gecontroleerd';
 const SENTENCE_END = /(?<=[.!?])\s+/u;
 const LONGEST_COLUMN = 8;
 
@@ -179,13 +178,7 @@ function allergensOf(
     dish: Dish,
     { showsAllergens }: MenuCardSettings,
 ): string | null {
-    if (!showsAllergens) {
-        return null;
-    }
-    const known = namesOf(dish, TermKind.Allergen);
-    return dish.allergensChecked
-        ? known || null
-        : [known, NOT_CHECKED].filter(Boolean).join(', ');
+    return showsAllergens ? namesOf(dish, TermKind.Allergen) || null : null;
 }
 
 function textOf(dish: Dish, { showsIngredients }: MenuCardSettings): string {

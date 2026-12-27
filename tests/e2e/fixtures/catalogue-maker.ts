@@ -177,7 +177,6 @@ export class CatalogueMaker {
         const { productId } = await this.make(
             '/admin/shop/dishes',
             {
-                allergens_checked: true,
                 category_ids: [await this.categoryId()],
                 details: { hidden: true, ...details },
                 handle: address,

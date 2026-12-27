@@ -64,8 +64,6 @@ const DETAILS = {
     related_button: null,
     related_new_tab: false,
     extras: [],
-    allergens_checked_by: null,
-    allergens_checked_at: null,
     available: true,
     off_until: null,
     sales_rank: 3,

@@ -92,7 +92,6 @@ function dish(id: string, changes: Partial<Dish> = {}): Dish {
         depositCents: 0,
         labels: [],
         terms: [],
-        allergensChecked: true,
         availability: 'available',
         preorder: null,
         hasChoices: false,

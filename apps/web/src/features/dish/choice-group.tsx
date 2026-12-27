@@ -115,21 +115,14 @@ export function goToGroup(within: Element | null, groupId: Id): void {
     firstControl(within, groupId)?.focus({ preventScroll: true });
 }
 
-function allergenNote(
-    choice: Choice,
-    avoidedIds: readonly Id[],
-): string | null {
+function notesOf(choice: Choice, avoidedIds: readonly Id[]): string[] {
     const conflicts = conflictsOfChoice(choice, avoidedIds);
-    if (conflicts.length > 0) {
-        return conflictTitle(conflicts.map(({ name }) => name));
-    }
-    return choice.allergens.length > 0
-        ? `Allergenen: ${choice.allergens.map(({ name }) => name).join(', ')}`
-        : null;
-}
-
-function hasNote({ allergens, text }: Choice): boolean {
-    return text !== '' || allergens.length > 0;
+    return [
+        choice.text,
+        conflicts.length > 0
+            ? conflictTitle(conflicts.map(({ name }) => name))
+            : '',
+    ].filter((note) => note !== '');
 }
 
 function textOfGroup(
@@ -159,7 +152,7 @@ function ChoiceTile({
     isDescribed,
     isPill,
 }: ChoiceTileProps) {
-    const allergens = allergenNote(choice, avoidedIds);
+    const notes = notesOf(choice, avoidedIds);
 
     return (
         <Label
@@ -167,7 +160,7 @@ function ChoiceTile({
                 TILE,
                 isPill ? PILL : BLOCK,
                 !isPill && isDescribed && BLOCK_IN_ROW,
-                !isPill && hasNote(choice) && 'navigation:justify-start',
+                !isPill && notes.length > 0 && 'navigation:justify-start',
             )}
         >
             {isPill && (
@@ -188,17 +181,14 @@ function ChoiceTile({
             )}
             <span className="min-w-0 wrap-break-word">
                 {choice.label}
-                {[choice.text, allergens].map(
-                    (note) =>
-                        note && (
-                            <span
-                                className="mt-[3px] block text-14-15 leading-[1.25] font-medium"
-                                key={note}
-                            >
-                                {note}
-                            </span>
-                        ),
-                )}
+                {notes.map((note) => (
+                    <span
+                        className="mt-[3px] block text-14-15 leading-[1.25] font-medium"
+                        key={note}
+                    >
+                        {note}
+                    </span>
+                ))}
             </span>
             {choice.priceCents > 0 && (
                 <span className="flex-none text-15-16 font-semibold tabular-nums">
@@ -281,7 +271,9 @@ function ChoiceGroup({ avoidedIds, group, onPress, state }: ChoiceGroupProps) {
     const chosenIds = answersOf(state.answers, group.id);
     const isSingle = group.kind === ChoiceKind.Single;
     const isPill = !isSingle || (choices.length === 1 && !group.required);
-    const isDescribed = isSingle && choices.some(hasNote);
+    const isDescribed =
+        isSingle &&
+        choices.some((choice) => notesOf(choice, avoidedIds).length > 0);
     const text = textOfGroup(group, state);
     const layout = layoutOf(choices, isPill, isDescribed);
 

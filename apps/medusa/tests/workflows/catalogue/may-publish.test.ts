@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 
 import { readProblem } from '~/lib/problem';
 import {
-    asksAboutAllergens,
     missingForPublishing,
     requirePublishableDish,
 } from '~/workflows/catalogue/may-publish';
@@ -60,25 +59,5 @@ describe('publishing a dish', () => {
     it('lets an old published dish without one be changed', () => {
         const old = { ...published, vat_class: null };
         expect(refusedFields(old, { ...old, title: 'Anders' })).toEqual([]);
-    });
-});
-
-describe('the question about allergens', () => {
-    const checked = {
-        ...published,
-        details: dish.details && {
-            ...dish.details,
-            allergens_checked_at: '2027-01-09T10:00:00.000Z',
-        },
-    };
-
-    it('comes when an unchecked dish is published', () => {
-        expect(asksAboutAllergens(dish, published)).toBe(true);
-    });
-
-    it('does not come for a checked dish, a draft or a second save', () => {
-        expect(asksAboutAllergens(dish, checked)).toBe(false);
-        expect(asksAboutAllergens(dish, dish)).toBe(false);
-        expect(asksAboutAllergens(published, published)).toBe(false);
     });
 });

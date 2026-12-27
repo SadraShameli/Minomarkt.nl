@@ -26,7 +26,7 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 
 8. **Given** a new dish, **When** the owner fills in name, price, VAT and category, **Then** it exists as a draft that no visitor sees.
 9. **Given** a dish without a VAT rate, **When** the owner publishes it, in our screen, in Medusa's own screen or through an import, **Then** it is refused with the reason.
-10. **Given** a dish whose allergens were not checked, **When** the owner publishes it, **Then** they are asked first, and the shop tells customers that they were not checked (FR-003).
+10. **Given** a dish without known allergens, **When** the owner publishes it, **Then** nothing is asked about them (C72).
 11. **Given** a changed price, **When** it is saved, **Then** the old and the new price stand in the history with their dates, and existing orders keep theirs.
 12. **Given** a preorder day without a last time to order, **When** it is saved, **Then** it is refused. Without a stock number it is saved with a warning.
 13. **Given** a planned dish, **When** its time comes, **Then** it is published within 15 minutes, by the same rules as by hand.

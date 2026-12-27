@@ -155,8 +155,6 @@ export const catalogue = {
         gone: 'Gerecht dat niet meer bestaat',
     },
     dishParts: {
-        checked: 'Laatst gecontroleerd op {{moment}}.',
-        checkedBy: 'Laatst gecontroleerd door {{name}} op {{moment}}.',
         google: {
             explanation:
                 'Laat een veld leeg, dan maakt de winkel zelf een titel of omschrijving voor dit gerecht.',
@@ -189,10 +187,6 @@ export const catalogue = {
             fault: 'Dit kan niet bij een voorbestelling.',
             hint: 'Klanten kunnen dan blijven bestellen als het aantal op nul staat.',
             label: 'Ook bestellen als de voorraad op is',
-        },
-        allergens_checked: {
-            hint: 'Zonder deze controle lezen klanten dat de allergenen nog niet zijn gecontroleerd.',
-            label: 'Allergenen gecontroleerd',
         },
         category: {
             hidden_places: {
@@ -255,8 +249,6 @@ export const catalogue = {
         },
         description: { label: 'Omschrijving' },
         details: {
-            allergens_checked_at: { label: 'Datum van de allergenencontrole' },
-            allergens_checked_by: { label: 'Wie de allergenen controleerde' },
             deposit_cents: { label: 'Statiegeld' },
             extras: {
                 hint: 'Deze gerechten stellen we voor bij dit gerecht.',

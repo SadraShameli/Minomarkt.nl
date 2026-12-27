@@ -60,7 +60,6 @@ export const OrderLine = z.object({
     choices: OrderedChoices,
     package: OrderedPackage.nullable(),
     allergens: z.array(Term),
-    allergensChecked: z.boolean(),
     mailNote: z.string(),
     pieceCents: Cents,
     amounts: z.array(LineAmounts),

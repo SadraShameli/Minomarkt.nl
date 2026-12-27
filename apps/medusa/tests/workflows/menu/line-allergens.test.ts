@@ -15,10 +15,10 @@ const TERMS_OF: Readonly<
     Record<'choice' | 'product', Readonly<Record<string, readonly string[]>>>
 > = {
     choice: { garlic: ['milk'], plain: [] },
-    product: { new: [], pizza: ['cheese', 'gluten'] },
+    product: { pizza: ['cheese', 'gluten'] },
 };
 
-const service = { listDishDetails: vi.fn(), listDishTerms: vi.fn() };
+const service = { listDishTerms: vi.fn() };
 
 let scope: MedusaContainer;
 
@@ -56,10 +56,7 @@ function line(
 
 async function read(...lines: ReturnType<typeof line>[]) {
     const answers = await lineAllergens(scope, lines);
-    return answers.map(({ allergens, allergensChecked }) => [
-        allergens.map(({ id }) => id),
-        allergensChecked,
-    ]);
+    return answers.map(({ allergens }) => allergens.map(({ id }) => id));
 }
 
 beforeEach(() => {
@@ -77,36 +74,19 @@ beforeEach(() => {
             position,
         })),
     );
-    service.listDishDetails.mockResolvedValue([
-        { allergens_checked_at: new Date(), product_id: 'pizza' },
-        { allergens_checked_at: null, product_id: 'new' },
-    ]);
 });
 
 it('joins dish and choices per line, in the order of the lines', async () => {
     await expect(
         read(line('pizza', 'garlic'), line('pizza', 'plain')),
-    ).resolves.toEqual([
-        [['gluten', 'milk'], true],
-        [['gluten'], true],
-    ]);
-});
-
-it('says when nobody checked the dish', async () => {
-    await expect(read(line('new', 'garlic'))).resolves.toEqual([
-        [['milk'], false],
-    ]);
+    ).resolves.toEqual([['gluten', 'milk'], ['gluten']]);
 });
 
 it.each([
-    ['dish', line('gone')],
-    ['dish without a link', line(null)],
-])('never calls a %s that is unknown checked', async (_, unknown) => {
-    await expect(read(unknown)).resolves.toEqual([[[], false]]);
-});
-
-it.each(['gone', null])('nor a line with the choice %s', async (choiceId) => {
-    await expect(read(line('pizza', choiceId))).resolves.toEqual([
-        [['gluten'], false],
-    ]);
+    ['dish that is gone', line('gone', 'garlic'), ['milk']],
+    ['dish without a link', line(null), []],
+    ['choice that is gone', line('pizza', 'gone'), ['gluten']],
+    ['choice without a link', line('pizza', null), ['gluten']],
+])('leaves out a %s', async (_, unknown, known) => {
+    await expect(read(unknown)).resolves.toEqual([known]);
 });

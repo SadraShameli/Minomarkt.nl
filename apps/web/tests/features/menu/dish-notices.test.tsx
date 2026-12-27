@@ -22,13 +22,9 @@ vi.mock('~/features/menu/visitor', () => ({
     useVisitor: () => ({ conflictsOf }),
 }));
 
-type NoticedDish = Pick<
-    DishCard,
-    'allergensChecked' | 'availability' | 'preorder' | 'terms'
->;
+type NoticedDish = Pick<DishCard, 'availability' | 'preorder' | 'terms'>;
 
 const DISH: NoticedDish = {
-    allergensChecked: true,
     availability: DishAvailability.Available,
     preorder: null,
     terms: [],
@@ -80,15 +76,9 @@ describe('DishNotices', () => {
         expect(noticesOf({ availability, preorder: PREORDER })).toEqual([text]);
     });
 
-    it('says when a dish is off or not checked', () => {
-        expect(
-            noticesOf({
-                allergensChecked: false,
-                availability: DishAvailability.SoldOut,
-            }),
-        ).toEqual([
+    it('says when a dish is off', () => {
+        expect(noticesOf({ availability: DishAvailability.SoldOut })).toEqual([
             'Niet op voorraad',
-            'De allergenen van dit gerecht zijn nog niet gecontroleerd.Vraag het ons voor je bestelt.',
         ]);
     });
 });
@@ -96,9 +86,8 @@ describe('DishNotices', () => {
 describe('DishAllergens', () => {
     it.each([
         [{ terms: [milk] }, 'Allergenen: Melk'],
-        [{}, 'Allergenen: geen van de 14 wettelijke allergenen.'],
-        [{ allergensChecked: false }, ''],
-    ])('never looks empty after a check: %o', (dish, text) => {
+        [{}, ''],
+    ])('names the known allergens only: %o', (dish, text) => {
         const { container } = render(
             <DishAllergens dish={{ ...DISH, ...dish }} />,
         );

@@ -83,10 +83,6 @@ function Sizes({ columns }: { readonly columns: readonly string[] }) {
 }
 
 function Dish({ columns, item, values }: DishProps) {
-    const allergens = item.allergensChecked
-        ? item.allergens
-        : word('allergens_unchecked');
-
     return (
         <div className="flex flex-col gap-[calc(3*var(--kit-unit))]">
             <div className="flex items-baseline justify-between gap-[calc(16*var(--kit-unit))]">
@@ -117,10 +113,10 @@ function Dish({ columns, item, values }: DishProps) {
                     {item.description}
                 </p>
             )}
-            {values.classic_show_allergens && allergens !== '' && (
+            {values.classic_show_allergens && item.allergens !== '' && (
                 <p className="text-[length:calc(12*var(--kit-unit))] text-pretty text-kit-quiet">
                     <span className="font-bold">{word('allergens')}:</span>{' '}
-                    {allergens}
+                    {item.allergens}
                 </p>
             )}
         </div>

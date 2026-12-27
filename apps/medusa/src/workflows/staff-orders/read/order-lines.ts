@@ -87,7 +87,6 @@ export function orderLines(facts: LineFacts): OrderLine[] {
                 choices: choicesOf(goods),
                 package: item?.metadata?.package ?? null,
                 allergens: checked?.allergens ?? [],
-                allergensChecked: checked?.allergensChecked ?? false,
                 mailNote: product?.dish_details?.mail_note ?? '',
                 pieceCents: Math.round(goods.gross_cents / goods.amount),
                 amounts: own.map((row) => amountsOfRow(row, item)),

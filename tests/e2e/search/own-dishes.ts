@@ -37,7 +37,6 @@ class OwnDishes {
         const address = `verzonnen-${randomUUID()}`;
         const answer = await this.owner.request.post('/admin/shop/dishes', {
             data: {
-                allergens_checked: true,
                 category_ids: [await this.categoryId()],
                 handle: address,
                 price_cents: 777,

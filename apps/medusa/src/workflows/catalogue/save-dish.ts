@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules, ProductStatus } from '@medusajs/framework/utils';
+import { Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -28,7 +28,6 @@ import {
 import { readDishVariantId, requireSubject } from './dish-variant';
 import { findEndingOffers, planEndingOffers, removeOffers } from './end-offer';
 import { makeProduct } from './make-product';
-import { asksAboutAllergens, UNCHECKED_ALLERGENS } from './may-publish';
 import { refuseField } from './product-fields';
 import { requireSameVersion } from './read-version';
 import {
@@ -80,8 +79,7 @@ type SaveQuestion = z.infer<typeof SaveQuestion>;
 
 export function withChange(
     dish: DishContent,
-    { allergens_checked, details, ...change }: DishChange,
-    person: string | null,
+    { details, ...change }: DishChange,
 ): DishContent {
     return {
         ...dish,
@@ -89,14 +87,6 @@ export function withChange(
         details: {
             ...dish.details,
             ...details,
-            ...(allergens_checked === undefined
-                ? {}
-                : {
-                      allergens_checked_at: allergens_checked
-                          ? new Date().toISOString()
-                          : null,
-                      allergens_checked_by: allergens_checked ? person : null,
-                  }),
         },
     };
 }
@@ -143,7 +133,7 @@ const planDishChange = createStep(
     'plan-dish-change',
     async (
         {
-            input: { actor, change, productId: known, version },
+            input: { change, productId: known, version },
             productId,
         }: { input: SaveDishInput; productId: string },
         { container },
@@ -158,7 +148,7 @@ const planDishChange = createStep(
             container,
             productId,
             before,
-            withChange(before, change, staffIdOf(actor)),
+            withChange(before, change),
         );
         return new StepResponse({
             isPreorderWithoutStock:
@@ -251,22 +241,7 @@ async function readQuestion(
         : throwProblem(ProblemCode.NotFound, {});
 }
 
-async function allergenLines(
-    scope: MedusaContainer,
-    { change, productId }: SaveQuestion,
-): Promise<string[]> {
-    const dish = await readDishContent(scope, productId);
-    const isChecked =
-        change.allergens_checked ?? dish.details.allergens_checked_at !== null;
-    const status = change.details?.publish_at
-        ? ProductStatus.PUBLISHED
-        : (change.status ?? dish.status);
-    return !isChecked && asksAboutAllergens(dish, { ...dish, status })
-        ? [UNCHECKED_ALLERGENS]
-        : [];
-}
-
-async function offerLines(
+export async function linesBeforeSaving(
     scope: MedusaContainer,
     { change, productId }: SaveQuestion,
 ): Promise<string[]> {
@@ -275,16 +250,6 @@ async function offerLines(
         ({ cents, list }) =>
             `De aanbieding “${list.title}” van ${amountText(cents)} stopt, want de nieuwe prijs is niet hoger.`,
     );
-}
-
-export async function linesBeforeSaving(
-    scope: MedusaContainer,
-    question: SaveQuestion,
-): Promise<string[]> {
-    return [
-        ...(await allergenLines(scope, question)),
-        ...(await offerLines(scope, question)),
-    ];
 }
 
 async function askFirst(

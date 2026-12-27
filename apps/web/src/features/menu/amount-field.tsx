@@ -20,7 +20,7 @@ interface AmountFieldProps {
 }
 
 const STEP_BUTTON =
-    'relative size-[calc(var(--stepper-size,var(--spacing-size-52-60))-8px)] rounded-full! p-0 text-23-26 leading-none font-semibold after:absolute after:-inset-1 hover:enabled:bg-primary-200 focus-visible:bg-primary-200 focus-visible:outline-offset-0 active:enabled:bg-primary-200 disabled:cursor-not-allowed disabled:opacity-35';
+    'relative size-[calc(var(--stepper-size,var(--spacing-size-52-60))-8px)] rounded-pill! p-0 text-23-26 leading-none font-semibold after:absolute after:-inset-1 hover:enabled:bg-primary-200 focus-visible:bg-primary-200 focus-visible:outline-offset-0 active:enabled:bg-primary-200 disabled:cursor-not-allowed disabled:opacity-35';
 
 function withinLimits(typed: string, most: number): number {
     const amount = Math.trunc(Number(typed));

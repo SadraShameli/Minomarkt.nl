@@ -221,10 +221,9 @@ describe('the opening of a dish', () => {
         ).toBeNull();
     });
 
-    it('says that the allergens are not checked', () => {
-        show(sampleDish('a', { allergensChecked: false }));
-        expect(pageText()).toContain('nog niet gecontroleerd');
-        expect(pageText()).not.toContain('Allergenen:');
+    it('says nothing about allergens when none are known', () => {
+        show(sampleDish('a'));
+        expect(pageText()).not.toMatch(/allergenen/i);
     });
 
     it('asks for an address when a sold out dish may be watched', () => {

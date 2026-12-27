@@ -109,7 +109,6 @@ export function inventLine({
         choices: [],
         package: null,
         allergens: [],
-        allergensChecked: true,
         mailNote: '',
         pieceCents,
         amounts: [

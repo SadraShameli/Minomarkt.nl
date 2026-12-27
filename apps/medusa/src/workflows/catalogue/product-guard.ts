@@ -12,8 +12,6 @@ import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
 
 import {
-    asksAboutAllergens,
-    requireDetails,
     requirePublishableDish,
     requirePublishablePackage,
 } from './may-publish';
@@ -39,20 +37,13 @@ const FIELD_NAMES: Readonly<Record<string, string>> = {
     vat_class: 'een btw-tarief',
 };
 
-const ALLERGENS_CHECKED = 'allergens_checked';
-
-const PUBLISH_ELSEWHERE =
-    'De allergenen van dit gerecht zijn nog niet gecontroleerd. Zet het gerecht online met de knop bij "Tonen". Daar kun je bevestigen dat klanten dit te lezen krijgen.';
-
 export function sentenceOf(problem: ShopProblem): string {
     if (problem.code !== ProblemCode.DetailsMissing) {
         return problemText(problem);
     }
-    const fields = problem.values.fields.map(({ field }) => field);
-    if (fields.includes(ALLERGENS_CHECKED)) {
-        return PUBLISH_ELSEWHERE;
-    }
-    const names = fields.flatMap((field) => FIELD_NAMES[field] ?? []);
+    const names = problem.values.fields.flatMap(
+        ({ field }) => FIELD_NAMES[field] ?? [],
+    );
     return names.length === 0
         ? problemText(problem)
         : `Dit kan nog niet op de site. Er ontbreekt nog: ${names.join(', ')}.`;
@@ -114,9 +105,6 @@ export async function requireChangeableProduct(
         status: change.status ?? before.status,
     };
     requirePublishableDish(before, after);
-    if (asksAboutAllergens(before, after)) {
-        requireDetails([ALLERGENS_CHECKED]);
-    }
 }
 
 export async function forgetPlannedMoment(

@@ -238,7 +238,6 @@ export const orders = {
     order: {
         addNote: 'Notitie toevoegen',
         allergens: 'Allergenen: {{names}}',
-        allergensUnchecked: 'niet gecontroleerd',
         attention: 'Let op',
         avoids: 'Deze klant vermijdt: {{names}}',
         call: 'Bellen',

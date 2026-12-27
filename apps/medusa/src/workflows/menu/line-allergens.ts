@@ -22,7 +22,7 @@ const WithTerms = z.array(
 );
 
 type LineWithChoices = Pick<OrderLine, 'choices' | 'dishId'>;
-type AllergensOfLine = Pick<OrderLine, 'allergens' | 'allergensChecked'>;
+type AllergensOfLine = Pick<OrderLine, 'allergens'>;
 
 async function readTermIds(
     scope: MedusaContainer,
@@ -53,21 +53,14 @@ export async function lineAllergens(
         choices.flatMap(({ choiceId }) => choiceId ?? []),
     );
     const dishes = scope.resolve<DishService>(DISH_MODULE);
-    const [allergens, details, termsOfDishes, termsOfChoices] =
-        await Promise.all([
-            dishes.listDishTerms(
-                { kind: TermKind.Allergen },
-                { order: { position: 'ASC', name: 'ASC' } },
-            ),
-            dishes.listDishDetails({ product_id: [...new Set(dishIds)] }),
-            readTermIds(scope, 'product', dishIds),
-            readTermIds(scope, 'choice', choiceIds),
-        ]);
-    const checkedIds = new Set(
-        details
-            .filter(({ allergens_checked_at: at }) => at !== null)
-            .map(({ product_id }) => product_id),
-    );
+    const [allergens, termsOfDishes, termsOfChoices] = await Promise.all([
+        dishes.listDishTerms(
+            { kind: TermKind.Allergen },
+            { order: { position: 'ASC', name: 'ASC' } },
+        ),
+        readTermIds(scope, 'product', dishIds),
+        readTermIds(scope, 'choice', choiceIds),
+    ]);
     return lines.map(({ choices, dishId }) => {
         const known = [
             termsOfDishes.get(dishId ?? ''),
@@ -80,10 +73,6 @@ export async function lineAllergens(
             allergens: allergens
                 .filter(({ id }) => termIds.has(id))
                 .map(toTerm),
-            allergensChecked:
-                dishId !== null &&
-                checkedIds.has(dishId) &&
-                known.every((ids) => ids !== undefined),
         };
     });
 }

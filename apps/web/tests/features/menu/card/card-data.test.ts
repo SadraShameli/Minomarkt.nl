@@ -303,12 +303,9 @@ describe('the extras', () => {
 describe('what the settings show', () => {
     const dish = pizza('a', { terms: [CHEESE, GLUTEN, MILK], text: 'kaas' });
 
-    it('says the allergens, and never hides that nobody checked', () => {
+    it('says the known allergens, and nothing without them', () => {
         expect(only(menuWith(dish)).dishes[0]?.allergens).toBe('gluten, melk');
-        const unchecked = pizza('b', { allergensChecked: false });
-        expect(only(menuWith(unchecked)).dishes[0]?.allergens).toBe(
-            'nog niet gecontroleerd',
-        );
+        expect(only(menuWith(pizza('b'))).dishes[0]?.allergens).toBeNull();
         expect(
             only(menuWith(dish), { ...AUTOMATIC, showsAllergens: false })
                 .dishes[0]?.allergens,

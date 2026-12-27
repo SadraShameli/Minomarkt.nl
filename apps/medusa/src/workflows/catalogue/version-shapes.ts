@@ -57,8 +57,6 @@ const DetailsOfDish = z.object({
     related_address: text,
     related_new_tab: z.boolean(),
     extras: z.array(z.string()),
-    allergens_checked_by: text,
-    allergens_checked_at: moment,
 });
 
 const DetailsOfPackage = z.object({

@@ -54,7 +54,6 @@ export function makeCategory(
 export function makeDish(id: string, values: Partial<Dish> = {}): Dish {
     return {
         address: id,
-        allergensChecked: true,
         availability: DishAvailability.Available,
         categoryIds: [],
         choiceGroups: [],

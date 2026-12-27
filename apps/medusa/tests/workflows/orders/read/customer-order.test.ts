@@ -34,11 +34,8 @@ vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async (group: SettingGroup) => Settings[group].parse({}),
 }));
 vi.mock('~/workflows/menu/line-allergens', () => ({
-    lineAllergens: async (_scope: unknown, lines: { dishId: string }[]) =>
-        lines.map(({ dishId }) => ({
-            allergens: [],
-            allergensChecked: dishId === 'prod_1',
-        })),
+    lineAllergens: async (_scope: unknown, lines: unknown[]) =>
+        lines.map(() => ({ allergens: [] })),
 }));
 vi.mock('~/workflows/place/read-order-money', () => ({
     readOrderMoney: async () => money.current,
@@ -283,7 +280,6 @@ describe('an order as its customer sees it', () => {
         expect(lines).toHaveLength(1);
         expect(lines[0]).toMatchObject({
             address: 'soep',
-            allergensChecked: true,
             googleId: '55',
             mailNote: 'Heet',
             name: 'Soep van toen',

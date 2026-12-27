@@ -42,7 +42,7 @@ This file says what the part does and which states it has. It points to the over
 3. **Given** saved allergens, **When** a choice contains one, **Then** that choice is off with "Bevat melk" next to it. A required group takes the first other answer.
 4. **Given** withdrawn consent, **When** it is saved, **Then** the list is deleted at once and all warnings disappear.
 5. **Given** a list without consent, **When** the customer looks at dishes, **Then** it warns and refuses as in 2 and 3, until the customer answers the question in the account (P14). "No" deletes it.
-6. **Given** a dish whose allergens are not checked, **When** it is shown anywhere, **Then** it says so and never looks as if it has none.
+6. **Given** a dish without known allergens, **When** it is shown anywhere, **Then** nothing is said about allergens (C72).
 7. **Given** an order at the counter, **When** staff open it, **Then** they can read the allergens of each dish with its choices.
 
 Texts of the consent, all new:
@@ -87,22 +87,21 @@ Texts of the consent, all new:
 
 ## States of a dish
 
-| State                                   | Card                                                         | Page and window                                                                             | Can be ordered                                                    |
-| --------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Normal                                  | Price, "Bestellen"                                           | Price, "Bestellen"                                                                          | Yes                                                               |
-| Price depends on a required choice      | "vanaf" before the price                                     | Same                                                                                        | Yes                                                               |
-| Offer                                   | Offer price, with the "was" price only when FR-022 allows it | Same, read out as "Oorspronkelijke prijs"                                                   | Yes                                                               |
-| Off or sold out                         | "Uitverkocht", photo muted                                   | "Niet op voorraad" and "Bekijk alle gerechten"; stock alert when that setting is on         | No                                                                |
-| Preorder, open                          | "Voorbestelling voor zaterdag 9 januari"                     | Same, with "Bestel tot ..."                                                                 | Yes                                                               |
-| Preorder, full                          | "Volgeboekt voor ..."                                        | Same                                                                                        | No                                                                |
-| Preorder, closed                        | "Voorbestellen is gesloten"                                  | Same                                                                                        | No                                                                |
-| Contains an allergen to avoid           | "Allergie", read out as "Bevat je allergenen"                | "Bevat ..., Je wilt dit vermijden"                                                          | No                                                                |
-| Checked, and it contains none of the 14 | Nothing extra                                                | "Allergenen: geen van de 14 wettelijke allergenen." (new)                                   | Yes                                                               |
-| Allergens not checked                   | Nothing extra                                                | "De allergenen van dit gerecht zijn nog niet gecontroleerd. Vraag het ons voor je bestelt." | Yes                                                               |
-| Ordering is off for the whole shop      | No button                                                    | "Bekijk alle gerechten"                                                                     | No. Only the owner with an own test order sees the normal buttons |
-| No price                                | No button                                                    | "Bekijk alle gerechten"                                                                     | No                                                                |
-| With deposit                            | Price as the setting says                                    | "+ €0,15 statiegeld" or "incl. €0,15 statiegeld"                                            | Yes                                                               |
-| Hidden from the list                    | Not in lists or search                                       | Page works                                                                                  | Yes                                                               |
+| State                              | Card                                                         | Page and window                                                                     | Can be ordered                                                    |
+| ---------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Normal                             | Price, "Bestellen"                                           | Price, "Bestellen"                                                                  | Yes                                                               |
+| Price depends on a required choice | "vanaf" before the price                                     | Same                                                                                | Yes                                                               |
+| Offer                              | Offer price, with the "was" price only when FR-022 allows it | Same, read out as "Oorspronkelijke prijs"                                           | Yes                                                               |
+| Off or sold out                    | "Uitverkocht", photo muted                                   | "Niet op voorraad" and "Bekijk alle gerechten"; stock alert when that setting is on | No                                                                |
+| Preorder, open                     | "Voorbestelling voor zaterdag 9 januari"                     | Same, with "Bestel tot ..."                                                         | Yes                                                               |
+| Preorder, full                     | "Volgeboekt voor ..."                                        | Same                                                                                | No                                                                |
+| Preorder, closed                   | "Voorbestellen is gesloten"                                  | Same                                                                                | No                                                                |
+| Contains an allergen to avoid      | "Allergie", read out as "Bevat je allergenen"                | "Bevat ..., Je wilt dit vermijden"                                                  | No                                                                |
+| No known allergens                 | Nothing extra                                                | Nothing extra                                                                       | Yes                                                               |
+| Ordering is off for the whole shop | No button                                                    | "Bekijk alle gerechten"                                                             | No. Only the owner with an own test order sees the normal buttons |
+| No price                           | No button                                                    | "Bekijk alle gerechten"                                                             | No                                                                |
+| With deposit                       | Price as the setting says                                    | "+ €0,15 statiegeld" or "incl. €0,15 statiegeld"                                    | Yes                                                               |
+| Hidden from the list               | Not in lists or search                                       | Page works                                                                          | Yes                                                               |
 
 ## Edge cases
 

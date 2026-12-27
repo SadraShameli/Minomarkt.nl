@@ -1,16 +1,12 @@
 import type { MedusaContainer, ProductDTO } from '@medusajs/framework/types';
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
-import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
 import { throwProblem } from '~/lib/problem';
 
 import type { DishVersion, VersionContent } from './write-version';
 
 export const ONLINE: ProductDTO['status'] = ProductStatus.PUBLISHED;
-
-export const UNCHECKED_ALLERGENS =
-    'De allergenen van dit gerecht zijn nog niet gecontroleerd. Klanten lezen dan dat ze niet zijn gecontroleerd. Wil je het gerecht toch op de site zetten?';
 
 type ForPublishing = Pick<
     DishVersion,
@@ -78,16 +74,4 @@ export async function requirePublishablePackage(
             throwProblem(ProblemCode.DishOff, named);
         }
     }
-}
-
-export function asksAboutAllergens(
-    before: VersionContent,
-    after: VersionContent,
-): boolean {
-    return (
-        after.subject === VersionSubject.Dish &&
-        !isPublished(before) &&
-        isPublished(after) &&
-        (after.details?.allergens_checked_at ?? null) === null
-    );
 }

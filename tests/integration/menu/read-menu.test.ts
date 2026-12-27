@@ -89,7 +89,7 @@ beforeAll(async () => {
     const sauce = await makeProduct('proef-saus', 0.75, ProductStatus.DRAFT);
     pizzaId = pizza.id;
     await dishes.updateDishDetails({
-        data: { allergens_checked_at: new Date(), hidden: true },
+        data: { hidden: true },
         selector: { product_id: pizzaId },
     });
     const [gluten, milk] = await dishes.createDishTerms([
@@ -173,7 +173,6 @@ it('gives the menu in the shared shape, without drafts', async () => {
         'proef-concept',
     );
     expect(pizza).toMatchObject({
-        allergensChecked: true,
         availability: DishAvailability.Available,
         hasChoices: true,
         hiddenFromList: true,

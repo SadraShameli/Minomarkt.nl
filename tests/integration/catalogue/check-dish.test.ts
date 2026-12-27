@@ -55,7 +55,6 @@ async function save(
 
 function newDraft(change: DishChange = {}): Promise<string> {
     return save(null, {
-        allergens_checked: true,
         category_ids: [categoryId],
         handle: `verzonnen-${randomUUID()}`,
         price_cents: 950,

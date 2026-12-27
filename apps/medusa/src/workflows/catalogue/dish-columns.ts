@@ -442,13 +442,6 @@ export const DISH_COLUMNS: readonly DishColumn[] = [
         title: 'Labels',
     }),
     termsColumn(TermKind.Allergen, 'Allergenen'),
-    column({
-        ...yesOrNo,
-        field: 'allergens_checked',
-        get: ({ dish }) =>
-            (dish.details?.allergens_checked_at ?? null) !== null,
-        title: 'Allergenen gecontroleerd',
-    }),
     termsColumn(TermKind.Ingredient, 'Ingrediënten'),
     termsColumn(TermKind.Diet, 'Diëten'),
     column({

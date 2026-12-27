@@ -5,27 +5,18 @@ import {
     when,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
-import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
-import { throwProblem } from '~/lib/problem';
-import {
-    askConfirmation,
-    useConfirmation,
-} from '~/modules/staff/access/confirm';
 
 import { requireSubject } from './dish-variant';
-import { findGoneOfDish, withoutGone } from './gone-parts';
-import { asksAboutAllergens, UNCHECKED_ALLERGENS } from './may-publish';
 import { readEarlierVersion } from './read-version';
 import { restoreDish } from './restore-dish';
 import { restorePackage } from './restore-package';
-import { type Confirmed, ReadVersion } from './schemas';
+import { ReadVersion } from './schemas';
 import {
     asStaff,
     type CatalogueAct,
@@ -35,7 +26,7 @@ import {
     type RestorePart,
     staffIdOf,
 } from './staff-work';
-import { readDishContent, writeVersion } from './write-version';
+import { writeVersion } from './write-version';
 
 export interface RestoreVersionInput extends CatalogueAct, RestorePart {
     readonly subject: VersionSubject;
@@ -46,12 +37,7 @@ export interface RestoredVersion extends RestoredParts {
 }
 
 export const RestoreVersionBody = z.strictObject({ version: ReadVersion });
-export type RestoreVersionBody = Confirmed | z.infer<typeof RestoreVersionBody>;
-
-const RestoreQuestion = z.object({
-    earlierVersion: z.string(),
-    version: ReadVersion,
-});
+export type RestoreVersionBody = z.infer<typeof RestoreVersionBody>;
 
 export const restoreVersion = createWorkflow(
     'restore-version',
@@ -91,34 +77,13 @@ export const restoreVersion = createWorkflow(
         }),
 );
 
-async function readQuestion(
-    scope: MedusaContainer,
-    person: StaffPerson,
-    earlierVersion: string,
-    body: RestoreVersionBody,
-): Promise<z.infer<typeof RestoreQuestion>> {
-    if (!('confirmation' in body)) {
-        return { earlierVersion, version: body.version };
-    }
-    const question = RestoreQuestion.parse(
-        await useConfirmation(scope, person, body.confirmation, {
-            action: StaffAction.CatalogueEdit,
-            channel: Channel.Dashboard,
-        }),
-    );
-    return question.earlierVersion === earlierVersion
-        ? question
-        : throwProblem(ProblemCode.NotFound, {});
-}
-
 export async function startRestoring(
     scope: MedusaContainer,
     person: StaffPerson,
     earlierVersion: string,
-    body: RestoreVersionBody,
+    { version }: RestoreVersionBody,
 ): Promise<RestoredVersion> {
-    const question = await readQuestion(scope, person, earlierVersion, body);
-    const { content, productId, subject } = await readEarlierVersion(
+    const { productId, subject } = await readEarlierVersion(
         scope,
         earlierVersion,
     );
@@ -128,25 +93,8 @@ export async function startRestoring(
         { action: StaffAction.CatalogueEdit, subject: productId },
         async (act) => {
             await requireSubject(scope, productId, subject);
-            if (
-                !('confirmation' in body) &&
-                content.subject === VersionSubject.Dish &&
-                asksAboutAllergens(
-                    await readDishContent(scope, productId),
-                    withoutGone(content, await findGoneOfDish(scope, content)),
-                )
-            ) {
-                await askConfirmation(
-                    scope,
-                    person,
-                    StaffAction.CatalogueEdit,
-                    question,
-                    [UNCHECKED_ALLERGENS],
-                    { subject: productId },
-                );
-            }
             const { result } = await restoreVersion(scope).run({
-                input: { ...act, ...question, productId, subject },
+                input: { ...act, earlierVersion, productId, subject, version },
             });
             return result;
         },

@@ -48,7 +48,6 @@ vi.mock('~/features/menu/visitor', () => ({
 
 const DISH: DishCardShape = {
     address: 'kapsalon',
-    allergensChecked: true,
     availability: DishAvailability.Available,
     categoryIds: [],
     depositCents: 0,

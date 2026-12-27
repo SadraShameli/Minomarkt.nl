@@ -5,7 +5,6 @@ import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability, TermKind } from '@minomarkt/shared/values/catalogue';
 import { Calendar, ExclamationMark, type LucideIcon } from 'lucide-react';
 
-import { BareInfo } from '~/components/icons';
 import {
     Alert,
     AlertContent,
@@ -20,7 +19,7 @@ import {
 } from './availability-badge';
 import { useVisitor } from './visitor';
 
-type DishWithAllergens = Pick<DishCard, 'allergensChecked' | 'terms'>;
+type DishWithAllergens = Pick<DishCard, 'terms'>;
 
 interface NoticeProps {
     readonly icon: LucideIcon;
@@ -76,13 +75,6 @@ export function DishNotices({ dish, saysSoldOut = true }: DishNoticesProps) {
             {saysSoldOut && dish.availability === DishAvailability.SoldOut && (
                 <Notice icon={ExclamationMark} title="Niet op voorraad" />
             )}
-            {!dish.allergensChecked && (
-                <Notice
-                    icon={BareInfo}
-                    text="Vraag het ons voor je bestelt."
-                    title="De allergenen van dit gerecht zijn nog niet gecontroleerd."
-                />
-            )}
         </>
     );
 }
@@ -91,16 +83,14 @@ export function DishAllergens({ dish }: { readonly dish: DishWithAllergens }) {
     const names = dish.terms
         .filter(({ kind }) => kind === TermKind.Allergen)
         .map(({ name }) => name);
-    if (names.length === 0 && !dish.allergensChecked) {
+    if (names.length === 0) {
         return null;
     }
 
     return (
         <p>
             <strong className="font-bold">Allergenen:</strong>{' '}
-            {names.length > 0
-                ? names.join(', ')
-                : 'geen van de 14 wettelijke allergenen.'}
+            {names.join(', ')}
         </p>
     );
 }

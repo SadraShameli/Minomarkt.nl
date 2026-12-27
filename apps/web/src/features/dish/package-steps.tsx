@@ -41,19 +41,21 @@ export function nameWithPieces({ dish, item }: PackagePart): string {
     return `${item.pieces}×\u00A0${dish.name}`;
 }
 
-function allergensOf({
-    allergensChecked,
-    terms,
-}: Pick<DishCard, 'allergensChecked' | 'terms'>): string {
-    if (!allergensChecked) {
-        return 'allergenen nog niet gecontroleerd, vraag het ons voor je bestelt';
-    }
+function allergensOf({ terms }: Pick<DishCard, 'terms'>): string | null {
     const names = terms
         .filter(({ kind }) => kind === TermKind.Allergen)
         .map(({ name }) => name);
-    return names.length > 0
-        ? `allergenen: ${names.join(', ')}`
-        : 'geen van de 14 wettelijke allergenen';
+    return names.length > 0 ? `allergenen: ${names.join(', ')}` : null;
+}
+
+function RestAllergens({ dish }: Pick<PackagePart, 'dish'>) {
+    const text = allergensOf(dish);
+    return text === null ? null : (
+        <>
+            {' '}
+            <span className={REST_ALLERGENS}>{text}</span>
+        </>
+    );
 }
 
 function answersIn({ dish, state }: PackageStep, isReached: boolean): string {
@@ -121,7 +123,7 @@ export function PackageSteps({ onStep, state }: PackageStepsProps) {
     return (
         <ol
             className={cn(
-                'relative -mx-(--window-pad) mt-1.5 grid scroll-px-(--window-pad) [scrollbar-width:none] auto-cols-fr grid-flow-col gap-2 overflow-x-auto overscroll-x-contain px-(--window-pad) py-1 [--step-photo:44px] has-[>:nth-child(3)]:auto-cols-[max(164px,48%)] max-[350px]:[--step-photo:36px] desktop:mx-0 desktop:mt-space-18-22 desktop:grid-flow-row desktop:overflow-visible desktop:p-0 low:mt-3.5 large-text:grid-flow-row large-text:grid-cols-[minmax(0,1fr)]',
+                'relative -mx-(--window-pad) mt-1.5 grid scroll-px-(--window-pad) [scrollbar-width:none] auto-cols-fr grid-flow-col gap-2 overflow-x-auto overscroll-x-contain px-(--window-pad) py-1 [--step-photo:44px] has-[>:nth-child(3)]:auto-cols-[max(164px,48%)] max-[350px]:[--step-photo:36px] desktop:mx-0 desktop:mt-space-18-22 desktop:grid-flow-row desktop:grid-cols-[minmax(0,1fr)] desktop:overflow-visible desktop:p-0 low:mt-3.5 large-text:grid-flow-row large-text:grid-cols-[minmax(0,1fr)]',
                 isOnly && 'max-desktop:hidden',
             )}
             ref={row}
@@ -186,10 +188,8 @@ export function PackageRest({
                         <span>
                             <span className="font-bold desktop:text-17-19 desktop:leading-[1.2]">
                                 {nameWithPieces(part)}
-                            </span>{' '}
-                            <span className={REST_ALLERGENS}>
-                                {allergensOf(part.dish)}
                             </span>
+                            <RestAllergens dish={part.dish} />
                         </span>
                     </li>
                 ))}

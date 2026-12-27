@@ -6,7 +6,6 @@ export function sampleItem(
 ): MenuItem {
     return {
         allergens: '',
-        allergensChecked: true,
         description: '',
         id,
         image: null,

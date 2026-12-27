@@ -257,7 +257,6 @@ const writeDishDetails = createStep(
         const { created_at, deleted_at, updated_at, ...previous } = stored;
         await dishes.updateDishDetails({
             ...details,
-            allergens_checked_at: toDate(details.allergens_checked_at),
             id: stored.id,
             order_until: toDate(details.order_until),
             publish_at: toDate(details.publish_at),

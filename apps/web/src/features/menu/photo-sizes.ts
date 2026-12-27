@@ -49,7 +49,6 @@ export const PHOTO_SIZES = {
     orderPageAbout: '(max-width: 50em) calc(100vw - 40px), 540px',
     dishWindow: '460px',
     dishWindowSmall: '112px',
-    packageWindow: '(max-width: 50em) 1px, 320px',
     packageWindowStep: '(max-width: 50em) 56px, 64px',
     packageWindowRest: '52px',
     packageWindowSmall: '(max-width: 73.75em) 96px, 150px',

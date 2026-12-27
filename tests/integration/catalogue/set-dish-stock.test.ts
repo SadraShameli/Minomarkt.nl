@@ -86,7 +86,6 @@ async function save(
 
 async function newDish(): Promise<string> {
     const id = await save(null, {
-        allergens_checked: true,
         category_ids: [categoryId],
         handle: `soep-${randomUUID()}`,
         price_cents: 550,

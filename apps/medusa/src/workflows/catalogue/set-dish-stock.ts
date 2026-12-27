@@ -76,7 +76,7 @@ export async function readDishStock(
 
 const planDishStock = createStep(
     'plan-dish-stock',
-    async ({ actor, productId, stock }: SetDishStockInput, { container }) => {
+    async ({ productId, stock }: SetDishStockInput, { container }) => {
         const {
             allow_backorder,
             low_stock_at,
@@ -95,17 +95,13 @@ const planDishStock = createStep(
             container,
             productId,
             before,
-            withChange(
-                before,
-                {
-                    ...(allow_backorder !== undefined && { allow_backorder }),
-                    details: {
-                        ...(low_stock_at !== undefined && { low_stock_at }),
-                        ...(one_per_order !== undefined && { one_per_order }),
-                    },
+            withChange(before, {
+                ...(allow_backorder !== undefined && { allow_backorder }),
+                details: {
+                    ...(low_stock_at !== undefined && { low_stock_at }),
+                    ...(one_per_order !== undefined && { one_per_order }),
                 },
-                staffIdOf(actor),
-            ),
+            }),
         );
         return new StepResponse({
             newNumber: number === undefined ? known.number : number,

@@ -73,7 +73,6 @@ const MILK = {
 
 const PIZZA = sampleDish('pizza', { name: 'Pizza', terms: [MILK] });
 const COLA = sampleDish('cola', {
-    allergensChecked: false,
     name: 'Cola',
     priceCents: 250,
 });
@@ -116,7 +115,7 @@ afterEach(() => {
     visitor.mayOrder = true;
 });
 
-it('shows the allergens of every dish, also when they are not checked', () => {
+it('shows the known allergens of every dish', () => {
     show();
     const dishOf = (name: RegExp): string =>
         textOf(
@@ -124,7 +123,7 @@ it('shows the allergens of every dish, also when they are not checked', () => {
                 document.createElement('li'),
         );
     expect(dishOf(/Pizza/)).toContain('Allergenen: Melk');
-    expect(dishOf(/Cola/)).toContain('nog niet gecontroleerd');
+    expect(dishOf(/Cola/)).not.toContain('Allergenen');
     expect(dishOf(/Cola/)).toContain('Uitverkocht');
     expect(dishOf(/Pizza/)).not.toContain('Uitverkocht');
 });

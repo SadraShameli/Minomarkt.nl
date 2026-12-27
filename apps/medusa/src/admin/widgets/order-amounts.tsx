@@ -43,7 +43,6 @@ function DishCell({
     const { t } = useTranslation('orders');
     const {
         allergens,
-        allergensChecked,
         choices,
         mailNote,
         name,
@@ -70,14 +69,13 @@ function DishCell({
                     {t('order.hasAvoided')}
                 </Badge>
             )}
-            <Text className="text-ui-fg-subtle" size="small">
-                {t('order.allergens', {
-                    names: allergensChecked
-                        ? allergens.map((term) => term.name).join(', ') ||
-                          NOTHING
-                        : t('order.allergensUnchecked'),
-                })}
-            </Text>
+            {allergens.length > 0 && (
+                <Text className="text-ui-fg-subtle" size="small">
+                    {t('order.allergens', {
+                        names: allergens.map((term) => term.name).join(', '),
+                    })}
+                </Text>
+            )}
             {mailNote !== '' && (
                 <Text className="text-ui-fg-subtle" size="small">
                     {t('order.mailNote', { text: mailNote })}

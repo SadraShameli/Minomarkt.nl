@@ -23,8 +23,6 @@ export const DishDetails = model
         related_address: model.text().nullable(),
         related_new_tab: model.boolean().default(false),
         extras: model.array().default([]),
-        allergens_checked_by: model.text().nullable(),
-        allergens_checked_at: model.dateTime().nullable(),
         off_until: model.dateTime().nullable(),
         off_by: model.text().nullable(),
         publish_at: model.dateTime().nullable(),

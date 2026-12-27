@@ -77,8 +77,6 @@ function makeDetails(
         related_button: null,
         related_new_tab: false,
         extras: [],
-        allergens_checked_by: null,
-        allergens_checked_at: null,
         off_until: null,
         off_by: null,
         publish_at: null,
@@ -148,14 +146,6 @@ describe('a dish', () => {
         const dish = readOne({ prices: new Map() });
         expect(dish?.availability).toBe(DishAvailability.NoPrice);
         expect(dish?.priceCents).toBeNull();
-    });
-
-    it('never looks checked without a moment of the check', () => {
-        expect(readOne({})?.allergensChecked).toBe(false);
-        const details = [
-            makeDetails('pizza', { allergens_checked_at: LONG_AGO }),
-        ];
-        expect(readOne({ details })?.allergensChecked).toBe(true);
     });
 
     it('has a button of its own only with a text and a link', () => {

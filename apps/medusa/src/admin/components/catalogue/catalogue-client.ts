@@ -62,7 +62,6 @@ const OwnChoice = z.object({
 });
 
 const Dish: z.ZodType<DishForStaff> = z.object({
-    checkedBy: Named.nullable(),
     choices: z.object({
         groups: z.array(
             z.object({

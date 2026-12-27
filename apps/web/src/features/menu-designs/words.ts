@@ -113,7 +113,6 @@ const WORDS = {
     halal_rim: '100% HALAL',
     halal_promise: '100% halal',
     allergens: 'Allergenen',
-    allergens_unchecked: 'nog niet gecontroleerd',
 } as const;
 
 export type Word = keyof typeof WORDS;

@@ -134,10 +134,7 @@ const PromotionCodes = z.array(z.object({ id: z.string(), code: z.string() }));
 
 export interface OrderFacts {
     readonly alerts: readonly AlertRow[];
-    readonly allergens: ReadonlyMap<
-        string,
-        Pick<OrderLine, 'allergens' | 'allergensChecked'>
-    >;
+    readonly allergens: ReadonlyMap<string, Pick<OrderLine, 'allergens'>>;
     readonly allergensToAvoid: readonly Term[];
     readonly booking: BookingRow | null;
     readonly changes: readonly StateChangeRow[];

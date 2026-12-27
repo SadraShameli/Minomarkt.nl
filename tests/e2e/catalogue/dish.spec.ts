@@ -76,7 +76,6 @@ test('scenario 8: a new dish is a draft that no visitor sees, until it is online
     await owner.isSaved(price);
     await expectAccessible(page, { within: 'main' });
     await make.change(id, {
-        allergens_checked: true,
         category_ids: [await make.categoryId()],
         details: { hidden: true },
     });
@@ -116,33 +115,6 @@ test('scenario 9: a dish without a VAT rate is not published', async ({
     expect((await refusalOf(inMedusa)).message).toContain('een btw-tarief');
     expect((await make.readDish(dish.id)).dish.status).toBe('draft');
     expect(await (await onSite(sitePage(dish))).status()).toBe(404);
-});
-
-test('scenario 10: unchecked allergens are asked first, and told to customers', async ({
-    make,
-    onSite,
-    owner,
-}) => {
-    const dish = await make.dish({
-        change: { allergens_checked: false },
-        isPublished: false,
-    });
-    await owner.openDish(dish);
-    const showing = owner.form(SHOWING);
-    await owner.choose(showing, 'Status', 'Op de site');
-    await owner.save(showing);
-    await expect(owner.question()).toContainText(
-        'De allergenen van dit gerecht zijn nog niet gecontroleerd.',
-    );
-    await owner.answer('Annuleren');
-    expect((await make.readDish(dish.id)).dish.status).toBe('draft');
-
-    await owner.save(showing);
-    await owner.answer();
-    await owner.isSaved(showing);
-    await (
-        await onSite(sitePage(dish))
-    ).shows('De allergenen van dit gerecht zijn nog niet gecontroleerd.');
 });
 
 test('scenario 11: a new price counts, stands in the history, and leaves orders', async ({

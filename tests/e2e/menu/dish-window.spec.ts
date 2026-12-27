@@ -51,7 +51,6 @@ test('a card opens the window with everything about the dish', async ({
     await steps.isReady();
     const title = steps.window.getByRole('heading', { name });
     await expect(title).toBeFocused();
-    await expect(steps.window).toContainText('Allergenen');
     await expect(steps.group(group)).toBeVisible();
     await expect(page).toHaveURL(address);
     await expectAccessible(page);

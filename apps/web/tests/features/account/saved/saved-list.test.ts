@@ -13,7 +13,6 @@ import {
 function dish(id: string, name: string, changes: Partial<Dish> = {}): Dish {
     return {
         address: id,
-        allergensChecked: true,
         availability: DishAvailability.Available,
         categoryIds: ['cat-pizza'],
         choiceGroups: [],

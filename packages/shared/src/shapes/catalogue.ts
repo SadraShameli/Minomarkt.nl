@@ -59,7 +59,6 @@ export const DishCard = z.object({
     depositCents: Cents,
     labels: z.array(z.enum(DishLabel)),
     terms: z.array(Term),
-    allergensChecked: z.boolean(),
     availability: z.enum(DishAvailability),
     preorder: Preorder.nullable(),
     hasChoices: z.boolean(),

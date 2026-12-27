@@ -7,7 +7,13 @@ import {
     sampleDish,
     sampleGroup,
 } from '@minomarkt/web/tests/sample-dish';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DishWindow } from '~/features/dish/dish-window';
@@ -21,7 +27,11 @@ import {
 const { addDish, reload, visitor } = vi.hoisted(() => ({
     addDish: vi.fn(),
     reload: vi.fn(),
-    visitor: { conflicts: [] as string[], mayOrder: true },
+    visitor: {
+        allergens: [] as { id: string }[],
+        conflicts: [] as string[],
+        mayOrder: true,
+    },
 }));
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/menu/' }));
@@ -36,18 +46,25 @@ vi.mock('~/features/measuring', () => ({
 vi.mock('~/features/menu/save-dish', () => ({ SaveDish: () => null }));
 vi.mock('~/features/menu/visitor', () => ({
     useVisitor: () => ({
-        allergens: [],
+        allergens: visitor.allergens,
         conflictsOf: () => visitor.conflicts,
         mayOrder: visitor.mayOrder,
         reload,
     }),
 }));
 
+function term(name: string, kind: TermKind): Term {
+    return { address: name, id: name, kind, name, position: 0, text: '' };
+}
+
 const DISH = sampleDish('kapsalon', {
     choiceGroups: [
         sampleGroup('size', [
             sampleChoice('small', { startAnswer: true }),
-            sampleChoice('large', { priceCents: 250 }),
+            sampleChoice('large', {
+                allergens: [term('Melk', TermKind.Allergen)],
+                priceCents: 250,
+            }),
         ]),
     ],
 });
@@ -82,19 +99,9 @@ function show(onDone = vi.fn()) {
     return onDone;
 }
 
-function ingredient(name: string): Term {
-    return {
-        address: name,
-        id: name,
-        kind: TermKind.Ingredient,
-        name,
-        position: 0,
-        text: '',
-    };
-}
-
 beforeEach(() => {
     vi.clearAllMocks();
+    visitor.allergens = [];
     visitor.conflicts = [];
     visitor.mayOrder = true;
     HTMLElement.prototype.scrollIntoView = vi.fn();
@@ -146,6 +153,20 @@ describe('the dish window', () => {
         ).toBe('true');
     });
 
+    it('names an allergen of a choice only to who avoids it', () => {
+        show();
+        expect(screen.queryByText(/melk/i)).toBeNull();
+        cleanup();
+        visitor.allergens = [{ id: 'Melk' }];
+        show();
+        expect(screen.getByText('Bevat melk')).toBeDefined();
+        expect(
+            screen
+                .getByRole('radio', { name: /large/ })
+                .getAttribute('aria-disabled'),
+        ).toBe('true');
+    });
+
     it('cannot be ordered with an allergen to avoid', () => {
         visitor.conflicts = ['Melk'];
         show();
@@ -160,7 +181,10 @@ describe('the dish window', () => {
 });
 
 describe('the ingredients of a dish', () => {
-    const terms = [ingredient('Tomaat'), ingredient('Kaas')];
+    const terms = [
+        term('Tomaat', TermKind.Ingredient),
+        term('Kaas', TermKind.Ingredient),
+    ];
 
     it('leaves them out when the text already is that list', () => {
         expect(

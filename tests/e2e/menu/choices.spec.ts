@@ -304,32 +304,3 @@ test('a moved list without consent keeps warning', async ({
     await expect(steps.choice('Saus', 'Muntsaus')).toBeDisabled();
     await expect(steps.group('Saus')).toContainText(contains(own.milk));
 });
-
-test('an unchecked dish never looks free of allergens', async ({
-    make,
-    menu,
-    own,
-    page,
-}) => {
-    test.slow();
-    const unchecked = await menu.shown(
-        await make.dish({ change: { allergens_checked: false } }),
-    );
-    await page.goto(dishPage(unchecked));
-    await expect(
-        page.getByText(
-            'De allergenen van dit gerecht zijn nog niet gecontroleerd.',
-        ),
-    ).toBeVisible();
-    await expectAccessible(page);
-    await expect(
-        page.getByText('Vraag het ons voor je bestelt.'),
-    ).toBeVisible();
-    await expect(
-        page.getByText('geen van de 14 wettelijke allergenen'),
-    ).toHaveCount(0);
-    await page.goto(dishPage(own.plain));
-    await expect(
-        page.getByText('geen van de 14 wettelijke allergenen'),
-    ).toBeVisible();
-});

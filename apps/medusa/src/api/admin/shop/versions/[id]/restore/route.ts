@@ -12,7 +12,6 @@ import {
     RestoreVersionBody,
     startRestoring,
 } from '~/workflows/catalogue/restore-version';
-import { confirmedOr } from '~/workflows/catalogue/schemas';
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,
@@ -24,7 +23,7 @@ export async function POST(
             scope,
             person,
             readInput(Id, params.id),
-            readInput(confirmedOr(RestoreVersionBody, body), body),
+            readInput(RestoreVersionBody, body),
         ),
     );
 }

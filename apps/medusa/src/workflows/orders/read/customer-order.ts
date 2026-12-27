@@ -354,7 +354,7 @@ function photoOf(product: Product | undefined): OrderLine['photo'] {
 function lineOf(
     { choices, goods, item, rows }: OrderedItem,
     dish: DishFacts | undefined,
-    allergens: Pick<OrderLine, 'allergens' | 'allergensChecked'> | undefined,
+    allergens: Pick<OrderLine, 'allergens'> | undefined,
 ): OrderLine {
     const product = dish?.product;
     const variant = product?.variants?.find(({ id }) => id === item.variant_id);
@@ -371,7 +371,6 @@ function lineOf(
         choices,
         package: item.metadata?.package ?? null,
         allergens: allergens?.allergens ?? [],
-        allergensChecked: allergens?.allergensChecked ?? false,
         mailNote: dish?.details?.mail_note ?? '',
         pieceCents: Math.round(goods.gross_cents / goods.amount),
         amounts: rows.map((row) => amountsOfRow(row, item)),
