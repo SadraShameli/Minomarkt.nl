@@ -12,6 +12,7 @@ import { updateOrderTaxLinesWorkflow } from '@medusajs/medusa/core-flows';
 import { centsLeftOn, moveAmounts, type OrderedLine } from '@minomarkt/money';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import {
+    AmountPart,
     AmountRowKind,
     OrderState,
     VatClass,
@@ -68,7 +69,11 @@ export function newRates(
     rates: Readonly<Record<VatClass, number>>,
 ): Map<string, number> {
     const keptRates = lines
-        .filter((line) => centsLeftOn([line]) === 0)
+        .filter(
+            (line) =>
+                line.part === AmountPart.Goods &&
+                (line.pieces === 0 || centsLeftOn([line]) === 0),
+        )
         .map(({ lineId, vatRate }) => [lineId, vatRate] as const);
     return new Map([
         ...keptRates,
