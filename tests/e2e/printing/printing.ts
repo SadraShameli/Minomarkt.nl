@@ -1,5 +1,4 @@
 import { spawn } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -95,7 +94,7 @@ export async function pairStation(
     owner: Page,
     paper: PaperLayout = PaperLayout.Thermal,
 ): Promise<Station> {
-    const name = `Proefprinter ${randomUUID().slice(0, 8)}`;
+    const name = `Proefprinter ${crypto.randomUUID().slice(0, 8)}`;
     const { key, station } = Paired.parse(
         await postConfirmed(owner, `${PRINTING}/stations`, { name, paper }),
     );
@@ -164,7 +163,7 @@ export async function printOrder(
     const { id } = Made.parse(
         await post(page, `${PRINTING}/jobs`, {
             orderId,
-            requestId: randomUUID(),
+            requestId: crypto.randomUUID(),
         }),
     );
     return id;

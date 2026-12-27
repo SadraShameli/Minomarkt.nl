@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { dayText } from '@minomarkt/shared/format';
 import { ActionKey, Day } from '@minomarkt/shared/shapes/basics';
@@ -134,7 +132,7 @@ export async function askToClose(
     day: Day,
     reason: string,
 ): Promise<never> {
-    const key = randomUUID();
+    const key = crypto.randomUUID();
     await checkDayChange(scope, {
         ...actOf(asker),
         closing: { reason },
@@ -156,7 +154,7 @@ export async function askToReopen(
     asker: Asker,
     day: Day,
 ): Promise<never> {
-    const key = randomUUID();
+    const key = crypto.randomUUID();
     await checkDayChange(scope, {
         ...actOf(asker),
         closing: null,

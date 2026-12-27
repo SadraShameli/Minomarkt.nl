@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type {
     CreateApplicationMethodDTO,
     CreatePromotionDTO,
@@ -549,7 +547,7 @@ export async function runSaveCoupon(
     change: CouponChange,
 ): Promise<SavedCoupon> {
     const { result } = await saveCoupon(scope).run({
-        input: { ...act, change, key: `coupon:${randomUUID()}` },
+        input: { ...act, change, key: `coupon:${crypto.randomUUID()}` },
     });
     return result;
 }

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
@@ -34,7 +32,7 @@ class OwnDishes {
     ) {}
 
     public async make({ name, shortText = '' }: NewDish): Promise<OwnDish> {
-        const address = `verzonnen-${randomUUID()}`;
+        const address = `verzonnen-${crypto.randomUUID()}`;
         const answer = await this.owner.request.post('/admin/shop/dishes', {
             data: {
                 category_ids: [await this.categoryId()],

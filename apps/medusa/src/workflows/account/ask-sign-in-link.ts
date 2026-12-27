@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createWorkflow,
@@ -120,7 +118,7 @@ export async function askSignInLink(
         });
         if (staff) {
             await tellStaff(scope).run({
-                input: { asked: randomUUID(), email, staffId: staff.id },
+                input: { asked: crypto.randomUUID(), email, staffId: staff.id },
             });
             return;
         }

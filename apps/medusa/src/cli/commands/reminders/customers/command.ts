@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { defineCommand } from 'citty';
@@ -28,7 +26,7 @@ async function onlyOf(
     return order === undefined
         ? null
         : {
-              again: randomUUID(),
+              again: crypto.randomUUID(),
               orderId: (await findRecord(scope, order)).order_id,
           };
 }

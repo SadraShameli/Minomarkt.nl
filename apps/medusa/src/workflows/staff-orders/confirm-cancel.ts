@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { fromPerson, pickupText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
@@ -355,7 +353,12 @@ export async function startCancelling(
                 scope,
                 asker.person,
                 StaffAction.OrderCancel,
-                { from, key: randomUUID(), orderId, reason: wanted.reason },
+                {
+                    from,
+                    key: crypto.randomUUID(),
+                    orderId,
+                    reason: wanted.reason,
+                },
                 await linesOfOne(scope, facts),
                 {
                     orders: { count: 1, refundCents: facts.backCents },
@@ -483,7 +486,7 @@ async function askMany(
         person,
         StaffAction.OrderCancelMany,
         {
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             orders: facts.map(({ from, order, orderId }) => ({
                 from,
                 number: order.number,

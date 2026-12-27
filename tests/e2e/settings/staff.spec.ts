@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
     MessageChannel,
     MessageKind,
@@ -123,7 +121,7 @@ test.describe('staff', () => {
         newVisitor,
     }) => {
         const { page } = owner;
-        const email = `${randomUUID()}@example.test`;
+        const email = `${crypto.randomUUID()}@example.test`;
         const name = 'Verzonnen Nieuweling';
         await openStaff(page);
         await page
@@ -151,7 +149,7 @@ test.describe('staff', () => {
         if (link === undefined) {
             throw new Error('The invitation has no link.');
         }
-        const password = `wachtwoord-${randomUUID()}`;
+        const password = `wachtwoord-${crypto.randomUUID()}`;
         const visitor = await newVisitor();
         await visitor.goto(link);
         await visitor.locator('input[name="first_name"]').fill('Verzonnen');

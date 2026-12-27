@@ -4,6 +4,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { defineCommand } from 'citty';
 
+import { withSpinner } from '~/cli/base/spinner';
 import { changeLines, LIST_NAMES } from '~/cli/commands/search/lists';
 import { logWork } from '~/cli/log-work';
 import { ui } from '~/cli/ui';
@@ -41,15 +42,21 @@ export const command = defineCommand({
             input: NoInput,
             preview: async (scope) => ui.lines(await changeLines(scope, {})),
             run: async (context) => {
-                const refresh = await logWork(
-                    context,
-                    SUBJECT,
-                    async () =>
-                        (await refreshSearch(context.scope).run()).result,
-                    ({ rebuilt }) =>
-                        rebuilt.length === SEARCH_LISTS.length
-                            ? ActionResult.Done
-                            : ActionResult.Failed,
+                const refresh = await withSpinner(
+                    'De zoeklijsten worden opnieuw gevuld.',
+                    'Het vullen van de zoeklijsten is afgebroken.',
+                    () =>
+                        logWork(
+                            context,
+                            SUBJECT,
+                            async () =>
+                                (await refreshSearch(context.scope).run())
+                                    .result,
+                            ({ rebuilt }) =>
+                                rebuilt.length === SEARCH_LISTS.length
+                                    ? ActionResult.Done
+                                    : ActionResult.Failed,
+                        ),
                 );
                 const text = refreshText(refresh);
                 if (refresh.rebuilt.length < SEARCH_LISTS.length) {

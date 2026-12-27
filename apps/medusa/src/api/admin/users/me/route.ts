@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
@@ -33,7 +31,7 @@ export async function POST(
         action: StaffAction.StaffChange,
         channel: Channel.Dashboard,
         details: { fields: Object.keys(names), work: 'own_name' },
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         person: actorOf(person),
         result: ActionResult.Done,
         subject: person.id,

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
 import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
@@ -33,7 +31,7 @@ import {
 let shop: StartedShop;
 let owner: StaffPerson;
 
-function term(name: string, address: string = randomUUID()): TermInput {
+function term(name: string, address: string = crypto.randomUUID()): TermInput {
     return { address, description: null, name };
 }
 
@@ -94,7 +92,7 @@ afterAll(async () => {
 
 describe('saving a term', () => {
     it('keeps an address once per kind', async () => {
-        const address = randomUUID();
+        const address = crypto.randomUUID();
         await make(term('Melk', address));
         const problem = await problemOf(make(term('Zuivel', address)));
         expect(problem).toMatchObject({
@@ -137,7 +135,7 @@ describe('joining two terms', () => {
         const people = shop.scope.resolve<PeopleService>(PEOPLE_MODULE);
         const profile = await people.createCustomerProfiles({
             allergens: [gone, kept],
-            customer_id: `cus_${randomUUID()}`,
+            customer_id: `cus_${crypto.randomUUID()}`,
         });
 
         await join(kept, gone);

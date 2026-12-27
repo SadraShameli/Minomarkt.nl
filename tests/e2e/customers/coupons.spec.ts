@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { DiscountKind } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { CouponUseState, WayToPay } from '@minomarkt/shared/values/order';
@@ -33,7 +31,7 @@ const NO_CONDITIONS = {
 const Coupon = z.object({ id: z.string() });
 
 function newCode(): string {
-    return `${OWN_COUPON}${randomUUID().slice(0, 8).toUpperCase()}`;
+    return `${OWN_COUPON}${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 }
 
 async function idOf(code: string): Promise<string> {
@@ -109,7 +107,7 @@ test('scenario 8: a used coupon keeps its code and discount', async ({
     const { id } = await makeByCall(page);
     await inDatabase(
         (sql) =>
-            sql`insert into "coupon_use" ("id", "promotion_id", "order_id", "state") values (${`coupuse_${randomUUID()}`}, ${id}, ${`order_${randomUUID()}`}, ${CouponUseState.Used})`,
+            sql`insert into "coupon_use" ("id", "promotion_id", "order_id", "state") values (${`coupuse_${crypto.randomUUID()}`}, ${id}, ${`order_${crypto.randomUUID()}`}, ${CouponUseState.Used})`,
     );
     await page.goto(dashboard(`/app/promotions/${id}`));
     await expect(

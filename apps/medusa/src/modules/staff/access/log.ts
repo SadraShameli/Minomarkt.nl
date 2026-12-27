@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { ProblemCode } from '@minomarkt/shared/problems';
@@ -138,7 +138,7 @@ export async function writeRefused(
 ): Promise<void> {
     await writeLog(scope, {
         ...entry,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         person,
         result: ActionResult.Refused,
     });

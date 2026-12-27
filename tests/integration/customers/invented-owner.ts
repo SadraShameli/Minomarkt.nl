@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
@@ -16,7 +14,7 @@ export async function makeStaff(
     const member = await scope
         .resolve<StaffService>(STAFF_MODULE)
         .createStaffMembers({
-            email: `${role}-${randomUUID()}@example.test`,
+            email: `${role}-${crypto.randomUUID()}@example.test`,
             name: 'Verzonnen Persoon',
             role,
         });

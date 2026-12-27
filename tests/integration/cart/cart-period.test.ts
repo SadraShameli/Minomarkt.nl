@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { removeOldCarts } from '@minomarkt/medusa/src/workflows/running/clean-up/carts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -79,7 +77,7 @@ describe('how long a cart lives', () => {
 
     it('is not made longer by the same press twice', async () => {
         const visitor = await filledCart();
-        const key = randomUUID();
+        const key = crypto.randomUUID();
         await visitor.change('visit', {}, key);
         await passHours(shop.scope, visitor.cartId, 5);
         await visitor.change('visit', {}, key);

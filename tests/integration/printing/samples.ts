@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { setTimeout } from 'node:timers/promises';
 
 import { PRINTING_MODULE } from '@minomarkt/medusa/src/modules/printing/index';
@@ -30,7 +29,7 @@ export function printingOf(shop: StartedShop): PrintingService {
 export async function addStation(
     printing: PrintingService,
 ): Promise<{ readonly id: string; readonly key: string }> {
-    const id = randomUUID();
+    const id = crypto.randomUUID();
     const key = makeSecret();
     await printing.addStation({
         id,
@@ -49,10 +48,10 @@ export function inventJob(
         fingerprint: 'content',
         isReleased: true,
         now: new Date(),
-        orderId: `order_${randomUUID()}`,
+        orderId: `order_${crypto.randomUUID()}`,
         person: null,
         receipt: null,
-        requestId: randomUUID(),
+        requestId: crypto.randomUUID(),
         stationId,
         ...job,
     };

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ReviewState, Role } from '@minomarkt/shared/values/people';
 import {
@@ -22,7 +20,7 @@ interface InventedReview {
 }
 
 async function makeReview(): Promise<InventedReview> {
-    const key = randomUUID();
+    const key = crypto.randomUUID();
     const review = { id: `review_${key}`, text: `Verzonnen ${key}` };
     await inDatabase(async (sql) => {
         const [row] = await sql<

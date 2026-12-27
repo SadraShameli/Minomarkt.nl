@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
@@ -22,7 +20,7 @@ async function publishBlock(
     content: ContentAdmin,
     block: object,
 ): Promise<string> {
-    const address = `verzonnen-blok-${randomUUID().slice(0, 8)}`;
+    const address = `verzonnen-blok-${crypto.randomUUID().slice(0, 8)}`;
     await content.make('pages', {
         _status: 'published',
         address,
@@ -160,7 +158,7 @@ test('the packages page shows the four fields of the owner', async ({
     if (pack === undefined) {
         throw new Error('No package has a photo.');
     }
-    const mark = randomUUID().slice(0, 8);
+    const mark = crypto.randomUUID().slice(0, 8);
     const save = async (fields: Record<string, unknown>): Promise<void> => {
         const saved = await content.ask('POST', PACKAGES_PAGE, {
             ...fields,

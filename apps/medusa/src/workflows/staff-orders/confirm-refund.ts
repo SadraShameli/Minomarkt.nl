@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { amountText } from '@minomarkt/shared/amounts';
 import { dayText } from '@minomarkt/shared/format';
@@ -344,7 +342,7 @@ export async function startRefunding(
         ask: async (wanted) => {
             const work: StoredRefund = {
                 ...wanted,
-                key: randomUUID(),
+                key: crypto.randomUUID(),
                 orderId,
             };
             const lines = await orRefuse(

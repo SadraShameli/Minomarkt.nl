@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 
 import {
@@ -48,7 +47,7 @@ function keepLocally(
         'buttons' | 'kind' | 'receiver' | 'subject' | 'text'
     >,
 ): Promise<void> {
-    return keepMessage(`brevo-${randomUUID()}`, {
+    return keepMessage(`brevo-${crypto.randomUUID()}`, {
         ...message,
         channel: MessageChannel.Email,
         html: null,

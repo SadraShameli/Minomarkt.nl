@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { JobState, OrderState } from '@minomarkt/shared/values/order';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
@@ -58,7 +56,7 @@ test('staff cancel a waiting job and ask a new one (scenarios 2, 5 and 9)', asyn
     const second = await staffPage.request.post('/admin/shop/printing/jobs', {
         data: {
             orderId: order.id,
-            requestId: randomUUID(),
+            requestId: crypto.randomUUID(),
         },
     });
     expect(second.ok()).toBe(false);

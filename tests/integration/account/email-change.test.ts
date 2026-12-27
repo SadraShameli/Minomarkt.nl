@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
@@ -193,7 +191,7 @@ describe('confirming another address', () => {
         await accounts.people.changeProfile(customerId, {
             confirmed_email: null,
         });
-        await accounts.addGoogle(newAddress(), randomUUID(), customerId);
+        await accounts.addGoogle(newAddress(), crypto.randomUUID(), customerId);
         const earlier = await accounts.tokenOf(customerId);
         const { answer } = await confirm(
             await makeCode(LinkKind.EmailChange, newEmail),
@@ -266,7 +264,7 @@ describe('the newsletter of an account that changes its address', () => {
     });
 
     it('asks for a click where the address left the list before', async () => {
-        newEmail = `unsubscribed+${randomUUID()}@example.test`;
+        newEmail = `unsubscribed+${crypto.randomUUID()}@example.test`;
         await switchNewsletterOn();
         await confirm(await makeCode(LinkKind.EmailChange, newEmail));
         expect(await signupsOf(newEmail)).toEqual([
@@ -278,7 +276,7 @@ describe('the newsletter of an account that changes its address', () => {
     });
 
     it('goes on later when Brevo is silent', async () => {
-        newEmail = `silent+${randomUUID()}@example.test`;
+        newEmail = `silent+${crypto.randomUUID()}@example.test`;
         await switchNewsletterOn();
         const code = await makeCode(LinkKind.EmailChange, newEmail);
         expect((await confirm(code)).status).toBe(200);
@@ -317,7 +315,7 @@ describe('"this was not me"', () => {
     it('puts the old address back and shuts every other way', async () => {
         const undoCode = await makeCode(LinkKind.EmailUndo, oldEmail);
         await confirm(await makeCode(LinkKind.EmailChange, newEmail));
-        await accounts.addGoogle(newEmail, randomUUID(), customerId);
+        await accounts.addGoogle(newEmail, crypto.randomUUID(), customerId);
         const token = await accounts.tokenOf(customerId);
         const { answer } = await undo(undoCode);
         const { passwordCode, result } = EmailUndone.parse(answer);

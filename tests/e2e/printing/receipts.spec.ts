@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { OrderState } from '@minomarkt/shared/values/order';
 
 import { expect, makeOrder, test } from './printing.ts';
@@ -48,7 +46,7 @@ test('a company gets one invoice (scenario 19)', async ({
     store,
 }) => {
     const order = await makeOrder(store, staffPage, OrderState.PickedUp);
-    const company = `Voorbeeld ${randomUUID().slice(0, 8)} B.V.`;
+    const company = `Voorbeeld ${crypto.randomUUID().slice(0, 8)} B.V.`;
     const make = async (): Promise<void> => {
         await staffPage.getByRole('button', { name: 'Factuur maken…' }).click();
         const drawer = staffPage.getByRole('dialog');

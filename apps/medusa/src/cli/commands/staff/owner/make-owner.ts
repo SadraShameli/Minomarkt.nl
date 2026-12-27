@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
     createInvitesWorkflow,
     refreshInviteTokensWorkflow,
@@ -113,7 +111,7 @@ async function saveOwner(
         action: StaffAction.StaffChange,
         channel: Channel.System,
         details: { on: true, role: Role.Owner, work: 'first_owner' },
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         person: { kind: ActorKind.System },
         result: ActionResult.Done,
         subject: id,
@@ -148,7 +146,7 @@ export async function makeOwner(
         await resetSecondStep(scope).run({
             input: {
                 channel: Channel.System,
-                key: randomUUID(),
+                key: crypto.randomUUID(),
                 person: { kind: ActorKind.System },
                 staffId: plan.owner.id,
             },

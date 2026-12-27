@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
@@ -45,14 +43,14 @@ function personWith(
 }
 
 function somebody(): CouponPerson {
-    return personWith({ email: `${randomUUID()}@example.test` });
+    return personWith({ email: `${crypto.randomUUID()}@example.test` });
 }
 
 async function newCoupon(limits: {
     times_per_person?: number;
     times_in_total?: number;
 }): Promise<string> {
-    const promotionId = `promo_${randomUUID()}`;
+    const promotionId = `promo_${crypto.randomUUID()}`;
     await coupons.createCouponRules({ promotion_id: promotionId, ...limits });
     return promotionId;
 }
@@ -60,7 +58,7 @@ async function newCoupon(limits: {
 function take(
     promotionId: string,
     person: CouponPerson,
-    cartId = `cart_${randomUUID()}`,
+    cartId = `cart_${crypto.randomUUID()}`,
 ): Promise<void> {
     return coupons.take(shop.scope, {
         promotionId,
@@ -107,7 +105,7 @@ describe('one person', () => {
 
     it('is the same with one account and another address', async () => {
         const promotionId = await newCoupon({ times_per_person: 1 });
-        const customerId = `cus_${randomUUID()}`;
+        const customerId = `cus_${crypto.randomUUID()}`;
         await take(
             promotionId,
             personWith({ email: 'gast@example.test' }, customerId),
@@ -120,7 +118,7 @@ describe('one person', () => {
         const promotionId = await newCoupon({});
         const person = personWith(
             { email: 'gast@example.test', phone: '0612345678' },
-            `cus_${randomUUID()}`,
+            `cus_${crypto.randomUUID()}`,
         );
         await take(promotionId, person);
         expect(await coupons.countUse(promotionId, person)).toEqual({
@@ -181,8 +179,8 @@ describe('from cart to order', () => {
     it('takes once for one cart and moves the end of the hold', async () => {
         const promotionId = await newCoupon({ times_per_person: 1 });
         const person = somebody();
-        const cartId = `cart_${randomUUID()}`;
-        const orderId = `order_${randomUUID()}`;
+        const cartId = `cart_${crypto.randomUUID()}`;
+        const orderId = `order_${crypto.randomUUID()}`;
         const order = { promotionId, orderId };
         await take(promotionId, person, cartId);
         await take(promotionId, person, cartId);
@@ -228,14 +226,14 @@ describe('from cart to order', () => {
 
     it('frees a cart, but never the order that came from it', async () => {
         const promotionId = await newCoupon({ times_in_total: 1 });
-        const cartId = `cart_${randomUUID()}`;
+        const cartId = `cart_${crypto.randomUUID()}`;
         await take(promotionId, somebody(), cartId);
         await coupons.giveBack(shop.scope, { promotionId, cartId });
         await take(promotionId, somebody(), cartId);
         await coupons.giveOrder(shop.scope, {
             promotionId,
             cartId,
-            orderId: `order_${randomUUID()}`,
+            orderId: `order_${crypto.randomUUID()}`,
             holdUntil: LATER,
         });
         await coupons.giveBack(shop.scope, { promotionId, cartId });
@@ -246,8 +244,8 @@ describe('from cart to order', () => {
 describe('taking again', () => {
     it('refuses or goes over the limit, and takes once', async () => {
         const promotionId = await newCoupon({ times_in_total: 1 });
-        const cartId = `cart_${randomUUID()}`;
-        const orderId = `order_${randomUUID()}`;
+        const cartId = `cart_${crypto.randomUUID()}`;
+        const orderId = `order_${crypto.randomUUID()}`;
         const person = somebody();
         const again = {
             promotionId,
@@ -296,14 +294,14 @@ describe('after a refund', () => {
             times_per_person: 1,
         });
         const person = somebody();
-        const cartId = `cart_${randomUUID()}`;
-        const orderId = `order_${randomUUID()}`;
+        const cartId = `cart_${crypto.randomUUID()}`;
+        const orderId = `order_${crypto.randomUUID()}`;
         const payments = shop.scope.resolve<PaymentsService>(PAYMENTS_MODULE);
         lastNumber += 1;
         await shop.scope
             .resolve<OrdersService>(ORDERS_MODULE)
             .createOrderRecords({
-                access_key: randomUUID(),
+                access_key: crypto.randomUUID(),
                 channel: Channel.Site,
                 order_id: orderId,
                 placed_at: new Date(),
@@ -329,7 +327,7 @@ describe('after a refund', () => {
         const refund = async (amountCents: number): Promise<string> => {
             const { id } = await payments.createRefundRecords({
                 amount_cents: amountCents,
-                key: randomUUID(),
+                key: crypto.randomUUID(),
                 mollie_payment_id: payment.id,
                 order_id: orderId,
                 purpose: RefundPurpose.Order,
@@ -348,7 +346,7 @@ describe('after a refund', () => {
                 payments.createChargebacks({
                     amount_cents: PAID_CENTS,
                     charged_back_on: '2027-01-09',
-                    mollie_id: `chb_${randomUUID()}`,
+                    mollie_id: `chb_${crypto.randomUUID()}`,
                     mollie_payment_id: payment.id,
                 }),
             count: () => coupons.countUse(promotionId, person),

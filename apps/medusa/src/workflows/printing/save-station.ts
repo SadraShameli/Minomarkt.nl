@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
@@ -166,7 +164,7 @@ export async function pairStation(
     );
     const actor = actorOf(person);
     const key = makeSecret();
-    const id = randomUUID();
+    const id = crypto.randomUUID();
     await orRefuse(scope, { ...ACT, actor, subject: null }, () =>
         saveStation(scope).run({
             input: {
@@ -230,7 +228,7 @@ export async function withdrawStation(
             input: {
                 actor,
                 channel: ACT.channel,
-                key: randomUUID(),
+                key: crypto.randomUUID(),
                 station: { id, keyHash: key_hash, name, paper },
                 work: StationWork.Withdraw,
             },

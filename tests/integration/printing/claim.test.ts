@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
     begin,
@@ -32,7 +30,7 @@ async function claimNext(stationId: string, now = new Date()) {
         : printing.claimJob({
               fingerprint: 'content',
               jobId: next.id,
-              leaseHash: randomUUID(),
+              leaseHash: crypto.randomUUID(),
               now,
               stationId,
           });
@@ -82,7 +80,7 @@ describe('the queue', () => {
             refusal: null,
         });
         expect(
-            await printing.makeJob({ ...job, requestId: randomUUID() }),
+            await printing.makeJob({ ...job, requestId: crypto.randomUUID() }),
         ).toEqual({ id: first.id, refusal: PrintRefusal.JobActive });
         expect(
             await printing.makeJob({ ...job, orderId: 'order_other' }),

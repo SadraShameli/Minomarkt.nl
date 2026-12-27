@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
@@ -21,7 +19,7 @@ const ACTION = 'staff.change';
 const Answer = z.object({ code: z.string().optional() });
 
 function newPerson() {
-    const email = `${randomUUID()}@example.test`;
+    const email = `${crypto.randomUUID()}@example.test`;
     return { email, name: 'Verzonnen Nieuweling', role: Role.Staff };
 }
 

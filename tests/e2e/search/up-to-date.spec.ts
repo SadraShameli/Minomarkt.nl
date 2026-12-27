@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { mergeTests } from '@playwright/test';
 
 import { test as contentTest } from '../content/content-test.ts';
@@ -18,7 +16,7 @@ const AT_ONCE = { timeout: 1000 } as const;
 const test = mergeTests(contentTest, dishTest);
 
 function ownWord(start: string): string {
-    return `${start}${randomUUID().slice(0, 8)}`;
+    return `${start}${crypto.randomUUID().slice(0, 8)}`;
 }
 
 test.beforeEach(({}, { project }) => {

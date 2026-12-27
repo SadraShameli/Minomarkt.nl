@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ProductStatus } from '@medusajs/framework/utils';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
@@ -87,7 +85,7 @@ async function save(
 async function newDish(): Promise<string> {
     const id = await save(null, {
         category_ids: [categoryId],
-        handle: `soep-${randomUUID()}`,
+        handle: `soep-${crypto.randomUUID()}`,
         price_cents: 550,
         title: 'Soep',
         vat_class: VatClass.Low,

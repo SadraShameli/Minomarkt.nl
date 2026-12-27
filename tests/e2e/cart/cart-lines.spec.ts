@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { amountText } from '@minomarkt/shared/amounts';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
@@ -297,7 +295,7 @@ test('an unknown cart is a new empty one', async ({ context, page }) => {
             name: '__Host-mino_cart',
             secure: true,
             url,
-            value: `cart_${randomUUID()}.${end}`,
+            value: `cart_${crypto.randomUUID()}.${end}`,
         },
         { name: 'mino_cart_size', secure: true, url, value: '3.old' },
     ]);

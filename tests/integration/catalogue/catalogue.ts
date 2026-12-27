@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
@@ -46,7 +44,7 @@ export async function makeOwner(scope: MedusaContainer): Promise<StaffPerson> {
     const { email, id, name } = await scope
         .resolve<StaffService>(STAFF_MODULE)
         .createStaffMembers({
-            email: `${randomUUID()}@example.test`,
+            email: `${crypto.randomUUID()}@example.test`,
             name: 'Invented Owner',
             role: Role.Owner,
         });
@@ -65,7 +63,7 @@ export function actOf(owner: StaffPerson): CatalogueAct {
     return {
         actor: actorOf(owner),
         channel: Channel.Dashboard,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
     };
 }
 
@@ -79,7 +77,7 @@ export async function makeProduct(
             products: [
                 {
                     ...more,
-                    handle: `verzonnen-${randomUUID()}`,
+                    handle: `verzonnen-${crypto.randomUUID()}`,
                     options: [{ title: 'Uitvoering', values: ['Standaard'] }],
                     title: 'Verzonnen gerecht',
                     variants: [
@@ -117,7 +115,7 @@ export async function makeCategory(scope: MedusaContainer): Promise<string> {
         .resolve(Modules.PRODUCT)
         .createProductCategories({
             is_active: true,
-            name: `Verzonnen ${randomUUID()}`,
+            name: `Verzonnen ${crypto.randomUUID()}`,
         });
     return id;
 }
@@ -127,7 +125,7 @@ export async function makeTerm(
     kind: TermKind = TermKind.Allergen,
 ): Promise<string> {
     const { id } = await dishesOf(scope).createDishTerms({
-        address: randomUUID(),
+        address: crypto.randomUUID(),
         kind,
         name: 'Verzonnen kenmerk',
     });
@@ -170,7 +168,7 @@ export async function signIn(
     { ask, scope, settings }: Pick<StartedShop, 'ask' | 'scope' | 'settings'>,
     role: Role,
 ) {
-    const email = `${randomUUID()}@example.test`;
+    const email = `${crypto.randomUUID()}@example.test`;
     const user = await scope.resolve(Modules.USER).createUsers({ email });
     await scope.resolve<StaffService>(STAFF_MODULE).createStaffMembers({
         email,
@@ -185,7 +183,7 @@ export async function signIn(
         .resolve(ContainerRegistrationKeys.PG_CONNECTION)('auth_mfa_factor')
         .insert({
             auth_identity_id: identity.id,
-            id: `authmfa_${randomUUID()}`,
+            id: `authmfa_${crypto.randomUUID()}`,
             provider: 'totp',
             status: 'enabled',
         });

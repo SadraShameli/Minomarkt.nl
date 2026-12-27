@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import {
@@ -116,7 +114,7 @@ function replacePassword(
     endSessions(input.account.customerId);
     queueMessage(
         transform({ input }, ({ input: { account } }) => ({
-            key: `account:${MessageKind.PasswordChanged}:${randomUUID()}`,
+            key: `account:${MessageKind.PasswordChanged}:${crypto.randomUUID()}`,
             kind: MessageKind.PasswordChanged,
             subject: { id: account.customerId, type: ActorKind.Customer },
             values: { firstName: account.firstName },

@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -70,7 +69,7 @@ async function nextOrderNumber(): Promise<number> {
 
 beforeAll(async () => {
     mollie = startMollie({
-        file: path.join(tmpdir(), `mollie-${randomUUID()}.json`),
+        file: path.join(tmpdir(), `mollie-${crypto.randomUUID()}.json`),
         now: () => subHours(new Date(), hoursBack),
         port: 0,
     });

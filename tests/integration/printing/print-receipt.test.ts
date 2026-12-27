@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
@@ -54,11 +52,11 @@ beforeAll(async () => {
 
 afterAll(() => shop.stop());
 
-function askAgain(orderId: string, requestId: string = randomUUID()) {
+function askAgain(orderId: string, requestId: string = crypto.randomUUID()) {
     return printAgain(shop.scope, {
         actor: actorOf(person),
         channel: Channel.Dashboard,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         orderId,
         requestId,
     });

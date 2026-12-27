@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Modules, PromotionStatus } from '@medusajs/framework/utils';
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
@@ -89,7 +87,7 @@ async function newMember(points = 0): Promise<{ email: string; id: string }> {
         await shop.scope.resolve<PointsService>(POINTS_MODULE).add(shop.scope, {
             customerId: id,
             expiresAt: null,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             orderId: null,
             person: owner.id,
             points,
@@ -100,9 +98,9 @@ async function newMember(points = 0): Promise<{ email: string; id: string }> {
 }
 
 async function payOrderOf(email: string): Promise<void> {
-    const orderId = `order_${randomUUID()}`;
+    const orderId = `order_${crypto.randomUUID()}`;
     await shop.scope.resolve<OrdersService>(ORDERS_MODULE).createOrderRecords({
-        access_key: randomUUID(),
+        access_key: crypto.randomUUID(),
         channel: Channel.Site,
         email_key: personKeys({ email }).emailKey ?? null,
         order_id: orderId,
@@ -242,13 +240,13 @@ describe.each(KINDS)('a coupon with %s', (_name, discount) => {
         const perPerson = await coupon({ timesPerPerson: 1 }, discount);
         await uses.createCouponUses([
             {
-                cart_id: `cart_${randomUUID()}`,
-                email_key: randomUUID(),
+                cart_id: `cart_${crypto.randomUUID()}`,
+                email_key: crypto.randomUUID(),
                 promotion_id: inTotal.id,
                 state: CouponUseState.Used,
             },
             {
-                cart_id: `cart_${randomUUID()}`,
+                cart_id: `cart_${crypto.randomUUID()}`,
                 email_key: personKeys({ email }).emailKey ?? null,
                 promotion_id: perPerson.id,
                 state: CouponUseState.Used,

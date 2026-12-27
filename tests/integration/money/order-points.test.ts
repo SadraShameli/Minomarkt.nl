@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
     createStep,
     createWorkflow,
@@ -42,7 +40,7 @@ const maybeFail = createStep(
             const service = container.resolve<PointsService>(POINTS_MODULE);
             await service.add(container, {
                 customerId: owner,
-                key: randomUUID(),
+                key: crypto.randomUUID(),
                 points: CORRECTION,
                 reason: 'Verzonnen',
                 person: 'user_invented',
@@ -83,7 +81,7 @@ async function run(
 function add(amount: number): Promise<void> {
     return points.add(shop.scope, {
         customerId,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         points: amount,
         reason: 'Verzonnen',
         person: 'user_invented',
@@ -115,10 +113,10 @@ beforeAll(async () => {
 afterAll(() => shop.stop());
 
 beforeEach(async () => {
-    customerId = `cus_${randomUUID()}`;
+    customerId = `cus_${crypto.randomUUID()}`;
     order = {
         ...RECEIVED,
-        orderId: `order_${randomUUID()}`,
+        orderId: `order_${crypto.randomUUID()}`,
         orderNumber: '1001',
         customerId,
         isPaidOnline: false,

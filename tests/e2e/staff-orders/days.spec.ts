@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { AttentionKind } from '@minomarkt/shared/values/order';
@@ -86,7 +84,7 @@ test('scenario 10: staff read the planned days and why they differ', async ({
     const today = dayOf(new Date());
     const closed = addDays(today, CLOSED_IN_DAYS);
     const shorter = addDays(today, SHORTER_IN_DAYS);
-    const reason = `Verzonnen schoonmaak ${randomUUID().slice(0, 8)}`;
+    const reason = `Verzonnen schoonmaak ${crypto.randomUUID().slice(0, 8)}`;
     const known = (await desk.store.status()).otherDays.map(({ day }) => day);
     expect(known).not.toContain(closed);
     expect(known).not.toContain(shorter);

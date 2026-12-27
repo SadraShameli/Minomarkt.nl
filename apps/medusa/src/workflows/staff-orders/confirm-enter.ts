@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { fromPerson, pickupText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
@@ -55,7 +53,7 @@ export type AskedOrder = z.infer<typeof AskedOrder>;
 
 const OrderToPlace = AskedOrder.extend({
     expectedTotalCents: shape.expectedTotalCents,
-    key: shape.key.default(() => randomUUID()),
+    key: shape.key.default(() => crypto.randomUUID()),
 });
 type OrderToPlace = z.infer<typeof OrderToPlace>;
 
@@ -130,7 +128,7 @@ async function askToPlace(
     requireLinkAddress(asked);
     const { amounts, pickupState } = await previewEnteredOrder(
         scope,
-        inputOf(asker, { ...order, key: randomUUID() }),
+        inputOf(asker, { ...order, key: crypto.randomUUID() }),
     );
     const newCents = amounts.total.netCents;
     if (newCents !== asked.expectedTotalCents) {
@@ -206,7 +204,7 @@ export async function startEntryPreview(
         inputOf(asker, {
             ...asked,
             expectedTotalCents: 0,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             overTheLimit: false,
         }),
     );

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ProductStatus } from '@medusajs/framework/utils';
 import { exportDishes } from '@minomarkt/medusa/src/workflows/catalogue/export-dishes';
 import {
@@ -108,8 +106,8 @@ describe('looking at a file', () => {
             file: [
                 'Id;Webadres;Naam;Prijs;Status',
                 `${id};${before.handle};Ander gerecht;9,50;Concept`,
-                `;nieuw-${randomUUID()};Nieuw gerecht;4,50;Online`,
-                `;fout-${randomUUID()};;4,50;Concept`,
+                `;nieuw-${crypto.randomUUID()};Nieuw gerecht;4,50;Online`,
+                `;fout-${crypto.randomUUID()};;4,50;Concept`,
             ].join('\n'),
         });
         expect(key).toBeNull();
@@ -162,12 +160,12 @@ describe('importing', () => {
     it('makes drafts and saves fields, groups and stock', async () => {
         const id = await makeDish();
         const { choiceIds, groupId } = await makeGroup(shop.scope, [1, 2]);
-        const name = `Groep ${randomUUID()}`;
+        const name = `Groep ${crypto.randomUUID()}`;
         await choicesOf(shop.scope).updateChoiceGroups({
             id: groupId,
             staff_name: name,
         });
-        const address = `nieuw-${randomUUID()}`;
+        const address = `nieuw-${crypto.randomUUID()}`;
         const { handle } = await readDishContent(shop.scope, id);
         const imported = await lookAndRun(
             [
@@ -236,7 +234,7 @@ describe('importing', () => {
         async () => {
             const addresses = Array.from(
                 { length: MANY },
-                (_, place) => `veel-${place}-${randomUUID()}`,
+                (_, place) => `veel-${place}-${crypto.randomUUID()}`,
             );
             const fileWith = (price: string): string =>
                 [
