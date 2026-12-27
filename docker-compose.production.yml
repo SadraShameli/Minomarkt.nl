@@ -122,6 +122,7 @@ services:
             - traefik.http.routers.minomarkt.rule=Host(`${SITE_HOST}`)
             - traefik.http.routers.minomarkt.entrypoints=websecure
             - traefik.http.routers.minomarkt.tls.certresolver=letsencrypt
+            - traefik.http.routers.minomarkt.middlewares=minomarkt-pack,minomarkt-plain
             - traefik.http.routers.minomarkt.service=minomarkt
             - traefik.http.routers.minomarkt-www.rule=Host(`www.${SITE_HOST}`)
             - traefik.http.routers.minomarkt-www.entrypoints=websecure
@@ -137,6 +138,10 @@ services:
             - traefik.http.routers.minomarkt-http.entrypoints=web
             - traefik.http.routers.minomarkt-http.middlewares=minomarkt-https
             - traefik.http.routers.minomarkt-http.service=noop@internal
+            - traefik.http.middlewares.minomarkt-pack.compress.encodings=br,gzip
+            - traefik.http.middlewares.minomarkt-pack.compress.includedcontenttypes=text/html,text/css,text/javascript,application/javascript,text/x-component,application/json,application/manifest+json,application/xml,application/rss+xml,text/plain,image/svg+xml
+            - traefik.http.middlewares.minomarkt-pack.compress.minresponsebodybytes=1
+            - traefik.http.middlewares.minomarkt-plain.headers.customrequestheaders.Accept-Encoding=identity
             - traefik.http.middlewares.minomarkt-https.redirectscheme.scheme=https
             - traefik.http.middlewares.minomarkt-https.redirectscheme.permanent=true
             - traefik.http.middlewares.minomarkt-www.redirectregex.regex=^https://www\.(.*)
