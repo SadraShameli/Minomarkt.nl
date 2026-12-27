@@ -103,7 +103,7 @@ describe('the slash at the end', () => {
         expect(response.headers.has('location')).toBe(false);
     });
 
-    it.each(['/menu', '/wp-json/mollie/v1/webhook'])(
+    it.each(['/menu', '/monitoring', '/wp-json/mollie/v1/webhook'])(
         'never sends a POST to %s on',
         async (path) => {
             const response = await ask(path, { method: 'POST' });
@@ -159,6 +159,7 @@ describe('an address for a machine', () => {
         ['POST', '/wp-json/wp/v2/users'],
         ['POST', '/store/shop/cart'],
         ['POST', '/mail-events'],
+        ['POST', '/monitoring'],
     ])('%s %s does not go to Medusa', async (method, path) => {
         expect(getRewrittenUrl(await ask(path, { method }))).toBeNull();
     });

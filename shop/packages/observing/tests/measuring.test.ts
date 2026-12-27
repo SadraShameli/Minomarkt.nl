@@ -275,6 +275,7 @@ it.each([
     ['/admin/shop/me', MeasuredWork.Dashboard],
     ['/store/shop/menu', MeasuredWork.Machines],
     ['/wp-json/mollie/v1/webhook', MeasuredWork.Machines],
+    ['/monitoring', MeasuredWork.Machines],
     ['/health', null],
     ['/_next/static/a.js', null],
 ])('%s is of the kind %s', (path, kind) => {

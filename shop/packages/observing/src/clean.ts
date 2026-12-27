@@ -128,6 +128,18 @@ function withoutSearch(file: string): string {
     return file.replace(/[?#].*$/s, '');
 }
 
+function cleanDebugMeta({ debug_meta: meta }: Report): Report['debug_meta'] {
+    return (
+        meta && {
+            images: meta.images?.map((image) =>
+                image.type === 'sourcemap'
+                    ? { ...image, code_file: withoutSearch(image.code_file) }
+                    : image,
+            ),
+        }
+    );
+}
+
 function cleanFrame(frame: Frame): Frame {
     return {
         abs_path: cleanOptional(frame.abs_path, withoutSearch),
@@ -237,7 +249,7 @@ export function cleanReport(report: Report, sendPersonalData: boolean) {
     const { exception, logentry, request, tags } = report;
     return {
         contexts: cleanContexts(report),
-        debug_meta: report.debug_meta,
+        debug_meta: cleanDebugMeta(report),
         environment: report.environment,
         event_id: report.event_id,
         exception: exception && {

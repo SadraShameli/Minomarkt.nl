@@ -4,10 +4,12 @@ import { withPayload } from '@payloadcms/next/withPayload';
 import type { NextConfig } from 'next';
 import {
     PHASE_DEVELOPMENT_SERVER,
+    PHASE_PRODUCTION_BUILD,
     PHASE_PRODUCTION_SERVER,
 } from 'next/constants.js';
 
 import { PHOTO_SETTINGS } from './src/content/photo-settings.ts';
+import { withSourceMaps } from './src/features/error-reports/source-maps.ts';
 
 const STARTING_PHASES: readonly string[] = [
     PHASE_DEVELOPMENT_SERVER,
@@ -56,5 +58,6 @@ export default async function readConfig(phase: string): Promise<NextConfig> {
     if (STARTING_PHASES.includes(phase)) {
         await import('./src/environment.ts');
     }
-    return colourHintsForAdmin(withPayload(config));
+    const whole = colourHintsForAdmin(withPayload(config));
+    return phase === PHASE_PRODUCTION_BUILD ? withSourceMaps(whole) : whole;
 }

@@ -48,6 +48,7 @@ export const LimitName = {
     OwnSearch: 'own_search',
     MenuFiles: 'menu_files',
     PagePassword: 'page_password',
+    ErrorReports: 'error_reports',
 } as const;
 
 export type LimitName = (typeof LimitName)[keyof typeof LimitName];
@@ -511,6 +512,15 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
         number: 10,
         places: [LimitPlace.Work],
         seconds: 15 * MINUTE,
+        subject: LimitSubject.Visitor,
+        text: LimitText.General,
+        withoutCounter: WithoutCounter.Refuse,
+    },
+    [LimitName.ErrorReports]: {
+        counts: LimitCounts.Every,
+        number: 200,
+        places: [LimitPlace.Work],
+        seconds: 10 * MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
         withoutCounter: WithoutCounter.Refuse,

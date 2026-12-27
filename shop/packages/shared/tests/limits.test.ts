@@ -52,6 +52,7 @@ function readRows(file: string) {
 const ONLY_IN_THE_NEW_SHOP: readonly string[] = [
     LimitName.AdminOwnRefresh,
     LimitName.AdminPersonList,
+    LimitName.ErrorReports,
     LimitName.UnknownPayment,
 ];
 

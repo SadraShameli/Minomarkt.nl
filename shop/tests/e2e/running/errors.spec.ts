@@ -1,6 +1,9 @@
 import type { Page } from '@playwright/test';
 
-import { REPORT_SETTINGS_MARK } from '@minomarkt/web/src/features/error-reports/mark';
+import {
+    REPORT_SETTINGS_MARK,
+    REPORTS_ADDRESS,
+} from '@minomarkt/web/src/features/error-reports/mark';
 import { expect, test } from '../fixtures/shop.ts';
 
 const REPORTS = 'https://errors.example.test';
@@ -21,7 +24,7 @@ const NEVER_IN_A_REPORT = [
 
 async function catchReports(page: Page): Promise<readonly string[]> {
     const reports: string[] = [];
-    await page.route(`${REPORTS}/**`, async (route) => {
+    await page.route(`**${REPORTS_ADDRESS}`, async (route) => {
         reports.push(
             `${route.request().url()}\n${route.request().postData() ?? ''}`,
         );
