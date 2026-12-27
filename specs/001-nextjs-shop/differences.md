@@ -120,6 +120,7 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | Buttons under orders from before the switch do nothing and point to the order | They belong to the old shop |
 | An order that is already on an account cannot be moved to another account. You can put a guest's order on an account | Otherwise points and private details could go to the wrong person |
 | Telegram also tells about a review to approve, a failed order and low stock | Today that is only a mail |
+| You get a message when the moment "Weer open op" has passed and ordering is still off, and the site no longer names that moment | Ordering never opens by itself, so a forgotten switch would keep the shop closed |
 | A new number of a Telegram group is taken over by itself, with a message | Today someone must change it, and orders do not arrive until then |
 | A dish with a stock number can also be switched off by hand | Today that is refused in Telegram |
 | Several people can press at once: the second reads that it was done already | Nothing happens twice |

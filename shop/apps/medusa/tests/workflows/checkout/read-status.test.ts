@@ -130,6 +130,14 @@ describe('ordering that is off', () => {
         expect(orderPassWorks).not.toHaveBeenCalled();
     });
 
+    it('names no moment that has passed', async () => {
+        vi.setSystemTime(new Date(REOPENS_AT));
+        expect(await readStatus(scope, null)).toMatchObject({
+            orderingOn: false,
+            reopensAt: null,
+        });
+    });
+
     it('is on for the visitor with a pass that works', async () => {
         orderPassWorks.mockResolvedValue(true);
         expect(await readStatus(scope, 'pass')).toMatchObject({

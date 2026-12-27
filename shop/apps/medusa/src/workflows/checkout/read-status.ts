@@ -4,6 +4,8 @@ import type { HoursSettings } from '@minomarkt/shared/settings/hours';
 import type { DayHours, ShopStatus } from '@minomarkt/shared/shapes/pickup';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { comingOpening } from '~/modules/system/settings/coming-opening';
+
 import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
 import type { PickupService } from '../../modules/pickup/service.ts';
 import { orderPassWorks } from '../../modules/system/order-pass.ts';
@@ -43,7 +45,7 @@ export async function readStatus(
     return {
         now: now.toISOString(),
         orderingOn,
-        reopensAt: orderingOn ? null : ordering.reopensAt,
+        reopensAt: orderingOn ? null : comingOpening(ordering, now),
         pickupHours: hoursOf(hours, { isPickup: true }),
         shopHours: hoursOf(hours, { isPickup: false }),
         otherDays: otherDays.map(({ day, closed, opens, closes }) => ({

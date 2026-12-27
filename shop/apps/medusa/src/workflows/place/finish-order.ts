@@ -17,6 +17,8 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
+import { comingOpening } from '~/modules/system/settings/coming-opening';
+
 import { withCartLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import { readLastChange } from '../../modules/orders/history.ts';
@@ -166,8 +168,10 @@ const useOrderPassStep = createStep(
                 ? null
                 : await useOrderPass(container, orderPass);
         if (pass === null) {
-            const { reopensAt } = await readSettings(SettingGroup.Ordering);
-            return throwProblem(ProblemCode.OrderingOff, { reopensAt });
+            const ordering = await readSettings(SettingGroup.Ordering);
+            return throwProblem(ProblemCode.OrderingOff, {
+                reopensAt: comingOpening(ordering),
+            });
         }
         return new StepResponse(undefined, pass);
     },

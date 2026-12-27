@@ -4,7 +4,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { ChatAudience, type ChatMessage } from '../define.ts';
 import { DashboardPage } from '../lib/addresses.ts';
-import { technicalText } from '../lib/alert-texts.ts';
+import { setupText, technicalText } from '../lib/alert-texts.ts';
 import { momentText } from '../lib/dutch.ts';
 import { PAY_METHOD_NAMES } from '../lib/names.ts';
 import { untilExpired } from '../lib/useful.ts';
@@ -122,6 +122,13 @@ export const generalAlerts: readonly ChatMessage[] = [
                 'Heeft niemand van jullie dit gedaan? Log dan in en zet hem uit.',
             ],
             title: `Betaalmethode ingeschakeld: ${PAY_METHOD_NAMES[way]}`,
+        }),
+    }),
+    defineAlert(AlertKind.OrderingStillOff, {
+        label: 'Online bestellen staat nog uit',
+        tell: (values) => ({
+            ...setupText(values),
+            links: [toSettings(SettingGroup.Ordering)],
         }),
     }),
     defineAlert(AlertKind.ChoiceStockWrong, {

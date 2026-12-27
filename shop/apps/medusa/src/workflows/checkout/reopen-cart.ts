@@ -29,6 +29,8 @@ import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
+import { comingOpening } from '~/modules/system/settings/coming-opening';
+
 import { withCartLock } from '../../lib/locks.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
@@ -417,12 +419,14 @@ async function requireOrdering(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {
-    const [{ enabled, reopensAt }, { state }] = await Promise.all([
+    const [ordering, { state }] = await Promise.all([
         readSettings(SettingGroup.Ordering, { fresh: true }),
         readOrderRecord(scope, orderId),
     ]);
-    if (!enabled && isUnpaid(state)) {
-        throwProblem(ProblemCode.OrderingOff, { reopensAt });
+    if (!ordering.enabled && isUnpaid(state)) {
+        throwProblem(ProblemCode.OrderingOff, {
+            reopensAt: comingOpening(ordering),
+        });
     }
 }
 

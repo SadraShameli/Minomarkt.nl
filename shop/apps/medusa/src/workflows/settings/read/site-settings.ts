@@ -14,6 +14,8 @@ import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { comingOpening } from '~/modules/system/settings/coming-opening';
+
 import { COUPONS_MODULE } from '../../../modules/coupons/index.ts';
 import type { CouponsService } from '../../../modules/coupons/service.ts';
 import {
@@ -147,7 +149,7 @@ export async function readSiteSettings(
         restaurant,
         pickup,
         points,
-        ordering,
+        ordering: { ...ordering, reopensAt: comingOpening(ordering) },
         welcome: offer,
         reviews,
         newsletter,
