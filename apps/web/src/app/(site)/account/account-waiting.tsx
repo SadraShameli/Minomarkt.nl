@@ -3,7 +3,7 @@ import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import type { ReactNode } from 'react';
 
 import { PageTitle } from '~/components/page/page-title';
-import { Panel, Panels } from '~/components/page/panels';
+import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Skeleton } from '~/components/ui/skeleton';
 import {
     ACCOUNT_OPENING,
@@ -90,7 +90,13 @@ export async function AccountWaiting({
                     section={section}
                     showsPoints={settings?.points.enabled ?? false}
                 >
-                    <Panel>
+                    <Panel
+                        tone={
+                            section === AccountSection.Points
+                                ? PanelTone.White
+                                : PanelTone.Light
+                        }
+                    >
                         <div
                             aria-hidden
                             className="grid gap-space-11-12 noscript:hidden"
