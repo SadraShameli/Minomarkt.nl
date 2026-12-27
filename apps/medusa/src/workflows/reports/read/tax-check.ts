@@ -1,4 +1,10 @@
-import { sumOf } from '@minomarkt/money';
+import {
+    leftOfLines,
+    sumColumns,
+    sumOf,
+    withChargedBack,
+} from '@minomarkt/money';
+import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import {
     type AmountRowKind,
     OrderState,
@@ -9,8 +15,10 @@ import {
 import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 
 import type { OrderRow } from '~/modules/orders/history';
+import { orderedLineOf } from '~/workflows/place/save-line-amounts';
 import type { StoredRow } from '~/workflows/place/write-amount-rows';
-import { sharesOf } from '~/workflows/refunds/refund-shares';
+import { sharesAtBank, sharesOf } from '~/workflows/refunds/refund-shares';
+import { returnedCentsOwed } from '~/workflows/refunds/returned-money';
 import {
     moneyForStaff,
     type MoneyRows,
@@ -45,15 +53,40 @@ export interface TaxDifference {
     readonly what: CheckedAmount;
 }
 
-function costOf({ lines, refunds }: MoneyRows, column: 'net' | 'vat'): number {
-    const left = sumOf(
-        lines,
-        (line) => line[`${column}_cents`] - line[`refunded_${column}_cents`],
+function leftOnOrder({ chargebacks, lines }: MoneyRows): LineAmounts[] {
+    return leftOfLines(
+        withChargedBack(lines.map(orderedLineOf), sharesAtBank(chargebacks)),
     );
-    const waiting = refunds
+}
+
+function onTheWay({ refunds }: MoneyRows): LineAmounts[] {
+    return refunds
         .filter(({ state }) => OPEN_REFUNDS.includes(state))
         .flatMap(sharesOf);
-    return left + sumOf(waiting, (share) => share[`${column}Cents`]);
+}
+
+function bookedPayments({ online }: MoneyRows): ReadonlySet<string> {
+    return new Set(
+        online
+            .filter(({ outcome }) => outcome === PaymentOutcome.Booked)
+            .map(({ id }) => id),
+    );
+}
+
+function takenByBank(money: MoneyRows, mostCents: number): number {
+    const booked = bookedPayments(money);
+    const atBank = money.chargebacks.filter(
+        ({ mollie_payment_id, reversed_on }) =>
+            reversed_on === null && booked.has(mollie_payment_id),
+    );
+    const withoutShares = sumOf(
+        atBank.filter(({ lines }) => lines === null),
+        ({ amount_cents }) => amount_cents,
+    );
+    return (
+        sumColumns(sharesAtBank(atBank)).netCents +
+        Math.max(0, Math.min(withoutShares, mostCents))
+    );
 }
 
 function promisedDifference({ refunds }: MoneyRows): number {
@@ -66,13 +99,9 @@ function promisedDifference({ refunds }: MoneyRows): number {
         .reduce((total, { amount_cents }) => total + amount_cents, 0);
 }
 
-function acceptedRefunds({ online, refunds }: MoneyRows): number {
-    const booked = new Set(
-        online
-            .filter(({ outcome }) => outcome === PaymentOutcome.Booked)
-            .map(({ id }) => id),
-    );
-    return refunds
+function acceptedRefunds(money: MoneyRows): number {
+    const booked = bookedPayments(money);
+    return money.refunds
         .filter(
             ({ cash_payment_id, mollie_payment_id, purpose, state }) =>
                 purpose === RefundPurpose.Order &&
@@ -87,11 +116,14 @@ export function checkSources(
     { order_id: orderId, state }: Pick<OrderRow, 'order_id' | 'state'>,
     money: MoneyRows,
 ): TaxDifference[] {
-    const { chargebacks, ledger } = money;
+    const { ledger } = money;
     const ofKinds = (kinds: readonly AmountRowKind[]): StoredRow[] =>
         ledger.filter(({ kind }) => kinds.includes(kind));
-    const withoutBank = ledger.filter(
-        ({ kind }) => !CHARGEBACK_KINDS.includes(kind),
+    const bankRows = ofKinds(CHARGEBACK_KINDS);
+    const left = leftOnOrder(money);
+    const byBankCents = takenByBank(
+        money,
+        Math.min(sumColumns(left).netCents, netOf(ledger) - netOf(bankRows)),
     );
     const compare = (
         what: CheckedAmount,
@@ -104,33 +136,30 @@ export function checkSources(
         netOf(ofKinds(REFUND_KINDS)),
     );
     if (ENDED_WITHOUT_PICKUP.has(state)) {
-        const { backCents, paidCents } = moneyForStaff(state, money);
+        const { paidCents, refundedCents } = moneyForStaff(state, money);
         return [
             compare(
                 CheckedAmount.Kept,
-                paidCents - backCents - promisedDifference(money),
+                paidCents -
+                    refundedCents -
+                    byBankCents -
+                    promisedDifference(money) -
+                    returnedCentsOwed(money),
                 netOf(ledger),
             ),
             refunded,
         ];
     }
-    const costCents = costOf(money, 'net');
-    const byBank = chargebacks
-        .filter(({ reversed_on }) => reversed_on === null)
-        .reduce((total, { amount_cents }) => total + amount_cents, 0);
+    const { netCents, vatCents } = sumColumns([...left, ...onTheWay(money)]);
     return [
-        compare(CheckedAmount.Cost, costCents, netOf(withoutBank)),
+        compare(CheckedAmount.Cost, netCents, netOf(ledger)),
         compare(
             CheckedAmount.CostVat,
-            costOf(money, 'vat'),
-            sumOf(withoutBank, ({ vat_cents }) => vat_cents),
+            vatCents,
+            sumOf(ledger, ({ vat_cents }) => vat_cents),
         ),
         refunded,
-        compare(
-            CheckedAmount.ChargedBack,
-            0 - Math.min(byBank, Math.max(0, costCents)),
-            netOf(ofKinds(CHARGEBACK_KINDS)),
-        ),
+        compare(CheckedAmount.ChargedBack, 0 - byBankCents, netOf(bankRows)),
     ];
 }
 

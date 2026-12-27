@@ -191,7 +191,7 @@ Page "Btw", owner only. Period: day, month, quarter or own period. Date: **btw-d
 Rules:
 
 1. Amounts are added in whole cents and never calculated again. No VAT is taken from a total.
-2. The page checks each order that has a row in the period without looking at the rows: what the order costs now, less what was refunded of it and what the bank took back, with the VAT, must equal all its rows together. For an order that is cancelled or not picked up, the money that was really kept must equal them. The refunds that arrived must equal the rows `refund` and `refund_failed`. Equal: "Klopt: n bestellingen en n terugbetalingen". Not equal: the difference and the orders are shown, the download carries the warning, and the owners get the alert `figures_differ` (FR-052).
+2. The page checks each order that has a row in the period without looking at the rows: what the order costs now, less what was refunded of it and what the bank took back, with the VAT, must equal all its rows together. It asks this of the same function as the book (`leftOfLines`, M8), so an order that became cheaper while a bank has its money is right at every moment. What the bank took must equal the rows `chargeback` and `chargeback_reversed`. For an order that is cancelled or not picked up, the money that was really kept, less what still has to go back, must equal its rows. The refunds that arrived must equal the rows `refund` and `refund_failed`. Equal: "Klopt: n bestellingen en n terugbetalingen". Not equal: the difference and the orders are shown, the download carries the warning, and the owners get the alert `figures_differ` (FR-052).
 3. A rate that changed inside the period gives two rows, one per rate. A refund always has the rate of its sale.
 4. A quarter that has passed gives the same figures every time it is opened, because rows are never changed. A correction is a new row on its own day and is named under "Correcties na afloop" when it belongs to an order of an earlier period.
 5. An order that was erased keeps its amounts (FR-050).
@@ -218,14 +218,14 @@ On the page "Btw", owner only. A table shows each class (low, high) with its per
 
 On the page "Btw", for the same periods. It compares our payments, refunds and chargebacks with what Mollie reports, by Mollie's number, on Mollie's day.
 
-| Result                                            | Shown as                                                                                            |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Same number, amount and state                     | Counted                                                                                             |
-| At Mollie, not here                               | "Alleen bij Mollie", with amount and day                                                            |
-| Here, not at Mollie                               | "Alleen in de shop"                                                                                 |
-| Other amount or state                             | Both values                                                                                         |
-| Paid at Mollie and paid back by itself (C33)      | "Automatisch terugbetaald", outside the sales                                                       |
-| Online sales of the ledger against Mollie's total | The difference, with the reason when it is one of: other day, open refund, money given back by hand |
+| Result                                            | Shown as                                                                                                                                             |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Same number, amount and state                     | Counted                                                                                                                                              |
+| At Mollie, not here                               | "Alleen bij Mollie", with amount and day                                                                                                             |
+| Here, not at Mollie                               | "Alleen in de shop"                                                                                                                                  |
+| Other amount or state                             | Both values                                                                                                                                          |
+| Paid at Mollie and paid back by itself (C33)      | "Automatisch terugbetaald", outside the sales                                                                                                        |
+| Online sales of the ledger against Mollie's total | The difference, with the reason when it is one of: other day, open refund, money given back by hand, money the bank returned that must still go back |
 
 Moved payments are in it too, because they stand in the same table (M1). A difference opens the order. The comparison is made when the page asks for it and again by "Vernieuwen"; Mollie not answering gives "Mollie antwoordt niet" and no half result.
 

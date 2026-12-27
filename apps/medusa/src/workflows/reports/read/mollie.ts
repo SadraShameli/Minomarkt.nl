@@ -25,6 +25,7 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { endOfRefund } from '~/workflows/payments/sync-refunds';
 import { moneyPerPayment } from '~/workflows/place/read-order-money';
+import { returnedCentsOwed } from '~/workflows/refunds/returned-money';
 import {
     type MoneyRows,
     readMoneyRows,
@@ -77,6 +78,7 @@ const DifferenceReason = {
     ByHand: 'Met de hand terugbetaald',
     OpenRefund: 'Terugbetaling loopt nog',
     OtherDay: 'Andere dag',
+    StillOwed: 'Nog terug te betalen',
 } as const;
 
 export type DifferenceReason =
@@ -386,8 +388,12 @@ function reasonOf(money: MoneyRows): DifferenceReason | null {
     if (money.refunds.some(({ state }) => OPEN_REFUNDS.includes(state))) {
         return DifferenceReason.OpenRefund;
     }
-    return onlineOf(money, null) === mollieOfAllDays(money)
-        ? DifferenceReason.OtherDay
+    const missingCents = mollieOfAllDays(money) - onlineOf(money, null);
+    if (missingCents === 0) {
+        return DifferenceReason.OtherDay;
+    }
+    return missingCents === returnedCentsOwed(money)
+        ? DifferenceReason.StillOwed
         : null;
 }
 

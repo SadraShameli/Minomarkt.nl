@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { momentOf } from '@minomarkt/shared/dates';
+import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import {
     AmountPart,
     AmountRowKind,
@@ -12,6 +13,7 @@ import {
     PaymentState,
     PayMethod,
     RefundPurpose,
+    RefundSource,
     RefundState,
     RefundWay,
     WayToPay,
@@ -198,6 +200,7 @@ export interface PretendRow {
 export interface PretendOrder {
     readonly chargebacks?: readonly {
         readonly cents: number;
+        readonly lines?: readonly LineAmounts[];
         readonly reversedOn?: string;
     }[];
     readonly bookings?: readonly {
@@ -223,6 +226,7 @@ export interface PretendOrder {
         readonly refundedCents?: number;
         readonly refundedVatCents?: number;
         readonly vatCents?: number;
+        readonly vatRate?: number;
     }[];
     readonly notes?: readonly {
         readonly fromCustomer?: boolean;
@@ -305,7 +309,7 @@ function lineOf(
         amount: dish.pieces,
         name: dish.name,
         choices: dish.choices ?? [],
-        vat_rate: 900,
+        vat_rate: dish.vatRate ?? 900,
         part: dish.part ?? AmountPart.Goods,
         gross_cents: (dish.cents ?? 0) + (dish.couponCents ?? 0),
         package_cents: 0,
@@ -393,10 +397,12 @@ export function tablesOf(orders: readonly PretendOrder[]): Tables {
         Chargebacks: orders.flatMap(({ chargebacks, number }) =>
             (chargebacks ?? []).map((chargeback, place) => ({
                 id: `chargeb_${number}_${place}`,
+                mollie_id: `chb_${number}_${place}`,
                 mollie_payment_id: `molpay_${number}_0`,
                 amount_cents: chargeback.cents,
                 charged_back_on: DAY,
                 reversed_on: chargeback.reversedOn ?? null,
+                lines: chargeback.lines ?? null,
             })),
         ),
         CashPayments: orders.flatMap(({ cash, number }) =>
@@ -415,6 +421,8 @@ export function tablesOf(orders: readonly PretendOrder[]): Tables {
                 amount_cents: refund.cents,
                 mollie_payment_id: refund.ofCash ? null : `molpay_${number}_0`,
                 cash_payment_id: refund.ofCash ? `cashpay_${number}_0` : null,
+                change_id: null,
+                source: RefundSource.Staff,
                 accepted_at: new Date(refund.acceptedAt ?? PAID_AT),
                 lines: refund.lines ?? [],
                 purpose: refund.purpose ?? RefundPurpose.Order,
