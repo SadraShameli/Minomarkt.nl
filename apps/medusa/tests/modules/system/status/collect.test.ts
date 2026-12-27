@@ -23,6 +23,11 @@ const calls = vi.hoisted(() => ({
     requireStaff: vi.fn(),
 }));
 
+vi.mock('~/environment', () => ({
+    readEnvironment: () => ({
+        SENTRY_DSN: 'https://invented@errors.example.test/1',
+    }),
+}));
 vi.mock('~/lib/google/connection', () => ({
     connectionState: calls.connectionState,
 }));

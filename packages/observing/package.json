@@ -5,7 +5,6 @@
     "type": "module",
     "description": "Error reports without personal data, and measuring slow pages.",
     "exports": {
-        ".": "./src/index.ts",
         "./clean": "./src/clean.ts",
         "./measuring": "./src/measuring.ts",
         "./profile": "./src/profile.ts",
