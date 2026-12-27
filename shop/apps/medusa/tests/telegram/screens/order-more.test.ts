@@ -143,7 +143,7 @@ describe('more options', () => {
 
 describe('cancelling', () => {
     it.each([
-        [1250, /Annuleer en betaal €\s12,50 terug/],
+        [1250, /Annuleer en betaal €12,50 terug/],
         [0, /Ja, annuleer de bestelling/],
     ])('asks first and names what is paid back: %i', async (cents, yes) => {
         askWith(cents);

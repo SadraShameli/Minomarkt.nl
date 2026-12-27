@@ -11,7 +11,6 @@ const { enterFoldContent } = vi.hoisted(() => ({
 vi.mock('~/components/motion/fold-content', () => ({
     enterFoldContent,
 }));
-vi.mock('~/lib/hold-place', () => ({ holdPlace: vi.fn() }));
 
 const CART_DAYS = { cartDays: 3, cartDaysAccount: 10 };
 

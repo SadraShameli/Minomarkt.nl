@@ -8,6 +8,7 @@ const { room } = vi.hoisted(() => ({
 
 vi.mock('~/components/messages/place', () => ({
     floorOfBars: () => room.bars,
+    HEADER: 'header:not(main header)',
     keyboardHeight: () => room.keyboard,
 }));
 vi.mock('~/components/motion/reduced', () => ({

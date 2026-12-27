@@ -43,9 +43,6 @@ vi.mock('~/modules/system/settings/read', () => ({
     readKey,
     readSettings: vi.fn(),
 }));
-vi.mock('~/workflows/staff-orders/read/read-order', () => ({
-    readOrder: vi.fn(),
-}));
 
 let folder: string;
 let mollie: ReturnType<typeof startMollie>;

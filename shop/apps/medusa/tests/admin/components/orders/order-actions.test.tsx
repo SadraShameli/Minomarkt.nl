@@ -197,7 +197,7 @@ describe('the buttons of an order', () => {
         );
         expect(prompt.mock.calls[0]?.[0]).toMatchObject({
             cancelText: 'cancel.back',
-            confirmText: expect.stringMatching(/confirmPaid €\s25,00/),
+            confirmText: expect.stringMatching(/confirmPaid €25,00/),
             lines: ['Bestelling #1042'],
         });
         expect(success).not.toHaveBeenCalled();

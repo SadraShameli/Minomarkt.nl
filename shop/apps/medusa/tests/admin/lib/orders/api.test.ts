@@ -70,7 +70,7 @@ describe('refusalOf', () => {
             values: { maximumCents: 1250 },
         });
         expect(refusal.kind).toBe(RefusalKind.AtField);
-        expect(refusal.values.amount).toMatch(/^€\s12,50$/);
+        expect(refusal.values.amount).toBe('€12,50');
     });
 
     it.each([

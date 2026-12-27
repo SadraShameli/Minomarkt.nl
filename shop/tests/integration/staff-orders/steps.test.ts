@@ -266,7 +266,7 @@ describe('handing over several orders', () => {
         const { code, lines } = await questionOf(
             handOver({ orders: [ready(today), ready(later)] }),
         );
-        expect(lines[1]).toMatch(/nog te ontvangen €\s[\d,]+, contant/);
+        expect(lines[1]).toMatch(/nog te ontvangen €[\d,]+, contant/);
         const answer = await handOver({ confirmation: code });
         expect(answer).toMatchObject({
             done: [today],

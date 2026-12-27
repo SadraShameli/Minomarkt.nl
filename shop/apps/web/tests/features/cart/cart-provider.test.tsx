@@ -20,6 +20,7 @@ const { actions, address, openPrivatePage } = vi.hoisted(() => ({
         askCart: vi.fn(),
         submitChangedLine: vi.fn(),
         submitDish: vi.fn(),
+        submitDishForm: vi.fn(),
         submitRemovedLine: vi.fn(),
     },
     address: { path: '/menu/' },

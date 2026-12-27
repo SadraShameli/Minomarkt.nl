@@ -24,20 +24,30 @@ export const options = optionsFor({
     ),
 });
 
+function answersFor({ choiceGroups }) {
+    return choiceGroups
+        .filter(({ required, shownWhen }) => required && shownWhen === null)
+        .map(({ choices, id, minimum }) => ({
+            choiceIds: choices
+                .filter(({ available, stock }) => available && stock !== 0)
+                .slice(0, Math.max(1, minimum))
+                .map((choice) => choice.id),
+            groupId: id,
+        }));
+}
+
 function findDishes(shop, count) {
     const dishes = shop
         .read('menu', '/menu')
         .json()
         .dishes.filter(
-            ({ availability, choiceGroups, onePerOrder, stock }) =>
-                availability === 'available' &&
-                stock === null &&
-                !onePerOrder &&
-                !choiceGroups.some(({ required }) => required),
-        );
+            ({ availability, onePerOrder, stock }) =>
+                availability === 'available' && stock === null && !onePerOrder,
+        )
+        .sort((one, other) => answersFor(one).length - answersFor(other).length);
     if (dishes.length < count) {
         throw new Error(
-            `The menu needs ${count} dishes that anybody can order without a choice.`,
+            `The menu needs ${count} dishes that anybody can order.`,
         );
     }
     return dishes.slice(0, count);
@@ -58,8 +68,12 @@ function measure(shop, { lines, name }, keyOf) {
                 body: { ...body, key: keyOf() },
             })
             .json();
-    const add = (step, { id }) =>
-        change(step, '/dishes', { choices: [], dishId: id, pieces: 1 });
+    const add = (step, dish) =>
+        change(step, '/dishes', {
+            choices: answersFor(dish),
+            dishId: dish.id,
+            pieces: 1,
+        });
 
     for (const dish of others) {
         add('fill', dish);

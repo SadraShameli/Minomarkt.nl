@@ -9,6 +9,8 @@ import type { MoneyShop } from './shop.ts';
 
 const PROGRAM = join(SHOP_FOLDER, 'tests/money/stopped-program.ts');
 
+const MOST_WORDS = 2000;
+
 const ModuleCall = z.object({ call: z.string(), service: z.string() });
 
 export const StoppedProgram = z.object({
@@ -33,15 +35,18 @@ export async function stopChangeAt(
     };
     const program = Bun.spawn(['bun', '--bun', PROGRAM], {
         cwd: SHOP_FOLDER,
-        stderr: 'ignore',
+        stderr: 'pipe',
         stdin: new Blob([JSON.stringify(given)]),
         stdout: 'ignore',
     });
-    await program.exited;
+    const [said] = await Promise.all([
+        new Response(program.stderr).text(),
+        program.exited,
+    ]);
     await freeLocks(settings['REDIS_URL'] ?? '');
     if (program.signalCode !== 'SIGKILL') {
         throw new Error(
-            `The change passed ${point.before.service}.${point.before.call}.`,
+            `The change was not stopped at ${point.before.service}.${point.before.call}. The program said: ${said.slice(-MOST_WORDS)}`,
         );
     }
 }
