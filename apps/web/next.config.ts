@@ -1,3 +1,4 @@
+import { availableParallelism, totalmem } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 import { withPayload } from '@payloadcms/next/withPayload';
@@ -11,6 +12,7 @@ const isAotBuild = process.env.SITE_AOT === '1';
 const isProduction = process.env.NODE_ENV === 'production';
 
 const RELOADING_HEADER = 'Critical-CH';
+const BYTES_PER_WORKER = 4 * 1024 ** 3;
 
 const withNextIntl = createNextIntlPlugin('./src/lib/i18n/request.ts');
 
@@ -24,10 +26,17 @@ const config: NextConfig = {
     cacheHandler: isAotBuild ? imageCache : undefined,
     devIndicators: false,
     experimental: {
-        ...(isAotBuild
-            ? { isrFlushToDisk: false }
-            : { devMemoryThresholdRestart: false }),
-        staleTimes: { static: 60 },
+        ...(isAotBuild && { isrFlushToDisk: false }),
+        cpus: Math.max(
+            1,
+            Math.min(
+                availableParallelism(),
+                Math.floor(totalmem() / BYTES_PER_WORKER),
+            ),
+        ),
+        devMemoryThresholdRestart: false,
+        staleTimes: { static: 30 },
+        turbopackRustReactCompiler: true,
     },
     images: { ...PHOTO_SETTINGS, customCacheHandler: isAotBuild },
     logging: isProduction ? undefined : { browserToTerminal: true },
@@ -56,7 +65,7 @@ const config: NextConfig = {
     output: isAotBuild ? 'standalone' : undefined,
     outputFileTracingRoot: workspace,
     poweredByHeader: false,
-    reactCompiler: isProduction,
+    reactCompiler: true,
     skipTrailingSlashRedirect: true,
     turbopack: { root: workspace },
 };
