@@ -137,7 +137,7 @@ async function press(
             if (handler === undefined) {
                 return textScreen(Notice.ButtonUnknown);
             }
-            if (button.kind === ButtonKind.Confirm) {
+            if (button.kind !== ButtonKind.Action) {
                 return confirmWork(context, handler, button.subject);
             }
             const { action } = handler;
