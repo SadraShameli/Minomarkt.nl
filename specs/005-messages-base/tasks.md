@@ -68,11 +68,11 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `service.test.ts` with a pretend Telegram
 
 - [x] **P04-T007 [P] Jobs on Dutch time**
-  - Files: `apps/medusa/src/lib/jobs/run-job.ts`, `dutch-clock.ts`, `heartbeat.ts`, `apps/medusa/src/scripts/run-daily-jobs.ts`
-  - Does: `defineJob`, one run per turn, catching up within one hour, `running.jobsStopped`, `job_failed` after three failures in a row, `runJobOnce(scope, name)`, and the command that runs the daily jobs once in the order of switch-plan.md, also when they are hours late
+  - Files: `apps/medusa/src/lib/jobs/run-job.ts`, `dutch-clock.ts`, `heartbeat.ts`
+  - Does: `defineJob`, one run per turn, catching up within one hour, `running.jobsStopped`, `job_failed` after three failures in a row, and `runJobOnce(scope, name)`
   - Lines: FR-065
   - Waits for: P02-T010, P03-T022
-  - Done when: every job of the contract's table can be written with it, and the command prints which jobs ran, which failed and which are not there yet
+  - Done when: every job of the contract's table can be written with it
   - Tests: `dutch-clock.test.ts` with both clock changes, a missed turn, and a turn that is too late; `run-job.test.ts` with two workers
 
 - [x] **P04-T008 [P] Reports from Lettermint and blocked addresses**

@@ -53,7 +53,6 @@ apps/medusa/src/
 ├── subscribers/live/          announce.ts
 ├── jobs/                      messages.ts, outside-copies.ts
 ├── outside-copies/            one file per service, by the part of that service
-├── scripts/                   run-daily-jobs.ts
 ├── lib/                       listen.ts, outside-copy.ts, jobs/run-job.ts, jobs/dutch-clock.ts
 ├── api/admin/shop/live/       route.ts
 ├── api/mail-events/           route.ts
