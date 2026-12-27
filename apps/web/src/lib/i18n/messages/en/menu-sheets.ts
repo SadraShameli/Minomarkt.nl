@@ -4,7 +4,7 @@ import type { menuSheets as source } from '~/lib/i18n/messages/nl/menu-sheets';
 
 export const menuSheets: Translated<typeof source> = {
     address: 'Address',
-    alsoOrderVia: 'Also order via {service}',
+    alsoOrderVia: 'You can also order via {service}',
     call: 'Call us',
     callNumber: 'Call {phone}',
     chooseGlaze: 'Choose your glaze',
@@ -29,7 +29,7 @@ export const menuSheets: Translated<typeof source> = {
         extra: '{choice} + {amount}',
         from: 'From',
         fromOf: '{dish} from',
-        with: '{side} + {amount}',
+        with: 'with {side} + {amount}',
     },
     sides: {
         back: 'Back',
@@ -38,8 +38,8 @@ export const menuSheets: Translated<typeof source> = {
         outside: 'Outside',
     },
     tableCards: {
-        grill: 'Grill card',
-        kapsalon: 'Kapsalon card',
+        grill: 'Grill menu',
+        kapsalon: 'Kapsalon menu',
     },
     titles: {
         more: 'more',

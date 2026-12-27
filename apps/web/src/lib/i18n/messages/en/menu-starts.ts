@@ -4,7 +4,7 @@ import type { menuStarts as source } from '~/lib/i18n/messages/nl/menu-starts';
 
 export const menuStarts: Translated<typeof source> = {
     addressNote: 'plenty of free parking',
-    burgerIntro: 'Mino burger: homemade beef burger of 120 grams',
+    burgerIntro: 'Mino burger: homemade 120 g beef burger',
     catering: 'Catering',
     cateringText:
         'For small and large groups, daily from 12:00 to 21:00. For 5 people or more we recommend ordering ahead.',
@@ -24,7 +24,7 @@ export const menuStarts: Translated<typeof source> = {
     halal: '100% halal',
     halalMeat: '100% halal meat',
     halalMeatDaily: '100% halal meat · freshly made every day',
-    halalPromise: '100% halal certified meat',
+    halalPromise: '100% halal-certified meat',
     howToOrder: 'How to order',
     howToOrderTitle: 'How to order.',
     menuCard: 'Menu · Pickup and delivery',

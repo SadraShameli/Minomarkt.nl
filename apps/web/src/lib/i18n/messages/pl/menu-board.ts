@@ -5,7 +5,7 @@ import type { menuBoard as source } from '~/lib/i18n/messages/nl/menu-board';
 export const menuBoard: Translated<typeof source> = {
     add: {
         all:
-            '{count, plural, =2 {Dodaj obie na paragon} one {Dodaj na paragon} few {Dodaj wszystkie ({count}) na paragon} many {Dodaj wszystkie ({count}) na paragon} other {Dodaj wszystkie ({count}) na paragon}}',
+            '{count, plural, =2 {Dodaj na paragon (2)} one {Dodaj na paragon} few {Dodaj wszystkie ({count}) na paragon} many {Dodaj wszystkie ({count}) na paragon} other {Dodaj wszystkie ({count}) na paragon}}',
         page: 'Tylko ta strona',
         screen: 'Tylko ten ekran',
     },
@@ -29,7 +29,7 @@ export const menuBoard: Translated<typeof source> = {
         doneMany:
             'Pobrano {count, plural, one {{count} plik} few {{count} pliki} many {{count} plików} other {{count} pliku}}, razem w {name}.',
         failed: 'Nie wszystko się udało',
-        notMade: 'Nie udało się zrobić pliku z ekranu.',
+        notMade: 'Nie udało się zapisać ekranu jako pliku.',
         pages:
             'Pobierz {count, plural, one {{count} stronę} few {{count} strony} many {{count} stron} other {{count} strony}}',
         retry: 'Spróbuj ponownie',
@@ -46,10 +46,10 @@ export const menuBoard: Translated<typeof source> = {
     faults: {
         line: '{screens}: {reason}',
         offline: 'brak internetu.',
-        other: 'nie udało się zrobić pliku.',
+        other: 'nie udało się utworzyć pliku.',
         photo: 'jedno ze zdjęć się nie wczytuje.',
         photoOf: 'zdjęcie {photo} się nie wczytuje.',
-        signedOut: 'nie jesteś już na swoim koncie. Odśwież stronę.',
+        signedOut: 'sesja wygasła. Odśwież stronę.',
     },
     files: {
         both: '{first} i {last}',
