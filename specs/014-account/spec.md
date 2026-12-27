@@ -42,8 +42,8 @@ Others finish lines that this part helps with: limits (P03), mail texts (P20), e
 10. **Given** a visitor who signs in from the checkout, **When** they are signed in, **Then** they are back at the checkout, and the dishes of both carts are there (P12).
 11. **Given** "Ingelogd blijven", **When** the browser is closed and opened after a week, **Then** the customer is still signed in. Without it they are not.
 
-12. **Given** an account whose address was never confirmed, here or in the old shop, and that has a password, made here or in the old shop, **When** a link by mail confirms the address for the first time, **Then** the customer is signed in, that password is removed, the other sessions end, and the customer reads "Je e-mailadres is bevestigd. Kies een nieuw wachtwoord." and chooses one at once. A password stays when the old shop had confirmed that same address. An account without a password is asked nothing.
-13. **Given** the same account with a Google account that was connected in the new shop, **When** a link confirms the address for the first time, **Then** that connection is removed and the other sessions end. It stays when it came from the old shop, or when Google confirmed this same address at the connection.
+12. **Given** an account whose address was never confirmed and that has a password, made here or in the old shop, **When** a link by mail confirms the address for the first time, **Then** the customer is signed in, that password is removed, the other sessions end, and the customer reads "Je e-mailadres is bevestigd. Kies een nieuw wachtwoord." and chooses one at once. An account without a password is asked nothing.
+13. **Given** the same account with a Google account, connected here or in the old shop, **When** a link confirms the address for the first time, **Then** that connection is removed and the other sessions end. It stays only when Google confirmed this same address at the connection. The Google account of the owner connects again by itself at the next sign-in with it (scenario 7).
 
 ### 2. Password (P1)
 

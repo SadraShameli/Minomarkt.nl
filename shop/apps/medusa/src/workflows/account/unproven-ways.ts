@@ -7,7 +7,6 @@ import {
     type WorkflowData,
 } from '@medusajs/framework/workflows-sdk';
 import { LinkKind } from '@minomarkt/shared/values/people';
-import { z } from 'zod';
 
 import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
@@ -35,8 +34,6 @@ interface Dropped {
 
 const NOTHING: Dropped = { customerId: null, hadPassword: false };
 
-const FromOldShop = z.object({ from_old_shop: z.literal(true) });
-
 function isPassword(identity: AuthIdentityDTO): boolean {
     return (
         isOfProvider(identity, PASSWORD_PROVIDER) ||
@@ -50,11 +47,7 @@ function isUnproven(identity: AuthIdentityDTO, email: string): boolean {
             const address = user_metadata?.email;
             const isProvenByGoogle =
                 typeof address === 'string' && cleanAddress(address) === email;
-            return (
-                provider === GOOGLE_PROVIDER &&
-                !isProvenByGoogle &&
-                !FromOldShop.safeParse(user_metadata).success
-            );
+            return provider === GOOGLE_PROVIDER && !isProvenByGoogle;
         },
     );
     return isPassword(identity) || isUnprovenGoogle;
