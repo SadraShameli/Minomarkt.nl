@@ -170,7 +170,11 @@ function PackagesPicker({
                                     render={<span />}
                                 >
                                     <NamedDrawing
-                                        className="size-9 desktop:size-[42px] [&_svg]:size-full"
+                                        className={cn(
+                                            'size-9 desktop:size-[42px] [&_svg]:size-full',
+                                            drawing === DrawingName.Takeaway &&
+                                                'p-1.5 desktop:p-[7px]',
+                                        )}
                                         name={drawing}
                                     />
                                 </Enter>
