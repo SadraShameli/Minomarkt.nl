@@ -15,7 +15,8 @@ import { z } from 'zod';
 import { describeError } from '~/lib/describe-error';
 import { raiseAlert } from '~/workflows/messages/raise-alert';
 
-import { SearchList, TooFewDocuments } from './fill-list';
+import { TooFewDocuments } from './fill-list';
+import { SEARCH_LISTS, type SearchList } from './search-lists';
 
 const WithStatus = z.object({ status: z.int() });
 const WithCause = z.object({ cause: WithStatus });
@@ -50,7 +51,7 @@ async function rebuildLists(scope: MedusaContainer): Promise<SearchRefresh> {
     const failed: FailedRebuild[] = [];
     const rebuilt: SearchList[] = [];
     const refused: RefusedRebuild[] = [];
-    for (const list of [SearchList.Dishes, SearchList.Site]) {
+    for (const list of SEARCH_LISTS) {
         try {
             await scope.resolve(Modules.SEARCH).reindex({ index: list });
             rebuilt.push(list);

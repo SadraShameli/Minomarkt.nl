@@ -1,8 +1,5 @@
-import {
-    GROUP_TITLES,
-    ListGroup,
-    SearchPage,
-} from '@minomarkt/shared/shapes/search';
+import { ListGroup, SearchPage } from '@minomarkt/shared/shapes/search';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { z } from 'zod';
 
 import { askSite } from '~/lib/ask-site';
@@ -13,23 +10,24 @@ import {
     shortened,
     sortedNames,
 } from './dish-document';
+import { GROUP_TITLES_IN } from './group-titles';
 
 export const PAGE_PREFIX = 'page:';
 
 const WEIGHTS = { [ListGroup.Articles]: 1.5, [ListGroup.Pages]: 1 } as const;
 
-function toDocument(page: SearchPage): ListDocument {
+function toDocument(page: SearchPage, language: Locale): ListDocument {
     return {
         id: `${PAGE_PREFIX}${page.id}`,
         group: page.group,
-        groupTitle: GROUP_TITLES[page.group],
+        groupTitle: GROUP_TITLES_IN[language][page.group],
         title: page.title,
         dishName: '',
         titleWords: [],
         excerpt: page.summary.trim() || shortened(page.text),
         excerptWords: [],
         content: contentOf(page.text) || contentOf(page.summary),
-        categories: sortedNames(page.topics),
+        categories: sortedNames(page.topics, language),
         categoryWords: [],
         url: page.address,
         image: page.image,
@@ -38,10 +36,12 @@ function toDocument(page: SearchPage): ListDocument {
     };
 }
 
-export async function readPageDocuments(): Promise<ListDocument[]> {
-    const answer = await askSite('/internal/search-pages');
+export async function readPageDocuments(
+    language: Locale = DEFAULT_LOCALE,
+): Promise<ListDocument[]> {
+    const answer = await askSite('/internal/search-pages', { language });
     return z
         .array(SearchPage)
         .parse(await answer.json())
-        .map(toDocument);
+        .map((page) => toDocument(page, language));
 }

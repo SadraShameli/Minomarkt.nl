@@ -8,10 +8,12 @@ const doubles = vi.hoisted(() => ({
     dishesWithStockLevel: vi.fn(),
     readSubjects: vi.fn(),
     sendDishChanged: vi.fn(),
+    touchedByTranslation: vi.fn(),
 }));
 
 vi.mock('~/workflows/catalogue/affected-dishes', () => doubles);
 vi.mock('~/workflows/catalogue/subjects', () => doubles);
+vi.mock('~/workflows/catalogue/translated-dishes', () => doubles);
 
 const scope = { resolve: () => ({ error: vi.fn() }) };
 
@@ -30,6 +32,10 @@ beforeEach(() => {
             ids.map((productId) => ({ productId, subject: 'dish' })),
     );
     doubles.dishesLinkedTo.mockResolvedValue(['prod_found']);
+    doubles.touchedByTranslation.mockResolvedValue({
+        categoryIds: ['cat_found'],
+        productIds: ['prod_found'],
+    });
     doubles.dishesWithStockLevel.mockResolvedValue(['prod_found']);
 });
 
@@ -41,6 +47,9 @@ describe('a change in the catalogue', () => {
         ['product-category.created', 'prod_found', ['one']],
         ['product-category.updated', 'prod_found', ['one']],
         ['product-category.deleted', 'prod_found', ['one']],
+        ['translation.created', 'prod_found', ['cat_found']],
+        ['translation.updated', 'prod_found', ['cat_found']],
+        ['translation.deleted', 'prod_found', ['cat_found']],
         ['inventory.inventory-level.created', 'prod_found', []],
         ['inventory.inventory-level.updated', 'prod_found', []],
         ['inventory.inventory-level.deleted', 'prod_found', []],

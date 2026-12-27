@@ -7,10 +7,13 @@ import {
 import { runCli } from '@minomarkt/medusa/tests/cli/run-cli';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { LIST_NAMES } from '~/cli/commands/search/lists';
+import { SEARCH_LISTS } from '~/workflows/search/search-lists';
+
 const calls = vi.hoisted(() => ({
     fillList: vi.fn(),
     putSearchSettings: vi.fn(),
-    readSearchList: vi.fn(),
+    readSearchLists: vi.fn(),
     refresh: vi.fn(),
     reindex: vi.fn(),
     sendOutsideCopy: vi.fn(),
@@ -35,16 +38,19 @@ vi.mock('~/workflows/search/count-sales-rank', () => ({
 }));
 vi.mock('~/workflows/search/fill-list', () => ({
     fillList: calls.fillList,
-    SearchList: { Dishes: 'dishes', Site: 'site' },
 }));
 vi.mock('~/workflows/search/index-settings', () => ({
-    ALGOLIA_OPTIONS: { compounds: [1, 2], settings: {}, synonyms: [1] },
+    algoliaOptionsFor: () => ({
+        compounds: [1, 2],
+        settings: {},
+        synonyms: [1],
+    }),
 }));
 vi.mock('~/workflows/search/put-search-settings', () => ({
     putSearchSettings: calls.putSearchSettings,
 }));
-vi.mock('~/workflows/search/read-search-list', () => ({
-    readSearchList: calls.readSearchList,
+vi.mock('~/workflows/search/read-search-lists', () => ({
+    readSearchLists: calls.readSearchLists,
 }));
 vi.mock('~/workflows/search/refresh-search', () => ({
     refreshSearch: () => ({ run: calls.refresh }),
@@ -65,13 +71,16 @@ beforeEach(() => {
 
 describe('search settings', () => {
     it('puts them in place without touching a dish', async () => {
-        calls.putSearchSettings.mockResolvedValue('live_site_v1');
+        calls.putSearchSettings.mockResolvedValue([
+            'live_site_v1',
+            'live_site_tr_v1',
+        ]);
         const { output } = await runCli(
             'search',
             'settings',
             ...OWNER_CONFIRMS,
         );
-        expect(output).toContain('live_site_v1');
+        expect(output).toContain('live_site_v1, live_site_tr_v1');
         expect(calls.reindex).not.toHaveBeenCalled();
         expect(calls.writeLog).toHaveBeenCalledWith(
             expect.anything(),
@@ -83,7 +92,7 @@ describe('search settings', () => {
     });
 
     it('says that Algolia is off instead of doing nothing', async () => {
-        calls.putSearchSettings.mockResolvedValue(null);
+        calls.putSearchSettings.mockResolvedValue([]);
         const { exitCode, output } = await runCli(
             'search',
             'settings',
@@ -94,7 +103,7 @@ describe('search settings', () => {
     });
 
     it('only names them with --dry-run', async () => {
-        calls.readSearchList.mockResolvedValue('live_site_v1');
+        calls.readSearchLists.mockResolvedValue({ nl: 'live_site_v1' });
         const { output } = await runCli('search', 'settings', '--dry-run');
         expect(output).toContain('1 synoniemen en 2 samengestelde');
         expect(calls.putSearchSettings).not.toHaveBeenCalled();
@@ -104,10 +113,10 @@ describe('search settings', () => {
 describe('search rebuild', () => {
     it('counts what would be sent with --dry-run', async () => {
         expect((await runCli('search', 'rebuild', '--dry-run')).output).toBe(
-            [
-                'Eigen zoeklijst: 2 bijwerken, 1 verwijderen.',
-                'Zoeklijst bij Algolia: 2 bijwerken, 1 verwijderen.\n',
-            ].join('\n'),
+            `${SEARCH_LISTS.map(
+                (list) =>
+                    `${LIST_NAMES[list]}: 2 bijwerken, 1 verwijderen.`,
+            ).join('\n')}\n`,
         );
         expect(calls.refresh).not.toHaveBeenCalled();
     });
@@ -133,12 +142,13 @@ describe('search rebuild', () => {
 });
 
 describe('search sync', () => {
-    it('sends one dish to both lists', async () => {
+    it('sends one dish to every list', async () => {
         await runCli('search', 'sync', '--dish', 'prod_1', ...OWNER_CONFIRMS);
-        expect(calls.reindex.mock.calls).toEqual([
-            [{ filters: { id: ['prod_1'] }, index: 'dishes' }],
-            [{ filters: { id: ['prod_1'] }, index: 'site' }],
-        ]);
+        expect(calls.reindex.mock.calls).toEqual(
+            SEARCH_LISTS.map((index) => [
+                { filters: { id: ['prod_1'] }, index },
+            ]),
+        );
         expect(calls.sendOutsideCopy).not.toHaveBeenCalled();
     });
 

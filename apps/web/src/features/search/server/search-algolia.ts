@@ -4,6 +4,7 @@ import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { ListGroup } from '@minomarkt/shared/shapes/search';
 import { liteClient } from 'algoliasearch/lite';
+import { getLocale } from 'next-intl/server';
 import * as z from 'zod';
 
 import { inTime } from '~/lib/in-time';
@@ -40,11 +41,12 @@ export async function readListAtAlgolia(): Promise<ListAtAlgolia | null> {
     if (isProblem(settings)) {
         return null;
     }
-    const { appId, enabled, listName, searchKey } = settings.search;
+    const { appId, enabled, listNames, searchKey } = settings.search;
+    const listName = listNames[await getLocale()];
     return enabled &&
         appId !== '' &&
         searchKey !== '' &&
-        listName !== null &&
+        listName !== undefined &&
         mayLeave(OutsideService.Algolia, listName)
         ? { appId, listName, searchKey }
         : null;

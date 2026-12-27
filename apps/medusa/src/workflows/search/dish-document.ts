@@ -4,9 +4,11 @@ import type {
     Menu,
     Package,
 } from '@minomarkt/shared/shapes/catalogue';
-import { GROUP_TITLES, ListGroup } from '@minomarkt/shared/shapes/search';
+import { ListGroup } from '@minomarkt/shared/shapes/search';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
-import { wordsOfName, wordsOfText } from './dish-words';
+import { type ExtraWords, wordsOfName, wordsOfText } from './dish-words';
+import { GROUP_TITLES_IN } from './group-titles';
 
 const LONGEST_CONTENT = 4000;
 const EXCERPT_WORDS = 24;
@@ -53,34 +55,50 @@ export function contentOf(text: string): string {
     return text.trim().slice(0, LONGEST_CONTENT);
 }
 
-export function sortedNames(names: readonly string[]): string[] {
+export function sortedNames(
+    names: readonly string[],
+    language: Locale,
+): string[] {
     return [...new Set(names)].toSorted((one, other) =>
-        one.localeCompare(other, 'nl'),
+        one.localeCompare(other, language),
     );
 }
 
-function joined({ others, parts }: ReturnType<typeof wordsOfName>): string[] {
+function dutchWords(
+    language: Locale,
+    words: (text: string) => ExtraWords,
+    text: string,
+): string[] {
+    if (language !== DEFAULT_LOCALE) {
+        return [];
+    }
+    const { others, parts } = words(text);
     return [...parts, ...others];
 }
 
-function toDocument(source: Source): ListDocument {
+function toDocument(source: Source, language: Locale): ListDocument {
     const { group, name, summary, text } = source;
-    const groupTitle = GROUP_TITLES[group];
-    const categories = sortedNames(source.categories);
+    const groupTitle = GROUP_TITLES_IN[language][group];
+    const categories = sortedNames(source.categories, language);
     return {
         id: source.id,
         group,
         groupTitle,
         title: name,
         dishName: name,
-        titleWords: joined(wordsOfName(name)),
+        titleWords: dutchWords(language, wordsOfName, name),
         excerpt: summary || shortened(text),
-        excerptWords: joined(wordsOfText(summary)),
+        excerptWords: dutchWords(language, wordsOfText, summary),
         content: contentOf(text) || contentOf(summary),
         categories,
-        categoryWords: joined(
-            wordsOfText([...categories, groupTitle].join(' ')),
-        ),
+        categoryWords:
+            language === DEFAULT_LOCALE
+                ? dutchWords(
+                      language,
+                      wordsOfText,
+                      [...categories, groupTitle].join(' '),
+                  )
+                : [groupTitle],
         url: source.address,
         image: source.image,
         weight: WEIGHT,
@@ -92,11 +110,11 @@ function firstFilled(...texts: readonly string[]): string {
     return texts.map((text) => text.trim()).find(Boolean) ?? '';
 }
 
-function dishDocument(
+function dishSource(
     dish: Dish,
     categories: ReadonlyMap<string, Category>,
-): ListDocument {
-    return toDocument({
+): Source {
+    return {
         address: `/product/${dish.address}/`,
         categories: [
             ...dish.categoryIds.flatMap((id) => categories.get(id)?.name ?? []),
@@ -110,11 +128,11 @@ function dishDocument(
         salesRank: dish.salesRank,
         summary: firstFilled(dish.text, dish.searchDescription),
         text: dish.description,
-    });
+    };
 }
 
-function packageDocument(one: Package): ListDocument {
-    return toDocument({
+function packageSource(one: Package): Source {
+    return {
         address: `/pakketten/${one.address}/`,
         categories: [],
         group: ListGroup.Packages,
@@ -128,19 +146,18 @@ function packageDocument(one: Package): ListDocument {
             one.searchDescription,
         ),
         text: '',
-    });
+    };
 }
 
-export function menuDocuments({
-    categories,
-    dishes,
-    packages,
-}: Menu): ListDocument[] {
+export function menuDocuments(
+    { categories, dishes, packages }: Menu,
+    language: Locale = DEFAULT_LOCALE,
+): ListDocument[] {
     const byId = new Map(categories.map((category) => [category.id, category]));
     return [
         ...dishes
             .filter(({ hiddenFromList }) => !hiddenFromList)
-            .map((dish) => dishDocument(dish, byId)),
-        ...packages.map(packageDocument),
-    ];
+            .map((dish) => dishSource(dish, byId)),
+        ...packages.map(packageSource),
+    ].map((source) => toDocument(source, language));
 }

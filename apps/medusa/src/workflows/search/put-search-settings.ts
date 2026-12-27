@@ -1,23 +1,28 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import { LOCALES } from '@minomarkt/shared/values/locale';
 
 import { openAlgolia } from '~/modules/algolia/client';
 import { putSettings } from '~/modules/algolia/put-settings';
 
-import { SearchList } from './fill-list';
-import { readSearchList } from './read-search-list';
+import { readSearchLists } from './read-search-lists';
+import { SITE_LISTS } from './search-lists';
 
 export async function putSearchSettings(
     scope: MedusaContainer,
-): Promise<string | null> {
-    const list = await readSearchList(scope);
-    const client = list === null ? null : await openAlgolia(list);
-    if (list === null || client === null) {
-        return null;
+): Promise<string[]> {
+    const names = await readSearchLists(scope);
+    const done: string[] = [];
+    for (const language of LOCALES) {
+        const list = names[language];
+        const client = list === undefined ? null : await openAlgolia(list);
+        if (list !== undefined && client !== null) {
+            const { settings } = scope
+                .resolve(Modules.SEARCH)
+                .getIndex(SITE_LISTS[language]);
+            await putSettings(client, list, settings);
+            done.push(list);
+        }
     }
-    const { settings } = scope
-        .resolve(Modules.SEARCH)
-        .getIndex(SearchList.Site);
-    await putSettings(client, list, settings);
-    return list;
+    return done;
 }

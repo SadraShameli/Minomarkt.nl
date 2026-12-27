@@ -27,7 +27,8 @@ export const CLOSED_PAGES = [
     '/settings/sales-channels/create',
     '/settings/secret-api-keys/create',
     '/settings/tax-regions/create',
-    '/settings/translations',
+    '/settings/translations/add-locales',
+    '/settings/translations/settings',
 ] as const;
 
 const READ_BY_STAFF =
@@ -40,14 +41,16 @@ const OFFER_FIELDS = [
 const MENU = 'button[aria-haspopup="menu"]';
 const CUSTOMER_LIST = '/customers';
 const ROW_MENU = `main td:last-child ${MENU}`;
+const TRANSLATIONS = 'a[href*="/settings/translations"]';
 const CHANGES = ['main a[href$="/create"]', 'main a[href$="/organize"]'];
 
 function closedForStaff(pathname: string): string[] {
     const page = READ_BY_STAFF.exec(pathname);
     if (page === null) {
-        return [];
+        return [TRANSLATIONS];
     }
     return [
+        TRANSLATIONS,
         ...CHANGES,
         page.groups?.item === undefined ? `main td ${MENU}` : `main ${MENU}`,
     ];
