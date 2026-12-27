@@ -24,8 +24,10 @@ import {
     type WantedLine,
 } from '~/workflows/cart/check-line';
 import { type CartRow, NEW_NOTES } from '~/workflows/cart/read-cart';
-import { rememberRemoved } from '~/workflows/cart/remove-line';
-import { notesAfterRestoring } from '~/workflows/cart/restore-line';
+import {
+    notesAfterRestoring,
+    rememberRemoved,
+} from '~/workflows/cart/remove-line';
 
 import { cartWith, rowOf } from './shop-cart.ts';
 

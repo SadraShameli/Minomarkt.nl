@@ -22,18 +22,18 @@ import { actorOf } from '~/modules/staff/access/log';
 import { changeContact } from '../orders/change-contact.ts';
 import { changeOrder } from '../orders/change-order.ts';
 import { previewChange } from '../orders/preview-change.ts';
+import { finishStoppedChange } from '../orders/settle-difference.ts';
 import { orRefuse } from '../orders/staff-step.ts';
-import { finishStoppedChange } from '../orders/stopped-change.ts';
+import { refuseOrder } from '../place/change-state.ts';
 import {
     changeMoneyText,
     lostPackageTexts,
     needsNewLink,
 } from './change-text.ts';
-import { refuseNow } from './confirm-refund.ts';
 import {
     type Asker,
+    askThenDo,
     Confirmed,
-    readConfirmed,
     requireEmail,
 } from './confirmation.ts';
 import { findRecord } from './read/find-record.ts';
@@ -97,11 +97,7 @@ export async function startChangePreview(
     return orRefuse(scope, changeOf(asker, orderId), async () => {
         await findRecord(scope, orderId);
         await finishStoppedChange(scope, orderId);
-        return previewChange(scope, {
-            ...change,
-            actor: actorOf(asker.person),
-            orderId,
-        });
+        return previewChange(scope, { ...change, orderId });
     });
 }
 
@@ -114,10 +110,10 @@ async function linesOf(
     await finishStoppedChange(scope, orderId);
     const { state } = await findRecord(scope, orderId);
     if (state === OrderState.Cancelled) {
-        return refuseNow(scope, orderId, ProblemCode.NotPossibleNow);
+        return refuseOrder(scope, orderId);
     }
     if (state !== change.seenState) {
-        return refuseNow(scope, orderId, ProblemCode.ChangedMeanwhile);
+        return refuseOrder(scope, orderId, ProblemCode.ChangedMeanwhile);
     }
     if (change.work === ChangeWork.Contact) {
         const { email, firstName, lastName, phone } = change.contact;
@@ -131,7 +127,6 @@ async function linesOf(
     }
     const { lines, newDishes, newPackages, payDifference } = change;
     const preview = await previewChange(scope, {
-        actor: actorOf(asker.person),
         lines,
         newDishes,
         newPackages,
@@ -140,7 +135,7 @@ async function linesOf(
         previewKey: change.previewKey,
     });
     if (preview.key !== change.previewKey) {
-        return refuseNow(scope, orderId, ProblemCode.ChangedMeanwhile);
+        return refuseOrder(scope, orderId, ProblemCode.ChangedMeanwhile);
     }
     if (change.tellCustomer || needsNewLink(preview, state)) {
         requireEmail((await readOrder(scope, orderId)).contact.email);
@@ -176,30 +171,29 @@ export async function startChanging(
     orderId: string,
     body: ChangeBody,
 ): Promise<OrderForStaff> {
-    if ('confirmation' in body) {
-        const stored = await readConfirmed(
-            scope,
-            asker,
-            StaffAction.OrderChange,
-            body,
-            StoredChange,
-        );
-        if (stored.orderId !== orderId) {
-            throwProblem(ProblemCode.NotFound, {});
-        }
-        await carryOut(scope, asker, stored);
-        return readOrder(scope, orderId);
-    }
-    const change: StoredChange = { ...body, key: randomUUID(), orderId };
-    const lines = await orRefuse(scope, changeOf(asker, orderId), () =>
-        linesOf(scope, asker, change),
-    );
-    return askConfirmation(
-        scope,
-        asker.person,
-        StaffAction.OrderChange,
-        change,
-        lines,
-        { subject: orderId },
-    );
+    await askThenDo(scope, asker, body, {
+        action: StaffAction.OrderChange,
+        ask: async (wanted) => {
+            const change: StoredChange = {
+                ...wanted,
+                key: randomUUID(),
+                orderId,
+            };
+            const lines = await orRefuse(scope, changeOf(asker, orderId), () =>
+                linesOf(scope, asker, change),
+            );
+            return askConfirmation(
+                scope,
+                asker.person,
+                StaffAction.OrderChange,
+                change,
+                lines,
+                { subject: orderId },
+            );
+        },
+        carryOut: (stored) => carryOut(scope, asker, stored),
+        isSame: (stored) => stored.orderId === orderId,
+        stored: StoredChange,
+    });
+    return readOrder(scope, orderId);
 }

@@ -5,30 +5,20 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type { PlacedOrder } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { UNPAID_STATES } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
-import {
-    type OrderRow,
-    readLastChange,
-    readRecord,
-} from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrderRow } from '~/modules/orders/history';
 import { paidBefore } from '~/modules/orders/paid-before';
-import type { OrdersService } from '~/modules/orders/service';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { orderAddresses } from '../orders/order-addresses.ts';
 import { readCustomerOf } from '../orders/read-order-points.ts';
-import { readStateOfNow } from '../place/change-state.ts';
-
-export const UNPAID_STATES: readonly OrderState[] = [
-    OrderState.WaitingForPayment,
-    OrderState.PaymentExpired,
-];
+import { readOrderRecord } from '../place/change-state.ts';
 
 const OrderWithCoupons = z.object({
     promotions: z
@@ -53,27 +43,6 @@ export function hasLostHold(
 export async function readNewHoldEnd(): Promise<Moment> {
     const { holdMinutes } = await readSettings(SettingGroup.Pickup);
     return addMinutes(new Date(), holdMinutes).toISOString();
-}
-
-export function readOrderRecord(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<OrderRow> {
-    return readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId);
-}
-
-export async function refuseState(
-    scope: MedusaContainer,
-    { order_id: orderId, state }: OrderRow,
-): Promise<never> {
-    const last = await readLastChange(
-        scope.resolve<OrdersService>(ORDERS_MODULE),
-        orderId,
-    );
-    return throwProblem(
-        ProblemCode.NotPossibleNow,
-        await readStateOfNow(scope, state, last),
-    );
 }
 
 export async function requireWelcomeOffer(

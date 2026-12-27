@@ -4,7 +4,7 @@ import {
     ProductStatus,
 } from '@medusajs/framework/utils';
 import type { CustomerOrder as MailOrder } from '@minomarkt/emails/lib/values';
-import { roundToCents } from '@minomarkt/money';
+import { roundToCents, sumColumns } from '@minomarkt/money';
 import { coolingOff } from '@minomarkt/shared/cooling-off';
 import type {
     AmountColumns,
@@ -73,7 +73,6 @@ import {
     wayPaid,
 } from '~/workflows/reports/read/order-facts';
 import {
-    addColumns,
     amountsOfRemovedLines,
     orderAmounts,
     pointsToShow,
@@ -326,7 +325,7 @@ function amountsOfRow(row: LineRow, item: Item): LineAmounts {
 }
 
 function refundedOf(rows: readonly LineRow[]): AmountColumns {
-    return addColumns(
+    return sumColumns(
         rows.map((row) => ({
             grossCents: row.refunded_gross_cents,
             packageCents: row.refunded_package_cents,

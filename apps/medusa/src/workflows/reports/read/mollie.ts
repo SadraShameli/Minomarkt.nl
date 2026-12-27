@@ -9,6 +9,7 @@ import {
     RefundState,
     RefundWay,
 } from '@minomarkt/shared/values/order';
+import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 
 import { LEDGER_MODULE } from '~/modules/ledger/index';
 import type { LedgerService } from '~/modules/ledger/service';
@@ -100,11 +101,6 @@ export interface Compared {
     readonly onlyShop: readonly ShopItem[];
     readonly returned: readonly ShopItem[];
 }
-
-const OPEN_REFUNDS: ReadonlySet<RefundState> = new Set([
-    RefundState.Requested,
-    RefundState.Waiting,
-]);
 
 const NOTHING_HAPPENED: ReadonlySet<ItemState> = new Set([
     ItemState.NotPaid,
@@ -407,7 +403,7 @@ function reasonOf(money: MoneyRows): DifferenceReason | null {
     if (isByHand) {
         return DifferenceReason.ByHand;
     }
-    if (money.refunds.some(({ state }) => OPEN_REFUNDS.has(state))) {
+    if (money.refunds.some(({ state }) => OPEN_REFUNDS.includes(state))) {
         return DifferenceReason.OpenRefund;
     }
     return onlineOf(money, null) === mollieOfAllDays(money)

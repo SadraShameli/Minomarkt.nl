@@ -165,7 +165,7 @@ describe('taking off and putting back', () => {
         });
         await visitor.change('coupon', { code });
         const line = cart.lines.find(({ name }) => name === 'Kapsalon');
-        const without = await visitor.change(`lines/${line?.id}/remove`);
+        const without = await visitor.remove(`lines/${line?.id}`);
         expect(namesOf(without)).toEqual(['Toast', 'Soep']);
         expect(without.coupons).toEqual([]);
         expect(without.removed).toEqual([
@@ -185,7 +185,7 @@ describe('taking off and putting back', () => {
         await visitor.order(toast.productId);
         const { lines } = await visitor.order(soup.productId);
         for (const { id } of lines) {
-            await visitor.change(`lines/${id}/remove`);
+            await visitor.remove(`lines/${id}`);
         }
         const empty = await visitor.read();
         expect(empty).toMatchObject({ count: 0, extras: [], lines: [] });
@@ -199,7 +199,7 @@ describe('taking off and putting back', () => {
     it('adds up when the dish was ordered again', async () => {
         const visitor = await Visitor.withCart(shop);
         const { lines } = await visitor.order(toast.productId, 2);
-        await visitor.change(`lines/${lines[0]?.id}/remove`);
+        await visitor.remove(`lines/${lines[0]?.id}`);
         await visitor.order(toast.productId, 1);
         const cart = await visitor.change(`lines/${lines[0]?.id}/restore`);
         expect(cart.lines).toMatchObject([{ pieces: 3 }]);
@@ -209,7 +209,7 @@ describe('taking off and putting back', () => {
         const dish = await makeDish(shop.scope, 'Dagschotel', 9);
         const visitor = await Visitor.withCart(shop);
         const { lines } = await visitor.order(dish.productId);
-        await visitor.change(`lines/${lines[0]?.id}/remove`);
+        await visitor.remove(`lines/${lines[0]?.id}`);
         const dishes = dishesOf(shop.scope);
         const [details] = await dishes.listDishDetails({
             product_id: dish.productId,
@@ -245,8 +245,8 @@ describe('a package', () => {
         expect(await visitor.codeOf(`lines/${inside}`, { pieces: 2 })).toBe(
             ProblemCode.NotAllowed,
         );
-        const gone = await visitor.change(
-            `packages/${one.packages[0]?.key}/remove`,
+        const gone = await visitor.remove(
+            `packages/${one.packages[0]?.key}`,
         );
         expect(gone).toMatchObject({
             packages: [],

@@ -12,7 +12,6 @@ import {
 } from '@minomarkt/shared/shapes/measuring';
 import {
     ChangeWayOfPayingInput,
-    HandOverInput,
     PlaceOrderInput,
 } from '@minomarkt/shared/shapes/order';
 import { CustomerReview, GuestReview } from '@minomarkt/shared/shapes/people';
@@ -207,21 +206,6 @@ describe('ChangeWayOfPayingInput', () => {
         const online = { ...change, way: 'online' };
         expect(ChangeWayOfPayingInput.safeParse(cash).success).toBe(true);
         expect(ChangeWayOfPayingInput.safeParse(online).success).toBe(false);
-    });
-});
-
-describe('HandOverInput', () => {
-    it.each([
-        [0, false],
-        [1, true],
-        [50, true],
-        [51, false],
-    ])('%i orders in one go: %s', (count, good) => {
-        const orders = Array.from({ length: count }, (_, index) => ({
-            orderId: `order_${index}`,
-        }));
-        const result = HandOverInput.safeParse({ ...input, orders });
-        expect(result.success).toBe(good);
     });
 });
 

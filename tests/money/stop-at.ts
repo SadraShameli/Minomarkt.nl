@@ -1,5 +1,6 @@
 import path from 'node:path';
 
+import { Id } from '@minomarkt/shared/shapes/basics';
 import {
     ChangeContactInput,
     ChangeOrderInput,
@@ -40,6 +41,7 @@ export const StoppedAction = {
     ChangeOrder: 'change-order',
     CorrectStep: 'correct-step',
     DelayOrder: 'delay-order',
+    FinishStopped: 'finish-stopped',
     MakeReady: 'make-ready',
     MoveOrder: 'move-order',
     RefundByHand: 'refund-by-hand',
@@ -67,6 +69,10 @@ const ActionToStop = z.discriminatedUnion('action', [
     z.object({
         action: z.literal(StoppedAction.DelayOrder),
         input: DelayOrderInput,
+    }),
+    z.object({
+        action: z.literal(StoppedAction.FinishStopped),
+        input: z.object({ orderId: Id }),
     }),
     z.object({
         action: z.literal(StoppedAction.MakeReady),
@@ -153,19 +159,15 @@ async function runUntil(
     return { isStopped, said };
 }
 
-export async function stopChangeAt(
+export async function stopActionAt(
     shop: MoneyShop,
-    input: ChangeOrderInput,
+    asked: ActionToStop,
     point: CallPoint,
 ): Promise<void> {
-    const { isStopped, said } = await runUntil(
-        shop,
-        { action: StoppedAction.ChangeOrder, input },
-        point,
-    );
+    const { isStopped, said } = await runUntil(shop, asked, point);
     if (!isStopped) {
         throw new Error(
-            `The change was not stopped at ${point.before.service}.${point.before.call}. The program said: ${said.slice(-MOST_WORDS)}`,
+            `The action "${asked.action}" was not stopped at ${point.before.service}.${point.before.call}. The program said: ${said.slice(-MOST_WORDS)}`,
         );
     }
 }

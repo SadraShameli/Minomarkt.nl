@@ -25,13 +25,15 @@ import {
 } from '@minomarkt/medusa/src/workflows/catalogue/variant-stock';
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
-import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
-import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 import { changeState } from '@minomarkt/medusa/src/workflows/place/change-state';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import {
+    makeReady,
+    startPreparing,
+} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { freeChoiceStock } from '@minomarkt/medusa/src/workflows/stock/choice-stock';
 import {
     readFreePieces,

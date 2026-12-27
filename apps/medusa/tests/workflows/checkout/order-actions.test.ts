@@ -54,6 +54,8 @@ vi.mock('~/workflows/payments/unpaid-order', () => ({
     }),
     isUnpaid: (state: string) =>
         ['waiting_for_payment', 'payment_expired'].includes(state),
+}));
+vi.mock('~/workflows/place/change-state', () => ({
     readOrderRecord: calls.readOrderRecord,
 }));
 vi.mock('~/workflows/refunds/cancel-order', () => ({

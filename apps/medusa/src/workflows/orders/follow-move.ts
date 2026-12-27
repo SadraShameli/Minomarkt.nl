@@ -17,9 +17,6 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { MoveKind, StoredMove } from '~/modules/pickup/stored-move';
@@ -28,7 +25,7 @@ import { findUnlogged } from '~/modules/staff/access/log';
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
-import { readActorOfChange } from '../place/change-state.ts';
+import { readActorOfChange, readOrderRecord } from '../place/change-state.ts';
 import { followTaxDay } from './move-tax-day.ts';
 import { readMessageOrderStep, smsValuesOf } from './order-messages.ts';
 
@@ -99,8 +96,8 @@ const readMoveToFollow = createStep(
             throw new Error(`Order ${orderId} was never moved.`);
         }
         const { move } = found;
-        const { state, visible_number: number } = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
+        const { state, visible_number: number } = await readOrderRecord(
+            container,
             orderId,
         );
         const { key, subject } = lineOfMove(found);

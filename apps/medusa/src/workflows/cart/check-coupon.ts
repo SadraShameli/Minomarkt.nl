@@ -28,7 +28,6 @@ import type { CartRow, ShopCart } from './read-cart.ts';
 import { readStoredCoupons, type StoredCoupon } from './stored-coupons.ts';
 
 export const SHOP_COUPONS = 'shop_coupons';
-export const CHECKED_COUPONS = { shop_checked_coupons: true } as const;
 
 type CouponLine = Pick<
     CartRow,

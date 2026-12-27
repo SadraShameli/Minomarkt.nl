@@ -27,8 +27,7 @@ import {
     freePlace,
     readActiveBooking,
 } from './last-step.ts';
-import { settleOrderPoints } from './order-points.ts';
-import { readOrderPoints } from './read-order-points.ts';
+import { settlePointsOf } from './read-order-points.ts';
 import { finishStaffStep, requireStaffStep } from './staff-step.ts';
 
 export async function requireTimePassed(
@@ -76,26 +75,17 @@ const planReversed = createStep(
     },
 );
 
-const readPointsOfNoPickup = createStep(
-    'read-points-of-no-pickup',
-    async ({ orderId }: { orderId: string }, { container }) =>
-        new StepResponse(
-            await readOrderPoints(
-                container,
-                orderId,
-                PointsCause.NotPickedUp,
-                OrderState.NotPickedUp,
-            ),
-        ),
-);
-
 const carryOutNotPickedUp = createWorkflow(
     'leave-order-behind',
     (input: WorkflowData<OrderStepInput>) => {
         const { orderId } = input;
         writeAmountRows([planReversed({ orderId })]);
         freePlace({ orderId });
-        settleOrderPoints(readPointsOfNoPickup({ orderId }));
+        settlePointsOf({
+            cause: PointsCause.NotPickedUp,
+            nextState: OrderState.NotPickedUp,
+            orderId,
+        });
         finishStaffStep(input, OrderState.NotPickedUp);
         return new WorkflowResponse(orderId);
     },

@@ -112,7 +112,7 @@ A fault ends with exit code 1. A value that starts with a dash is written with `
 | stock of choices | `choices stock [--order]` | P10, `check-choice-stock` |
 | orders | `orders today [--state]`, `orders open` | P16, `readBoard` |
 | photos | `content:photos count`, `content:photos make [seconds=]`, in the site's container | Counts photos without a file or alternative text, and asks the site for each size once, so the first visitor does not wait. May be stopped and started again |
-| closing and moving pickup | `pickup close --day [--reason]`, `pickup reopen --day`, `pickup move --order --to "morgen 17:30" [--full]`. A day may be typed as in Telegram | `close-day`, `reopen-day`, `move-order` |
+| closing and moving pickup | `pickup close --day [--reason]`, `pickup reopen --day`, `pickup move --order --to "morgen 17:30" [--full]`. A day may be typed as in Telegram | `change-pickup-day`, `move-order` |
 | preorders | `preorders` | P19, `readPreorders` |
 | print | `print status [--order]`, `print again --order` | P18, `readPrinting`, `print-receipt` |
 | reminders | `reminders customers [--order]`, `reminders staff`. With a number also before the last 4 hours and once more, as today, but never for an order that is not open, was placed less than 6 hours before, or for who refused | P20, `send-reminders`; P17, job `order-alerts` |

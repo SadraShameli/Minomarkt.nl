@@ -370,6 +370,22 @@ function tell<Shape extends z.ZodType>(
     return askForVisitor({ address, body, method: Method.Post, parts }, shape);
 }
 
+function removeFromCart(
+    address: string,
+    body: object,
+    parts: Readonly<Record<string, string>>,
+): ShopAnswer<CartView> {
+    return askForVisitor(
+        {
+            address: `${OWN}/cart/:id${address}`,
+            body,
+            method: Method.Delete,
+            parts,
+        },
+        CartView,
+    );
+}
+
 function askAboutStaff<Shape extends z.ZodType>(
     address: string,
     body: object,
@@ -504,10 +520,7 @@ export function changeLine(
 }
 
 export function removeLine(id: Id, line: Id, input: ActionInput) {
-    return tell(`${OWN}/cart/:id/lines/:line/remove`, input, CartView, {
-        id,
-        line,
-    });
+    return removeFromCart('/lines/:line', input, { id, line });
 }
 
 export function restoreLine(id: Id, removedKey: Id, input: ActionInput) {
@@ -533,10 +546,7 @@ export function changePackage(
 }
 
 export function removePackage(id: Id, packageKey: Id, input: ActionInput) {
-    return tell(`${OWN}/cart/:id/packages/:key/remove`, input, CartView, {
-        id,
-        key: packageKey,
-    });
+    return removeFromCart('/packages/:key', input, { id, key: packageKey });
 }
 
 export function addCoupon(id: Id, input: Sent<AddCouponInput, 'cartId'>) {
@@ -544,7 +554,7 @@ export function addCoupon(id: Id, input: Sent<AddCouponInput, 'cartId'>) {
 }
 
 export function removeCoupon(id: Id, input: Sent<RemoveCouponInput, 'cartId'>) {
-    return tell(`${OWN}/cart/:id/coupon/remove`, input, CartView, { id });
+    return removeFromCart('/coupon', input, { id });
 }
 
 export function keepCartLonger(id: Id, input: ActionInput) {

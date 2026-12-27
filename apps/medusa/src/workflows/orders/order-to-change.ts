@@ -28,8 +28,8 @@ import {
     BookingState,
     DepositMode,
     RefundPurpose,
-    RefundState,
 } from '@minomarkt/shared/values/order';
+import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
@@ -90,11 +90,6 @@ export interface OrderToChange {
 }
 
 export type PackagesByKey = ReadonlyMap<string, PackageLine>;
-
-const ON_THE_WAY: readonly RefundState[] = [
-    RefundState.Requested,
-    RefundState.Waiting,
-];
 
 const ItemNotes = z
     .object({
@@ -367,7 +362,7 @@ export async function readOrderToChange(
         scope.resolve<PaymentsService>(PAYMENTS_MODULE).listRefundRecords({
             order_id: orderId,
             purpose: RefundPurpose.Difference,
-            state: [...ON_THE_WAY],
+            state: [...OPEN_REFUNDS],
         }),
         scope
             .resolve<PointsService>(POINTS_MODULE)

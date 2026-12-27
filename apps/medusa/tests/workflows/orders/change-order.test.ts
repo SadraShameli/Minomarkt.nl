@@ -64,6 +64,7 @@ import { withCodes } from '~/workflows/refunds/coded-lines';
 import type { RefundRow } from '~/workflows/refunds/refund-shares';
 
 vi.mock('~/workflows/orders/whole-order', () => ({
+    withMoneyFirst: (_orderId: string, steps: () => unknown) => steps(),
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
 vi.mock('~/workflows/messages/raise-alert', () => ({
@@ -511,7 +512,6 @@ function afterRefund(
         lines: allLines,
         owedCents: 0,
         paymentsNewestFirst: [{ leftCents: 100_000, paymentId: 'payment' }],
-        points: { earned: 0, spent: 0 },
         target,
     });
     const shareOf = (lineId: string) =>

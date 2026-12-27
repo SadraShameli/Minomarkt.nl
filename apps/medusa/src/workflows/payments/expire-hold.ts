@@ -8,7 +8,10 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { emitEventStep } from '@medusajs/medusa/core-flows';
+import {
+    cancelOrderWorkflow,
+    emitEventStep,
+} from '@medusajs/medusa/core-flows';
 import { addMinutes, momentOf } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -22,19 +25,17 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { withCartLock } from '~/lib/locks';
+import { withCartLock, withOrderLock } from '~/lib/locks';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
-import { type OrderRow, readRecord, StepKind } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import { type OrderRow, StepKind } from '~/modules/orders/history';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
 
-import { findOrderOfCart } from '../hooks/complete-cart.ts';
+import { findOrderOfCart } from '../cart/read-cart.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import {
     NEVER_RECEIVED,
@@ -44,10 +45,9 @@ import {
     sendAlerts,
 } from '../orders/alerts.ts';
 import { queueUnpaid, readMessageOrderStep } from '../orders/order-messages.ts';
-import { settleOrderPoints } from '../orders/order-points.ts';
-import { readOrderPoints } from '../orders/read-order-points.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
-import { changeState } from '../place/change-state.ts';
+import { settlePointsOf } from '../orders/read-order-points.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
+import { changeState, readOrderRecord } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { freePlaceAndCoupons } from '../refunds/free-holds.ts';
 import { freeChoiceStock } from '../stock/choice-stock.ts';
@@ -106,10 +106,7 @@ export function isPaidButNotSettled({
 const closeForExpiry = createStep(
     { name: 'close-for-expiry', maxRetries: 0 },
     async ({ orderId }: OrderOfHold, { container }) => {
-        const record = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const record = await readOrderRecord(container, orderId);
         if (!hasEnded(record, new Date())) {
             return new StepResponse({
                 attemptId: null as string | null,
@@ -138,19 +135,6 @@ const closeForExpiry = createStep(
     },
 );
 
-const readPointsOfExpired = createStep(
-    'read-points-of-expired-order',
-    async ({ orderId }: OrderOfHold, { container }) =>
-        new StepResponse(
-            await readOrderPoints(
-                container,
-                orderId,
-                PointsCause.PaymentExpired,
-                OrderState.PaymentExpired,
-            ),
-        ),
-);
-
 const endHold = createWorkflow(
     'end-hold',
     (input: WorkflowData<AttemptOfHold>) => {
@@ -159,9 +143,12 @@ const endHold = createWorkflow(
             orderId: input.orderId,
             state: OrderState.PaymentExpired,
         });
-        const points = readPointsOfExpired(order);
         freePlaceAndCoupons(order);
-        settleOrderPoints(points);
+        settlePointsOf({
+            ...order,
+            cause: PointsCause.PaymentExpired,
+            nextState: OrderState.PaymentExpired,
+        });
         freeDishStock(order);
         freeChoiceStock(order);
         queueUnpaid(
@@ -196,7 +183,7 @@ const endHold = createWorkflow(
 const expireOrder = createWorkflow(
     'expire-hold',
     (input: WorkflowData<OrderOfHold>) => {
-        const closed = withWholeOrder(input.orderId, () => {
+        const closed = withMoneyFirst(input.orderId, () => {
             const attempts = closeForExpiry(input);
             when(
                 'hold-has-ended-unpaid',
@@ -276,10 +263,7 @@ async function tellNoAnswer(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {
-    const record = await readRecord(
-        scope.resolve<OrdersService>(ORDERS_MODULE),
-        orderId,
-    );
+    const record = await readOrderRecord(scope, orderId);
     const end = record.hold_until;
     if (
         end === null ||
@@ -339,3 +323,16 @@ export async function expireHold(
     const { result: isFreed } = await expireCheckout(scope).run({ input });
     return isFreed ? HoldEnd.Freed : HoldEnd.NotEnded;
 }
+
+export const freeLostOrder = createWorkflow(
+    'free-lost-order',
+    (input: WorkflowData<{ orderId: string }>) => {
+        withOrderLock(input.orderId, () => {
+            freeDishStock({ orderId: input.orderId });
+            cancelOrderWorkflow.runAsStep({
+                input: { order_id: input.orderId },
+            });
+        });
+        return new WorkflowResponse(input.orderId);
+    },
+);

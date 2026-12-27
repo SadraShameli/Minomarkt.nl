@@ -5,18 +5,27 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type {
+    CartNotes,
     RemovedLine,
     RemoveLineInput,
+    RemovePackageInput,
+    RestoreLineInput,
 } from '@minomarkt/shared/shapes/cart';
 
+import { throwProblem } from '~/lib/problem';
+
 import {
+    addingLines,
     type CartChange,
     changeCartOnce,
     changeOf,
     REFRESH,
 } from './change-cart.ts';
 import { requireLooseLine } from './change-line.ts';
+import { answersFrom, requireLines } from './check-line.ts';
+import { equalCopies } from './package-lines.ts';
 import { type CartRow, readOpenCart, type ShopCart } from './read-cart.ts';
 
 const MOST_REMOVED = 50;
@@ -72,5 +81,81 @@ export const removeLine = createWorkflow(
     (input: WorkflowData<RemoveLineInput>) => {
         const removedKey = changeCartOnce(input, () => planRemovedLine(input));
         return new WorkflowResponse({ removedKey });
+    },
+);
+
+const planRemovedPackage = createStep(
+    'plan-removed-package',
+    async ({ cartId, packageKey }: RemovePackageInput, { container }) => {
+        const cart = await readOpenCart(container, cartId);
+        const lines = equalCopies(cart, packageKey).flatMap(
+            (copy) => copy.lines,
+        );
+        return new StepResponse(removingLines(cart, packageKey, lines));
+    },
+);
+
+export const removePackage = createWorkflow(
+    'remove-package',
+    (input: WorkflowData<RemovePackageInput>) => {
+        const removedKey = changeCartOnce(input, () =>
+            planRemovedPackage(input),
+        );
+        return new WorkflowResponse({ removedKey });
+    },
+);
+
+type RestoredNotes = Pick<CartNotes, 'discountOrder' | 'removedLines'>;
+
+export function notesAfterRestoring(
+    { discountOrder, removedLines }: RestoredNotes,
+    removedKey: string,
+): RestoredNotes {
+    const removed = removedLines.find(({ key }) => key === removedKey);
+    return {
+        discountOrder: [
+            ...new Set([...(removed?.coupons ?? []), ...discountOrder]),
+        ],
+        removedLines: removedLines.filter(({ key }) => key !== removedKey),
+    };
+}
+
+const planRestoredLine = createStep(
+    'plan-restored-line',
+    async ({ cartId, removedKey }: RestoreLineInput, { container }) => {
+        const cart = await readOpenCart(container, cartId);
+        const removed = cart.notes.removedLines.find(
+            ({ key }) => key === removedKey,
+        );
+        if (removed === undefined) {
+            return throwProblem(ProblemCode.LineGone, {});
+        }
+        const lines = await requireLines(
+            container,
+            cart,
+            removed.lines.map((line) => ({
+                ...line,
+                choices: answersFrom(line.choices),
+            })),
+        );
+        return new StepResponse(
+            changeOf(cartId, {
+                ...addingLines(
+                    cart,
+                    lines,
+                    (index) =>
+                        removed.lines[index]?.position ?? removed.position,
+                ),
+                notes: notesAfterRestoring(cart.notes, removedKey),
+            }),
+        );
+    },
+);
+
+export const restoreLine = createWorkflow(
+    'restore-line',
+    (input: WorkflowData<RestoreLineInput>) => {
+        const lineId = changeCartOnce(input, () => planRestoredLine(input));
+        return new WorkflowResponse({ lineId });
     },
 );

@@ -6,14 +6,15 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
+import { moneyBackText } from '~/workflows/staff-orders/change-text';
 import {
     CancelManyBody,
     messageText,
     paidText,
 } from '~/workflows/staff-orders/confirm-cancel';
-import { moneyBackText } from '~/workflows/staff-orders/refund-text';
 
 vi.mock('~/workflows/orders/whole-order', () => ({
+    withMoneyFirst: (_orderId: string, steps: () => unknown) => steps(),
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
 vi.mock('~/workflows/messages/raise-alert', () => ({

@@ -14,7 +14,6 @@ import { withCodes } from '~/workflows/refunds/coded-lines';
 
 import type { MedusaOrder, OrderFacts, ProductOfLine } from './order-facts.ts';
 
-export { sumColumns as addColumns } from '@minomarkt/money';
 
 type LineFacts = Pick<OrderFacts, 'allergens' | 'money' | 'order' | 'products'>;
 

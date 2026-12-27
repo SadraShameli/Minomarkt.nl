@@ -19,8 +19,10 @@ import { PICKUP_MODULE } from '../modules/pickup/index.ts';
 import type { PickupService } from '../modules/pickup/service.ts';
 import { POINTS_MODULE } from '../modules/points/index.ts';
 import type { PointsService } from '../modules/points/service.ts';
-import { expireHold } from '../workflows/payments/expire-hold.ts';
-import { freeLostOrder } from '../workflows/payments/free-lost-order.ts';
+import {
+    expireHold,
+    freeLostOrder,
+} from '../workflows/payments/expire-hold.ts';
 import { readUnfinishedOrders } from '../workflows/place/unfinished-orders.ts';
 
 const CHECKOUT_MINUTES = 5;

@@ -63,7 +63,6 @@ export function cartWith(
         phone: null,
         promotions: [],
         regionId: 'reg_nl',
-        touchedAt: new Date('2027-01-09T12:00:00.000Z'),
         ...changes,
     };
 }

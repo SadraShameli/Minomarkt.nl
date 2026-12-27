@@ -2,30 +2,24 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { OrderState } from '@minomarkt/shared/values/order';
+import {
+    CANCELLED_STATES,
+    UNPAID_STATES,
+} from '@minomarkt/shared/values/order-steps';
 
 import { throwProblem } from '~/lib/problem';
 import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 
-import { findOrderOfCart } from '../hooks/complete-cart.ts';
+import { findOrderOfCart } from '../cart/read-cart.ts';
 import { orderAddresses } from '../orders/order-addresses.ts';
-
-const UNPAID: ReadonlySet<OrderState> = new Set([
-    OrderState.WaitingForPayment,
-    OrderState.PaymentExpired,
-]);
-
-const CANCELLED: ReadonlySet<OrderState> = new Set([
-    OrderState.CancelRequested,
-    OrderState.Cancelled,
-]);
 
 export function givesCartBack({
     received_at: receivedAt,
     state,
 }: Pick<OrderRow, 'received_at' | 'state'>): boolean {
-    return CANCELLED.has(state) && receivedAt === null;
+    return CANCELLED_STATES.includes(state) && receivedAt === null;
 }
 
 export interface OpenOrder {
@@ -52,7 +46,7 @@ export async function readOpenOrder(
         String(record.visible_number),
         record.access_key,
     );
-    if (!UNPAID.has(record.state) && !givesCartBack(record)) {
+    if (!UNPAID_STATES.includes(record.state) && !givesCartBack(record)) {
         return throwProblem(ProblemCode.CartAlreadyOrdered, { address });
     }
     return {

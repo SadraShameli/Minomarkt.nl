@@ -37,6 +37,34 @@ export async function readConfirmed<Content>(
         : throwProblem(ProblemCode.NotFound, {});
 }
 
+interface AskedAction<Asked, Stored> {
+    readonly action: StaffAction;
+    readonly ask: (asked: Asked) => Promise<never>;
+    readonly carryOut: (stored: Stored) => Promise<unknown>;
+    readonly isSame: (stored: Stored) => boolean;
+    readonly stored: z.ZodType<Stored>;
+}
+
+function isConfirmed(body: object): body is Confirmed {
+    return 'confirmation' in body;
+}
+
+export async function askThenDo<Asked extends object, Stored>(
+    scope: MedusaContainer,
+    asker: Asker,
+    body: Asked | Confirmed,
+    { action, ask, carryOut, isSame, stored }: AskedAction<Asked, Stored>,
+): Promise<void> {
+    if (!isConfirmed(body)) {
+        return ask(body);
+    }
+    const agreed = await readConfirmed(scope, asker, action, body, stored);
+    if (!isSame(agreed)) {
+        throwProblem(ProblemCode.NotFound, {});
+    }
+    await carryOut(agreed);
+}
+
 export function requireEmail(email: string | null): void {
     if (email === null) {
         throwProblem(ProblemCode.DetailsMissing, {

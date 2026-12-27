@@ -1,16 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { OrderState } from '@minomarkt/shared/values/order';
+import { UNPAID_STATES } from '@minomarkt/shared/values/order-steps';
 import { z } from 'zod';
 
 import { textOrNull } from '~/lib/text-or-null';
 
 export const ERASED_CUSTOMER = 'Verwijderde klant';
-
-const NEVER_RECEIVED: readonly OrderState[] = [
-    OrderState.WaitingForPayment,
-    OrderState.PaymentExpired,
-];
 
 const words = z.string().nullish();
 
@@ -185,7 +180,7 @@ export async function readPeopleOfOrders(
     }
     const found: unknown = await scope
         .resolve(ContainerRegistrationKeys.PG_CONNECTION)
-        .raw(ORDERS_OF_SAME_PEOPLE, [[...NEVER_RECEIVED], [...orderIds]]);
+        .raw(ORDERS_OF_SAME_PEOPLE, [[...UNPAID_STATES], [...orderIds]]);
     const { rows } = OrdersOfPeople.parse(found);
     const people = new People();
     for (const { account, email_key, order_id, phone_key } of rows) {

@@ -7,13 +7,14 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { type OrderedLine, refundAmounts } from '@minomarkt/money';
+import {
+    type OrderedLine,
+    refundAmounts,
+    shareOfLines,
+} from '@minomarkt/money';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    type BookChargebackInput,
-    RefundWhat,
-} from '@minomarkt/shared/shapes/refund';
+import type { BookChargebackInput } from '@minomarkt/shared/shapes/refund';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
     PaymentOutcome,
@@ -35,15 +36,13 @@ import {
     type ChargebackAtMollie,
     type RefundAtMollie,
 } from '~/modules/mollie/schemas';
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookChargeback } from '../refunds/book-chargeback.ts';
 import { bookRefund } from '../refunds/book-refund.ts';
@@ -102,21 +101,7 @@ export function splitOutsideRefund(
     if (orderCents > 0) {
         pieces.push({
             amountCents: orderCents,
-            lines:
-                sharedCents === 0
-                    ? []
-                    : refundAmounts({
-                          lines,
-                          target: {
-                              what: RefundWhat.Amount,
-                              amountCents: sharedCents,
-                          },
-                          owedCents: 0,
-                          paymentsNewestFirst: [
-                              { paymentId: '', leftCents: sharedCents },
-                          ],
-                          points: { earned: 0, spent: 0 },
-                      }).lines,
+            lines: shareOfLines(lines, sharedCents),
             purpose: RefundPurpose.Order,
         });
     }
@@ -141,10 +126,7 @@ const saveOutside = createStep(
             { take: 1 },
         );
         const [record, money, lines] = await Promise.all([
-            readRecord(
-                container.resolve<OrdersService>(ORDERS_MODULE),
-                orderId,
-            ),
+            readOrderRecord(container, orderId),
             readOrderMoney(container, orderId),
             readCodedLines(container, orderId),
         ]);
@@ -205,7 +187,7 @@ const saveOutside = createStep(
 const bookOutside = createWorkflow(
     'save-outside-refund',
     (input: WorkflowData<OutsideRefund>) => {
-        const saved = withWholeOrder(input.orderId, () => {
+        const saved = withMoneyFirst(input.orderId, () => {
             const refund = saveOutside(input);
             raiseOrderAlerts(refund.alerts);
             return refund;
@@ -219,7 +201,7 @@ const bookOutside = createWorkflow(
 const bookSavedRefund = createWorkflow(
     'book-saved-refund',
     (input: WorkflowData<{ orderId: string; refundId: string }>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             bookRefund.runAsStep({ input: { refundId: input.refundId } });
         });
         return new WorkflowResponse(input.refundId);
@@ -241,7 +223,7 @@ async function takeOutsideRefund(
 const bookLockedChargeback = createWorkflow(
     'book-locked-chargeback',
     (input: WorkflowData<ChargebackToBook>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             bookChargeback.runAsStep({
                 input: {
                     chargebackId: input.chargebackId,

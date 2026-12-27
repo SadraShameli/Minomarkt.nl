@@ -20,8 +20,7 @@ import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { PointsCause } from '~/modules/points/service';
 
-import { settleOrderPoints } from './order-points.ts';
-import { readOrderPoints } from './read-order-points.ts';
+import { settlePointsOf } from './read-order-points.ts';
 
 const Fulfillments = z.array(
     z
@@ -96,19 +95,6 @@ const bringPlaceBack = createStep(
     },
 );
 
-const readPointsOfStepBack = createStep(
-    'read-points-of-step-back',
-    async ({ orderId }: { orderId: string }, { container }) =>
-        new StepResponse(
-            await readOrderPoints(
-                container,
-                orderId,
-                PointsCause.StepBack,
-                OrderState.Ready,
-            ),
-        ),
-);
-
 const readDelivered = createStep(
     'read-delivered-fulfillment',
     async ({ orderId }: { orderId: string }, { container }) => {
@@ -139,7 +125,11 @@ export const takePickupBack = createWorkflow(
         const order = { orderId: input.orderId };
         takeCashBack(order);
         bringPlaceBack(order);
-        settleOrderPoints(readPointsOfStepBack(order));
+        settlePointsOf({
+            ...order,
+            cause: PointsCause.StepBack,
+            nextState: OrderState.Ready,
+        });
         const delivered = readDelivered(order);
         when(
             'fulfillment-was-delivered',

@@ -24,7 +24,6 @@ import { LEDGER_MODULE } from '~/modules/ledger/index';
 import type { LedgerService } from '~/modules/ledger/service';
 import { MollieResult, readRefund } from '~/modules/mollie/client';
 import { RefundStatus } from '~/modules/mollie/schemas';
-import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
@@ -35,7 +34,8 @@ import {
     raiseOrderAlerts,
     sendAlerts,
 } from '../orders/alerts.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import type { LineRow } from '../place/save-line-amounts.ts';
 import {
@@ -47,6 +47,7 @@ import { bookRefund } from '../refunds/book-refund.ts';
 import { tellMedusa } from '../refunds/refund-by-hand.ts';
 import {
     areSharesRight,
+    readRefundRecord,
     type RefundRow,
     sharesOf,
 } from '../refunds/refund-shares.ts';
@@ -127,21 +128,14 @@ export function endOfRefund(status: RefundStatus): RefundEnd['state'] | null {
 const planEndAlert = createStep(
     'plan-alert-of-failed-refund',
     async ({ orderId, refundId, state }: RefundEnd, { container }) => {
-        const [refund] = await paymentsOf(container).listRefundRecords(
-            { id: refundId },
-            { take: 1 },
-        );
+        const refund = await readRefundRecord(container, refundId);
         if (
             state !== RefundState.Failed ||
-            !refund ||
             !CAN_HAVE_FAILED.has(refund.state)
         ) {
             return new StepResponse<OrderAlert[]>([]);
         }
-        const record = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const record = await readOrderRecord(container, orderId);
         return new StepResponse<OrderAlert[]>([
             refundFailedAlert(record, refund, reasonOfFailure(refund)),
         ]);
@@ -152,11 +146,8 @@ const saveEnd = createStep(
     'save-end-of-refund',
     async ({ refundId, state }: RefundEnd, { container }) => {
         const payments = paymentsOf(container);
-        const [refund] = await payments.listRefundRecords(
-            { id: refundId },
-            { take: 1 },
-        );
-        if (refund?.state !== RefundState.AtMollie) {
+        const { state: before } = await readRefundRecord(container, refundId);
+        if (before !== RefundState.AtMollie) {
             return new StepResponse<null, string | null>(null, null);
         }
         const now = new Date();
@@ -184,7 +175,7 @@ const saveEnd = createStep(
 const endRefund = createWorkflow(
     'end-refund',
     (input: WorkflowData<RefundEnd>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             raiseOrderAlerts(planEndAlert(input));
             saveEnd(input);
             bookRefund.runAsStep({ input: { refundId: input.refundId } });
@@ -220,21 +211,15 @@ async function tellNoAnswer(
     scope: MedusaContainer,
     refundId: string,
 ): Promise<void> {
-    const [refund] = await paymentsOf(scope).listRefundRecords(
-        { id: refundId },
-        { take: 1 },
-    );
+    const refund = await readRefundRecord(scope, refundId);
     if (
-        refund?.state !== RefundState.Requested ||
+        refund.state !== RefundState.Requested ||
         addMinutes(new Date(refund.requested_at), TELL_NO_ANSWER_MINUTES) >
             new Date()
     ) {
         return;
     }
-    const record = await readRecord(
-        scope.resolve<OrdersService>(ORDERS_MODULE),
-        refund.order_id,
-    );
+    const record = await readOrderRecord(scope, refund.order_id);
     await sendAlerts(scope, [
         refundFailedAlert(
             record,
@@ -469,7 +454,7 @@ async function payDifference(
         purpose: RefundPurpose.Difference,
     });
     const [record, money] = await Promise.all([
-        readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+        readOrderRecord(scope, orderId),
         readOrderMoney(scope, orderId),
     ]);
     const amountCents = Math.min(

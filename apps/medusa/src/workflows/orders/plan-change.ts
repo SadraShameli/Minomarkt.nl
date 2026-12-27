@@ -8,6 +8,7 @@ import {
     pointsEarned,
     priceOfPiece,
     refundAmounts,
+    sumColumns,
     sumPerRate,
     toEuros,
 } from '@minomarkt/money';
@@ -50,7 +51,6 @@ import {
 import { linesOfCopy, type PackageForSale } from '../cart/package-lines.ts';
 import type { CartRow } from '../cart/read-cart.ts';
 import { totalPerCode } from '../refunds/coded-lines.ts';
-import { addColumns } from '../staff-orders/read/order-lines.ts';
 import type { LineOnOrder, OrderToChange } from './order-to-change.ts';
 
 export type OrderChange = Pick<
@@ -459,7 +459,7 @@ function newOrderOf(
             copy === null ? [] : [[copy.key, copy] as const],
         ),
     );
-    const netDishesCents = addColumns(
+    const netDishesCents = sumColumns(
         order.allLines.filter(({ part }) => part === AmountPart.Goods),
     ).netCents;
     const lostSavings = new Set(
@@ -508,13 +508,13 @@ function amountsBefore({
             ...line
         }) => line,
     );
-    const total = addColumns(lines);
+    const total = sumColumns(lines);
     return {
         coupons: totalPerCode(lines.flatMap(({ coupons }) => coupons)).map(
             (coupon) => ({ ...coupon, pieces: null }),
         ),
         depositCents,
-        goodsCents: addColumns(
+        goodsCents: sumColumns(
             lines.filter(({ part }) => part === AmountPart.Goods),
         ).grossCents,
         lines,
@@ -569,7 +569,7 @@ function previewLines(
     amounts: Amounts,
 ): ChangePreview['lines'] {
     const centsOf = (from: Amounts['lines'], lineIds: readonly string[]) =>
-        addColumns(from.filter(({ lineId }) => lineIds.includes(lineId)))
+        sumColumns(from.filter(({ lineId }) => lineIds.includes(lineId)))
             .netCents;
     const before = wishes.map(({ answers, line, pieces }) => {
         const replacement =
@@ -591,7 +591,7 @@ function previewLines(
             ]),
             newChoices: replacement?.choices ?? line.choices,
             newPieces: pieces,
-            oldCents: addColumns(
+            oldCents: sumColumns(
                 order.allLines.filter(({ lineId }) => lineId === line.id),
             ).netCents,
             oldChoices: line.orderedChoices,
@@ -632,7 +632,6 @@ function refundsAfter(
         lines: [],
         owedCents,
         paymentsNewestFirst: money.paymentsNewestFirst,
-        points: { earned: 0, spent: 0 },
         target: { amountCents: owedCents, what: RefundWhat.Amount },
     });
     return parts.map(({ amountCents, paymentId }) => ({

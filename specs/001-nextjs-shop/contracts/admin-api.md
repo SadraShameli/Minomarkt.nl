@@ -21,11 +21,9 @@ A middleware refuses every address that is not in the table `ADMIN_RULES`: metho
 | `GET /admin/stores/:id` | Read | Read |
 | Orders: list, one, changes, preview | Read | Read |
 | Every export and import of Medusa itself: orders, products, customers | Refused | Refused. Medusa writes such a file with its File Module. We set up none, and the one it then takes by itself puts the file under `/static`, open to anyone who knows the name (read in `local-file.js` and `express-loader.js`). Their buttons are hidden. The order export is on the page "Cijfers" (P19), dishes on the list of dishes (P10), a person on "Klantgegevens" (P21) |
-| Orders: cancel | Replaced | Replaced |
-| Orders: complete, archive, transfer, credit lines, line items, fulfilments, payment sessions | Refused | Refused |
+| Orders: cancel, complete, archive, transfer, credit lines, line items, fulfilments, payment sessions | Refused | Refused |
 | Order edits and draft orders | Refused | Refused; the page "Bestelling invoeren" uses our workflows |
-| Payments: refund | Refused | Replaced |
-| Payments: capture; payment collections: mark as paid; returns, exchanges, claims, return reasons | Refused | Refused |
+| Payments: refund, capture; payment collections: mark as paid; returns, exchanges, claims, return reasons | Refused | Refused |
 | Payments, refund reasons | Refused | Read |
 | Products, variants, categories, tags, options | Read | Read and write. The route refuses to publish a dish without a VAT rate (FR-008), and to take a dish on the site out of its last category, also on the page of the category |
 | Product types | Read | Read |
@@ -39,7 +37,7 @@ A middleware refuses every address that is not in the table `ADMIN_RULES`: metho
 | Notifications, workflow runs, search indexes | Refused | Read |
 | Everything else: roles, audit logs, translations, gift cards, store credit, and what comes later | Refused | Refused |
 
-"Replaced" means that our own route stands on the same address. **It starts nothing without our confirmation**: without a code it answers `needs_confirmation` with a text that points to our button. Medusa's own buttons for it are hidden for both roles. So M11 holds, also for someone who calls the address by hand.
+"Replaced" means that our own route stands on the same address. Medusa's own buttons for what is refused are hidden, so M11 holds also for someone who calls the address by hand.
 
 Buttons and menu items that a role may not use are hidden in the dashboard; hiding is never the protection. Medusa stores one default layout per page and not per role, so P03 answers `GET /admin/layouts/:zone/configuration` itself with one layout per role, and refuses to save another. On the order page the ten sections of Medusa that [P16](../../016-staff-orders/spec.md#hiding-medusas-sections) names are hidden for both roles.
 
@@ -67,8 +65,8 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Put a wrong step right | `order.correct_step` | Owner | Yes, with a reason | `POST /orders/:id/correct-step` | `correct-step` | No | P16 |
 | Cancel several orders at once, with refund | `order.cancel_many` | Staff | Yes: the number of orders and the total that goes back | `POST /orders/cancel` | `cancel-order`, per order | No | P16 |
 | Mark several orders picked up | `order.hand_over_many` | Staff | Yes | `POST /orders/hand-over` | `hand-over` | Yes | P16 |
-| Close a pickup day | `pickup.close` | Owner | Yes | `POST /pickup/days/:day/close` | `close-day` | Yes | P16 |
-| Reopen a pickup day | `pickup.reopen` | Owner | Yes | `POST /pickup/days/:day/reopen` | `reopen-day` | Yes | P16 |
+| Close a pickup day | `pickup.close` | Owner | Yes | `POST /pickup/days/:day/close` | `change-pickup-day` | Yes | P16 |
+| Reopen a pickup day | `pickup.reopen` | Owner | Yes | `POST /pickup/days/:day/reopen` | `change-pickup-day` | Yes | P16 |
 | Give a day other hours | `pickup.hours` | Owner | When orders fall outside the new hours | `POST /pickup/days/:day/hours` | `set-day-hours` | No | P28 |
 | Move an order to another time | `order.move` | Owner | Yes, once more for a full time | `POST /orders/:id/move` | `move-order` | Yes | P16 |
 | Print a receipt again | `print.again` | Staff | No | `POST /printing/jobs` | `print-receipt` | Yes | P18 |

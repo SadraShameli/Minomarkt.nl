@@ -1,6 +1,8 @@
+import {
+    makeReady,
+    startPreparing,
+} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
-import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
-import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';

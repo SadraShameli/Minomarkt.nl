@@ -1,9 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
+    createWorkflow,
     StepResponse,
     transform,
     type WorkflowData,
+    WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
@@ -12,6 +14,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { ActorInput } from '@minomarkt/shared/shapes/staff';
 import {
+    ActionResult,
     SettingGroup,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
@@ -24,6 +27,7 @@ import type {
     StoredDay,
 } from '~/modules/pickup/service';
 
+import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { idOfActor } from '../place/change-state.ts';
 import { readPeople } from '../settings/read/owner-settings.ts';
 import { type AskedAction, orRefuse } from './staff-step.ts';
@@ -157,7 +161,7 @@ export async function checkDayChange(
 }
 
 const changePickupDayStep = createStep(
-    'change-pickup-day',
+    'save-pickup-day',
     async (change: DayChange, { container }) =>
         orRefuse(container, askedOf(change), () =>
             changeDay(container, change),
@@ -171,13 +175,37 @@ const changePickupDayStep = createStep(
     },
 );
 
-export function changePickupDay(
-    input: WorkflowData<DayChange>,
-): WorkflowData<DayAnswer> {
-    const answer = changePickupDayStep(input);
-    emitEventStep({
-        eventName: ShopEvent.SettingsChanged,
-        data: transform({ input }, () => CHANGED_SETTING),
-    });
-    return answer;
-}
+export const changePickupDay = createWorkflow(
+    'change-pickup-day',
+    (input: WorkflowData<DayChange>) => {
+        const answer = changePickupDayStep(input);
+        emitEventStep({
+            eventName: ShopEvent.SettingsChanged,
+            data: transform({ input }, () => CHANGED_SETTING),
+        });
+        logAction(
+            transform({ answer, input }, (given): LogActionInput => {
+                const { actor, channel, closing, day, key } = given.input;
+                const line = {
+                    channel,
+                    key,
+                    person: actor,
+                    result: ActionResult.Done,
+                    subject: day,
+                };
+                return closing === null
+                    ? {
+                          ...line,
+                          action: StaffAction.PickupReopen,
+                          details: {},
+                      }
+                    : {
+                          ...line,
+                          action: StaffAction.PickupClose,
+                          details: { orders: given.answer.orderIds.length },
+                      };
+            }),
+        );
+        return new WorkflowResponse(answer);
+    },
+);

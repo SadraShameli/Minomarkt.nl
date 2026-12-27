@@ -29,8 +29,12 @@ import {
     orderLines,
     pointsToShow,
 } from './order-lines.ts';
-import { methodOf, moneyForStaff } from './order-money.ts';
-import { refundChangedAt, refundTriedAgainAt } from './refund-moments.ts';
+import {
+    methodOf,
+    moneyForStaff,
+    refundChangedAt,
+    refundTriedAgainAt,
+} from './order-money.ts';
 
 type PointsOfOrder = NonNullable<OrderForStaff['points']>;
 

@@ -8,13 +8,7 @@ import { BookingState, type OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';
-import {
-    type OrderRow,
-    readLastChange,
-    readRecord,
-} from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import type { OrderRow } from '~/modules/orders/history';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type {
     BookedPlace,
@@ -25,7 +19,11 @@ import type {
 import type { MoveKind } from '~/modules/pickup/stored-move';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { idOfActor, readStateOfNow } from '../place/change-state.ts';
+import {
+    idOfActor,
+    readOrderRecord,
+    refuseOrder,
+} from '../place/change-state.ts';
 
 export interface MovableOrder {
     readonly booking: MovedBooking;
@@ -49,9 +47,8 @@ export async function readMovableOrder(
     { orderId, seenStart, seenState }: AskedMove,
     states: readonly OrderState[],
 ): Promise<MovableOrder> {
-    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const [record, [booking]] = await Promise.all([
-        readRecord(orders, orderId),
+        readOrderRecord(scope, orderId),
         scope
             .resolve<PickupService>(PICKUP_MODULE)
             .listPickupBookings(
@@ -61,15 +58,12 @@ export async function readMovableOrder(
     ]);
     const isOtherState = seenState !== undefined && seenState !== record.state;
     if (!states.includes(record.state) || !booking || isOtherState) {
-        return throwProblem(
+        return refuseOrder(
+            scope,
+            orderId,
             states.includes(record.state) && booking
                 ? ProblemCode.ChangedMeanwhile
                 : ProblemCode.NotPossibleNow,
-            await readStateOfNow(
-                scope,
-                record.state,
-                await readLastChange(orders, orderId),
-            ),
         );
     }
     if (

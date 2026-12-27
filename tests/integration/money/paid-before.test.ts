@@ -63,7 +63,6 @@ async function pay(orderId: string, outcome: PaymentOutcome): Promise<string> {
         amount_cents: 2500,
         state: PaymentState.Paid,
         outcome,
-        key: randomUUID(),
     });
     return id;
 }

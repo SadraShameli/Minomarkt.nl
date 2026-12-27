@@ -13,6 +13,7 @@ import {
     type PayMethod,
     WayToPay,
 } from '@minomarkt/shared/values/order';
+import { CANCELLED_STATES } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem, throwProblem } from '~/lib/problem';
@@ -24,19 +25,11 @@ import { changeWayOfPaying } from '../payments/change-way-of-paying.ts';
 import { retryPayment } from '../payments/retry-payment.ts';
 import { askMollie } from '../payments/settle-payment.ts';
 import { startPayment } from '../payments/start-payment.ts';
-import {
-    answerFor,
-    isUnpaid,
-    readOrderRecord,
-} from '../payments/unpaid-order.ts';
+import { answerFor, isUnpaid } from '../payments/unpaid-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { startCancel } from '../refunds/cancel-order.ts';
 
 type WayBack = keyof Pick<OrderView['possible'], 'otherWay' | 'pay'>;
-
-const CANCELLED: ReadonlySet<OrderState> = new Set([
-    OrderState.CancelRequested,
-    OrderState.Cancelled,
-]);
 
 async function requireOnline(method: PayMethod): Promise<void> {
     requireWayThatIsOn(
@@ -104,7 +97,7 @@ export async function cancelOwnOrder(
     input: ActorInput & { readonly orderId: string },
 ): Promise<void> {
     const { state } = await readOrderRecord(scope, input.orderId);
-    if (!CANCELLED.has(state)) {
+    if (!CANCELLED_STATES.includes(state)) {
         await startCancel(scope, {
             ...input,
             cause: CancelCause.Customer,

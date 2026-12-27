@@ -12,21 +12,21 @@ import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CancelOrderInput } from '@minomarkt/shared/shapes/refund';
 import { OrderState, RefundSource } from '@minomarkt/shared/values/order';
+import { UNPAID_STATES } from '@minomarkt/shared/values/order-steps';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem, throwProblem } from '~/lib/problem';
-import { readLastChange, readRecord, StepKind } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import { readProblem } from '~/lib/problem';
+import { StepKind } from '~/modules/orders/history';
 import { writeRefused } from '~/modules/staff/access/log';
 
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
 import { askMollie } from '../payments/settle-payment.ts';
 import {
     changeState,
     checkState,
-    readStateOfNow,
+    readOrderRecord,
+    refuseOrder,
 } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { finishCancel } from './finish-cancel.ts';
@@ -44,11 +44,6 @@ const BY_THE_SYSTEM: RefundReason = {
     source: RefundSource.System,
 };
 
-const UNPAID_STATES: ReadonlySet<OrderState> = new Set([
-    OrderState.WaitingForPayment,
-    OrderState.PaymentExpired,
-]);
-
 export function mayCancel(
     { actor }: Pick<CancelOrderInput, 'actor'>,
     state: OrderState,
@@ -56,7 +51,7 @@ export function mayCancel(
     return (
         actor.kind === ActorKind.Staff ||
         actor.kind === ActorKind.System ||
-        UNPAID_STATES.has(state)
+        UNPAID_STATES.includes(state)
     );
 }
 
@@ -64,17 +59,9 @@ const checkCanceller = createStep(
     'check-canceller',
     async (input: CancelOrderInput, { container }) => {
         const { orderId } = input;
-        const orders = container.resolve<OrdersService>(ORDERS_MODULE);
-        const { state } = await readRecord(orders, orderId);
+        const { state } = await readOrderRecord(container, orderId);
         if (!mayCancel(input, state)) {
-            throwProblem(
-                ProblemCode.NotPossibleNow,
-                await readStateOfNow(
-                    container,
-                    state,
-                    await readLastChange(orders, orderId),
-                ),
-            );
+            return refuseOrder(container, orderId);
         }
         return new StepResponse(state);
     },
@@ -83,7 +70,7 @@ const checkCanceller = createStep(
 const requestCancel = createWorkflow(
     'cancel-shop-order',
     (input: WorkflowData<CancelOrderInput>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             const order = { orderId: input.orderId };
             const step = transform({ input }, ({ input: given }) => ({
                 orderId: given.orderId,

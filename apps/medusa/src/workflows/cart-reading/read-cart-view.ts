@@ -14,7 +14,6 @@ import { readSettings } from '~/modules/system/settings/read';
 
 import { calculateCart, type CalculatedCart } from '../cart/apply-amounts.ts';
 import { readWelcomeCode, wantsPoints } from '../cart/apply-remembered.ts';
-import { endOfCart } from '../cart/cart-end.ts';
 import {
     checkCoupons,
     type CheckedCoupon,
@@ -300,14 +299,7 @@ export async function readCartView(
     );
     return CartView.parse({
         mark: markOf(cart, order),
-        keptUntil: endOfCart(
-            {
-                hasAccount: cart.customer !== null,
-                keptUntil: cart.notes.keptUntil,
-                touchedAt: cart.touchedAt,
-            },
-            ordering,
-        ).toISOString(),
+        keptUntil: cart.notes.keptUntil,
         count: countOf(cart.lines),
         lines,
         packages,

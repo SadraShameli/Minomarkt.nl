@@ -27,7 +27,12 @@ import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
-import { type OrderRow, readRecord, StepKind } from '~/modules/orders/history';
+import {
+    type OrderRow,
+    readCancelRequest,
+    readRecord,
+    StepKind,
+} from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
@@ -44,7 +49,7 @@ import {
     queueUnpaid,
     readMessageOrderStep,
 } from '../orders/order-messages.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
 import { changeState } from '../place/change-state.ts';
 import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
 import {
@@ -121,15 +126,11 @@ const planFinish = createStep(
     'plan-finish-cancel',
     async ({ orderId }: FinishCancelInput, { container }) => {
         const orders = container.resolve<OrdersService>(ORDERS_MODULE);
-        const [record, money, requests] = await Promise.all([
+        const [record, money, request] = await Promise.all([
             readRecord(orders, orderId),
             readOrderMoney(container, orderId),
-            orders.listOrderStateChanges(
-                { order_id: orderId, to_state: OrderState.CancelRequested },
-                { order: { changed_at: 'DESC' }, take: 1 },
-            ),
+            readCancelRequest(orders, orderId),
         ]);
-        const [request] = requests;
         const isCancelled = record.state === OrderState.Cancelled;
         const stateOfNow = {
             state: record.state,
@@ -218,7 +219,7 @@ const tellCancel = createWorkflow(
 export const finishCancel = createWorkflow(
     'finish-cancel',
     (input: WorkflowData<FinishCancelInput>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             const order = { orderId: input.orderId };
             const plan = planFinish(input);
             freeDishStock(order);

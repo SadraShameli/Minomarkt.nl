@@ -10,15 +10,14 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import { BookingState, OrderState } from '@minomarkt/shared/values/order';
+import { BookingState } from '@minomarkt/shared/values/order';
+import { CANCELLED_STATES } from '@minomarkt/shared/values/order-steps';
 import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '~/lib/problem';
-import { readLastChange, readRecord } from '~/modules/orders/history';
+import { readCancelRequest } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
@@ -28,18 +27,17 @@ import { PointsCause } from '~/modules/points/service';
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
-import { closeAttempt } from '../payments/close-attempt.ts';
-import { readActorOfChange, readStateOfNow } from '../place/change-state.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
+import { closeAttempt } from '../payments/attempts.ts';
+import {
+    readActorOfChange,
+    readOrderRecord,
+    refuseOrder,
+} from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { freeChoiceStock } from '../stock/choice-stock.ts';
 import { cancelOpenFulfillment } from './cancel-open-fulfillment.ts';
 import { freePlaceAndCoupons } from './free-holds.ts';
-
-const CANCELLED: ReadonlySet<OrderState> = new Set([
-    OrderState.CancelRequested,
-    OrderState.Cancelled,
-]);
 
 async function holdsPlace(
     scope: MedusaContainer,
@@ -58,12 +56,10 @@ async function lineOfCancel(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<LogActionInput> {
-    const [request] = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderStateChanges(
-            { order_id: orderId, to_state: OrderState.CancelRequested },
-            { order: { changed_at: 'DESC' }, take: 1 },
-        );
+    const request = await readCancelRequest(
+        scope.resolve<OrdersService>(ORDERS_MODULE),
+        orderId,
+    );
     if (!request) {
         throw new Error(`Nobody asked to cancel order ${orderId}.`);
     }
@@ -86,17 +82,9 @@ async function lineOfCancel(
 const planFreeing = createStep(
     'plan-freeing',
     async ({ orderId }: { orderId: string }, { container }) => {
-        const orders = container.resolve<OrdersService>(ORDERS_MODULE);
-        const { state } = await readRecord(orders, orderId);
-        if (!CANCELLED.has(state)) {
-            throwProblem(
-                ProblemCode.NotPossibleNow,
-                await readStateOfNow(
-                    container,
-                    state,
-                    await readLastChange(orders, orderId),
-                ),
-            );
+        const { state } = await readOrderRecord(container, orderId);
+        if (!CANCELLED_STATES.includes(state)) {
+            return refuseOrder(container, orderId);
         }
         const [hasPlace, line, points] = await Promise.all([
             holdsPlace(container, orderId),
@@ -110,7 +98,7 @@ const planFreeing = createStep(
 export const freeCancelled = createWorkflow(
     'free-cancelled-order',
     (input: WorkflowData<{ orderId: string }>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             const order = { orderId: input.orderId };
             const plan = planFreeing(order);
             closeAttempt(order);

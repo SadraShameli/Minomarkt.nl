@@ -27,8 +27,8 @@ import type { StockBack } from '~/modules/payments/stock-back';
 import { writeRefused } from '~/modules/staff/access/log';
 
 import { logAction } from '../access/log-action.ts';
-import { refuseAsChanged } from '../orders/refuse-as-changed.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
+import { personOfActor, refuseOrder } from '../place/change-state.ts';
 import { giveBackStock } from '../stock/dish-stock.ts';
 import { startCancel } from './cancel-order.ts';
 import { previewRefund } from './preview-refund.ts';
@@ -77,10 +77,7 @@ export function refundToSave(
             ? { lines: target.lines }
             : { amountCents }),
         source: RefundSource.Staff,
-        person:
-            actor.kind === ActorKind.Staff
-                ? { id: actor.staffId, name: actor.name }
-                : null,
+        person: personOfActor(actor),
         reason,
     };
 }
@@ -91,7 +88,7 @@ async function readAgreedPreview(
 ): Promise<RefundPreview> {
     const preview = await previewRefund(scope, { orderId, target });
     if (preview.key !== previewKey) {
-        return refuseAsChanged(scope, orderId);
+        return refuseOrder(scope, orderId, ProblemCode.ChangedMeanwhile);
     }
     return preview;
 }
@@ -113,7 +110,7 @@ const planRefund = createStep(
 const saveRefundOfOrder = createWorkflow(
     'refund-order',
     (input: WorkflowData<RefundOrderInput>) => {
-        const refundIds = withWholeOrder(input.orderId, () => {
+        const refundIds = withMoneyFirst(input.orderId, () => {
             const plan = planRefund(input);
             const saved = saveRefundRecords(plan.refund);
             giveBackStock({
@@ -187,7 +184,11 @@ export async function refundOrder(
                 subject: input.orderId,
             });
             if (isDoneBefore) {
-                return refuseAsChanged(scope, input.orderId);
+                return refuseOrder(
+                    scope,
+                    input.orderId,
+                    ProblemCode.ChangedMeanwhile,
+                );
             }
         }
         throw error;

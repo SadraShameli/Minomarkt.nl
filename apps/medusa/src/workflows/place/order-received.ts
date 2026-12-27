@@ -29,14 +29,7 @@ import {
     queueConfirmation,
     readMessageOrderStep,
 } from '../orders/order-messages.ts';
-import {
-    type OrderPointsInput,
-    settleOrderPoints,
-} from '../orders/order-points.ts';
-import {
-    readCustomerOf,
-    readOrderPoints,
-} from '../orders/read-order-points.ts';
+import { readCustomerOf, settlePointsOf } from '../orders/read-order-points.ts';
 import { changeState, checkState } from './change-state.ts';
 import { keepReviewRefusal } from './keep-review-refusal.ts';
 import { readFirstSale, writeAmountRows } from './write-amount-rows.ts';
@@ -130,19 +123,6 @@ const keepHolds = createStep(
     },
 );
 
-const readPointsStep = createStep(
-    'read-points-of-received-order',
-    async ({ orderId, paidAfterHold }: OrderReceivedInput, { container }) => {
-        const input: OrderPointsInput = await readOrderPoints(
-            container,
-            orderId,
-            paidAfterHold ? PointsCause.LatePayment : PointsCause.Received,
-            OrderState.Received,
-        );
-        return new StepResponse(input);
-    },
-);
-
 async function hasWelcomeOffer(
     scope: MedusaContainer,
     orderId: string,
@@ -227,7 +207,15 @@ export function orderReceived(input: WorkflowData<OrderReceivedInput>): void {
     checkState(step);
     keepHolds({ orderId: input.orderId });
     keepReviewRefusal({ orderId: input.orderId });
-    settleOrderPoints(readPointsStep(input));
+    settlePointsOf(
+        transform({ input }, ({ input: { orderId, paidAfterHold } }) => ({
+            cause: paidAfterHold
+                ? PointsCause.LatePayment
+                : PointsCause.Received,
+            nextState: OrderState.Received,
+            orderId,
+        })),
+    );
     const welcome = noteSecondWelcome({ orderId: input.orderId });
     const order = readMessageOrderStep({
         orderId: input.orderId,

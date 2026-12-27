@@ -10,6 +10,7 @@ import {
 } from '~/workflows/refunds/refund-order';
 
 vi.mock('~/workflows/orders/whole-order', () => ({
+    withMoneyFirst: (_orderId: string, steps: () => unknown) => steps(),
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
 vi.mock('~/workflows/messages/raise-alert', () => ({

@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
 import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
@@ -90,7 +89,6 @@ async function payOnline(orderId: string): Promise<void> {
         .resolve<PaymentsService>(PAYMENTS_MODULE)
         .createMolliePayments({
             amount_cents: amounts.total.netCents,
-            key: randomUUID(),
             made_at: new Date(),
             order_id: orderId,
             outcome: PaymentOutcome.Booked,

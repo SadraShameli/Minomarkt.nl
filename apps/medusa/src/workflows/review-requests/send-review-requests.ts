@@ -18,7 +18,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subDays } from 'date-fns';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
-import { type OrderRow, readRecord } from '~/modules/orders/history';
+import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
@@ -33,6 +33,7 @@ import {
     type QueueMessageInput,
 } from '../messages/queue-message.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import {
     dishesToReview,
     FINAL_STATES,
@@ -176,10 +177,7 @@ const prepareRequest = createStep(
         if (request?.state !== ReviewRequestState.Planned) {
             return new StepResponse({ message: null, state: null });
         }
-        const record = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const record = await readOrderRecord(container, orderId);
         const facts = await readFacts(container, record, new Date(now));
         const skip = await judgeOrder(container, facts);
         if (skip !== null) {
@@ -317,7 +315,7 @@ export async function judgeReviewRequest(
     now: Date = new Date(),
 ): Promise<JudgedRequest> {
     const [record, request] = await Promise.all([
-        readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+        readOrderRecord(scope, orderId),
         findRequest(scope, orderId),
     ]);
     return {

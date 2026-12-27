@@ -35,11 +35,11 @@ import { readProblem } from '~/lib/problem';
 import { adjustmentsOf } from '../cart/apply-amounts.ts';
 import { newCopyKey } from '../cart/package-lines.ts';
 import { LineKind } from '../cart/read-cart.ts';
+import { closeAttempt } from '../payments/attempts.ts';
 import { closeCashPayment } from '../payments/cash-payment.ts';
-import { closeAttempt } from '../payments/close-attempt.ts';
 import { cancelWaitingSessions } from '../payments/medusa-payments.ts';
 import { askMollie } from '../payments/settle-payment.ts';
-import { idOfActor } from '../place/change-state.ts';
+import { idOfActor, refuseOrder } from '../place/change-state.ts';
 import type { StockLine } from '../stock/choice-stock.ts';
 import type { DishPieces } from '../stock/dish-stock.ts';
 import { rememberCollections } from './book-difference.ts';
@@ -48,7 +48,6 @@ import { closeChange, OpenChange, saveChange } from './open-change.ts';
 import type { LineOnOrder, OrderToChange } from './order-to-change.ts';
 import type { OrderPlan, PlannedLine } from './plan-change.ts';
 import { readChange } from './preview-change.ts';
-import { refuseAsChanged } from './refuse-as-changed.ts';
 import {
     type SettledDifference,
     settleDifference,
@@ -265,14 +264,14 @@ const planEdit = createStep(
             input.previewKey,
         );
         if (plan.preview.key !== input.previewKey) {
-            return refuseAsChanged(
+            return refuseOrder(
                 container,
                 input.orderId,
                 ProblemCode.ChangedMeanwhile,
             );
         }
         if (!plan.isChanged) {
-            return refuseAsChanged(
+            return refuseOrder(
                 container,
                 input.orderId,
                 ProblemCode.AlreadyDone,
@@ -333,7 +332,7 @@ const requireNotPaid = createStep(
     ) =>
         paidId === null
             ? new StepResponse(orderId)
-            : refuseAsChanged(container, orderId, ProblemCode.ChangedMeanwhile),
+            : refuseOrder(container, orderId, ProblemCode.ChangedMeanwhile),
 );
 
 const confirmEdit = createStep(

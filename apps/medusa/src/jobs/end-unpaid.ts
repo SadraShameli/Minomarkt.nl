@@ -1,13 +1,20 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { CancelCause } from '@minomarkt/shared/values/order';
+import { UNPAID_STATES } from '@minomarkt/shared/values/order-steps';
+import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
 import { doEach } from '../lib/do-each.ts';
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
+import { readProblem } from '../lib/problem.ts';
 import { ORDERS_MODULE } from '../modules/orders/index.ts';
 import type { OrdersService } from '../modules/orders/service.ts';
 import { PICKUP_MODULE } from '../modules/pickup/index.ts';
 import type { PickupService } from '../modules/pickup/service.ts';
-import { endUnpaid } from '../workflows/payments/end-unpaid.ts';
-import { UNPAID_STATES } from '../workflows/payments/unpaid-order.ts';
+import { askMollie } from '../workflows/payments/settle-payment.ts';
+import { isUnpaid } from '../workflows/payments/unpaid-order.ts';
+import { readOrderRecord } from '../workflows/place/change-state.ts';
+import { startCancel } from '../workflows/refunds/cancel-order.ts';
 
 async function readPassed(scope: MedusaContainer): Promise<string[]> {
     const records = await scope
@@ -36,14 +43,41 @@ async function readPassed(scope: MedusaContainer): Promise<string[]> {
     });
 }
 
+async function endUnpaid(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<boolean> {
+    try {
+        await askMollie(scope, orderId);
+    } catch (error) {
+        if (readProblem(error)?.code === ProblemCode.PaymentUnanswered) {
+            return false;
+        }
+        throw error;
+    }
+    const { state } = await readOrderRecord(scope, orderId);
+    if (!isUnpaid(state)) {
+        return false;
+    }
+    await startCancel(scope, {
+        actor: { kind: ActorKind.System },
+        channel: Channel.System,
+        key: `end-unpaid:${orderId}`,
+        orderId,
+        cause: CancelCause.Unpaid,
+        reason: '',
+        seenState: state,
+    });
+    return true;
+}
+
 export async function endUnpaidOrders(
     scope: MedusaContainer,
 ): Promise<JobResult> {
     let ended = 0;
     await doEach(await readPassed(scope), async (orderId) => {
-        if (await endUnpaid(scope, { orderId })) {
-            ended += 1;
-        }
+        const isEnded = await endUnpaid(scope, orderId);
+        ended += isEnded ? 1 : 0;
     });
     return { ended };
 }

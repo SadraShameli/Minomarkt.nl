@@ -16,36 +16,26 @@ import {
     markFulfillmentAsDeliveredWorkflow,
     markOrderFulfillmentAsDeliveredWorkflow,
 } from '@medusajs/medusa/core-flows';
-import { captureError } from '@minomarkt/observability/logger';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import type {
-    HandOverInput,
-    OrderStepInput,
-} from '@minomarkt/shared/shapes/order';
+import type { OrderStepInput } from '@minomarkt/shared/shapes/order';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { AmountRowKind, OrderState } from '@minomarkt/shared/values/order';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '~/lib/problem';
-import { readLastChange, readRecord } from '~/modules/orders/history';
+import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PointsCause } from '~/modules/points/service';
-import { writeLog } from '~/modules/staff/access/log';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
-import { readStateOfNow } from '../place/change-state.ts';
-import { rowsToSellAgain } from '../place/sell-again.ts';
+import { recordCash } from '../payments/cash-payment.ts';
+import { readOrderRecord, refuseOrder } from '../place/change-state.ts';
 import {
     type NewAmountRows,
     readLedger,
+    rowsToSellAgain,
     writeAmountRows,
 } from '../place/write-amount-rows.ts';
 import {
@@ -55,19 +45,11 @@ import {
     readActiveBooking,
 } from './last-step.ts';
 import { readMessageOrderStep } from './order-messages.ts';
-import { settleOrderPoints } from './order-points.ts';
-import { readOrderPoints } from './read-order-points.ts';
-import { recordCash } from './record-cash.ts';
-import { finishStaffStep, orRefuse, requireStaffStep } from './staff-step.ts';
+import { settlePointsOf } from './read-order-points.ts';
+import { finishStaffStep, requireStaffStep } from './staff-step.ts';
 
-export interface HandOverOne extends OrderStepInput {
+interface HandOverOne extends OrderStepInput {
     readonly together: boolean;
-}
-
-export interface HandedOver {
-    readonly isDone: boolean;
-    readonly orderId: string;
-    readonly problem: ShopProblem | null;
 }
 
 export const DeliveryWay = {
@@ -127,20 +109,12 @@ export async function requireReadyForToday(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {
-    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const [{ state }, booking] = await Promise.all([
-        readRecord(orders, orderId),
+        readOrderRecord(scope, orderId),
         readActiveBooking(scope, orderId),
     ]);
     if (state !== OrderState.Ready || booking?.day !== dayOf(new Date())) {
-        throwProblem(
-            ProblemCode.NotPossibleNow,
-            await readStateOfNow(
-                scope,
-                state,
-                await readLastChange(orders, orderId),
-            ),
-        );
+        await refuseOrder(scope, orderId);
     }
 }
 
@@ -223,19 +197,6 @@ const noteTogether = createStep(
     },
 );
 
-const readPointsOfPickup = createStep(
-    'read-points-of-pickup',
-    async ({ orderId }: { orderId: string }, { container }) =>
-        new StepResponse(
-            await readOrderPoints(
-                container,
-                orderId,
-                PointsCause.PickedUp,
-                OrderState.PickedUp,
-            ),
-        ),
-);
-
 function deliver(orderId: string, plan: WorkflowData<HandOverPlan>): void {
     when(
         'order-is-delivered-first-time',
@@ -270,7 +231,11 @@ const carryOutHandOver = createWorkflow(
         deliver(orderId, plan);
         freePlace({ orderId });
         noteTogether(input);
-        settleOrderPoints(readPointsOfPickup({ orderId }));
+        settlePointsOf({
+            cause: PointsCause.PickedUp,
+            nextState: OrderState.PickedUp,
+            orderId,
+        });
         recordCash.runAsStep({ input: { actor: input.actor, orderId } });
         const order = readMessageOrderStep({
             orderId,
@@ -305,7 +270,7 @@ const handOverLocked = createWorkflow(
         ),
 );
 
-async function handOverOne(
+export async function handOverOne(
     scope: MedusaContainer,
     input: HandOverOne,
 ): Promise<void> {
@@ -319,71 +284,4 @@ export async function handOver(
     input: OrderStepInput,
 ): Promise<void> {
     await handOverOne(scope, { ...input, together: false });
-}
-
-async function tryHandOver(
-    scope: MedusaContainer,
-    input: HandOverOne,
-): Promise<HandedOver> {
-    const { orderId } = input;
-    try {
-        await handOverOne(scope, input);
-        return { isDone: true, orderId, problem: null };
-    } catch (error) {
-        const problem = readProblem(error);
-        if (problem === null) {
-            captureError(
-                new Error('One of several orders was not handed over', {
-                    cause: error,
-                }),
-            );
-        }
-        return { isDone: false, orderId, problem };
-    }
-}
-
-export async function handOverTogether(
-    scope: MedusaContainer,
-    { actor, channel, key, orders }: HandOverInput,
-): Promise<HandedOver[]> {
-    return orRefuse(
-        scope,
-        {
-            action: StaffAction.OrderHandOverMany,
-            actor,
-            channel,
-            subject: null,
-        },
-        async () => {
-            const answers: HandedOver[] = [];
-            for (const order of orders) {
-                answers.push(
-                    await tryHandOver(scope, {
-                        ...order,
-                        actor,
-                        channel,
-                        key: `${key}:${order.orderId}`,
-                        together: true,
-                    }),
-                );
-            }
-            await writeLog(scope, {
-                action: StaffAction.OrderHandOverMany,
-                channel,
-                details: {
-                    orders: answers
-                        .filter(({ isDone }) => isDone)
-                        .map(({ orderId }) => orderId),
-                    skipped: answers
-                        .filter(({ isDone }) => !isDone)
-                        .map(({ orderId }) => orderId),
-                },
-                key,
-                person: actor,
-                result: ActionResult.Done,
-                subject: null,
-            });
-            return answers;
-        },
-    );
 }

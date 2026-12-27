@@ -14,7 +14,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { OrderState } from '@minomarkt/shared/values/order';
+import { CANCELLED_STATES } from '@minomarkt/shared/values/order-steps';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
@@ -23,23 +23,18 @@ import { readProblem } from '~/lib/problem';
 import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+import { PointsCause } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { settleOrderPoints } from '../orders/order-points.ts';
+import { settlePointsOf } from '../orders/read-order-points.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { allowAccountMail } from './allow-mail.ts';
 import { writeTarget } from './ask-sign-in-link.ts';
 import { changeProfile } from './change-profile.ts';
-import { readPointsStep } from './claim-orders.ts';
 import { cleanAddress, isUsable, underAddressLocks } from './email-address.ts';
 import { findCustomerId, makeAccount } from './finish-sign-in.ts';
 import { mailLink } from './mail-link.ts';
 import { findLinkIdentity } from './use-sign-in-link.ts';
-
-export const ENDED_BY_CANCEL: readonly OrderState[] = [
-    OrderState.CancelRequested,
-    OrderState.Cancelled,
-];
 
 const OrderWithContact = z.object({
     customer: z.object({ has_account: z.boolean() }).nullish(),
@@ -82,7 +77,7 @@ async function isStillAsked(
     return (
         wants_account &&
         received_at !== null &&
-        !ENDED_BY_CANCEL.includes(state)
+        !CANCELLED_STATES.includes(state)
     );
 }
 
@@ -198,7 +193,7 @@ const makeAccountFromOrder = createWorkflow(
                         update: { customer_id: given.customerId },
                     })),
                 );
-                settleOrderPoints(readPointsStep(orderId));
+                settlePointsOf({ cause: PointsCause.OrderClaimed, orderId });
                 return customerId;
             });
             when(

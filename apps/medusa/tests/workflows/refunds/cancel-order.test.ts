@@ -18,6 +18,7 @@ import {
 } from '~/workflows/refunds/finish-cancel';
 
 vi.mock('~/workflows/orders/whole-order', () => ({
+    withMoneyFirst: (_orderId: string, steps: () => unknown) => steps(),
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
 vi.mock('~/workflows/messages/raise-alert', () => ({
@@ -27,9 +28,6 @@ vi.mock('~/workflows/messages/raise-alert', () => ({
 vi.mock('~/workflows/messages/queue-message', () => ({
     MESSAGE_OFF: 'off',
     queueMessage: vi.fn(() => ({ config: vi.fn() })),
-}));
-vi.mock('~/workflows/payments/close-attempt', () => ({
-    closeAttempt: vi.fn(),
 }));
 vi.mock('~/workflows/staff-orders/read/read-order', () => ({
     readOrder: vi.fn(),

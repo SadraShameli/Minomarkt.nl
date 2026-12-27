@@ -13,14 +13,12 @@ import { ReviewRequestState } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { withOrderLock } from '~/lib/locks';
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 
 const MINUTES_PER_HOUR = 60;
 
@@ -36,8 +34,8 @@ async function readDueMoment(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<Date | null> {
-    const { picked_up_at: pickedUpAt, state } = await readRecord(
-        scope.resolve<OrdersService>(ORDERS_MODULE),
+    const { picked_up_at: pickedUpAt, state } = await readOrderRecord(
+        scope,
         orderId,
     );
     if (state !== OrderState.PickedUp || pickedUpAt === null) {

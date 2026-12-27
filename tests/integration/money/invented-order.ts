@@ -29,6 +29,7 @@ import {
     AmountPart,
     BookingState,
     OrderSource,
+    OrderState,
     VatClass,
     WayToPay,
 } from '@minomarkt/shared/values/order';
@@ -209,6 +210,34 @@ export async function inventStaff(
             user_id: `user_${role}`,
         });
     return { kind: ActorKind.Staff, name, role, staffId: id };
+}
+
+export function handingOver(
+    actor: Extract<Actor, { kind: typeof ActorKind.Staff }>,
+    orderIds: readonly string[],
+) {
+    return {
+        asker: {
+            channel: Channel.Dashboard,
+            person: {
+                email: null,
+                id: actor.staffId,
+                name: actor.name,
+                role: actor.role,
+                secondStepDone: true,
+                telegramNumbers: [],
+                userId: null,
+            },
+        },
+        content: {
+            key: randomUUID(),
+            orders: orderIds.map((orderId) => ({
+                orderId,
+                seenState: OrderState.Ready,
+            })),
+            skipped: [],
+        },
+    };
 }
 
 let lastNumber = FIRST_NUMBER;

@@ -3,17 +3,14 @@ import { PointsSettings } from '@minomarkt/shared/settings/points';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { readProblem } from '~/lib/problem';
 import { amountsOf } from '~/workflows/cart/apply-amounts';
 import {
     checkCoupon,
-    CHECKED_COUPONS,
     type Coupon,
     type CouponSituation,
     discountOf,
 } from '~/workflows/cart/check-coupon';
 import type { CartRow } from '~/workflows/cart/read-cart';
-import { requireKnownCodes } from '~/workflows/hooks/promotion-context';
 
 import { cartWith, rowOf } from './shop-cart.ts';
 
@@ -326,37 +323,5 @@ describe('a refused coupon', () => {
                 emailKeys: ['hash'],
             }),
         ).toBeNull();
-    });
-});
-
-describe('a code that Medusa gets', () => {
-    const cart = { id: 'cart_1', promotions: [{ code: 'STAAT' }] };
-
-    function codeOf(input: unknown): string | undefined {
-        try {
-            requireKnownCodes({ cart, input });
-        } catch (error) {
-            return readProblem(error)?.code;
-        }
-        return undefined;
-    }
-
-    it('passes when it is on the cart, or without any code', () => {
-        expect(codeOf({})).toBeUndefined();
-        expect(codeOf({ promo_codes: ['STAAT'] })).toBeUndefined();
-    });
-
-    it('is refused when it is new, unless our own workflow checked it', () => {
-        const promo_codes = ['STAAT', 'NIEUW'];
-        expect(codeOf({ promo_codes })).toBe('not_allowed');
-        expect(
-            codeOf({
-                additional_data: { shop_checked_coupons: 'true' },
-                promo_codes,
-            }),
-        ).toBe('not_allowed');
-        expect(
-            codeOf({ additional_data: CHECKED_COUPONS, promo_codes }),
-        ).toBeUndefined();
     });
 });

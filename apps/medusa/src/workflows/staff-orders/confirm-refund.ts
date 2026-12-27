@@ -1,3 +1,4 @@
+import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 import { randomUUID } from 'node:crypto';
 
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
@@ -25,18 +26,15 @@ import {
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
-import { readLastChange } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { RefundRecord } from '~/modules/payments/models/refund-record';
 import type { PaymentsService } from '~/modules/payments/service';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
 
+import { finishStoppedChange } from '../orders/settle-difference.ts';
 import { orRefuse } from '../orders/staff-step.ts';
-import { finishStoppedChange } from '../orders/stopped-change.ts';
-import { readStateOfNow } from '../place/change-state.ts';
+import { refuseOrder } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { previewRefund } from '../refunds/preview-refund.ts';
 import { refundByHand } from '../refunds/refund-by-hand.ts';
@@ -46,10 +44,10 @@ import {
     sendRefund,
     sendSavedRefunds,
 } from '../refunds/send-refund.ts';
-import { type Asker, Confirmed, readConfirmed } from './confirmation.ts';
+import { moneyBackText } from './change-text.ts';
+import { type Asker, askThenDo, Confirmed } from './confirmation.ts';
 import { findRecord } from './read/find-record.ts';
 import { readOrder } from './read/read-order.ts';
-import { moneyBackText } from './refund-text.ts';
 
 export const RefundWork = {
     Again: 'again',
@@ -109,18 +107,13 @@ export const AgainWay = {
 } as const;
 export type AgainWay = (typeof AgainWay)[keyof typeof AgainWay];
 
-const NOT_ANSWERED: ReadonlySet<RefundState> = new Set([
-    RefundState.Requested,
-    RefundState.Waiting,
-]);
-
 export function wayToTryAgain(
     refund: Pick<RefundRow, 'id' | 'state'>,
     others: readonly Pick<RefundRow, 'retry_of' | 'state'>[],
     state: OrderState,
     isOfReturnedPayment: boolean,
 ): AgainWay | null {
-    if (NOT_ANSWERED.has(refund.state)) {
+    if (OPEN_REFUNDS.includes(refund.state)) {
         return AgainWay.Finish;
     }
     const isTried = others.some(
@@ -134,20 +127,6 @@ export function wayToTryAgain(
         return AgainWay.SendBack;
     }
     return state === OrderState.CancelRequested ? null : AgainWay.New;
-}
-
-export async function refuseNow(
-    scope: MedusaContainer,
-    orderId: string,
-    code:
-        typeof ProblemCode.ChangedMeanwhile | typeof ProblemCode.NotPossibleNow,
-): Promise<never> {
-    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    const last = await readLastChange(orders, orderId);
-    return throwProblem(
-        code,
-        await readStateOfNow(scope, last?.to_state ?? null, last),
-    );
 }
 
 export function requireStockAnswers(
@@ -195,7 +174,7 @@ async function readTryAgain(
         payment?.outcome === PaymentOutcome.PaidBack,
     );
     return way === null
-        ? refuseNow(scope, orderId, ProblemCode.NotPossibleNow)
+        ? refuseOrder(scope, orderId)
         : { refund, way };
 }
 
@@ -211,7 +190,11 @@ async function linesOf(
                 target: work.target,
             });
             if (preview.key !== work.previewKey) {
-                return refuseNow(scope, orderId, ProblemCode.ChangedMeanwhile);
+                return refuseOrder(
+                    scope,
+                    orderId,
+                    ProblemCode.ChangedMeanwhile,
+                );
             }
             requireStockAnswers(preview, work.stock);
             return [
@@ -358,59 +341,40 @@ export async function startRefunding(
     orderId: string,
     body: RefundBody,
 ): Promise<OrderForStaff> {
-    if ('confirmation' in body) {
-        const stored = await readConfirmed(
-            scope,
-            asker,
-            StaffAction.OrderRefund,
-            body,
-            StoredRefund,
-        );
-        if (stored.orderId !== orderId) {
-            throwProblem(ProblemCode.NotFound, {});
-        }
-        await carryOut(scope, asker, stored);
-        return readOrder(scope, orderId);
-    }
-    const work: StoredRefund = { ...body, key: randomUUID(), orderId };
-    const lines = await orRefuse(
-        scope,
-        {
-            action: StaffAction.OrderRefund,
-            actor: actorOf(asker.person),
-            channel: asker.channel,
-            subject: orderId,
+    await askThenDo(scope, asker, body, {
+        action: StaffAction.OrderRefund,
+        ask: async (wanted) => {
+            const work: StoredRefund = {
+                ...wanted,
+                key: randomUUID(),
+                orderId,
+            };
+            const lines = await orRefuse(
+                scope,
+                {
+                    action: StaffAction.OrderRefund,
+                    actor: actorOf(asker.person),
+                    channel: asker.channel,
+                    subject: orderId,
+                },
+                async () => {
+                    await findRecord(scope, orderId);
+                    await finishStoppedChange(scope, orderId);
+                    return linesOf(scope, work);
+                },
+            );
+            return askConfirmation(
+                scope,
+                asker.person,
+                StaffAction.OrderRefund,
+                work,
+                lines,
+                { subject: orderId },
+            );
         },
-        async () => {
-            await findRecord(scope, orderId);
-            await finishStoppedChange(scope, orderId);
-            return linesOf(scope, work);
-        },
-    );
-    return askConfirmation(
-        scope,
-        asker.person,
-        StaffAction.OrderRefund,
-        work,
-        lines,
-        { subject: orderId },
-    );
-}
-
-export async function pointToRefundButton(
-    scope: MedusaContainer,
-    { person }: Asker,
-    paymentId: string,
-): Promise<never> {
-    return askConfirmation(
-        scope,
-        person,
-        StaffAction.OrderRefund,
-        { paymentId },
-        [
-            'Hier is nog niets terugbetaald.',
-            'Gebruik op de bestelling de knop ‘Terugbetalen…’.',
-        ],
-        { subject: `medusa:${paymentId}` },
-    );
+        carryOut: (stored) => carryOut(scope, asker, stored),
+        isSame: (stored) => stored.orderId === orderId,
+        stored: StoredRefund,
+    });
+    return readOrder(scope, orderId);
 }

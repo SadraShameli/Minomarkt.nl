@@ -25,9 +25,7 @@ import { withCartLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { CHECKED_LINES } from '../hooks/cart-lines.ts';
 import { laterEndOfCart, readCartStay } from './cart-end.ts';
-import { CHECKED_COUPONS } from './check-coupon.ts';
 import { type AcceptedLine, isSameDish } from './check-line.ts';
 import { LineNotes, NEW_NOTES, type ShopCart } from './read-cart.ts';
 import { changeNotes, readNotes, writeNotes } from './write-notes.ts';
@@ -360,7 +358,6 @@ function saveChange(change: WorkflowData<CartChange> | undefined): void {
         () => {
             updateLineItemInCartWorkflow.runAsStep({
                 input: partOf(({ cartId, changed }) => ({
-                    additional_data: CHECKED_LINES,
                     cart_id: cartId,
                     item_id: changed?.lineId ?? '',
                     update: { ...changed?.update },
@@ -374,7 +371,6 @@ function saveChange(change: WorkflowData<CartChange> | undefined): void {
         () => {
             addToCartWorkflow.runAsStep({
                 input: partOf(({ added, cartId }) => ({
-                    additional_data: CHECKED_LINES,
                     cart_id: cartId,
                     items: added.map((line) => ({
                         is_tax_inclusive: true,
@@ -396,7 +392,6 @@ function saveChange(change: WorkflowData<CartChange> | undefined): void {
                     cart_id: cartId,
                     force_refresh: refresh?.newVat ?? false,
                     ...(refresh?.promoCodes && {
-                        additional_data: CHECKED_COUPONS,
                         promo_codes: [...refresh.promoCodes],
                     }),
                 })),

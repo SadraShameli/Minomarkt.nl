@@ -34,9 +34,9 @@ const { requireWelcomeOffer } = vi.hoisted(() => ({
     requireWelcomeOffer: vi.fn(),
 }));
 
-vi.mock('~/workflows/payments/unpaid-order', () => ({
+vi.mock('~/workflows/payments/unpaid-order', () => ({ requireWelcomeOffer }));
+vi.mock('~/workflows/place/change-state', () => ({
     readOrderRecord: async () => ({ order_id: 'order_1' }),
-    requireWelcomeOffer,
 }));
 
 const DAY = '2027-01-09';

@@ -15,7 +15,6 @@ import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { giveBackRefund, oppositeRows } from '@minomarkt/money';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import type { BookRefundInput } from '@minomarkt/shared/shapes/refund';
 import {
     AmountRowKind,
@@ -23,7 +22,6 @@ import {
     RefundState,
 } from '@minomarkt/shared/values/order';
 
-import { throwProblem } from '~/lib/problem';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
@@ -49,6 +47,7 @@ import {
 import {
     areSharesRight,
     type CorrectedVat,
+    readRefundRecord,
     refundedColumns,
     type RefundRow,
     saveRefundedSharesStep,
@@ -154,13 +153,7 @@ async function planBooking(
     refundId: string,
 ): Promise<PlannedBooking> {
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
-    const [refund] = await payments.listRefundRecords(
-        { id: refundId },
-        { take: 1 },
-    );
-    if (!refund) {
-        return throwProblem(ProblemCode.NotFound, {});
-    }
+    const refund = await readRefundRecord(scope, refundId);
     const orderId = refund.order_id;
     const [belongsToSale, stored, lines, refunds] = await Promise.all([
         isOfSale(payments, refund),

@@ -36,8 +36,7 @@ import {
     removeUnfinishedCredit,
     saveChange,
 } from './open-change.ts';
-import { settleOrderPoints } from './order-points.ts';
-import { readOrderPoints } from './read-order-points.ts';
+import { settlePointsOf } from './read-order-points.ts';
 import { saveChangedLines } from './save-changed-lines.ts';
 
 interface ChangeToComplete {
@@ -61,14 +60,6 @@ const readSavedChange = createStep(
     'read-saved-change',
     async (input: ChangeToComplete, { container }) =>
         new StepResponse(await requireChange(container, input)),
-);
-
-const readChangedPoints = createStep(
-    'read-points-of-changed-order',
-    async ({ orderId }: { orderId: string }, { container }) =>
-        new StepResponse(
-            await readOrderPoints(container, orderId, PointsCause.OrderChanged),
-        ),
 );
 
 const markBooked = createStep(
@@ -121,7 +112,7 @@ export const completeChange = createWorkflow(
                 },
             ]),
         );
-        settleOrderPoints(readChangedPoints(order));
+        settlePointsOf({ ...order, cause: PointsCause.OrderChanged });
         bookDifference.runAsStep({
             input: transform({ change }, ({ change: saved }) => ({
                 changeId: saved.changeId,

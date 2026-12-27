@@ -25,13 +25,12 @@ import { z } from 'zod';
 import { personKeys } from '~/lib/person-key';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
-import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { findUnlogged } from '~/modules/staff/access/log';
 
 import { logAction, type LogActionInput } from '../access/log-action.ts';
-import { readActorOfChange } from '../place/change-state.ts';
+import { readActorOfChange, readOrderRecord } from '../place/change-state.ts';
 
 interface OwnOrder {
     readonly orderId: string;
@@ -123,6 +122,14 @@ async function readNotes(
     );
 }
 
+export async function readContactChange(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<StoredContactChange | null> {
+    const notes = await readNotes(scope, [orderId]);
+    return WithChange.parse(notes.get(orderId) ?? {}).contact_change ?? null;
+}
+
 export async function notesWithChange(
     scope: MedusaContainer,
     orderId: string,
@@ -173,11 +180,8 @@ export async function findUnfollowedContacts(
 const readContactToFollow = createStep(
     'read-contact-to-follow',
     async ({ orderId }: OwnOrder, { container }) => {
-        const notes = await readNotes(container, [orderId]);
-        const { contact_change: change } = WithChange.parse(
-            notes.get(orderId) ?? {},
-        );
-        if (change === undefined) {
+        const change = await readContactChange(container, orderId);
+        if (change === null) {
             throw new Error(`The contact of order ${orderId} never changed.`);
         }
         const entry: LogActionInput = {
@@ -245,10 +249,7 @@ const savePersonKeys = createStep(
     async ({ orderId }: OwnOrder, { container }) => {
         const [contact, record, uses] = await Promise.all([
             readContact(container, orderId),
-            readRecord(
-                container.resolve<OrdersService>(ORDERS_MODULE),
-                orderId,
-            ),
+            readOrderRecord(container, orderId),
             container
                 .resolve<CouponsService>(COUPONS_MODULE)
                 .listCouponUses({ order_id: orderId }),

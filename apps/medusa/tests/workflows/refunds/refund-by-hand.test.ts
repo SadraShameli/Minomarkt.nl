@@ -15,6 +15,7 @@ const { writeRefused } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/workflows/orders/whole-order', () => ({
+    withMoneyFirst: (_orderId: string, steps: () => unknown) => steps(),
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
 vi.mock('~/modules/staff/access/log', () => ({

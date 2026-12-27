@@ -47,10 +47,10 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 | --- | --- | --- | --- | --- |
 | `POST /cart` | Makes a cart, at the first dish, package or remembered offer. A signed-in customer who has an open cart gets that one, so an account never has two; the site also asks this at sign-in without a guest cart | P12 | P12, P14 | Cart start |
 | `GET /cart/:id` | `CartView`. When its order is not paid yet, or ended before the shop received it, the same `CartView` with `openOrder`; when its order was received, `cart_already_ordered` with the private address | P12 | P12, P13 | |
-| `POST /cart/:id/dishes`, `/cart/:id/lines/:line`, `/cart/:id/lines/:line/remove`, `/cart/:id/lines/:line/restore` | Lines | P12 | P11, P12 | Cart change |
-| `POST /cart/:id/packages`, `/cart/:id/packages/:key`, `/cart/:id/packages/:key/remove` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Cart package for adding, Cart change for changing and removing |
+| `POST /cart/:id/dishes`, `/cart/:id/lines/:line`, `/cart/:id/lines/:line/restore`; `DELETE /cart/:id/lines/:line` | Lines | P12 | P11, P12 | Cart change |
+| `POST /cart/:id/packages`, `/cart/:id/packages/:key`; `DELETE /cart/:id/packages/:key` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Cart package for adding, Cart change for changing and removing |
 | `POST /cart/:id/visit` | Keeps the cart longer: the visitor looked at it on its last day | P12 | P12, P13 | Cart change |
-| `POST /cart/:id/coupon`, `/cart/:id/coupon/remove`, `/cart/:id/welcome` | Coupon and welcome offer | P12 | P12, P13 | Cart coupon |
+| `POST /cart/:id/coupon`, `/cart/:id/welcome`; `DELETE /cart/:id/coupon` | Coupon and welcome offer | P12 | P12, P13 | Cart coupon |
 | `POST /cart/:id/points` | Points | P12 | P12, P13 | Cart change |
 | `POST /cart/:id/join` | At sign-in | P12 | P14 | |
 | `POST /cart/:id/details` | Contact, time, note, way and method of paying | P13 | P13 | Cart change |
@@ -163,8 +163,8 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 | `POST /stock-alerts` | `StockAlertInput` in `own-dishes.ts` | `Received` |
 | `POST /stock-alerts/confirm`, `/stock-alerts/stop`, `/mailbox/confirm` | `CodeInput` in `answers.ts` | `Received` |
 | `POST /cart`, `/cart/:id/join` | `ActionInput` | `CartAnswer`: the cart's id with its `CartView`. After joining it can be another id, that of the account's cart: the site puts it in the cookie and goes on with it |
-| `POST /cart/:id/dishes`, `/lines/:line`, `/packages`, `/packages/:key`, `/coupon`, `/coupon/remove`, `/points`, `/details` | `AddDishInput`, `ChangeLineInput`, `AddPackageInput`, `ChangePackageInput`, `AddCouponInput`, `RemoveCouponInput`, `SetPointsInput`, `SetDetailsInput` | `CartView` |
-| `POST /cart/:id/lines/:line/remove`, `/lines/:line/restore`, `/packages/:key/remove`, `/welcome`, `/visit` | `ActionInput` | `CartView` |
+| `POST /cart/:id/dishes`, `/lines/:line`, `/packages`, `/packages/:key`, `/coupon`, `/points`, `/details`; `DELETE /cart/:id/coupon` | `AddDishInput`, `ChangeLineInput`, `AddPackageInput`, `ChangePackageInput`, `AddCouponInput`, `SetPointsInput`, `SetDetailsInput`; `RemoveCouponInput` | `CartView` |
+| `POST /cart/:id/lines/:line/restore`, `/welcome`, `/visit`; `DELETE /cart/:id/lines/:line`, `/packages/:key` | `ActionInput` | `CartView` |
 | `POST /cart/:id/place` | `PlaceOrderInput` | `PlacedOrder` |
 | `GET /pickup` | `?cart=`, the cart's id | `PickupForCart` in `checkout.ts`: days, the time this cart holds, the time to choose beforehand, and the reason when there is none |
 | `GET /orders/:id` | `?key=` | `OrderView` |

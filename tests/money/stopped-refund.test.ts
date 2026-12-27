@@ -11,12 +11,14 @@ import {
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
 import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
-import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
-import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { refundByHand } from '@minomarkt/medusa/src/workflows/refunds/refund-by-hand';
 import { writeRefundTransaction } from '@minomarkt/medusa/src/workflows/refunds/send-refund';
+import {
+    makeReady,
+    startPreparing,
+} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { roundToCents } from '@minomarkt/money';
 import { dayOf } from '@minomarkt/shared/dates';
 import {

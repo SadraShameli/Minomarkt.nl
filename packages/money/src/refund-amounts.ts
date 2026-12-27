@@ -14,7 +14,6 @@ import {
     sumPerRate,
 } from './columns.ts';
 import { at, divideAmount, Rounding, shareOf, sum } from './divide.ts';
-import { pointsAfterRefund, type PointsBalance } from './points.ts';
 
 export type OrderedLine = LineAmounts & {
     refundedPieces: number;
@@ -29,7 +28,6 @@ export type RefundInput = {
     target: RefundTarget;
     owedCents: number;
     paymentsNewestFirst: readonly PaymentLeft[];
-    points: PointsBalance;
 };
 
 export type RefundPart = {
@@ -46,8 +44,6 @@ export type RefundAmounts = {
     lines: LineAmounts[];
     rates: RateAmounts[];
     parts: RefundPart[];
-    pointsTakenOff: number;
-    pointsGivenBack: number;
 };
 
 type Discounts = Pick<
@@ -233,6 +229,13 @@ function takeAmount(
     });
 }
 
+export function shareOfLines(
+    lines: readonly OrderedLine[],
+    amountCents: number,
+): LineAmounts[] {
+    return amountCents === 0 ? [] : takeAmount(leftOfLines(lines), amountCents);
+}
+
 function takePieces(
     left: readonly LineAmounts[],
     wanted: readonly { lineId: string; pieces: number }[],
@@ -365,15 +368,6 @@ export function refundAmounts(input: RefundInput): RefundAmounts {
         };
     });
 
-    const totalCents = netOf(input.lines);
-    const refundedCents = netOf(input.lines.map(({ refunded }) => refunded));
-    const before = pointsAfterRefund(input.points, totalCents, refundedCents);
-    const after = pointsAfterRefund(
-        input.points,
-        totalCents,
-        refundedCents + orderCents,
-    );
-
     return {
         amountCents: owedDifferenceCents + orderCents,
         owedDifferenceCents,
@@ -389,7 +383,5 @@ export function refundAmounts(input: RefundInput): RefundAmounts {
             })),
             ...orderParts,
         ],
-        pointsTakenOff: before.earned - after.earned,
-        pointsGivenBack: before.spent - after.spent,
     };
 }

@@ -1,12 +1,8 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { RefundPurpose, RefundState } from '@minomarkt/shared/values/order';
+import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 
 import type { RefundRow } from '../refunds/refund-shares.ts';
-
-const OPEN_STATES: ReadonlySet<RefundState> = new Set([
-    RefundState.Requested,
-    RefundState.Waiting,
-]);
 
 export type SavedRefund = Pick<
     RefundRow,
@@ -49,7 +45,7 @@ export function refundMessage(
     if (
         !first ||
         accepted.length === 0 ||
-        action.some(({ state }) => OPEN_STATES.has(state))
+        action.some(({ state }) => OPEN_REFUNDS.includes(state))
     ) {
         return null;
     }
@@ -57,7 +53,7 @@ export function refundMessage(
         refunds.filter(
             (other) =>
                 other.state !== RefundState.Failed &&
-                !OPEN_STATES.has(other.state) &&
+                !OPEN_REFUNDS.includes(other.state) &&
                 momentOf(other) <= moment,
         ),
     );

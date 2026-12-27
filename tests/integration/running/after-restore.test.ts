@@ -98,7 +98,6 @@ describe('after a restore', () => {
             .createMolliePayments({
                 amount_cents: 2450,
                 id: 'molpay_known',
-                key: 'invented',
                 mollie_id: known,
                 order_id: 'order_1001',
                 state: PaymentState.Failed,

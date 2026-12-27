@@ -15,7 +15,6 @@ import { refundPaymentWorkflow } from '@medusajs/medusa/core-flows';
 import { toEuros } from '@minomarkt/money';
 import { captureError } from '@minomarkt/observability/logger';
 import { dayOf } from '@minomarkt/shared/dates';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { RefundByHandInput } from '@minomarkt/shared/shapes/refund';
 import {
@@ -23,32 +22,31 @@ import {
     RefundSource,
     RefundWay,
 } from '@minomarkt/shared/values/order';
-import { ActorKind } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '~/lib/problem';
-import { readLastChange, readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 
 import { logAction } from '../access/log-action.ts';
 import { orRefuse } from '../orders/staff-step.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
-import { readStateOfNow } from '../place/change-state.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
+import {
+    personOfActor,
+    readOrderRecord,
+    refuseOrder,
+} from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookRefund, takeBookingsBack } from './book-refund.ts';
 import { continueCancel } from './cancel-order.ts';
+import { readRefundRecord } from './refund-shares.ts';
 import { type RefundToSave, saveRefundRecords } from './save-refund-records.ts';
 import {
     leftAtMedusa,
     type MedusaRefund,
     readAtMedusa,
-    readRefund,
     readRefundAtMedusa,
     writeRefundTransaction,
 } from './send-refund.ts';
@@ -65,17 +63,12 @@ export function isPossibleDay(day: Day, placedOn: Day, today: Day): boolean {
 const checkDay = createStep(
     'check-day-of-refund',
     async ({ day, orderId }: RefundByHandInput, { container }) => {
-        const orders = container.resolve<OrdersService>(ORDERS_MODULE);
-        const record = await readRecord(orders, orderId);
-        if (!isPossibleDay(day, dayOf(record.placed_at), dayOf(new Date()))) {
-            throwProblem(
-                ProblemCode.NotPossibleNow,
-                await readStateOfNow(
-                    container,
-                    record.state,
-                    await readLastChange(orders, orderId),
-                ),
-            );
+        const { placed_at: placedAt } = await readOrderRecord(
+            container,
+            orderId,
+        );
+        if (!isPossibleDay(day, dayOf(placedAt), dayOf(new Date()))) {
+            return refuseOrder(container, orderId);
         }
         return new StepResponse(day);
     },
@@ -106,20 +99,14 @@ const bookRefunds = createStep(
 const recordRefund = createWorkflow(
     'refund-by-hand',
     (input: WorkflowData<RefundByHandInput>) => {
-        const refundIds = withWholeOrder(input.orderId, () => {
+        const refundIds = withMoneyFirst(input.orderId, () => {
             checkDay(input);
             const saved = saveRefundRecords(
                 transform({ input }, ({ input: given }): RefundToSave => ({
                     orderId: given.orderId,
                     amountCents: given.amountCents,
                     source: RefundSource.Staff,
-                    person:
-                        given.actor.kind === ActorKind.Staff
-                            ? {
-                                  id: given.actor.staffId,
-                                  name: given.actor.name,
-                              }
-                            : null,
+                    person: personOfActor(given.actor),
                     reason: given.reason,
                     retryOf: given.triesAgain ?? undefined,
                     byHandOn: given.day,
@@ -155,7 +142,7 @@ async function planAtMedusa(
     scope: MedusaContainer,
     refundId: string,
 ): Promise<MedusaRefund | null> {
-    const refund = await readRefund(scope, refundId);
+    const refund = await readRefundRecord(scope, refundId);
     const [cash] =
         refund.cash_payment_id === null || refund.refund_id !== null
             ? []
@@ -190,7 +177,7 @@ const planTelling = createStep(
 const refundAtMedusa = createWorkflow(
     'refund-by-hand-at-medusa',
     (input: WorkflowData<OwnRefund>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             const plan = planTelling(input);
             when(
                 'medusa-does-not-know-the-refund',
@@ -215,7 +202,10 @@ const refundAtMedusa = createWorkflow(
 const saveMedusaId = createStep(
     'save-medusa-refund',
     async ({ refundId }: OwnRefund, { container }) => {
-        const { refund_id: before } = await readRefund(container, refundId);
+        const { refund_id: before } = await readRefundRecord(
+            container,
+            refundId,
+        );
         const known = await readRefundAtMedusa(container, refundId);
         if (known !== null) {
             await container
@@ -239,7 +229,7 @@ const saveMedusaId = createStep(
 const keepMedusaRefund = createWorkflow(
     'keep-refund-of-medusa',
     (input: WorkflowData<OwnRefund>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             writeRefundTransaction({
                 orderId: input.orderId,
                 refundId: input.refundId,
@@ -264,7 +254,7 @@ async function finishWaitingCancel(
 ): Promise<void> {
     const [{ state }, { leftToRefundCents, onTheWayCents }] = await Promise.all(
         [
-            readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+            readOrderRecord(scope, orderId),
             readOrderMoney(scope, orderId),
         ],
     );

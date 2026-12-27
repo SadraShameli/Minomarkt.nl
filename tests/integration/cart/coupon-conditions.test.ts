@@ -115,7 +115,6 @@ async function payOrderOf(email: string): Promise<void> {
         .resolve<PaymentsService>(PAYMENTS_MODULE)
         .createMolliePayments({
             amount_cents: 2000,
-            key: randomUUID(),
             order_id: orderId,
             outcome: PaymentOutcome.Booked,
             state: PaymentState.Paid,
@@ -395,7 +394,7 @@ describe.each(KINDS)('a coupon with %s', (_name, discount) => {
         const cart = await guest.change('coupon', { code });
         expect(cart.coupons).toMatchObject([{ code, savingCents: 0 }]);
         expect(cart.changes).toEqual([]);
-        const without = await guest.change('coupon/remove', { code });
+        const without = await guest.remove('coupon', { code });
         expect(without).toMatchObject({ changes: [], coupons: [] });
     });
 });
@@ -460,7 +459,7 @@ describe('what a coupon counts for', () => {
         const percent = await coupon(conditions);
         const first = await visitor.change('coupon', { code: percent.code });
         expect(first.coupons[0]?.savingCents).toBe(55);
-        await visitor.change('coupon/remove', { code: percent.code });
+        await visitor.remove('coupon', { code: percent.code });
         const fixed = await coupon(conditions, THREE_EUROS);
         const second = await visitor.change('coupon', { code: fixed.code });
         expect(second.coupons[0]?.savingCents).toBe(300);
@@ -504,7 +503,7 @@ describe('what a coupon counts for', () => {
         ]);
         const full = await visitor.change('coupon', { code });
         const line = full.lines.find(({ name }) => name === 'Toast');
-        const cart = await visitor.change(`lines/${line?.id}/remove`);
+        const cart = await visitor.remove(`lines/${line?.id}`);
         expect(cart.coupons).toEqual([]);
         expect(cart.changes).toEqual([
             {
@@ -637,7 +636,7 @@ describe('the welcome offer', () => {
     it('stays away after it was taken off by hand', async () => {
         const visitor = await cartWith([[grill, 2]]);
         await visitor.change('welcome');
-        const without = await visitor.change('coupon/remove', {
+        const without = await visitor.remove('coupon', {
             code: welcome.code,
         });
         expect(without).toMatchObject({
@@ -659,7 +658,7 @@ describe('the welcome offer', () => {
                 problem: { code: ProblemCode.CouponStandsAlone },
             },
         ]);
-        const cart = await visitor.change('coupon/remove', { code });
+        const cart = await visitor.remove('coupon', { code });
         expect(cart).toMatchObject({
             changes: [],
             coupons: [],

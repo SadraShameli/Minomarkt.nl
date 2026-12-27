@@ -12,11 +12,11 @@ import {
     PaymentOutcome,
     PaymentState,
 } from '@minomarkt/shared/values/order';
+import { UNPAID_STATES } from '@minomarkt/shared/values/order-steps';
 import { subDays, subMinutes } from 'date-fns';
 
 import { readProblem } from '~/lib/problem';
 import { isMollieOff } from '~/modules/mollie/client';
-import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
@@ -24,7 +24,10 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { stoppedChange } from '../orders/settle-difference.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
+import { stoppedCancel } from '../refunds/stopped-cancel.ts';
 import {
     isOpenAttempt,
     lookUpAttempt,
@@ -35,7 +38,6 @@ import {
 } from './attempts.ts';
 import { handleMessage } from './handle-message.ts';
 import { askMollie } from './settle-payment.ts';
-import { planStoppedWork } from './stopped-work.ts';
 import {
     planChargebacks,
     planOpenChargebacks,
@@ -50,9 +52,15 @@ import {
     planUntoldRefunds,
     type SyncWork,
 } from './sync-refunds.ts';
-import { UNPAID_STATES } from './unpaid-order.ts';
 
 export const SYNC_PAYMENTS = 'sync-payments';
+
+export interface StoppedWork {
+    readonly find: (scope: MedusaContainer, settled: Date) => Promise<string[]>;
+    readonly finish: (scope: MedusaContainer, orderId: string) => Promise<void>;
+}
+
+const STOPPED_WORK: readonly StoppedWork[] = [stoppedChange, stoppedCancel];
 
 const MINUTES_PER_TURN = 4;
 const MINUTES_FOR_THE_FIRST_TRY = 1;
@@ -64,10 +72,7 @@ const HOURLY_BEFORE_MINUTE = 5;
 const resumeAttempts = createStep(
     { name: 'resume-attempts', maxRetries: 0 },
     async ({ orderId }: { orderId: string }, { container }) => {
-        const record = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const record = await readOrderRecord(container, orderId);
         const attempts = await readAttempts(container, orderId);
         const creating = attempts.filter(
             (attempt) =>
@@ -94,7 +99,7 @@ const resumePayments = createWorkflow(
     'resume-payments',
     (input: WorkflowData<{ orderId: string }>) =>
         new WorkflowResponse(
-            withWholeOrder(input.orderId, () => resumeAttempts(input)),
+            withMoneyFirst(input.orderId, () => resumeAttempts(input)),
         ),
 );
 
@@ -161,10 +166,7 @@ async function askAgain(
     try {
         await askMollie(scope, orderId);
     } catch (error) {
-        const { state } = await readRecord(
-            scope.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const { state } = await readOrderRecord(scope, orderId);
         if (
             state !== OrderState.WaitingForPayment ||
             readProblem(error)?.code !== ProblemCode.PaymentUnanswered
@@ -195,6 +197,19 @@ async function planAttempts(scope: MedusaContainer): Promise<SyncWork[]> {
         ...(await readUnfinished(scope, before)),
     ]);
     return [...orderIds].map((orderId) => () => askAgain(scope, orderId));
+}
+
+async function planStoppedWork(
+    scope: MedusaContainer,
+    settled: Date,
+): Promise<SyncWork[]> {
+    const found = await Promise.all(
+        STOPPED_WORK.map(async ({ find, finish }) => {
+            const orderIds = await find(scope, settled);
+            return orderIds.map((orderId) => () => finish(scope, orderId));
+        }),
+    );
+    return found.flat();
 }
 
 async function hasNothingAtMollie(scope: MedusaContainer): Promise<boolean> {

@@ -48,4 +48,5 @@ export {
     refundAmounts,
     type RefundInput,
     type RefundPart,
+    shareOfLines,
 } from './refund-amounts.ts';

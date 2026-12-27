@@ -8,7 +8,6 @@ import { addDish } from '@minomarkt/medusa/src/workflows/cart/add-dish';
 import { againWhenShort } from '@minomarkt/medusa/src/workflows/cart/again-when-short';
 import { changeLine } from '@minomarkt/medusa/src/workflows/cart/change-line';
 import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
-import { CHECKED_LINES } from '@minomarkt/medusa/src/workflows/hooks/cart-lines';
 import { changeOrder } from '@minomarkt/medusa/src/workflows/orders/change-order';
 import { enterOrder } from '@minomarkt/medusa/src/workflows/orders/enter-order';
 import type { OrderCartInput } from '@minomarkt/medusa/src/workflows/place/check-before-order';
@@ -496,7 +495,6 @@ describe('a cart with more than there is', () => {
         const atMedusa = () =>
             addToCartWorkflow(shop.scope).run({
                 input: {
-                    additional_data: CHECKED_LINES,
                     cart_id: emptyCartId,
                     items: [{ quantity: FREE + 1, variant_id: dish.variantId }],
                 },

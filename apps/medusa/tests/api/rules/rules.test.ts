@@ -15,6 +15,8 @@ describe('what stays closed', () => {
         ['POST', '/admin/inventory-items/export'],
         ['POST', '/admin/inventory-items/item_1/location-levels/batch'],
         ['POST', '/admin/orders/order_1/archive'],
+        ['POST', '/admin/orders/order_1/cancel'],
+        ['POST', '/admin/payments/pay_1/refund'],
         ['POST', '/admin/payments/pay_1/capture'],
         ['POST', '/admin/payment-collections'],
         ['POST', '/admin/draft-orders'],

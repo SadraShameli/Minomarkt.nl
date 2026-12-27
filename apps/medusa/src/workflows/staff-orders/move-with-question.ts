@@ -13,7 +13,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '~/lib/problem';
+import { readProblem } from '~/lib/problem';
 import { chosenTimeOf } from '~/modules/pickup/times';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
@@ -21,7 +21,7 @@ import { readSettings } from '~/modules/system/settings/read';
 
 import { readMovableOrder } from '../orders/move-booking.ts';
 import { moveOrder } from '../orders/move-order.ts';
-import { type Asker, Confirmed, readConfirmed } from './confirmation.ts';
+import { type Asker, askThenDo, Confirmed } from './confirmation.ts';
 import { readPickupDay } from './read/pickup-days.ts';
 
 const AskedMove = z.strictObject({
@@ -174,18 +174,11 @@ export async function moveWithQuestion(
     orderId: string,
     body: MoveBody,
 ): Promise<void> {
-    if (!('confirmation' in body)) {
-        return askToMove(scope, asker, orderId, body);
-    }
-    const move = await readConfirmed(
-        scope,
-        asker,
-        StaffAction.OrderMove,
-        body,
-        AgreedMove,
-    );
-    if (move.orderId !== orderId) {
-        throwProblem(ProblemCode.NotFound, {});
-    }
-    await carryOutMove(scope, asker, move);
+    await askThenDo(scope, asker, body, {
+        action: StaffAction.OrderMove,
+        ask: (asked) => askToMove(scope, asker, orderId, asked),
+        carryOut: (stored) => carryOutMove(scope, asker, stored),
+        isSame: (stored) => stored.orderId === orderId,
+        stored: AgreedMove,
+    });
 }

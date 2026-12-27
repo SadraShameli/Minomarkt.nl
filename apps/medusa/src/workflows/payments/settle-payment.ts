@@ -28,9 +28,6 @@ import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { throwProblem } from '~/lib/problem';
 import { MollieResult, readPayment } from '~/modules/mollie/client';
 import type { PaymentAtMollie } from '~/modules/mollie/schemas';
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { PointsCause } from '~/modules/points/service';
@@ -39,16 +36,16 @@ import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { readMessageOrder } from '../orders/order-messages.ts';
-import { settleOrderPoints } from '../orders/order-points.ts';
-import { readOrderPoints } from '../orders/read-order-points.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { settlePointsOf } from '../orders/read-order-points.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { receiveOrder } from '../place/finish-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { readLines } from '../place/save-line-amounts.ts';
-import { rowsToSellAgain } from '../place/sell-again.ts';
 import {
     type NewAmountRows,
     readLedger,
+    rowsToSellAgain,
     writeAmountRows,
 } from '../place/write-amount-rows.ts';
 import {
@@ -171,10 +168,7 @@ const planSettle = createStep(
         );
         const payment = await readAtMollie(mollieId);
         const [record, money, ledger, collections] = await Promise.all([
-            readRecord(
-                container.resolve<OrdersService>(ORDERS_MODULE),
-                orderId,
-            ),
+            readOrderRecord(container, orderId),
             readOrderMoney(container, orderId),
             readLedger(container, orderId),
             readCollections(container, orderId),
@@ -340,14 +334,6 @@ export function alertsOfSettle(
         : [];
 }
 
-const readPointsOfSale = createStep(
-    'read-points-of-sold-again',
-    async ({ orderId }: SettlePaymentInput, { container }) =>
-        new StepResponse(
-            await readOrderPoints(container, orderId, PointsCause.NotPickedUp),
-        ),
-);
-
 const readAttemptMessage = createStep(
     'read-message-of-attempt',
     async (
@@ -501,7 +487,7 @@ function tellAboutAttempt(
 const settleLocked = createWorkflow(
     'settle-payment',
     (input: WorkflowData<SettlePaymentInput>) => {
-        const decision = withWholeOrder(input.orderId, () => {
+        const decision = withMoneyFirst(input.orderId, () => {
             const plan = planSettle(input);
             takeHoldsOfLatePayment(input, plan);
             const session = bookAtMedusa(input, plan);
@@ -523,8 +509,9 @@ const settleLocked = createWorkflow(
                 { plan },
                 (given) => given.plan.decision === PaymentDecision.SellAgain,
             ).then(() => {
-                settleOrderPoints(readPointsOfSale(input)).config({
-                    name: 'settle-points-of-sold-again',
+                settlePointsOf({
+                    cause: PointsCause.NotPickedUp,
+                    orderId: input.orderId,
                 });
             });
             when(
@@ -576,10 +563,7 @@ async function isUnfinished(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<boolean> {
-    const { state } = await readRecord(
-        scope.resolve<OrdersService>(ORDERS_MODULE),
-        orderId,
-    );
+    const { state } = await readOrderRecord(scope, orderId);
     return (
         isUnpaid(state) ||
         (state === OrderState.CancelRequested &&

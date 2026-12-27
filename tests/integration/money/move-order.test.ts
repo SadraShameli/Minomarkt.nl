@@ -21,10 +21,9 @@ import {
     forgetSettings,
     readSettings,
 } from '@minomarkt/medusa/src/modules/system/settings/read';
-import { closeDay } from '@minomarkt/medusa/src/workflows/orders/close-day';
+import { changePickupDay } from '@minomarkt/medusa/src/workflows/orders/change-pickup-day';
 import { delayOrder } from '@minomarkt/medusa/src/workflows/orders/delay-order';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
-import { reopenDay } from '@minomarkt/medusa/src/workflows/orders/reopen-day';
 import {
     startOrdering,
     stopOrdering,
@@ -420,11 +419,11 @@ describe('a closed day', () => {
             start: '16:00',
         });
         const close = () =>
-            closeDay(shop.scope).run({
+            changePickupDay(shop.scope).run({
                 input: {
                     ...askedBy(noor),
+                    closing: { reason: 'Vakantie' },
                     day: closedDay,
-                    reason: 'Vakantie',
                 },
             });
         const { result } = await close();
@@ -437,8 +436,8 @@ describe('a closed day', () => {
         expect(await problemOf(move(other, chosen))).toMatchObject({
             code: ProblemCode.DayClosed,
         });
-        await reopenDay(shop.scope).run({
-            input: { ...askedBy(noor), day: closedDay },
+        await changePickupDay(shop.scope).run({
+            input: { ...askedBy(noor), closing: null, day: closedDay },
         });
         await move(other, chosen);
         expect((await bookingOf(other)).day).toBe(closedDay);

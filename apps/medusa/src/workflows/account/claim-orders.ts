@@ -31,7 +31,6 @@ import { SmallLock, underSmallLock } from '~/lib/locks';
 import { makeOnce } from '~/lib/make-once';
 import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
-import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
@@ -40,13 +39,13 @@ import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
 
 import { logAction } from '../access/log-action.ts';
+import { readPosition, readTarget } from '../orders/order-points.ts';
 import {
-    readPosition,
-    readTarget,
-    settleOrderPoints,
-} from '../orders/order-points.ts';
-import { readOrderPoints } from '../orders/read-order-points.ts';
+    readOrderPoints,
+    settlePointsOf,
+} from '../orders/read-order-points.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { allowAccountMail } from './allow-mail.ts';
 import { isConfirmed } from './email-address.ts';
 import { mailLink } from './mail-link.ts';
@@ -112,10 +111,7 @@ async function isStillGuestOrder(
         });
     }
     if (emailKey !== null) {
-        const record = await readRecord(
-            scope.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const record = await readOrderRecord(scope, orderId);
         if (record.email_key !== emailKey) {
             return throwProblem(ProblemCode.NotFound, {});
         }
@@ -138,14 +134,6 @@ const checkClaimStep = createStep(
         }
         return new StepResponse(await isStillGuestOrder(container, claim));
     },
-);
-
-export const readPointsStep = createStep(
-    'read-points-of-claimed-order',
-    async (orderId: string, { container }) =>
-        new StepResponse(
-            await readOrderPoints(container, orderId, PointsCause.OrderClaimed),
-        ),
 );
 
 const countPointsStep = createStep(
@@ -180,7 +168,10 @@ export const claimOrder = createWorkflow(
                             update: { customer_id: given.customerId },
                         })),
                     );
-                    settleOrderPoints(readPointsStep(claim.orderId));
+                    settlePointsOf({
+                        cause: PointsCause.OrderClaimed,
+                        orderId: claim.orderId,
+                    });
                     const counted = countPointsStep(claim);
                     logAction(
                         transform({ claim, counted }, (given) => ({

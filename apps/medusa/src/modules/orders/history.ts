@@ -123,3 +123,14 @@ export async function readLastChange(
     );
     return change ?? null;
 }
+
+export async function readCancelRequest(
+    orders: OrdersService,
+    orderId: string,
+): Promise<StateChangeRow | null> {
+    const [request] = await orders.listOrderStateChanges(
+        { order_id: orderId, to_state: OrderState.CancelRequested },
+        { order: { changed_at: 'DESC' }, take: 1 },
+    );
+    return request ?? null;
+}

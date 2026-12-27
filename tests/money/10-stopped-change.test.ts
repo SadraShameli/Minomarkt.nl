@@ -1,7 +1,7 @@
 import {
     finishStoppedChange,
     stoppedChange,
-} from '@minomarkt/medusa/src/workflows/orders/stopped-change';
+} from '@minomarkt/medusa/src/workflows/orders/settle-difference';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
@@ -23,7 +23,7 @@ import { changeDishes, prepareChange } from './change.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, TestDish } from './shop.ts';
-import { type CallPoint, stopChangeAt } from './stop-at.ts';
+import { type CallPoint, stopActionAt, StoppedAction } from './stop-at.ts';
 import { waitFor } from './together.ts';
 import { letTimePass, readMessages, readRefunds } from './watch.ts';
 
@@ -98,7 +98,14 @@ async function stopAt(
     const { input } = await prepareChange(shop, owner, orderId, {
         lines: [{ lineId: await soupLine(orderId), pieces }],
     });
-    await stopChangeAt(shop, { ...input, tellCustomer: true }, point);
+    await stopActionAt(
+        shop,
+        {
+            action: StoppedAction.ChangeOrder,
+            input: { ...input, tellCustomer: true },
+        },
+        point,
+    );
 }
 
 async function cancelToZero(orderId: string): Promise<void> {

@@ -94,7 +94,7 @@ describe('at most 100 items', () => {
         const visitor = await Visitor.withCart(shop);
         const first = await visitor.order(toast.productId, 2);
         const lineId = first.lines[0]?.id ?? '';
-        const without = await visitor.change(`lines/${lineId}/remove`);
+        const without = await visitor.remove(`lines/${lineId}`);
         await fill(visitor, MOST_ITEMS - 1);
         const [removed] = without.removed;
         const { cart, problem } = await visitor.refused(

@@ -16,9 +16,11 @@ import {
     OrderState,
     PaymentOutcome,
     RefundSource,
-    RefundState,
 } from '@minomarkt/shared/values/order';
-import { ORDER_STEPS } from '@minomarkt/shared/values/order-steps';
+import {
+    OPEN_REFUNDS,
+    ORDER_STEPS,
+} from '@minomarkt/shared/values/order-steps';
 import {
     ActionResult,
     SettingGroup,
@@ -28,36 +30,29 @@ import { z } from 'zod';
 
 import { pointsText } from '~/lib/count-text';
 import { readProblem, throwProblem } from '~/lib/problem';
-import { readLastChange } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 import { isSmsOn } from '~/modules/system/settings/services-on';
 
+import { finishStoppedChange } from '../orders/settle-difference.ts';
 import { orRefuse } from '../orders/staff-step.ts';
-import { finishStoppedChange } from '../orders/stopped-change.ts';
-import { readStateOfNow } from '../place/change-state.ts';
+import { refuseOrder } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { continueCancel, startCancel } from '../refunds/cancel-order.ts';
 import { previewRefund, readPointsChange } from '../refunds/preview-refund.ts';
+import { type MoneyBack, moneyBackText } from './change-text.ts';
 import {
     type Asker,
+    askThenDo,
     Confirmed,
     orderLine,
     readConfirmed,
 } from './confirmation.ts';
 import { findRecord } from './read/find-record.ts';
 import { readOrder } from './read/read-order.ts';
-import { type MoneyBack, moneyBackText } from './refund-text.ts';
 
 const MOST_ORDERS = 50;
-
-const ON_THE_WAY: ReadonlySet<RefundState> = new Set([
-    RefundState.Requested,
-    RefundState.Waiting,
-]);
 
 const { reason, seenState } = CancelOrderInput.shape;
 
@@ -125,7 +120,6 @@ async function requireCancellable(
     orderId: string,
     seen: OrderState | undefined,
 ): Promise<OrderState> {
-    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     await finishStoppedChange(scope, orderId);
     const { state } = await findRecord(scope, orderId);
     const isPossible =
@@ -134,18 +128,14 @@ async function requireCancellable(
     if (isPossible && (seen === undefined || seen === state)) {
         return state;
     }
-    const code = isPossible
-        ? ProblemCode.ChangedMeanwhile
-        : state === OrderState.Cancelled
-          ? ProblemCode.AlreadyDone
-          : ProblemCode.NotPossibleNow;
-    return throwProblem(
-        code,
-        await readStateOfNow(
-            scope,
-            state,
-            await readLastChange(orders, orderId),
-        ),
+    return refuseOrder(
+        scope,
+        orderId,
+        isPossible
+            ? ProblemCode.ChangedMeanwhile
+            : state === OrderState.Cancelled
+              ? ProblemCode.AlreadyDone
+              : ProblemCode.NotPossibleNow,
     );
 }
 
@@ -216,7 +206,7 @@ function backText({ back, order }: CancelFacts): string {
     if (back.length > 0) {
         return `Terug naar de klant: ${moneyBackText(back)}.`;
     }
-    if (order.refunds.some(({ state }) => ON_THE_WAY.has(state))) {
+    if (order.refunds.some(({ state }) => OPEN_REFUNDS.includes(state))) {
         return 'De terugbetaling is al aangevraagd en nog onderweg.';
     }
     return order.paidCents === 0
@@ -342,42 +332,37 @@ export async function startCancelling(
     orderId: string,
     body: CancelBody,
 ): Promise<OrderForStaff> {
-    if ('confirmation' in body) {
-        const cancel = await readConfirmed(
-            scope,
-            asker,
-            StaffAction.OrderCancel,
-            body,
-            StoredCancel,
-        );
-        if (cancel.orderId !== orderId) {
-            throwProblem(ProblemCode.NotFound, {});
-        }
-        await carryOut(scope, asker, cancel);
-        return readOrder(scope, orderId);
-    }
-    const from = await orRefuse(
-        scope,
-        {
-            action: StaffAction.OrderCancel,
-            actor: actorOf(asker.person),
-            channel: asker.channel,
-            subject: orderId,
+    await askThenDo(scope, asker, body, {
+        action: StaffAction.OrderCancel,
+        ask: async (wanted) => {
+            const from = await orRefuse(
+                scope,
+                {
+                    action: StaffAction.OrderCancel,
+                    actor: actorOf(asker.person),
+                    channel: asker.channel,
+                    subject: orderId,
+                },
+                () => requireCancellable(scope, orderId, wanted.seenState),
+            );
+            const facts = await readFacts(scope, orderId);
+            return askConfirmation(
+                scope,
+                asker.person,
+                StaffAction.OrderCancel,
+                { from, key: randomUUID(), orderId, reason: wanted.reason },
+                await linesOfOne(scope, facts),
+                {
+                    orders: { count: 1, refundCents: facts.backCents },
+                    subject: orderId,
+                },
+            );
         },
-        () => requireCancellable(scope, orderId, body.seenState),
-    );
-    const facts = await readFacts(scope, orderId);
-    return askConfirmation(
-        scope,
-        asker.person,
-        StaffAction.OrderCancel,
-        { from, key: randomUUID(), orderId, reason: body.reason },
-        await linesOfOne(scope, facts),
-        {
-            orders: { count: 1, refundCents: facts.backCents },
-            subject: orderId,
-        },
-    );
+        carryOut: (stored) => carryOut(scope, asker, stored),
+        isSame: (stored) => stored.orderId === orderId,
+        stored: StoredCancel,
+    });
+    return readOrder(scope, orderId);
 }
 
 async function carryOutOne(
@@ -566,22 +551,4 @@ export async function startCancellingMany(
         subject: null,
     });
     return answers;
-}
-
-export async function pointToCancelButton(
-    scope: MedusaContainer,
-    { person }: Asker,
-    orderId: string,
-): Promise<never> {
-    return askConfirmation(
-        scope,
-        person,
-        StaffAction.OrderCancel,
-        { orderId },
-        [
-            'Hier is nog niets geannuleerd.',
-            'Gebruik op de bestelling de knop ‘Bestelling annuleren…’.',
-        ],
-        { subject: `medusa:${orderId}` },
-    );
 }

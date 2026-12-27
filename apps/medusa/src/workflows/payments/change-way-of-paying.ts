@@ -26,9 +26,10 @@ import { readSettings } from '~/modules/system/settings/read';
 
 import { requireWayThatIsOn } from '../cart/set-details.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
+import { readOrderRecord, refuseOrder } from '../place/change-state.ts';
 import { receiveOrder } from '../place/finish-order.ts';
 import { CASH_PROVIDER_ID } from '../place/payment-session.ts';
-import { closeAttempt } from './close-attempt.ts';
+import { closeAttempt } from './attempts.ts';
 import {
     cancelWaitingSessions,
     findOpenCollection,
@@ -41,8 +42,6 @@ import {
     answerFor,
     hasLostHold,
     isUnpaid,
-    readOrderRecord,
-    refuseState,
     requireWelcomeOffer,
 } from './unpaid-order.ts';
 
@@ -60,7 +59,7 @@ const planChange = createStep(
     async ({ orderId }: ToCashInput, { container }) => {
         const record = await readOrderRecord(container, orderId);
         if (!isUnpaid(record.state)) {
-            return refuseState(container, record);
+            return refuseOrder(container, record.order_id);
         }
         requireWayThatIsOn(
             { way: WayToPay.Cash },
@@ -185,7 +184,7 @@ export async function changeWayOfPaying(
         !TO_BE_PICKED_UP.includes(record.state) ||
         record.way_to_pay !== WayToPay.Cash
     ) {
-        return refuseState(scope, record);
+        return refuseOrder(scope, record.order_id);
     }
     await askMollie(scope, orderId);
     const { actor, cardToken, channel, key, method } = input;

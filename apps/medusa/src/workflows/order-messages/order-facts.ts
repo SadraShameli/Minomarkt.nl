@@ -1,8 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { isSmsOn } from '~/modules/system/settings/services-on';
 
 import type { Usable } from '../messages/channels.ts';
@@ -12,6 +9,7 @@ import {
     type CustomerOrder,
     readCustomerOrder,
 } from '../orders/read/customer-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { readRefundsOfSale } from './queue-refund-message.ts';
 import { type RefundMessage, refundMessage } from './refund-message.ts';
@@ -50,7 +48,7 @@ export async function readOrderFacts(
     orderId: string,
 ): Promise<OrderFacts> {
     const [record, order, refund, smsEnabled] = await Promise.all([
-        readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+        readOrderRecord(scope, orderId),
         readCustomerOrder(scope, orderId),
         readLastRefund(scope, orderId),
         isSmsOn(),

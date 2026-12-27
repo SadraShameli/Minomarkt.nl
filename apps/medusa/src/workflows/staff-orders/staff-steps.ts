@@ -1,13 +1,18 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    createWorkflow,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
 import { ActionKey, Moment } from '@minomarkt/shared/shapes/basics';
 import type { OrderStepInput } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
+import { completeReady } from '../orders/complete-ready.ts';
 import { handOver } from '../orders/hand-over.ts';
-import { makeReady } from '../orders/make-ready.ts';
 import { notPickedUp } from '../orders/not-picked-up.ts';
-import { startPreparing } from '../orders/start-preparing.ts';
+import { takeStaffStep } from '../orders/staff-step.ts';
 
 const StaffStep = z.enum([
     OrderState.Preparing,
@@ -34,6 +39,24 @@ export const DelayBody = z.strictObject({
     seenStart: Moment,
     seenState: z.enum(OrderState),
 });
+
+export const startPreparing = createWorkflow(
+    'start-preparing',
+    (input: WorkflowData<OrderStepInput>) =>
+        new WorkflowResponse(
+            takeStaffStep(input, OrderState.Preparing, () => undefined),
+        ),
+);
+
+export const makeReady = createWorkflow(
+    'make-ready',
+    (input: WorkflowData<OrderStepInput>) =>
+        new WorkflowResponse(
+            takeStaffStep(input, OrderState.Ready, (orderId) => {
+                completeReady.runAsStep({ input: { orderId } });
+            }),
+        ),
+);
 
 type Step = (scope: MedusaContainer, input: OrderStepInput) => Promise<unknown>;
 

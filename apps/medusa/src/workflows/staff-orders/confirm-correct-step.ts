@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
 import { amountText } from '@minomarkt/shared/amounts';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActionKey, Id } from '@minomarkt/shared/shapes/basics';
 import {
     CorrectStepInput,
@@ -17,13 +16,12 @@ import { HistoryKind, OrderState } from '@minomarkt/shared/values/order';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '~/lib/problem';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
 
 import { correctStep, readStepBack } from '../orders/correct-step.ts';
 import { orRefuse } from '../orders/staff-step.ts';
-import { type Asker, Confirmed, readConfirmed } from './confirmation.ts';
+import { type Asker, askThenDo, Confirmed } from './confirmation.ts';
 import { readOrder } from './read/read-order.ts';
 
 const { reason, seenState } = CorrectStepInput.shape;
@@ -71,38 +69,42 @@ export async function startCorrecting(
     body: CorrectStepBody,
 ): Promise<OrderForStaff> {
     const act = { actor: actorOf(asker.person), channel: asker.channel };
-    if ('confirmation' in body) {
-        const correction = await readConfirmed(
-            scope,
-            asker,
-            StaffAction.OrderCorrectStep,
-            body,
-            StoredCorrection,
-        );
-        if (correction.orderId !== orderId) {
-            throwProblem(ProblemCode.NotFound, {});
-        }
-        await correctStep(scope).run({ input: { ...act, ...correction } });
-        return readOrder(scope, orderId);
-    }
-    const to = await orRefuse(
-        scope,
-        { ...act, action: StaffAction.OrderCorrectStep, subject: orderId },
-        () => readStepBack(scope, { orderId, seenState: body.seenState }),
-    );
-    const order = await readOrder(scope, orderId);
-    return askConfirmation(
-        scope,
-        asker.person,
-        StaffAction.OrderCorrectStep,
-        { ...body, key: randomUUID(), orderId },
-        [
-            `Bestelling #${order.number} gaat van ‘${ORDER_STATE_NAMES[order.state]}’ terug naar ‘${ORDER_STATE_NAMES[to]}’.`,
-            ...effectsOf(order),
-            toldThatReady(order)
-                ? 'De klant kreeg al bericht dat de bestelling klaar is. Bel zelf als dat niet klopt.'
-                : 'De klant krijgt hierover geen bericht.',
-        ],
-        { subject: orderId },
-    );
+    await askThenDo(scope, asker, body, {
+        action: StaffAction.OrderCorrectStep,
+        ask: async (wanted) => {
+            const to = await orRefuse(
+                scope,
+                {
+                    ...act,
+                    action: StaffAction.OrderCorrectStep,
+                    subject: orderId,
+                },
+                () =>
+                    readStepBack(scope, {
+                        orderId,
+                        seenState: wanted.seenState,
+                    }),
+            );
+            const order = await readOrder(scope, orderId);
+            return askConfirmation(
+                scope,
+                asker.person,
+                StaffAction.OrderCorrectStep,
+                { ...wanted, key: randomUUID(), orderId },
+                [
+                    `Bestelling #${order.number} gaat van ‘${ORDER_STATE_NAMES[order.state]}’ terug naar ‘${ORDER_STATE_NAMES[to]}’.`,
+                    ...effectsOf(order),
+                    toldThatReady(order)
+                        ? 'De klant kreeg al bericht dat de bestelling klaar is. Bel zelf als dat niet klopt.'
+                        : 'De klant krijgt hierover geen bericht.',
+                ],
+                { subject: orderId },
+            );
+        },
+        carryOut: (stored) =>
+            correctStep(scope).run({ input: { ...act, ...stored } }),
+        isSame: (stored) => stored.orderId === orderId,
+        stored: StoredCorrection,
+    });
+    return readOrder(scope, orderId);
 }

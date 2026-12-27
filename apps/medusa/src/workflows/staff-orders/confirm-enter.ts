@@ -21,7 +21,7 @@ import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 import { readConfirmationWays } from '~/modules/system/settings/services-on';
 
-import { findOrderOfCart } from '../hooks/complete-cart.ts';
+import { findOrderOfCart } from '../cart/read-cart.ts';
 import {
     enterOrder,
     findEnteredCart,

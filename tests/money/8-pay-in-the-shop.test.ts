@@ -1,27 +1,23 @@
-import { PromotionActions } from '@medusajs/framework/utils';
 import {
     cancelOrderWorkflow,
     refundPaymentWorkflow,
-    updateCartPromotionsWorkflow,
 } from '@medusajs/medusa/core-flows';
+import {
+    makeReady,
+    startPreparing,
+} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
-import { calculateCart } from '@minomarkt/medusa/src/workflows/cart/apply-amounts';
-import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
-import {
-    handOver,
-    handOverTogether,
-} from '@minomarkt/medusa/src/workflows/orders/hand-over';
-import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
+import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
-import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
 import { changeWayOfPaying } from '@minomarkt/medusa/src/workflows/payments/change-way-of-paying';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import { carryOutHandOver } from '@minomarkt/medusa/src/workflows/staff-orders/step-many';
 import {
     readFreePieces,
     readStockItems,
@@ -40,7 +36,10 @@ import {
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { askedBy } from '../integration/money/invented-order.ts';
+import {
+    askedBy,
+    handingOver,
+} from '../integration/money/invented-order.ts';
 import { mollieClient, type PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
@@ -240,11 +239,12 @@ describe('money check 8: paying in the shop', () => {
             }
             const gone = orderIds[4] ?? '';
             await cancel(gone);
-            const answers = await handOverTogether(shop.scope, {
-                ...askedBy(sam),
-                orders: orderIds.map((orderId) => ({ orderId })),
-            });
-            const skipped = answers.filter(({ isDone }) => !isDone);
+            const { asker, content } = handingOver(sam, orderIds);
+            const { done, skipped } = await carryOutHandOver(
+                shop.scope,
+                asker,
+                content,
+            );
             expect(skipped).toMatchObject([
                 {
                     orderId: gone,
@@ -254,9 +254,7 @@ describe('money check 8: paying in the shop', () => {
                     },
                 },
             ]);
-            expect(answers.filter(({ isDone }) => isDone)).toHaveLength(
-                TOGETHER - 1,
-            );
+            expect(done).toHaveLength(TOGETHER - 1);
         },
         LONG_TEST,
     );
@@ -394,25 +392,5 @@ describe("Medusa's own workflows, started directly", () => {
         expect(await readRefunds(shop, orderId)).toEqual([]);
         expect(await shop.checkMoney(orderId)).toEqual(before);
         expect(await shop.readState(orderId)).toBe(OrderState.Received);
-    });
-
-    it('put no coupon on a cart', async () => {
-        const code = await shop.newCoupon({ percent: 10 });
-        const cartId = await shop.newCart({ dishes: [{ dishId: dish.id }] });
-        const { errors } = await updateCartPromotionsWorkflow(shop.scope).run({
-            input: {
-                action: PromotionActions.ADD,
-                cart_id: cartId,
-                promo_codes: [code],
-            },
-            throwOnError: false,
-        });
-        expect(errors.length).toBeGreaterThan(0);
-        const { amounts } = await calculateCart(
-            shop.scope,
-            await readCart(shop.scope, cartId),
-        );
-        expect(amounts.coupons).toEqual([]);
-        expect(amounts.total.netCents).toBe(DISH_CENTS);
     });
 });

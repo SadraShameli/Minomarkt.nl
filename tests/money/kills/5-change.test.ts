@@ -1,12 +1,12 @@
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
-import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
-import { finishStoppedChange } from '@minomarkt/medusa/src/workflows/orders/stopped-change';
+import { finishStoppedChange } from '@minomarkt/medusa/src/workflows/orders/settle-difference';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
 import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import { makeReady } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { RefundWhat } from '@minomarkt/shared/shapes/refund';
 import {

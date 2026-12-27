@@ -37,7 +37,12 @@ describe('the lines of two carts', () => {
             rowOf('grill', 1, { id: 'guest_grill', position: 2 }),
         ],
         {
-            depositLine: { id: 'guest_deposit', unitPrice: 0.15 },
+            depositLine: {
+                id: 'guest_deposit',
+                name: 'Statiegeld',
+                pieces: 1,
+                unitPrice: 0.15,
+            },
             firstName: 'Test',
             id: 'cart_guest',
             phone: '0612345678',

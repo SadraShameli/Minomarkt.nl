@@ -36,6 +36,7 @@ const { place, readKey } = vi.hoisted(() => {
 });
 
 vi.mock('~/workflows/orders/whole-order', () => ({
+    withMoneyFirst: (_orderId: string, steps: () => unknown) => steps(),
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
 vi.mock('~/environment', () => ({
@@ -92,7 +93,6 @@ describe('openAttempt', () => {
             state: PaymentState.Open,
             amount_cents: 2500,
             attempt: 1,
-            key: `mino-pay:${attempt.id}`,
         });
         expect(attempt.mollie_id).toMatch(/^tr_/);
         expect(attempt.pay_address).toContain('/pay/');

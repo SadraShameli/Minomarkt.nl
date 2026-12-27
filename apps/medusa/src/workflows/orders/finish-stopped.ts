@@ -8,6 +8,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { OrderState } from '@minomarkt/shared/values/order';
@@ -190,19 +191,51 @@ const completeHalfStep = createWorkflow(
     },
 );
 
+async function finishOrPass(
+    orderId: string,
+    mayPass: boolean,
+    finish: () => Promise<unknown>,
+): Promise<void> {
+    try {
+        await finish();
+    } catch (cause) {
+        if (!mayPass) {
+            throw cause;
+        }
+        captureError(
+            new Error('A half step of an order was not finished', { cause }),
+            { fields: { orderId }, tag: 'orders' },
+        );
+    }
+}
+
 export const finishStoppedStep = createStep(
     { name: 'finish-stopped', maxRetries: 0 },
-    async ({ orderId }: { orderId: string }, { container }) => {
+    async (
+        { moneyFirst, orderId }: { moneyFirst: boolean; orderId: string },
+        { container },
+    ) => {
         const half = await findHalfSteps(
             container,
             await readChanges(container, [orderId]),
         );
         const step = half.get(orderId);
         if (step !== undefined) {
-            await completeHalfStep(container).run({ input: { orderId, step } });
+            await finishOrPass(
+                orderId,
+                moneyFirst && step !== HalfStep.PickupBack,
+                () =>
+                    completeHalfStep(container).run({
+                        input: { orderId, step },
+                    }),
+            );
         }
-        await finishLastMove(container, orderId);
-        await finishContact(container, orderId);
+        await finishOrPass(orderId, moneyFirst, () =>
+            finishLastMove(container, orderId),
+        );
+        await finishOrPass(orderId, moneyFirst, () =>
+            finishContact(container, orderId),
+        );
         return new StepResponse(step ?? null);
     },
 );

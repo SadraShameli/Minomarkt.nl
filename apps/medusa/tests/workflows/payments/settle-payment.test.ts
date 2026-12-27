@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { PaymentDecision } from '~/workflows/payments/decide-payment';
 import { alertsOfSettle } from '~/workflows/payments/settle-payment';
-import { rowsToSellAgain } from '~/workflows/place/sell-again';
+import { rowsToSellAgain } from '~/workflows/place/write-amount-rows';
 
 vi.mock('~/modules/system/settings/read', () => ({
     readKey: vi.fn(),

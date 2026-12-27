@@ -420,19 +420,8 @@ export const ExpireHoldInput = z.union([
 ]);
 export type ExpireHoldInput = z.infer<typeof ExpireHoldInput>;
 
-export const EndUnpaidInput = z.object({ orderId: Id });
-export type EndUnpaidInput = z.infer<typeof EndUnpaidInput>;
-
 export const OrderStepInput = OrderInput.extend(Seen.shape);
 export type OrderStepInput = z.infer<typeof OrderStepInput>;
-
-export const HandOverInput = ActorInput.extend({
-    orders: z
-        .array(z.object({ orderId: Id, ...Seen.shape }))
-        .min(1)
-        .max(50),
-});
-export type HandOverInput = z.infer<typeof HandOverInput>;
 
 export const CorrectStepInput = OrderStepInput.required({
     seenState: true,

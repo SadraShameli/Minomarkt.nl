@@ -10,7 +10,7 @@ import { RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { AmountPart, RefundWay } from '@minomarkt/shared/values/order';
 import { useTranslation } from 'react-i18next';
 
-import { moneyBackText } from '~/workflows/staff-orders/refund-text';
+import { moneyBackText } from '~/workflows/staff-orders/change-text';
 
 import { Fact } from '../order-section.tsx';
 

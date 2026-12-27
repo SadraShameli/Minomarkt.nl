@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { createStep } from '@medusajs/framework/workflows-sdk';
 import {
     AmountRowKind,
     type OrderState,
@@ -8,17 +9,19 @@ import {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import type { PointsCause } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
+import { readOrderRecord } from '../place/change-state.ts';
 import { depositOf, readLineRows } from '../place/save-line-amounts.ts';
 import { readRows, standingRows } from '../place/write-amount-rows.ts';
-import type { OrderPointsInput } from './order-points.ts';
+import {
+    type OrderPointsInput,
+    settle,
+    undoSettled,
+} from './order-points.ts';
 
 const OrdersWithCustomer = z.array(
     z.object({
@@ -56,7 +59,7 @@ export async function readOrderPoints(
 ): Promise<OrderPointsInput> {
     const [record, customerId, lines, ledger, booked, settings] =
         await Promise.all([
-            readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+            readOrderRecord(scope, orderId),
             readCustomerOf(scope, orderId),
             readLineRows(scope, orderId),
             readRows(scope, orderId),
@@ -85,3 +88,22 @@ export async function readOrderPoints(
         settings,
     };
 }
+
+interface PointsToSettle {
+    readonly cause: PointsCause;
+    readonly nextState?: OrderState;
+    readonly orderId: string;
+}
+
+export const settlePointsOf = createStep(
+    'settle-points-of-order',
+    async (
+        { cause, nextState, orderId }: PointsToSettle,
+        { container },
+    ) =>
+        settle(
+            container,
+            await readOrderPoints(container, orderId, cause, nextState),
+        ),
+    undoSettled,
+);

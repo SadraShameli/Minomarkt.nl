@@ -9,9 +9,7 @@ import {
 import { OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { type OrderRow, readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import type { OrderRow } from '~/modules/orders/history';
 import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
@@ -20,6 +18,7 @@ import type { SystemService } from '~/modules/system/service';
 import { readPosition, settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 
 const CAUSE_OF_STATE: Readonly<Record<OrderState, PointsCause>> = {
     [OrderState.WaitingForPayment]: PointsCause.Checkout,
@@ -68,10 +67,7 @@ const readPointsToCheck = createStep(
     'read-points-to-check',
     async (orderId: string, { container }) => {
         const [record, entries] = await Promise.all([
-            readRecord(
-                container.resolve<OrdersService>(ORDERS_MODULE),
-                orderId,
-            ),
+            readOrderRecord(container, orderId),
             container
                 .resolve<PointsService>(POINTS_MODULE)
                 .listPointsEntries({ order_id: orderId }),

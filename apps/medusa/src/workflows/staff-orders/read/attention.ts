@@ -8,16 +8,12 @@ import {
     PaymentPurpose,
     RefundState,
 } from '@minomarkt/shared/values/order';
+import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 
 import type { AlertRow, OrderFacts } from './order-facts.ts';
 import { moneyForStaff } from './order-money.ts';
 
 type Attention = OrderForStaff['attention'][number];
-
-const WAITING: ReadonlySet<RefundState> = new Set([
-    RefundState.Requested,
-    RefundState.Waiting,
-]);
 
 function pointOf(
     kind: AttentionKind,
@@ -121,7 +117,7 @@ export function attentionOf(facts: OrderFacts): Attention[] {
             ? [pointOf(AttentionKind.OverTheLimit)]
             : []),
         ...refunds
-            .filter(({ state }) => WAITING.has(state))
+            .filter(({ state }) => OPEN_REFUNDS.includes(state))
             .map((refund) =>
                 pointOf(AttentionKind.RefundWaiting, {
                     amountCents: refund.amount_cents,

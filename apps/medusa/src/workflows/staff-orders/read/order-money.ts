@@ -1,4 +1,5 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import { addMinutes } from '@minomarkt/shared/dates';
 import {
     AmountRowKind,
     OrderState,
@@ -6,6 +7,7 @@ import {
     type PayMethod,
     type PayState,
     RefundPurpose,
+    RefundState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import {
@@ -264,4 +266,23 @@ export function readMoneyToCount(
     orderIds: readonly string[],
 ): Promise<(orderId: string) => MoneyToCount> {
     return readMoney(scope, orderIds, COUNTED);
+}
+
+const MOLLIE_WAITS_MINUTES = 60;
+
+export function refundChangedAt(refund: RefundRow): Date {
+    const moments = {
+        [RefundState.Requested]: null,
+        [RefundState.Waiting]: refund.tried_at,
+        [RefundState.AtMollie]: refund.accepted_at,
+        [RefundState.Done]: refund.done_at,
+        [RefundState.Failed]: refund.failed_at,
+    } as const satisfies Readonly<Record<RefundState, Date | null>>;
+    return moments[refund.state] ?? refund.requested_at;
+}
+
+export function refundTriedAgainAt(refund: RefundRow): Date | null {
+    return refund.state === RefundState.Waiting
+        ? addMinutes(refundChangedAt(refund), MOLLIE_WAITS_MINUTES)
+        : null;
 }

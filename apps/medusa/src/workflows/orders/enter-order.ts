@@ -13,7 +13,7 @@ import {
     PickupTimeState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
-import { ActorKind, Role } from '@minomarkt/shared/values/people';
+import { ActorKind } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     SettingGroup,
@@ -35,10 +35,10 @@ import { addPackage } from '../cart/add-package.ts';
 import { againWhenShort } from '../cart/again-when-short.ts';
 import { calculateCart } from '../cart/apply-amounts.ts';
 import { makeCart } from '../cart/make-cart.ts';
-import { readCart } from '../cart/read-cart.ts';
+import { findOrderOfCart, readCart } from '../cart/read-cart.ts';
 import { setDetails } from '../cart/set-details.ts';
 import { setPoints } from '../cart/set-points.ts';
-import { findOrderOfCart, readPreorderDay } from '../hooks/complete-cart.ts';
+import { readPreorderDay } from '../hooks/complete-cart.ts';
 import { readAttempts } from '../payments/attempts.ts';
 import { placeOrder } from '../place/place-order.ts';
 import { removeCarts } from '../running/clean-up/carts.ts';
@@ -56,12 +56,6 @@ export interface EnteredOrderPreview {
         readonly choices: LineChoices;
     }[];
     readonly pickupState: PickupTimeState;
-}
-
-function requireOwner({ actor }: Pick<EnterOrderInput, 'actor'>): void {
-    if (actor.kind !== ActorKind.Staff || actor.role !== Role.Owner) {
-        throwProblem(ProblemCode.NotAllowed, {});
-    }
 }
 
 async function makeCartFor(
@@ -136,7 +130,6 @@ export async function previewEnteredOrder(
     scope: MedusaContainer,
     input: OrderToPreview,
 ): Promise<EnteredOrderPreview> {
-    requireOwner(input);
     const cartId = await makeCartFor(scope, input);
     try {
         await fillCart(scope, cartId, input);

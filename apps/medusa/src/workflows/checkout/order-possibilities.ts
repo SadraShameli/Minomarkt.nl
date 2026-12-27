@@ -11,7 +11,11 @@ import {
     PickupTimeState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
-import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
+import {
+    CANCELLED_STATES,
+    TO_BE_PICKED_UP,
+    UNPAID_STATES,
+} from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem } from '~/lib/problem';
@@ -27,10 +31,8 @@ import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { readPosition } from '../orders/order-points.ts';
-import {
-    readOrderRecord,
-    requireWelcomeOffer,
-} from '../payments/unpaid-order.ts';
+import { requireWelcomeOffer } from '../payments/unpaid-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import {
     freePiecesAt,
     readFreePieces,
@@ -78,16 +80,6 @@ interface WantedVariant {
     readonly variantId: string;
 }
 
-const UNPAID: ReadonlySet<OrderState> = new Set([
-    OrderState.WaitingForPayment,
-    OrderState.PaymentExpired,
-]);
-
-const CANCELLED: ReadonlySet<OrderState> = new Set([
-    OrderState.CancelRequested,
-    OrderState.Cancelled,
-]);
-
 const YES = { possible: true } as const;
 
 function no(reason: ShopProblem): Possibility {
@@ -111,7 +103,8 @@ function payOnline({
     refusal,
     state,
 }: PossibilityFacts): Possibility {
-    const isOpen = UNPAID.has(state) || TO_BE_PICKED_UP.includes(state);
+    const isOpen =
+        UNPAID_STATES.includes(state) || TO_BE_PICKED_UP.includes(state);
     if (!isOpen || openCents <= 0) {
         return no(notNow(state));
     }
@@ -130,7 +123,7 @@ function payInShop({
     refusal,
     state,
 }: PossibilityFacts): Possibility {
-    if (!UNPAID.has(state)) {
+    if (!UNPAID_STATES.includes(state)) {
         return no(notNow(state));
     }
     if (refusal !== null) {
@@ -161,15 +154,15 @@ function withdraw({
     return when(
         ordering.withdrawalEnabled &&
             coolingOff !== CoolingOff.None &&
-            !UNPAID.has(state) &&
-            !CANCELLED.has(state),
+            !UNPAID_STATES.includes(state) &&
+            !CANCELLED_STATES.includes(state),
         notNow(state),
     );
 }
 
 export function orderPossibilities(facts: PossibilityFacts): Possibilities {
     const { state } = facts;
-    const isUnpaid = UNPAID.has(state);
+    const isUnpaid = UNPAID_STATES.includes(state);
     return {
         pay: payOnline(facts),
         otherWay: payInShop(facts),

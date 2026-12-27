@@ -19,16 +19,12 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import { throwProblem } from '~/lib/problem';
-import {
-    type OrderRow,
-    readLastChange,
-    readRecord,
-} from '~/modules/orders/history';
+import { type OrderRow, readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 
 import { withWholeOrder } from '../orders/whole-order.ts';
-import { readStateOfNow } from '../place/change-state.ts';
+import { refuseOrder } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import {
     type AttemptRow,
@@ -126,14 +122,7 @@ const openAttemptStep = createStep(
             readAttempts(container, orderId),
         ]);
         if (!PAYABLE_STATES.has(record.state) || money.openCents <= 0) {
-            throwProblem(
-                ProblemCode.NotPossibleNow,
-                await readStateOfNow(
-                    container,
-                    record.state,
-                    await readLastChange(orders, orderId),
-                ),
-            );
+            return refuseOrder(container, orderId);
         }
         const purpose = attempts.some(
             ({ outcome }) => outcome === PaymentOutcome.Booked,
