@@ -8,6 +8,7 @@ import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step
 import { delayOrder } from '@minomarkt/medusa/src/workflows/orders/delay-order';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
+import { finishStoppedWork } from '@minomarkt/medusa/src/workflows/orders/whole-order';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { refundByHand } from '@minomarkt/medusa/src/workflows/refunds/refund-by-hand';
 import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
@@ -87,6 +88,10 @@ async function carryOut(
         }
         case StoppedAction.DelayOrder: {
             await delayOrder(scope).run({ input: asked.input });
+            break;
+        }
+        case StoppedAction.FinishStopped: {
+            await finishStoppedWork(scope).run({ input: asked.input });
             break;
         }
         case StoppedAction.MakeReady: {
