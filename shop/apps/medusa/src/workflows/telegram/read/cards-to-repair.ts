@@ -23,6 +23,7 @@ import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+import { isSmsOn } from '~/modules/system/settings/services-on';
 import {
     type OpenChat,
     readOpenChats,
@@ -53,6 +54,7 @@ const ALERTS_ON_THE_CARD: readonly AlertKind[] = [
 const CardTurn = z.object({
     chats: z.array(z.string()),
     left: z.record(z.string(), z.iso.datetime()),
+    sms: z.boolean().nullable().default(null),
 });
 export type CardTurn = Readonly<z.infer<typeof CardTurn>>;
 
@@ -66,6 +68,7 @@ export interface CardsToRepair {
     readonly chats: readonly OpenChat[];
     readonly left: CardTurn['left'];
     readonly orderIds: readonly string[];
+    readonly sms: boolean;
 }
 
 async function readLastTurn(scope: MedusaContainer): Promise<LastTurn> {
@@ -78,7 +81,7 @@ async function readLastTurn(scope: MedusaContainer): Promise<LastTurn> {
     const { data } = TurnResult.safeParse(run?.result);
     return run && data
         ? { ...data.cards, startedAt: run.started_at }
-        : { chats: [], left: {}, startedAt: null };
+        : { chats: [], left: {}, sms: null, startedAt: null };
 }
 
 export function nameOfChat({
@@ -190,6 +193,24 @@ async function readOfChangedCustomers(
     return orders.map(({ id }) => id);
 }
 
+async function readBlockedKeys(
+    scope: MedusaContainer,
+    wanted: object,
+): Promise<string[]> {
+    const blocks = await scope
+        .resolve<PeopleService>(PEOPLE_MODULE)
+        .listBlockedAddresses(wanted, { select: ['email_key'], take: null });
+    return [...new Set(blocks.map(({ email_key }) => email_key))];
+}
+
+async function readWithoutMail(scope: MedusaContainer): Promise<object> {
+    const blocked = await readBlockedKeys(scope, { released_by: null });
+    return {
+        $or: [{ email_key: null }, { email_key: blocked }],
+        phone_key: { $ne: null },
+    };
+}
+
 export async function readCardsToRepair(
     scope: MedusaContainer,
     now: Date,
@@ -197,8 +218,9 @@ export async function readCardsToRepair(
     const chats = (await readOpenChats(scope)).filter(
         ({ last_fault }) => last_fault === null,
     );
+    const sms = await isSmsOn();
     if (chats.length === 0) {
-        return { chats, left: {}, orderIds: [] };
+        return { chats, left: {}, orderIds: [], sms };
     }
     const last = await readLastTurn(scope);
     const dayAgo = subHours(now, HOURS_BACK);
@@ -217,11 +239,19 @@ export async function readCardsToRepair(
             ([, failedAt]) => new Date(failedAt) >= dayAgo,
         ),
     );
-    const [changed, pickupEnded, ofCustomers] = await Promise.all([
+    const [changed, pickupEnded, ofCustomers, blocks] = await Promise.all([
         readChanged(scope, since),
         readPickupEnded(scope, since, now),
         readOfChangedCustomers(scope, since),
+        readBlockedKeys(scope, { updated_at: { $gte: since } }),
     ]);
+    const touched: object[] = hasNewChat
+        ? [{}]
+        : [
+              { order_id: [...new Set([...pickupEnded, ...ofCustomers])] },
+              { email_key: blocks },
+              ...(last.sms === sms ? [] : [await readWithoutMail(scope)]),
+          ];
     const records = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderRecords(
@@ -232,17 +262,18 @@ export async function readCardsToRepair(
                             ...new Set([...changed, ...Object.keys(left)]),
                         ],
                     },
-                    {
+                    ...touched.map((filter) => ({
+                        ...filter,
                         state: [...OPEN_STATES],
-                        ...(!hasNewChat && {
-                            order_id: [
-                                ...new Set([...pickupEnded, ...ofCustomers]),
-                            ],
-                        }),
-                    },
+                    })),
                 ],
             },
             { order: { placed_at: 'DESC' }, select: ['order_id'], take: null },
         );
-    return { chats, left, orderIds: records.map(({ order_id }) => order_id) };
+    return {
+        chats,
+        left,
+        orderIds: records.map(({ order_id }) => order_id),
+        sms,
+    };
 }

@@ -115,6 +115,8 @@ Telegram lets a bot change its own normal messages without a time limit, but del
 | A warning on the card, such as points short | The alert in `message` |
 | The pickup time is over, so "na 18:30" goes away | `pickup_booking.ends_at`, open orders only |
 | The customer changed the allergens to avoid | `customer_profile.updated_at`, open orders only |
+| An address was blocked or is free again, so the line "De klant krijgt geen berichten" comes or goes | `blocked_address.updated_at`, joined by `email_key`, open orders only |
+| SMS went on or off | `sms` in the result of the last turn differs from now: open orders with a phone number and without a usable mail address |
 | It failed in an earlier turn | `left` in the result of the last turn, for 24 hours after the first failure |
 | A chat is new, listens to other events or works again | `chats` in the result of the last turn: then every open order and the changes of the past 24 hours |
 

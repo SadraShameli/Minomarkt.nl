@@ -38,7 +38,7 @@ const repairCardsStep = createStep(
     'repair-cards',
     async (_input: undefined, { container }) => {
         const now = new Date();
-        const { chats, left, orderIds } = await readCardsToRepair(
+        const { chats, left, orderIds, sms } = await readCardsToRepair(
             container,
             now,
         );
@@ -53,6 +53,7 @@ const repairCardsStep = createStep(
             chats: chats.map(nameOfChat),
             left: stillLeft,
             orders: orderIds.length,
+            sms,
         });
     },
 );

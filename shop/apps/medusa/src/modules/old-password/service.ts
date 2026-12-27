@@ -55,8 +55,8 @@ function withoutHash(identity: AuthIdentityDTO): AuthIdentityDTO {
 }
 
 export class OldPasswordService extends AbstractAuthModuleProvider {
-    static identifier = OLD_PASSWORD_PROVIDER;
-    static DISPLAY_NAME = 'Wachtwoord van de oude winkel';
+    static override identifier = OLD_PASSWORD_PROVIDER;
+    static override DISPLAY_NAME = 'Wachtwoord van de oude winkel';
 
     async authenticate(
         { body }: AuthenticationInput,

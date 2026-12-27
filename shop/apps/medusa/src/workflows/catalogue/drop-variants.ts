@@ -3,7 +3,6 @@ import type { WorkflowData } from '@medusajs/framework/workflows-sdk';
 import {
     createStep,
     StepResponse,
-    transform,
     when,
 } from '@medusajs/framework/workflows-sdk';
 import {
@@ -43,17 +42,13 @@ export function dropVariants(
     );
     when('variants-held', { sorted }, (data) => data.sorted.held.length > 0).then(
         () => {
-            removeRemoteLinkStep(
-                transform({ sorted }, (data) => ({
-                    [Modules.PRODUCT]: {
-                        product_variant_id: data.sorted.held,
-                        variant_id: data.sorted.held,
-                    },
-                })),
-            ).config({ name: 'unlink-held-variants' });
-            deleteProductVariantsStep(sorted.held).config({
-                name: 'delete-held-variants',
-            });
+            removeRemoteLinkStep({
+                [Modules.PRODUCT]: {
+                    product_variant_id: sorted.held,
+                    variant_id: sorted.held,
+                },
+            }).config({ name: 'unlink-held-variants' });
+            deleteProductVariantsStep(sorted.held);
         },
     );
 }
