@@ -41,12 +41,12 @@ const PAPER_NAMES = {
     [PaperLayout.Thermal]: '80 mm',
 } as const satisfies Readonly<Record<PaperLayout, string>>;
 
-export const StationWork = {
+const StationWork = {
     Pair: 'pair',
     Withdraw: 'withdraw',
 } as const;
 
-export type StationWork = (typeof StationWork)[keyof typeof StationWork];
+type StationWork = (typeof StationWork)[keyof typeof StationWork];
 
 export const PairStationBody = z.object({
     name: z.string().trim().min(1).max(LONGEST_NAME),
@@ -101,7 +101,7 @@ const saveStationStep = createStep(
     },
 );
 
-export const saveStation = createWorkflow(
+const saveStation = createWorkflow(
     'save-station',
     (input: WorkflowData<SaveStationInput>) => {
         const station = saveStationStep(input);

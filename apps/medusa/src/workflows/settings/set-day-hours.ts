@@ -203,7 +203,7 @@ const saveHoursStep = createStep(
     },
 );
 
-export const setDayHours = createWorkflow(
+const setDayHours = createWorkflow(
     'set-day-hours',
     (input: WorkflowData<SetDayHoursInput>) => {
         const saved = saveHoursStep(input);
