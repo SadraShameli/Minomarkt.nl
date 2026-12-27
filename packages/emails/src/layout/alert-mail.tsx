@@ -106,11 +106,7 @@ export function toOrder(
     return { href: inDashboard(DashboardPage.Orders, shop, id), text };
 }
 
-export function toCustomer(
-    id: Id,
-    shop: ShopDetails,
-    text = 'Klant bekijken',
-) {
+export function toCustomer(id: Id, shop: ShopDetails, text = 'Klant bekijken') {
     return { href: inDashboard(DashboardPage.Customers, shop, id), text };
 }
 
