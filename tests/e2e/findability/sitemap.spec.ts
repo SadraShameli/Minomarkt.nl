@@ -130,7 +130,7 @@ test('every page of the sitemap opens without a redirect', async ({
     const wrong: string[] = [];
     const kinds = Object.groupBy(
         (await readLists(menu, pages)).wanted,
-        (address) => address.split('/')[1] ?? '',
+        (address) => address.split('/', 2)[1] ?? '',
     );
     const wanted = Object.values(kinds).flatMap((addresses = []) =>
         addresses.slice(0, MOST_OF_A_KIND),

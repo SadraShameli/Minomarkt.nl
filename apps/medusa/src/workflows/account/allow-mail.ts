@@ -17,7 +17,8 @@ const EVERYBODY = '';
 
 async function requireSwitchedOn(kind: MessageKind): Promise<void> {
     const { kinds } = await readSettings(SettingGroup.Messages);
-    if (!kinds[kind]) {
+    const isMailOn = kinds[kind];
+    if (!isMailOn) {
         throwProblem(ProblemCode.MessageOff, { kind });
     }
 }

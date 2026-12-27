@@ -95,11 +95,12 @@ export async function openAttempt(
         ) {
             return attempt;
         }
-        if (isOpenAttempt(attempt)) {
-            const closed = await closeOneAttempt(scope, attempt);
-            if (closed.state === PaymentState.Paid) {
-                return closed;
-            }
+        if (!isOpenAttempt(attempt)) {
+            continue;
+        }
+        const closed = await closeOneAttempt(scope, attempt);
+        if (closed.state === PaymentState.Paid) {
+            return closed;
         }
     }
     const attempt = await makeAttempt(scope, {

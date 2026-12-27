@@ -164,12 +164,14 @@ function rateBlock(
     ]);
 }
 
+const WAYS_WITH_OWN_LINE: ReadonlySet<WayPaid> = new Set([
+    PayMethod.Ideal,
+    PayMethod.CreditCard,
+    OtherWay.Cash,
+]);
+
 function wayGroup(way: WayPaid): string {
-    const isOwnLine =
-        way === PayMethod.Ideal ||
-        way === PayMethod.CreditCard ||
-        way === OtherWay.Cash;
-    return WAY_NAMES[isOwnLine ? way : OtherWay.Other];
+    return WAY_NAMES[WAYS_WITH_OWN_LINE.has(way) ? way : OtherWay.Other];
 }
 
 function dividedOver(order: TaxOrder): (readonly [string, number])[] {

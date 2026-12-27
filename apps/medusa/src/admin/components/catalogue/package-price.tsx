@@ -77,11 +77,11 @@ function PriceNow({ items, price }: PricedValues) {
     const settled = useSettled(chosen);
     const dishes = useDishesPrice(PackageItems.parse(JSON.parse(settled)));
     const { data, isError } = dishes;
-    const rule = PackagePrice.safeParse(price).data;
 
     if (items.length === 0) {
         return <Text size="small">{t('packages.price.noDishes')}</Text>;
     }
+    const rule = PackagePrice.safeParse(price).data;
     if (rule === undefined) {
         return <Text size="small">{t('packages.price.noAmount')}</Text>;
     }

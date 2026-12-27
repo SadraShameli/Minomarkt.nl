@@ -17,9 +17,9 @@ import type { SalePackage } from '~/workflows/menu/read-catalogue';
 const MOST_PIECES = 99;
 
 const NO_LIMITS: OrderLimits = {
-    maxItems: Number.POSITIVE_INFINITY,
-    maxPerDish: Number.POSITIVE_INFINITY,
-    maxWeightKg: Number.POSITIVE_INFINITY,
+    maxItems: Infinity,
+    maxPerDish: Infinity,
+    maxWeightKg: Infinity,
 };
 
 export interface SaleFacts {
@@ -87,12 +87,13 @@ export function problemsOfRow(
             sale,
         });
         if (
-            'problem' in checked &&
-            checked.problem.code !== ProblemCode.PreorderOtherDay
+            !('problem' in checked) ||
+            checked.problem.code === ProblemCode.PreorderOtherDay
         ) {
-            const { problem } = checked;
-            problems.set(problem.code, withSavedName(problem, row));
+            continue;
         }
+        const { problem } = checked;
+        problems.set(problem.code, withSavedName(problem, row));
     }
     return [...problems.values()];
 }

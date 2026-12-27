@@ -77,7 +77,7 @@ export class OrderSteps {
                     (
                         cookies.find(({ name }) => name === COUNT_COOKIE)
                             ?.value ?? '0'
-                    ).split('.')[0],
+                    ).split('.', 1)[0],
                 ),
             );
     }

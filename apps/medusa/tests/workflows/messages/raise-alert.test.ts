@@ -185,7 +185,7 @@ describe('raiseAlert', () => {
             'tgchat_group',
             'tgchat_owner',
         ]);
-        shop.rows.splice(0);
+        shop.rows.length = 0;
         await raise(inputOf(AlertKind.RefundFailed));
         expect(places()).toContain('tgchat_staff');
     });

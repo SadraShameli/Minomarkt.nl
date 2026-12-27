@@ -29,8 +29,8 @@ async function saveRefusal(
 export const keepReviewRefusal = createStep(
     'keep-review-refusal',
     async ({ orderId }: { orderId: string }, { container }) => {
-        const record = await readOrderRecord(container, orderId);
-        const { email_key: emailKey, review_objection: isRefused } = record;
+        const { email_key: emailKey, review_objection: isRefused } =
+            await readOrderRecord(container, orderId);
         const refusalId =
             isRefused && emailKey !== null
                 ? await underSmallLock(

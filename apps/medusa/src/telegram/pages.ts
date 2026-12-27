@@ -5,7 +5,7 @@ interface Stored<Item> {
     readonly total: number;
 }
 
-export async function readPage<Item>(
+async function readOnce<Item>(
     wanted: number,
     perRead: number,
     read: (page: number) => Promise<Stored<Item>>,
@@ -20,9 +20,6 @@ export async function readPage<Item>(
     const skip = start - (firstRead - 1) * perRead;
     const { total: count } = first;
     const total = Math.max(1, Math.ceil(count / PAGE_SIZE));
-    if (wanted > total) {
-        return readPage(total, perRead, read);
-    }
     return {
         count,
         items: [...first.items, ...(second?.items ?? [])].slice(
@@ -32,4 +29,16 @@ export async function readPage<Item>(
         page: Math.max(1, wanted),
         total,
     };
+}
+
+export async function readPage<Item>(
+    wanted: number,
+    perRead: number,
+    read: (page: number) => Promise<Stored<Item>>,
+): Promise<PageOf<Item> & { readonly count: number }> {
+    let found = await readOnce(wanted, perRead, read);
+    while (found.page > found.total) {
+        found = await readOnce(found.total, perRead, read);
+    }
+    return found;
 }

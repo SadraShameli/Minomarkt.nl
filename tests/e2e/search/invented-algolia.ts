@@ -22,8 +22,8 @@ function inPage(text: string): string {
 function withList(text: string): string {
     const list = `"list":${JSON.stringify(LIST)}`;
     return text
-        .replaceAll(NO_LIST, list)
-        .replaceAll(inPage(NO_LIST), inPage(list));
+        .replaceAll(NO_LIST, () => list)
+        .replaceAll(inPage(NO_LIST), () => inPage(list));
 }
 
 function mayHoldList(request: Request): boolean {

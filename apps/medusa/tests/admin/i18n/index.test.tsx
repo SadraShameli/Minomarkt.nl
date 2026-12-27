@@ -66,10 +66,10 @@ function isTexts(value: unknown): value is Texts {
 function formalIn(core: Texts, own: Texts, place = ''): string[] {
     return Object.entries(core).flatMap(([name, text]) => {
         const address = place + name;
-        const ours = own[name];
         if (CLOSED_PARTS.has(address)) {
             return [];
         }
+        const ours = own[name];
         if (isTexts(text)) {
             return formalIn(text, isTexts(ours) ? ours : {}, `${address}.`);
         }

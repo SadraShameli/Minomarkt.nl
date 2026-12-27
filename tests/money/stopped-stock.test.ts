@@ -168,9 +168,8 @@ async function readFulfilled(orderId: string): Promise<FulfilledOrder> {
 }
 
 async function holdAgain(orderId: string): Promise<void> {
-    const {
-        fulfillments: [{ items, location_id }],
-    } = await readFulfilled(orderId);
+    const { fulfillments } = await readFulfilled(orderId);
+    const [{ items, location_id }] = fulfillments;
     const inventory = shop.scope.resolve(Modules.INVENTORY);
     await inventory.createReservationItems(
         items.map((item) => ({
@@ -191,9 +190,8 @@ async function holdAgain(orderId: string): Promise<void> {
 }
 
 async function forgetOnOrder(orderId: string): Promise<void> {
-    const {
-        fulfillments: [{ id, items }],
-    } = await readFulfilled(orderId);
+    const { fulfillments } = await readFulfilled(orderId);
+    const [{ id, items }] = fulfillments;
     await shop.scope.resolve(Modules.ORDER).cancelFulfillment({
         items: items.map((item) => ({
             id: item.line_item_id,
@@ -206,9 +204,8 @@ async function forgetOnOrder(orderId: string): Promise<void> {
 }
 
 async function unlink(orderId: string): Promise<void> {
-    const {
-        fulfillments: [{ id }],
-    } = await readFulfilled(orderId);
+    const { fulfillments } = await readFulfilled(orderId);
+    const [{ id }] = fulfillments;
     await shop.scope.resolve(ContainerRegistrationKeys.LINK).dismiss({
         [Modules.ORDER]: { order_id: orderId },
         [Modules.FULFILLMENT]: { fulfillment_id: id },

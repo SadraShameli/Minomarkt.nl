@@ -147,9 +147,11 @@ function ConnectButton({
             onClick={() => void connect()}
             type="button"
         >
-            {hasState(connection, PermissionState.Never)
-                ? t('connection.connect')
-                : t('connection.again')}
+            {t(
+                hasState(connection, PermissionState.Never)
+                    ? 'connection.connect'
+                    : 'connection.again',
+            )}
         </Button>
     );
 }

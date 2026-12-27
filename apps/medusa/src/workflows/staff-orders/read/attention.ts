@@ -66,7 +66,7 @@ function moneyBackCents({
 
 function shortageOf({ key }: AlertRow): number | null {
     const shortage = Number(key.split(':').at(-2));
-    return Number.isInteger(shortage) ? shortage : null;
+    return Number.isSafeInteger(shortage) ? shortage : null;
 }
 
 export function attentionOf(facts: OrderFacts): Attention[] {

@@ -103,13 +103,13 @@ export function FormSection<Values extends FieldValues>({
             toast.success(t('form.saved'));
             return;
         }
-        outcome.wrong.forEach(({ isEmpty, name }, index) => {
+        for (const [index, { isEmpty, name }] of outcome.wrong.entries()) {
             form.setError(
                 name as Path<Values>,
                 { type: isEmpty ? 'required' : 'validate' },
                 { shouldFocus: index === 0 },
             );
-        });
+        }
     }
 
     return (

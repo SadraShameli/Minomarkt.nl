@@ -315,7 +315,7 @@ export function ChatsForm() {
         gcTime: 0,
         queryFn: () => readFromShop(CHATS, Chats),
         queryKey: ['shop', 'chats'],
-        staleTime: Number.POSITIVE_INFINITY,
+        staleTime: Infinity,
     });
     const { data: bots } = useQuery({
         queryFn: readBotIds,

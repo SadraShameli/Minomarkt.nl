@@ -12,10 +12,10 @@ async function readGenuine(
     { headers, rawBody }: MedusaRequest,
     secret: string,
 ): Promise<unknown> {
-    const webhook = new Webhook(secret);
     if (!Buffer.isBuffer(rawBody)) {
         return throwUnauthorized();
     }
+    const webhook = new Webhook(secret);
     try {
         return await webhook.verify(rawBody, headers);
     } catch {

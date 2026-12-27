@@ -68,13 +68,14 @@ async function takePicturesAlong(
     let shown = html;
     const attachments: Picture[] = [];
     for (const { address, picture } of found) {
-        if (picture !== null) {
-            attachments.push(picture);
-            shown = shown.replaceAll(
-                `src="${address}"`,
-                `src="cid:${picture.content_id}"`,
-            );
+        if (picture === null) {
+            continue;
         }
+        attachments.push(picture);
+        shown = shown.replaceAll(
+            `src="${address}"`,
+            () => `src="cid:${picture.content_id}"`,
+        );
     }
     return {
         ...(attachments.length > 0 && { attachments }),

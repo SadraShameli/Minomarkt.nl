@@ -16,7 +16,7 @@ export function hasSiteKey(request: MedusaRequest): boolean {
 }
 
 function groupsOf(address: string): readonly string[] {
-    const [withoutZone = ''] = address.split('%');
+    const [withoutZone = ''] = address.split('%', 1);
     const short = new URL(`http://[${withoutZone}]`).hostname.slice(1, -1);
     const [start = [], end = []] = short
         .split('::')

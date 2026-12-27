@@ -223,9 +223,11 @@ function takeAmount(
         if (cents === 0) {
             return [];
         }
-        return cents === line.netCents
-            ? [line]
-            : [withColumns(line, 0, shareOfNet(line, cents))];
+        return [
+            cents === line.netCents
+                ? line
+                : withColumns(line, 0, shareOfNet(line, cents)),
+        ];
     });
 }
 
@@ -262,9 +264,11 @@ function takePieces(
         if (pieces === 0) {
             return [];
         }
-        return pieces === line.pieces
-            ? [line]
-            : [withColumns(line, pieces, shareOfPieces(line, pieces))];
+        return [
+            pieces === line.pieces
+                ? line
+                : withColumns(line, pieces, shareOfPieces(line, pieces)),
+        ];
     });
 }
 

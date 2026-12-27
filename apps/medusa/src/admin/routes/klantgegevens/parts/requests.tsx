@@ -45,9 +45,11 @@ function Sources({
                 <Text asChild key={name} size="small">
                     <li>
                         {t(`data.sources.${name}`)}:{' '}
-                        {isDone
-                            ? t('data.requests.erased')
-                            : t('data.requests.notYet')}
+                        {t(
+                            isDone
+                                ? 'data.requests.erased'
+                                : 'data.requests.notYet',
+                        )}
                     </li>
                 </Text>
             ))}
@@ -89,9 +91,11 @@ function Request({ request }: { readonly request: PrivacyRequestForStaff }) {
             {sources.length > 0 && <Sources sources={sources} />}
             {hasFault && (
                 <Text size="small">
-                    {state === PrivacyState.Failed
-                        ? t('data.requests.byHand')
-                        : t('data.requests.triesAgain')}
+                    {t(
+                        state === PrivacyState.Failed
+                            ? 'data.requests.byHand'
+                            : 'data.requests.triesAgain',
+                    )}
                 </Text>
             )}
         </li>

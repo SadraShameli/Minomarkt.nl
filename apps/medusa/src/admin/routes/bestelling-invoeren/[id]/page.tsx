@@ -180,7 +180,9 @@ function useChange(order: OrderForStaff, onSaved: () => void) {
             },
             cancelText: t('cancel.back'),
             confirmText: t('entry.save'),
-            onRefused: (problem) => refusals.push(problem),
+            onRefused: (problem) => {
+                refusals.push(problem);
+            },
             title: t('entry.save'),
         });
         if (saved.isDone) {

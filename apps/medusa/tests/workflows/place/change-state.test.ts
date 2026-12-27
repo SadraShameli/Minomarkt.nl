@@ -63,7 +63,8 @@ describe('judgeStep', () => {
         [StepKind.Correction, CORRECT_STEPS],
     ])('allows only the %s steps of the map', (kind, steps) => {
         for (const from of STATES) {
-            for (const to of STATES.filter((state) => state !== from)) {
+            const others = STATES.filter((state) => state !== from);
+            for (const to of others) {
                 expect(judge(from, to, kind) === null).toBe(
                     steps[from].includes(to),
                 );

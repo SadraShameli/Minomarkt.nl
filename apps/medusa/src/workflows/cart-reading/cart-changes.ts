@@ -32,11 +32,7 @@ function changeOfLine(name: string, problem: ShopProblem): CartChange[] {
             },
         ];
     }
-    if (
-        problem.code === ProblemCode.ChoiceRequired ||
-        problem.code === ProblemCode.ChoiceTooFew ||
-        problem.code === ProblemCode.ChoiceTooMany
-    ) {
+    if ('group' in problem.values) {
         return [
             {
                 subject: CartSubject.Choice,

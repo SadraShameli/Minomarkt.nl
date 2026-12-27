@@ -60,11 +60,13 @@ export default function ReviewsPage() {
         data !== undefined &&
         Object.values(data.numbers).every((number) => number === 0);
     const isFiltered = dish !== '' || stars !== '';
-    const emptyText = isNothingYet
-        ? t('reviews.nothingYet')
-        : isFiltered || state !== ReviewState.Waiting
-          ? t('reviews.none')
-          : t('reviews.nothingWaiting');
+    const emptyText = t(
+        isNothingYet
+            ? 'reviews.nothingYet'
+            : isFiltered || state !== ReviewState.Waiting
+              ? 'reviews.none'
+              : 'reviews.nothingWaiting',
+    );
 
     return (
         <Container className="divide-y p-0">

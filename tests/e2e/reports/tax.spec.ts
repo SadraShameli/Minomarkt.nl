@@ -239,7 +239,7 @@ test('a difference is shown with its order and in every file', async ({
             ownerPage.getByRole('link', { name: `#${changed.number}` }).first(),
         ).toBeVisible();
         const table = await downloadText(ownerPage, 'Tabel');
-        expect(table.text.split('\n')[0]).toContain('Let op');
+        expect(table.text.split('\n', 1)[0]).toContain('Let op');
         const pdf = await downloadText(ownerPage, 'PDF');
         expect(pdf.text.startsWith('%PDF-')).toBe(true);
     } finally {

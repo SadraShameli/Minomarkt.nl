@@ -32,7 +32,7 @@ function makeScope({
     const parts: Record<string, unknown> = {
         [ContainerRegistrationKeys.QUERY]: {
             graph: async ({ entity }: { entity: string }) => ({
-                data: entity === 'cart' ? [{ metadata }] : [{ id: 'prod_dep' }],
+                data: [entity === 'cart' ? { metadata } : { id: 'prod_dep' }],
             }),
         },
         [LEDGER_MODULE]: {

@@ -35,7 +35,7 @@ function make(orderId: string, fails = false) {
 }
 
 function placeOf(number: string): number {
-    return Number(number.split('-')[2]);
+    return Number(number.split('-', 3)[2]);
 }
 
 describe('numbers of documents', () => {

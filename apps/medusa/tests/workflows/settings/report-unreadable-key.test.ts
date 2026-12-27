@@ -16,12 +16,14 @@ const { raised } = vi.hoisted(() => ({ raised: [] as Raised[] }));
 
 vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({
-        run: async ({ input }: { input: Raised }) => raised.push(input),
+        run: async ({ input }: { input: Raised }) => {
+            raised.push(input);
+        },
     }),
 }));
 
 beforeEach(() => {
-    raised.splice(0);
+    raised.length = 0;
 });
 
 it.each([

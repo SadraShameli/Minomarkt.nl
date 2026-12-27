@@ -126,7 +126,9 @@ export function idsOfBookedRefunds(
 ): string[] {
     return standing
         .filter(({ kind }) => kind === AmountRowKind.Refund)
-        .map(({ source_id: sourceId }) => sourceId.split(':')[0] ?? sourceId);
+        .map(
+            ({ source_id: sourceId }) => sourceId.split(':', 1)[0] ?? sourceId,
+        );
 }
 
 function owedByLedger({ ledgerCents, state, totalCents }: MoneyFacts): number {

@@ -128,13 +128,13 @@ describe('buttons of Medusa that staff may not use', () => {
 describe('the second step on the profile page', () => {
     it('has no button to switch it off, because it is compulsory', () => {
         const { container } = render(<SecondStepReason />);
-        expect(container.innerHTML).toContain('bg-ui-button-danger');
+        expect(container.getHTML()).toContain('bg-ui-button-danger');
     });
 
     it('is explained until it is on', () => {
         staff.person.secondStepDone = false;
         const { container } = render(<SecondStepReason />);
         expect(container.textContent).toContain('secondStep.reason');
-        expect(container.innerHTML).not.toContain('bg-ui-button-danger');
+        expect(container.getHTML()).not.toContain('bg-ui-button-danger');
     });
 });

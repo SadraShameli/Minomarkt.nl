@@ -41,7 +41,7 @@ describe('a receipt for a receipt printer', () => {
     });
 
     it('never passes on a command to the printer', async () => {
-        const lines = await linesOf('snij\u001Dhier\u0000af');
+        const lines = await linesOf('snij\u001Dhier\0af');
         expect(lines).toContain('snijhieraf');
     });
 

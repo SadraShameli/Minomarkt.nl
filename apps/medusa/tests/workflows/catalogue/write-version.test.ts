@@ -87,16 +87,15 @@ function makeScope(): MedusaContainer {
     const parts: Record<string, unknown> = {
         [ContainerRegistrationKeys.QUERY]: {
             graph: async ({ entity }: { entity: string }) => ({
-                data:
+                data: [
                     entity === 'product'
-                        ? [product]
-                        : [
-                              {
-                                  id: 'variant_1',
-                                  product_id: 'prod_1',
-                                  price_set: { id: 'pset_1' },
-                              },
-                          ],
+                        ? product
+                        : {
+                              id: 'variant_1',
+                              product_id: 'prod_1',
+                              price_set: { id: 'pset_1' },
+                          },
+                ],
             }),
         },
         [Modules.EVENT_BUS]: { emit },

@@ -32,7 +32,7 @@ export const PointsSettings = z
     .refine(
         ({ maximumKind, maximumValue }) =>
             maximumKind !== PointsMaximum.Fixed ||
-            Number.isInteger(maximumValue),
+            Number.isSafeInteger(maximumValue),
         { path: ['maximumValue'] },
     );
 

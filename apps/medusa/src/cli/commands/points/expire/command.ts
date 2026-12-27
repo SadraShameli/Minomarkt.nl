@@ -43,10 +43,11 @@ async function countExpiring(scope: MedusaContainer) {
             now,
             settings,
         );
-        if (expiring > 0) {
-            customers += 1;
-            points += expiring;
+        if (expiring <= 0) {
+            continue;
         }
+        customers += 1;
+        points += expiring;
     }
     return { customers, points };
 }

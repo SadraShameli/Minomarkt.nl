@@ -324,7 +324,9 @@ describe('taking the amounts back', () => {
     let scope: MedusaContainer;
 
     beforeEach(() => {
-        Object.values(service).forEach((work) => work.mockReset());
+        for (const work of Object.values(service)) {
+            work.mockReset();
+        }
         scope = createMedusaContainer();
         scope.register(Modules.CART, asValue(service));
     });

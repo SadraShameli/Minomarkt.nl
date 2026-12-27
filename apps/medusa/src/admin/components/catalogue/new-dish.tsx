@@ -66,7 +66,7 @@ function NewDishForm({ onMade }: { readonly onMade: (id: string) => void }) {
     const { t } = useTranslation('catalogue');
     const { isSaving, save } = useCatalogueSave();
     const isCopy = start === Start.Copy;
-    const isReady = isCopy ? dishId !== '' : name.trim() !== '';
+    const isReady = (isCopy ? dishId : name.trim()) !== '';
 
     async function make(event: SubmitEvent): Promise<void> {
         event.preventDefault();

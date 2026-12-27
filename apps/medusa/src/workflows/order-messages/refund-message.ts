@@ -84,7 +84,7 @@ export function receiptAddress(
     orderAddress: string,
     documentId: string,
 ): string {
-    const [path = '', query = ''] = orderAddress.split('?');
+    const [path = '', query = ''] = orderAddress.split('?', 2);
     const parts = new URLSearchParams(query);
     parts.set('document', documentId);
     return `${path}bon/?${parts}`;

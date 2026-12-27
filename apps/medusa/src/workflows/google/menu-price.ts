@@ -28,7 +28,7 @@ export interface GoogleMoney {
 }
 
 export function moneyOf(cents: Cents): GoogleMoney {
-    const [units = '', parts = ''] = toEuros(cents).split('.');
+    const [units = '', parts = ''] = toEuros(cents).split('.', 2);
     return {
         currencyCode: CURRENCY,
         nanos: Number(parts) * NANOS_PER_CENT,

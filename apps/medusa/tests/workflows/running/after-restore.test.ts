@@ -22,7 +22,9 @@ vi.mock('~/lib/jobs/run-job', () => ({
 vi.mock('~/lib/redis', () => ({
     withRedis: async (work: (redis: unknown) => unknown) =>
         work({
-            send: async (command: string) => calls.done.push(command),
+            send: async (command: string) => {
+                calls.done.push(command);
+            },
         }),
 }));
 vi.mock('~/modules/documents/index', () => ({
@@ -48,22 +50,25 @@ function run() {
     const container = createMedusaContainer();
     const known: Readonly<Record<string, unknown>> = {
         __pg_connection__: {
-            raw: async (_: string, [skipped]: number[]) =>
-                calls.done.push(`numbers +${skipped}`),
+            raw: async (_: string, [skipped]: number[]) => {
+                calls.done.push(`numbers +${skipped}`);
+            },
         },
         documents: {
-            skipNumbers: async (_: unknown, skipped: number) =>
-                calls.done.push(`documents +${skipped}`),
+            skipNumbers: async (_: unknown, skipped: number) => {
+                calls.done.push(`documents +${skipped}`);
+            },
         },
         system: {
             changeSetting: async ({
                 change,
             }: {
                 change: (stored: object) => { jobsStopped: boolean };
-            }) =>
+            }) => {
                 calls.done.push(
                     change({}).jobsStopped ? 'jobs off' : 'jobs on',
-                ),
+                );
+            },
         },
     };
     for (const [name, value] of Object.entries(known)) {

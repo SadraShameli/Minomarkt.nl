@@ -22,7 +22,7 @@ const TokenContent = z.object({
 });
 
 function readToken(token: string): z.infer<typeof TokenContent> {
-    const [, content = ''] = token.split('.');
+    const [, content = ''] = token.split('.', 2);
     return TokenContent.parse(
         JSON.parse(Buffer.from(content, 'base64url').toString()),
     );
@@ -40,10 +40,10 @@ const listener = listen(
         const staff = await findStaff(scope, {
             provider_identities: { entity_id: asked.entity_id, provider },
         });
-        if (staff === null) {
-            return;
-        }
-        if (!(await maySendPasswordLink(scope, staff.userId))) {
+        if (
+            staff === null ||
+            !(await maySendPasswordLink(scope, staff.userId))
+        ) {
             return;
         }
         await queueStaffMessage(scope).run({

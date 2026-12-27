@@ -76,10 +76,10 @@ export function channelOf(
     medium: string,
     campaign: string,
 ): Channel {
-    const from = source.toLowerCase();
     if (campaign.toLowerCase().startsWith(PROFILE_CAMPAIGN)) {
         return Channel.Profile;
     }
+    const from = source.toLowerCase();
     if (from.includes(DELIVERY_SOURCE)) {
         return Channel.Delivery;
     }
@@ -148,9 +148,8 @@ export const analyticsSource: GoogleSource = {
         return addDays(today, -1);
     },
     readFigures: async (period) => {
-        const {
-            reports: [totals, visits],
-        } = await askReports(period);
+        const { reports } = await askReports(period);
+        const [totals, visits] = reports;
         const [visitors, sessions] = totals.rows[0]?.metricValues ?? [0, 0];
         const channels = Object.values(Channel).map((channel) => ({
             label: CHANNEL_NAMES[channel],
@@ -159,7 +158,7 @@ export const analyticsSource: GoogleSource = {
                     ({ dimensionValues }) =>
                         channelOf(...dimensionValues) === channel,
                 )
-                .reduce((sum, { metricValues: [count] }) => sum + count, 0),
+                .reduce((sum, { metricValues }) => sum + metricValues[0], 0),
         }));
         return {
             figures: [

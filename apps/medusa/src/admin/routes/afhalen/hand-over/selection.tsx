@@ -15,10 +15,13 @@ export function useSelection(listed: readonly OrderInShort[]) {
         isChosen: (id: string) => ids.has(id),
         isFull: chosen.length >= MOST_ORDERS,
         toggle: (id: string) =>
-            setIds((before) =>
-                before.has(id)
-                    ? new Set([...before].filter((other) => other !== id))
-                    : new Set([...before, id]),
+            setIds(
+                (before) =>
+                    new Set(
+                        before.has(id)
+                            ? [...before].filter((other) => other !== id)
+                            : [...before, id],
+                    ),
             ),
     };
 }

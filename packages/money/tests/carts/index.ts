@@ -316,27 +316,26 @@ export function expectedRates(
     expected: ExpectedAmounts,
 ): ExpectedRow[] {
     const rows = new Map<number, ExpectedRow>();
-    copiesOf(basket.items)
-        .flatMap((copy) => copy.lines)
-        .forEach(({ dish }, index) => {
-            const { vatRate } = DISHES[dish];
-            const line = expected.lines[index];
-            if (line === undefined) {
-                throw new Error(`No expected amounts for ${lineId(index)}`);
-            }
-            const row = rows.get(vatRate);
-            rows.set(vatRate, {
-                kind: AmountRowKind.Sale,
-                part: AmountPart.Goods,
-                vatRate,
-                grossCents: (row?.grossCents ?? 0) + line.grossCents,
-                packageCents: (row?.packageCents ?? 0) + line.packageCents,
-                couponCents: (row?.couponCents ?? 0) + line.couponCents,
-                pointsCents: (row?.pointsCents ?? 0) + line.pointsCents,
-                netCents: (row?.netCents ?? 0) + line.netCents,
-                vatCents: (row?.vatCents ?? 0) + line.vatCents,
-            });
+    const ordered = copiesOf(basket.items).flatMap((copy) => copy.lines);
+    for (const [index, { dish }] of ordered.entries()) {
+        const { vatRate } = DISHES[dish];
+        const line = expected.lines[index];
+        if (line === undefined) {
+            throw new Error(`No expected amounts for ${lineId(index)}`);
+        }
+        const row = rows.get(vatRate);
+        rows.set(vatRate, {
+            kind: AmountRowKind.Sale,
+            part: AmountPart.Goods,
+            vatRate,
+            grossCents: (row?.grossCents ?? 0) + line.grossCents,
+            packageCents: (row?.packageCents ?? 0) + line.packageCents,
+            couponCents: (row?.couponCents ?? 0) + line.couponCents,
+            pointsCents: (row?.pointsCents ?? 0) + line.pointsCents,
+            netCents: (row?.netCents ?? 0) + line.netCents,
+            vatCents: (row?.vatCents ?? 0) + line.vatCents,
         });
+    }
     const isSeparate = basket.depositMode === DepositMode.Separate;
     const deposit: ExpectedRow = {
         kind: AmountRowKind.Sale,

@@ -27,11 +27,11 @@ import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 function OnOrOff({ dishId }: { readonly dishId: string }) {
     const query = useAvailability({ id: dishId });
     const { data, isError, refetch } = query;
-    const item = data?.found.find(({ id }) => id === dishId);
 
     if (isError) {
         return <NotRead query={query} />;
     }
+    const item = data?.found.find(({ id }) => id === dishId);
     return (
         data &&
         item && (

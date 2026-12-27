@@ -32,6 +32,10 @@ const Fulfillments = z.array(
         .nullish(),
 );
 
+const FoundOrders = z.array(
+    z.object({ fulfillments: Fulfillments.nullish() }),
+);
+
 const takeCashBack = createStep(
     'take-cash-back',
     async ({ orderId }: { orderId: string }, { container }) => {
@@ -112,7 +116,8 @@ const readDelivered = createStep(
                 },
                 { throwIfKeyNotFound: true },
             );
-        const delivered = Fulfillments.parse(data[0]?.fulfillments ?? []).find(
+        const [order] = FoundOrders.parse(data);
+        const delivered = order?.fulfillments?.find(
             (one) => one && !one.canceled_at && one.delivered_at,
         );
         return new StepResponse({ id: delivered?.id ?? null });

@@ -26,13 +26,11 @@ function isSimple(text: string): boolean {
 }
 
 export function simpleLetters(text: string): string {
-    return Array.from(text.normalize('NFC'))
-        .map((letter) => {
-            const replaced = REPLACED.get(letter) ?? letter;
-            const bare = replaced.normalize('NFD').replaceAll(/\p{M}/gu, '');
-            return isSimple(replaced) || !isSimple(bare) ? replaced : bare;
-        })
-        .join('');
+    return Array.from(text.normalize('NFC'), (letter) => {
+        const replaced = REPLACED.get(letter) ?? letter;
+        const bare = replaced.normalize('NFD').replaceAll(/\p{M}/gu, '');
+        return isSimple(replaced) || !isSimple(bare) ? replaced : bare;
+    }).join('');
 }
 
 export function countParts(text: string): number {

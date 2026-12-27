@@ -123,9 +123,7 @@ function faultsOfOrder(order: Order): string[] {
             `the state ${order.state}`,
         ],
         [
-            isReceived
-                ? order.sale_cents === order.lines_cents
-                : order.sale_cents === null,
+            order.sale_cents === (isReceived ? order.lines_cents : null),
             `a sale of ${order.sale_cents} for ${order.lines_cents}`,
         ],
         [

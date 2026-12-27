@@ -60,12 +60,13 @@ refundPaymentWorkflow.hooks.paymentRefunded(
         const booked: WorkflowTransaction[] = [];
         try {
             for (const refund of refunds) {
-                if (await isToBook(container, refund)) {
-                    const { transaction } = await bookRefund(container).run({
-                        input: { refundId: refund.id },
-                    });
-                    booked.push(transaction);
+                if (!(await isToBook(container, refund))) {
+                    continue;
                 }
+                const { transaction } = await bookRefund(container).run({
+                    input: { refundId: refund.id },
+                });
+                booked.push(transaction);
             }
         } catch (error) {
             await takeBookingsBack(container, booked);

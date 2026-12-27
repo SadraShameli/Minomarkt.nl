@@ -153,7 +153,7 @@ function writeSections(
 }
 
 export function writePlain(sections: readonly Section[]): string {
-    return writeSections(sections, new Room(Number.POSITIVE_INFINITY), PLAIN);
+    return writeSections(sections, new Room(Infinity), PLAIN);
 }
 
 export function writeHtml(sections: readonly Section[]): string {

@@ -100,9 +100,11 @@ export function Answer({ onDone, review }: AnswerProps) {
                             size="small"
                             variant="secondary"
                         >
-                            {review.answer === null
-                                ? t('reviews.answer.write')
-                                : t('reviews.answer.change')}
+                            {t(
+                                review.answer === null
+                                    ? 'reviews.answer.write'
+                                    : 'reviews.answer.change',
+                            )}
                         </Button>
                         {review.answer !== null && (
                             <Button

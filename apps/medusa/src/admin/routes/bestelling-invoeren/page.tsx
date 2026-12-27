@@ -223,7 +223,9 @@ function Entry({
             },
             cancelText: t('cancel.back'),
             confirmText: t('entry.place'),
-            onRefused: (problem) => refusals.push(problem),
+            onRefused: (problem) => {
+                refusals.push(problem);
+            },
             title: t('entry.place'),
         });
         if (placed.isDone) {

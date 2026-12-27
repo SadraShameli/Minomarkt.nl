@@ -76,9 +76,11 @@ function useRefundText() {
     return ({ at, state, triedAgainAt, way }: Refund): string => {
         switch (state) {
             case RefundState.Requested: {
-                return now.getTime() - Date.parse(at) > NO_ANSWER_AFTER_MS
-                    ? t('refundStates.requestedLong')
-                    : t('refundStates.requested');
+                return t(
+                    now.getTime() - Date.parse(at) > NO_ANSWER_AFTER_MS
+                        ? 'refundStates.requestedLong'
+                        : 'refundStates.requested',
+                );
             }
             case RefundState.Waiting: {
                 return t('refundStates.waiting', {
@@ -86,9 +88,11 @@ function useRefundText() {
                 });
             }
             case RefundState.Done: {
-                return way === RefundWay.ByHand
-                    ? t('refundStates.byHand')
-                    : t('refundStates.done');
+                return t(
+                    way === RefundWay.ByHand
+                        ? 'refundStates.byHand'
+                        : 'refundStates.done',
+                );
             }
             case RefundState.AtMollie:
             case RefundState.Failed: {
@@ -104,13 +108,15 @@ function RefundRow({ refund }: { readonly refund: Refund }) {
     const { amountCents, at, ofReturnedPayment, person, purpose, reason } =
         refund;
     const isOutside = refund.source === RefundSource.MollieScreen;
-    const title = ofReturnedPayment
-        ? t('refundStates.sentBack')
-        : isOutside
-          ? t('refundStates.outside')
-          : purpose === RefundPurpose.Difference
-            ? t('refundStates.difference')
-            : t('order.refund');
+    const title = t(
+        ofReturnedPayment
+            ? 'refundStates.sentBack'
+            : isOutside
+              ? 'refundStates.outside'
+              : purpose === RefundPurpose.Difference
+                ? 'refundStates.difference'
+                : 'order.refund',
+    );
     return (
         <Row amount={amountText(-amountCents)} title={title}>
             <Text size="small">{textOf(refund)}</Text>

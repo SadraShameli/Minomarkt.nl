@@ -141,7 +141,7 @@ describe('the price in the package form', () => {
         const late: ((answer: Response) => void)[] = [];
         const asked = show();
         await screen.findAllByRole('definition');
-        const usual = globalThis.fetch;
+        const usual = fetch;
         vi.stubGlobal('fetch', (address: string, request: RequestInit) => {
             const answer = usual(address, request);
             return address === PRICE

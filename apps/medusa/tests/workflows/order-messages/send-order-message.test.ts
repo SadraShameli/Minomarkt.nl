@@ -236,7 +236,7 @@ describe('the body of a press', () => {
     it.each([
         { key: 'invented-key-1', kind: 'sign_in_link' },
         { key: 'invented:key:1', kind: 'order_details' },
-        { key: 'invented-key-1', note: '   ' },
+        { key: 'invented-key-1', note: ' '.repeat(3) },
         { key: 'invented-key-1', kind: 'order_details', note: 'Hallo' },
     ])('refuses %o', (body) => {
         expect(SendOrderMessageBody.safeParse(body).success).toBe(false);

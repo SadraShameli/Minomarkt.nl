@@ -187,8 +187,8 @@ test('2.1 and 2.2 dark counts everywhere and is remembered', async ({
             .locator('[data-design] [data-screen-format]')
             .evaluateAll((screens) => [
                 ...new Set(
-                    screens.map((screen) =>
-                        screen.getAttribute('data-screen-theme'),
+                    screens.map(
+                        (screen) => screen.dataset.screenTheme ?? null,
                     ),
                 ),
             ]);

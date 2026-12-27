@@ -263,10 +263,10 @@ const prepareRefund = createStep(
     async ({ refundId, route }: RefundToSend, { container }) => {
         const refund = await readRefundRecord(container, refundId);
         const { medusaId, mollieId } = await readPayments(container, refund);
-        const isOpen = OPEN_REFUNDS.includes(refund.state);
         if (route === RefundRoute.Mollie && mollieId === null) {
             throw new Error(`Refund ${refundId} has no payment at Mollie.`);
         }
+        const isOpen = OPEN_REFUNDS.includes(refund.state);
         const atMedusa: MedusaRefund | null =
             isOpen && route === RefundRoute.Medusa && medusaId !== null
                 ? {

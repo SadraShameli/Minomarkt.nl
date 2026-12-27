@@ -57,7 +57,7 @@ async function pull(page: Page, direction: -1 | 1): Promise<void> {
 }
 
 async function topOf(part: Locator): Promise<number> {
-    return Math.round((await part.boundingBox())?.y ?? Number.NaN);
+    return Math.round((await part.boundingBox())?.y ?? NaN);
 }
 
 async function wordsOf(page: Page) {

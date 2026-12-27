@@ -120,13 +120,12 @@ export function readPosition(entriesInOrder: readonly Entry[]): PointsPosition {
         if (kind === PointsKind.Redeemed || kind === PointsKind.Restored) {
             spent -= points;
         }
-        if (kind === PointsKind.Earned || kind === PointsKind.Reversed) {
-            earned += points;
-            earnedAtMost =
-                cause === PointsCause.StepBack
-                    ? 0
-                    : Math.max(earnedAtMost, earned);
+        if (kind !== PointsKind.Earned && kind !== PointsKind.Reversed) {
+            continue;
         }
+        earned += points;
+        earnedAtMost =
+            cause === PointsCause.StepBack ? 0 : Math.max(earnedAtMost, earned);
     }
     return {
         earned,

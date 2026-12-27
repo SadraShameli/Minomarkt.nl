@@ -376,9 +376,9 @@ test.describe('what is loaded', () => {
             await page.waitForTimeout(SETTLED_MS);
             expect(services.asked, address).toEqual([]);
             expect(services.hits, address).toEqual([]);
-            await page.evaluate(() => {
-                window.location.assign('/over-ons/');
-            });
+            await page.evaluate((next) => {
+                window.location.assign(next);
+            }, '/over-ons/');
             await expect.poll(() => services.hits.length).toBeGreaterThan(0);
             const { origin } = new URL(readSetting('SITE_ADDRESS'));
             expect(services.hits[0]?.referrer).toBe(`${origin}/`);

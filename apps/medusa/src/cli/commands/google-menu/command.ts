@@ -22,22 +22,19 @@ const SUBJECT = 'google-menu';
 
 type Option = Pick<GoogleMenuItem, 'attributes' | 'labels'>;
 
-function optionText({
-    attributes: { price },
-    labels: [label],
-}: Option): string {
+function optionText({ attributes: { price }, labels }: Option): string {
     const cents =
         Number(price.units) * CENTS_IN_EURO + price.nanos / NANOS_PER_CENT;
-    return `${label.displayName}: ${amountText(cents)}`;
+    return `${labels[0].displayName}: ${amountText(cents)}`;
 }
 
-function menuLines({ labels: [title], sections, sourceUrl }: GoogleMenu) {
+function menuLines({ labels, sections, sourceUrl }: GoogleMenu) {
     return [
-        `${title.displayName} (${sourceUrl})`,
-        ...sections.flatMap(({ items, labels: [section] }) => [
+        `${labels[0].displayName} (${sourceUrl})`,
+        ...sections.flatMap((section) => [
             '',
-            section.displayName,
-            ...items.flatMap((item) => [
+            section.labels[0].displayName,
+            ...section.items.flatMap((item) => [
                 `  ${optionText(item)}`,
                 ...(item.options ?? []).map(
                     (option) => `    ${optionText(option)}`,

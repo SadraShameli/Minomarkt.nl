@@ -32,7 +32,8 @@ const requireMailOn = createStep('require-mailbox-mail', async () => {
     const { kinds } = await readSettings(SettingGroup.Messages, {
         fresh: true,
     });
-    return kinds[MessageKind.ShopMailboxConfirm]
+    const isMailOn = kinds[MessageKind.ShopMailboxConfirm];
+    return isMailOn
         ? new StepResponse(undefined)
         : throwProblem(ProblemCode.MessageOff, {
               kind: MessageKind.ShopMailboxConfirm,

@@ -162,13 +162,13 @@ function CouponForm({ coupon, onClose, onEdited, onSaved }: CouponFormProps) {
     }, [isDirty, onEdited]);
 
     function showFaults(faults: readonly CouponField[]): void {
-        faults.forEach((name, index) => {
+        for (const [index, name] of faults.entries()) {
             form.setError(
                 name,
                 { type: 'validate' },
                 { shouldFocus: index === 0 },
             );
-        });
+        }
     }
 
     async function save(values: CouponFormValues): Promise<void> {

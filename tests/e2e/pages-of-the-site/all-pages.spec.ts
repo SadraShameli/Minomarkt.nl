@@ -11,7 +11,9 @@ const LONGEST_MS = 900_000;
 
 function collectFaults(page: Page): string[] {
     const faults: string[] = [];
-    page.on('pageerror', ({ message }) => faults.push(message));
+    page.on('pageerror', ({ message }) => {
+        faults.push(message);
+    });
     page.on('console', (message) => {
         if (
             message.type() === 'error' &&
@@ -75,7 +77,7 @@ async function followPressables(page: Page): Promise<void> {
                 }
             };
             requestAnimationFrame(look);
-            window.topsOfPressables = tops;
+            Reflect.set(window, 'topsOfPressables', tops);
         },
         { pressable: PRESSABLE, watched: WATCHED_MS },
     );

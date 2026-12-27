@@ -281,10 +281,11 @@ async function* readTurns(
                     states.length === 0 || states.includes(record.state),
             ),
         );
-        if (orders.length > 0) {
-            const facts = await readTurnFacts(scope, orders);
-            yield orders.map((order) => lineOf(order, facts, rates));
+        if (orders.length === 0) {
+            continue;
         }
+        const facts = await readTurnFacts(scope, orders);
+        yield orders.map((order) => lineOf(order, facts, rates));
     }
 }
 

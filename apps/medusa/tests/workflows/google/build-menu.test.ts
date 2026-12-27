@@ -58,9 +58,9 @@ function build(
 
 function namesIn({ sections }: GoogleMenu): Record<string, string[]> {
     return Object.fromEntries(
-        sections.map(({ items, labels: [section] }) => [
-            section.displayName,
-            items.map(({ labels: [item] }) => item.displayName),
+        sections.map(({ items, labels }) => [
+            labels[0].displayName,
+            items.map((item) => item.labels[0].displayName),
         ]),
     );
 }

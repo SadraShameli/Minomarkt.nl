@@ -151,7 +151,8 @@ const saveDishStep = createStep(
         const rows = await listRows(container, customerId);
         const known = rows.find(({ dish_id }) => dish_id === dishId);
         const undo: Undo = {};
-        if (saved === (known !== undefined)) {
+        const isKnown = known !== undefined;
+        if (saved === isKnown) {
             return new StepResponse(undefined, undo);
         }
         const people = peopleOf(container);

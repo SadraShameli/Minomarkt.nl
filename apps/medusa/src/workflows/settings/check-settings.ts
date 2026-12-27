@@ -71,11 +71,13 @@ type Check<Group extends SettingGroup> = (
 
 function refuse(fault: DetailFault, ...fields: readonly string[]): never {
     return throwProblem(ProblemCode.DetailsMissing, {
-        fields: fields.map((field) =>
-            fault === DetailFault.Required
-                ? { field, fault: DetailFault.Required }
-                : { field, fault: DetailFault.Invalid },
-        ),
+        fields: fields.map((field) => ({
+            field,
+            fault:
+                fault === DetailFault.Required
+                    ? DetailFault.Required
+                    : DetailFault.Invalid,
+        })),
     });
 }
 
@@ -316,7 +318,9 @@ const checkMessages: Check<typeof SettingGroup.Messages> = ({
     }
     return MESSAGES.entries.flatMap(({ kind, label }) => {
         const effect = WHAT_STOPS[kind];
-        return effect !== undefined && before.kinds[kind] && !after.kinds[kind]
+        const wasOn = before.kinds[kind];
+        const isOn = after.kinds[kind];
+        return effect !== undefined && wasOn && !isOn
             ? [`"${label}" gaat uit. ${effect}`]
             : [];
     });
@@ -430,10 +434,10 @@ function checkPostcode({ keys, row }: KeySource): Promise<string[]>[] {
         return [];
     }
     const key = valueOf({ keys, row }, 'postcodeKey');
-    const secret = valueOf({ keys, row }, 'postcodeSecret');
     if (key === null) {
         return refuse(DetailFault.Required, 'postcodeKey');
     }
+    const secret = valueOf({ keys, row }, 'postcodeSecret');
     if (secret === null) {
         return refuse(DetailFault.Required, 'postcodeSecret');
     }

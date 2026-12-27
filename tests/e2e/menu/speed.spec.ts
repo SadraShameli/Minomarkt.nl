@@ -34,13 +34,15 @@ declare global {
 async function followSpeed(page: Page): Promise<void> {
     await page.addInitScript(() => {
         const measured = { largestPaintMs: 0, movedLayout: 0, pressMs: 0 };
-        window.measured = measured;
+        Reflect.set(window, 'measured', measured);
         const follow = (
             type: string,
             note: (entry: PerformanceEntry) => void,
         ): void => {
             new PerformanceObserver((list) => {
-                list.getEntries().forEach(note);
+                for (const entry of list.getEntries()) {
+                    note(entry);
+                }
             }).observe({ buffered: true, type });
         };
         follow('largest-contentful-paint', ({ startTime }) => {

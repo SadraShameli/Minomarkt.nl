@@ -74,9 +74,11 @@ export function Review({ onDone, review }: ReviewProps) {
                     color={review.realBuyer ? 'green' : 'grey'}
                     size="2xsmall"
                 >
-                    {review.realBuyer
-                        ? t('reviews.realBuyer')
-                        : t('reviews.unchecked')}
+                    {t(
+                        review.realBuyer
+                            ? 'reviews.realBuyer'
+                            : 'reviews.unchecked',
+                    )}
                 </Badge>
                 {order && (
                     <Text asChild size="small">

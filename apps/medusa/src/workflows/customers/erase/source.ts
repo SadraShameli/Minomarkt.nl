@@ -85,11 +85,10 @@ export function momentText(moment: Date | string | null): string | null {
 export function lines(
     values: Readonly<Record<string, ExportedValue | undefined>>,
 ): ExportedLine[] {
-    return Object.entries(values).flatMap(([label, value]) =>
-        value === undefined || value === null || value === ''
-            ? []
-            : [{ label, value }],
-    );
+    return Object.entries(values).flatMap(([label, found]) => {
+        const value = found ?? '';
+        return value === '' ? [] : [{ label, value }];
+    });
 }
 
 export function part(

@@ -68,11 +68,12 @@ describe('alerts', () => {
                 expect(ALERT_VALUES[alert].safeParse(values).success).toBe(
                     true,
                 );
-                if (mail !== null) {
-                    const { success } =
-                        MESSAGES.find(mail).values.safeParse(values);
-                    expect(success).toBe(true);
+                if (mail === null) {
+                    continue;
                 }
+                const { success } =
+                    MESSAGES.find(mail).values.safeParse(values);
+                expect(success).toBe(true);
             }
         },
     );

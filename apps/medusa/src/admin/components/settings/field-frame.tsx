@@ -70,9 +70,11 @@ export function FieldFrame({
             )}
             {faultId !== null && (
                 <Text id={faultId} role="alert" size="small" weight="plus">
-                    {isEmpty
-                        ? t('faults.required')
-                        : t([`${textKey}.fault`, 'faults.invalid'])}
+                    {t(
+                        isEmpty
+                            ? 'faults.required'
+                            : [`${textKey}.fault`, 'faults.invalid'],
+                    )}
                 </Text>
             )}
         </div>

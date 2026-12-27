@@ -40,15 +40,13 @@ const CATEGORY = '[data-menu-category]';
 const Prices = { Filled: 235, Thick: 60, Thin: 1283 } as const;
 
 function sectionNames({ sections }: SentMenu): string[] {
-    return sections.map(({ labels: [{ displayName }] }) => displayName);
+    return sections.map(({ labels }) => labels[0].displayName);
 }
 
 function itemsNamed({ sections }: SentMenu, name: string): SentItem[] {
     return sections
         .flatMap(({ items }) => items)
-        .filter(({ labels: [{ displayName }] }) =>
-            displayName.startsWith(name),
-        );
+        .filter(({ labels }) => labels[0].displayName.startsWith(name));
 }
 
 function itemOf(menu: SentMenu, { name }: Pick<OwnDish, 'name'>): SentItem {
@@ -182,8 +180,8 @@ test.describe('the menu on Google', () => {
         const item = itemOf(await google.sentMenu(), dish);
         expect(
             [item, ...item.options].map(
-                ({ attributes: { price }, labels: [{ displayName }] }) => [
-                    displayName,
+                ({ attributes: { price }, labels }) => [
+                    labels[0].displayName,
                     price.units,
                     price.nanos,
                 ],

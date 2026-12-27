@@ -242,10 +242,11 @@ export async function planAgain(
         }
         const { key } = line.package;
         const copy = copies.get(key);
-        if (copy) {
-            copies.delete(key);
-            await addCopy(copy);
+        if (!copy) {
+            continue;
         }
+        copies.delete(key);
+        await addCopy(copy);
     }
     const again: OrderAgain = {
         added,

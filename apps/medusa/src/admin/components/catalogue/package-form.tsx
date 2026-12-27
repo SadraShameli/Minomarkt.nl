@@ -126,7 +126,7 @@ function AmountField({ amount, name, onAmount }: AmountFieldProps) {
             onChange={({ target }) => {
                 const wanted = Number(target.value);
                 setTyped(target.value);
-                if (Number.isInteger(wanted) && wanted > 0) {
+                if (Number.isSafeInteger(wanted) && wanted > 0) {
                     onAmount(wanted);
                 }
             }}

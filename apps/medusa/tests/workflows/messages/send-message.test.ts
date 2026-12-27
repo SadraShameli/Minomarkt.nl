@@ -164,7 +164,7 @@ async function sendUntilClosed(row: MessageRow): Promise<void> {
 beforeEach(() => {
     vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
     vi.mocked(captureError).mockReset();
-    raised.splice(0);
+    raised.length = 0;
     state.settings = pretendSettings();
     road = makeRoad();
 });

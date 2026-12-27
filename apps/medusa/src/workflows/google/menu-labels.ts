@@ -45,7 +45,7 @@ export function dishLabelOf(
     if (choice === null) {
         return labelOf(dish.name, text);
     }
-    const ending = ` (${cutText(choice, Number.POSITIVE_INFINITY)})`;
+    const ending = ` (${cutText(choice, Infinity)})`;
     const room = LONGEST_NAME - Array.from(ending).length;
     return room < 1
         ? throwMenuFault(MenuFault.ChoicesTooLong, dish)

@@ -245,10 +245,11 @@ export class PretendStock {
     async restoreReservationItems(ids: string[]) {
         for (const id of ids) {
             const row = this.removed.get(id);
-            if (row !== undefined) {
-                this.reservations = [...this.reservations, row];
-                this.removed.delete(id);
+            if (row === undefined) {
+                continue;
             }
+            this.reservations = [...this.reservations, row];
+            this.removed.delete(id);
         }
     }
 

@@ -17,7 +17,7 @@ describe('toCents', () => {
         expect(toCents(euros)).toBe(cents);
     });
 
-    it.each(['12.455', 0.001, 1e-20, '', 'abc', '1,50', Number.NaN])(
+    it.each(['12.455', 0.001, 1e-20, '', 'abc', '1,50', NaN])(
         'refuses %s',
         (euros) => {
             expect(() => toCents(euros)).toThrow(RangeError);

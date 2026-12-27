@@ -46,10 +46,10 @@ async function forgetPerson(
 ): Promise<Forgotten> {
     const addresses = addressesOf(input);
     const { emailKey, phoneKey } = personKeys(input);
-    const keys = [emailKey, phoneKey].filter((key) => key !== undefined);
     if (addresses.length === 0) {
         return { messages: 0, notifications: 0 };
     }
+    const keys = [emailKey, phoneKey].filter((key) => key !== undefined);
     const { orderIds } = input;
     const within = orderIds && {
         subject: orderIds.map((id) =>

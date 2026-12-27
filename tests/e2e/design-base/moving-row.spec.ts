@@ -44,7 +44,7 @@ async function dishInPackages(menu: FoundMenu, wanted: number): Promise<Dish> {
 }
 
 async function placeOf(card: Locator): Promise<number> {
-    return (await card.boundingBox())?.x ?? Number.NaN;
+    return (await card.boundingBox())?.x ?? NaN;
 }
 
 test('the buttons stop at both ends', async ({ page }) => {

@@ -193,13 +193,14 @@ export function boardOfDay(
         const isShown =
             shown === BoardShown.All ||
             isOpen(order) === (shown === BoardShown.Open);
-        if (order.pickup !== null && isShown) {
-            const { end, start } = order.pickup;
-            const key = `${start}-${end}`;
-            const time = times.get(key) ?? { end, orders: [], start };
-            time.orders.push(order);
-            times.set(key, time);
+        if (order.pickup === null || !isShown) {
+            continue;
         }
+        const { end, start } = order.pickup;
+        const key = `${start}-${end}`;
+        const time = times.get(key) ?? { end, orders: [], start };
+        time.orders.push(order);
+        times.set(key, time);
     }
     return {
         averageCents:

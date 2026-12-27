@@ -200,7 +200,8 @@ export function messageText(
     if (email !== null && mails.some((kind) => kinds[kind])) {
         return 'De klant krijgt hierover een e-mail.';
     }
-    return email === null && isSmsOn && kinds[MessageKind.OrderCancelledSms]
+    const isCancelSmsOn = kinds[MessageKind.OrderCancelledSms];
+    return email === null && isSmsOn && isCancelSmsOn
         ? 'De klant krijgt hierover een sms.'
         : 'De klant krijgt geen bericht. Bel de klant zelf.';
 }

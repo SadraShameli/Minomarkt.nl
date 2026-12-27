@@ -171,7 +171,7 @@ function sold(orders: readonly CountedOrder[]): Sold {
 }
 
 function hourText(startsAt: Date): string {
-    const hour = Number(timeOf(startsAt).split(':')[0]);
+    const hour = Number(timeOf(startsAt).split(':', 1)[0]);
     const clock = (value: number): string =>
         `${String(value % HOURS_IN_DAY).padStart(2, '0')}:00`;
     return `${clock(hour)} tot ${clock(hour + 1)}`;

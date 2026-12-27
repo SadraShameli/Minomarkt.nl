@@ -151,7 +151,9 @@ export async function checkDayChange(
         const [stored] = await scope
             .resolve<PickupService>(PICKUP_MODULE)
             .listPickupDays({ day }, { take: 1 });
-        if ((stored?.closed ?? false) === (closing !== null)) {
+        const wasClosed = stored?.closed ?? false;
+        const willBeClosed = closing !== null;
+        if (wasClosed === willBeClosed) {
             await refuseSameDay(scope, {
                 before: stored ?? null,
                 changedBefore: stored?.updated_at ?? null,

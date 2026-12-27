@@ -243,7 +243,7 @@ export function readRow(
     const faults: CellFault[] = [];
     const values = new Map<string, unknown>();
     for (const { cellOf, field, read, title } of DISH_COLUMNS) {
-        if (!(title in cells)) {
+        if (!Object.hasOwn(cells, title)) {
             continue;
         }
         const cell = cells[title];

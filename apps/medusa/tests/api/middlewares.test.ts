@@ -111,7 +111,7 @@ function responseDouble() {
 }
 
 async function ask(method: string, url: string, asked: Asked = {}) {
-    const [path = ''] = url.split('?');
+    const [path = ''] = url.split('?', 1);
     const request = {
         auth_context: asked.auth,
         get: (name: string) => (name === 'x-site-key' ? asked.key : undefined),

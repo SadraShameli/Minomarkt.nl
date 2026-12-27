@@ -45,10 +45,11 @@ test('Tab goes through all layers and each part can be seen', async ({
     for (let tab = 0; tab < MOST_TABS && !reached.has(last); tab += 1) {
         await page.keyboard.press('Tab');
         const layer = await focusedLayer(page);
-        if (layer > 0) {
-            reached.add(layer);
-            await expect.poll(() => isFocusUncovered(page)).toBe(true);
+        if (layer <= 0) {
+            continue;
         }
+        reached.add(layer);
+        await expect.poll(() => isFocusUncovered(page)).toBe(true);
     }
     expect(reached).toContain(last);
 });

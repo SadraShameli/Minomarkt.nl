@@ -57,9 +57,11 @@ function effectsOf(order: OrderForStaff): string[] {
                 : []),
         ];
     }
-    return order.state === OrderState.Ready
-        ? ['De gebruikte voorraad wordt weer vastgehouden.']
-        : ['Alleen de status verandert.'];
+    return [
+        order.state === OrderState.Ready
+            ? 'De gebruikte voorraad wordt weer vastgehouden.'
+            : 'Alleen de status verandert.',
+    ];
 }
 
 export async function startCorrecting(

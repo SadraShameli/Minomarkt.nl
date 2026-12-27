@@ -49,7 +49,10 @@ export function requireLeave(service: OutsideService, action: string): void {
 }
 
 function atRoot(root: string, asked: Request): Request {
-    return new Request(asked.url.replace('https:/', root), asked);
+    return new Request(
+        asked.url.replace('https:/', () => root),
+        asked,
+    );
 }
 
 export function makeClient(account: GoogleAccount): OAuth2Client {

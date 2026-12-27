@@ -85,7 +85,7 @@ describe('the addresses of the checkout and of an order', () => {
     });
 
     it.each(routes)('%s has its role and its limit', (route) => {
-        const [method = '', address = ''] = route.split(' ');
+        const [method = '', address = ''] = route.split(' ', 2);
         const rule = findRule(method, address.replaceAll(/:\w+/g, '1042'));
         expect([rule?.role, rule?.limit ?? []]).toEqual(EXPECTED[route]);
     });

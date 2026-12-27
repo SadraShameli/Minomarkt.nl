@@ -47,7 +47,7 @@ export const plain = (text: string): string =>
     text.replaceAll(/\s+/g, ' ').trim();
 
 export function euros(cents: number): RegExp {
-    const [whole, part] = (cents / 100).toFixed(2).split('.');
+    const [whole, part] = (cents / 100).toFixed(2).split('.', 2);
     return new RegExp(`€\\s*${whole},${part}`);
 }
 

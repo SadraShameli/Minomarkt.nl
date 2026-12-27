@@ -54,7 +54,7 @@ export function dishesToReview(
                   ],
         ),
     );
-    return [...visible.values()].slice(0, MOST_DISHES);
+    return visible.values().take(MOST_DISHES).toArray();
 }
 
 export const DAYS_AFTER_PICKUP = 7;

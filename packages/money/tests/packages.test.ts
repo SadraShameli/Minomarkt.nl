@@ -129,10 +129,10 @@ describe('divideSaving', () => {
             );
 
             expect(sum(taken)).toBe(Math.min(saving, sum(left)));
-            taken.forEach((cents, index) => {
+            for (const [index, cents] of taken.entries()) {
                 expect(cents).toBeGreaterThanOrEqual(0);
                 expect(cents).toBeLessThanOrEqual(left[index] ?? 0);
-            });
+            }
         }
     });
 });

@@ -48,9 +48,9 @@ import { readShopDetails } from './shop-details';
 export const MESSAGE_OFF = 'off';
 
 export type QueueAnswer =
-    | { readonly id: string }
     | typeof MESSAGE_OFF
-    | typeof MessageResult.NoAddress;
+    | typeof MessageResult.NoAddress
+    | { readonly id: string };
 
 interface AnyMessage {
     readonly dueAt?: Moment;
@@ -243,7 +243,8 @@ async function prepareForChat(
     { dueAt, key, kind, place, subject, values }: ForChat,
     settings: MessagesSettings,
 ): Promise<Prepared | null> {
-    if (kind === MessageKind.StaffLog && !settings.kinds[kind]) {
+    const isLogOn = settings.kinds[MessageKind.StaffLog];
+    if (kind === MessageKind.StaffLog && !isLogOn) {
         return null;
     }
     if (!(await isChatOn(scope, place))) {

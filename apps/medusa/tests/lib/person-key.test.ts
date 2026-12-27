@@ -37,7 +37,7 @@ describe('personKeys', () => {
         {},
         { email: null, phone: null },
         { email: '', phone: '' },
-        { email: '   ', phone: '06' },
+        { email: ' '.repeat(3), phone: '06' },
     ])('gives no key for %j', (person) => {
         expect(personKeys(person, KEY)).toEqual({});
     });

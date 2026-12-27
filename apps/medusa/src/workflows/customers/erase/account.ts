@@ -68,11 +68,10 @@ async function findIdentities(
     ]);
     const loose = sameAddress
         .flat()
-        .filter(
-            ({ app_metadata: metadata }) =>
-                !belongsToOthers(metadata) &&
-                !Actors.parse(metadata)?.[CUSTOMER_KEY],
-        );
+        .filter(({ app_metadata: metadata }) => {
+            const customerId = Actors.parse(metadata)?.[CUSTOMER_KEY];
+            return !belongsToOthers(metadata) && !customerId;
+        });
     const all = [...linked.flat(), ...loose];
     return [...new Map(all.map((one) => [one.id, one])).values()];
 }

@@ -102,20 +102,15 @@ describe('the buttons of an order', () => {
     });
 
     it('sends what the person saw, once', async () => {
-        let finish = (_answer: Response): void => undefined;
-        ask.mockImplementationOnce(
-            () =>
-                new Promise<Response>((resolve) => {
-                    finish = resolve;
-                }),
-        );
+        const { promise, resolve } = Promise.withResolvers<Response>();
+        ask.mockImplementationOnce(() => promise);
         show();
         fireEvent.click(button('actions.prepare'));
         fireEvent.click(button('actions.delay'));
         await waitFor(() =>
             expect(button('actions.delay').hasAttribute('disabled')).toBe(true),
         );
-        finish(Response.json(assembleOrder(inventFacts())));
+        resolve(Response.json(assembleOrder(inventFacts())));
         await waitFor(() =>
             expect(button('actions.delay').hasAttribute('disabled')).toBe(
                 false,

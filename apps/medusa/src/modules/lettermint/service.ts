@@ -110,7 +110,10 @@ function mailOf({
 function withOwnPictures({ attachments = [], html }: MailContent): string {
     return attachments.reduce(
         (shown, { content, content_id: id, content_type: type }) =>
-            shown.replaceAll(`cid:${id}`, `data:${type};base64,${content}`),
+            shown.replaceAll(
+                `cid:${id}`,
+                () => `data:${type};base64,${content}`,
+            ),
         html,
     );
 }
@@ -143,9 +146,11 @@ async function findSent(message: string): Promise<string | null> {
     } catch (error) {
         const fault = readSendFault(error) ?? mailFault(error);
         return throwSendFault(
-            KEY_FAULTS.has(fault.name)
-                ? faultNamed(fault.name)
-                : faultNamed(SendFaultName.NoAnswer),
+            faultNamed(
+                KEY_FAULTS.has(fault.name)
+                    ? fault.name
+                    : SendFaultName.NoAnswer,
+            ),
         );
     }
 }

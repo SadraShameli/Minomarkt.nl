@@ -108,9 +108,12 @@ export async function beginLeasedJob(
             ? begin(present, now)
             : reject(present, now);
     });
-    return conflict === null && job && job.state !== JobState.Submitting
-        ? { conflict: job.message }
-        : { conflict };
+    return {
+        conflict:
+            conflict === null && job && job.state !== JobState.Submitting
+                ? job.message
+                : conflict,
+    };
 }
 
 export async function noteHeartbeat(

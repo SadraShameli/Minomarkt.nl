@@ -33,10 +33,11 @@ function rowsOf(entries: readonly Entry[]): Row[] {
         if (entry.state === PointsState.Pending) {
             pending.push({ balance: null, entry });
         }
-        if (entry.state === PointsState.Final) {
-            balance += entry.points;
-            final.push({ balance, entry });
+        if (entry.state !== PointsState.Final) {
+            continue;
         }
+        balance += entry.points;
+        final.push({ balance, entry });
     }
     return [...pending.toReversed(), ...final.toReversed()];
 }
