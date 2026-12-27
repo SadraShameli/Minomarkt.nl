@@ -12,6 +12,8 @@ import type {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { inTransaction } from '~/lib/in-transaction';
+
 import { JobRun } from './models/job-run';
 import { Message } from './models/message';
 import { OutsideCopy } from './models/outside-copy';
@@ -358,82 +360,75 @@ export class SystemService extends MedusaService({
     }
 
     addMessages(messages: readonly NewMessage[]): Promise<AddedMessage[]> {
-        return this.baseRepository_.transaction<SqlEntityManager>(
-            async (manager) => {
-                const added: AddedMessage[] = [];
-                for (const message of messages) {
-                    const [row] = await manager.execute<{ id: string }[]>(
-                        ADD_MESSAGE,
-                        [
-                            generateEntityId(undefined, 'msg'),
-                            message.key,
-                            message.kind,
-                            message.channel,
-                            message.place,
-                            message.receiver,
-                            message.subject,
-                            message.person,
-                            message.values,
-                            message.about.join(','),
-                            message.state,
-                            message.result,
-                            message.dueAt,
-                            message.sentAt,
-                        ],
-                    );
-                    if (row) {
-                        added.push({ ...message, id: row.id });
-                    }
+        return inTransaction(this.baseRepository_, async (manager) => {
+            const added: AddedMessage[] = [];
+            for (const message of messages) {
+                const [row] = await manager.execute<{ id: string }[]>(
+                    ADD_MESSAGE,
+                    [
+                        generateEntityId(undefined, 'msg'),
+                        message.key,
+                        message.kind,
+                        message.channel,
+                        message.place,
+                        message.receiver,
+                        message.subject,
+                        message.person,
+                        message.values,
+                        message.about.join(','),
+                        message.state,
+                        message.result,
+                        message.dueAt,
+                        message.sentAt,
+                    ],
+                );
+                if (row) {
+                    added.push({ ...message, id: row.id });
                 }
-                return added;
-            },
-        );
+            }
+            return added;
+        });
     }
 
     async takeMessage(id: string): Promise<boolean> {
-        const taken = await this.baseRepository_.transaction<SqlEntityManager>(
-            (manager) =>
-                manager.execute<{ id: string }[]>(TAKE_MESSAGE, [
-                    MessageState.Sending,
-                    id,
-                    MessageState.Open,
-                    MessageState.Sending,
-                ]),
+        const taken = await inTransaction(this.baseRepository_, (manager) =>
+            manager.execute<{ id: string }[]>(TAKE_MESSAGE, [
+                MessageState.Sending,
+                id,
+                MessageState.Open,
+                MessageState.Sending,
+            ]),
         );
         return taken.length === 1;
     }
 
     async reopenMessage(id: string, values: string): Promise<boolean> {
-        const reopened =
-            await this.baseRepository_.transaction<SqlEntityManager>(
-                (manager) =>
-                    manager.execute<{ id: string }[]>(REOPEN_MESSAGE, [
-                        MessageState.Open,
-                        values,
-                        id,
-                        MessageState.Failed,
-                    ]),
-            );
+        const reopened = await inTransaction(this.baseRepository_, (manager) =>
+            manager.execute<{ id: string }[]>(REOPEN_MESSAGE, [
+                MessageState.Open,
+                values,
+                id,
+                MessageState.Failed,
+            ]),
+        );
         return reopened.length === 1;
     }
 
     async forgetOldMessages(before: Date, atOnce: number): Promise<number> {
-        const forgotten =
-            await this.baseRepository_.transaction<SqlEntityManager>(
-                (manager) =>
-                    manager.execute<{ id: string }[]>(FORGET_MESSAGES, [
-                        MessageState.Open,
-                        MessageState.Sending,
-                        MessageState.NotNeeded,
-                        before,
-                        atOnce,
-                    ]),
-            );
+        const forgotten = await inTransaction(this.baseRepository_, (manager) =>
+            manager.execute<{ id: string }[]>(FORGET_MESSAGES, [
+                MessageState.Open,
+                MessageState.Sending,
+                MessageState.NotNeeded,
+                before,
+                atOnce,
+            ]),
+        );
         return forgotten.length;
     }
 
     async emptySentMessages(sentBefore: Date): Promise<void> {
-        await this.baseRepository_.transaction<SqlEntityManager>((manager) =>
+        await inTransaction(this.baseRepository_, (manager) =>
             manager.execute(EMPTY_SENT_MESSAGES, [
                 MessageState.Sent,
                 sentBefore,
@@ -442,43 +437,40 @@ export class SystemService extends MedusaService({
     }
 
     async removeUnsentMessages(ids: readonly string[]): Promise<void> {
-        await this.baseRepository_.transaction<SqlEntityManager>(
-            async (manager) => {
-                for (const id of ids) {
-                    await manager.execute(REMOVE_UNSENT_MESSAGE, [
-                        id,
-                        MessageState.Sending,
-                        MessageState.Sent,
-                        MessageChannel.Dashboard,
-                    ]);
-                }
-            },
-        );
+        await inTransaction(this.baseRepository_, async (manager) => {
+            for (const id of ids) {
+                await manager.execute(REMOVE_UNSENT_MESSAGE, [
+                    id,
+                    MessageState.Sending,
+                    MessageState.Sent,
+                    MessageChannel.Dashboard,
+                ]);
+            }
+        });
     }
 
     async lastJobRuns(): Promise<LastJobRun[]> {
         return LastJobRuns.parse(
-            await this.baseRepository_.transaction<SqlEntityManager>(
-                (manager) => manager.execute(LAST_JOB_RUNS),
+            await inTransaction(this.baseRepository_, (manager) =>
+                manager.execute(LAST_JOB_RUNS),
             ),
         );
     }
 
     async countMessages({ from, until }: Period): Promise<MessageCount[]> {
         return MessageCounts.parse(
-            await this.baseRepository_.transaction<SqlEntityManager>(
-                (manager) => manager.execute(COUNT_MESSAGES, [from, until]),
+            await inTransaction(this.baseRepository_, (manager) =>
+                manager.execute(COUNT_MESSAGES, [from, until]),
             ),
         );
     }
 
     async claimOutsideCopy({ service, subject }: CopyName): Promise<CopyClaim> {
-        const [row] = await this.baseRepository_.transaction<SqlEntityManager>(
-            (manager) =>
-                manager.execute<{ is_busy: boolean; is_new: boolean }[]>(
-                    CLAIM_OUTSIDE_COPY,
-                    [generateEntityId(undefined, 'outcopy'), service, subject],
-                ),
+        const [row] = await inTransaction(this.baseRepository_, (manager) =>
+            manager.execute<{ is_busy: boolean; is_new: boolean }[]>(
+                CLAIM_OUTSIDE_COPY,
+                [generateEntityId(undefined, 'outcopy'), service, subject],
+            ),
         );
         if (!row || row.is_busy) {
             return CopyClaim.Busy;
@@ -493,22 +485,17 @@ export class SystemService extends MedusaService({
             removesEmpty,
         }: { readonly mayGoOn: boolean; readonly removesEmpty: boolean },
     ): Promise<boolean> {
-        return this.baseRepository_.transaction<SqlEntityManager>(
-            async (manager) => {
-                const [row] = await manager.execute<{ goes_on: boolean }[]>(
-                    RELEASE_OUTSIDE_COPY,
-                    [mayGoOn, service, subject],
-                );
-                const goesOn = row?.goes_on ?? false;
-                if (removesEmpty && !goesOn) {
-                    await manager.execute(REMOVE_EMPTY_COPY, [
-                        service,
-                        subject,
-                    ]);
-                }
-                return goesOn;
-            },
-        );
+        return inTransaction(this.baseRepository_, async (manager) => {
+            const [row] = await manager.execute<{ goes_on: boolean }[]>(
+                RELEASE_OUTSIDE_COPY,
+                [mayGoOn, service, subject],
+            );
+            const goesOn = row?.goes_on ?? false;
+            if (removesEmpty && !goesOn) {
+                await manager.execute(REMOVE_EMPTY_COPY, [service, subject]);
+            }
+            return goesOn;
+        });
     }
 
     addOutsideCopies({
@@ -516,24 +503,22 @@ export class SystemService extends MedusaService({
         service,
         subjects,
     }: WaitingCopies): Promise<number> {
-        return this.baseRepository_.transaction<SqlEntityManager>(
-            async (manager) => {
-                let added = 0;
-                for (const subject of subjects) {
-                    const rows = await manager.execute<{ id: string }[]>(
-                        ADD_OUTSIDE_COPY,
-                        [
-                            generateEntityId(undefined, 'outcopy'),
-                            service,
-                            subject,
-                            nextAttemptAt,
-                        ],
-                    );
-                    added += rows.length;
-                }
-                return added;
-            },
-        );
+        return inTransaction(this.baseRepository_, async (manager) => {
+            let added = 0;
+            for (const subject of subjects) {
+                const rows = await manager.execute<{ id: string }[]>(
+                    ADD_OUTSIDE_COPY,
+                    [
+                        generateEntityId(undefined, 'outcopy'),
+                        service,
+                        subject,
+                        nextAttemptAt,
+                    ],
+                );
+                added += rows.length;
+            }
+            return added;
+        });
     }
 
     async countSearchWord({
@@ -541,7 +526,7 @@ export class SystemService extends MedusaService({
         results,
         words,
     }: SearchedWords): Promise<void> {
-        await this.baseRepository_.transaction<SqlEntityManager>((manager) =>
+        await inTransaction(this.baseRepository_, (manager) =>
             manager.execute(COUNT_SEARCH_WORD, [
                 generateEntityId(undefined, 'word'),
                 day,
@@ -557,17 +542,15 @@ export class SystemService extends MedusaService({
         repeatsFailed,
         turn,
     }: JobTurn): Promise<string | null> {
-        const claimed =
-            await this.baseRepository_.transaction<SqlEntityManager>(
-                (manager) =>
-                    manager.execute<{ id: string }[]>(CLAIM_JOB_RUN, [
-                        generateEntityId(undefined, 'jobrun'),
-                        job,
-                        turn,
-                        repeatsFailed,
-                        isAlone,
-                    ]),
-            );
+        const claimed = await inTransaction(this.baseRepository_, (manager) =>
+            manager.execute<{ id: string }[]>(CLAIM_JOB_RUN, [
+                generateEntityId(undefined, 'jobrun'),
+                job,
+                turn,
+                repeatsFailed,
+                isAlone,
+            ]),
+        );
         return claimed[0]?.id ?? null;
     }
 
@@ -645,7 +628,8 @@ export class SystemService extends MedusaService({
         group: SettingGroup,
         work: (manager: SqlEntityManager, context: Context) => Promise<Result>,
     ): Promise<Result> {
-        return this.baseRepository_.transaction<SqlEntityManager>(
+        return inTransaction(
+            this.baseRepository_,
             async (transactionManager) => {
                 await transactionManager.execute(WAIT_FOR_LOCK, [
                     `settings:${group}`,

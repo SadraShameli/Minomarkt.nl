@@ -1,5 +1,7 @@
 import { MedusaService } from '@medusajs/framework/utils';
 
+import { removeFunctions } from '~/lib/remove-functions';
+
 import { CatalogueVersion } from './models/catalogue-version.ts';
 import { DishDetails } from './models/dish-details.ts';
 import { DishTerm } from './models/dish-term.ts';
@@ -19,9 +21,7 @@ const PRICE_CHANGE_EDITS = [
     'restorePriceChanges',
 ] as const;
 
-for (const name of PRICE_CHANGE_EDITS) {
-    Reflect.deleteProperty(GeneratedService.prototype, name);
-}
+removeFunctions(GeneratedService, PRICE_CHANGE_EDITS);
 
 type KeptFunctions = Omit<
     InstanceType<typeof GeneratedService>,
