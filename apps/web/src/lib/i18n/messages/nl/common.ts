@@ -9,6 +9,15 @@ export const common = {
         ofPackages: 'Aantal pakketten',
         remove: 'Verwijderen uit winkelmandje',
     },
+    amounts: {
+        coupon: 'Kortingscode {code}',
+        deposit: 'Statiegeld',
+        depositInside: 'waarvan statiegeld',
+        points: 'Mino Punten',
+        subtotal: 'Subtotaal',
+        total: 'Totaal',
+        vatInside: 'waarvan {percent} btw',
+    },
     back: 'Terug',
     busy: 'Bezig',
     carousel: {

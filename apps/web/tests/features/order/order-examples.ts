@@ -1,6 +1,7 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import {
     AmountPart,
     LatePayment,
@@ -141,6 +142,7 @@ function orderWith(
                 package: null,
                 photo: null,
                 pieceCents: TOTAL_CENTS / PIECES,
+                unit: DishUnit.Piece,
                 pieces: PIECES,
                 productNumber: null,
                 refunded: NOTHING,

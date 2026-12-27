@@ -1,6 +1,7 @@
 import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
+import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import {
     AmountPart,
     DocumentKind,
@@ -88,6 +89,7 @@ export function inventLine(
         allergens: [],
         mailNote: '',
         pieceCents: amounts[0]?.grossCents ?? 0,
+        unit: DishUnit.Piece,
         amounts,
         refundedPieces: 0,
         refunded: NO_CENTS,

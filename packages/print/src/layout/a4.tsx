@@ -1,7 +1,9 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import { momentText } from '@minomarkt/shared/format';
+import { isolated } from '@minomarkt/shared/isolated';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { DocumentKind } from '@minomarkt/shared/values/order';
 import type { ReactNode } from 'react';
 
@@ -12,26 +14,42 @@ import {
     settledRows,
     totalLabel,
 } from '../receipt/connector-data.ts';
-import { RECEIPT_TEXTS } from '../receipt/texts.ts';
-import { InvoiceHeading, RefundHeading, VatTable } from './parts.tsx';
+import { savedText } from '../receipt/texts.ts';
+import { receiptTextsIn } from '../texts/index.ts';
+import { dutchReceipt } from '../texts/nl.ts';
+import {
+    InvoiceHeading,
+    RefundHeading,
+    TEST_BODY,
+    TEST_NUMBER,
+    VatTable,
+} from './parts.tsx';
 
 const CELL =
     'border-b border-dark-50 px-[2mm] py-[3mm] align-top wrap-anywhere';
 const HEADING = `${CELL} text-[9pt] font-semibold text-dark-450`;
-const AMOUNT = 'w-[30mm] text-right whitespace-nowrap tabular-nums';
+const AMOUNT = 'w-[30mm] text-end whitespace-nowrap tabular-nums';
 const TOTAL =
-    'border-t-2 border-black px-[2mm] pt-[4mm] pb-[3mm] text-right text-[14pt] font-bold';
-const SETTLED = 'px-[2mm] pb-[3mm] text-right text-[14pt] font-bold';
+    'border-t-2 border-black px-[2mm] pt-[4mm] pb-[3mm] text-end text-[14pt] font-bold';
+const SETTLED = 'px-[2mm] pb-[3mm] text-end text-[14pt] font-bold';
 
 export const A4_BODY =
     'mx-auto my-0 w-[210mm] max-w-full bg-white p-[clamp(16px,4vw,14mm)] font-sheet text-[11pt]/[1.45] text-black print:m-0 print:w-auto print:max-w-none print:box-decoration-clone print:p-[14mm]';
 
-function Line({ line }: { readonly line: Receipt['lines'][number] }) {
+function Line({
+    line,
+    locale,
+}: {
+    readonly line: Receipt['lines'][number];
+    readonly locale: Locale;
+}) {
     const small = [
-        ...line.choices.map(choiceText),
+        ...line.choices.map((choice) => isolated(choiceText(choice), locale)),
         ...(line.packageName === null
             ? []
-            : [`${RECEIPT_TEXTS.package}: ${line.packageName}`]),
+            : [
+                  `${receiptTextsIn(locale).package}: ${isolated(line.packageName, locale)}`,
+              ]),
     ];
     return (
         <tr className="break-inside-avoid">
@@ -39,7 +57,9 @@ function Line({ line }: { readonly line: Receipt['lines'][number] }) {
                 {line.pieces === null ? '' : `${line.pieces}×`}
             </td>
             <td className={CELL}>
-                <span className="font-semibold">{line.name}</span>
+                <span className="font-semibold">
+                    {isolated(savedText(line.name, locale), locale)}
+                </span>
                 {small.map((text, place) => (
                     <div
                         className="mt-[1mm] text-[9pt] text-dark-450"
@@ -50,7 +70,7 @@ function Line({ line }: { readonly line: Receipt['lines'][number] }) {
                 ))}
             </td>
             <td className={`${CELL} ${AMOUNT}`}>
-                {amountText(line.grossCents)}
+                {amountText(line.grossCents, { locale })}
             </td>
         </tr>
     );
@@ -61,11 +81,13 @@ function A4Frame({
     children,
     createdLabel,
     number,
+    orderLabel,
 }: {
     readonly brand: string;
     readonly children: ReactNode;
     readonly createdLabel: string;
     readonly number: string;
+    readonly orderLabel: string;
 }) {
     return (
         <>
@@ -73,9 +95,9 @@ function A4Frame({
                 <h1 className="text-[18pt]/[1.2] font-bold wrap-anywhere">
                     {brand}
                 </h1>
-                <div className="text-right">
+                <div className="text-end">
                     <p className="text-[9pt] text-dark-450">
-                        {RECEIPT_TEXTS.order}
+                        {orderLabel}
                     </p>
                     <p className="my-[1mm] text-[24pt]/[1.2] font-bold tabular-nums">
                         {number}
@@ -88,21 +110,31 @@ function A4Frame({
     );
 }
 
-export function A4Receipt({ receipt }: { readonly receipt: Receipt }) {
+export function A4Receipt({
+    locale,
+    receipt,
+}: {
+    readonly locale: Locale;
+    readonly receipt: Receipt;
+}) {
+    const texts = receiptTextsIn(locale);
     const { kind, lines, note, rates, seller, total } = receipt;
-    const sellerLines = sellerRows(receipt);
+    const sellerLines = sellerRows(receipt, locale);
     return (
         <A4Frame
             brand={seller.name}
-            createdLabel={momentText(receipt.orderedAt)}
-            number={`#${receipt.orderNumber}`}
+            createdLabel={momentText(receipt.orderedAt, locale)}
+            number={isolated(`#${receipt.orderNumber}`, locale)}
+            orderLabel={texts.order}
         >
-            {kind === DocumentKind.RefundReceipt && <RefundHeading />}
+            {kind === DocumentKind.RefundReceipt && (
+                <RefundHeading locale={locale} />
+            )}
             {kind === DocumentKind.Invoice && (
-                <InvoiceHeading buyer={receipt.buyer} />
+                <InvoiceHeading buyer={receipt.buyer} locale={locale} />
             )}
             <dl className="mb-[6mm] grid break-inside-avoid grid-cols-[35mm_minmax(0,1fr)] gap-x-[5mm] gap-y-[2mm]">
-                {detailRows(receipt).map(({ label, value }) => (
+                {detailRows(receipt, locale).map(({ label, value }) => (
                     <div className="contents" key={`${label}:${value}`}>
                         <dt className="font-semibold text-dark-450">{label}</dt>
                         <dd className="wrap-anywhere">{value}</dd>
@@ -113,24 +145,24 @@ export function A4Receipt({ receipt }: { readonly receipt: Receipt }) {
                 <thead>
                     <tr>
                         <th
-                            className={`${HEADING} w-[12mm] text-left`}
+                            className={`${HEADING} w-[12mm] text-start`}
                             scope="col"
                         >
-                            {RECEIPT_TEXTS.quantityHeading}
+                            {texts.quantityHeading}
                         </th>
-                        <th className={`${HEADING} text-left`} scope="col">
-                            {RECEIPT_TEXTS.itemHeading}
+                        <th className={`${HEADING} text-start`} scope="col">
+                            {texts.itemHeading}
                         </th>
                         <th className={`${HEADING} ${AMOUNT}`} scope="col">
-                            {RECEIPT_TEXTS.amountHeading}
+                            {texts.amountHeading}
                         </th>
                     </tr>
                 </thead>
                 <tbody>
                     {lines.map((line, place) => (
-                        <Line key={place} line={line} />
+                        <Line key={place} line={line} locale={locale} />
                     ))}
-                    {discountRows(receipt).map(({ label, value }) => (
+                    {discountRows(receipt, locale).map(({ label, value }) => (
                         <tr className="break-inside-avoid" key={label}>
                             <td className={CELL} colSpan={2}>
                                 {label}
@@ -142,15 +174,15 @@ export function A4Receipt({ receipt }: { readonly receipt: Receipt }) {
                 <tfoot className="table-row-group">
                     <tr className="break-inside-avoid">
                         <td className={TOTAL} colSpan={2}>
-                            {totalLabel(receipt)}
+                            {totalLabel(receipt, locale)}
                         </td>
                         <td
                             className={`${TOTAL} whitespace-nowrap tabular-nums`}
                         >
-                            {amountText(total.netCents)}
+                            {amountText(total.netCents, { locale })}
                         </td>
                     </tr>
-                    {settledRows(receipt).map(({ label, value }) => (
+                    {settledRows(receipt, locale).map(({ label, value }) => (
                         <tr className="break-inside-avoid" key={label}>
                             <td className={SETTLED} colSpan={2}>
                                 {label}
@@ -164,15 +196,17 @@ export function A4Receipt({ receipt }: { readonly receipt: Receipt }) {
                     ))}
                 </tfoot>
             </table>
-            <section className="mt-[4mm] ml-auto w-[100mm] max-w-full break-inside-avoid text-[9pt] text-dark-450">
-                <VatTable rates={rates} />
+            <section className="mt-[4mm] ms-auto w-[100mm] max-w-full break-inside-avoid text-[9pt] text-dark-450">
+                <VatTable locale={locale} rates={rates} />
             </section>
             {note !== '' && (
                 <section className="mt-[7mm] border-t border-dark-50 pt-[4mm]">
                     <h2 className="mb-[2mm] break-after-avoid-page text-[11pt] font-bold text-dark-450">
-                        {RECEIPT_TEXTS.note}
+                        {texts.note}
                     </h2>
-                    <p className="wrap-anywhere whitespace-pre-wrap">{note}</p>
+                    <p className="wrap-anywhere whitespace-pre-wrap" dir="auto">
+                        {note}
+                    </p>
                 </section>
             )}
             {sellerLines.length > 0 && (
@@ -193,8 +227,12 @@ export function A4Test(props: {
     readonly createdLabel: string;
 }) {
     return (
-        <A4Frame {...props} number={RECEIPT_TEXTS.test}>
-            <p>{RECEIPT_TEXTS.testBody}</p>
+        <A4Frame
+            {...props}
+            number={TEST_NUMBER}
+            orderLabel={dutchReceipt.order}
+        >
+            <p>{TEST_BODY}</p>
         </A4Frame>
     );
 }
