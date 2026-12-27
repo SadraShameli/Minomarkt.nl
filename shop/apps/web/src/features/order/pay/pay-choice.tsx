@@ -92,10 +92,10 @@ export function PayChoice({
     }
 
     return (
-        <RadioGroup<PayOption | null>
+        <RadioGroup
             aria-label="Betaalmethode"
             disabled={isDisabled}
-            onValueChange={(next) => {
+            onValueChange={(next: PayOption | null) => {
                 if (next !== null) {
                     choose(next);
                 }

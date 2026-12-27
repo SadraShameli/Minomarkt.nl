@@ -77,7 +77,12 @@ interface CampaignDates {
 
 type RuleColumns = Omit<
     InferTypeOf<typeof CouponRule>,
-    'created_at' | 'deleted_at' | 'id' | 'promotion_id' | 'updated_at'
+    | 'created_at'
+    | 'deleted_at'
+    | 'id'
+    | 'promotion_id'
+    | 'updated_at'
+    | `raw_${string}`
 >;
 
 interface NewCoupon {
@@ -268,11 +273,7 @@ function endedLine(
     { change, channel, key, person }: SaveCouponInput,
     { code, promotionId }: CouponRow,
 ): LogActionInput {
-    return {
-        action:
-            change.work === CouponWork.Delete
-                ? StaffAction.CouponRemove
-                : StaffAction.CouponStop,
+    const line = {
         channel,
         details: { code },
         key,
@@ -280,6 +281,9 @@ function endedLine(
         result: ActionResult.Done,
         subject: promotionId,
     };
+    return change.work === CouponWork.Delete
+        ? { ...line, action: StaffAction.CouponRemove }
+        : { ...line, action: StaffAction.CouponStop };
 }
 
 function requireRow(row: CouponRow | null): CouponRow {

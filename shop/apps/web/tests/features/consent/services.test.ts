@@ -60,6 +60,7 @@ const IN_CONTRACT = [
     'mino-checkout-draft',
     'mino-form-draft',
     'mino-order-again',
+    'mino-order-again-*',
     'mino-tv-theme-choice',
     'mino-tv-print',
     'mino-tv-last-download',

@@ -94,7 +94,7 @@ async function answerFile<T>(
         const wanted = read(await readBody(request), environment.siteUrl);
         const file = await queue.run(signal, () => make(wanted, signal));
         requireAnswerSize(file.byteLength);
-        return new Response(file, {
+        return new Response(new Uint8Array(file), {
             headers: { 'cache-control': 'no-store', 'content-type': type },
         });
     } catch (error) {
