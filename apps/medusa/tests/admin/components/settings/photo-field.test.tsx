@@ -1,6 +1,6 @@
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, assert, describe, expect, it } from 'vitest';
 
 import { ask, savedBody, showGroup } from './groups/show-group.tsx';
 
@@ -20,7 +20,8 @@ describe('choosing a photo', () => {
     it('takes one with a description from Payload', async () => {
         await showGroup(SettingGroup.Restaurant);
         const answer = ask.getMockImplementation();
-        ask.mockImplementation(async (address: string, init?: RequestInit) =>
+        assert(answer);
+        ask.mockImplementation(async (address, request) =>
             address.startsWith('/admin/shop/photos')
                 ? Response.json({
                       folders: [{ id: '1', name: 'Zaak', parentId: null }],
@@ -30,7 +31,7 @@ describe('choosing a photo', () => {
                           { ...NAMELESS, name: 'leeg.png' },
                       ],
                   })
-                : answer?.(address, init),
+                : answer(address, request),
         );
         fireEvent.click(
             screen.getByRole('button', {

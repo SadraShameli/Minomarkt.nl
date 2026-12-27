@@ -1,3 +1,10 @@
+import type * as MedusaUi from '@medusajs/ui';
+import {
+    callOf,
+    type PretendFetch,
+    readBody,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';
@@ -21,7 +28,7 @@ const { info, prompt, staff, success, warning } = vi.hoisted(() => ({
 }));
 
 vi.mock('@medusajs/ui', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@medusajs/ui')>()),
+    ...(await importOriginal<typeof MedusaUi>()),
     toast: { info, success, warning },
 }));
 vi.mock('~/admin/components/access/ask-question', () => ({
@@ -39,7 +46,7 @@ vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => ({ person: staff }),
 }));
 
-const ask = vi.fn();
+const ask = vi.fn<PretendFetch>();
 const onOpen = vi.fn();
 const ORDER: OrderToAct = {
     id: 'order_1',
@@ -116,9 +123,9 @@ describe('the buttons of an order', () => {
             ),
         );
         expect(ask).toHaveBeenCalledOnce();
-        const [address, { body }] = ask.mock.calls[0] ?? [];
+        const [address, request] = callOf(ask, 0);
         expect(address).toBe('/admin/shop/orders/order_1/step');
-        expect(JSON.parse(body)).toMatchObject({
+        expect(readBody(request)).toMatchObject({
             seenState: 'received',
             to: 'preparing',
         });
@@ -193,7 +200,7 @@ describe('the buttons of an order', () => {
         );
         expect(prompt.mock.calls[0]?.[0]).toMatchObject({
             cancelText: 'cancel.back',
-            confirmText: expect.stringMatching(/confirmPaid €25,00/),
+            confirmText: matching(expect.stringMatching(/confirmPaid €25,00/)),
             lines: ['Bestelling #1042'],
         });
         expect(success).not.toHaveBeenCalled();

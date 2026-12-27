@@ -5,6 +5,8 @@ import {
     type CollectionSlug,
     getPayload,
     type Payload,
+    type TransformCollectionWithSelect,
+    type TypedCollectionSelect,
     type Where,
 } from 'payload';
 
@@ -67,7 +69,10 @@ export async function findOne<Slug extends CollectionSlug>(
     payload: Payload,
     collection: Slug,
     where: Where,
-) {
+): Promise<
+    | TransformCollectionWithSelect<Slug, TypedCollectionSelect[Slug]>
+    | undefined
+> {
     const { docs } = await payload.find({
         collection,
         depth: 0,

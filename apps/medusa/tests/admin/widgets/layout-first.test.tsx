@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import path from 'node:path';
 
 import { waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,8 +10,8 @@ import { LAYOUTS } from '~/api/rules/index';
 
 import { showInDashboard } from '../components/orders/pretend-dashboard.tsx';
 
-const hooks = join(
-    dirname(
+const hooks = path.join(
+    path.dirname(
         createRequire(__filename).resolve('@medusajs/dashboard/package.json'),
     ),
     'src/hooks/api/layouts.tsx',
@@ -21,7 +21,7 @@ const PAGES = /^(?:customer|order|product|promotion)\./;
 
 const ask = vi.fn();
 const hidden = () =>
-    document.querySelector('style')?.textContent?.includes('main{') ?? false;
+    document.querySelector('style')?.textContent.includes('main{') ?? false;
 
 beforeEach(() => {
     vi.resetAllMocks();
@@ -32,14 +32,14 @@ describe('a page with an own layout', () => {
     it.each(['/orders/order_1', '/orders', '/products/prod_1'])(
         'is not drawn at %s before the layout is known',
         async (address) => {
-            const { promise, resolve } = Promise.withResolvers<void>();
+            const { promise, resolve } = Promise.withResolvers<null>();
             ask.mockImplementation(async () => {
                 await promise;
                 return Response.json({});
             });
             showInDashboard(<LayoutFirst />, address);
             expect(hidden()).toBe(true);
-            resolve();
+            resolve(null);
             await waitFor(() => expect(hidden()).toBe(false));
         },
     );
