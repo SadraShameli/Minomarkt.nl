@@ -26,7 +26,10 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
             'wypisz-sie',
         ),
         words('afrekenen', 'checkout', 'kasse', 'odeme', 'kasa'),
-        words('allergen', 'allergen', 'allergen', 'alerjen', 'alergen'),
+        {
+            ...words('allergeen', 'allergen', 'allergen', 'alerjen', 'alergen'),
+            inside: 'allergen',
+        },
         {
             ...words('winkelmandje', 'cart', 'warenkorb', 'sepet', 'koszyk'),
             inside: 'cart',
@@ -39,7 +42,10 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
             'cerez-politikasi',
             'polityka-cookies',
         ),
-        words('diet', 'diet', 'ernaehrung', 'beslenme', 'dieta'),
+        {
+            ...words('dieet', 'diet', 'ernaehrung', 'beslenme', 'dieta'),
+            inside: 'diet',
+        },
         words('ingredient', 'ingredient', 'zutat', 'malzeme', 'skladnik'),
         words('kennisbank', 'food-guide', 'ratgeber', 'rehber', 'poradnik'),
         words('menu', 'menu', 'speisekarte', 'menu', 'menu'),
@@ -66,15 +72,24 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
             'gizlilik-politikasi',
             'polityka-prywatnosci',
         ),
-        words('product', 'dish', 'gericht', 'yemek', 'danie'),
-        words(
-            'product-category',
-            'category',
-            'kategorie',
-            'kategori',
-            'kategoria',
-        ),
-        words('product-tag', 'tag', 'merkmal', 'etiket', 'etykieta'),
+        {
+            ...words('gerecht', 'dish', 'gericht', 'yemek', 'danie'),
+            inside: 'product',
+        },
+        {
+            ...words(
+                'categorie',
+                'category',
+                'kategorie',
+                'kategori',
+                'kategoria',
+            ),
+            inside: 'product-category',
+        },
+        {
+            ...words('kenmerk', 'tag', 'merkmal', 'etiket', 'etykieta'),
+            inside: 'product-tag',
+        },
         words('producten', 'order-food', 'bestellen', 'siparis', 'zamow'),
         words(
             'voorraadmelding',
