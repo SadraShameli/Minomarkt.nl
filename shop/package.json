@@ -43,8 +43,8 @@
         "format": "bun fmt",
         "format:check": "bun fmt --check",
         "knip": "bunx --bun --no-install knip",
-        "lint": "bun lint",
-        "lint:fix": "bun lint --fix",
+        "lint": "bun lint --no-script",
+        "lint:fix": "bun lint --no-script --fix",
         "local": "bun infra/local/start.ts",
         "local:empty": "bun infra/local/start.ts --empty",
         "mails": "bun infra/local/mails/server.ts",
@@ -58,7 +58,7 @@
         "test:e2e": "bunx --bun --no-install playwright test --config tests/e2e/playwright.config.ts",
         "test:integration": "bunx --bun --no-install vitest run --project integration",
         "test:load": "k6 run",
-        "typecheck": "bun check && bun --bun turbo run typecheck"
+        "typecheck": "bun check --no-script --no-pretty && bun --bun turbo run typecheck"
     },
     "dependencies": {
         "@minomarkt/shared": "workspace:*",

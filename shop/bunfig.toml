@@ -23,7 +23,6 @@ tabWidth = 4
 stylesheet = "./apps/web/src/app/globals.css"
 
 [lint]
-configLookup = false
 ignorePatterns = [
     "next-env.d.ts",
     "**/content/lists/made*",

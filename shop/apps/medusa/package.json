@@ -8,7 +8,7 @@
         "dev": "bun --bun medusa develop",
         "make-files": "bun scripts/make-report-style.ts",
         "start": "bun --bun medusa start",
-        "typecheck": "bun check"
+        "typecheck": "bun check --no-script --no-pretty"
     },
     "dependencies": {
         "@date-fns/tz": "catalog:",

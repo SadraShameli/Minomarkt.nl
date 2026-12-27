@@ -16,7 +16,7 @@
         "./render": "./src/render.tsx"
     },
     "scripts": {
-        "typecheck": "bun check"
+        "typecheck": "bun check --no-script --no-pretty"
     },
     "dependencies": {
         "@date-fns/tz": "catalog:",

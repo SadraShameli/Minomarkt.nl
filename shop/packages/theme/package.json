@@ -11,7 +11,7 @@
     },
     "scripts": {
         "make-files": "bun scripts/write-colors.ts",
-        "typecheck": "bun check"
+        "typecheck": "bun check --no-script --no-pretty"
     },
     "dependencies": {
         "tailwindcss": "catalog:",

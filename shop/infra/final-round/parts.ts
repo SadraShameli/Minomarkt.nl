@@ -137,7 +137,7 @@ const WITHOUT_WEBKIT =
 const TYPES = [
     'bash',
     '-c',
-    'bun check; root=$?; bun --bun turbo run typecheck --only --continue --concurrency=1 && exit $root',
+    'bun check --no-script --no-pretty; root=$?; bun --bun turbo run typecheck --only --continue --concurrency=1 && exit $root',
 ] as const;
 
 function readingsIn(job: string): string {

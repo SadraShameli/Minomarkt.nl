@@ -5,7 +5,7 @@
     "type": "module",
     "description": "The print connector that runs in the shop.",
     "scripts": {
-        "typecheck": "bun check"
+        "typecheck": "bun check --no-script --no-pretty"
     },
     "dependencies": {
         "@minomarkt/print": "workspace:*",

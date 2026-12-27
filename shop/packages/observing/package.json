@@ -15,7 +15,7 @@
         "./stores": "./src/stores.ts"
     },
     "scripts": {
-        "typecheck": "bun check"
+        "typecheck": "bun check --no-script --no-pretty"
     },
     "dependencies": {
         "@minomarkt/shared": "workspace:*",
