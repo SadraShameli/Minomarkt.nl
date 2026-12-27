@@ -55,6 +55,18 @@ describe('the times to choose from', () => {
         expect(times).toHaveLength(19);
     });
 
+    it('are the real times of each day, also with other openings', () => {
+        expect(
+            offeredTimes(
+                hoursOf(
+                    { closes: '12:45', opens: '12:00' },
+                    { closes: '12:45', opens: '12:10' },
+                ),
+                { slotMinutes: 15 },
+            ),
+        ).toEqual(['12:00', '12:10', '12:15', '12:25', '12:30']);
+    });
+
     it('are none when every day is closed', () => {
         expect(
             offeredTimes(

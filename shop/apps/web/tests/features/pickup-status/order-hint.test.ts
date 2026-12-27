@@ -76,6 +76,23 @@ describe('openingWithHint', () => {
         );
     });
 
+    it('ends with the last time that fits before closing', () => {
+        const otherDays = [
+            {
+                closed: false,
+                closes: '20:40',
+                day: '2027-01-13',
+                opens: '12:00',
+            },
+        ];
+        expect(textAt('2027-01-13T18:44:00Z', { otherDays })).toBe(
+            'Nu open tot 20:40. Vandaag afhalen? Bestel dan voor 19:45.',
+        );
+        expect(textAt('2027-01-13T18:45:00Z', { otherDays })).toBe(
+            FOR_TOMORROW,
+        );
+    });
+
     it('does not name a tomorrow that cannot be ordered for', () => {
         const closed = { otherDays: [CLOSED_TOMORROW] };
         expect(textAt('2027-01-13T19:15:00Z', closed)).toBe(
