@@ -7,7 +7,7 @@ import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import { type StockPlace, underStockLock } from '../stock/stock-levels.ts';
 
 export interface StockWish {
