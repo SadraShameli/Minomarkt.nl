@@ -17,42 +17,42 @@ Gaat er iets mis op onze site, dan krijgen we een foutmelding via Sentry, een di
 
 ## English
 
-**Error reports and speed**
+**Error reports and page load times**
 
-If something goes wrong on our site, we get an error report through Sentry, a service that keeps track of errors for us. It contains your internet address (IP address) and, if you are signed in, the number of your account. We don’t send your name or email address. On one in ten visits we also measure how fast our pages load. Sentry keeps all of this in the European Union, for 30 days.
+If something goes wrong on our site, we get an error report through Sentry, a service that tracks errors for us. The report includes your internet address (IP address) and tells us which browser you’re using. If you’re signed in, it also includes your account ID. We don’t send your name or email address. On one in ten visits, we also measure how quickly our pages load. Sentry keeps all this information in the European Union for 30 days.
 
 ## German
 
-**Fehlermeldungen und Geschwindigkeit**
+**Fehlermeldungen und Ladezeiten**
 
-Wenn auf unserer Website etwas schiefgeht, bekommen wir eine Fehlermeldung über Sentry, einen Dienst, der Fehler für uns erfasst. Darin stehen deine Internetadresse (IP-Adresse) und, wenn du angemeldet bist, die Nummer deines Kontos. Deinen Namen und deine E-Mail-Adresse senden wir nicht mit. Bei einem von zehn Besuchen messen wir auch, wie schnell unsere Seiten laden. Sentry speichert das alles in der Europäischen Union, 30 Tage lang.
+Wenn auf unserer Seite etwas schiefgeht, bekommen wir über Sentry eine Fehlermeldung. Sentry ist ein Dienst, der Fehler für uns erfasst. In der Meldung steht, welche Internetadresse (IP-Adresse) du hast und welchen Browser du verwendest. Wenn du angemeldet bist, steht auch die ID deines Kontos darin. Deinen Namen und deine E-Mail-Adresse senden wir nicht mit. Bei einem von zehn Besuchen messen wir auch, wie schnell unsere Seiten laden. Sentry speichert all diese Daten 30 Tage lang in der Europäischen Union.
 
 ## Turkish
 
-**Hata bildirimleri ve hız**
+**Hata bildirimleri ve sayfa yükleme hızı**
 
-Sitemizde bir şey ters giderse, hataları bizim için takip eden Sentry hizmeti üzerinden bir hata bildirimi alırız. Bu bildirimde internet adresin (IP adresi) ve giriş yaptıysan hesap numaran yer alır. Adını ve e-posta adresini göndermeyiz. Her on ziyaretten birinde sayfalarımızın ne kadar hızlı açıldığını da ölçeriz. Sentry bunların hepsini Avrupa Birliği’nde 30 gün boyunca saklar.
+Sitemizde bir sorun çıkarsa Sentry üzerinden bir hata bildirimi alırız. Sentry, hataları bizim için takip eden bir hizmettir. Bildirimde internet adresin (IP adresin) ve hangi tarayıcıyı kullandığın belirtilir. Giriş yaptıysan hesap numaran da bildirimde yer alır. Adını ve e-posta adresini göndermeyiz. Her on ziyaretten birinde sayfalarımızın ne kadar hızlı açıldığını da ölçeriz. Sentry tüm bu bilgileri Avrupa Birliği’nde 30 gün boyunca saklar.
 
 ## Arabic
 
-**بلاغات الأعطال والسرعة**
+**تقارير الأخطاء وسرعة تحميل الصفحات**
 
-إذا حدث خطأ في موقعنا، يصلنا بلاغ عبر Sentry، وهي خدمة تتابع الأعطال لنا. يحتوي البلاغ على عنوانك على الإنترنت (عنوان IP)، وعلى رقم حسابك إذا كنت قد سجّلت الدخول. لا نرسل اسمك ولا بريدك الإلكتروني. وفي زيارة واحدة من كل عشر زيارات نقيس أيضًا سرعة تحميل صفحاتنا. تحتفظ Sentry بكل ذلك داخل الاتحاد الأوروبي لمدة 30 يومًا.
+إذا حدث خطأ في موقعنا، يصلنا تقرير عنه عبر Sentry، وهي خدمة ترصد الأخطاء نيابةً عنا. يتضمن التقرير عنوانك على الإنترنت (عنوان IP) ونوع المتصفح الذي تستخدمه. وإذا كنت مسجل الدخول، يتضمن التقرير أيضًا رقم حسابك. لا نرسل اسمك ولا عنوان بريدك الإلكتروني. وفي زيارة واحدة من كل عشر زيارات، نقيس أيضًا سرعة تحميل صفحاتنا. تحتفظ Sentry بكل هذه المعلومات داخل الاتحاد الأوروبي لمدة 30 يومًا.
 
 ## Persian
 
-**گزارش خطا و سرعت**
+**گزارش خطا و سرعت بارگذاری صفحه‌ها**
 
-اگر در سایت ما مشکلی پیش بیاید، از طریق Sentry گزارش خطا می‌گیریم. Sentry سرویسی است که خطاها را برای ما ثبت می‌کند. در این گزارش نشانی اینترنتی شما (نشانی IP) و، اگر وارد حساب خود شده باشید، شماره حساب کاربری شما هست. نام و ایمیل شما را نمی‌فرستیم. در یکی از هر ده بازدید، سرعت باز شدن صفحه‌ها را هم اندازه می‌گیریم. Sentry همه این‌ها را ۳۰ روز در اتحادیه اروپا نگه می‌دارد.
+اگر در سایت ما مشکلی پیش بیاید، از طریق Sentry گزارش خطا دریافت می‌کنیم. Sentry سرویسی است که خطاها را برای ما ثبت می‌کند. در این گزارش نشانی اینترنتی شما (نشانی IP) و نوع مرورگری که استفاده می‌کنید درج می‌شود. اگر وارد حسابتان شده باشید، شناسهٔ حسابتان هم در گزارش می‌آید. نام و نشانی ایمیل شما را نمی‌فرستیم. از هر ده بازدید، در یک بازدید سرعت بارگذاری صفحه‌هایمان را هم اندازه می‌گیریم. Sentry همهٔ این اطلاعات را به مدت ۳۰ روز در اتحادیهٔ اروپا نگه می‌دارد.
 
 ## Polish
 
-**Zgłoszenia błędów i szybkość**
+**Zgłoszenia błędów i czas wczytywania stron**
 
-Gdy na naszej stronie coś pójdzie nie tak, dostajemy zgłoszenie błędu przez Sentry, usługę, która rejestruje dla nas błędy. Zawiera ono Twój adres internetowy (adres IP), a po zalogowaniu także numer Twojego konta. Nie wysyłamy Twojego imienia i nazwiska ani adresu e-mail. Przy jednej na dziesięć wizyt mierzymy też, jak szybko wczytują się nasze strony. Sentry przechowuje to wszystko w Unii Europejskiej przez 30 dni.
+Gdy na naszej stronie coś pójdzie nie tak, dostajemy zgłoszenie błędu przez Sentry. To usługa, która rejestruje dla nas błędy. W zgłoszeniu widzimy Twój adres internetowy (adres IP) oraz informację o tym, z jakiej przeglądarki korzystasz. Po zalogowaniu w zgłoszeniu pojawia się też numer Twojego konta. Nie wysyłamy Twojego imienia i nazwiska ani adresu e-mail. Podczas jednej na dziesięć wizyt mierzymy też, jak szybko wczytują się nasze strony. Sentry przechowuje wszystkie te dane w Unii Europejskiej przez 30 dni.
 
 ## Ukrainian
 
-**Повідомлення про збої та швидкість**
+**Повідомлення про помилки та швидкість завантаження сторінок**
 
-Якщо на нашому сайті щось піде не так, ми отримуємо повідомлення про збій через Sentry, сервіс, який відстежує для нас збої. У ньому є ваша інтернет-адреса (IP-адреса) і, якщо ви увійшли в обліковий запис, його номер. Ваше ім’я та адресу електронної пошти ми не надсилаємо. Під час одного з десяти відвідувань ми також вимірюємо, як швидко завантажуються наші сторінки. Sentry зберігає все це в Європейському Союзі протягом 30 днів.
+Якщо на нашому сайті щось піде не так, ми отримуємо повідомлення про помилку через Sentry. Це сервіс, який відстежує помилки для нас. У повідомленні вказано вашу інтернет-адресу (IP-адресу) і те, яким браузером ви користуєтеся. Якщо ви увійшли до свого кабінету, у повідомленні також є його ідентифікатор. Ваше ім’я та електронну адресу ми не надсилаємо. Під час одного з десяти відвідувань ми також вимірюємо, як швидко завантажуються наші сторінки. Sentry зберігає всі ці дані в Європейському Союзі протягом 30 днів.

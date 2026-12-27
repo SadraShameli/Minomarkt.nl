@@ -86,7 +86,7 @@ export const dish: Translated<typeof source> = {
         title: 'Opinie',
         tooLong: 'Użyj najwyżej {maximum} znaków.',
         tooMany:
-            'Dziś przyszło od Ciebie już kilka opinii. Spróbuj ponownie jutro.',
+            'Dostaliśmy już dziś od Ciebie kilka opinii. Spróbuj ponownie jutro.',
         unknownName: 'Klient',
         what: 'Jak smakowało?',
         write: 'Napisz opinię',
