@@ -1,5 +1,6 @@
 import * as z from 'zod';
 
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { readFrame } from '~/components/frame/frame-data';
 import { isFilledLogo } from '~/components/frame/partner-logo';
@@ -14,7 +15,6 @@ import { anchorsOf } from '~/views/anchors';
 import { actionOf } from '~/views/parts/actions';
 import { Words } from '~/views/parts/block-values';
 import { type DrawnPart, PartValues } from '~/views/parts/drawing-list';
-import { NamedDrawing } from '~/views/parts/named-drawing';
 import { openingOf } from '~/views/parts/opening-of';
 import { OpeningPhoto } from '~/views/parts/opening-photo';
 import { firstBlock, otherBlocks } from '~/views/parts/page-blocks';

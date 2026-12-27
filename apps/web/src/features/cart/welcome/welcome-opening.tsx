@@ -1,3 +1,4 @@
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -8,7 +9,6 @@ import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { PanelTone } from '~/components/page/panels';
 import type { TrailLink } from '~/components/page/trail';
 import { cn } from '~/lib/utils';
-import { NamedDrawing } from '~/views/parts/named-drawing';
 import type { OpeningWords } from '~/views/parts/opening-of';
 
 const PANEL = [

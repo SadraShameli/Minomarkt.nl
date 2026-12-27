@@ -2,7 +2,6 @@
 
 import type { CoolingOffAnswer } from '@minomarkt/shared/shapes/cart';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
-import { PayMethod } from '@minomarkt/shared/values/order';
 import { type SubmitEvent, useRef, useState } from 'react';
 
 import { MessageSource, replaceMessages } from '~/components/messages';
@@ -12,7 +11,7 @@ import { useFreshPage } from '~/lib/use-fresh-page';
 
 import { submitPayment } from './actions';
 import type { AskedOrder } from './order-address';
-import { CARD_NOT_POSSIBLE, type CardFieldsHandle } from './pay/card-fields';
+import { type CardFieldsHandle, readCardToken } from './pay/card-fields';
 import type { CardSettings } from './pay/mollie-script';
 import { PayPart } from './pay/pay-part';
 import type { Seller } from './pay/seller-details';
@@ -76,22 +75,12 @@ export function PayForm({
         return attempt.current.key;
     }
 
-    async function readCardToken(
-        way: ChosenWay,
-    ): Promise<string | null | undefined> {
-        if (way.method !== PayMethod.CreditCard) {
-            return null;
-        }
-        const answer = await cardFields.current?.askToken();
-        if (answer?.token) {
-            return answer.token;
-        }
-        showFault(answer?.fault ?? CARD_NOT_POSSIBLE);
-        return undefined;
-    }
-
     async function pay(way: ChosenWay): Promise<boolean> {
-        const cardToken = await readCardToken(way);
+        const cardToken = await readCardToken(
+            way,
+            cardFields.current,
+            showFault,
+        );
         if (cardToken === undefined) {
             return false;
         }

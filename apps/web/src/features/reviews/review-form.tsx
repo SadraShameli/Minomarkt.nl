@@ -16,6 +16,7 @@ import { ReviewDone } from '~/components/drawings/review-done';
 import { Icon, IconName } from '~/components/icons';
 import { showMessage } from '~/components/messages/messages';
 import { Enter } from '~/components/motion/enter';
+import { TrapField } from '~/components/page/trap-field';
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
 import {
@@ -317,22 +318,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                         />
                     </div>
                 )}
-                <div
-                    aria-hidden
-                    className="absolute -left-[10000px] size-px overflow-hidden"
-                >
-                    <Label htmlFor="review-trap">Laat dit veld leeg</Label>
-                    <Input
-                        autoComplete="off"
-                        data-1p-ignore
-                        data-bwignore="true"
-                        data-form-type="other"
-                        data-lpignore="true"
-                        id="review-trap"
-                        ref={trap}
-                        tabIndex={-1}
-                    />
-                </div>
+                <TrapField id="review-trap" ref={trap} />
                 <Button
                     aria-disabled={isSubmitting}
                     className="desktop:justify-self-start"

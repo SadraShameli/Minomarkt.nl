@@ -54,9 +54,9 @@ const TIME_CODES: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.TimeNotOffered,
 ]);
 
-function rest(milliseconds: number): Promise<void> {
+export function restBeforeAskingAgain(): Promise<void> {
     return new Promise((resolve) => {
-        setTimeout(resolve, milliseconds);
+        setTimeout(resolve, REST_BEFORE_ASKING_AGAIN_MS);
     });
 }
 
@@ -84,7 +84,7 @@ export async function askForOrder<Sent, Answer extends AnyAnswer>(
         if (tries === MOST_TRIES) {
             return null;
         }
-        await rest(REST_BEFORE_ASKING_AGAIN_MS);
+        await restBeforeAskingAgain();
     }
 }
 

@@ -5,10 +5,9 @@ import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { ReactNode } from 'react';
 
 import { OrderPageLink } from '~/components/page/order-page-link';
+import { GlidingNumber } from '~/components/page/waiting';
 import { Button } from '~/components/ui/button';
 import { AmountField } from '~/features/menu';
-
-import { GlidingAmount } from './gliding-amount';
 
 interface WindowFootProps {
     readonly amountLabel: string;
@@ -53,7 +52,9 @@ export function WindowFoot({
                 type="submit"
             >
                 <span>{submitText}</span>
-                <GlidingAmount cents={totalCents} />
+                <span className="font-extrabold tabular-nums">
+                    <GlidingNumber>{amountText(totalCents)}</GlidingNumber>
+                </span>
             </Button>
             <p aria-live="polite" className="sr-only">
                 {amountText(totalCents)}

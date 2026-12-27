@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react';
 
+import {
+    DrawingShadow,
+    NamedDrawing,
+} from '~/components/drawings/named-drawing';
 import type { DrawingName } from '~/components/drawings/names';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -7,7 +11,6 @@ import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, type PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
-import { AccountDrawing, DrawingShadow } from './account-drawing';
 import { AccountNavigation, AccountTabs, hasTabs } from './account-navigation';
 import { AccountQuestionPlace } from './account-question';
 import { NeedsScripts } from './needs-scripts';
@@ -91,7 +94,7 @@ export function AccountFrame({
                         className="absolute right-gutter -bottom-[30px] h-[82px] desktop:-bottom-[60px] desktop:h-[clamp(130px,22vw-50px,240px)]"
                         effect={EntranceEffect.Rise}
                     >
-                        <AccountDrawing
+                        <NamedDrawing
                             className="h-full [&_svg]:h-full [&_svg]:w-auto"
                             name={picture}
                             shadow={DrawingShadow.Small}

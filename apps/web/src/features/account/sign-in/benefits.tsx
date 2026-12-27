@@ -1,12 +1,12 @@
+import {
+    DrawingShadow,
+    NamedDrawing,
+} from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
 import { Panel } from '~/components/page/panels';
-import {
-    AccountDrawing,
-    DrawingShadow,
-} from '~/features/account/frame/account-drawing';
 import { ACCOUNT_HEADING } from '~/features/account/frame/account-frame';
 import { cn } from '~/lib/utils';
 
@@ -45,7 +45,7 @@ export function Benefits({ showsPoints }: { readonly showsPoints: boolean }) {
                             key={title}
                             render={<li />}
                         >
-                            <AccountDrawing
+                            <NamedDrawing
                                 className="row-span-2 desktop:-mt-12 desktop:mb-6 [&_svg]:h-14 [&_svg]:w-[62px] desktop:[&_svg]:h-32 desktop:[&_svg]:w-auto"
                                 name={drawing}
                                 shadow={DrawingShadow.Small}

@@ -3,15 +3,11 @@ import 'server-only';
 import { CodeInput } from '@minomarkt/shared/shapes/answers';
 import { cookies } from 'next/headers';
 
+import { privateCookie } from '~/lib/private-cookie';
+
 const SECONDS_KEPT = 60 * 60;
 
-const LINK_COOKIE = {
-    httpOnly: true,
-    name: '__Host-mino_account_link',
-    path: '/',
-    sameSite: 'lax',
-    secure: true,
-} as const;
+const LINK_COOKIE = privateCookie('__Host-mino_account_link');
 
 export async function readLinkCode(): Promise<string | null> {
     const store = await cookies();

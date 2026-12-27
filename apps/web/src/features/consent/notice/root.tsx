@@ -3,13 +3,7 @@
 import { MeasuringChoice } from '@minomarkt/shared/values/people';
 import { AnimatePresence } from 'motion/react';
 import { usePathname } from 'next/navigation';
-import {
-    useEffect,
-    useEffectEvent,
-    useRef,
-    useState,
-    useSyncExternalStore,
-} from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import type { Choice, Consent } from '~/features/consent/choice';
 import {
@@ -24,6 +18,7 @@ import {
     PageSpeed,
     TagManager,
 } from '~/features/measuring';
+import { useInBrowser } from '~/lib/use-in-browser';
 
 import { ConsentNotice } from './cards';
 import { CONSENT_OPENER_MARK } from './opener-mark';
@@ -39,10 +34,6 @@ type Props = {
     readonly nonce?: string;
     readonly policyAddress: string;
 };
-
-function neverChanges(): () => void {
-    return () => undefined;
-}
 
 function choiceOf({ marketing, statistics }: Consent): Choice | null {
     return statistics === MeasuringChoice.NotChosen ||
@@ -75,11 +66,7 @@ export function ConsentRoot({
 }: Props) {
     const path = usePathname();
     const choice = choiceOf(useConsent());
-    const isInBrowser = useSyncExternalStore(
-        neverChanges,
-        () => true,
-        () => false,
-    );
+    const isInBrowser = useInBrowser();
     const [isAnswered, setIsAnswered] = useState(false);
     const [openedWith, setOpenedWith] = useState<Choice | null>(null);
     const [status, setStatus] = useState('');

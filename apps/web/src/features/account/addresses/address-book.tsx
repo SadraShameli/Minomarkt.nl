@@ -1,6 +1,10 @@
 import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
 import type { SearchParams } from 'nuqs/server';
 
+import {
+    DrawingShadow,
+    NamedDrawing,
+} from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -8,10 +12,6 @@ import { SplitTitle } from '~/components/motion/split-title';
 import { ButtonLink } from '~/components/page/button-link';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { PART_TEXT, PART_TITLE } from '~/features/account/account-part';
-import {
-    AccountDrawing,
-    DrawingShadow,
-} from '~/features/account/frame/account-drawing';
 import {
     ACCOUNT_HEADING,
     ACCOUNT_TEXT,
@@ -76,7 +76,7 @@ function NoAddresses() {
                 className="w-[min(60%,220px)] justify-self-center desktop:w-[min(100%,480px)] desktop:justify-self-start"
                 effect={EntranceEffect.Rise}
             >
-                <AccountDrawing
+                <NamedDrawing
                     className="[&_svg]:h-auto [&_svg]:w-full"
                     name={DrawingName.Envelope}
                     shadow={DrawingShadow.Large}

@@ -1,12 +1,11 @@
 import { amountText } from '@minomarkt/shared/amounts';
-import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
 import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 
 import { EmptyPlate } from '~/components/drawings/empty-plate';
 import { Photo } from '~/components/photo/photo';
 import { Badge } from '~/components/ui/badge';
-import { unitOf } from '~/features/order';
+import { DishChoices, unitOf } from '~/features/order';
 import { cn } from '~/lib/utils';
 
 const PHOTO_SIZES = '(max-width: 50em) 48px, 56px';
@@ -31,30 +30,6 @@ export interface SummaryPackage extends Pick<
     'key' | 'name' | 'pieces' | 'position' | 'savingCents' | 'totalCents'
 > {
     readonly lines: readonly SummaryDish[];
-}
-
-function Choices({ choices }: Pick<SummaryDish, 'choices'>) {
-    return choices.length === 0 ? null : (
-        <ul className="col-span-2 col-start-2 mt-2 w-fit max-w-full rounded-[14px] bg-primary-900 px-2.75 py-2 text-[14px] leading-[1.4] wrap-break-word desktop:mt-2.5 desktop:rounded-[18px] desktop:px-4 desktop:py-2.5 desktop:text-[17px]">
-            {choices.map((choice, place) => (
-                <li
-                    className="mr-1 inline-block max-w-full last:mr-0"
-                    key={`${choice.groupTitle} ${choice.label}`}
-                >
-                    {choiceText(choice)}
-                    {choice.priceCents > 0 && (
-                        <>
-                            {' '}
-                            <strong className="font-bold whitespace-nowrap">
-                                +{amountText(choice.priceCents)}
-                            </strong>
-                        </>
-                    )}
-                    {place < choices.length - 1 && ','}
-                </li>
-            ))}
-        </ul>
-    );
 }
 
 function Dish({
@@ -93,7 +68,10 @@ function Dish({
                     {amountText(pieceCents)} {unitOf(name)}
                 </p>
             )}
-            <Choices choices={choices} />
+            <DishChoices
+                choices={choices}
+                className="col-span-2 col-start-2 bg-primary-900"
+            />
         </li>
     );
 }

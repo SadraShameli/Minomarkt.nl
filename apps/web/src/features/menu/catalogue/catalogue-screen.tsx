@@ -4,8 +4,7 @@ import { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { FilterName } from '@minomarkt/shared/shapes/measuring';
 import type { ReactNode } from 'react';
 
-import { type DrawingName, DRAWINGS } from '~/components/drawings';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -73,28 +72,6 @@ interface CatalogueScreenProps {
 
 const SIDE_ROOM =
     '[--side-edge:max(16px,calc((100vw-1400px)/2))] [--side-room:calc(var(--side-edge)+var(--side-width)+36px)] [--side-width:290px]';
-
-function RowDrawing({
-    className,
-    name,
-}: {
-    readonly className: string;
-    readonly name: DrawingName;
-}) {
-    const { movement, Picture } = DRAWINGS[name];
-
-    return (
-        <span aria-hidden className={className}>
-            {movement === null ? (
-                <Picture className="size-full" />
-            ) : (
-                <MovingDrawing className="size-full" movement={movement}>
-                    <Picture className="size-full" />
-                </MovingDrawing>
-            )}
-        </span>
-    );
-}
 
 async function readShop() {
     const [settings, status] = await Promise.all([
@@ -303,8 +280,8 @@ export async function CatalogueScreen({
                 <CatalogueBar
                     drawing={
                         barDrawing && (
-                            <RowDrawing
-                                className="size-full"
+                            <NamedDrawing
+                                className="size-full [&>svg]:size-full"
                                 name={barDrawing}
                             />
                         )
@@ -314,8 +291,8 @@ export async function CatalogueScreen({
                         count: row.count,
                         name: row.name,
                         picture: (
-                            <RowDrawing
-                                className="size-[38px]"
+                            <NamedDrawing
+                                className="size-[38px] [&>svg]:size-full"
                                 name={row.drawing}
                             />
                         ),

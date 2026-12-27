@@ -4,6 +4,10 @@ import type { Account } from '@minomarkt/shared/shapes/account';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { ReactNode } from 'react';
 
+import {
+    DrawingShadow,
+    NamedDrawing,
+} from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { Bars } from '~/components/motion/bars';
 import { Digits } from '~/components/motion/digits';
@@ -11,11 +15,7 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { OrderPageLink } from '~/components/page/order-page-link';
 import { Parts } from '~/components/page/parts';
-import { pickupDayText, pickupTimeText } from '~/features/account/dates';
-import {
-    AccountDrawing,
-    DrawingShadow,
-} from '~/features/account/frame/account-drawing';
+import { pickupDayText } from '~/features/account/dates';
 import { titleOfOrder } from '~/features/account/frame/order-title';
 import { OrderAction } from '~/features/account/orders/order-action';
 import {
@@ -26,7 +26,7 @@ import {
     stepToTake,
 } from '~/features/account/orders/order-summary';
 import { differenceText, type OrderAround, orderState } from '~/features/order';
-import { dateText } from '~/lib/dutch';
+import { dateText, pickupClockText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 import { OrderPhotos } from './order-photos';
@@ -108,7 +108,7 @@ function NextPickup({
                         {pickupDayText(pickup.day, dayOf(new Date()))}
                     </span>{' '}
                     <span className={TIME}>
-                        <Digits>{pickupTimeText(pickup)}</Digits>
+                        <Digits>{pickupClockText(pickup)}</Digits>
                     </span>
                 </h2>
                 {steps.length > 0 && (
@@ -166,7 +166,7 @@ function LatestOrder({ around, beat, order }: OrderCardProps) {
                             isFollowed
                                 ? [
                                       `Afhalen: ${pickupDayText(pickup.day, dayOf(new Date()))}`,
-                                      pickupTimeText(pickup),
+                                      pickupClockText(pickup),
                                       total,
                                   ]
                                 : [`Besteld op ${dateText(placedAt)}`, total]
@@ -190,7 +190,7 @@ function NoOrders({ beat }: FirstCardProps) {
                 <h2 className={TITLE}>Nog geen bestellingen</h2>
                 <OrderPageLink className={ACTION}>Eten bestellen</OrderPageLink>
             </div>
-            <AccountDrawing
+            <NamedDrawing
                 className={BURGER}
                 name={DrawingName.AccountBurger}
                 shadow={DrawingShadow.Large}

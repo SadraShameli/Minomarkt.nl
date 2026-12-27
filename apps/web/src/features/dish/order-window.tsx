@@ -13,6 +13,7 @@ import {
 import type { MotionStyle } from '~/components/motion/timing';
 import { Dialog, DialogContent } from '~/components/ui/dialog';
 import { Drawer, DrawerContent } from '~/components/ui/drawer';
+import { followKeyboard, keyboardHeight, ZOOMED_IN } from '~/lib/follow-page';
 
 import { WindowStartContext } from './window-layout';
 import { WindowSkeleton } from './window-skeleton';
@@ -20,7 +21,6 @@ import { WindowSkeleton } from './window-skeleton';
 export const OPENER_MARK = 'data-order-opener';
 
 const DESKTOP = '(min-width: 801px)';
-const ZOOMED_IN = 1.01;
 
 interface OpenedFrom {
     readonly id: string | null;
@@ -61,29 +61,21 @@ function useDesktopAtOpening(isOpen: boolean): boolean {
 function useRoomAroundKeyboard(isOpen: boolean): MotionStyle {
     const [room, setRoom] = useState({ above: 0, below: 0 });
 
-    useEffect(() => {
-        const view = window.visualViewport;
-        if (!isOpen || !view) {
-            return undefined;
-        }
-        const follow = (): void => {
-            if (view.scale > ZOOMED_IN) {
-                return;
-            }
-            const above = Math.max(0, view.offsetTop);
-            setRoom({
-                above,
-                below: Math.max(0, window.innerHeight - view.height - above),
-            });
-        };
-        follow();
-        view.addEventListener('resize', follow);
-        view.addEventListener('scroll', follow);
-        return () => {
-            view.removeEventListener('resize', follow);
-            view.removeEventListener('scroll', follow);
-        };
-    }, [isOpen]);
+    useEffect(
+        () =>
+            isOpen
+                ? followKeyboard(() => {
+                      const view = window.visualViewport;
+                      if (view && view.scale <= ZOOMED_IN) {
+                          setRoom({
+                              above: Math.max(0, view.offsetTop),
+                              below: keyboardHeight(),
+                          });
+                      }
+                  })
+                : undefined,
+        [isOpen],
+    );
 
     return {
         '--room-above': `${room.above}px`,

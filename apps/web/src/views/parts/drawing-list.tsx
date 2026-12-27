@@ -1,5 +1,6 @@
 import * as z from 'zod';
 
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -9,7 +10,6 @@ import { cn } from '~/lib/utils';
 
 import { actionOf } from './actions';
 import { LinkValue, PhotoValue, TextValue, Words } from './block-values';
-import { NamedDrawing } from './named-drawing';
 import { SiteText } from './site-text';
 
 export const PartValues = z.array(

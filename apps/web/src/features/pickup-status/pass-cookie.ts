@@ -3,13 +3,9 @@ import 'server-only';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import { cookies } from 'next/headers';
 
-const PASS_COOKIE = {
-    httpOnly: true,
-    name: '__Host-mino_order_pass',
-    path: '/',
-    sameSite: 'lax',
-    secure: true,
-} as const;
+import { privateCookie } from '~/lib/private-cookie';
+
+const PASS_COOKIE = privateCookie('__Host-mino_order_pass');
 
 export async function readPassCode(): Promise<string | null> {
     const store = await cookies();

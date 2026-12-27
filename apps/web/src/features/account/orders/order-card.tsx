@@ -10,11 +10,11 @@ import { Enter } from '~/components/motion/enter';
 import { PhotoOpens } from '~/components/motion/photo-opens';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
-import { pickupDayText, pickupTimeText } from '~/features/account/dates';
+import { pickupDayText } from '~/features/account/dates';
 import { OrderTitle, titleOfOrder } from '~/features/account/frame/order-title';
 import { orderAddress } from '~/features/account/frame/sections';
 import { differenceText, type OrderAround, orderState } from '~/features/order';
-import { dateText } from '~/lib/dutch';
+import { dateText, pickupClockText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 import { OrderAction } from './order-action';
@@ -126,7 +126,7 @@ function StateLine({ around, order }: OrderCardProps) {
                             ? []
                             : [
                                   pickupDayText(pickup.day, today),
-                                  pickupTimeText(pickup),
+                                  pickupClockText(pickup),
                               ]),
                     ]}
                 />
@@ -144,7 +144,7 @@ function StateLine({ around, order }: OrderCardProps) {
                 <Parts
                     parts={[
                         pickupDayText(pickup.day, today),
-                        pickupTimeText(pickup),
+                        pickupClockText(pickup),
                     ]}
                 />
             </p>

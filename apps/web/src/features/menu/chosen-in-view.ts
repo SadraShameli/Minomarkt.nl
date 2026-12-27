@@ -1,4 +1,16 @@
+import { useEffect, useRef } from 'react';
+
 import { hasReducedMotion } from '~/components/motion/reduced';
+
+export const GLIDES_FROM =
+    'supports-[anchor-scope:--chosen]:[anchor-name:--chosen]';
+
+export const GLIDE_AREA = 'relative isolate [anchor-scope:--chosen]';
+
+export const GLIDING_MARKER =
+    'absolute top-[anchor(top)] left-[anchor(left)] -z-1 hidden h-[anchor-size(height)] w-[anchor-size(width)] transition-[left,top,width,height] duration-450 ease-soft [position-anchor:--chosen] motion-reduce:transition-none supports-[anchor-scope:--chosen]:block';
+
+const CHOSEN = '[aria-current]';
 
 function scrollParent(element: HTMLElement): HTMLElement | null {
     let parent = element.parentElement;
@@ -12,7 +24,7 @@ function scrollParent(element: HTMLElement): HTMLElement | null {
     return parent;
 }
 
-export function showInside(chosen: HTMLElement, isSmooth: boolean): void {
+function showInside(chosen: HTMLElement, isSmooth: boolean): void {
     const view = scrollParent(chosen);
     if (!view || view === document.documentElement || view === document.body) {
         return;
@@ -31,4 +43,19 @@ export function showInside(chosen: HTMLElement, isSmooth: boolean): void {
             top: own.top - room.top - (room.height - own.height) / 2,
         });
     }
+}
+
+export function useChosenInView(chosen: string | null) {
+    const list = useRef<HTMLUListElement>(null);
+    const hasShown = useRef(false);
+
+    useEffect(() => {
+        const element = list.current?.querySelector<HTMLElement>(CHOSEN);
+        if (element) {
+            showInside(element, hasShown.current);
+        }
+        hasShown.current = true;
+    }, [chosen]);
+
+    return list;
 }

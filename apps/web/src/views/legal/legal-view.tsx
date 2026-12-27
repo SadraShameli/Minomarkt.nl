@@ -1,3 +1,4 @@
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -12,7 +13,6 @@ import { cn } from '~/lib/utils';
 import { readPageLinks } from '~/server/content';
 import { Contents } from '~/views/parts/contents';
 import { markSections } from '~/views/parts/headings';
-import { NamedDrawing } from '~/views/parts/named-drawing';
 import { ReadingLine } from '~/views/parts/reading-line';
 import { READING_TEXT_MARK } from '~/views/parts/reading-mark';
 import { CONTENTS_LAYOUT } from '~/views/plain/plain-view';

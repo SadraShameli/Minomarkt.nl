@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { Icon, IconName } from '~/components/icons';
 import { useList } from '~/components/page/list';
 import { ListBar } from '~/components/page/list-bar';
+import { followKeyboard, keyboardHeight } from '~/lib/follow-page';
 import { cn } from '~/lib/utils';
 
 import { showListStart, useCatalogueWish } from './catalogue-wish';
@@ -53,25 +54,17 @@ function useKeyboardRoom() {
     const place = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const view = window.visualViewport;
         const bar = place.current?.closest<HTMLElement>('[data-page-bar]');
-        if (!view || !bar) {
+        if (!bar) {
             return undefined;
         }
-        const lift = (): void => {
-            const hidden = window.innerHeight - view.height - view.offsetTop;
-            const isKeyboard = view.scale === 1 && hidden > LEAST_KEYBOARD;
-            bar.style.setProperty(
-                '--keyboard',
-                `${isKeyboard ? Math.round(hidden) : 0}px`,
-            );
-        };
-        lift();
-        view.addEventListener('resize', lift);
-        view.addEventListener('scroll', lift);
+        const stop = followKeyboard(() => {
+            const hidden = keyboardHeight();
+            const room = hidden > LEAST_KEYBOARD ? Math.round(hidden) : 0;
+            bar.style.setProperty('--keyboard', `${room}px`);
+        });
         return () => {
-            view.removeEventListener('resize', lift);
-            view.removeEventListener('scroll', lift);
+            stop();
             bar.style.removeProperty('--keyboard');
         };
     }, []);

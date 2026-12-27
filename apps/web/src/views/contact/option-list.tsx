@@ -1,9 +1,9 @@
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { linkTarget } from '~/components/page/arrow-link';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
-import { NamedDrawing } from '~/views/parts/named-drawing';
 
 import type { ContactOption } from './contact-options';
 

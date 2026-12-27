@@ -1,5 +1,6 @@
 'use client';
 
+import { PayMethod } from '@minomarkt/shared/values/order';
 import {
     type Ref,
     useEffect,
@@ -22,6 +23,7 @@ import {
     type CardToken,
     openCardForm,
 } from './mollie-script';
+import type { ChosenWay } from './ways-to-pay';
 
 export interface CardFieldsHandle {
     readonly askToken: () => Promise<CardToken>;
@@ -38,6 +40,22 @@ type Faults = Partial<Record<CardField, CardFieldChange>>;
 
 export const CARD_NOT_POSSIBLE =
     'Betalen met kaart lukt nu niet. Kies een andere manier.';
+
+export async function readCardToken(
+    chosen: ChosenWay | null,
+    fields: CardFieldsHandle | null,
+    showFault: (text: string) => void,
+): Promise<string | null | undefined> {
+    if (chosen?.method !== PayMethod.CreditCard) {
+        return null;
+    }
+    const answer = await fields?.askToken();
+    if (answer?.token) {
+        return answer.token;
+    }
+    showFault(answer?.fault ?? CARD_NOT_POSSIBLE);
+    return undefined;
+}
 
 const FIELDS = [
     { field: CardField.Holder, label: 'Naam op de kaart', width: 'wide' },

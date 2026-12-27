@@ -4,16 +4,16 @@ import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import {
+    DrawingShadow,
+    NamedDrawing,
+} from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { Icon, IconName } from '~/components/icons';
 import { CountUp } from '~/components/motion/count-up';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { wholeEmailWord } from '~/components/page/title-measure';
-import {
-    AccountDrawing,
-    DrawingShadow,
-} from '~/features/account/frame/account-drawing';
 import {
     accountAddress,
     AccountSection,
@@ -203,7 +203,7 @@ export function Tiles({
                 text={savedText(savedDishes)}
                 title="Verlanglijst"
             >
-                <AccountDrawing
+                <NamedDrawing
                     className={SAVED_DRAWING}
                     name={DrawingName.HeartPizza}
                 />
@@ -213,7 +213,7 @@ export function Tiles({
                 text={addresses === null ? null : `${addresses} opgeslagen`}
                 title="Adressen"
             >
-                <AccountDrawing
+                <NamedDrawing
                     className={SMALL_DRAWING}
                     name={DrawingName.House}
                     shadow={DrawingShadow.Small}
@@ -224,7 +224,7 @@ export function Tiles({
                 text="Allergieën en afhaaltijd"
                 title="Voorkeuren"
             >
-                <AccountDrawing
+                <NamedDrawing
                     className={SMALL_DRAWING}
                     name={DrawingName.Plate}
                     shadow={DrawingShadow.Small}
@@ -235,7 +235,7 @@ export function Tiles({
                 text="Naam, e-mailadres en wachtwoord"
                 title="Accountdetails"
             >
-                <AccountDrawing
+                <NamedDrawing
                     className={SMALL_DRAWING}
                     name={DrawingName.Card}
                     shadow={DrawingShadow.Small}

@@ -5,8 +5,6 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
-import { format, parseISO } from 'date-fns';
-import { nl } from 'date-fns/locale';
 import { type ComponentProps, type ReactNode, useState } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
@@ -16,6 +14,7 @@ import {
 } from '~/components/problem-text/checkout';
 import { Field, FieldError, FieldLabel } from '~/components/ui/field';
 import { Textarea } from '~/components/ui/textarea';
+import { pickupClockText, preorderDayText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 
 import { CheckoutSection } from './checkout-parts';
@@ -81,14 +80,13 @@ function ReasonOfNoTimes({
 }
 
 function preorderText({ day }: NonNullable<CartView['preorder']>): string {
-    const name = format(parseISO(day), 'EEEE d MMMM', { locale: nl });
     return unbroken(
-        `Je bestelling bevat een voorbestelling. Afhalen kan alleen op ${name}.`,
+        `Je bestelling bevat een voorbestelling. Afhalen kan alleen op ${preorderDayText(day)}.`,
     );
 }
 
-function goneText({ end, start }: ChosenTime): string {
-    return `Je afhaalmoment van ${start}–${end} is niet meer beschikbaar. Kies een ander tijdstip.`;
+function goneText(time: ChosenTime): string {
+    return `Je afhaalmoment van ${pickupClockText(time)} is niet meer beschikbaar. Kies een ander tijdstip.`;
 }
 
 function MomentChoice({

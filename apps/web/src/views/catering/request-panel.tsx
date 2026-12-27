@@ -1,12 +1,12 @@
 import type { FormKind } from '@minomarkt/shared/values/requests';
 
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { RequestForm } from '~/features/requests';
 import { unbroken } from '~/lib/unbroken';
-import { NamedDrawing } from '~/views/parts/named-drawing';
 import { PanelText } from '~/views/parts/panel-text';
 import { PanelTitle } from '~/views/parts/panel-title';
 
