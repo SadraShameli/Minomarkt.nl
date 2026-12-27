@@ -1,6 +1,6 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { giveAskedAccount } from '~/workflows/account/make-account-from-order';
 
 const listener = listen(
@@ -9,7 +9,6 @@ const listener = listen(
     async ({ content: { orderId }, scope }) => {
         await giveAskedAccount(scope, orderId);
     },
-    { foundBy: FinderJob.OrderAccounts },
 );
 
 export default listener;

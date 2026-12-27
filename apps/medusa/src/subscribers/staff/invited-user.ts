@@ -1,7 +1,7 @@
 import { UserWorkflowEvents } from '@medusajs/framework/utils';
 import { z } from 'zod';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { linkInvitedStaff } from '~/workflows/staff/link-invited-staff';
 
 const CreatedUser = z.object({ id: z.string().min(1) });
@@ -13,7 +13,6 @@ const listener = listen(
         const { id } = CreatedUser.parse(content);
         await linkInvitedStaff(scope).run({ input: { userId: id } });
     },
-    { foundBy: FinderJob.Invitations },
 );
 
 export default listener;

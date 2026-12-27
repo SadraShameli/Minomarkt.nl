@@ -1,6 +1,6 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { compareProducts } from '~/workflows/google/compare-products';
 
 const listener = listen(
@@ -11,7 +11,6 @@ const listener = listen(
             await compareProducts(scope, { dishIds: [...new Set(dishIds)] });
         }
     },
-    { foundBy: FinderJob.GoogleMenu },
 );
 
 export default listener;

@@ -23,7 +23,6 @@ const listener = listen(
             throw new Error(`The site was not refreshed: ${answer.status}.`);
         }
     },
-    { foundBy: { none: 'the site keeps nothing longer than 60 seconds' } },
 );
 
 export default listener;

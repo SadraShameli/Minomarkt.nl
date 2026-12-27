@@ -45,7 +45,6 @@ const listener = listen(
             },
         });
     },
-    { foundBy: { none: 'the person sees no mail and asks again' } },
 );
 
 export default listener;

@@ -1,6 +1,6 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { releaseWaitingRequests } from '~/workflows/customers/release-waiting-requests';
 
 const listener = listen(
@@ -9,7 +9,6 @@ const listener = listen(
     async ({ scope }) => {
         await releaseWaitingRequests(scope);
     },
-    { foundBy: FinderJob.PrivacyRequests },
 );
 
 export default listener;

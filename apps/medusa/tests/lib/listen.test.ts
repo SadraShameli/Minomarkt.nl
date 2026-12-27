@@ -2,14 +2,12 @@ import type { SubscriberArgs } from '@medusajs/framework';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
-import { FinderJob, listen } from '~/lib/listen';
-
-const logger = { error: vi.fn() };
+import { listen } from '~/lib/listen';
 
 function start(name: string, data: unknown): SubscriberArgs {
     return {
         event: { name, data },
-        container: { resolve: () => logger },
+        container: {},
         pluginOptions: {},
     } as unknown as SubscriberArgs;
 }
@@ -23,7 +21,6 @@ describe('listen', () => {
             ShopEvent.OrderReceived,
             'printing/order-received',
             handler,
-            { foundBy: { none: 'invented reason' } },
         );
         await listener(orderReceived);
         expect(handler).toHaveBeenCalledExactlyOnceWith({
@@ -44,7 +41,6 @@ describe('listen', () => {
                     jobs.set(key, content.orderId);
                 }
             },
-            { foundBy: { none: 'invented reason' } },
         );
         await listener(orderReceived);
         await listener(orderReceived);
@@ -53,10 +49,9 @@ describe('listen', () => {
 
     it('carries its own name, so equal file names never meet', () => {
         const work = vi.fn();
-        const net = { foundBy: FinderJob.OutsideCopies };
         const event = ShopEvent.OrderPickedUp;
-        const brevo = listen(event, 'brevo/picked-up', work, net);
-        const google = listen(event, 'google-analytics/picked-up', work, net);
+        const brevo = listen(event, 'brevo/picked-up', work);
+        const google = listen(event, 'google-analytics/picked-up', work);
         expect(brevo.name).toBe('brevo/picked-up');
         expect(google.name).toBe('google-analytics/picked-up');
     });
@@ -70,7 +65,6 @@ describe('listen', () => {
                 expectTypeOf(work.content.orderId).toEqualTypeOf<string>();
                 heard.push(work.event);
             },
-            { foundBy: FinderJob.OrderAlerts },
         );
         expect(listener.config).toEqual({
             event: [ShopEvent.OrderReceived, ShopEvent.RefundChanged],
@@ -90,9 +84,7 @@ describe('listen', () => {
 
     it('passes the content of an event of Medusa on unchecked', async () => {
         const handler = vi.fn();
-        const listener = listen('user.created', 'staff/invited-user', handler, {
-            foundBy: FinderJob.Invitations,
-        });
+        const listener = listen('user.created', 'staff/invited-user', handler);
         await listener(start('user.created', { id: 'user_1' }));
         expect(handler).toHaveBeenCalledWith(
             expect.objectContaining({ content: { id: 'user_1' } }),
@@ -105,7 +97,6 @@ describe('listen', () => {
             ShopEvent.OrderReceived,
             'printing/order-received',
             handler,
-            { foundBy: { none: 'invented reason' } },
         );
         await expect(
             listener(start(ShopEvent.OrderReceived, { id: 'order_1' })),
@@ -119,7 +110,6 @@ describe('listen', () => {
             ShopEvent.OrderReceived,
             'printing/order-received',
             handler,
-            { foundBy: { none: 'invented reason' } },
         );
         await expect(
             listener(start('user.created', { id: 'user_1' })),
@@ -127,10 +117,7 @@ describe('listen', () => {
         expect(handler).not.toHaveBeenCalled();
     });
 
-    it.each([
-        [FinderJob.SyncPayments, 'The job sync-payments finds'],
-        [{ none: 'the person asks again' }, 'the person asks again'],
-    ])('lets a fault reach the bus and names the net', async (net, text) => {
+    it('lets a fault reach the bus, which tries again', async () => {
         const fault = new Error('invented fault');
         const listener = listen(
             ShopEvent.MollieMessage,
@@ -138,12 +125,8 @@ describe('listen', () => {
             async () => {
                 throw fault;
             },
-            { foundBy: net },
         );
         const message = start(ShopEvent.MollieMessage, { messageId: 'msg_1' });
         await expect(listener(message)).rejects.toBe(fault);
-        expect(logger.error).toHaveBeenLastCalledWith(
-            expect.stringContaining(text),
-        );
     });
 });

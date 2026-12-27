@@ -6,7 +6,7 @@ import {
 import { SHOP_EVENT_CONTENT, ShopEvent } from '@minomarkt/shared/events';
 import { z } from 'zod';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { ThingSource } from '~/workflows/addresses/read-things';
 import {
     reportMoved,
@@ -36,7 +36,6 @@ const listener = listen(
               )
             : reportMoved(scope, source, Changed.parse(content).id));
     },
-    { foundBy: FinderJob.MovedAddresses },
 );
 
 export default listener;

@@ -1,6 +1,6 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { sendOutsideCopy } from '~/lib/outside-copy';
 import algoliaOrders from '~/outside-copies/algolia-orders';
 
@@ -10,7 +10,6 @@ const listener = listen(
     async ({ content: { orderId }, scope }) => {
         await sendOutsideCopy(scope, algoliaOrders, orderId);
     },
-    { foundBy: FinderJob.OutsideCopies },
 );
 
 export default listener;

@@ -11,7 +11,6 @@ import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { addMinutes, subMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { FinderJob } from '../lib/listen.ts';
 import {
     defineOutsideCopy,
     readOutsideCopy,
@@ -26,6 +25,7 @@ const service = OutsideCopyService.Algolia;
 export const CHANGED_DOCUMENTS = SearchList.Site;
 export const FULL_REBUILD = `${SearchList.Site}:full`;
 
+const JOB = 'outside-copies';
 const MINUTES_BETWEEN_TURNS = 4;
 const MINUTES_BEFORE_ALERT = 30;
 const PART = 'zoeklijsten';
@@ -129,12 +129,12 @@ async function alertWhenStillBroken(
             kind: AlertKind.JobFailed,
             subject: {
                 type: 'job',
-                id: FinderJob.OutsideCopies,
+                id: JOB,
                 event: `${service}:${since.toISOString()}`,
             },
             values: {
                 failedAt: now.toISOString(),
-                job: FinderJob.OutsideCopies,
+                job: JOB,
                 part: PART,
             },
         },

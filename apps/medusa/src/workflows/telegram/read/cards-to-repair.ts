@@ -10,7 +10,6 @@ import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { max, min, subHours, subMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { FinderJob } from '~/lib/listen';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
@@ -28,6 +27,7 @@ import { type OpenChat, readOpenChats } from '~/workflows/messages/open-chats';
 import { subjectOf, SubjectType } from '~/workflows/messages/person-message';
 import { AlertPlace } from '~/workflows/messages/raise-alert';
 
+const JOB = 'order-alerts';
 const HOURS_BACK = 24;
 const MINUTES_OF_OVERLAP = 1;
 
@@ -69,7 +69,7 @@ async function readLastTurn(scope: MedusaContainer): Promise<LastTurn> {
     const [run] = await scope
         .resolve<SystemService>(SYSTEM_MODULE)
         .listJobRuns(
-            { complete: true, job: FinderJob.OrderAlerts },
+            { complete: true, job: JOB },
             { order: { started_at: 'DESC' }, take: 1 },
         );
     const { data } = TurnResult.safeParse(run?.result);

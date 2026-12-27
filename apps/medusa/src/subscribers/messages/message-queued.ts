@@ -1,6 +1,6 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { sendMessage } from '~/workflows/messages/send-message';
 
 const listener = listen(
@@ -9,7 +9,6 @@ const listener = listen(
     async ({ content: { messageId }, scope }) => {
         await sendMessage(scope).run({ input: { messageId } });
     },
-    { foundBy: FinderJob.Messages },
 );
 
 export default listener;

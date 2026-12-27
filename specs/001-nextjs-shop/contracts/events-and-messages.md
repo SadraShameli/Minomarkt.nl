@@ -61,6 +61,7 @@ Medusa's bus on Redis tries an event **once** when nothing else is set: one faul
 | `shop.address.changed`, renamed addresses | `moved-addresses` | P25 |
 | `shop.settings.changed`: site, search | 60 seconds; `refresh-search` | P06, P15 |
 | `user.created`: linking an accepted invitation | `invitations` | P28 |
+| Category created or updated: its name and address | None: the next change of the category does it again | P10 |
 | `auth.password_reset`, `auth.verification_requested` for staff | None: the person asks again, and nothing else hangs on it | P20 |
 | `auth.credentials_updated` for staff | None: the password is changed, only the notice is missing | P20 |
 | Everything only the dashboard shows | None needed: open pages ask again every 10 seconds | P04 |

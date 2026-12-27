@@ -1,7 +1,7 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { sendOutsideCopy } from '~/lib/outside-copy';
 import { readSettings } from '~/modules/system/settings/read';
 import algolia, { FULL_REBUILD } from '~/outside-copies/algolia';
@@ -23,7 +23,6 @@ const listener = listen(
             await sendOutsideCopy(scope, algolia, FULL_REBUILD);
         }
     },
-    { foundBy: FinderJob.RefreshSearch },
 );
 
 export default listener;

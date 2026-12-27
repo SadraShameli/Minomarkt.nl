@@ -15,7 +15,6 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { FinderJob } from '~/lib/listen';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { BotConnection, type BotStatus } from '~/modules/system/status/chats';
@@ -40,12 +39,12 @@ export const CONNECTION_TEXTS = {
 
 const JOBS = [
     {
-        job: FinderJob.OrderAlerts,
+        job: 'order-alerts',
         kinds: [AlertKind.OrderDue, AlertKind.OrderOverdue],
         name: 'Keuken- en afhaalmeldingen',
     },
     {
-        job: FinderJob.Reminders,
+        job: 'reminders',
         kinds: [MessageKind.OrderReminder],
         name: 'Afhaalherinneringen',
     },

@@ -20,11 +20,6 @@ const listener = listen(
             },
         });
     },
-    {
-        foundBy: {
-            none: 'the next change of the category does the name again',
-        },
-    },
 );
 
 export default listener;
