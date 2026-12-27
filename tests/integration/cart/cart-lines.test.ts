@@ -245,9 +245,7 @@ describe('a package', () => {
         expect(await visitor.codeOf(`lines/${inside}`, { pieces: 2 })).toBe(
             ProblemCode.NotAllowed,
         );
-        const gone = await visitor.remove(
-            `packages/${one.packages[0]?.key}`,
-        );
+        const gone = await visitor.remove(`packages/${one.packages[0]?.key}`);
         expect(gone).toMatchObject({
             packages: [],
             removed: [{ name: 'Verzonnen pakket' }],

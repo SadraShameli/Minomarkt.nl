@@ -383,10 +383,7 @@ async function alertsOfBalance(
 }
 
 export function alertsOfShortage(
-    {
-        orderId,
-        orderNumber,
-    }: Pick<OrderPointsInput, 'orderId' | 'orderNumber'>,
+    { orderId, orderNumber }: Pick<OrderPointsInput, 'orderId' | 'orderNumber'>,
     shortage: Shortage | null,
 ): OrderAlert[] {
     return shortage

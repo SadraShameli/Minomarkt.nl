@@ -73,21 +73,20 @@ async function readSaleForChange(
         ]),
     ];
     const now = new Date();
-    const [stored, dishRows, limits, { rates }, profiles] =
-        await Promise.all([
-            readStoredCatalogue(scope, null, now, dishIds),
-            readDishRows(scope, dishIds),
-            readSettings(SettingGroup.Ordering),
-            readVatOfOrder(scope, orderId),
-            order.customerId === null
-                ? []
-                : scope
-                      .resolve<PeopleService>(PEOPLE_MODULE)
-                      .listCustomerProfiles(
-                          { customer_id: order.customerId },
-                          { take: 1 },
-                      ),
-        ]);
+    const [stored, dishRows, limits, { rates }, profiles] = await Promise.all([
+        readStoredCatalogue(scope, null, now, dishIds),
+        readDishRows(scope, dishIds),
+        readSettings(SettingGroup.Ordering),
+        readVatOfOrder(scope, orderId),
+        order.customerId === null
+            ? []
+            : scope
+                  .resolve<PeopleService>(PEOPLE_MODULE)
+                  .listCustomerProfiles(
+                      { customer_id: order.customerId },
+                      { take: 1 },
+                  ),
+    ]);
     return {
         allergenIdsToAvoid: profiles[0]?.allergens ?? [],
         categoryIds: new Map(

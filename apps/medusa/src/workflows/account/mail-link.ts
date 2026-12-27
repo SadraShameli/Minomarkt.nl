@@ -42,5 +42,5 @@ export function mailLink(
             },
         })),
     ).config({ name: names.mail });
-    return link.id;
+    return transform({ link }, ({ link: made }) => made.id);
 }

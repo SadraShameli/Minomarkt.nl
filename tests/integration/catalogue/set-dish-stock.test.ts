@@ -1,7 +1,3 @@
-import {
-    makeReady,
-    startPreparing,
-} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { randomUUID } from 'node:crypto';
 
 import { ProductStatus } from '@medusajs/framework/utils';
@@ -18,6 +14,10 @@ import {
     type SavedDishStock,
     setDishStock,
 } from '@minomarkt/medusa/src/workflows/catalogue/set-dish-stock';
+import {
+    makeReady,
+    startPreparing,
+} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Actor, StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { VatClass } from '@minomarkt/shared/values/order';

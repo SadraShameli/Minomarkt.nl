@@ -444,7 +444,6 @@ describe('the money of an order', () => {
                     inventPayment(),
                     inventPayment({
                         id: 'molpay_two',
-                        key: 'mino-two',
                         outcome: PaymentOutcome.PaidBack,
                     }),
                 ],

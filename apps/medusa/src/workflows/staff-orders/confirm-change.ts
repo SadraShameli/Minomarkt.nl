@@ -103,7 +103,6 @@ export async function startChangePreview(
 
 async function linesOf(
     scope: MedusaContainer,
-    asker: Asker,
     change: StoredChange,
 ): Promise<string[]> {
     const { orderId } = change;
@@ -180,7 +179,7 @@ export async function startChanging(
                 orderId,
             };
             const lines = await orRefuse(scope, changeOf(asker, orderId), () =>
-                linesOf(scope, asker, change),
+                linesOf(scope, change),
             );
             return askConfirmation(
                 scope,

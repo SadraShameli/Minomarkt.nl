@@ -8,8 +8,8 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { captureError } from '@minomarkt/observability/logger';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
+import { captureError } from '@minomarkt/observability/logger';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
@@ -198,12 +198,14 @@ async function finishOrPass(
 ): Promise<void> {
     try {
         await finish();
-    } catch (cause) {
+    } catch (error) {
         if (!mayPass) {
-            throw cause;
+            throw error;
         }
         captureError(
-            new Error('A half step of an order was not finished', { cause }),
+            new Error('A half step of an order was not finished', {
+                cause: error,
+            }),
             { fields: { orderId }, tag: 'orders' },
         );
     }

@@ -17,11 +17,7 @@ import { readSettings } from '~/modules/system/settings/read';
 import { readOrderRecord } from '../place/change-state.ts';
 import { depositOf, readLineRows } from '../place/save-line-amounts.ts';
 import { readRows, standingRows } from '../place/write-amount-rows.ts';
-import {
-    type OrderPointsInput,
-    settle,
-    undoSettled,
-} from './order-points.ts';
+import { type OrderPointsInput, settle, undoSettled } from './order-points.ts';
 
 const OrdersWithCustomer = z.array(
     z.object({
@@ -97,10 +93,7 @@ interface PointsToSettle {
 
 export const settlePointsOf = createStep(
     'settle-points-of-order',
-    async (
-        { cause, nextState, orderId }: PointsToSettle,
-        { container },
-    ) =>
+    async ({ cause, nextState, orderId }: PointsToSettle, { container }) =>
         settle(
             container,
             await readOrderPoints(container, orderId, cause, nextState),

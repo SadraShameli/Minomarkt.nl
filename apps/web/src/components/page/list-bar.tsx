@@ -1,7 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import {
+    type ComponentProps,
+    type RefObject,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
 
 import { Icon, IconName } from '~/components/icons';
 import { hasReducedMotion } from '~/components/motion/reduced';

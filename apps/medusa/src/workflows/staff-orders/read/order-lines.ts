@@ -14,7 +14,6 @@ import { withCodes } from '~/workflows/refunds/coded-lines';
 
 import type { MedusaOrder, OrderFacts, ProductOfLine } from './order-facts.ts';
 
-
 type LineFacts = Pick<OrderFacts, 'allergens' | 'money' | 'order' | 'products'>;
 
 type Item = MedusaOrder['items'][number];

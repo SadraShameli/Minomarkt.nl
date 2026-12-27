@@ -8,8 +8,8 @@ import {
     pointsAfterRefund,
     type PointsRules,
     readPointsRules,
-    refundAmounts,
     type RefundAmounts,
+    refundAmounts,
     type SpentPoints,
 } from '@minomarkt/money';
 import type {
@@ -459,9 +459,11 @@ function answerOf(refund: ExampleRefund): RefundAmounts {
 
 export function newRefund(refund: ExampleRefund): ExampleRefund['expected'] {
     const answer = answerOf(refund);
-    const { pointsEarned: earned, pointsSpent, total } = amountsOf(
-        cartOf(refund.order),
-    );
+    const {
+        pointsEarned: earned,
+        pointsSpent,
+        total,
+    } = amountsOf(cartOf(refund.order));
     const beforeCents = refundedBefore(refund).reduce(
         (sum, { netCents }) => sum + netCents,
         0,

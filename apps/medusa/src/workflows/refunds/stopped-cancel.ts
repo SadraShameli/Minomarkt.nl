@@ -58,10 +58,7 @@ async function finish(scope: MedusaContainer, orderId: string): Promise<void> {
         return;
     }
     const [request, refunds, money] = await Promise.all([
-        readCancelRequest(
-            scope.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        ),
+        readCancelRequest(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
         scope
             .resolve<PaymentsService>(PAYMENTS_MODULE)
             .listRefundRecords({ order_id: orderId }),

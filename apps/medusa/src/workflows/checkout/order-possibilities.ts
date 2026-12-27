@@ -7,7 +7,7 @@ import type { OrderView } from '@minomarkt/shared/shapes/order';
 import {
     CoolingOff,
     CouponUseState,
-    OrderState,
+    type OrderState,
     PickupTimeState,
     WayToPay,
 } from '@minomarkt/shared/values/order';

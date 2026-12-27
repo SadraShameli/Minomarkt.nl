@@ -1,4 +1,3 @@
-import { makeReady } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { writeSync } from 'node:fs';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
@@ -12,6 +11,7 @@ import { finishStoppedWork } from '@minomarkt/medusa/src/workflows/orders/whole-
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { refundByHand } from '@minomarkt/medusa/src/workflows/refunds/refund-by-hand';
 import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
+import { makeReady } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { openScope } from '@minomarkt/medusa/tests/open-scope';
 
 import { MEDUSA_FOLDER } from '../integration/places.ts';

@@ -3,8 +3,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { Modules } from '@medusajs/framework/utils';
-import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { withRedis } from '@minomarkt/medusa/src/lib/redis';
 import {
     createPayment,
@@ -22,6 +20,8 @@ import {
 } from '@minomarkt/medusa/src/workflows/running/after-restore';
 import { PaymentState, PayMethod } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { subHours, subMinutes } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 

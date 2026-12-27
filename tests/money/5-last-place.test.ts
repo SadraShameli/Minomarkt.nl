@@ -1,6 +1,5 @@
 import { Modules } from '@medusajs/framework/utils';
 import { addToCartWorkflow } from '@medusajs/medusa/core-flows';
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
@@ -29,6 +28,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { askedBy, problemOf } from '../integration/money/invented-order.ts';

@@ -253,10 +253,7 @@ async function finishWaitingCancel(
     orderId: string,
 ): Promise<void> {
     const [{ state }, { leftToRefundCents, onTheWayCents }] = await Promise.all(
-        [
-            readOrderRecord(scope, orderId),
-            readOrderMoney(scope, orderId),
-        ],
+        [readOrderRecord(scope, orderId), readOrderMoney(scope, orderId)],
     );
     if (
         state === OrderState.CancelRequested &&

@@ -12,15 +12,13 @@ import {
 } from '@minomarkt/medusa/src/modules/printing/job-machine';
 import { PrintRefusal } from '@minomarkt/medusa/src/modules/printing/refusals';
 import { actorOf } from '@minomarkt/medusa/src/modules/staff/access/log';
-import {
-    type ClaimedJob,
-    claimNextJob,
-} from '@minomarkt/medusa/src/workflows/printing/connector/claim';
+import { claimNextJob } from '@minomarkt/medusa/src/workflows/printing/connector/claim';
 import { stopChangedJobs } from '@minomarkt/medusa/src/workflows/printing/handle-print-job';
 import {
     printAgain,
     printFirst,
 } from '@minomarkt/medusa/src/workflows/printing/print-receipt';
+import type { ClaimedJob } from '@minomarkt/shared/shapes/print-connector';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { JobState, PaperLayout } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';

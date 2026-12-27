@@ -86,7 +86,7 @@ export function forgetPrivacyContacts(scope: MedusaContainer): Promise<number> {
         () => people.listPrivacyRequests(old, ONE_BATCH),
         (ids) =>
             people.updatePrivacyRequests({
-                data: { contact: null, file: null, result: null },
+                data: { contact: null, file: null },
                 selector: { id: ids },
             }),
     );

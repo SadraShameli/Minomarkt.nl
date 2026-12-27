@@ -70,14 +70,14 @@ async function makeOrder(
         order_id: orderId,
         to_state: OrderState.Received,
     });
-    const payment = await shop.scope.resolve<PaymentsService>(
-        PAYMENTS_MODULE,
-    ).createMolliePayments({
-        amount_cents: 550,
-        order_id: orderId,
-        outcome: PaymentOutcome.Booked,
-        state: PaymentState.Paid,
-    });
+    const payment = await shop.scope
+        .resolve<PaymentsService>(PAYMENTS_MODULE)
+        .createMolliePayments({
+            amount_cents: 550,
+            order_id: orderId,
+            outcome: PaymentOutcome.Booked,
+            state: PaymentState.Paid,
+        });
     await shop.scope.resolve<LedgerService>(LEDGER_MODULE).createAmountRows({
         base_cents: 505,
         booked_on: '2015-01-05',

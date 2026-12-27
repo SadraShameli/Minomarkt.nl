@@ -316,15 +316,17 @@ export const sendReview = createWorkflow(
             { fromBuyer, fromOther },
             (both) => both.fromBuyer ?? both.fromOther,
         );
-        const received = transform({ saved }, (work) => ({
-            reviewId: filled(work.saved ?? null).reviewId,
-        }));
+        const reviewId = transform(
+            { saved },
+            (work) => filled(work.saved ?? null).reviewId,
+        );
+        const received = transform({ reviewId }, (made) => made);
         when(
             'the-review-is-new',
             { saved },
             (work) => work.saved?.isNew === true,
         ).then(() => {
-            tellNewReview(received.reviewId);
+            tellNewReview(reviewId);
             emitEventStep({
                 eventName: ShopEvent.ReviewReceived,
                 data: received,

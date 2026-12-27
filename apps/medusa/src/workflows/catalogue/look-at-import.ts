@@ -403,13 +403,12 @@ async function checkRow(
     await requireLinks(scope, sheet?.id ?? '', change);
     if (sheet === null) {
         await checkNewDish(scope, change);
-    } else if (sheet.dish.details !== null) {
-        await planDish(
-            scope,
-            sheet.id,
-            sheet.dish,
-            withChange(sheet.dish, change, null),
-        );
+        return;
+    }
+    const { details, ...content } = sheet.dish;
+    if (details !== null) {
+        const dish = { ...content, details };
+        await planDish(scope, sheet.id, dish, withChange(dish, change, null));
     }
 }
 
@@ -432,8 +431,7 @@ async function planRow(
         dishId: sheet?.id ?? null,
         faults: read.faults,
         name:
-            cellIn(matched, titleOfField('title')) ||
-            (sheet?.dish.title ?? ''),
+            cellIn(matched, titleOfField('title')) || (sheet?.dish.title ?? ''),
         notes: [],
         number,
     };

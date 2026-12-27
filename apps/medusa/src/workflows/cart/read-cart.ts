@@ -320,9 +320,7 @@ export async function readDishRows(
     return new Map(DishRows.parse(data).map((dish) => [dish.id, dish]));
 }
 
-export function categoryIdsOf(
-    paths: readonly { mpath: string }[],
-): string[] {
+export function categoryIdsOf(paths: readonly { mpath: string }[]): string[] {
     return [
         ...new Set(
             paths.flatMap(({ mpath }) => mpath.split('.').filter(Boolean)),

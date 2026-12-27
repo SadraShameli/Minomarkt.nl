@@ -1,4 +1,4 @@
-import { ProblemCode } from '@minomarkt/shared/problems';
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
@@ -65,7 +65,7 @@ describe('refusalOf', () => {
         expect(refusal.values.amount).toBe('€12,50');
     });
 
-    it.each([
+    it.each<ShopProblem>([
         { code: ProblemCode.TimeFull, values: TIME },
         { code: ProblemCode.TimeNotOffered, values: TIME },
         { code: ProblemCode.DayClosed, values: { day: TIME.day } },
@@ -77,7 +77,7 @@ describe('refusalOf', () => {
         { code: ProblemCode.NotAllowed, values: {} },
         { code: ProblemCode.Busy, values: {} },
         { code: ProblemCode.NotFound, values: {} },
-    ] as const)('$code has its own sentence', (problem) => {
+    ])('$code has its own sentence', (problem) => {
         expect(refusalOf(problem).key).toBe(`problems.${problem.code}`);
     });
 

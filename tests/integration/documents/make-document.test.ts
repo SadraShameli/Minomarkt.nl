@@ -127,9 +127,9 @@ async function giveBack(
             order_id: orderId,
             received_at: now,
         }));
-    const [line] = await shop.scope.resolve<OrdersService>(
-        ORDERS_MODULE,
-    ).listOrderLineAmounts({ order_id: orderId });
+    const [line] = await shop.scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderLineAmounts({ order_id: orderId });
     const shares = sharesOfSoup(line?.line_item_id ?? '', netCents, vatCents);
     const { id } = await payments.createRefundRecords({
         amount_cents: netCents,
@@ -189,9 +189,9 @@ describe('a receipt', () => {
         const second = await receiptOf(orderId);
         expect(second?.number).not.toBe(first?.number);
         expect(second?.content.replaces?.number).toBe(first?.number);
-        const kept = await shop.scope.resolve<DocumentsService>(
-            DOCUMENTS_MODULE,
-        ).findOfOrder(orderId, first?.id ?? '');
+        const kept = await shop.scope
+            .resolve<DocumentsService>(DOCUMENTS_MODULE)
+            .findOfOrder(orderId, first?.id ?? '');
         expect(kept).toEqual(first);
     });
 

@@ -12,7 +12,13 @@ import { TermKind, VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
-import { actOf, makeOwner, makeProduct, problemOf } from './catalogue.ts';
+import {
+    actOf,
+    dishesOf,
+    makeOwner,
+    makeProduct,
+    problemOf,
+} from './catalogue.ts';
 
 let shop: StartedShop;
 let owner: StaffPerson;

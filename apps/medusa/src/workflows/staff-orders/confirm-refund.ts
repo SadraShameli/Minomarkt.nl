@@ -1,4 +1,3 @@
-import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 import { randomUUID } from 'node:crypto';
 
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
@@ -19,6 +18,7 @@ import {
     RefundSource,
     RefundState,
 } from '@minomarkt/shared/values/order';
+import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 import {
     ActionResult,
     StaffAction,
@@ -173,9 +173,7 @@ async function readTryAgain(
         state,
         payment?.outcome === PaymentOutcome.PaidBack,
     );
-    return way === null
-        ? refuseOrder(scope, orderId)
-        : { refund, way };
+    return way === null ? refuseOrder(scope, orderId) : { refund, way };
 }
 
 async function linesOf(

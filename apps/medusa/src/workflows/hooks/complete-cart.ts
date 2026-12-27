@@ -21,11 +21,7 @@ import { PointsCause, type PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { calculateCart, type CalculatedCart } from '../cart/apply-amounts.ts';
-import {
-    findOrderOfCart,
-    readCart,
-    type ShopCart,
-} from '../cart/read-cart.ts';
+import { findOrderOfCart, readCart, type ShopCart } from '../cart/read-cart.ts';
 import {
     type HoldOwner,
     type Holds,

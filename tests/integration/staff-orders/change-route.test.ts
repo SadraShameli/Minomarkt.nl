@@ -1,4 +1,3 @@
-
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
 import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { addCoupon } from '@minomarkt/medusa/src/workflows/cart/add-coupon';

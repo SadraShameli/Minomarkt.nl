@@ -38,7 +38,7 @@ async function run(...rawArgs: string[]): Promise<string> {
 }
 
 function by({ email }: StaffPerson): string[] {
-    return ['--person', email];
+    return ['--person', email ?? ''];
 }
 
 async function addSignup(email: string): Promise<string> {

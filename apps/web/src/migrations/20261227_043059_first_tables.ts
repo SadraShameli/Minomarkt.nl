@@ -1,6 +1,10 @@
-import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
+import {
+    type MigrateDownArgs,
+    type MigrateUpArgs,
+    sql,
+} from '@payloadcms/db-postgres';
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "public"."link_kind" AS ENUM('page', 'article', 'dish', 'category', 'package', 'own_address');
   CREATE TYPE "public"."button_look" AS ENUM('primary', 'link');
@@ -3071,7 +3075,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_site_v_updated_at_idx" ON "_site_v" USING btree ("updated_at");`)
 }
 
-export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
+export async function down({ db }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
    DROP TABLE "pages_blocks_accordion_items" CASCADE;
   DROP TABLE "pages_blocks_accordion" CASCADE;

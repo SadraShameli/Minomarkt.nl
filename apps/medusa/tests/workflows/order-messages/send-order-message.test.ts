@@ -127,10 +127,7 @@ beforeEach(() => {
         Modules.LOCKING,
         asValue({ acquire: vi.fn(), release: async () => true }),
     );
-    scope.register(
-        Modules.EVENT_BUS,
-        asValue(pretendEventBus(emit)),
-    );
+    scope.register(Modules.EVENT_BUS, asValue(pretendEventBus(emit)));
 });
 
 describe('sending a message again', () => {

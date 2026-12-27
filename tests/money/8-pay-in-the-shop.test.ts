@@ -2,11 +2,6 @@ import {
     cancelOrderWorkflow,
     refundPaymentWorkflow,
 } from '@medusajs/medusa/core-flows';
-import {
-    makeReady,
-    startPreparing,
-} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
@@ -17,6 +12,10 @@ import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-u
 import { changeWayOfPaying } from '@minomarkt/medusa/src/workflows/payments/change-way-of-paying';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import {
+    makeReady,
+    startPreparing,
+} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { carryOutHandOver } from '@minomarkt/medusa/src/workflows/staff-orders/step-many';
 import {
     readFreePieces,
@@ -34,12 +33,10 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import {
-    askedBy,
-    handingOver,
-} from '../integration/money/invented-order.ts';
+import { askedBy, handingOver } from '../integration/money/invented-order.ts';
 import { mollieClient, type PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';

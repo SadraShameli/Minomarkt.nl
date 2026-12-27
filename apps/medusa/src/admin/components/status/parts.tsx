@@ -186,7 +186,9 @@ function Service({ service }: { readonly service: ServiceStatus }) {
     return (
         <li className="flex flex-col items-start gap-y-1">
             <Text size="small" weight="plus">
-                {SERVICE_NAMES[service.service]}
+                {service.service === 'sentry'
+                    ? 'Sentry (foutmeldingen)'
+                    : SERVICE_NAMES[service.service]}
             </Text>
             <StatusBadge color={COLORS[state]}>
                 {t(`status.services.${state}`)}

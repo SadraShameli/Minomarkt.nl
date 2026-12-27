@@ -28,7 +28,6 @@ const ACCEPTED: ReadonlySet<RefundState> = new Set([
     RefundState.Done,
 ]);
 
-
 export const CheckedAmount = {
     Cost: 'Wat de bestelling kost',
     CostVat: 'Btw van de bestelling',

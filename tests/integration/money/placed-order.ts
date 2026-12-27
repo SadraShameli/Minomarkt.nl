@@ -1,7 +1,3 @@
-import {
-    makeReady,
-    startPreparing,
-} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
@@ -18,6 +14,10 @@ import { makeCart } from '@minomarkt/medusa/src/workflows/cart/make-cart';
 import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
 import { setDetails } from '@minomarkt/medusa/src/workflows/cart/set-details';
 import { placeOrder } from '@minomarkt/medusa/src/workflows/place/place-order';
+import {
+    makeReady,
+    startPreparing,
+} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import {
     OrderSource,

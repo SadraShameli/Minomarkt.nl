@@ -58,7 +58,7 @@ beforeEach(() => {
 });
 
 describe('ordering again', () => {
-    it.each([
+    it.each<[string, Click, Click]>([
         ['the same press', {}, {}],
         [
             'the same cart',
@@ -72,8 +72,7 @@ describe('ordering again', () => {
         ],
     ])(
         'gives a second click from %s the first answer',
-        async (_, ...clicks) => {
-            const [first, second] = clicks;
+        async (_, first, second) => {
             const answer = await click(first);
             expect(await click(second)).toEqual(answer);
             expect(orderAgain).toHaveBeenCalledOnce();

@@ -123,7 +123,8 @@ export function standardPeriodOf(
         return { from: asked.from, to: asked.to };
     }
     const today = dayOf(now);
-    const { from, to } = periodAround(today, ...UNITS_BACK[asked]);
+    const [unit, back] = UNITS_BACK[asked];
+    const { from, to } = periodAround(today, unit, back);
     return { from, to: to < today ? to : today };
 }
 

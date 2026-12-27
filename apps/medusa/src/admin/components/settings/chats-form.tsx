@@ -58,6 +58,7 @@ async function readBotIds(): Promise<readonly string[]> {
 interface ManyProps<Choice extends string> {
     readonly choices: readonly Choice[];
     readonly chosen: readonly Choice[];
+    readonly labelOf: (choice: Choice) => string;
     readonly name: 'events' | 'forms';
     readonly onChange: (chosen: Choice[]) => void;
 }
@@ -65,6 +66,7 @@ interface ManyProps<Choice extends string> {
 function Many<Choice extends string>({
     choices,
     chosen,
+    labelOf,
     name,
     onChange,
 }: ManyProps<Choice>) {
@@ -77,7 +79,7 @@ function Many<Choice extends string>({
             <Ticks
                 choices={choices}
                 chosen={chosen}
-                labelOf={(choice) => t(`${TEXTS}.${name}.choices.${choice}`)}
+                labelOf={labelOf}
                 onChange={onChange}
             />
             {name === 'forms' && (
@@ -172,12 +174,14 @@ function ChatFields({
             <Many
                 choices={Object.values(ChatEvent)}
                 chosen={chat.events}
+                labelOf={(event) => t(`${TEXTS}.events.choices.${event}`)}
                 name="events"
                 onChange={(events) => onChange({ events })}
             />
             <Many
                 choices={Object.values(FormKind)}
                 chosen={chat.forms}
+                labelOf={(form) => t(`${TEXTS}.forms.choices.${form}`)}
                 name="forms"
                 onChange={(forms) => onChange({ forms })}
             />

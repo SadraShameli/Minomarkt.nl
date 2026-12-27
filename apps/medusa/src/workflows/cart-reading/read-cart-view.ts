@@ -299,7 +299,7 @@ export async function readCartView(
     );
     return CartView.parse({
         mark: markOf(cart, order),
-        keptUntil: cart.notes.keptUntil,
+        keptUntil: cart.notes.keptUntil ?? new Date().toISOString(),
         count: countOf(cart.lines),
         lines,
         packages,

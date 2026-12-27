@@ -11,17 +11,6 @@ import {
     makeReady,
     startPreparing,
 } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
-import type { AmountColumns } from '@minomarkt/shared/shapes/amounts';
-import { RefundWhat } from '@minomarkt/shared/shapes/refund';
-import {
-    AmountPart,
-    AmountRowKind,
-    OrderState,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import {
     cartOf,
     EXAMPLE_CARTS,
@@ -36,6 +25,17 @@ import {
     type ExampleRefund,
     type ExpectedRow,
 } from '@minomarkt/money/tests/carts/schema.ts';
+import type { AmountColumns } from '@minomarkt/shared/shapes/amounts';
+import { RefundWhat } from '@minomarkt/shared/shapes/refund';
+import {
+    AmountPart,
+    AmountRowKind,
+    OrderState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { askedBy } from '../integration/money/invented-order.ts';
 import { changeDishes } from './change.ts';
 import { endsInAnOrder, ExampleShop } from './example-shop.ts';

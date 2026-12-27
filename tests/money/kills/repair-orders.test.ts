@@ -1,4 +1,3 @@
-import { makeReady } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { randomUUID } from 'node:crypto';
 
 import { Modules } from '@medusajs/framework/utils';
@@ -26,6 +25,7 @@ import { readLines } from '@minomarkt/medusa/src/workflows/place/save-line-amoun
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
 import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
+import { makeReady } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { setVatRate } from '@minomarkt/medusa/src/workflows/vat/set-vat-rate';
 import { sumPerRate } from '@minomarkt/money';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
@@ -503,10 +503,8 @@ describe('the job repair-orders, after a stop before any write', () => {
         async () => {
             const refundOf = async (orderId: string) => {
                 const [line] = await readLines(shop.scope, orderId);
-                const target = {
-                    lines: [{ lineId: line?.lineId ?? '', pieces: 1 }],
-                    what: RefundWhat.Lines,
-                } as const;
+                const lines = [{ lineId: line?.lineId ?? '', pieces: 1 }];
+                const target = { lines, what: RefundWhat.Lines } as const;
                 const { key, stockQuestions } = await previewRefund(
                     shop.scope,
                     { orderId, target },
@@ -821,112 +819,142 @@ describe('the finishing itself, stopped before any write', () => {
         return finishStoppedWork(shop.scope).run({ input: { orderId } });
     }
 
-    it('makes an order ready', async () => {
-        const faults = await stopBeforeEveryWrite(shop, {
-            check: async ({ orderId, readStock }) => {
-                await finish(orderId);
-                expect(await readStock()).toEqual([USED_ONCE, USED_ONCE]);
-                expect(
-                    await readMessages(shop, orderId, MessageKind.OrderReady),
-                ).toHaveLength(1);
-                await expectPickedUp(orderId);
-            },
-            make: async () => {
-                const order = await orderToMakeReady();
-                await stopActionAt(shop, order.asked, HALF_READY);
-                return { ...order, asked: finishing(order.orderId) };
-            },
-        });
-        expect(faults).toEqual([]);
-    }, LONG_TEST);
+    it(
+        'makes an order ready',
+        async () => {
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ orderId, readStock }) => {
+                    await finish(orderId);
+                    expect(await readStock()).toEqual([USED_ONCE, USED_ONCE]);
+                    expect(
+                        await readMessages(
+                            shop,
+                            orderId,
+                            MessageKind.OrderReady,
+                        ),
+                    ).toHaveLength(1);
+                    await expectPickedUp(orderId);
+                },
+                make: async () => {
+                    const order = await orderToMakeReady();
+                    await stopActionAt(shop, order.asked, HALF_READY);
+                    return { ...order, asked: finishing(order.orderId) };
+                },
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
 
-    it('takes an order back from ready', async () => {
-        const faults = await stopBeforeEveryWrite(shop, {
-            check: async ({ orderId, readStock }) => {
-                await finish(orderId);
-                expect(await readStock()).toEqual([HELD_ONCE, HELD_ONCE]);
-                expect(await readOpenFulfillments(shop, orderId)).toEqual([]);
-                await cancel(orderId);
-                expect(await readStock()).toEqual([
-                    NEVER_ORDERED,
-                    NEVER_ORDERED,
-                ]);
-            },
-            make: async () => {
-                const order = await orderToCorrect(OrderState.Ready);
-                await stopActionAt(shop, order.asked, HALF_READY);
-                return { ...order, asked: finishing(order.orderId) };
-            },
-        });
-        expect(faults).toEqual([]);
-    }, LONG_TEST);
+    it(
+        'takes an order back from ready',
+        async () => {
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ orderId, readStock }) => {
+                    await finish(orderId);
+                    expect(await readStock()).toEqual([HELD_ONCE, HELD_ONCE]);
+                    expect(await readOpenFulfillments(shop, orderId)).toEqual(
+                        [],
+                    );
+                    await cancel(orderId);
+                    expect(await readStock()).toEqual([
+                        NEVER_ORDERED,
+                        NEVER_ORDERED,
+                    ]);
+                },
+                make: async () => {
+                    const order = await orderToCorrect(OrderState.Ready);
+                    await stopActionAt(shop, order.asked, HALF_READY);
+                    return { ...order, asked: finishing(order.orderId) };
+                },
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
 
-    it('takes an order back from picked up', async () => {
-        const faults = await stopBeforeEveryWrite(shop, {
-            check: async ({ orderId, readStock }) => {
-                await finish(orderId);
-                expect(await readPlaces(shop, orderId)).toEqual([
-                    BookingState.Active,
-                ]);
-                expect(await shop.checkMoney(orderId)).toMatchObject({
-                    openCents: TOTAL_CENTS,
-                    paidCents: 0,
-                });
-                await expectPickedUp(orderId);
-                expect(await readStock()).toEqual([USED_ONCE, USED_ONCE]);
-            },
-            make: async () => {
-                const order = await orderToCorrect(OrderState.PickedUp);
-                await stopActionAt(shop, order.asked, HALF_BACK_FROM_PICKED_UP);
-                return { ...order, asked: finishing(order.orderId) };
-            },
-        });
-        expect(faults).toEqual([]);
-    }, LONG_TEST);
+    it(
+        'takes an order back from picked up',
+        async () => {
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ orderId, readStock }) => {
+                    await finish(orderId);
+                    expect(await readPlaces(shop, orderId)).toEqual([
+                        BookingState.Active,
+                    ]);
+                    expect(await shop.checkMoney(orderId)).toMatchObject({
+                        openCents: TOTAL_CENTS,
+                        paidCents: 0,
+                    });
+                    await expectPickedUp(orderId);
+                    expect(await readStock()).toEqual([USED_ONCE, USED_ONCE]);
+                },
+                make: async () => {
+                    const order = await orderToCorrect(OrderState.PickedUp);
+                    await stopActionAt(
+                        shop,
+                        order.asked,
+                        HALF_BACK_FROM_PICKED_UP,
+                    );
+                    return { ...order, asked: finishing(order.orderId) };
+                },
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
 
-    it('books the VAT of a move', async () => {
-        const faults = await stopBeforeEveryWrite(shop, {
-            check: async ({ orderId }) => {
-                await finish(orderId);
-                expect(await readNetPerRate(orderId)).toEqual([
-                    [NEW_RATE, DISH_CENTS],
-                ]);
-                expect(await peopleOf(orderId, StaffAction.OrderMove)).toEqual([
-                    owner.staffId,
-                ]);
-                await shop.checkMoney(orderId);
-            },
-            make: async () => {
-                const order = await orderToMove();
-                await stopActionAt(shop, order.asked, HALF_MOVE);
-                return { ...order, asked: finishing(order.orderId) };
-            },
-        });
-        expect(faults).toEqual([]);
-    }, LONG_TEST);
+    it(
+        'books the VAT of a move',
+        async () => {
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ orderId }) => {
+                    await finish(orderId);
+                    expect(await readNetPerRate(orderId)).toEqual([
+                        [NEW_RATE, DISH_CENTS],
+                    ]);
+                    expect(
+                        await peopleOf(orderId, StaffAction.OrderMove),
+                    ).toEqual([owner.staffId]);
+                    await shop.checkMoney(orderId);
+                },
+                make: async () => {
+                    const order = await orderToMove();
+                    await stopActionAt(shop, order.asked, HALF_MOVE);
+                    return { ...order, asked: finishing(order.orderId) };
+                },
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
 
-    it('lets the keys follow a new contact', async () => {
-        const faults = await stopBeforeEveryWrite(shop, {
-            check: async ({ orderId }) => {
-                await finish(orderId);
-                const [record] = await shop.scope
-                    .resolve<OrdersService>(ORDERS_MODULE)
-                    .listOrderRecords({ order_id: orderId });
-                expect(record).toMatchObject({
-                    email_key: null,
-                    phone_key: personKeys(CONTACT).phoneKey,
-                });
-                expect((await readContact(orderId)).email).toBeNull();
-                expect(
-                    await peopleOf(orderId, StaffAction.OrderChange),
-                ).toEqual([owner.staffId]);
-            },
-            make: async () => {
-                const order = await orderWithNewContact();
-                await stopActionAt(shop, order.asked, HALF_CONTACT);
-                return { ...order, asked: finishing(order.orderId) };
-            },
-        });
-        expect(faults).toEqual([]);
-    }, LONG_TEST);
+    it(
+        'lets the keys follow a new contact',
+        async () => {
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ orderId }) => {
+                    await finish(orderId);
+                    const [record] = await shop.scope
+                        .resolve<OrdersService>(ORDERS_MODULE)
+                        .listOrderRecords({ order_id: orderId });
+                    expect(record).toMatchObject({
+                        email_key: null,
+                        phone_key: personKeys(CONTACT).phoneKey,
+                    });
+                    expect((await readContact(orderId)).email).toBeNull();
+                    expect(
+                        await peopleOf(orderId, StaffAction.OrderChange),
+                    ).toEqual([owner.staffId]);
+                },
+                make: async () => {
+                    const order = await orderWithNewContact();
+                    await stopActionAt(shop, order.asked, HALF_CONTACT);
+                    return { ...order, asked: finishing(order.orderId) };
+                },
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
 });

@@ -1,4 +1,3 @@
-import { UNPAID_STATES } from '@minomarkt/shared/values/order-steps';
 import { createHash } from 'node:crypto';
 
 import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
@@ -14,6 +13,7 @@ import { PRINT_TEXTS } from '@minomarkt/emails/lib/order-texts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { JobState } from '@minomarkt/shared/values/order';
+import { UNPAID_STATES } from '@minomarkt/shared/values/order-steps';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
