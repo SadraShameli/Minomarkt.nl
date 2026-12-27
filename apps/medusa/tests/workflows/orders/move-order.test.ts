@@ -82,7 +82,12 @@ describe('newRates', () => {
         );
         expect(Object.fromEntries(rates)).toEqual({ dish: 1000, gone: 900 });
         const lines = [goods, deposit, line('dish')];
-        const moved = moveAmounts({ lines, newVatRates: rates, rows: [] });
+        const moved = moveAmounts({
+            atBank: [],
+            lines,
+            newVatRates: rates,
+            rows: [],
+        });
         expect(moved.lines.map(({ vatRate }) => vatRate)).toEqual([
             900, 0, 1000,
         ]);

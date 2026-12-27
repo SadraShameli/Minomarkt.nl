@@ -48,7 +48,7 @@ const NOTHING_LEFT: AmountColumnsOfRow = {
     vat_cents: 0,
 };
 
-export function columnsOf(amounts: LineAmounts): AmountColumnsOfRow {
+function columnsOf(amounts: LineAmounts): AmountColumnsOfRow {
     return {
         amount: amounts.pieces,
         coupon_cents: amounts.couponCents,
@@ -60,7 +60,7 @@ export function columnsOf(amounts: LineAmounts): AmountColumnsOfRow {
     };
 }
 
-export function savedColumns(row: LineRow): LinesBefore['rows'][number] {
+function savedColumns(row: LineRow): LinesBefore['rows'][number] {
     return {
         id: row.id,
         amount: row.amount,
