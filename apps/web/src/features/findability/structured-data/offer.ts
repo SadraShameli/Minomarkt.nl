@@ -103,7 +103,7 @@ export function stateOfDish(availability: DishAvailability): OfferState {
 function returnPolicy(
     lines: readonly CoolingOffLine[],
 ): MerchantReturnPolicy | null {
-    switch (coolingOff(lines).answer) {
+    switch (coolingOff(lines)) {
         case CoolingOff.All: {
             return {
                 '@type': 'MerchantReturnPolicy',

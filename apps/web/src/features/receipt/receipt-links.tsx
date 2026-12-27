@@ -10,7 +10,6 @@ const TEXTS = {
 } as const satisfies Readonly<Record<DocumentKind, string>>;
 
 interface ReceiptLinksProps {
-    readonly orderKey: string | null;
     readonly order: Pick<OrderView, 'number' | 'receipts' | 'receivedAt'>;
 }
 
@@ -45,21 +44,14 @@ function linksOf(receipts: OrderView['receipts']): ShownLink[] {
     ];
 }
 
-function addressOf(
-    number: string,
-    orderKey: string | null,
-    id: string | null,
-): string {
-    const question = new URLSearchParams({
-        ...(orderKey === null ? {} : { key: orderKey }),
-        ...(id === null ? {} : { document: id }),
-    }).toString();
+function addressOf(number: string, id: string | null): string {
     const address = `/afrekenen/order-received/${encodeURIComponent(number)}/bon/`;
-    return question === '' ? address : `${address}?${question}`;
+    return id === null
+        ? address
+        : `${address}?${new URLSearchParams({ document: id }).toString()}`;
 }
 
 export function ReceiptLinks({
-    orderKey,
     order: { number, receipts, receivedAt },
 }: ReceiptLinksProps) {
     if (receivedAt === null) {
@@ -71,7 +63,7 @@ export function ReceiptLinks({
                 <li key={text}>
                     <ButtonLink
                         as="a"
-                        href={addressOf(number, orderKey, id)}
+                        href={addressOf(number, id)}
                         rel="noopener noreferrer nofollow"
                         size="sm"
                         target="_blank"

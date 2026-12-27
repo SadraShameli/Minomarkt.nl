@@ -272,7 +272,7 @@ export const catalogue = {
                 label: 'Bestellen kan tot',
             },
             packaged: {
-                hint: 'Voor verzegelde of verpakte gerechten geldt de bedenktijd. Klanten lezen dat op de pagina van hun bestelling.',
+                hint: 'Voor verzegelde of verpakte gerechten geldt de bedenktijd.',
                 label: 'Verzegeld of verpakt',
             },
             position: { label: 'Plek in de lijst' },

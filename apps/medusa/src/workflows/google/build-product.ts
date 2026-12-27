@@ -123,11 +123,11 @@ function salePriceOf(offers: readonly Offer[], now: Date): SalePrice {
 }
 
 function returnsOf(
-    { name, packaged }: Dish,
+    { packaged }: Dish,
     categories: readonly ProductCategory[],
 ): ProductReturns {
-    const { answer } = coolingOff([
-        { categoryKinds: categories.map(({ kind }) => kind), name, packaged },
+    const answer = coolingOff([
+        { categoryKinds: categories.map(({ kind }) => kind), packaged },
     ]);
     return answer === CoolingOff.All
         ? {

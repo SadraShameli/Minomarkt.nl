@@ -65,7 +65,6 @@ export function dishNode(
                               categoryKinds: ownCategories.map(
                                   ({ kind }) => kind,
                               ),
-                              name: dish.name,
                               packaged: dish.packaged,
                           },
                       ],

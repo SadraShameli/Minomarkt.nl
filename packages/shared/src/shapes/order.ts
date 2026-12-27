@@ -40,7 +40,7 @@ import {
     Reason,
     SignedCents,
 } from './basics.ts';
-import { CoolingOffAnswer, DishOrder, PackageOrder } from './cart.ts';
+import { DishOrder, PackageOrder } from './cart.ts';
 import { OrderedPackage, Photo } from './catalogue.ts';
 import { ChoiceAnswers, OrderedChoices, Term } from './choices.ts';
 import { MeasuredItem, OrderMeasuring, OrderOrigin } from './measuring.ts';
@@ -138,7 +138,6 @@ export const OrderView = z.object({
     returnedCents: Cents,
     returningCents: Cents.default(0),
     chargeback: z.object({ amountCents: Cents, on: Day }).nullable(),
-    coolingOff: CoolingOffAnswer,
     withdrawalAskedAt: Moment.nullable(),
     possible: z.object({
         pay: Possible,

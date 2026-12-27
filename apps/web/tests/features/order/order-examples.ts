@@ -3,7 +3,6 @@ import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import {
     AmountPart,
-    CoolingOff,
     LatePayment,
     OrderState,
     PaymentState,
@@ -124,7 +123,6 @@ function orderWith(
             lastName: 'Voorbeeld',
             phone: '0612345678',
         },
-        coolingOff: { answer: CoolingOff.None, dishes: [] },
         endedAt: null,
         heldUntil: null,
         lastAttempt: null,

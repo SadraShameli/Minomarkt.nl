@@ -41,7 +41,7 @@ This file says what the part does, every state and every text. It points to the 
 5. **Given** the hold has ended, **When** the time still has a place and enough time to prepare, **Then** paying again works and holds it again. Otherwise the customer reads why and can order again.
 6. **Given** a payment that arrives after the pickup time, or after it became full, **When** the page is opened, **Then** the order is kept, and the customer reads that a new time or their money back is agreed by phone.
 7. **Given** Mollie gives no answer, **When** the order is placed, **Then** the order exists, the page says so, and trying again never makes a second payment.
-8. **Given** a cart with a kapsalon and a can of cola, **When** the customer reads what stands at the last button, **Then** fresh food has no cooling-off period and the cola is named with its 14 days. With only the kapsalon there is one sentence.
+8. **Given** a cart with a kapsalon and a can of cola, **When** the customer reaches the last button, **Then** nothing stands below it (C74).
 9. **Given** a price that changed after the page was opened, **When** the button is pressed, **Then** the customer sees old and new, and nothing is ordered before they agree.
 
 ### 4. The private page (P1)
@@ -99,18 +99,6 @@ The step of the part that is in view is marked in the header, also when the page
 | Nothing to pay     | "Bestelling plaatsen"              |
 
 "Plaats bestelling" of today does not say that ordering means paying (FR-022). Directly above the button: the total including VAT. Nothing stands below it (C74).
-
-### The cooling-off period (new)
-
-The text follows the answer that `OrderView` holds (`coolingOff`). It stands on the private page of the order only (C74). It is never one sentence for every order, because sealed drinks and packaged goods have other rules than fresh food.
-
-| Answer | When                                                       | Text                                                                                                                                                    |
-| ------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `none` | Only fresh dishes                                          | "Voor vers eten geldt geen wettelijke bedenktijd."                                                                                                      |
-| `part` | Fresh dishes together with sealed drinks or packaged goods | "Voor vers eten geldt geen wettelijke bedenktijd. Voor `<gerechten>` heb je na het afhalen 14 dagen bedenktijd. Wil je die gebruiken? Bel of mail ons." |
-| `all`  | Only sealed drinks or packaged goods                       | "Je hebt na het afhalen 14 dagen bedenktijd. Wil je die gebruiken? Bel of mail ons."                                                                    |
-
-`<gerechten>` are the names from the answer, joined with a comma and "en"; the same dish is named once. "Bel of mail ons" links to the phone number and email address of the settings. The owner reads these texts together with the legal pages, before going live.
 
 ### States
 
@@ -230,7 +218,7 @@ Steps are shown in 9 to 16, each with its drawing: phone, grill, bag and wrap; u
 
 On a phone the cards stand under each other in this order. From 1001 pixels there are two columns: dishes and amounts on the left; map, moment, note, points and links beside them.
 
-Cards on the page: the text on the cooling-off period; pickup time ("Afhaalmoment", or "Gekozen afhaalmoment" while it is not certain), number, placed on; dishes and amounts; map with address, "Routebeschrijving" and parking; note; points; links to orders, "Beoordeel ons op Google" (from 9 on, not for 12, 13, 17 and 18) and "Verder winkelen".
+Cards on the page: pickup time ("Afhaalmoment", or "Gekozen afhaalmoment" while it is not certain), number, placed on; dishes and amounts; map with address, "Routebeschrijving" and parking; note; points; links to orders, "Beoordeel ons op Google" (from 9 on, not for 12, 13, 17 and 18) and "Verder winkelen".
 
 ## The pay page, `/afrekenen/order-pay/<number>/?key=`
 
@@ -273,7 +261,6 @@ While ordering is off for everybody, the owner can place one real order through 
 - An old order holds a name and phone of another collector: both are shown.
 - An old order with a dish that no longer exists shows its name, choices and price of that time, without a link.
 - No scripts: the private page can be read and its buttons work. The checkout asks for scripts, because the card fields and the live amounts need them; it says so with the phone number.
-- A cart with only drinks, or with a drink next to food: the text on the cooling-off period changes with it, also when the cart changes in another tab.
 - A name with only spaces, or a text with signs of code: refused or shown as plain text.
 
 ## Own components, and why

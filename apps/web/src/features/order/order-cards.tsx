@@ -16,11 +16,9 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
-import { ReceiptLinks } from '~/features/receipt';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { CoolingOffNote } from './cooling-off-note';
 import { KeepLink } from './keep-link';
 import { OrderAmounts } from './order-amounts';
 import {
@@ -238,12 +236,6 @@ export function OrderCards({
                     <div className="mt-space-16-18 border-t-2 border-primary-200 pt-space-16-18">
                         <OrderAmounts view={view} />
                     </div>
-                    <div className="mt-space-16-18 text-16-17 leading-[1.4]">
-                        <CoolingOffNote
-                            answer={view.coolingOff}
-                            contact={company}
-                        />
-                    </div>
                 </PageCard>
                 <div className={GAP}>
                     <PlaceCard address={company.address} />
@@ -256,14 +248,6 @@ export function OrderCards({
                     )}
                     {view.collector !== null && (
                         <CollectorCard collector={view.collector} />
-                    )}
-                    {view.receivedAt !== null && (
-                        <PageCard title="Bonnen">
-                            <ReceiptLinks
-                                orderKey={places.order.key}
-                                order={view}
-                            />
-                        </PageCard>
                     )}
                     <PointsCard extras={points} places={places} />
                     <PageCard>

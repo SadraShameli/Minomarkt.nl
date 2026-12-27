@@ -340,7 +340,7 @@ export function ReplyHelp() {
     );
 }
 
-export function RefundReceipt({
+export function RefundedOrder({
     address,
     shop,
 }: {
@@ -349,8 +349,7 @@ export function RefundReceipt({
 }) {
     return (
         <Paragraph>
-            De bon van je terugbetaling staat bij je bestelling zodra hij klaar
-            is.{' '}
+            Je terugbetaling staat ook bij je bestelling.{' '}
             <TextLink href={onSite(address, shop)}>
                 Bekijk je bestelling
             </TextLink>

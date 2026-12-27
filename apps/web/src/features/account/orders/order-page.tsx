@@ -321,7 +321,7 @@ export function OrderPage({ around, order, showsPoints }: OrderPageProps) {
                         <PickupDetails order={order} />
                         {order.receivedAt !== null && (
                             <OrderCard title="Bonnen">
-                                <ReceiptLinks orderKey={null} order={order} />
+                                <ReceiptLinks order={order} />
                             </OrderCard>
                         )}
                         <ReviewLinks order={order} />

@@ -198,7 +198,7 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 
 ## Cooling-off period
 
-FR-022 asks for a text that is right per kind of dish. The rule stands once, in `coolingOff(lines)` in `packages/shared` (P02), and `OrderView` holds its answer.
+The rule stands once, in `coolingOff(lines)` in `packages/shared` (P02). It decides whether a customer can ask to undo an order, and what Google reads about returns. No page shows a text about it (C74).
 
 | Dish                                                                                   | Answer                                            |
 | -------------------------------------------------------------------------------------- | ------------------------------------------------- |

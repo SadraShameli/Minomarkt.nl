@@ -1,12 +1,7 @@
 import * as z from 'zod';
 
 import { ShopProblem } from '../problems.ts';
-import {
-    CartSubject,
-    CoolingOff,
-    PayMethod,
-    WayToPay,
-} from '../values/order.ts';
+import { CartSubject, PayMethod, WayToPay } from '../values/order.ts';
 import { MeasuringChoice } from '../values/people.ts';
 import { Amounts } from './amounts.ts';
 import {
@@ -27,12 +22,6 @@ import { ActorInput } from './staff.ts';
 
 export const LONGEST_AMOUNT = 99;
 export const POINTS_DISCOUNT = 'points';
-
-export const CoolingOffAnswer = z.object({
-    answer: z.enum(CoolingOff),
-    dishes: z.array(z.string()),
-});
-export type CoolingOffAnswer = z.infer<typeof CoolingOffAnswer>;
 
 export const RemovedLine = z.object({
     key: Id,

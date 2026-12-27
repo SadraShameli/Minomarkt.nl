@@ -639,10 +639,9 @@ export async function readCustomerOrder(
         pointsToShow(points),
     );
     const answer = coolingOff(
-        lines.map(({ dishId, name }) => {
+        lines.map(({ dishId }) => {
             const dish = dishes.get(dishId ?? '');
             return {
-                name,
                 packaged: dish?.details?.packaged ?? null,
                 categoryKinds: (dish?.product?.categories ?? []).map(
                     ({ metadata }) => metadata?.kind ?? null,
@@ -734,10 +733,9 @@ export async function readCustomerOrder(
         refunds: refundsOf(refunds, attempts),
         ...sentBackOf(refunds, attempts),
         chargeback: chargebackOf(chargebacks),
-        coolingOff: answer,
         withdrawalAskedAt: momentOf(record.withdrawal_asked_at),
         possible: orderPossibilities({
-            coolingOff: answer.answer,
+            coolingOff: answer,
             openCents: money.openCents,
             ordering,
             refusal,

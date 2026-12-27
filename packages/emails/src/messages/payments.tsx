@@ -6,7 +6,7 @@ import {
     OrderAgain,
     OrderHelp,
     Paragraph,
-    RefundReceipt,
+    RefundedOrder,
     TextLink,
 } from '@minomarkt/emails/layout/blocks';
 import { Mail } from '@minomarkt/emails/layout/layout';
@@ -125,7 +125,7 @@ export const orderRefunded = defineOrderMail({
     subject: ({ order }, shop) =>
         `Je bestelling #${order.number} bij ${shop.name} is terugbetaald`,
     content: ({ order }, shop) => ({
-        children: <RefundReceipt address={order.address} shop={shop} />,
+        children: <RefundedOrder address={order.address} shop={shop} />,
         closing: <OrderHelp shop={shop} />,
         order,
         text: 'Je bestelling is terugbetaald. Hieronder vind je de details.',
@@ -144,7 +144,7 @@ export const orderPartRefunded = defineOrderMail({
     subject: ({ order }, shop) =>
         `Je bestelling #${order.number} bij ${shop.name} is gedeeltelijk terugbetaald`,
     content: ({ amountCents, changed, order }, shop) => ({
-        children: <RefundReceipt address={order.address} shop={shop} />,
+        children: <RefundedOrder address={order.address} shop={shop} />,
         closing: <OrderHelp shop={shop} />,
         order,
         text: changed
