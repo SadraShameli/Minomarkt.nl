@@ -1,11 +1,15 @@
-import type { Account } from '@minomarkt/shared/shapes/account';
+import type { Account, MessageChoices } from '@minomarkt/shared/shapes/account';
 import * as z from 'zod/mini';
 
-export const Preferences = z.object({
+const CHOICES = {
     newsletter: z.boolean(),
-    pickupTime: z.nullable(z.iso.time({ precision: -1 })),
     reminder: z.boolean(),
     reviewRequest: z.boolean(),
+} satisfies Record<keyof MessageChoices, z.ZodMiniBoolean<boolean>>;
+
+export const Preferences = z.object({
+    ...CHOICES,
+    pickupTime: z.nullable(z.iso.time({ precision: -1 })),
 });
 export type Preferences = z.infer<typeof Preferences>;
 

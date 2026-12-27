@@ -20,7 +20,7 @@ import { SmsValues } from '@minomarkt/emails/lib/values';
 import { keptTogether } from '@minomarkt/shared/amounts';
 import { dayWithoutYearText } from '@minomarkt/shared/format';
 import { ClockTime } from '@minomarkt/shared/shapes/basics';
-import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import {
@@ -70,7 +70,7 @@ export const orderConfirmedSms = defineMessage({
     values: SmsValues.extend({
         address: LinkAddress,
         late: z.enum(LatePayment).nullable(),
-        pickup: ChosenTime.nullable(),
+        pickup: z.nullable(ChosenTime),
     }),
     text: ({ address, late, name, number, pickup }, shop, locale) => {
         const t = textIn(locale, 'sms');

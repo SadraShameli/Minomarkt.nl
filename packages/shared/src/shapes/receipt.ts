@@ -8,8 +8,8 @@ import {
 } from '../values/order.ts';
 import { AmountColumns, RateAmounts } from './amounts.ts';
 import { Moment, Pieces, SignedCents } from './basics.ts';
+import { ChosenTime } from './cart-details.ts';
 import { OrderedChoices } from './choices.ts';
-import { ChosenTime } from './pickup.ts';
 
 export const receiptDataSchema = z.object({
     brand: z.string(),
@@ -71,7 +71,7 @@ export const Receipt = z.object({
     seller: Seller,
     buyer: Buyer.nullable(),
     customer: z.object({ name: z.string(), phone: z.string() }).nullable(),
-    pickup: ChosenTime.nullable(),
+    pickup: z.nullable(ChosenTime),
     way: z.enum(WayToPay),
     method: z.enum(PayMethod).nullable(),
     payState: z.enum(PayState),

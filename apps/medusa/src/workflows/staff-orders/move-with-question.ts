@@ -5,7 +5,7 @@ import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { dayText } from '@minomarkt/shared/format';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Moment } from '@minomarkt/shared/shapes/basics';
-import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';

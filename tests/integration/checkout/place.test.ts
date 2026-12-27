@@ -22,7 +22,7 @@ import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
 import { setDetails } from '@minomarkt/medusa/src/workflows/cart/set-details';
 import { addDays, addMinutes, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { CartDetails } from '@minomarkt/shared/shapes/cart';
+import type { CartDetails } from '@minomarkt/shared/shapes/cart-details';
 import { PlacedOrder } from '@minomarkt/shared/shapes/order';
 import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';

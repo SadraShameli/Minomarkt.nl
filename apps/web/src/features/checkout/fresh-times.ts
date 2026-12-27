@@ -2,12 +2,9 @@
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
-import type {
-    ChosenTime,
-    PickupDay,
-    PickupTime,
-} from '@minomarkt/shared/shapes/pickup';
+import type { PickupDay, PickupTime } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 

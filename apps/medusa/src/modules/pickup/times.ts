@@ -11,7 +11,8 @@ import { stepsBetween } from '@minomarkt/shared/pickup-steps';
 import type { HoursSettings } from '@minomarkt/shared/settings/hours';
 import type { PickupSettings } from '@minomarkt/shared/settings/pickup';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
-import type { ChosenTime, OtherDay } from '@minomarkt/shared/shapes/pickup';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
+import type { OtherDay } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
 import { format, startOfSecond } from 'date-fns';
 

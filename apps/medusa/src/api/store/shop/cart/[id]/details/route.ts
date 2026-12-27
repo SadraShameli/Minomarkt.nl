@@ -2,7 +2,8 @@ import type { MedusaResponse } from '@medusajs/framework/http';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
-import { CartDetails, type CartView } from '@minomarkt/shared/shapes/cart';
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { CartDetails } from '@minomarkt/shared/shapes/cart-details';
 import { ActorInput } from '@minomarkt/shared/shapes/staff';
 
 import { readInput } from '~/api/read-input';

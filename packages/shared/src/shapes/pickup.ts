@@ -5,13 +5,6 @@ import { PickupTimeState, Weekday } from '../values/order.ts';
 import { ClockTime, Day, Moment } from './basics.ts';
 import { ActorInput, NamedPerson } from './staff.ts';
 
-export const ChosenTime = z.object({
-    day: Day,
-    start: ClockTime,
-    end: ClockTime,
-});
-export type ChosenTime = z.infer<typeof ChosenTime>;
-
 export const DayHours = z.object({
     weekday: z.enum(Weekday),
     closed: z.boolean(),

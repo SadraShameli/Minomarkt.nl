@@ -58,8 +58,8 @@ import {
 import { type LedgerRow, toEuros } from '@minomarkt/money';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import type { DishOrder } from '@minomarkt/shared/shapes/cart';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { ChoiceKind, PriceRule } from '@minomarkt/shared/values/catalogue';
 import { Locale } from '@minomarkt/shared/values/locale';

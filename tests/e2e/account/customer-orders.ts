@@ -2,8 +2,8 @@ import { randomInt, randomUUID } from 'node:crypto';
 
 import { dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import { PlacedOrder } from '@minomarkt/shared/shapes/order';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import type { Locator, Page } from '@playwright/test';
 

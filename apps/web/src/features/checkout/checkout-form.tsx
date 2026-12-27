@@ -3,8 +3,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import { WayToPay } from '@minomarkt/shared/values/order';

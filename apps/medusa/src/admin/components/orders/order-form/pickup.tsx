@@ -1,6 +1,7 @@
 import { Input, Label, RadioGroup, Text } from '@medusajs/ui';
 import { dayOf } from '@minomarkt/shared/dates';
-import type { ChosenTime, PickupTime } from '@minomarkt/shared/shapes/pickup';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
+import type { PickupTime } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
 import { useQuery } from '@tanstack/react-query';
 import { useId } from 'react';

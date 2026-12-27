@@ -1,8 +1,8 @@
 import { Text, toast } from '@medusajs/ui';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { dayOf, momentOf } from '@minomarkt/shared/dates';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

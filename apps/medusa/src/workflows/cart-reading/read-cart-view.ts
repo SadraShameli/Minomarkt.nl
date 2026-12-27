@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { CartView } from '@minomarkt/shared/shapes/cart';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import {
     PickupTimeState,

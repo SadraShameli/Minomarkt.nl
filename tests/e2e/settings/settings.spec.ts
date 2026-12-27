@@ -1,6 +1,6 @@
 import { addDays, dayOf } from '@minomarkt/shared/dates';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import { PlacedOrder } from '@minomarkt/shared/shapes/order';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { Weekday } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
