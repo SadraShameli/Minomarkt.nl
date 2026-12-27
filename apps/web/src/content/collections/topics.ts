@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload';
 
 import { CONTENT_ACCESS } from '~/content/access';
-import { nameAddress } from '~/content/fields/address';
+import { topicAddress } from '~/content/fields/address';
 
 export const topics: CollectionConfig = {
     access: CONTENT_ACCESS,
@@ -17,7 +17,7 @@ export const topics: CollectionConfig = {
             required: true,
             type: 'text',
         },
-        nameAddress('name'),
+        topicAddress(),
     ],
     labels: { plural: 'Onderwerpen', singular: 'Onderwerp' },
     orderable: true,

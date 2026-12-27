@@ -1,16 +1,19 @@
 import { LinkKind } from '~/content/fields/link';
-import type { ShopItemKind } from '~/content/fields/shop-items';
 import { apiRoutes, routes } from '~/lib/routes';
 
-type KindWithAddress =
-    Exclude<LinkKind, typeof LinkKind.OwnAddress> | typeof ShopItemKind.Tag;
+type ContentKind =
+    typeof LinkKind.Article | typeof LinkKind.File | typeof LinkKind.Page;
 
-export function addressOf(kind: KindWithAddress, address: string): string {
-    if (address === routes.home) {
-        return address;
+export function addressOf(kind: ContentKind, address: string): string {
+    switch (kind) {
+        case LinkKind.Article: {
+            return routes.article(address);
+        }
+        case LinkKind.File: {
+            return apiRoutes.mediaFile(address);
+        }
+        case LinkKind.Page: {
+            return address === routes.home ? address : `/${address}/`;
+        }
     }
-    if (kind === LinkKind.File) {
-        return apiRoutes.mediaFile(address);
-    }
-    return kind === LinkKind.Page ? `/${address}/` : routes[kind](address);
 }

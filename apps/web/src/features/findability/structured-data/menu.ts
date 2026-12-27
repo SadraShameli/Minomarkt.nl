@@ -4,9 +4,8 @@ import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import type { MenuItem, MenuLeaf, MenuSection } from 'schema-dts';
 
-import { LinkKind } from '~/content/fields/link';
 import { languageTag } from '~/features/findability/in-language';
-import { addressOf } from '~/server/content-address';
+import { routes } from '~/lib/routes';
 
 import { stateOfDish } from './offer';
 import {
@@ -75,7 +74,7 @@ function itemOf(
                       priceCurrency: CURRENCY,
                   },
         suitableForDiet: dietsOf(dish),
-        url: fullAddress(addressOf(LinkKind.Dish, dish.address), site),
+        url: fullAddress(routes.dish(dish), site),
     });
 }
 

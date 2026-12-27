@@ -5,7 +5,6 @@ import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { Toggle } from '~/components/ui/toggle';
 import { Link } from '~/lib/i18n/navigation';
-import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 import type { DishGroup } from '~/views/home/dish-groups';
 
@@ -100,7 +99,7 @@ export function DishCategories({
                             : [
                                   <Link
                                       className={PILL}
-                                      href={routes.category(address)}
+                                      href={address}
                                       key={key}
                                       prefetch={false}
                                   >

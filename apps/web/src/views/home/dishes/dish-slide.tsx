@@ -117,7 +117,7 @@ export function DishSlide({
                 <h2 className={TITLE} style={letters}>
                     <Link
                         className="pointer-events-none tap-target block justify-self-start in-data-[state=active]:pointer-events-auto noscript:pointer-events-auto"
-                        href={routes.dish(dish.address)}
+                        href={routes.dish(dish)}
                         onClick={measureOpening}
                     >
                         {lines.map((line, place) => (

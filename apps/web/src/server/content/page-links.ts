@@ -26,7 +26,8 @@ export const readPageLinks = cache(async (): Promise<PageLinksView> => {
             return record;
         }
         const page = pages.find(
-            ({ address }) => address === USUAL_ADDRESSES[link],
+            ({ address, paths }) =>
+                (paths?.nl ?? address) === USUAL_ADDRESSES[link],
         );
         return page === undefined
             ? null

@@ -37,7 +37,7 @@ export function DishWindow({
     const t = useTranslations('common');
     const locale = useLocale();
     const page = usePathname();
-    const address = routes.dish(dish.address);
+    const address = routes.dish(dish);
     const text = dish.description || dish.text;
     const ingredients = ingredientsOf(dish, locale);
     const hasPriceDetails =

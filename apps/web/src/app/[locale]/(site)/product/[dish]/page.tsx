@@ -5,6 +5,7 @@ import { LinkKind } from '~/content/fields/link';
 import { DishPage } from '~/features/dish/page/dish-page';
 import {
     answered,
+    readDutchAddress,
     readMetadataFacts,
     readPageFacts,
     trailOf,
@@ -21,29 +22,36 @@ import {
     StructuredData,
     websiteNode,
 } from '~/features/findability';
-import { addressOf } from '~/server/content-address';
+import { pathsOfItem } from '~/lib/page-paths';
+import { routes } from '~/lib/routes';
 import { readPreviewCode } from '~/server/preview';
 import { readDish, readMenu } from '~/server/shop';
 
 async function readShownDish(
     params: PageProps<'/[locale]/product/[dish]'>['params'],
 ) {
-    const address = (await params).dish;
+    const address = await readDutchAddress('dishes', (await params).dish);
     const code = await readPreviewCode(LinkKind.Dish, address);
-    return {
-        address: addressOf(LinkKind.Dish, address),
-        page: answered(await readDish(address, code)),
-    };
+    const page = answered(await readDish(address, code));
+    return { address: routes.dish(page.dish), page };
 }
 
 export async function generateMetadata({
     params,
 }: PageProps<'/[locale]/product/[dish]'>): Promise<Metadata> {
-    const [{ address, page }, facts] = await Promise.all([
+    const [{ page }, menu, facts] = await Promise.all([
         readShownDish(params),
+        readMenu(),
         readMetadataFacts(),
     ]);
-    return dishMetadata({ ...page.dish, address }, facts);
+    const { addresses } = answered(menu);
+    return dishMetadata(
+        {
+            ...page.dish,
+            paths: pathsOfItem(page.dish, routes.dish, addresses),
+        },
+        facts,
+    );
 }
 
 export default async function ShownDishPage({
@@ -64,10 +72,7 @@ export default async function ShownDishPage({
             current: { address, name: dish.name },
             firstCategory: firstCategory
                 ? {
-                      address: addressOf(
-                          LinkKind.Category,
-                          firstCategory.address,
-                      ),
+                      address: routes.category(firstCategory),
                       name: firstCategory.name,
                   }
                 : null,

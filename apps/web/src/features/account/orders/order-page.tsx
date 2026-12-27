@@ -232,8 +232,10 @@ function ReviewLinks({
 }: Pick<OrderPartProps, 'order'>) {
     const t = useTranslations('account.orders.review');
     const dishes = new Map(
-        lines.flatMap(({ address, name }) =>
-            address === null ? [] : [[address, name] as const],
+        lines.flatMap(({ address, localAddress, name }) =>
+            address === null
+                ? []
+                : [[routes.dish({ address, localAddress }), name] as const],
         ),
     );
 
@@ -248,7 +250,7 @@ function ReviewLinks({
                             <ArrowLink
                                 link={{
                                     title: name,
-                                    url: `${routes.dish(address)}#reviews`,
+                                    url: `${address}#reviews`,
                                 }}
                             />
                         </li>

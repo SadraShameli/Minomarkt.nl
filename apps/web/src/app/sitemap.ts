@@ -1,4 +1,3 @@
-import { localizedPath } from '@minomarkt/shared/locale-path';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { type Menu, Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { Locale } from '@minomarkt/shared/values/locale';
@@ -6,15 +5,18 @@ import type { MetadataRoute } from 'next';
 import { connection } from 'next/server';
 import * as z from 'zod';
 
-import { LinkKind } from '~/content/fields/link';
-import { ShopItemKind } from '~/content/fields/shop-items';
 import { environment } from '~/environment';
 import { offeredIn } from '~/features/findability/in-language';
 import { hasOwnHead } from '~/features/findability/own-head';
 import { isPrivateAddress } from '~/features/measuring/private-address';
 import { mayBeFound } from '~/features/search/content/page-records';
+import {
+    addressIn,
+    mapPaths,
+    type PagePaths,
+    pathsOfItem,
+} from '~/lib/page-paths';
 import { routes } from '~/lib/routes';
-import { addressOf } from '~/server/content-address';
 import {
     type ArticleSummary,
     readArticles,
@@ -38,8 +40,8 @@ const PackagesPageFacts = z.object({
 type PackagesPageFacts = z.infer<typeof PackagesPageFacts>;
 
 interface Listed {
-    readonly address: string;
     readonly changed: string | undefined;
+    readonly paths: PagePaths;
     readonly photos: readonly (Photo | null)[];
     readonly titleLanguages: readonly Locale[];
 }
@@ -59,6 +61,13 @@ function photosIn(value: unknown): Photo[] {
     return photo.success
         ? [photo.data]
         : Object.values(value).flatMap(photosIn);
+}
+
+function pathsOf({
+    address,
+    paths = { nl: address },
+}: Pick<ArticleSummary, 'address' | 'paths'>): PagePaths {
+    return paths;
 }
 
 function isForSearch({ blocks, isOutOfGoogle }: OpenPage): boolean {
@@ -82,9 +91,9 @@ async function readOpenPages(): Promise<OpenPage[]> {
 function listedPages(pages: readonly OpenPage[]): Listed[] {
     return pages
         .filter(isForSearch)
-        .map(({ address, blocks, photo, text, titleLanguages, updatedAt }) => ({
-            address,
+        .map(({ blocks, photo, text, titleLanguages, updatedAt, ...page }) => ({
             changed: updatedAt,
+            paths: pathsOf(page),
             photos: photosIn([photo, blocks, text]),
             titleLanguages,
         }));
@@ -93,9 +102,9 @@ function listedPages(pages: readonly OpenPage[]): Listed[] {
 function listedArticles(articles: readonly ArticleSummary[]): Listed[] {
     return articles
         .filter(({ isOutOfGoogle }) => !isOutOfGoogle)
-        .map(({ address, photo, titleLanguages, updatedAt }) => ({
-            address,
+        .map(({ photo, titleLanguages, updatedAt, ...article }) => ({
             changed: updatedAt,
+            paths: pathsOf(article),
             photos: [photo],
             titleLanguages,
         }));
@@ -122,11 +131,11 @@ function listedTopics(
                 ? []
                 : [
                       {
-                          address: articlesAddress(list.address, {
-                              topic: address,
-                          }),
                           changed: newestOf(
                               within.map(({ updatedAt }) => updatedAt),
+                          ),
+                          paths: mapPaths(pathsOf(list), (path) =>
+                              articlesAddress(path, { topic: address }),
                           ),
                           photos: [],
                           titleLanguages: titleLanguages.filter((language) =>
@@ -144,24 +153,26 @@ function listedPackagesPage(
 ): Listed {
     const pictured = packages.find(({ id }) => id === photoOfPackage);
     return {
-        address: routes.packages,
         changed: newestOf([
             updatedAt,
             ...packages.map((onePackage) => onePackage.updatedAt),
         ]),
+        paths: { nl: routes.packages },
         photos: [pictured?.squarePhoto ?? pictured?.photo ?? null],
         titleLanguages,
     };
 }
 
-function listedTags(dishes: Menu['dishes']): Listed[] {
+function listedTags({
+    addresses,
+    dishes,
+}: Pick<Menu, 'addresses' | 'dishes'>): Listed[] {
     const tags = new Map(
         dishes.flatMap(({ tags: own }) =>
             own.map((tag) => [tag.address, tag] as const),
         ),
     );
     return [...tags.values()].map((tag) => ({
-        address: addressOf(ShopItemKind.Tag, tag.address),
         changed: newestOf(
             dishes
                 .filter((dish) =>
@@ -169,29 +180,35 @@ function listedTags(dishes: Menu['dishes']): Listed[] {
                 )
                 .map(({ updatedAt }) => updatedAt),
         ),
+        paths: pathsOfItem(tag, routes.tag, addresses),
         photos: [],
         titleLanguages: tag.titleLanguages,
     }));
 }
 
-function listedMenu({ categories, dishes, packages }: Menu): Listed[] {
+function listedMenu({
+    addresses,
+    categories,
+    dishes,
+    packages,
+}: Menu): Listed[] {
     return [
-        ...categories.map(({ address, photo, titleLanguages, updatedAt }) => ({
-            address: addressOf(LinkKind.Category, address),
-            changed: updatedAt,
-            photos: [photo],
-            titleLanguages,
+        ...categories.map((category) => ({
+            changed: category.updatedAt,
+            paths: pathsOfItem(category, routes.category, addresses),
+            photos: [category.photo],
+            titleLanguages: category.titleLanguages,
         })),
-        ...listedTags(dishes),
+        ...listedTags({ addresses, dishes }),
         ...packages.map((shownPackage) => ({
-            address: addressOf(LinkKind.Package, shownPackage.address),
             changed: shownPackage.updatedAt,
+            paths: pathsOfItem(shownPackage, routes.package, addresses),
             photos: [shownPackage.photo, shownPackage.squarePhoto],
             titleLanguages: shownPackage.titleLanguages,
         })),
         ...dishes.map((dish) => ({
-            address: addressOf(LinkKind.Dish, dish.address),
             changed: dish.updatedAt,
+            paths: pathsOfItem(dish, routes.dish, addresses),
             photos: [dish.photo, ...dish.photos],
             titleLanguages: dish.titleLanguages,
         })),
@@ -206,8 +223,8 @@ function forXml(address: string): string {
 }
 
 function entriesOf({
-    address,
     changed,
+    paths,
     photos,
     titleLanguages,
 }: Listed): MetadataRoute.Sitemap {
@@ -217,7 +234,7 @@ function entriesOf({
     return offeredIn(titleLanguages).map((locale) => ({
         images: [...new Set(images)],
         lastModified: changed,
-        url: forXml(localizedPath(address, locale)),
+        url: forXml(addressIn(paths, locale)),
     }));
 }
 
@@ -248,6 +265,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...listedTopics(topics, articles, pages),
         ...listedMenu(menu),
     ]
-        .filter(({ address }) => !isPrivateAddress(address))
+        .filter(({ paths }) => !isPrivateAddress(paths.nl))
         .flatMap(entriesOf);
 }

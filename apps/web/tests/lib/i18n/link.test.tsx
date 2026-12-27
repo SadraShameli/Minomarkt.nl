@@ -90,6 +90,7 @@ it.each([
     ['/cartoons/', true],
     ['/cart/', false],
     ['/tr/cart/', false],
+    ['/tr/sepet/', false],
     ['/afrekenen/', false],
     ['/account/bestellingen/', false],
     ['/mijn-gegevens/', false],

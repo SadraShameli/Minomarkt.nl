@@ -11,6 +11,7 @@ import {
 } from '~/features/findability';
 import { readInLanguage } from '~/features/findability/read-in-language';
 import { askedPage } from '~/features/menu/catalogue/selection';
+import { mapPaths } from '~/lib/page-paths';
 import { readTopics } from '~/server/content/articles';
 import { readPage } from '~/server/content/pages';
 
@@ -60,7 +61,9 @@ export async function describeContentPage(
     if (topic !== null) {
         const shown = {
             ...topic,
-            address: articlesAddress(address, { topic: topic.address }),
+            paths: mapPaths(page.paths ?? { nl: page.address }, (path) =>
+                articlesAddress(path, { topic: topic.address }),
+            ),
         };
         return topicMetadata(shown, page, words, facts, pageNumber);
     }

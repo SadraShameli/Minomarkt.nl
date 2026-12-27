@@ -5,6 +5,7 @@ import { LinkKind } from '~/content/fields/link';
 import { PackagePage } from '~/features/dish/page/package-page';
 import {
     answered,
+    readDutchAddress,
     readMetadataFacts,
     readPageFacts,
     trailOf,
@@ -20,19 +21,22 @@ import {
     StructuredData,
     websiteNode,
 } from '~/features/findability';
+import { pathsOfItem } from '~/lib/page-paths';
 import { routes } from '~/lib/routes';
-import { addressOf } from '~/server/content-address';
 import { readPreviewCode } from '~/server/preview';
 import { readMenu, readPackage } from '~/server/shop';
 
 async function readShownPackage(
     params: PageProps<'/[locale]/pakketten/[package]'>['params'],
 ) {
-    const address = (await params).package;
+    const address = await readDutchAddress(
+        'packages',
+        (await params).package,
+    );
     const code = await readPreviewCode(LinkKind.Package, address);
     const page = answered(await readPackage(address, code));
     return {
-        address: addressOf(LinkKind.Package, address),
+        address: routes.package(page.package),
         dishes: page.dishes,
         offered: page.package,
         related: page.related,
@@ -42,11 +46,17 @@ async function readShownPackage(
 export async function generateMetadata({
     params,
 }: PageProps<'/[locale]/pakketten/[package]'>): Promise<Metadata> {
-    const [{ address, dishes, offered }, facts] = await Promise.all([
+    const [{ dishes, offered }, menu, facts] = await Promise.all([
         readShownPackage(params),
+        readMenu(),
         readMetadataFacts(),
     ]);
-    return packageMetadata({ ...offered, address }, dishes, facts);
+    const { addresses } = answered(menu);
+    return packageMetadata(
+        { ...offered, paths: pathsOfItem(offered, routes.package, addresses) },
+        dishes,
+        facts,
+    );
 }
 
 export default async function ShownPackagePage({

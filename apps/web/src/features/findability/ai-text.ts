@@ -13,7 +13,6 @@ import {
     orderingFacts,
 } from '~/blocks/ordering-facts/facts-from-settings';
 import { routes } from '~/lib/routes';
-import { addressOf } from '~/server/content-address';
 
 const MOST_ARTICLES = 50;
 const OTHER_LANGUAGES = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
@@ -82,7 +81,7 @@ export function aiText(facts: AiTextFacts): string {
         '',
         link('Volledig menu met prijzen', menuAddress),
         ...filled.map(({ address, name, text }) =>
-            link(name, addressOf('category', address), text),
+            link(name, routes.category({ address }), text),
         ),
         ...articleLines,
         '',

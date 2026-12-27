@@ -1,3 +1,5 @@
+import { type Placed, shownAddress } from '@minomarkt/shared/placed';
+
 export const folders = {
     account: '/account',
     admin: '/admin',
@@ -48,10 +50,12 @@ export const routes = {
         preferences: `${folders.account}/voorkeuren/`,
         saved: `${folders.account}/verlanglijst/`,
     },
-    allergen: (address: string) => `${folders.allergen}/${address}/` as const,
+    allergen: (placed: Placed) =>
+        `${folders.allergen}/${shownAddress(placed)}/` as const,
     article: (address: string) => `${folders.article}/${address}/` as const,
     cart: `${folders.cart}/`,
-    category: (address: string) => `${folders.category}/${address}/` as const,
+    category: (placed: Placed) =>
+        `${folders.category}/${shownAddress(placed)}/` as const,
     checkout: {
         index: `${folders.checkout}/`,
         orderPay: (number: string) =>
@@ -62,19 +66,22 @@ export const routes = {
             `${folders.orderReceived}/${encodeURIComponent(number)}/bon/` as const,
         testOrder: `${folders.checkout}/testbestelling/`,
     },
-    diet: (address: string) => `${folders.diet}/${address}/` as const,
-    dish: (address: string) => `${folders.dish}/${address}/` as const,
+    diet: (placed: Placed) =>
+        `${folders.diet}/${shownAddress(placed)}/` as const,
+    dish: (placed: Placed) =>
+        `${folders.dish}/${shownAddress(placed)}/` as const,
     feed: `${folders.feed}/`,
     home: '/',
-    ingredient: (address: string) =>
-        `${folders.ingredient}/${address}/` as const,
+    ingredient: (placed: Placed) =>
+        `${folders.ingredient}/${shownAddress(placed)}/` as const,
     menuDesign: (address: string) =>
         `${folders.menuDesign}/${encodeURIComponent(address)}` as const,
     menuFile: (name: string) =>
         `${folders.menuFile}/${encodeURIComponent(name)}` as const,
     newsletterResult: `${folders.newsletter}/bevestigd/`,
     ownData: `${folders.ownData}/`,
-    package: (address: string) => `${folders.package}/${address}/` as const,
+    package: (placed: Placed) =>
+        `${folders.package}/${shownAddress(placed)}/` as const,
     packages: `${folders.package}/`,
     preview: (locale: string, collection: string, id: string) =>
         `${folders.preview}/${locale}/${collection}/${id}/` as const,
@@ -88,7 +95,8 @@ export const routes = {
     },
     stockAlert: `${folders.stockAlert}/`,
     stopMessages: `${folders.stopMessages}/`,
-    tag: (address: string) => `${folders.tag}/${address}/` as const,
+    tag: (placed: Placed) =>
+        `${folders.tag}/${shownAddress(placed)}/` as const,
 } as const;
 
 export const apiRoutes = {

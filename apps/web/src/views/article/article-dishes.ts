@@ -1,3 +1,4 @@
+import { isPlacedAt, type Placed } from '@minomarkt/shared/placed';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 
@@ -43,7 +44,7 @@ function linkedIds(
     paths: readonly string[],
     link: RegExp,
     kind: LinkedKind,
-    items: readonly { readonly address: string; readonly id: string }[],
+    items: readonly (Placed & { readonly id: string })[],
     redirects: readonly RedirectView[],
 ): string[] {
     const ids = paths.flatMap((path) => {
@@ -51,7 +52,7 @@ function linkedIds(
         if (name === undefined) {
             return [];
         }
-        const now = items.find(({ address }) => address === name);
+        const now = items.find((item) => isPlacedAt(item, name));
         if (now !== undefined) {
             return [now.id];
         }

@@ -50,7 +50,7 @@ function DishInPackage({
     readonly line: CartLine;
 }) {
     const t = useTranslations('cart.line');
-    const { address, name, photo, pieces, problems, totalCents } = line;
+    const { name, photo, pieces, problems, totalCents } = line;
     const isGone = problems.some(({ code }) => code === ProblemCode.DishGone);
     const words = (
         <>
@@ -78,7 +78,7 @@ function DishInPackage({
                     {isGone ? (
                         words
                     ) : (
-                        <Link className={DISH_LINK} href={routes.dish(address)}>
+                        <Link className={DISH_LINK} href={routes.dish(line)}>
                             {words}
                         </Link>
                     )}

@@ -3,7 +3,6 @@ import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
 import { PanelTone } from '~/components/page/panels';
-import { LinkKind } from '~/content/fields/link';
 import { readPageFacts } from '~/features/dish/page/page-facts';
 import {
     breadcrumbNode,
@@ -21,8 +20,8 @@ import {
 } from '~/features/menu/catalogue/catalogue-trail';
 import { readCatalogue } from '~/features/menu/catalogue/read-catalogue';
 import type { CataloguePlace } from '~/features/menu/catalogue/selection';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
-import { addressOf } from '~/server/content-address';
 import type { ContentBlock } from '~/server/content-view';
 import { anchorsOf } from '~/views/anchors';
 import { MenuFacts } from '~/views/menu/menu-facts';
@@ -142,7 +141,7 @@ export async function OrderPage({
                     listNode(
                         address,
                         catalogue.slice.dishes.map((dish) => ({
-                            address: addressOf(LinkKind.Dish, dish.address),
+                            address: routes.dish(dish),
                             name: dish.name,
                         })),
                         shop,

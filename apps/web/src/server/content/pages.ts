@@ -8,6 +8,7 @@ import * as z from 'zod';
 
 import { LinkKind } from '~/content/fields/link';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
+import { mapPaths, type PagePaths } from '~/lib/page-paths';
 import { pageCacheName } from '~/server/cache-names';
 import { addressOf } from '~/server/content-address';
 import {
@@ -32,7 +33,7 @@ import {
     Words,
     wordsOfVisitor,
 } from './read';
-import { readTitleLanguages } from './title-languages';
+import { readNameFacts } from './title-languages';
 
 const PAGE_PARTS = {
     blocks: true,
@@ -79,6 +80,7 @@ export interface PageSummary {
     readonly id: Id;
     readonly isOutOfGoogle: boolean;
     readonly needsPassword: boolean;
+    readonly paths?: PagePaths;
     readonly title: string;
     readonly titleLanguages: readonly Locale[];
     readonly updatedAt: string;
@@ -101,7 +103,7 @@ export interface OpenPage extends PageSummary {
 export type PageView = ClosedPage | OpenPage;
 
 export const readPages = cache(async (): Promise<PageSummary[]> => {
-    const [rows, languagesOf] = await Promise.all([
+    const [rows, factsOf] = await Promise.all([
         readKept('pages', [], async (payload, words) => {
             const pages = await findAll(payload, words, {
                 collection: 'pages',
@@ -123,17 +125,23 @@ export const readPages = cache(async (): Promise<PageSummary[]> => {
                     needsPassword: password !== null,
                 }));
         }),
-        readTitleLanguages('pages'),
+        readNameFacts('pages'),
     ]);
     return z
         .array(PageRow)
         .parse(rows)
-        .map(({ meta, ...row }) => ({
-            ...row,
-            address: addressOf(LinkKind.Page, row.address),
-            isOutOfGoogle: meta.isOutOfGoogle,
-            titleLanguages: languagesOf(row.id),
-        }));
+        .map(({ meta, ...row }) => {
+            const { addresses, languages } = factsOf(row.id);
+            const pathOf = (address: string) =>
+                addressOf(LinkKind.Page, address);
+            return {
+                ...row,
+                address: pathOf(row.address),
+                isOutOfGoogle: meta.isOutOfGoogle,
+                paths: mapPaths({ nl: row.address, ...addresses }, pathOf),
+                titleLanguages: languages,
+            };
+        });
 });
 
 async function openPageOf(
@@ -234,7 +242,9 @@ async function readOnePage(
 }
 
 export const readPage = cache((address: string) =>
-    readOnePage((page) => page.address === address),
+    readOnePage(
+        (page) => page.address === address || page.paths?.nl === address,
+    ),
 );
 
 export const readPageById = cache((id: Id) =>

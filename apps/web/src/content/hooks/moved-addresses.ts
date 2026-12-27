@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import {
     type CollectionAfterChangeHook,
     type CollectionBeforeChangeHook,
@@ -10,6 +11,7 @@ import {
 import * as z from 'zod';
 
 import { LinkKind } from '~/content/fields/link';
+import { hasAddress } from '~/content/utilities/in-any-language';
 import {
     cleanAddress,
     MadeBy,
@@ -113,6 +115,7 @@ async function findLastLiveAddress(
             collection,
             depth: 0,
             disableErrors: true,
+            fallbackLocale: false,
             id,
             req,
         }),
@@ -123,6 +126,7 @@ async function findLastLiveAddress(
     const { docs } = await req.payload.findVersions({
         collection,
         depth: 0,
+        fallbackLocale: false,
         limit: 1,
         req,
         sort: '-updatedAt',
@@ -213,11 +217,16 @@ export function followMove(
 ): CollectionAfterChangeHook {
     return async ({ doc, req }) => {
         const address = readLiveAddress(collection, doc);
-        if (address === null) {
+        const isWithoutOwnWord =
+            Record.safeParse(doc).data?._status === PUBLISHED &&
+            req.locale !== DEFAULT_LOCALE;
+        if (address === null && !isWithoutOwnWord) {
             return;
         }
         const door = { payload: req.payload, req };
-        await switchOffRedirect(door, address);
+        if (address !== null) {
+            await switchOffRedirect(door, address);
+        }
         const { id } = Moved.parse(doc);
         const last = req.context[keyOf(collection, id)];
         if (
@@ -235,7 +244,7 @@ export function followMove(
 
 async function isLive(req: PayloadRequest, path: string): Promise<boolean> {
     const article = ARTICLE_FOLDER.exec(path)?.[1];
-    const [collection, address] =
+    const [collection, address = ''] =
         article === undefined
             ? [MovedCollection.Pages, path.replaceAll(/^\/|\/$/g, '')]
             : [MovedCollection.Articles, article];
@@ -244,7 +253,7 @@ async function isLive(req: PayloadRequest, path: string): Promise<boolean> {
         req,
         where: {
             _status: { equals: PUBLISHED },
-            address: { equals: address },
+            ...hasAddress(address),
         },
     });
     return totalDocs > 0;
@@ -276,6 +285,7 @@ async function goalOf(
             depth: 0,
             disableErrors: true,
             id: value,
+            locale: DEFAULT_LOCALE,
             req,
         }),
     );

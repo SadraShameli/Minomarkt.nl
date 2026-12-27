@@ -14,11 +14,9 @@ import * as z from 'zod';
 import { readMenuSections } from '~/blocks/menu-book/sections';
 import { routeAddress } from '~/components/map/shop-map';
 import { MenuPlace } from '~/content/collections/menus';
-import { LinkKind } from '~/content/fields/link';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import type { Translator } from '~/lib/i18n/translator';
 import { routes } from '~/lib/routes';
-import { addressOf } from '~/server/content-address';
 import type { LinkView } from '~/server/content-view';
 import { type MenuItemView, readMenus } from '~/server/content/menus';
 import { type PageLinksView, readPageLinks } from '~/server/content/page-links';
@@ -155,24 +153,6 @@ function newsletterOf(
         : null;
 }
 
-function headerMenuOf({
-    categories,
-    dishes,
-    packages,
-}: HeaderMenu): HeaderMenu {
-    return {
-        categories: categories.map((category) => ({
-            ...category,
-            address: addressOf(LinkKind.Category, category.address),
-        })),
-        dishes,
-        packages: packages.map((offered) => ({
-            ...offered,
-            address: addressOf(LinkKind.Package, offered.address),
-        })),
-    };
-}
-
 function pagesOf(links: PageLinksView | null, phone: string): PageAddresses {
     if (links === null) {
         const { contact, menu, order, shop } = USUAL_ADDRESSES;
@@ -240,7 +220,7 @@ export const readFrame = cache(async (): Promise<FrameData> => {
             logo: company?.logo ?? null,
             items: navigationOf({
                 items: menus?.[MenuPlace.Main] ?? fixedItems(t),
-                menu: headerMenuOf(menu ?? NO_MENU),
+                menu: menu ?? NO_MENU,
                 orderPage: pages.order,
                 overview: t('seeAll'),
                 sections: sections ?? [],

@@ -118,7 +118,7 @@ function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
             <Link
                 aria-label={name}
                 className="flex items-center gap-space-11-12 leading-[1.2] font-semibold"
-                href={routes.dish(dish.address)}
+                href={routes.dish(dish)}
                 title={name}
             >
                 <span className="relative flex-none">
@@ -156,7 +156,7 @@ function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
 export function PackageCard({ dishes, look, offered }: PackageCardProps) {
     const t = useTranslations('common.package');
     const { isAlone, isInRow, isWide, photoPlace, tone } = look;
-    const address = routes.package(offered.address);
+    const address = routes.package(offered);
     const packed = offered.items
         .toSorted((one, other) => one.position - other.position)
         .flatMap(({ dishId, id, pieces }) => {

@@ -15,6 +15,7 @@ import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import {
     addressOfSelection,
     canBeOrdered,
+    catalogueBook,
     categoryRows,
     dishCountText,
     dishesInOrder,
@@ -27,7 +28,6 @@ import {
 } from '~/features/menu';
 import type { Translator } from '~/lib/i18n/translator';
 import { routes } from '~/lib/routes';
-import { addressOf } from '~/server/content-address';
 import { readPageLinks } from '~/server/content/page-links';
 import { readPage } from '~/server/content/pages';
 import { readMenu } from '~/server/shop';
@@ -118,7 +118,7 @@ function pricesOf(
 
 function suggestionOf(dish: ShownDish, index: number): Suggestion {
     return {
-        address: addressOf('dish', dish.address),
+        address: routes.dish(dish),
         excerpt: dish.text,
         group: ListGroup.Dishes,
         id: dish.id,
@@ -152,22 +152,29 @@ export const readSearchData = cache(async (): Promise<SearchData> => {
 
 export const readSearchCategories = cache(
     async (): Promise<SearchCategory[]> => {
-        const [menu, { order }, t, counts, words] = await Promise.all([
+        const [menu, { order }, locale, t, counts, words] = await Promise.all([
             readMenuOrNothing(),
             readPageLinks(),
+            getLocale(),
             getTranslations('common'),
             getTranslations('common.count'),
             getTranslations('menu.catalogue'),
         ]);
-        const orderPage = order?.address ?? USUAL_ADDRESSES.order;
+        const book = catalogueBook(
+            menu,
+            [],
+            order?.address ?? USUAL_ADDRESSES.order,
+            locale,
+        );
         const [, ...rows] = categoryRows(menu, listedDishes(menu), words);
         const cards = rows.map(({ categories, count, name, photo }) => ({
             count: dishCountText(count, categories, menu.categories, counts),
             name,
             photo,
-            url: addressOfSelection(inCategories(EVERYTHING, categories), {
-                orderPage,
-            }),
+            url: addressOfSelection(
+                inCategories(EVERYTHING, categories),
+                book,
+            ),
         }));
         const { packages } = menu;
         if (packages.length === 0) {

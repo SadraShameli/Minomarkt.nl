@@ -31,6 +31,8 @@ import {
     PlaceSort,
     placeTexts,
 } from '~/features/menu/catalogue/term-texts';
+import { pathsOfItem } from '~/lib/page-paths';
+import { routes } from '~/lib/routes';
 import { readPageLinks } from '~/server/content/page-links';
 import { readPageById } from '~/server/content/pages';
 import { readSite } from '~/server/content/site';
@@ -57,13 +59,14 @@ async function readPlace(kind: PlaceKind, address: string) {
         throw new Error(`The settings gave no answer: ${settings.code}`);
     }
     const place: CataloguePlace | null = placeOfPath(
-        pathOfPlace({ address, kind }),
+        pathOfPlace({ address, kind }, book),
         book,
     );
     const found = place && findPlace(place, menu);
     return {
         book,
         found,
+        menu,
         orderPageName,
         place,
         town: settings.company.address,
@@ -86,13 +89,13 @@ export async function describePlace({
     kind,
     searchParams,
 }: PlacePageProps): Promise<Metadata> {
-    const [{ found, place, town }, site, asked, language] = await Promise.all([
+    const [{ found, menu, town }, site, asked, language] = await Promise.all([
         readPlace(kind, address),
         readSite(),
         searchParams,
         readInLanguage(),
     ]);
-    if (found === null || place === null) {
+    if (found === null) {
         return missingMetadata(language);
     }
     const facts: MetadataFacts = {
@@ -101,26 +104,46 @@ export async function describePlace({
         site,
         siteAddress: environment.SITE_ADDRESS,
     };
-    const path = pathOfPlace(place);
     const pageNumber = askedPage(asked);
     switch (found.kind) {
         case PlaceSort.Category: {
             return categoryMetadata(
-                { ...found.category, address: path },
+                {
+                    ...found.category,
+                    paths: pathsOfItem(
+                        found.category,
+                        routes.category,
+                        menu.addresses,
+                    ),
+                },
                 facts,
                 pageNumber,
             );
         }
         case PlaceSort.Tag: {
             return tagMetadata(
-                { ...found.tag, address: path },
+                {
+                    ...found.tag,
+                    paths: pathsOfItem(
+                        found.tag,
+                        routes.tag,
+                        menu.addresses,
+                    ),
+                },
                 facts,
                 pageNumber,
             );
         }
         case PlaceSort.Term: {
             return termMetadata(
-                { ...found.term, address: path },
+                {
+                    ...found.term,
+                    paths: pathsOfItem(
+                        found.term,
+                        routes[found.term.kind],
+                        menu.addresses,
+                    ),
+                },
                 facts,
                 pageNumber,
             );
@@ -152,13 +175,13 @@ export async function PlacePage({
             <OrderPage
                 Blocks={Blocks}
                 page={page}
-                path={path ?? pathOfPlace(place)}
+                path={path ?? pathOfPlace(place, book)}
                 place={place}
                 placeTexts={placeTexts(found, town, headings, shop)}
                 searchParams={searchParams}
             />
             <StructuredData
-                address={pathOfPlace(place)}
+                address={pathOfPlace(place, book)}
                 nodes={[organizationNode(shop), websiteNode(shop)]}
             />
         </main>

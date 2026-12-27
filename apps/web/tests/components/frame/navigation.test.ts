@@ -56,7 +56,7 @@ function item(
 
 function category(id: string, changes: Partial<Category> = {}): Category {
     return {
-        address: `/product-category/${id}/`,
+        address: id,
         bestSoldDishIds: [],
         hiddenPlaces: [],
         homePosition: null,
@@ -88,7 +88,7 @@ function dish(changes: Partial<Dish>): Dish {
 
 function packageOf(id: string, changes: Partial<Package> = {}): Package {
     return {
-        address: `/pakketten/${id}/`,
+        address: id,
         id,
         name: id,
         photo: photo(`wide-${id}`),

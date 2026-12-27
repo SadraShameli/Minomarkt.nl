@@ -1,3 +1,4 @@
+import { isPlacedAt, type Placed } from '@minomarkt/shared/placed';
 import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { DishLabel, TermKind } from '@minomarkt/shared/values/catalogue';
 import type { Locale } from '@minomarkt/shared/values/locale';
@@ -39,8 +40,7 @@ export interface CataloguePlace {
     readonly kind: PlaceKind;
 }
 
-export interface Named {
-    readonly address: string;
+export interface Named extends Placed {
     readonly name: string;
 }
 
@@ -152,7 +152,8 @@ function tagsOf(dishes: readonly Dish[], locale: Locale): Named[] {
     const tags = new Map(
         dishes.flatMap(({ tags: own }) =>
             own.map(
-                ({ address, name }) => [address, { address, name }] as const,
+                ({ address, localAddress, name }) =>
+                    [address, { address, localAddress, name }] as const,
             ),
         ),
     );
@@ -186,16 +187,23 @@ export function catalogueBook(
     const termsOf = (wanted: TermKind): Named[] =>
         menu.terms
             .filter(({ kind }) => kind === wanted)
-            .map(({ address, name }) => ({ address, name }));
+            .map(({ address, localAddress, name }) => ({
+                address,
+                localAddress,
+                name,
+            }));
     return {
         formerCategories: formerCategoriesOf(menu, moved),
         orderPage,
         places: {
             [PlaceKind.Allergen]: termsOf(TermKind.Allergen),
-            [PlaceKind.Category]: menu.categories.map(({ address, name }) => ({
-                address,
-                name,
-            })),
+            [PlaceKind.Category]: menu.categories.map(
+                ({ address, localAddress, name }) => ({
+                    address,
+                    localAddress,
+                    name,
+                }),
+            ),
             [PlaceKind.Diet]: termsOf(TermKind.Diet),
             [PlaceKind.Ingredient]: termsOf(TermKind.Ingredient),
             [PlaceKind.Tag]: tagsOf(menu.dishes, locale),
@@ -237,8 +245,12 @@ export function currentCategories(
     ].filter((address) => isKnown(book, { address, kind: PlaceKind.Category }));
 }
 
-export function pathOfPlace({ address, kind }: CataloguePlace): string {
-    return routes[kind](address);
+export function pathOfPlace(
+    { address, kind }: CataloguePlace,
+    { places }: Pick<CatalogueBook, 'places'>,
+): string {
+    const known = places[kind].find((place) => place.address === address);
+    return routes[kind](known ?? { address });
 }
 
 export function placeOfPath(
@@ -254,8 +266,8 @@ export function placeOfPath(
     if (kind === undefined || address === undefined) {
         return null;
     }
-    const place = { address, kind };
-    return isKnown(book, place) ? place : null;
+    const known = book.places[kind].find((place) => isPlacedAt(place, address));
+    return known === undefined ? null : { address: known.address, kind };
 }
 
 export function isFixed({ place }: Pick<Selection, 'place'>): boolean {
@@ -349,12 +361,12 @@ function pageOf({
 
 export function addressOfSelection(
     selection: Selection,
-    { orderPage }: Pick<CatalogueBook, 'orderPage'>,
+    book: Pick<CatalogueBook, 'orderPage' | 'places'>,
     page = 1,
 ): string {
     const own = pageOf(selection);
     const { allergens, categories, ingredients, labels, word } = selection;
-    return serialize(own === null ? orderPage : pathOfPlace(own), {
+    return serialize(own === null ? book.orderPage : pathOfPlace(own, book), {
         allergens: [...allergens],
         categories: own?.kind === PlaceKind.Category ? [] : [...categories],
         ingredients: own?.kind === PlaceKind.Ingredient ? [] : [...ingredients],
@@ -379,7 +391,7 @@ function pathOf(address: string): string {
 export function rightAddress(
     asked: { readonly parameters: SearchParams; readonly path: string },
     selection: Selection,
-    book: Pick<CatalogueBook, 'orderPage'>,
+    book: Pick<CatalogueBook, 'orderPage' | 'places'>,
     pages: number,
 ): string | null {
     const page = Math.min(askedPage(asked.parameters), pages);

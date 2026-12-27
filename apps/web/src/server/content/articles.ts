@@ -7,6 +7,7 @@ import * as z from 'zod';
 
 import { LinkKind } from '~/content/fields/link';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
+import { mapPaths, type PagePaths } from '~/lib/page-paths';
 import { addressOf } from '~/server/content-address';
 import {
     photoOf,
@@ -29,7 +30,7 @@ import {
     SearchTexts,
     Words,
 } from './read';
-import { readTitleLanguages } from './title-languages';
+import { readNameFacts } from './title-languages';
 
 const WORDS_OF_SUMMARY = 30;
 const NEWEST_FIRST = '-date';
@@ -76,6 +77,7 @@ export interface ArticleSummary {
     readonly date: string;
     readonly id: Id;
     readonly isOutOfGoogle: boolean;
+    readonly paths?: PagePaths;
     readonly photo: PhotoView | null;
     readonly summary: string;
     readonly title: string;
@@ -120,7 +122,7 @@ function countWords(summary: string, text: unknown) {
 }
 
 export const readArticles = cache(async (): Promise<ArticleSummary[]> => {
-    const [rows, languagesOf] = await Promise.all([
+    const [rows, factsOf] = await Promise.all([
         readKept('articles with words', [], async (payload, chosen) => {
             const articles = await findAll(payload, chosen, {
                 collection: 'articles',
@@ -135,25 +137,32 @@ export const readArticles = cache(async (): Promise<ArticleSummary[]> => {
                     ...countWords(summary, text),
                 }));
         }),
-        readTitleLanguages('articles'),
+        readNameFacts('articles'),
     ]);
     return z
         .array(ListedArticle)
         .parse(rows)
-        .map(({ meta, ...row }) => ({
-            ...row,
-            address: addressOf(LinkKind.Article, row.address),
-            isOutOfGoogle: meta.isOutOfGoogle,
-            photo: photoOf(row.photo),
-            titleLanguages: languagesOf(row.id),
-            topic: recordFrom('topics', row.topic),
-        }));
+        .map(({ meta, ...row }) => {
+            const { addresses, languages } = factsOf(row.id);
+            const pathOf = (address: string) =>
+                addressOf(LinkKind.Article, address);
+            return {
+                ...row,
+                address: pathOf(row.address),
+                isOutOfGoogle: meta.isOutOfGoogle,
+                paths: mapPaths({ nl: row.address, ...addresses }, pathOf),
+                photo: photoOf(row.photo),
+                titleLanguages: languages,
+                topic: recordFrom('topics', row.topic),
+            };
+        });
 });
 
 export const readArticle = cache(
     async (address: string): Promise<ArticleView | null> => {
         const summary = (await readArticles()).find(
-            (article) => article.address === address,
+            (article) =>
+                article.address === address || article.paths?.nl === address,
         );
         if (summary === undefined) {
             return null;
@@ -200,13 +209,13 @@ export async function articleOfDraft(found: unknown): Promise<ArticleView> {
 }
 
 export const readTopics = cache(async (): Promise<TopicView[]> => {
-    const [rows, languagesOf] = await Promise.all([
+    const [rows, factsOf] = await Promise.all([
         readRows({ collection: 'topics', sort: BY_HAND }, TopicRow),
-        readTitleLanguages('topics'),
+        readNameFacts('topics'),
     ]);
     return rows.map(({ meta, ...topic }) => ({
         ...topic,
         ...meta,
-        titleLanguages: languagesOf(topic.id),
+        titleLanguages: factsOf(topic.id).languages,
     }));
 });

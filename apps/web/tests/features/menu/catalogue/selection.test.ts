@@ -15,6 +15,18 @@ import {
 
 import { BOOK } from './examples';
 
+const IN_POLISH = {
+    ...BOOK,
+    places: {
+        ...BOOK.places,
+        category: BOOK.places.category.map((place) =>
+            place.address === 'drinken'
+                ? { ...place, localAddress: 'napoje' }
+                : place,
+        ),
+    },
+};
+
 function read(path: string, parameters: SearchParams = {}): Selection {
     return selectionOf(parameters, placeOfPath(path, BOOK), BOOK);
 }
@@ -150,4 +162,24 @@ it('reads back every address it writes', () => {
             selection,
         );
     }
+});
+
+describe('the address in another language', () => {
+    it.each(['/product-category/napoje/', '/product-category/drinken/'])(
+        'is one place at %s, with its own word outside',
+        (path) => {
+            const selection = selectionAt(path, IN_POLISH);
+            expect(selection.categories).toEqual(['drinken']);
+            expect(addressOfSelection(selection, IN_POLISH)).toBe(
+                '/product-category/napoje/',
+            );
+        },
+    );
+
+    it('keeps the filter that every language knows', () => {
+        const both = inCategories(EVERYTHING, ['drinken', 'nagerechten']);
+        expect(
+            decodeURIComponent(addressOfSelection(both, IN_POLISH)),
+        ).toContain('drinken,nagerechten');
+    });
 });

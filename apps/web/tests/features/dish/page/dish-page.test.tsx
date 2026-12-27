@@ -53,7 +53,12 @@ function packageWith(id: string) {
 function show(changes: Partial<Dish>, packageIds: string[] = []): string[] {
     render(
         <DishPage
-            menu={{ dishes: [], packages: packageIds.map(packageWith) }}
+            menu={{
+                categories: [],
+                dishes: [],
+                packages: packageIds.map(packageWith),
+                terms: [],
+            }}
             orderUrl="/eten/"
             page={{
                 dish: sampleDish('pizza', changes),

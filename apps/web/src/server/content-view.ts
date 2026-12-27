@@ -4,6 +4,7 @@ import { localizedPath } from '@minomarkt/shared/locale-path';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { FlattenedField } from 'payload';
+import { cache } from 'react';
 import * as z from 'zod';
 
 import { ButtonLook } from '~/content/fields/button';
@@ -17,7 +18,9 @@ import {
     ONLY_WITH_ADDRESS_SEARCH,
     ONLY_WITH_SMS,
 } from '~/content/utilities/words-in-text';
+import { localPathsOf, typedAddressIn } from '~/features/addresses/menu-places';
 import { cartPeriod } from '~/lib/cart-period';
+import { routes } from '~/lib/routes';
 
 import { readCartDays } from './cart-days';
 import { addressOf } from './content-address';
@@ -196,7 +199,20 @@ async function shopAddress(
         [LinkKind.Package]: menu.packages,
     }[kind];
     const item = items.find((one) => one.id === id);
-    return item === undefined ? null : addressOf(kind, item.address);
+    return item === undefined ? null : routes[kind](item);
+}
+
+const readLocalPaths = cache(
+    async (): Promise<ReadonlyMap<string, string>> => {
+        const [locale, menu] = await Promise.all([getLocale(), readMenu()]);
+        return isProblem(menu) ? new Map() : localPathsOf(menu, locale);
+    },
+);
+
+async function typedAddress(
+    address: string | null | undefined,
+): Promise<string | null> {
+    return address ? typedAddressIn(address, await readLocalPaths()) : null;
 }
 
 async function targetOf(
@@ -222,7 +238,7 @@ async function targetOf(
             };
         }
         case LinkKind.OwnAddress: {
-            return { address: link.url ?? null, id: null };
+            return { address: await typedAddress(link.url), id: null };
         }
         default: {
             return { address: null, id: null };
@@ -256,7 +272,7 @@ async function viewOfTextLink(
     const address =
         linkType === 'internal'
             ? doc && recordFrom(doc.relationTo, doc.value)?.address
-            : url;
+            : await typedAddress(url);
     return address
         ? [
               {

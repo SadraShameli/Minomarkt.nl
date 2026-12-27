@@ -47,8 +47,10 @@ beforeAll(async () => {
         VALUES (1, 'Verzonnen pagina', ${TEXT}, 'Voor Google', 'verzonnen')
     `;
     await sql`
-        INSERT INTO _pages_v (id, parent_id, version_title, version_text)
-        VALUES (1, 1, 'Eerdere titel', ${TEXT})
+        INSERT INTO _pages_v (
+            id, parent_id, version_title, version_text, version_address
+        )
+        VALUES (1, 1, 'Eerdere titel', ${TEXT}, 'vroeger')
     `;
     await sql`
         INSERT INTO pages_blocks_cart (id, _order, _parent_id, _path, title)
@@ -70,19 +72,30 @@ describe('the languages in the tables of Payload', () => {
         await migrate('up', namesFrom(LANGUAGES));
         expect(
             await sql`
-                SELECT _locale, title, text, meta_title FROM pages_locales
+                SELECT _locale, address, title, text, meta_title
+                FROM pages_locales
             `,
         ).toMatchObject([
             {
                 _locale: 'nl',
+                address: 'verzonnen',
                 meta_title: 'Voor Google',
                 text: TEXT,
                 title: 'Verzonnen pagina',
             },
         ]);
         expect(
-            await sql`SELECT _locale, version_title FROM _pages_v_locales`,
-        ).toMatchObject([{ _locale: 'nl', version_title: 'Eerdere titel' }]);
+            await sql`
+                SELECT _locale, version_address, version_title
+                FROM _pages_v_locales
+            `,
+        ).toMatchObject([
+            {
+                _locale: 'nl',
+                version_address: 'vroeger',
+                version_title: 'Eerdere titel',
+            },
+        ]);
         expect(
             await sql`SELECT _locale, title FROM pages_blocks_cart_locales`,
         ).toMatchObject([{ _locale: 'nl', title: 'Mijn mandje' }]);
@@ -109,8 +122,8 @@ describe('the languages in the tables of Payload', () => {
 
     it('go back with the Dutch words in their old place', async () => {
         await migrate('down', namesFrom(LANGUAGES).toReversed());
-        expect(await sql`SELECT title, text FROM pages`).toMatchObject([
-            { text: TEXT, title: 'Verzonnen pagina' },
+        expect(await sql`SELECT address, title, text FROM pages`).toMatchObject([
+            { address: 'verzonnen', text: TEXT, title: 'Verzonnen pagina' },
         ]);
         expect(await sql`SELECT version_title FROM _pages_v`).toMatchObject([
             { version_title: 'Eerdere titel' },

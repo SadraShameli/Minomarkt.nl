@@ -198,7 +198,7 @@ export function DishCard({
                 >
                     <Link
                         className="outline-none after:absolute after:inset-0 after:rounded-(--tile-corner) focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-(--focus-ring)"
-                        href={routes.dish(dish.address)}
+                        href={routes.dish(dish)}
                         onClick={measureOpening}
                     >
                         <span className="link-line link-line-strong">

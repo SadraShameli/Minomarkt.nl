@@ -2,10 +2,10 @@ import { type Field, ValidationError } from 'payload';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+    articleAddress,
     cleanAddress,
     cleanName,
     findRefusal,
-    nameAddress,
     pageAddress,
 } from '~/content/fields/address';
 
@@ -18,11 +18,21 @@ const TAKEN: Readonly<Record<string, { id: number; title: string }>> = {
     'home-kopie': { id: 3, title: 'Home' },
 };
 
+const COLLECTION = {
+    config: { flattenedFields: [{ localized: true, name: 'address' }] },
+};
+
+interface More {
+    readonly [name: string]: unknown;
+    readonly dutch?: string;
+    readonly locale?: string;
+}
+
 function run(
     hooks: TextHooks | undefined,
     step: Step,
     value: unknown,
-    more: object = {},
+    { dutch = '', locale = 'nl', ...more }: More = {},
 ): Promise<unknown> {
     const [hook] = hooks?.[step] ?? [];
     if (hook === undefined) {
@@ -33,11 +43,11 @@ function run(
             where,
         }: {
             where: {
-                address: { equals: string };
                 id?: { not_equals: number };
+                or: Record<string, { equals: string }>[];
             };
         }) => {
-            const owner = TAKEN[where.address.equals];
+            const owner = TAKEN[where.or[0]?.['address.nl']?.equals ?? ''];
             const isOther =
                 owner !== undefined && owner.id !== where.id?.not_equals;
             return Promise.resolve({ docs: isOther ? [owner] : [] });
@@ -47,7 +57,15 @@ function run(
         collection: { admin: { useAsTitle: 'title' }, slug: 'pages' },
         data: {},
         path: ['address'],
-        req: { payload: { find }, t: (key: string) => key },
+        req: {
+            locale,
+            payload: {
+                collections: { articles: COLLECTION, pages: COLLECTION },
+                find,
+                findByID: () => Promise.resolve({ address: dutch }),
+            },
+            t: (key: string) => key,
+        },
         siblingData: {},
         value,
         ...more,
@@ -118,6 +136,14 @@ describe('findRefusal', () => {
         expect(findRefusal('kennisbank/kebab', [])).toContain('artikelen');
     });
 
+    it.each([
+        ['koszyk', '/cart/'],
+        ['kontakt', '/contact/'],
+        ['cookie-policy', '/cookiebeleid/'],
+    ])('refuses %s, the word of another language', (address, page) => {
+        expect(findRefusal(address, [])).toContain(page);
+    });
+
     it.each(['over-ons', 'producten', 'cartoon', 'over-ons/cart'])(
         'allows %s',
         (address) => {
@@ -178,6 +204,38 @@ describe('the field of a page', () => {
     });
 });
 
+describe('the field of a page in another language', () => {
+    const { hooks } = pageAddress();
+    const own = { locale: 'pl', originalDoc: { id: 4 } };
+
+    it('stays empty, so the Dutch address counts', async () => {
+        await expect(
+            run(hooks, 'beforeValidate', '', {
+                ...own,
+                siblingData: { title: 'Nasz zespół' },
+            }),
+        ).resolves.toBeNull();
+        await expect(
+            run(hooks, 'beforeValidate', 'Nasz zespół', own),
+        ).resolves.toBe('nasz-zespol');
+    });
+
+    it.each([
+        ['team', 'nasz-zespol', true],
+        ['contact', 'kontakt', true],
+        ['contact', 'koszyk', false],
+        ['cart', 'moj-koszyk', false],
+        ['kennisbank', 'artykuly', false],
+        ['/', 'start', false],
+        ['team', 'catering', false],
+    ])('of the page %s may be %s: %s', async (dutch, address, isAllowed) => {
+        const saved = run(hooks, 'beforeChange', address, { ...own, dutch });
+        await (isAllowed
+            ? expect(saved).resolves.toBe(address)
+            : expect(saved).rejects.toThrow(ValidationError));
+    });
+});
+
 describe('the field of an article', () => {
     it('may use a word that the shop uses for pages', async () => {
         const collection = {
@@ -185,7 +243,7 @@ describe('the field of an article', () => {
             slug: 'articles',
         };
         await expect(
-            run(nameAddress('title').hooks, 'beforeChange', 'cart', {
+            run(articleAddress().hooks, 'beforeChange', 'cart', {
                 collection,
             }),
         ).resolves.toBe('cart');

@@ -1,7 +1,3 @@
-import {
-    languageAlternates,
-    localizedPath,
-} from '@minomarkt/shared/locale-path';
 import type {
     Category,
     Dish,
@@ -18,6 +14,7 @@ import type { Metadata } from 'next';
 
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { isPrivateAddress } from '~/features/measuring';
+import { addressIn, type PagePaths } from '~/lib/page-paths';
 import { routes } from '~/lib/routes';
 import type { ArticleView, TopicView } from '~/server/content/articles';
 import type { OpenPage } from '~/server/content/pages';
@@ -51,6 +48,7 @@ const FEED = {
     'application/rss+xml': [{ title: `${SHOP_NAME} » feed`, url: routes.feed }],
 };
 const PAGE_PARAMETER = '_paged';
+const ALL_OTHERS = 'x-default';
 const OUT_OF_SEARCH = { follow: true, index: false } as const;
 const CLOSED = { follow: false, index: false } as const;
 const ICON_SIZE = 'any';
@@ -62,18 +60,18 @@ export interface MetadataFacts extends InLanguage {
 }
 
 interface Described {
-    readonly address: string;
     readonly article?: { readonly changed: string; readonly made: string };
     readonly description: string;
     readonly isDish?: boolean;
     readonly isInSearch?: boolean;
     readonly pageNumber?: number;
+    readonly paths: PagePaths;
     readonly photos: readonly (PhotoView | null)[];
     readonly title: string;
     readonly titleLanguages: readonly Locale[];
 }
 
-type Shown<Item> = { readonly address: string } & Item;
+type Shown<Item> = { readonly paths: PagePaths } & Item;
 
 function closed(title: string): Metadata {
     return { robots: CLOSED, title: { absolute: title } };
@@ -93,12 +91,12 @@ function wholeAddress(
 
 function describe(
     {
-        address,
         article,
         description,
         isDish = false,
         isInSearch = true,
         pageNumber = 1,
+        paths,
         photos,
         title: firstTitle,
         titleLanguages,
@@ -106,26 +104,21 @@ function describe(
     { locale, site, siteAddress, t }: MetadataFacts,
 ): Metadata {
     const title = titleOfListPage(firstTitle, pageNumber, { locale, t });
-    if (isPrivateAddress(address)) {
+    if (isPrivateAddress(paths.nl)) {
         return closed(title);
     }
     const offered = offeredIn(titleLanguages);
-    const canonical = wholeAddress(
-        localizedPath(
-            address,
-            offered.includes(locale) ? locale : DEFAULT_LOCALE,
-        ),
-        siteAddress,
-        pageNumber,
+    const pageIn = (language: Locale): string =>
+        wholeAddress(addressIn(paths, language), siteAddress, pageNumber);
+    const canonical = pageIn(
+        offered.includes(locale) ? locale : DEFAULT_LOCALE,
     );
-    const languages = Object.fromEntries(
-        Object.entries(languageAlternates(address, offered)).map(
-            ([language, page]) => [
-                language,
-                wholeAddress(page, siteAddress, pageNumber),
-            ],
+    const languages = {
+        ...Object.fromEntries(
+            offered.map((language) => [language, pageIn(language)]),
         ),
-    );
+        [ALL_OTHERS]: pageIn(DEFAULT_LOCALE),
+    };
     const photo = socialPhoto(
         [...photos, site.socialPhoto],
         siteAddress,
@@ -186,6 +179,7 @@ export function contentPageMetadata(
         OpenPage,
         | 'address'
         | 'isOutOfGoogle'
+        | 'paths'
         | 'photo'
         | 'searchDescription'
         | 'searchTitle'
@@ -199,7 +193,6 @@ export function contentPageMetadata(
     const { address, photo, searchDescription, searchTitle, title } = page;
     return describe(
         {
-            address,
             description: textDescription({
                 searchDescription,
                 summary: '',
@@ -207,6 +200,7 @@ export function contentPageMetadata(
             }),
             isInSearch: !page.isOutOfGoogle,
             pageNumber,
+            paths: page.paths ?? { nl: address },
             photos: [photo],
             title: pageTitle({ name: title, searchTitle }),
             titleLanguages: page.titleLanguages,
@@ -216,16 +210,15 @@ export function contentPageMetadata(
 }
 
 export function topicMetadata(
-    topic: Omit<TopicView, 'id'>,
+    topic: Shown<Omit<TopicView, 'address' | 'id'>>,
     page: Pick<OpenPage, 'isOutOfGoogle' | 'photo' | 'titleLanguages'>,
     text: string,
     facts: MetadataFacts,
     pageNumber = 1,
 ): Metadata {
-    const { address, isOutOfGoogle, searchDescription } = topic;
+    const { isOutOfGoogle, paths, searchDescription } = topic;
     return describe(
         {
-            address,
             description: textDescription({
                 searchDescription,
                 summary: '',
@@ -233,6 +226,7 @@ export function topicMetadata(
             }),
             isInSearch: !isOutOfGoogle && !page.isOutOfGoogle,
             pageNumber,
+            paths,
             photos: [page.photo],
             title: pageTitle(topic),
             titleLanguages: topic.titleLanguages.filter((language) =>
@@ -261,10 +255,10 @@ export function articleMetadata(
     const { address, date, photo, searchTitle, title, updatedAt } = article;
     return describe(
         {
-            address,
             article: { changed: updatedAt, made: date },
             description: textDescription({ ...article, text: '' }),
             isInSearch: !article.isOutOfGoogle,
+            paths: article.paths ?? { nl: address },
             photos: [photo],
             title: pageTitle({ name: title, searchTitle }),
             titleLanguages: article.titleLanguages,
@@ -290,9 +284,9 @@ export function dishMetadata(
 ): Metadata {
     return describe(
         {
-            address: dish.address,
             description: dishDescription(dish, facts.place, facts),
             isDish: true,
+            paths: dish.paths,
             photos: [dish.photo],
             title: dishTitle(dish, facts.place, facts),
             titleLanguages: dish.titleLanguages,
@@ -318,9 +312,9 @@ export function categoryMetadata(
 ): Metadata {
     return describe(
         {
-            address: category.address,
             description: categoryDescription(category, facts.place, facts),
             pageNumber,
+            paths: category.paths,
             photos: [category.photo],
             title: categoryTitle(category, facts.place, facts),
             titleLanguages: category.titleLanguages,
@@ -331,8 +325,8 @@ export function categoryMetadata(
 
 export function tagMetadata(
     {
-        address,
         name,
+        paths,
         titleLanguages,
     }: Shown<Pick<Dish['tags'][number], 'name' | 'titleLanguages'>>,
     facts: MetadataFacts,
@@ -340,9 +334,9 @@ export function tagMetadata(
 ): Metadata {
     return describe(
         {
-            address,
             description: tagDescription(name, facts),
             pageNumber,
+            paths,
             photos: [],
             title: pageTitle({ name, searchTitle: '' }),
             titleLanguages,
@@ -358,10 +352,10 @@ export function termMetadata(
 ): Metadata {
     return describe(
         {
-            address: term.address,
             description: termDescription(term, facts),
             isInSearch: false,
             pageNumber,
+            paths: term.paths,
             photos: [],
             title: pageTitle({ name: term.name, searchTitle: '' }),
             titleLanguages: LOCALES,
@@ -383,9 +377,9 @@ export function packagesMetadata(
 ): Metadata {
     return describe(
         {
-            address: page.address,
             description: page.description,
             pageNumber,
+            paths: { nl: page.address },
             photos: [page.photo],
             title: pageTitle({ name: page.title, searchTitle: '' }),
             titleLanguages: page.titleLanguages,
@@ -412,8 +406,8 @@ export function packageMetadata(
 ): Metadata {
     return describe(
         {
-            address: shownPackage.address,
             description: packageDescription(shownPackage, dishes),
+            paths: shownPackage.paths,
             photos: [shownPackage.photo],
             title: pageTitle(shownPackage),
             titleLanguages: shownPackage.titleLanguages,
