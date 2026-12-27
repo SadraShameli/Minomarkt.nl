@@ -16,6 +16,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
+import { comingOpening } from '~/modules/system/settings/coming-opening';
 import {
     readKey,
     readSettings,
@@ -147,7 +148,7 @@ export async function readSiteSettings(
         restaurant,
         pickup,
         points,
-        ordering,
+        ordering: { ...ordering, reopensAt: comingOpening(ordering) },
         welcome: offer,
         reviews,
         newsletter,

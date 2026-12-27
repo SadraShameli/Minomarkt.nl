@@ -150,7 +150,7 @@ A part that sees something raises it with `raiseAlert`, in the same workflow. Th
 | `dish_no_vat`, `preorder_no_limit`, `choice_stock_wrong` | P10 |
 | `sms_failed`, `message_failed`, `bot_blocked` | P04 |
 | `account_new`, `password_changed`, `email_by_hand`, `privacy_request` | P14 |
-| `withdrawal` | P13 |
+| `withdrawal`, `ordering_still_off` | P13 |
 | `request_new`, `opt_out_failed` | P22 |
 | `keys_unreadable` | P03, P04, P15, P27 |
 | `google_failed` | P27 |

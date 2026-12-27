@@ -103,18 +103,13 @@ function couponsOf(
 
 function welcomeOf(
     { notes }: ShopCart,
-    { amounts, coupons }: CalculatedCart,
+    { coupons }: CalculatedCart,
     welcomeCode: string | null,
 ): CartView['welcome'] {
     const offer = coupons.find(({ code }) => code === welcomeCode);
-    const problem = offer?.problem ?? null;
     return {
         remembered: notes.rememberedWelcome && welcomeCode !== null,
         applied: offer !== undefined && staysOnCart(offer),
-        missingCents:
-            problem?.code === ProblemCode.CouponMinimum
-                ? problem.values.amountCents - amounts.goodsCents
-                : 0,
     };
 }
 
@@ -226,7 +221,7 @@ export async function readCartView(
                   cartId,
                   customerId: cart.customer?.id ?? null,
               }),
-        mayAskReview(scope, cart, order?.orderId ?? null),
+        mayAskReview(scope, cart),
     ]);
     const { amounts, coupons } = calculated;
     const { depositMode } = ordering;

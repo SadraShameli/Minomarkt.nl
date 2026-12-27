@@ -368,6 +368,7 @@ These have no line in the inventory. The contract names them, and they are built
 | `withdrawal` | With its button, no switch | With its button, no switch | `shop_withdrawal` |
 | `mailbox_confirm`, `mailbox_changed` | Off | On | `shop_mailbox_confirm`, `shop_mailbox_changed` |
 | `payment_way_on` | Off | On | `shop_payment_way_on` |
+| `ordering_still_off` | On | On | `shop_setup_problem` |
 | `choice_stock_wrong`, `search_refresh_refused`, `google_failed`, `figures_differ`, `erase_failed`, `job_failed`, `backup_late`, `restore_check` | On; `figures_differ` and `erase_failed` only owners' chats | On | `shop_technical` |
 
 All of them use one template with title, text, rows and one button, as `admin-alert.twig` does today. Key: `alert:<kind>:<subject>:<id of the event>:<place>`; `raiseAlert` adds the place, for a mail `mailbox`. The keys in tables E and H that start with `alert:` end that way too. Who raises each alert is in the contract, "Alerts to staff".
@@ -382,7 +383,7 @@ A part that makes the change also queues the message, in the same workflow. This
 | P14 | Table B, except what P21 queues; `sign_in_link_staff`, `privacy_confirm_copy`, `privacy_confirm_erase`; the alerts `account_new`, `password_changed`, `email_by_hand`, `privacy_request` |
 | P21 | `email_changed` after a correction, `account_created_set_password`, `privacy_copy_ready`, `privacy_erased`; the alerts `review_new`, `erase_failed` and, with P02, those about points |
 | P22 | Table F, `newsletter_confirm` at Brevo; the alerts `request_new` and `opt_out_failed` |
-| P13 | `withdrawal_received` and the alert `withdrawal` |
+| P13 | `withdrawal_received`; the alerts `withdrawal` and `ordering_still_off` |
 | P18 | `receipt`, `receipt_refunded`, `receipt_part_refunded`, when the document is made |
 | P28 | `staff_invite`; the alert `payment_way_on` |
 | P11 | `stock_alert_confirm` |

@@ -29,6 +29,7 @@ import {
 
 export const ChangeCouponInput = z.strictObject({
     coupon: CouponInput,
+    seen: z.string().min(1),
     switchOn: z.boolean().default(false),
 });
 
@@ -43,6 +44,7 @@ const PreparedChange = z.discriminatedUnion('work', [
     z.object({
         coupon: CouponInput,
         promotionId: Id,
+        seen: z.string().min(1),
         switchOn: z.boolean(),
         work: z.literal(CouponWork.Change),
     }),

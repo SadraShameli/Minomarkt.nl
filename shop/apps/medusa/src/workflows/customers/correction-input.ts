@@ -43,6 +43,12 @@ export const CustomerAddressInput = z.strictObject({
         .pipe(z.string().regex(DUTCH_POSTCODE)),
 });
 
+export const ChangedAddressInput = CustomerAddressInput.extend({
+    seen: z.string().min(1),
+});
+
+export const RemovedAddressInput = ChangedAddressInput.pick({ seen: true });
+
 export type CustomerAddressInput = z.infer<typeof CustomerAddressInput>;
 
 const Phone = optional.transform((typed, context) => {
@@ -58,6 +64,11 @@ const Details = z.strictObject({
     firstName: required,
     lastName: optional,
     phone: Phone,
+    seen: z.strictObject({
+        firstName: z.string(),
+        lastName: z.string(),
+        phone: z.string(),
+    }),
     work: z.literal(CorrectionWork.Details),
 });
 
@@ -97,10 +108,12 @@ export const Correction = z.discriminatedUnion('work', [
     z.strictObject({
         address: CustomerAddressInput,
         addressId: Id.nullable(),
+        seen: z.string().nullable(),
         work: z.literal(CorrectionWork.Address),
     }),
     z.strictObject({
         addressId: Id,
+        seen: z.string(),
         work: z.literal(CorrectionWork.RemoveAddress),
     }),
     z.strictObject({ work: z.literal(CorrectionWork.PasswordLink) }),

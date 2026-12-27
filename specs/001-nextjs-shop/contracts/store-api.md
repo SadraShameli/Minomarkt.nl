@@ -140,7 +140,7 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 - **Refusal.** `Refusal` in `answers.ts`: `{ code, values }`, and at a cart also `cart` with the present `CartView`. `isProblem(answer)` in the same file tells it from an answer, also in the browser.
 - **Nothing to tell.** `Received` in `answers.ts`: `{ received: true }`.
 
-**How long the site waits.** 45 seconds for `/cart/:id/place` and `/pay`, `/way`, `/change`, `/cancel` and `/returned` of an order, because a lock may take 30 seconds and Mollie 10. All others 10 seconds.
+**How long the site waits.** 45 seconds for `/cart/:id/place` and for every `POST` of an order (`/pay`, `/way`, `/change`, `/cancel`, `/returned`, `/withdraw`, `/review-question` and `/again`), because a lock may take 30 seconds and Mollie 10. All others 10 seconds.
 
 **No answer is `busy`.** The site gives that code when Medusa does not answer in time, or answers something it cannot read. It then means "unknown", never "failed": what was asked may still have happened. The caller asks again with **the same** `key`, and gets the first answer when it did happen. A new `key` is only for a new wish of the customer.
 
@@ -220,6 +220,8 @@ The answer for a cart or order is `none`, `part` with the names of the dishes, o
 | Cart, order, points, pickup times, sign-in | Never |
 | Dishes, choices, packages, settings, hours, status | Until Medusa reports a change to `POST /internal/refresh` on the site (shared secret, names of the tags), and never longer than 60 seconds |
 | Pages | Until Payload saves, and never longer than 60 seconds |
+
+Never longer than 60 seconds counts as long as Medusa or Payload answers. When one is silent, the last answer stays, so that the pages stay.
 
 The 60 seconds are the safety net for "within one minute" (story 6), also while two versions of the site run during a release. The cart and `place-order` always read the current price and stock, so an old page can never sell for an old price. The internal addresses of both programs are in [between-parts.md](between-parts.md#internal-addresses).
 

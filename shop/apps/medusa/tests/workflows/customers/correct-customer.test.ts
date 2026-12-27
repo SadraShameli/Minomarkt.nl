@@ -73,6 +73,7 @@ describe('the fields of a correction', () => {
                 firstName: 'Noor',
                 lastName: '',
                 phone: '06 12 34 56 78',
+                seen: { firstName: 'Noor', lastName: '', phone: '' },
                 work: 'details',
             }),
         ).toMatchObject({ phone: '+31612345678' });

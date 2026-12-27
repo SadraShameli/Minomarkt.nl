@@ -104,6 +104,8 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 
 The points report, visitors, search words, Google, standard reports and every period other than today are for the owner. Staff may read the points of one customer. Staff see today, deposits, preorders and reviews. `periodAllowed(role, period)` of P19 decides, also in Telegram.
 
+**What the person saw goes along.** An address that replaces what is stored takes `seen` and refuses with `changed_meanwhile` when someone else changed it meanwhile, at the question and again before writing. For a coupon, an address of a customer, an offer, the chats and a staff member it is the `savedState` of the read answer; for name and phone, the hours of a day and the answer to a review it is the value itself. Medusa's own addresses for coupons and offers do not know it: the first changes nothing by itself, the second is Medusa's page of price lists.
+
 **Several orders at once.** One confirmation names the action and the orders. At most 50 orders in one go. After that each order goes through its own workflow, with its own lock, key and log row. An order that no longer qualifies is skipped and named; the others go on. When a refund is refused, that order stays "cancel requested" with its own alert, as with one order.
 
 **Putting a wrong step right.** One step back, for a mistake: picked up to ready, ready to preparing, preparing to received. New rows take back the cash, points and used stock that the wrong step wrote; nothing is deleted. The customer gets no message, staff see it in the history with the reason. What Medusa cannot undo stays as it is there, and only our own state goes back ([money-rules.md](../money-rules.md#order-states)).
