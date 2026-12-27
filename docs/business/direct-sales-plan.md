@@ -156,8 +156,8 @@ badge for free local listings is unavailable in the Netherlands.
 
 | Pilot product              | Merchant product ID | Submitted price | Landing page                                                       |
 | -------------------------- | ------------------- | --------------- | ------------------------------------------------------------------ |
-| Kapsalon kipdöner, small   | `nl~NL~gla_1417`    | €8.50           | [Product](https://minomarkt.nl/product/kapsalon-doner-klein/)      |
-| Kapsalon kalfsdöner, small | `nl~NL~gla_1448`    | €9.50           | [Product](https://minomarkt.nl/product/kapsalon-kalfsdoner-klein/) |
+| Kapsalon kipdöner, small   | `nl~NL~gla_1417`    | €8.50           | [Product](https://minomarkt.nl/gerecht/kapsalon-doner-klein/)      |
+| Kapsalon kalfsdöner, small | `nl~NL~gla_1448`    | €9.50           | [Product](https://minomarkt.nl/gerecht/kapsalon-kalfsdoner-klein/) |
 
 The pilot uses the two best-selling product families from picked-up WooCommerce orders placed
 1 October through 10 December, Europe/Amsterdam time. The large kalfsdöner at €11.50 is a

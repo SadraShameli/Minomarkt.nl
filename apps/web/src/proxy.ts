@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import {
     hasLanguage,
     insideLocalePath,
+    isInOneLanguage,
     localizedPath,
     splitLocale,
 } from '@minomarkt/shared/locale-path';
@@ -34,6 +35,10 @@ import {
     POLICY_HEADER,
 } from '~/lib/checkout-policy';
 import { chosenLocale, localeOfBrowser } from '~/lib/i18n/choose-locale';
+import {
+    hasLanguageChoice,
+    withoutLanguageChoice,
+} from '~/lib/i18n/language-switch-url';
 import { LOCALE_COOKIE, LOCALE_COOKIE_SECONDS } from '~/lib/i18n/locale-cookie';
 import { LOCALE_HEADER } from '~/lib/i18n/locale-header';
 import { MISSING_PAGE } from '~/lib/missing-page';
@@ -72,7 +77,6 @@ const MACHINE_ADDRESSES: readonly MachineAddress[] = [
 
 const ONLY_ON_THE_SITE = /^\/api(?=\/)/;
 
-const SEARCH = 's';
 const STOP_MESSAGES = 'mino_review_optout';
 
 const ONLY_HTTPS = 'upgrade-insecure-requests';
@@ -167,6 +171,7 @@ function showInside(
 function sendTo({ plain }: Asked, path: string, status: number): NextResponse {
     const target = new URL(plain.url);
     target.pathname = path;
+    target.search = withoutLanguageChoice(target.search);
     return NextResponse.redirect(target, status);
 }
 
@@ -174,12 +179,10 @@ function pageShownAtHome({
     method,
     nextUrl: { searchParams },
 }: NextRequest): string | undefined {
-    if (searchParams.has(STOP_MESSAGES)) {
-        return method === 'POST' ? apiRoutes.stopMessages : routes.stopMessages;
+    if (!searchParams.has(STOP_MESSAGES)) {
+        return undefined;
     }
-    return isReading(method) && searchParams.has(SEARCH)
-        ? routes.searchPage
-        : undefined;
+    return method === 'POST' ? apiRoutes.stopMessages : routes.stopMessages;
 }
 
 function showAtHome(asked: Asked): NextResponse | null {
@@ -190,9 +193,16 @@ function showAtHome(asked: Asked): NextResponse | null {
 
 function languageToGoTo({ named, plain }: Asked): Locale | null {
     if (named !== null) {
-        return named === DEFAULT_LOCALE ? named : null;
+        return named === DEFAULT_LOCALE ||
+            hasLanguageChoice(plain.nextUrl.search)
+            ? named
+            : null;
     }
-    if (!isPersonOpeningPage(plain) || isPrivateAddress(plain.url)) {
+    if (
+        !isPersonOpeningPage(plain) ||
+        isPrivateAddress(plain.url) ||
+        !isInOneLanguage(plain.nextUrl.pathname)
+    ) {
         return null;
     }
     const wanted = chosenLocale({
@@ -280,7 +290,10 @@ async function answer(
     asked: Asked,
 ): Promise<NextResponse> {
     const { headers, locale, named, path, plain } = asked;
-    if (named !== null && !hasLanguage(path)) {
+    if (
+        named !== null &&
+        (!hasLanguage(path) || !isInOneLanguage(request.nextUrl.pathname))
+    ) {
         return showInside(asked, MISSING_PAGE, { status: 404 });
     }
     if (isUnder(path, folders.internal) && !hasSiteKey(request)) {

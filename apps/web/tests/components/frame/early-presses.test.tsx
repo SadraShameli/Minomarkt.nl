@@ -4,6 +4,7 @@ import {
     keepPresses,
     MISSING_PART_ID,
     PRESSES_READY,
+    TYPED_FIELD,
 } from '~/components/frame/keep-presses';
 
 const LONGEST_WAIT = 20_000;
@@ -66,10 +67,11 @@ beforeEach(() => {
             },
         );
     }
-    document.body.innerHTML = `<div hidden id="${MISSING_PART_ID}"><button data-close type="button">Sluiten</button></div>`;
+    document.body.innerHTML = `<div hidden id="${MISSING_PART_ID}"><p data-lost hidden>Weg</p><button data-reload type="button">Vernieuwen</button><button data-close type="button">Sluiten</button></div>`;
     keepPresses({
         missingPartId: MISSING_PART_ID,
         readyEvent: PRESSES_READY,
+        typedField: TYPED_FIELD,
     });
 });
 
@@ -116,7 +118,7 @@ it('counts every press on a counting button', () => {
 it('leaves a press with a key held down alone', () => {
     part('<button type="button">Bestellen</button>');
     const link = part('<a href="#cart" id="cart">Winkelmandje</a>');
-    press(document.querySelectorAll('button')[1] ?? link);
+    press(document.querySelectorAll('button')[2] ?? link);
     done.mockReset();
     const event = press(link, { metaKey: true });
     expect(event.defaultPrevented).toBe(false);
@@ -155,4 +157,26 @@ it('says it at the first press when nobody pressed before', () => {
     expect(message?.hidden).toBe(true);
     press(part('<button type="button">Bestellen</button>'));
     expect(message?.hidden).toBe(false);
+});
+
+it.each([
+    ['at once when nothing is typed', null, 1],
+    ['only at the second press when a form is filled in', document.body, 0],
+])('reloads %s', (_name, typed, reloads) => {
+    const reload = vi
+        .spyOn(window.location, 'reload')
+        .mockImplementation(() => undefined);
+    const find = document.querySelector.bind(document);
+    vi.spyOn(document, 'querySelector').mockImplementation(
+        (selector: string) =>
+            selector === TYPED_FIELD ? typed : find(selector),
+    );
+    const again = find('[data-reload]') ?? document.body;
+    press(again);
+    expect(reload).toHaveBeenCalledTimes(reloads);
+    expect(find('[data-lost]')?.hasAttribute('hidden')).toBe(reloads === 1);
+    if (reloads === 0) {
+        press(again);
+        expect(reload).toHaveBeenCalledOnce();
+    }
 });

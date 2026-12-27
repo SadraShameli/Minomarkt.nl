@@ -162,7 +162,6 @@ export const readSearchCategories = cache(
         ]);
         const book = catalogueBook(
             menu,
-            [],
             order?.address ?? USUAL_ADDRESSES.order,
             locale,
         );

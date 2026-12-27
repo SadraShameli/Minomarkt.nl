@@ -22,7 +22,10 @@ export function WholeBoard({ isStaff, loaded }: WholeBoardProps) {
 
     return (
         <BoardProvider isStaff={isStaff} job={job} loaded={loaded}>
-            <aside className="z-12 min-[1001px]:pointer-events-none min-[1001px]:col-start-1 min-[1001px]:row-start-1 min-[1001px]:row-end-3 min-[1001px]:me-gutter min-[1001px]:mt-28 min-[1001px]:mb-22 min-[1001px]:w-(--receipt-width) min-[1001px]:justify-self-end">
+            <aside
+                className="z-12 min-[1001px]:pointer-events-none min-[1001px]:col-start-1 min-[1001px]:row-start-1 min-[1001px]:row-end-3 min-[1001px]:me-gutter min-[1001px]:mt-28 min-[1001px]:mb-22 min-[1001px]:w-(--receipt-width) min-[1001px]:justify-self-end"
+                data-messages-beside=""
+            >
                 <MenuReceipt />
             </aside>
             <BoardPanel>

@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useRef, useState } from 'react';
+import { useDeferredValue, useId, useRef, useState } from 'react';
 
 import { ListStep, useList, WAITING_FADE } from '~/components/page/list';
 import { GlidingNumber } from '~/components/page/waiting';
@@ -130,6 +130,7 @@ export function FilterSheet({ count, filters, isOpen }: FilterSheetProps) {
     const common = useTranslations('common');
     const { choose, setFilterOpen, wished } = useCatalogueWish();
     const { isWaiting } = useList();
+    const isMounted = useDeferredValue(true, false);
     const title = useRef<HTMLHeadingElement>(null);
     const hasChanged = useRef(false);
 
@@ -147,7 +148,7 @@ export function FilterSheet({ count, filters, isOpen }: FilterSheetProps) {
                 }
                 hasChanged.current = false;
             }}
-            open={isOpen}
+            open={isMounted && isOpen}
         >
             <SheetContent initialFocus={title}>
                 <SheetHeader>

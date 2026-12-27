@@ -2,14 +2,17 @@
 
 import { useInView } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import { type ComponentType, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { showMissingPart } from '~/components/messages';
+import { MissingPart } from '~/components/late-part';
+import { onDemand, useLatePart } from '~/lib/on-demand';
 
 import type { ReviewFormProps } from './review-form';
 
 const KEY_PARAMETER = 'key';
 const NEAR_VIEW = '600px 0px';
+
+const form = onDemand(async () => (await import('./review-form')).ReviewForm);
 
 function useOrderKey(): string | undefined {
     const [orderKey, setOrderKey] = useState<string>();
@@ -37,26 +40,18 @@ export function ReviewPlace(props: Omit<ReviewFormProps, 'orderKey'>) {
     const place = useRef<HTMLDivElement>(null);
     const orderKey = useOrderKey();
     const isNear = useInView(place, { margin: NEAR_VIEW, once: true });
-    const [Form, setForm] = useState<ComponentType<ReviewFormProps> | null>(
-        null,
-    );
-
-    useEffect(() => {
-        if (isNear) {
-            import('./review-form').then(({ ReviewForm }) => {
-                setForm(() => ReviewForm);
-            }, showMissingPart);
-        }
-    }, [isNear]);
+    const [hasFailed, setHasFailed] = useState(false);
+    const Form = useLatePart(form, isNear, () => setHasFailed(true));
 
     return (
         <div className="noscript:hidden" ref={place}>
             {Form === null ? (
                 <div
-                    className="h-[660px] rounded-[28px] bg-primary-100 desktop:rounded-[36px]"
+                    className="h-[660px] rounded-[28px] bg-primary-100 px-4 py-5 desktop:rounded-[36px] desktop:p-9"
                     data-bar-rival=""
                 >
                     <h3 className="sr-only">{t('write')}</h3>
+                    {hasFailed && <MissingPart load={form.load} />}
                 </div>
             ) : (
                 <Form {...props} orderKey={orderKey} />

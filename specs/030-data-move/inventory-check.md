@@ -184,7 +184,7 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 | 655 | the staff action log                                                                                                       | private scripts, row 14-log       | rehearsal |
 | 656 | staff and their Telegram accounts                                                                                          | private scripts, row 14-staff     | rehearsal |
 | 657 | printer stations and print history                                                                                         | private scripts, row 15           | rehearsal |
-| 658 | Redirects, former addresses of pages and categories, and the addresses of printed QR codes                                 | private scripts, row 06-addresses | rehearsal |
+| 658 | The addresses of printed QR codes. Redirects do not move (C88)                                                             | private scripts, row 06           | rehearsal |
 | 659 | Name and phone of another collector on old orders, and form fields that new forms no longer ask                            | private scripts, row 09 + 13      | rehearsal |
 | 660 | Quotes, partner logos, preferred pickup times, personal refusal of measuring                                               | private scripts, row 06 + 07      | rehearsal |
 | 661 | Search titles and descriptions per page and category, and the origin of orders                                             | private scripts, row 06 + 09      | rehearsal |

@@ -2,6 +2,8 @@
 
 import dynamic from 'next/dynamic';
 
+import { askedAgain } from '~/components/late-part';
+
 export const PasswordView = dynamic(
-    async () => (await import('./password-view')).PasswordView,
+    askedAgain(async () => (await import('./password-view')).PasswordView),
 );

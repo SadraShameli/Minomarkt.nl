@@ -59,7 +59,7 @@ async function readPlace(kind: PlaceKind, address: string) {
         throw new Error(`The settings gave no answer: ${settings.code}`);
     }
     const place: CataloguePlace | null = placeOfPath(
-        pathOfPlace({ address, kind }, book),
+        routes[kind]({ address }),
         book,
     );
     const found = place && findPlace(place, menu);

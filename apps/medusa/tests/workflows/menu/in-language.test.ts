@@ -56,6 +56,15 @@ describe('a dish in another language', () => {
         });
     });
 
+    it('keeps its Dutch name for Google', async () => {
+        const { dutchNames } = await storedInLanguage<
+            typeof STORED & {
+                readonly dutchNames?: ReadonlyMap<string, string>;
+            }
+        >(scope, Locale.English, STORED);
+        expect(dutchNames?.get('dish_1')).toBe('Patat');
+    });
+
     it('has its own address beside the Dutch one', async () => {
         const listLocalAddresses = vi.fn(async () => [
             { address: 'fries', thing_id: 'dish_1' },
@@ -74,7 +83,6 @@ describe('a dish in another language', () => {
             STORED,
         );
         expect(listLocalAddresses).toHaveBeenCalledWith({
-            is_current: true,
             locale: Locale.English,
         });
         expect(ownAddresses?.get('dish_1')).toBe('fries');

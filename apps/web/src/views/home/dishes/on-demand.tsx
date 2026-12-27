@@ -2,6 +2,8 @@
 
 import dynamic from 'next/dynamic';
 
+import { askedAgain } from '~/components/late-part';
+
 export const DishShow = dynamic(
-    async () => (await import('./dish-show')).DishShow,
+    askedAgain(async () => (await import('./dish-show')).DishShow),
 );

@@ -2,6 +2,7 @@ import 'server-only';
 
 import { localizedPath } from '@minomarkt/shared/locale-path';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { FlattenedField } from 'payload';
 import { cache } from 'react';
@@ -18,7 +19,11 @@ import {
     ONLY_WITH_ADDRESS_SEARCH,
     ONLY_WITH_SMS,
 } from '~/content/utilities/words-in-text';
-import { localPathsOf, typedAddressIn } from '~/features/addresses/menu-places';
+import {
+    localPathsOf,
+    typedAddressIn,
+    wordsPerPath,
+} from '~/features/addresses/menu-places';
 import { cartPeriod } from '~/lib/cart-period';
 import { routes } from '~/lib/routes';
 
@@ -203,8 +208,24 @@ async function shopAddress(
 }
 
 const readLocalPaths = cache(async (): Promise<ReadonlyMap<string, string>> => {
-    const [locale, menu] = await Promise.all([getLocale(), readMenu()]);
-    return isProblem(menu) ? new Map() : localPathsOf(menu, locale);
+    const locale = await getLocale();
+    if (locale === DEFAULT_LOCALE) {
+        return new Map();
+    }
+    const [{ readArticles }, { readPages }] = await Promise.all([
+        import('./content/articles'),
+        import('./content/pages'),
+    ]);
+    const [articles, menu, pages] = await Promise.all([
+        readArticles(),
+        readMenu(),
+        readPages(),
+    ]);
+    const paths = [...articles, ...pages].flatMap((page) => page.paths ?? []);
+    return new Map([
+        ...wordsPerPath(paths, locale),
+        ...(isProblem(menu) ? [] : localPathsOf(menu, locale)),
+    ]);
 });
 
 async function typedAddress(

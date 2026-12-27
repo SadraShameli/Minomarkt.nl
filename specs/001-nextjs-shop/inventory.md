@@ -252,7 +252,7 @@ Read and unread with a count; inbox, doubtful, spam and trash; restore and delet
 - Pages, articles, questions, menus, photos with folders, menu designs, legal texts
 - Closed days, days with other hours, all settings
 - Form requests; the staff action log; staff and their Telegram accounts; printer stations and print history
-- Redirects, former addresses of pages and categories, and the addresses of printed QR codes
+- The addresses of printed QR codes. Redirects and former addresses do not move (C88)
 - Name and phone of another collector on old orders, and form fields that new forms no longer ask
 - Quotes, partner logos, preferred pickup times, personal refusal of measuring
 - Search titles and descriptions per page and category, and the origin of orders

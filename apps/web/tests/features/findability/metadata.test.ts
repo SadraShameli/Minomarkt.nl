@@ -109,7 +109,7 @@ const article = {
 };
 
 const topic = {
-    paths: { nl: '/kennisbank/?_kb_category=halal' },
+    paths: { nl: '/kennisbank/?onderwerp=halal' },
     isOutOfGoogle: false,
     name: 'Halal',
     searchDescription: 'Alles over halal.',
@@ -219,7 +219,7 @@ describe('the metadata of a public page', () => {
     it('gives a later page of a list its own address', () => {
         expect(categoryMetadata(category, facts, 2)).toMatchObject({
             alternates: {
-                canonical: `${SITE}/categorie/kapsalon/?_paged=2`,
+                canonical: `${SITE}/categorie/kapsalon/?pagina=2`,
             },
             title: { absolute: 'Kapsalon | Mino Grill & Toast | Pagina 2' },
         });

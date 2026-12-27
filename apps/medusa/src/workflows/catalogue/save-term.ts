@@ -3,12 +3,9 @@ import {
     createStep,
     createWorkflow,
     StepResponse,
-    transform,
     when,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { emitEventStep } from '@medusajs/medusa/core-flows';
-import { ShopEvent } from '@minomarkt/shared/events';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
@@ -54,16 +51,6 @@ export interface SaveTermInput extends CatalogueAct {
 export interface SavedTerm {
     readonly fields: readonly string[];
     readonly termId: string;
-}
-
-interface WrittenTerm {
-    readonly moved: {
-        readonly id: string;
-        readonly kind: TermKind;
-        readonly newAddress: string;
-        readonly oldAddress: string;
-    } | null;
-    readonly saved: SavedTerm;
 }
 
 interface UndoTerm {
@@ -116,17 +103,14 @@ async function makeTerm(
     dishes: DishService,
     kind: TermKind,
     wanted: TermInput,
-): Promise<WrittenTerm> {
+): Promise<SavedTerm> {
     const last = await dishes.listDishTerms({ kind }, { select: ['id'] });
     const { id } = await dishes.createDishTerms({
         ...wanted,
         kind,
         position: wanted.position ?? last.length,
     });
-    return {
-        moved: null,
-        saved: { fields: Object.keys(wanted), termId: id },
-    };
+    return { fields: Object.keys(wanted), termId: id };
 }
 
 const writeTerm = createStep(
@@ -141,9 +125,9 @@ const writeTerm = createStep(
                 null,
             );
             const made = await makeTerm(dishes, target.kind, wanted);
-            return new StepResponse<WrittenTerm, UndoTerm>(made, {
+            return new StepResponse<SavedTerm, UndoTerm>(made, {
                 before: null,
-                termId: made.saved.termId,
+                termId: made.termId,
             });
         }
         const before = await readStoredTerm(container, target.termId);
@@ -160,23 +144,8 @@ const writeTerm = createStep(
             position: wanted.position ?? before.position,
         };
         await dishes.updateDishTerms(after);
-        const moved =
-            before.address === after.address
-                ? null
-                : {
-                      id: before.id,
-                      kind: before.kind,
-                      newAddress: after.address,
-                      oldAddress: before.address,
-                  };
-        return new StepResponse<WrittenTerm, UndoTerm>(
-            {
-                moved,
-                saved: {
-                    fields: changedFields(before, after),
-                    termId: before.id,
-                },
-            },
+        return new StepResponse<SavedTerm, UndoTerm>(
+            { fields: changedFields(before, after), termId: before.id },
             { before, termId: before.id },
         );
     },
@@ -199,7 +168,7 @@ const findDishes = createStep(
 
 export const saveTerm = createWorkflow('save-term', (input: SaveTermInput) =>
     withCatalogueLock(() => {
-        const { moved, saved } = writeTerm(input);
+        const saved = writeTerm(input);
         when(
             'term-changed',
             { saved },
@@ -212,14 +181,6 @@ export const saveTerm = createWorkflow('save-term', (input: SaveTermInput) =>
                 subject: saved.termId,
             });
         });
-        when('address-changed', { moved }, (data) => data.moved !== null).then(
-            () => {
-                emitEventStep({
-                    data: transform({ moved }, (data) => ({ ...data.moved })),
-                    eventName: ShopEvent.AddressChanged,
-                });
-            },
-        );
         return new WorkflowResponse(saved);
     }),
 );

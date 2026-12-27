@@ -22,7 +22,6 @@ export type LocalAddresses = z.infer<typeof LocalAddresses>;
 
 export const AddressBookOfMenu = z.object({
     current: z.record(Id, LocalAddresses),
-    former: z.array(z.object({ address: z.string(), id: Id })),
 });
 export type AddressBookOfMenu = z.infer<typeof AddressBookOfMenu>;
 
@@ -60,6 +59,7 @@ export type Rating = z.infer<typeof Rating>;
 export const DishCard = z.object({
     id: Id,
     googleId: Id,
+    googleName: z.string().optional(),
     address: z.string(),
     localAddress: LocalAddress,
     name: z.string(),
@@ -147,6 +147,7 @@ export type PackageItem = z.infer<typeof PackageItem>;
 export const Package = z.object({
     id: Id,
     googleId: Id,
+    googleName: z.string().optional(),
     address: z.string(),
     localAddress: LocalAddress,
     name: z.string(),

@@ -1,6 +1,7 @@
 import {
     explicitLocalePath,
     insideLocalePath,
+    isInOneLanguage,
     localizedPath,
     splitLocale,
 } from '@minomarkt/shared/locale-path';
@@ -13,11 +14,11 @@ describe('the language of an address', () => {
         ['/winkelmandje/', null, '/winkelmandje/'],
         ['/en', 'en', '/'],
         ['/en/', 'en', '/'],
-        ['/en?s=pizza', 'en', '/?s=pizza'],
+        ['/en?utm_source=qr', 'en', '/?utm_source=qr'],
         ['/tr/sepet/?a=1', 'tr', '/winkelmandje/?a=1'],
-        ['/tr/cart/', 'tr', '/winkelmandje/'],
-        ['/tr/warenkorb/', 'tr', '/winkelmandje/'],
-        ['/nl/koszyk/', 'nl', '/winkelmandje/'],
+        ['/tr/cart/', 'tr', '/cart/'],
+        ['/tr/winkelmandje/', 'tr', '/winkelmandje/'],
+        ['/nl/koszyk/', 'nl', '/koszyk/'],
         ['/AR/cart/', 'ar', '/winkelmandje/'],
         ['/koszyk/', null, '/koszyk/'],
         ['/cart/', null, '/cart/'],
@@ -42,7 +43,7 @@ describe('the language of an address', () => {
 
     it.each([
         ['/', Locale.English, '/en'],
-        ['/?s=pizza', Locale.English, '/en?s=pizza'],
+        ['/?utm_source=qr', Locale.English, '/en?utm_source=qr'],
         ['/#vragen', Locale.English, '/en#vragen'],
         ['/winkelmandje/', Locale.Arabic, '/ar/cart/'],
         ['/winkelmandje/', Locale.Dutch, '/winkelmandje/'],
@@ -70,7 +71,7 @@ describe('the language of an address', () => {
         'https://other.example.test/cart/',
         '//other.example.test/',
         '#gerechten',
-        '?s=pizza',
+        '?utm_source=qr',
         '/api/media/file/kaart.pdf',
         '/admin',
         '/menu-bestanden/kaart?type=pdf',
@@ -89,6 +90,25 @@ describe('the language of an address', () => {
         },
     );
 
+    it.each([
+        ['/', true],
+        ['/en/', true],
+        ['/EN/cart/', true],
+        ['/fa/order-food/', true],
+        ['/pl/danie/winkelmandje/', true],
+        ['/pl/onbekend/', true],
+        ['/categorie/dania/', true],
+        ['/pl/cart/', false],
+        ['/pl/winkelmandje/', false],
+        ['/de/dish/pizza/', false],
+        ['/fa/producten/', false],
+        ['/nl/koszyk/', false],
+        ['/koszyk/', false],
+        ['/pl/kasa/pay/1042/?key=a', false],
+    ])('is the only one in %s: %s', (address, wanted) => {
+        expect(isInOneLanguage(address)).toBe(wanted);
+    });
+
     it('stands in the address of Dutch when it is a choice', () => {
         expect(explicitLocalePath('/', Locale.Dutch)).toBe('/nl');
         expect(explicitLocalePath('/en/cart/', Locale.Dutch)).toBe(
@@ -100,8 +120,8 @@ describe('the language of an address', () => {
         expect(insideLocalePath('/winkelmandje/', Locale.Polish)).toBe(
             '/pl/winkelmandje/',
         );
-        expect(insideLocalePath('/?s=pizza', Locale.Polish)).toBe(
-            '/pl?s=pizza',
+        expect(insideLocalePath('/?utm_source=qr', Locale.Polish)).toBe(
+            '/pl?utm_source=qr',
         );
     });
 });

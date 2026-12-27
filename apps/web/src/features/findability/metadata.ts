@@ -15,6 +15,7 @@ import type { Metadata } from 'next';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { isPrivateAddress } from '~/features/measuring';
 import { addressIn, type PagePaths } from '~/lib/page-paths';
+import { Parameter } from '~/lib/parameters';
 import { routes } from '~/lib/routes';
 import type { ArticleView, TopicView } from '~/server/content/articles';
 import type { OpenPage } from '~/server/content/pages';
@@ -47,7 +48,6 @@ import {
 const FEED = {
     'application/rss+xml': [{ title: `${SHOP_NAME} » feed`, url: routes.feed }],
 };
-const PAGE_PARAMETER = '_paged';
 const ALL_OTHERS = 'x-default';
 const OUT_OF_SEARCH = { follow: true, index: false } as const;
 const CLOSED = { follow: false, index: false } as const;
@@ -84,7 +84,7 @@ function wholeAddress(
 ): string {
     const whole = new URL(address, siteAddress);
     if (pageNumber > 1) {
-        whole.searchParams.set(PAGE_PARAMETER, String(pageNumber));
+        whole.searchParams.set(Parameter.Page, String(pageNumber));
     }
     return whole.href;
 }

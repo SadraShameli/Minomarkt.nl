@@ -39,7 +39,7 @@ This file says what the part does and which states it has. It points to the over
 
 ### Story 3: Search page (P2)
 
-1. **Given** `/?s=pizza`, **When** it opens, **Then** it says "24 resultaten voor “pizza”" and shows a part per kind: dishes as cards, packages in a row, articles and pages.
+1. **Given** `/zoeken/?zoek=pizza`, **When** it opens, **Then** it says "24 resultaten voor “pizza”" and shows a part per kind: dishes as cards, packages in a row, articles and pages.
 2. **Given** more than one kind, **When** one is chosen, **Then** only that kind shows, with its pages, and the address remembers it.
 3. **Given** no word, **When** the page opens, **Then** it asks "Waar ben je naar op zoek?", with four words to try, favourites and all categories. The field types example words by itself, for at most 5 seconds and until the visitor does something.
 4. **Given** no result, **When** the page opens, **Then** it says "Geen resultaten voor “...”", "Probeer een ander zoekwoord", with favourites and categories.

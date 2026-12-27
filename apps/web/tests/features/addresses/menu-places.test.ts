@@ -10,7 +10,7 @@ import {
 } from '~/features/addresses/menu-places';
 
 const MENU: Menu = {
-    addresses: { current: { friet: { pl: 'frytki' } }, former: [] },
+    addresses: { current: { friet: { pl: 'frytki' } } },
     categories: [
         {
             address: 'snacks',
@@ -40,7 +40,7 @@ it.each([
     ['/gerecht/friet/', '/gerecht/frytki/'],
     ['/gerecht/friet/?a=1#reviews', '/gerecht/frytki/?a=1#reviews'],
     ['/gerecht/kapsalon/', '/gerecht/kapsalon/'],
-    ['/producten/?_product_category=friet', undefined],
+    ['/producten/?categorie=friet', undefined],
     ['https://other.example.test/gerecht/friet/', undefined],
     ['#friet', undefined],
 ])('an address that somebody typed, %s, gets its word', (typed, wanted) => {

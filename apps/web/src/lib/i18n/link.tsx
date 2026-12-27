@@ -6,14 +6,18 @@ import {
     splitLocale,
 } from '@minomarkt/shared/locale-path';
 import { useLocale } from 'next-intl';
-import NextLink, { useLinkStatus } from 'next/link';
-import { type ComponentProps, useEffect, useState } from 'react';
+import NextLink from 'next/link';
+import { useRouter } from 'next/navigation';
+import { type ComponentProps, useEffect, useRef, useState } from 'react';
 
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
+import { useMove } from '~/lib/moving';
 import { isUnder } from '~/lib/paths';
 import { folders } from '~/lib/routes';
 
 type LinkProps = Omit<ComponentProps<typeof NextLink>, 'locale'>;
+
+const REST_MS = 80;
 
 const OF_ONE_VISITOR = [
     folders.account,
@@ -44,52 +48,84 @@ export function mayLoadAhead({
     return !OF_ONE_VISITOR.some((folder) => isUnder(path, folder));
 }
 
-function LeavingPage() {
-    const { pending } = useLinkStatus();
-
-    useEffect(() => {
-        if (!pending) {
-            return undefined;
-        }
-        const { dataset } = document.documentElement;
-        dataset.leaving = '';
-        return () => {
-            delete dataset.leaving;
-        };
-    }, [pending]);
-
-    return null;
-}
-
 export function Link({
-    children,
     href,
+    onBlur,
+    onClick,
     onFocus,
+    onNavigate,
     onPointerEnter,
+    onPointerLeave,
     prefetch,
+    replace = false,
+    scroll,
     ...props
 }: LinkProps) {
-    const [isReached, setIsReached] = useState(false);
+    const [isRested, setIsRested] = useState(false);
+    const rest = useRef<number>(undefined);
     const locale = useLocale();
+    const move = useMove();
+    const router = useRouter();
     const isAhead =
         prefetch === undefined && mayLoadAhead({ href, target: props.target });
+    const address =
+        typeof href === 'string' ? localizedPath(href, locale) : href;
+
+    const reach = (): void => {
+        window.clearTimeout(rest.current);
+        rest.current = window.setTimeout(setIsRested, REST_MS, true);
+    };
+    const leave = (): void => {
+        window.clearTimeout(rest.current);
+        setIsRested(false);
+    };
+    useEffect(() => () => window.clearTimeout(rest.current), []);
 
     return (
         <NextLink
-            href={typeof href === 'string' ? localizedPath(href, locale) : href}
             {...props}
+            href={address}
+            onBlur={(event) => {
+                leave();
+                onBlur?.(event);
+            }}
+            onClick={(event) => {
+                leave();
+                onClick?.(event);
+            }}
             onFocus={(event) => {
-                setIsReached(true);
+                reach();
                 onFocus?.(event);
             }}
+            onNavigate={(event) => {
+                let isStopped = false;
+                onNavigate?.({
+                    preventDefault: () => {
+                        isStopped = true;
+                    },
+                });
+                if (isStopped) {
+                    event.preventDefault();
+                } else if (typeof address === 'string') {
+                    event.preventDefault();
+                    move(() => {
+                        router[replace ? 'replace' : 'push'](address, {
+                            scroll,
+                        });
+                    });
+                }
+            }}
             onPointerEnter={(event) => {
-                setIsReached(true);
+                reach();
                 onPointerEnter?.(event);
             }}
-            prefetch={isAhead ? isReached : prefetch}
-        >
-            {children}
-            <LeavingPage />
-        </NextLink>
+            onPointerLeave={(event) => {
+                leave();
+                onPointerLeave?.(event);
+            }}
+            prefetch={isAhead ? isRested : prefetch}
+            replace={replace}
+            scroll={scroll}
+        />
     );
 }

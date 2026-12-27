@@ -79,7 +79,7 @@ function pretendTag(settings: TagSettings): void {
             const next = entry.ecommerce as Record<string, unknown> | null;
             ecommerce = next === null ? null : { ...ecommerce, ...next };
         }
-        if (event === 'cmplz_event_statistics') {
+        if (event === 'statistics_allowed') {
             startRecorder();
         } else if (typeof event === 'string' && !event.startsWith('gtm.')) {
             send(event, 'ecommerce' in entry ? { ecommerce } : details);

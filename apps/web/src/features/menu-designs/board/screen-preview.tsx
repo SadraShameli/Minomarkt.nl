@@ -57,7 +57,7 @@ export function ScreenPreview({
         >
             {isShown ? (
                 <span
-                    className="absolute start-0 top-0 block origin-top-left scale-(--preview-scale) text-start"
+                    className="absolute start-0 top-0 block origin-top-left scale-(--preview-scale) text-start rtl:origin-top-right"
                     inert
                 >
                     <Surface format={format} theme={theme}>

@@ -3,22 +3,18 @@ import { isPlacedAt, type Placed } from '@minomarkt/shared/placed';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 
-import { ShopItemKind } from '~/content/fields/shop-items';
 import { ShownDish } from '~/features/menu/shown-dish';
 import { folders } from '~/lib/routes';
 import type { TextView } from '~/server/content-view';
-import type { RedirectView } from '~/server/content/redirects';
 
 const MOST_DISHES = 4;
 const ANY_SITE = 'https://shop.example.test';
 const DISH_LINK = new RegExp(`${folders.dish}/([^/]+)/?$`);
-const CATEGORY_LINK = new RegExp(`${folders.category}/(?:[^/]+/)*?([^/]+)/?$`);
+const CATEGORY_LINK = new RegExp(`${folders.category}/([^/]+)/?$`);
 const NOT_THERE: ReadonlySet<DishAvailability> = new Set([
     DishAvailability.NoPrice,
     DishAvailability.SoldOut,
 ]);
-
-type LinkedKind = typeof ShopItemKind.Category | typeof ShopItemKind.Dish;
 
 type LinkedMenu = Pick<Menu, 'categories' | 'dishes'>;
 
@@ -44,25 +40,15 @@ function pathsIn(value: unknown): string[] {
 function linkedIds(
     paths: readonly string[],
     link: RegExp,
-    kind: LinkedKind,
     items: readonly (Placed & { readonly id: string })[],
-    redirects: readonly RedirectView[],
 ): string[] {
     const ids = paths.flatMap((path) => {
         const name = link.exec(path)?.[1];
         if (name === undefined) {
             return [];
         }
-        const now = items.find((item) => isPlacedAt(item, name));
-        if (now !== undefined) {
-            return [now.id];
-        }
-        const former = redirects.find(
-            ({ from }) => link.exec(from)?.[1] === name,
-        );
-        return former?.goal.type === 'shop' && former.goal.kind === kind
-            ? [former.goal.id]
-            : [];
+        const item = items.find((one) => isPlacedAt(one, name));
+        return item === undefined ? [] : [item.id];
     });
     return [...new Set(ids)];
 }
@@ -77,23 +63,10 @@ function inTurn(lists: readonly (readonly string[])[]): string[] {
 export function articleDishes(
     text: TextView | null,
     { categories, dishes }: LinkedMenu,
-    redirects: readonly RedirectView[],
 ): readonly ShownDish[] {
     const paths = pathsIn(text);
-    const linked = linkedIds(
-        paths,
-        DISH_LINK,
-        ShopItemKind.Dish,
-        dishes,
-        redirects,
-    );
-    const bestSold = linkedIds(
-        paths,
-        CATEGORY_LINK,
-        ShopItemKind.Category,
-        categories,
-        redirects,
-    ).map((id) =>
+    const linked = linkedIds(paths, DISH_LINK, dishes);
+    const bestSold = linkedIds(paths, CATEGORY_LINK, categories).map((id) =>
         (
             categories.find((category) => category.id === id)
                 ?.bestSoldDishIds ?? []

@@ -2,14 +2,14 @@ import { expect, type Page, test } from '@playwright/test';
 
 const ARTICLES = '/kennisbank/';
 const DISHES = '/producten/';
-const TOPIC = /_kb_category=/;
+const TOPIC = /onderwerp=/;
 const WORD = 'eten';
 
 function partsOf(page: Page) {
     return {
         choices: page
             .getByRole('group', { name: 'Onderwerp' })
-            .locator('a[href*="_kb_category="]'),
+            .locator('a[href*="onderwerp="]'),
         count: page.getByRole('main').getByRole('status').first(),
         field: page.getByRole('searchbox', { name: 'Zoek een artikel' }),
     };
@@ -25,7 +25,7 @@ test('typing searches by itself, and the cross keeps the focus', async ({
     const { count, field } = partsOf(page);
     const all = await count.innerText();
     await field.pressSequentially('qqzzxx');
-    await expect(page).toHaveURL(/\?_kb_search=qqzzxx$/);
+    await expect(page).toHaveURL(/\?zoek=qqzzxx$/);
     await expect(count).not.toHaveText(all);
     await page.getByRole('button', { name: 'Zoekterm wissen' }).click();
     await expect(field).toHaveValue('');
@@ -36,9 +36,9 @@ test('typing searches by itself, and the cross keeps the focus', async ({
 test('one word is one step back', async ({ page }) => {
     const { field } = partsOf(page);
     await field.fill(WORD.slice(0, 2));
-    await expect(page).toHaveURL(/_kb_search=et$/);
+    await expect(page).toHaveURL(/zoek=et$/);
     await field.fill(WORD);
-    await expect(page).toHaveURL(/_kb_search=eten$/);
+    await expect(page).toHaveURL(/zoek=eten$/);
     await page.goBack();
     await expect(page).toHaveURL(new RegExp(`${ARTICLES}$`));
     await expect(field).toHaveValue('');
@@ -49,7 +49,7 @@ test('back and forward bring back word and choice', async ({ page }) => {
     await choices.first().click();
     await expect(page).toHaveURL(TOPIC);
     await field.fill(WORD);
-    await expect(page).toHaveURL(/_kb_search=eten/);
+    await expect(page).toHaveURL(/zoek=eten/);
     await page.goBack();
     await expect(field).toHaveValue('');
     await expect(choices.first()).toHaveAttribute('aria-current', 'true');

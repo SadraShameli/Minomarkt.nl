@@ -84,6 +84,12 @@ export async function storedInLanguage<Stored extends StoredRows>(
         ...stored,
         ...words,
         ownAddresses,
+        dutchNames: new Map(
+            [...stored.dishes, ...stored.packages].map(({ id, title }) => [
+                id,
+                title,
+            ]),
+        ),
         categories: words.categories.map((category) => ({
             ...category,
             metadata: { ...category.metadata, ...ONLY_DUTCH },

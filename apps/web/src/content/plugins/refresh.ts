@@ -6,15 +6,12 @@ import {
     refreshAfterGlobal,
 } from '~/content/hooks/refresh';
 
-const NOT_ON_THE_SITE: ReadonlySet<string> = new Set([
-    'unknown-addresses',
-    'users',
-]);
+const NOT_ON_THE_SITE = 'users';
 
 export const refresh: Plugin = (config) => ({
     ...config,
     collections: config.collections?.map((collection) =>
-        NOT_ON_THE_SITE.has(collection.slug)
+        collection.slug === NOT_ON_THE_SITE
             ? collection
             : {
                   ...collection,

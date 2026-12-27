@@ -2,6 +2,8 @@
 
 import dynamic from 'next/dynamic';
 
+import { askedAgain } from '~/components/late-part';
+
 export const AddressForm = dynamic(
-    async () => (await import('./address-form')).AddressForm,
+    askedAgain(async () => (await import('./address-form')).AddressForm),
 );

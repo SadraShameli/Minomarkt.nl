@@ -19,7 +19,7 @@ export interface ChosenDishes {
 }
 
 export function searchPage(dish: Dish): string {
-    return `${ORDER_PAGE}?_product_search=${searchWordOf(dish)}`;
+    return `${ORDER_PAGE}?zoek=${searchWordOf(dish)}`;
 }
 
 export async function namesWhere(

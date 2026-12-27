@@ -5,15 +5,8 @@ import { z } from 'zod';
 
 import { ownName, test as contentTest } from '../content/content-test.ts';
 import { expect } from '../fixtures/shop.ts';
-import { refusalOf } from '../pages/content.ts';
 import { test as dishTest } from '../search/own-dishes.ts';
-import {
-    expectOneStep,
-    LONGEST_FOLLOWING,
-    ONE_PROJECT,
-    onSite,
-    openOnce,
-} from './look.ts';
+import { LONGEST_FOLLOWING, ONE_PROJECT, onSite, openOnce } from './look.ts';
 
 const Category = z.object({ product_category: z.object({ id: z.string() }) });
 const SavedTerm = z.object({ termId: z.string() });
@@ -47,16 +40,6 @@ function ownAddress(): string {
     return `verzonnen-${randomUUID()}`;
 }
 
-function untilItMoves(
-    request: APIRequestContext,
-    from: string,
-    to: string,
-): Promise<void> {
-    return expect(() => expectOneStep(request, from, to)).toPass(
-        LONGEST_FOLLOWING,
-    );
-}
-
 function untilStatus(
     request: APIRequestContext,
     address: string,
@@ -68,6 +51,15 @@ function untilStatus(
             LONGEST_FOLLOWING,
         )
         .toBe(status);
+}
+
+async function untilOnlyNew(
+    request: APIRequestContext,
+    before: string,
+    after: string,
+): Promise<void> {
+    await untilStatus(request, after, 200);
+    await untilStatus(request, before, 404);
 }
 
 test.beforeEach(({}, { project }) => {
@@ -86,48 +78,36 @@ for (const { collection, folder, more } of [
         more: { date: '2027-01-02T09:00:00.000Z', text: TEXT },
     },
 ] as const) {
-    test(`${collection}: two renames give one step to the newest address`, async ({
+    test(`${collection}: after a rename only the new address opens`, async ({
         content,
         request,
     }) => {
-        const [first, second, third] = [
-            ownAddress(),
-            ownAddress(),
-            ownAddress(),
-        ];
+        const [before, after] = [ownAddress(), ownAddress()];
         const { id } = await content.make(collection, {
             _status: 'published',
             ...more,
-            address: first,
+            address: before,
             title: ownName('Hernoemd'),
         });
-        await untilStatus(request, `${folder}${first}/`, 200);
-        await content.change(collection, id, { address: second });
-        await untilItMoves(
+        await untilStatus(request, `${folder}${before}/`, 200);
+        await content.change(collection, id, { address: after });
+        await untilOnlyNew(
             request,
-            `${folder}${first}/`,
-            `${folder}${second}/`,
+            `${folder}${before}/`,
+            `${folder}${after}/`,
         );
-        await content.change(collection, id, { address: third });
-        for (const old of [first, second]) {
-            await untilItMoves(
-                request,
-                `${folder}${old}/`,
-                `${folder}${third}/`,
-            );
-        }
     });
 }
 
-test('a dish takes its old address along', async ({ ownDishes, request }) => {
+test('a dish opens only at its new address', async ({ ownDishes, request }) => {
     const next = ownAddress();
     const { address, id } = await ownDishes.make({ name: ownName('Gerecht') });
     await untilStatus(request, `/gerecht/${address}/`, 200);
     await ownDishes.change(id, { handle: next });
-    await untilItMoves(request, `/gerecht/${address}/`, `/gerecht/${next}/`);
+    await untilOnlyNew(request, `/gerecht/${address}/`, `/gerecht/${next}/`);
 });
 
-test('a package takes its old address along', async ({
+test('a package opens only at its new address', async ({
     menu,
     ownerPage,
     request,
@@ -162,7 +142,7 @@ test('a package takes its old address along', async ({
         await change({ status: 'published' });
         await untilStatus(request, `/pakketten/${before}/`, 200);
         await change({ handle: after });
-        await untilItMoves(
+        await untilOnlyNew(
             request,
             `/pakketten/${before}/`,
             `/pakketten/${after}/`,
@@ -172,7 +152,7 @@ test('a package takes its old address along', async ({
     }
 });
 
-test('a category takes its old address along', async ({
+test('a category opens only at its new address', async ({
     ownerPage,
     request,
 }) => {
@@ -188,7 +168,7 @@ test('a category takes its old address along', async ({
         await untilStatus(request, `/categorie/${before}/`, 200);
         const saved = await owner.post(path, { data: { handle: after } });
         expect(saved.status(), await saved.text()).toBe(200);
-        await untilItMoves(
+        await untilOnlyNew(
             request,
             `/categorie/${before}/`,
             `/categorie/${after}/`,
@@ -198,7 +178,7 @@ test('a category takes its old address along', async ({
     }
 });
 
-test('an ingredient takes its old address along', async ({
+test('an ingredient opens only at its new address', async ({
     ownerPage,
     request,
 }) => {
@@ -222,70 +202,12 @@ test('an ingredient takes its old address along', async ({
             data: { state, term: { ...term, address: after } },
         });
         expect(saved.status(), await saved.text()).toBe(200);
-        await untilItMoves(
+        await untilOnlyNew(
             request,
             `/ingredient/${before}/`,
             `/ingredient/${after}/`,
         );
     } finally {
         await owner.delete(path);
-    }
-});
-
-test('a new page on an old address wins, and the redirect is off', async ({
-    content,
-    request,
-}) => {
-    const old = ownAddress();
-    const { id } = await content.make('redirects', {
-        from: `/${old}/`,
-        to: { type: 'custom', url: '/pakketten/' },
-    });
-    await untilItMoves(request, `/${old}/`, '/pakketten/');
-    await content.make('pages', {
-        _status: 'published',
-        address: old,
-        title: ownName('Nieuw op een oud adres'),
-    });
-    await untilStatus(request, `/${old}/`, 200);
-    expect(await content.find('redirects', 'id', `${id}`)).toMatchObject({
-        on: false,
-    });
-});
-
-test('a redirect to a page that is not live gives the error page', async ({
-    content,
-    request,
-}) => {
-    const old = ownAddress();
-    const { id } = await content.make('pages', {
-        _status: 'published',
-        title: ownName('Straks weg'),
-    });
-    await content.make('redirects', {
-        from: `/${old}/`,
-        to: {
-            reference: { relationTo: 'pages', value: id },
-            type: 'reference',
-        },
-    });
-    await untilStatus(request, `/${old}/`, 308);
-    await content.change('pages', id, { _status: 'draft' });
-    await untilStatus(request, `/${old}/`, 404);
-});
-
-test('a redirect that comes back to itself is refused', async ({ content }) => {
-    const [one, other] = [ownAddress(), ownAddress()];
-    await content.make('redirects', {
-        from: `/${one}/`,
-        to: { type: 'custom', url: `/${other}/` },
-    });
-    for (const from of [one, other]) {
-        const answer = await content.ask('POST', '/redirects', {
-            from: `/${from}/`,
-            to: { type: 'custom', url: `/${one}/` },
-        });
-        expect(answer.status(), from).toBe(400);
-        expect(await refusalOf(answer)).not.toBe('');
     }
 });

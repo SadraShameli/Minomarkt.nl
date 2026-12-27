@@ -22,16 +22,34 @@ function changePath(address: string, change: (path: string) => string): string {
     return address.replace(PATH, change);
 }
 
-export function splitLocale(pathname: string): LocalizedPath {
-    const segment = /^\/([^/?#]*)/.exec(pathname)?.[1]?.toLowerCase();
+function takePrefix(address: string): {
+    readonly locale: Locale | null;
+    readonly rest: string;
+} {
+    const segment = /^\/([^/?#]*)/.exec(address)?.[1]?.toLowerCase();
     const locale = LOCALES.find((candidate) => candidate === segment) ?? null;
-    const rest = locale === null ? pathname : pathname.slice(locale.length + 1);
+    const rest = locale === null ? address : address.slice(locale.length + 1);
+    return { locale, rest: rest.startsWith('/') ? rest : `/${rest}` };
+}
+
+export function splitLocale(address: string): LocalizedPath {
+    const { locale, rest } = takePrefix(address);
     return {
         locale,
-        pathname: changePath(rest.startsWith('/') ? rest : `/${rest}`, (path) =>
-            dutchWords(path, locale === null ? [DEFAULT_LOCALE] : LOCALES),
+        pathname: changePath(rest, (path) =>
+            dutchWords(path, [locale ?? DEFAULT_LOCALE]),
         ),
     };
+}
+
+export function isInOneLanguage(address: string): boolean {
+    const { locale, rest } = takePrefix(address);
+    return (
+        rest ===
+        changePath(rest, (path) =>
+            pathInWords(dutchWords(path), locale ?? DEFAULT_LOCALE),
+        )
+    );
 }
 
 function outsidePath(address: string, locale: Locale): string {

@@ -137,7 +137,7 @@ export function Overview({
             beat={beat}
             className="min-w-0 rounded-[24px] bg-primary-950 px-4.5 pt-5.25 pb-5 text-white focus-on-dark desktop:rounded-[32px] desktop:px-9 desktop:pt-8 desktop:pb-9 narrow:px-7 narrow:pt-7 narrow:pb-7.5"
             effect={EntranceEffect.Card}
-            render={<aside />}
+            render={<aside data-messages-beside="" />}
         >
             <h2
                 className="mb-space-16-20 text-[24px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[34px]"

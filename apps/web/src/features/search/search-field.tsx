@@ -12,6 +12,7 @@ import {
 import { showMissingPart } from '~/components/messages';
 import type { MotionStyle } from '~/components/motion/timing';
 import { InputGroup, InputGroupInput } from '~/components/ui/input-group';
+import { Parameter } from '~/lib/parameters';
 
 import { ClearButton, inputLook, SearchSign } from './field-look';
 import type { SearchSuggestionsProps } from './search-suggestions';
@@ -101,7 +102,7 @@ export function SearchField({
                     autoComplete="off"
                     enterKeyHint="search"
                     id={id}
-                    name="s"
+                    name={Parameter.Word}
                     onChange={({ target }) => setWord(target.value)}
                     placeholder={placeholder ?? label}
                     ref={input}

@@ -43,6 +43,13 @@ import {
 } from './search-section';
 import { type SearchNotice, SearchStart } from './search-start';
 
+const MEASURED_KINDS: Readonly<Record<ListGroup, string>> = {
+    [ListGroup.Dishes]: 'product',
+    [ListGroup.Packages]: 'package',
+    [ListGroup.Articles]: 'article',
+    [ListGroup.Pages]: 'page',
+};
+
 const LIST_IS_PANELS = '[--panel-peek:20px] desktop:[--panel-peek:30px]';
 
 const FIRST_SECTION = 'first';
@@ -208,7 +215,7 @@ async function Results({
                             parameter: SearchParameter.Kind,
                         }}
                         fields={{ [SearchParameter.Word]: word }}
-                        url={routes.home}
+                        url={routes.search}
                     />
                 ) : null
             }
@@ -287,7 +294,7 @@ export async function SearchScreen({ asked }: { asked: AskedSearch }) {
             <MeasureResults
                 filters={{
                     [FilterName.SiteType]:
-                        chosen === null ? [] : [kindValue(chosen)],
+                        chosen === null ? [] : [MEASURED_KINDS[chosen]],
                 }}
                 results={searchAddress({ ...asked, group: chosen })}
             />

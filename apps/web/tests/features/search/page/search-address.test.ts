@@ -13,35 +13,36 @@ const NUMBERS = Array.from({ length: 40 }, (_, index) => index + 1);
 describe('the address of a search', () => {
     it('is read with its kind, page and word', () => {
         expect(
-            askedSearch({ _paged: '2', _site_type: 'product', s: ' pizza ' }),
+            askedSearch({ pagina: '2', soort: 'gerecht', zoek: ' pizza ' }),
         ).toEqual({ group: ListGroup.Dishes, page: 2, word: 'pizza' });
     });
 
     it.each([
-        ['package', ListGroup.Packages],
-        ['article', ListGroup.Articles],
-        ['page', ListGroup.Pages],
+        ['pakket', ListGroup.Packages],
+        ['artikel', ListGroup.Articles],
+        ['pagina', ListGroup.Pages],
         ['onbekend', null],
     ])('knows the kind %s', (kind, group) => {
-        expect(askedSearch({ _site_type: kind, s: 'kip' }).group).toBe(group);
+        expect(askedSearch({ soort: kind, zoek: 'kip' }).group).toBe(group);
     });
 
     it.each(['0', '-3', '1.5', 'x', ''])('takes page 1 for "%s"', (page) => {
-        expect(askedSearch({ _paged: page }).page).toBe(1);
+        expect(askedSearch({ pagina: page }).page).toBe(1);
     });
 
     it('takes the first of double parameters and cuts a long word', () => {
-        const { word } = askedSearch({ s: ['a'.repeat(120), 'b'] });
+        const { word } = askedSearch({ zoek: ['a'.repeat(120), 'b'] });
         expect(word).toBe('a'.repeat(100));
     });
 
     it('is written back the same way', () => {
+        expect(searchAddress({ word: '' })).toBe('/zoeken/');
         expect(searchAddress({ word: 'döner & kip' })).toBe(
-            '/?s=d%C3%B6ner+%26+kip',
+            '/zoeken/?zoek=d%C3%B6ner+%26+kip',
         );
         expect(
             searchAddress({ group: ListGroup.Pages, page: 3, word: 'kip' }),
-        ).toBe('/?s=kip&_site_type=page&_paged=3');
+        ).toBe('/zoeken/?zoek=kip&soort=pagina&pagina=3');
     });
 });
 

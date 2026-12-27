@@ -7,8 +7,6 @@ export const ShopItemKind = {
     ChoiceGroup: 'choice_group',
     Dish: 'dish',
     Package: 'package',
-    Tag: 'tag',
-    Term: 'term',
 } as const;
 
 export type ShopItemKind = (typeof ShopItemKind)[keyof typeof ShopItemKind];

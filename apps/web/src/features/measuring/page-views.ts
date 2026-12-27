@@ -1,9 +1,12 @@
+import { PageType } from '@minomarkt/shared/values/measuring';
+
+import { Parameter } from '~/lib/parameters';
+
 import { startCheckoutAgain } from './events';
 import { startListsAgain } from './list-views';
+import { pageTypeOf } from './page-types';
 import { isPrivateAddress } from './private-address';
 
-const PAGE_NUMBER = '_paged';
-const PAGE_PARAMETERS: ReadonlySet<string> = new Set(['s', PAGE_NUMBER]);
 const METHODS = ['pushState', 'replaceState'] as const;
 
 type ChangeAddress = History['pushState'];
@@ -19,15 +22,18 @@ let isGuarded = false;
 
 function partsOf(address: string): AddressParts {
     const { origin, pathname, searchParams } = new URL(address);
+    const isSearch = pageTypeOf(address) === PageType.Search;
+    const isOfPage = (name: string): boolean =>
+        name === Parameter.Page || (isSearch && name === Parameter.Word);
     const chosen = (isPage: boolean): string =>
         [...searchParams]
-            .filter(([name]) => PAGE_PARAMETERS.has(name) === isPage)
+            .filter(([name]) => isOfPage(name) === isPage)
             .map((entry) => entry.join('='))
             .toSorted()
             .join('&');
     return {
         filters: chosen(false),
-        isNumbered: searchParams.has(PAGE_NUMBER),
+        isNumbered: searchParams.has(Parameter.Page),
         page: chosen(true),
         path: origin + pathname,
     };

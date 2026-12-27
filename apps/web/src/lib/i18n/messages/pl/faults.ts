@@ -10,8 +10,10 @@ export const faults: Translated<typeof source> = {
         'Właśnie zaktualizowaliśmy sklep. Odśwież stronę i spróbuj jeszcze raz.',
     page: 'Nie udało się wczytać tej strony. Spróbuj ponownie albo zadzwoń.',
     reload: 'Odśwież stronę',
+    reloadAnyway: 'Odśwież mimo to',
     retry: 'Spróbuj ponownie',
     title: 'Coś poszło nie tak',
     tooSlow: 'To trwa zbyt długo. Sprawdź internet i spróbuj ponownie.',
+    typedIsLost: 'Stracisz to, co zostało wpisane.',
     undo: 'Cofnij',
 };

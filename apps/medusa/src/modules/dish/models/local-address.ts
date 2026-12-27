@@ -9,7 +9,6 @@ export const LocalAddress = model
         thing_id: model.text(),
         locale: model.enum(Locale),
         address: model.text(),
-        is_current: model.boolean().default(true),
     })
     .indexes([
         { on: ['kind', 'locale', 'address'], unique: true },

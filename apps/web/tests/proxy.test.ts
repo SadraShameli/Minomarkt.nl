@@ -96,7 +96,7 @@ describe('the slash at the end', () => {
     it.each([
         '/',
         '/menu/',
-        '/?s=pizza',
+        '/zoeken/?zoek=pizza',
         '/.well-known/change-password',
         '/_next/data',
         '/account/link/open',
@@ -181,7 +181,7 @@ describe('an address for a machine', () => {
 });
 
 describe('the two headers of the site itself', () => {
-    it.each(['/', '/menu/', '/?s=pizza', '/api/requests/start'])(
+    it.each(['/', '/menu/', '/zoeken/', '/api/requests/start'])(
         'never come in from outside at %s',
         async (path) => {
             const response = await ask(path, { headers: FROM_OUTSIDE });
@@ -194,16 +194,11 @@ describe('the two headers of the site itself', () => {
 });
 
 describe('what the home address shows', () => {
-    it.each([
-        ['/?s=pizza&_paged=2', '/nl/zoeken/?s=pizza&_paged=2'],
-        ['/?s=', '/nl/zoeken/?s='],
-        [
-            '/?mino_review_optout=1&key=a',
-            '/nl/afmelden/?mino_review_optout=1&key=a',
-        ],
-    ])('for %s is %s', async (path, target) => {
-        const response = await ask(path);
-        expect(getRewrittenUrl(response)).toBe(`${SITE}${target}`);
+    it('is the page of a link that stops messages', async () => {
+        const response = await ask('/?mino_review_optout=1&key=a');
+        expect(getRewrittenUrl(response)).toBe(
+            `${SITE}/nl/afmelden/?mino_review_optout=1&key=a`,
+        );
         expect(response.headers.has('location')).toBe(false);
     });
 
@@ -217,8 +212,7 @@ describe('what the home address shows', () => {
     it.each([
         ['GET', '/', '/nl'],
         ['GET', '/?utm_source=qr', '/nl?utm_source=qr'],
-        ['GET', '/menu/?s=pizza', '/nl/menu/?s=pizza'],
-        ['POST', '/?s=pizza', '/nl?s=pizza'],
+        ['POST', '/?utm_source=qr', '/nl?utm_source=qr'],
     ])('is the page itself for %s %s', async (method, path, page) => {
         expect(getRewrittenUrl(await ask(path, { method }))).toBe(
             `${SITE}${page}`,
@@ -404,12 +398,12 @@ describe('the headers', () => {
     });
 });
 
-describe('an old or unknown address', () => {
+describe('an address that is written another way', () => {
     it('is asked for before the slash, without the own headers', async () => {
         answerFor.mockResolvedValue(
             NextResponse.redirect(`${SITE}/contact/`, 308),
         );
-        const response = await ask('/about', { headers: FROM_OUTSIDE });
+        const response = await ask('/contact', { headers: FROM_OUTSIDE });
         expect(response.headers.get('location')).toBe(`${SITE}/contact/`);
         expect(response.headers.get('x-robots-tag')).toBe('noindex');
         const headers = answerFor.mock.calls[0]?.[1];
@@ -420,7 +414,7 @@ describe('an old or unknown address', () => {
 
     it.each([
         ['POST', '/api/webhooks/mollie'],
-        ['GET', '/?s=pizza'],
+        ['GET', '/?mino_review_optout=1&key=a'],
         ['GET', '/internal/refresh'],
     ])('is never asked for at %s %s', async (method, path) => {
         await ask(path, { method });
@@ -525,7 +519,7 @@ describe('the language in an address', () => {
         ['/menu/', 'nl', '/nl/menu/'],
         ['/en', 'en', '/en'],
         ['/en/menu/?a=1', 'en', '/en/menu/?a=1'],
-        ['/ar?s=kip', 'ar', '/ar/zoeken/?s=kip'],
+        ['/ar/search/?zoek=kip', 'ar', '/ar/zoeken/?zoek=kip'],
         ['/uk/checkout/', 'uk', '/uk/afrekenen/'],
         ['/pl/danie/kapsalon/', 'pl', '/pl/gerecht/kapsalon/'],
         ['/de/konto/adresse/', 'de', '/de/account/adres/'],
@@ -558,9 +552,8 @@ describe('the language in an address', () => {
         ['/en/', '/en'],
         ['/en/menu', '/en/menu/'],
         ['/EN/menu/', '/en/menu/'],
-        ['/tr/gerecht/kapsalon?a=1', '/tr/yemek/kapsalon/?a=1'],
-        ['/pl/cart/', '/pl/koszyk/'],
-        ['/pl/warenkorb', '/pl/koszyk/'],
+        ['/tr/yemek/kapsalon?a=1', '/tr/yemek/kapsalon/?a=1'],
+        ['/PL/koszyk', '/pl/koszyk/'],
     ])('is written in one way: %s', async (path, target) => {
         const response = await ask(path);
         expect(response.status).toBe(308);
@@ -568,27 +561,29 @@ describe('the language in an address', () => {
     });
 
     it.each([
-        [
-            '/pl/afrekenen/betalen/1042/?key=a&bon=1',
-            '/pl/kasa/zaplac/1042/?key=a&bon=1',
-        ],
-        [
-            '/fa/afrekenen/bestelling-ontvangen/3342/?key=a',
-            '/fa/checkout/order-received/3342/?key=a',
-        ],
-    ])(
-        'is one language, and keeps its number and key: %s',
-        async (path, target) => {
-            const response = await askPage(path, { accepted: 'nl' });
-            expect(response.status).toBe(308);
-            expect(response.headers.get('location')).toBe(`${SITE}${target}`);
-        },
-    );
+        ['/pl/cart/', 'pl'],
+        ['/pl/warenkorb', 'pl'],
+        ['/pl/gerecht/kapsalon/', 'pl'],
+        ['/de/dish/kapsalon/', 'de'],
+        ['/fa/producten/', 'fa'],
+        ['/nl/koszyk/', 'nl'],
+        ['/pl/afrekenen/betalen/1042/?key=a', 'pl'],
+    ])('is the only one, so %s is not there', async (path, locale) => {
+        for (const method of ['GET', 'POST']) {
+            const response = await ask(path, { method });
+            expect(response.status).toBe(404);
+            expect(response.headers.has('location')).toBe(false);
+            expect(passedOn(response, 'x-next-intl-locale')).toBe(locale);
+            expect(
+                new URL(getRewrittenUrl(response) ?? SITE).pathname,
+            ).toBe(`/${locale}/~/`);
+        }
+        expect(answerFor).not.toHaveBeenCalled();
+    });
 
     it.each([
         ['/afrekenen/betalen/1042/?key=a', '/nl'],
         ['/pl/kasa/zaplac/1042/?key=a', '/pl'],
-        ['/pl/afrekenen/betalen/1042/?key=a', '/pl'],
     ])('loses no POST to %s', async (path, prefix) => {
         const response = await ask(path, { method: 'POST' });
         expect(response.headers.has('location')).toBe(false);
@@ -653,7 +648,7 @@ describe('the language in an address', () => {
     });
 
     it('is taken off before the address book is asked', async () => {
-        await ask('/pl/contact/');
+        await ask('/pl/kontakt/');
         const [request, , locale] = answerFor.mock.calls[0] ?? [];
         expect(request?.url).toBe(`${SITE}/contact/`);
         expect(locale).toBe('pl');
@@ -722,9 +717,32 @@ describe('the language a visitor gets', () => {
         );
     });
 
-    it('goes back to Dutch from a word of another language', async () => {
-        const response = await askPage('/nl/koszyk/', { accepted: 'pl' });
-        expect(response.headers.get('location')).toBe(`${SITE}/winkelmandje/`);
+    it('is never chosen for a word of another language', async () => {
+        const response = await askPage('/koszyk/', { accepted: 'pl' });
+        expect(response.headers.has('location')).toBe(false);
+        expect(answerFor).toHaveBeenCalledOnce();
+    });
+
+    it('is the one of the language menu, with the word of the page', async () => {
+        localPathOf.mockReturnValue('/gerecht/pommes/');
+        const response = await askPage('/de/gericht/frytki/?a=1,2&taal=1', {
+            accepted: 'pl',
+        });
+        expect(response.status).toBe(307);
+        expect(localPathOf).toHaveBeenCalledWith('/gerecht/frytki/', 'de');
+        expect(response.headers.get('location')).toBe(
+            `${SITE}/de/gericht/pommes/?a=1,2`,
+        );
+        expect(response.cookies.get('mino_language')?.value).toBe('de');
+    });
+
+    it('keeps the key of an order when it is chosen', async () => {
+        const response = await askPage(
+            '/nl/afrekenen/bestelling-ontvangen/1042/?key=a&taal=1',
+        );
+        expect(response.headers.get('location')).toBe(
+            `${SITE}/afrekenen/bestelling-ontvangen/1042/?key=a`,
+        );
     });
 
     it('never moves an action', async () => {

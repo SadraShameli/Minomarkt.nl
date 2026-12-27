@@ -175,8 +175,8 @@ test('another language opens the same page with the same filters', async ({
 }) => {
     const dutchMenu = await menu.read();
     for (const address of [
-        '/producten/?_paged=2',
-        '/?s=pizza',
+        '/producten/?pagina=2',
+        '/zoeken/?zoek=pizza',
         dishPage(await menu.dish()),
     ]) {
         await test.step(address, async () => {
@@ -196,7 +196,7 @@ test('another language opens the same page with the same filters', async ({
     }
 });
 
-test('the words of another language go to the right address in one step', async ({
+test('the words of another language are no address', async ({
     menu,
     request,
 }) => {
@@ -225,10 +225,8 @@ test('the words of another language go to the right address in one step', async 
                 maxRedirects: 0,
             });
             await test.step(asked, () => {
-                expect(answer.status()).toBe(asked === right ? 200 : 308);
-                expect(answer.headers().location ?? onSite(right)).toBe(
-                    onSite(right),
-                );
+                expect(answer.status()).toBe(asked === right ? 200 : 404);
+                expect(answer.headers().location).toBeUndefined();
             });
         }
     }
@@ -253,7 +251,7 @@ test('the title of a dish and of the search is in the language', async ({
     const dish = await menu.dish();
     const titles = new Set<string>();
     for (const locale of LOCALES) {
-        await openIn(page, locale, '/?s=pizza');
+        await openIn(page, locale, '/zoeken/?zoek=pizza');
         titles.add(await page.title());
         await openIn(page, locale, dishPage(dish));
         titles.add(await page.title());

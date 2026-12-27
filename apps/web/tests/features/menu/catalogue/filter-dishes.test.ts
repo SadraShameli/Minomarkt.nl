@@ -38,25 +38,25 @@ const DISHES = listedDishes(MENU);
 const LINKS = [
     { address: '/categorie/pizza/', text: 'Pizza' },
     {
-        address: '/producten/?_product_category=dranken,nagerechten',
+        address: '/producten/?categorie=dranken,nagerechten',
         text: 'Drinken en toetjes',
     },
     {
         address:
-            '/producten/?_product_category=wraps-en-broodjes%2Cturkse-pizza-s',
+            '/producten/?categorie=wraps-en-broodjes%2Cturkse-pizza-s',
         text: 'Wraps en Turkse pizza',
     },
     {
-        address: '/producten/?_product_category=kip-pizza-s,pizza',
+        address: '/producten/?categorie=kip-pizza-s,pizza',
         text: 'Nog eens pizza',
     },
     {
         address:
-            '/producten/?_product_category=drinken,nagerechten,wraps-en-broodjes',
+            '/producten/?categorie=drinken,nagerechten,wraps-en-broodjes',
         text: 'Van alles',
     },
     {
-        address: '/producten/?_product_category=weg,nagerechten',
+        address: '/producten/?categorie=weg,nagerechten',
         text: 'Half weg',
     },
 ];

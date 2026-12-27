@@ -1,7 +1,6 @@
 import * as z from 'zod';
 
 import { Id } from './shapes/basics.ts';
-import { TermKind } from './values/catalogue.ts';
 import { SettingGroup } from './values/staff-actions.ts';
 
 export const ShopEvent = {
@@ -13,7 +12,6 @@ export const ShopEvent = {
     RefundChanged: 'shop.refund.changed',
     MollieMessage: 'shop.mollie.message',
     DishChanged: 'shop.dish.changed',
-    AddressChanged: 'shop.address.changed',
     SettingsChanged: 'shop.settings.changed',
     RequestReceived: 'shop.request.received',
     ReviewReceived: 'shop.review.received',
@@ -38,12 +36,6 @@ export const SHOP_EVENT_CONTENT = {
         dishIds: z.array(Id),
         packageIds: z.array(Id),
         categoryIds: z.array(Id),
-    }),
-    [ShopEvent.AddressChanged]: z.object({
-        kind: z.enum(TermKind),
-        id: Id,
-        oldAddress: z.string(),
-        newAddress: z.string(),
     }),
     [ShopEvent.SettingsChanged]: z.object({
         group: z.enum(SettingGroup),

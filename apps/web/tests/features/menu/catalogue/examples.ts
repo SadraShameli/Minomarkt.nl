@@ -200,15 +200,7 @@ export const MENU: Menu = {
     terms: [CHICKEN, CHEESE, GLUTEN, MILK, VEGETARIAN],
 };
 
-export const BOOK = catalogueBook(
-    MENU,
-    [
-        { from: '/categorie/dranken/', id: 'drinken' },
-        { from: '/kennisbank/oud/', id: 'pizza' },
-    ],
-    '/producten/',
-    Locale.Dutch,
-);
+export const BOOK = catalogueBook(MENU, '/producten/', Locale.Dutch);
 
 export const WORDS = {
     labels: translatorIn(Locale.Dutch, 'common.dish.labels'),

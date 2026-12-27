@@ -24,6 +24,10 @@ export const medusaTexts = {
             },
         },
     },
+    collections: {
+        handleTooltip:
+            'Het laatste deel van het adres op de site. Na een wijziging werken links naar het oude adres niet meer.',
+    },
     customers: {
         delete: {
             description:
@@ -42,6 +46,7 @@ export const medusaTexts = {
         passwordChangeBlocked:
             'Dit verzoek is geblokkeerd. Probeer een uniek wachtwoord dat je nog niet eerder hebt gebruikt.',
     },
+    fields: { handle: 'Webadres' },
     inventory: {
         deleteWarning:
             'Je staat op het punt een voorraaditem te verwijderen. Deze actie kan niet ongedaan worden gemaakt.',
@@ -119,7 +124,7 @@ export const medusaTexts = {
             },
             handle: {
                 tooltip:
-                    'De handle wordt gebruikt om naar het product te verwijzen in je winkel. Als niet opgegeven, wordt de handle gegenereerd op basis van de producttitel.',
+                    'Het laatste deel van het adres op de site. Laat leeg om de naam te gebruiken. Na een wijziging werken links naar het oude adres niet meer.',
             },
             title: {
                 hint: 'Geef je product een korte en duidelijke titel.<0/>50-60 tekens is de aanbevolen lengte voor zoekmachines.',

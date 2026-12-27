@@ -67,7 +67,6 @@ describe('the hook', () => {
     it.each([
         ['pages', ['content', 'page:1']],
         ['menus', ['content', 'menus']],
-        ['redirects', ['content', 'redirects']],
         ['quotes', ['content']],
     ])('refreshes after a change of %s', async (slug, wanted) => {
         void change(slug, { _status: 'published' });

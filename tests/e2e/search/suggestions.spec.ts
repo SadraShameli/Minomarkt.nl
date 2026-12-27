@@ -87,7 +87,7 @@ test('Enter without a marked result opens the search page', async ({
     await field.openInHeader();
     await field.input.pressSequentially('pizza');
     await field.input.press('Enter');
-    await expect(page).toHaveURL(/\/\?s=pizza$/);
+    await expect(page).toHaveURL(/\/zoeken\/\?zoek=pizza$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         /^\d+ resultaten voor “pizza”$/,
     );
@@ -139,7 +139,7 @@ test('all results open the search page with the word', async ({ page }) => {
     await field.openInHeader();
     await field.input.pressSequentially('pizza');
     await page.getByRole('link', { name: 'Alle resultaten bekijken' }).click();
-    await expect(page).toHaveURL(/\/\?s=pizza$/);
+    await expect(page).toHaveURL(/\/zoeken\/\?zoek=pizza$/);
 });
 
 test('Escape closes the panel and gives the focus back', async ({ page }) => {
