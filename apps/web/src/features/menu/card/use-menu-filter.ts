@@ -46,7 +46,10 @@ export function useMenuFilter(): MenuFilterState {
     const [found, setFound] = useState<Found | null>(null);
     const [hasFailed, setFailed] = useState(false);
     const [isWaiting, setWaiting] = useState(false);
-    const answers = useRef(new Map<string, readonly Id[]>());
+    const [followed, setFollowed] = useState('');
+    const [answers, setAnswers] = useState<
+        ReadonlyMap<string, readonly Id[]>
+    >(new Map());
     const request = useRef(0);
     const pause = useRef<number>(undefined);
 
@@ -55,26 +58,28 @@ export function useMenuFilter(): MenuFilterState {
         void setAsked(next, { history: isFirst ? 'push' : 'replace' });
     };
 
-    async function find(wanted: string): Promise<void> {
+    const cancel = (): void => {
         window.clearTimeout(pause.current);
         request.current += 1;
-        const own = request.current;
+    };
+
+    function prepare(wanted: string): void {
+        const known = answers.get(wanted);
         setFailed(false);
-        if (wanted === '') {
-            setWaiting(false);
-            setFound(null);
-            if (word !== '') {
-                write({ word: '' });
-            }
-            return;
+        setWaiting(wanted !== '' && known === undefined);
+        if (known !== undefined || wanted === '') {
+            setFound(known ? { ids: known, word: wanted } : null);
         }
-        setWaiting(true);
-        const answer =
-            answers.current.get(wanted) ??
-            (await answerInTime(() => searchCard(wanted)));
-        if (own !== request.current) {
-            return;
+    }
+
+    function finish(wanted: string): void {
+        if (word !== wanted) {
+            write({ word: wanted });
+            measureTypedWord(wanted);
         }
+    }
+
+    function receive(wanted: string, answer: Id[] | string | null): void {
         setWaiting(false);
         if (typeof answer === 'string' || answer === null) {
             setFound(null);
@@ -84,18 +89,48 @@ export function useMenuFilter(): MenuFilterState {
             }
             return;
         }
-        answers.current.set(wanted, answer);
+        setAnswers((before) => new Map(before).set(wanted, answer));
         setFound({ ids: answer, word: wanted });
-        if (word !== wanted) {
-            write({ word: wanted });
-            measureTypedWord(wanted);
+        finish(wanted);
+    }
+
+    function ask(wanted: string): void {
+        cancel();
+        const own = request.current;
+        void answerInTime(() => searchCard(wanted)).then((answer) => {
+            if (own === request.current) {
+                receive(wanted, answer);
+            }
+        });
+    }
+
+    function find(wanted: string): void {
+        prepare(wanted);
+        if (wanted !== '' && !answers.has(wanted)) {
+            ask(wanted);
+            return;
+        }
+        cancel();
+        if (wanted !== '') {
+            finish(wanted);
+        } else if (word !== '') {
+            write({ word: '' });
+        }
+    }
+
+    if (word !== followed) {
+        setFollowed(word);
+        if (word !== (found?.word ?? '')) {
+            setTyped(word);
+            prepare(word);
         }
     }
 
     const follow = useEffectEvent((): void => {
-        if (word !== (found?.word ?? '')) {
-            setTyped(word);
-            void find(word);
+        if (word === '') {
+            cancel();
+        } else if (word !== found?.word) {
+            ask(word);
         }
     });
 
@@ -118,8 +153,7 @@ export function useMenuFilter(): MenuFilterState {
 
     return {
         clear: () => {
-            window.clearTimeout(pause.current);
-            request.current += 1;
+            cancel();
             setTyped('');
             setFound(null);
             setFailed(false);
@@ -134,16 +168,15 @@ export function useMenuFilter(): MenuFilterState {
             write({ labels: pressLabel(asked.labels, label) });
         },
         send: () => {
-            void find(cleanWord(typed));
+            find(cleanWord(typed));
         },
         type: (next) => {
             setTyped(next);
-            request.current += 1;
-            window.clearTimeout(pause.current);
+            cancel();
             const wanted = cleanWord(next);
             setWaiting(wanted !== '');
             pause.current = window.setTimeout(
-                () => void find(wanted),
+                () => find(wanted),
                 wanted === '' ? 0 : TYPING_PAUSE_MS,
             );
         },

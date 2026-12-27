@@ -126,7 +126,9 @@ async function changeTwoOrders(
     );
     return {
         done: done.length,
-        openCents: open.map(({ openCents }) => openCents).toSorted(),
+        openCents: open
+            .map(({ openCents }) => openCents)
+            .toSorted((one, other) => one - other),
         refused,
     };
 }

@@ -246,7 +246,7 @@ describe('matching a row', () => {
             readRows('Id;Webadres\nprod_other;\n;ander\n;los\n'),
             [other],
         );
-        expect([...findDoubles(rows).keys()].toSorted()).toEqual([2, 3]);
+        expect(new Set(findDoubles(rows).keys())).toEqual(new Set([2, 3]));
     });
 });
 

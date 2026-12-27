@@ -162,9 +162,11 @@ describe('readPointsHistory', () => {
             accountId,
         );
         expect(total).toBe(4);
-        expect(entries.map((entry) => entry.points).toSorted()).toEqual(
-            [-5, -50, 12, 30].toSorted(),
-        );
+        expect(
+            entries
+                .map((entry) => entry.points)
+                .toSorted((one, other) => one - other),
+        ).toEqual([-50, -5, 12, 30]);
         expect(waiting.map((entry) => entry.order?.id)).toEqual([
             orderId,
             orderId,

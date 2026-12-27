@@ -32,8 +32,8 @@ vi.mock('@vis.gl/react-google-maps', () => ({
     useMapsLibrary: () => null,
 }));
 vi.mock('~/lib/on-demand', async () => {
-    const { StartedMap } = await import('~/components/map/started-map');
-    return { onDemand: () => null, useLatePart: () => StartedMap };
+    const startedMap = await import('~/components/map/started-map');
+    return { onDemand: () => null, useLatePart: () => startedMap };
 });
 vi.mock('motion/react', () => ({ useInView: () => browser.isNear }));
 vi.mock('~/components/messages', () => ({ showMissingPart }));

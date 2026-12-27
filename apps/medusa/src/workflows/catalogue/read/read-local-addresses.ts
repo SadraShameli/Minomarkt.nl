@@ -13,8 +13,7 @@ import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
 import { throwProblem } from '~/lib/problem';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
-
-import type { PlacedThing } from '../plan-local-addresses';
+import type { PlacedThing } from '~/workflows/catalogue/plan-local-addresses';
 
 export type OtherLocale = Exclude<Locale, typeof DEFAULT_LOCALE>;
 

@@ -77,6 +77,10 @@ function useShownWaiting(isWaiting: boolean, longest: WaitingLimit): boolean {
     const [isHeld, setIsHeld] = useState(false);
     const [isEnded, setIsEnded] = useState(false);
 
+    if (isWaiting && !isHeld && !isEnded) {
+        setIsHeld(true);
+    }
+
     const complain = useEffectEvent(() => {
         showMessage({ kind: MessageType.Error, text: t('tooLong') });
     });
@@ -95,7 +99,6 @@ function useShownWaiting(isWaiting: boolean, longest: WaitingLimit): boolean {
             }
         };
         startedAt.current = performance.now();
-        setIsHeld(true);
         const clock = window.setTimeout(() => {
             end();
             complain();

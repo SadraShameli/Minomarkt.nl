@@ -38,9 +38,9 @@ function namesBefore(name: string): string[] {
 beforeAll(async () => {
     const address = await makeEmptyDatabase(readPlace());
     sql = new SQL(address, { max: 1 });
-    const database = drizzle(address);
+    const database = drizzle<Record<string, unknown>>(address);
     pool = database.$client;
-    db = database as unknown as MigrateUpArgs['db'];
+    db = database;
     await migrate('up', namesBefore(LANGUAGES));
     await sql`
         INSERT INTO pages (id, title, text, meta_title, address)

@@ -186,10 +186,12 @@ describe('CartProvider', () => {
     it('starts with the cart of the page without another question', async () => {
         await open(0);
         setCookie('2.2');
+        const loaded = kept(2);
         act(() => {
-            cart.store.startWith(kept(2));
+            cart.store.startWith(loaded);
         });
         expect(cart.count).toBe(2);
+        expect(cart.startedWith).toBe(loaded);
         expect(actions.askCart).not.toHaveBeenCalled();
     });
 

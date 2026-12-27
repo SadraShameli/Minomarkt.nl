@@ -520,12 +520,16 @@ describe('a new VAT rate', () => {
         });
         const sums = sumPerRate(await shop.readLedger(orderId));
         expect(
-            sums.map(({ netCents, vatRate }) => [vatRate, netCents]).toSorted(),
+            new Map(
+                sums.map(
+                    ({ netCents, vatRate }) => [vatRate, netCents] as const,
+                ),
+            ),
         ).toEqual(
-            [
+            new Map([
                 [OLD_RATE, 0],
                 [NEW_RATE, DISH_CENTS],
-            ].toSorted(),
+            ]),
         );
         const perDay = new Map<Day, number>();
         for (const row of await shop.scope

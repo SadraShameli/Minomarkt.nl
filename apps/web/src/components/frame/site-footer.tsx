@@ -71,7 +71,11 @@ const ADDRESS =
 const ACROSS = 'col-span-full flex items-center justify-between desktop:block';
 const TILE = 'h-size-44-48 overflow-clip rounded-corner-10-12 bg-white';
 
-function FooterTitle({ className, ...props }: ComponentProps<'h2'>) {
+function FooterTitle({
+    children,
+    className,
+    ...props
+}: ComponentProps<'h2'>) {
     return (
         <h2
             className={cn(
@@ -79,7 +83,9 @@ function FooterTitle({ className, ...props }: ComponentProps<'h2'>) {
                 className,
             )}
             {...props}
-        />
+        >
+            {children}
+        </h2>
     );
 }
 

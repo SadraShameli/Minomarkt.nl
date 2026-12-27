@@ -7,7 +7,7 @@ import { environment } from '~/environment';
 import { aiText } from '~/features/findability/ai-text';
 import { readArticles } from '~/server/content/articles';
 import { readPageLinks } from '~/server/content/page-links';
-import { readPages } from '~/server/content/pages';
+import { readPages } from '~/server/content/page-list';
 import { readMenu, readSettings } from '~/server/shop';
 
 export async function GET(): Promise<Response> {

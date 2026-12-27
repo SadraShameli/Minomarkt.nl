@@ -23,7 +23,7 @@ interface CalmChange<Value> {
 
 export function useCalmChange<Value>(
     wanted: Value,
-    area: RefObject<HTMLElement | null>,
+    areaRef: RefObject<HTMLElement | null>,
 ): CalmChange<Value> {
     const [shown, setShown] = useState(wanted);
     const [isSkipping, setSkipping] = useState(false);
@@ -51,7 +51,7 @@ export function useCalmChange<Value>(
 
     useLayoutEffect(() => {
         const top = place.current;
-        const element = area.current;
+        const element = areaRef.current;
         if (element === null) {
             return;
         }
@@ -68,7 +68,7 @@ export function useCalmChange<Value>(
         if (window.scrollY !== top) {
             window.scrollTo({ behavior: 'instant', top });
         }
-    }, [area, shown]);
+    }, [areaRef, shown]);
 
     return {
         isLeaving: isChanged,

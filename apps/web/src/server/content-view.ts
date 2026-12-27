@@ -11,10 +11,6 @@ import * as z from 'zod';
 import { ButtonLook } from '~/content/fields/button';
 import { FieldView, LinkKind } from '~/content/fields/link';
 import {
-    photoFromMedia,
-    type PhotoView,
-} from '~/content/utilities/photo-from-media';
-import {
     CART_PERIOD,
     ONLY_WITH_ADDRESS_SEARCH,
     ONLY_WITH_SMS,
@@ -28,8 +24,7 @@ import { cartPeriod } from '~/lib/cart-period';
 import { routes } from '~/lib/routes';
 
 import { readCartDays } from './cart-days';
-import { addressOf } from './content-address';
-import { showsDrafts } from './drafts';
+import { photoOf, recordFrom, type RecordView } from './content-parts';
 import { readServicesOn } from './services-on';
 import { readMenu } from './shop';
 
@@ -49,12 +44,6 @@ export interface LinkView {
     readonly text: string;
 }
 
-export interface RecordView {
-    readonly address: string | null;
-    readonly id: string;
-    readonly name: string;
-}
-
 export interface TextNode {
     readonly [key: string]: unknown;
     readonly children?: TextNode[];
@@ -69,30 +58,6 @@ export type FieldsOfBlock = (
     slug: string,
 ) => readonly FlattenedField[] | undefined;
 
-export const RECORD_FIELDS = {
-    articles: { _status: true, address: true, title: true },
-    logos: { _status: true, name: true },
-    'menu-designs': { _status: true, name: true },
-    pages: { _status: true, address: true, title: true },
-    'question-groups': { name: true },
-    questions: { _status: true, question: true },
-    quotes: { _status: true, name: true },
-    topics: { address: true, name: true },
-} as const;
-
-const PUBLISHED = 'published';
-const WITHIN_A_LINE: ReadonlySet<string> = new Set(['autolink', 'link']);
-const KIND_OF_COLLECTION: Readonly<
-    Record<
-        string,
-        typeof LinkKind.Article | typeof LinkKind.File | typeof LinkKind.Page
-    >
-> = {
-    articles: LinkKind.Article,
-    media: LinkKind.File,
-    pages: LinkKind.Page,
-};
-
 const COLLECTION_OF = {
     [LinkKind.Article]: 'articles',
     [LinkKind.File]: 'media',
@@ -102,16 +67,6 @@ const COLLECTION_OF = {
 const Values = z.record(z.string(), z.unknown());
 
 const Row = z.looseObject({ id: z.unknown().optional() });
-
-const PublicRecord = z.object({
-    _status: z.string().nullish(),
-    address: z.string().nullish(),
-    filename: z.string().nullish(),
-    id: z.number(),
-    name: z.string().nullish(),
-    question: z.string().nullish(),
-    title: z.string().nullish(),
-});
 
 const LinkValues = z.object({
     article: z.unknown().optional(),
@@ -159,34 +114,6 @@ const SERVICE_OF = {
     [ONLY_WITH_SMS]: 'sms',
 } as const;
 
-export function recordFrom(
-    collection: string,
-    value: unknown,
-): RecordView | null {
-    const found = PublicRecord.safeParse(value);
-    if (!found.success) {
-        return null;
-    }
-    const { _status, filename, id, name, question, title } = found.data;
-    const address = found.data.address ?? filename;
-    if (
-        _status !== undefined &&
-        _status !== PUBLISHED &&
-        !showsDrafts(collection)
-    ) {
-        return null;
-    }
-    const kind = KIND_OF_COLLECTION[collection];
-    return {
-        address:
-            kind === undefined || !address
-                ? (address ?? null)
-                : addressOf(kind, address),
-        id: String(id),
-        name: title ?? name ?? question ?? filename ?? '',
-    };
-}
-
 async function shopAddress(
     kind:
         | typeof LinkKind.Category
@@ -214,7 +141,7 @@ const readLocalPaths = cache(async (): Promise<ReadonlyMap<string, string>> => {
     }
     const [{ readArticles }, { readPages }] = await Promise.all([
         import('./content/articles'),
-        import('./content/pages'),
+        import('./content/page-list'),
     ]);
     const [articles, menu, pages] = await Promise.all([
         readArticles(),
@@ -410,10 +337,6 @@ export async function textFrom(
     return { root: { ...root, children } };
 }
 
-export function photoOf(value: unknown): PhotoView | null {
-    return typeof value === 'object' ? photoFromMedia(value) : null;
-}
-
 function viewOfRelation(
     relationTo: string | readonly string[],
     value: unknown,
@@ -537,12 +460,4 @@ export async function viewOf(
             ),
         ),
     );
-}
-
-export function plainText(node: TextNode): string {
-    if (typeof node.text === 'string') {
-        return node.text;
-    }
-    const text = (node.children ?? []).map(plainText).join('');
-    return WITHIN_A_LINE.has(node.type) ? text : ` ${text} `;
 }

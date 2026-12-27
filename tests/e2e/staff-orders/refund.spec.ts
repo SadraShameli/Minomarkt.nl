@@ -92,7 +92,9 @@ test('scenario 16: one dish of three goes back, and the order keeps its state', 
     ]);
     expect(after.leftToRefundCents).toBe(paidCents - cents);
     expect(
-        after.lines.map(({ refundedPieces }) => refundedPieces).toSorted(),
+        after.lines
+            .map(({ refundedPieces }) => refundedPieces)
+            .toSorted((one, other) => one - other),
     ).toEqual([0, 0, 1]);
 });
 

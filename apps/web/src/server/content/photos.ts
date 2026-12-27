@@ -5,7 +5,7 @@ import type { Where } from 'payload';
 import * as z from 'zod';
 
 import { ONLY_PHOTOS } from '~/content/utilities/photo-kinds';
-import { photoOf } from '~/server/content-view';
+import { photoOf } from '~/server/content-parts';
 
 import { Key, openPayload } from './read';
 

@@ -103,9 +103,8 @@ describe('a mail with a link', () => {
         await expect(
             mailTwice(scope).run({ input: { customerId: 'cus_1' } }),
         ).rejects.toThrow('Invented fault');
-        expect(people.deleteOneTimeLinks.mock.calls.toSorted()).toEqual([
-            ['link_1'],
-            ['link_2'],
-        ]);
+        expect(people.deleteOneTimeLinks).toHaveBeenCalledTimes(2);
+        expect(people.deleteOneTimeLinks).toHaveBeenCalledWith('link_1');
+        expect(people.deleteOneTimeLinks).toHaveBeenCalledWith('link_2');
     });
 });

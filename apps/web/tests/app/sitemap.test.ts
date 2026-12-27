@@ -24,9 +24,11 @@ vi.mock('~/server/content/articles', () => ({
     readArticles: readers.readArticles,
     readTopics: readers.readTopics,
 }));
+vi.mock('~/server/content/page-list', () => ({
+    readPages: readers.readPages,
+}));
 vi.mock('~/server/content/pages', () => ({
     readPage: readers.readPage,
-    readPages: readers.readPages,
 }));
 vi.mock('~/server/content/site', () => ({ readGlobal: readers.readGlobal }));
 vi.mock('~/server/content/title-languages', () => ({

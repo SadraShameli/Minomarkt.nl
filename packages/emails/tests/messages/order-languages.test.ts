@@ -32,7 +32,7 @@ const SHORTEST_SENTENCE = 12;
 const ONE_SMS = 160;
 const WITHOUT_LANGUAGE = /^\/(?:_next|api|mail)\//;
 const CODE_IN_TEXT = /[{}]|<\/?link>|\b(?:order|orders|payments|receipts)\.\w/;
-const OTHER_LETTERS: readonly Locale[] = ['ar', 'fa', 'uk'];
+const OTHER_LETTERS: ReadonlySet<Locale> = new Set(['ar', 'fa', 'uk']);
 
 const shop = { ...example, name: 'Mino Grill & Toast' };
 const translated = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
@@ -195,7 +195,7 @@ describe.each(LOCALES)('every SMS of an order, in %s', (locale) => {
     it('uses the long size of a part when the language can', () => {
         const text = smsIn(locale, MessageKind.OrderReadySms);
         expect(countParts(text.padEnd(ONE_SMS, 'a'))).toBe(
-            OTHER_LETTERS.includes(locale) ? MOST_PARTS : 1,
+            OTHER_LETTERS.has(locale) ? MOST_PARTS : 1,
         );
     });
 

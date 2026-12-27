@@ -55,8 +55,8 @@ beforeEach(() => {
 });
 
 describe('the sound of a new job', () => {
-    it('is silent until it is switched on', () => {
-        announcements.announce([job('one')]);
+    it('is silent until it is switched on', async () => {
+        await announcements.announce([job('one')]);
         expect(start).not.toHaveBeenCalled();
     });
 
@@ -68,20 +68,20 @@ describe('the sound of a new job', () => {
     });
 
     it('plays once for a group, and never again for the same job', async () => {
-        announcements.announce([job('known')]);
+        await announcements.announce([job('known')]);
         await announcements.switchOn();
         start.mockClear();
-        announcements.announce([job('known')]);
+        await announcements.announce([job('known')]);
         expect(start).not.toHaveBeenCalled();
-        announcements.announce([job('known'), job('two'), job('three')]);
-        announcements.announce([job('known'), job('two'), job('three')]);
+        await announcements.announce([job('known'), job('two'), job('three')]);
+        await announcements.announce([job('known'), job('two'), job('three')]);
         expect(start).toHaveBeenCalledOnce();
     });
 
     it('does not play for a job that is done', async () => {
         await announcements.switchOn();
         start.mockClear();
-        announcements.announce([
+        await announcements.announce([
             job('sent', JobState.Submitted),
             job('cancelled', JobState.Cancelled),
         ]);
@@ -93,12 +93,20 @@ describe('the sound of a new job', () => {
         await expect(announcements.switchOn()).rejects.toThrow('sound');
     });
 
+    it('says when the browser stops a later sound', async () => {
+        await announcements.switchOn();
+        state.now = 'suspended';
+        await expect(announcements.announce([job('new')])).rejects.toThrow(
+            'sound',
+        );
+    });
+
     it('closes the sound when the page is left', async () => {
         await announcements.switchOn();
         await announcements.switchOff();
         expect(close).toHaveBeenCalledOnce();
         start.mockClear();
-        announcements.announce([job('new')]);
+        await announcements.announce([job('new')]);
         expect(start).not.toHaveBeenCalled();
     });
 });

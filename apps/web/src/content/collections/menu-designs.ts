@@ -1,4 +1,8 @@
-import type { CollectionConfig, GroupField } from 'payload';
+import type {
+    CollectionConfig,
+    GroupField,
+    TextFieldSingleValidation,
+} from 'payload';
 
 import { CONTENT_ACCESS } from '~/content/access';
 import { isInDutch } from '~/content/fields/address';
@@ -6,6 +10,9 @@ import { designs } from '~/content/lists/designs';
 import { VERSIONS_WITH_DRAFTS } from '~/content/utilities/versions';
 
 const DESIGN_FIELD = 'design';
+
+const checkName: TextFieldSingleValidation = (name, { req }) =>
+    !isInDutch(req) || Boolean(name?.trim()) || 'Vul een naam in.';
 
 export const menuDesigns: CollectionConfig = {
     access: CONTENT_ACCESS,
@@ -26,8 +33,7 @@ export const menuDesigns: CollectionConfig = {
             name: 'name',
             required: true,
             type: 'text',
-            validate: (name, { req }) =>
-                !isInDutch(req) || Boolean(name?.trim()) || 'Vul een naam in.',
+            validate: checkName,
         },
         {
             admin: { isClearable: false },

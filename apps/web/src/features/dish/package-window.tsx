@@ -158,7 +158,7 @@ export function PackageWindow({
     onDone,
     onRefused,
     picture,
-    startAt,
+    startAt: startAtRef,
 }: PackageWindowProps) {
     const t = useTranslations('common');
     const locale = useLocale();
@@ -191,11 +191,11 @@ export function PackageWindow({
     const { lostGroupId } = start;
 
     useLayoutEffect(() => {
-        startAt.current =
+        startAtRef.current =
             lostGroupId === null
                 ? null
                 : firstControl(form.current, lostGroupId);
-    }, [lostGroupId, startAt]);
+    }, [lostGroupId, startAtRef]);
 
     useEffect(() => {
         if (lostGroupId !== null) {

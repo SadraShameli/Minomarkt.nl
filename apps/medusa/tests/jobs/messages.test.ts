@@ -34,9 +34,12 @@ describe('the job messages', () => {
             followed: 0,
             found: 12,
         });
+        expect(run).toHaveBeenCalledTimes(ids.length);
         expect(
-            run.mock.calls.map(([, { messageId }]) => messageId).toSorted(),
-        ).toEqual(ids.toSorted());
+            new Set(
+                run.mock.calls.map(([, { messageId }]): unknown => messageId),
+            ),
+        ).toEqual(new Set(ids));
         expect(followSms).toHaveBeenCalledOnce();
         expect(system.emptySentMessages).toHaveBeenCalledOnce();
     });

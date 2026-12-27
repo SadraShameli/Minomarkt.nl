@@ -6,7 +6,8 @@ import * as z from 'zod';
 
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import config from '~/payload.config';
-import { photoOf, viewOf } from '~/server/content-view';
+import { photoOf } from '~/server/content-parts';
+import { viewOf } from '~/server/content-view';
 
 import { fieldsOfBlock, readGlobalDocument } from './read';
 

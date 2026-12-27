@@ -31,8 +31,16 @@ export function AccountPart({
     );
 }
 
-export function PartTitle({ className, ...props }: ComponentProps<'h2'>) {
-    return <h2 className={cn(PART_TITLE, className)} {...props} />;
+export function PartTitle({
+    children,
+    className,
+    ...props
+}: ComponentProps<'h2'>) {
+    return (
+        <h2 className={cn(PART_TITLE, className)} {...props}>
+            {children}
+        </h2>
+    );
 }
 
 export function SaveRow({ children }: { readonly children: ReactNode }) {

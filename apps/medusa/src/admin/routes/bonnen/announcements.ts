@@ -40,7 +40,7 @@ export class Announcements {
         }
     }
 
-    announce(jobs: readonly Seen[]): void {
+    async announce(jobs: readonly Seen[]): Promise<void> {
         const active = jobs.filter(isActive).map(({ id }) => id);
         const hasNew = active.some((id) => !this.#seen.has(id));
         this.#seen.clear();

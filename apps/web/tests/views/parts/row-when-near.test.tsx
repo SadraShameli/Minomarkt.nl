@@ -5,7 +5,7 @@ import type * as OnDemandParts from '~/lib/on-demand';
 import { RowWhenNear } from '~/views/parts/row-when-near';
 
 const file = vi.hoisted(() => ({
-    ask: vi.fn<() => Promise<() => string>>(),
+    ask: vi.fn<() => Promise<{ MovingRow: () => string }>>(),
 }));
 
 vi.mock('motion/react', () => ({ useInView: () => true }));
@@ -38,7 +38,7 @@ it('keeps the still row when its file fails, and asks again for the next', async
     await waitFor(() => expect(report).toHaveBeenCalledOnce());
     expect(screen.getByText('Kapsalon')).toBeDefined();
     unmount();
-    file.ask.mockResolvedValueOnce(() => 'De rij beweegt');
+    file.ask.mockResolvedValueOnce({ MovingRow: () => 'De rij beweegt' });
     render(row());
     expect(await screen.findByText('De rij beweegt')).toBeDefined();
 });

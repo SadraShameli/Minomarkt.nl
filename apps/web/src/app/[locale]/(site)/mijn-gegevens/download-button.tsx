@@ -18,21 +18,13 @@ const ENDINGS: Readonly<Record<OwnDataKind, string>> = {
 };
 
 function problemText({ code }: Refusal, t: Translator<'pages'>): string | null {
-    switch (code) {
-        case ProblemCode.LinkExpired:
-        case ProblemCode.LinkUsed: {
-            return t('ownData.deadLink');
-        }
-        case ProblemCode.LinkUnknown: {
-            return t('ownData.wrongLink');
-        }
-        case ProblemCode.TooManyAttempts: {
-            return t('link.tooMany');
-        }
-        default: {
-            return null;
-        }
+    if (code === ProblemCode.LinkExpired || code === ProblemCode.LinkUsed) {
+        return t('ownData.deadLink');
     }
+    if (code === ProblemCode.LinkUnknown) {
+        return t('ownData.wrongLink');
+    }
+    return code === ProblemCode.TooManyAttempts ? t('link.tooMany') : null;
 }
 
 function saveFile(content: string, kind: OwnDataKind, name: string): void {

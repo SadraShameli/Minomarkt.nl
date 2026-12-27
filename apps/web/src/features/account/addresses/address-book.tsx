@@ -28,7 +28,8 @@ import { cn } from '~/lib/utils';
 
 import { AddressCard } from './address-card';
 import { AddressForm } from './on-demand';
-import { FocusOpenedTitle, OpeningLink } from './opened-title';
+import { FocusOpenedTitle } from './opened-title';
+import { OpeningLink } from './opening-link';
 
 const TITLE_ID = 'addresses-title';
 const NEW_ADDRESS = `${accountAddress(AccountSection.Addresses)}?add=1`;

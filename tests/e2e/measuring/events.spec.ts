@@ -89,7 +89,7 @@ async function openCartWithDish(page: Page, dish: Dish): Promise<Locator> {
     return main;
 }
 
-async function useCoupon(
+async function enterCoupon(
     { dish, page }: Visit,
     code: string,
 ): Promise<Locator> {
@@ -148,7 +148,7 @@ const MOMENTS: Readonly<
         const code = await makeCoupon(visit.owner, {
             conditions: { allowedEmails: ['*@example.com'] },
         });
-        await useCoupon(visit, code);
+        await enterCoupon(visit, code);
         const main = await fillCheckout(page);
         await main.getByRole('radio', { name: 'Contant bij afhalen' }).click();
         await main.getByRole('checkbox', { name: /^Ik begrijp/ }).click();
@@ -162,7 +162,7 @@ const MOMENTS: Readonly<
     },
     [BrowserEventName.CouponApplied]: async (visit) => {
         const code = await makeCoupon(visit.owner);
-        const main = await useCoupon(visit, code);
+        const main = await enterCoupon(visit, code);
         await expect(
             main.getByRole('list', { name: 'Kortingscode' }),
         ).toContainText(code);
@@ -170,7 +170,7 @@ const MOMENTS: Readonly<
     },
     [BrowserEventName.CouponRejected]: async (visit) => {
         const code = await makeExpiredCoupon(visit.owner);
-        const main = await useCoupon(visit, code);
+        const main = await enterCoupon(visit, code);
         await expect(
             main.getByRole('textbox', { name: 'Kortingscode' }),
         ).toHaveAttribute('aria-invalid', 'true');

@@ -24,17 +24,24 @@ import type { WaysThatAreOn } from '~/features/order';
 import { EXAMPLE_CART } from './example-cart';
 import { EXAMPLE_PICKUP, TODAY } from './example-pickup';
 
-const { lostCoupons, replaceMessages, saveDetails, snapshot, submitOrder } =
-    vi.hoisted(() => {
-        const snapshot: { current: Record<string, unknown> } = { current: {} };
-        return {
-            lostCoupons: vi.fn(),
-            replaceMessages: vi.fn(),
-            saveDetails: vi.fn(),
-            snapshot,
-            submitOrder: vi.fn<(sent: { readonly key: string }) => unknown>(),
-        };
-    });
+const {
+    lostCoupons,
+    openPrivatePage,
+    replaceMessages,
+    saveDetails,
+    snapshot,
+    submitOrder,
+} = vi.hoisted(() => {
+    const snapshot: { current: Record<string, unknown> } = { current: {} };
+    return {
+        lostCoupons: vi.fn(),
+        openPrivatePage: vi.fn(),
+        replaceMessages: vi.fn(),
+        saveDetails: vi.fn(),
+        snapshot,
+        submitOrder: vi.fn<(sent: { readonly key: string }) => unknown>(),
+    };
+});
 
 vi.mock('~/features/cart', () => ({
     lostCoupons,
@@ -55,7 +62,7 @@ vi.mock('~/features/measuring', () => ({
     measureBeginCheckout: vi.fn(),
     measureCheckoutRejected: vi.fn(),
     measureSelectPickupSlot: vi.fn(),
-    openPrivatePage: vi.fn(),
+    openPrivatePage,
 }));
 vi.mock('~/lib/press-guard', () => ({ holdPress: () => () => undefined }));
 vi.mock('~/components/messages', () => ({
@@ -116,7 +123,7 @@ beforeEach(() => {
         isWaiting: false,
         orderAddress: null,
         store: {
-            read: () => ({ cart: CART }),
+            read: () => snapshot.current,
             settled: () => Promise.resolve(true),
             take: vi.fn(),
         },
@@ -166,6 +173,34 @@ describe('CheckoutForm', () => {
                 text: 'Online bestellen staat op dit moment uit.',
             },
         ]);
+    });
+
+    it('starts with the way to pay of the draft, and keeps a later choice', async () => {
+        window.sessionStorage.setItem(
+            'mino-checkout-draft',
+            JSON.stringify({ method: null, way: WayToPay.Cash }),
+        );
+        openCheckout();
+        const cash = screen.getByRole('radio', { name: /Contant/ });
+        await waitFor(() =>
+            expect(cash.getAttribute('aria-checked')).toBe('true'),
+        );
+        fireEvent.click(screen.getByRole('radio', { name: /iDEAL/ }));
+        expect(cash.getAttribute('aria-checked')).toBe('false');
+    });
+
+    it.each([
+        ['the cart when it is empty', null, '/winkelmandje/'],
+        ['the open order', '/afrekenen/invented/', '/afrekenen/invented/'],
+    ])('goes to %s', (_, orderAddress, place) => {
+        const replace = vi
+            .spyOn(window.location, 'replace')
+            .mockImplementation(() => undefined);
+        snapshot.current = { ...snapshot.current, orderAddress };
+        openCheckout({ cart: { ...CART, count: 0 } });
+        const opened = orderAddress === null ? replace : openPrivatePage;
+        expect(opened).toHaveBeenCalledExactlyOnceWith(place);
+        replace.mockRestore();
     });
 
     it('saves nothing of the form while the order is placed', async () => {

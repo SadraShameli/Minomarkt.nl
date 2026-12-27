@@ -6,7 +6,7 @@ import type { LocalPaths } from '~/lib/page-paths';
 import { routes } from '~/lib/routes';
 import { readArticles } from '~/server/content/articles';
 import { readPageLinks } from '~/server/content/page-links';
-import { readPages } from '~/server/content/pages';
+import { readPages } from '~/server/content/page-list';
 import { readMenu, readSettings } from '~/server/shop';
 
 import type { StoredAddressBook } from './address-book';

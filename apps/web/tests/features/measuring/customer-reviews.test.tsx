@@ -13,18 +13,16 @@ const { choice, loaded } = vi.hoisted(() => ({
 vi.mock('~/features/consent/consent', () => ({
     useConsent: () => ({ ...choice, map: false, statistics: 'refused' }),
 }));
-vi.mock('next/script', () => ({
-    default: function InventedScript(props: {
-        onReady: () => void;
-        src: string;
-    }) {
+vi.mock('next/script', () => {
+    function InventedScript(props: { onReady: () => void; src: string }) {
         useEffect(() => {
             loaded(props.src);
             props.onReady();
         }, [props]);
         return null;
-    },
-}));
+    }
+    return { default: InventedScript };
+});
 
 const ORDER_PAGE = '/afrekenen/bestelling-ontvangen/1001/';
 const ask = vi.fn();

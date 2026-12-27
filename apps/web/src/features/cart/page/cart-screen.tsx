@@ -98,22 +98,18 @@ function useShownCart(loaded: CartAnswer): ShownCart {
         isChanging,
         isWaiting,
         shown: cart,
+        startedWith,
         store,
     }: Cart = useCart();
-    const [hasStarted, setHasStarted] = useState(false);
+    const [start] = useState(loaded);
     const isReading = isWaiting && !isChanging;
-    const isUnknown = !hasStarted || isReading;
+    const isUnknown = startedWith !== start || isReading;
     const first = loaded.kept?.cart ?? null;
     const shown = cart ?? (isUnknown ? first : null);
 
-    const start = useEffectEvent((): void => {
-        store.startWith(loaded);
-        setHasStarted(true);
-    });
-
     useLayoutEffect(() => {
-        start();
-    }, []);
+        store.startWith(start);
+    }, [start, store]);
 
     if (shown !== null && shown.count > 0) {
         return { cart: shown, isReading, state: ScreenState.Filled };

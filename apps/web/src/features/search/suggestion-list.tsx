@@ -221,14 +221,16 @@ export function SuggestionList({
     onChoose,
     prices,
     resultsAddress,
-    scroller,
+    scroller: scrollerRef,
 }: SuggestionListProps) {
     const t = useTranslations('search');
     const ownScroller = useRef<HTMLDivElement>(null);
     const looks = LOOKS[look];
 
     useLayoutEffect(() => {
-        const element = scroller?.current ?? ownScroller.current;
+        const element = scrollerRef
+            ? (scrollerRef.current ?? ownScroller.current)
+            : ownScroller.current;
         if (!element) {
             return undefined;
         }
@@ -241,7 +243,7 @@ export function SuggestionList({
             window.removeEventListener('resize', fit);
             window.visualViewport?.removeEventListener('resize', fit);
         };
-    }, [groups, isWaiting, scroller]);
+    }, [groups, isWaiting, scrollerRef]);
 
     return (
         <div

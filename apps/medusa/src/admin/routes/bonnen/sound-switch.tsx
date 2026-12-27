@@ -25,13 +25,8 @@ export function SoundSwitch({
     const [sound, setSound] = useState<Sound>(Sound.Off);
 
     useEffect(() => {
-        if (jobs === undefined) {
-            return;
-        }
-        try {
-            announcements.announce(jobs);
-        } catch {
-            setSound(Sound.Failed);
+        if (jobs !== undefined) {
+            announcements.announce(jobs).catch(() => setSound(Sound.Failed));
         }
     }, [announcements, jobs]);
 

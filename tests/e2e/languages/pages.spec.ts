@@ -47,10 +47,13 @@ async function expectAlternates(
     const alternates = page.locator('link[rel=alternate][hreflang]');
     const shown = Object.fromEntries(
         await alternates.evaluateAll((links) =>
-            links.map((link) => [
-                link.getAttribute('hreflang'),
-                link.getAttribute('href'),
-            ]),
+            links.map(
+                (link) =>
+                    [
+                        link.getAttribute('hreflang') ?? '',
+                        link.getAttribute('href') ?? '',
+                    ] as const,
+            ),
         ),
     );
     const canonical = page.locator('link[rel=canonical]');

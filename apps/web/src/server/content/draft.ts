@@ -3,10 +3,10 @@ import 'server-only';
 import * as z from 'zod';
 
 import { routes } from '~/lib/routes';
-import { RECORD_FIELDS, recordFrom } from '~/server/content-view';
+import { RECORD_FIELDS, recordFrom } from '~/server/content-parts';
 import { openDrafts } from '~/server/drafts';
 
-import { articleOfDraft, type ArticleView } from './articles';
+import { articleOfDraft, type ArticleView } from './article';
 import { type OpenPage, pageOfDraft, readPage } from './pages';
 import { openPayload, wordsOfVisitor } from './read';
 

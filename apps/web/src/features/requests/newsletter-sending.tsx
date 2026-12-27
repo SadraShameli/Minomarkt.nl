@@ -43,7 +43,7 @@ export function NewsletterSending({
         startCheck,
         submit,
         submitAction,
-        trap,
+        trap: trapRef,
     } = useRequestForm({
         anchor: NEWSLETTER_ANCHOR,
         form: FormKind.Newsletter,
@@ -55,8 +55,8 @@ export function NewsletterSending({
         if (start?.hasFocus || start?.isSent) {
             startCheck();
         }
-        if (start && trap.current) {
-            trap.current.value = start.trap;
+        if (start && trapRef.current) {
+            trapRef.current.value = start.trap;
         }
         if (start?.isSent) {
             line.current?.requestSubmit();
@@ -103,7 +103,7 @@ export function NewsletterSending({
                             void submit(event);
                         }}
                         ref={line}
-                        trap={trap}
+                        trap={trapRef}
                         value={value}
                     />
                 )}

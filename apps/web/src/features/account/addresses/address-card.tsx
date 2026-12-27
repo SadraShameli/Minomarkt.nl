@@ -19,7 +19,8 @@ import {
 import { useRouter } from '~/lib/i18n/navigation';
 
 import { submitDefault, submitRemoval } from './actions';
-import { expectFocus, OpeningLink } from './opened-title';
+import { expectFocus } from './opened-title';
+import { OpeningLink } from './opening-link';
 import { shownPostcode } from './postcode';
 import { useAddressChange } from './use-address-change';
 

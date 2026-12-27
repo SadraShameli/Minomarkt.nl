@@ -22,7 +22,9 @@ vi.mock('~/server/content/articles', () => ({
 vi.mock('~/server/content/page-links', () => ({
     readPageLinks: readers.readPageLinks,
 }));
-vi.mock('~/server/content/pages', () => ({ readPages: readers.readPages }));
+vi.mock('~/server/content/page-list', () => ({
+    readPages: readers.readPages,
+}));
 vi.mock('~/server/shop', () => ({
     readMenu: readers.readMenu,
     readSettings: readers.readSettings,
