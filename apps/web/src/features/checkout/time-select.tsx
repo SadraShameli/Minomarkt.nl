@@ -11,7 +11,7 @@ import {
     NativeSelectOption,
 } from '~/components/ui/native-select';
 
-import { fieldId } from './field-id';
+import { fieldId } from './schema';
 
 const ID = fieldId(CheckoutField.Time);
 

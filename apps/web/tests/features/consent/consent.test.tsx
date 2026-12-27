@@ -3,7 +3,7 @@ import { clearCookies, setCookies } from '@minomarkt/web/tests/cookies';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { writeCookie } from '~/features/consent/write-cookie';
+import { writeCookie } from '~/features/consent/choice';
 
 const { connectMeasure } = vi.hoisted(() => ({ connectMeasure: vi.fn() }));
 

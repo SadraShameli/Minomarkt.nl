@@ -10,8 +10,7 @@ import {
 import { SignedIn } from '~/features/account/frame/signed-in';
 import { askedPoints } from '~/features/account/points/points-list';
 import { PointsOff, PointsPage } from '~/features/account/points/points-page';
-import { readShownPoints } from '~/features/account/server/own-points';
-import { whenSignedIn } from '~/features/account/server/when-signed-in';
+import { readShownPoints, whenSignedIn } from '~/features/account/server/own';
 
 export const metadata: Metadata = { title: 'Mino Punten' };
 

@@ -48,6 +48,7 @@ import {
 import { holdPress } from '~/lib/press-guard';
 import { useFreshPage } from '~/lib/use-fresh-page';
 
+import { saveDetails, submitOrder } from './actions';
 import { type ChangedTotal, ChangesWindow } from './changes-window';
 import { CheckoutSection, useCheckoutParts } from './checkout-parts';
 import { CollectBox } from './collect-box';
@@ -59,13 +60,7 @@ import {
     newestDetails,
     readDraft,
 } from './draft';
-import { fieldId } from './field-id';
 import { isStillFree, useFreshTimes } from './fresh-times';
-import {
-    measureAnswer,
-    measureRefusal,
-    measureSentOrder,
-} from './measure-checkout';
 import { PickupPart } from './pickup-part';
 import {
     askForOrder,
@@ -74,18 +69,19 @@ import {
     contentOf,
     type EntryField,
     type FieldFault,
+    measureAnswer,
+    measureRefusal,
+    measureSentOrder,
     noAnswerText,
     shownRefusal,
 } from './place-order';
-import { saveDetails } from './save-details';
-import { CheckoutEntry } from './schema';
+import { CheckoutEntry, fieldId } from './schema';
 import {
     type Collector,
     isSameCollector,
     type SavedAddress,
 } from './start-contact';
 import { CheckoutPart, filledParts } from './steps-done';
-import { submitOrder } from './submit-order';
 import { Summary } from './summary';
 
 const CART_PAGE = '/cart/';

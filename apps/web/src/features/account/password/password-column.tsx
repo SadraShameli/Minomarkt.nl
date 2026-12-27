@@ -13,8 +13,8 @@ import { AuthTitle } from '~/features/account/sign-in/auth-title';
 import { MailSent } from '~/features/account/sign-in/mail-sent';
 
 import { AskPassword, BackToSignIn } from './ask-password';
-import { PASSWORD_CHANGED } from './link-texts';
 import { NewPasswordForm } from './new-password';
+import { PASSWORD_CHANGED } from './schema';
 
 const LINK_SENT =
     'Als er een account bestaat voor dit e-mailadres, ontvang je een e-mail met een link om je wachtwoord opnieuw in te stellen.';

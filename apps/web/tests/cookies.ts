@@ -1,7 +1,4 @@
-import {
-    UNTIL_BROWSER_CLOSES,
-    writeCookie,
-} from '~/features/consent/write-cookie';
+import { UNTIL_BROWSER_CLOSES, writeCookie } from '~/features/consent/choice';
 
 export function setCookies(...cookies: readonly string[]): void {
     for (const cookie of cookies) {

@@ -4,7 +4,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { NewsletterChange } from '@minomarkt/shared/shapes/account';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 
-import { readAccountOf } from '~/features/account/server/own-account';
+import { readAccountOf } from '~/features/account/server/own';
 import { saveMessages, savePickupTime } from '~/server/shop';
 
 import { type Preferences, preferencesOf, SentPreferences } from './schema';

@@ -13,7 +13,7 @@ import {
     EmptyMedia,
 } from '~/components/ui/empty';
 
-import { CART_TITLE_ID } from './cart-title';
+import { CART_TITLE_ID } from './line-focus';
 
 export function EmptyCart({ orderUrl }: { readonly orderUrl: string }) {
     return (

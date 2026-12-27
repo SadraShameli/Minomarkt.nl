@@ -11,12 +11,11 @@ import { Button } from '~/components/ui/button';
 import { Spinner } from '~/components/ui/spinner';
 import { cn } from '~/lib/utils';
 
-import { NEWSLETTER_ANCHOR } from './field-names';
 import { HiddenFields, StartWithoutScripts } from './hidden-parts';
 import { RequestField } from './request-field';
 import { RequestThanks } from './request-thanks';
 import { SpamCheck } from './spam-check';
-import { Outcome, SEND_TEXTS } from './texts';
+import { NEWSLETTER_ANCHOR, Outcome, SEND_TEXTS } from './texts';
 import { useRequestForm } from './use-request-form';
 
 const MEASURED_NAME = 'newsletter';

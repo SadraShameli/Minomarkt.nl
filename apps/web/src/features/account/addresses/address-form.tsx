@@ -27,9 +27,9 @@ import {
 
 import { submitAddress } from './actions';
 import { AddressFields } from './address-fields';
-import { ADDRESS_SAVED } from './answers';
 import { expectFocus, FocusOpenedTitle } from './opened-title';
 import {
+    ADDRESS_SAVED,
     AddressEntry,
     type AddressText,
     CheckedAddress,

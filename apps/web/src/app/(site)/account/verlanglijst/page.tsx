@@ -12,7 +12,7 @@ import {
     type SavedQuestion,
 } from '~/features/account/saved/saved-list';
 import { SavedPage } from '~/features/account/saved/saved-page';
-import { whenSignedIn } from '~/features/account/server/when-signed-in';
+import { whenSignedIn } from '~/features/account/server/own';
 import { readMenu, readSavedDishes } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Verlanglijst' };

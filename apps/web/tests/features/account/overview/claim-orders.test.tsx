@@ -15,7 +15,7 @@ vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Info: 'info', Success: 'success' },
     showMessage,
 }));
-vi.mock('~/features/account/overview/actions', () => ({ submitClaim }));
+vi.mock('~/features/account/server/actions', () => ({ submitClaim }));
 
 const reload = vi.fn();
 

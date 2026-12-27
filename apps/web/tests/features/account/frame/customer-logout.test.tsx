@@ -6,7 +6,7 @@ import OldSignOutPage from '~/app/(site)/account/customer-logout/page';
 
 const { endSession } = vi.hoisted(() => ({ endSession: vi.fn() }));
 
-vi.mock('~/features/account/frame/actions', () => ({ endSession }));
+vi.mock('~/features/account/server/actions', () => ({ endSession }));
 vi.mock('~/features/account/frame/account-frame', () => ({
     AccountFrame: ({ children }: { children: ReactNode }) => children,
 }));

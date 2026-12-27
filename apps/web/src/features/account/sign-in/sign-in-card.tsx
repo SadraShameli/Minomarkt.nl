@@ -1,19 +1,34 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
-import { type ReactNode, useEffect, useState } from 'react';
+import Link from 'next/link';
+import {
+    type ComponentProps,
+    type ReactNode,
+    useEffect,
+    useState,
+} from 'react';
 import { flushSync } from 'react-dom';
 import { Controller, useForm } from 'react-hook-form';
 import type * as z from 'zod';
 
 import { wholeEmailWord } from '~/components/page/title-measure';
+import {
+    AccountMoment,
+    accountProblemText,
+} from '~/components/problem-text/account';
+import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Checkbox } from '~/components/ui/checkbox';
 import { Field, FieldLabel } from '~/components/ui/field';
-import { returnAddress } from '~/features/account/frame/sections';
+import {
+    PASSWORD_ADDRESS,
+    returnAddress,
+} from '~/features/account/frame/sections';
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
 
@@ -21,9 +36,80 @@ import { submitPassword, submitSignInLink } from './actions';
 import { CardPart } from './auth-card';
 import { AUTH_FORM, AUTH_LINK } from './auth-look';
 import { EmailInput } from './email-field';
-import { PasswordPart } from './password-part';
+import { PasswordField } from './password-field';
 import { LinkEntry, PasswordEntry, type SignInEntry } from './schema';
-import { needsPassword, signInFault } from './sign-in-state';
+
+interface PasswordPartProps {
+    readonly field: Omit<
+        ComponentProps<typeof PasswordField>,
+        'autoComplete' | 'label'
+    >;
+    readonly isBusy: boolean;
+    readonly isShown: boolean;
+    readonly staySignedIn: ReactNode;
+}
+
+function PasswordPart({
+    field,
+    isBusy,
+    isShown,
+    staySignedIn,
+}: PasswordPartProps) {
+    return (
+        <div
+            className="grid gap-[inherit]"
+            data-password-shown={isShown ? '' : undefined}
+            hidden={!isShown}
+        >
+            <PasswordField
+                {...field}
+                autoComplete="current-password"
+                label="Wachtwoord"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-x-space-16-20">
+                {staySignedIn}
+                <Link className={AUTH_LINK} href={PASSWORD_ADDRESS}>
+                    <span className="link-line-always">
+                        Wachtwoord vergeten?
+                    </span>
+                </Link>
+            </div>
+            <Button
+                aria-disabled={isBusy}
+                className="w-full"
+                type={isShown ? 'submit' : 'button'}
+                variant="dark"
+            >
+                Inloggen
+            </Button>
+        </div>
+    );
+}
+
+const NO_LINK_TODAY: ReadonlySet<ProblemCode> = new Set([
+    ProblemCode.MailLimit,
+    ProblemCode.MessageOff,
+]);
+
+interface SignInFault {
+    readonly field: 'email' | 'password';
+    readonly text: string;
+}
+
+function signInFault(problem: Refusal): SignInFault {
+    return {
+        field: problem.code === ProblemCode.SignInFailed ? 'password' : 'email',
+        text:
+            accountProblemText(problem, AccountMoment.SignIn) ??
+            (problem.code === ProblemCode.InvalidEmail
+                ? 'Vul een geldig e-mailadres in.'
+                : GENERAL_FAULT),
+    };
+}
+
+function needsPassword({ code }: Refusal): boolean {
+    return NO_LINK_TODAY.has(code);
+}
 
 export interface SignInCardProps {
     readonly address?: string;

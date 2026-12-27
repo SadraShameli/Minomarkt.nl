@@ -9,14 +9,16 @@ import {
     useCart,
 } from '~/features/cart/cart-provider';
 import { JOIN_MS } from '~/features/cart/change-queue';
-import { writeCookie } from '~/features/consent/write-cookie';
 import type * as CartActions from '~/features/cart/server/cart-actions';
+import { writeCookie } from '~/features/consent/choice';
 import type * as MenuOrderActions from '~/features/menu/order-actions';
-import type { OrderActions } from '~/features/menu/order-actions';
-import { useOrderActions } from '~/features/menu/order-actions';
+import {
+    type OrderActions,
+    useOrderActions,
+} from '~/features/menu/order-actions';
 
-import { EXAMPLE_CART } from '../checkout/example-cart';
 import { sampleLine, samplePackage } from './sample-cart';
+import { EXAMPLE_CART } from '../checkout/example-cart';
 
 const { actions, address, openPrivatePage } = vi.hoisted(() => ({
     actions: {

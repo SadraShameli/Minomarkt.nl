@@ -12,8 +12,7 @@ import {
     ordersListAddress,
 } from '~/features/account/orders/order-search';
 import { aroundCustomer } from '~/features/account/orders/order-summary';
-import { readShownOrders } from '~/features/account/server/own-orders';
-import { whenSignedIn } from '~/features/account/server/when-signed-in';
+import { readShownOrders, whenSignedIn } from '~/features/account/server/own';
 
 export const metadata: Metadata = { title: 'Mijn bestellingen' };
 

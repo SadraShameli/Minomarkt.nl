@@ -10,6 +10,7 @@ import {
     NamedDrawing,
 } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
+import { PointsPizza } from '~/components/drawings/points-pizza';
 import { CountUp } from '~/components/motion/count-up';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -28,10 +29,9 @@ import {
     ACCOUNT_TEXT,
     AccountFrame,
 } from '~/features/account/frame/account-frame';
-import { AccountListFault } from '~/features/account/frame/list-fault';
+import { AccountListFault } from '~/features/account/frame/faults';
 import { AccountSection } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out';
-import { PointsPizza } from '~/features/account/overview/points-pizza';
 import { cn } from '~/lib/utils';
 
 import { pointsGoal, worthCents } from './goal';

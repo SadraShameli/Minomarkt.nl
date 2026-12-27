@@ -27,6 +27,7 @@ import { ShopItemKind } from '~/content/fields/shop-items';
 import { passOnPhoto } from '~/content/hooks/photo-changed';
 import { blocks, designs } from '~/content/lists/made';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
+import type { PhotoView } from '~/content/photo-from-media';
 import {
     cleanOldAddress,
     MadeBy,
@@ -61,7 +62,6 @@ import {
 } from './content-view';
 import { openDrafts, showsDrafts } from './drafts';
 import { keep } from './keep';
-import type { PhotoView } from './photo';
 
 export type {
     ContentBlock,

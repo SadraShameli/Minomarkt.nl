@@ -1,3 +1,3 @@
-export { HeaderSearch } from './header-search';
+export { HeaderSearch } from './search-places';
 export { readSearchCategories, type SearchCategory } from './search-data';
-export { SiteSearchField } from './site-search-field';
+export { SiteSearchField } from './search-places';

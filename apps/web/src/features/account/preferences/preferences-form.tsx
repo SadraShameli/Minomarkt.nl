@@ -1,7 +1,10 @@
 'use client';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { Account } from '@minomarkt/shared/shapes/account';
+import {
+    type Account,
+    NewsletterChange,
+} from '@minomarkt/shared/shapes/account';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { useRouter } from 'next/navigation';
 import {
@@ -13,6 +16,8 @@ import {
 } from 'react';
 
 import { showMessage } from '~/components/messages';
+import type { PassedMessage } from '~/components/messages/passed-message';
+import { wholeEmailWord } from '~/components/page/title-measure';
 import { Button } from '~/components/ui/button';
 import { PARTS, SaveRow } from '~/features/account/account-part';
 import {
@@ -29,13 +34,43 @@ import { answerInTime } from '~/lib/answer-in-time';
 import { submitPreferences } from './actions';
 import { Messages } from './messages';
 import { PickupTime } from './pickup-time';
-import { resultMessage } from './result-message';
 import {
     changesBetween,
     type Preferences,
     PreferencesDraft,
     preferencesOf,
 } from './schema';
+
+interface Message extends PassedMessage {
+    readonly stays?: boolean;
+}
+
+const SAVED: Message = {
+    kind: 'success',
+    text: 'Voorkeuren opgeslagen.',
+};
+
+const RESULTS: Readonly<Record<NewsletterChange, Message>> = {
+    [NewsletterChange.Busy]: {
+        kind: 'info',
+        stays: true,
+        text: 'Je voorkeuren zijn opgeslagen, behalve de nieuwsbrief. We kunnen vandaag geen bevestigingsmails versturen. Zet de nieuwsbrief morgen opnieuw aan.',
+    },
+    [NewsletterChange.Failed]: {
+        kind: 'error',
+        text: 'Je voorkeuren zijn opgeslagen, maar aanmelden voor de nieuwsbrief is niet gelukt. Probeer het later opnieuw.',
+    },
+    [NewsletterChange.Invited]: {
+        kind: 'info',
+        stays: true,
+        text: `Voorkeuren opgeslagen. Klik op de link in de ${wholeEmailWord('e-mail')} die we je sturen om je aan te melden voor de nieuwsbrief.`,
+    },
+    [NewsletterChange.On]: SAVED,
+};
+
+function resultMessage(change: NewsletterChange | null): Message {
+    return change === null ? SAVED : RESULTS[change];
+}
 
 const NO_TIME = '';
 

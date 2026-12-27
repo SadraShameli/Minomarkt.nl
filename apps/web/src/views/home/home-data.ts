@@ -12,6 +12,7 @@ import {
 import { DrawingName } from '~/components/drawings/names';
 import type { PageAction } from '~/components/page/page-actions';
 import type { Step } from '~/components/page/step-list';
+import type { PhotoView } from '~/content/photo-from-media';
 import {
     type ArticleSummary,
     type ContentBlock,
@@ -23,7 +24,6 @@ import {
     type TextView,
 } from '~/server/content';
 import { plainText } from '~/server/content-view';
-import type { PhotoView } from '~/server/photo';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
 import { actionOf } from '~/views/parts/actions';
 import {

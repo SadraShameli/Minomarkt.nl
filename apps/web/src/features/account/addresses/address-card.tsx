@@ -18,9 +18,8 @@ import {
 } from '~/features/account/frame/sections';
 
 import { submitDefault, submitRemoval } from './actions';
-import { ADDRESS_REMOVED, DEFAULT_CHANGED } from './answers';
 import { expectFocus, OpeningLink } from './opened-title';
-import { shownPostcode } from './schema';
+import { ADDRESS_REMOVED, DEFAULT_CHANGED, shownPostcode } from './schema';
 import { useAddressChange } from './use-address-change';
 
 const ADDRESSES = accountAddress(AccountSection.Addresses);

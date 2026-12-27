@@ -10,6 +10,7 @@ const { enterFoldContent } = vi.hoisted(() => ({
 
 vi.mock('~/components/motion/fold-content', () => ({
     enterFoldContent,
+    FOLD_PART_MARK: 'data-fold-part',
 }));
 
 const CART_DAYS = { cartDays: 3, cartDaysAccount: 10 };

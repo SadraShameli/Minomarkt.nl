@@ -16,7 +16,7 @@ import {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import * as z from 'zod';
 
-import { OTHER_OWNER } from '~/features/account/server/own-account';
+import { OTHER_OWNER } from '~/features/account/server/own';
 import {
     addAddress,
     changeAddress,

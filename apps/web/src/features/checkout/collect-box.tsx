@@ -11,8 +11,7 @@ import {
     FieldLabel,
 } from '~/components/ui/field';
 
-import { fieldId } from './field-id';
-import type { CheckoutEntry } from './schema';
+import { type CheckoutEntry, fieldId } from './schema';
 
 const ID = fieldId(CheckoutField.PickupConfirmed);
 

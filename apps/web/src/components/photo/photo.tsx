@@ -1,6 +1,6 @@
 import Image from 'next/image';
 
-import type { PhotoView } from '~/server/photo';
+import type { PhotoView } from '~/content/photo-from-media';
 
 import { sizesFor } from './sizes';
 

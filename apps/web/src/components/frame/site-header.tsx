@@ -3,7 +3,7 @@ import type { Photo as PhotoView } from '@minomarkt/shared/shapes/catalogue';
 import { Photo } from '~/components/photo/photo';
 import { HeaderAccount } from '~/features/account';
 import { CartCount } from '~/features/cart/cart-count';
-import { HeaderSearch } from '~/features/search/header-search';
+import { HeaderSearch } from '~/features/search/search-places';
 
 import { HeaderBar, type HeaderBarProps } from './header-bar';
 import { PlaceBoundary } from './place-boundary';

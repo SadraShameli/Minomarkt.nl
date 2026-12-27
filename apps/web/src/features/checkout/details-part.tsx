@@ -16,10 +16,9 @@ import { Input } from '~/components/ui/input';
 
 import { CheckoutSection } from './checkout-parts';
 import type { DetailsSaver } from './draft';
-import { fieldId } from './field-id';
 import { ReviewNotice } from './review-notice';
 import { SavedAddresses } from './saved-addresses';
-import { type CheckoutEntry, EmailEntry } from './schema';
+import { type CheckoutEntry, EmailEntry, fieldId } from './schema';
 import type { Collector, SavedAddress } from './start-contact';
 import { CheckoutPart } from './steps-done';
 

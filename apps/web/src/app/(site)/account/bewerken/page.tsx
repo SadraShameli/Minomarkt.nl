@@ -3,7 +3,7 @@ import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import type { Metadata } from 'next';
 
 import { DetailsPage } from '~/features/account/details/details-page';
-import { AccountOutOfReach } from '~/features/account/frame/out-of-reach';
+import { AccountOutOfReach } from '~/features/account/frame/faults';
 import {
     accountAddress,
     AccountSection,
@@ -12,7 +12,7 @@ import {
     type KnownCustomer,
     SignedIn,
 } from '~/features/account/frame/signed-in';
-import { whenSignedIn } from '~/features/account/server/when-signed-in';
+import { whenSignedIn } from '~/features/account/server/own';
 import { readAddresses } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Accountdetails' };

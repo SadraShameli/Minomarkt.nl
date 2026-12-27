@@ -32,18 +32,17 @@ import { Button } from '~/components/ui/button';
 import { Skeleton } from '~/components/ui/skeleton';
 import type { CartAnswer } from '~/features/cart/cart-answer';
 import { type Cart, useCart } from '~/features/cart/cart-provider';
+import { closedText } from '~/features/cart/cart-texts';
 import type { CartEvent } from '~/features/cart/cart-wishes';
 import { measureCartPage } from '~/features/cart/measure-cart';
-import { closedText } from '~/features/cart/refusal-text';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { CartBar } from './cart-bar';
 import { CartExtras, CartFavourites } from './cart-extras';
 import { CartNotices } from './cart-notices';
-import { CART_TITLE_ID } from './cart-title';
 import { EmptyCart } from './empty-cart';
-import { useLineFocus } from './line-focus';
+import { CART_TITLE_ID, useLineFocus } from './line-focus';
 import { LineList } from './line-list';
 import { Overview, type OverviewProps } from './overview';
 

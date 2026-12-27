@@ -23,15 +23,15 @@ import {
 } from '~/features/account/account-part';
 import { submitPasswordLink } from '~/features/account/password/actions';
 import {
+    LEAST_LETTERS,
     LINK_SENT,
     LINK_SENT_BEFORE,
     PASSWORD_CHANGED,
-} from '~/features/account/password/link-texts';
-import { LEAST_LETTERS } from '~/features/account/password/schema';
+} from '~/features/account/password/schema';
+import { submitPasswordChange } from '~/features/account/server/actions';
 import { PasswordField } from '~/features/account/sign-in/password-field';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { submitPasswordChange } from './actions';
 import { followRefusal, showFault } from './follow-refusal';
 import { PasswordChange } from './schema';
 

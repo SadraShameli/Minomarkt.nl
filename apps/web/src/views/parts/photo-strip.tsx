@@ -5,9 +5,9 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { MovingRow } from '~/components/page/moving-row';
 import { Photo } from '~/components/photo/photo';
+import type { PhotoView } from '~/content/photo-from-media';
 import { cn } from '~/lib/utils';
 import type { ContentBlock } from '~/server/content';
-import type { PhotoView } from '~/server/photo';
 
 import { Words } from './block-values';
 import { PanelTitle } from './panel-title';

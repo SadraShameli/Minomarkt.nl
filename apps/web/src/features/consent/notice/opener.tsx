@@ -5,8 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
-import { CONSENT_OPENER_MARK } from './opener-mark';
-import { NOTICE_TEXTS } from './texts';
+import { CONSENT_OPENER_MARK, NOTICE_TEXTS } from './texts';
 import { followLayout, isOpenerAside } from './use-place';
 
 export function ConsentOpener() {

@@ -1,4 +1,4 @@
-import type { PhotoView } from '~/server/photo';
+import type { PhotoView } from '~/content/photo-from-media';
 
 export type OldPhotoQuestion =
     { readonly oldAddress: string } | { readonly oldId: number };

@@ -21,8 +21,7 @@ import {
 import { useInBrowser } from '~/lib/use-in-browser';
 
 import { ConsentNotice } from './cards';
-import { CONSENT_OPENER_MARK } from './opener-mark';
-import { savedText } from './texts';
+import { CONSENT_OPENER_MARK, savedText } from './texts';
 
 const FIRST_LINK = 'header a[href]';
 

@@ -20,7 +20,7 @@ vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Info: 'info', Success: 'success' },
     showMessage,
 }));
-vi.mock('~/features/account/privacy/actions', () => ({ submitPrivacy }));
+vi.mock('~/features/account/server/actions', () => ({ submitPrivacy }));
 
 function press(name: string): void {
     fireEvent.click(screen.getByRole('button', { name }));

@@ -6,10 +6,9 @@ import { redirect } from 'next/navigation';
 
 import { PassedFor, passMessages } from '~/components/messages/pass-messages';
 import type { PassedMessage } from '~/components/messages/passed-message';
-import { addedText } from '~/features/cart/added-text';
 import type { CartAnswer } from '~/features/cart/cart-answer';
+import { addedText, refusalText } from '~/features/cart/cart-texts';
 import { SentWish, WishKind } from '~/features/cart/cart-wishes';
-import { refusalText } from '~/features/cart/refusal-text';
 import { DirectOrderField } from '~/features/menu/direct-order-field';
 import {
     addCoupon,

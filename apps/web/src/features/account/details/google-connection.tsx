@@ -12,11 +12,11 @@ import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import { AccountPart, PartTitle } from '~/features/account/account-part';
 import { goToGoogle } from '~/features/account/google/go-to-google';
+import { submitGoogleEnd } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { submitGoogleEnd } from './actions';
 import { followRefusal, showFault } from './follow-refusal';
-import { GOOGLE_DISCONNECTED } from './saved-text';
+import { GOOGLE_DISCONNECTED } from './schema';
 
 export function GoogleConnection({
     customerId,

@@ -21,8 +21,10 @@ import {
     type AddressText,
     cleanPostcode,
     isPostcode,
+    isTyped,
+    splitNumber,
+    splitStreet,
 } from './schema';
-import { isTyped, splitNumber, splitStreet } from './street-number';
 
 const TYPING_PAUSE = 350;
 

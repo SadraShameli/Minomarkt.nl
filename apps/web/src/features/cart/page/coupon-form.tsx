@@ -13,8 +13,8 @@ import { Button } from '~/components/ui/button';
 import { Field, FieldError, FieldLabel } from '~/components/ui/field';
 import { Input } from '~/components/ui/input';
 import { useCart } from '~/features/cart/cart-provider';
+import { refusalText } from '~/features/cart/cart-texts';
 import { type CartWish, WishKind } from '~/features/cart/cart-wishes';
-import { refusalText } from '~/features/cart/refusal-text';
 import { holdPress } from '~/lib/press-guard';
 
 import { FoldingItem } from './folding-item';

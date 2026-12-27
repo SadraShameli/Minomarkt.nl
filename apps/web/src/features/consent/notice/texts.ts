@@ -3,6 +3,8 @@ import { ConsentKind } from '@minomarkt/shared/values/people';
 import type { Choice } from '~/features/consent/choice';
 import { startedAfterYes } from '~/features/consent/services';
 
+export const CONSENT_OPENER_MARK = 'data-consent-open';
+
 const inOneSentence = new Intl.ListFormat('nl');
 
 export const KIND_TITLES: Readonly<Record<ConsentKind, string>> = {

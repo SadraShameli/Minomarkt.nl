@@ -11,7 +11,7 @@ import {
     whenAtRest,
 } from '~/lib/follow-page';
 
-import { CONSENT_OPENER_MARK } from './opener-mark';
+import { CONSENT_OPENER_MARK } from './texts';
 
 const GAP = 12;
 

@@ -1,6 +1,6 @@
 import type { Transition } from 'motion/react';
 
-import { STACK_POSES } from '~/components/messages/stack';
+import { STACK_POSES } from '~/components/messages/messages';
 
 export interface Pose {
     readonly rotate: number;

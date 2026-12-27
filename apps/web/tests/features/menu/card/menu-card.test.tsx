@@ -36,7 +36,7 @@ vi.mock('~/features/measuring', () => ({ measureTypedWord: vi.fn() }));
 vi.mock('~/features/menu/measure-lists', () => ({
     MeasureResults: () => null,
 }));
-vi.mock('~/features/menu/card/search-card-action', () => ({ searchCard }));
+vi.mock('~/features/menu/actions', () => ({ searchCard }));
 vi.mock('~/features/menu/visitor', () => ({ useVisitor: () => visitor }));
 
 const [first, ...others] = cardCategories(

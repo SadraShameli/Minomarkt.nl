@@ -20,7 +20,7 @@ vi.mock('~/components/messages', async (original) => ({
     replaceMessages: vi.fn(),
     showMessage,
 }));
-vi.mock('~/features/menu/save-dish-action', () => ({ submitSavedDish }));
+vi.mock('~/features/menu/actions', () => ({ submitSavedDish }));
 vi.mock('~/features/menu/visitor', () => ({
     useVisitor: () => visitor.current,
 }));

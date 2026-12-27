@@ -1,4 +1,5 @@
 import { NamedDrawing } from '~/components/drawings/named-drawing';
+import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
@@ -7,8 +8,19 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import { PanelTitle } from '~/views/parts/panel-title';
 
-import { drawingOfBenefit } from './benefit-drawings';
 import { OrderAction } from './order-action';
+
+const DRAWINGS_BY_WORD = [
+    ['servicekosten', DrawingName.Coins],
+    ['afhaaltijd', DrawingName.Calendar],
+    ['warm', DrawingName.Cloche],
+    ['punten', DrawingName.Coin],
+] as const;
+
+export function drawingOfBenefit(benefit: string): DrawingName | null {
+    const text = benefit.toLowerCase();
+    return DRAWINGS_BY_WORD.find(([word]) => text.includes(word))?.[1] ?? null;
+}
 
 interface WelcomeBenefitsProps {
     readonly benefits: readonly string[];

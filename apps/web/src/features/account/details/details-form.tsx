@@ -36,12 +36,11 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
+import { submitDetails } from '~/features/account/server/actions';
 import { PasswordField } from '~/features/account/sign-in/password-field';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { submitDetails } from './actions';
 import { followRefusal, showFault } from './follow-refusal';
-import { savedMessage } from './saved-text';
 import {
     ADDRESS_NAMES,
     checkedDetails,
@@ -50,6 +49,7 @@ import {
     detailsOf,
     NAME_LABELS,
     PASSWORD_FOR_EMAIL,
+    savedMessage,
 } from './schema';
 
 const NAMES = [

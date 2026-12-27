@@ -116,6 +116,7 @@ import { cache } from 'react';
 import * as z from 'zod';
 
 import { environment } from '~/environment';
+import type { OwnDataKind } from '~/lib/own-data-kind';
 
 import { CacheName } from './cache-names';
 import { keep } from './keep';
@@ -136,11 +137,6 @@ const NO_ADDRESS_PART = /^\.{0,2}$/;
 const NOT_ALLOWED_STATUS: ReadonlySet<number> = new Set([401, 403]);
 
 const PDF = ['application/pdf'] as const;
-export const OwnDataKind = {
-    ForMachines: 'application/json',
-    Readable: 'text/html',
-} as const;
-export type OwnDataKind = (typeof OwnDataKind)[keyof typeof OwnDataKind];
 
 const Method = { Delete: 'DELETE', Get: 'GET', Post: 'POST' } as const;
 type Method = (typeof Method)[keyof typeof Method];

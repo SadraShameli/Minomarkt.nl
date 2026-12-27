@@ -34,11 +34,11 @@ import {
     PART_TEXT,
     PartTitle,
 } from '~/features/account/account-part';
+import { submitAllergens } from '~/features/account/server/actions';
 import { useVisitor } from '~/features/menu';
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
 
-import { submitAllergens } from './allergen-action';
 import {
     CONSENT_MISSING,
     CONSENT_NOTE,

@@ -1,11 +1,11 @@
 import * as z from 'zod';
 
+import type { PhotoView } from '~/content/photo-from-media';
 import {
     type ContentBlock,
     type QuoteView,
     readQuotes,
 } from '~/server/content';
-import type { PhotoView } from '~/server/photo';
 
 import { RecordValue } from './block-values';
 

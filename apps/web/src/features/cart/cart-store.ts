@@ -2,8 +2,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ActionKey, Id } from '@minomarkt/shared/shapes/basics';
 import { type CartView, LONGEST_AMOUNT } from '@minomarkt/shared/shapes/cart';
 
-import { readCookie } from '~/features/consent/choice';
-import { writeCookie } from '~/features/consent/write-cookie';
+import { readCookie, writeCookie } from '~/features/consent/choice';
 import { openPrivatePage } from '~/features/measuring';
 import type { OrderAnswer } from '~/features/menu';
 import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';

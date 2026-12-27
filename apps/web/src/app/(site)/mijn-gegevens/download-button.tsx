@@ -7,21 +7,21 @@ import { useState, useTransition } from 'react';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
 import { answerInTime } from '~/lib/answer-in-time';
+import { OwnDataKind } from '~/lib/own-data-kind';
 
 import { downloadOwnData } from './actions';
-import { FileKind } from './file-kinds';
 
 const FILES = {
-    [FileKind.ForMachines]: {
+    [OwnDataKind.ForMachines]: {
+        ending: 'json',
         label: 'Als gegevensbestand (JSON)',
-        type: 'application/json;charset=utf-8',
     },
-    [FileKind.Readable]: {
+    [OwnDataKind.Readable]: {
+        ending: 'html',
         label: 'Gegevens downloaden',
-        type: 'text/html;charset=utf-8',
     },
 } as const satisfies Readonly<
-    Record<FileKind, { readonly label: string; readonly type: string }>
+    Record<OwnDataKind, { readonly ending: string; readonly label: string }>
 >;
 const ASK_AGAIN = 'Vraag je gegevens opnieuw aan in je account.';
 
@@ -37,13 +37,13 @@ function textOf({ code }: Refusal): string {
     return PROBLEM_TEXTS[code] ?? GENERAL_FAULT;
 }
 
-function saveFile(content: string, kind: FileKind): void {
+function saveFile(content: string, kind: OwnDataKind): void {
     const address = URL.createObjectURL(
-        new Blob([content], { type: FILES[kind].type }),
+        new Blob([content], { type: `${kind};charset=utf-8` }),
     );
     const link = document.createElement('a');
     link.href = address;
-    link.download = `mijn-gegevens.${kind}`;
+    link.download = `mijn-gegevens.${FILES[kind].ending}`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(address), 60_000);
 }
@@ -51,10 +51,10 @@ function saveFile(content: string, kind: FileKind): void {
 export function DownloadButton({ code }: { readonly code: string }) {
     const [text, setText] = useState<string | null>(null);
     const [isWrong, setIsWrong] = useState(false);
-    const [asked, setAsked] = useState<FileKind>(FileKind.Readable);
+    const [asked, setAsked] = useState<OwnDataKind>(OwnDataKind.Readable);
     const [isBusy, startDownload] = useTransition();
 
-    function download(kind: FileKind): void {
+    function download(kind: OwnDataKind): void {
         setAsked(kind);
         startDownload(async () => {
             const answer = await answerInTime(() =>
@@ -76,14 +76,14 @@ export function DownloadButton({ code }: { readonly code: string }) {
     return (
         <div className="flex flex-col items-start gap-space-20-24">
             <div className="flex flex-wrap gap-2">
-                {[FileKind.Readable, FileKind.ForMachines].map((kind) => (
+                {[OwnDataKind.Readable, OwnDataKind.ForMachines].map((kind) => (
                     <Button
                         disabled={isBusy}
                         key={kind}
                         onClick={() => download(kind)}
                         type="button"
                         variant={
-                            kind === FileKind.Readable ? 'dark' : 'secondary'
+                            kind === OwnDataKind.Readable ? 'dark' : 'secondary'
                         }
                     >
                         {isBusy && asked === kind

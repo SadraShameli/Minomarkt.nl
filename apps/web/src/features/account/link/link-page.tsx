@@ -18,7 +18,7 @@ import {
     AccountSection,
     PASSWORD_ADDRESS,
 } from '~/features/account/frame/sections';
-import { readOwnAccount } from '~/features/account/server/own-account';
+import { readOwnAccount } from '~/features/account/server/own';
 import { AuthCard } from '~/features/account/sign-in/auth-card';
 import { AuthFrame } from '~/features/account/sign-in/auth-frame';
 import {

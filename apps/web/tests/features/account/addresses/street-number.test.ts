@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    splitNumber,
-    splitStreet,
-} from '~/features/account/addresses/street-number';
+import { splitNumber, splitStreet } from '~/features/account/addresses/schema';
 
 describe('a street that the browser filled in', () => {
     it.each([

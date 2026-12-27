@@ -4,8 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CustomerReviews } from '~/features/measuring';
 import { FollowOrder } from '~/features/order/follow-order';
-import { followingOf } from '~/features/order/following';
-import type { ShownOrder } from '~/features/order/order-shown';
+import { followingOf, type ShownOrder } from '~/features/order/order-shown';
 import { OrderRow } from '~/features/order/order-state';
 
 type Review = ComponentProps<typeof CustomerReviews>;
@@ -24,8 +23,8 @@ const { asked, askCart, askOrder, reviews, take } = vi.hoisted(() => ({
     take: vi.fn(),
 }));
 
-vi.mock('~/features/order/ask-order', () => ({ askOrder }));
 vi.mock('~/features/order/actions', () => ({
+    askOrder,
     claimReviewQuestion: asked,
 }));
 vi.mock('~/features/cart', () => ({ useCart: () => ({ store: { take } }) }));

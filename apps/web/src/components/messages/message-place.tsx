@@ -40,6 +40,8 @@ import {
     messageManager,
     MessageType,
     MOST_MESSAGES,
+    OPEN_STACK_GAP,
+    STACK_POSES,
 } from './messages';
 import {
     floorClearOfControls,
@@ -47,7 +49,6 @@ import {
     measureRoom,
     openWindow,
 } from './place';
-import { OPEN_STACK_GAP, STACK_POSES } from './stack';
 
 type StandingToast = ReturnType<
     typeof useToastManager<MessageData>

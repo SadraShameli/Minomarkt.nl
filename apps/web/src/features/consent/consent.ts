@@ -11,10 +11,12 @@ import {
 
 import { connectMeasure } from '~/lib/measure';
 
-import type { AskedKind, Choice, Consent } from './choice';
 import {
+    type AskedKind,
+    type Choice,
     CHOICE_COOKIE,
     CHOICE_REVISION,
+    type Consent,
     consentOf,
     currentConsent,
     holdConsent,
@@ -27,13 +29,13 @@ import {
     readCookie,
     readOldChoice,
     runsUntilRefused,
+    writeCookie,
 } from './choice';
 import {
     browserValuesToClear,
     cookiesToClear,
     tabValuesToClear,
 } from './services';
-import { writeCookie } from './write-cookie';
 
 const DAYS_KEPT = 365;
 const SECONDS_KEPT = DAYS_KEPT * 24 * 60 * 60;

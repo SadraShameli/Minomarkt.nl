@@ -19,8 +19,8 @@ import { unbroken } from '~/lib/unbroken';
 
 import { CheckoutSection } from './checkout-parts';
 import { DayTiles } from './day-tiles';
-import { fieldId } from './field-id';
 import { isStillFree, timeAt, timeForDay } from './fresh-times';
+import { fieldId } from './schema';
 import { CheckoutPart } from './steps-done';
 import { TimeSelect } from './time-select';
 

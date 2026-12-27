@@ -77,3 +77,7 @@ export const CheckoutEntry = z.object({
     reviewRefused: z.boolean(),
 });
 export type CheckoutEntry = z.input<typeof CheckoutEntry>;
+
+export function fieldId(field: CheckoutField): string {
+    return `afrekenen-${field}`;
+}

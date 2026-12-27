@@ -21,7 +21,7 @@ vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Info: 'info', Success: 'success' },
     showMessage,
 }));
-vi.mock('~/features/account/preferences/allergen-action', () => ({
+vi.mock('~/features/account/server/actions', () => ({
     submitAllergens,
 }));
 vi.mock('~/features/menu', () => ({ useVisitor: () => ({ keepAllergens }) }));

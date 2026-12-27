@@ -10,8 +10,7 @@ import { StockAlert } from '~/features/dish/stock-alert';
 import { DishAllergens, DishLabels, DishNotices } from '~/features/menu';
 import { countText, RatingStars, scoreText } from '~/features/reviews';
 
-import { DishOrder, DishPieces, PagePrice } from './direct-order';
-import { DishBar } from './dish-bar';
+import { DishBar, DishOrder, DishPieces, PagePrice } from './direct-order';
 import { DishPhotos } from './dish-photos';
 import { pageDishOf } from './page-dish';
 import { PhotoOpening } from './photo-opening';

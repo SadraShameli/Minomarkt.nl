@@ -11,7 +11,7 @@ import type {
 import { PickupTimeState } from '@minomarkt/shared/values/order';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import { readTimes } from './read-times';
+import { readTimes } from './actions';
 
 const FRESH_MS = 60_000;
 

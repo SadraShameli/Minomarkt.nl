@@ -1,10 +1,12 @@
 import type { CartPackage, CartView } from '@minomarkt/shared/shapes/cart';
-import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
+import {
+    EXAMPLE_CART,
+} from '@minomarkt/web/tests/features/checkout/example-cart';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CartAnswer } from '~/features/cart/cart-answer';
+import { refusalText } from '~/features/cart/cart-texts';
 import { type CartWish, WishKind } from '~/features/cart/cart-wishes';
-import { refusalText } from '~/features/cart/refusal-text';
 import {
     askCart,
     submitDishForm,

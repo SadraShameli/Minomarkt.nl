@@ -3,8 +3,11 @@
 import { useEffect } from 'react';
 
 import { MessageSource, showMessage } from '~/components/messages';
-import { decodeCookie, readCookie } from '~/features/consent/choice';
-import { writeCookie } from '~/features/consent/write-cookie';
+import {
+    decodeCookie,
+    readCookie,
+    writeCookie,
+} from '~/features/consent/choice';
 
 import {
     MESSAGES_COOKIE,

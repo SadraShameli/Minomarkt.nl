@@ -5,8 +5,7 @@ import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { useCart } from '~/features/cart/cart-provider';
 import { WishKind } from '~/features/cart/cart-wishes';
-import { readCookie } from '~/features/consent/choice';
-import { writeCookie } from '~/features/consent/write-cookie';
+import { readCookie, writeCookie } from '~/features/consent/choice';
 import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
 
 import { newVisit, VISIT_COOKIE } from './visit-cookie';

@@ -9,6 +9,7 @@ import {
     NamedDrawing,
 } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
+import { PointsPizza } from '~/components/drawings/points-pizza';
 import { Icon, IconName } from '~/components/icons';
 import { CountUp } from '~/components/motion/count-up';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -21,8 +22,6 @@ import {
 import { pointsGoal, worthCents } from '~/features/account/points/goal';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
-
-import { PointsPizza } from './points-pizza';
 
 const TILE =
     'group/tile relative flex gap-space-14-16 overflow-clip rounded-[24px] desktop:items-end desktop:rounded-[32px]';

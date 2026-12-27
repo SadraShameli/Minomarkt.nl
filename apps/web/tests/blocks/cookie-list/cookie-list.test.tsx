@@ -7,6 +7,7 @@ const { readSettings } = vi.hoisted(() => ({ readSettings: vi.fn() }));
 
 vi.mock('~/components/motion/fold-content', () => ({
     enterFoldContent: vi.fn(),
+    FOLD_PART_MARK: 'data-fold-part',
 }));
 vi.mock('~/server/shop', () => ({ readSettings }));
 

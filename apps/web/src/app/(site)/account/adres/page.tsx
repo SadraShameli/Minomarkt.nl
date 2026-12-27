@@ -4,13 +4,13 @@ import type { Metadata } from 'next';
 import type { SearchParams } from 'nuqs/server';
 
 import { AddressBook } from '~/features/account/addresses/address-book';
-import { AccountOutOfReach } from '~/features/account/frame/out-of-reach';
+import { AccountOutOfReach } from '~/features/account/frame/faults';
 import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
 import { SignedIn } from '~/features/account/frame/signed-in';
-import { whenSignedIn } from '~/features/account/server/when-signed-in';
+import { whenSignedIn } from '~/features/account/server/own';
 import { readCustomer } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Adressen' };

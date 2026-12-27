@@ -6,5 +6,5 @@ export {
     type ScreenMessage,
     showMessage,
     showMissingPart,
+    STACK_POSES,
 } from './messages';
-export { STACK_POSES } from './stack';

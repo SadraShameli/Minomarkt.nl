@@ -6,6 +6,7 @@ import { useQueryStates } from 'nuqs';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import { measureTypedWord } from '~/features/measuring';
+import { searchCard } from '~/features/menu/actions';
 import { cleanWord } from '~/features/menu/catalogue/selection';
 import { answerInTime } from '~/lib/answer-in-time';
 
@@ -15,7 +16,6 @@ import {
     MENU_FILTER_PARSERS,
     pressLabel,
 } from './menu-filter-state';
-import { searchCard } from './search-card-action';
 
 interface Found {
     readonly ids: readonly Id[];

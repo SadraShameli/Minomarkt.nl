@@ -7,8 +7,9 @@ import { useCart } from '~/features/cart/cart-provider';
 import { type CartEvent, WishKind } from '~/features/cart/cart-wishes';
 
 import { neighbourOf, restoredEntry } from './cart-entries';
-import { CART_TITLE_ID } from './cart-title';
 import { BIN_MARK } from './line-controls';
+
+export const CART_TITLE_ID = 'cart-title';
 
 export const LINE_LIST_ID = 'cart-lines';
 

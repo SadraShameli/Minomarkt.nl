@@ -3,7 +3,7 @@ import { type Ref, useId } from 'react';
 
 import { TrapField } from '~/components/page/trap-field';
 
-import { FORM_FIELD, TRAP_FIELD } from './field-names';
+import { FORM_FIELD, TRAP_FIELD } from './texts';
 
 const START_ADDRESS = '/api/requests/start';
 
