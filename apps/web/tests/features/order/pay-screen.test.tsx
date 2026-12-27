@@ -108,6 +108,22 @@ describe('the pay page', () => {
         ).toBeDefined();
     });
 
+    it('puts the order before the ways to pay, and nothing after the button', () => {
+        const { container } = render(screenOf(OrderRow.PaymentFailed));
+        const summary = screen.getByRole('complementary', {
+            name: 'Jouw bestelling',
+        });
+        const form = screen.getByRole('form', { name: 'Betaling afronden' });
+        expect(
+            summary.compareDocumentPosition(form) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+        ).not.toBe(0);
+        expect([...container.querySelectorAll('button')].at(-1)).toBe(
+            screen.getByRole('button', { name: 'Nu betalen' }),
+        );
+        expect(form.textContent).toMatch(/Nu betalen$/);
+    });
+
     it.each([
         OrderRow.ExpiredTimeOver,
         OrderRow.ExpiredTimeGone,
