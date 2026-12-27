@@ -7,7 +7,7 @@ import {
 import { getRequestConfig } from 'next-intl/server';
 import { locale as localeInAddress } from 'next/root-params';
 
-import { messagesIn } from './messages';
+import { compiledMessagesIn } from './compiled-messages';
 import { requestLocale } from './request-locale';
 
 const IN_ACTION_OR_HANDLER = /inside a (?:Route Handler|Server Action)/;
@@ -30,7 +30,7 @@ const readRequestConfig = getRequestConfig(async ({ locale: given }) => {
     const locale = given ?? (await presentLocale());
     return {
         locale,
-        messages: messagesIn(locale),
+        messages: compiledMessagesIn(locale),
         timeZone: SHOP_TIME_ZONE,
     };
 });
