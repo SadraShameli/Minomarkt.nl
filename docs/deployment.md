@@ -18,11 +18,7 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy reads [d
 
     The network is for Traefik and the two programs it sends visitors to, `web` and `medusa`. The two disks hold what exists only once, the databases and the photos. They belong to no deploy, so "Deploy with Fresh Volumes" and deleting the service leave them alone.
 
-3. "Advanced", "Command". Dokploy keeps it in its own database, so a change here has to be made there too:
-
-    ```
-    compose -p <app> -f docker-compose.dokploy.yml build && docker compose -p <app> -f docker-compose.dokploy.yml up -d --wait --wait-timeout 300 --no-recreate database redis && docker compose -p <app> -f docker-compose.dokploy.yml run --rm --no-deps -T migrate && docker compose -p <app> -f docker-compose.dokploy.yml up -d --wait --wait-timeout 600 --remove-orphans
-    ```
+3. "Advanced", "Command": the line behind `#` in [deploy-steps-6216a5e1a081.env](../deploy-steps-6216a5e1a081.env), with the name of the app in the place of `<app>`. Dokploy keeps it in its own database and nothing renews it there. So its first step names that file, and the name is a digest of all steps: when they change, an old command stops at once with "couldn't find env file", and the shop keeps running. Then paste the new line just before the merge.
 
     | Step                      | Does                                                                                                                                    |
     | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
