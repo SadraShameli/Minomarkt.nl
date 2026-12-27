@@ -142,9 +142,9 @@ const MOVE: MoveDishStock = {
     orderId: ORDER,
 };
 const REFUND: GiveBackDishStock = {
-    key: 'refund_1',
     lines: [{ lineId: LINE, pieces: 1 }],
     orderId: ORDER,
+    refundId: 'refund_1',
 };
 
 let shop: PretendStock;
@@ -228,8 +228,8 @@ describe('stock of dishes', () => {
         await giveBack(shop.scope).run({
             input: {
                 ...REFUND,
-                key: 'refund_2',
                 lines: [{ lineId: LINE, pieces: 5 }],
+                refundId: 'refund_2',
             },
         });
         expect(numbers()).toEqual({ free: 10, stocked: 10 });

@@ -7,6 +7,7 @@ import {
 } from '@medusajs/framework/utils';
 
 import { CHOICES_MODULE } from '~/modules/choices/index';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
 
 export const ORDER = 'order_invented';
 export const LINE = 'ordli_invented';
@@ -28,6 +29,11 @@ interface Reservation {
 }
 
 type NewReservation = Omit<Reservation, 'id'>;
+
+interface PretendRefund {
+    readonly id: string;
+    readonly stock_back: object[] | null;
+}
 
 interface Adjustment {
     adjustment: number;
@@ -55,6 +61,10 @@ export class PretendStock {
     fulfilled = 0;
     lowAt: number | null = null;
     pieces = 2;
+    refunds: PretendRefund[] = ['refund_1', 'refund_2'].map((id) => ({
+        id,
+        stock_back: null,
+    }));
     reservations: Reservation[] = [];
     private readonly removed = new Map<string, Reservation>();
     private made = 0;
@@ -103,6 +113,19 @@ export class PretendStock {
                 }),
             }),
             [Modules.INVENTORY]: asValue(this),
+            [PAYMENTS_MODULE]: asValue({
+                listRefundRecords: async ({ id }: { id?: string }) =>
+                    this.refunds.filter((one) =>
+                        id === undefined
+                            ? one.stock_back !== null
+                            : one.id === id,
+                    ),
+                updateRefundRecords: async (changed: PretendRefund) => {
+                    this.refunds = this.refunds.map((one) =>
+                        one.id === changed.id ? changed : one,
+                    );
+                },
+            }),
             [Modules.LOCKING]: asValue({
                 execute: async (
                     _keys: string[],

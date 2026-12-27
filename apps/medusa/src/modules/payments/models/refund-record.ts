@@ -24,6 +24,9 @@ export const RefundRecord = model
         state: model.enum(RefundState).default(RefundState.Requested),
         source: model.enum(RefundSource),
         lines: model.json<readonly LineAmounts[]>().nullable(),
+        stock_back: model
+            .json<readonly { lineId: string; pieces: number }[]>()
+            .nullable(),
         reason: model.text().nullable(),
         person: model.text().nullable(),
         requested_at: model.dateTime(),
