@@ -2,8 +2,8 @@ import { Fragment } from 'react';
 
 import { cn } from '~/lib/utils';
 
-import type { Fact, FactValue } from '../../menu/fact';
-import { word } from '../../words';
+import type { Fact, FactValue } from '~/features/menu-designs/menu/fact';
+import { word } from '~/features/menu-designs/words';
 
 const SEPARATOR = ' · ';
 

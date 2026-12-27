@@ -1,13 +1,13 @@
 import type { SubscriberArgs } from '@medusajs/framework';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import listener from '../../../src/subscribers/live/announce.ts';
+import listener from '~/subscribers/live/announce';
 
 const { run } = vi.hoisted(() => ({
     run: vi.fn<(options: { input: unknown }) => Promise<void>>(),
 }));
 
-vi.mock('../../../src/workflows/live/announce.ts', () => ({
+vi.mock('~/workflows/live/announce', () => ({
     announce: () => ({ run }),
 }));
 

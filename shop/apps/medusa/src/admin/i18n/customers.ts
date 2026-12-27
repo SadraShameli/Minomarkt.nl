@@ -7,7 +7,7 @@ import {
     SignInWay,
 } from '@minomarkt/shared/values/people';
 
-import { PointsFilter } from '../../workflows/customers/points-filter.ts';
+import { PointsFilter } from '~/workflows/customers/points-filter';
 
 export const customers = {
     failed: 'Dit kan nu niet worden geladen.',

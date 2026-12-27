@@ -2,13 +2,13 @@ import type { ReactNode } from 'react';
 
 import { cn } from '~/lib/utils';
 
-import { BoardFooter } from '../../kit/board-footer';
-import { HalalSeal } from '../../kit/halal-seal';
-import { Subtitle } from '../../kit/items';
-import { DishPhoto, ShopLogo } from '../../kit/photos';
-import { Sheet } from '../../kit/sheet';
-import type { Business } from '../../menu/business';
-import type { MenuItem } from '../../menu/menu-item';
+import { BoardFooter } from '~/features/menu-designs/kit/board-footer';
+import { HalalSeal } from '~/features/menu-designs/kit/halal-seal';
+import { Subtitle } from '~/features/menu-designs/kit/items/index';
+import { DishPhoto, ShopLogo } from '~/features/menu-designs/kit/photos';
+import { Sheet } from '~/features/menu-designs/kit/sheet';
+import type { Business } from '~/features/menu-designs/menu/business';
+import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 
 export const CremeBody = {
     Columns: 'columns',

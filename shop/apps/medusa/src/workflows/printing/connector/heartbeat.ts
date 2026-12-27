@@ -7,7 +7,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 
-import { extend } from '../../../modules/printing/job-machine.ts';
+import { extend } from '~/modules/printing/job-machine';
 import { printingOf } from '../print-settings.ts';
 import {
     changeLeasedJob,

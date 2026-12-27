@@ -27,7 +27,7 @@ The site passes these on to Medusa, except the ones that say "answered by the si
 | `POST /wp-json/mino/v1/newsletter/brevo?token=` | Brevo | The secret in the address, as now | 200; 401 for a wrong secret; 503 when storing failed, so Brevo sends it again | P22 |
 | `POST /api/mail-events` | Lettermint | Lettermint's signature over the unchanged body, so its rule keeps the raw body (`preserveRawBody`, P03) | 200 | P04 |
 | `POST /api/afmelden?` | Mail programs, with one click | The key in the address | 200. Answered by the site | P20 |
-| `GET /api/shop-check` | Uptime Kuma | A key in the header | "Good" or "not good" per part, without numbers or names. Answered by the site, which asks Medusa's `/internal/check` | P29 |
+| `GET /api/shop-check` | Uptime Kuma | A key in the header | "Good" or "not good" per part, without numbers or names. `?parts=orders,mollie` asks for some parts; an unknown one gives 400. Answered by the site, which asks Medusa's `/internal/check` | P29 |
 
 One address for old and new Mollie payments is on purpose: after going back to the old shop, payments of the new one still arrive there ([switch-plan.md](../switch-plan.md)).
 

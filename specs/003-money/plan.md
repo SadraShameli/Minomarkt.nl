@@ -144,7 +144,7 @@ The share of a refund is calculated and saved when its record is written, and co
 
 So all refunds together always equal the order, per rate, in every order of pieces and amounts. A script checked this on 4,000 random rows of refunds.
 
-**Money of a refund.** The part that we owe because the order became cheaper goes back first, with the purpose `difference` and without rows. Only what was refunded with the purpose `order` counts as "refunded before". Points: earned and spent follow the refunded part of the total, rounded to a whole point (`OrderLedgerReconciler::targetFor`).
+**Money of a refund.** The part that we owe because the order became cheaper goes back first, with the purpose `difference` and without rows. Only what was refunded with the purpose `order` counts as "refunded before". Points: earned and spent follow the refunded part of the total, first rounded to six places as today, and then to a whole point (`OrderLedgerReconciler::targetFor`, `OrderLifecycleClassifier::refundedFraction`).
 
 **Medusa's own totals** are never read for an amount. They are not rounded: in 10 of 60 combinations of a full discount, the sum in the way of `getLineItemTotals` left 0.00000000000000000001 euro instead of zero. So every comparison with Medusa is made after rounding to cents.
 

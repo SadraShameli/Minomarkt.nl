@@ -2,8 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { z } from 'zod';
 
-import { DISH_MODULE } from '../../../modules/dish/index.ts';
-import type { DishService } from '../../../modules/dish/service.ts';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
 import { readOffersInLists } from '../offer-rows.ts';
 import { readDishesOfVariants } from '../offer-rules.ts';
 import type { DishPriceHistory } from '../offer-shapes.ts';

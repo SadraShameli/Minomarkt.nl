@@ -19,10 +19,10 @@ import type { PickupTime } from '@minomarkt/shared/shapes/pickup';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { carryOutMove } from '../../workflows/staff-orders/move-with-question.ts';
-import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
-import { readFreeTimes } from '../../workflows/staff-orders/read/pickup-days.ts';
+import { throwProblem } from '~/lib/problem';
+import { carryOutMove } from '~/workflows/staff-orders/move-with-question';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
+import { readFreeTimes } from '~/workflows/staff-orders/read/pickup-days';
 import { openPersonal, requireLowestRole } from '../access.ts';
 import {
     askNewTime,

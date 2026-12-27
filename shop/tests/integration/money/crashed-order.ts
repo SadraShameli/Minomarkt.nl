@@ -9,14 +9,14 @@ import {
 import { completeCartWorkflow } from '@medusajs/medusa/core-flows';
 import { addMinutes } from '@minomarkt/shared/dates';
 
-import { withCartLock } from '../../../apps/medusa/src/lib/locks.ts';
+import { withCartLock } from '@minomarkt/medusa/src/lib/locks';
 import {
     checkBeforeOrder,
     checkTotal,
     type OrderCartInput,
-} from '../../../apps/medusa/src/workflows/place/check-before-order.ts';
-import { openPaymentSession } from '../../../apps/medusa/src/workflows/place/payment-session.ts';
-import { savePlacing } from '../../../apps/medusa/src/workflows/place/placing.ts';
+} from '@minomarkt/medusa/src/workflows/place/check-before-order';
+import { openPaymentSession } from '@minomarkt/medusa/src/workflows/place/payment-session';
+import { savePlacing } from '@minomarkt/medusa/src/workflows/place/placing';
 
 const MINUTES_AGO = 6;
 

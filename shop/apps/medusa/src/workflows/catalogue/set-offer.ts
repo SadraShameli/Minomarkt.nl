@@ -29,16 +29,19 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { withCatalogueLock } from '../../lib/locks.ts';
+import { withCatalogueLock } from '~/lib/locks';
 import { logAction } from '../access/log-action.ts';
 import {
     type OfferList,
     type OfferPrice,
     readOfferLists,
     readOffersInLists,
+    savedStateOfOffer,
+    type StoredOffer,
 } from './offer-rows.ts';
 import { readDishesOfVariants, requireOffer } from './offer-rules.ts';
 import { type CatalogueAct, CatalogueWork } from './staff-work.ts';
+import { refuseOtherState } from './state-of.ts';
 import { writePriceChange } from './write-price-change.ts';
 
 export interface OfferPriceChanges {
@@ -51,6 +54,7 @@ export interface SetOfferInput extends CatalogueAct {
     readonly list: AdminUpdatePriceListType;
     readonly listId: string | null;
     readonly prices: OfferPriceChanges;
+    readonly seen?: { readonly priceId: string; readonly state: string };
 }
 
 export interface OfferWritten {
@@ -173,7 +177,7 @@ function isAboutPrice({ list, listId, prices }: SetOfferInput): boolean {
 async function readBefore(
     scope: MedusaContainer,
     listId: string | null,
-): Promise<{ list: OfferList; prices: readonly OfferPrice[] }> {
+): Promise<{ list: OfferList; prices: readonly StoredOffer[] }> {
     if (listId === null) {
         return { list: NEW_LIST, prices: [] };
     }
@@ -194,6 +198,14 @@ const planOffer = createStep(
     'plan-offer',
     async (input: SetOfferInput, { container }) => {
         const before = await readBefore(container, input.listId);
+        const { seen } = input;
+        if (seen !== undefined) {
+            const offer = before.prices.find(({ id }) => id === seen.priceId);
+            refuseOtherState(
+                offer === undefined ? '' : savedStateOfOffer(offer),
+                seen.state,
+            );
+        }
         const known = new Set(before.prices.map(({ id }) => id));
         const prices = {
             create: [...input.prices.create],

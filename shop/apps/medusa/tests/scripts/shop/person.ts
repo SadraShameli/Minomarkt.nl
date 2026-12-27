@@ -5,7 +5,7 @@ import type {
     CommandAnswer,
     CommandContext,
     CommandWork,
-} from '../../../src/scripts/shop-runner/define-command.ts';
+} from '~/scripts/shop-runner/define-command';
 
 export function contextWith(scope: object = {}): CommandContext {
     return {

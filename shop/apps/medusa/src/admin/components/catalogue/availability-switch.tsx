@@ -8,8 +8,8 @@ import {
     Availability,
     type AvailabilityItem,
     AvailabilityState,
-} from '../../../workflows/catalogue/availability.ts';
-import { momentText } from '../../lib/moment-text.ts';
+} from '~/workflows/catalogue/availability';
+import { momentText } from '~/admin/lib/moment-text';
 import {
     CATALOGUE_KEY,
     readFromShop,

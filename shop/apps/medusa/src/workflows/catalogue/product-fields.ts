@@ -10,7 +10,7 @@ import { transform, when } from '@medusajs/framework/workflows-sdk';
 import { updateProductsWorkflow } from '@medusajs/medusa/core-flows';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import { VERSION_FOLLOWS } from '../hooks/products.ts';
 import type { DishVersion } from './write-version.ts';
 

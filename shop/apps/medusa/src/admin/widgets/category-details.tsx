@@ -12,7 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import type { CategoryForOwner } from '../../workflows/catalogue/read/read-category.ts';
+import type { CategoryForOwner } from '~/workflows/catalogue/read/read-category';
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import {
     CATALOGUE_KEY,

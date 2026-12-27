@@ -19,18 +19,18 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 import { subDays } from 'date-fns';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { readProblem } from '../../lib/problem.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
-import { POINTS_MODULE } from '../../modules/points/index.ts';
-import type { PointsService } from '../../modules/points/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { PointsService } from '~/modules/points/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { checkOrderPoints } from './check-order-points.ts';
 import { readCustomersWithPoints } from './read/points-balances.ts';
+import { takePointsBack } from './take-points-back.ts';
 
 const DAYS_TO_CHECK = 7;
 
@@ -69,20 +69,9 @@ const expireStep = createStep(
         return new StepResponse({ customerId }, { customerId, key });
     },
     async (booked, { container }) => {
-        if (!booked) {
-            return;
+        if (booked) {
+            await takePointsBack(container, booked);
         }
-        const points = container.resolve<PointsService>(POINTS_MODULE);
-        await underSmallLock(
-            container,
-            SmallLock.points(booked.customerId),
-            async () => {
-                const entries = await points.listPointsEntries({
-                    key: booked.key,
-                });
-                await points.deletePointsEntries(entries.map(({ id }) => id));
-            },
-        );
     },
 );
 

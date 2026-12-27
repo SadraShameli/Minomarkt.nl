@@ -1,5 +1,5 @@
-import { ItemList, Legend, SectionTitle, SizeHeader } from '../../kit/items';
-import { sizeColumns } from '../../menu/menu-item';
+import { ItemList, Legend, SectionTitle, SizeHeader } from '~/features/menu-designs/kit/items/index';
+import { sizeColumns } from '~/features/menu-designs/menu/menu-item';
 import type { Section } from './balance';
 
 interface FrontSectionProps {

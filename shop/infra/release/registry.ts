@@ -6,6 +6,8 @@ import type { GitHubSettings } from './settings.ts';
 
 const ANSWER_MILLISECONDS = 30_000;
 const NEEDED_IMAGES = [ShopImage.Shop, ShopImage.Render] as const;
+const SHOP_FOLDER = 'shop';
+const HOLDS_THE_NEWEST: readonly string[] = ['ahead', 'identical'];
 const IMAGE_TYPES = [
     'application/vnd.oci.image.index.v1+json',
     'application/vnd.oci.image.manifest.v1+json',
@@ -13,7 +15,8 @@ const IMAGE_TYPES = [
 ].join(', ');
 
 const tokenSchema = z.object({ token: z.string().min(1) });
-const headSchema = z.object({ sha: z.string().min(1) });
+const newestSchema = z.tuple([z.object({ sha: z.string().min(1) })]);
+const compareSchema = z.object({ status: z.string() });
 
 async function ask(
     who: string,
@@ -81,20 +84,44 @@ export async function hasImages(
     return true;
 }
 
-export async function readNewestCommit(
-    branch: string,
-    settings: GitHubSettings,
-): Promise<string> {
+async function askGitHub<T>(
+    path: string,
+    schema: z.ZodType<T>,
+    { GITHUB_REPOSITORY, GITHUB_TOKEN }: GitHubSettings,
+): Promise<T> {
     const who = 'GitHub';
     const answer = await ask(
         who,
-        `https://api.github.com/repos/${settings.GITHUB_REPOSITORY}/commits/${encodeURIComponent(branch)}`,
+        `https://api.github.com/repos/${GITHUB_REPOSITORY}/${path}`,
         {
             headers: {
                 accept: 'application/vnd.github+json',
-                authorization: `Bearer ${settings.GITHUB_TOKEN}`,
+                authorization: `Bearer ${GITHUB_TOKEN}`,
             },
         },
     );
-    return (await read(who, answer, headSchema)).sha;
+    return read(who, answer, schema);
+}
+
+export async function isReplaced(
+    commit: string,
+    branch: string,
+    settings: GitHubSettings,
+): Promise<boolean> {
+    const words = new URLSearchParams({
+        path: SHOP_FOLDER,
+        per_page: '1',
+        sha: branch,
+    });
+    const [newest] = await askGitHub(
+        `commits?${words}`,
+        newestSchema,
+        settings,
+    );
+    const { status } = await askGitHub(
+        `compare/${newest.sha}...${commit}`,
+        compareSchema,
+        settings,
+    );
+    return !HOLDS_THE_NEWEST.includes(status);
 }

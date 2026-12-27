@@ -6,9 +6,9 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import { couponsReport } from '../../../../../src/workflows/reports/read/standard/coupons.ts';
-import { customersReport } from '../../../../../src/workflows/reports/read/standard/customers.ts';
-import { StandardQuestion } from '../../../../../src/workflows/reports/read/standard/question.ts';
+import { couponsReport } from '~/workflows/reports/read/standard/coupons';
+import { customersReport } from '~/workflows/reports/read/standard/customers';
+import { StandardQuestion } from '~/workflows/reports/read/standard/question';
 import { rowsOf } from '../blocks.ts';
 import {
     DAY,
@@ -20,7 +20,7 @@ import {
     tablesOf,
 } from '../pretend-shop.ts';
 
-vi.mock('../../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),
 }));
 

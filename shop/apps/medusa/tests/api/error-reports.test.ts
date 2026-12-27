@@ -17,7 +17,7 @@ import {
 } from '@sentry/bun';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { guard } from '../../src/api/middlewares.ts';
+import { guard } from '~/api/middlewares';
 
 const SITE_KEY = 'invented-site-key-with-enough-characters';
 const CUSTOMER_PAGE = '/store/customers/me';
@@ -35,21 +35,21 @@ vi.mock('@medusajs/framework/http', async (load) => ({
         () => (_request: unknown, _response: unknown, next: () => void) =>
             next(),
 }));
-vi.mock('../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_KEY }),
 }));
-vi.mock('../../src/api/limits/apply.ts', () => ({
+vi.mock('~/api/limits/apply', () => ({
     applyLimits: () => Promise.resolve(true),
 }));
-vi.mock('../../src/modules/people/access/require-customer.ts', () => ({
+vi.mock('~/modules/people/access/require-customer', () => ({
     readCustomer: () => Promise.resolve(null),
     requireCustomer: callers.requireCustomer,
 }));
-vi.mock('../../src/modules/staff/access/require-staff.ts', async (load) => ({
+vi.mock('~/modules/staff/access/require-staff', async (load) => ({
     ...(await load<object>()),
     requireStaff: callers.requireStaff,
 }));
-vi.mock('../../src/modules/staff/access/log.ts', async (load) => ({
+vi.mock('~/modules/staff/access/log', async (load) => ({
     ...(await load<object>()),
     logView: () => Promise.resolve(),
 }));

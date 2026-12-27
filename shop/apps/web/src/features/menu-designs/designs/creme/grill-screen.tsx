@@ -1,14 +1,14 @@
-import { DarkPanel, SideTitleBox } from '../../kit/boxes';
+import { DarkPanel, SideTitleBox } from '~/features/menu-designs/kit/boxes';
 import {
     ChipList,
     GroupedItems,
     ItemList,
     Legend,
     SectionTitle,
-} from '../../kit/items';
-import { KnownGroup } from '../../menu/fact';
-import { optionValues } from '../../menu/menu-item';
-import { word } from '../../words';
+} from '~/features/menu-designs/kit/items/index';
+import { KnownGroup } from '~/features/menu-designs/menu/fact';
+import { optionValues } from '~/features/menu-designs/menu/menu-item';
+import { word } from '~/features/menu-designs/words';
 import { CremeBody, CremeColumn, CremeSheet } from './creme-sheet';
 import { PhotoPair } from './photo-pair';
 import type { ScreenProps } from './placement';

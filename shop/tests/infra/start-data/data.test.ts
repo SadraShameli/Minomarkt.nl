@@ -24,27 +24,27 @@ import { describe, expect, it } from 'vitest';
 import {
     Availability,
     choiceGroups,
-} from '../../../infra/start-data/data/choices.ts';
-import { coupons } from '../../../infra/start-data/data/coupons.ts';
-import { customers, staff } from '../../../infra/start-data/data/customers.ts';
+} from '@minomarkt/infra/start-data/data/choices';
+import { coupons } from '@minomarkt/infra/start-data/data/coupons';
+import { customers, staff } from '@minomarkt/infra/start-data/data/customers';
 import {
     categories,
     dishes,
     offers,
     PublishState,
     tags,
-} from '../../../infra/start-data/data/dishes.ts';
-import { orders, PaymentAnswer } from '../../../infra/start-data/data/orders.ts';
-import { packages } from '../../../infra/start-data/data/packages.ts';
-import * as content from '../../../infra/start-data/data/pages.ts';
-import { photoFolders, photos } from '../../../infra/start-data/data/photos.ts';
-import { requests } from '../../../infra/start-data/data/requests.ts';
+} from '@minomarkt/infra/start-data/data/dishes';
+import { orders, PaymentAnswer } from '@minomarkt/infra/start-data/data/orders';
+import { packages } from '@minomarkt/infra/start-data/data/packages';
+import * as content from '@minomarkt/infra/start-data/data/pages';
+import { photoFolders, photos } from '@minomarkt/infra/start-data/data/photos';
+import { requests } from '@minomarkt/infra/start-data/data/requests';
 import {
     pickupDays,
     settings,
     telegramChats,
-} from '../../../infra/start-data/data/settings.ts';
-import { terms } from '../../../infra/start-data/data/terms.ts';
+} from '@minomarkt/infra/start-data/data/settings';
+import { terms } from '@minomarkt/infra/start-data/data/terms';
 
 const photoFolder = resolve(
     import.meta.dirname,

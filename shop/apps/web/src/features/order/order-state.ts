@@ -12,6 +12,7 @@ import {
     RefundState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
 import { DrawingName } from '~/components/drawings';
 
@@ -69,6 +70,7 @@ export const OrderExtra = {
     OnlineFailed: 'online_failed',
     OnlineOpen: 'online_open',
     PaidTwice: 'paid_twice',
+    PaidTwiceStillOwed: 'paid_twice_still_owed',
     PointsEarned: 'points_earned',
     PointsExpected: 'points_expected',
     PointsGivenBack: 'points_given_back',
@@ -193,12 +195,6 @@ const ATTEMPTS_FAILED: readonly PaymentState[] = [
 const ATTEMPTS_BEING_MADE: readonly PaymentState[] = [
     PaymentState.Creating,
     PaymentState.Replaced,
-];
-
-const STATES_IN_HAND: readonly OrderState[] = [
-    OrderState.Received,
-    OrderState.Preparing,
-    OrderState.Ready,
 ];
 
 const POINTS = 'je punten zijn';
@@ -519,7 +515,7 @@ function hasAttemptLine(view: OrderView): boolean {
     const { lastAttempt, state } = view;
     return (
         lastAttempt !== null &&
-        STATES_IN_HAND.includes(state) &&
+        TO_BE_PICKED_UP.includes(state) &&
         isToPayInShop(view) &&
         [...ATTEMPTS_OPEN, ...ATTEMPTS_FAILED].includes(lastAttempt.state)
     );
@@ -528,7 +524,7 @@ function hasAttemptLine(view: OrderView): boolean {
 function buttonsOfPlaced(row: OrderRow, view: OrderView): OrderButton[] {
     const { possible, state } = view;
     const isPaidOnlineHere =
-        STATES_IN_HAND.includes(state) &&
+        TO_BE_PICKED_UP.includes(state) &&
         isToPayInShop(view) &&
         !hasAttemptLine(view);
     return [
@@ -582,7 +578,7 @@ function attemptLines(view: OrderView): OrderExtraLine[] {
 export function differenceText(view: OrderView): string | null {
     const { openCents, payState, state } = view;
     return openCents > 0 &&
-        STATES_IN_HAND.includes(state) &&
+        TO_BE_PICKED_UP.includes(state) &&
         payState !== PayState.ChargedBack &&
         !isToPayInShop(view)
         ? `Nog te betalen: ${amountText(openCents)}`
@@ -590,7 +586,7 @@ export function differenceText(view: OrderView): string | null {
 }
 
 function moneyLines(view: OrderView, phone: string): OrderExtraLine[] {
-    const { chargeback, possible, returnedCents } = view;
+    const { chargeback, possible, returnedCents, returningCents } = view;
     const difference = differenceText(view);
     return [
         ...lineIf(
@@ -603,6 +599,11 @@ function moneyLines(view: OrderView, phone: string): OrderExtraLine[] {
             returnedCents > 0,
             OrderExtra.PaidTwice,
             `Je hebt ${amountText(returnedCents)} te veel betaald. We hebben dit teruggestuurd.`,
+        ),
+        ...lineIf(
+            returningCents > 0,
+            OrderExtra.PaidTwiceStillOwed,
+            `Je hebt ${amountText(returningCents)} te veel betaald. Je krijgt dit nog van ons terug.`,
         ),
         ...lineIf(
             chargeback !== null,
@@ -701,7 +702,7 @@ export function orderState(
         drawing: isSure ? DrawingName.FilledBag : DrawingName.Clock,
         extras: [
             ...lineIf(
-                view.pickupChanged && STATES_IN_HAND.includes(view.state),
+                view.pickupChanged && TO_BE_PICKED_UP.includes(view.state),
                 OrderExtra.TimeChanged,
                 'Je afhaalmoment is gewijzigd.',
             ),

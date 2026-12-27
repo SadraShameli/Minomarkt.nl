@@ -12,7 +12,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
-import { askShop } from '../../components/access/ask-shop.ts';
+import { askShop } from '~/admin/components/access/ask-shop';
 
 const FIND = '/admin/shop/people/find';
 
@@ -71,6 +71,7 @@ const BookedAddress = z.object({
     last_name: z.string(),
     phone: z.string(),
     postal_code: z.string(),
+    savedState: z.string(),
 });
 
 export type BookedAddress = z.infer<typeof BookedAddress>;

@@ -2,12 +2,12 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import ConfirmEmailPage from '../../../../src/admin/routes/verify/page.tsx';
+import ConfirmEmailPage from '~/admin/routes/verify/page';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
 vi.mock(
-    '../../../../src/admin/components/access/use-confirmed-action.tsx',
+    '~/admin/components/access/use-confirmed-action',
     () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
 );
 

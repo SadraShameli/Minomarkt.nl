@@ -1,9 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 
-import { readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { isSmsOn } from '../../modules/system/settings/services-on.ts';
+import { readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { isSmsOn } from '~/modules/system/settings/services-on';
 import type { Usable } from '../messages/channels.ts';
 import { readUsable } from '../messages/person-message.ts';
 import { orderAddresses } from '../orders/order-addresses.ts';

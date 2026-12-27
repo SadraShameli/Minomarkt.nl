@@ -2,7 +2,7 @@ import type { AdminProduct } from '@medusajs/framework/types';
 import { screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
-import PackageEditor from '../../../src/admin/widgets/package-editor.tsx';
+import PackageEditor from '~/admin/widgets/package-editor';
 import { showWithShop } from '../components/coupons/show.tsx';
 
 function show(type: string | null, role: 'owner' | 'staff' = 'owner'): void {

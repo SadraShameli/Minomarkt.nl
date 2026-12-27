@@ -6,10 +6,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
-import { LiveKind } from '../../../lib/live-change.ts';
-import { Fault, Line } from '../../components/customers/block.tsx';
-import { Pages } from '../../components/customers/pages.tsx';
-import { useLive } from '../../lib/live.ts';
+import { LiveKind } from '~/lib/live-change';
+import { Fault, Line } from '~/admin/components/customers/block';
+import { Pages } from '~/admin/components/customers/pages';
+import { useLive } from '~/admin/lib/live';
 import { readReviews, REVIEWS_KEY } from './parts/read.ts';
 import { Review } from './parts/review.tsx';
 
@@ -62,7 +62,11 @@ export default function ReviewsPage() {
         ReviewState.Waiting;
     const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
     const { data, isError, isPending, refetch } = useQuery({
-        queryFn: () => readReviews(question),
+        queryFn: ({ client: known, queryKey }) =>
+            readReviews(
+                question,
+                known.getQueryData(queryKey) !== undefined,
+            ),
         queryKey: [...REVIEWS_KEY, question.toString()],
     });
     useLive([LiveKind.Review], [REVIEWS_KEY]);

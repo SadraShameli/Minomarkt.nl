@@ -29,6 +29,7 @@ import {
 import { OrderRow, orderState } from './order-state';
 import { OrderSummary } from './order-summary';
 import { cardSettingsOf } from './pay/card-settings';
+import { sellerOf } from './pay/seller-details';
 import {
     type ChosenWay,
     payOptions,
@@ -184,7 +185,7 @@ export function payScreen({
                         order={order}
                         pickup={pickup}
                         privacyUrl={pages.privacyUrl}
-                        seller={company}
+                        seller={sellerOf(company)}
                         start={startOf(view, ways)}
                         totalCents={Math.max(0, openCents)}
                         ways={ways}

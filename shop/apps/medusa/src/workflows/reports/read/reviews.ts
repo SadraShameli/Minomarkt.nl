@@ -5,13 +5,13 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { REVIEWS_MODULE } from '../../../modules/reviews/index.ts';
-import type { ReviewsService } from '../../../modules/reviews/service.ts';
-import { readSettings } from '../../../modules/system/settings/read.ts';
+import { REVIEWS_MODULE } from '~/modules/reviews/index';
+import type { ReviewsService } from '~/modules/reviews/service';
+import { readSettings } from '~/modules/system/settings/read';
 import {
     judgeReviewRequests,
     ReviewSkip,
-} from '../../review-requests/send-review-requests.ts';
+} from '~/workflows/review-requests/send-review-requests';
 import { momentsOf, type Period } from './period.ts';
 import {
     buildReport,

@@ -8,9 +8,9 @@ import { CouponConditions } from '@minomarkt/shared/shapes/coupon';
 import { CouponUseState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { HiddenProduct, PACKAGE_TYPE } from '../../../lib/hidden-products.ts';
-import { CouponDiscount } from '../../../workflows/customers/coupon-input.ts';
-import { CouponState } from '../../../workflows/customers/coupon-state.ts';
+import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
+import { CouponDiscount } from '~/workflows/customers/coupon-input';
+import { CouponState } from '~/workflows/customers/coupon-state';
 import { askShop } from '../access/ask-shop.ts';
 
 export const COUPONS = '/admin/shop/coupons';
@@ -49,6 +49,7 @@ const FoundCoupons = z.object({
 
 const OpenedCoupon = CouponForStaff.extend({
     isUsed: z.boolean(),
+    savedState: z.string(),
     uses: z.array(
         z.object({
             at: Moment,

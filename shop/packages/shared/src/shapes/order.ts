@@ -137,6 +137,7 @@ export const OrderView = z.object({
         }),
     ),
     returnedCents: Cents,
+    returningCents: Cents.default(0),
     chargeback: z.object({ amountCents: Cents, on: Day }).nullable(),
     coolingOff: CoolingOffAnswer,
     withdrawalAskedAt: Moment.nullable(),

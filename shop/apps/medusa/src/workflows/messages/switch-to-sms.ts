@@ -7,10 +7,10 @@ import {
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { personKeys } from '../../lib/person-key.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
-import { isSmsOn } from '../../modules/system/settings/services-on.ts';
+import { personKeys } from '~/lib/person-key';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { isSmsOn } from '~/modules/system/settings/services-on';
 import { hasSmsKind, keyForKind, SMS_WITHOUT_ADDRESS } from './channels.ts';
 import { raiseSmsFailed } from './message-alerts.ts';
 import type { MessageRow } from './message-row.ts';

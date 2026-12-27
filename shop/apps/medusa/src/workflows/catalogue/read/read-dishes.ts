@@ -6,10 +6,10 @@ import {
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { z } from 'zod';
 
-import { HiddenProduct, PACKAGE_TYPE } from '../../../lib/hidden-products.ts';
-import { DISH_MODULE } from '../../../modules/dish/index.ts';
-import type { DishService } from '../../../modules/dish/service.ts';
-import { readPeople } from '../../settings/read/owner-settings.ts';
+import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { readPeople } from '~/workflows/settings/read/owner-settings';
 import { readDishVariantId } from '../dish-variant.ts';
 import { readLastVersionId } from '../read-version.ts';
 import { type DishStock, readDishStock } from '../set-dish-stock.ts';

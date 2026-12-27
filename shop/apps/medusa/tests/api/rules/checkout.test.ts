@@ -4,8 +4,8 @@ import { join, relative, sep } from 'node:path';
 import { LimitName } from '@minomarkt/shared/limits';
 import { describe, expect, it } from 'vitest';
 
-import { findRule } from '../../../src/api/rules/index.ts';
-import { Access } from '../../../src/api/rules/types.ts';
+import { findRule } from '~/api/rules/index';
+import { Access } from '~/api/rules/types';
 
 const SHOP = join(import.meta.dirname, '../../../src/api/store/shop');
 const HANDLER = /export async function (GET|POST|DELETE)\(/g;

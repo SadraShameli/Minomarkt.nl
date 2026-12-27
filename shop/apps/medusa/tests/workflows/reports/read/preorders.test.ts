@@ -3,14 +3,14 @@ import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readPreorders } from '../../../../src/workflows/reports/read/preorders.ts';
-import { makeDish } from '../../menu/examples.ts';
+import { readPreorders } from '~/workflows/reports/read/preorders';
+import { makeDish } from '@minomarkt/medusa/tests/workflows/menu/examples';
 import { rowsOf, textOf, titlesOf } from './blocks.ts';
 import { type PretendOrder, pretendShop, tablesOf } from './pretend-shop.ts';
 
 const { readCatalogue } = vi.hoisted(() => ({ readCatalogue: vi.fn() }));
 
-vi.mock('../../../../src/workflows/menu/read-catalogue.ts', () => ({
+vi.mock('~/workflows/menu/read-catalogue', () => ({
     readCatalogue,
 }));
 
@@ -88,6 +88,7 @@ describe('the preorders report', () => {
                 received: false,
                 state: OrderState.WaitingForPayment,
             }),
+            order(4, 2, { state: OrderState.CancelRequested }),
         ]);
         const [row] = rowsOf(preorders, 'Afhalen 12 jan 2027');
         expect(row?.slice(1, 3)).toEqual([0, 0]);

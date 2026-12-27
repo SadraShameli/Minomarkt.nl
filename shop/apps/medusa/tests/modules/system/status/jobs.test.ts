@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { judgeJob } from '../../../../src/modules/system/status/jobs.ts';
+import { judgeJob } from '~/modules/system/status/jobs';
 
-vi.mock('../../../../src/workflows/messages/message-overview.ts', () => ({
+vi.mock('~/workflows/messages/message-overview', () => ({
     readJobs: vi.fn(),
 }));
 

@@ -5,7 +5,7 @@ import { z } from 'zod';
 import {
     decryptText,
     encryptText,
-} from '../../modules/system/settings/cipher.ts';
+} from '~/modules/system/settings/cipher';
 
 const MINUTES_VALID = 60;
 const PURPOSE = 'preview';

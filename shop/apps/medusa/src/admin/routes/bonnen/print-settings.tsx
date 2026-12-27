@@ -10,9 +10,9 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { PrintStationView } from '../../../workflows/printing/read/board-shape.ts';
-import { useSetting } from '../../components/settings/fields.tsx';
-import { SettingsForm } from '../../components/settings/settings-form.tsx';
+import type { PrintStationView } from '~/workflows/printing/read/board-shape';
+import { useSetting } from '~/admin/components/settings/fields';
+import { SettingsForm } from '~/admin/components/settings/settings-form';
 import { PaperSelect } from './receipt-preview.tsx';
 
 const NO_STATION = 'none';

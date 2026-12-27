@@ -11,7 +11,7 @@ Uptime Kuma runs on the second server, so it also works when the shop's server i
 | `WATCH_ADDRESS` | The address of the second server inside the private network. Uptime Kuma is never open to the internet |
 | `SHOP_COMMIT` | The commit of the shop that is live. Change it after a release that changes `apps/render/watch/` |
 | `SHOP_CHECK_ADDRESS` | The shop's own address |
-| `SHOP_CHECK_MODE` | `live`, or `test` during a rehearsal |
+| `SHOP_CHECK_MODE` | `live`, or `test` during a rehearsal. A new value here or in the row above counts after `docker compose up --detach check` |
 | `SHOP_CHECK_PUSH_TOKEN` | The token of the monitor "Bestellen in een echte browser" |
 | `WATCH_COPIES_FOLDER` | A folder outside Docker, on another disk when there is one |
 | `WATCH_COPIES_PASSWORD` | The passphrase of these copies. The owner keeps it too |
@@ -36,21 +36,33 @@ Under Settings, General, the time zone is Europe/Amsterdam. Under Settings, Noti
 
 ## The numbers
 
-"Every" is the heartbeat interval, or for a push monitor the longest silence. "Extra" is the number of retries before the alert, "again" the time between them. "Answer" is the longest wait for one answer. All in seconds.
+"Every" is the heartbeat interval, or for a push monitor the longest silence. "Extra" is the number of retries before the alert, "again" the time between them. "Answer" is the longest wait for one answer. These are in seconds. "Repeat" is "Resend Notification if Down X times consecutively": the alert comes again after so many looks that are still wrong. Uptime Kuma starts with 0, which means never again.
 
 ## The shop
 
-| Name | Kind | Address or push by | Every | Extra | Again | Answer | What to do |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Winkel controleren | HTTP(s) | `/api/shop-check` on the shop's address | 60 | 1 | 60 | 30 | Open het bericht: het onderdeel met "not good" werkt niet. Kijk in het dashboard onder Status |
-| Bestellen in een echte browser | Push | `check-shop.ts` | 240 | 1 | 120 | 20 | Probeer zelf een gerecht te bestellen. Lukt dat niet, zet bestellen dan uit en bel de beheerder |
-| Dashboard | HTTP(s) | `/app/login` on the staff address | 60 | 1 | 60 | 30 | Medewerkers kunnen niet inloggen. Gebruik Telegram en bel de beheerder |
-| Tweede domein | HTTP(s) | `/` on the second domain | 3600 | 1 | 60 | 30 | De doorverwijzing werkt niet. Dit heeft geen haast |
-| Kopie van de bewaking | Push | service `copies` | 90000 | 0 | 60 | 30 | Kijk op de tweede server of de schijf vol is |
+| Name | Kind | Address or push by | Every | Extra | Again | Answer | Repeat | What to do |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Winkel controleren | HTTP(s) | `/api/shop-check?parts=database,redis,menu,price` on the shop's address | 60 | 1 | 60 | 30 | 30 | De winkel verkoopt niets meer of rekent verkeerd. Zet bestellen uit als dat nog kan en bel de beheerder |
+| Personeel weet niet van een bestelling | HTTP(s) | `/api/shop-check?parts=orders` on the shop's address | 60 | 1 | 60 | 30 | 5 | **Bel eerst de keuken.** Kijk dan op het bord Afhalen welke bestelling nieuw is |
+| Betalen bij Mollie | HTTP(s) | `/api/shop-check?parts=mollie` on the shop's address | 60 | 1 | 60 | 30 | 30 | Klanten kunnen niet online betalen. Kijk op de statuspagina van Mollie |
+| Worker | HTTP(s) | `/api/shop-check?parts=worker` on the shop's address | 60 | 1 | 60 | 30 | 30 | Berichten en taken staan stil. Bel klanten met een bestelling die klaar is en laat de worker herstarten |
+| Berichten | HTTP(s) | `/api/shop-check?parts=messages` on the shop's address | 60 | 1 | 60 | 30 | 60 | Een mail of seintje komt niet aan. Kijk onder Status welk bericht het is en bel die klant |
+| Bonnen | HTTP(s) | `/api/shop-check?parts=prints` on the shop's address | 60 | 1 | 60 | 30 | 60 | Kijk of de bon uit de printer kwam. Print hem alleen opnieuw als hij er niet is |
+| Automatische taken | HTTP(s) | `/api/shop-check?parts=jobs` on the shop's address | 60 | 1 | 60 | 30 | 360 | Kijk onder Status welke taak mislukt |
+| Reservekopieën | HTTP(s) | `/api/shop-check?parts=copies` on the shop's address | 60 | 1 | 60 | 30 | 720 | De winkel werkt gewoon door. Laat de kopie vandaag nog nakijken |
+| Schijf bijna vol | HTTP(s) | `/api/shop-check?parts=disk` on the shop's address | 60 | 1 | 60 | 30 | 360 | Laat vandaag ruimte maken op de server |
+| Geheugen bijna vol | HTTP(s) | `/api/shop-check?parts=memory` on the shop's address | 60 | 1 | 60 | 30 | 360 | Kijk in Dokploy welk programma te veel gebruikt en herstart dat |
+| Bestellen in een echte browser | Push | `check-shop.ts` | 240 | 1 | 120 | 20 | 15 | Probeer zelf een gerecht te bestellen. Lukt dat niet, zet bestellen dan uit en bel de beheerder |
+| Dashboard | HTTP(s) | `/app/login` on the staff address | 60 | 1 | 60 | 30 | 60 | Medewerkers kunnen niet inloggen. Gebruik Telegram en bel de beheerder |
+| Adres met www | HTTP(s) | `/` on the shop's address with `www.` in front | 3600 | 1 | 60 | 30 | 24 | Oude links met www werken niet. Laat het vandaag nakijken |
+| Tweede domein | HTTP(s) | `/` on the second domain | 3600 | 1 | 60 | 30 | 24 | De doorverwijzing werkt niet. Dit heeft geen haast |
+| Kopie van de bewaking | Push | service `copies` | 90000 | 0 | 60 | 30 | 1 | Kijk op de tweede server of de schijf vol is |
 
-- **Winkel controleren**: method GET, header `{"x-check-key": "<SHOP_CHECK_KEY>"}`, accepted answers 200-299. The address answers 503 with the name of each part that is not good.
+- **Every monitor on `/api/shop-check`**: method GET, header `{"x-check-key": "<SHOP_CHECK_KEY>"}`, accepted answers 200-299. The address answers 503 when one of the asked parts is not good, and 400 for a part it does not know. Without `parts` it looks at all of them; that is for a person, not for a monitor.
+- **One monitor per part**, because Uptime Kuma tells only that a monitor goes down, not what changes while it is down. Behind one monitor a receipt that is uncertain for a day would hide an order that nobody was told about. Only the four parts without which nothing can be ordered stand together.
+- **Adres met www**: at most 0 redirects, accepted answers 301 and 308.
 - **Tweede domein**: at most 0 redirects, accepted answer 302.
-- "Certificate Expiry Notification" is on for the four addresses with a certificate: the first, third and fourth row, and `/` in the shop.
+- "Certificate Expiry Notification" is on for the four addresses with a certificate: "Winkel controleren", "Dashboard", "Adres met www" and "Tweede domein".
 - **Bestellen in een echte browser** visits every 2 minutes and gives a miss at once. One miss is not an alert yet, two are.
 
 ## The jobs
@@ -89,7 +101,7 @@ Every job reports after each good turn. Silence gives the alert. A job that runs
 | Taak: beoordelingen vragen | `review-requests` | 90000 | Klanten krijgen geen vraag om een beoordeling. Dit heeft geen haast |
 | Taak: avondrapport | `evening-report` | 90000 | Bekijk de cijfers in het dashboard |
 
-All are push monitors with 0 extra tries. `worker-state` reports nothing: "Winkel controleren" sees it as the part `worker`.
+All are push monitors with 0 extra tries, and with 24 as "Repeat". `worker-state` reports nothing: the monitor "Worker" looks at it.
 
 ## Within 5 minutes
 
@@ -98,20 +110,20 @@ FR-084 asks for an alert within 5 minutes. The longest time is: every, plus the 
 | Fault | Seen by | At most |
 | --- | --- | --- |
 | Menu, cart or checkout does not work | Bestellen in een echte browser | 280 seconds |
-| Mollie does not answer | Winkel controleren, part `mollie`, which is asked again every 60 seconds | 240 seconds |
-| An order that staff were not told | Winkel controleren, part `orders`: 120 seconds after the order | 300 seconds |
+| Mollie does not answer | Betalen bij Mollie, which asks it again every 60 seconds | 240 seconds |
+| An order that staff were not told | Personeel weet niet van een bestelling: 120 seconds after the order | 300 seconds |
 | The whole server is gone | Winkel controleren | 180 seconds |
-| Changes of the database do not leave the server | Winkel controleren, part `copies` | See `backup-check`: it looks at changes of 5 minutes old |
+| Changes of the database do not leave the server | Reservekopieën | See `backup-check`: it looks at changes of 5 minutes old |
 
 ## What to do
 
 First look whether it is still there: a green line in Uptime Kuma means that it repaired itself. The last column of "The shop" and "The jobs" stands in the alert; these are the steps for who repairs it. The guide is [running.md](../running.md).
 
-**Winkel controleren**
+**The monitors on `/api/shop-check`**
 
-1. Open the message. "404" means that the key in the header is wrong, no answer means that the server or `web` is gone.
-2. With 503 the answer names each part that is "not good". Follow that part in "Alarms" of the guide.
-3. Part `orders`: call the kitchen before anything else.
+1. All of them at once: the server or `web` is gone, or with "404" the key in the header is wrong. Look at `web` in Dokploy first.
+2. "Personeel weet niet van een bestelling": call the kitchen before anything else.
+3. One of them: its part stands in its address. Follow that part in "Alarms" of the guide. "Winkel controleren" has four parts; open the address with the key to see which one is "not good".
 
 **Bestellen in een echte browser**
 
@@ -130,7 +142,7 @@ First look whether it is still there: a green line in Uptime Kuma means that it 
 
 **Tweede domein**
 
-1. Open it. A fault of the certificate: look at the log of the proxy in Dokploy, and at the record of the domain.
+1. The same for "Adres met www". Open it. A fault of the certificate: look at the log of the proxy in Dokploy, and at the record of the domain.
 2. No redirect: run `make-applications.ts` again.
 
 **Kopie van de bewaking**
@@ -146,7 +158,7 @@ First look whether it is still there: a green line in Uptime Kuma means that it 
 
 **Taak: ...**, the same for every job
 
-1. More than one job is red: look at "Winkel controleren", part `worker`. Restart `worker` in Dokploy.
+1. More than one job is red: look at the monitor "Worker". Restart `worker` in Dokploy.
 2. All jobs are red and the shop is green: someone stopped the jobs ("Status" says so on top), or the address in `JOB_MONITORS` is wrong.
 3. One job is red: "Status" shows its last fault. Do what its line in "The jobs" says, so customers do not notice.
 4. Repair the cause, and run it once: `shop` with `jobs run name=<job> person=<email address> confirm`.

@@ -6,9 +6,9 @@ import { Modules } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { OLD_PASSWORD_PROVIDER } from '../../modules/old-password/service.ts';
-import { SIGN_IN_LINK_PROVIDER } from '../../modules/sign-in-link/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
+import { SIGN_IN_LINK_PROVIDER } from '~/modules/sign-in-link/service';
 import {
     isOfProvider,
     PASSWORD_PROVIDER,

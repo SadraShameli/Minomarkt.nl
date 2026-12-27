@@ -263,6 +263,7 @@ export const orders = {
         customerSees: 'De klant ziet deze notitie',
         customerSide: 'Klant bekijken',
         deposit: 'Statiegeld',
+        depositInside: 'Waarvan statiegeld',
         enteredBy: 'Ingevoerd door {{person}}',
         erased: 'Verwijderd',
         guest: 'Gast, zonder account',

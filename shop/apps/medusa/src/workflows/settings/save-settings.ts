@@ -18,21 +18,21 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
+import { throwProblem } from '~/lib/problem';
+import { actorOf } from '~/modules/staff/access/log';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 import {
     type SavedSetting,
     SettingOutcome,
     type SystemService,
-} from '../../modules/system/service.ts';
+} from '~/modules/system/service';
 import {
     type Fields,
     type KeyTexts,
     ownFields,
     putBack,
-} from '../../modules/system/settings/change.ts';
-import { forgetSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/system/settings/change';
+import { forgetSettings } from '~/modules/system/settings/read';
 import { logAction } from '../access/log-action.ts';
 import { readPeople } from './read/owner-settings.ts';
 

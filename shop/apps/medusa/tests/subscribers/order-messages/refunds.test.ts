@@ -1,12 +1,12 @@
 import type { SubscriberArgs } from '@medusajs/framework';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import refunds from '../../../src/subscribers/order-messages/refunds.ts';
+import refunds from '~/subscribers/order-messages/refunds';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
 vi.mock(
-    '../../../src/workflows/order-messages/queue-refund-message.ts',
+    '~/workflows/order-messages/queue-refund-message',
     () => ({ queueRefundMessage: () => ({ run }) }),
 );
 

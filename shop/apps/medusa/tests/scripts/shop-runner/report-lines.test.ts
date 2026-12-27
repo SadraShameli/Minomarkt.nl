@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { reportLines } from '../../../src/scripts/shop-runner/report-lines.ts';
+import { reportLines } from '~/scripts/shop-runner/report-lines';
 
 it('writes every kind of block as text', () => {
     const points = { kind: 'count', value: 1200 } as const;

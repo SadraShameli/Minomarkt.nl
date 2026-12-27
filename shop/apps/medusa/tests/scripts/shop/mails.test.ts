@@ -6,8 +6,8 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STAFF_MODULE } from '../../../src/modules/staff/index.ts';
-import mails from '../../../src/scripts/shop/mails.ts';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import mails from '~/scripts/shop/mails';
 import { contextWith, onlyLook } from './person.ts';
 
 const calls = vi.hoisted(() => ({
@@ -32,34 +32,34 @@ vi.mock('node:timers/promises', async (original) => ({
     ...(await original<object>()),
     setTimeout: calls.wait,
 }));
-vi.mock('../../../src/modules/lettermint/service.ts', () => ({
+vi.mock('~/modules/lettermint/service', () => ({
     LettermintService: class {
         public send = calls.send;
     },
 }));
-vi.mock('../../../src/modules/bird/service.ts', () => ({
+vi.mock('~/modules/bird/service', () => ({
     BirdService: class {
         public send = calls.sms;
     },
 }));
-vi.mock('../../../src/modules/staff/access/log.ts', async (load) => ({
+vi.mock('~/modules/staff/access/log', async (load) => ({
     ...(await load<
-        typeof import('../../../src/modules/staff/access/log.ts')
+        typeof import('~/modules/staff/access/log')
     >()),
     writeLog: calls.writeLog,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey: calls.key,
     readSettings: calls.settings,
 }));
-vi.mock('../../../src/workflows/messages/shop-details.ts', () => ({
+vi.mock('~/workflows/messages/shop-details', () => ({
     readShopDetails: calls.shop,
 }));
-vi.mock('../../../src/workflows/orders/read/customer-order.ts', () => ({
+vi.mock('~/workflows/orders/read/customer-order', () => ({
     readCustomerOrder: calls.order,
 }));
 vi.mock(
-    '../../../src/workflows/staff-orders/read/find-record.ts',
+    '~/workflows/staff-orders/read/find-record',
     () => ({ findRecord: calls.record }),
 );
 

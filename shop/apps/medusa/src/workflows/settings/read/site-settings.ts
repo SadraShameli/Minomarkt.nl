@@ -14,18 +14,19 @@ import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { COUPONS_MODULE } from '../../../modules/coupons/index.ts';
-import type { CouponsService } from '../../../modules/coupons/service.ts';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
+import { comingOpening } from '~/modules/system/settings/coming-opening';
 import {
     readKey,
     readSettings,
-} from '../../../modules/system/settings/read.ts';
+} from '~/modules/system/settings/read';
 import {
     isAddressSearchOn,
     isSmsOn,
     readConfirmationWays,
-} from '../../../modules/system/settings/services-on.ts';
-import { readSearchList } from '../../search/read-search-list.ts';
+} from '~/modules/system/settings/services-on';
+import { readSearchList } from '~/workflows/search/read-search-list';
 
 const NO_OFFER = { enabled: false } as const;
 
@@ -158,7 +159,7 @@ export async function readSiteSettings(
         restaurant,
         pickup,
         points,
-        ordering,
+        ordering: { ...ordering, reopensAt: comingOpening(ordering) },
         welcome: offer,
         reviews,
         newsletter,

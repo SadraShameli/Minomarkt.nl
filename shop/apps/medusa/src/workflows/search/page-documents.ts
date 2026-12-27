@@ -5,7 +5,7 @@ import {
 } from '@minomarkt/shared/shapes/search';
 import { z } from 'zod';
 
-import { readEnvironment } from '../../environment.ts';
+import { readEnvironment } from '~/environment';
 import {
     contentOf,
     type ListDocument,

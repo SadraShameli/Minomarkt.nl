@@ -7,8 +7,8 @@ import { acceptInviteWorkflow } from '@medusajs/medusa/core-flows';
 import { captureException } from '@sentry/bun';
 import * as z from 'zod';
 
-import { throwUnauthorized } from '../../../../lib/session.ts';
-import { linkInvitedStaff } from '../../../../workflows/staff/link-invited-staff.ts';
+import { throwUnauthorized } from '~/lib/session';
+import { linkInvitedStaff } from '~/workflows/staff/link-invited-staff';
 
 const Invitation = z.object({ token: z.string().min(1) });
 

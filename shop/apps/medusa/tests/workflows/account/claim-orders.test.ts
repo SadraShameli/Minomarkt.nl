@@ -2,12 +2,12 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { personKeys } from '../../../src/lib/person-key.ts';
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { readOrdersToClaim } from '../../../src/workflows/account/claim-orders.ts';
-import { isConfirmed } from '../../../src/workflows/account/email-address.ts';
+import { personKeys } from '~/lib/person-key';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { readOrdersToClaim } from '~/workflows/account/claim-orders';
+import { isConfirmed } from '~/workflows/account/email-address';
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         PERSON_KEY: 'invented-key-with-enough-characters',
     }),

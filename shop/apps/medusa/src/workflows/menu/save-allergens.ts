@@ -14,13 +14,13 @@ import {
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import type { ActorKind } from '@minomarkt/shared/values/people';
 
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
 import type {
     PeopleService,
     ProfileRow,
-} from '../../modules/people/service.ts';
+} from '~/modules/people/service';
 import { toTerm } from './read-catalogue.ts';
 
 type KeptAllergens = Pick<

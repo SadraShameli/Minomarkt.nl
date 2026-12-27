@@ -10,25 +10,25 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { BookingState, DepositMode } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
-import type { CouponsService } from '../../modules/coupons/service.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { isHeld } from '../../modules/pickup/count.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
-import { chosenTimeOf } from '../../modules/pickup/times.ts';
+import { throwProblem } from '~/lib/problem';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { isHeld } from '~/modules/pickup/count';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { chosenTimeOf } from '~/modules/pickup/times';
 import {
     changedFields,
     type Fields,
     type KeyTexts,
-} from '../../modules/system/settings/change.ts';
+} from '~/modules/system/settings/change';
 import {
     contentOf,
     keyOf,
     type SettingRow,
-} from '../../modules/system/settings/row.ts';
+} from '~/modules/system/settings/row';
 import {
     askAlgoliaSearchKey,
     askAlgoliaWriteKey,
@@ -193,15 +193,28 @@ const checkHours: Check<typeof SettingGroup.Hours> = async ({
     ];
 };
 
-const checkOrdering: Check<typeof SettingGroup.Ordering> = ({
+async function hasMailbox(scope: MedusaContainer): Promise<boolean> {
+    const row = await readSettingRow(scope, SettingGroup.Messages);
+    return Boolean(row?.content.shopMailbox);
+}
+
+const checkOrdering: Check<typeof SettingGroup.Ordering> = async ({
     after,
     changed,
+    scope,
 }) => {
     if (
         changed.has('depositMode') &&
         after.depositMode === DepositMode.Separate
     ) {
         refuse(DetailFault.Invalid, 'depositMode');
+    }
+    if (
+        changed.has('withdrawalEnabled') &&
+        after.withdrawalEnabled &&
+        !(await hasMailbox(scope))
+    ) {
+        refuse(DetailFault.Invalid, 'withdrawalEnabled');
     }
     return changed.has('vatDay')
         ? [
@@ -417,7 +430,7 @@ const checkSearch: Check<typeof SettingGroup.Search> = ({
 const checkErrors: Check<typeof SettingGroup.Errors> = ({ after, before }) =>
     after.sendPersonalData && !before.sendPersonalData
         ? [
-              'Bij een fout gaan dan het accountnummer en e-mailadres van de ingelogde klant of medewerker mee naar Sentry. Controleer of dit in je privacytekst staat.',
+              'Bij een fout gaan dan het accountnummer en e-mailadres van de ingelogde klant of medewerker mee naar Sentry. Je privacytekst zegt nu dat we die er eerst uit halen. Pas daarom eerst op de pagina Privacybeleid de tekst bij Sentry aan: "Bij een fout krijgt Sentry ook je accountnummer en e-mailadres als je bent ingelogd."',
           ]
         : [];
 

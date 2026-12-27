@@ -5,16 +5,16 @@ import type {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     RestoreSettingsBody,
     type SettingsAnswer,
     startRestoring,
-} from '../../../../../../../../workflows/settings/change-settings.ts';
+} from '~/workflows/settings/change-settings';
 import {
     readBody,
     readGroup,
-} from '../../../../../../../../workflows/settings/input.ts';
+} from '~/workflows/settings/input';
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,

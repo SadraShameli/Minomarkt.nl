@@ -137,6 +137,7 @@ const chatAlerts = {
     [AlertKind.MailboxConfirm]: off,
     [AlertKind.MailboxChanged]: off,
     [AlertKind.PaymentWayOn]: off,
+    [AlertKind.OrderingStillOff]: on,
     [AlertKind.ChoiceStockWrong]: on,
     [AlertKind.SearchRefreshRefused]: on,
     [AlertKind.GoogleFailed]: on,

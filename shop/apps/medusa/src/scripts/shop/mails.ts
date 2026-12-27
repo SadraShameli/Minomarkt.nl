@@ -24,19 +24,19 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readSendFault, SendFaultName } from '../../lib/sending.ts';
-import { STAFF_MODULE } from '../../modules/staff/index.ts';
-import type { StaffService } from '../../modules/staff/service.ts';
-import { isSmsOn } from '../../modules/system/settings/services-on.ts';
-import { readShopDetails } from '../../workflows/messages/shop-details.ts';
-import { sendTestMail } from '../../workflows/messages/test-mail.ts';
+import { readSendFault, SendFaultName } from '~/lib/sending';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
+import { isSmsOn } from '~/modules/system/settings/services-on';
+import { readShopDetails } from '~/workflows/messages/shop-details';
+import { sendTestMail } from '~/workflows/messages/test-mail';
 import {
     sendTestSms,
     type TestSms,
     testSmsText,
-} from '../../workflows/messages/test-sms.ts';
-import { readCustomerOrder } from '../../workflows/orders/read/customer-order.ts';
-import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
+} from '~/workflows/messages/test-sms';
+import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import {
     defineCommand,
     defineWork,

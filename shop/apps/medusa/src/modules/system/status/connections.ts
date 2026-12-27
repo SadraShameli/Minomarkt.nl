@@ -11,8 +11,8 @@ import {
     SettingGroup,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { connectionState } from '../../../lib/google/connection.ts';
-import type { GoogleConnectionState } from '../../../lib/google/permissions.ts';
+import { connectionState } from '~/lib/google/connection';
+import type { GoogleConnectionState } from '~/lib/google/permissions';
 import {
     askAlgoliaSearchKey,
     askBird,
@@ -20,7 +20,7 @@ import {
     askLettermintKey,
     askPostcode,
     ServiceAnswer,
-} from '../../../workflows/settings/ask-service.ts';
+} from '~/workflows/settings/ask-service';
 import { SYSTEM_MODULE } from '../index.ts';
 import type { SystemService } from '../service.ts';
 import { readKey, readSettings } from '../settings/read.ts';

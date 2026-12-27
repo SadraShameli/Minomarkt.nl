@@ -2,7 +2,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import type { Locator, Page } from '@playwright/test';
 
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage, packageOf } from '../menu/shop-data.ts';
 import { type AccountPage, inventEmail } from './account-page.ts';

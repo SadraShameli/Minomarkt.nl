@@ -17,30 +17,30 @@ import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { endUnpaidOrders } from '../../apps/medusa/src/jobs/end-unpaid.ts';
-import { expireHolds } from '../../apps/medusa/src/jobs/expire-holds.ts';
-import { repairOrders } from '../../apps/medusa/src/jobs/repair-orders.ts';
-import { COUPONS_MODULE } from '../../apps/medusa/src/modules/coupons/index.ts';
-import type { CouponsService } from '../../apps/medusa/src/modules/coupons/service.ts';
-import { LEDGER_MODULE } from '../../apps/medusa/src/modules/ledger/index.ts';
-import type { LedgerService } from '../../apps/medusa/src/modules/ledger/service.ts';
-import { PICKUP_MODULE } from '../../apps/medusa/src/modules/pickup/index.ts';
-import type { PickupService } from '../../apps/medusa/src/modules/pickup/service.ts';
-import { POINTS_MODULE } from '../../apps/medusa/src/modules/points/index.ts';
-import type { PointsService } from '../../apps/medusa/src/modules/points/service.ts';
-import { addDish } from '../../apps/medusa/src/workflows/cart/add-dish.ts';
-import { addPackage } from '../../apps/medusa/src/workflows/cart/add-package.ts';
+import { endUnpaidOrders } from '@minomarkt/medusa/src/jobs/end-unpaid';
+import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
+import { repairOrders } from '@minomarkt/medusa/src/jobs/repair-orders';
+import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
+import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
+import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
+import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { addDish } from '@minomarkt/medusa/src/workflows/cart/add-dish';
+import { addPackage } from '@minomarkt/medusa/src/workflows/cart/add-package';
 import {
     enterOrder,
     previewEnteredOrder,
-} from '../../apps/medusa/src/workflows/orders/enter-order.ts';
-import { moveOrder } from '../../apps/medusa/src/workflows/orders/move-order.ts';
+} from '@minomarkt/medusa/src/workflows/orders/enter-order';
+import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
 import {
     readFreePieces,
     readStockItems,
-} from '../../apps/medusa/src/workflows/stock/stock-levels.ts';
-import { setVatRate } from '../../apps/medusa/src/workflows/vat/set-vat-rate.ts';
-import { PaymentChoice } from '../../infra/local/mollie/store.ts';
+} from '@minomarkt/medusa/src/workflows/stock/stock-levels';
+import { setVatRate } from '@minomarkt/medusa/src/workflows/vat/set-vat-rate';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { crashOrder } from '../integration/money/crashed-order.ts';
 import { askedBy, problemOf } from '../integration/money/invented-order.ts';
 import type { PretendMollie } from './mollie.ts';

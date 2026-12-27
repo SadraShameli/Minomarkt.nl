@@ -4,12 +4,12 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
-import { readGroup } from '../../../../../../workflows/settings/input.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { readGroup } from '~/workflows/settings/input';
 import {
     type OwnerSettingVersion,
     readSettingVersions,
-} from '../../../../../../workflows/settings/read/owner-settings.ts';
+} from '~/workflows/settings/read/owner-settings';
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

@@ -2,11 +2,11 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderView } from '@minomarkt/shared/shapes/order';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { isSameSecret } from '../../lib/same-secret.ts';
-import type { OrderRow } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { isSameSecret } from '~/lib/same-secret';
+import type { OrderRow } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import { readCustomerOf } from '../orders/read-order-points.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 

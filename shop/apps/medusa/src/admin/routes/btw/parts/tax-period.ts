@@ -1,7 +1,7 @@
 import { addDays } from '@minomarkt/shared/dates';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 
-import type { Period } from '../../../../workflows/reports/read/period.ts';
+import type { Period } from '~/workflows/reports/read/period';
 
 const MONTHS_IN_QUARTER = 3;
 

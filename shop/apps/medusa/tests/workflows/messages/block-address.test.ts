@@ -3,17 +3,17 @@ import { asValue } from '@medusajs/framework/awilix';
 import { createMedusaContainer } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { personKeys } from '../../../src/lib/person-key.ts';
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
-import { STAFF_MODULE } from '../../../src/modules/staff/index.ts';
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
-import type { JobTurn } from '../../../src/modules/system/service.ts';
+import { personKeys } from '~/lib/person-key';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { JobTurn } from '~/modules/system/service';
 import {
     blockAddress,
     type MailReport,
-} from '../../../src/workflows/messages/block-address.ts';
-import type { MessageRow } from '../../../src/workflows/messages/message-row.ts';
-import { sealContent } from '../../../src/workflows/messages/saved-content.ts';
+} from '~/workflows/messages/block-address';
+import type { MessageRow } from '~/workflows/messages/message-row';
+import { sealContent } from '~/workflows/messages/saved-content';
 import { makeRow } from './pretend-road.ts';
 import {
     KEY,
@@ -38,17 +38,17 @@ const { raise, send, state } = vi.hoisted(() => ({
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey: async () => pretendKey(),
     readSettings: async (group: string) => state.settings[group],
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({ run: raise }),
 }));
-vi.mock('../../../src/workflows/messages/send-message.ts', () => ({
+vi.mock('~/workflows/messages/send-message', () => ({
     sendMessage: () => ({ run: send }),
 }));
 

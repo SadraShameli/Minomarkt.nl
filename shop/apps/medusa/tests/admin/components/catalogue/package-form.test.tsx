@@ -5,8 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     PackageForm,
     valuesOf,
-} from '../../../../src/admin/components/catalogue/package-form.tsx';
-import type { PackageForStaff } from '../../../../src/workflows/catalogue/read/read-packages.ts';
+} from '~/admin/components/catalogue/package-form';
+import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
 import { showWithShop } from '../coupons/show.tsx';
 
 const { warning } = vi.hoisted(() => ({ warning: vi.fn() }));

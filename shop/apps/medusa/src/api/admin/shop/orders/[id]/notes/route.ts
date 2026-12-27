@@ -7,14 +7,14 @@ import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { actorOf } from '../../../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
-import { readBody } from '../../../../../../workflows/settings/input.ts';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { readBody } from '~/workflows/settings/input';
 import {
     AddNoteBody,
     writeNote,
-} from '../../../../../../workflows/staff-orders/add-note.ts';
-import { readOrder } from '../../../../../../workflows/staff-orders/read/read-order.ts';
+} from '~/workflows/staff-orders/add-note';
+import { readOrder } from '~/workflows/staff-orders/read/read-order';
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,

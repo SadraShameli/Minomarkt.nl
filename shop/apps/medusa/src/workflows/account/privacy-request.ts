@@ -32,16 +32,16 @@ import {
     PrivacyState,
 } from '@minomarkt/shared/values/people';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { personKeys } from '../../lib/person-key.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PrivacyRequest } from '../../modules/people/models/privacy-request.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { personKeys } from '~/lib/person-key';
+import { throwProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
+import type { PeopleService } from '~/modules/people/service';
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { allowAccountMail } from './allow-mail.ts';

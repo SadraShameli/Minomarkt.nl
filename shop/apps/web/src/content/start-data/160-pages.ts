@@ -17,7 +17,7 @@ import {
     redirects,
     siteTexts,
     unknownAddresses,
-} from '../../../../../infra/start-data/data/pages';
+} from '@minomarkt/infra/start-data/data/pages';
 import {
     namesOfBlock,
     namesOfFooter,

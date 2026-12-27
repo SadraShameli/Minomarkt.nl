@@ -7,11 +7,11 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '../../lib/problem.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
-import { PACKAGES_MODULE } from '../../modules/packages/index.ts';
-import type { PackagesService } from '../../modules/packages/service.ts';
+import { readProblem } from '~/lib/problem';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { PACKAGES_MODULE } from '~/modules/packages/index';
+import type { PackagesService } from '~/modules/packages/service';
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { sentenceOf } from './product-guard.ts';
 import { readLastVersionId } from './read-version.ts';

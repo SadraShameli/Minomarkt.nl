@@ -9,7 +9,7 @@ import {
     OwnPeriod,
     PeriodChoice,
     type PeriodQuestion,
-} from '../../workflows/reports/read/period.ts';
+} from '~/workflows/reports/read/period';
 import { openForm } from '../forms/base.ts';
 import { periodForm } from '../forms/period.ts';
 import { readDay } from '../forms/values.ts';

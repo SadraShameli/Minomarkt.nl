@@ -4,44 +4,44 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem, throwProblem } from '../../../src/lib/problem.ts';
-import aan from '../../../src/telegram/commands/aan.ts';
-import uit from '../../../src/telegram/commands/uit.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
+import aan from '~/telegram/commands/aan';
+import uit from '~/telegram/commands/uit';
 import voorraad, {
     allList,
     offList,
     stockScreen,
-} from '../../../src/telegram/commands/voorraad.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import { answerShort, isOnScreen } from '../../../src/telegram/deliver.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
-import { type Screen, toMessage } from '../../../src/telegram/screen.ts';
+} from '~/telegram/commands/voorraad';
+import type { ShopContext } from '~/telegram/context';
+import { answerShort, isOnScreen } from '~/telegram/deliver';
+import { toText } from '~/telegram/screen-text';
+import { type Screen, toMessage } from '~/telegram/screen';
 import part, {
     itemScreen,
-} from '../../../src/telegram/screens/availability-item.ts';
-import { saveArgument } from '../../../src/telegram/session-store.ts';
-import type { AvailabilityItem } from '../../../src/workflows/catalogue/availability.ts';
-import { readAvailability } from '../../../src/workflows/catalogue/read/read-availability.ts';
-import { startSettingAvailability } from '../../../src/workflows/catalogue/set-availability.ts';
+} from '~/telegram/screens/availability-item';
+import { saveArgument } from '~/telegram/session-store';
+import type { AvailabilityItem } from '~/workflows/catalogue/availability';
+import { readAvailability } from '~/workflows/catalogue/read/read-availability';
+import { startSettingAvailability } from '~/workflows/catalogue/set-availability';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/telegram/deliver.ts', () => ({
+vi.mock('~/telegram/deliver', () => ({
     answerShort: vi.fn(),
     deliver: vi.fn(),
     isOnScreen: vi.fn(),
 }));
-vi.mock('../../../src/telegram/session-store.ts', () => ({
+vi.mock('~/telegram/session-store', () => ({
     readArgument: vi.fn(async () => 'falafel'),
     saveArgument: vi.fn(async () => '~abcdefghijkl'),
 }));
-vi.mock('../../../src/telegram/screens/order-actions.ts', () => ({
+vi.mock('~/telegram/screens/order-actions', () => ({
     keyOfUpdate: () => 'telegram:kitchen:7',
 }));
 vi.mock(
-    '../../../src/workflows/catalogue/read/read-availability.ts',
+    '~/workflows/catalogue/read/read-availability',
     () => ({ readAllAvailability: vi.fn(), readAvailability: vi.fn() }),
 );
-vi.mock('../../../src/workflows/catalogue/set-availability.ts', () => ({
+vi.mock('~/workflows/catalogue/set-availability', () => ({
     startSettingAvailability: vi.fn(),
 }));
 

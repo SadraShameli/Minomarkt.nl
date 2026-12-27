@@ -6,8 +6,8 @@ import { createMedusaContainer } from '@medusajs/framework/utils';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { POST } from '../../../../../src/api/admin/shop/messages/[id]/retry/route.ts';
-import { settings } from '../../../../../src/api/rules/settings.ts';
+import { POST } from '~/api/admin/shop/messages/[id]/retry/route';
+import { settings } from '~/api/rules/settings';
 
 const { log, requireStaff, sendMessageAgain } = vi.hoisted(() => ({
     log: vi.fn(),
@@ -15,13 +15,13 @@ const { log, requireStaff, sendMessageAgain } = vi.hoisted(() => ({
     sendMessageAgain: vi.fn(),
 }));
 
-vi.mock('../../../../../src/modules/staff/access/require-staff.ts', () => ({
+vi.mock('~/modules/staff/access/require-staff', () => ({
     requireStaff,
 }));
-vi.mock('../../../../../src/workflows/messages/send-message.ts', () => ({
+vi.mock('~/workflows/messages/send-message', () => ({
     sendMessageAgain,
 }));
-vi.mock('../../../../../src/workflows/access/log-action.ts', async () => {
+vi.mock('~/workflows/access/log-action', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         logAction: sdk.createStep('log-action', async (entry: object) => {

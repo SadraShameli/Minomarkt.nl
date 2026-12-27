@@ -4,8 +4,8 @@ import {
     type ChoiceFacts,
     ChoicePhase,
     planChoiceRepair,
-} from '../../../src/workflows/catalogue/check-choice-stock.ts';
-import type { ChoiceHold } from '../../../src/workflows/stock/choice-stock.ts';
+} from '~/workflows/catalogue/check-choice-stock';
+import type { ChoiceHold } from '~/workflows/stock/choice-stock';
 
 const SAUCE = 'ordli_1:choice_sauce';
 const LINE = {

@@ -1,9 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createWorkflow,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
 
 import type { StoppedWork } from '../payments/stopped-work.ts';
 import {
@@ -11,15 +6,7 @@ import {
     readStoppedChanges,
 } from './open-change.ts';
 import { settleDifference } from './settle-difference.ts';
-import { withWholeOrder } from './whole-order.ts';
-
-const finishStoppedChange = createWorkflow(
-    'finish-stopped-change',
-    (input: WorkflowData<{ orderId: string }>) =>
-        new WorkflowResponse(
-            withWholeOrder(input.orderId, () => input.orderId),
-        ),
-);
+import { finishStoppedWork } from './whole-order.ts';
 
 async function finish(
     scope: MedusaContainer,
@@ -28,7 +15,7 @@ async function finish(
     if ((await readStoppedChanges(scope, orderId)).length === 0) {
         return;
     }
-    await finishStoppedChange(scope).run({ input: { orderId } });
+    await finishStoppedWork(scope).run({ input: { orderId } });
     for (const { id } of await readStoppedChanges(scope, orderId)) {
         await settleDifference(scope, orderId, id);
     }

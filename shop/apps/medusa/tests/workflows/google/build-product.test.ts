@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import {
     buildProduct,
     type ProductSource,
-} from '../../../src/workflows/google/build-product.ts';
+} from '~/workflows/google/build-product';
 import { makeDish } from '../menu/examples.ts';
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');

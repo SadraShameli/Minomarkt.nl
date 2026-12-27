@@ -5,7 +5,7 @@ import {
     type Section,
 } from '~/features/menu-designs/designs/grillmenu/balance';
 
-import { sampleItem } from '../../menu/sample-item';
+import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 
 function section(id: string, dishes: number, description = ''): Section {
     return {

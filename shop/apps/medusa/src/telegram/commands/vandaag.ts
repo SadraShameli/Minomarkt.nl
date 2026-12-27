@@ -7,6 +7,7 @@ import {
 } from '@minomarkt/emails/chat/texts';
 import { amountText } from '@minomarkt/shared/amounts';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { Role } from '@minomarkt/shared/values/people';
 
 import {
@@ -15,9 +16,8 @@ import {
     BoardGroup,
     BoardShown,
     groupOf,
-    OPEN_STATES,
     readBoard,
-} from '../../workflows/staff-orders/read/board.ts';
+} from '~/workflows/staff-orders/read/board';
 import { openPersonal } from '../access.ts';
 import type { ShopContext } from '../context.ts';
 import {
@@ -51,7 +51,7 @@ function statesLine(
 ): string {
     const groups = times.flatMap(({ orders }) =>
         orders
-            .filter(({ state }) => OPEN_STATES.includes(state))
+            .filter(({ state }) => TO_BE_PICKED_UP.includes(state))
             .map((order) => groupOf(order, now)),
     );
     const countOf = (state: OrderState): number => perState[state] ?? 0;
@@ -103,7 +103,7 @@ export function todayScreen(
         .filter(
             ({ state }) =>
                 tab === BoardShown.All ||
-                OPEN_STATES.includes(state) === (tab === BoardShown.Open),
+                TO_BE_PICKED_UP.includes(state) === (tab === BoardShown.Open),
         );
     const { items, page, total } = pageOf(listed, wantedPage);
     const tabs = Object.values(BoardShown).map(

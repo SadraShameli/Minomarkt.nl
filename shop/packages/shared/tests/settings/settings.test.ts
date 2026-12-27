@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import { SettingKeys, Settings } from '../../src/settings/groups.ts';
+import { SettingKeys, Settings } from '@minomarkt/shared/settings/groups';
 import {
     BotKey,
     botKeyName,
     botsOn,
     TelegramSettings,
-} from '../../src/settings/telegram.ts';
+} from '@minomarkt/shared/settings/telegram';
 import {
     CompanyForSite,
     HoursForSite,
     PickupForSite,
     PointsForSite,
     RestaurantForSite,
-} from '../../src/shapes/site-settings.ts';
-import { AlertKind, MessageKind } from '../../src/values/message-kinds.ts';
-import { SettingGroup } from '../../src/values/staff-actions.ts';
+} from '@minomarkt/shared/shapes/site-settings';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 const groups = Object.values(SettingGroup);
 

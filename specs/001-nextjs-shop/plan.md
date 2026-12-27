@@ -44,9 +44,9 @@ Medusa worker: jobs, messages, Telegram, Google, Algolia ──> render containe
 | `web` | Next.js with Payload | 1.5 GB |
 | `medusa` | Medusa server with dashboard | 1.5 GB |
 | `worker` | Medusa worker: events, jobs, messages | 1 GB |
-| `render` | Bun with `puppeteer-core` and Chromium; inside only | 1 GB |
+| `render` | Bun with `puppeteer-core` and Chromium; inside only | 1.5 GB |
 | `postgres` | PostgreSQL 18 with pgBackRest | 2 GB |
-| `redis` | Redis 8 | 0.5 GB |
+| `redis` | Redis 8 | 0.75 GB |
 | `step` | The image of `medusa` or `web`, only during a release: changes the tables and asks each program which version it runs. Serves nobody (P29) | 1 GB |
 
 The final round sets the final limits. Images are built by GitHub Actions from `oven/bun:1.5.0-slim`, also in the build step, so there is no Node.js anywhere (C26).
@@ -105,7 +105,7 @@ Checked before writing and again after the contracts.
 | C22 | Findings are listed per review and closed before the next step |
 | C23, C24 | The questions for the owner are only the two lists under "What only the owner can give", asked in one go |
 | C25 | admin-api.md; pages and widgets inside Medusa's dashboard |
-| C26 | Bun images, `bunfig.toml`; no tool of the shop needs Node.js. Vitest, k6 and Playwright with Chromium ran on Bun on 26 December; Playwright's WebKit did not get that far, see "Not proven yet". Uptime Kuma, a ready program on the second server, runs on Node.js in its own container: a question to the owner |
+| C26 | Bun images, `bunfig.toml`; no tool of the shop needs Node.js. Vitest, k6 and Playwright with Chromium ran on Bun on 26 December; Playwright's WebKit did not get that far, see "Not proven yet". Uptime Kuma, a ready program on the second server, runs on Node.js in its own container, with the owner's yes (C39) |
 | C27 | `shop/CLAUDE.md`; gitleaks before every push. All texts say "je", also the legal pages, the cookie notice and the cookie list |
 | C28 | Four consent signals to Tag Manager; no link between Analytics and Ads |
 | C29, C37 | No trials; the money checks open the final round, and "Not proven yet" names the rest |
@@ -289,7 +289,7 @@ What was searched and refused, with numbers, is in [research.md](research.md).
 
 Asked once, together (L005). Nothing else is a question to the owner.
 
-**At the go, in writing.** Without an answer to 1, 3 and 4 the building does not start.
+**At the go, in writing.** All four are answered with yes, on 26 and 27 December 2026 (C39, C42). They are not asked again.
 
 | # | Question | What we advise |
 | --- | --- | --- |
@@ -306,7 +306,7 @@ Asked once, together (L005). Nothing else is a question to the owner.
 | 6 | The shop's VAT number | The first rehearsal, because every receipt shows it |
 | 7 | Nothing: no accounts at Bird and Postcode.eu (C45). Both parts are off without a key | |
 | 8 | Google connected once more, with the extra permission for Merchant Center, and the new return address added at Google | The first rehearsal. The evening takes the connection over |
-| 9 | The word for working on the server and with DNS, for a copy of the live data, for the date of the switch, for the one real order on the evening, and for every deploy | Each of these steps |
+| 9 | The word for putting the code on GitHub, for the test round, for working on the server and with DNS, for a copy of the live data, for the date of the switch, for the one real order on the evening, and for every deploy | Each of these steps |
 
 ## Verification and Acceptance
 

@@ -1,8 +1,8 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 
-import { RefundAnswer } from '../../../infra/local/mollie/store.ts';
-import { FlowTag } from '../../flows.ts';
+import { RefundAnswer } from '@minomarkt/infra/local/mollie/store';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { inDatabase } from '../access/own-staff.ts';
 import { heldByUnitTests } from '../account/unit-tests.ts';
 import { makeAccount } from '../customers/invented.ts';

@@ -15,13 +15,13 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 
-import { PointsFilter } from '../../../workflows/customers/points-filter.ts';
-import { askShop } from '../../components/access/ask-shop.ts';
-import { Fault, Line, PersonBlock } from '../../components/customers/block.tsx';
-import { Pages } from '../../components/customers/pages.tsx';
-import { PointsTable } from '../../components/customers/points-table.tsx';
-import { dayText } from '../../components/customers/texts.ts';
-import { CUSTOMERS_KEY } from '../../lib/customers/api.ts';
+import { PointsFilter } from '~/workflows/customers/points-filter';
+import { askShop } from '~/admin/components/access/ask-shop';
+import { Fault, Line, PersonBlock } from '~/admin/components/customers/block';
+import { Pages } from '~/admin/components/customers/pages';
+import { PointsTable } from '~/admin/components/customers/points-table';
+import { dayText } from '~/admin/components/customers/texts';
+import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
 import { CorrectPoints } from './parts/correct.tsx';
 
 const PER_PAGE = 20;

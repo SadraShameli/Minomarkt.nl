@@ -2,7 +2,7 @@ import { createMedusaContainer } from '@medusajs/framework/utils';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { telegramSetup } from '../../../src/workflows/telegram/telegram-setup.ts';
+import { telegramSetup } from '~/workflows/telegram/telegram-setup';
 
 const calls = vi.hoisted(() => ({
     logAction: vi.fn(),
@@ -10,14 +10,14 @@ const calls = vi.hoisted(() => ({
     setUpBot: vi.fn(),
 }));
 
-vi.mock('../../../src/telegram/connection.ts', () => ({
+vi.mock('~/telegram/connection', () => ({
     readBots: calls.readBots,
 }));
-vi.mock('../../../src/telegram/setup.ts', () => ({
+vi.mock('~/telegram/setup', () => ({
     SetupWork: { Commands: 'commands', Connection: 'connection' },
     setUpBot: calls.setUpBot,
 }));
-vi.mock('../../../src/workflows/access/log-action.ts', async () => {
+vi.mock('~/workflows/access/log-action', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         logAction: sdk.createStep('log-action', async (line: unknown) => {

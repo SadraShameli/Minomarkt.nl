@@ -2,8 +2,8 @@ import type { ExecArgs } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
-import { customers } from '../../../../infra/start-data/data/customers.ts';
-import { terms } from '../../../../infra/start-data/data/terms.ts';
+import { customers } from '@minomarkt/infra/start-data/data/customers';
+import { terms } from '@minomarkt/infra/start-data/data/terms';
 import { PEOPLE_MODULE } from '../modules/people';
 import type { PeopleService } from '../modules/people/service';
 import { saveTerm } from '../workflows/catalogue/save-term';

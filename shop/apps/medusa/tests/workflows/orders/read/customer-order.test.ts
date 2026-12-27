@@ -12,14 +12,14 @@ import {
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DISH_MODULE } from '../../../../src/modules/dish/index.ts';
-import { DOCUMENTS_MODULE } from '../../../../src/modules/documents/index.ts';
-import { ORDERS_MODULE } from '../../../../src/modules/orders/index.ts';
-import { PAYMENTS_MODULE } from '../../../../src/modules/payments/index.ts';
-import { PICKUP_MODULE } from '../../../../src/modules/pickup/index.ts';
-import { POINTS_MODULE } from '../../../../src/modules/points/index.ts';
-import { STAFF_MODULE } from '../../../../src/modules/staff/index.ts';
-import { readCustomerOrder } from '../../../../src/workflows/orders/read/customer-order.ts';
+import { DISH_MODULE } from '~/modules/dish/index';
+import { DOCUMENTS_MODULE } from '~/modules/documents/index';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import { POINTS_MODULE } from '~/modules/points/index';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 
 const { money, readRefusalToTakeAgain, refusalOfWelcome } = vi.hoisted(
     () => ({
@@ -29,21 +29,21 @@ const { money, readRefusalToTakeAgain, refusalOfWelcome } = vi.hoisted(
     }),
 );
 
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async (group: SettingGroup) => Settings[group].parse({}),
 }));
-vi.mock('../../../../src/workflows/menu/line-allergens.ts', () => ({
+vi.mock('~/workflows/menu/line-allergens', () => ({
     lineAllergens: async (_scope: unknown, lines: { dishId: string }[]) =>
         lines.map(({ dishId }) => ({
             allergens: [],
             allergensChecked: dishId === 'prod_1',
         })),
 }));
-vi.mock('../../../../src/workflows/place/read-order-money.ts', () => ({
+vi.mock('~/workflows/place/read-order-money', () => ({
     readOrderMoney: async () => money.current,
 }));
 vi.mock(
-    '../../../../src/workflows/checkout/order-possibilities.ts',
+    '~/workflows/checkout/order-possibilities',
     async (original) => ({
         ...(await original<object>()),
         readRefusalToTakeAgain,
@@ -152,6 +152,7 @@ const PRODUCT = {
 interface Shop {
     readonly attempts?: readonly object[];
     readonly booking?: object;
+    readonly cash?: readonly object[];
     readonly chargebacks?: readonly object[];
     readonly collector?: object | null;
     readonly customer?: object | null;
@@ -166,6 +167,7 @@ interface Shop {
 function makeScope({
     attempts = [ATTEMPT],
     booking = {},
+    cash = [],
     chargebacks = [],
     collector = null,
     customer = null,
@@ -234,6 +236,7 @@ function makeScope({
             listOrderRecords: async () => [{ ...RECORD, ...record }],
         },
         [PAYMENTS_MODULE]: {
+            listCashPayments: async () => cash,
             listChargebacks: async () => chargebacks,
             listMolliePayments: async () => attempts,
             listRefundRecords: async () => refunds,
@@ -398,11 +401,72 @@ describe('payments', () => {
             attempts: [ATTEMPT, second],
             refunds: [
                 refund,
-                { ...refund, id: 'refrec_2', mollie_payment_id: 'molpay_2' },
+                {
+                    ...refund,
+                    amount_cents: 1030,
+                    id: 'refrec_2',
+                    mollie_payment_id: 'molpay_2',
+                },
             ],
         });
         expect(order.refunds.map(({ id }) => id)).toEqual(['refrec_1']);
-        expect(order.returnedCents).toBe(1030);
+        expect(order).toMatchObject({
+            returnedCents: 1030,
+            returningCents: 0,
+        });
+    });
+
+    it.each([
+        ['at_mollie', 1030, 0],
+        ['done', 1030, 0],
+        ['requested', 0, 1030],
+        ['waiting', 0, 1030],
+        ['failed', 0, 1030],
+        [null, 0, 1030],
+    ])(
+        'says a double payment is back only once Mollie took it, %s (N2)',
+        async (state, returnedCents, returningCents) => {
+            const second = {
+                ...ATTEMPT,
+                id: 'molpay_2',
+                outcome: 'paid_back',
+            };
+            const refund = {
+                amount_cents: 1030,
+                cash_payment_id: null,
+                done_at: null,
+                failed_at: null,
+                id: 'refrec_2',
+                mollie_payment_id: 'molpay_2',
+                purpose: 'order',
+                requested_at: PLACED,
+                state,
+                way: 'online',
+            };
+            const order = await read({
+                attempts: [ATTEMPT, second],
+                refunds: state === null ? [] : [refund],
+            });
+            expect(order).toMatchObject({
+                refunds: [],
+                returnedCents,
+                returningCents,
+            });
+        },
+    );
+
+    it('names the way an order to pay in the shop was paid (N1)', async () => {
+        const record = { way_to_pay: WayToPay.Cash };
+        const cash = [{ received_at: STARTS, taken_back_at: null }];
+        const inShop = { method: null, way: WayToPay.Cash };
+        expect(await read({ record })).toMatchObject({
+            method: 'ideal',
+            way: WayToPay.Online,
+        });
+        expect(await read({ attempts: [], cash, record })).toMatchObject(
+            inShop,
+        );
+        expect(await read({ attempts: [], record })).toMatchObject(inShop);
     });
 
     it('shows a chargeback until it is reversed', async () => {

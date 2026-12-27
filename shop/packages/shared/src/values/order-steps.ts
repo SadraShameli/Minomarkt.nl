@@ -38,6 +38,20 @@ export const CORRECT_STEPS: Steps = {
     [OrderState.Cancelled]: [],
 };
 
+export const TO_BE_PICKED_UP: readonly OrderState[] = [
+    OrderState.Received,
+    OrderState.Preparing,
+    OrderState.Ready,
+];
+
+export function countsAsOrder(state: OrderState, isRefunded: boolean): boolean {
+    return (
+        state !== OrderState.Cancelled &&
+        state !== OrderState.CancelRequested &&
+        !isRefunded
+    );
+}
+
 export function payState(
     paidCents: number,
     refundedCents: number,

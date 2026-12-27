@@ -5,8 +5,8 @@ import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import { AmountPart, RefundState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
 import { readLines } from '../place/save-line-amounts.ts';
 import { type RefundRow, sharesOf } from './refund-shares.ts';
 

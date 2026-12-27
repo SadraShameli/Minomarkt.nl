@@ -45,6 +45,7 @@ import {
 } from '../modules/staff/access/log-details.ts';
 import {
     hasRole,
+    noteAdmitted,
     requireStaff,
     requireStaffSettingUp,
 } from '../modules/staff/access/require-staff.ts';
@@ -299,6 +300,7 @@ async function readCaller(
                           request.auth_context,
                       )
                     : await requireRuleRole(request, address, rule);
+            noteAdmitted(request.auth_context, person);
             return { person };
         }
         case Access.Customer:

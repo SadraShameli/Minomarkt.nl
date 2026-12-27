@@ -18,7 +18,7 @@ import {
     PRETEND_MENU,
     PRETEND_PRODUCTS,
     PRETEND_REFUSALS,
-} from '../../../apps/medusa/src/lib/google/pretend-names.ts';
+} from '@minomarkt/medusa/src/lib/google/pretend-names';
 import { dashboard, inDatabase } from '../access/own-staff.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test as base } from '../fixtures/shop.ts';

@@ -2,13 +2,13 @@ import { ProductStatus } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     asksAboutAllergens,
     missingForPublishing,
     requirePublishableDish,
-} from '../../../src/workflows/catalogue/may-publish.ts';
-import type { DishVersion } from '../../../src/workflows/catalogue/write-version.ts';
+} from '~/workflows/catalogue/may-publish';
+import type { DishVersion } from '~/workflows/catalogue/write-version';
 import { dish } from './examples.ts';
 
 const published = { ...dish, status: ProductStatus.PUBLISHED };

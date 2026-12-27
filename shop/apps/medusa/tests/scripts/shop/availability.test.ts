@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import availability from '../../../src/scripts/shop/availability.ts';
+import availability from '~/scripts/shop/availability';
 import { contextWith, onlyLook } from './person.ts';
 
 const { readAvailability, startSettingAvailability } = vi.hoisted(() => ({
@@ -9,10 +9,10 @@ const { readAvailability, startSettingAvailability } = vi.hoisted(() => ({
 }));
 
 vi.mock(
-    '../../../src/workflows/catalogue/read/read-availability.ts',
+    '~/workflows/catalogue/read/read-availability',
     () => ({ readAvailability }),
 );
-vi.mock('../../../src/workflows/catalogue/set-availability.ts', () => ({
+vi.mock('~/workflows/catalogue/set-availability', () => ({
     startSettingAvailability,
 }));
 

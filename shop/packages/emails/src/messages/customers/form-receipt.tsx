@@ -5,10 +5,10 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { Greeting, Paragraph } from '../../layout/blocks.tsx';
-import { Mail } from '../../layout/layout.tsx';
-import { always } from '../../lib/useful.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { Greeting, Paragraph } from '@minomarkt/emails/layout/blocks';
+import { Mail } from '@minomarkt/emails/layout/layout';
+import { always } from '@minomarkt/emails/lib/useful';
 
 export const formReceipt = defineMessage({
     kind: MessageKind.FormReceipt,

@@ -2,7 +2,7 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { PhotoList, type PhotoQuestion } from '@minomarkt/shared/shapes/photos';
 
-import { readEnvironment } from '../../environment.ts';
+import { readEnvironment } from '~/environment';
 
 const LONGEST_ANSWER_MS = 10_000;
 

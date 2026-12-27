@@ -18,18 +18,18 @@ import {
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 
-import { CHOICES_MODULE } from '../../../apps/medusa/src/modules/choices/index.ts';
-import type { ChoicesService } from '../../../apps/medusa/src/modules/choices/service.ts';
-import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
-import type { DishService } from '../../../apps/medusa/src/modules/dish/service.ts';
-import { PACKAGES_MODULE } from '../../../apps/medusa/src/modules/packages/index.ts';
-import type { PackagesService } from '../../../apps/medusa/src/modules/packages/service.ts';
-import { REVIEWS_MODULE } from '../../../apps/medusa/src/modules/reviews/index.ts';
-import type { ReviewsService } from '../../../apps/medusa/src/modules/reviews/service.ts';
-import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
-import { readDish } from '../../../apps/medusa/src/workflows/menu/read-dish.ts';
-import { readMenu } from '../../../apps/medusa/src/workflows/menu/read-menu.ts';
-import { readPackage } from '../../../apps/medusa/src/workflows/menu/read-package.ts';
+import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
+import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
+import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
+import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
+import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
+import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/service';
+import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
+import { readDish } from '@minomarkt/medusa/src/workflows/menu/read-dish';
+import { readMenu } from '@minomarkt/medusa/src/workflows/menu/read-menu';
+import { readPackage } from '@minomarkt/medusa/src/workflows/menu/read-package';
 import { type StartedShop, startShop } from '../start.ts';
 
 const REVIEWS = 22;

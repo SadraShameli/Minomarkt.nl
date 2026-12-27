@@ -14,19 +14,19 @@ import {
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
-import { CHOICES_MODULE } from '../../../src/modules/choices/index.ts';
-import { COUPONS_MODULE } from '../../../src/modules/coupons/index.ts';
-import { PICKUP_MODULE } from '../../../src/modules/pickup/index.ts';
-import { POINTS_MODULE } from '../../../src/modules/points/index.ts';
+import { throwProblem } from '~/lib/problem';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import { POINTS_MODULE } from '~/modules/points/index';
 import {
     orderPossibilities,
     type OrderToTakeAgain,
     type PossibilityFacts,
     readRefusalToTakeAgain,
-} from '../../../src/workflows/checkout/order-possibilities.ts';
+} from '~/workflows/checkout/order-possibilities';
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async (group: SettingGroup) => Settings[group].parse({}),
 }));
 
@@ -34,7 +34,7 @@ const { requireWelcomeOffer } = vi.hoisted(() => ({
     requireWelcomeOffer: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/payments/unpaid-order.ts', () => ({
+vi.mock('~/workflows/payments/unpaid-order', () => ({
     readOrderRecord: async () => ({ order_id: 'order_1' }),
     requireWelcomeOffer,
 }));

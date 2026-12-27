@@ -103,6 +103,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | `MessageKind` | To | Key | P |
 | --- | --- | --- | --- |
 | `order_confirmed`, `order_received_short`, `order_ready`, `order_cancelled`, `order_cancelled_short`, `order_finished` | Customer | None | P02 |
+| `order_ready`, `order_ready_sms`, from the second "ready" on | Customer | The state change that put the step back: `order:<id>:order_ready:<change>` | P02 |
 | `order_unpaid`, `order_on_hold`, `payment_failed`, `payment_link` | Customer | Attempt | P02 |
 | `payment_returned` | Customer | Refund | P02 |
 | `order_details` | Customer | Change, or `again` | P02, P20 |
@@ -111,7 +112,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | `order_note` | Customer | Note | P20 |
 | `review_request` | Customer | None. Each link to a dish carries the order's `access_key`, the key of the private page, so `POST /reviews` can mark the review as a real buyer's | P20 |
 | `receipt`, `receipt_refunded`, `receipt_part_refunded` | Customer | Document | P18 |
-| `withdrawal_received` | Customer | `order:<id>:withdrawal_received`: one per order | P13 |
+| `withdrawal_received` | Customer | `order:<id>:withdrawal_received`: one per order. Always sent while the button is on, without a switch | P13 |
 | `order_ready_sms`, `order_confirmed_sms` | Customer, by SMS | None | P02 |
 | `order_cancelled_sms` | Customer, by SMS | None, or attempt | P02 |
 | `order_delayed_sms` | Customer, by SMS | Delay | P02 |
@@ -124,8 +125,8 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | `privacy_confirm_copy`, `privacy_confirm_erase` | The person | Link | P14 |
 | `privacy_copy_ready`, `privacy_erased` | The person | Request | P21 |
 | `stock_alert_confirm` | The person | Link | P11 |
-| `stock_alert_confirmed` | The person | Link | P20 |
-| `stock_alert_back` | The person | Alert and moment of confirming | P20 |
+| `stock_alert_confirmed` | The person | Link. No switch: goes with `stock_alert_confirm` | P20 |
+| `stock_alert_back` | The person | Alert and moment of confirming. No switch: goes with `stock_alert_confirm` | P20 |
 | `newsletter_confirm` | The person, sent by Brevo | At Brevo | P22 |
 | `form_receipt` | The sender | Request | P22 |
 | `staff_log` | Telegram, topic "Log" of a chat | `log:<action id>:<chat>` | P03; the text is P17's |
@@ -160,7 +161,7 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `password_changed` | A new password through a link, of a customer, or of a staff member who is not an owner | P14, P20 | Off | `shop_password_changed`, on |
 | `email_by_hand` | The old address could not be put back after "this was not me" | P14 | Off | `shop_email_by_hand`, on |
 | `privacy_request` | A person confirmed a request | P14 | Off | `shop_privacy_request`, on |
-| `withdrawal` | A customer asks to withdraw | P13 | Off | `shop_withdrawal`, off |
+| `withdrawal` | A customer asks to withdraw | P13 | Always, no switch: the button itself starts off | `shop_withdrawal`, the same |
 | `opt_out_failed` | An opt-out did not reach Brevo | P22 | Off | `shop_opt_out_failed`, on |
 | `sms_failed` | An SMS was refused, or there is no usable number: call the customer | P04 | On | `shop_sms_failed`, off |
 | `message_failed` | A message keeps failing | P04 | On | `shop_message_failed`, on, not for a mail |
@@ -170,6 +171,7 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `keys_unreadable` | A key is missing while something has to go out, cannot be read, is refused by its service, or its credit is used up; Google's permission was taken away. Once a day per service; an ended connection with Google once, when it ends | P03, P04, P15, P27 | On | `shop_setup_problem`, on |
 | `mailbox_confirm`, `mailbox_changed` | The shop's mailbox is changed | P20 | Off | `shop_mailbox_confirm`, `shop_mailbox_changed`, on |
 | `payment_way_on` | A way of paying is switched on | P28 | Off | `shop_payment_way_on`, on |
+| `ordering_still_off` | The moment "Weer open op" has passed and ordering is still off. Once per moment | P13 | On | `shop_setup_problem`, on |
 | `choice_stock_wrong` | A reservation of a choice could not be repaired | P10 | On | `shop_technical`, on |
 | `search_refresh_refused` | A rebuild found far fewer records than the list holds | P15 | On | `shop_technical`, on |
 | `google_failed` | The menu or a dish without a number cannot go to Google; first failure after a success | P27 | On | `shop_technical`, on |
@@ -196,6 +198,7 @@ Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each 
 | --- | --- | --- | --- |
 | `messages` | Every minute | | P04 |
 | `repair-orders`, `expire-holds` | Every minute | Unpaid orders | P02 |
+| `ordering-reopens` | Every minute | The alert `ordering_still_off`; it never opens ordering by itself | P13 |
 | `worker-state` | Every minute | Writes the commit and the mode of the worker in Redis, with an end after 3 minutes. The only job without `defineJob`: it must also run while jobs are stopped | P01 |
 | `order-alerts` | Every 2 minutes | 60 minutes before pickup, and overdue. Also repairs cards and takes messages from Telegram that were left open | P17 |
 | `reminders` | Every 5 minutes | Reminder | P20 |

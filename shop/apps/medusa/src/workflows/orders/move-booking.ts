@@ -7,22 +7,22 @@ import type { OrderStepInput } from '@minomarkt/shared/shapes/order';
 import { BookingState, type OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     type OrderRow,
     readLastChange,
     readRecord,
-} from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
+} from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type {
     BookedPlace,
     Booking,
     PickupService,
     PlaceRequest,
-} from '../../modules/pickup/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/pickup/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { readStateOfNow } from '../place/change-state.ts';
 
 export interface MovableOrder {

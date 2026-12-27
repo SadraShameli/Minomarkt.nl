@@ -6,18 +6,18 @@ import { DiscountKind } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { kindOf } from '../../../src/workflows/cart/check-coupon.ts';
-import { changedCouponFields } from '../../../src/workflows/customers/check-coupon-change.ts';
-import { CouponInput } from '../../../src/workflows/customers/coupon-input.ts';
-import { couponLines } from '../../../src/workflows/customers/coupon-lines.ts';
+import { readProblem } from '~/lib/problem';
+import { kindOf } from '~/workflows/cart/check-coupon';
+import { changedCouponFields } from '~/workflows/customers/check-coupon-change';
+import { CouponInput } from '~/workflows/customers/coupon-input';
+import { couponLines } from '~/workflows/customers/coupon-lines';
 import {
     toCouponInput,
     unknownFieldsOf,
-} from '../../../src/workflows/customers/medusa-coupon.ts';
-import { methodOf } from '../../../src/workflows/customers/save-coupon.ts';
+} from '~/workflows/customers/medusa-coupon';
+import { methodOf } from '~/workflows/customers/save-coupon';
 
-vi.mock('../../../src/workflows/access/log-action.ts', () => ({
+vi.mock('~/workflows/access/log-action', () => ({
     logAction: vi.fn(),
 }));
 

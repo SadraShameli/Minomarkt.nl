@@ -3,17 +3,17 @@ import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { refreshSite } from '../../../src/workflows/system/refresh-site.ts';
+import { refreshSite } from '~/workflows/system/refresh-site';
 
 const { ask, logged } = vi.hoisted(() => ({ ask: vi.fn(), logged: vi.fn() }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         SITE_KEY: 'invented',
         SITE_URL: 'http://site.example.test',
     }),
 }));
-vi.mock('../../../src/workflows/access/log-action.ts', async () => {
+vi.mock('~/workflows/access/log-action', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         logAction: sdk.createStep('log-action', async (line: unknown) => {

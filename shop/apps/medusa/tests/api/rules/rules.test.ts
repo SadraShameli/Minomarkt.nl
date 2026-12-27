@@ -4,11 +4,11 @@ import { dirname, join, relative, sep } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { findRule } from '../../../src/api/rules/index.ts';
-import { medusaAdmin } from '../../../src/api/rules/medusa-admin.ts';
-import { medusaAuth } from '../../../src/api/rules/medusa-auth.ts';
-import { medusaStore } from '../../../src/api/rules/medusa-store.ts';
-import { Access } from '../../../src/api/rules/types.ts';
+import { findRule } from '~/api/rules/index';
+import { medusaAdmin } from '~/api/rules/medusa-admin';
+import { medusaAuth } from '~/api/rules/medusa-auth';
+import { medusaStore } from '~/api/rules/medusa-store';
+import { Access } from '~/api/rules/types';
 
 const HANDLER = /exports\.(GET|POST|PUT|PATCH|DELETE) = /g;
 

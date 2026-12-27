@@ -5,24 +5,24 @@ import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CHOICES_MODULE } from '../../apps/medusa/src/modules/choices/index.ts';
-import type { ChoicesService } from '../../apps/medusa/src/modules/choices/service.ts';
-import { readRecord } from '../../apps/medusa/src/modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../apps/medusa/src/modules/orders/service.ts';
-import { orderAgain } from '../../apps/medusa/src/workflows/account/order-again.ts';
-import { addDish } from '../../apps/medusa/src/workflows/cart/add-dish.ts';
-import { readCart } from '../../apps/medusa/src/workflows/cart/read-cart.ts';
-import { handOver } from '../../apps/medusa/src/workflows/orders/hand-over.ts';
-import { makeReady } from '../../apps/medusa/src/workflows/orders/make-ready.ts';
-import { startPreparing } from '../../apps/medusa/src/workflows/orders/start-preparing.ts';
-import { previewRefund } from '../../apps/medusa/src/workflows/refunds/preview-refund.ts';
-import { refundOrder } from '../../apps/medusa/src/workflows/refunds/refund-order.ts';
-import { readOrder } from '../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
+import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
+import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
+import { readRecord } from '@minomarkt/medusa/src/modules/orders/history';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { orderAgain } from '@minomarkt/medusa/src/workflows/account/order-again';
+import { addDish } from '@minomarkt/medusa/src/workflows/cart/add-dish';
+import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
+import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
+import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
+import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
+import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
+import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import {
     readFreePieces,
     readStockItems,
-} from '../../apps/medusa/src/workflows/stock/stock-levels.ts';
+} from '@minomarkt/medusa/src/workflows/stock/stock-levels';
 import { askedBy, problemOf } from '../integration/money/invented-order.ts';
 import { changeDishes } from './change.ts';
 import type { PretendMollie } from './mollie.ts';

@@ -4,13 +4,13 @@ import { GooglePermission } from '@minomarkt/shared/settings/google';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
-import { googleClient } from '../../../../lib/google/client.ts';
+import { googleClient } from '~/lib/google/client';
 import {
     asGoogleFault,
     GoogleFault,
     throwGoogleFault,
-} from '../../../../lib/google/errors.ts';
-import { readSettings } from '../../../../modules/system/settings/read.ts';
+} from '~/lib/google/errors';
+import { readSettings } from '~/modules/system/settings/read';
 import type { Period } from '../period.ts';
 import {
     type GoogleSource,

@@ -5,10 +5,10 @@ import { ReportFileType } from '@minomarkt/shared/values/staff-actions';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { OwnPeriod } from '../../../../workflows/reports/read/period.ts';
-import { ReportDate } from '../../../../workflows/reports/read/report-date.ts';
-import { useFile } from '../../../components/reports/downloads.tsx';
-import { Choice, DayField } from '../../../components/reports/fields.tsx';
+import { OwnPeriod } from '~/workflows/reports/read/period';
+import { ReportDate } from '~/workflows/reports/read/report-date';
+import { useFile } from '~/admin/components/reports/downloads';
+import { Choice, DayField } from '~/admin/components/reports/fields';
 
 const RECEIVED_STATES = [
     OrderState.Received,

@@ -11,7 +11,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
-import type { PaymentChoice } from '../../../infra/local/mollie/store.ts';
+import type { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { dashboard } from '../access/own-staff.ts';
 import type { KeptMessage, KeptMessages } from '../fixtures/messages.ts';
 import type { MolliePage } from '../fixtures/mollie.ts';

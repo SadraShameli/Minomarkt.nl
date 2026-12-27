@@ -18,27 +18,27 @@ import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { LEDGER_MODULE } from '../../../apps/medusa/src/modules/ledger/index.ts';
-import type { LedgerService } from '../../../apps/medusa/src/modules/ledger/service.ts';
-import { PICKUP_MODULE } from '../../../apps/medusa/src/modules/pickup/index.ts';
-import type { PickupService } from '../../../apps/medusa/src/modules/pickup/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
+import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
+import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import {
     forgetSettings,
     readSettings,
-} from '../../../apps/medusa/src/modules/system/settings/read.ts';
-import { encryptKeys } from '../../../apps/medusa/src/modules/system/settings/change.ts';
-import { closeDay } from '../../../apps/medusa/src/workflows/orders/close-day.ts';
-import { delayOrder } from '../../../apps/medusa/src/workflows/orders/delay-order.ts';
-import { moveOrder } from '../../../apps/medusa/src/workflows/orders/move-order.ts';
-import { reopenDay } from '../../../apps/medusa/src/workflows/orders/reopen-day.ts';
+} from '@minomarkt/medusa/src/modules/system/settings/read';
+import { encryptKeys } from '@minomarkt/medusa/src/modules/system/settings/change';
+import { closeDay } from '@minomarkt/medusa/src/workflows/orders/close-day';
+import { delayOrder } from '@minomarkt/medusa/src/workflows/orders/delay-order';
+import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
+import { reopenDay } from '@minomarkt/medusa/src/workflows/orders/reopen-day';
 import {
     startOrdering,
     stopOrdering,
-} from '../../../apps/medusa/src/workflows/orders/switch-ordering.ts';
-import { readOrderMoney } from '../../../apps/medusa/src/workflows/place/read-order-money.ts';
-import { readLines } from '../../../apps/medusa/src/workflows/place/save-line-amounts.ts';
+} from '@minomarkt/medusa/src/workflows/orders/switch-ordering';
+import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
+import { readLines } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     askedBy,
@@ -316,7 +316,7 @@ describe('a closed day', () => {
         });
         const chosen = { day: closedDay, start: '12:00', end: '12:15' };
         expect(await problemOf(move(other, chosen))).toMatchObject({
-            code: ProblemCode.TimeNotOffered,
+            code: ProblemCode.DayClosed,
         });
         await reopenDay(shop.scope).run({
             input: { ...askedBy(noor), day: closedDay },

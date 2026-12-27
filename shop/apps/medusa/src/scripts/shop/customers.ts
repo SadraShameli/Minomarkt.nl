@@ -11,17 +11,17 @@ import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { logView } from '../../modules/staff/access/log.ts';
-import type { FoundPerson } from '../../workflows/customers/read/find-people.ts';
+import { logView } from '~/modules/staff/access/log';
+import type { FoundPerson } from '~/workflows/customers/read/find-people';
 import {
     openPerson,
     OpenPerson,
     type PersonPage,
     SearchPeople,
     searchPeople,
-} from '../../workflows/customers/read/people-question.ts';
-import type { PersonOrder } from '../../workflows/customers/read/person-orders.ts';
-import type { PointsLine } from '../../workflows/customers/read/points-history.ts';
+} from '~/workflows/customers/read/people-question';
+import type { PersonOrder } from '~/workflows/customers/read/person-orders';
+import type { PointsLine } from '~/workflows/customers/read/points-history';
 import {
     actorFrom,
     type CommandContext,

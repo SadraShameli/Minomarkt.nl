@@ -6,8 +6,8 @@ import {
     isOnline,
     JobFilter,
     showJobs,
-} from '../../../../src/admin/lib/printing/show-jobs.ts';
-import { inventJob } from '../../routes/bonnen/invent-job.ts';
+} from '~/admin/lib/printing/show-jobs';
+import { inventJob } from '@minomarkt/medusa/tests/admin/routes/bonnen/invent-job';
 
 const HELD = inventJob({ id: 'held' });
 const FAILED = inventJob({ id: 'failed', state: JobState.Failed });

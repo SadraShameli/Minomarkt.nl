@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { reportGoodTurn } from '../../../src/lib/jobs/heartbeat.ts';
+import { reportGoodTurn } from '~/lib/jobs/heartbeat';
 
 const MONITOR = 'https://monitor.example.test/api/push/invented-token';
 
@@ -9,7 +9,7 @@ const { environment } = vi.hoisted(() => ({
     environment: { JOB_MONITORS: {} as Record<string, string> },
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => environment,
 }));
 

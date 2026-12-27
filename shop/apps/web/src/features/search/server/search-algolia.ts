@@ -4,9 +4,9 @@ import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { ListGroup } from '@minomarkt/shared/shapes/search';
 import { liteClient } from 'algoliasearch/lite';
-import { unstable_cache } from 'next/cache';
 import * as z from 'zod';
 
+import { keep } from '~/server/keep';
 import { readSettings } from '~/server/shop';
 
 const LONGEST_WAIT_MS = 2000;
@@ -90,9 +90,11 @@ export function searchAlgolia(
     word: string,
     kinds: readonly ListGroup[],
 ): Promise<FoundDocument[]> {
-    return unstable_cache(
+    return keep(
+        {
+            name: ['search', list.appId, list.listName, word, ...kinds],
+            seconds: KEPT_SECONDS,
+        },
         () => askAlgolia(list, word, kinds),
-        ['search', list.appId, list.listName, word, ...kinds],
-        { revalidate: KEPT_SECONDS },
-    )();
+    );
 }

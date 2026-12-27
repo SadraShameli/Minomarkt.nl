@@ -3,12 +3,12 @@ import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DishChoice } from '../../../../src/admin/components/catalogue/dish-choice.tsx';
+import { DishChoice } from '~/admin/components/catalogue/dish-choice';
 import {
     PhotoChoice,
     toChosenPhoto,
-} from '../../../../src/admin/components/catalogue/photo-choice.tsx';
-import { TermChoice } from '../../../../src/admin/components/catalogue/term-choice.tsx';
+} from '~/admin/components/catalogue/photo-choice';
+import { TermChoice } from '~/admin/components/catalogue/term-choice';
 import { showWithShop } from '../coupons/show.tsx';
 
 interface ComboboxDouble {

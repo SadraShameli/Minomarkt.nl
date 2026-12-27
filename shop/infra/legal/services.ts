@@ -5,7 +5,7 @@ type OutsideService = {
     purpose: string;
     period: string;
     removal: string;
-    country: string | null;
+    country: string;
     link: string | null;
 };
 
@@ -68,7 +68,7 @@ export const outsideServices = [
     {
         name: 'Google Tag Manager',
         data: 'Je IP-adres en gegevens van je browser',
-        purpose: 'Google Analytics en Clarity starten, volgens je cookiekeuze',
+        purpose: 'Google Analytics en Clarity starten, volgens je cookiekeuze, en die keuze doorgeven aan Google',
         period: 'Volgens de bewaartermijnen van Google',
         removal: 'Google verwijdert de gegevens zelf.',
         country: 'Ierland, met servers over de hele wereld',
@@ -80,6 +80,15 @@ export const outsideServices = [
         purpose: 'Bezoekers en bestellingen tellen',
         period: 'Hooguit 14 maanden',
         removal: 'Google verwijdert de gegevens zelf elke maand.',
+        country: 'Ierland, met servers over de hele wereld',
+        link: 'https://policies.google.com/privacy?hl=nl',
+    },
+    {
+        name: 'Google-advertenties',
+        data: 'Na je toestemming voor marketing: gegevens over je bezoek en je bestelling, zonder naam of contactgegevens',
+        purpose: 'Een profiel maken, advertenties op andere sites op jou afstemmen en meten of die werken',
+        period: 'Volgens de bewaartermijnen van Google',
+        removal: 'Google verwijdert de gegevens zelf.',
         country: 'Ierland, met servers over de hele wereld',
         link: 'https://policies.google.com/privacy?hl=nl',
     },
@@ -148,9 +157,9 @@ export const outsideServices = [
     },
     {
         name: 'Sentry',
-        data: 'De soort fout en de plek in de site, zonder je naam, contactgegevens, IP-adres of cookies. Na je toestemming voor statistieken soms een opname van de pagina, waarin alle tekst en invoer verborgen is',
+        data: 'De soort fout en de plek in de site, en hoe snel een pagina laadt, zonder je naam, contactgegevens, IP-adres of cookies. Na je toestemming voor statistieken soms een opname van de pagina, waarin alle tekst en invoer verborgen is',
         purpose: 'Fouten en trage pagina’s vinden en oplossen',
-        period: 'Foutmeldingen en opnamen hooguit 90 dagen',
+        period: 'Foutmeldingen, metingen en opnamen hooguit 90 dagen',
         removal: 'Sentry verwijdert de meldingen zelf.',
         country: 'Verenigde Staten, met opslag in Duitsland',
         link: 'https://sentry.io/privacy/',
@@ -171,7 +180,7 @@ export const outsideServices = [
         purpose: 'De site en de database laten werken',
         period: 'De termijnen in dit privacybeleid',
         removal: 'De shop verwijdert de gegevens elke nacht na hun termijn.',
-        country: null,
+        country: 'Duitsland, bij Exception-Host',
         link: null,
     },
     {
@@ -180,7 +189,7 @@ export const outsideServices = [
         purpose: 'De shop herstellen na een storing',
         period: 'Hooguit 35 dagen',
         removal: 'Oude kopieën verdwijnen vanzelf.',
-        country: null,
+        country: 'Staat in privacybeleid.html, bij Tweede server',
         link: null,
     },
 ] as const satisfies readonly OutsideService[];

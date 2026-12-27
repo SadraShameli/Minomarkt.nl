@@ -1,12 +1,12 @@
 import type { TotalChange } from '@minomarkt/shared/shapes/amounts';
 import { describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     changesBetween,
     requireDetails,
     type ShownCart,
-} from '../../../src/workflows/place/check-before-order.ts';
+} from '~/workflows/place/check-before-order';
 
 const SOUP = {
     id: 'line_soup',

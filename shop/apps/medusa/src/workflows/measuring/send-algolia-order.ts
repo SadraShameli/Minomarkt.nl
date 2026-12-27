@@ -20,8 +20,8 @@ import {
 } from 'algoliasearch';
 import { z } from 'zod';
 
-import { fingerprintOf } from '../../lib/outside-copy.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { fingerprintOf } from '~/lib/outside-copy';
+import { readSettings } from '~/modules/system/settings/read';
 import { readSearchList } from '../search/read-search-list.ts';
 import {
     EventAnswer,

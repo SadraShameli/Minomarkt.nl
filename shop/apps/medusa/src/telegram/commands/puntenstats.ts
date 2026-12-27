@@ -20,8 +20,8 @@ import {
     pointsNeverExpire,
     PointsQuestion,
     readPointsFacts,
-} from '../../workflows/reports/read/points.ts';
-import { count, periodText } from '../../workflows/reports/read/view.ts';
+} from '~/workflows/reports/read/points';
+import { count, periodText } from '~/workflows/reports/read/view';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';

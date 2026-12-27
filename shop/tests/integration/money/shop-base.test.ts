@@ -6,9 +6,9 @@ import {
 import { VatClass } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { HiddenProduct } from '../../../apps/medusa/src/lib/hidden-products.ts';
-import makeShopBase from '../../../apps/medusa/src/migration-scripts/shop-base.ts';
-import { MOLLIE_PROVIDER_ID } from '../../../apps/medusa/src/modules/mollie/index.ts';
+import { HiddenProduct } from '@minomarkt/medusa/src/lib/hidden-products';
+import makeShopBase from '@minomarkt/medusa/src/migration-scripts/shop-base';
+import { MOLLIE_PROVIDER_ID } from '@minomarkt/medusa/src/modules/mollie/index';
 import { type StartedShop, startShop } from '../start.ts';
 
 const BASE = {

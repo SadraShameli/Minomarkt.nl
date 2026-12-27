@@ -26,8 +26,8 @@ import type {
 import { HistoryKind } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '../../lib/problem.ts';
-import { readOrder } from '../../workflows/staff-orders/read/read-order.ts';
+import { readProblem } from '~/lib/problem';
+import { readOrder } from '~/workflows/staff-orders/read/read-order';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import { isFinished } from '../card.ts';

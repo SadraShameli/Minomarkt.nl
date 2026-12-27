@@ -21,21 +21,21 @@ import { Role } from '@minomarkt/shared/values/people';
 import { subMinutes } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
-import { PICKUP_MODULE } from '../../../apps/medusa/src/modules/pickup/index.ts';
-import type { PickupService } from '../../../apps/medusa/src/modules/pickup/service.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import {
     handOver,
     handOverTogether,
-} from '../../../apps/medusa/src/workflows/orders/hand-over.ts';
-import { notPickedUp } from '../../../apps/medusa/src/workflows/orders/not-picked-up.ts';
-import { recordCash } from '../../../apps/medusa/src/workflows/orders/record-cash.ts';
-import { startPayment } from '../../../apps/medusa/src/workflows/payments/start-payment.ts';
-import { readOrderMoney } from '../../../apps/medusa/src/workflows/place/read-order-money.ts';
-import { startMollie } from '../../../infra/local/mollie/server.ts';
+} from '@minomarkt/medusa/src/workflows/orders/hand-over';
+import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
+import { recordCash } from '@minomarkt/medusa/src/workflows/orders/record-cash';
+import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
+import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
 import { type StartedShop, startShop } from '../start.ts';
 import { askedBy, inventStaff, problemOf } from './invented-order.ts';
 import {

@@ -9,54 +9,54 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { AmountPart, BookingState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { COUPONS_MODULE } from '../../../modules/coupons/index.ts';
-import type { CouponUse } from '../../../modules/coupons/models/coupon-use.ts';
-import type { CouponsService } from '../../../modules/coupons/service.ts';
-import { DISH_MODULE } from '../../../modules/dish/index.ts';
-import type { DishService } from '../../../modules/dish/service.ts';
-import { DOCUMENTS_MODULE } from '../../../modules/documents/index.ts';
-import type { Document } from '../../../modules/documents/models/document.ts';
-import type { DocumentsService } from '../../../modules/documents/service.ts';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponUse } from '~/modules/coupons/models/coupon-use';
+import type { CouponsService } from '~/modules/coupons/service';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { DOCUMENTS_MODULE } from '~/modules/documents/index';
+import type { Document } from '~/modules/documents/models/document';
+import type { DocumentsService } from '~/modules/documents/service';
 import type {
     OrderRow,
     StateChangeRow,
-} from '../../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrderNote } from '../../../modules/orders/models/order-note.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PEOPLE_MODULE } from '../../../modules/people/index.ts';
-import type { PeopleService } from '../../../modules/people/service.ts';
-import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
-import type { PickupBooking } from '../../../modules/pickup/models/pickup-booking.ts';
-import type { PickupService } from '../../../modules/pickup/service.ts';
-import { POINTS_MODULE } from '../../../modules/points/index.ts';
-import type { PointsEntry } from '../../../modules/points/models/points-entry.ts';
-import type { PointsService } from '../../../modules/points/service.ts';
-import { PRINTING_MODULE } from '../../../modules/printing/index.ts';
-import type { PrintJobEvent } from '../../../modules/printing/models/print-job-event.ts';
-import type { PrintingService } from '../../../modules/printing/service.ts';
-import { LoggedAction } from '../../../modules/staff/access/log-details.ts';
-import { STAFF_MODULE } from '../../../modules/staff/index.ts';
-import type { ActionLog } from '../../../modules/staff/models/action-log.ts';
-import type { StaffService } from '../../../modules/staff/service.ts';
-import { SYSTEM_MODULE } from '../../../modules/system/index.ts';
-import type { Message } from '../../../modules/system/models/message.ts';
-import type { SystemService } from '../../../modules/system/service.ts';
-import { isSmsOn } from '../../../modules/system/settings/services-on.ts';
-import { lineAllergens } from '../../menu/line-allergens.ts';
-import { toTerm } from '../../menu/read-catalogue.ts';
+} from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrderNote } from '~/modules/orders/models/order-note';
+import type { OrdersService } from '~/modules/orders/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupBooking } from '~/modules/pickup/models/pickup-booking';
+import type { PickupService } from '~/modules/pickup/service';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { PointsEntry } from '~/modules/points/models/points-entry';
+import type { PointsService } from '~/modules/points/service';
+import { PRINTING_MODULE } from '~/modules/printing/index';
+import type { PrintJobEvent } from '~/modules/printing/models/print-job-event';
+import type { PrintingService } from '~/modules/printing/service';
+import { LoggedAction } from '~/modules/staff/access/log-details';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { ActionLog } from '~/modules/staff/models/action-log';
+import type { StaffService } from '~/modules/staff/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { Message } from '~/modules/system/models/message';
+import type { SystemService } from '~/modules/system/service';
+import { isSmsOn } from '~/modules/system/settings/services-on';
+import { lineAllergens } from '~/workflows/menu/line-allergens';
+import { toTerm } from '~/workflows/menu/read-catalogue';
 import {
     type MessageForStaff,
     readMessagesOfOrder,
-} from '../../messages/message-overview.ts';
+} from '~/workflows/messages/message-overview';
 import {
     readUsable,
     SubjectType,
     subjectText,
-} from '../../messages/person-message.ts';
-import { AlertPlace } from '../../messages/raise-alert.ts';
-import { AddressNotes } from '../../orders/read/collector.ts';
-import { readCustomerOf } from '../../orders/read-order-points.ts';
+} from '~/workflows/messages/person-message';
+import { AlertPlace } from '~/workflows/messages/raise-alert';
+import { AddressNotes } from '~/workflows/orders/read/collector';
+import { readCustomerOf } from '~/workflows/orders/read-order-points';
 import { choicesOf } from './order-lines.ts';
 import { type MoneyRows, readMoneyRows } from './order-money.ts';
 

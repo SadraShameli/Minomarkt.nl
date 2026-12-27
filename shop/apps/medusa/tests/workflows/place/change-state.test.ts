@@ -11,7 +11,7 @@ import {
     judgeStep,
     type OrderRow,
     StepKind,
-} from '../../../src/modules/orders/history.ts';
+} from '~/modules/orders/history';
 
 const STATES = Object.values(OrderState);
 const EARLIER = new Date('2027-01-09T15:00:00Z');

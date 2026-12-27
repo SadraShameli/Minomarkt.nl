@@ -12,7 +12,7 @@ import { fill } from '~/content/start-data/values';
 import {
     pages,
     siteTexts,
-} from '../../../../../infra/start-data/data/pages';
+} from '@minomarkt/infra/start-data/data/pages';
 
 vi.mock('~/environment', () => ({ environment: {} }));
 vi.mock('~/content/start-data/tools', () => ({

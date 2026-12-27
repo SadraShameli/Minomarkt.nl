@@ -3,7 +3,7 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { actorOf, type StaffActor } from '../../modules/staff/access/log.ts';
+import { actorOf, type StaffActor } from '~/modules/staff/access/log';
 
 export type Row = Readonly<Record<string, boolean | number | string | null>>;
 

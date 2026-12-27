@@ -52,7 +52,7 @@ const {
 vi.mock('next/cache', () => ({
     unstable_cache: (
         read: () => Promise<unknown>,
-        [name = '']: string[],
+        [, name = '']: string[],
         { tags }: { tags: string[] },
     ) => {
         tagsOf.set(name, tags);

@@ -2,7 +2,7 @@ import { InlineTip } from '@medusajs/ui';
 import type { ShopProblem } from '@minomarkt/shared/problems';
 import { useTranslation } from 'react-i18next';
 
-import { orderProblemText } from '../../problem-text/orders.ts';
+import { orderProblemText } from '~/admin/components/problem-text/orders';
 
 export interface Refused {
     readonly problem: ShopProblem | null;

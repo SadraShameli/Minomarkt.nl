@@ -9,9 +9,9 @@ import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { toCents } from '@minomarkt/money';
 import { z } from 'zod';
 
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { PriceChange } from '../../modules/dish/models/price-change.ts';
-import type { DishService } from '../../modules/dish/service.ts';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { PriceChange } from '~/modules/dish/models/price-change';
+import type { DishService } from '~/modules/dish/service';
 import { readSubjects, sendDishChanged } from './subjects.ts';
 
 const CURRENCY = 'eur';

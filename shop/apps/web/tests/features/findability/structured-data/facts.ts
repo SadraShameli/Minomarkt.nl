@@ -93,7 +93,6 @@ export const facts: ShopFacts = {
         daysAhead: 7,
         leadMinutes: 20,
         now: '2027-01-04T11:00:00.000Z',
-        onlyThisVisitor: false,
         orderingOn: true,
         otherDays: [],
         pickupHours: hours('12:00', '21:00'),

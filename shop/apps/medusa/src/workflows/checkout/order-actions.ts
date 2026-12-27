@@ -15,8 +15,8 @@ import {
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { readSettings } from '~/modules/system/settings/read';
 import { requireWayThatIsOn } from '../cart/set-details.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 import { changeWayOfPaying } from '../payments/change-way-of-paying.ts';

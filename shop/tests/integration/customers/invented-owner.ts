@@ -5,9 +5,9 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 
 export async function makeStaff(
     scope: MedusaContainer,

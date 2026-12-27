@@ -4,8 +4,8 @@ import { getPayload, type Payload, type Where } from 'payload';
 import { NO_REFRESH } from '~/content/hooks/refresh';
 import config from '~/payload.config';
 
-import type { Moment } from '../../../../../infra/start-data/data/moment';
-import type { ContentState } from '../../../../../infra/start-data/data/pages';
+import type { Moment } from '@minomarkt/infra/start-data/data/moment';
+import type { ContentState } from '@minomarkt/infra/start-data/data/pages';
 
 type Values = Record<string, unknown>;
 

@@ -10,22 +10,22 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import {
     actorOf,
     logView,
-} from '../../../../../modules/staff/access/log.ts';
+} from '~/modules/staff/access/log';
 import {
     hasRole,
     requireStaff,
-} from '../../../../../modules/staff/access/require-staff.ts';
+} from '~/modules/staff/access/require-staff';
 import {
     askToHandle,
     handleConfirmed,
     type HandledRequests,
     HandleOneBody,
-} from '../../../../../workflows/requests/handle-request.ts';
+} from '~/workflows/requests/handle-request';
 import {
     readAssignees,
     readRequest,
-} from '../../../../../workflows/requests/read-requests.ts';
-import { readBody } from '../../../../../workflows/settings/input.ts';
+} from '~/workflows/requests/read-requests';
+import { readBody } from '~/workflows/settings/input';
 
 interface OpenedRequest {
     readonly assignees: readonly NamedPerson[];

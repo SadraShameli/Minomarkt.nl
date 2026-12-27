@@ -1,34 +1,35 @@
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { encryptText } from '../../../../src/modules/system/settings/cipher.ts';
+import { encryptText } from '~/modules/system/settings/cipher';
 import {
     forgetSettings,
     readKey,
     readSettings,
-} from '../../../../src/modules/system/settings/read.ts';
+} from '~/modules/system/settings/read';
 import {
     readKeyAtStart,
     readSettingsAtStart,
-} from '../../../../src/modules/system/settings/read-at-start.ts';
-import type { SettingRow } from '../../../../src/modules/system/settings/row.ts';
+} from '~/modules/system/settings/read-at-start';
+import type { SettingRow } from '~/modules/system/settings/row';
 
 const MAIN_KEY = 'invented-settings-key-for-the-tests-only';
 const OTHER_KEY = 'another-invented-settings-key-for-the-tests';
 
-const { destroy, readRow, run, state } = vi.hoisted(() => ({
+const { destroy, readRow, run, shared, state } = vi.hoisted(() => ({
     destroy: vi.fn(async () => {}),
     readRow: vi.fn(),
     run: vi.fn(),
+    shared: { name: 'the pool of Medusa' },
     state: { isMedusaReady: true },
 }));
 
-vi.mock('../../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SETTINGS_KEY: MAIN_KEY }),
 }));
 
 vi.mock(
-    '../../../../src/modules/system/settings/row.ts',
+    '~/modules/system/settings/row',
     async (importOriginal) => ({
         ...(await importOriginal<object>()),
         openConnection: () => ({ destroy }),
@@ -36,12 +37,15 @@ vi.mock(
     }),
 );
 
-vi.mock('../../../../src/workflows/settings/report-unreadable-key.ts', () => ({
+vi.mock('~/workflows/settings/report-unreadable-key', () => ({
     reportUnreadableKey: () => ({ run }),
 }));
 
 vi.mock('@medusajs/framework', () => ({
-    container: { hasRegistration: () => state.isMedusaReady },
+    container: {
+        hasRegistration: () => state.isMedusaReady,
+        resolve: () => shared,
+    },
 }));
 
 vi.mock('@medusajs/framework/logger', () => ({
@@ -111,6 +115,22 @@ describe('reading a group', () => {
         forgetSettings('points');
         await readSettings('points');
         expect(readRow).toHaveBeenCalledTimes(3);
+    });
+});
+
+describe('the connection', () => {
+    it('is the one of Medusa, so nobody waits for a small own pool', async () => {
+        await readSettings('welcome', { fresh: true });
+        expect(readRow).toHaveBeenCalledExactlyOnceWith(shared, 'welcome');
+    });
+
+    it('is an own one before Medusa has started', async () => {
+        state.isMedusaReady = false;
+        await readSettings('welcome', { fresh: true });
+        expect(readRow).toHaveBeenCalledExactlyOnceWith(
+            { destroy },
+            'welcome',
+        );
     });
 });
 

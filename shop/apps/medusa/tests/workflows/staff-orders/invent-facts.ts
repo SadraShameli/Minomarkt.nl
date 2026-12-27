@@ -23,17 +23,17 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { PointsCause } from '../../../src/modules/points/service.ts';
+import { PointsCause } from '~/modules/points/service';
 import type {
     LogRow,
     OrderFacts,
     PointsRow,
-} from '../../../src/workflows/staff-orders/read/order-facts.ts';
+} from '~/workflows/staff-orders/read/order-facts';
 import type {
     CashRow,
     OnlinePayment,
     RefundRow,
-} from '../../../src/workflows/staff-orders/read/order-money.ts';
+} from '~/workflows/staff-orders/read/order-money';
 
 type Line = OrderFacts['money']['lines'][number];
 type StateChange = OrderFacts['changes'][number];

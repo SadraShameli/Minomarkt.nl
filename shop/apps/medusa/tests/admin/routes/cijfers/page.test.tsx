@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import FiguresPage from '../../../../src/admin/routes/cijfers/page.tsx';
+import FiguresPage from '~/admin/routes/cijfers/page';
 
 const known = vi.hoisted(() => ({
     askShop: vi.fn(),
@@ -11,13 +11,13 @@ const known = vi.hoisted(() => ({
     isOwner: true,
 }));
 
-vi.mock('../../../../src/admin/components/access/ask-shop.ts', () => ({
+vi.mock('~/admin/components/access/ask-shop', () => ({
     askShop: known.askShop,
 }));
-vi.mock('../../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => ({ isOwner: known.isOwner, isPending: false }),
 }));
-vi.mock('../../../../src/admin/lib/live.ts', () => ({ useLive: vi.fn() }));
+vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
 
 const cents = (value: number) => ({ kind: 'cents', value });
 const text = (value: string) => ({ kind: 'text', value });

@@ -17,12 +17,12 @@ import type {
 } from '@minomarkt/shared/shapes/own-dishes';
 import type { ActorKind } from '@minomarkt/shared/values/people';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { SavedDish } from '../../modules/people/models/saved-dish.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { SavedDish } from '~/modules/people/models/saved-dish';
+import type { PeopleService } from '~/modules/people/service';
 
 type SavedRow = Pick<
     InferTypeOf<typeof SavedDish>,

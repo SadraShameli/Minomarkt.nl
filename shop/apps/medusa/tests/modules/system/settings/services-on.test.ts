@@ -4,11 +4,11 @@ import {
     isAddressSearchOn,
     isSmsOn,
     readConfirmationWays,
-} from '../../../../src/modules/system/settings/services-on.ts';
+} from '~/modules/system/settings/services-on';
 
 const calls = vi.hoisted(() => ({ readKey: vi.fn(), readSettings: vi.fn() }));
 
-vi.mock('../../../../src/modules/system/settings/read.ts', () => calls);
+vi.mock('~/modules/system/settings/read', () => calls);
 
 const SET = { ok: true, value: 'invented' };
 const MISSING = { ok: false, reason: 'missing' };

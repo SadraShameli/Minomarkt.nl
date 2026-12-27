@@ -59,6 +59,7 @@ services:
     platform: linux/amd64
     restart: unless-stopped
     environment:
+      REDIS_URL: redis://redis:6379
       SHOP_MODE:
       SITE_KEY:
       SITE_URL: http://site:3000

@@ -1,8 +1,8 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 
-import { readOrderView } from '../../../../../workflows/checkout/read-order-view.ts';
-import { askedOrderOf, type VisitorRequest } from '../../visitor.ts';
+import { readOrderView } from '~/workflows/checkout/read-order-view';
+import { askedOrderOf, type VisitorRequest } from '~/api/store/shop/visitor';
 
 export async function GET(
     request: VisitorRequest,

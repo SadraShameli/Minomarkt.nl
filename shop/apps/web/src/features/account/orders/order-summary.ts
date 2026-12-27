@@ -2,6 +2,7 @@ import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
 import {
     type OrderAround,
@@ -16,19 +17,13 @@ const UNPAID_STATES: readonly OrderState[] = [
     OrderState.PaymentExpired,
 ];
 
-const STATES_IN_HAND: readonly OrderState[] = [
-    OrderState.Received,
-    OrderState.Preparing,
-    OrderState.Ready,
-];
-
 const FOLLOWED_STATES: readonly OrderState[] = [
     OrderState.WaitingForPayment,
-    ...STATES_IN_HAND,
+    ...TO_BE_PICKED_UP,
 ];
 
 export function isInHand({ state }: Pick<OrderView, 'state'>): boolean {
-    return STATES_IN_HAND.includes(state);
+    return TO_BE_PICKED_UP.includes(state);
 }
 
 export const OrderStepToTake = {

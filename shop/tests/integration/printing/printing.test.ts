@@ -3,11 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { catchUpPrinting } from '../../../apps/medusa/src/workflows/printing/print-receipt.ts';
-import { PrintBoard } from '../../../apps/medusa/src/workflows/printing/read/board-shape.ts';
-import { readPrinting } from '../../../apps/medusa/src/workflows/printing/read/printing.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { catchUpPrinting } from '@minomarkt/medusa/src/workflows/printing/print-receipt';
+import { PrintBoard } from '@minomarkt/medusa/src/workflows/printing/read/board-shape';
+import { readPrinting } from '@minomarkt/medusa/src/workflows/printing/read/printing';
 import {
     inventDish,
     type InventedDish,

@@ -3,7 +3,7 @@ import type { AdminProduct, DetailWidgetProps } from '@medusajs/framework/types'
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { ChosenPhoto } from '../../workflows/catalogue/schemas.ts';
+import { ChosenPhoto } from '~/workflows/catalogue/schemas';
 import {
     DishForm,
     DishWidget,

@@ -14,11 +14,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { askShop } from '../../access/ask-shop.ts';
+import { askShop } from '~/admin/components/access/ask-shop';
 import {
     type ConfirmedAction,
     useConfirmedAction,
-} from '../../access/use-confirmed-action.tsx';
+} from '~/admin/components/access/use-confirmed-action';
 import { FieldFrame } from '../field-frame.tsx';
 
 const DAYS = '/admin/shop/pickup/days';
@@ -59,6 +59,13 @@ async function readPlanned(): Promise<readonly PlannedDay[]> {
         throw new Error('The days could not be read');
     }
     return PlannedDays.parse(asked.answer).planned;
+}
+
+export function hoursOf(
+    day: Pick<PlannedDay, 'closes' | 'opens'> | undefined,
+): { readonly closes: string; readonly opens: string } | null {
+    const { closes = null, opens = null } = day ?? {};
+    return closes === null || opens === null ? null : { closes, opens };
 }
 
 export function faultsOf(
@@ -126,7 +133,10 @@ function DayRow({
                         onClick={() =>
                             onAct({
                                 address: `${DAYS}/${day}/hours`,
-                                body: { hours: null },
+                                body: {
+                                    hours: null,
+                                    seen: hoursOf({ closes, opens }),
+                                },
                                 title: t('notices.pickup.ordinary'),
                             })
                         }
@@ -168,7 +178,12 @@ export function PickupDays() {
         const { closed, closes, day, opens, reason } = entry;
         const isSaved = await act({
             address: `${DAYS}/${day}/${closed ? 'close' : 'hours'}`,
-            body: closed ? { reason } : { hours: { closes, opens } },
+            body: closed
+                ? { reason }
+                : {
+                      hours: { closes, opens },
+                      seen: hoursOf(data?.find((one) => one.day === day)),
+                  },
             title: t('notices.pickup.save'),
         });
         if (isSaved) {

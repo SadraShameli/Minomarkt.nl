@@ -4,8 +4,8 @@ import { menuSettings } from '~/blocks/menu-book/menu-settings';
 import { readMenuSections } from '~/blocks/menu-book/sections';
 import { cardCategories } from '~/features/menu/card/card-data';
 
-import { MENU } from '../../features/menu/catalogue/examples';
-import { blockOf, openPage } from '../../views/page';
+import { MENU } from '@minomarkt/web/tests/features/menu/catalogue/examples';
+import { blockOf, openPage } from '@minomarkt/web/tests/views/page';
 
 const { readMenu, readPageById, readPageLinks } = vi.hoisted(() => ({
     readMenu: vi.fn(),

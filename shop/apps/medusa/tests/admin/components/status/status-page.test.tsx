@@ -10,10 +10,10 @@ import {
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { placeOf } from '../../../../src/admin/components/status/attention.tsx';
-import { stateOf } from '../../../../src/admin/components/status/connections.tsx';
-import type { ServiceStatus } from '../../../../src/admin/components/status/read-status.ts';
-import { StatusPage } from '../../../../src/admin/components/status/status-page.tsx';
+import { placeOf } from '~/admin/components/status/attention';
+import { stateOf } from '~/admin/components/status/connections';
+import type { ServiceStatus } from '~/admin/components/status/read-status';
+import { StatusPage } from '~/admin/components/status/status-page';
 
 const ask = vi.fn();
 const NOW = '2030-01-09T12:00:00.000Z';

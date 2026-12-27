@@ -1,4 +1,7 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
+import type {
+    MedusaContainer,
+    WorkflowTransaction,
+} from '@medusajs/framework/types';
 import {
     createStep,
     createWorkflow,
@@ -20,12 +23,12 @@ import {
     RefundState,
 } from '@minomarkt/shared/values/order';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
-import { PointsCause } from '../../modules/points/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { PointsCause } from '~/modules/points/service';
 import { settleCouponUse } from '../customers/settle-coupon-use.ts';
 import {
     type OrderPointsInput,
@@ -233,3 +236,12 @@ export const bookRefund = createWorkflow(
         return new WorkflowResponse(planned.orderId);
     },
 );
+
+export async function takeBookingsBack(
+    scope: MedusaContainer,
+    booked: readonly WorkflowTransaction[],
+): Promise<void> {
+    for (const transaction of booked.toReversed()) {
+        await bookRefund(scope).cancel({ transaction });
+    }
+}
