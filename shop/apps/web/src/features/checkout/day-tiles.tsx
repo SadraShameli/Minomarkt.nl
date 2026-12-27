@@ -32,7 +32,7 @@ export function DayTiles({
             <FieldLegend id="afhaaldag" variant="label">
                 Datum <span aria-hidden>*</span>
             </FieldLegend>
-            <RadioGroup<Day | null>
+            <RadioGroup
                 aria-labelledby="afhaaldag"
                 aria-required
                 className={cn(
@@ -41,7 +41,7 @@ export function DayTiles({
                         ? 'grid-cols-[minmax(0,var(--spacing-size-160))]'
                         : 'grid-cols-4 large-text:grid-cols-2 desktop:grid-cols-[repeat(auto-fit,minmax(56px,1fr))]',
                 )}
-                onValueChange={(day) => {
+                onValueChange={(day: Day | null) => {
                     if (day !== null) {
                         onChoose(day);
                     }
