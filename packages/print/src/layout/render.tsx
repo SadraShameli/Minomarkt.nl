@@ -63,7 +63,12 @@ export function testFileName(
     return `minomarkt-testbon-${dayOf(madeOn)}-${FILE_ENDS[paper]}`;
 }
 
-function toPage(title: string, paper: PaperLayout, content: ReactNode): string {
+export function toPage(
+    title: string,
+    className: string,
+    content: ReactNode,
+    paper?: PaperLayout,
+): string {
     const page = renderToStaticMarkup(
         <html lang="nl">
             <head>
@@ -74,7 +79,7 @@ function toPage(title: string, paper: PaperLayout, content: ReactNode): string {
                 />
                 <title>{title}</title>
             </head>
-            <body className={BODIES[paper]} data-paper={paper}>
+            <body className={className} data-paper={paper}>
                 {content}
             </body>
         </html>,
@@ -85,12 +90,13 @@ function toPage(title: string, paper: PaperLayout, content: ReactNode): string {
 export function receiptPage(receipt: Receipt, paper: PaperLayout): string {
     return toPage(
         receiptFileName(receipt, paper),
-        paper,
+        BODIES[paper],
         paper === PaperLayout.Thermal ? (
             <ThermalReceipt receipt={receipt} />
         ) : (
             <A4Receipt receipt={receipt} />
         ),
+        paper,
     );
 }
 
@@ -101,12 +107,13 @@ export function testPage(test: TestReceipt, paper: PaperLayout): string {
     };
     return toPage(
         testFileName(test, paper),
-        paper,
+        BODIES[paper],
         paper === PaperLayout.Thermal ? (
             <ThermalTest {...content} />
         ) : (
             <A4Test {...content} />
         ),
+        paper,
     );
 }
 
