@@ -188,11 +188,14 @@ export async function submitClaim(
 
 export async function submitPrivacy(
     asked: PrivacyInput,
+    owner: Id,
 ): Promise<PrivacyAsked | Refusal> {
     const input = PrivacyInput.safeParse(asked);
-    return input.success
-        ? askPrivacy(input.data)
-        : { code: ProblemCode.NotFound, values: {} };
+    if (!input.success) {
+        return { code: ProblemCode.NotFound, values: {} };
+    }
+    const account = await readAccountOf(owner);
+    return isProblem(account) ? account : askPrivacy(input.data);
 }
 
 export async function hasSessionEnded(owner: Id): Promise<boolean> {

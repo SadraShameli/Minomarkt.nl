@@ -105,7 +105,7 @@ describe.each(LOCALES)('the account in %s', (locale) => {
     });
 
     it('explains the own data', () => {
-        const text = show(locale, <OwnData />);
+        const text = show(locale, <OwnData customerId="cus_1" />);
         expectOwnLanguage(locale, text);
         expect(text).toContain(account.ownData.title);
     });

@@ -52,7 +52,7 @@ export function DetailsPage({
                             email={email}
                             hasPassword={hasPassword}
                         />
-                        <OwnData />
+                        <OwnData customerId={customerId} />
                     </PartMessages>
                 </div>
                 <SignOutOnPhone />
