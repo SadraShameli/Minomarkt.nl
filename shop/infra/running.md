@@ -189,7 +189,7 @@ gosu postgres psql --dbname=monitor --command='TABLE monitor.restore_test'
 | `google_failed` | The text of the alert | Most often the permission: connect Google again in the settings |
 | `choice_stock_wrong` | The dish and the choice | Count the stock and fill it in |
 
-The check of the shop, `/api/shop-check`, names a part that is "not good":
+The check of the shop, `/api/shop-check`, names a part that is "not good". Each part has its own monitor, and `?parts=orders,mollie` asks for some of them:
 
 | Part | Means | Do |
 | --- | --- | --- |
@@ -200,7 +200,8 @@ The check of the shop, `/api/shop-check`, names a part that is "not good":
 | `worker` | No sign of the worker for 3 minutes | Restart `worker` |
 | `messages` | A message waits 10 minutes or failed three times | "Status" shows which, and the service |
 | `prints` | A receipt waits 10 minutes, or it is not sure that it was printed | Look at the printer and its computer. Print again only after a look at the paper |
-| `jobs`, `copies` | As the alerts above | |
+| `jobs` | As the alerts above | |
+| `copies` | As the alerts above | While a copy is not good, it is looked at again every 5 minutes. So after the repair this turns green by itself |
 | `memory` | A program, PostgreSQL or Redis uses 90% of its limit | See in Dokploy which one. Restart a program. When it comes back within days: measure with `measure`, or raise the limit in `release/applications.ts` |
 | `disk` | 80% is used | Old files in `restores/` after a restore are the first to go, on the owner's word |
 
@@ -251,7 +252,7 @@ Keys of outside services, such as Mollie, Lettermint and Bird, are changed in th
 | Key | Deploy | What people notice |
 | --- | --- | --- |
 | `SITE_KEY` | `render`, `worker`, `medusa`, `web`, close after each other | Some minutes of faults, because the programs refuse each other. Do it at night |
-| `SHOP_CHECK_KEY` | `web` | Nothing. Change it in the monitor "Winkel controleren" at once, or it gives an alert after 3 minutes |
+| `SHOP_CHECK_KEY` | `web` | Nothing. Change it at once in every monitor on `/api/shop-check`, or they all give an alert after 3 minutes |
 | `JWT_SECRET` | `medusa`, `worker` | Every customer and staff member signs in again |
 | `COOKIE_SECRET` | `medusa`, `worker` | Staff sign in again |
 | `PAYLOAD_SECRET` | `web` | Pages behind a password ask for it again |
