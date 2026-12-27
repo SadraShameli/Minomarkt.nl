@@ -19,6 +19,7 @@ const FIRST_DAY = /^d(?= )/;
 interface Dates {
     readonly day?: string;
     readonly names: DateLocale;
+    readonly shortWeekday?: string;
     readonly withWeekday?: (date: string) => string;
 }
 
@@ -30,16 +31,31 @@ const DUTCH_NAMES: DateLocale = {
     },
 };
 
+function withWholeMonths(names: DateLocale): DateLocale {
+    return {
+        ...names,
+        localize: {
+            ...names.localize,
+            month: (month, options) =>
+                names.localize.month(month, { ...options, width: 'wide' }),
+        },
+    };
+}
+
 const afterComma = (date: string): string => `EEEE, ${date}`;
 
 const DATES: Readonly<Record<Locale, Dates>> = {
     nl: { names: DUTCH_NAMES },
-    en: { names: enGB },
+    en: { names: enGB, shortWeekday: 'EEE' },
     de: { day: 'd.', names: de, withWeekday: afterComma },
-    tr: { names: tr, withWeekday: (date) => `${date} EEEE` },
-    ar: { names: arMA },
-    fa: { names: faIR },
-    pl: { names: pl, withWeekday: afterComma },
+    tr: {
+        names: tr,
+        shortWeekday: 'EEE',
+        withWeekday: (date) => `${date} EEEE`,
+    },
+    ar: { names: withWholeMonths(arMA) },
+    fa: { names: withWholeMonths(faIR), shortWeekday: 'EEEEE' },
+    pl: { names: pl, shortWeekday: 'EEE', withWeekday: afterComma },
     uk: { names: uk, withWeekday: afterComma },
 };
 
@@ -74,7 +90,14 @@ export const shortDayText = dateIn('d MMM yyyy');
 export const shortDayMonthText = dateIn('d MMM');
 export const shortMomentText = dateIn('d MMM yyyy HH:mm');
 export const weekdayText = dateIn('EEEE');
-export const shortWeekdayText = dateIn('EEEEEE');
+
+export function shortWeekdayText(
+    value: Date | string,
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    const { shortWeekday = 'EEEEEE' } = DATES[locale];
+    return dateIn(shortWeekday)(value, locale);
+}
 
 export function numberText(
     value: number,

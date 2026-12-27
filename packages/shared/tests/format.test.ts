@@ -117,6 +117,19 @@ describe('the other languages', () => {
         expect(dateText(DAY, locale)).toBe(date);
     });
 
+    it.each([
+        [Locale.English, 'Sat', '9 Jan'],
+        [Locale.German, 'Sa', '9. Jan.'],
+        [Locale.Turkish, 'Cts', '9 Oca'],
+        [Locale.Arabic, 'سبت', '9 يناير'],
+        [Locale.Persian, 'ش', '9 ژانویه'],
+        [Locale.Polish, 'sob.', '9 sty'],
+        [Locale.Ukrainian, 'сб', '9 січ.'],
+    ])('write a short day in %s', (locale, weekday, date) => {
+        expect(shortWeekdayText(DAY, locale)).toBe(weekday);
+        expect(shortDayMonthText(DAY, locale)).toBe(date);
+    });
+
     it('name a month on its own in its own form', () => {
         expect(monthText('2027-05-09', Locale.Ukrainian)).toBe('трав. 2027');
         expect(monthText('2027-05-09', Locale.Polish)).toBe('maj 2027');
