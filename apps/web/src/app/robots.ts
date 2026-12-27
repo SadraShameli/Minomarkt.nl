@@ -6,6 +6,7 @@ import { connection } from 'next/server';
 
 import { environment } from '~/environment';
 import { apiRoutes, folders, routes } from '~/lib/routes';
+import { startContent } from '~/server/content/start';
 
 const EVERYBODY = '*';
 const CLOSED_PAGES = [
@@ -25,6 +26,7 @@ const CLOSED_ADDRESSES = [
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
     await connection();
+    void startContent();
     if (!mayLeave(OutsideService.SearchEngines)) {
         return { rules: { disallow: '/', userAgent: EVERYBODY } };
     }
