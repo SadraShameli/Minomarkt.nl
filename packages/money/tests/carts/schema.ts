@@ -179,8 +179,7 @@ const basket = {
     depositMode: z.enum(DepositMode).default(DepositMode.Off),
 };
 
-const Basket = z.object(basket);
-export type Basket = z.infer<typeof Basket>;
+export type Basket = z.infer<z.ZodObject<typeof basket>>;
 
 const head = {
     number: z.int().min(1).max(115),

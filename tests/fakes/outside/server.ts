@@ -41,8 +41,9 @@ export function startOutside({ port, redisAddress }: Settings): PretendOutside {
                 return new Response('Nep-Google en nep-Brevo');
             }
             const text = await request.text();
+            const body: unknown = text === '' ? null : JSON.parse(text);
             const call = {
-                body: text === '' ? null : JSON.parse(text),
+                body,
                 method: request.method,
                 path: decodeURIComponent(pathname.slice(BREVO.length)),
             };

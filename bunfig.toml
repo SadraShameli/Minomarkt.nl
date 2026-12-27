@@ -819,6 +819,12 @@ files = ["apps/web/tests/features/measuring/early.test.tsx"]
 "@typescript-eslint/no-implied-eval" = "off"
 
 [[lint.overrides]]
+files = ["tests/fakes/printer.ts"]
+
+[lint.overrides.rules]
+"unicorn/text-encoding-identifier-case" = "off"
+
+[[lint.overrides]]
 files = ["tests/money/stopped-program.ts"]
 
 [lint.overrides.rules]
