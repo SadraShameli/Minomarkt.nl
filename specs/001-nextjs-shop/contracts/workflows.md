@@ -157,8 +157,8 @@ After the workflow, `start-payment` runs when something must be paid online. Ste
 
 | Run | Does |
 | --- | --- |
-| 1 `cancel-shop-order` | Saves `cancel_requested` with person, reason and cause, and nothing else. Sends `shop.order.changed`, so waiting prints stop. From here nobody can prepare, change or cancel the order again |
-| 1b `free-cancelled-order` | A run of its own, safe to run twice, also from `sync-payments`. Closes an unfinished order change (`cancelBeginOrderEditWorkflow`) and the open attempt. Frees place, coupon use, spent points and stock of choices. Last step: `cancelOrderFulfillmentWorkflow` for an open fulfilment, because its own last step has no undo |
+| 1 `cancel-shop-order` | Saves `cancel_requested` with person, cause and the typed reason as a note, all at once, and nothing else. Sends `shop.order.changed`, so waiting prints stop. From here nobody can prepare, change or cancel the order again |
+| 1b `free-cancelled-order` | A run of its own, safe to run twice, also from `sync-payments`. Closes an unfinished order change (`cancelBeginOrderEditWorkflow`) and the open attempt. Frees place, coupon use, spent points and stock of choices. Writes the log line of the cancel once. Last: an open fulfilment is undone in three steps that each see whether they are done: the pieces go back to the stock together with a new reservation of the line, in one transaction of the inventory module; then the order; then the fulfilment. Not with `cancelOrderFulfillmentWorkflow`: after a stop halfway it counts the stock twice |
 | 2 `sendRefund` | Only when something is left to refund. A refusal or no answer is saved on the record and stops here, with the alert `refund_failed` (for no answer after 20 minutes) |
 | 3 `finish-cancel` | Only when nothing is on the way or refused and nothing is left. `reversed` rows for what is still open, state `cancelled`, message, alert `order_cancelled`, `shop.order.ended`. Last step: Medusa's `cancelOrderWorkflow` |
 
