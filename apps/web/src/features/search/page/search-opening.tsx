@@ -102,7 +102,7 @@ export function SearchOpening({
 
     return (
         <Panel
-            className="grid grid-cols-[minmax(0,1fr)_var(--magnifier-size)] gap-x-[11px] gap-y-0 pb-0 [--magnifier-size:128px] last:pb-0 max-[379px]:[--magnifier-size:106px] max-[349px]:[--magnifier-size:76px] desktop:items-end desktop:gap-x-[clamp(32px,5vw,88px)] desktop:[--magnifier-size:clamp(220px,min(24vw,42svh),340px)]"
+            className="grid grid-cols-[minmax(0,1fr)_var(--magnifier-size)] gap-x-[11px] gap-y-0 overflow-x-clip pb-0 [--magnifier-size:128px] last:pb-0 max-[379px]:[--magnifier-size:106px] max-[349px]:[--magnifier-size:76px] desktop:items-end desktop:gap-x-[clamp(32px,5vw,88px)] desktop:[--magnifier-size:clamp(220px,min(24vw,42svh),340px)]"
             tone={PanelTone.Dark}
         >
             <div className="contents desktop:block desktop:min-w-0 desktop:self-start desktop:pb-22 low:pb-16">

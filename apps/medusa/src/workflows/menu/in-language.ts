@@ -2,7 +2,11 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { applyTranslations } from '@medusajs/framework/utils';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
-import type { StoredCatalogue, StoredSale } from './stored-catalogue';
+import type {
+    StoredCatalogue,
+    StoredProduct,
+    StoredSale,
+} from './stored-catalogue';
 
 type StoredRows = StoredSale &
     Partial<Pick<StoredCatalogue, 'categories' | 'packageDetails'>>;
@@ -12,6 +16,21 @@ const ONLY_DUTCH = {
     search_description: null,
     search_title: null,
 } as const;
+
+function withoutDutchPhotoText<Product extends StoredProduct>(
+    product: Product,
+): Product {
+    return {
+        ...product,
+        images: product.images.map((image) => ({
+            ...image,
+            metadata: image.metadata && {
+                ...image.metadata,
+                alternativeText: '',
+            },
+        })),
+    };
+}
 
 async function translated<Words extends Record<string, unknown>>(
     scope: MedusaContainer,
@@ -64,5 +83,7 @@ export async function storedInLanguage<Stored extends StoredRows>(
             ...category,
             metadata: { ...category.metadata, ...ONLY_DUTCH },
         })),
+        dishes: words.dishes.map(withoutDutchPhotoText),
+        packages: words.packages.map(withoutDutchPhotoText),
     };
 }

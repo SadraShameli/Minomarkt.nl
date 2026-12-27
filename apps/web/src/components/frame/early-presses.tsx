@@ -1,4 +1,5 @@
 import { ExclamationMark, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '~/components/ui/button';
 
@@ -27,6 +28,8 @@ export function EarlyPresses({ nonce }: { nonce?: string }) {
 }
 
 export function EarlyPressesAnswer() {
+    const t = useTranslations();
+
     return (
         <>
             <div
@@ -39,18 +42,18 @@ export function EarlyPressesAnswer() {
                     <ExclamationMark />
                 </span>
                 <div className="min-w-0 flex-1">
-                    <p>Dit onderdeel kon niet worden geladen.</p>
+                    <p>{t('faults.missingPart')}</p>
                     <Button
                         className="-mt-1 -mb-space-9-10 text-[15px] desktop:text-[17px]"
                         data-reload=""
                         size="link"
                         variant="link"
                     >
-                        <span className="link-line">Pagina vernieuwen</span>
+                        <span className="link-line">{t('faults.reload')}</span>
                     </Button>
                 </div>
                 <Button
-                    aria-label="Sluiten"
+                    aria-label={t('frame.close')}
                     data-close=""
                     size="icon-xs"
                     variant="ghost"

@@ -1,5 +1,6 @@
 'use client';
 
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
@@ -82,6 +83,7 @@ function Quote({
                     FOLLOWS_FINGER,
                 )}
                 data-review="quote"
+                lang={DEFAULT_LOCALE}
             >
                 {unbroken(text)}
             </blockquote>
