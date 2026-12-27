@@ -26,10 +26,12 @@ const { cleanLogs, reports } = vi.hoisted(() => ({
     reports: { reportRequestError: vi.fn(), startServerReports: vi.fn() },
 }));
 const photos = vi.hoisted(() => ({ checkPhotoLibrary: vi.fn() }));
+const stopping = vi.hoisted(() => ({ endWithoutWaiting: vi.fn() }));
 
 vi.mock('@minomarkt/observability/logs', () => ({ cleanLogs }));
 vi.mock('@minomarkt/observability/server-sentry', () => reports);
 vi.mock('~/features/error-reports/photo-library', () => photos);
+vi.mock('~/server/stopping', () => stopping);
 
 async function start(): Promise<void> {
     const { register } = await import('~/instrumentation');
@@ -120,4 +122,10 @@ it('needs no settings while the site is built', async () => {
     vi.stubEnv('SITE_KEY', undefined);
     vi.stubEnv('NEXT_PHASE', PHASE_PRODUCTION_BUILD);
     await expect(start()).resolves.toBeUndefined();
+});
+
+it('leaves an order 50 seconds when the site has to stop', async () => {
+    await start();
+    expect(stopping.endWithoutWaiting).toHaveBeenCalledExactlyOnceWith(50_000);
+    expect(stopping.endWithoutWaiting).toHaveBeenCalledBefore(cleanLogs);
 });

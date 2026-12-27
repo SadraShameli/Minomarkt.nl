@@ -2,6 +2,8 @@ import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import type { Instrumentation } from 'next';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
 
+const STOPS_WITHIN_MS = 50_000;
+
 export const onRequestError: Instrumentation.onRequestError = async (
     ...failure
 ) => {
@@ -23,6 +25,8 @@ export async function register(): Promise<void> {
     ) {
         return;
     }
+    const { endWithoutWaiting } = await import('~/server/stopping');
+    endWithoutWaiting(STOPS_WITHIN_MS);
     await import('~/environment').catch(() => process.exit(1));
     const { cleanLogs } = await import('@minomarkt/observability/logs');
     cleanLogs();
