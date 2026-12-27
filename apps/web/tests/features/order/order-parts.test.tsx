@@ -96,7 +96,7 @@ describe('the amounts', () => {
             'Terugbetaling onderweg',
         ]);
         const amounts = [...container.querySelectorAll('dd')].map(
-            ({ textContent }) => textContent?.replaceAll('\u00A0', ' '),
+            ({ textContent }) => textContent.replaceAll('\u00A0', ' '),
         );
         expect(amounts.slice(0, 5)).toEqual([
             '€40,06',
