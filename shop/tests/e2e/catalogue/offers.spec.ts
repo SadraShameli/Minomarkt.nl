@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { dashboard, inDatabase } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import {

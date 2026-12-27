@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
 
-import { readStatus } from '../../../../workflows/checkout/read-status.ts';
+import { readStatus } from '~/workflows/checkout/read-status';
 
 const ORDER_PASS_HEADER = 'x-order-pass';
 

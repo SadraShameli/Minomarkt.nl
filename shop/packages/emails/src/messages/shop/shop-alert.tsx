@@ -8,9 +8,9 @@ import {
 import { LatePayment, OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import type { PresentState, ShopDetails } from '../../define.ts';
-import { defineAlertMail } from '../../layout/alert-mail.tsx';
-import { DashboardPage, inDashboard } from '../../lib/addresses.ts';
+import type { PresentState, ShopDetails } from '@minomarkt/emails/define';
+import { defineAlertMail } from '@minomarkt/emails/layout/alert-mail';
+import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import {
     dueText,
     type DueValues,
@@ -19,15 +19,15 @@ import {
     setupText,
     type SetupValues,
     telegramText,
-} from '../../lib/alert-texts.ts';
-import { ALERT_VALUES } from '../../lib/alerts.ts';
-import { dayText, pickupText } from '../../lib/dutch.ts';
+} from '@minomarkt/emails/lib/alert-texts';
+import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import { dayText, pickupText } from '@minomarkt/emails/lib/dutch';
 import {
     PAY_METHOD_NAMES,
     POINTS_BOOKING_NAMES,
     SMS_FAULT_TEXTS,
-} from '../../lib/names.ts';
-import { always, IN_THE_KITCHEN, whileOrderIs } from '../../lib/useful.ts';
+} from '@minomarkt/emails/lib/names';
+import { always, IN_THE_KITCHEN, whileOrderIs } from '@minomarkt/emails/lib/useful';
 
 function isStillDue(values: DueValues, present: PresentState): boolean {
     return values.alert === AlertKind.OrderDue

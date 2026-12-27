@@ -3,9 +3,9 @@ import { addDays, dayOf } from '@minomarkt/shared/dates';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import { z } from 'zod';
 
-import { SYSTEM_MODULE } from '../../../modules/system/index.ts';
-import type { SearchWord } from '../../../modules/system/models/search-word.ts';
-import type { SystemService } from '../../../modules/system/service.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SearchWord } from '~/modules/system/models/search-word';
+import type { SystemService } from '~/modules/system/service';
 import {
     buildReport,
     count,

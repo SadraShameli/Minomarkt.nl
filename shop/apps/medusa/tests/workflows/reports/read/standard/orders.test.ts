@@ -7,9 +7,9 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ReportDate } from '../../../../../src/workflows/reports/read/order-facts.ts';
-import type { Period } from '../../../../../src/workflows/reports/read/period.ts';
-import { ordersReport } from '../../../../../src/workflows/reports/read/standard/orders.ts';
+import { ReportDate } from '~/workflows/reports/read/order-facts';
+import type { Period } from '~/workflows/reports/read/period';
+import { ordersReport } from '~/workflows/reports/read/standard/orders';
 import {
     Comparison,
     StandardPeriod,
@@ -18,8 +18,8 @@ import {
     Step,
     stepOf,
     stepText,
-} from '../../../../../src/workflows/reports/read/standard/question.ts';
-import { salesReport } from '../../../../../src/workflows/reports/read/standard/sales.ts';
+} from '~/workflows/reports/read/standard/question';
+import { salesReport } from '~/workflows/reports/read/standard/sales';
 import { barsOf, rowsOf } from '../blocks.ts';
 import {
     DAY,
@@ -32,7 +32,7 @@ import {
     tablesOf,
 } from '../pretend-shop.ts';
 
-vi.mock('../../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),
 }));
 

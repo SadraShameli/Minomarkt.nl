@@ -6,12 +6,12 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readEnvironment } from '../../../environment.ts';
-import { COUPONS_MODULE } from '../../../modules/coupons/index.ts';
-import type { CouponsService } from '../../../modules/coupons/service.ts';
-import { PEOPLE_MODULE } from '../../../modules/people/index.ts';
-import type { PeopleService } from '../../../modules/people/service.ts';
-import { readKey } from '../../../modules/system/settings/read.ts';
+import { readEnvironment } from '~/environment';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { readKey } from '~/modules/system/settings/read';
 
 const LIVE_KEY_PREFIX = 'live_';
 const BREVO_PATH = '/wp-json/mino/v1/newsletter/brevo';

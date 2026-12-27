@@ -5,10 +5,10 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { nextTurn } from '../../lib/jobs/dutch-clock.ts';
-import { type Job, loadJobs } from '../../lib/jobs/run-job.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
-import { readJobs } from '../../workflows/messages/message-overview.ts';
+import { nextTurn } from '~/lib/jobs/dutch-clock';
+import { type Job, loadJobs } from '~/lib/jobs/run-job';
+import { readSettings } from '~/modules/system/settings/read';
+import { readJobs } from '~/workflows/messages/message-overview';
 import {
     defineCommand,
     defineWork,

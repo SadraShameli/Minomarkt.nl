@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { PersonPage } from '../../lib/customers/api.ts';
+import type { PersonPage } from '~/admin/lib/customers/api';
 import { Line, PersonBlock, Row } from './block.tsx';
 
 interface PersonContactProps {

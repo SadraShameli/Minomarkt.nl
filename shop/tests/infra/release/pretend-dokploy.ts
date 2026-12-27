@@ -1,4 +1,4 @@
-import { Dokploy } from '../../../infra/release/dokploy.ts';
+import { Dokploy } from '@minomarkt/infra/release/dokploy';
 
 type Fields = Record<string, unknown>;
 

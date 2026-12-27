@@ -2,9 +2,9 @@ import { Button } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { Line, PersonBlock } from '../../../components/customers/block.tsx';
-import { PersonContact } from '../../../components/customers/person-contact.tsx';
-import { PersonOrders } from '../../../components/customers/person-orders.tsx';
+import { Line, PersonBlock } from '~/admin/components/customers/block';
+import { PersonContact } from '~/admin/components/customers/person-contact';
+import { PersonOrders } from '~/admin/components/customers/person-orders';
 import { GuestData } from './data.tsx';
 
 export function GuestPage({

@@ -5,7 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, vi } from 'vitest';
 
-import { GROUP_PAGES } from '../../../../../src/admin/components/settings/groups/index.ts';
+import { GROUP_PAGES } from '~/admin/components/settings/groups/index';
 
 export const ask = vi.fn();
 

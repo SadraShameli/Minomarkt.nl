@@ -4,12 +4,12 @@ import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { AmountPart } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import type { OrderRow } from '../../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
-import type { PickupService } from '../../../modules/pickup/service.ts';
-import { chosenTimeOf } from '../../../modules/pickup/times.ts';
+import type { OrderRow } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { chosenTimeOf } from '~/modules/pickup/times';
 import {
     type BookingRow,
     bookingOfNow,

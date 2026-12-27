@@ -9,25 +9,25 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     ordered,
     PATH_ORDER,
-} from '../../../../../packages/money/tests/orders.ts';
-import { RefundStatus } from '../../../src/modules/mollie/schemas.ts';
+} from '@minomarkt/money/tests/orders';
+import { RefundStatus } from '~/modules/mollie/schemas';
 import {
     refundedColumns,
     type RefundRow,
-} from '../../../src/workflows/refunds/refund-shares.ts';
-import { splitOutsideRefund } from '../../../src/workflows/payments/sync-outside.ts';
-import { startOfLists } from '../../../src/workflows/payments/sync-payments.ts';
-import type { LineRow } from '../../../src/workflows/place/save-line-amounts.ts';
-import type { StoredRow } from '../../../src/workflows/place/write-amount-rows.ts';
+} from '~/workflows/refunds/refund-shares';
+import { splitOutsideRefund } from '~/workflows/payments/sync-outside';
+import { startOfLists } from '~/workflows/payments/sync-payments';
+import type { LineRow } from '~/workflows/place/save-line-amounts';
+import type { StoredRow } from '~/workflows/place/write-amount-rows';
 import {
     endOfRefund,
     givenWithoutRows,
     isDueAgain,
     unfinishedFailures,
     wasRefused,
-} from '../../../src/workflows/payments/sync-refunds.ts';
+} from '~/workflows/payments/sync-refunds';
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey: vi.fn(),
     readSettings: vi.fn(),
 }));

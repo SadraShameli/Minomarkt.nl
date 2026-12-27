@@ -8,11 +8,11 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { LinkMail } from '../../layout/link-mail.tsx';
-import { onSite } from '../../lib/addresses.ts';
-import { untilExpired } from '../../lib/useful.ts';
-import { LinkValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { LinkMail } from '@minomarkt/emails/layout/link-mail';
+import { onSite } from '@minomarkt/emails/lib/addresses';
+import { untilExpired } from '@minomarkt/emails/lib/useful';
+import { LinkValues } from '@minomarkt/emails/lib/values';
 
 export const emailChangeNotice = defineMessage({
     kind: MessageKind.EmailChangeNotice,

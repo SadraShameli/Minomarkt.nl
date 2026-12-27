@@ -7,8 +7,8 @@ import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { throwProblem } from '~/lib/problem';
+import { readSettings } from '~/modules/system/settings/read';
 import { readSubjects } from '../catalogue/subjects.ts';
 import type { CouponInput } from './coupon-input.ts';
 import type { NamesById } from './coupon-lines.ts';

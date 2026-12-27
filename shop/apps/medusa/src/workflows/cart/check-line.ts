@@ -18,10 +18,10 @@ import {
 } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { throwProblem } from '~/lib/problem';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { assembleCatalogue } from '../menu/read-catalogue.ts';
 import { isOrderable } from '../menu/dish-state.ts';
 import {

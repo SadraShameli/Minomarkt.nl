@@ -1,15 +1,15 @@
 import { OAuth2Client } from 'google-auth-library';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { searchSource } from '../../../../../src/workflows/reports/read/google/search.ts';
+import { searchSource } from '~/workflows/reports/read/google/search';
 
 const { googleClient, readSettings } = vi.hoisted(() => ({
     googleClient: vi.fn(),
     readSettings: vi.fn(),
 }));
 
-vi.mock('../../../../../src/lib/google/client.ts', () => ({ googleClient }));
-vi.mock('../../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/lib/google/client', () => ({ googleClient }));
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
 

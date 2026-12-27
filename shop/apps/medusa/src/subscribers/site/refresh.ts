@@ -1,7 +1,7 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { readEnvironment } from '../../environment.ts';
-import { listen } from '../../lib/listen.ts';
+import { readEnvironment } from '~/environment';
+import { listen } from '~/lib/listen';
 
 const LONGEST_ANSWER_MS = 5000;
 

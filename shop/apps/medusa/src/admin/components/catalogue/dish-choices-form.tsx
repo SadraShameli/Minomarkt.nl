@@ -7,8 +7,8 @@ import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import type { DishGroupForOwner } from '../../../workflows/catalogue/read/read-dish-choices.ts';
-import type { DishForStaff } from '../../../workflows/catalogue/read/read-dishes.ts';
+import type { DishGroupForOwner } from '~/workflows/catalogue/read/read-dish-choices';
+import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 import {
     CATALOGUE_KEY,
     dishAddress,

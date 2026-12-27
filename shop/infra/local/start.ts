@@ -2,7 +2,7 @@ import { rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { packageManager } from '../../package.json';
+import { packageManager } from '@minomarkt/shop/package.json';
 import { customers, staff } from '../start-data/data/customers.ts';
 import { loadStartData } from '../start-data/run.ts';
 import { Databases } from './databases.ts';

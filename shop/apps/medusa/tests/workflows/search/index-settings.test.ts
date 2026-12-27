@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { AlgoliaOptions } from '../../../src/modules/algolia/put-settings.ts';
-import { COMPOUNDS } from '../../../src/workflows/search/compounds.ts';
+import { AlgoliaOptions } from '~/modules/algolia/put-settings';
+import { COMPOUNDS } from '~/workflows/search/compounds';
 import {
     ALGOLIA_OPTIONS,
     EXACT_WORDS,
-} from '../../../src/workflows/search/index-settings.ts';
+} from '~/workflows/search/index-settings';
 
 function partsOf(wanted: string): string[] | undefined {
     return COMPOUNDS.find(({ word }) => word === wanted)?.decomposition;

@@ -4,12 +4,12 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { throwProblem } from '../../lib/problem.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { throwProblem } from '~/lib/problem';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
+} from '~/modules/staff/access/confirm';
 import {
     type CouponChange,
     CouponWork,

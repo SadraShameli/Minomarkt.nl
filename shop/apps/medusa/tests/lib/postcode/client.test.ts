@@ -2,8 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import type { PostcodeQuestion } from '@minomarkt/shared/shapes/addresses';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { findAddress } from '../../../src/lib/postcode/client.ts';
-import { readProblem } from '../../../src/lib/problem.ts';
+import { findAddress } from '~/lib/postcode/client';
+import { readProblem } from '~/lib/problem';
 
 const { captureException, readKey } = vi.hoisted(() => ({
     captureException: vi.fn(),
@@ -11,7 +11,7 @@ const { captureException, readKey } = vi.hoisted(() => ({
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({ readKey }));
+vi.mock('~/modules/system/settings/read', () => ({ readKey }));
 
 const FOUND = { city: 'Voorbeeldstad', street: 'Voorbeeldstraat' };
 const QUESTION: PostcodeQuestion = {

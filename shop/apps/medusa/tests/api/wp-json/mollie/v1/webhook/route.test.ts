@@ -4,11 +4,11 @@ import type {
 } from '@medusajs/framework/http';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { POST } from '../../../../../../src/api/wp-json/mollie/v1/webhook/route.ts';
+import { POST } from '~/api/wp-json/mollie/v1/webhook/route';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
-vi.mock('../../../../../../src/workflows/payments/save-message.ts', () => ({
+vi.mock('~/workflows/payments/save-message', () => ({
     saveMessage: () => ({ run }),
 }));
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));

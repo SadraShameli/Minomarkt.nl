@@ -17,14 +17,14 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { amountsOf } from '../../../src/workflows/cart/apply-amounts.ts';
-import type { CartRow } from '../../../src/workflows/cart/read-cart.ts';
+import { amountsOf } from '~/workflows/cart/apply-amounts';
+import type { CartRow } from '~/workflows/cart/read-cart';
 import {
     type LineFacts,
     toCartLines,
     toCartPackages,
-} from '../../../src/workflows/cart-reading/cart-lines.ts';
-import { limitProblems } from '../../../src/workflows/cart-reading/cart-problems.ts';
+} from '~/workflows/cart-reading/cart-lines';
+import { limitProblems } from '~/workflows/cart-reading/cart-problems';
 import { cartWith, rowOf } from '../cart/shop-cart.ts';
 import { makeChoice, makeDish, makeGroup } from '../menu/examples.ts';
 

@@ -1,4 +1,4 @@
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { siteAddress } from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';
 

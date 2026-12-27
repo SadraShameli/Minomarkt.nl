@@ -1,6 +1,6 @@
 import { NO_REFRESH } from '~/content/hooks/refresh';
 
-import { type MenuItem, menus } from '../../../../../infra/start-data/data/pages';
+import { type MenuItem, menus } from '@minomarkt/infra/start-data/data/pages';
 import { type Finder, makeFinder, orSkip } from './finder';
 import { findOne, load } from './tools';
 import { targetValues } from './values';

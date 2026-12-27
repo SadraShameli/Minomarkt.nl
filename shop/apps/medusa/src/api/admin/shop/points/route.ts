@@ -3,13 +3,13 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type FoundBalances,
     PointsListQuestion,
     readPointsList,
-} from '../../../../workflows/customers/read/points-list.ts';
-import { readBody } from '../../../../workflows/settings/input.ts';
+} from '~/workflows/customers/read/points-list';
+import { readBody } from '~/workflows/settings/input';
 
 export async function GET(
     { auth_context: auth, query, scope }: AuthenticatedMedusaRequest,

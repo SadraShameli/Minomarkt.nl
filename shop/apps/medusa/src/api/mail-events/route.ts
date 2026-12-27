@@ -5,12 +5,12 @@ import type {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { Webhook } from 'lettermint';
 
-import { throwUnauthorized } from '../../lib/session.ts';
-import { readKey } from '../../modules/system/settings/read.ts';
+import { throwUnauthorized } from '~/lib/session';
+import { readKey } from '~/modules/system/settings/read';
 import {
     blockAddress,
     MailReport,
-} from '../../workflows/messages/block-address.ts';
+} from '~/workflows/messages/block-address';
 
 const TRY_AGAIN_LATER = 503;
 

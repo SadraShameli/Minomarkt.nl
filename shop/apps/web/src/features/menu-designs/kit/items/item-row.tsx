@@ -1,6 +1,6 @@
 import { cn } from '~/lib/utils';
 
-import { type MenuItem, priceForSize } from '../../menu/menu-item';
+import { type MenuItem, priceForSize } from '~/features/menu-designs/menu/menu-item';
 import { ItemName } from './item-name';
 import { PriceText } from './price-text';
 import { SidePrice } from './side-price';

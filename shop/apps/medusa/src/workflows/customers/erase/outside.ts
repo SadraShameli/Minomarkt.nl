@@ -1,9 +1,9 @@
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 
-import { SYSTEM_MODULE } from '../../../modules/system/index.ts';
-import type { SystemService } from '../../../modules/system/service.ts';
-import { forgetMeasuring } from '../../measuring/forget.ts';
-import { forgetContact } from '../../newsletter/forget-contact.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { forgetMeasuring } from '~/workflows/measuring/forget';
+import { forgetContact } from '~/workflows/newsletter/forget-contact';
 import {
     nothingToExport,
     type PersonSource,

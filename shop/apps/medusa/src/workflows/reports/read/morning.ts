@@ -4,11 +4,11 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
-import type { PickupService } from '../../../modules/pickup/service.ts';
-import { openHoursOf } from '../../../modules/pickup/times.ts';
-import { readSettings } from '../../../modules/system/settings/read.ts';
-import { readAvailability } from '../../catalogue/read/read-availability.ts';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { openHoursOf } from '~/modules/pickup/times';
+import { readSettings } from '~/modules/system/settings/read';
+import { readAvailability } from '~/workflows/catalogue/read/read-availability';
 import { atSameTime, sameTimeTitle, wholeDaysBefore } from './compare.ts';
 import type { OrderWithMoney } from './money-facts.ts';
 import { ReportDate } from './order-facts.ts';

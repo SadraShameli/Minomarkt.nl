@@ -2,9 +2,9 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { botsOn } from '@minomarkt/shared/settings/telegram';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readSettings } from '../../modules/system/settings/read.ts';
-import { TELEGRAM_MODULE } from '../../modules/telegram/index.ts';
-import type { TelegramService } from '../../modules/telegram/service.ts';
+import { readSettings } from '~/modules/system/settings/read';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
 
 export async function readOpenChats(scope: MedusaContainer) {
     const [settings, chats] = await Promise.all([

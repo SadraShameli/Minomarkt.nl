@@ -4,7 +4,7 @@ import { Api } from 'grammy';
 import { Lettermint } from 'lettermint';
 import { z } from 'zod';
 
-import { readBrevoAccount, readBrevoList } from '../../lib/brevo/client.ts';
+import { readBrevoAccount, readBrevoList } from '~/lib/brevo/client';
 
 const LONGEST_ANSWER_MS = 10_000;
 const LONGEST_ANSWER_SECONDS = LONGEST_ANSWER_MS / 1000;

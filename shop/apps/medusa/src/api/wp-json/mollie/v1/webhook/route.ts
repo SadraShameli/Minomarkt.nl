@@ -5,8 +5,8 @@ import type {
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { PaymentNumber } from '../../../../../modules/mollie/schemas.ts';
-import { saveMessage } from '../../../../../workflows/payments/save-message.ts';
+import { PaymentNumber } from '~/modules/mollie/schemas';
+import { saveMessage } from '~/workflows/payments/save-message';
 
 const SAVED = 200;
 const SEND_AGAIN = 503;

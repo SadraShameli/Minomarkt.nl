@@ -3,12 +3,12 @@ import { Modules } from '@medusajs/framework/utils';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STAFF_MODULE } from '../../../src/modules/staff/index.ts';
+import { STAFF_MODULE } from '~/modules/staff/index';
 import {
     readStaff,
     type StaffReader,
-} from '../../../src/modules/staff/overview.ts';
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
+} from '~/modules/staff/overview';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 
 const calls = vi.hoisted(() => ({
     listAuthIdentities: vi.fn(),
@@ -19,7 +19,7 @@ const calls = vi.hoisted(() => ({
     logView: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/staff/access/log.ts', () => ({
+vi.mock('~/modules/staff/access/log', () => ({
     logView: calls.logView,
 }));
 

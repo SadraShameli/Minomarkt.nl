@@ -1,7 +1,7 @@
 import { SignupState } from '@minomarkt/shared/values/requests';
 import { addMinutes, addSeconds, max } from 'date-fns';
 
-import { type BrevoAnswer, BrevoResult } from '../../lib/brevo/answers.ts';
+import { type BrevoAnswer, BrevoResult } from '~/lib/brevo/answers';
 
 const MOST_ATTEMPTS = 6;
 const PROCESSING_SECONDS = 120;

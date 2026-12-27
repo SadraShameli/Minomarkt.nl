@@ -16,7 +16,7 @@ import {
     PeriodQuestion,
     sameTimeOn,
     yearBefore,
-} from '../../../../src/workflows/reports/read/period.ts';
+} from '~/workflows/reports/read/period';
 
 const NOW = new Date('2027-01-09T13:30:00.000Z');
 

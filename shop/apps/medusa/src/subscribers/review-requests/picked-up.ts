@@ -1,7 +1,7 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { planReviewRequest } from '../../workflows/review-requests/plan-review-request.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { planReviewRequest } from '~/workflows/review-requests/plan-review-request';
 
 const listener = listen(
     ShopEvent.OrderPickedUp,

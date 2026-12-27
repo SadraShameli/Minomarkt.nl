@@ -8,14 +8,14 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
-import type { PointsService } from '../../../apps/medusa/src/modules/points/service.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import {
     PointsCorrection,
     startCorrectingPoints,
-} from '../../../apps/medusa/src/workflows/customers/correct-points.ts';
+} from '@minomarkt/medusa/src/workflows/customers/correct-points';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeStaff, problemOf, questionOf } from './invented-owner.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';

@@ -1,7 +1,7 @@
 import { JobState } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Announcements } from '../../../../src/admin/routes/bonnen/announcements.ts';
+import { Announcements } from '~/admin/routes/bonnen/announcements';
 
 const start = vi.fn();
 const stop = vi.fn();

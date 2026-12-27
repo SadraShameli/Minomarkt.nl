@@ -5,8 +5,8 @@ import type {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DELETE } from '../../../src/api/auth/mfa/factors/[id]/route.ts';
-import { readProblem } from '../../../src/lib/problem.ts';
+import { DELETE } from '~/api/auth/mfa/factors/[id]/route';
+import { readProblem } from '~/lib/problem';
 
 const auth = { disableAuthMfa: vi.fn(), retrieveAuthMfa: vi.fn() };
 

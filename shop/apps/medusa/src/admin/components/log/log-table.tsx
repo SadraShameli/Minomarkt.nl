@@ -7,8 +7,8 @@ import { Link } from 'react-router-dom';
 import {
     ACTION_NAMES,
     RESULT_NAMES,
-} from '../../../modules/staff/access/log-texts.ts';
-import { momentText } from '../../lib/moment-text.ts';
+} from '~/modules/staff/access/log-texts';
+import { momentText } from '~/admin/lib/moment-text';
 import type { LogLine } from './read-log.ts';
 
 const COLUMNS = [

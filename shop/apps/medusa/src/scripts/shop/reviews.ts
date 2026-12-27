@@ -7,10 +7,10 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
-import { SKIP_NAMES } from '../../workflows/reports/read/reviews.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { readSettings } from '~/modules/system/settings/read';
+import { SKIP_NAMES } from '~/workflows/reports/read/reviews';
 import {
     type JudgedRequest,
     judgeReviewRequest,
@@ -18,8 +18,8 @@ import {
     ReviewSkip,
     sendReviewRequest,
     sendReviewRequests,
-} from '../../workflows/review-requests/send-review-requests.ts';
-import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
+} from '~/workflows/review-requests/send-review-requests';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import {
     type CommandAnswer,
     defineCommand,

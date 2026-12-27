@@ -13,7 +13,7 @@ import {
 } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
 import { readDishVariantId } from './dish-variant.ts';
 import {
     isOver,

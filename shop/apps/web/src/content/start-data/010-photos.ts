@@ -5,7 +5,7 @@ import { NO_REFRESH } from '~/content/hooks/refresh';
 import {
     photoFolders,
     photos,
-} from '../../../../../infra/start-data/data/photos';
+} from '@minomarkt/infra/start-data/data/photos';
 import { photoAddress } from './finder';
 import { ensure, load } from './tools';
 

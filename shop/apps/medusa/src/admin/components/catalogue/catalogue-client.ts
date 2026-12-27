@@ -15,15 +15,15 @@ import { useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { PRODUCT_STATUS } from '../../../workflows/catalogue/product-status.ts';
+import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
 import type {
     DishForStaff,
     ListedDish,
-} from '../../../workflows/catalogue/read/read-dishes.ts';
-import type { ListedTerm } from '../../../workflows/catalogue/read/read-terms.ts';
-import type { CatalogueVersionForOwner } from '../../../workflows/catalogue/read-version.ts';
-import type { RestoredVersion } from '../../../workflows/catalogue/restore-version.ts';
-import { DishVersion } from '../../../workflows/catalogue/version-shapes.ts';
+} from '~/workflows/catalogue/read/read-dishes';
+import type { ListedTerm } from '~/workflows/catalogue/read/read-terms';
+import type { CatalogueVersionForOwner } from '~/workflows/catalogue/read-version';
+import type { RestoredVersion } from '~/workflows/catalogue/restore-version';
+import { DishVersion } from '~/workflows/catalogue/version-shapes';
 import { askShop } from '../access/ask-shop.ts';
 import {
     type ConfirmedAction,

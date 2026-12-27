@@ -2,8 +2,8 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { checkRequest } from '../../../src/workflows/requests/check-request.ts';
+import { readProblem } from '~/lib/problem';
+import { checkRequest } from '~/workflows/requests/check-request';
 
 const CATERING = {
     date: '10/01/2027',

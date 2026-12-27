@@ -6,14 +6,14 @@ import { ActorKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
 import {
     keepOffered,
     offeredTimes,
     savePickupTime,
-} from '../../../src/workflows/account/save-pickup-time.ts';
+} from '~/workflows/account/save-pickup-time';
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async (group: SettingGroup) =>
         group === SettingGroup.Hours
             ? HoursSettings.parse({})

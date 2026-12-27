@@ -38,16 +38,19 @@ describe('modules', () => {
     it.each([
         [POINTS, './models/points-entry'],
         [POINTS, '../system/settings/read'],
-        [POINTS, '../../lib/locks'],
+        [POINTS, '~/lib/locks'],
+        [POINTS, '~/modules/points/models/points-entry'],
+        [POINTS, '~/modules/system/settings/read'],
         [POINTS, '../index'],
-        [WORKFLOW, '../../modules/points/service'],
-        [WORKFLOW, '../../modules/coupons'],
+        [WORKFLOW, '~/modules/points/service'],
+        [WORKFLOW, '~/modules/coupons'],
     ])('%s may use %s', (file, source) => {
         expect(findCrossedBorder(file, source)).toBeUndefined();
     });
 
     it.each([
         [POINTS, '../coupons'],
+        [POINTS, '~/modules/coupons/service'],
         [POINTS, '../coupons/service.ts'],
         [POINTS, '../system/service'],
     ])('%s may not use %s', (file, source) => {

@@ -8,11 +8,11 @@ import {
 import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 
-import { actorOf } from '../../modules/staff/access/log.ts';
+import { actorOf } from '~/modules/staff/access/log';
 import {
     readStaff,
     type StaffOverview,
-} from '../../modules/staff/overview.ts';
+} from '~/modules/staff/overview';
 import type { ShopContext } from '../context.ts';
 import { toScreen } from '../order-list.ts';
 import type { TelegramPart } from '../part.ts';

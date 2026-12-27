@@ -17,13 +17,13 @@ import {
 import { LinkKind, SignInWay } from '@minomarkt/shared/values/people';
 import { captureException } from '@sentry/bun';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
+import { throwProblem } from '~/lib/problem';
+import { PEOPLE_MODULE } from '~/modules/people/index';
 import type {
     OpenLink,
     PeopleService,
-} from '../../modules/people/service.ts';
-import { SIGN_IN_LINK_PROVIDER } from '../../modules/sign-in-link/service.ts';
+} from '~/modules/people/service';
+import { SIGN_IN_LINK_PROVIDER } from '~/modules/sign-in-link/service';
 import { readTarget } from './ask-sign-in-link.ts';
 import { claimOrders } from './claim-orders.ts';
 import { noteConfirmedAddress } from './confirmed-address.ts';

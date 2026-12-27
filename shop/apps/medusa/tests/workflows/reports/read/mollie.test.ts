@@ -10,20 +10,20 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PageAction } from '../../../../../../infra/local/mollie/page.ts';
-import { startMollie } from '../../../../../../infra/local/mollie/server.ts';
-import { PaymentChoice } from '../../../../../../infra/local/mollie/store.ts';
+import { PageAction } from '@minomarkt/infra/local/mollie/page';
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import {
     createPayment,
     MollieResult,
     refundPayment,
-} from '../../../../src/modules/mollie/client.ts';
+} from '~/modules/mollie/client';
 import {
     compareItems,
     compareWithMollie,
     ItemKind,
     ItemState,
-} from '../../../../src/workflows/reports/read/mollie.ts';
+} from '~/workflows/reports/read/mollie';
 import { figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
 import {
     type PretendOrder,
@@ -42,10 +42,10 @@ const { place, readKey } = vi.hoisted(() => ({
     readKey: vi.fn(),
 }));
 
-vi.mock('../../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_ADDRESS: SHOP, ...place }),
 }));
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey,
     readSettings: vi.fn(),
 }));

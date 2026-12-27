@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
-import type { PrintBoard } from '../../../workflows/printing/read/board-shape.ts';
+import type { PrintBoard } from '~/workflows/printing/read/board-shape';
 import {
     BoardFault,
     forgetShownRequests,

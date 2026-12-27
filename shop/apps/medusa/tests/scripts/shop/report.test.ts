@@ -4,12 +4,12 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import deposits from '../../../src/scripts/shop/deposits.ts';
-import googleMenu from '../../../src/scripts/shop/google-menu.ts';
-import mails from '../../../src/scripts/shop/mails.ts';
-import report from '../../../src/scripts/shop/report.ts';
-import { WITHOUT_WORD } from '../../../src/scripts/shop-runner/define-command.ts';
-import { readDeposits } from '../../../src/workflows/reports/read/deposits.ts';
+import deposits from '~/scripts/shop/deposits';
+import googleMenu from '~/scripts/shop/google-menu';
+import mails from '~/scripts/shop/mails';
+import report from '~/scripts/shop/report';
+import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
+import { readDeposits } from '~/workflows/reports/read/deposits';
 
 const calls = vi.hoisted(() => ({
     readView: vi.fn(),
@@ -19,7 +19,7 @@ const calls = vi.hoisted(() => ({
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/lib/jobs/run-job.ts', () => ({
+vi.mock('~/lib/jobs/run-job', () => ({
     JobOutcome: {
         AlreadyRan: 'already_ran',
         Done: 'done',
@@ -28,26 +28,26 @@ vi.mock('../../../src/lib/jobs/run-job.ts', () => ({
     },
     runJobOnce: calls.runJobOnce,
 }));
-vi.mock('../../../src/modules/staff/access/log.ts', async (load) => ({
+vi.mock('~/modules/staff/access/log', async (load) => ({
     ...(await load<
-        typeof import('../../../src/modules/staff/access/log.ts')
+        typeof import('~/modules/staff/access/log')
     >()),
     writeLog: calls.writeLog,
 }));
-vi.mock('../../../src/workflows/google/sync-google-menu.ts', () => ({
+vi.mock('~/workflows/google/sync-google-menu', () => ({
     syncGoogleMenu: () => ({ run: calls.sync }),
 }));
-vi.mock('../../../src/workflows/messages/open-chats.ts', () => ({
+vi.mock('~/workflows/messages/open-chats', () => ({
     readOpenChats: async () => [{ label: 'Keuken' }, { label: 'Balie' }],
 }));
-vi.mock('../../../src/workflows/reports/read/deposits.ts', () => ({
+vi.mock('~/workflows/reports/read/deposits', () => ({
     DISH_COLUMNS: ['Gerecht', 'Statiegeld'],
     readDeposits: vi.fn(),
 }));
-vi.mock('../../../src/workflows/reports/read/evening.ts', () => ({
+vi.mock('~/workflows/reports/read/evening', () => ({
     readEveningReport: calls.readView,
 }));
-vi.mock('../../../src/workflows/reports/read/morning.ts', () => ({
+vi.mock('~/workflows/reports/read/morning', () => ({
     readMorningReport: calls.readView,
 }));
 

@@ -1,8 +1,8 @@
 import { ProductCategoryWorkflowEvents } from '@medusajs/framework/utils';
 import { z } from 'zod';
 
-import { listen } from '../../lib/listen.ts';
-import { keepCategory } from '../../workflows/catalogue/keep-category.ts';
+import { listen } from '~/lib/listen';
+import { keepCategory } from '~/workflows/catalogue/keep-category';
 
 const Changed = z.object({ id: z.string() });
 

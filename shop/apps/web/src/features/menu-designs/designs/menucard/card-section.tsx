@@ -1,9 +1,9 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { ReactNode } from 'react';
 
-import { ItemList, SectionTitle, SizeHeader } from '../../kit/items';
-import { sizeGroups } from '../../menu/menu-item';
-import { word } from '../../words';
+import { ItemList, SectionTitle, SizeHeader } from '~/features/menu-designs/kit/items/index';
+import { sizeGroups } from '~/features/menu-designs/menu/menu-item';
+import { word } from '~/features/menu-designs/words';
 import { CardDivider } from './card-page';
 import { withDots } from './looks';
 import type { CardSection } from './sections';

@@ -20,13 +20,13 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
-import { TimeRule } from '../../modules/pickup/times.ts';
-import { writeLog, writeRefused } from '../../modules/staff/access/log.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { TimeRule } from '~/modules/pickup/times';
+import { writeLog, writeRefused } from '~/modules/staff/access/log';
+import { readSettings } from '~/modules/system/settings/read';
 import { addCoupon } from '../cart/add-coupon.ts';
 import { addDish } from '../cart/add-dish.ts';
 import { addPackage } from '../cart/add-package.ts';

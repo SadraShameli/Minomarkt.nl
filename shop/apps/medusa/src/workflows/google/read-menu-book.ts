@@ -1,6 +1,6 @@
 import { MenuBookAnswer } from '@minomarkt/shared/shapes/menu-book';
 
-import { readEnvironment } from '../../environment.ts';
+import { readEnvironment } from '~/environment';
 import { MenuFault, throwMenuFault } from './menu-fault.ts';
 
 const LONGEST_ANSWER_MS = 10_000;

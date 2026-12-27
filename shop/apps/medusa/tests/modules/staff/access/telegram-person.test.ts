@@ -3,14 +3,14 @@ import { Modules } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../../src/lib/problem.ts';
-import { isSameSecret } from '../../../../src/lib/same-secret.ts';
+import { readProblem } from '~/lib/problem';
+import { isSameSecret } from '~/lib/same-secret';
 import {
     readTelegramPerson,
     requireTelegramPerson,
-} from '../../../../src/modules/staff/access/telegram-person.ts';
-import { STAFF_MODULE } from '../../../../src/modules/staff/index.ts';
-import { TELEGRAM_MODULE } from '../../../../src/modules/telegram/index.ts';
+} from '~/modules/staff/access/telegram-person';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 
 const BOT = 'kitchen-1';
 const KITCHEN = '-1000000000001';

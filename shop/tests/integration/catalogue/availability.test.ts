@@ -7,14 +7,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
     type AvailabilityItem,
     AvailabilityState,
-} from '../../../apps/medusa/src/workflows/catalogue/availability.ts';
-import { readAvailability } from '../../../apps/medusa/src/workflows/catalogue/read/read-availability.ts';
-import { returnAvailability } from '../../../apps/medusa/src/workflows/catalogue/return-availability.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/availability';
+import { readAvailability } from '@minomarkt/medusa/src/workflows/catalogue/read/read-availability';
+import { returnAvailability } from '@minomarkt/medusa/src/workflows/catalogue/return-availability';
 import {
     nextMidnight,
     setAvailability,
-} from '../../../apps/medusa/src/workflows/catalogue/set-availability.ts';
-import { readCatalogue } from '../../../apps/medusa/src/workflows/menu/read-catalogue.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/set-availability';
+import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,

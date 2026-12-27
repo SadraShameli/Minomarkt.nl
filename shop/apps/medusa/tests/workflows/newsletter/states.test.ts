@@ -1,7 +1,7 @@
 import { SignupState } from '@minomarkt/shared/values/requests';
 import { describe, expect, it } from 'vitest';
 
-import { BrevoResult } from '../../../src/lib/brevo/answers.ts';
+import { BrevoResult } from '~/lib/brevo/answers';
 import {
     answered,
     cancelled,
@@ -11,7 +11,7 @@ import {
     postponed,
     started,
     unclaimed,
-} from '../../../src/workflows/newsletter/states.ts';
+} from '~/workflows/newsletter/states';
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 

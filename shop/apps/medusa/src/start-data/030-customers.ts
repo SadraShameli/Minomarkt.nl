@@ -5,7 +5,7 @@ import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     type Customer,
     customers,
-} from '../../../../infra/start-data/data/customers.ts';
+} from '@minomarkt/infra/start-data/data/customers';
 import { PEOPLE_MODULE } from '../modules/people';
 import type { PeopleService } from '../modules/people/service';
 import { readDishIds } from './example-shop';

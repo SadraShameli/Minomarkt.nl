@@ -2,9 +2,9 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 
-import { throwProblem } from '../../../lib/problem.ts';
-import { TELEGRAM_MODULE } from '../../telegram/index.ts';
-import type { TelegramService } from '../../telegram/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
 import { STAFF_MODULE } from '../index.ts';
 import type { StaffService } from '../service.ts';
 import { findMember, toStaffPerson } from './staff-person.ts';

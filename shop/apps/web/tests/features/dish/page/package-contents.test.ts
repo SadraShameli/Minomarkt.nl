@@ -7,7 +7,7 @@ import {
     textAfterContents,
 } from '~/features/dish/page/package-contents';
 
-import { sampleDish, samplePackage } from '../../../sample-dish';
+import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 
 const CATEGORIES = [
     ...Object.values(CategoryKind).map((kind) => ({ id: kind, kind })),

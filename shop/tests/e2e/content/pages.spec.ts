@@ -1,4 +1,4 @@
-import { GONE_DISH } from '../../../infra/start-data/data/pages.ts';
+import { GONE_DISH } from '@minomarkt/infra/start-data/data/pages';
 import { refusalOf, siteAddress } from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';
 

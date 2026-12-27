@@ -1,8 +1,8 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
-import print from '../../../src/scripts/shop/print.ts';
+import { throwProblem } from '~/lib/problem';
+import print from '~/scripts/shop/print';
 import { contextWith, onlyLook } from './person.ts';
 
 const { findRecord, printAgain, readPrinting } = vi.hoisted(() => ({
@@ -12,13 +12,13 @@ const { findRecord, printAgain, readPrinting } = vi.hoisted(() => ({
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/workflows/printing/print-receipt.ts', () => ({
+vi.mock('~/workflows/printing/print-receipt', () => ({
     printAgain,
 }));
-vi.mock('../../../src/workflows/printing/read/printing.ts', () => ({
+vi.mock('~/workflows/printing/read/printing', () => ({
     readPrinting,
 }));
-vi.mock('../../../src/workflows/staff-orders/read/find-record.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord,
 }));
 

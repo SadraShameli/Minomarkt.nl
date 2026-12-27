@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     readSearchWords,
     SearchWordsQuestion,
-} from '../../../../src/workflows/reports/read/search-words.ts';
+} from '~/workflows/reports/read/search-words';
 import { rowsOf, textOf, titlesOf } from './blocks.ts';
 import { DAY, pretendShop } from './pretend-shop.ts';
 

@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { OwnerOnly } from '../../../../src/admin/components/access/owner-only.tsx';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
 
 const PERSON = {
     email: 'invented@example.test',

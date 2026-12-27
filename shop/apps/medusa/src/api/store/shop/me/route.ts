@@ -8,10 +8,10 @@ import {
 } from '@minomarkt/shared/shapes/account';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
-import { requireCustomer } from '../../../../modules/people/access/require-customer.ts';
-import { readAccount } from '../../../../workflows/account/read-account.ts';
-import { saveDetails } from '../../../../workflows/account/save-details.ts';
-import { readInput } from '../../../read-input.ts';
+import { requireCustomer } from '~/modules/people/access/require-customer';
+import { readAccount } from '~/workflows/account/read-account';
+import { saveDetails } from '~/workflows/account/save-details';
+import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context, scope }: AuthenticatedMedusaRequest,

@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { OrderMenu } from '../../../../workflows/staff-orders/shapes.ts';
-import { ORDER_ADDRESSES } from '../../../lib/orders/api.ts';
-import { ORDER_KEYS } from '../../../lib/orders/query-keys.ts';
-import { readOrders } from '../../../lib/orders/read.ts';
+import { OrderMenu } from '~/workflows/staff-orders/shapes';
+import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
+import { readOrders } from '~/admin/lib/orders/read';
 
 export function useMenu() {
     return useQuery({

@@ -8,9 +8,9 @@ import {
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
-import { newsletterTemplate } from '../../../src/messages/customers/newsletter-template.ts';
-import { shop } from '../../shop.ts';
-import { writtenMail } from '../../written.ts';
+import { newsletterTemplate } from '@minomarkt/emails/messages/customers/newsletter-template';
+import { shop } from '@minomarkt/emails/tests/shop';
+import { writtenMail } from '@minomarkt/emails/tests/written';
 
 describe('mails about forms, privacy and stock', () => {
     it.each([

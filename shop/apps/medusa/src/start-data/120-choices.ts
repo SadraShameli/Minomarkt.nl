@@ -4,12 +4,12 @@ import {
     Availability,
     type ChoiceGroup,
     choiceGroups,
-} from '../../../../infra/start-data/data/choices.ts';
+} from '@minomarkt/infra/start-data/data/choices';
 import {
     type Dish,
     dishes,
-} from '../../../../infra/start-data/data/dishes.ts';
-import type { TermKey } from '../../../../infra/start-data/data/terms.ts';
+} from '@minomarkt/infra/start-data/data/dishes';
+import type { TermKey } from '@minomarkt/infra/start-data/data/terms';
 import { AvailabilityState } from '../workflows/catalogue/availability';
 import { stateOfChoices } from '../workflows/catalogue/read/read-dish-choices';
 import { saveChoiceGroup } from '../workflows/catalogue/save-choice-group';

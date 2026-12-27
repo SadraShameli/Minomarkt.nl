@@ -2,7 +2,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 
 import { NEVER_KEPT, refuse } from '~/app/api/requests/refuse';
 
-import { readPackageWindow } from '../../read-window';
+import { readPackageWindow } from '~/app/api/menu/read-window';
 
 export async function GET(
     _: Request,

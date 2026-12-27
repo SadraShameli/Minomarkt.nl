@@ -20,11 +20,11 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { withCatalogueLock } from '../../lib/locks.ts';
-import { CHOICES_MODULE } from '../../modules/choices/index.ts';
-import type { ChoiceGroup } from '../../modules/choices/models/choice-group.ts';
-import type { Choice } from '../../modules/choices/models/choice.ts';
-import type { ChoicesService } from '../../modules/choices/service.ts';
+import { withCatalogueLock } from '~/lib/locks';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { ChoiceGroup } from '~/modules/choices/models/choice-group';
+import type { Choice } from '~/modules/choices/models/choice';
+import type { ChoicesService } from '~/modules/choices/service';
 import { logAction } from '../access/log-action.ts';
 import { dishesWithGroups } from './affected-dishes.ts';
 import { dropVariants } from './drop-variants.ts';

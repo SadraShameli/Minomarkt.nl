@@ -1,7 +1,7 @@
 import { OrderState } from '@minomarkt/shared/values/order';
 
-import { RefundAnswer } from '../../../infra/local/mollie/store.ts';
-import { FlowTag } from '../../flows.ts';
+import { RefundAnswer } from '@minomarkt/infra/local/mollie/store';
+import { FlowTag } from '@minomarkt/tests/flows';
 import {
     agree,
     expect,

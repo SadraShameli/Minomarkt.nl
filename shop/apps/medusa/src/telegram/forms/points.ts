@@ -6,8 +6,8 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import {
     PointsCorrection,
     startCorrectingPoints,
-} from '../../workflows/customers/correct-points.ts';
-import { readBody } from '../../workflows/settings/input.ts';
+} from '~/workflows/customers/correct-points';
+import { readBody } from '~/workflows/settings/input';
 import { showQuestion } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
 import type { Screen } from '../screen.ts';

@@ -7,10 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     BrevoResult,
     ContactStanding,
-} from '../../../src/lib/brevo/answers.ts';
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
-import { attemptSignup } from '../../../src/workflows/newsletter/send-signup.ts';
-import { started } from '../../../src/workflows/newsletter/states.ts';
+} from '~/lib/brevo/answers';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import { attemptSignup } from '~/workflows/newsletter/send-signup';
+import { started } from '~/workflows/newsletter/states';
 
 const { brevo, captureException, counts, state } = vi.hoisted(() => ({
     brevo: {
@@ -26,18 +26,18 @@ const { brevo, captureException, counts, state } = vi.hoisted(() => ({
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException }));
-vi.mock('../../../src/lib/brevo/client.ts', () => ({
+vi.mock('~/lib/brevo/client', () => ({
     openBrevo: async () => (state.isOpen ? brevo : null),
 }));
-vi.mock('../../../src/lib/locks.ts', () => ({
+vi.mock('~/lib/locks', () => ({
     SmallLock: { newsletter: (key: string) => `newsletter:${key}` },
     underSmallLock: (_scope: unknown, _lock: string, work: () => unknown) =>
         work(),
 }));
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_ADDRESS: 'https://shop.example.test' }),
 }));
-vi.mock('../../../src/api/limits/count.ts', () => ({
+vi.mock('~/api/limits/count', () => ({
     countAttempt: async (name: LimitName, subject: string) => {
         const key = `${name}:${subject}`;
         const count = (counts.get(key) ?? 0) + 1;

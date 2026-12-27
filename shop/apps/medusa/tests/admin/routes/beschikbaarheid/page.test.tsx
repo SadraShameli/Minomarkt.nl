@@ -1,11 +1,11 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import AvailabilityPage from '../../../../src/admin/routes/beschikbaarheid/page.tsx';
-import type { AvailabilityItem } from '../../../../src/workflows/catalogue/availability.ts';
-import { showWithShop } from '../../components/coupons/show.tsx';
+import AvailabilityPage from '~/admin/routes/beschikbaarheid/page';
+import type { AvailabilityItem } from '~/workflows/catalogue/availability';
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 
-vi.mock('../../../../src/admin/lib/live.ts', () => ({ useLive: vi.fn() }));
+vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
 
 const ADDRESS = '/admin/shop/availability';
 

@@ -5,7 +5,7 @@ import type {
 } from 'algoliasearch';
 import { z } from 'zod';
 
-import { openAlgolia } from '../../modules/algolia/client.ts';
+import { openAlgolia } from '~/modules/algolia/client';
 import { isShortPart, MEATS, PARTS, splitWord } from './dish-words.ts';
 import { SYNONYMS } from './synonyms.ts';
 

@@ -4,13 +4,13 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     comparisonBlock,
     earlierPeriods,
-} from '../../../../src/workflows/reports/read/compare.ts';
+} from '~/workflows/reports/read/compare';
 import {
     PeriodChoice,
     type PeriodQuestion,
-} from '../../../../src/workflows/reports/read/period.ts';
-import { readStaffFigures } from '../../../../src/workflows/reports/read/staff-figures.ts';
-import { cents, count } from '../../../../src/workflows/reports/read/view.ts';
+} from '~/workflows/reports/read/period';
+import { readStaffFigures } from '~/workflows/reports/read/staff-figures';
+import { cents, count } from '~/workflows/reports/read/view';
 import { rowsOf, titlesOf } from './blocks.ts';
 import {
     type PretendOrder,
@@ -19,7 +19,7 @@ import {
     tablesOf,
 } from './pretend-shop.ts';
 
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),
 }));
 

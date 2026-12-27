@@ -6,7 +6,7 @@ import {
     actionsFor,
     OrderAction,
     whyNotNow,
-} from '../../../../src/admin/lib/orders/actions-per-state.ts';
+} from '~/admin/lib/orders/actions-per-state';
 
 const A = OrderAction;
 

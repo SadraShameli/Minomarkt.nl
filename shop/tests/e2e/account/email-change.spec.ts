@@ -4,7 +4,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import type { Page } from '@playwright/test';
 
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import type { KeptMessages } from '../fixtures/messages.ts';
 import { expect, test } from '../fixtures/shop.ts';

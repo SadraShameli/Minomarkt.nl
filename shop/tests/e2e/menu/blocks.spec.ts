@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { Page } from '@playwright/test';
 
-import { packages } from '../../../infra/start-data/data/packages.ts';
+import { packages } from '@minomarkt/infra/start-data/data/packages';
 import { expect, test } from '../content/content-test.ts';
 import type { ContentAdmin } from '../pages/content.ts';
 import {

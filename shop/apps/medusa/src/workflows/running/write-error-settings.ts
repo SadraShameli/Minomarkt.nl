@@ -1,8 +1,8 @@
 import { writeErrorsSettings } from '@minomarkt/observing';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readEnvironment } from '../../environment.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readEnvironment } from '~/environment';
+import { readSettings } from '~/modules/system/settings/read';
 
 export async function writeErrorSettings(): Promise<void> {
     await writeErrorsSettings(

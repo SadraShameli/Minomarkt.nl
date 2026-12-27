@@ -4,7 +4,7 @@ import {
     type JobAnswer,
     JobOutcome,
     runJobOnce,
-} from '../../lib/jobs/run-job.ts';
+} from '~/lib/jobs/run-job';
 import type { CommandAnswer, CommandContext } from './define-command.ts';
 import { logWork } from './log-work.ts';
 

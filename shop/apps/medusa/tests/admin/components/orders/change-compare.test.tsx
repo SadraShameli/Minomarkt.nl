@@ -4,7 +4,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ChangeCompare } from '../../../../src/admin/components/orders/change-compare.tsx';
+import { ChangeCompare } from '~/admin/components/orders/change-compare';
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key: string) => key }),

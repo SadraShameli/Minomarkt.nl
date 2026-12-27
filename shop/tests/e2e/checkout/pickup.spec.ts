@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { addMinutes, momentOf } from '@minomarkt/shared/dates';
 import type { TestInfo } from '@playwright/test';
 
-import { pickupDays } from '../../../infra/start-data/data/settings.ts';
-import { FlowTag } from '../../flows.ts';
+import { pickupDays } from '@minomarkt/infra/start-data/data/settings';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { inDatabase } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';

@@ -10,9 +10,9 @@ import {
     MessageChannel,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { SendFaultName } from '../../lib/sending.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { SendFaultName } from '~/lib/sending';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import { type MessageRow, messageOf } from './message-row.ts';
 import { type Subject, subjectOf, SubjectType } from './person-message.ts';
 import {

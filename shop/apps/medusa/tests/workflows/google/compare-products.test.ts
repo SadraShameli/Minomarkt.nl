@@ -1,11 +1,11 @@
 import { addDays, subDays } from 'date-fns';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwGoogleFault } from '../../../src/lib/google/errors.ts';
-import { sendOutsideCopy } from '../../../src/lib/outside-copy.ts';
-import merchant from '../../../src/outside-copies/merchant.ts';
-import type { GoogleProduct } from '../../../src/workflows/google/build-product.ts';
-import { compareProducts } from '../../../src/workflows/google/compare-products.ts';
+import { throwGoogleFault } from '~/lib/google/errors';
+import { sendOutsideCopy } from '~/lib/outside-copy';
+import merchant from '~/outside-copies/merchant';
+import type { GoogleProduct } from '~/workflows/google/build-product';
+import { compareProducts } from '~/workflows/google/compare-products';
 import { type CopyRow, scopeWithCopies } from './pretend-copies.ts';
 import { dishesFor } from './pretend-merchant.ts';
 
@@ -18,18 +18,18 @@ const calls = vi.hoisted(() => ({
     readJudged: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/google/merchant-center.ts', () => ({
+vi.mock('~/workflows/google/merchant-center', () => ({
     deleteProduct: calls.deleteProduct,
     InsertResult: { Older: 'older', Taken: 'taken' },
     insertProduct: calls.insertProduct,
     openMerchant: calls.openMerchant,
     readJudged: calls.readJudged,
 }));
-vi.mock('../../../src/workflows/google/read-products.ts', () => ({
+vi.mock('~/workflows/google/read-products', () => ({
     readDishesForGoogle: calls.readDishes,
     readOfferId: async (_scope: unknown, id: string) => `gla_${id}`,
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({ run: calls.raiseAlert }),
 }));
 

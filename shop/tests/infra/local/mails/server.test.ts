@@ -18,9 +18,9 @@ import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { answer } from '../../../../infra/local/mails/server.ts';
-import type { Contents } from '../../../../infra/local/mails/server.ts';
-import { settings } from '../../../../infra/start-data/data/settings.ts';
+import { answer } from '@minomarkt/infra/local/mails/server';
+import type { Contents } from '@minomarkt/infra/local/mails/server';
+import { settings } from '@minomarkt/infra/start-data/data/settings';
 
 let root: string;
 let contents: Contents;

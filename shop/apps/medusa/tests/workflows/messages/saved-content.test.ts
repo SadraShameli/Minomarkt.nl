@@ -3,10 +3,10 @@ import { expect, it, vi } from 'vitest';
 import {
     openContent,
     sealContent,
-} from '../../../src/workflows/messages/saved-content.ts';
+} from '~/workflows/messages/saved-content';
 import { pretendEnvironment } from './pretend-settings.ts';
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
 

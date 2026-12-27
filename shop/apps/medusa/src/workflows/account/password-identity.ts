@@ -7,9 +7,9 @@ import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { OLD_PASSWORD_PROVIDER } from '../../modules/old-password/service.ts';
-import { trimPassword } from '../../modules/old-password/wordpress-hash.ts';
+import { throwProblem } from '~/lib/problem';
+import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
+import { trimPassword } from '~/modules/old-password/wordpress-hash';
 import { customerIdOf } from './finish-sign-in.ts';
 
 export const PASSWORD_PROVIDER = 'emailpass';

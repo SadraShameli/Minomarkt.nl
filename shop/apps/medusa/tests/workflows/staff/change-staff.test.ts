@@ -3,18 +3,18 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     askStaffChange,
     confirmStaffChange,
     type StaffChange,
     StaffWork,
-} from '../../../src/workflows/staff/change-staff.ts';
+} from '~/workflows/staff/change-staff';
 import {
     removeInvitation,
     removeUser,
     wantedFromEmail,
-} from '../../../src/workflows/staff/medusa-staff.ts';
+} from '~/workflows/staff/medusa-staff';
 import { flows } from './pretend-flows.ts';
 import {
     memberRow,
@@ -40,36 +40,36 @@ vi.mock(
     '@medusajs/medusa/core-flows',
     async () => (await import('./pretend-flows.ts')).coreFlows,
 );
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         DASHBOARD_ADDRESS: 'https://dashboard.example.test',
     }),
 }));
-vi.mock('../../../src/modules/staff/access/confirm.ts', () => ({
+vi.mock('~/modules/staff/access/confirm', () => ({
     askConfirmation: calls.askConfirmation,
     useConfirmation: calls.useConfirmation,
 }));
-vi.mock('../../../src/modules/staff/access/log.ts', () => ({
+vi.mock('~/modules/staff/access/log', () => ({
     actorOf: ({ id }: { id: string }) => ({ staffId: id }),
     writeLog: calls.writeLog,
     writeRefused: calls.writeRefused,
 }));
-vi.mock('../../../src/workflows/access/reset-second-step.ts', () => ({
+vi.mock('~/workflows/access/reset-second-step', () => ({
     resetSecondStep: () => ({ run: calls.resetSecondStep }),
 }));
-vi.mock('../../../src/workflows/staff/invite-staff.ts', () => ({
+vi.mock('~/workflows/staff/invite-staff', () => ({
     inviteStaff: () => ({ run: calls.inviteStaff }),
 }));
-vi.mock('../../../src/workflows/staff/invite-staff-again.ts', () => ({
+vi.mock('~/workflows/staff/invite-staff-again', () => ({
     inviteStaffAgain: () => ({ run: calls.inviteStaffAgain }),
 }));
-vi.mock('../../../src/workflows/staff/remove-staff.ts', () => ({
+vi.mock('~/workflows/staff/remove-staff', () => ({
     removeStaff: () => ({ run: calls.removeStaff }),
 }));
-vi.mock('../../../src/workflows/staff/save-staff.ts', () => ({
+vi.mock('~/workflows/staff/save-staff', () => ({
     saveStaff: () => ({ run: calls.saveStaff }),
 }));
-vi.mock('../../../src/workflows/staff/send-password-link.ts', () => ({
+vi.mock('~/workflows/staff/send-password-link', () => ({
     sendPasswordLink: calls.sendPasswordLink,
 }));
 

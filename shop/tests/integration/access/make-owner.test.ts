@@ -3,12 +3,12 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import {
     makeOwner,
     OwnerWork,
-} from '../../../apps/medusa/src/scripts/make-owner.ts';
+} from '@minomarkt/medusa/src/scripts/make-owner';
 import { type StartedShop, startShop } from '../start.ts';
 
 const OWNER = { email: 'owner@example.test', name: 'Invented Owner' };
