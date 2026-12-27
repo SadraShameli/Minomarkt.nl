@@ -1,4 +1,4 @@
-import { blocks } from '~/content/lists/made';
+import { blocks } from '~/content/lists/blocks';
 import { SCREEN_BLOCKS } from '~/content/screen-blocks';
 
 export const blocksInText = blocks.filter(

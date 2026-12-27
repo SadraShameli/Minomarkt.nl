@@ -12,12 +12,11 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: FR-055
   - Waits for: nothing more
   - Done when: `/admin` opens with an empty shop and every text of Payload itself is Dutch
-- [x] **P06-T002** Write the maker of the lists, with its unit tests.
-  - Files: `apps/web/src/content/lists/make-lists.ts`, `apps/web/src/content/lists/make-lists.test.ts`, `apps/web/src/content/lists/.gitignore`
-  - Holds: the four folders of the plan; order of the alphabet; the blocks twice, once with their fields for Payload and once with the part that shows them for the site, so Payload's own commands load no page; an empty folder gives an empty list; two files with the same slug stop it with both names
+- [x] **P06-T002** Write the lists of blocks, globals and designs.
+  - Files: `apps/web/src/content/lists/blocks.ts`, `globals.ts`, `designs.ts`, `apps/web/src/views/block-views.ts`
+  - Holds: ordinary lists in the order of the alphabet; the blocks twice, once with their fields for Payload and once with the part that shows them for the site, so Payload's own commands load no page
   - Lines: FR-055
   - Waits for: P06-T001
-  - Done when: a new block, global, plugin or design appears after the start without a change in a shared file
 
 ## Sign-in and rights
 

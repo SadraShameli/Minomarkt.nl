@@ -6,7 +6,7 @@ import { pageAddress } from '~/content/fields/address';
 import { oldRecord } from '~/content/fields/old-record';
 import { photo } from '~/content/fields/photo';
 import { richText } from '~/content/fields/rich-text';
-import { blocks } from '~/content/lists/made';
+import { blocks } from '~/content/lists/blocks';
 import { VERSIONS_WITH_DRAFTS } from '~/content/versions';
 
 export const pages: CollectionConfig = {

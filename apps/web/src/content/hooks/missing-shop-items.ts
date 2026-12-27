@@ -10,7 +10,7 @@ import {
 import * as z from 'zod';
 
 import { ShopItemKind } from '~/content/fields/shop-items';
-import { blocks } from '~/content/lists/made';
+import { blocks } from '~/content/lists/blocks';
 import type { ShopItemNames } from '~/content/shop-item-names';
 
 export interface PlaceWithMissingItems {

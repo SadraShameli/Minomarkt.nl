@@ -58,7 +58,7 @@ One folder per block in `apps/web/src/blocks/<name>/`, with the fields (`config.
 | Name | The slug of a block is the name of its folder, also in `address.ts`, which gives `cart`, `afrekenen` and `account` only to a page with the block `cart`, `checkout` or `account-dashboard` |
 | Fields | Every field that today's code has counts, also where the inventory does not name it. The list per block is in the plan of the part that makes it. Every block has "Anchor" |
 | Large photos | Up to 20 MB. They go to `/api/media`, which `proxy.ts` does not touch ([machine-addresses.md](machine-addresses.md#addresses-for-visitors)) |
-| Adding a block, global, plugin or menu design | One file in its folder. `make-lists.ts` of P06 reads the folders and writes the lists before the local start, the image build and the type check |
+| Adding a block, global, plugin or menu design | One file in its folder, and a line in its list: `content/lists/`, for a plugin `payload.config.ts`, and for the look of a block `views/block-views.ts` |
 
 | Blocks | Part |
 | --- | --- |

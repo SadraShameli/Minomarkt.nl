@@ -12,7 +12,7 @@ import {
 import { extractID } from 'payload/shared';
 
 import { readPhotoUses } from '~/content/ask-shop-about-photo';
-import { blocks } from '~/content/lists/made';
+import { blocks } from '~/content/lists/blocks';
 
 type PhotoId = number | string;
 

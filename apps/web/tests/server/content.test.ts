@@ -86,7 +86,7 @@ vi.mock('~/server/shop', () => ({
     readMenu,
     readSettings,
 }));
-vi.mock('~/content/lists/made', () => {
+vi.mock('~/content/lists/blocks', () => {
     const button: Field = {
         custom: { view: 'link' },
         fields: [],
@@ -113,17 +113,17 @@ vi.mock('~/content/lists/made', () => {
         ],
         slug: 'opening',
     };
-    return {
-        blocks: [block],
-        designs: [
-            {
-                fields: [{ name: 'classic_title', type: 'text' }],
-                label: 'Klassiek',
-                slug: 'classic',
-            },
-        ],
-    };
+    return { blocks: [block] };
 });
+vi.mock('~/content/lists/designs', () => ({
+    designs: [
+        {
+            fields: [{ name: 'classic_title', type: 'text' }],
+            label: 'Klassiek',
+            slug: 'classic',
+        },
+    ],
+}));
 
 const DAY = '2027-01-09T12:00:00.000Z';
 const LIVE = { _status: 'published', updatedAt: DAY };

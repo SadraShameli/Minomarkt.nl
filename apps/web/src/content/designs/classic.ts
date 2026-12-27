@@ -1,4 +1,4 @@
-import type { MenuDesign } from '~/content/lists/make-lists';
+import type { MenuDesign } from '~/content/lists/designs';
 import { designFields, image, toggle } from '~/features/menu-designs';
 
 export const classicSettings = {

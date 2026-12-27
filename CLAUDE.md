@@ -103,7 +103,7 @@ Read "Rules for every workflow" in [workflows.md](specs/001-nextjs-shop/contract
 | **Feature** `features/<name>/`                                        | Components in the folder, `server/` for its Server Actions and calls to `server/shop.ts`, `index.ts` with only what others may use        |
 | **Block** `blocks/<name>/`                                            | `config.ts` with Payload's fields and `<name>.tsx`, which gets `{ block, page, place }`. A block that is a screen only places its feature |
 | **View** `views/<name>/`                                              | The own design of a known page (P23)                                                                                                      |
-| **Content** `content/{collections,globals,plugins,designs}/<name>.ts` | One file each. `make-lists.ts` finds it; never edit a made list                                                                           |
+| **Content** `content/{collections,globals,plugins,designs}/<name>.ts` | One file each, with its line in `content/lists/` or, for a plugin, `payload.config.ts`. A block also has a line in `views/block-views.ts` |
 | **Components**                                                        | `components/ui/` holds only shadcn parts. `components/<name>/` holds what more than one feature uses                                      |
 | **Frame** `app/(site)/slots.tsx`                                      | You export your piece; the lead puts it in its place                                                                                      |
 

@@ -86,7 +86,7 @@ tests/e2e/pages-of-the-site/
 
 `BlockProps` is `{ block, page, place }`. `page` holds title, address and all blocks of the page. `place` is `whole` when the block is the page's screen, and `part` when it stands among others. A block that is a screen takes the page's other blocks itself, as the welcome page does today.
 
-`render-blocks.tsx` gets the parts from `content/lists/made-views.tsx`, which P06's list maker writes, so adding a block changes no file of this part.
+`render-blocks.tsx` gets the parts from `views/block-views.ts`.
 
 ## Pages
 
@@ -252,7 +252,7 @@ Both were measured on the screen and are equal to the shop of today. Writing the
 | From | What |
 | --- | --- |
 | P05 | Panels, opening, titles, rows, hours, contact details, notice page, movement, drawings |
-| P06 | Functions for page by address, articles, topics, questions, quotes, logos and page links; `made-views.tsx`; `openPage` |
+| P06 | Functions for page by address, articles, topics, questions, quotes, logos and page links; `openPage` |
 | P11 | `OrderButton`, price, dish card and row; kind, short name, place and the 4 best sold dishes of a category in `GET /menu` |
 | P13 | `GET /status` for home and Contact. Contact shows it with `OpeningStatus` of P05, without the hint about ordering, as today |
 | P15 | `searchSite` for articles, and `SiteSearchField` for the 404 page |

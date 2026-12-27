@@ -13,7 +13,8 @@ import type { GlobalSlug, Payload } from 'payload';
 import { findRefusal } from '~/content/fields/address';
 import { LinkKind } from '~/content/fields/link';
 import { NO_REFRESH } from '~/content/hooks/refresh';
-import { blocks, globals } from '~/content/lists/made';
+import { blocks } from '~/content/lists/blocks';
+import { globals } from '~/content/lists/globals';
 import {
     MadeBy,
     RedirectPeriod,

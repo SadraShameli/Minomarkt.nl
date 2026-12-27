@@ -25,7 +25,8 @@ import { HOME_ADDRESS } from '~/content/fields/address';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { passOnPhoto } from '~/content/hooks/photo-changed';
-import { blocks, designs } from '~/content/lists/made';
+import { blocks } from '~/content/lists/blocks';
+import { designs } from '~/content/lists/designs';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 import {
     cleanOldAddress,

@@ -1,7 +1,9 @@
 import { pages, siteTexts } from '@minomarkt/infra/start-data/data/pages';
 import { expect, it, vi } from 'vitest';
 
-import { blocks, designs, globals } from '~/content/lists/made';
+import { blocks } from '~/content/lists/blocks';
+import { designs } from '~/content/lists/designs';
+import { globals } from '~/content/lists/globals';
 import {
     namesOfBlock,
     namesOfFooter,

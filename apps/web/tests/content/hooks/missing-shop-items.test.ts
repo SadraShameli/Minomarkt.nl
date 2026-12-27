@@ -12,7 +12,7 @@ const DISHES = shopItems({
     name: 'dishes',
 });
 
-vi.mock('~/content/lists/made', () => ({
+vi.mock('~/content/lists/blocks', () => ({
     blocks: [
         {
             fields: [

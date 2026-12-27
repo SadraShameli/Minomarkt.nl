@@ -37,7 +37,7 @@ No screen of this part is made with shadcn: Payload's admin is ready (C5). The o
 apps/web/src/
 ├── payload.config.ts
 ├── content/
-│   ├── lists/           make-lists.ts and the lists it makes
+│   ├── lists/           the blocks, globals and menu designs
 │   ├── sign-in/         strategy, cookies, questions to Medusa
 │   ├── access/          who may read and write
 │   ├── collections/     one file per collection
@@ -61,18 +61,9 @@ tests/e2e/content/
 
 ## Decisions
 
-### Each part adds a file, never a line in a shared file
+### Lists of blocks, globals and designs
 
-Payload needs one list of blocks, globals and plugins. The parts build side by side, so such a list would be changed by nine parts at once. A folder cannot be read while Next.js builds, because Payload's config is loaded both by Next.js and by Payload's own commands. So `content/lists/make-lists.ts` reads these folders and writes `content/lists/made.ts` for Payload, in the order of the alphabet, and `content/lists/made-views.tsx` with the part that shows each block, for P23:
-
-| Folder | Gives |
-| --- | --- |
-| `blocks/<name>/config.ts` | The page blocks |
-| `content/globals/<name>.ts` | The globals |
-| `content/plugins/<name>.ts` | Plugins and hooks of other parts, such as the redirects of P25 |
-| `content/designs/<name>.ts` | The settings per menu design (P24) |
-
-The made files are not in git. They are made before the site starts, before the image is built and before the type check.
+`content/lists/` holds one ordinary file per list: `blocks.ts`, `globals.ts` and `designs.ts`, in the order of the alphabet. The plugins stand in `payload.config.ts`. `views/block-views.ts` names the part that shows each block, apart from the list for Payload, so Payload's own commands load no page. A new block, global, plugin or design is a file in its folder and a line in its list.
 
 ### Sign-in
 
@@ -247,7 +238,6 @@ At the build Next.js tries each page without a part in brackets once, to see whe
 | Own code | Searched | Why not ready |
 | --- | --- | --- |
 | Sign-in strategy | Payload's auth plugins; `payload-totp` (170 stars, refused in research.md) | Payload's custom strategy is the official way; the meaning is ours |
-| `make-lists.ts` | Payload docs, "plugin", "blocks", Next.js docs | Nothing reads folders in a config that two programs load |
 | Two folder checks | Payload's `folders/hooks` | Payload allows both |
 | Cleaning SVG in a hook | svgo (22,894 stars, 230 million downloads a month, MIT) does the cleaning; the hook only calls it | Payload refuses but does not clean |
 | `shopItems` field | Payload's relationship field | It only knows Payload's own collections |
@@ -272,6 +262,6 @@ At the build Next.js tries each page without a part in brackets once, to see whe
 | The preview code on `GET /dishes/:address` and `/packages/:address` | store-api.md; content.md, "Preview, planning and versions" |
 | Payload's `/api`, the photo files, `/staff/start`, `/staff/callback`, `/staff/leave`, `/voorbeeld/` | machine-addresses.md, "Addresses for visitors" |
 | svgo, sharp and Payload's own packages | research.md, section 5; the lead installs them (L008) |
-| `make-lists.ts` in the local start, the image and the type check, and the photo settings in `next.config.ts` | content.md, "Page blocks"; the lead places both (L010), and leaves `/api/media` out of the proxy's `matcher` |
+| The photo settings in `next.config.ts` | content.md, "Page blocks"; the lead places them (L010), and leaves `/api/media` out of the proxy's `matcher` |
 | `question-groups`, summary, `oldId`, the limit "Page password" | data-model.md, "What Payload keeps"; store-api.md, table of new limits |
 | Payload's migrations | The first ones are there (L015). Every change of a field brings its own |

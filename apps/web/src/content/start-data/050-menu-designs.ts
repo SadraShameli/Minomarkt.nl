@@ -6,7 +6,7 @@ import {
 import type { PhotoKey } from '@minomarkt/infra/start-data/data/photos';
 
 import { MenuDesignKind } from '~/content/collections/menu-designs';
-import { designs } from '~/content/lists/made';
+import { designs } from '~/content/lists/designs';
 
 import { makeFinder, orSkip } from './finder';
 import { ensure, load, tellSkipped } from './tools';

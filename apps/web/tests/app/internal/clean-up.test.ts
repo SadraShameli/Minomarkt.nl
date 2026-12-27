@@ -13,7 +13,8 @@ vi.mock('payload', async (load) => ({
     getPayload,
 }));
 vi.mock('~/content/hooks/photo-changed', () => ({ passOnPhoto }));
-vi.mock('~/content/lists/made', () => ({ blocks: [], designs: [] }));
+vi.mock('~/content/lists/blocks', () => ({ blocks: [] }));
+vi.mock('~/content/lists/designs', () => ({ designs: [] }));
 vi.mock('~/content/sign-in/is-owner', () => ({ isOwner: vi.fn() }));
 vi.mock('~/environment', () => ({ environment: {} }));
 vi.mock('~/payload.config', () => ({ default: {} }));

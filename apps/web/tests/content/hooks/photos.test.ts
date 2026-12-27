@@ -14,7 +14,7 @@ vi.mock('~/content/ask-shop-about-photo', () => ({
     sendNewPhoto,
 }));
 
-vi.mock('~/content/lists/made', () => ({
+vi.mock('~/content/lists/blocks', () => ({
     blocks: [
         {
             fields: [{ name: 'photo', relationTo: 'media', type: 'upload' }],

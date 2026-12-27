@@ -7,7 +7,7 @@ import {
     AlertDescription,
     AlertTitle,
 } from '~/components/ui/alert';
-import { blocks as knownBlocks } from '~/content/lists/made';
+import { blocks as knownBlocks } from '~/content/lists/blocks';
 import { type OpenPage, readPageLinks } from '~/server/content';
 import { otherBlocks } from '~/views/parts/page-blocks';
 import { PlainView } from '~/views/plain/plain-view';
