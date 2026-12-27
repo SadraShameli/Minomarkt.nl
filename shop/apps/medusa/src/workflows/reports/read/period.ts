@@ -103,6 +103,18 @@ function monthOf(day: Day, monthsBack: number): Period {
     return { from: at(-monthsBack, 1), to: at(1 - monthsBack, 0) };
 }
 
+export function monthsOf({ from, to }: Period): Period[] {
+    const months: Period[] = [];
+    for (
+        let month = monthOf(from, 0);
+        month.from <= to;
+        month = monthOf(month.from, -1)
+    ) {
+        months.push(month);
+    }
+    return months;
+}
+
 export function closedPeriod(kind: ClosedKind, today: Day): Period {
     switch (kind) {
         case ClosedKind.Day:

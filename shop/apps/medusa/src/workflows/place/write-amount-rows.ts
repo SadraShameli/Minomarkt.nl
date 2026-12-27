@@ -86,8 +86,10 @@ export function ledgerRowOf(row: StoredRow): LedgerRow {
     };
 }
 
-export function standingRows(rows: readonly StoredRow[]): StoredRow[] {
-    const keyOf = (row: StoredRow): string => `${row.kind}:${row.source_id}`;
+export function standingRows<
+    Row extends Pick<StoredRow, 'kind' | 'source_id'>,
+>(rows: readonly Row[]): Row[] {
+    const keyOf = (row: Row): string => `${row.kind}:${row.source_id}`;
     const keys = new Set(rows.map(keyOf));
     return rows.filter(
         (row) =>

@@ -69,7 +69,15 @@ function fits(value: unknown, wanted: unknown): boolean {
 function select(
     rows: readonly Row[],
     filter: Row = {},
-    { order = {}, take }: { order?: Row; take?: number | null } = {},
+    {
+        order = {},
+        select: columns,
+        take,
+    }: {
+        order?: Row;
+        select?: readonly string[];
+        take?: number | null;
+    } = {},
 ): Row[] {
     const found = rows.filter((row) =>
         Object.entries(filter).every(([name, wanted]) =>
@@ -87,7 +95,16 @@ function select(
         }
         return 0;
     });
-    return sorted.slice(0, take ?? sorted.length);
+    const taken = sorted.slice(0, take ?? sorted.length);
+    return columns === undefined
+        ? taken
+        : taken.map((row) =>
+              Object.fromEntries(
+                  Object.entries(row).filter(
+                      ([name]) => name === 'id' || columns.includes(name),
+                  ),
+              ),
+          );
 }
 
 const StoredOrders = z.array(

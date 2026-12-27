@@ -20,10 +20,16 @@ import {
     type EarlierSold,
     sameTimeTitle,
 } from './compare.ts';
-import { addMoney, type OrderWithMoney } from './money-facts.ts';
+import {
+    addMoney,
+    addMoneyToCount,
+    type CountedOrder,
+    type OrderWithMoney,
+} from './money-facts.ts';
 import {
     type OrderQuestion,
     OtherWay,
+    readOrdersToCount,
     readReportOrders,
     ReportDate,
     type WayPaid,
@@ -134,7 +140,50 @@ function sum<Item>(
     return items.reduce((total, item) => total + amountOf(item), 0);
 }
 
-function sold(orders: readonly OrderWithMoney[]): Sold {
+type HourCount = StaffFigures['hours'][number];
+type OriginCount = StaffFigures['origins'][number];
+type PieceCount = StaffFigures['dishes'][number];
+type WaySold = StaffFigures['ways'][number];
+
+function byBusiest(
+    [hour, number]: HourCount,
+    [otherHour, other]: HourCount,
+): number {
+    return other - number || hour.localeCompare(otherHour);
+}
+
+function byMostPieces(
+    [name, number]: PieceCount,
+    [otherName, other]: PieceCount,
+): number {
+    return other - number || name.localeCompare(otherName, 'nl');
+}
+
+function byMostUsed(
+    [origin, number]: OriginCount,
+    [otherOrigin, other]: OriginCount,
+): number {
+    return (
+        other - number ||
+        SOURCE_NAMES[origin].localeCompare(SOURCE_NAMES[otherOrigin], 'nl')
+    );
+}
+
+function byMostValue(
+    [way, own]: WaySold,
+    [otherWay, other]: WaySold,
+): number {
+    return (
+        other.valueCents - own.valueCents ||
+        WAY_NAMES[way].localeCompare(WAY_NAMES[otherWay], 'nl')
+    );
+}
+
+function averageOf({ orders, valueCents }: Sold): number {
+    return orders === 0 ? 0 : Math.round(valueCents / orders);
+}
+
+function sold(orders: readonly CountedOrder[]): Sold {
     return {
         orders: orders.length,
         valueCents: sum(orders, ({ facts }) => facts.valueCents),
@@ -149,7 +198,7 @@ function hourText(startsAt: Date): string {
 }
 
 function busiestHours(
-    orders: readonly OrderWithMoney[],
+    orders: readonly CountedOrder[],
 ): StaffFigures['hours'] {
     const perHour = Map.groupBy(
         orders.flatMap(({ pickup }) => pickup ?? []),
@@ -157,13 +206,10 @@ function busiestHours(
     );
     return [...perHour]
         .map(([hour, own]) => [hour, own.length] as const)
-        .toSorted(
-            ([hour, number], [otherHour, other]) =>
-                other - number || hour.localeCompare(otherHour),
-        );
+        .toSorted(byBusiest);
 }
 
-function dishesOf(orders: readonly OrderWithMoney[]): StaffFigures['dishes'] {
+function dishesOf(orders: readonly CountedOrder[]): StaffFigures['dishes'] {
     const pieces = new Map<string, number>();
     for (const { money } of orders) {
         for (const { amount, name, part } of money.lines) {
@@ -172,16 +218,13 @@ function dishesOf(orders: readonly OrderWithMoney[]): StaffFigures['dishes'] {
             }
         }
     }
-    return [...pieces].toSorted(
-        ([name, number], [otherName, other]) =>
-            other - number || name.localeCompare(otherName, 'nl'),
-    );
+    return [...pieces].toSorted(byMostPieces);
 }
 
-function outcomeOf(orders: readonly OrderWithMoney[], now: Date): Outcome {
-    const inState = (...states: readonly OrderState[]): OrderWithMoney[] =>
+function outcomeOf(orders: readonly CountedOrder[], now: Date): Outcome {
+    const inState = (...states: readonly OrderState[]): CountedOrder[] =>
         orders.filter(({ record }) => states.includes(record.state));
-    const isLate = ({ pickup }: OrderWithMoney): boolean =>
+    const isLate = ({ pickup }: CountedOrder): boolean =>
         pickup !== null && pickup.endsAt < now;
     const ready = inState(OrderState.Ready);
     const readyTooLate = ready.filter(isLate).length;
@@ -199,7 +242,7 @@ function outcomeOf(orders: readonly OrderWithMoney[], now: Date): Outcome {
 }
 
 export function addUpFigures(
-    orders: readonly OrderWithMoney[],
+    orders: readonly CountedOrder[],
     now: Date,
 ): StaffFigures {
     const counting = orders.filter(({ facts, record }) =>
@@ -217,10 +260,7 @@ export function addUpFigures(
     const perWay = Map.groupBy(counting, ({ facts }) => facts.way);
     return {
         ...total,
-        averageCents:
-            total.orders === 0
-                ? 0
-                : Math.round(total.valueCents / total.orders),
+        averageCents: averageOf(total),
         cashCents: sum(orders, ({ facts }) => facts.cashCents),
         chargedBackCents: sum(orders, ({ facts }) => facts.chargedBackCents),
         days: new Map([...perDay].map(([key, own]) => [key, sold(own)])),
@@ -239,26 +279,105 @@ export function addUpFigures(
         ).length,
         origins: [...perOrigin]
             .map(([origin, own]) => [origin, own.length] as const)
-            .toSorted(
-                ([origin, number], [otherOrigin, other]) =>
-                    other - number ||
-                    SOURCE_NAMES[origin].localeCompare(
-                        SOURCE_NAMES[otherOrigin],
-                        'nl',
-                    ),
-            ),
+            .toSorted(byMostUsed),
         outcome: outcomeOf(orders, now),
         paidCents: sum(orders, ({ facts }) => facts.paidCents),
         refundedCents: sum(orders, ({ facts }) => facts.refundedCents),
         totalOrders: orders.length,
         ways: [...perWay]
             .map(([way, own]) => [way, sold(own)] as const)
-            .toSorted(
-                ([way, own], [otherWay, other]) =>
-                    other.valueCents - own.valueCents ||
-                    WAY_NAMES[way].localeCompare(WAY_NAMES[otherWay], 'nl'),
-            ),
+            .toSorted(byMostValue),
         withoutTime: orders.filter(({ pickup }) => pickup === null).length,
+    };
+}
+
+function addSold(one: Sold, other: Sold): Sold {
+    return {
+        orders: one.orders + other.orders,
+        valueCents: one.valueCents + other.valueCents,
+    };
+}
+
+function joinOn<Key, Value>(
+    lists: readonly Iterable<readonly [Key, Value]>[],
+    add: (one: Value, other: Value) => Value,
+): Map<Key, Value> {
+    const joined = new Map<Key, Value>();
+    for (const [key, value] of lists.flatMap((list) => [...list])) {
+        const known = joined.get(key);
+        joined.set(key, known === undefined ? value : add(known, value));
+    }
+    return joined;
+}
+
+export function joinFigures(parts: readonly StaffFigures[]): StaffFigures {
+    const total = (amountOf: (part: StaffFigures) => number): number =>
+        sum(parts, amountOf);
+    const ofOutcome = (kind: keyof Outcome): number =>
+        total(({ outcome }) => outcome[kind]);
+    const plus = (one: number, other: number): number => one + other;
+    const soldInAll: Sold = {
+        orders: total(({ orders }) => orders),
+        valueCents: total(({ valueCents }) => valueCents),
+    };
+    const times = parts
+        .flatMap(({ firstTime, lastTime }) => [firstTime, lastTime])
+        .filter((time) => time !== null)
+        .toSorted();
+    return {
+        ...soldInAll,
+        averageCents: averageOf(soldInAll),
+        cashCents: total(({ cashCents }) => cashCents),
+        chargedBackCents: total(({ chargedBackCents }) => chargedBackCents),
+        days: joinOn(
+            parts.map(({ days }) => days),
+            addSold,
+        ),
+        dishes: [
+            ...joinOn(
+                parts.map(({ dishes }) => dishes),
+                plus,
+            ),
+        ].toSorted(byMostPieces),
+        firstTime: times[0] ?? null,
+        hours: [
+            ...joinOn(
+                parts.map(({ hours }) => hours),
+                plus,
+            ),
+        ].toSorted(byBusiest),
+        lastTime: times.at(-1) ?? null,
+        notes: total(({ notes }) => notes),
+        openCashCents: total(({ openCashCents }) => openCashCents),
+        openCents: total(({ openCents }) => openCents),
+        openOrders: total(({ openOrders }) => openOrders),
+        origins: [
+            ...joinOn(
+                parts.map(({ origins }) => origins),
+                plus,
+            ),
+        ].toSorted(byMostUsed),
+        outcome: {
+            cancelled: ofOutcome('cancelled'),
+            cancelRequested: ofOutcome('cancelRequested'),
+            notPickedUp: ofOutcome('notPickedUp'),
+            notReadyTooLate: ofOutcome('notReadyTooLate'),
+            pickedUp: ofOutcome('pickedUp'),
+            preparing: ofOutcome('preparing'),
+            ready: ofOutcome('ready'),
+            readyTooLate: ofOutcome('readyTooLate'),
+            received: ofOutcome('received'),
+        },
+        paidCents: total(({ paidCents }) => paidCents),
+        refundedCents: total(({ refundedCents }) => refundedCents),
+        totalOrders: total(({ totalOrders }) => totalOrders),
+        ways: [
+            ...joinOn(
+                parts.map(({ ways }) => ways),
+                addSold,
+            ),
+        ].toSorted(byMostValue),
+        withoutTime: total(({ withoutTime }) => withoutTime),
     };
 }
 
@@ -279,12 +398,16 @@ export async function readFigures(
     now: Date,
     placedBefore: Date | null = null,
 ): Promise<StaffFigures> {
-    const orders = await readOrdersWithMoney(scope, {
+    const turns = readOrdersToCount(scope, {
         date: ReportDate.PickupDay,
         period,
         placedBefore,
     });
-    return addUpFigures(orders, now);
+    const parts: StaffFigures[] = [];
+    for await (const turn of turns) {
+        parts.push(addUpFigures(await addMoneyToCount(scope, turn), now));
+    }
+    return joinFigures(parts);
 }
 
 export async function readComparison(
