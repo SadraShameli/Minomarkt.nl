@@ -75,7 +75,6 @@ export type ReviewSkip = (typeof ReviewSkip)[keyof typeof ReviewSkip];
 export const FINAL_STATES = {
     [ReviewSkip.NoAddress]: ReviewRequestState.NoAddress,
     [ReviewSkip.HandedOverTogether]: ReviewRequestState.HandedOverTogether,
-    [ReviewSkip.NoConsent]: ReviewRequestState.NoConsent,
     [ReviewSkip.Stopped]: ReviewRequestState.Stopped,
 } as const satisfies Readonly<Partial<Record<ReviewSkip, ReviewRequestState>>>;
 
@@ -125,9 +124,6 @@ export async function judgeOrder(
     }
     if (record.handed_over_together) {
         return ReviewSkip.HandedOverTogether;
-    }
-    if (record.review_objection) {
-        return ReviewSkip.NoConsent;
     }
     if (await refusesReviews(scope, record.email_key)) {
         return ReviewSkip.Stopped;

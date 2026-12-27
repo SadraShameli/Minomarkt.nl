@@ -270,7 +270,6 @@ export const orders = {
         language: 'Taal klant',
         mail: 'Mailen',
         mailNote: 'Uitleg bij de bestelling: {{text}}',
-        marketingRefused: 'Bezwaar marketing',
         message: 'Bericht via {{way}}: {{state}}',
         messageStates: {
             failed: 'mislukt',

@@ -91,7 +91,7 @@ describe('the requests for a review', () => {
             ['Niet opgehaald', 1],
             ['Geen bruikbaar e-mailadres', 1],
             ['Samen met andere afgesloten', 1],
-            ['Geen melding gezien of bezwaar gemaakt', 1],
+            ['Bezwaar gemaakt', 1],
             ['Afgemeld', 2],
             ['Onlangs al gevraagd', 1],
             ['Niets om te beoordelen', 1],

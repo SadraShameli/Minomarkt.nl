@@ -88,7 +88,6 @@ function record(changes: object = {}) {
         order_id: ORDER_ID,
         phone_key: 'phone-key',
         picked_up_at: subDays(NOW, 1),
-        review_objection: false,
         state: OrderState.PickedUp,
         ...changes,
     };
@@ -313,13 +312,6 @@ describe('a customer who is not asked', () => {
             ReviewRequestState.HandedOverTogether,
             () => {
                 records = [record({ handed_over_together: true })];
-            },
-        ],
-        [
-            ReviewSkip.NoConsent,
-            ReviewRequestState.NoConsent,
-            () => {
-                records = [record({ review_objection: true })];
             },
         ],
         [

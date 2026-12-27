@@ -31,7 +31,7 @@ This part makes every mail and SMS of the shop: text, look, moment and condition
 
 ### 3. Review request (P2)
 
-1. **Given** a customer who saw the notice and did not object, **When** 12 hours have passed since the end of the pickup time, **Then** the next run at 11:00 sends one request.
+1. **Given** a customer who did not refuse review requests, **When** 12 hours have passed since the end of the pickup time, **Then** the next run at 11:00 sends one request.
 2. **Given** a customer who was asked 20 days ago, **When** a new order qualifies, **Then** nothing goes out; the pause is 30 days.
 3. **Given** the stop link, **When** the customer opens it, **Then** one button stops the requests and order mail goes on. The stop button of the mail program works without opening a page.
 4. **Given** an old stop link from before the switch, **When** it is opened, **Then** it still works.
@@ -69,6 +69,6 @@ This part makes every mail and SMS of the shop: text, look, moment and condition
 | Own code                                  | Reason                                                                                          |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Texts and layout                          | They are this shop's; react-email gives only the parts                                          |
-| Conditions of reminder and review request | Medusa's guide has a fixed time after a cart; ours depends on pickup, notice, refusal and pause |
+| Conditions of reminder and review request | Medusa's guide has a fixed time after a cart; ours depends on pickup, refusal and pause         |
 | Stop page and address                     | Lettermint's own page stops all mail of a route and does not know our refusals                  |
 | Section "Berichten" on the order          | Medusa shows a notification without a way to send it again for our kinds                        |

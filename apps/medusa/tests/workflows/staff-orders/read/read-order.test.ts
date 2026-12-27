@@ -256,14 +256,8 @@ describe('the person of an order', () => {
         expect(read()).toMatchObject({
             allergensToAvoid: [],
             customerId: null,
-            marketingRefused: false,
             points: null,
         });
-    });
-
-    it('shows the objection to marketing', () => {
-        const record = inventRecord({ review_objection: true });
-        expect(read({ record }).marketingRefused).toBe(true);
     });
 
     it('stays readable after a person was erased', () => {

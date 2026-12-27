@@ -94,7 +94,7 @@ describe('reviews request', () => {
     it('sends to everybody who is due, and logs who did it', async () => {
         calls.sendReviewRequests.mockResolvedValue({ no_consent: 1, sent: 2 });
         expect((await runCli(...REQUEST, ...OWNER_CONFIRMS)).output).toBe(
-            'Verstuurd: 2\nGeen melding gezien of bezwaar gemaakt: 1\n',
+            'Verstuurd: 2\nBezwaar gemaakt: 1\n',
         );
         expect(calls.writeLog).toHaveBeenCalledExactlyOnceWith(
             expect.anything(),

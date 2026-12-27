@@ -246,7 +246,6 @@ export function inventRecord(
         origin_detail: null,
         hold_until: null,
         preorder_day: null,
-        review_objection: false,
         handed_over_together: false,
         measuring: null,
         google_review_asked_at: null,
