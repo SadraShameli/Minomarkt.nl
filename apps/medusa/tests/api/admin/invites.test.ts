@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '~/api/admin/invites/route';
 
 const { graph, requireStaff } = vi.hoisted(() => ({
-    graph: vi.fn(),
+    graph: vi.fn<(question: { fields: readonly string[] }) => unknown>(),
     requireStaff: vi.fn(),
 }));
 
