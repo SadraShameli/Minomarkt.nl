@@ -1,6 +1,6 @@
 # What Will Be Different
 
-**For**: the owner | **Date**: 2026-12-26 | Collected from all parts
+**For**: the owner | **Date**: 2026-12-27 | Collected from all parts
 
 Everything else is meant to stay as it is today. If you notice something that is not on this list, it is a fault and gets fixed. Each line says what changes and why. Lines with **Your choice** are the few where you may want something else; without an answer the shop is built as written here.
 
@@ -180,7 +180,7 @@ This follows from your choice for no second server (27 December 2026).
 
 ## Needs your answer
 
-These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give), "What only the owner can give". What you already answered on 26 and 27 December 2026 is not asked again: the amounts, this list as it stood on 26 December, the packages, no second server and nothing that watches the shop from outside, and no accounts at Bird and Postcode.eu.
+These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give), "What only the owner can give". What you already answered on 26 and 27 December 2026 is not asked again: the amounts, this list as it stood on 26 December, the packages, no second server and nothing that watches the shop from outside, no accounts at Bird and Postcode.eu, the code on GitHub on its own branch, and that Dokploy builds the shop.
 
 **What we need from you:**
 
@@ -191,10 +191,9 @@ These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give),
 
 **What waits for your word, each at its moment:**
 
-1. GitHub: putting the code of the new shop there.
-2. The test round at the end.
-3. A copy of the live data for the rehearsals.
-4. Connecting Google once more, only when Google refuses today's connection in the rehearsal.
-5. Working on the server and with DNS.
-6. Every deploy.
-7. The one real order on the evening of the switch.
+1. The test round at the end, on your PC and Mac.
+2. A copy of the live data for the rehearsals.
+3. Connecting Google once more, only when Google refuses today's connection in the rehearsal.
+4. Working on the server and with DNS.
+5. Every deploy.
+6. The one real order on the evening of the switch.
