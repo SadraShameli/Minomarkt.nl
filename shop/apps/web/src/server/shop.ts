@@ -25,6 +25,7 @@ import {
 import {
     type ActionInput,
     type CodeInput,
+    isProblem,
     Received,
     type Refusal,
 } from '@minomarkt/shared/shapes/answers';
@@ -118,6 +119,7 @@ import * as z from 'zod';
 import { environment } from '~/environment';
 
 import { CacheName } from './cache-names';
+import { keep } from './keep';
 import { readSession } from './session';
 import { readVisitorAddress } from './visitor-address';
 
@@ -151,7 +153,7 @@ interface Question {
     readonly waitMs?: number;
 }
 
-interface Keeping extends Pick<RequestInit, 'cache' | 'next'> {
+interface Asking {
     readonly headers?: Readonly<Record<string, string>>;
 }
 
@@ -171,6 +173,20 @@ const HeldCart = z.object({ cart: CartView });
 const BUSY: Refusal = { code: ProblemCode.Busy, values: {} };
 const NOT_ALLOWED: Refusal = { code: ProblemCode.NotAllowed, values: {} };
 const NOT_FOUND: Refusal = { code: ProblemCode.NotFound, values: {} };
+
+class Refused extends Error {
+    public constructor(public readonly refusal: Refusal) {
+        super(refusal.code);
+        this.name = 'Refused';
+    }
+}
+
+function isGone(error: unknown): boolean {
+    return (
+        error instanceof Refused &&
+        error.refusal.code === ProblemCode.NotFound
+    );
+}
 
 function reasonOf(error: unknown): string {
     if (error instanceof z.ZodError) {
@@ -233,7 +249,7 @@ async function readRefusal(
 
 async function askMedusa<Result>(
     question: Question,
-    { headers: ofVisitor, ...keeping }: Keeping,
+    { headers: ofVisitor }: Asking,
     read: (response: Response) => Promise<Result>,
 ): ShopAnswer<Result> {
     const {
@@ -248,7 +264,7 @@ async function askMedusa<Result>(
             return NOT_FOUND;
         }
         const response = await fetch(place, {
-            ...keeping,
+            cache: 'no-store',
             ...(body === undefined ? {} : { body: JSON.stringify(body) }),
             headers: {
                 ...ofVisitor,
@@ -290,25 +306,42 @@ function readFile(kinds: readonly string[]) {
     };
 }
 
-function askForEverybody<Shape extends z.ZodType>(
+async function askForEverybody<Shape extends z.ZodType<object>>(
     question: Question,
     shape: Shape,
     tags: string[],
 ): ShopAnswer<z.output<Shape>> {
-    return askMedusa(
-        question,
-        { next: { revalidate: LONGEST_KEPT_SECONDS, tags } },
-        readAs(shape),
-    );
+    try {
+        return await keep(
+            {
+                endsKeeping: isGone,
+                name: ['shop', JSON.stringify(question)],
+                seconds: LONGEST_KEPT_SECONDS,
+                tags,
+            },
+            async () => {
+                const answer = await askMedusa(question, {}, readAs(shape));
+                if (isProblem(answer)) {
+                    throw new Refused(answer);
+                }
+                return answer;
+            },
+        );
+    } catch (error) {
+        if (error instanceof Refused) {
+            return error.refusal;
+        }
+        report(question, reasonOf(error));
+        return BUSY;
+    }
 }
 
-async function readKeepingOfVisitor(): Promise<Keeping> {
+async function readAskingOfVisitor(): Promise<Asking> {
     const [visitor, token] = await Promise.all([
         readVisitorAddress(),
         readSession(),
     ]);
     return {
-        cache: 'no-store',
         headers: {
             ...(visitor === null ? {} : { 'x-visitor-ip': visitor }),
             ...(token === null ? {} : { authorization: `Bearer ${token}` }),
@@ -320,14 +353,14 @@ async function askForVisitor<Shape extends z.ZodType>(
     question: Question,
     shape: Shape,
 ): ShopAnswer<z.output<Shape>> {
-    return askMedusa(question, await readKeepingOfVisitor(), readAs(shape));
+    return askMedusa(question, await readAskingOfVisitor(), readAs(shape));
 }
 
 async function fileForVisitor(
     question: Question,
     kinds: readonly string[],
 ): ShopAnswer<Blob> {
-    return askMedusa(question, await readKeepingOfVisitor(), readFile(kinds));
+    return askMedusa(question, await readAskingOfVisitor(), readFile(kinds));
 }
 
 function tell<Shape extends z.ZodType>(
@@ -354,7 +387,7 @@ function askAboutStaff<Shape extends z.ZodType>(
             method: Method.Post,
             waitMs: LONGEST_WAIT_FOR_STAFF_MS,
         },
-        { cache: 'no-store' },
+        {},
         readAs(shape),
     );
 }
@@ -370,7 +403,7 @@ export function checkContentPerson(input: ContentHandle) {
 export function readShopCheck(parts: readonly ShopPart[]) {
     return askMedusa(
         { address: '/internal/check', query: { parts: parts.join(',') } },
-        { cache: 'no-store' },
+        {},
         readAs(ShopCheck),
     );
 }
@@ -412,18 +445,24 @@ export const readPackage = cache(
     },
 );
 
-export const readStatus = cache((orderPass: string | null = null) => {
-    const address = `${OWN}/status`;
-    return orderPass === null
-        ? askForEverybody({ address }, ShopStatus, [
-              CacheName.Settings,
-              CacheName.Hours,
-          ])
-        : askForVisitor(
-              { address, headers: { 'x-order-pass': orderPass } },
-              ShopStatus,
-          );
-});
+export const readStatus = cache(
+    async (orderPass: string | null = null): ShopAnswer<ShopStatus> => {
+        const address = `${OWN}/status`;
+        if (orderPass !== null) {
+            return askForVisitor(
+                { address, headers: { 'x-order-pass': orderPass } },
+                ShopStatus,
+            );
+        }
+        const status = await askForEverybody({ address }, ShopStatus, [
+            CacheName.Settings,
+            CacheName.Hours,
+        ]);
+        return isProblem(status)
+            ? status
+            : { ...status, now: new Date().toISOString() };
+    },
+);
 
 export function searchShop({ kind, word }: SearchQuestion) {
     return askForVisitor(
@@ -574,7 +613,6 @@ function tellOrder<Shape extends z.ZodType>(
     { key, number }: OrderAccess,
     body: object,
     shape: Shape,
-    waitMs = LONGEST_WAIT_MS,
 ): ShopAnswer<z.output<Shape>> {
     return askForVisitor(
         {
@@ -583,7 +621,7 @@ function tellOrder<Shape extends z.ZodType>(
             method: Method.Post,
             parts: { id: number },
             query: { key },
-            waitMs,
+            waitMs: LONGEST_WAIT_FOR_ORDER_MS,
         },
         shape,
     );
@@ -604,59 +642,26 @@ export function retryPayment(
     order: OrderAccess,
     input: Sent<RetryPaymentInput, 'orderId'>,
 ) {
-    return tellOrder(
-        '/pay',
-        order,
-        input,
-        PlacedOrder,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+    return tellOrder('/pay', order, input, PlacedOrder);
 }
 
 export function changeWayOfPaying(
     order: OrderAccess,
     input: Sent<ChangeWayOfPayingInput, 'orderId'>,
 ) {
-    return tellOrder(
-        '/way',
-        order,
-        input,
-        PlacedOrder,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+    return tellOrder('/way', order, input, PlacedOrder);
 }
 
 export function cancelOrder(order: OrderAccess, input: ActionInput) {
-    return tellOrder(
-        '/cancel',
-        order,
-        input,
-        OrderView,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+    return tellOrder('/cancel', order, input, OrderView);
 }
 
-export function reopenCart(
-    order: OrderAccess,
-    input: ReopenCartInput,
-) {
-    return tellOrder(
-        '/change',
-        order,
-        input,
-        ChangedOrder,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+export function reopenCart(order: OrderAccess, input: ReopenCartInput) {
+    return tellOrder('/change', order, input, ChangedOrder);
 }
 
 export function settlePayment(order: OrderAccess) {
-    return tellOrder(
-        '/returned',
-        order,
-        {},
-        OrderView,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+    return tellOrder('/returned', order, {}, OrderView);
 }
 
 export function askWithdrawal(order: OrderAccess, input: ActionInput) {
@@ -688,6 +693,10 @@ export function readReceipt(
 
 export function signInWithPassword(input: PasswordSignInInput) {
     return tell(`${OWN}/account/sign-in`, input, SignedIn);
+}
+
+export function endCustomerSession() {
+    return tell(`${OWN}/account/sign-out`, {}, Received);
 }
 
 export function askSignInLink(input: SignInLinkInput) {

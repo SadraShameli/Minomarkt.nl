@@ -6,6 +6,7 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { LatePayment, OrderState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import type { PresentState, ShopDetails } from '@minomarkt/emails/define';
@@ -27,7 +28,7 @@ import {
     POINTS_BOOKING_NAMES,
     SMS_FAULT_TEXTS,
 } from '@minomarkt/emails/lib/names';
-import { always, IN_THE_KITCHEN, whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { always, whileOrderIs } from '@minomarkt/emails/lib/useful';
 
 function isStillDue(values: DueValues, present: PresentState): boolean {
     return values.alert === AlertKind.OrderDue
@@ -35,7 +36,7 @@ function isStillDue(values: DueValues, present: PresentState): boolean {
               values,
               present,
           )
-        : whileOrderIs(...IN_THE_KITCHEN)(values, present);
+        : whileOrderIs(...TO_BE_PICKED_UP)(values, present);
 }
 
 export const shopOrderDue = defineAlertMail({
@@ -428,6 +429,13 @@ export const shopTelegram = defineAlertMail({
 });
 
 function setupPage(values: SetupValues, shop: ShopDetails): string {
+    if (values.alert === AlertKind.OrderingStillOff) {
+        return inDashboard(
+            DashboardPage.Settings,
+            shop,
+            SettingGroup.Ordering,
+        );
+    }
     return values.alert === AlertKind.KeysUnreadable
         ? inDashboard(
               DashboardPage.Settings,
@@ -439,13 +447,14 @@ function setupPage(values: SetupValues, shop: ShopDetails): string {
 
 export const shopSetupProblem = defineAlertMail({
     kind: MessageKind.ShopSetupProblem,
-    label: 'Gerecht of koppeling niet goed ingesteld',
+    label: 'Gerecht, koppeling of bestellen niet goed ingesteld',
     startsOn: true,
     values: z.discriminatedUnion('alert', [
         ALERT_VALUES[AlertKind.DishNoVat],
         ALERT_VALUES[AlertKind.PreorderNoLimit],
         ALERT_VALUES[AlertKind.PublishRefused],
         ALERT_VALUES[AlertKind.KeysUnreadable],
+        ALERT_VALUES[AlertKind.OrderingStillOff],
     ]),
     content: (values, shop) => ({
         ...setupText(values),

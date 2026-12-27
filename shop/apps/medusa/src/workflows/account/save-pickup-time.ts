@@ -5,6 +5,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { startTimes } from '@minomarkt/shared/pickup-steps';
 import type { HoursSettings } from '@minomarkt/shared/settings/hours';
 import type { PickupSettings } from '@minomarkt/shared/settings/pickup';
 import type { PreferredTime } from '@minomarkt/shared/shapes/account';
@@ -16,8 +17,6 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-const MINUTES_PER_HOUR = 60;
-
 export interface SavePickupTimeInput {
     readonly actor: {
         readonly customerId: string;
@@ -26,38 +25,17 @@ export interface SavePickupTimeInput {
     readonly wish: PreferredTime;
 }
 
-function minutesOf(time: ClockTime): number {
-    const [hours = 0, minutes = 0] = time.split(':').map(Number);
-    return hours * MINUTES_PER_HOUR + minutes;
-}
-
-function clockTimeOf(minutes: number): ClockTime {
-    return [Math.floor(minutes / MINUTES_PER_HOUR), minutes % MINUTES_PER_HOUR]
-        .map((part) => String(part).padStart(2, '0'))
-        .join(':');
-}
-
 export function offeredTimes(
     { groups }: HoursSettings,
     { slotMinutes }: Pick<PickupSettings, 'slotMinutes'>,
 ): ClockTime[] {
-    const open = (
-        groups.find(({ isPickup }) => isPickup)?.days ?? []
-    ).flatMap(({ closed, closes, opens }) =>
+    const days = groups.find(({ isPickup }) => isPickup)?.days ?? [];
+    const times = days.flatMap(({ closed, closes, opens }) =>
         closed || opens === null || closes === null
             ? []
-            : [{ closes: minutesOf(closes), opens: minutesOf(opens) }],
+            : startTimes({ closes, opens }, slotMinutes),
     );
-    if (open.length === 0) {
-        return [];
-    }
-    const first = Math.min(...open.map(({ opens }) => opens));
-    const last = Math.max(...open.map(({ closes }) => closes)) - slotMinutes;
-    const times: ClockTime[] = [];
-    for (let start = first; start <= last; start += slotMinutes) {
-        times.push(clockTimeOf(start));
-    }
-    return times;
+    return [...new Set(times)].toSorted();
 }
 
 export async function readOfferedTimes(): Promise<ClockTime[]> {

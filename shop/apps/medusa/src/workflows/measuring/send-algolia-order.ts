@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
@@ -44,7 +46,7 @@ const PURCHASE = {
     eventSubtype: 'purchase',
     currency: 'EUR',
 } as const;
-const ORDER_TOKEN_START = 'order-';
+const NAMELESS_TOKEN_START = 'anonymous-';
 export const VISITOR_TOKEN = /^[\w=/+-]{1,128}$/;
 const QUERY_NUMBER = /^[0-9a-f]{32}$/;
 const MOST_LINES = 20;
@@ -192,7 +194,7 @@ export async function prepareAlgoliaOrder(
             moment: new Date(record.received_at),
             token: VISITOR_TOKEN.test(token)
                 ? token
-                : `${ORDER_TOKEN_START}${record.visible_number}`,
+                : `${NAMELESS_TOKEN_START}${randomUUID()}`,
         }),
     };
 }

@@ -1,4 +1,5 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import {
     CategoryKind,
     DishAvailability,
@@ -10,6 +11,8 @@ import {
     readSearchCategories,
     readSearchData,
 } from '~/features/search/search-data';
+
+import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 
 const { readMenu, readPage, readPageLinks } = vi.hoisted(() => ({
     readMenu: vi.fn(),
@@ -29,21 +32,13 @@ vi.mock('~/features/search/server/search-algolia', () => ({
 
 const PHOTO = { address: '/foto.webp', alternativeText: '', id: '1' };
 
-function dish(id: string, values: object = {}) {
-    return {
-        address: id,
-        availability: DishAvailability.Available,
+function dish(id: string, values: Partial<Dish> = {}): Dish {
+    return sampleDish(id, {
         categoryIds: ['pizzas'],
-        hiddenFromList: false,
-        id,
-        name: id,
-        offer: null,
         photo: PHOTO,
         priceCents: 950,
-        priceFrom: false,
-        text: '',
         ...values,
-    };
+    });
 }
 
 function category(id: string, kind: CategoryKind, name = id) {

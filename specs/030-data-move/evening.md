@@ -27,7 +27,6 @@ Real values stand only in `evening/evening-private.md` of the private folder. It
 | `NEW`, `NEW_IP`, `NEW_IP6` | SSH name of the new server, and its addresses. `NEW_IP6` is empty when it has none |
 | `RESOLVERS` | Three public name servers of different companies |
 | `OWNER` | The address with which the owner signs in |
-| `OWNER_PHONE` | The mobile number of the owner, for the test SMS |
 | `OPENS`, `OPENS_UTC` | The promised hour of opening, in Dutch time as `2027-01-10 11:00` and in UTC as `2027-01-10T10:00:00Z` |
 
 And these short forms:
@@ -40,15 +39,15 @@ unseen() { curl --silent --show-error --max-time 30 --resolve "$SITE:443:$NEW_IP
 ask() { inside postgres "gosu postgres psql --set=ON_ERROR_STOP=1 --tuples-only --no-align --dbname=$1"; }
 move_settings() {
     export MOVE_SIDE=evening MOVE_SHOP_FOLDER="$SHOP" MOVE_ASK_MOLLIE=1 MOVE_PREPARED="${1:-yes}" MOVE_REOPENS_AT="$OPENS_UTC"
+    unset MOVE_NOW
     export MOVE_OLDER_FOLDER="$MOVE/copy/older-real" MOVE_UPLOADS_FOLDER="$MOVE/copy/site/wp-content/uploads"
-    MOVE_NOW="$(cat "$MOVE/copy/real/moment")" && export MOVE_NOW
 }
 here() { docker exec -i "$(docker ps --quiet --filter name=minomarkt-data-move-evening-postgres)" "$@"; }
 ```
 
 `shop` starts a command of the shop, as in running.md. `unseen` asks the new server for the shop before the address records point to it. `ask` reads its SQL from what is put into it. `here` does something in the PostgreSQL of the move on this computer.
 
-`move_settings` sets everything that the scripts of the move ask for, with the moment of the copy that was fetched last. **Start it again after every `fetch database` and in every new window.** An older `MOVE_NOW` that stays behind makes the move judge offers and open orders at the wrong time. `WAITS` finding 6: the scripts will take the moment from the loaded copy itself, and refuse another one.
+`move_settings` sets what the scripts of the move ask for. Start it in every new window. **The moment of the copy is never set by hand:** `load` writes it beside the copy, every script takes it from there, and one of an older copy in the window is refused.
 
 ## Rules for the whole evening
 
@@ -59,7 +58,8 @@ here() { docker exec -i "$(docker ps --quiet --filter name=minomarkt-data-move-e
 5. Write down of every step when it started, when it ended and what was seen, in `reports/evening.md` inside the encrypted place.
 6. A script is repaired in `PRIVATE`, never in `MOVE`. Then `bash "$PRIVATE/real.sh" open` brings it into the open place; it leaves data, decisions and results there alone.
 7. **After step 10 is green, never start `write/run.ts` or `rehearse.ts` again in `MOVE`.** Both begin by deleting `write/out/numbers.json`, which says which old record became which new one. The way back needs it until day 8.
-8. Nothing that a script prints about the real copy goes in a message or a chat before it was read. `WAITS` finding 1: until that repair an error can hold a name or street, so steps 6 to 9 send everything to files inside the place, and only `rehearse.ts` prints.
+8. On a real copy a script prints only counts, steps and its own sentences. Everything else stands in `reports/logs/`, inside the encrypted place. Read it there, and never put a line of it in a message or a chat.
+9. **From step 8 until step 10 has loaded the new server: never stop Docker, never restart this computer.** The databases of the copy stand in its memory. `bun write/databases.ts save` keeps them in between, inside the place.
 
 ## The copy of the live shop
 
@@ -81,11 +81,11 @@ bash real.sh fetch
 
 - **On the way** everything goes through SSH. **Here** it stands in one encrypted image (AES-256) that only this account can open; its key is in the keychain and in no file. It is left out of Time Machine and of the search of this computer. The databases of the move run only on `127.0.0.1`.
 - **The loader** `bun copy/shop.ts load` puts the copy in a database of its own, with the keys of the old shop, and stops when a locked key does not open. In that copy no mail, no call to the outside and no job can start: the program runs in a sandbox that reaches this computer only. The one exception is the question to Mollie, only reading, and only with `MOVE_ASK_MOLLIE=1`.
-- **After work** `bash "$PRIVATE/real.sh" close`. The databases stop and the image is locked. `open` brings everything back.
+- **After work** `bash "$PRIVATE/real.sh" close`. It keeps the databases inside the place, removes them from Docker and locks the image. After `open`: `bun copy/shop.ts load`, `bun write/databases.ts up` and `bun write/databases.ts back`.
 - **After use** `bash "$PRIVATE/real.sh" throw-away`: the image, its key, the databases and their volumes, in one command. It ends with "Nothing is left". After the early run and after each rehearsal, as soon as the report is read; the copy of the evening when the switch is final, on day 8, and never later.
 - `bash "$PRIVATE/real.sh" look` says what still exists.
 
-**One command from copy to comparison**, with the time of each step. The early run and both rehearsals use it whole, and the evening from its third step on:
+**One command from copy to comparison**, with the time of each step. The early run and both rehearsals use it whole, and the evening too:
 
 ```bash
 cd "$MOVE"
@@ -95,11 +95,11 @@ bun rehearse.ts
 
 It ends with `GREEN in <minutes>`, or with `RED at "<step>"` and the first faults without addresses and long numbers. Everything that was said stands in `reports/rehearsals/<moment>/`, inside the encrypted place, with `times.json`. `move_settings none` only in the very first run, when there is no prepared shop yet; every later run first loads that shop as in step 8.
 
-`--from=<step>` goes on after a repair: `databases`, `load`, `every field is known`, `export`, `mollie`, `move`, `compare`, `addresses`. **Only a run from "every field is known" or earlier proves anything.** `--from=addresses` says GREEN too when the comparison before it was red (`WAITS` finding 18).
+It begins with numbers only: how many old cases this copy holds, such as orders with a deleted coupon or points of an erased customer. `--from=<step>` goes on after a repair: `databases`, `load`, `what this copy holds`, `every field is known`, `export`, `mollie`, `move`, `compare`, `addresses`. It ends with `Good from "<step>" on`. **Only a whole run ends with `GREEN`, and only that proves anything.**
 
 **Nobody else works on this computer** while a real copy is loaded: no other agent, no other shop in Docker, no large program. The old shop stands in the computer's memory (up to 2 GB, for a while twice) with PHP beside it (up to 2 GB). Look with `docker ps`: only containers whose name starts with `minomarkt-data-move-`, and none of the invented shop.
 
-**What `close` and `throw-away` do not do yet** (`WAITS` findings 2 and 3): the PostgreSQL of the move stands in an ordinary Docker volume, so it stays readable for this account after `close`. And `throw-away` knows only the sides `real`, `evening` and those it sees while the place is open. So: use no other `MOVE_SIDE` with a real copy, and `open` before `throw-away`. Afterwards remove by hand what is left on the new server (the prepared databases) and what was printed elsewhere.
+`MOVE_SIDE` is `real` or `evening` on a real copy; any other is refused. `throw-away` names what it cannot remove, see "Day 8" at the end.
 
 **Prices of 30 days.** The backups on the old server go back about two weeks, and a "was" price needs 30 days. `bun "$PRIVATE/prices.ts"` reads what every visitor sees: the list of dishes and each dish page, at most three at a time. It keeps one dated file with numbers, names, prices, offers and the prices of choices, and nothing of a customer. The lead runs it every day until the evening. `open` takes the files along, and the move reads them next to the backups. Its report names each dish that no page showed because it was hidden or off.
 
@@ -115,6 +115,10 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 | The address records were read, and the exact commands of step 16 and their order stand in the private file. A record of the kind `ALIAS` or `CNAME` at the same name may have to go before an `A` is accepted | Read days before, with P30-T029. No rehearsal changes them | Lead |
 | All photos of the old shop were moved once: `write/photos` is filled, and stands on the photo disk of the new server. Never empty `write/photos` | A run copies only new ones | Lead |
 | Prices of the last 30 days are kept: from the backups (`fetch older`) and each day from the pages (`prices.ts`) | The oldest in `copy/older-real` is more than 30 days old, or `write/decisions.json` says why not | Lead |
+| `evening/check-key`, inside the encrypted place (mode 600), holds `SHOP_CHECK_KEY` of Dokploy. Step 14 reads it | The file is not empty | Lead |
+| **The new server has room**, because it also runs other projects of the owner: 11 GB of memory and 20 GB of disk that are free. The place `test` is stopped before `live` starts | `ssh -n "$NEW" 'free -g; df -h /'`. Cleaning that disk is the owner's word, because it touches the other projects | Lead; **OWNER** for cleaning |
+| `REDIS_PASSWORD` stands in Dokploy and in the owner's store, and `make-applications.ts` ran with `COMMIT`. It also made the shop's own network | It names no missing setting. The release of step 13 looks once more whether Dokploy is as the code says | Lead |
+| **Certificates for `www` too**: the shop's address, `www` in front of it, the staff address and the second domain | Each is seen on the new server, with P30-T029 | Lead |
 | The day before: a whole new copy, `bash real.sh fetch`, and a green `bun rehearse.ts` on it. So on the evening only the database, new photos and small changes have to come | `GREEN`, and the time of each step is written down | Lead, on the owner's yes for that copy |
 | **The two scripts that could open the old shop refuse it**: the versions of `COMMIT` stand on `release` and on the old server. See "The small pull request" below | Both files on the server name "closed for the move" | Lead; **OWNER** says yes to the merge |
 | **Traefik on the new server is 3.3.6 or newer.** Since that version it cleans `/../` and double slashes out of an address before it chooses a program; an older one can be led past the closed paths of the staff address | `ssh -n "$NEW" 'docker exec dokploy-traefik traefik version'` | Lead |
@@ -143,6 +147,7 @@ Read on 27 December 2026, in the old shop and in Google's console: customers sig
 - **Address to return to for customers:** `/account/google/` on the shop's address was added at the client on 27 December 2026. Those of the old shop stay until day 8, for the way back. The one on `localhost`, for trying it out, can go before the evening.
 - **Address to return to for staff:** `/admin/shop/google/callback` on the staff address is not there yet. It is needed only when somebody presses "Verbind Google" again. The lead adds it before the evening, so that this always works.
 - **Not tried yet:** the new shop has not used the token, because the old shop needs it. The rehearsal proves it. If Google refuses it there, the owner connects once more in the prepared shop.
+- **Customers' sign-in was not tried with the real Google either.** Do it on the place `test` of the new server, whose own `/account/google/` has to be added at the client first: a new customer; the same one again; connect Google to an existing account and disconnect it; an address with an unconfirmed account; close Google's window halfway; go back; use one return address twice.
 
 ### The small pull request
 
@@ -295,7 +300,7 @@ bun -e 'const { report: { payments }, data } = await Bun.file("export/out/unpaid
 
 - **Good:** `ASKED`; `asked` is `answered` plus `skipped`; every one that was skipped "has no payment at Mollie" (in `unpaid.json`). It only reads (`GET`). The answers stand next to the copy, never in the old shop. Step 9 asks once more, so its answers are the ones that count.
 - **An order without an answer** is asked three times and then named. It moves as "waiting for payment"; when its hold is over it becomes "payment expired", and when its pickup time has passed "cancelled". Step 19 asks about each of them again.
-- **When it fails:** read `evening/out/unpaid.log`. When Mollie refuses the key, look at the key first. `WAITS` finding 5: today one very old payment that Mollie does not know stops the whole list too.
+- **When it fails:** read `evening/out/unpaid.log`. When Mollie refuses the key, look at the key first. A payment that Mollie does not know is named and counts as expired; it stops nothing.
 
 ## B. The data moves
 
@@ -311,7 +316,13 @@ bash real.sh fetch database keys site
 bun copy/shop.ts load > evening/out/load.log 2>&1; tail -n 1 evening/out/load.log
 ```
 
-`WAITS` findings 4 and 5: **the count before the first export**. One command that only reads the copy and prints numbers: how many orders with a deleted coupon, points of an erased customer, orders of staff, users without a role, refunds of an unpaid order, requests of somebody who left, and old ways to pay. Every number is known from the rehearsals; a new kind is looked at before step 9.
+Then **the count before the first export**. It only reads the copy and prints numbers:
+
+```bash
+bun copy/shop.ts wp eval-file "$MOVE/export/count.php"
+```
+
+Each number is about that of the last rehearsal. A case that was never there before is looked at before step 9.
 
 Then step 6, and beside it the photos that are new since yesterday:
 
@@ -327,7 +338,7 @@ bun copy/shop.ts wp eval-file "$MOVE/evening/newest.php"
 ```
 
 - **Good:** `Loaded the real copy`, with all locked keys open, and both commands print the same line: number of orders, newest order and number of customers.
-- **When it fails:** "Missing" or "cannot be opened" in `load.log`: `fetch keys site` again and load again. A copy that is not complete: fetch and load again, once, and `move_settings` after it. Still wrong at 22:25: open the old shop, another evening.
+- **When it fails:** "Missing" or "cannot be opened" in `load.log`: `fetch keys site` again and load again. A copy that is not complete: fetch and load again, once. Still wrong at 22:25: open the old shop, another evening.
 
 ### 8. New databases, and what was prepared
 
@@ -363,10 +374,10 @@ Planned 22:40 | at most 90 min | ready by 06:35 | measured: – | decides: lead
 ```bash
 cd "$MOVE"
 move_settings
-bun rehearse.ts --from="every field is known"
+bun rehearse.ts
 ```
 
-This one command does steps 9 and 10: it looks that every table, option and field is known, exports everything again from the one copy, asks Mollie, moves, compares, and looks at every old address. It says per step whether it was good and how long it took. The last writer is `old-dates`: it gives dishes, packages, categories, choices and prices their old dates.
+This one command does steps 9 and 10: it loads the copy once more, counts the old cases, looks that every table, option and field is known, exports everything again from the one copy, asks Mollie, moves, compares, and looks at every old address. It says per step whether it was good and how long it took. The last writer is `old-dates`: it gives dishes, packages, categories, choices and prices their old dates.
 
 When it says `good  move`, look what was left out:
 
@@ -384,7 +395,7 @@ Planned 00:10 | at most 50 min: 30 to compare, 20 to load | ready by 07:25, gree
 
 The command of step 9 goes on with the comparison by itself.
 
-- **Good:** the last line is `GREEN in <minutes>`: all counts, and of every order total, VAT per rate, discount and refunds, are equal to the cent. `reports/vat-per-quarter.json` has two equal numbers per quarter. `WAITS` findings 4 and 7 to 10: some old records turn it red without a fault, and the VAT of a refund, who may see a note, and marks of moved orders are not compared yet.
+- **Good:** the last line is `GREEN in <minutes>`: all counts, and of every order total, VAT per rate, discount and refunds, are equal to the cent. `reports/vat-per-quarter.json` has two equal numbers per quarter. `WAITS` findings 7 to 12: read once more when their repairs are in.
 - **When it fails:** `reports/comparison.json` names each record by its old number. Repair as in step 9 and give its command again. One more turn takes at most 135 minutes, without the time to repair. Red at 07:05: way back 1.
 
 At once after `GREEN`, keep what the way back and staff need:
@@ -482,6 +493,8 @@ It saves the data, changes the tables, writes the publishable key of the new dat
 
 - **Good:** the last line is `The shop runs <COMMIT>`. `inside postgres 'gosu postgres pgbackrest info'` shows a copy of tonight.
 - **"The step names no publishable key"** or **"Dokploy did not keep the publishable key":** the new database has no such key, or Dokploy refused the change. Look whether step 10 loaded `medusa` on the server (`ask medusa <<<"SELECT count(*) FROM api_key WHERE type = 'publishable'"`), and try again.
+- **"Dokploy is not as applications.ts says":** nothing changed. Run `make-applications.ts` with `COMMIT` and start again with another tag.
+- **Then at once:** copy `MEDUSA_PUBLISHABLE_KEY` from the environment in Dokploy to the owner's store. The release wrote the key of the new database there, and a new server cannot start without it.
 - **"The form first is refused":** the description of `step` still names a live version of an earlier evening. Take `live` out of it, look why it was there, and start again with another tag.
 - **When it fails:** it stops the four programs by itself. Read the step it names, repair a setting, and try **once** more with a new tag. Still wrong: way back 1.
 
@@ -511,9 +524,9 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 | Parts of the shop, also Mollie's live key | `unseen --header "x-check-key: $(cat "$MOVE/evening/check-key")" "https://$SITE/api/shop-check"`. The key stands in that file only, never in a command | `200`. With `503` the answer names the part. The part `mollie` is good only when its live key gives a list of ways to pay. No key of Bird or Postcode.eu is no fault (C45) |
 | Search | `/zoeken/` in that browser; and the number of records at Algolia | A known dish is found. The number of records is that of the dishes, packages, pages and articles that may be found |
 | Mail | `shop "shop.js mails send to=$OWNER only=password_reset person=$OWNER confirm"` (its names: `shop "shop.js mails list"`) | **OWNER** has it, not in spam. It is a test text with an invented link |
-| SMS | `shop "shop.js mails sms to=$OWNER_PHONE person=$OWNER confirm"` (it says "je bestelling is klaar"); SMS must be on in the settings | **OWNER** has it |
+| SMS | "Status" | Says "niet ingesteld". The shop has no account for text messages (C45), so nobody gets one and nothing waits for it |
 | Staff | **OWNER** opens the staff address and signs in with the password and second step of before | The page "Bestellingen" opens |
-| Quiet | "Status" and Instellingen, "Automatische taken" and "Online bestellen" | "Alle taken stoppen" is on. Ordering is off, with the hour of `OPENS`. No key is missing or unreadable |
+| Quiet | "Status" and Instellingen, "Automatische taken" and "Online bestellen" | "Alle taken stoppen" is on. Ordering is off, with the hour of `OPENS`. No key is unreadable, and none is missing except those of text messages and addresses (C45) |
 
 - **When it fails:** a setting: repair it, and press "Deploy" at that program. A fault in the program: way back 1.
 
@@ -521,7 +534,7 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 
 Planned 02:10 | at most 10 min | ready by 08:45 | measured: – | decides: **OWNER**
 
-- **OWNER says "go on"**, or gave it in step 1 for the case that all of step 14 is good. An SMS or mail that did not arrive is not "all good".
+- **OWNER says "go on"**, or gave it in step 1 for the case that all of step 14 is good. A mail that did not arrive is not "all good".
 - **When it fails:** way back 1. The old shop is open within 15 minutes.
 
 ## D. Visitors come to the new shop
@@ -557,9 +570,10 @@ dns --request DELETE --data '{"filters":[{"name":"@","type":"AAAA"}]}' "$zone"
 for server in "${RESOLVERS[@]}"; do dig +short "@$server" "$SITE" A "$SITE" AAAA "www.$SITE" A "www.$SITE" AAAA; done
 dig +short "$SITE" MX
 curl --silent --show-error --include "https://$SITE/" | head -20
+curl --silent --show-error --output /dev/null --write-out '%{http_code} %{redirect_url}\n' "https://www.$SITE/menu/"
 ```
 
-- **Good:** the three servers give only the new address, `MX` is as before, the certificate is right, and the page says when ordering opens. Look also on a phone **without** Wi-Fi. The old server keeps answering 503 for who still comes there.
+- **Good:** the three servers give only the new address, `MX` is as before, the certificate is right, and the page says when ordering opens. `www` answers without a certificate fault, with 301 or 308 to the same page. Look also on a phone **without** Wi-Fi. The old server keeps answering 503 for who still comes there.
 - **When it fails:** put the records back as in way back 2, and then way back 2.
 
 ### 17. The connections
@@ -698,7 +712,7 @@ The second reader ticks each line, and keeps the list all evening.
 | --- | --- | --- | --- | --- | --- |
 | Taking orders | 4 | 20 for one order, 22 for everybody | Old on | Old on | New off in 1, old on in 6 |
 | Jobs | 5 | 21 once, 22 for good | Old on; new were never on | Same | New off in 2, old on in 6 |
-| Mail and SMS | 5 | 14 to the owner, 20 for one order, 22 | Old on | Same | New off in 5, old on in 6 |
+| Mail | 5 | 14 to the owner, 20 for one order, 22 | Old on | Same | New off in 5, old on in 6 |
 | Mollie's messages | 4 (503) | 16, because the address leads there | Old on: Mollie repeats them | With the address | With the address |
 | Telegram | 5; its secret ends in 17 | 17 | Nothing changed | Old secret again | Old secret again |
 | Merchant Center | 17 | 17 | Nothing changed | Connected again | Connected again |
@@ -813,7 +827,7 @@ When the old deploy is used after step 24, its button builds what stands on `rel
 | 4 | "Close" |
 | 9 | Only when asked: a decision about one customer or order |
 | 11 | "Go on", after reading the comparison |
-| 14 | Look for one mail and one SMS; sign in at the staff address with the second step |
+| 14 | Look for one mail; sign in at the staff address with the second step |
 | 15 | "Go on": the last moment without loss |
 | 16 | Yes to the change of the address records |
 | 17 | Send one command to the bot; sign in at Google only when it asks |
@@ -824,18 +838,23 @@ When the old deploy is used after step 24, its button builds what stands on `rel
 | 24 | Yes to the merge into `release` |
 | Way back | Every one of the three, its DNS change, its merge, and connecting Merchant Center again |
 
+## Day 8
+
+When the owner says that the switch is final, or that they went back for good:
+
+| Do | Good when |
+| --- | --- |
+| `bash "$PRIVATE/real.sh" throw-away`. After it no way back is possible any more | "Thrown away", and it names what it cannot remove |
+| **By hand, on the new server**: `DROP DATABASE prepared_medusa; DROP DATABASE prepared_payload;`, after a look with `\l` that `medusa` and `payload` are other ones. Dumps of the prepared shop that stand there go too | Only `medusa`, `payload`, `monitor` and `postgres` are left |
+| What somebody copied out of the place by hand | Nothing is left |
+
 ## What still waits
 
 "Finding" is a number of the reading of all scripts, `reports/reading-all.md` in the private folder. Four people repair them; the lines above are read once more when they are done.
 
 | Step | Waits for | What comes here |
 | --- | --- | --- |
-| The copy, 6 to 9 | Findings 1, 2, 3 | Errors without values of customers; databases that are gone after `close`; a `throw-away` that knows every side. **Before any real copy is fetched** |
-| 6 to 9 | Finding 6 | The moment comes from the loaded copy, and another one is refused |
-| 7 | Findings 4 and 5 | The command that counts before the first export |
-| 6 | Finding 5 | One unknown old payment does not stop the list |
-| 10 | Findings 4, 7 to 10, 12 | A comparison that is green for ordinary old records, and also looks at VAT of refunds, notes, marks and stock of open orders |
-| Rehearsals | Findings 17 and 18 | Proofs that refuse on a real copy, and a GREEN only for a whole run |
+| 10 | Findings 7 to 12 | The last fields of the comparison |
 | 18 | Finding 11 | What staff have as a customer |
 | 16 | P30-T029 | The exact commands for the address records, after reading them |
 | Way back 2, part 8, and way back 3 | P30-T023, findings 13 to 16 | The old server itself, the comparison the other way, the links for new passwords, and going on after a stop |

@@ -12,7 +12,7 @@ import type { DishService } from '~/modules/dish/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { readMessages } from '~/workflows/account/save-messages';
-import { readAddresses } from '../correct-address.ts';
+import { readAddresses, savedStateOfAddress } from '../correct-address.ts';
 import type { CustomerAddressInput } from '../correction-input.ts';
 
 export interface MessageChoice {
@@ -25,6 +25,7 @@ export interface BookedAddress
     extends Omit<CustomerAddressInput, 'is_default_shipping'> {
     readonly id: string;
     readonly isDefault: boolean;
+    readonly savedState: string;
 }
 
 export interface AccountDetails {
@@ -59,6 +60,7 @@ async function readAddressBook(
             last_name: address.last_name ?? '',
             phone: address.phone ?? '',
             postal_code: address.postal_code ?? '',
+            savedState: savedStateOfAddress(address),
         }))
         .toSorted(
             (one, other) => Number(other.isDefault) - Number(one.isDefault),

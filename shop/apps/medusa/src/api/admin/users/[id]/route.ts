@@ -38,6 +38,7 @@ export async function POST(
     if (staffId !== null && name !== '') {
         await runStaffChange(scope, person, {
             changes: { name: name.slice(0, LONGEST_NAME) },
+            seen: null,
             staffId,
             work: StaffWork.Save,
         });

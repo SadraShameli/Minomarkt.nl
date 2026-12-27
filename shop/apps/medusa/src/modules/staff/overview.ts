@@ -6,6 +6,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { type Channel, Role } from '@minomarkt/shared/values/people';
 
+import { stateOf } from '~/workflows/catalogue/state-of';
 import { SYSTEM_MODULE } from '../system/index.ts';
 import type { SystemService } from '../system/service.ts';
 import { logView, type StaffActor } from './access/log.ts';
@@ -34,9 +35,29 @@ export interface StaffOverview {
     readonly name: string;
     readonly on: boolean;
     readonly role: Role;
+    readonly savedState: string;
     readonly secondStepDone: boolean;
     readonly telegramNumbers: readonly string[];
     readonly userId: string | null;
+}
+
+interface MemberFields {
+    readonly accounts: readonly { readonly telegram_user_id: string }[];
+    readonly email: string;
+    readonly name: string;
+    readonly on: boolean;
+    readonly role: Role;
+}
+
+export function savedStateOfMember({
+    accounts,
+    email,
+    name,
+    on,
+    role,
+}: MemberFields): string {
+    const numbers = accounts.map((account) => account.telegram_user_id);
+    return stateOf([email, name, on, role, numbers.toSorted()]);
 }
 
 async function hasSecondStep(
@@ -110,6 +131,7 @@ export async function readStaff(
                 name: member.name,
                 on: member.on,
                 role: member.role,
+                savedState: savedStateOfMember(member),
                 secondStepDone:
                     member.user_id !== null &&
                     (await hasSecondStep(scope, member.user_id)),

@@ -1,8 +1,9 @@
 import { amountText } from '@minomarkt/shared/amounts';
-import type {
-    Category,
-    Dish,
-    Package,
+import {
+    type Category,
+    type Dish,
+    DishCard,
+    type Package,
 } from '@minomarkt/shared/shapes/catalogue';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
@@ -33,7 +34,7 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import { NamedDrawing } from '~/views/parts/named-drawing';
 
-import { type DishInPackage, packageNeedsChoices } from '../package-choices';
+import { type PackageToOrder, packageToOrder } from '../package-choices';
 import {
     type DrawnDishes,
     drawnDishes,
@@ -56,9 +57,9 @@ interface PackagePageProps {
 }
 
 interface OpeningProps {
-    readonly choices: readonly DishInPackage[];
     readonly drawn: readonly DrawnDishes[];
     readonly offered: Package;
+    readonly toOrder: PackageToOrder;
     readonly trail: readonly TrailLink[];
 }
 
@@ -120,7 +121,7 @@ function pickupSteps(
     ];
 }
 
-function PackageOpening({ choices, drawn, offered, trail }: OpeningProps) {
+function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
     const { Pop, Rise, Title } = EntranceEffect;
     const [, titleBeat = 0, ...beats] = beatsOf([
         Rise,
@@ -146,9 +147,8 @@ function PackageOpening({ choices, drawn, offered, trail }: OpeningProps) {
                     )}
                     <PackageOrder
                         className="h-size-52 px-space-30 text-18"
-                        dishes={choices}
                         isShort
-                        offered={offered}
+                        offered={toOrder}
                     />
                 </PageBar>
             }
@@ -207,7 +207,7 @@ function PackageOpening({ choices, drawn, offered, trail }: OpeningProps) {
                 className="max-desktop:hidden"
                 effect={Rise}
             >
-                <PackageOrder dishes={choices} offered={offered} />
+                <PackageOrder offered={toOrder} />
             </Enter>
         </PhotoOpening>
     );
@@ -215,6 +215,7 @@ function PackageOpening({ choices, drawn, offered, trail }: OpeningProps) {
 
 function DishInContents({ dish, isAvailable, pieces }: PackedDish) {
     const address = `/product/${dish.address}/`;
+    const card = DishCard.parse(dish);
     const cents = priceNow(dish);
 
     return (
@@ -254,8 +255,8 @@ function DishInContents({ dish, isAvailable, pieces }: PackedDish) {
                 )}
                 <DishLabels className="mt-space-10" labels={dish.labels} />
                 <div className="mt-space-10 grid gap-2 text-[16px] leading-[1.35]">
-                    <DishAllergens dish={dish} />
-                    <DishNotices dish={dish} saysSoldOut={false} />
+                    <DishAllergens dish={card} />
+                    <DishNotices dish={card} saysSoldOut={false} />
                 </div>
             </div>
             <p className="flex flex-wrap items-baseline gap-x-[5px] text-[16px] leading-tight font-semibold max-desktop:col-start-2 desktop:flex-col desktop:items-end">
@@ -285,18 +286,15 @@ export function PackagePage({
     trail,
 }: PackagePageProps) {
     const packed = packedDishes(offered, dishes);
-    const choices = packed.map(({ dish: { choiceGroups, id } }) => ({
-        choiceGroups,
-        id,
-    }));
+    const toOrder = packageToOrder(offered, dishes);
     const rest = textAfterContents(offered);
 
     return (
         <Panels>
             <PackageOpening
-                choices={choices}
                 drawn={drawnDishes(packed, categories)}
                 offered={offered}
+                toOrder={toOrder}
                 trail={trail}
             />
             <Panel className="desktop:grid desktop:grid-cols-[minmax(0,1fr)_minmax(0,420px)] desktop:items-start desktop:gap-x-[clamp(40px,6vw,100px)] desktop:pb-24 narrow:grid-cols-[minmax(0,1fr)]">
@@ -320,8 +318,7 @@ export function PackagePage({
                 <PackageReceipt offered={offered} packed={packed}>
                     <PackageOrder
                         className="mt-space-22 w-full"
-                        dishes={choices}
-                        offered={offered}
+                        offered={toOrder}
                     />
                 </PackageReceipt>
             </Panel>
@@ -332,10 +329,7 @@ export function PackagePage({
                     item={
                         <Enter effect={EntranceEffect.Card} render={<li />} />
                     }
-                    steps={pickupSteps(
-                        packageNeedsChoices(offered, choices),
-                        settings,
-                    )}
+                    steps={pickupSteps(toOrder.needsChoices, settings)}
                 />
                 <Enter
                     className="mt-[23px] grid grid-cols-[var(--spacing-size-32)_minmax(0,1fr)] gap-x-space-14 text-17 leading-[1.35] desktop:mt-12"

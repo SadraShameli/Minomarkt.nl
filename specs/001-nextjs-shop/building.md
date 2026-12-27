@@ -1,5 +1,7 @@
 # How an Agent Builds
 
+**STOP, 27 December 2026, the owner's word: nothing heavy runs on the owner's Mac any more.** Our test shops used up its memory and crashed it. No `bun run local`, no Docker, no database, no browser, no test round, no data move on that computer, also not one at a time and not after waiting. `turn.sh take` refuses. Write and read only, and say what is not proven. The lead says where runs go.
+
 Every agent that writes code for the new shop reads this file first, then the files it names. The owner gave the go on 26 December 2026 (C39).
 
 ## Before the first line

@@ -114,13 +114,27 @@ const MAY_BE_EMPTY: readonly string[] = [
     'TEST_RECEIVERS',
 ];
 
+export const WWW = 'www.';
+
+const LOG_FILES = {
+    Name: 'json-file',
+    Options: { 'max-file': '3', 'max-size': '10m' },
+} as const;
+
 const HEADERS_ONLY_INSIDE = ['x-middleware-rewrite'] as const;
 
-interface Address {
+const SAFETY_HEADERS = {
+    'Strict-Transport-Security': 'max-age=15811200',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+} as const;
+
+export interface Address {
     readonly host: HostSetting;
     readonly middlewares?: readonly string[];
     readonly paths: readonly string[];
     readonly port: number;
+    readonly prefix?: string;
 }
 
 interface Disk {
@@ -180,6 +194,7 @@ export function networkOf(place: Place) {
 
 export function headerRules(place: Place) {
     const name = `shop-${place}-headers`;
+    const staffName = `shop-${place}-staff-headers`;
     return {
         content: [
             'http:',
@@ -188,10 +203,17 @@ export function headerRules(place: Place) {
             '      headers:',
             '        customResponseHeaders:',
             ...HEADERS_ONLY_INSIDE.map((header) => `          ${header}: ""`),
+            `    ${staffName}:`,
+            '      headers:',
+            '        customResponseHeaders:',
+            ...Object.entries(SAFETY_HEADERS).map(
+                ([header, value]) => `          ${header}: "${value}"`,
+            ),
             '',
         ].join('\n'),
         middleware: `${name}@file`,
         path: `dynamic/${name}.yml`,
+        staffMiddleware: `${staffName}@file`,
     };
 }
 
@@ -289,7 +311,8 @@ export function describeApplications(place: Place): readonly Application[] {
         folder: '/measurements',
         name: `shop-${place}-measurements`,
     };
-    const middlewares = [headerRules(place).middleware];
+    const { middleware, staffMiddleware } = headerRules(place);
+    const middlewares = [middleware];
     const measuring: Settings = { MEASUREMENTS_FOLDER: measurements.folder };
     const usual = {
         addresses: [],
@@ -315,6 +338,13 @@ export function describeApplications(place: Place): readonly Application[] {
                 ...(place === Place.Live
                     ? [
                           {
+                              host: HostSetting.Site,
+                              middlewares,
+                              paths: ['/'],
+                              port: 3000,
+                              prefix: WWW,
+                          },
+                          {
                               host: HostSetting.Second,
                               middlewares,
                               paths: ['/'],
@@ -338,7 +368,12 @@ export function describeApplications(place: Place): readonly Application[] {
         {
             ...usual,
             addresses: [
-                { host: HostSetting.Dashboard, paths: STAFF_PATHS, port: 9000 },
+                {
+                    host: HostSetting.Dashboard,
+                    middlewares: [staffMiddleware],
+                    paths: STAFF_PATHS,
+                    port: 9000,
+                },
             ],
             disks: [measurements],
             memoryBytes: 1.5 * GIBIBYTE,
@@ -346,6 +381,7 @@ export function describeApplications(place: Place): readonly Application[] {
             settings: {
                 ...medusaSettings(place),
                 ...measuring,
+                ...keptAll('JOB_MONITORS'),
                 WORKER_MODE: 'server',
             },
             start: ['infra/docker/start.sh', 'medusa'],
@@ -448,7 +484,7 @@ export function describeApplications(place: Place): readonly Application[] {
                 Test: ['CMD', 'redis-cli', '-e', 'ping'],
                 Timeout: 5 * NANOSECONDS,
             },
-            memoryBytes: 0.5 * GIBIBYTE,
+            memoryBytes: 0.75 * GIBIBYTE,
             order: UpdateOrder.StopFirst,
             program: Program.Redis,
             settings: {
@@ -520,6 +556,16 @@ export function missingSettings(
     );
 }
 
+export function wwwRedirect(site: string) {
+    const { hostname, origin } = new URL(site);
+    const host = `${WWW}${hostname}`.replaceAll('.', '\\.');
+    return {
+        permanent: true,
+        regex: `^https?://${host}(?::[0-9]+)?/(.*)`,
+        replacement: `${origin}/\${1}`,
+    };
+}
+
 export function secondDomainRedirect(secondAddress: string, site: string) {
     const host = new URL(secondAddress).hostname.replaceAll('.', '\\.');
     return {
@@ -544,6 +590,7 @@ export function swarmFields(place: Place, application: Application) {
         args: application.start,
         env: settingsText(application.settings),
         healthCheckSwarm: healthCheck,
+        logDriverSwarm: LOG_FILES,
         memoryLimit: String(application.memoryBytes),
         networkSwarm: [
             {

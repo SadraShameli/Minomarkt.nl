@@ -16,6 +16,7 @@ import {
     PointsKind,
     PointsState,
 } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { captureException } from '@sentry/bun';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
@@ -83,12 +84,6 @@ export interface BookedPoints {
     readonly before: readonly Entry[];
     readonly sent: readonly SentAlert[];
 }
-
-const PENDING_STATES: ReadonlySet<OrderState> = new Set([
-    OrderState.Received,
-    OrderState.Preparing,
-    OrderState.Ready,
-]);
 
 const ENDED_STATES: ReadonlySet<OrderState> = new Set([
     OrderState.PaymentExpired,
@@ -180,7 +175,7 @@ export function readTarget(
                 : isPickedUp
                   ? kept.earned
                   : 0,
-        pending: PENDING_STATES.has(state) ? kept.earned : 0,
+        pending: TO_BE_PICKED_UP.includes(state) ? kept.earned : 0,
         spent: comesBack ? 0 : kept.spent,
     };
 }

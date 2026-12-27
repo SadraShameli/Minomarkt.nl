@@ -145,21 +145,11 @@ beforeEach(() => {
     scope.register(
         PEOPLE_MODULE,
         asValue({
-            listMessageRefusals: async ({
-                $or,
-                kind,
-            }: {
-                $or: Record<string, unknown>[];
-                kind: string;
-            }) =>
-                refusals.filter(
-                    (row) =>
-                        row.kind === kind &&
-                        $or.some((keys) =>
-                            Object.entries(keys).every(
-                                ([name, value]) => row[name] === value,
-                            ),
-                        ),
+            listMessageRefusals: async (wanted: Record<string, unknown>) =>
+                refusals.filter((row) =>
+                    Object.entries(wanted).every(
+                        ([name, value]) => row[name] === value,
+                    ),
                 ),
         }),
     );
@@ -311,15 +301,6 @@ describe('a customer who is not asked', () => {
             ReviewRequestState.Stopped,
             () => {
                 refusals = [refusal];
-            },
-        ],
-        [
-            ReviewSkip.Stopped,
-            ReviewRequestState.Stopped,
-            () => {
-                refusals = [
-                    { ...refusal, email_key: null, phone_key: 'phone-key' },
-                ];
             },
         ],
         [

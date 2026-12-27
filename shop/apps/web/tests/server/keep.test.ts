@@ -1,0 +1,116 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { keep } from '~/server/keep';
+
+const { stored, wait } = vi.hoisted(() => ({
+    stored: new Map<string, { isOld: boolean; value: unknown }>(),
+    wait: vi.fn(),
+}));
+
+vi.mock('node:timers/promises', () => ({ setTimeout: wait }));
+vi.mock('next/cache', () => ({
+    unstable_cache:
+        (read: () => Promise<unknown>, name: string[]) => async () => {
+            const key = name.join('|');
+            const known = stored.get(key);
+            if (known === undefined) {
+                const value = await read();
+                stored.set(key, { isOld: false, value });
+                return value;
+            }
+            if (known.isOld) {
+                read()
+                    .then((value) => stored.set(key, { isOld: false, value }))
+                    .catch(() => undefined);
+            }
+            return known.value;
+        },
+}));
+
+const MENU = { name: ['shop', 'menu'], seconds: 60 } as const;
+
+const read = vi.fn<() => Promise<string>>();
+
+function letTimePass(seconds: number): void {
+    vi.setSystemTime(Date.now() + seconds * 1000);
+    for (const [key, { value }] of stored) {
+        stored.set(key, { isOld: seconds >= 60, value });
+    }
+}
+
+beforeEach(async () => {
+    vi.useFakeTimers({ now: Date.parse('2027-01-09T21:00:00Z') });
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    stored.clear();
+    wait.mockReset().mockReturnValue(new Promise(() => undefined));
+    read.mockReset().mockResolvedValueOnce('evening');
+    await keep(MENU, read);
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+});
+
+describe('what the site keeps', () => {
+    it('is given without asking within its time', async () => {
+        letTimePass(59);
+        await expect(keep(MENU, read)).resolves.toBe('evening');
+        expect(read).toHaveBeenCalledTimes(1);
+    });
+
+    it('is never older than its time, also after a quiet night', async () => {
+        letTimePass(12 * 60 * 60);
+        read.mockResolvedValue('morning');
+        await expect(keep(MENU, read)).resolves.toBe('morning');
+        expect(read).toHaveBeenCalledTimes(2);
+        await expect(keep(MENU, read)).resolves.toBe('morning');
+        expect(read).toHaveBeenCalledTimes(2);
+    });
+
+    it('is read by itself when Next.js does not renew it yet', async () => {
+        vi.setSystemTime(Date.now() + 60_000);
+        read.mockResolvedValue('newer');
+        await expect(keep(MENU, read)).resolves.toBe('newer');
+        expect(read).toHaveBeenCalledTimes(2);
+    });
+
+    it('stays when its source gives no answer', async () => {
+        letTimePass(600);
+        read.mockRejectedValue(new TypeError('fetch failed'));
+        await expect(keep(MENU, read)).resolves.toBe('evening');
+        expect(console.error).toHaveBeenCalledExactlyOnceWith(
+            'What is kept of shop was not renewed: TypeError',
+        );
+    });
+
+    it('stays when its source is too slow, and is new the next time', async () => {
+        letTimePass(600);
+        const slow = Promise.withResolvers<string>();
+        read.mockReturnValue(slow.promise);
+        wait.mockImplementation((_ms: number, kept: unknown) =>
+            Promise.resolve(kept),
+        );
+        await expect(keep(MENU, read)).resolves.toBe('evening');
+        slow.resolve('late');
+        await vi.advanceTimersByTimeAsync(0);
+        letTimePass(1);
+        await expect(keep(MENU, read)).resolves.toBe('late');
+    });
+
+    it('ends when its source says that it is gone', async () => {
+        letTimePass(600);
+        const gone = new Error('Gone');
+        read.mockRejectedValue(gone);
+        await expect(
+            keep({ ...MENU, endsKeeping: (error) => error === gone }, read),
+        ).rejects.toBe(gone);
+    });
+
+    it('gives the fault when nothing was kept', async () => {
+        read.mockRejectedValue(new Error('No answer'));
+        await expect(
+            keep({ ...MENU, name: ['shop', 'settings'] }, read),
+        ).rejects.toThrow('No answer');
+    });
+});

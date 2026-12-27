@@ -28,6 +28,7 @@ export const OfferForOwner = z.object({
     offerCents: Cents,
     otherDishes: z.array(NamedDish),
     priceCents: Cents.nullable(),
+    savedState: z.string(),
     startsAt: Moment.nullable(),
     state: z.enum(OfferState),
     wasCents: Cents.nullable(),

@@ -4,6 +4,7 @@ import {
     existsSync,
     openSync,
     readFileSync,
+    rmSync,
     writeFileSync,
 } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -16,12 +17,15 @@ import { z } from 'zod';
 import { keptFolder } from '../local/kept.ts';
 import { endGroup } from '../local/processes.ts';
 import { prepareSettings, readKept } from '../local/settings.ts';
+import { readRan, totalOf } from './counted.ts';
 import { findMissing, SHOP_FOLDER } from './missing.ts';
 import {
+    countFileOf,
     describeSteps,
     RESULTS,
     Stage,
     type Step,
+    TEST_SHOP_SETTINGS,
 } from './parts.ts';
 import {
     isInOneGo,
@@ -33,13 +37,15 @@ import {
 const LOCK = resolve(SHOP_FOLDER, '../.claude/final-round');
 const RESULTS_FILE = join(SHOP_FOLDER, RESULTS, 'results.json');
 const REPORT = `${RESULTS}/report.md`;
-const TEST_SHOP_SETTINGS = join(SHOP_FOLDER, '.env.release');
+const TEST_SHOP_FILE = join(SHOP_FOLDER, TEST_SHOP_SETTINGS);
 const SHOP_LOG = `${RESULTS}/shop.log`;
 const SHOP_RUNS = 'De winkel draait.';
 const SHOP_FAILS = "Niet alle programma's draaien.";
 const LONGEST_SHOP_START = 30 * 60_000;
 const TIME_BETWEEN_LOOKS = 1_000;
 const SHOWN_LINES = 20;
+const MINUTE = 60_000;
+const USUAL_MINUTES = 30;
 
 class RoundProblem extends Error {}
 
@@ -51,7 +57,11 @@ interface Started {
 function start(
     [program, ...parameters]: readonly [string, ...string[]],
     log: string,
-    { folder = '.', inTestMode }: Pick<Step, 'folder' | 'inTestMode'> = {},
+    {
+        folder = '.',
+        inTestMode,
+        settings,
+    }: Pick<Step, 'folder' | 'inTestMode' | 'settings'> = {},
 ): Started {
     const output = openSync(join(SHOP_FOLDER, log), 'w', 0o600);
     const started = spawn(program, parameters, {
@@ -60,7 +70,9 @@ function start(
         env: {
             ...process.env,
             ...readKept(),
-            ...(inTestMode ? readKept(TEST_SHOP_SETTINGS) : {}),
+            ...(inTestMode ? readKept(TEST_SHOP_FILE) : {}),
+            FILES_ARE_MADE: 'yes',
+            ...settings,
         },
         stdio: ['ignore', output, output],
     });
@@ -72,6 +84,22 @@ function start(
         }),
         pid: started.pid,
     };
+}
+
+function findUnknownSettings({
+    inTestMode,
+    wantedSettings = [],
+}: Step): readonly string[] {
+    const known = inTestMode ? readKept(TEST_SHOP_FILE) : {};
+    return wantedSettings.filter((name) => !known[name]);
+}
+
+function keepComputerAwake(): void {
+    if (process.platform === 'darwin') {
+        spawn('caffeinate', ['-i', '-w', String(process.pid)], {
+            stdio: 'ignore',
+        }).unref();
+    }
 }
 
 function readLog(log: string): string {
@@ -145,7 +173,9 @@ class FinalRound {
         const chosen = this.steps.filter(
             (step) =>
                 wanted.includes(step) ||
-                (step.isGate && wanted.some(({ stage }) => stage === step.stage)),
+                ((step.isGate || step.isAlwaysRun) &&
+                    step.command !== undefined &&
+                    wanted.some(({ stage }) => stage === step.stage)),
         );
         const again = new Set(chosen.map(({ id }) => id));
         this.results = this.results.filter(
@@ -158,12 +188,10 @@ class FinalRound {
             chosen.filter(
                 (step) =>
                     step.stage === stage &&
-                    (!step.inTestMode || existsSync(TEST_SHOP_SETTINGS)),
+                    (!step.inTestMode || existsSync(TEST_SHOP_FILE)),
             );
 
-        if (!(await this.runInOrder(inStage(Stage.Prepare)))) {
-            return;
-        }
+        await this.runInOrder(inStage(Stage.Prepare));
         await this.runTogether(inStage(Stage.Together));
         await this.runWithShop(inStage(Stage.Shop));
         await this.runInOrder(inStage(Stage.TestShop));
@@ -274,7 +302,15 @@ class FinalRound {
     }
 
     private async runStep(step: Step): Promise<boolean> {
-        const { command, id, name, needs, part } = step;
+        const {
+            command,
+            counter,
+            id,
+            longestMinutes = USUAL_MINUTES,
+            name,
+            needs,
+            part,
+        } = step;
         this.stop.throwIfAborted();
         if (command === undefined) {
             throw new RoundProblem(`"${id}" heeft geen opdracht.`);
@@ -290,26 +326,69 @@ class FinalRound {
                 lastLines: `Deze tests bestaan niet:\n${files || 'geen enkele gevonden'}`,
             });
         }
+        const unknown = findUnknownSettings(step);
+        if (unknown.length > 0) {
+            return this.keep({
+                id,
+                isGood: false,
+                lastLines: `In shop/${TEST_SHOP_SETTINGS} ontbreekt: ${unknown.join(', ')}`,
+            });
+        }
         console.log(`  ${part}. ${name}...`);
         const log = `${RESULTS}/${id.replaceAll(':', '-')}.log`;
-        const started = start(command, log, step);
-        const interrupt = Promise.withResolvers<null>();
-        const onStop = () => interrupt.resolve(null);
-        this.stop.addEventListener('abort', onStop, { once: true });
-        const code = await Promise.race([started.ended, interrupt.promise]);
-        this.stop.removeEventListener('abort', onStop);
-        if (this.stop.aborted && started.pid !== undefined) {
-            await endGroup(started.pid);
-        }
-        this.stop.throwIfAborted();
-        const isGood = code === 0;
-        console.log(`  ${part}. ${name}: ${isGood ? 'goed' : 'fout'}`);
+        const countFile = join(SHOP_FOLDER, countFileOf(id));
+        rmSync(countFile, { force: true });
+        const startedAt = Date.now();
+        const { code, isTooLate } = await this.waitFor(
+            start(command, log, step),
+            longestMinutes * MINUTE,
+        );
+        const ran = counter ? readRan(counter, countFile) : undefined;
+        const faults = [
+            ...(isTooLate
+                ? [`Na ${longestMinutes} minuten afgebroken: dit duurt te lang.`]
+                : []),
+            ...(ran && totalOf(ran) === 0
+                ? ['Er draaide geen enkele test. Dit bewijst niets.']
+                : []),
+        ];
+        const isGood = code === 0 && faults.length === 0;
+        const minutes = Math.ceil((Date.now() - startedAt) / MINUTE);
+        console.log(
+            `  ${part}. ${name}: ${isGood ? 'goed' : 'fout'}, ${minutes} min`,
+        );
         return this.keep({
             id,
             isGood,
-            lastLines: isGood ? '' : lastLinesOf(log),
+            lastLines: isGood
+                ? ''
+                : [lastLinesOf(log), ...faults].join('\n').trim(),
             log,
+            minutes,
+            ran,
         });
+    }
+
+    private async waitFor(
+        { ended, pid }: Started,
+        longest: number,
+    ): Promise<{ readonly code: number | null; readonly isTooLate: boolean }> {
+        const halted = Promise.withResolvers<null>();
+        const onStop = () => halted.resolve(null);
+        this.stop.addEventListener('abort', onStop, { once: true });
+        let isTooLate = false;
+        const timer = setTimeout(() => {
+            isTooLate = true;
+            halted.resolve(null);
+        }, longest);
+        const code = await Promise.race([ended, halted.promise]);
+        clearTimeout(timer);
+        this.stop.removeEventListener('abort', onStop);
+        if ((isTooLate || this.stop.aborted) && pid !== undefined) {
+            await endGroup(pid);
+        }
+        this.stop.throwIfAborted();
+        return { code, isTooLate };
     }
 
     private keep(result: Omit<Result, 'commit' | 'round'>): boolean {
@@ -346,6 +425,7 @@ async function main(): Promise<void> {
         process.on(signal, () => stopping.abort());
     }
     keptFolder('final-round');
+    keepComputerAwake();
     const round = new FinalRound(await readCommit(), stopping.signal);
     if (values.done !== undefined) {
         round.note(values.done, positionals.join(' '));

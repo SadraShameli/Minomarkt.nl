@@ -18,13 +18,15 @@ import {
     JobState,
     OrderState,
 } from '@minomarkt/shared/values/order';
-import { ORDER_STEPS } from '@minomarkt/shared/values/order-steps';
+import {
+    ORDER_STEPS,
+    TO_BE_PICKED_UP,
+} from '@minomarkt/shared/values/order-steps';
 import { Role } from '@minomarkt/shared/values/people';
 
 import { readProblem } from '~/lib/problem';
 import { mayPrint } from '~/modules/printing/job-machine';
 import { readShopDetails } from '~/workflows/messages/shop-details';
-import { NOT_PICKED_UP_YET } from '~/workflows/orders/move-order';
 import { readOrder } from '~/workflows/staff-orders/read/read-order';
 import { openPersonal } from '../access.ts';
 import { toTimes } from '../ask-new-time.ts';
@@ -66,7 +68,7 @@ function changeButtons(
     const canMove =
         role === Role.Owner &&
         pickup !== null &&
-        NOT_PICKED_UP_YET.includes(state);
+        TO_BE_PICKED_UP.includes(state);
     return [
         ...(canCancel
             ? [

@@ -227,7 +227,7 @@ Not in it: notes of staff about others, keys, and anything of another person. No
 | Open carts | Gone |
 | Mollie, Bird and Google | What they hold stays for the period of that service: Mollie must keep payments, Bird a list of sent texts, Google Analytics numbers without a name. The page names them, the same as the privacy page |
 | Sentry | Holds no personal data: P29 takes it out before sending |
-| Backups | Go by themselves after 35 days; the page says so |
+| Backups | Normally go by themselves within 30 days; the page says so |
 | The kept copy of the old shop (FR-080) | The page reminds the owner to erase the names there too, with the numbers of the orders that came from the old shop |
 
 A person with an account and guest orders: both are found by the address and the phone number of the account, and both are shown before confirming, so staff can leave out an order of someone else with the same phone number.

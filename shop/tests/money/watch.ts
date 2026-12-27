@@ -15,7 +15,12 @@ import {
     SubjectType,
 } from '@minomarkt/medusa/src/workflows/messages/person-message';
 import { AlertPlace } from '@minomarkt/medusa/src/workflows/messages/raise-alert';
+import {
+    type OrderMoney,
+    readOrderMoney,
+} from '@minomarkt/medusa/src/workflows/place/read-order-money';
 import type { MoneyShop } from './shop.ts';
+import { waitFor } from './together.ts';
 
 const ofOrder = '"order_id" = ?';
 
@@ -80,6 +85,43 @@ export function readMessages(
         key: { $like: `order:${orderId}:${kind}%` },
         kind,
     });
+}
+
+export function waitForAlert(
+    shop: MoneyShop,
+    orderId: string,
+    kind: AlertKind,
+) {
+    return waitFor(
+        `One alert "${kind}"`,
+        () => readAlerts(shop, orderId, kind),
+        (alerts) => alerts.length === 1,
+    );
+}
+
+export function waitForMessage(
+    shop: MoneyShop,
+    orderId: string,
+    kind: MessageKind,
+) {
+    return waitFor(
+        `One message "${kind}"`,
+        () => readMessages(shop, orderId, kind),
+        (messages) => messages.length === 1,
+    );
+}
+
+export async function waitForMoney(
+    shop: MoneyShop,
+    orderId: string,
+    isRight: (money: OrderMoney) => boolean,
+): Promise<OrderMoney> {
+    await waitFor(
+        'The booked payment',
+        () => readOrderMoney(shop.scope, orderId),
+        isRight,
+    );
+    return shop.checkMoney(orderId);
 }
 
 export function readPayments({ scope }: MoneyShop, orderId: string) {

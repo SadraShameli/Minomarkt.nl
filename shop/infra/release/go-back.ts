@@ -51,7 +51,9 @@ export async function goBackByHand({
     hasImages: exists,
     shop,
 }: WayBack): Promise<string> {
-    const commit = shop.good?.before;
+    const { good } = shop;
+    const wasCutOff = good !== null && !shop.runs(good.now);
+    const commit = wasCutOff ? good.now : good?.before;
     if (!commit) {
         throw new ReleaseProblem('No earlier good commit is written down');
     }
@@ -62,7 +64,9 @@ export async function goBackByHand({
         throw new ReleaseProblem('The image of the earlier commit is gone');
     }
     await goBack(shop, commit);
-    await shop.writeGood({ before: null, now: commit });
+    if (!wasCutOff) {
+        await shop.writeGood({ before: null, now: commit });
+    }
     return commit;
 }
 

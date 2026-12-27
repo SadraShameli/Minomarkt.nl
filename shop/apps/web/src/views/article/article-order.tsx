@@ -1,4 +1,4 @@
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import type { DishCard as DishCardShape } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 
@@ -14,7 +14,7 @@ import type { ArticleInvitation } from './article-invitation';
 
 interface ArticleOrderProps {
     readonly depositMode: DepositMode;
-    readonly dishes: readonly Dish[];
+    readonly dishes: readonly DishCardShape[];
     readonly invitation: ArticleInvitation;
 }
 

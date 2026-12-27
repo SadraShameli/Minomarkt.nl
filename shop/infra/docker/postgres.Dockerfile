@@ -19,6 +19,7 @@ RUN install --directory --owner=1000 --group=1000 /photos
 ENV COPIES_FOLDER=/run/copies \
     PHOTOS_FOLDER=/photos \
     PGBACKREST_STANZA=shop \
+    POSTGRES_INITDB_ARGS=--wal-segsize=1 \
     RESTIC_HOST=shop \
     RESTIC_CACHE_DIR=/var/cache/restic
 
@@ -38,10 +39,10 @@ COPY infra/postgres/pgbackrest.conf /etc/pgbackrest/pgbackrest.conf
 COPY infra/local/databases.sql /usr/local/share/shop/databases.sql
 COPY infra/restore/compare.ts /usr/local/share/shop/compare.ts
 COPY --chmod=755 infra/postgres/first/ /docker-entrypoint-initdb.d/
-COPY --chmod=755 infra/postgres/start.sh infra/postgres/backup.sh infra/postgres/photos.sh infra/postgres/restore-test.sh /usr/local/bin/
+COPY --chmod=755 infra/postgres/start.sh infra/postgres/health.sh infra/postgres/backup.sh infra/postgres/photos.sh infra/postgres/restore-test.sh /usr/local/bin/
 
 HEALTHCHECK --interval=10s --timeout=5s --retries=6 --start-period=2h \
-    CMD ["pg_isready", "--quiet", "--host=127.0.0.1", "--username=postgres"]
+    CMD ["health.sh"]
 
 ENTRYPOINT ["tini", "--", "start.sh"]
 CMD ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]

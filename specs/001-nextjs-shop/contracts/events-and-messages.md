@@ -170,6 +170,7 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `keys_unreadable` | A key is missing while something has to go out, cannot be read, is refused by its service, or its credit is used up; Google's permission was taken away. Once a day per service; an ended connection with Google once, when it ends | P03, P04, P15, P27 | On | `shop_setup_problem`, on |
 | `mailbox_confirm`, `mailbox_changed` | The shop's mailbox is changed | P20 | Off | `shop_mailbox_confirm`, `shop_mailbox_changed`, on |
 | `payment_way_on` | A way of paying is switched on | P28 | Off | `shop_payment_way_on`, on |
+| `ordering_still_off` | The moment "Weer open op" has passed and ordering is still off. Once per moment | P13 | On | `shop_setup_problem`, on |
 | `choice_stock_wrong` | A reservation of a choice could not be repaired | P10 | On | `shop_technical`, on |
 | `search_refresh_refused` | A rebuild found far fewer records than the list holds | P15 | On | `shop_technical`, on |
 | `google_failed` | The menu or a dish without a number cannot go to Google; first failure after a success | P27 | On | `shop_technical`, on |
@@ -196,6 +197,7 @@ Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each 
 | --- | --- | --- | --- |
 | `messages` | Every minute | | P04 |
 | `repair-orders`, `expire-holds` | Every minute | Unpaid orders | P02 |
+| `ordering-reopens` | Every minute | The alert `ordering_still_off`; it never opens ordering by itself | P13 |
 | `worker-state` | Every minute | Writes the commit and the mode of the worker in Redis, with an end after 3 minutes. The only job without `defineJob`: it must also run while jobs are stopped | P01 |
 | `order-alerts` | Every 2 minutes | 60 minutes before pickup, and overdue. Also repairs cards and takes messages from Telegram that were left open | P17 |
 | `reminders` | Every 5 minutes | Reminder | P20 |

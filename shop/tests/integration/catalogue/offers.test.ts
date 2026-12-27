@@ -141,6 +141,26 @@ afterAll(async () => {
     await shop?.stop();
 });
 
+describe('the form of an offer', () => {
+    it('refuses an offer that another owner changed meanwhile', async () => {
+        const dish = await makeDish('Samen');
+        await makeList([dish]);
+        const opened = await offerOf(dish);
+        const change = (price_cents: number) =>
+            asOwner('POST', `${OFFERS}/${opened?.id}`, {
+                ends_at: null,
+                price_cents,
+                seen: opened?.savedState,
+                starts_at: null,
+            });
+        expect((await change(700)).status).toBe(200);
+        expect(await change(600)).toMatchObject({
+            answer: { code: ProblemCode.ChangedMeanwhile },
+        });
+        expect((await offerOf(dish))?.offerCents).toBe(700);
+    });
+});
+
 describe("Medusa's own form for a price list", () => {
     it('makes an offer for every dish, with its price history', async () => {
         const dishes = [
@@ -363,11 +383,12 @@ describe('the offer of one dish', () => {
             answer: { listName: 'Aanbieding Los', offerCents: 750 },
             status: 200,
         });
-        const { id } = made.answer as OfferForOwner;
+        const { id, savedState } = made.answer as OfferForOwner;
         expect(
             await asOwner('POST', `${OFFERS}/${id}`, {
                 ...days,
                 price_cents: 700,
+                seen: savedState,
             }),
         ).toMatchObject({ answer: { id, offerCents: 700 } });
         expect((await asOwner('DELETE', `${OFFERS}/${id}`)).status).toBe(200);
@@ -377,10 +398,11 @@ describe('the offer of one dish', () => {
     it('keeps the days of a list with more dishes', async () => {
         const [one, two] = [await makeDish('Samen'), await makeDish('Ook')];
         await makeList([one, two]);
-        const { id } = (await offerOf(one)) ?? {};
+        const { id, savedState } = (await offerOf(one)) ?? {};
         const { answer } = await asOwner('POST', `${OFFERS}/${id}`, {
             ends_at: '2099-01-09T10:00:00.000Z',
             price_cents: 700,
+            seen: savedState,
             starts_at: null,
         });
         expect(ShopProblem.parse(answer)).toEqual({

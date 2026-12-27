@@ -7,7 +7,7 @@ export { setup } from './shop.js';
 
 const TIME_TO_FILL_CARTS = 60_000;
 const DONE = 200;
-const REFUSED = 400;
+const REFUSED = 409;
 const FEW_PORTIONS = 20;
 const TIME_IS_FULL = ['time_full'];
 const DISH_IS_GONE = ['not_enough_stock', 'dish_off'];
@@ -36,7 +36,7 @@ function chooseDishes(shop) {
     );
     if (!plenty || !scarce) {
         fail(
-            'The menu needs a dish with few portions. Start the shop empty.',
+            'The menu needs a dish with few portions. Run fill-stock.ts first.',
         );
     }
     return { plenty, scarce };

@@ -3,12 +3,13 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { LatePayment } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
 import { defineMessage, MessageGroup, type ShopDetails } from '@minomarkt/emails/define';
 import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
 import { pickupTextWithoutYear } from '@minomarkt/emails/lib/dutch';
 import { withShopName } from '@minomarkt/emails/lib/subject';
-import { IN_THE_KITCHEN, whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { whileOrderIs } from '@minomarkt/emails/lib/useful';
 import { type CustomerOrder, OrderValues } from '@minomarkt/emails/lib/values';
 
 function subjectOf({ late, number, pickup }: CustomerOrder): string {
@@ -42,5 +43,5 @@ export const orderConfirmed = defineMessage({
             title="Bedankt voor je bestelling"
         />
     ),
-    isStillUseful: whileOrderIs(...IN_THE_KITCHEN),
+    isStillUseful: whileOrderIs(...TO_BE_PICKED_UP),
 });

@@ -45,7 +45,7 @@ const OFFER: Offer = {
 const ORDER = { title: 'Kies je gerechten', url: '/menu/' };
 const APPLIED: CartView = {
     ...EXAMPLE_CART,
-    welcome: { applied: true, missingCents: 0, remembered: true },
+    welcome: { applied: true, remembered: true },
 };
 
 const writeText = vi.fn();

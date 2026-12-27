@@ -108,6 +108,7 @@ function useOfferSave(dishId: string) {
 function OfferForm({ dishId, offer, onSaved }: OfferFormProps) {
     const { t } = useTranslation('catalogue');
     const { isSaving, saveOffer } = useOfferSave(dishId);
+    const [seen] = useState(offer?.savedState);
     const values: OfferValues = {
         offer: {
             ends_at: offer?.endsAt ?? null,
@@ -119,7 +120,10 @@ function OfferForm({ dishId, offer, onSaved }: OfferFormProps) {
     async function save(typed: OfferValues): Promise<SaveOutcome> {
         const outcome = await (offer === null
             ? saveOffer(OFFERS, { ...typed.offer, dish_id: dishId })
-            : saveOffer(`${OFFERS}/${offer.id}`, { ...typed.offer }));
+            : saveOffer(`${OFFERS}/${offer.id}`, {
+                  ...typed.offer,
+                  seen,
+              }));
         if (outcome.isSaved) {
             onSaved();
         }

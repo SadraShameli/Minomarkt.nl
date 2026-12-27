@@ -15,7 +15,7 @@ import { z } from 'zod';
 import { throwProblem } from '~/lib/problem';
 import { kindOf } from '../cart/check-coupon.ts';
 import { readBody } from '../settings/input.ts';
-import { CouponWork } from './check-coupon-change.ts';
+import { CouponWork, savedStateOf } from './check-coupon-change.ts';
 import { CouponInput } from './coupon-input.ts';
 import { findCouponRow } from './read/coupon-rows.ts';
 import type { StaffAct } from './staff-act.ts';
@@ -229,6 +229,7 @@ export async function askMedusaCouponChange(
         {
             coupon: toCouponInput(promotion, stored),
             promotionId,
+            seen: savedStateOf(stored),
             switchOn: status === PromotionStatus.ACTIVE,
             work: CouponWork.Change,
         },

@@ -5,6 +5,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
+import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 import { isIssuedAfter, throwUnauthorized } from '~/lib/session';
@@ -17,6 +18,8 @@ import { findMember, type Member, toStaffPerson } from './staff-person.ts';
 const STAFF_ACTOR = 'user';
 
 const MFA_ENABLED = 'enabled';
+
+const PasswordMoment = z.coerce.date();
 
 const justAdmitted = new WeakMap<AuthContext, StaffPerson>();
 
@@ -56,6 +59,21 @@ export async function requireRole(
         throwProblem(ProblemCode.NotAllowed, {});
     }
     return person;
+}
+
+async function isBeforePassword(
+    scope: MedusaContainer,
+    { auth_identity_id, iat = 0 }: AuthContext,
+): Promise<boolean> {
+    const ways = await scope
+        .resolve(Modules.AUTH)
+        .listProviderIdentities({ auth_identity_id });
+    return ways.some(({ provider_metadata }) => {
+        const { data } = PasswordMoment.safeParse(
+            provider_metadata?.password_updated_at,
+        );
+        return data !== undefined && iat < Math.floor(data.getTime() / 1000);
+    });
 }
 
 async function noteSignIn(
@@ -110,8 +128,11 @@ export async function requireStaffSettingUp(
     if (!member || !isIssuedAfter(auth, member.sessions_valid_after)) {
         throwUnauthorized();
     }
-    const isSetUp = await hasSecondStep(scope, auth.auth_identity_id);
-    if (isSetUp && !auth.mfa_challenge_completed_at) {
+    const [isSetUp, isOld] = await Promise.all([
+        hasSecondStep(scope, auth.auth_identity_id),
+        isBeforePassword(scope, auth),
+    ]);
+    if (isOld || (isSetUp && !auth.mfa_challenge_completed_at)) {
         throwUnauthorized();
     }
     await noteSignIn(scope, auth, member);
