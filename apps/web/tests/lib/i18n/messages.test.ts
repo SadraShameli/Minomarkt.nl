@@ -1,4 +1,5 @@
 import {
+    argumentsOf,
     flatTexts,
     messageFaults,
 } from '@minomarkt/shared/tests/message-checks';
@@ -11,18 +12,6 @@ import { messagesIn } from '~/lib/i18n/messages';
 import { dutchMessages } from '~/lib/i18n/messages/nl';
 
 const STRAIGHT_APOSTROPHE = /\p{L}'\p{L}/u;
-
-const ANY_VALUE = new Proxy(
-    {},
-    {
-        get: () => 1,
-        getOwnPropertyDescriptor: () => ({
-            configurable: true,
-            enumerable: true,
-        }),
-        has: () => true,
-    },
-);
 
 describe('the texts of the site', () => {
     it('are the same ones in every language', () => {
@@ -40,7 +29,12 @@ describe('the texts of the site', () => {
                 messages: { text },
                 onError: ({ message }) => faults.push(`${key}: ${message}`),
             });
-            t('text', ANY_VALUE);
+            t(
+                'text',
+                Object.fromEntries(
+                    argumentsOf(text).map(({ name }) => [name, 1]),
+                ),
+            );
         }
         expect(faults).toEqual([]);
     });
