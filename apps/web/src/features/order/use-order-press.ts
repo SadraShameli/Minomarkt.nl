@@ -1,13 +1,12 @@
 import { useRef, useState } from 'react';
 
 import { showMessage } from '~/components/messages';
+import { CART_ADDRESS } from '~/features/cart/waiting-link';
 import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
 import { useFreshPage } from '~/lib/use-fresh-page';
 
 import type { AskedOrder } from './order-address';
 import { AfterPress, type PressAnswer } from './press-answer';
-
-const CART = '/cart/';
 
 export interface OrderPress {
     readonly key: string;
@@ -54,7 +53,7 @@ export function useOrderPress(
                 return;
             }
             case AfterPress.ToCart: {
-                window.location.assign(CART);
+                window.location.assign(CART_ADDRESS);
             }
         }
     }

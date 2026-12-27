@@ -119,10 +119,13 @@ export function ReceiptExtra({ className }: { readonly className?: string }) {
     );
 }
 
-function goToSignIn(): void {
-    const { pathname, search } = window.location;
+function signInAddress({ pathname, search }: Location): string {
     const back = new URLSearchParams({ return: `${pathname}${search}` });
-    window.location.assign(`/staff/start?${back}`);
+    return `/staff/start?${back}`;
+}
+
+function goToSignIn(): void {
+    window.location.assign(signInAddress(window.location));
 }
 
 function SignInButton() {

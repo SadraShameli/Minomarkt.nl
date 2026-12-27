@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 
 import { showMessage } from '~/components/messages';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
+import { CART_ADDRESS } from '~/features/cart/waiting-link';
 import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
 import type { OrderAccess } from '~/server/shop';
 
@@ -35,8 +36,6 @@ function forgetKeyOfLink(orderNumber: string): void {
     }
 }
 
-const CART = '/cart/';
-
 export interface OrderedOrder {
     readonly fromLink: boolean;
     readonly order: OrderAccess;
@@ -65,9 +64,9 @@ export function useOrderAgain({ fromLink, order }: OrderedOrder) {
         }
         if (fromLink) {
             forgetKeyOfLink(order.number);
-            window.location.replace(CART);
+            window.location.replace(CART_ADDRESS);
         } else {
-            window.location.assign(CART);
+            window.location.assign(CART_ADDRESS);
         }
     }
 
