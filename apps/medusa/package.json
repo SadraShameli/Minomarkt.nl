@@ -10,7 +10,7 @@
         "dev:worker": "WORKER_MODE=worker bun --bun medusa develop --port 9001 --no-types",
         "migrate": "bun --bun medusa db:migrate --execute-safe-links --execute-safe-search",
         "start": "bun --bun medusa start",
-        "typecheck": "bun check --no-script --no-pretty"
+        "typecheck": "bun check --no-script --no-pretty && bun check --no-script --no-pretty --project tests"
     },
     "dependencies": {
         "@date-fns/tz": "catalog:",

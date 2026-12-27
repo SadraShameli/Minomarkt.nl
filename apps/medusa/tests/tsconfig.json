@@ -1,0 +1,18 @@
+{
+    "extends": "../tsconfig.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "paths": {
+            "@minomarkt/medusa/*": ["../*", "../*.ts", "../*.tsx"],
+            "@minomarkt/money/src/*": ["../../../packages/money/src/*"],
+            "@minomarkt/money/tests/*": ["../../../packages/money/tests/*"],
+            "@minomarkt/observability/*": [
+                "../../../packages/observability/src/*.ts"
+            ],
+            "@minomarkt/print/tests/*": ["../../../packages/print/tests/*"],
+            "@minomarkt/tests/*": ["../../../tests/*", "../../../tests/*.ts"],
+            "~/*": ["../src/*", "../src/*.ts"]
+        }
+    },
+    "include": [".", "../src/admin/css.d.ts", "../.medusa/types"]
+}
