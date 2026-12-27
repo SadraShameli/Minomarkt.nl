@@ -7,7 +7,6 @@ import {
     CouponInput,
     CouponWork,
 } from '@minomarkt/medusa/src/workflows/customers/coupon-input';
-import { CouponState } from '@minomarkt/medusa/src/workflows/customers/coupon-state';
 import {
     CouponQuestion,
     readCoupon,
@@ -15,7 +14,7 @@ import {
 } from '@minomarkt/medusa/src/workflows/customers/read/coupons';
 import { runSaveCoupon } from '@minomarkt/medusa/src/workflows/customers/save-coupon';
 import { DiscountKind } from '@minomarkt/money';
-import { CouponUseState } from '@minomarkt/shared/values/order';
+import { CouponState, CouponUseState } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 

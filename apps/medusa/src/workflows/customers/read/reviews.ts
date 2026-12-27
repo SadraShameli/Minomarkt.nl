@@ -10,7 +10,7 @@ import type { OrdersService } from '~/modules/orders/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
 
-import type { ReviewRow } from '../approve-review.ts';
+import type { ReviewRow } from '../handle-review.ts';
 import { readDishNames } from './dish-names.ts';
 import { readStaffNames } from './staff-names.ts';
 

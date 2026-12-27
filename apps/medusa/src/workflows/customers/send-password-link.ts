@@ -1,10 +1,8 @@
 import {
     createStep,
-    createWorkflow,
     StepResponse,
     transform,
     type WorkflowData,
-    WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { LimitName } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -18,16 +16,10 @@ import { throwProblem } from '~/lib/problem';
 import { allowAccountMail } from '../account/allow-mail.ts';
 import type { AccountContact } from '../account/contact.ts';
 import { mailLink } from '../account/mail-link.ts';
-import { CorrectionWork } from './correction-input.ts';
-import { type CorrectionBase, logCorrection } from './correction-line.ts';
 
 type PasswordLinkKind =
     | typeof MessageKind.AccountCreatedSetPassword
     | typeof MessageKind.PasswordReset;
-
-export interface SendPasswordLinkInput extends CorrectionBase {
-    readonly account: AccountContact;
-}
 
 function requireAllowed({ allowed, waitSeconds }: LimitAnswer): void {
     if (!allowed) {
@@ -77,12 +69,3 @@ export function mailPasswordLink(
         })),
     );
 }
-
-export const sendPasswordLink = createWorkflow(
-    'send-password-link',
-    (input: WorkflowData<SendPasswordLinkInput>) => {
-        mailPasswordLink(input.account, MessageKind.PasswordReset);
-        logCorrection(input, CorrectionWork.PasswordLink);
-        return new WorkflowResponse(input.customerId);
-    },
-);

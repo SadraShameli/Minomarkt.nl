@@ -3,7 +3,10 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { roundToCents } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Cents, Moment } from '@minomarkt/shared/shapes/basics';
-import type { CouponUseState } from '@minomarkt/shared/values/order';
+import {
+    CouponState,
+    type CouponUseState,
+} from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
@@ -17,7 +20,6 @@ import { readSettings } from '~/modules/system/settings/read';
 import { readCouponNames, savedStateOf } from '../check-coupon-change.ts';
 import type { CouponInput } from '../coupon-input.ts';
 import { conditionLines, discountText } from '../coupon-lines.ts';
-import { CouponState } from '../coupon-state.ts';
 import {
     type CouponRow,
     findCouponRow,

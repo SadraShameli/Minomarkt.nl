@@ -9,6 +9,7 @@ import {
     Tabs,
     Text,
 } from '@medusajs/ui';
+import { PointsFilter } from '@minomarkt/shared/values/order';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +22,6 @@ import { Pages } from '~/admin/components/customers/pages';
 import { PointsTable } from '~/admin/components/customers/points-table';
 import { dayText } from '~/admin/components/customers/texts';
 import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
-import { PointsFilter } from '~/workflows/customers/points-filter';
 
 import { CorrectPoints } from './parts/correct.tsx';
 

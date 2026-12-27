@@ -12,7 +12,7 @@ import { isReached } from '~/api/limits/count';
 import { throwProblem } from '~/lib/problem';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
 
-import { PASSWORD_PROVIDER } from './change-email.ts';
+import { PASSWORD_PROVIDER } from '../account/password-identity.ts';
 import { requireMember, type StaffAct } from './staff-rules.ts';
 
 const STAFF_ACTOR = 'user';

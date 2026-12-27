@@ -5,12 +5,20 @@ import type {
 import { Modules } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { trimPassword } from '~/modules/old-password/wordpress-hash';
 
-import { customerIdOf } from './customer-of-identity.ts';
+
+const OfCustomer = z.object({ customer_id: z.string().min(1) });
+
+export function customerIdOf(
+    metadata: Record<string, unknown> | null | undefined,
+): string | null {
+    return OfCustomer.safeParse(metadata).data?.customer_id ?? null;
+}
 
 export const PASSWORD_PROVIDER = 'emailpass';
 

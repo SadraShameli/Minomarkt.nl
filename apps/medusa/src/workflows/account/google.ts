@@ -32,11 +32,14 @@ import { throwProblem } from '~/lib/problem';
 import { throwUnauthorized } from '~/lib/session';
 
 import { readContact } from './contact.ts';
-import { customerIdOf } from './customer-of-identity.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import { finishSignIn, type FinishSignInInput } from './finish-sign-in.ts';
 import { GOOGLE_PROVIDER } from './move-identities.ts';
-import { isOfProvider, readIdentitiesOf } from './password-identity.ts';
+import {
+    customerIdOf,
+    isOfProvider,
+    readIdentitiesOf,
+} from './password-identity.ts';
 
 const STATE_COUNTS_SECONDS = 20 * 60;
 const NOT_VERIFIED = 'Email not verified';

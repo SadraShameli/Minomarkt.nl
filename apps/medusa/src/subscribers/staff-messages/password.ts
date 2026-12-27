@@ -3,9 +3,9 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { z } from 'zod';
 
 import { listen } from '~/lib/listen';
+import { maySendPasswordLink } from '~/workflows/staff/staff-rules';
 import { findStaff } from '~/workflows/staff-messages/find-staff';
 import { queueStaffMessage } from '~/workflows/staff-messages/queue-staff-message';
-import { maySendPasswordLink } from '~/workflows/staff/may-send-password-link';
 
 const STAFF_ACTOR = 'user';
 

@@ -4,7 +4,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { startCorrectingPoints } from '~/workflows/customers/correct-points';
-import { findAccountId } from '~/workflows/customers/read/find-account';
+import { findAccountId } from '~/workflows/customers/read/find-people';
 
 import { HOME_BUTTON } from '../answer.ts';
 import { resultScreen } from '../confirm.ts';

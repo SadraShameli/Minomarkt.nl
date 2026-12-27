@@ -33,9 +33,9 @@ import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { changeProfile } from './change-profile.ts';
 import { codeForNewPassword, confirmAddress } from './confirmed-address.ts';
-import { customerIdOf } from './customer-of-identity.ts';
 import { startSession } from './customer-token.ts';
 import { cleanAddress, isConfirmed, isUsable } from './email-address.ts';
+import { customerIdOf } from './password-identity.ts';
 
 const OfStaff = z.object({ user_id: z.string().min(1) });
 

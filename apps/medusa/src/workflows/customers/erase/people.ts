@@ -28,8 +28,6 @@ const REFUSALS = {
 
 const Removed = z.number();
 
-const Titles = z.array(z.object({ id: z.string(), title: z.string() }));
-
 export function keysOf({ emails, phones }: PersonData): {
     readonly emailKeys: string[];
     readonly phoneKeys: string[];

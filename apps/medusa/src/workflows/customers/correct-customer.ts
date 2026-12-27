@@ -11,17 +11,53 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
 
+import type { StaffAct } from '~/modules/staff/access/log-fault';
+import { actorOf } from '~/modules/staff/access/log';
+
+import { logAction } from '../access/log-action.ts';
 import { changeProfile } from '../account/change-profile.ts';
 import type { AccountContact } from '../account/contact.ts';
+import { endSessions } from '../account/customer-token.ts';
 import { putOnAddress } from '../account/email-change.ts';
 import { makeAccount } from '../account/finish-sign-in.ts';
 import { ACCOUNT_LINK_KINDS, endOpenLinks } from '../account/one-time-links.ts';
 import { findLinkIdentity } from '../account/use-sign-in-link.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { CorrectionWork } from './correction-input.ts';
-import { type CorrectionBase, logCorrection } from './correction-line.ts';
 import { mailPasswordLink } from './send-password-link.ts';
+
+export interface CorrectionBase extends StaffAct {
+    readonly customerId: string;
+    readonly key: string;
+}
+
+export interface CorrectionDetails {
+    readonly addressId?: string;
+    readonly fields?: string[];
+}
+
+export function logCorrection(
+    input: WorkflowData<CorrectionBase>,
+    work: CorrectionWork,
+    details: CorrectionDetails | WorkflowData<CorrectionDetails> = {},
+): void {
+    logAction(
+        transform({ details, input }, (given) => ({
+            action: StaffAction.CustomerCorrect,
+            channel: given.input.channel,
+            details: { ...given.details, work },
+            key: given.input.key,
+            person: actorOf(given.input.person),
+            result: ActionResult.Done,
+            subject: given.input.customerId,
+        })),
+    );
+}
 
 interface CorrectDetailsInput extends CorrectionBase {
     readonly fields: string[];
@@ -159,6 +195,28 @@ export const disconnectGoogleByStaff = createWorkflow(
         });
         deleteAuthIdentityStep({ id: input.identityIds });
         logCorrection(input, CorrectionWork.Google);
+        return new WorkflowResponse(input.customerId);
+    },
+);
+
+interface SendPasswordLinkInput extends CorrectionBase {
+    readonly account: AccountContact;
+}
+
+export const sendPasswordLink = createWorkflow(
+    'send-password-link',
+    (input: WorkflowData<SendPasswordLinkInput>) => {
+        mailPasswordLink(input.account, MessageKind.PasswordReset);
+        logCorrection(input, CorrectionWork.PasswordLink);
+        return new WorkflowResponse(input.customerId);
+    },
+);
+
+export const signOutEverywhere = createWorkflow(
+    'sign-out-everywhere',
+    (input: WorkflowData<CorrectionBase>) => {
+        endSessions(input.customerId);
+        logCorrection(input, CorrectionWork.SignOut);
         return new WorkflowResponse(input.customerId);
     },
 );

@@ -14,7 +14,7 @@ import type { RequestsService } from '../modules/requests/service.ts';
 import { sendSignup } from '../workflows/newsletter/send-signup.ts';
 import { signup } from '../workflows/newsletter/signup.ts';
 import { WAITING_STATES } from '../workflows/newsletter/states.ts';
-import { RequestNote } from '../workflows/requests/request-notes.ts';
+import { RequestNote } from '../workflows/requests/request-views.ts';
 
 const SIGNUPS_PER_TURN = 50;
 const DAYS_BACK = 7;

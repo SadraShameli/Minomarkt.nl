@@ -40,6 +40,8 @@ import {
     correctEmail,
     disconnectGoogleByStaff,
     makeGuestAccount,
+    sendPasswordLink,
+    signOutEverywhere,
 } from './correct-customer.ts';
 import {
     Correction,
@@ -47,8 +49,7 @@ import {
     type CustomerAddressInput,
 } from './correction-input.ts';
 import { type OpenedPerson, readPerson } from './read/person.ts';
-import { requirePasswordMail, sendPasswordLink } from './send-password-link.ts';
-import { signOutEverywhere } from './sign-out-everywhere.ts';
+import { requirePasswordMail } from './send-password-link.ts';
 
 const NOTHING = 'leeg';
 

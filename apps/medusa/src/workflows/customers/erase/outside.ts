@@ -3,7 +3,7 @@ import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { forgetMeasuring } from '~/workflows/measuring/forget';
-import { forgetContact } from '~/workflows/newsletter/forget-contact';
+import { forgetContact } from '~/workflows/newsletter/end-signups';
 
 import {
     nothingToExport,

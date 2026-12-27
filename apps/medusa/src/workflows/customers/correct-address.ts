@@ -22,11 +22,11 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { throwProblem } from '~/lib/problem';
 import { refuseOtherState, stateOf } from '~/workflows/catalogue/state-of';
 
+import { type CorrectionBase, logCorrection } from './correct-customer.ts';
 import {
     CorrectionWork,
     type CustomerAddressInput,
 } from './correction-input.ts';
-import { type CorrectionBase, logCorrection } from './correction-line.ts';
 
 const COUNTRY = 'nl';
 

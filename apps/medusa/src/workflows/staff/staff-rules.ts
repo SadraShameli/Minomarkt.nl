@@ -1,10 +1,17 @@
+import { randomUUID } from 'node:crypto';
+
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import { transform } from '@medusajs/framework/workflows-sdk';
+import { acquireLockStep, releaseLockStep } from '@medusajs/medusa/core-flows';
+import { LimitName } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { type Channel, Role } from '@minomarkt/shared/values/people';
 
+import { countAttempt } from '~/api/limits/count';
 import { throwProblem } from '~/lib/problem';
+import { findMember } from '~/modules/staff/access/staff-person';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffMember } from '~/modules/staff/models/staff-member';
 import { savedStateOfMember } from '~/modules/staff/overview';
@@ -126,4 +133,38 @@ export function refuseOneself(person: StaffPerson, staffId: string): void {
 
 export function firstNameOf(name: string): string {
     return name.trim().split(/\s/, 1).join('');
+}
+
+const STAFF = 'staff';
+const WAIT_SECONDS = 30;
+const HOLD_SECONDS = 120;
+
+export function withStaffLock<Result>(steps: () => Result): Result {
+    const ownerId = transform({}, () => randomUUID());
+    acquireLockStep({
+        key: STAFF,
+        ownerId,
+        timeout: WAIT_SECONDS,
+        ttl: HOLD_SECONDS,
+    }).config({ name: 'acquire-staff-lock' });
+    const result = steps();
+    releaseLockStep({ key: STAFF, ownerId }).config({
+        name: 'release-staff-lock',
+    });
+    return result;
+}
+
+export async function maySendPasswordLink(
+    scope: MedusaContainer,
+    userId: string,
+): Promise<boolean> {
+    const member = await findMember(scope, { user_id: userId });
+    if (member === null) {
+        return false;
+    }
+    const { allowed } = await countAttempt(
+        LimitName.StaffPasswordMail,
+        member.id,
+    );
+    return allowed;
 }

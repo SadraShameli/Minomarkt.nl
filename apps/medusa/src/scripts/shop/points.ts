@@ -24,8 +24,10 @@ import {
     expireAllPoints,
     type NightOfPoints,
 } from '~/workflows/customers/expire-points';
-import { findAccountId } from '~/workflows/customers/read/find-account';
-import { readCustomersWithPoints } from '~/workflows/customers/read/points-balances';
+import { findAccountId } from '~/workflows/customers/read/find-people';
+import {
+    readCustomersWithPoints,
+} from '~/workflows/customers/read/points-list';
 import {
     pointsNeverExpire,
     PointsQuestion,

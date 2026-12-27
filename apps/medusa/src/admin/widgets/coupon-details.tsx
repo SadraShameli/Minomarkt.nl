@@ -6,13 +6,13 @@ import type {
 } from '@medusajs/framework/types';
 import { Button, Container, Heading, Text, toast } from '@medusajs/ui';
 import { dateText, dayText } from '@minomarkt/emails/lib/dutch';
+import { CouponState } from '@minomarkt/shared/values/order';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { CouponWork } from '~/workflows/customers/coupon-input';
-import { CouponState } from '~/workflows/customers/coupon-state';
 
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import {

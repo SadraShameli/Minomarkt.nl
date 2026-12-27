@@ -18,14 +18,14 @@ import { actorOf } from '~/modules/staff/access/log';
 
 import { logAction } from '../access/log-action.ts';
 import { queueMessage } from '../messages/queue-message.ts';
-import { saveNumbersStep } from './save-numbers.ts';
+import { saveNumbersStep } from './save-staff.ts';
 import type { NewStaff } from './staff-input.ts';
-import { withStaffLock } from './staff-lock.ts';
 import {
     firstNameOf,
     refuseUsedEmail,
     type StaffAct,
     staffOf,
+    withStaffLock,
 } from './staff-rules.ts';
 
 export interface InviteStaffInput extends StaffAct {

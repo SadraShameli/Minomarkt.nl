@@ -41,7 +41,6 @@ import { logAction } from '../access/log-action.ts';
 import { findOwnOrder } from './find-own-order.ts';
 import { toFoundPerson } from './read/find-people.ts';
 import { readPersonRow } from './read/person-rows.ts';
-import { takePointsBack } from './take-points-back.ts';
 
 const MOST_POINTS = 100_000;
 
@@ -109,7 +108,9 @@ const correctStep = createStep(
     },
     async (booked, { container }) => {
         if (booked) {
-            await takePointsBack(container, booked);
+            await container
+                .resolve<PointsService>(POINTS_MODULE)
+                .takeBack(container, booked);
         }
     },
 );

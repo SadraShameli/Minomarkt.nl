@@ -37,7 +37,7 @@ import {
 } from './judge.ts';
 import { type CountedLimit, giveBackMails, planMails } from './mails.ts';
 import { findRepeat, senderKeyOf, type SentRequest } from './repeat.ts';
-import { RequestNote, skippedNote } from './request-notes.ts';
+import { RequestNote, skippedNote } from './request-views.ts';
 import { showRequest } from './show-request.ts';
 
 export const TakenAs = {

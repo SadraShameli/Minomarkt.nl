@@ -30,8 +30,7 @@ import { readSettings } from '~/modules/system/settings/read';
 
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { checkOrderPoints } from './check-order-points.ts';
-import { readCustomersWithPoints } from './read/points-balances.ts';
-import { takePointsBack } from './take-points-back.ts';
+import { readCustomersWithPoints } from './read/points-list.ts';
 
 const DAYS_TO_CHECK = 7;
 
@@ -71,7 +70,9 @@ const expireStep = createStep(
     },
     async (booked, { container }) => {
         if (booked) {
-            await takePointsBack(container, booked);
+            await container
+                .resolve<PointsService>(POINTS_MODULE)
+                .takeBack(container, booked);
         }
     },
 );

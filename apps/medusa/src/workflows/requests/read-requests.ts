@@ -21,10 +21,10 @@ import type { BoxCount, RequestsService } from '~/modules/requests/service';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 
-import { RequestNote } from './request-notes.ts';
 import {
     countsAsUnread,
     possibleActions,
+    RequestNote,
     RequestView,
     VIEW_CONTENT,
 } from './request-views.ts';

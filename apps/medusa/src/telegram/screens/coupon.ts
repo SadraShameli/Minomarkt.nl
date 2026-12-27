@@ -9,12 +9,12 @@ import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
 import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { CouponState } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem } from '~/lib/problem';
 import { CouponWork } from '~/workflows/customers/coupon-input';
-import { CouponState } from '~/workflows/customers/coupon-state';
 import {
     type CouponForStaff,
     CouponQuestion,
