@@ -253,12 +253,14 @@ export class GoogleShop {
             process.execPath,
             [
                 'run',
-                'shop',
+                'cli',
                 'jobs',
                 'run',
-                `name=${JOB}`,
-                `person=${this.owner.person.email}`,
-                'confirm',
+                '--name',
+                JOB,
+                '--person',
+                this.owner.person.email,
+                '--confirm',
             ],
             { cwd: SHOP_FOLDER, timeout: JOB_TIME },
         );

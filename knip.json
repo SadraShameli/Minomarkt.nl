@@ -24,7 +24,8 @@
                 "instrument.mts",
                 "src/admin/{routes/**/page,widgets/**/*,i18n/index}.{ts,tsx}",
                 "src/api/**/{route,middlewares}.ts",
-                "src/{jobs,links,migration-scripts,scripts,search,subscribers}/**/*.ts",
+                "src/cli/index.ts",
+                "src/{jobs,links,migration-scripts,search,subscribers}/**/*.ts",
                 "src/modules/*/index.ts",
                 "src/modules/*/migrations/*.ts",
                 "src/workflows/hooks/**/*.ts"

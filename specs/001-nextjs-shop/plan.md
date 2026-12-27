@@ -30,7 +30,7 @@ Dokploy builds all of it from the repository on the owner's server, set up as sa
 
 ```text
 apps/
-  medusa/src/   modules, links, workflows, api, jobs, subscribers, telegram, search, admin, scripts, lib
+  medusa/src/   modules, links, workflows, api, jobs, subscribers, telegram, search, admin, cli, lib
   web/src/      app, blocks, views, content, features, components, server
   render/       PDF and image
 packages/

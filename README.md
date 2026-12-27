@@ -34,7 +34,7 @@ The passwords stand in `.env`. No message leaves the computer: each one is kept 
 | `bun run make-files` | The colours of the theme first, then the styles for paper that read them |
 | `bun run ncu` | Shows newer versions of all packages, to choose from |
 | `bun run emails` | Shows the mails at http://localhost:3001 |
-| `bun run shop` | The commands of the shop, as in the dashboard |
+| `bun run cli` | The commands of the shop. `--help` works at every level |
 
 A version that two packages use stands once, in `catalog` of the root `package.json`. sadra.nl is one package and does not need it; here two versions of React or Zod side by side would break the shop.
 

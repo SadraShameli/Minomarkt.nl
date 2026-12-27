@@ -1,7 +1,10 @@
 import { Modules } from '@medusajs/framework/utils';
+import {
+    makeOwner,
+    OwnerWork,
+} from '@minomarkt/medusa/src/cli/commands/staff/owner/make-owner';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
-import { makeOwner, OwnerWork } from '@minomarkt/medusa/src/scripts/make-owner';
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
