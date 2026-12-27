@@ -60,6 +60,7 @@ const config = {
         { admin: { useAsTitle: 'title' }, fields: PAGE_FIELDS, slug: 'pages' },
     ],
     globals: [],
+    routes: { admin: '/admin' },
 } as unknown as SanitizedConfig;
 
 const req = {

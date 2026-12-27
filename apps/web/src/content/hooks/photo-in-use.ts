@@ -7,12 +7,16 @@ import {
     type Payload,
     type PayloadRequest,
     type SanitizedConfig,
-    traverseFields,
 } from 'payload';
 import { extractID } from 'payload/shared';
 
+import {
+    nodesIn,
+    readAllContent,
+    valueOf,
+    walkFields,
+} from '~/content/all-content';
 import { readPhotoUses } from '~/content/ask-shop-about-photo';
-import { blocks } from '~/content/lists/blocks';
 
 type PhotoId = number | string;
 
@@ -29,12 +33,6 @@ const PLACE_NAMES: Readonly<Record<PhotoPlace, (name: string) => string>> = {
     restaurant: () => 'de foto van de winkel',
 };
 
-function valueOf(ref: unknown, name: string): unknown {
-    return typeof ref === 'object' && ref !== null && name in ref
-        ? (ref as Record<string, unknown>)[name]
-        : undefined;
-}
-
 function isThis(value: unknown, id: PhotoId): boolean {
     const one = valueOf(value, 'id') ?? value;
     return (
@@ -43,60 +41,24 @@ function isThis(value: unknown, id: PhotoId): boolean {
     );
 }
 
-function isInText(
-    node: unknown,
-    id: PhotoId,
-    config: SanitizedConfig,
-): boolean {
-    const type = valueOf(node, 'type');
-    if (
-        type === 'upload' &&
-        valueOf(node, 'relationTo') === MEDIA &&
-        isThis(valueOf(node, 'value'), id)
-    ) {
-        return true;
-    }
-    if (type === 'block') {
-        const inside = valueOf(node, 'fields');
-        const known = blocks.find(
-            ({ slug }) => slug === valueOf(inside, 'blockType'),
-        );
-        return (
-            known !== undefined &&
-            hasPhoto(known.fields, inside as object, id, config)
-        );
-    }
-    const children = valueOf(node, 'children');
-    return (
-        Array.isArray(children) &&
-        children.some((child) => isInText(child, id, config))
-    );
-}
-
 export function hasPhoto(
     fields: Field[],
-    ref: object,
+    data: object,
     id: PhotoId,
     config: SanitizedConfig,
 ): boolean {
     let isFound = false;
-    traverseFields({
-        callback: ({ field, ref: siblings }) => {
-            if (isFound || !('name' in field) || field.name === undefined) {
-                return isFound;
-            }
-            const value = valueOf(siblings, field.name);
-            if (field.type === 'richText') {
-                isFound = isInText(valueOf(value, 'root'), id, config);
-            } else if (field.type === 'upload' && field.relationTo === MEDIA) {
-                isFound = [value].flat().some((one) => isThis(one, id));
-            }
-            return isFound;
-        },
-        config,
-        fields,
-        fillEmpty: false,
-        ref,
+    walkFields(fields, data, { config }, (field, value) => {
+        if (field.type === 'richText') {
+            isFound ||= nodesIn(valueOf(value, 'root')).some(
+                (node) =>
+                    valueOf(node, 'type') === 'upload' &&
+                    valueOf(node, 'relationTo') === MEDIA &&
+                    isThis(valueOf(node, 'value'), id),
+            );
+        } else if (field.type === 'upload' && field.relationTo === MEDIA) {
+            isFound ||= [value].flat().some((one) => isThis(one, id));
+        }
     });
     return isFound;
 }
@@ -106,46 +68,16 @@ async function findPages(
     id: PhotoId,
     req: PayloadRequest,
 ): Promise<string[]> {
-    const { config } = payload;
-    const places = new Set<string>();
-    for (const { admin, fields, slug } of config.collections) {
-        if (slug === MEDIA || slug.startsWith('payload-')) {
-            continue;
-        }
-        for (const draft of [false, true]) {
-            const { docs } = await payload.find({
-                collection: slug,
-                depth: 0,
-                draft,
-                pagination: false,
-                req,
-            });
-            for (const doc of docs) {
-                if (hasPhoto(fields, doc, id, config)) {
-                    const name = valueOf(doc, admin.useAsTitle ?? 'id');
-                    places.add(
-                        typeof name === 'string' && name !== ''
-                            ? name
-                            : `${slug} ${doc.id}`,
-                    );
-                }
-            }
-        }
-    }
-    for (const { fields, label, slug } of config.globals) {
-        for (const draft of [false, true]) {
-            const data = await payload.findGlobal({
-                depth: 0,
-                draft,
-                req,
-                slug,
-            });
-            if (hasPhoto(fields, data, id, config)) {
-                places.add(typeof label === 'string' ? label : slug);
-            }
-        }
-    }
-    return [...places];
+    const places = [
+        ...(await readAllContent(payload, false, req)),
+        ...(await readAllContent(payload, true, req)),
+    ];
+    const names = places
+        .filter(({ data, fields }) =>
+            hasPhoto(fields, data, id, payload.config),
+        )
+        .map(({ name }) => name);
+    return [...new Set(names)];
 }
 
 function refuse(message: string): never {

@@ -35,7 +35,6 @@ const NAMES: ShopItemNames = {
 function missingIn(fields: Field[], data: object): string[] {
     return findMissing(fields, data, {
         config: {} as SanitizedConfig,
-        data,
         names: NAMES,
         user: null,
     });
