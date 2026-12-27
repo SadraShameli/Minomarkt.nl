@@ -21,6 +21,17 @@ const OPEN_TO_FEATURES: ReadonlySet<string> = new Set([
 
 const OPEN_TO_MODULES: ReadonlySet<string> = new Set([
     'apps/medusa/src/modules/system/settings/read',
+    'apps/medusa/src/modules/system/settings/row',
+]);
+
+const JOINING_READERS: ReadonlySet<string> = new Set([
+    'apps/medusa/src/modules/orders/paid-before.ts',
+    'apps/medusa/src/modules/staff/access/print-station.ts',
+    'apps/medusa/src/modules/staff/access/telegram-person.ts',
+    'apps/medusa/src/modules/staff/log-overview.ts',
+    'apps/medusa/src/modules/staff/overview.ts',
+    'apps/medusa/src/modules/system/status/chats.ts',
+    'apps/medusa/src/modules/system/status/printers.ts',
 ]);
 
 function findTarget(file: string, source: string): string | undefined {
@@ -57,6 +68,7 @@ export function findCrossedBorder(
         ownModule !== undefined &&
         otherModule !== undefined &&
         ownModule !== otherModule &&
+        !JOINING_READERS.has(file) &&
         !OPEN_TO_MODULES.has(place)
     ) {
         return Border.Module;

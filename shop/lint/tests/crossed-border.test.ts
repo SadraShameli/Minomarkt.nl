@@ -5,6 +5,7 @@ import { Border, findCrossedBorder } from '../crossed-border.ts';
 const CART = 'apps/web/src/features/cart/cart-lines.tsx';
 const PAGE = 'apps/web/src/app/(site)/menu/page.tsx';
 const POINTS = 'apps/medusa/src/modules/points/service.ts';
+const STAFF_OVERVIEW = 'apps/medusa/src/modules/staff/overview.ts';
 const WORKFLOW = 'apps/medusa/src/workflows/orders/place-order.ts';
 
 describe('features', () => {
@@ -38,6 +39,8 @@ describe('modules', () => {
     it.each([
         [POINTS, './models/points-entry'],
         [POINTS, '../system/settings/read'],
+        [POINTS, '../system/settings/row.ts'],
+        [STAFF_OVERVIEW, '../system/service.ts'],
         [POINTS, '~/lib/locks'],
         [POINTS, '~/modules/points/models/points-entry'],
         [POINTS, '~/modules/system/settings/read'],

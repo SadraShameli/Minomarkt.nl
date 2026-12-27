@@ -79,6 +79,8 @@ These read for one screen or one customer and are not shared. They have other na
 | `readOrderMoney` | P02 | Paid, refunded, charged back, waiting, left to refund |
 | `lineAllergens` | P11 | Allergens per line, used by `readOrder` of P16 and by `readOrderView` |
 
+These readers get `scope` first, join modules and yet stand in a module, because their path is fixed here or in a plan: `modules/orders/paid-before.ts`, `modules/staff/overview.ts`, `modules/staff/log-overview.ts`, `modules/staff/access/print-station.ts`, `modules/staff/access/telegram-person.ts`, `modules/system/status/chats.ts` and `modules/system/status/printers.ts`. `shop/lint/crossed-border.ts` names them. No service of a module calls them, and no reader is added.
+
 ## Calls to a part that is not merged yet
 
 Import by path and name, and go on. Nothing is type checked before the final round, so no part waits for these. A task starts when the exact tasks that it waits for are merged into `nextjs-shop-build`. Only the step from there to `nextjs-shop` waits for P02's last reading (P02-T062). Paths without a folder in front are under `shop/apps/medusa/src/`.
@@ -129,7 +131,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `useConfirmation`, `cancelConfirmation` | Same file | `(scope, person, code, { action, channel }) => Promise<unknown>`: the stored content, to be checked with a schema; `(scope, person, code, channel) => Promise<void>`. Both refuse with `confirmation_used`, `confirmation_expired` or `not_allowed`, and write it in the log |
 | `logAction` | `workflows/access/log-action.ts` | Step: `{ person, channel, action, subject, result, details, key, title }`. `person` is the `Actor` of the workflow; the channel `site` writes nothing. `subject` is an id, order number or day, or null. `title` is the name of the dish or choice, only for `availability.set`, and only for the chat. `details` has only the fields of `LOG_DETAILS` in `modules/staff/access/log-details.ts`; another field stops the workflow. `changed: false` in it keeps the chat silent. Also queues the line in the topic "Log" (`staff_log`). When the workflow is undone it adds a row `failed` |
 | `writeLog`, `writeRefused`, `logView`, `actorOf` | `modules/staff/access/log.ts` | Outside a workflow: `(scope, entry)`, with the fields of `logAction` without `title`; `(scope, person, { action, channel, details, subject })`; `(scope, { person, channel, screen, subject })`, one row in 10 minutes; `(staffPerson) => Actor` |
-| `readSettings`, `readKey` | `modules/system/settings/read.ts` | `(group, { fresh? })`; `(group, name) => { ok, value }` or `{ ok: false, reason }` |
+| `readSettings`, `readKey` | `modules/system/settings/read.ts` | `(group, { fresh? })`; `(group, name) => { ok, value }` or `{ ok: false, reason }`, with a reason of `KeyFault` in `row.ts` beside it. Every module may open these two files |
 | `countAttempt`, `isReached` | `api/limits/count.ts` | `(limit, subject) => Promise<{ allowed, waitSeconds }>` |
 | `useConfirmedAction`, `useStaff`, `OwnerOnly` | `admin/components/access/` | For dashboard screens |
 
