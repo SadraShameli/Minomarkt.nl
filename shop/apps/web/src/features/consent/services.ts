@@ -140,6 +140,11 @@ export const SERVICES: readonly ConsentService[] = [
                 'Tot je winkelmandje het toont, of tot je het tabblad sluit',
             ),
             inTab(
+                'mino-order-again-*',
+                'Zorgt dat een link om opnieuw te bestellen maar één keer bestelt',
+                'Tot de gerechten in je winkelmandje liggen, of tot je het tabblad sluit',
+            ),
+            inTab(
                 'mino-form-draft',
                 'Bewaart wat je in een formulier van je account invult',
                 '1 uur, of tot je het tabblad sluit',
