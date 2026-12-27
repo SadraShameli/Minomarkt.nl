@@ -10,7 +10,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 - Every shape that crosses a border (browser, Medusa, Telegram, Mollie, Payload, a job's content) is a zod schema, and its type comes from the schema.
 - No `any`. Outside data is `unknown` until a schema accepts it.
 - Amounts in these shapes are whole cents, in fields that end in `Cents`.
-- Texts for customers are not here. A `ShopProblem` has a code and values. The site turns codes into Dutch in one folder, `components/problem-text/`, with one file per part: `cart.ts` (P12), `checkout.ts` (P13), `account.ts` (P14). Telegram and the dashboard each have one file.
+- Texts for customers are not here. A `ShopProblem` has a code and values. The site turns codes into the language of the visitor in one folder, `components/problem-text/`, with one file per part: `cart.ts` (P12), `checkout.ts` (P13), `account.ts` (P14). Telegram and the dashboard each have one file.
 - The package has no `index.ts`. Its `package.json` opens each file by its own path, so two parts never change one list.
 - Nothing secret is here, because the browser loads this package.
 
@@ -18,6 +18,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 
 | Name                                              | Values                                                                                                                                                                                    |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Locale` | `nl`, `en`, `tr`, `pl`, `ar`, `ru`. With `DEFAULT_LOCALE` (`nl`), `LOCALES`, `isLocale`, `localeOr`, `localeName`, `directionOf`, `LOCALE_TAGS`, and `StoredLocale` for every stored place: an absent or unknown value is `nl` |
 | `ShopMode` (P01)                                  | `local`, `test`, `live`. Without a value it is `test`. Every call to the outside first asks `mayLeave`                                                                                    |
 | `OrderState`                                      | `waiting_for_payment`, `payment_expired`, `received`, `preparing`, `ready`, `picked_up`, `not_picked_up`, `cancel_requested`, `cancelled`                                                 |
 | `PayState`                                        | `to_pay`, `paid`, `part_refunded`, `refunded`, `charged_back`. Calculated, never stored                                                                                                   |

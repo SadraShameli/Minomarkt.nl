@@ -96,6 +96,7 @@ The specs and contracts name a part by its number.
 | P28  | [Settings, status and commands](../028-settings/spec.md)              |
 | P29  | [Running](../029-running/spec.md)                                     |
 | P30  | [Moving the data](../030-data-move/spec.md), until the switch         |
+| P31  | [Languages](../031-languages/spec.md)                                 |
 
 ## Decisions that shape everything
 
