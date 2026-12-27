@@ -24,6 +24,10 @@ const NOT_OFFERED: readonly ProblemCode[] = [
     ProblemCode.DishOff,
 ];
 
+function warningKey({ code, values }: ShopProblem): string {
+    return 'group' in values ? `${code}:${values.group.id}` : code;
+}
+
 export function warningText(problem: ShopProblem): string {
     switch (problem.code) {
         case ProblemCode.HasYourAllergen:
@@ -61,7 +65,7 @@ export function Warnings({
                 'mt-2 flex gap-2 text-17 leading-[1.3] font-bold text-primary-700',
                 className,
             )}
-            key={problem.code}
+            key={warningKey(problem)}
         >
             <span className="mt-px grid size-size-20 flex-none place-items-center rounded-full border-2 border-current [&>svg]:size-3/4">
                 <Icon name={IconName.Alert} />
