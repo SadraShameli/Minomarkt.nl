@@ -195,7 +195,7 @@ async function carryOut(
     }
 }
 
-export async function runStaffChange(
+async function runStaffChange(
     scope: MedusaContainer,
     person: StaffPerson,
     change: StaffChange,

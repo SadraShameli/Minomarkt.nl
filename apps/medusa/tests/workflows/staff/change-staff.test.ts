@@ -10,19 +10,8 @@ import {
     type StaffChange,
     StaffWork,
 } from '~/workflows/staff/change-staff';
-import {
-    removeInvitation,
-    removeUser,
-    wantedFromEmail,
-} from '~/workflows/staff/medusa-staff';
 
-import { flows } from './pretend-flows.ts';
-import {
-    memberRow,
-    OWNER,
-    type PretendStaff,
-    pretendStaff,
-} from './pretend-staff.ts';
+import { memberRow, OWNER, pretendStaff } from './pretend-staff.ts';
 
 const calls = vi.hoisted(() => ({
     askConfirmation: vi.fn(),
@@ -76,16 +65,14 @@ vi.mock('~/workflows/staff/send-password-link', () => ({
 
 const REMOVAL: StaffChange = { staffId: 'staff_cook', work: StaffWork.Remove };
 
-let shop: PretendStaff;
 let scope: MedusaContainer;
 
 beforeEach(() => {
     vi.resetAllMocks();
-    shop = pretendStaff([
+    ({ scope } = pretendStaff([
         memberRow(OWNER.id, { role: Role.Owner }),
         memberRow('staff_cook'),
-    ]);
-    scope = shop.scope;
+    ]));
 });
 
 describe('a change of staff', () => {
@@ -121,7 +108,12 @@ describe('a change of staff', () => {
     });
 
     it('gives the link of an invitation to copy', async () => {
-        const wanted = wantedFromEmail('New.Person@example.test');
+        const wanted = {
+            email: 'new.person@example.test',
+            name: 'New Person',
+            role: Role.Staff,
+            telegramNumbers: [],
+        };
         calls.useConfirmation.mockResolvedValue({ wanted, work: 'invite' });
         calls.inviteStaff.mockResolvedValue({
             result: { address: '/invite?token=invented', staffId: 'staff_new' },
@@ -134,7 +126,6 @@ describe('a change of staff', () => {
             link: 'https://dashboard.example.test/app/invite?token=invented',
             waitsForEmail: false,
         });
-        expect(wanted).toMatchObject({ name: 'new.person', role: Role.Staff });
     });
 
     it('writes a refusal in the log', async () => {
@@ -150,36 +141,5 @@ describe('a change of staff', () => {
         ).rejects.toMatchObject({ code: 'shop:not_allowed' });
         expect(calls.writeRefused).toHaveBeenCalledOnce();
         expect(calls.writeLog).not.toHaveBeenCalled();
-    });
-});
-
-describe("Medusa's own buttons", () => {
-    it('remove a user through our workflow', async () => {
-        await removeUser(scope, OWNER, 'user_staff_cook');
-        expect(calls.removeStaff).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({
-                staffId: 'staff_cook',
-            }) as unknown,
-        });
-        expect(flows.removeUser).not.toHaveBeenCalled();
-    });
-
-    it('remove a user without a row, but never oneself', async () => {
-        await removeUser(scope, OWNER, 'user_stranger');
-        expect(flows.removeUser).toHaveBeenCalledExactlyOnceWith({
-            userId: 'user_stranger',
-        });
-        await expect(
-            removeUser(scope, { ...OWNER, userId: 'user_x' }, 'user_x'),
-        ).rejects.toMatchObject({ code: 'shop:not_allowed' });
-    });
-
-    it('end an invitation together with its row', async () => {
-        shop.members.push(memberRow('staff_new', { user_id: null }));
-        shop.invites.push({ email: 'staff_new@example.test', id: 'invite_1' });
-        await removeInvitation(scope, OWNER, 'invite_1');
-        expect(calls.removeStaff).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({ staffId: 'staff_new' }) as unknown,
-        });
     });
 });

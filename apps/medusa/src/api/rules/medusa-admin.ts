@@ -116,16 +116,6 @@ export const medusaAdmin: PartRules = {
             role: Access.Staff,
         },
         {
-            address: '/admin/invites',
-            method: Method.Get,
-            role: Access.Owner,
-        },
-        {
-            address: '/admin/invites/:id',
-            method: Method.Get,
-            role: Access.Owner,
-        },
-        {
             address: '/admin/invites/accept',
             method: Method.Post,
             role: Access.Invited,

@@ -33,7 +33,7 @@ A middleware refuses every address that is not in the table `ADMIN_RULES`: metho
 | Stock, reservations | Read | Stock: read and write. Reservations: read |
 | Promotions, campaigns | Refused | Read, in Medusa's own pages, called "Kortingscodes", which P21 fills with widgets. Its plan shows per screen why Medusa's form cannot be used. `POST /admin/promotions` and `POST` and `DELETE /admin/promotions/:id` are P21's routes: they run `save-coupon`, so Medusa's own limits stay empty (M15). Rules and campaigns: refused |
 | Customers, addresses, customer groups | Read | Read. Create, change and delete are replaced by `correct-customer` and `erase-person`, or refused |
-| Users, invites | Refused, except the own profile | Read. Inviting, changing and removing are replaced, together with our role |
+| Users, invites | Refused, except the own profile | Users: read. Inviting, changing and removing are refused, also reading an invitation, which holds its token: the page "Medewerkers" does all of it |
 | Regions, tax regions and rates, sales channels, locations, shipping options and profiles, price preferences, API keys, currencies | Refused | Read. Percentages change through our tax page |
 | Uploads | Refused | Refused: photos are in Payload |
 | Notifications, workflow runs, search indexes | Refused | Read |
@@ -142,7 +142,6 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /staff`, `/staff/:id` | Staff with accounts, second step, last sign-in and open invitation | Owner | P28 |
 | `POST /staff/email/confirm` | A new address of oneself counts, with the code of the mail; for the page `/app/verify` | Staff | P28 |
 | `GET /telegram/chats`, `POST /telegram/chats` | The chats of the bots; saving them is `settings.change` | Owner | P28 |
-| `GET`, `POST` and `DELETE` of Medusa's own `/admin/invites`, `POST` and `DELETE /admin/users/:id` | Run the workflows of staff. An invitation is given without its token; an invitation from Medusa's own screen makes a staff member with the role `staff` | Owner | P28 |
 | `GET /status` | Jobs, Telegram, printer, connections, messages. Staff get only the messages that keep failing | Staff | P28 |
 
 ### Catalogue
