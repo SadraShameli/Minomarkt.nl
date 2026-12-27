@@ -1,5 +1,6 @@
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { Feed, type Item } from 'feed';
+import { connection } from 'next/server';
 
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { environment } from '~/environment';
@@ -71,6 +72,7 @@ function lastChange(articles: readonly ArticleSummary[]): Date | undefined {
 }
 
 export async function GET(): Promise<Response> {
+    await connection();
     const [all, { icon }] = await Promise.all([readArticles(), readSite()]);
     const articles = all
         .filter(({ address }) => !isPrivateAddress(address))
