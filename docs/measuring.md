@@ -55,7 +55,7 @@ One Google tag starts on every page. Next to it one Google Analytics event tag p
 | `delivery_click`       | No         | `placement`                                                                                                                |
 | `web_vital`            | No         | `metric_name`, `metric_id`, `metric_delta`, `metric_value`, `metric_rating`, `navigation_type`, `page_type`, `device_type` |
 
-An item holds `item_id`, `item_name`, `price` and `quantity`. A package is one item with an id that starts with `bundle_`.
+An item holds `item_id`, `item_name`, `price` and `quantity`. A package is one item with an id that starts with `bundle_`. In the events of a whole cart or order the prices are what is paid after every discount, with the deposit in the price of its dish, so all prices together are exactly `value`. When a discount does not divide evenly, a dish stands there twice, a cent apart: three pieces for €26.87 are two of €8.96 and one of €8.95.
 
 Google leaves the items out of `remove_from_wishlist`, because that name is not on its own list of shopping events. The event itself is counted.
 

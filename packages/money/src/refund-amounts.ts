@@ -323,6 +323,14 @@ function takePieces(
     });
 }
 
+export function centsOfPieces(
+    lines: readonly OrderedLine[],
+    lineId: string,
+    pieces: number,
+): number {
+    return netOf(takePieces(leftAfterRefunds(lines), [{ lineId, pieces }]));
+}
+
 function subtractLines(
     lines: readonly LineAmounts[],
     taken: readonly LineAmounts[],

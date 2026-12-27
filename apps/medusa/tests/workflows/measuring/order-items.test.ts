@@ -19,6 +19,7 @@ const IDS = new Map([
 
 function line(changes: Partial<PaidLine> = {}): PaidLine {
     return {
+        depositCents: 0,
         dishId: 'prod_1',
         name: 'Invented toast',
         netCents: 1000,
@@ -52,15 +53,18 @@ function copyOf(key: string, sauceCents = 200): PaidLine[] {
 }
 
 describe('the items of an order', () => {
-    it('names a dish as Google knows it, with what one piece cost', () => {
-        expect(orderItems([line({ netCents: 1000, pieces: 3 })], IDS)).toEqual([
-            {
-                googleId: '17',
-                name: 'Invented toast',
-                priceCents: 333,
-                quantity: 3,
-            },
+    it('names a dish as Google knows it, and loses no cent', () => {
+        const item = { googleId: '17', name: 'Invented toast' };
+        expect(orderItems([line({ netCents: 2687, pieces: 3 })], IDS)).toEqual([
+            { ...item, priceCents: 896, quantity: 2 },
+            { ...item, priceCents: 895, quantity: 1 },
         ]);
+    });
+
+    it('puts a deposit in the price of its dish', () => {
+        expect(
+            orderItems([line({ depositCents: 30, pieces: 2 })], IDS),
+        ).toMatchObject([{ priceCents: 515, quantity: 2 }]);
     });
 
     it('gives a dish that is gone the id of Medusa', () => {
@@ -91,7 +95,7 @@ describe('the items of an order', () => {
 });
 
 describe('the paid lines', () => {
-    it('leaves out the deposit and lines without pieces', () => {
+    it('joins a deposit with its dish and leaves out empty lines', () => {
         const rows = [
             amountRow(),
             amountRow({ part: AmountPart.Deposit, net_cents: 50 }),
@@ -101,7 +105,11 @@ describe('the paid lines', () => {
             { id: 'line_1', product_id: 'prod_1', metadata: null },
         ]);
         expect(lines).toHaveLength(1);
-        expect(lines[0]).toMatchObject({ dishId: 'prod_1', pieces: 2 });
+        expect(lines[0]).toMatchObject({
+            depositCents: 50,
+            dishId: 'prod_1',
+            pieces: 2,
+        });
     });
 
     it('counts the deposit in the total, and no refund', async () => {
@@ -109,6 +117,7 @@ describe('the paid lines', () => {
         order.amounts = [
             amountRow({ refunded_amount: 1, refunded_net_cents: 1075 }),
             amountRow({ part: AmountPart.Deposit, net_cents: 50 }),
+            amountRow({ line_item_id: 'removed', amount: 0, net_cents: 200 }),
         ];
         const { totalCents } = await readPaidOrder(order.scope, ORDER);
         expect(totalCents).toBe(2200);

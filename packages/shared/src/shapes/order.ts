@@ -270,6 +270,7 @@ export const OrderForStaff = z.object({
     linesToAvoid: z.array(Id),
     toCollectCents: Cents,
     leftToRefundCents: Cents,
+    nextPieceCents: z.record(Id, Cents).default({}),
     payments: z.array(
         z.object({
             id: Id,

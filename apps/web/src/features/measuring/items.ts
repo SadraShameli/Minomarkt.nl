@@ -1,4 +1,4 @@
-import { divideAmount } from '@minomarkt/money';
+import { divideAmount, pricesOfPieces } from '@minomarkt/money';
 import type {
     CartLine,
     CartPackage,
@@ -22,9 +22,13 @@ type MeasuredCartPackage = Pick<
     'googleId' | 'googleName' | 'name' | 'pieces' | 'totalCents'
 >;
 export type MeasuredCart = {
-    readonly lines: readonly MeasuredLine[];
+    readonly lines: readonly (MeasuredLine & Pick<CartLine, 'id'>)[];
     readonly packages: readonly MeasuredCartPackage[];
     readonly amounts: {
+        readonly lines: readonly Pick<
+            CartView['amounts']['lines'][number],
+            'lineId' | 'netCents'
+        >[];
         readonly total: Pick<CartView['amounts']['total'], 'netCents'>;
     };
 };
@@ -70,5 +74,40 @@ export function cartItems(cart: MeasuredCart): MeasuredItem[] {
     return [
         ...cart.lines.map((line) => cartLineItem(line)),
         ...cart.packages.map((ordered) => cartPackageItem(ordered)),
+    ];
+}
+
+function withPrices(item: MeasuredItem, cents: number): MeasuredItem[] {
+    return pricesOfPieces(cents, item.quantity).map((same) => ({
+        ...item,
+        priceCents: same.cents,
+        quantity: same.pieces,
+    }));
+}
+
+export function basketItems({
+    amounts,
+    lines,
+    packages,
+}: MeasuredCart): MeasuredItem[] {
+    const paidOn = (id: string): number =>
+        amounts.lines
+            .filter(({ lineId }) => lineId === id)
+            .reduce((sum, { netCents }) => sum + netCents, 0);
+    const paidOnLines = lines.reduce((sum, { id }) => sum + paidOn(id), 0);
+    const perPackage =
+        packages.length === 0
+            ? []
+            : divideAmount(
+                  amounts.total.netCents - paidOnLines,
+                  packages.map(({ totalCents }) => totalCents),
+              );
+    return [
+        ...lines.flatMap((line) =>
+            withPrices(cartLineItem(line), paidOn(line.id)),
+        ),
+        ...packages.flatMap((ordered, place) =>
+            withPrices(cartPackageItem(ordered), perPackage[place] ?? 0),
+        ),
     ];
 }

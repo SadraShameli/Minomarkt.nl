@@ -146,6 +146,7 @@ export function RefundModal({ onClose, onRefunded, order }: RefundModalProps) {
                                 choice={draft.choice}
                                 leftCents={order.leftToRefundCents}
                                 lines={order.lines}
+                                nextPieceCents={order.nextPieceCents}
                                 onChange={(choice) => change({ choice })}
                             />
                         )}

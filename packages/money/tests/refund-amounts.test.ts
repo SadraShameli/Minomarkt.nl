@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { calculateAmounts } from '../src/calculate-amounts.ts';
 import { oppositeRows, subtractRows, sumPerRate } from '../src/columns.ts';
 import { sum } from '../src/divide.ts';
-import { refundAmounts, shareOfLines } from '../src/refund-amounts.ts';
+import {
+    centsOfPieces,
+    refundAmounts,
+    shareOfLines,
+} from '../src/refund-amounts.ts';
 import {
     cart,
     firstPackage,
@@ -255,6 +259,32 @@ describe('what goes back first', () => {
             refundOf(lines, { paymentsNewestFirst: [paid(1000)] }),
         );
         expect(refund.amountCents).toBe(1000);
+    });
+});
+
+describe('the price of the next piece', () => {
+    it('is what a refund of that piece pays', () => {
+        const kebabs = [order('grill', 3, { dishCents: 995 })];
+        let lines = ordered(
+            calculateAmounts(
+                cart(kebabs, { discountsAsAdded: [percentOff(1000, kebabs)] }),
+            ),
+        );
+        const prices = times(3, () => {
+            const cents = centsOfPieces(lines, 'grill', 1);
+            const refund = refundAmounts(
+                refundOf(lines, {
+                    target: {
+                        what: 'lines',
+                        lines: [{ lineId: 'grill', pieces: 1 }],
+                    },
+                }),
+            );
+            expect(refund.amountCents).toBe(cents);
+            lines = afterRefund(lines, refund);
+            return cents;
+        });
+        expect(prices).toEqual([896, 895, 896]);
     });
 });
 

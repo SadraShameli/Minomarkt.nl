@@ -1,7 +1,10 @@
 import { Input, Label, RadioGroup, Text } from '@medusajs/ui';
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
-import type { OrderLine } from '@minomarkt/shared/shapes/order';
+import type {
+    OrderForStaff,
+    OrderLine,
+} from '@minomarkt/shared/shapes/order';
 import { RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,23 +12,24 @@ import * as z from 'zod';
 
 import { CALM_WHEN_WRONG } from '~/admin/components/settings/field-frame';
 
-import { type Choice, netPerPiece, piecesLeft } from './target';
+import { type Choice, piecesLeft } from './target';
 
 const What = z.enum(RefundWhat);
 
-interface ChooseProps {
+interface ChooseProps extends Pick<OrderForStaff, 'lines' | 'nextPieceCents'> {
     readonly choice: Choice;
     readonly leftCents: number;
-    readonly lines: readonly OrderLine[];
     readonly onChange: (choice: Choice) => void;
 }
 
 function LineField({
     line,
+    nextPieceCents,
     onChange,
     value,
 }: {
     readonly line: OrderLine;
+    readonly nextPieceCents: number;
     readonly onChange: (pieces: number) => void;
     readonly value: number;
 }) {
@@ -49,7 +53,7 @@ function LineField({
                         left === 0
                             ? t('refund.nothingLeft')
                             : t('refund.perPiece', {
-                                  amount: amountText(netPerPiece(line)),
+                                  amount: amountText(nextPieceCents),
                                   count: left,
                               }),
                     ]
@@ -85,7 +89,13 @@ function LineField({
     );
 }
 
-export function Choose({ choice, leftCents, lines, onChange }: ChooseProps) {
+export function Choose({
+    choice,
+    leftCents,
+    lines,
+    nextPieceCents,
+    onChange,
+}: ChooseProps) {
     const id = useId();
     const { t } = useTranslation('orders');
     return (
@@ -112,6 +122,7 @@ export function Choose({ choice, leftCents, lines, onChange }: ChooseProps) {
                         <LineField
                             key={line.id}
                             line={line}
+                            nextPieceCents={nextPieceCents[line.id] ?? 0}
                             onChange={(pieces) =>
                                 onChange({
                                     ...choice,

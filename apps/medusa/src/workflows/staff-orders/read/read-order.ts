@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { centsOfPieces } from '@minomarkt/money';
 import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
@@ -9,7 +10,7 @@ import { textOrNull } from '~/lib/text-or-null';
 import { chosenTimeOf } from '~/modules/pickup/times';
 import { collectorOf } from '~/workflows/orders/read/collector';
 import { pointsOfOrder } from '~/workflows/orders/read/points-of-order';
-import { depositOf } from '~/workflows/place/save-line-amounts';
+import { depositOf, orderedLineOf } from '~/workflows/place/save-line-amounts';
 
 import { attentionOf, lateOf } from './attention';
 import { findRecord } from './find-record';
@@ -39,6 +40,7 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
     const lines = orderLines(facts);
     const removedDishes = removedDishesOf(rows);
     const money = moneyForStaff(record.state, rows);
+    const ordered = rows.lines.map(orderedLineOf);
     const points =
         facts.customerId === null && facts.points.length === 0
             ? null
@@ -114,6 +116,11 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
             .map(({ id }) => id),
         toCollectCents: money.toCollectCents,
         leftToRefundCents: money.leftToRefundCents,
+        nextPieceCents: Object.fromEntries(
+            lines
+                .filter(({ pieces, refundedPieces }) => pieces > refundedPieces)
+                .map(({ id }) => [id, centsOfPieces(ordered, id, 1)]),
+        ),
         payments: rows.online.map((payment) => ({
             id: payment.id,
             mollieNumber: payment.mollie_id,
