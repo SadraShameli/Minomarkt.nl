@@ -24,6 +24,13 @@ interface Kept<Value> {
     readonly value: Value;
 }
 
+interface Refusal {
+    readonly error: unknown;
+    readonly readAt: number;
+}
+
+const refusals = new Map<string, Refusal>();
+
 function noteOld(name: string, error: unknown, isReported: boolean): void {
     const text = `What is kept of ${name} was not renewed`;
     if (isReported) {
@@ -58,15 +65,26 @@ async function readKeeping<Value>(
         [...name],
         { revalidate: seconds, tags: [...tags] },
     )();
+    const key = JSON.stringify(name);
     const age = presentMoment() - kept.readAt;
     if (age < Math.max(seconds * 1000, LONGEST_KEPT_MS)) {
+        refusals.delete(key);
         started.reading?.catch((error: unknown) => {
             noteOld(name[0], error, isReported);
         });
         return kept.value;
     }
 
+    const refusal = refusals.get(key);
+    if (!started.reading && refusal?.readAt === kept.readAt) {
+        if (endsKeeping(refusal.error)) {
+            throw refusal.error;
+        }
+        return kept.value;
+    }
+
     const renewed = (started.reading ?? readNow()).catch((error: unknown) => {
+        refusals.set(key, { error, readAt: kept.readAt });
         if (endsKeeping(error)) {
             throw error;
         }

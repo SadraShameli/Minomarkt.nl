@@ -199,6 +199,8 @@ describe('a page made for one visit', () => {
 
     it.each([
         ['/en/account/', true],
+        ['/en/cart/', true],
+        ['/en/dish/pizza/', false],
         ['/menu/?kenmerk=pittig', true],
         ['/en/gerecht/pizza/', true],
         ['/', false],
