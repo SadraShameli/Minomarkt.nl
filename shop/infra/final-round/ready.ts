@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { statfs } from 'node:fs/promises';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { packageManager } from '@minomarkt/shop/package.json';
 import { chromium, webkit } from '@playwright/test';
@@ -118,7 +118,7 @@ async function doesCurrentShopRun(): Promise<boolean> {
 async function readFacts(): Promise<Facts> {
     const isMac = process.env[MACHINE_SETTING] !== Machine.Pc;
     const machine = isMac ? Machine.Mac : Machine.Pc;
-    const kept = readKept(join(SHOP_FOLDER, RELEASE_SETTINGS));
+    const kept = readKept(path.join(SHOP_FOLDER, RELEASE_SETTINGS));
     const [currentShop, disk, dockerBytes, roomGb] = await Promise.all([
         isMac ? doesCurrentShopRun() : true,
         statfs(SHOP_FOLDER),

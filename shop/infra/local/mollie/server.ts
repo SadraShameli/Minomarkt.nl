@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import path from 'node:path';
 
 import type { BunRequest } from 'bun';
 import { z } from 'zod';
@@ -159,7 +159,7 @@ function read<Schema extends z.ZodType>(
         422,
         'Unprocessable Entity',
         issue?.message ?? 'The request is not valid',
-        issue?.path.join('.') || null,
+        (issue?.path.join('.') ?? '') || null,
     );
 }
 
@@ -777,7 +777,7 @@ if (import.meta.main) {
         .parse(process.env);
     const mollie = startMollie({
         port: MOLLIE_PORT,
-        file: join(keptFolder('mollie'), 'state.json'),
+        file: path.join(keptFolder('mollie'), 'state.json'),
     });
     console.log(`Nep-Mollie: ${mollie.address}`);
 }

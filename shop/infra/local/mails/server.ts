@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import path from 'node:path';
 
 import {
     CHAT_MESSAGES,
@@ -38,7 +38,7 @@ const CONTENTS: Contents = {
     samples,
     chatMessages: CHAT_MESSAGES.entries,
     chatSamples,
-    kept: resolve(import.meta.dirname, '../../../.local/messages'),
+    kept: path.resolve(import.meta.dirname, '../../../.local/messages'),
 };
 
 const buttonSchema = z.object({ text: z.string(), address: z.string() });
@@ -132,10 +132,10 @@ export async function readKept(folder: string): Promise<KeptFile[]> {
     }
     const files = (
         await Array.fromAsync(new Bun.Glob('*.json').scan(folder))
-    ).sort();
+    ).toSorted();
     const kept = await Promise.all(
         files.map(async (file) => {
-            const content = await Bun.file(resolve(folder, file)).text();
+            const content = await Bun.file(path.resolve(folder, file)).text();
             try {
                 return {
                     file,
@@ -146,7 +146,7 @@ export async function readKept(folder: string): Promise<KeptFile[]> {
             }
         }),
     );
-    return kept.sort((first, second) =>
+    return kept.toSorted((first, second) =>
         (second.message?.keptAt ?? '').localeCompare(
             first.message?.keptAt ?? '',
         ),
@@ -213,7 +213,7 @@ function keptView({ file, message }: KeptFile): KeptLink {
     return {
         file,
         address: message ? addressOf('/bewaard', { bericht: file }) : null,
-        subject: message?.subject || message?.kind || file,
+        subject: (message?.subject ?? '') || (message?.kind ?? '') || file,
         channel: message?.channel ?? '',
         receiver: message?.receiver ?? '',
         keptAt: message?.keptAt ?? '',

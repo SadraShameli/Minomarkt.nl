@@ -1,7 +1,7 @@
 import { X509Certificate } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { chmod, copyFile, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { keptFolder } from './kept.ts';
 
@@ -16,9 +16,9 @@ interface Certificate {
 function files(): { cert: string; key: string; authority: string } {
     const folder = keptFolder('certificate');
     return {
-        cert: join(folder, 'certificate.pem'),
-        key: join(folder, 'key.pem'),
-        authority: join(folder, 'authority.pem'),
+        cert: path.join(folder, 'certificate.pem'),
+        key: path.join(folder, 'key.pem'),
+        authority: path.join(folder, 'authority.pem'),
     };
 }
 
@@ -33,8 +33,8 @@ function isUsable(paths: ReturnType<typeof files>): boolean {
 async function run(command: readonly string[]): Promise<string> {
     const program = Bun.spawn([...command], { stdout: 'pipe', stderr: 'pipe' });
     const [output, problem, code] = await Promise.all([
-        program.stdout.text(),
-        program.stderr.text(),
+        new Response(program.stdout).text(),
+        new Response(program.stderr).text(),
         program.exited,
     ]);
     if (code !== 0) {
@@ -56,7 +56,7 @@ async function makeWithMkcert(
         ...NAMES,
     ]);
     const folder = await run([mkcert, '-CAROOT']);
-    await copyFile(join(folder, 'rootCA.pem'), paths.authority);
+    await copyFile(path.join(folder, 'rootCA.pem'), paths.authority);
 }
 
 async function makeOwn(

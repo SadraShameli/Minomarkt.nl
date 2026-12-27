@@ -7,7 +7,7 @@ import {
     rmSync,
     writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { setTimeout as wait } from 'node:timers/promises';
 import { stripVTControlCharacters } from 'node:util';
@@ -70,7 +70,7 @@ interface Started {
 
 function readLog(log: string): string {
     return stripVTControlCharacters(
-        readFileSync(join(SHOP_FOLDER, log), 'utf8'),
+        readFileSync(path.join(SHOP_FOLDER, log), 'utf8'),
     );
 }
 
@@ -107,11 +107,11 @@ class JobRun {
     ) {
         this.folder = folderOf(job.id);
         this.processesGb = job.memoryGb - (job.containersGb ?? 0);
-        rmSync(join(SHOP_FOLDER, this.folder), {
+        rmSync(path.join(SHOP_FOLDER, this.folder), {
             force: true,
             recursive: true,
         });
-        keptFolder(join('final-round', job.id));
+        keptFolder(path.join('final-round', job.id));
         this.save();
     }
 
@@ -228,12 +228,12 @@ class JobRun {
         { ended }: Started,
         shopLog: string,
     ): Promise<boolean> {
-        let hasEnded = false;
+        const shop = { hasEnded: false };
         void ended.then(() => {
-            hasEnded = true;
+            shop.hasEnded = true;
         });
         const end = Date.now() + LONGEST_SHOP_START;
-        while (!hasEnded && Date.now() < end) {
+        while (!shop.hasEnded && Date.now() < end) {
             this.halt.signal.throwIfAborted();
             const log = readLog(shopLog);
             if (log.includes(SHOP_RUNS)) {
@@ -252,9 +252,9 @@ class JobRun {
         log: string,
         { folder = '.', settings }: Pick<Step, 'folder' | 'settings'> = {},
     ): Started {
-        const output = openSync(join(SHOP_FOLDER, log), 'w', 0o600);
+        const output = openSync(path.join(SHOP_FOLDER, log), 'w', 0o600);
         const started = spawn(program, parameters, {
-            cwd: join(SHOP_FOLDER, folder),
+            cwd: path.join(SHOP_FOLDER, folder),
             detached: true,
             env: {
                 ...process.env,
@@ -270,9 +270,9 @@ class JobRun {
         });
         closeSync(output);
         return {
-            ended: new Promise((settle) => {
-                started.once('exit', settle);
-                started.once('error', () => settle(null));
+            ended: new Promise((resolve) => {
+                started.once('exit', resolve);
+                started.once('error', () => resolve(null));
             }),
             pid: started.pid,
         };
@@ -281,7 +281,7 @@ class JobRun {
     private findHindrance({ needs, wantedSettings = [] }: Step): string | null {
         if (needs !== undefined) {
             const absent = needs.filter(
-                (file) => !existsSync(join(SHOP_FOLDER, file)),
+                (file) => !existsSync(path.join(SHOP_FOLDER, file)),
             );
             if (needs.length === 0 || absent.length > 0) {
                 return `Deze tests bestaan niet:\n${absent.join('\n') || 'geen enkele gevonden'}`;
@@ -320,7 +320,10 @@ class JobRun {
             longestMinutes,
         ).finally(() => this.removeTestDatabases(step));
         const ran = counter
-            ? readRan(counter, join(SHOP_FOLDER, countFileOf(this.job.id, id)))
+            ? readRan(
+                  counter,
+                  path.join(SHOP_FOLDER, countFileOf(this.job.id, id)),
+              )
             : undefined;
         const faults = [
             ...(fault === null ? [] : [fault]),
@@ -359,15 +362,15 @@ class JobRun {
         if (signal.aborted) {
             onHalt();
         }
-        let isTooLate = false;
+        const time = { isUp: false };
         const timer = setTimeout(() => {
-            isTooLate = true;
+            time.isUp = true;
             halted.resolve(null);
         }, longestMinutes * MINUTE);
         const code = await Promise.race([ended, halted.promise]);
         clearTimeout(timer);
         signal.removeEventListener('abort', onHalt);
-        if ((isTooLate || signal.aborted) && pid !== undefined) {
+        if ((time.isUp || signal.aborted) && pid !== undefined) {
             await endTree(pid);
         }
         if (signal.aborted && !(signal.reason instanceof MemoryProblem)) {
@@ -378,7 +381,7 @@ class JobRun {
         }
         return {
             code,
-            fault: isTooLate
+            fault: time.isUp
                 ? `Na ${longestMinutes} minuten afgebroken: dit duurt te lang.`
                 : null,
         };
@@ -404,7 +407,7 @@ class JobRun {
 
     private save(): void {
         writeFileSync(
-            join(SHOP_FOLDER, this.folder, RESULTS_NAME),
+            path.join(SHOP_FOLDER, this.folder, RESULTS_NAME),
             JSON.stringify(this.results, null, 4),
             { mode: 0o600 },
         );

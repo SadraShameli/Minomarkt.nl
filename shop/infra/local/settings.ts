@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { chmod, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import path from 'node:path';
 import { parseEnv } from 'node:util';
 
 import { ShopMode } from '@minomarkt/shared/mode';
@@ -9,7 +9,7 @@ import { ShopMode } from '@minomarkt/shared/mode';
 import { keptFolder } from './kept.ts';
 import { choosePorts, type PortName, type Ports } from './ports.ts';
 
-const FILE = resolve(import.meta.dirname, '../../.env.local');
+const FILE = path.resolve(import.meta.dirname, '../../.env.local');
 
 const KEY_BYTES = 32;
 const SIGN_IN_BYTES = 6;

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { SHOP_FOLDER } from './missing.ts';
 
@@ -37,5 +37,5 @@ export function linesIn(text: string): readonly RoundLine[] {
 }
 
 export function readLines(shop = SHOP_FOLDER): readonly RoundLine[] {
-    return linesIn(readFileSync(join(shop, FILE), 'utf8'));
+    return linesIn(readFileSync(path.join(shop, FILE), 'utf8'));
 }

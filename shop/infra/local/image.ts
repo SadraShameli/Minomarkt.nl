@@ -1,12 +1,12 @@
-import { join, resolve } from 'node:path';
+import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 
 import { StepCommand } from '../release/step.ts';
 import { runToEnd, type Work } from './processes.ts';
 import type { LocalSettings } from './settings.ts';
 
-const FOLDER = resolve(import.meta.dirname, '../..');
-const IMAGE_FILE = join(import.meta.dirname, 'image.yaml');
+const FOLDER = path.resolve(import.meta.dirname, '../..');
+const IMAGE_FILE = path.join(import.meta.dirname, 'image.yaml');
 const STEP = 'step';
 const LONGEST_UNTIL_HEALTHY = 5 * 60_000;
 const TIME_BETWEEN_LOOKS = 3000;

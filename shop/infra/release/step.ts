@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { resolve } from 'node:path';
+import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 
 import { readMode, ShopMode } from '@minomarkt/shared/mode';
@@ -14,7 +14,7 @@ export const StepCommand = {
     OpenPages: 'open-pages',
 } as const;
 
-const SHOP = resolve(import.meta.dirname, '../..');
+const SHOP = path.resolve(import.meta.dirname, '../..');
 export const WORKER_STATE_KEY = 'state:worker';
 const WORKER_STATE_SECONDS = 3 * 60;
 const ANSWER_MILLISECONDS = 15_000;
@@ -23,6 +23,8 @@ const LONGEST_ASK = 3 * 60_000;
 const TIME_BETWEEN_QUESTIONS = 3000;
 const PAGES_AT_ONCE = 4;
 const PAGE_ADDRESS = /^\/(?:pakketten|product|product-category)\/[^/]+\/$/;
+
+const exitSchema = z.tuple([z.int().nullable()], z.unknown());
 
 const settingsSchema = z.object({
     MEDUSA_URL: z.url(),
@@ -92,7 +94,7 @@ async function run(
     settings: Readonly<Record<string, string>>,
 ): Promise<void> {
     const command = spawn('bun', ['--bun', ...words], {
-        cwd: resolve(SHOP, folder),
+        cwd: path.resolve(SHOP, folder),
         env: {
             ...process.env,
             PGOPTIONS: '-c lock_timeout=5000',
@@ -100,7 +102,7 @@ async function run(
         },
         stdio: ['ignore', 'inherit', 'inherit'],
     });
-    const [code] = await once(command, 'exit');
+    const [code] = exitSchema.parse(await once(command, 'exit'));
     if (code !== 0) {
         throw new StepProblem(`The tables of ${folder} did not change`);
     }
@@ -135,9 +137,11 @@ async function makeDatabases(): Promise<void> {
         .parse(process.env);
     const name = new URL(PAYLOAD_DATABASE_URL).pathname.slice(1);
     await using server = new Bun.SQL(MEDUSA_DATABASE_URL, { max: 1 });
-    const found = await server`
-        SELECT 1 FROM pg_database WHERE datname = ${name}
-    `;
+    const found = z.array(z.unknown()).parse(
+        await server`
+            SELECT 1 FROM pg_database WHERE datname = ${name}
+        `,
+    );
     if (found.length === 0) {
         await server`CREATE DATABASE ${server(name)}`;
     }
@@ -148,7 +152,7 @@ async function changeTables(): Promise<void> {
     await run(
         'apps/medusa/.medusa/server',
         [
-            resolve(SHOP, 'apps/medusa/node_modules/.bin/medusa'),
+            path.resolve(SHOP, 'apps/medusa/node_modules/.bin/medusa'),
             'db:migrate',
             '--execute-safe-links',
         ],
@@ -302,7 +306,7 @@ async function openPages(): Promise<void> {
 }
 
 async function runCommand(words: readonly string[]): Promise<void> {
-    const [command] = words;
+    const [command = ''] = words;
     switch (command) {
         case StepCommand.ChangeTables: {
             return changeTables();

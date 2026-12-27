@@ -1,5 +1,5 @@
 import { rm } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { packageManager } from '@minomarkt/shop/package.json';
@@ -27,7 +27,7 @@ import {
     readKept,
 } from './settings.ts';
 
-const FOLDER = resolve(import.meta.dirname, '../..');
+const FOLDER = path.resolve(import.meta.dirname, '../..');
 const WANTED_BUN = packageManager.replace('bun@', '');
 
 const ShopKind = {
@@ -115,7 +115,7 @@ async function makeTables(
                     '--execute-safe-links',
                     '--execute-safe-search',
                 ],
-                folder: resolve(FOLDER, 'apps/medusa'),
+                folder: path.resolve(FOLDER, 'apps/medusa'),
                 name: 'tabellen-medusa',
                 settings,
             },
@@ -135,7 +135,7 @@ async function makeContentTables(
         await runToEnd(
             {
                 command: ['bun', 'run', 'content:upgrade'],
-                folder: resolve(FOLDER, 'apps/web'),
+                folder: path.resolve(FOLDER, 'apps/web'),
                 name: 'tabellen-payload',
                 settings,
             },

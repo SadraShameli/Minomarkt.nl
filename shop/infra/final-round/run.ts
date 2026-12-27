@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
@@ -42,7 +42,7 @@ import {
     writeReport,
 } from './report.ts';
 
-const RESULTS_FILE = join(SHOP_FOLDER, RESULTS, RESULTS_NAME);
+const RESULTS_FILE = path.join(SHOP_FOLDER, RESULTS, RESULTS_NAME);
 const REPORT = `${RESULTS}/report.md`;
 const LONGEST_WAIT_FOR_ROOM = 5 * 60_000;
 const TIME_BETWEEN_LOOKS = 10_000;
@@ -70,7 +70,7 @@ function readResults(file: string): readonly Result[] {
 }
 
 function pickSettings(steps: readonly Step[]): RoundOrder['settings'] {
-    const known = readKept(join(SHOP_FOLDER, RELEASE_SETTINGS));
+    const known = readKept(path.join(SHOP_FOLDER, RELEASE_SETTINGS));
     return Object.fromEntries(
         steps
             .flatMap(({ wantedSettings = [] }) => wantedSettings)
@@ -146,7 +146,7 @@ class FinalRound {
             steps: this.steps,
         };
         const report = writeReport(round);
-        writeFileSync(join(SHOP_FOLDER, REPORT), report, { mode: 0o600 });
+        writeFileSync(path.join(SHOP_FOLDER, REPORT), report, { mode: 0o600 });
         console.log(`\n${report}\nDit verslag staat in shop/${REPORT}.`);
         return isInOneGo(round);
     }
@@ -164,7 +164,7 @@ class FinalRound {
                       {
                           ...job,
                           steps: job.steps.filter(
-                              (step) => step.isAlwaysRun || isWanted(step),
+                              (step) => step.isAlwaysRun ?? isWanted(step),
                           ),
                       },
                   ]
@@ -257,7 +257,7 @@ class FinalRound {
 
     private async lookAtPlaces(): Promise<readonly Place[]> {
         const mac = this.places.find(({ machine }) => machine === Machine.Mac);
-        if (mac !== undefined && mac.running.size === 0) {
+        if (mac?.running.size === 0) {
             mac.roomGb = Math.min(MOST_GB, await askRoom());
         }
         return this.places.map((place) => ({
@@ -318,7 +318,7 @@ class FinalRound {
         const { machine } = place;
         const isOnPc = machine === Machine.Pc;
         const folder = isOnPc ? `${PC_RESULTS}/${job.id}` : folderOf(job.id);
-        const file = join(SHOP_FOLDER, folder, RESULTS_NAME);
+        const file = path.join(SHOP_FOLDER, folder, RESULTS_NAME);
         rmSync(file, { force: true });
         console.log(`${job.id}: begint op de ${machine}`);
         place.running.add(job);
@@ -391,9 +391,9 @@ class FinalRound {
         started: ChildProcess,
         order: string,
     ): Promise<number | null> {
-        const ended = new Promise<number | null>((settle) => {
-            started.once('exit', settle);
-            started.once('error', () => settle(null));
+        const ended = new Promise<number | null>((resolve) => {
+            started.once('exit', resolve);
+            started.once('error', () => resolve(null));
         });
         const { stdin } = started;
         stdin?.on('error', () => {

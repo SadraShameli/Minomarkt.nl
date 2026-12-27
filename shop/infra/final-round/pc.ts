@@ -1,5 +1,5 @@
 import { mkdirSync, rmSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import path from 'node:path';
 
 import { $ } from 'bun';
 
@@ -8,7 +8,7 @@ import { readRoomOfPc } from './memory.ts';
 import { SHOP_FOLDER } from './missing.ts';
 import { folderOf, RESULTS } from './parts.ts';
 
-const REPOSITORY = resolve(SHOP_FOLDER, '..');
+const REPOSITORY = path.resolve(SHOP_FOLDER, '..');
 const SENT = ['shop', 'specs', 'content/qr-codes'];
 const SSH = [
     'ssh',
@@ -70,8 +70,8 @@ export class RoundPc {
     }
 
     public async fetchResults(job: string): Promise<void> {
-        const folder = join(SHOP_FOLDER, PC_RESULTS);
-        rmSync(join(folder, job), { force: true, recursive: true });
+        const folder = path.join(SHOP_FOLDER, PC_RESULTS);
+        rmSync(path.join(folder, job), { force: true, recursive: true });
         mkdirSync(folder, { mode: 0o700, recursive: true });
         const pack = `tar -C "$HOME/${this.folder}/shop/${RESULTS}" -cf - ${job}`;
         await $`${this.command(pack)} | tar -xf - -C ${folder}`

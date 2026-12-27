@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { isAbsolute, relative } from 'node:path';
+import path from 'node:path';
 
 import { z } from 'zod';
 
@@ -39,7 +39,7 @@ const VitestReport = z.object({
     ),
 });
 
-const VITEST_RAN: readonly string[] = new Set(['failed', 'passed']);
+const VITEST_RAN: ReadonlySet<string> = new Set(['failed', 'passed']);
 
 function ranIn({ specs, suites = [] }: PlaywrightSuite): number {
     const own = specs
@@ -68,7 +68,7 @@ export function countRan(counter: Counter, report: unknown): RanPerFile {
     return addUp(
         VitestReport.parse(report).testResults.map(
             ({ assertionResults, name }) => [
-                isAbsolute(name) ? relative(SHOP_FOLDER, name) : name,
+                path.isAbsolute(name) ? path.relative(SHOP_FOLDER, name) : name,
                 assertionResults.filter(({ status }) => VITEST_RAN.has(status))
                     .length,
             ],

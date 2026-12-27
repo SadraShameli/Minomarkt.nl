@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { keptFolder } from '@minomarkt/infra/local/kept';
 
@@ -13,7 +13,7 @@ import { type Addresses, measureShop } from './measure.ts';
 import { PageName, Session, Visit } from './shapes.ts';
 
 const TODAY = 'today';
-const TODAY_FILE = join(keptFolder('final-round'), 'speed-of-today.json');
+const TODAY_FILE = path.join(keptFolder('final-round'), 'speed-of-today.json');
 const CURRENT_SHOP = 'https://minomarkt.nl';
 const TAKE_AGAIN =
     'Neem de metingen van de huidige winkel opnieuw op deze computer: bun infra/final-round/page-speed/main.ts today';
@@ -116,7 +116,9 @@ async function compareWithToday(): Promise<void> {
 }
 
 try {
-    await (process.argv[2] === TODAY ? takeToday() : compareWithToday());
+    const measure =
+        process.argv[2] === TODAY ? takeToday : compareWithToday;
+    await measure();
 } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
