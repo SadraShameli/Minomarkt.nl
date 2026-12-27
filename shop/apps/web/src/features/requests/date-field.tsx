@@ -4,7 +4,7 @@ import { Popover } from '@base-ui/react/popover';
 import {
     dayOfTyped,
     firstRequestDay,
-} from '@minomarkt/shared/request-faults';
+} from '@minomarkt/shared/request-days';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { format, parseISO } from 'date-fns';
 import { type ComponentProps, useRef, useState } from 'react';

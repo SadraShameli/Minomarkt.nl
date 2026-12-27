@@ -1,6 +1,5 @@
 'use client';
 
-import { requestFaults } from '@minomarkt/shared/request-faults';
 import { RequestForms } from '@minomarkt/shared/shapes/requests';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 import {
@@ -51,6 +50,10 @@ interface RequestFormInput {
     readonly title: string;
 }
 
+function loadFaultCheck() {
+    return import('@minomarkt/shared/request-faults').catch(() => null);
+}
+
 function firstWith(form: FormKind, texts: FaultTexts): string | undefined {
     return RequestForms[form].fields.find(({ name }) => name in texts)?.name;
 }
@@ -80,11 +83,12 @@ export function useRequestForm({
                     earlier.answers[name] ?? start?.[name] ?? '',
                 ]),
             ),
-            resolver: (answers) => {
+            resolver: async (answers) => {
+                const check = await loadFaultCheck();
                 const texts = faultTexts(
                     form,
                     answers,
-                    requestFaults(form, answers),
+                    check?.requestFaults(form, answers) ?? [],
                 );
                 const names = Object.entries(texts);
                 return names.length === 0
@@ -207,6 +211,7 @@ export function useRequestForm({
         spamCheck,
         startCheck: () => {
             spamCheck.current?.start();
+            void loadFaultCheck();
         },
         submit,
         submitAction,

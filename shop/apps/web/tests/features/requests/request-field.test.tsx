@@ -30,9 +30,9 @@ function DateExample() {
     );
 }
 
-function showDate(): HTMLInputElement {
+function showDate(): Promise<HTMLInputElement> {
     render(<DateExample />);
-    return screen.getByLabelText<HTMLInputElement>(/Datum/);
+    return screen.findByLabelText<HTMLInputElement>(/Datum/);
 }
 
 beforeEach(() => {
@@ -47,15 +47,15 @@ afterEach(() => {
 });
 
 describe('the date', () => {
-    it('has the sign of a calendar, which is no button', () => {
-        const field = showDate();
+    it('has the sign of a calendar, which is no button', async () => {
+        const field = await showDate();
         const sign = field.parentElement?.querySelector('svg');
         expect(sign?.getAttribute('class')).toContain('pointer-events-none');
         expect(screen.queryByRole('button')).toBeNull();
     });
 
     it('opens on focus with the month of tomorrow, today off', async () => {
-        const field = showDate();
+        const field = await showDate();
         fireEvent.focus(field);
         await screen.findByText(/januari 2027/i);
         const [today] = screen.getAllByRole('button', { name: /30 januari/ });
@@ -63,7 +63,7 @@ describe('the date', () => {
     });
 
     it('follows a typed date and stays for one that does not exist', async () => {
-        const field = showDate();
+        const field = await showDate();
         fireEvent.focus(field);
         fireEvent.change(field, { target: { value: '12/05/2027' } });
         await screen.findByText(/mei 2027/i);
@@ -72,7 +72,7 @@ describe('the date', () => {
     });
 
     it('goes into the calendar with arrow down and back after choosing', async () => {
-        const field = showDate();
+        const field = await showDate();
         fireEvent.keyDown(field, { key: 'ArrowDown' });
         const day = await screen.findByRole('button', { name: /31 januari/ });
         await waitFor(() => {
@@ -86,8 +86,8 @@ describe('the date', () => {
         });
     });
 
-    it('opens nothing when a mistake gives it the focus', () => {
-        focusQuietly(showDate());
+    it('opens nothing when a mistake gives it the focus', async () => {
+        focusQuietly(await showDate());
         expect(screen.queryByText(/januari 2027/i)).toBeNull();
     });
 });
