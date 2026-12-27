@@ -6,6 +6,7 @@ import {
     readDishWindow,
     readPackageWindow,
 } from '~/app/api/menu/read-window';
+import { WindowDish } from '~/features/dish/window-shapes';
 
 import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 
@@ -52,21 +53,39 @@ describe('the data of a window', () => {
         shop.readDish.mockResolvedValue({ dish: PIZZA, related: [] });
         expect(await readDishWindow('pizza')).toEqual({
             depositMode: DepositMode.Separate,
-            dish: PIZZA,
+            dish: WindowDish.parse(PIZZA),
             hasStockAlert: false,
         });
         expect(shop.readMenu).not.toHaveBeenCalled();
     });
 
+    it('holds nothing that no window shows', async () => {
+        shop.readDish.mockResolvedValue({ dish: PIZZA, related: [] });
+        shop.readPackage.mockResolvedValue({
+            dishes: [PIZZA],
+            package: PACKAGE,
+        });
+        const text = JSON.stringify([
+            await readDishWindow('pizza'),
+            await readPackageWindow('samen'),
+        ]);
+        expect(text).toContain('choiceGroups');
+        for (const name of ['salesRank', 'searchTitle', 'stock', 'vatClass']) {
+            expect(text).not.toContain(`"${name}"`);
+        }
+    });
+
     it('takes the menu when the limit is reached', async () => {
         shop.readDish.mockResolvedValue(FULL);
         shop.readPackage.mockResolvedValue(FULL);
-        expect(await readDishWindow('cola')).toMatchObject({ dish: COLA });
-        expect(await readPackageWindow('samen')).toEqual({
-            dishes: [PIZZA],
+        expect(await readDishWindow('cola')).toMatchObject({
+            dish: { id: 'cola' },
+        });
+        expect(await readPackageWindow('samen')).toMatchObject({
+            dishes: [{ id: 'pizza' }],
             maxItems: 100,
             maxPerDish: 20,
-            offered: PACKAGE,
+            offered: { id: 'samen', items: PACKAGE.items },
         });
         expect(await readDishWindow('unknown')).toMatchObject({
             code: ProblemCode.NotFound,

@@ -32,14 +32,19 @@ export function categoriesOf<Known extends Pick<Category, 'id'>>(
 export function dishNode(
     { address, categories, dish, reviews }: ShownDish,
     { siteAddress }: Pick<ShopFacts, 'siteAddress'>,
-): ProductLeaf {
+): ProductLeaf | null {
+    const priceCents = lowestPrice(dish);
+    const rating = ratingNode(dish.rating, reviews);
+    const shownReviews = reviewNodes(reviews);
+    if (priceCents === null && rating === null && shownReviews.length === 0) {
+        return null;
+    }
     const url = fullAddress(address, { siteAddress });
     const ownCategories = categoriesOf(dish, categories);
-    const priceCents = lowestPrice(dish);
     return withoutEmpty({
         '@id': `${url}#product`,
         '@type': 'Product',
-        aggregateRating: ratingNode(dish.rating, reviews),
+        aggregateRating: rating,
         brand: SHOP_BRAND,
         category: ownCategories[0]?.name ?? null,
         description: dish.text || dish.description,
@@ -70,7 +75,7 @@ export function dishNode(
                       state: stateOfDish(dish.availability),
                       wasCents: null,
                   }),
-        review: reviewNodes(reviews),
+        review: shownReviews,
         sku: dish.productNumber || dish.googleId,
         url,
         weight:

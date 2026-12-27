@@ -1,8 +1,9 @@
-import type {
-    Dish,
-    DishPage as DishPageShape,
-    Menu,
-    Package,
+import {
+    type Dish,
+    DishCard,
+    type DishPage as DishPageShape,
+    type Menu,
+    type Package,
 } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
@@ -106,7 +107,7 @@ export function DishPage({
 
     return (
         <>
-            <MeasureViewedDish dish={dish} />
+            <MeasureViewedDish dish={DishCard.parse(dish)} />
             <Panels>
                 <DishOpening
                     depositMode={settings.ordering.depositMode}
