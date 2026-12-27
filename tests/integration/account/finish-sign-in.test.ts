@@ -161,10 +161,7 @@ describe('the end of every way to sign in', () => {
                 ),
             ),
         );
-        expect(answers.map(({ newAccount }) => newAccount).toSorted()).toEqual([
-            false,
-            true,
-        ]);
+        expect(answers.filter(({ newAccount }) => newAccount)).toHaveLength(1);
         expect(await accounts.accountsWith(email)).toHaveLength(1);
     });
 

@@ -62,7 +62,9 @@ async function readAddresses() {
         ),
         packages: packages.map(({ address }) => address),
         settings: settings.map(({ photo }) => photo.address),
-        thumbnails: products.map(({ thumbnail }) => thumbnail).toSorted(),
+        thumbnails: products
+            .map(({ thumbnail }) => thumbnail ?? '')
+            .toSorted(),
     };
 }
 

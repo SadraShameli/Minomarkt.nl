@@ -185,7 +185,7 @@ describe('earlier orders of a guest', () => {
         await makeGuestOrder(OrderState.PickedUp);
         const answers = await Promise.all([claim(), claim()]);
         const orders = answers.map((one) => (one.linkSent ? 0 : one.orders));
-        expect(orders.toSorted()).toEqual([0, 2]);
+        expect(orders.toSorted((one, other) => one - other)).toEqual([0, 2]);
         expect(await balance()).toMatchObject({ balance: 24 });
     });
 

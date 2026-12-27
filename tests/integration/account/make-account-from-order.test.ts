@@ -189,14 +189,14 @@ describe('an order that asked for an account', () => {
     it('gives one account when the event comes twice', async () => {
         const orderId = await makeOrder();
         const answers = await Promise.all([give(orderId), give(orderId)]);
-        expect(answers.toSorted()).toEqual([false, true]);
+        expect(answers.filter(Boolean)).toHaveLength(1);
         expect(await accountsOf(shop).accountsWith(email)).toHaveLength(1);
     });
 
     it('gives one account for two orders of one address', async () => {
         const both = [await makeOrder(), await makeOrder()];
         const answers = await Promise.all(both.map(give));
-        expect(answers.toSorted()).toEqual([false, true]);
+        expect(answers.filter(Boolean)).toHaveLength(1);
         expect(await accountsOf(shop).accountsWith(email)).toHaveLength(1);
         expect(await Promise.all(both.map(hasMark))).toEqual([false, false]);
     });
