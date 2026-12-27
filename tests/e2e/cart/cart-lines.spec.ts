@@ -299,7 +299,7 @@ test('an unknown cart is a new empty one', async ({ context, page }) => {
             url,
             value: `cart_${randomUUID()}.${end}`,
         },
-        { name: 'mino_cart_count', secure: true, url, value: '3.old' },
+        { name: 'mino_cart_size', secure: true, url, value: '3.old' },
     ]);
     const cart = new CartPage(page);
     await cart.open();

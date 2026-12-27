@@ -7,7 +7,7 @@ import { InventedAlgolia, toRecords } from './invented-algolia.ts';
 import { SearchField } from './search-field.ts';
 
 const TOKEN_COOKIE = '_ALGOLIA';
-const CLICKS_COOKIE = 'mino_algolia_attribution';
+const CLICKS_COOKIE = 'mino_search_clicks';
 const DAY_SECONDS = 24 * 60 * 60;
 const DAYS_KEPT = 14;
 
