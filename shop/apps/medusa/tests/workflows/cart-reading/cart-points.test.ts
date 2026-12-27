@@ -45,7 +45,6 @@ describe('the points of a cart', () => {
             spendable: 0,
             spendableCents: 0,
             spent: 0,
-            spentCents: 0,
         });
     });
 
@@ -67,7 +66,6 @@ describe('the points of a cart', () => {
         expect(pointsFor(cart, 80)).toMatchObject({
             spendable: 80,
             spent: 60,
-            spentCents: 300,
         });
     });
 

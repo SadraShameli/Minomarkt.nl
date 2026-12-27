@@ -37,15 +37,12 @@ export async function readStatus(
                 { order: { day: 'ASC' } },
             ),
     ]);
-    const onlyThisVisitor =
-        !ordering.enabled &&
-        orderPass !== null &&
-        (await orderPassWorks(scope, orderPass));
-    const orderingOn = ordering.enabled || onlyThisVisitor;
+    const orderingOn =
+        ordering.enabled ||
+        (orderPass !== null && (await orderPassWorks(scope, orderPass)));
     return {
         now: now.toISOString(),
         orderingOn,
-        onlyThisVisitor,
         reopensAt: orderingOn ? null : ordering.reopensAt,
         pickupHours: hoursOf(hours, { isPickup: true }),
         shopHours: hoursOf(hours, { isPickup: false }),

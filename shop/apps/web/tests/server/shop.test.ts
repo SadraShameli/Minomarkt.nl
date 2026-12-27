@@ -59,7 +59,6 @@ const STATUS = {
     daysAhead: 7,
     leadMinutes: 20,
     now: '2027-01-09T12:00:00Z',
-    onlyThisVisitor: false,
     orderingOn: true,
     otherDays: [],
     pickupHours: [],
@@ -126,7 +125,7 @@ const EMPTY_CART = {
     removed: [],
     reviewRefused: false,
     way: null,
-    welcome: { applied: false, missingCents: 0, remembered: false },
+    welcome: { applied: false, remembered: false },
 };
 
 const ask = vi.fn<typeof fetch>();
@@ -243,10 +242,10 @@ describe('what belongs to one visitor', () => {
 
     it('asks the status with a pass afresh', async () => {
         ask.mockResolvedValue(
-            Response.json({ ...STATUS, onlyThisVisitor: true }),
+            Response.json({ ...STATUS, orderingOn: true }),
         );
         await expect(readStatus('pass')).resolves.toMatchObject({
-            onlyThisVisitor: true,
+            orderingOn: true,
         });
         expect(lastHeaders().get('x-order-pass')).toBe('pass');
         expect(ask.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' });

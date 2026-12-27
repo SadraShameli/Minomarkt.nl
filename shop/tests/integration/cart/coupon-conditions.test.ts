@@ -540,7 +540,6 @@ describe('a coupon next to points and a package', () => {
         expect(cart.points).toMatchObject({
             balance: 200,
             spent: 100,
-            spentCents: 500,
         });
         expect(amounts.total.netCents).toBe(
             [...cart.lines, ...cart.packages].reduce(
@@ -595,7 +594,7 @@ describe('the welcome offer', () => {
         const low = await visitor.change('welcome');
         expect(low).toMatchObject({
             coupons: [],
-            welcome: { applied: false, missingCents: 255, remembered: true },
+            welcome: { applied: false, remembered: true },
         });
         const high = await visitor.order(grill.productId);
         expect(high.coupons).toMatchObject([

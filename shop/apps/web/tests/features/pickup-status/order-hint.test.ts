@@ -23,7 +23,6 @@ const LIVE: ShopStatus = {
     daysAhead: 7,
     leadMinutes: 30,
     now: '2027-01-13T12:00:00Z',
-    onlyThisVisitor: false,
     orderingOn: true,
     otherDays: [],
     pickupHours: Object.values(Weekday).map((weekday) => ({

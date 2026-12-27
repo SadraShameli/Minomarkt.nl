@@ -56,7 +56,6 @@ describe('the hours', () => {
             now: '2027-01-09T12:00:00.000Z',
             daysAhead: 7,
             leadMinutes: 30,
-            onlyThisVisitor: false,
             orderingOn: true,
             otherDays: [],
             reopensAt: null,
@@ -125,7 +124,6 @@ describe('ordering that is off', () => {
 
     it('says when it opens again', async () => {
         expect(await readStatus(scope, null)).toMatchObject({
-            onlyThisVisitor: false,
             orderingOn: false,
             reopensAt: REOPENS_AT,
         });
@@ -135,7 +133,6 @@ describe('ordering that is off', () => {
     it('is on for the visitor with a pass that works', async () => {
         orderPassWorks.mockResolvedValue(true);
         expect(await readStatus(scope, 'pass')).toMatchObject({
-            onlyThisVisitor: true,
             orderingOn: true,
             reopensAt: null,
         });
@@ -144,7 +141,6 @@ describe('ordering that is off', () => {
 
     it('stays off with a pass that does not work', async () => {
         expect(await readStatus(scope, 'old')).toMatchObject({
-            onlyThisVisitor: false,
             orderingOn: false,
         });
     });
@@ -152,7 +148,6 @@ describe('ordering that is off', () => {
 
 it('does not look at a pass while ordering is on', async () => {
     expect(await readStatus(scope, 'pass')).toMatchObject({
-        onlyThisVisitor: false,
         orderingOn: true,
     });
     expect(orderPassWorks).not.toHaveBeenCalled();
