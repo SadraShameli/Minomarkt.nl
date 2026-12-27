@@ -11,8 +11,7 @@ import { inventPicture, JOB } from './samples';
 const COLUMNS = 48;
 const CUT = Buffer.from([0x1d, 0x56, 0x00]);
 const START_LENGTH = 5;
-const PICTURE_BYTES =
-    '1b401d7630000100080080000000000000000a0d0a0a0a';
+const PICTURE_BYTES = '1b401d7630000100080080000000000000000a0d0a0a0a';
 const DISH = { amount: '€10,00', meta: [], name: 'Soep', qty: 1 };
 
 const drawing = {

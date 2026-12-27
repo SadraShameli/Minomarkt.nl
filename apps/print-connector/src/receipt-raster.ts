@@ -18,8 +18,6 @@ export function toRaster(png: Buffer): Buffer {
         language: 'esc-pos',
     });
     return Buffer.from(
-        encoder
-            .image({ data, height, width }, { algorithm: 'bayer' })
-            .encode(),
+        encoder.image({ data, height, width }, { algorithm: 'bayer' }).encode(),
     );
 }
