@@ -56,9 +56,16 @@ vi.mock('~/workflows/printing/print-receipt', () => ({
     printAgain: vi.fn(),
 }));
 vi.mock('~/workflows/printing/print-settings', () => ({
+    printingOf: () => ({
+        listJobsForBoard: async () => ({ jobs: [], waiting: 0 }),
+    }),
     readPrintSettings: async () => ({ paper: 'thermal' }),
 }));
 vi.mock('~/workflows/printing/read/printing', () => ({
+    readBoard: async (_scope: unknown, asked: Promise<object>) => ({
+        ...(await asked),
+        stations: [],
+    }),
     readPrinting: vi.fn(),
 }));
 vi.mock('~/workflows/staff-orders/read/find-record', () => ({
@@ -240,27 +247,26 @@ describe('downloading', () => {
 describe('/printer', () => {
     it('shows printers and what waits, one button per order', () => {
         const text = toText(
-            printerScreen(
-                {
-                    jobs: [
-                        job(JobState.Queued),
-                        job(JobState.Submitted),
-                        job(JobState.Submitted, null),
-                    ],
-                    stations: [
-                        {
-                            id: 'station_1',
-                            lastSeenAt: CHANGED,
-                            message: '',
-                            name: 'Keuken',
-                            on: true,
-                            paper: PaperLayout.Thermal,
-                        },
-                    ],
-                    waiting: 140,
-                },
-                1,
-            ),
+            printerScreen({
+                jobs: [
+                    job(JobState.Queued),
+                    job(JobState.Submitted),
+                    job(JobState.Submitted, null),
+                ],
+                page: 1,
+                stations: [
+                    {
+                        id: 'station_1',
+                        lastSeenAt: CHANGED,
+                        message: '',
+                        name: 'Keuken',
+                        on: true,
+                        paper: PaperLayout.Thermal,
+                    },
+                ],
+                total: 1,
+                waiting: 140,
+            }),
         );
         expect(text).toContain('Keuken · laatst gezien 9 jan 2027 17:00');
         expect(text).toContain('Bonnen · 140 open');

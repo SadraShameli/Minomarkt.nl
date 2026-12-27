@@ -1,3 +1,4 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import type { Line } from '@minomarkt/emails/chat/markup';
 import {
@@ -10,12 +11,13 @@ import { Role } from '@minomarkt/shared/values/people';
 
 import { readProblem } from '~/lib/problem';
 import { isActive } from '~/modules/printing/job-machine';
+import { printingOf } from '~/workflows/printing/print-settings';
 import type {
     PrintBoard,
     PrintJobView,
     PrintStationView,
 } from '~/workflows/printing/read/board-shape';
-import { readPrinting } from '~/workflows/printing/read/printing';
+import { readBoard } from '~/workflows/printing/read/printing';
 import { HOME_BUTTON } from '../answer.ts';
 import { resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
@@ -53,16 +55,33 @@ function jobLine(job: PrintJobView): Line {
     }${BETWEEN}${jobText(job)}`;
 }
 
-export function printerScreen(
-    {
-        jobs,
-        stations,
-        waiting,
-    }: Pick<PrintBoard, 'jobs' | 'stations' | 'waiting'>,
+export interface PrinterPage
+    extends Pick<PrintBoard, 'jobs' | 'stations' | 'waiting'> {
+    readonly page: number;
+    readonly total: number;
+}
+
+export async function readPrinterPage(
+    scope: MedusaContainer,
     wanted: number,
-): Screen {
-    const { items, page, total } = pageOf(jobs, wanted);
-    const numbers = new Set(items.flatMap(({ order }) => order?.number ?? []));
+): Promise<PrinterPage> {
+    const found = await printingOf(scope).listJobsForBoard();
+    const { items, page, total } = pageOf(found.jobs, wanted);
+    const board = await readBoard(
+        scope,
+        Promise.resolve({ ...found, jobs: items }),
+    );
+    return { ...board, page, total };
+}
+
+export function printerScreen({
+    jobs,
+    page,
+    stations,
+    total,
+    waiting,
+}: PrinterPage): Screen {
+    const numbers = new Set(jobs.flatMap(({ order }) => order?.number ?? []));
     return {
         back: [
             toScreen(
@@ -90,9 +109,9 @@ export function printerScreen(
             {
                 heading: `Bonnen${BETWEEN}${waiting} open`,
                 lines:
-                    items.length === 0
+                    jobs.length === 0
                         ? [`${Sign.Empty} Er zijn geen bonnen.`]
-                        : items.map(jobLine),
+                        : jobs.map(jobLine),
             },
         ],
         sign: Sign.Printer,
@@ -104,7 +123,7 @@ async function showPrinter(
     { shop: { scope } }: ShopContext,
     { page }: Pick<Pressed, 'page'>,
 ): Promise<Screen> {
-    return printerScreen(await readPrinting(scope), page);
+    return printerScreen(await readPrinterPage(scope, page));
 }
 
 async function printByCommand(

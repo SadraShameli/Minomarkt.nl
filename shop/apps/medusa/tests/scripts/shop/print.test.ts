@@ -15,7 +15,16 @@ vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('~/workflows/printing/print-receipt', () => ({
     printAgain,
 }));
+vi.mock('~/workflows/printing/print-settings', () => ({
+    printingOf: () => ({
+        listJobsForBoard: async () => ({ jobs: [], waiting: 0 }),
+    }),
+}));
 vi.mock('~/workflows/printing/read/printing', () => ({
+    readBoard: async (_scope: unknown, asked: Promise<object>) => ({
+        ...(await asked),
+        stations: [],
+    }),
     readPrinting,
 }));
 vi.mock('~/workflows/staff-orders/read/find-record', () => ({
