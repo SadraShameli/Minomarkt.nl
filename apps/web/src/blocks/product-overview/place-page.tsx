@@ -36,7 +36,7 @@ import type { PageContent } from '~/views/types';
 
 import { OrderPage } from './order-page';
 
-export interface PlacePageProps {
+interface PlacePageProps {
     readonly address: string;
     readonly kind: PlaceKind;
     readonly path?: string;
@@ -156,4 +156,27 @@ export async function PlacePage({
             />
         </main>
     );
+}
+
+interface PlaceRouteProps {
+    readonly params: Promise<Readonly<Record<string, string>>>;
+    readonly searchParams: Promise<SearchParams>;
+}
+
+export function placeRoute(kind: PlaceKind) {
+    async function propsOf({
+        params,
+        searchParams,
+    }: PlaceRouteProps): Promise<PlacePageProps> {
+        const [address = ''] = Object.values(await params);
+        return { address: decodeURIComponent(address), kind, searchParams };
+    }
+
+    return {
+        describe: async (props: PlaceRouteProps) =>
+            describePlace(await propsOf(props)),
+        Page: async (props: PlaceRouteProps) => (
+            <PlacePage {...(await propsOf(props))} />
+        ),
+    };
 }
