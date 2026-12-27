@@ -37,6 +37,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -160,9 +161,9 @@ describe('a delay', () => {
         );
         expect(problems).toContain(null);
         expect(problems).toContainEqual(
-            expect.objectContaining({
+            like.objectContaining({
                 code: ProblemCode.ChangedMeanwhile,
-                values: expect.objectContaining({
+                values: like.objectContaining({
                     start: moved.starts_at.toISOString(),
                 }),
             }),
@@ -271,10 +272,10 @@ describe('a move', () => {
             .resolve<LedgerService>(LEDGER_MODULE)
             .readSums(orderId);
         expect(sums).toContainEqual(
-            expect.objectContaining({ netCents: 0, vatRate: 900 }),
+            like.objectContaining({ netCents: 0, vatRate: 900 }),
         );
         expect(sums).toContainEqual(
-            expect.objectContaining({ netCents: SOUP_CENTS, vatRate: 1000 }),
+            like.objectContaining({ netCents: SOUP_CENTS, vatRate: 1000 }),
         );
         const rows = await shop.scope
             .resolve<LedgerService>(LEDGER_MODULE)
