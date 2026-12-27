@@ -171,7 +171,11 @@ describe('a finished order', () => {
         for (const screen of [
             cardOf(order, AFTER),
             orderScreen(order, AFTER),
-            forgottenCard(order),
+            forgottenCard({
+                number: order.number,
+                state,
+                totalCents: order.amounts.total.netCents,
+            }),
         ]) {
             expect(toText(screen)).not.toMatch(PERSONAL);
         }
