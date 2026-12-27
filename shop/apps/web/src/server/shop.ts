@@ -108,7 +108,6 @@ import {
     SignedInByLink,
     type SignInLinkInput,
 } from '@minomarkt/shared/shapes/sign-in';
-import { ShopCheck, type ShopPart } from '@minomarkt/shared/shapes/shop-check';
 import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SpamChallenge } from '@minomarkt/shared/shapes/spam-check';
 import type { FormKind } from '@minomarkt/shared/values/requests';
@@ -401,14 +400,6 @@ export function exchangeContentCode(input: ContentCodeInput) {
 
 export function checkContentPerson(input: ContentHandle) {
     return askAboutStaff('/internal/staff/check', input, ContentPerson);
-}
-
-export function readShopCheck(parts: readonly ShopPart[]) {
-    return askMedusa(
-        { address: '/internal/check', query: { parts: parts.join(',') } },
-        {},
-        readAs(ShopCheck),
-    );
 }
 
 export const readMenu = cache(() =>

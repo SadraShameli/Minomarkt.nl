@@ -18,7 +18,6 @@ import type { MailOrSmsKind } from '../define.ts';
 import {
     ALERT_MAILS,
     type AlertValues,
-    BackupPart,
     KeyedService,
     KeyFault,
     SentBackCause,
@@ -579,22 +578,6 @@ export const alertSamples: AlertSamples = {
                 job: 'reminders',
                 part: null,
             },
-        },
-    ],
-    [AlertKind.BackupLate]: [
-        {
-            name: 'Reservekopie',
-            values: {
-                alert: AlertKind.BackupLate,
-                lastGoodAt: NOW,
-                part: BackupPart.Copy,
-            },
-        },
-    ],
-    [AlertKind.RestoreCheck]: [
-        {
-            name: 'Betalingen zonder bestelling',
-            values: { alert: AlertKind.RestoreCheck, payments: 2 },
         },
     ],
 };

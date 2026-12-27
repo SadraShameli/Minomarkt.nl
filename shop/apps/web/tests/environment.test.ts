@@ -13,7 +13,6 @@ const settings = {
     PHOTOS_FOLDER: '/photos',
     REDIS_URL: 'redis://example.test:6379',
     RENDER_URL: 'http://render.example.test:4000',
-    SHOP_CHECK_KEY: SECRET,
     SITE_ADDRESS: 'https://shop.example.test',
     SITE_KEY: SECRET,
     SITE_URL: 'http://127.0.0.1:3000',
@@ -54,7 +53,6 @@ describe('environment', () => {
     });
 
     it.each([
-        ['SHOP_CHECK_KEY', 'short'],
         ['SITE_KEY', 'short'],
         ['MEDUSA_URL', 'medusa'],
         ['PAYLOAD_DATABASE_URL', 'mysql://example.test/payload'],

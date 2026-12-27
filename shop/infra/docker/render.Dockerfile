@@ -26,7 +26,6 @@ COPY packages/shared/src ./packages/shared/src
 COPY packages/observing/src ./packages/observing/src
 COPY apps/render/instrument.ts apps/render/tsconfig.json ./apps/render/
 COPY apps/render/src ./apps/render/src
-COPY apps/render/watch ./apps/render/watch
 ARG SHOP_COMMIT
 RUN test -n "$SHOP_COMMIT"
 ENV SHOP_COMMIT=$SHOP_COMMIT

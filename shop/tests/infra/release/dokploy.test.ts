@@ -4,13 +4,17 @@ import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
+    DATABASE_COPIES,
+    DATABASES,
     describeApplications,
+    describeDatabase,
     headerRules,
     missingSettings,
     networkOf,
     Place,
     Program,
     secondDomainRedirect,
+    type Service,
     STAFF_PATHS,
     STAFF_PHOTO_PATH,
     StepCommand,
@@ -40,8 +44,12 @@ function fillIn(place: Place): string {
         .join('\n');
 }
 
+function servicesOf(place: Place): readonly Service[] {
+    return [describeDatabase(place), ...describeApplications(place)];
+}
+
 function describeOne(program: Program) {
-    const found = describeApplications(Place.Live).find(
+    const found = servicesOf(Place.Live).find(
         (application) => application.program === program,
     );
     if (found === undefined) {
@@ -245,7 +253,7 @@ describe('how a program is replaced', () => {
         expect(failureOf(Program.Redis)).toBe('pause');
     });
 
-    it.each(describeApplications(Place.Live).map(({ program }) => program))(
+    it.each(servicesOf(Place.Live).map(({ program }) => program))(
         'gives %s the whole update config, limits and a new start',
         (program) => {
             const { swarm } = describeOne(program);
@@ -288,7 +296,7 @@ describe('who can reach what', () => {
     const PROXY = 'dokploy-network';
 
     function networksOf(place: Place, program: Program): readonly string[] {
-        const found = describeApplications(place).find(
+        const found = servicesOf(place).find(
             (application) => application.program === program,
         );
         if (found === undefined) {
@@ -388,21 +396,86 @@ describe('the list for a new server', () => {
     it('makes every application with disks, schedules and settings', async () => {
         await make();
         expect(dokploy.applications.map(({ name }) => name)).toEqual(
-            Object.values(Program).map((program) => `shop-live-${program}`),
+            describeApplications(Place.Live).map(
+                ({ program }) => `shop-live-${program}`,
+            ),
         );
-        expect(
-            dokploy.find('postgres').mounts.map(({ mountPath }) => mountPath),
-        ).toEqual(['/var/lib/postgresql', '/photos']);
         expect(dokploy.find('web').mounts).toContainEqual(
             expect.objectContaining({ volumeName: 'shop-live-photos' }),
         );
-        expect(dokploy.schedules.map(({ name }) => name)).toEqual([
-            'save-database',
-            'save-photos',
-            'restore-test',
-            'save-before-release',
-            ...Object.values(StepCommand),
+        expect(dokploy.schedules.map(({ name }) => name)).toEqual(
+            Object.values(StepCommand),
+        );
+    });
+
+    it('makes one database service, without a way in from outside', async () => {
+        await make();
+        const [database, ...others] = dokploy.databases;
+        expect(others).toEqual([]);
+        expect(database).toMatchObject({
+            databaseName: DATABASES[0],
+            databaseUser: 'shop',
+            dockerImage: expect.stringMatching(/^postgres:\d/),
+            name: 'shop-live-postgres',
+            networkSwarm: [
+                { Aliases: ['shop-live-postgres'], Target: 'shop-live' },
+            ],
+        });
+        expect(database).not.toHaveProperty('externalPort');
+    });
+
+    it('lets Dokploy copy both databases every hour and every night', async () => {
+        await make();
+        const copies = dokploy.databases.flatMap(({ backups }) => backups);
+        expect(
+            copies.map(({ customName, keepLatestCount }) => [
+                customName,
+                keepLatestCount,
+            ]),
+        ).toEqual([
+            ['medusa-hourly', 48],
+            ['medusa-nightly', 30],
+            ['payload-hourly', 48],
+            ['payload-nightly', 30],
         ]);
+        for (const { database, destinationId, enabled } of copies) {
+            expect(DATABASES).toContain(database);
+            expect(destinationId).toBe('copies');
+            expect(enabled).toBe(true);
+        }
+        expect(DATABASE_COPIES.map(({ schedule }) => schedule)).toEqual([
+            '10 * * * *',
+            '30 1 * * *',
+        ]);
+    });
+
+    it('lets Dokploy copy the photos every night while the shop runs', async () => {
+        await make();
+        expect(dokploy.photoCopies).toEqual([
+            expect.objectContaining({
+                applicationId: dokploy.find('web').applicationId,
+                enabled: true,
+                keepLatestCount: 14,
+                turnOff: false,
+                volumeName: 'shop-live-photos',
+            }),
+        ]);
+    });
+
+    it.each([[[]], [[{ destinationId: 'one' }, { destinationId: 'two' }]]])(
+        'makes nothing without exactly one place for copies: %j',
+        async (destinations) => {
+            dokploy.destinations = destinations;
+            await expect(make()).rejects.toThrow('exactly one place');
+            expect(dokploy.applications).toEqual([]);
+        },
+    );
+
+    it('says it when a copy was changed in the panel', async () => {
+        await make();
+        const [copy] = dokploy.databases.flatMap(({ backups }) => backups);
+        Object.assign(copy ?? {}, { keepLatestCount: 0 });
+        await expect(make()).rejects.toThrow('medusa-hourly');
     });
 
     it('starts nothing', async () => {
@@ -425,7 +498,7 @@ describe('the list for a new server', () => {
     it('leaves the image of a released program to the release', async () => {
         await make();
         expect(dokploy.find('web').dockerImage).toBeNull();
-        expect(dokploy.find('postgres').dockerImage).toContain(COMMIT);
+        expect(dokploy.find('redis').dockerImage).toContain('redis:');
     });
 
     it('names a missing setting and never a value', async () => {
@@ -604,7 +677,7 @@ describe('talking to Dokploy', () => {
     });
 
     it('starts a command once, also without an answer', async () => {
-        dokploy.running.set(dokploy.find('postgres').appName, 'invented');
+        dokploy.running.set(dokploy.find('step').appName, 'invented');
         dokploy.afterwards = (path) =>
             path === 'schedule.runManually' ? away() : null;
         const [schedule] = dokploy.schedules;
@@ -613,7 +686,7 @@ describe('talking to Dokploy', () => {
     });
 
     it('sees a command that failed behind a good answer', async () => {
-        dokploy.running.set(dokploy.find('postgres').appName, 'invented');
+        dokploy.running.set(dokploy.find('step').appName, 'invented');
         dokploy.runsCommand = () => false;
         const [schedule] = dokploy.schedules;
         await expect(

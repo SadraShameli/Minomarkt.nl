@@ -3,6 +3,7 @@ const NANOSECONDS = 1_000_000_000;
 const WATCH_SECONDS = 30;
 const RESTART_SECONDS = 5;
 const PROCESSES_PER_USER = 4096;
+const PHOTOS_FOLDER = '/photos';
 const PROXY_NETWORK = 'dokploy-network';
 
 export const Place = {
@@ -36,21 +37,21 @@ export type ReleasedProgram = (typeof RELEASED_PROGRAMS)[number];
 export const ShopImage = {
     Shop: 'shop',
     Render: 'render',
-    Postgres: 'postgres',
 } as const;
 
 export type ShopImage = (typeof ShopImage)[keyof typeof ShopImage];
 
 const REDIS_IMAGE = 'redis:8.12.2-trixie';
+const POSTGRES_IMAGE = 'postgres:18.7-trixie';
 const IMAGE_OWNER = 'sadrashameli';
 
-const IMAGES: Readonly<Record<Program, ShopImage | null>> = {
+type OwnProgram = Exclude<Program, 'postgres' | 'redis'>;
+
+const IMAGES: Readonly<Record<OwnProgram, ShopImage>> = {
     web: ShopImage.Shop,
     medusa: ShopImage.Shop,
     worker: ShopImage.Shop,
     render: ShopImage.Render,
-    postgres: ShopImage.Postgres,
-    redis: null,
     step: ShopImage.Shop,
 };
 
@@ -74,12 +75,28 @@ export const StepCommand = {
     AskWorker: 'ask worker',
     AskMedusa: 'ask medusa',
     AskWeb: 'ask web',
+    LookAtShop: 'look-at-shop',
     OpenPages: 'open-pages',
 } as const;
 
 export type StepCommand = (typeof StepCommand)[keyof typeof StepCommand];
 
-export const SAVE_SCHEDULE = 'save-before-release';
+export const DATABASE_USER = 'shop';
+export const DATABASES = ['medusa', 'payload'] as const;
+export const DATABASE_PASSWORD = 'DATABASE_PASSWORD';
+
+export const HOURLY = 'hourly';
+
+export const DATABASE_COPIES = [
+    { keepLatestCount: 48, name: HOURLY, schedule: '10 * * * *' },
+    { keepLatestCount: 30, name: 'nightly', schedule: '30 1 * * *' },
+] as const;
+
+export const PHOTO_COPIES = {
+    cronExpression: '0 2 * * *',
+    keepLatestCount: 14,
+    name: 'photos',
+} as const;
 
 export const STAFF_PATHS = [
     '/app',
@@ -104,11 +121,7 @@ export const HostSetting = {
 export type HostSetting = (typeof HostSetting)[keyof typeof HostSetting];
 
 const MAY_BE_EMPTY: readonly string[] = [
-    'JOB_MONITORS',
     'MEDUSA_PUBLISHABLE_KEY',
-    'RESTORE_ID',
-    'RESTORE_REPLACES_DATA',
-    'RESTORE_TO',
     'SENTRY_ORGANIZATION',
     'SENTRY_READ_KEY',
     'TEST_RECEIVERS',
@@ -119,6 +132,17 @@ export const WWW = 'www.';
 const LOG_FILES = {
     Name: 'json-file',
     Options: { 'max-file': '3', 'max-size': '10m' },
+} as const;
+
+export const POSTGRES_SETTINGS = {
+    max_connections: '100',
+    shared_buffers: '512MB',
+    effective_cache_size: '1GB',
+    work_mem: '8MB',
+    max_parallel_workers_per_gather: '0',
+    max_parallel_maintenance_workers: '0',
+    log_error_verbosity: 'terse',
+    log_min_error_statement: 'panic',
 } as const;
 
 const HEADERS_ONLY_INSIDE = ['x-middleware-rewrite'] as const;
@@ -162,25 +186,32 @@ export interface Schedule {
     readonly name: string;
 }
 
-export interface Application {
+export interface Service {
     readonly addresses: readonly Address[];
-    readonly disks: readonly Disk[];
     readonly failure: FailureAction;
-    readonly files: readonly ConfigFile[];
     readonly healthCheck: HealthCheck | null;
     readonly memoryBytes: number;
     readonly order: UpdateOrder;
     readonly program: Program;
-    readonly schedules: readonly Schedule[];
     readonly settings: Readonly<Record<string, string>>;
     readonly start: readonly string[];
     readonly stopSeconds: number;
 }
 
-type Settings = Application['settings'];
+export interface Application extends Service {
+    readonly disks: readonly Disk[];
+    readonly files: readonly ConfigFile[];
+    readonly schedules: readonly Schedule[];
+}
+
+type Settings = Service['settings'];
 
 export function nameOf(place: Place, program: Program): string {
     return `shop-${place}-${program}`;
+}
+
+export function photosOf(place: Place): string {
+    return `shop-${place}-photos`;
 }
 
 export function networkOf(place: Place) {
@@ -222,10 +253,14 @@ export function packageOf(image: ShopImage): string {
 }
 
 export function imageOf(program: Program, commit: string): string {
-    const image = IMAGES[program];
-    return image === null
-        ? REDIS_IMAGE
-        : `ghcr.io/${packageOf(image)}:${commit}`;
+    switch (program) {
+        case Program.Postgres:
+            return POSTGRES_IMAGE;
+        case Program.Redis:
+            return REDIS_IMAGE;
+        default:
+            return `ghcr.io/${packageOf(IMAGES[program])}:${commit}`;
+    }
 }
 
 function kept(name: string): string {
@@ -240,10 +275,12 @@ function inside(place: Place, program: Program, port: number): string {
     return `http://${nameOf(place, program)}:${port}`;
 }
 
-function databaseAddress(place: Place, name: string): string {
-    const password = kept(`${name.toUpperCase()}_DATABASE_PASSWORD`);
+function databaseAddress(
+    place: Place,
+    name: (typeof DATABASES)[number],
+): string {
     const host = nameOf(place, Program.Postgres);
-    return `postgres://${name}:${password}@${host}:5432/${name}`;
+    return `postgres://${DATABASE_USER}:${kept(DATABASE_PASSWORD)}@${host}:5432/${name}`;
 }
 
 function redisAddress(place: Place): string {
@@ -266,13 +303,12 @@ function siteSettings(place: Place): Settings {
             'DASHBOARD_ADDRESS',
             'MEDUSA_PUBLISHABLE_KEY',
             'PAYLOAD_SECRET',
-            'SHOP_CHECK_KEY',
             'SITE_ADDRESS',
             'TEST_RECEIVERS',
         ),
         MEDUSA_URL: inside(place, Program.Medusa, 9000),
         PAYLOAD_DATABASE_URL: databaseAddress(place, 'payload'),
-        PHOTOS_FOLDER: '/photos',
+        PHOTOS_FOLDER,
         RENDER_URL: inside(place, Program.Render, 4000),
         SITE_URL: inside(place, Program.Web, 3000),
     };
@@ -295,7 +331,6 @@ function medusaSettings(place: Place): Settings {
             'TEST_RECEIVERS',
         ),
         MEDUSA_DATABASE_URL: databaseAddress(place, 'medusa'),
-        MONITOR_DATABASE_URL: databaseAddress(place, 'monitor'),
         RENDER_URL: inside(place, Program.Render, 4000),
         SITE_URL: inside(place, Program.Web, 3000),
     };
@@ -305,8 +340,39 @@ function onlyByRelease(name: string, command: string): Schedule {
     return { command, cron: '0 0 1 1 *', isOn: false, name };
 }
 
+export function describeDatabase(place: Place): Service {
+    return {
+        addresses: [],
+        failure: FailureAction.Pause,
+        healthCheck: {
+            Interval: 10 * NANOSECONDS,
+            Retries: 6,
+            StartPeriod: 120 * NANOSECONDS,
+            Test: [
+                'CMD',
+                'pg_isready',
+                '--host=127.0.0.1',
+                `--username=${DATABASE_USER}`,
+            ],
+            Timeout: 5 * NANOSECONDS,
+        },
+        memoryBytes: 2 * GIBIBYTE,
+        order: UpdateOrder.StopFirst,
+        program: Program.Postgres,
+        settings: {},
+        start: [
+            'postgres',
+            ...Object.entries(POSTGRES_SETTINGS).flatMap(([name, value]) => [
+                '-c',
+                `${name}=${value}`,
+            ]),
+        ],
+        stopSeconds: 120,
+    };
+}
+
 export function describeApplications(place: Place): readonly Application[] {
-    const photos: Disk = { folder: '/photos', name: `shop-${place}-photos` };
+    const photos: Disk = { folder: PHOTOS_FOLDER, name: photosOf(place) };
     const measurements: Disk = {
         folder: '/measurements',
         name: `shop-${place}-measurements`,
@@ -381,7 +447,6 @@ export function describeApplications(place: Place): readonly Application[] {
             settings: {
                 ...medusaSettings(place),
                 ...measuring,
-                ...keptAll('JOB_MONITORS'),
                 WORKER_MODE: 'server',
             },
             start: ['infra/docker/start.sh', 'medusa'],
@@ -396,7 +461,6 @@ export function describeApplications(place: Place): readonly Application[] {
             settings: {
                 ...medusaSettings(place),
                 ...measuring,
-                ...keptAll('JOB_MONITORS'),
                 DASHBOARD: 'off',
             },
             start: ['infra/docker/start.sh', 'worker'],
@@ -411,61 +475,6 @@ export function describeApplications(place: Place): readonly Application[] {
                 SITE_URL: inside(place, Program.Web, 3000),
             },
             start: [],
-        },
-        {
-            ...usual,
-            disks: [
-                {
-                    folder: '/var/lib/postgresql',
-                    name: `shop-${place}-database`,
-                },
-                photos,
-            ],
-            failure: FailureAction.Pause,
-            memoryBytes: 2 * GIBIBYTE,
-            order: UpdateOrder.StopFirst,
-            program: Program.Postgres,
-            schedules: [
-                {
-                    command: 'backup.sh',
-                    cron: '0 1 * * *',
-                    isOn: true,
-                    name: 'save-database',
-                },
-                {
-                    command: 'photos.sh save',
-                    cron: '15 * * * *',
-                    isOn: true,
-                    name: 'save-photos',
-                },
-                {
-                    command: 'restore-test.sh',
-                    cron: '30 4 1 1,4,7,10 *',
-                    isOn: true,
-                    name: 'restore-test',
-                },
-                onlyByRelease(SAVE_SCHEDULE, 'backup.sh && photos.sh save'),
-            ],
-            settings: keptAll(
-                'COPIES_KEY',
-                'COPIES_KNOWN_HOSTS',
-                'MEDUSA_DATABASE_PASSWORD',
-                'MONITOR_DATABASE_PASSWORD',
-                'PAYLOAD_DATABASE_PASSWORD',
-                'PGBACKREST_REPO1_CIPHER_PASS',
-                'PGBACKREST_REPO1_PATH',
-                'PGBACKREST_REPO1_SFTP_HOST',
-                'PGBACKREST_REPO1_SFTP_HOST_PORT',
-                'PGBACKREST_REPO1_SFTP_HOST_USER',
-                'POSTGRES_PASSWORD',
-                'RESTIC_PASSWORD',
-                'RESTIC_REPOSITORY',
-                'RESTORE_ID',
-                'RESTORE_REPLACES_DATA',
-                'RESTORE_TO',
-            ),
-            start: [],
-            stopSeconds: 120,
         },
         {
             ...usual,
@@ -575,9 +584,9 @@ export function secondDomainRedirect(secondAddress: string, site: string) {
     };
 }
 
-export function swarmFields(place: Place, application: Application) {
+export function swarmFields(place: Place, service: Service) {
     const { addresses, failure, healthCheck, order, program, stopSeconds } =
-        application;
+        service;
     const update = {
         Delay: 0,
         FailureAction: failure,
@@ -587,11 +596,11 @@ export function swarmFields(place: Place, application: Application) {
         Parallelism: 1,
     };
     return {
-        args: application.start,
-        env: settingsText(application.settings),
+        args: service.start,
+        env: settingsText(service.settings),
         healthCheckSwarm: healthCheck,
         logDriverSwarm: LOG_FILES,
-        memoryLimit: String(application.memoryBytes),
+        memoryLimit: String(service.memoryBytes),
         networkSwarm: [
             {
                 Aliases: [nameOf(place, program)],

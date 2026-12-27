@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { Modules } from '@medusajs/framework/utils';
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { PaymentState, PayMethod } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subHours, subMinutes } from 'date-fns';
@@ -123,12 +122,6 @@ describe('after a restore', () => {
             ]);
         }
 
-        const alerts = await shop.scope
-            .resolve<SystemService>(SYSTEM_MODULE)
-            .listMessages({
-                key: { $like: `alert:${AlertKind.RestoreCheck}:%:dashboard` },
-            });
-        expect(alerts).toHaveLength(1);
         expect(await nextOrderNumber()).toBeGreaterThan(
             numberBefore + NUMBERS_SKIPPED,
         );

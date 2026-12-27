@@ -45,7 +45,7 @@ Medusa worker: jobs, messages, Telegram, Google, Algolia ──> render containe
 | `medusa` | Medusa server with dashboard | 1.5 GB |
 | `worker` | Medusa worker: events, jobs, messages | 1 GB |
 | `render` | Bun with `puppeteer-core` and Chromium; inside only | 1.5 GB |
-| `postgres` | PostgreSQL 18 with pgBackRest | 2 GB |
+| `postgres` | PostgreSQL 18, Dokploy's own service with its own backup (C47) | 2 GB |
 | `redis` | Redis 8 | 0.75 GB |
 | `step` | The image of `medusa` or `web`, only during a release: changes the tables and asks each program which version it runs. Serves nobody (P29) | 1 GB |
 
@@ -105,7 +105,7 @@ Checked before writing and again after the contracts.
 | C22 | Findings are listed per review and closed before the next step |
 | C23, C24 | The questions for the owner are only the two lists under "What only the owner can give", asked in one go |
 | C25 | admin-api.md; pages and widgets inside Medusa's dashboard |
-| C26 | Bun images, `bunfig.toml`; no tool of the shop needs Node.js. Vitest, k6 and Playwright with Chromium ran on Bun on 26 December; Playwright's WebKit did not get that far, see "Not proven yet". Uptime Kuma, a ready program on the second server, runs on Node.js in its own container, with the owner's yes (C39) |
+| C26 | Bun images, `bunfig.toml`; no tool of the shop needs Node.js. Vitest, k6 and Playwright with Chromium ran on Bun on 26 December; Playwright's WebKit did not get that far, see "Not proven yet". |
 | C27 | `shop/CLAUDE.md`; gitleaks before every push. All texts say "je", also the legal pages, the cookie notice and the cookie list |
 | C28 | Four consent signals to Tag Manager; no link between Analytics and Ads |
 | C29, C37 | No trials; the money checks open the final round, and "Not proven yet" names the rest |
@@ -168,7 +168,7 @@ shop/
 │   ├── browser/               one folder per part, pages/ and fixtures shared
 │   ├── carts/                 the 112 example carts with today's amounts
 │   └── load/
-└── infra/                     Dockerfiles, local compose, PostgreSQL with pgBackRest, release and restore scripts
+└── infra/                     Dockerfiles, local compose, release scripts
 ```
 
 **Who may use whom**: `packages/*` use no app. `web` never reads Medusa's database and `medusa` never Payload's. A feature uses another feature only through its `index.ts`. Modules in Medusa know no other module; workflows join them.
@@ -218,7 +218,7 @@ F3, F10 and F11 run next to F2 to F9. The second reading starts when F7 is done;
 | FR-062 to FR-066 messages | events-and-messages.md, `packages/emails` |
 | FR-067 to FR-073 security and privacy | Limits, `requireStaff`, erase and clean-up, gitleaks |
 | FR-074 to FR-081 moving | data-move.md, switch-plan.md |
-| FR-082 to FR-088 running | `infra/`, jobs, Uptime Kuma, deploy rules of the current shop |
+| FR-082 to FR-088 running | `infra/`, jobs, Dokploy's backup, deploy rules of the current shop |
 | FR-089 tests | `tests/`, quickstart.md |
 
 | Success criteria | Shown by |
@@ -281,7 +281,6 @@ What was searched and refused, with numbers, is in [research.md](research.md).
 | From `test` to `live`, with the first release | Text only | Final round, part 13, with invented data and the keys of test accounts; the same steps without the change in both rehearsals | The step is fixed and practised again before the owner gives the date |
 | Restart button and `restart-watch.ts` | Text only | Final round, part 13 | Restarting through Dokploy's own panel, by the lead |
 | A photo above 10 MB through the site | Read: Next.js cuts it off only where a proxy runs | Final round, with a photo of 19 MB | `experimental.proxyClientMaxBodySize` goes to 21 MB |
-| pgBackRest: a scratch restore that sends nothing back | Read: `--archive-mode=off` is an option of its `restore` command | Final round, with the restore test | The scratch database starts with `archive_mode=off` in its own settings file |
 | Design in Tailwind | Theme made from the current values; no page compared yet | The owner looks at pages as they finish | The theme is adjusted |
 | Server: memory, load, bad version, restore | Nothing on Linux yet | Final round | Limits are changed; a larger server is the owner's choice |
 
@@ -296,7 +295,7 @@ Asked once, together (L005). Nothing else is a question to the owner.
 | 1 | In three cases an amount is not the same as today. **One:** a package with a discount in percent is sometimes 1 cent cheaper, because half a cent is always rounded in favour of the customer. Example: Soup and Mint tea with 10% off costs €7.61 today and €7.60 in the new shop. **Two:** in rare orders the VAT is divided differently over 9% and 21%, mostly by a few cents and sometimes by more than 30. The customer pays the same. Example orders 84 and 85 show it. The old shop puts the VAT at the wrong rate there. **Three:** when discounts take off nearly the whole price, the amount to pay can differ, mostly by 1 cent: in 23 of about 3,800 orders made at random, once by 41 cents. The exact amounts are in [differences.md](differences.md). Is this good? | Yes |
 | 2 | The lines with **Your choice** in [differences.md](differences.md): do you want one of them differently? | As written. No answer means as written |
 | 3 | Six packages and nine parts of Medusa, Payload and shadcn are young or little used. The complete list with the reason per package is in [research.md](research.md#every-young-or-little-used-package-c3). One yes for the whole list? | Yes. Most are the makers' own packages for services you chose |
-| 4 | Uptime Kuma, the program that watches the shop, is ready made and runs on Node.js, in its own container on your second server. Everything of the shop itself runs on Bun. May it stay? | Yes. It is no part of the shop, and it is the most used one. Otherwise we write a small check ourselves |
+| 4 | Uptime Kuma, the program that would watch the shop from a second server. May it stay? | Settled: no second server, and no program that watches (C47) |
 
 **Later, each before its moment.**
 

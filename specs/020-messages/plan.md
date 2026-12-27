@@ -244,7 +244,7 @@ Heading in coverage.md: "From WordPress, WooCommerce or plugins (29)". "Ends" me
 
 | Name | Ends or replaced | By what | Kind | Today | Start |
 | --- | --- | --- | --- | --- | --- |
-| Beheer: WordPress-update mislukt | Ends | A failed release is shown by the release script and Uptime Kuma (P29) | | On, no switch | |
+| Beheer: WordPress-update mislukt | Ends | A failed release is shown by GitHub and Dokploy (P29) | | On, no switch | |
 | Beheer: genoemd in een notitie | Ends | WordPress' own notes on a page, for editors. Payload has no such notes, and nobody but the owner edits pages | | On, no switch | |
 | Beheer: WooCommerce-rapport klaar | Replaced | Medusa's own notice in the dashboard when an export is ready, on the channel `feed`; reports of P19 are downloaded at once | | On, no switch | On |
 | Beheer: WooCommerce-app aangemeld | Ends with the app | A new sign-in of staff is in the action log (P03); Telegram and the dashboard do the app's work | | On, no switch | |
@@ -262,7 +262,7 @@ Heading in coverage.md: "From WordPress, WooCommerce or plugins (29)". "Ends" me
 | Beheer: plugins bijgewerkt | Ends | There are no plugins; versions change only with a release | | On, for one plugin that updates by itself | |
 | Beheer: plugin-update mislukt | Ends | Same | | On, for the same plugin | |
 | Beheer: WordPress bijgewerkt | Ends | Same | | On | |
-| Beheer: technisch probleem | Replaced | The mail for alerts of the shop itself, see "Alerts to staff"; next to it Sentry for a new error and Uptime Kuma (FR-084, P29) | `shop_technical` | On, no switch | On |
+| Beheer: technisch probleem | Replaced | The mail for alerts of the shop itself, see "Alerts to staff"; next to it Sentry for a new error (P29) | `shop_technical` | On, no switch | On |
 | Kassabon, gedeeltelijk terugbetaald | Replaced | As `receipt_refunded`, with "Je bestelling bij <winkel> is gedeeltelijk terugbetaald." | `receipt_part_refunded` | Off | Off |
 | Annulering aangevraagd | Replaced | Table H | `withdrawal_received` | Off | With its button, no switch |
 | Beheer: annulering aangevraagd | Replaced | Table H | `shop_withdrawal` | Off | With its button, no switch |
@@ -369,7 +369,7 @@ These have no line in the inventory. The contract names them, and they are built
 | `mailbox_confirm`, `mailbox_changed` | Off | On | `shop_mailbox_confirm`, `shop_mailbox_changed` |
 | `payment_way_on` | Off | On | `shop_payment_way_on` |
 | `ordering_still_off` | On | On | `shop_setup_problem` |
-| `choice_stock_wrong`, `search_refresh_refused`, `google_failed`, `figures_differ`, `erase_failed`, `job_failed`, `backup_late`, `restore_check` | On; `figures_differ` and `erase_failed` only owners' chats | On | `shop_technical` |
+| `choice_stock_wrong`, `search_refresh_refused`, `google_failed`, `figures_differ`, `erase_failed`, `job_failed` | On; `figures_differ` and `erase_failed` only owners' chats | On | `shop_technical` |
 
 All of them use one template with title, text, rows and one button, as `admin-alert.twig` does today. Key: `alert:<kind>:<subject>:<id of the event>:<place>`; `raiseAlert` adds the place, for a mail `mailbox`. The keys in tables E and H that start with `alert:` end that way too. Who raises each alert is in the contract, "Alerts to staff".
 

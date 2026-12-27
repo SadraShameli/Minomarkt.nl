@@ -18,21 +18,6 @@ export type Dashboard = (typeof Dashboard)[keyof typeof Dashboard];
 const webAddress = z.url({ protocol: /^https?$/ });
 const key = z.string().min(32);
 
-const JobMonitors = z
-    .string()
-    .transform((text, context): unknown => {
-        try {
-            return JSON.parse(text);
-        } catch {
-            context.addIssue({
-                code: 'custom',
-                message: 'Give the monitors as JSON: job name and address',
-            });
-            return z.NEVER;
-        }
-    })
-    .pipe(z.record(z.string(), webAddress));
-
 const environmentSchema = z.object({
     WORKER_MODE: z.enum(WorkerMode),
     DASHBOARD: z.enum(Dashboard).default(Dashboard.On),
@@ -59,11 +44,9 @@ const environmentSchema = z.object({
             error: 'The pretend Telegram works only with SHOP_MODE=local',
         })
         .optional(),
-    JOB_MONITORS: JobMonitors.optional(),
     SENTRY_ORGANIZATION: z.string().optional(),
     SENTRY_READ_KEY: z.string().optional(),
     MEASUREMENTS_FOLDER: z.string().startsWith('/').optional(),
-    MONITOR_DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }).optional(),
 });
 
 export type Environment = z.infer<typeof environmentSchema>;

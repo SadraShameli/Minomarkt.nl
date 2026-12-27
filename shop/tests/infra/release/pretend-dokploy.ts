@@ -13,6 +13,13 @@ interface PretendApplication extends Fields {
     redirects: Fields[];
 }
 
+interface PretendDatabase extends Fields {
+    readonly appName: string;
+    readonly backups: Fields[];
+    readonly name: string;
+    readonly postgresId: string;
+}
+
 interface PretendSchedule extends Fields {
     readonly applicationId: string;
     readonly name: string;
@@ -37,6 +44,10 @@ export class PretendDokploy {
     readonly applications: PretendApplication[] = [];
     readonly calls: PretendCall[] = [];
     readonly networks: Fields[] = [];
+    readonly databases: PretendDatabase[] = [];
+    readonly photoCopies: Fields[] = [];
+    destinations: Fields[] = [{ destinationId: 'copies' }];
+    makesCopy: (name: string) => boolean = () => true;
     readonly proxyFiles = new Map<string, string>();
     readonly running = new Map<string, string>();
     readonly schedules: PretendSchedule[] = [];
@@ -100,6 +111,7 @@ export class PretendDokploy {
                 return {
                     applications: this.applications,
                     env: this.environment,
+                    postgres: this.databases,
                 };
             case 'environment.update':
                 this.environment = String(fields.env);
@@ -154,6 +166,30 @@ export class PretendDokploy {
             case 'network.create':
                 this.networks.push(fields);
                 return fields;
+            case 'destination.all':
+                return this.destinations;
+            case 'postgres.create':
+                return this.#createDatabase(fields);
+            case 'postgres.one':
+                return this.#databaseById(fields.postgresId);
+            case 'postgres.update':
+                Object.assign(this.#databaseById(fields.postgresId), fields);
+                return true;
+            case 'backup.create':
+                this.#databaseById(fields.postgresId).backups.push({
+                    ...fields,
+                    backupId: this.#next(),
+                });
+                return true;
+            case 'backup.manualBackupPostgres':
+                return this.#makeCopy(fields.backupId);
+            case 'volumeBackups.list':
+                return this.photoCopies.filter(
+                    ({ applicationId }) => applicationId === fields.id,
+                );
+            case 'volumeBackups.create':
+                this.photoCopies.push(fields);
+                return true;
             case 'redirects.create':
                 this.#byId(fields.applicationId).redirects.push(fields);
                 return undefined;
@@ -197,6 +233,41 @@ export class PretendDokploy {
             throw new Error('No pretend application with this id');
         }
         return found;
+    }
+
+    #databaseById(id: unknown): PretendDatabase {
+        const found = this.databases.find(
+            ({ postgresId }) => postgresId === id,
+        );
+        if (found === undefined) {
+            throw new Error('No pretend database with this id');
+        }
+        return found;
+    }
+
+    #createDatabase(fields: Fields): PretendDatabase {
+        const database: PretendDatabase = {
+            ...fields,
+            appName: `${String(fields.appName)}-x1y2z3`,
+            backups: [],
+            name: String(fields.name),
+            postgresId: this.#next(),
+        };
+        this.databases.push(database);
+        return database;
+    }
+
+    #makeCopy(backupId: unknown): boolean {
+        const copy = this.databases
+            .flatMap(({ backups }) => backups)
+            .find((known) => known.backupId === backupId);
+        this.#runs.push({
+            deploymentId: this.#next(),
+            status: this.makesCopy(String(copy?.customName)) ? 'done' : 'error',
+            target: String(backupId),
+            title: 'PostgreSQL Backup',
+        });
+        return true;
     }
 
     #runsOf(target: unknown): readonly PretendRun[] {

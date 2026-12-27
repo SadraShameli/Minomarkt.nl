@@ -14,7 +14,6 @@ const githubSchema = z.object({
     GITHUB_TOKEN: z.string().min(1),
 });
 
-const serverSchema = z.object({ SHOP_SERVER: z.string().min(1) });
 
 export type GitHubSettings = z.infer<typeof githubSchema>;
 
@@ -42,10 +41,6 @@ export function readDokploySettings() {
 
 export function readGitHubSettings(): GitHubSettings {
     return readSettings(githubSchema);
-}
-
-export function readServer(): string {
-    return readSettings(serverSchema).SHOP_SERVER;
 }
 
 export function tellProblem(error: unknown): void {

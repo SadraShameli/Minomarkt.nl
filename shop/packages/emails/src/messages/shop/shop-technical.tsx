@@ -36,8 +36,6 @@ export const shopTechnical = defineAlertMail({
         ALERT_VALUES[AlertKind.FiguresDiffer],
         ALERT_VALUES[AlertKind.EraseFailed],
         ALERT_VALUES[AlertKind.JobFailed],
-        ALERT_VALUES[AlertKind.BackupLate],
-        ALERT_VALUES[AlertKind.RestoreCheck],
     ]),
     content: (values, shop) => ({
         ...technicalText(values),

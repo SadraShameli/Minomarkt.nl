@@ -16,7 +16,6 @@ x-settings: &settings
   REDIS_URL: redis://redis:6379
   RENDER_URL: http://render:4000
   SETTINGS_KEY:
-  SHOP_CHECK_KEY:
   SHOP_MODE:
   SITE_ADDRESS:
   SITE_KEY:

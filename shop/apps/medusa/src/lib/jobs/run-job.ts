@@ -22,7 +22,6 @@ import {
     scheduleOf,
     turnByHand,
 } from './dutch-clock.ts';
-import { reportGoodTurn } from './heartbeat.ts';
 
 const JOBS_FOLDER = join(__dirname, '../../jobs');
 const FAILURES_BEFORE_ALERT = 3;
@@ -185,7 +184,6 @@ async function runTurn(
         finished_at: new Date(),
         result,
     });
-    await reportGoodTurn(scope, job);
     return { outcome: JobOutcome.Done, result };
 }
 

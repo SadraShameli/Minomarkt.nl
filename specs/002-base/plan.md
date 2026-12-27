@@ -65,7 +65,7 @@ No shadcn and no Payload screen is in this part.
 | Signing in at Google: connecting the shop's Google account, and customers' sign-in | Nothing | Allowed: Google only gives a permission. No menu, dish or figure goes out | On |
 
 | Looking up an address at Postcode.eu | Nothing | Allowed | On |
-| Error reports to Sentry, and the good turns of jobs to Uptime Kuma | Nothing | Nothing | On |
+| Error reports to Sentry | Nothing | Nothing | On |
 
 The two rows with keys and signing in are there because the owner and staff prepare the new shop before the switch, while it still runs in `test` ([switch-plan.md](../001-nextjs-shop/switch-plan.md#before-the-evening)). They have own names, `key-check` and `google-sign-in`, so no other call can use them. The addresses of staff stand in `TEST_RECEIVERS`, so invitations and password links reach them.
 
@@ -73,7 +73,7 @@ The two rows with keys and signing in are there because the owner and staff prep
 
 **From `test` to `live`.** The mode is a setting of each program and is read at its start. Changing it on the evening of the switch is the first release (P29) with `SHOP_MODE=live`, not a restart by hand. What was made in `test` must not stay: the cache of pages, because those pages said `noindex`, and the search list, because it has a test name. The steps are in [switch-plan.md](../001-nextjs-shop/switch-plan.md).
 
-**One shop image.** `web`, `medusa` and `worker` run from one image with another start command. They share one lockfile and most packages, so the server keeps one set of layers, and the three can never be of different versions. `render` has its own image because of Chromium. The image with PostgreSQL and pgBackRest is P29's.
+**One shop image.** `web`, `medusa` and `worker` run from one image with another start command. They share one lockfile and most packages, so the server keeps one set of layers, and the three can never be of different versions. `render` has its own image because of Chromium.
 
 **Nothing about a place in the image.** Keys, addresses and the mode are read when a container starts. No `NEXT_PUBLIC_` value depends on a place: the site's server gives the browser what it needs. No page asks Medusa or Payload for data while the image is built, because GitHub Actions has neither. Pages are made at every visit, from data that the running site keeps for at most 60 seconds (plan of P06, "When a page is made"). So the image that passed the final round is the one that goes live.
 

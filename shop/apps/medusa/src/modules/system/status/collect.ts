@@ -11,10 +11,6 @@ import {
     readMessages,
 } from '~/workflows/messages/message-overview';
 import { AlertPlace } from '~/workflows/messages/raise-alert';
-import {
-    BACKUP_CHECK,
-    BackupResult,
-} from '~/workflows/running/read-backup-state';
 import { ServiceAnswer } from '~/workflows/settings/ask-service';
 import { readSettings } from '../settings/read.ts';
 import {
@@ -41,7 +37,6 @@ const DAYS_OF_MESSAGES = 7;
 const KEEP_MS = 30_000;
 
 export const Concern = {
-    BackupLate: 'backup_late',
     BotDisconnected: 'bot_disconnected',
     CompanyNameMissing: 'company_name_missing',
     GooglePermission: 'google_permission',
@@ -72,7 +67,6 @@ export interface MessagesStatus {
 
 export interface ShopHealth {
     readonly attention: readonly Attention[];
-    readonly backup: Part<BackupResult | null>;
     readonly connections: Part<ConnectionsStatus>;
     readonly isStopped: boolean;
     readonly jobs: Part<readonly JobStatus[]>;
@@ -115,19 +109,6 @@ async function readMessagesStatus(
         alerts: alerts.messages,
         counts: failed.counts,
         failed: failed.messages,
-    };
-}
-
-function backupOf(
-    jobs: Part<readonly JobStatus[]>,
-): Part<BackupResult | null> {
-    if (!jobs.isRead) {
-        return { isRead: false };
-    }
-    const check = jobs.content.find(({ name }) => name === BACKUP_CHECK);
-    return {
-        content: BackupResult.safeParse(check?.result).data ?? null,
-        isRead: true,
     };
 }
 
@@ -182,18 +163,6 @@ function connectionsToTell({
     return [...keys, ...permissions];
 }
 
-function backupToTell(backup: BackupResult | null): Attention[] {
-    const parts = {
-        changes: backup?.changes,
-        copy: backup?.copies?.copy,
-        photos: backup?.copies?.photos,
-        restore_test: backup?.copies?.restoreTest,
-    };
-    return Object.entries(parts)
-        .filter(([, part]) => part !== undefined && !part.good)
-        .map(([name]) => about(Concern.BackupLate, name));
-}
-
 function telling<Content>(
     part: Part<Content>,
     tell: (content: Content) => Attention[],
@@ -215,7 +184,6 @@ async function collect(scope: MedusaContainer): Promise<ShopHealth> {
             readPart(() => readPrinterStatus(scope)),
             readPart(() => readConnections(scope)),
         ]);
-    const backup = backupOf(jobs);
     return {
         attention: [
             ...(isStopped ? [about(Concern.JobsStopped)] : []),
@@ -243,13 +211,11 @@ async function collect(scope: MedusaContainer): Promise<ShopHealth> {
                     ? [about(Concern.MessagesFailed, String(failed.length))]
                     : [],
             ),
-            ...telling(backup, backupToTell),
             ...(company.vat === '' ? [about(Concern.VatMissing)] : []),
             ...(company.legalName === ''
                 ? [about(Concern.CompanyNameMissing)]
                 : []),
         ],
-        backup,
         connections,
         isStopped,
         jobs,

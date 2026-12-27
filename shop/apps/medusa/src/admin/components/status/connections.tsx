@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 
 import { useMomentText } from './block.tsx';
 import type {
-    Backup,
     Connections as ConnectionsStatus,
     ServiceStatus,
 } from './read-status.ts';
@@ -87,35 +86,5 @@ export function Connections({ google, services }: ConnectionsStatus) {
                 ))}
             </ul>
         </div>
-    );
-}
-
-export function Copies({ backup }: { readonly backup: Backup | null }) {
-    const { t } = useTranslation('settings');
-    const momentText = useMomentText();
-    if (backup === null) {
-        return <Text size="small">{t('status.noCopies')}</Text>;
-    }
-    const parts = {
-        changes: backup.changes,
-        copy: backup.copies?.copy,
-        photos: backup.copies?.photos,
-        restore_test: backup.copies?.restoreTest,
-    };
-    return (
-        <ul>
-            {Object.entries(parts).map(([name, part]) =>
-                part === undefined ? null : (
-                    <li key={name}>
-                        <Text size="small">
-                            {t(`status.copies.${name}`)}:{' '}
-                            {t(part.good ? 'status.copyGood' : 'status.copyLate', {
-                                time: momentText(part.lastGoodAt),
-                            })}
-                        </Text>
-                    </li>
-                ),
-            )}
-        </ul>
     );
 }

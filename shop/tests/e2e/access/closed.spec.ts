@@ -35,7 +35,6 @@ const FILES = [
 
 const NOT_ON_STAFF_ADDRESS = [
     '/hooks/payment/verzonnen',
-    '/internal/check',
     '/internal/state',
     '/static/verzonnen.csv',
     '/store/products',

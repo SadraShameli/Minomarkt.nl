@@ -30,6 +30,9 @@ const environmentSchema = z.object({
         z.object({ applicationId: z.string().min(1), name: z.string() }),
     ),
     env: z.string(),
+    postgres: z.array(
+        z.object({ name: z.string(), postgresId: z.string().min(1) }),
+    ),
 });
 
 const applicationSchema = z.object({
@@ -95,6 +98,38 @@ const networksSchema = z.array(
 
 export type DokployNetwork = z.infer<typeof networksSchema>[number];
 
+const databaseSchema = z.object({
+    appName: z.string().min(1),
+    backups: z.array(
+        z.object({
+            backupId: z.string().min(1),
+            customName: z.string().nullable(),
+            database: z.string(),
+            enabled: z.boolean().nullable(),
+            keepLatestCount: z.number().nullable(),
+            schedule: z.string(),
+        }),
+    ),
+});
+
+export type DokployDatabase = z.infer<typeof databaseSchema>;
+
+const volumeCopiesSchema = z.array(
+    z.object({
+        cronExpression: z.string(),
+        enabled: z.boolean().nullable(),
+        keepLatestCount: z.number().nullable(),
+        name: z.string(),
+        volumeName: z.string(),
+    }),
+);
+
+export type VolumeCopy = z.infer<typeof volumeCopiesSchema>[number];
+
+const destinationsSchema = z.array(
+    z.object({ destinationId: z.string().min(1) }),
+);
+
 const schedulesSchema = z.array(
     z.object({
         command: z.string(),
@@ -112,6 +147,7 @@ const containersSchema = z.array(
 );
 
 const createdSchema = z.object({ applicationId: z.string().min(1) });
+const createdDatabaseSchema = z.object({ postgresId: z.string().min(1) });
 
 export class ReleaseProblem extends Error {}
 
@@ -148,6 +184,32 @@ export class Dokploy {
 
     readApplication(applicationId: string): Promise<DokployApplication> {
         return this.#ask('application.one', { applicationId }, applicationSchema);
+    }
+
+    readDatabase(postgresId: string): Promise<DokployDatabase> {
+        return this.#ask('postgres.one', { postgresId }, databaseSchema);
+    }
+
+    readVolumeCopies(applicationId: string): Promise<readonly VolumeCopy[]> {
+        return this.#ask(
+            'volumeBackups.list',
+            { id: applicationId, volumeBackupType: 'application' },
+            volumeCopiesSchema,
+        );
+    }
+
+    async readDestination(): Promise<string> {
+        const [only, ...others] = await this.#ask(
+            'destination.all',
+            {},
+            destinationsSchema,
+        );
+        if (only === undefined || others.length > 0) {
+            throw new ReleaseProblem(
+                'Dokploy must have exactly one place for copies',
+            );
+        }
+        return only.destinationId;
     }
 
     readNetworks(): Promise<readonly DokployNetwork[]> {
@@ -187,19 +249,31 @@ export class Dokploy {
         return created.data.applicationId;
     }
 
+    async createDatabase(fields: object): Promise<string> {
+        const answer = await this.#tell('postgres.create', fields);
+        const created = createdDatabaseSchema.safeParse(answer);
+        if (!created.success) {
+            throw new ReleaseProblem('Dokploy made a database without an id');
+        }
+        return created.data.postgresId;
+    }
+
     async change(
         path:
             | 'application.update'
+            | 'backup.create'
             | 'domain.create'
             | 'domain.update'
             | 'environment.update'
             | 'mounts.create'
             | 'mounts.update'
             | 'network.create'
+            | 'postgres.update'
             | 'redirects.create'
             | 'schedule.create'
             | 'schedule.update'
-            | 'settings.updateTraefikFile',
+            | 'settings.updateTraefikFile'
+            | 'volumeBackups.create',
         fields: object,
     ): Promise<void> {
         await this.#tell(path, fields);
@@ -226,23 +300,57 @@ export class Dokploy {
         });
     }
 
-    async runSchedule(scheduleId: string, minutes: number): Promise<string> {
+    runSchedule(scheduleId: string, minutes: number): Promise<string> {
+        return this.#run({
+            fields: { scheduleId },
+            id: scheduleId,
+            minutes,
+            path: 'schedule.runManually',
+            type: 'schedule',
+            what: 'The command',
+        });
+    }
+
+    async makeCopy(backupId: string, minutes: number): Promise<void> {
+        await this.#run({
+            fields: { backupId },
+            id: backupId,
+            minutes,
+            path: 'backup.manualBackupPostgres',
+            type: 'backup',
+            what: 'The copy',
+        });
+    }
+
+    async #run({
+        fields,
+        id,
+        minutes,
+        path,
+        type,
+        what,
+    }: {
+        fields: object;
+        id: string;
+        minutes: number;
+        path: string;
+        type: 'backup' | 'schedule';
+        what: string;
+    }): Promise<string> {
         const before = new Set(
-            (await this.#readScheduleRuns(scheduleId)).map(
+            (await this.#readRunsOf(id, type)).map(
                 ({ deploymentId }) => deploymentId,
             ),
         );
-        const answered = await this.#start('schedule.runManually', {
-            scheduleId,
-        });
+        const answered = await this.#start(path, fields);
         return this.#waitFor({
             answered,
             find: async () =>
-                (await this.#readScheduleRuns(scheduleId)).find(
+                (await this.#readRunsOf(id, type)).find(
                     ({ deploymentId }) => !before.has(deploymentId),
                 ),
             minutes,
-            what: 'The command',
+            what,
         });
     }
 
@@ -325,10 +433,10 @@ export class Dokploy {
         return this.#ask('deployment.all', { applicationId }, runsSchema);
     }
 
-    #readScheduleRuns(id: string): Promise<readonly Run[]> {
+    #readRunsOf(id: string, type: string): Promise<readonly Run[]> {
         return this.#ask(
             'deployment.allByType',
-            { id, type: 'schedule' },
+            { id, type },
             runsSchema,
         );
     }

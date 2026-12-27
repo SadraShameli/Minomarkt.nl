@@ -182,7 +182,7 @@ The work is in P30; these tasks are what the lead decides and joins around it. E
   - Waits for: L034
   - Done when: Green without a change. With a change another rehearsal follows
 - [ ] **L036** Everything ready for the date
-  - Does: P30-T029, T030 and T031: certificates, mail, the inventory line by line, staff. The tax report next to three past quarters (SC-012). Uptime Kuma watches the new shop. The owner gives the date
+  - Does: P30-T029, T030 and T031: certificates, mail, the inventory line by line, staff. The tax report next to three past quarters (SC-012). Dokploy's notifications are on. The owner gives the date
   - Waits for: L035, L032, P29-T026
   - Done when: No line of coverage.md is open (FR-087, SC-014)
 

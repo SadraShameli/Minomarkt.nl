@@ -23,7 +23,6 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | `POST /internal/staff/check` | Medusa | Is this person still on, with which role. `ContentHandle`, answers `ContentPerson` | P03 | P06, at every request of Payload |
 | `GET` and `POST /internal/photos` | Medusa | Where a photo is used; starts `replace-photo` | P06 | P06 in Payload |
 | `POST /internal/order-pass` | Medusa | A code of the owner's test order: does it still work, and until when | P28 | P13 |
-| `GET /internal/check` | Medusa | "Good" or "not good" per part of the shop, or of the parts in `?parts=` | P29 | `GET /api/shop-check` on the site |
 | `POST /pdf`, `POST /image` | Render | From HTML or a path of the site itself, with paper size or pixels and scale. Waits for `data-ready`; `data-failed` gives an error with its text. HTML at most 10 MB, answer at most 40 MB, 20 seconds with the wait in the queue. `/pdf`: `{ html or path, paper: { widthMm, heightMm? } }`; `/image`: `{ html or path, size: { widthPx, heightPx? }, scale? }`, scale at most 4, at most 12,000 pixels per side after scaling. Without a height the file is as high as its content. Scripts run only in a path. Errors: `{ code, text }`, in `apps/render/src/schemas.ts` | P01 | P18, P19, P24 |
 
 The worker loads no routes. Its state is the note that the job `worker-state` writes in Redis.
@@ -36,7 +35,7 @@ The worker loads no routes. Its state is the note that the job `worker-state` wr
 | `restart:started:<program>` | Every program at its start (P01) | The id it found at its start, empty without a mark. Written when the program answers its health address; removed just before it stops |
 | `state:worker` | Job `worker-state` (P01), every minute, ends after 3 minutes | `{ commit, mode }` of the worker, because it has no routes |
 
-**Settings of the error reports.** The key `settings:errors` holds the whole group `errors` as JSON. Medusa writes it at `shop.settings.changed`, and the job `backup-check` writes it again every 5 minutes (P29). Every program looks at it every 10 seconds, through `packages/observing`.
+**Settings of the error reports.** The key `settings:errors` holds the whole group `errors` as JSON. Medusa writes it at `shop.settings.changed`, and the job `worker-state` writes it again every minute (P29). Every program looks at it every 10 seconds, through `packages/observing`.
 
 Every program looks every 10 seconds, in one file of P01, `shop/infra/docker/restart-watch.ts`, which the start command of the image loads first. A program stops in the normal way when the mark is new to it **and** the program before it in the order has started with that id. The server in front starts it again. So never two stop at the same time, and commands such as `medusa exec` do not watch. When a program does not come back within 5 minutes, the next ones stay up and "Status" says so.
 

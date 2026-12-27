@@ -41,7 +41,6 @@ const STATUS = {
         { concern: 'jobs_stopped', subject: null },
         { concern: 'key_missing', subject: 'lettermint' },
     ],
-    backup: { content: null, isRead: true },
     connections: {
         content: {
             google: { permissions: { analytics: 'works' } },
@@ -147,7 +146,6 @@ describe('where to solve it', () => {
             '/settings/winkel/search',
         ],
         [{ concern: 'printer_silent', subject: 'Keuken' }, '/bonnen'],
-        [{ concern: 'backup_late', subject: 'copy' }, null],
     ] as const)('%o', (concern, place) => {
         expect(placeOf(concern)).toBe(place);
     });

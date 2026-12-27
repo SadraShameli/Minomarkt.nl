@@ -52,7 +52,7 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | FR-068 | `M/api/wp-json/` | built | Telegram, Brevo and the printer need their secret. A message of Mollie only starts reading the payment at Mollie |
 | FR-069 | `M/telegram/access.ts`, `M/modules/staff/access/print-station.ts` | built | Linked person and approved chat. Own key per station, kept as a hash, can be withdrawn |
 | FR-070 | `W/content/hooks/check-photo.ts` | built | Kind read from the content, size limit, written again as WebP without hidden data, scripts taken out of SVG. An order opens with its own key or the account Everybody else gets "not found". |
-| FR-071 | `M/workflows/running/clean-up/` | built | Orders 7 years, requests 1 year, technical data 90 days, also Telegram, prints and the site. Copies of the database end after about a month, of photos after 30 days, see `infra/postgres/`. Periods at other services are set by hand, see `infra/running.md` |
+| FR-071 | `M/workflows/running/clean-up/` | built | Orders 7 years, requests 1 year, technical data 90 days, also Telegram, prints and the site. Dokploy keeps 48 hourly and 30 nightly copies of the databases and 14 of the photos (C47), see `infra/running.md`. Periods at other services are set by hand, see `infra/running.md` |
 | FR-072 | `infra/legal/` | built | All 19 services of `services.ts` stand in the privacy text, and both texts say "je". Payload gets them with `legal-texts.ts` |
 | FR-073 | `infra/secrets/pre-push` | built | The search runs before a push on the computer, and again at GitHub. `--all-files` looks at every file that is there now and finds nothing: invented values have one known form, and four public places of the current shop are named exceptions in the README there. Since then `tests/infra/local/project.test.ts` came in with four invented network ranges that the rules do not know |
 | FR-074 | private scripts | open | See above |
@@ -64,8 +64,8 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | FR-080 | none | open | P30-T034 |
 | FR-081 | none | open | P30-T023 and T033 |
 | FR-082 | `.github/workflows/deploy-theme.yml` | built | `shop/`, `specs/` and `.github/` start no deploy |
-| FR-083 | `infra/postgres/` | open | Changes and photos go to the second server, a restore test every quarter, missing payments in `M/workflows/running/missing-payments.ts`. The proof before the switch is part 13 of the final round |
-| FR-084 | `infra/watch/monitors.md`, `M/modules/system/status/collect.ts` | built | At most 300 seconds by its own table. Uptime Kuma still has to be set up |
+| FR-083 | `infra/release/applications.ts` | built | Dokploy copies both databases every hour and the photos every night (C47). Missing payments in `M/workflows/running/missing-payments.ts`. The proof is part 13 of the final round |
+| FR-084 | `M/modules/system/status/collect.ts` | built | The shop's own alerts and Dokploy's notifications. Nothing watches from outside (C47) |
 | FR-085 | `infra/release/release.ts` | built | Save, stop at a fault, look at the shop, go back to the last good version with the orders kept |
 | FR-086 | `packages/shared/src/mode.ts` | built | Without a setting the mode is `test`: only named receivers, only a test key, `noindex` on every answer |
 | FR-087 | `specs/001-nextjs-shop/coverage.md` | open | Closes when no line is open |

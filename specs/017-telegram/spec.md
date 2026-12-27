@@ -238,7 +238,7 @@ Each alert is sent once per event, to every chat that is on, when that alert is 
 
 | Alert | In the chat at the start |
 | --- | --- |
-| `message_failed`, `ordering_still_off`, `choice_stock_wrong`, `search_refresh_refused`, `google_failed`, `job_failed`, `backup_late`, `restore_check` | On, with sound |
+| `message_failed`, `ordering_still_off`, `choice_stock_wrong`, `search_refresh_refused`, `google_failed`, `job_failed` | On, with sound |
 | `figures_differ`, `erase_failed` | On, with sound, only the owners' own chats |
 | `password_changed`, `privacy_request`, `withdrawal`, `mailbox_confirm`, `mailbox_changed`, `payment_way_on` | Off; the owner can switch them on. The text names the subject and never an address or phone number |
 

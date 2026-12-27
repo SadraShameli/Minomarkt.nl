@@ -32,7 +32,6 @@ import {
     GoogleFault,
     readGoogleFault,
 } from '@minomarkt/medusa/src/lib/google/errors';
-import { reportGoodTurn } from '@minomarkt/medusa/src/lib/jobs/heartbeat';
 import { loadJobs } from '@minomarkt/medusa/src/lib/jobs/run-job';
 import { findAddress } from '@minomarkt/medusa/src/lib/postcode/client';
 import {
@@ -231,14 +230,6 @@ beforeAll(async () => {
         mode: ShopMode.Test,
         settings: {
             ...outside.settings,
-            JOB_MONITORS: JSON.stringify(
-                Object.fromEntries(
-                    jobNames().map((name) => [
-                        name,
-                        `https://monitor.example.test/${name}`,
-                    ]),
-                ),
-            ),
             MEDUSA_DISABLE_TELEMETRY: 'true',
             SENTRY_ORGANIZATION: 'invented',
             SENTRY_READ_KEY: 'invented-read-key',
@@ -537,7 +528,6 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
             start,
         });
         expect(start).not.toHaveBeenCalled();
-        await reportGoodTurn(shop.scope, 'check-prices');
         const until = new Date();
         expect(
             await readAddressFigures({

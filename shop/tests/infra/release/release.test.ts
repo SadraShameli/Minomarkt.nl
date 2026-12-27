@@ -105,11 +105,12 @@ beforeEach(async () => {
         place: Place.Live,
         say: () => undefined,
     });
-    dokploy.running.set(dokploy.find('postgres').appName, 'invented');
+    for (const { appName } of dokploy.databases) {
+        dokploy.running.set(appName, 'invented');
+    }
     dokploy.calls.length = 0;
     said = [];
     outside = {
-        checkShop: () => Promise.resolve(true),
         hasImages: () => Promise.resolve(true),
         isReplaced: () => Promise.resolve(false),
         say: (text) => said.push(text),
@@ -131,6 +132,10 @@ describe('a normal release', () => {
 
     it('saves before the tables change, and starts the programs in order', async () => {
         const done: string[] = [];
+        dokploy.makesCopy = (name) => {
+            done.push(name);
+            return true;
+        };
         dokploy.runsCommand = (_, command) => {
             done.push(command);
             return true;
@@ -141,7 +146,8 @@ describe('a normal release', () => {
         };
         await release();
         expect(done).toEqual([
-            'save-before-release',
+            'medusa-hourly',
+            'payload-hourly',
             'step',
             'change-tables',
             ...RELEASED_PROGRAMS.flatMap((program) => [
@@ -149,6 +155,7 @@ describe('a normal release', () => {
                 `ask ${program}`,
             ]),
             ...RELEASED_PROGRAMS.map((program) => `ask ${program}`),
+            'look-at-shop',
             'open-pages',
         ]);
     });
@@ -242,7 +249,7 @@ describe('a normal release', () => {
         it('stops when a command has another time', async () => {
             const [first] = dokploy.schedules;
             Object.assign(first ?? {}, { cronExpression: '0 5 * * *' });
-            await expect(release()).rejects.toThrow('postgres (schedules)');
+            await expect(release()).rejects.toThrow('step (schedules)');
         });
 
         it('does not mind numbers that Dokploy gives back as text', async () => {
@@ -260,9 +267,17 @@ describe('a normal release', () => {
     });
 
     it('stops in step 2 when the data is not saved', async () => {
-        dokploy.runsCommand = (program) => program !== 'postgres';
+        dokploy.makesCopy = (name) => name !== 'payload-hourly';
         await expect(release()).rejects.toThrow('Step 2');
         expect(runningCommits()).toEqual([OLD]);
+        expect(dokploy.called('application.deploy')).toEqual([]);
+    });
+
+    it('stops in step 2 when Dokploy makes no copy of a database', async () => {
+        for (const { backups } of dokploy.databases) {
+            backups.splice(0, 1);
+        }
+        await expect(release()).rejects.toThrow('no hourly copy of medusa');
         expect(dokploy.called('application.deploy')).toEqual([]);
     });
 
@@ -313,7 +328,7 @@ describe('a normal release', () => {
     });
 
     it('takes all four back when the shop does not work in step 6', async () => {
-        outside = { ...outside, checkShop: () => Promise.resolve(false) };
+        dokploy.runsCommand = (_, command) => command !== 'look-at-shop';
         await expect(release()).rejects.toThrow('Step 6');
         expect(runningCommits()).toEqual([OLD]);
     });
@@ -410,23 +425,10 @@ describe('the publishable key of Medusa', () => {
 });
 
 describe('the first release', () => {
-    it('checks the new server and expects a closed shop', async () => {
-        const checks: unknown[] = [];
-        outside = {
-            ...outside,
-            checkShop: (check) => {
-                checks.push(check);
-                return Promise.resolve(true);
-            },
-        };
+    it('starts the shop without a copy, because it was never live', async () => {
+        dokploy.makesCopy = () => false;
         await release(ReleaseForm.First);
-        expect(checks).toEqual([
-            {
-                address: 'https://site-address.example.test',
-                form: ReleaseForm.First,
-                mode: ShopMode.Live,
-            },
-        ]);
+        expect(dokploy.called('backup.manualBackupPostgres')).toEqual([]);
         expect(runningCommits()).toEqual([NEW]);
         expect(note()).toEqual({ live: { before: null, now: NEW } });
     });
@@ -456,7 +458,6 @@ describe('the first release', () => {
     });
 
     it.each([
-        ['Step 2', 'save-before-release'],
         ['Step 3', 'change-tables'],
         ['Step 4', 'ask medusa'],
     ])('leaves no program running after a failure in %s', async (step, name) => {
@@ -468,7 +469,7 @@ describe('the first release', () => {
     });
 
     it('leaves no program running when the shop does not work', async () => {
-        outside = { ...outside, checkShop: () => Promise.resolve(false) };
+        dokploy.runsCommand = (_, command) => command !== 'look-at-shop';
         await expect(release(ReleaseForm.First)).rejects.toThrow('Step 6');
         expect(runningCommits()).toEqual([null]);
     });

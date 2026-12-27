@@ -18,7 +18,6 @@ Versions are those of [research.md](../001-nextjs-shop/research.md), section 5. 
 | Timed work | Medusa's scheduled jobs, worker only | [Documentation](https://docs.medusajs.com/learn/fundamentals/scheduled-jobs) |
 | From worker to open dashboards | Medusa's workflow engine on Redis, `subscribe`, as in the official restaurant example | `@medusajs/workflow-engine-redis` 2.25.5, `workflow-orchestrator.js` |
 | Notices of Medusa's own work in the dashboard | `@medusajs/notification-local` on the channel `feed`, kept as it is | `export-orders.js` |
-| Watching the jobs | Uptime Kuma push monitors | research.md, section 4 |
 
 ## What the sources show, and what follows
 
@@ -55,7 +54,7 @@ apps/medusa/src/
 ├── jobs/                      messages.ts, outside-copies.ts
 ├── outside-copies/            one file per service, by the part of that service
 ├── scripts/                   run-daily-jobs.ts
-├── lib/                       listen.ts, outside-copy.ts, jobs/run-job.ts, jobs/dutch-clock.ts, jobs/heartbeat.ts
+├── lib/                       listen.ts, outside-copy.ts, jobs/run-job.ts, jobs/dutch-clock.ts
 ├── api/admin/shop/live/       route.ts
 ├── api/mail-events/           route.ts
 ├── api/rules/                 live.ts, mail-events.ts
@@ -156,7 +155,7 @@ A blocked address of staff or of the shop's own mailbox gives `message_failed` i
 
 **Alerts.** `raiseAlert(kind, subject, values)` queues one row per place: chat, mailbox and dashboard, each with its place at the end of the contract's key, so one place never blocks another. The kinds, who raises them and the start value per place are the table [Alerts to staff](../001-nextjs-shop/contracts/events-and-messages.md#alerts-to-staff). This part raises `sms_failed`, `message_failed`, `bot_blocked`, `keys_unreadable` and `job_failed`, the last one when a job failed three times in a row.
 
-**Jobs.** `defineJob({ name, times, work })` is the only way to write a job. It writes `job_run` with job and turn, which are unique together, checks `running.jobsStopped`, runs the work, and reports to Uptime Kuma. `runJobOnce(scope, name)` runs one job once, also while jobs are stopped; that turn counts in `job_run`, so it does not run twice. `times` is a cron line for work that runs every few minutes, or a Dutch time for a daily job. For a daily job Medusa's schedule runs every 15 minutes and `dutch-clock.ts` decides. The turn of a daily job is the Dutch date, so the clock change can never give two or none.
+**Jobs.** `defineJob({ name, times, work })` is the only way to write a job. It writes `job_run` with job and turn, which are unique together, checks `running.jobsStopped`, and runs the work. `runJobOnce(scope, name)` runs one job once, also while jobs are stopped; that turn counts in `job_run`, so it does not run twice. `times` is a cron line for work that runs every few minutes, or a Dutch time for a daily job. For a daily job Medusa's schedule runs every 15 minutes and `dutch-clock.ts` decides. The turn of a daily job is the Dutch date, so the clock change can never give two or none.
 
 **Reading.** `message-overview.ts` gives `readMessages(state, period)`, `readMessagesOfOrder(orderId)` and `readJobs()` to P16, P20, P21 and P28: kind, channel, time and result, and never the text of a link.
 

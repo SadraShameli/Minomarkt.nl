@@ -133,7 +133,6 @@ describe('resolveAddress', () => {
         '/wp-json/mino/v1/newsletter/brevo?token=example',
         '/api/mail-events',
         '/api/afmelden?key=example',
-        '/api/shop-check',
         '/admin/collections/pages',
         '/internal/addresses',
         '/account/orders/',
