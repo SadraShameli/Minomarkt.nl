@@ -32,6 +32,7 @@ export const CatalogueWork = {
     SaveOrder: 'save-order',
     SavePackage: 'save-package',
     SaveTerm: 'save-term',
+    SetCategoryDishes: 'set-category-dishes',
     SetOffer: 'set-offer',
 } as const;
 

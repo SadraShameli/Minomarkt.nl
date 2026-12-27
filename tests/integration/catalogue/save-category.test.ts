@@ -1,25 +1,35 @@
 import { randomUUID } from 'node:crypto';
 
 import type { ProductCategoryDTO } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
+import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import {
     createProductCategoriesWorkflow,
     updateProductCategoriesWorkflow,
 } from '@medusajs/medusa/core-flows';
 import { changeCategoryMetadata } from '@minomarkt/medusa/src/workflows/catalogue/category-metadata';
+import { readVersions } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
 import { readCategory } from '@minomarkt/medusa/src/workflows/catalogue/read/read-category';
 import { saveCategory } from '@minomarkt/medusa/src/workflows/catalogue/save-category';
 import type { CategoryInput } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
+import { readDishContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import {
     CategoryKind,
     CategoryPlace,
 } from '@minomarkt/shared/values/catalogue';
+import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
-import { actOf, makeCategory, makeOwner, problemOf } from './catalogue.ts';
+import {
+    actOf,
+    makeCategory,
+    makeOwner,
+    makeProduct,
+    problemOf,
+    signIn,
+} from './catalogue.ts';
 
 const FILLED: CategoryInput = {
     hidden_places: [CategoryPlace.Header],
@@ -135,5 +145,57 @@ describe("a category in Medusa's own screen", () => {
         ];
         const placed = await Promise.all(children.map(storedCategory));
         expect(placed.map(({ rank }) => rank)).toEqual([0, 1, 2]);
+    });
+});
+
+describe('the dishes on the page of a category', () => {
+    const PUBLISHED = { status: ProductStatus.PUBLISHED };
+
+    async function set(id: string, body: object) {
+        const asOwner = await signIn(shop, Role.Owner);
+        return asOwner('POST', `/admin/product-categories/${id}/products`, body);
+    }
+
+    async function versionsOf(productId: string): Promise<number> {
+        return (await readVersions(shop.scope, productId)).length;
+    }
+
+    it('are added with one version each, also when sent twice', async () => {
+        const id = await makeCategory(shop.scope);
+        const { productId } = await makeProduct(shop.scope, 9);
+        const before = await versionsOf(productId);
+        const body = { add: [productId, productId] };
+        expect((await set(id, body)).status).toBe(200);
+        expect((await set(id, body)).status).toBe(200);
+        const content = await readDishContent(shop.scope, productId);
+        expect(content.category_ids).toEqual([id]);
+        expect(await versionsOf(productId)).toBe(before + 1);
+    });
+
+    it('keep their last category while they are on the site', async () => {
+        const [id, other] = [
+            await makeCategory(shop.scope),
+            await makeCategory(shop.scope),
+        ];
+        const one = await makeProduct(shop.scope, 9, PUBLISHED);
+        const two = await makeProduct(shop.scope, 9, PUBLISHED);
+        const both = [one.productId, two.productId];
+        await set(id, { add: both });
+        await set(other, { add: [one.productId] });
+
+        const refused = await set(id, { remove: both });
+        expect(refused).toMatchObject({
+            answer: {
+                message: expect.stringContaining('een categorie') as unknown,
+            },
+            status: 400,
+        });
+        const kept = await readDishContent(shop.scope, one.productId);
+        expect(kept.category_ids).toEqual([id, other].toSorted());
+
+        const { status } = await set(id, { remove: [one.productId] });
+        expect(status).toBe(200);
+        const left = await readDishContent(shop.scope, one.productId);
+        expect(left.category_ids).toEqual([other]);
     });
 });

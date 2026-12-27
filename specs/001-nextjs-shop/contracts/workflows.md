@@ -220,6 +220,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `save-dish` | Owner, job `publish-planned` | Refuses publishing without a VAT rate, a price, a category or an address; asks first when the allergens were not checked (FR-003) and when a new price ends an offer; writes the version | P10 |
 | `copy-dish`, `set-dish-stock`, `save-dish-choices` | Owner | Copy as draft; stock number; choices of one dish | P10 |
 | `save-choice-group`, `save-package`, `save-term`, `join-terms`, `save-category`, `save-order` | Owner | One subject each. `save-term` sends `shop.address.changed` when the address changes | P10 |
+| `set-category-dishes` | Owner, on Medusa's page of a category | Puts dishes in a category or takes them out, with a version for each. Refused when a dish on the site would lose its last category | P10 |
 | `remove-choice-group` | Owner | Deletes a choice group with its choices and their stock items. Refused with the names of the dishes that use it, or of the groups that wait on one of its choices | P10 |
 | `remove-term` | Owner | Deletes an allergen, ingredient or diet. Refused with the names of the dishes and choices that use it; `join-terms` is the way for a double one | P10 |
 | `mark-reported-addresses` | `reportMoved`: `shop.address.changed` and the job `moved-addresses` | Notes on a dish, package, category, tag or term which address the site knows, so a change is told once | P25 |
