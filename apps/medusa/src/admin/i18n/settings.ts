@@ -473,7 +473,6 @@ const staff = {
 };
 
 const words = {
-    empty: 'leeg',
     off: 'uit',
     on: 'aan',
     shop: 'De winkel zelf',
