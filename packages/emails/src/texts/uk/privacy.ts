@@ -17,6 +17,15 @@ export const privacy: Translated<typeof source> = {
         title: 'Ваші дані видалено',
     },
     file: {
+        answers: {
+            date: 'Дата',
+            email: 'Електронна адреса',
+            message: 'Повідомлення',
+            name: 'Ім’я',
+            people: 'Кількість осіб',
+            phone: 'Телефон',
+            wishes: 'Побажання',
+        },
         labels: {
             address: 'Адреса',
             allergenConsent: 'Згода на збереження алергенів',

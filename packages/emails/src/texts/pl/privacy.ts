@@ -17,6 +17,15 @@ export const privacy: Translated<typeof source> = {
         title: 'Twoje dane zostały usunięte',
     },
     file: {
+        answers: {
+            date: 'Data',
+            email: 'Adres e-mail',
+            message: 'Wiadomość',
+            name: 'Imię i nazwisko',
+            people: 'Liczba osób',
+            phone: 'Telefon',
+            wishes: 'Życzenia',
+        },
         labels: {
             address: 'Adres',
             allergenConsent: 'Zgoda na zapis alergenów',

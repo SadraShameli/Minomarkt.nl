@@ -42,7 +42,7 @@ const KINDS = [
 ] as const;
 
 const DUTCH =
-    /\b(?:je|jij|wachtwoord|gerecht|gegevens|bevestig|bestellingen|deze|niet)\b/i;
+    /(?<!\p{L})(?:je|jij|wachtwoord|gerecht|gegevens|bevestig|bestellingen|deze|niet)(?!\p{L})/iu;
 
 function mailIn(kind: MailOrSmsKind, locale: Locale): Promise<RenderedMail> {
     const message = MESSAGES.find(kind);

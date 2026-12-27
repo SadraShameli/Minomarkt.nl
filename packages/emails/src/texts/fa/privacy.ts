@@ -19,6 +19,15 @@ export const privacy: Translated<typeof source> = {
         title: 'اطلاعات شما پاک شد',
     },
     file: {
+        answers: {
+            date: 'تاریخ',
+            email: 'ایمیل',
+            message: 'پیام',
+            name: 'نام',
+            people: 'تعداد نفرات',
+            phone: 'تلفن',
+            wishes: 'درخواست‌ها',
+        },
         labels: {
             address: 'آدرس',
             allergenConsent: 'اجازه برای مواد حساسیت‌زا',

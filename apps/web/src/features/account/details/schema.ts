@@ -1,6 +1,8 @@
+import { keptTogether } from '@minomarkt/shared/amounts';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import { LONGEST_NAME } from '@minomarkt/shared/shapes/basics';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import * as z from 'zod';
 
 import type { PassedMessage } from '~/components/messages/passed-message';
@@ -117,13 +119,16 @@ export type PasswordChange = z.infer<ReturnType<typeof passwordChange>>;
 export function savedMessage(
     t: AccountTexts,
     newEmail: string | null,
+    locale: Locale,
 ): PassedMessage {
     return newEmail === null
         ? { kind: 'success', text: t('details.saved') }
         : {
               kind: 'info',
               text: wholeEmailWord(
-                  t('details.savedConfirmEmail', { email: newEmail }),
+                  t('details.savedConfirmEmail', {
+                      email: keptTogether(newEmail, locale),
+                  }),
               ),
           };
 }

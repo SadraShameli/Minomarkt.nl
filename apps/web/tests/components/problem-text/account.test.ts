@@ -28,6 +28,21 @@ const NOTHING_TODAY =
 
 const TEXTS: readonly [ShopProblem, AccountMoment, string][] = [
     [
+        { code: 'link_used', values: {} },
+        AccountMoment.SetPassword,
+        PASSWORD_LINK,
+    ],
+    [
+        { code: 'link_expired', values: {} },
+        AccountMoment.SetPassword,
+        PASSWORD_LINK,
+    ],
+    [
+        { code: 'link_unknown', values: {} },
+        AccountMoment.SetPassword,
+        PASSWORD_LINK,
+    ],
+    [
         { code: 'sign_in_failed', values: {} },
         AccountMoment.SignIn,
         'Dit e-mailadres of wachtwoord klopt niet. Je kunt ook inloggen met een link per e-mail of met Google.',

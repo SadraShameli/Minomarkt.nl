@@ -19,6 +19,15 @@ export const privacy: Translated<typeof source> = {
         title: 'Verilerin silindi',
     },
     file: {
+        answers: {
+            date: 'Tarih',
+            email: 'E-posta adresi',
+            message: 'Mesaj',
+            name: 'Ad',
+            people: 'Kişi sayısı',
+            phone: 'Telefon',
+            wishes: 'İstekler',
+        },
         labels: {
             address: 'Adres',
             allergenConsent: 'Alerjenler için onay',

@@ -17,6 +17,15 @@ export const privacy: Translated<typeof source> = {
         title: 'تم حذف بياناتك',
     },
     file: {
+        answers: {
+            date: 'التاريخ',
+            email: 'البريد الإلكتروني',
+            message: 'الرسالة',
+            name: 'الاسم',
+            people: 'عدد الأشخاص',
+            phone: 'الهاتف',
+            wishes: 'الرغبات',
+        },
         labels: {
             address: 'العنوان',
             allergenConsent: 'الموافقة على حفظ مسببات الحساسية',

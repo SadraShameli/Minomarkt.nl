@@ -16,6 +16,15 @@ export const privacy = {
         title: 'Je gegevens zijn gewist',
     },
     file: {
+        answers: {
+            date: 'Datum',
+            email: 'E-mailadres',
+            message: 'Bericht',
+            name: 'Naam',
+            people: 'Aantal personen',
+            phone: 'Telefoon',
+            wishes: 'Wensen',
+        },
         labels: {
             address: 'Adres',
             allergenConsent: 'Toestemming voor allergenen',

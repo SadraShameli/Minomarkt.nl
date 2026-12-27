@@ -16,6 +16,7 @@ import {
     PersonalLinkValues,
     PersonValues,
 } from '@minomarkt/emails/lib/values';
+import { keptTogether } from '@minomarkt/shared/amounts';
 import { LINK_MINUTES } from '@minomarkt/shared/link-validity';
 import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
 import type { Locale } from '@minomarkt/shared/values/locale';
@@ -113,7 +114,7 @@ export const emailConfirm = defineLinkMail({
             ),
             firstName,
             href: pageOnSite(address, shop, locale),
-            text: t('confirm.text', { email }),
+            text: t('confirm.text', { email: keptTogether(email, locale) }),
             title: t('confirm.title'),
         };
     },
@@ -158,7 +159,10 @@ export const emailChangeNotice = defineLinkMail({
             smallPrint: t('changeNotice.expiry', {
                 period: periodText(LINK_MINUTES[LinkKind.EmailUndo], locale),
             }),
-            text: t('changeNotice.text', { email: newEmail, shop: shop.name }),
+            text: t('changeNotice.text', {
+                email: keptTogether(newEmail, locale),
+                shop: shop.name,
+            }),
             title: t('changeNotice.title'),
         };
     },
@@ -187,9 +191,11 @@ export const emailChanged = defineMessage({
                 <Paragraph>
                     {t.rich('changed.help', {
                         email: () => (
-                            <TextLink href={`mailto:${shop.email}`}>
-                                {shop.email}
-                            </TextLink>
+                            <span dir="ltr">
+                                <TextLink href={`mailto:${shop.email}`}>
+                                    {shop.email}
+                                </TextLink>
+                            </span>
                         ),
                         phone: () => <span dir="ltr">{shop.phone}</span>,
                     })}

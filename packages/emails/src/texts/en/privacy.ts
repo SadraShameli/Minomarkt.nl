@@ -19,6 +19,15 @@ export const privacy: Translated<typeof source> = {
         title: 'Your data has been erased',
     },
     file: {
+        answers: {
+            date: 'Date',
+            email: 'Email address',
+            message: 'Message',
+            name: 'Name',
+            people: 'Number of people',
+            phone: 'Phone',
+            wishes: 'Wishes',
+        },
         labels: {
             address: 'Address',
             allergenConsent: 'Consent for allergens',
