@@ -1,3 +1,4 @@
+import { Locale } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 import type { TextNode } from '~/server/content-view';
@@ -20,12 +21,17 @@ function list(tag: 'ol' | 'ul', ...children: TextNode[]): TextNode {
     return { children: [{ children, type: 'listitem' }], tag, type: 'list' };
 }
 
-function linked(...children: TextNode[]): TextNode[] {
+function linkedIn(locale: Locale, ...children: TextNode[]): TextNode[] {
     const { root } = linkDishNames(
         { root: { children, type: 'root' } },
         DISHES,
+        locale,
     );
     return root.children ?? [];
+}
+
+function linked(...children: TextNode[]): TextNode[] {
+    return linkedIn(Locale.Dutch, ...children);
 }
 
 function linksIn(node: TextNode): string[] {
@@ -41,6 +47,13 @@ function linksInItem(text: string): string[] {
 }
 
 describe('names of dishes in an article', () => {
+    it('lead to the dish in the language of the article', () => {
+        const text = list('ul', words('Pizza Test'));
+        expect(linkedIn(Locale.Turkish, text).flatMap(linksIn)).toEqual([
+            'Pizza Test > /tr/yemek/pizza-test/',
+        ]);
+    });
+
     it.each([
         ['Een Pizza Test, graag', ['Pizza Test > /gerecht/pizza-test/']],
         ['PIZZA TEST', ['PIZZA TEST > /gerecht/pizza-test/']],
@@ -107,7 +120,7 @@ describe('names of dishes in an article', () => {
         const text = {
             root: { children: [list('ul', words('Kapsalon'))], type: 'root' },
         };
-        expect(linkDishNames(text, [])).toEqual(text);
+        expect(linkDishNames(text, [], Locale.Dutch)).toEqual(text);
         expect(
             linkDishNames(text, [{ address: 'kapsalon', name: 'Kapsalon' }]),
         ).toEqual(text);

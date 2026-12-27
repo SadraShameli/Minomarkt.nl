@@ -1,4 +1,5 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import { useLocale } from 'next-intl';
 import type { SearchParams } from 'nuqs/server';
 
 import { Panel } from '~/components/page/panels';
@@ -22,9 +23,10 @@ interface ArticleTextProps {
 }
 
 export function ArticleText({ dishes, page, searchParams }: ArticleTextProps) {
+    const locale = useLocale();
     const { sections, ...marked } = markSections({
         ...page,
-        text: page.text && linkDishNames(page.text, dishes),
+        text: page.text && linkDishNames(page.text, dishes, locale),
     });
     const hasContents = sections.length > 0;
 

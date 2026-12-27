@@ -1,4 +1,6 @@
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 
 import { routes } from '~/lib/routes';
 import type { TextNode, TextView } from '~/server/content-view';
@@ -17,14 +19,17 @@ interface DishNames {
     readonly pattern: RegExp;
 }
 
-function readNames(dishes: readonly NamedDish[]): DishNames | null {
+function readNames(
+    dishes: readonly NamedDish[],
+    locale: Locale,
+): DishNames | null {
     const addresses = new Map(
         dishes
             .map(
                 (dish) =>
                     [
                         dish.name.replaceAll(SPACES, ' ').trim().toLowerCase(),
-                        routes.dish(dish),
+                        localizedPath(routes.dish(dish), locale),
                     ] as const,
             )
             .filter(([name]) => name.includes(' ')),
@@ -94,8 +99,9 @@ function linkIn(
 export function linkDishNames(
     text: TextView,
     dishes: readonly NamedDish[],
+    locale: Locale,
 ): TextView {
-    const names = readNames(dishes);
+    const names = readNames(dishes, locale);
     const [root = text.root] =
         names === null ? [] : linkIn(text.root, names, false);
     return { ...text, root };
