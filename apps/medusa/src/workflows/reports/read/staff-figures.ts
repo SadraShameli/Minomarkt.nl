@@ -20,17 +20,11 @@ import {
     type EarlierSold,
     sameTimeTitle,
 } from './compare.ts';
-import {
-    addMoney,
-    addMoneyToCount,
-    type CountedOrder,
-    type OrderWithMoney,
-} from './money-facts.ts';
+import { addMoneyToCount, type CountedOrder } from './money-facts.ts';
 import {
     type OrderQuestion,
     OtherWay,
     readOrdersToCount,
-    readReportOrders,
     ReportDate,
     type WayPaid,
 } from './order-facts.ts';
@@ -286,103 +280,13 @@ export function addUpFigures(
     };
 }
 
-function addSold(one: Sold, other: Sold): Sold {
-    return {
-        orders: one.orders + other.orders,
-        valueCents: one.valueCents + other.valueCents,
-    };
-}
-
-function joinOn<Key, Value>(
-    lists: readonly Iterable<readonly [Key, Value]>[],
-    add: (one: Value, other: Value) => Value,
-): Map<Key, Value> {
-    const joined = new Map<Key, Value>();
-    for (const [key, value] of lists.flatMap((list) => [...list])) {
-        const known = joined.get(key);
-        joined.set(key, known === undefined ? value : add(known, value));
-    }
-    return joined;
-}
-
-export function joinFigures(parts: readonly StaffFigures[]): StaffFigures {
-    const total = (amountOf: (part: StaffFigures) => number): number =>
-        sum(parts, amountOf);
-    const ofOutcome = (kind: keyof Outcome): number =>
-        total(({ outcome }) => outcome[kind]);
-    const plus = (one: number, other: number): number => one + other;
-    const soldInAll: Sold = {
-        orders: total(({ orders }) => orders),
-        valueCents: total(({ valueCents }) => valueCents),
-    };
-    const times = parts
-        .flatMap(({ firstTime, lastTime }) => [firstTime, lastTime])
-        .filter((time) => time !== null)
-        .toSorted();
-    return {
-        ...soldInAll,
-        averageCents: averageOf(soldInAll),
-        cashCents: total(({ cashCents }) => cashCents),
-        chargedBackCents: total(({ chargedBackCents }) => chargedBackCents),
-        days: joinOn(
-            parts.map(({ days }) => days),
-            addSold,
-        ),
-        dishes: [
-            ...joinOn(
-                parts.map(({ dishes }) => dishes),
-                plus,
-            ),
-        ].toSorted(byMostPieces),
-        firstTime: times[0] ?? null,
-        hours: [
-            ...joinOn(
-                parts.map(({ hours }) => hours),
-                plus,
-            ),
-        ].toSorted(byBusiest),
-        lastTime: times.at(-1) ?? null,
-        notes: total(({ notes }) => notes),
-        openCashCents: total(({ openCashCents }) => openCashCents),
-        openCents: total(({ openCents }) => openCents),
-        openOrders: total(({ openOrders }) => openOrders),
-        origins: [
-            ...joinOn(
-                parts.map(({ origins }) => origins),
-                plus,
-            ),
-        ].toSorted(byMostUsed),
-        outcome: {
-            cancelled: ofOutcome('cancelled'),
-            cancelRequested: ofOutcome('cancelRequested'),
-            notPickedUp: ofOutcome('notPickedUp'),
-            notReadyTooLate: ofOutcome('notReadyTooLate'),
-            pickedUp: ofOutcome('pickedUp'),
-            preparing: ofOutcome('preparing'),
-            ready: ofOutcome('ready'),
-            readyTooLate: ofOutcome('readyTooLate'),
-            received: ofOutcome('received'),
-        },
-        paidCents: total(({ paidCents }) => paidCents),
-        refundedCents: total(({ refundedCents }) => refundedCents),
-        totalOrders: total(({ totalOrders }) => totalOrders),
-        ways: [
-            ...joinOn(
-                parts.map(({ ways }) => ways),
-                addSold,
-            ),
-        ].toSorted(byMostValue),
-        withoutTime: total(({ withoutTime }) => withoutTime),
-    };
-}
-
-export async function readOrdersWithMoney(
+export async function readCountedOrders(
     scope: MedusaContainer,
     question: OrderQuestion,
-): Promise<OrderWithMoney[]> {
-    const orders: OrderWithMoney[] = [];
-    for await (const turn of readReportOrders(scope, question)) {
-        orders.push(...(await addMoney(scope, turn)));
+): Promise<CountedOrder[]> {
+    const orders: CountedOrder[] = [];
+    for await (const turn of readOrdersToCount(scope, question)) {
+        orders.push(...(await addMoneyToCount(scope, turn)));
     }
     return orders;
 }
@@ -393,16 +297,12 @@ export async function readFigures(
     now: Date,
     placedBefore: Date | null = null,
 ): Promise<StaffFigures> {
-    const turns = readOrdersToCount(scope, {
+    const orders = await readCountedOrders(scope, {
         date: ReportDate.PickupDay,
         period,
         placedBefore,
     });
-    const parts: StaffFigures[] = [];
-    for await (const turn of turns) {
-        parts.push(addUpFigures(await addMoneyToCount(scope, turn), now));
-    }
-    return joinFigures(parts);
+    return addUpFigures(orders, now);
 }
 
 export async function readComparison(

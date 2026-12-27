@@ -12,7 +12,7 @@ import { readSettings } from '~/modules/system/settings/read';
 import { readAvailability } from '~/workflows/catalogue/read/read-availability';
 
 import { atSameTime, sameTimeTitle, wholeDaysBefore } from './compare.ts';
-import type { OrderWithMoney } from './money-facts.ts';
+import type { CountedOrder } from './money-facts.ts';
 import { ReportDate } from './order-facts.ts';
 import type { Period } from './period.ts';
 import {
@@ -20,7 +20,7 @@ import {
     hoursBlock,
     notesFigure,
     readComparison,
-    readOrdersWithMoney,
+    readCountedOrders,
 } from './staff-figures.ts';
 import {
     buildReport,
@@ -65,7 +65,7 @@ async function pickupBlock(
 
 async function ordersBlocks(
     scope: MedusaContainer,
-    orders: readonly OrderWithMoney[],
+    orders: readonly CountedOrder[],
     period: Period,
     now: Date,
 ): Promise<ReportBlock[]> {
@@ -93,7 +93,7 @@ async function ordersBlocks(
 }
 
 function comingBlock(
-    orders: readonly OrderWithMoney[],
+    orders: readonly CountedOrder[],
     now: Date,
 ): ReportBlock {
     const until = addMinutes(now, COMING_MINUTES);
@@ -145,7 +145,7 @@ export async function readMorningReport(
 ): Promise<ReportView> {
     const today = dayOf(now);
     const period = { from: today, to: today };
-    const orders = await readOrdersWithMoney(scope, {
+    const orders = await readCountedOrders(scope, {
         date: ReportDate.PickupDay,
         period,
         placedBefore: null,

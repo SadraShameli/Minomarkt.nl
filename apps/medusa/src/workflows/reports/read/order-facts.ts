@@ -66,6 +66,7 @@ const FIGURE_COLUMNS = [
     'placed_at',
     'received_at',
     'state',
+    'visible_number',
     'way_to_pay',
 ] as const satisfies readonly (keyof OrderRow)[];
 
