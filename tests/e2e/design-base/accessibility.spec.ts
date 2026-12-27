@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { expectAccessible, walkWithTab } from '../fixtures/accessibility.ts';
+import { expectNothingSideways } from '../fixtures/sideways.ts';
 import { chooseBefore, NOTHING, noticeOf } from '../measuring/visit.ts';
 
 const FRAME_PAGE = '/contact/';
@@ -66,17 +67,6 @@ const OPENED: Readonly<Record<string, (page: Page) => Promise<void>>> = {
         ).toBeVisible();
     },
 };
-
-async function expectNothingSideways(page: Page): Promise<void> {
-    expect(
-        await page.evaluate(
-            () =>
-                document.documentElement.scrollWidth -
-                document.documentElement.clientWidth,
-        ),
-        'nothing is wider than the screen',
-    ).toBeLessThanOrEqual(0);
-}
 
 test.beforeEach(async ({ context }) => {
     await chooseBefore(context, NOTHING);
