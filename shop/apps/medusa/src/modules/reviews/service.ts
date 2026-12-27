@@ -22,6 +22,19 @@ export class ReviewsService extends MedusaService({
     ReviewRequest,
 }) {
     @InjectTransactionManager()
+    async readDishIds(
+        @MedusaContext() context: Context<EntityManager> = {},
+    ): Promise<string[]> {
+        const rows = await context.transactionManager?.execute<
+            { dish_id: string }[]
+        >(
+            `select distinct "dish_id" from "review"
+            where "deleted_at" is null`,
+        );
+        return (rows ?? []).map((row) => row.dish_id);
+    }
+
+    @InjectTransactionManager()
     async decide(
         { id, person, seen, state }: ReviewDecision,
         @MedusaContext() context: Context<EntityManager> = {},

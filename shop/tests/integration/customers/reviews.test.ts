@@ -201,6 +201,23 @@ describe('reading reviews', () => {
             },
         ]);
     });
+
+    it('names every dish with a review once for the filter', async () => {
+        await reviews.createReviews({
+            dish_id: dishId,
+            name: 'Verzonnen Gast',
+            received_at: new Date(),
+            stars: 5,
+            text: 'Nog een keer.',
+        });
+        const { dishes } = await readReviews(
+            shop.scope,
+            ReviewQuestion.parse({}),
+        );
+        expect(dishes.filter(({ id }) => id === dishId)).toEqual([
+            { id: dishId, name: 'Verzonnen gerecht' },
+        ]);
+    });
 });
 
 describe('the alert about a new review', () => {

@@ -41,8 +41,9 @@ export type FoundReviews = z.infer<typeof FoundReviews>;
 
 export async function readReviews(
     question: URLSearchParams,
+    isOwnRefresh: boolean,
 ): Promise<FoundReviews> {
-    const asked = await askShop(`${REVIEWS}?${question}`);
+    const asked = await askShop(`${REVIEWS}?${question}`, { isOwnRefresh });
     if (!asked.isDone) {
         throw new Error('The reviews could not be read');
     }
