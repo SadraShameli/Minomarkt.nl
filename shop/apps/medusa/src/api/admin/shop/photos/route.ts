@@ -4,8 +4,8 @@ import type {
 } from '@medusajs/framework/http';
 import { type PhotoList, PhotoQuestion } from '@minomarkt/shared/shapes/photos';
 
-import { askPhotos } from '../../../../workflows/content/ask-photos.ts';
-import { readInput } from '../../../read-input.ts';
+import { askPhotos } from '~/workflows/content/ask-photos';
+import { readInput } from '~/api/read-input';
 
 export async function GET(
     { query }: AuthenticatedMedusaRequest,

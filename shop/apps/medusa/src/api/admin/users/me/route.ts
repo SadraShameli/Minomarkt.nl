@@ -16,9 +16,9 @@ import { z } from 'zod';
 import {
     actorOf,
     writeLog,
-} from '../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
-import { readBody } from '../../../../workflows/settings/input.ts';
+} from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { readBody } from '~/workflows/settings/input';
 
 const NamePart = z.string().trim().max(LONGEST_NAME).nullish();
 const OwnName = z.strictObject({ first_name: NamePart, last_name: NamePart });

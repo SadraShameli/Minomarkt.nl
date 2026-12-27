@@ -1,8 +1,8 @@
 import type { AdminProduct } from '@medusajs/framework/types';
 
-import type { OfferForOwner } from '../../../../src/workflows/catalogue/offer-shapes.ts';
-import { PRODUCT_STATUS } from '../../../../src/workflows/catalogue/product-status.ts';
-import type { DishForStaff } from '../../../../src/workflows/catalogue/read/read-dishes.ts';
+import type { OfferForOwner } from '~/workflows/catalogue/offer-shapes';
+import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
+import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 
 export const DISH_ID = 'prod_1';
 
@@ -92,6 +92,7 @@ export function inventOffer(
         offerCents: 750,
         otherDishes: [],
         priceCents: 950,
+        savedState: 'seen_1',
         startsAt: '2027-02-01T10:00:00.000Z',
         state: 'planned',
         wasCents: 950,

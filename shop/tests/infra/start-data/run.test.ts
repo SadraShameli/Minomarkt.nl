@@ -5,12 +5,12 @@ import { join } from 'node:path';
 import { ShopMode } from '@minomarkt/shared/mode';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import type { Work } from '../../../infra/local/processes.ts';
+import type { Work } from '@minomarkt/infra/local/processes';
 import {
     findLoaders,
     loadStartData,
     tellSite,
-} from '../../../infra/start-data/run.ts';
+} from '@minomarkt/infra/start-data/run';
 
 const MEDUSA = 'apps/medusa/src/start-data';
 const WEB = 'apps/web/src/content/start-data';

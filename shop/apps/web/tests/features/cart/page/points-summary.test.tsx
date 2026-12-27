@@ -23,7 +23,6 @@ const NOTHING: Points = {
     spendable: 0,
     spendableCents: 0,
     spent: 0,
-    spentCents: 0,
 };
 
 function textOf(points: Partial<Points> | null): string {
@@ -126,7 +125,6 @@ describe('PointsSummary', () => {
             spendable: 80,
             spendableCents: 400,
             spent: 80,
-            spentCents: 400,
         });
         expect(screen.queryByRole('button')).toBeNull();
     });

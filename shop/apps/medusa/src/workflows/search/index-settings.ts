@@ -1,6 +1,6 @@
 import type { IndexSettings, SynonymHit } from 'algoliasearch';
 
-import type { AlgoliaOptions } from '../../modules/algolia/put-settings.ts';
+import type { AlgoliaOptions } from '~/modules/algolia/put-settings';
 import { COMPOUNDS } from './compounds.ts';
 import { SYNONYMS } from './synonyms.ts';
 

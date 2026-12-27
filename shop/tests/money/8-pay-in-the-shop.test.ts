@@ -19,27 +19,27 @@ import { Role } from '@minomarkt/shared/values/people';
 import { createMollieClient } from '@mollie/api-client';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { PICKUP_MODULE } from '../../apps/medusa/src/modules/pickup/index.ts';
-import type { PickupService } from '../../apps/medusa/src/modules/pickup/service.ts';
-import { POINTS_MODULE } from '../../apps/medusa/src/modules/points/index.ts';
-import type { PointsService } from '../../apps/medusa/src/modules/points/service.ts';
-import { calculateCart } from '../../apps/medusa/src/workflows/cart/apply-amounts.ts';
-import { readCart } from '../../apps/medusa/src/workflows/cart/read-cart.ts';
-import { correctStep } from '../../apps/medusa/src/workflows/orders/correct-step.ts';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { calculateCart } from '@minomarkt/medusa/src/workflows/cart/apply-amounts';
+import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
+import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
 import {
     handOver,
     handOverTogether,
-} from '../../apps/medusa/src/workflows/orders/hand-over.ts';
-import { makeReady } from '../../apps/medusa/src/workflows/orders/make-ready.ts';
-import { notPickedUp } from '../../apps/medusa/src/workflows/orders/not-picked-up.ts';
-import { startPreparing } from '../../apps/medusa/src/workflows/orders/start-preparing.ts';
-import { startCancel } from '../../apps/medusa/src/workflows/refunds/cancel-order.ts';
-import { readOrder } from '../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
+} from '@minomarkt/medusa/src/workflows/orders/hand-over';
+import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
+import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
+import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
+import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import {
     readFreePieces,
     readStockItems,
-} from '../../apps/medusa/src/workflows/stock/stock-levels.ts';
-import { PaymentChoice } from '../../infra/local/mollie/store.ts';
+} from '@minomarkt/medusa/src/workflows/stock/stock-levels';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { askedBy } from '../integration/money/invented-order.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';

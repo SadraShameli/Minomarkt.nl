@@ -2,8 +2,8 @@ import { Table } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import type { PointsLine } from '../../lib/customers/api.ts';
-import { momentText } from '../../lib/moment-text.ts';
+import type { PointsLine } from '~/admin/lib/customers/api';
+import { momentText } from '~/admin/lib/moment-text';
 import { signedPoints } from './texts.ts';
 
 export function PointsTable({

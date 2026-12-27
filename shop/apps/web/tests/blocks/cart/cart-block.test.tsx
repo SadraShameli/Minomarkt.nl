@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Cart } from '~/blocks/cart/cart';
 import { BlockPlace } from '~/views/types';
 
-import { sampleDish, samplePackage } from '../../sample-dish';
+import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 
 const { CartScreen, Packages, content, shop } = vi.hoisted(() => ({
     CartScreen: vi.fn(() => null),

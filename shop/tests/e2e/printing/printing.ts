@@ -15,9 +15,9 @@ import {
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { readAuthority } from '../../../infra/local/certificate.ts';
-import type { Behaviour } from '../../../infra/local/printer/page.ts';
-import { startPrinter } from '../../../infra/local/printer/server.ts';
+import { readAuthority } from '@minomarkt/infra/local/certificate';
+import type { Behaviour } from '@minomarkt/infra/local/printer/page';
+import { startPrinter } from '@minomarkt/infra/local/printer/server';
 import { OUTPUT_FOLDER, readSetting } from '../fixtures/settings.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 

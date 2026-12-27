@@ -9,20 +9,20 @@ import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { repairOrders } from '../../../apps/medusa/src/jobs/repair-orders.ts';
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../../apps/medusa/src/modules/pickup/index.ts';
-import type { PickupService } from '../../../apps/medusa/src/modules/pickup/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
+import { repairOrders } from '@minomarkt/medusa/src/jobs/repair-orders';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import {
     hashOrderPass,
     saveOrderPass,
-} from '../../../apps/medusa/src/modules/system/order-pass.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import loadCatalogue from '../../../apps/medusa/src/start-data/020-catalogue.ts';
-import type { OrderCartInput } from '../../../apps/medusa/src/workflows/place/check-before-order.ts';
+} from '@minomarkt/medusa/src/modules/system/order-pass';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import loadCatalogue from '@minomarkt/medusa/src/start-data/020-catalogue';
+import type { OrderCartInput } from '@minomarkt/medusa/src/workflows/place/check-before-order';
 import { type StartedShop, startShop } from '../start.ts';
 import { crashOrder } from './crashed-order.ts';
 import { findStartDishes } from './invented-order.ts';

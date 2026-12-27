@@ -22,6 +22,7 @@ const StaffMember = z.object({
     name: z.string(),
     on: z.boolean(),
     role: z.enum(Role),
+    savedState: z.string(),
     secondStepDone: z.boolean(),
     telegramNumbers: z.array(z.string()),
     userId: z.string().nullable(),

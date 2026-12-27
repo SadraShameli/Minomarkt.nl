@@ -18,17 +18,17 @@ import { VatClass } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { PACKAGES_MODULE } from '../../../apps/medusa/src/modules/packages/index.ts';
-import type { PackagesService } from '../../../apps/medusa/src/modules/packages/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { makeSession } from '../../../apps/medusa/src/workflows/account/customer-token.ts';
-import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
+import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
+import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { makeSession } from '@minomarkt/medusa/src/workflows/account/customer-token';
+import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import {
     type CouponDiscount,
     CouponInput,
-} from '../../../apps/medusa/src/workflows/customers/coupon-input.ts';
-import { startMakingCoupon } from '../../../apps/medusa/src/workflows/customers/start-coupon.ts';
+} from '@minomarkt/medusa/src/workflows/customers/coupon-input';
+import { startMakingCoupon } from '@minomarkt/medusa/src/workflows/customers/start-coupon';
 import {
     dishesOf,
     type MadeProduct,

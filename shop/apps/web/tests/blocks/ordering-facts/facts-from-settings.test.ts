@@ -6,7 +6,7 @@ import {
     orderingFacts,
 } from '~/blocks/ordering-facts/facts-from-settings';
 
-import { facts } from '../../features/findability/structured-data/facts';
+import { facts } from '@minomarkt/web/tests/features/findability/structured-data/facts';
 
 type Days = FactSettings['hours']['groups'][number]['days'];
 
@@ -80,6 +80,11 @@ describe('the practical facts', () => {
         expect(textOf('Bestellen', { pickup })).toBe(
             'Je kiest bij het afrekenen een afhaalmoment in blokken van 30 minuten, op zijn vroegst 20 minuten na je bestelling en tot 3 dagen vooruit.',
         );
+    });
+
+    it('speak of one day ahead', () => {
+        const pickup = { ...settings().pickup, daysAhead: 1 };
+        expect(textOf('Bestellen', { pickup })).toContain('tot 1 dag vooruit.');
     });
 
     it.each([

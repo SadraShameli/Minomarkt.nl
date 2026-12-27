@@ -21,13 +21,13 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { DOCUMENTS_MODULE } from '../../modules/documents/index.ts';
-import type { DocumentsService } from '../../modules/documents/service.ts';
-import { readLastChange } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { type StaffActor, writeRefused } from '../../modules/staff/access/log.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { DOCUMENTS_MODULE } from '~/modules/documents/index';
+import type { DocumentsService } from '~/modules/documents/service';
+import { readLastChange } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { type StaffActor, writeRefused } from '~/modules/staff/access/log';
 import { logAction } from '../access/log-action.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import {

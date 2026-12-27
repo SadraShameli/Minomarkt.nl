@@ -2,12 +2,12 @@ import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { POST as registerAtMedusa } from '@medusajs/medusa/api/auth/[actor_type]/[auth_provider]/register/route';
 import { z } from 'zod';
 
-import { throwUnauthorized } from '../../../../../lib/session.ts';
+import { throwUnauthorized } from '~/lib/session';
 import {
     dropLoosePasswords,
     PASSWORD_PROVIDER,
-} from '../../../../../workflows/account/password-identity.ts';
-import { isInvited } from '../../../../../workflows/staff/open-invitation.ts';
+} from '~/workflows/account/password-identity';
+import { isInvited } from '~/workflows/staff/open-invitation';
 
 const Registration = z.object({
     email: z.string().trim().toLowerCase().min(1),

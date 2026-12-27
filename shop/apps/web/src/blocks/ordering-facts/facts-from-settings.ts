@@ -10,6 +10,7 @@ import {
     wayInSentence,
     wayOf,
 } from '~/features/order/pay/ways-to-pay';
+import { pickupWindowText } from '~/features/pickup-status/order-hint';
 
 export const DELIVERY_SERVICE = 'Thuisbezorgd';
 
@@ -65,11 +66,6 @@ function pickupHours({ hours: { groups } }: FactSettings): string {
         .join(', ');
 }
 
-function whenToOrder({ pickup }: FactSettings): string {
-    const { daysAhead, leadMinutes, slotMinutes } = pickup;
-    return `Je kiest bij het afrekenen een afhaalmoment in blokken van ${slotMinutes} minuten, op zijn vroegst ${leadMinutes} minuten na je bestelling en tot ${daysAhead} dagen vooruit.`;
-}
-
 function howToPay({ ordering }: FactSettings): string {
     const ways = payOptions(ordering).map((option) =>
         wayInSentence(wayOf(option)),
@@ -99,7 +95,7 @@ export function orderingFacts(settings: FactSettings): OrderingFact[] {
             label: 'Eten afhalen',
             text: startWithCapital(pickupHours(settings)),
         },
-        { label: 'Bestellen', text: whenToOrder(settings) },
+        { label: 'Bestellen', text: pickupWindowText(settings.pickup) },
         { label: 'Betalen', text: startWithCapital(howToPay(settings)) },
         {
             label: 'Parkeren',

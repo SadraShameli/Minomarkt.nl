@@ -17,15 +17,15 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 import { addMinutes } from 'date-fns';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     readSendFault,
     type SendFault,
     SendFaultName,
-} from '../../lib/sending.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/lib/sending';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { LAST_ATTEMPT, mayComeTwice, nextAttemptAt } from './backoff.ts';
 import { makeChatMessage, makeMail, makeSms } from './make-sending.ts';
 import {

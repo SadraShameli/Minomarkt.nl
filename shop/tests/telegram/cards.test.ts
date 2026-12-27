@@ -5,13 +5,13 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { subDays } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../apps/medusa/src/modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../apps/medusa/src/modules/pickup/index.ts';
-import type { PickupService } from '../../apps/medusa/src/modules/pickup/service.ts';
-import { delayOrder } from '../../apps/medusa/src/workflows/orders/delay-order.ts';
-import { takeStep } from '../../apps/medusa/src/workflows/staff-orders/staff-steps.ts';
-import { forgetCard } from '../../apps/medusa/src/workflows/telegram/forget-card.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { delayOrder } from '@minomarkt/medusa/src/workflows/orders/delay-order';
+import { takeStep } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
+import { forgetCard } from '@minomarkt/medusa/src/workflows/telegram/forget-card';
 import { FORUM_CHAT } from './pretend/server.ts';
 import {
     type InventedOrder,

@@ -12,13 +12,13 @@ import {
     vi,
 } from 'vitest';
 
-import { SIGN_IN_LINK_PROVIDER } from '../../../apps/medusa/src/modules/sign-in-link/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
+import { SIGN_IN_LINK_PROVIDER } from '@minomarkt/medusa/src/modules/sign-in-link/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import {
     askSignInLink,
     writeTarget,
-} from '../../../apps/medusa/src/workflows/account/ask-sign-in-link.ts';
+} from '@minomarkt/medusa/src/workflows/account/ask-sign-in-link';
 import { type StartedShop, startShop } from '../start.ts';
 import { accountsOf, newAddress, OLD_PASSWORD } from './accounts.ts';
 

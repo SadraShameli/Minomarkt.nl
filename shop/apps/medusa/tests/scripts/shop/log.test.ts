@@ -6,17 +6,17 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import log from '../../../src/scripts/shop/log.ts';
-import { WITHOUT_WORD } from '../../../src/scripts/shop-runner/define-command.ts';
+import log from '~/scripts/shop/log';
+import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
 
 const { noteLogRead, readLog } = vi.hoisted(() => ({
     noteLogRead: vi.fn(),
     readLog: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/staff/log-overview.ts', async (load) => ({
+vi.mock('~/modules/staff/log-overview', async (load) => ({
     ...(await load<
-        typeof import('../../../src/modules/staff/log-overview.ts')
+        typeof import('~/modules/staff/log-overview')
     >()),
     noteLogRead,
     readLog,

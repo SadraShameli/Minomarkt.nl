@@ -2,7 +2,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { lastChangeOf } from '../../../../../src/admin/components/settings/last-change.ts';
+import { lastChangeOf } from '~/admin/components/settings/last-change';
 import { ask, savedBody, showGroup } from './show-group.tsx';
 
 afterEach(() => {

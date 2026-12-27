@@ -3,15 +3,15 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { personKeys } from '../../../src/lib/person-key.ts';
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
-import { forgetReceiver } from '../../../src/workflows/messages/forget-receiver.ts';
-import type { MessageRow } from '../../../src/workflows/messages/message-row.ts';
-import { sealContent } from '../../../src/workflows/messages/saved-content.ts';
+import { personKeys } from '~/lib/person-key';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import { forgetReceiver } from '~/workflows/messages/forget-receiver';
+import type { MessageRow } from '~/workflows/messages/message-row';
+import { sealContent } from '~/workflows/messages/saved-content';
 import { makeRow } from './pretend-road.ts';
 import { KEY, pretendEnvironment } from './pretend-settings.ts';
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
 

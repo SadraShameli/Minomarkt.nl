@@ -3,18 +3,18 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import TaxPage from '../../../../src/admin/routes/btw/page.tsx';
+import TaxPage from '~/admin/routes/btw/page';
 import {
     TaxPeriod,
     taxPeriodOf,
-} from '../../../../src/admin/routes/btw/parts/tax-period.ts';
+} from '~/admin/routes/btw/parts/tax-period';
 
 const known = vi.hoisted(() => ({ askShop: vi.fn(), isOwner: true }));
 
-vi.mock('../../../../src/admin/components/access/ask-shop.ts', () => ({
+vi.mock('~/admin/components/access/ask-shop', () => ({
     askShop: known.askShop,
 }));
-vi.mock('../../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => ({ isOwner: known.isOwner, isPending: false }),
 }));
 

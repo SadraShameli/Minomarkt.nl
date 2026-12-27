@@ -4,11 +4,11 @@ import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
 import { AccountPlace, GooglePurpose } from '@minomarkt/shared/shapes/sign-in';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     finishGoogle,
     startGoogle,
-} from '../../../src/workflows/account/google.ts';
+} from '~/workflows/account/google';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 

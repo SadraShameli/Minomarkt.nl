@@ -166,6 +166,7 @@ function orderWith(
         receivedAt: null,
         refunds: [],
         returnedCents: 0,
+        returningCents: 0,
         state: OrderState.WaitingForPayment,
         way: WayToPay.Online,
         withdrawalAskedAt: null,
@@ -454,6 +455,11 @@ export const ORDER_EXAMPLES: readonly OrderExample[] = [
         name: 'Dubbel betaald',
         row: OrderRow.ReceivedPaid,
         view: paid(OrderState.Received, { returnedCents: TOTAL_CENTS }),
+    },
+    {
+        name: 'Dubbel betaald, nog niet terug',
+        row: OrderRow.ReceivedPaid,
+        view: paid(OrderState.Received, { returningCents: TOTAL_CENTS }),
     },
     {
         name: 'Betaling teruggehaald door de bank',

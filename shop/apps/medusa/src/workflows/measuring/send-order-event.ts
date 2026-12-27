@@ -14,12 +14,11 @@ import {
     PaymentPurpose,
     PaymentState,
     PayMethod,
-    WayToPay,
 } from '@minomarkt/shared/values/order';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { subMinutes } from 'date-fns';
 
-import { fingerprintOf } from '../../lib/outside-copy.ts';
+import { fingerprintOf } from '~/lib/outside-copy';
 import {
     AdConsent,
     GoogleFault,
@@ -29,9 +28,10 @@ import {
     readFault,
     SHOP_CURRENCY,
     SHORTEST_ENGAGEMENT_MS,
-} from '../../modules/google-analytics/schemas.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+} from '~/modules/google-analytics/schemas';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { OtherWay, wayPaid } from '../reports/read/order-facts.ts';
 import {
     EventAnswer,
     type EventResult,
@@ -95,17 +95,20 @@ function momentOf(
 
 async function readPaymentType(
     scope: MedusaContainer,
-    { order_id, way_to_pay }: OrderRecordRow,
+    record: OrderRecordRow,
 ): Promise<PaymentType | null> {
-    if (way_to_pay === WayToPay.Cash) {
-        return PaymentType.Cash;
-    }
-    const attempts = await scope
-        .resolve<PaymentsService>(PAYMENTS_MODULE)
-        .listMolliePayments(
+    const { order_id } = record;
+    const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
+    const [attempts, cash] = await Promise.all([
+        payments.listMolliePayments(
             { order_id, purpose: PaymentPurpose.Order },
             { order: { attempt: 'DESC' } },
-        );
+        ),
+        payments.listCashPayments({ order_id }),
+    ]);
+    if (wayPaid(record, { cash, online: attempts }) === OtherWay.Cash) {
+        return PaymentType.Cash;
+    }
     const chosen =
         attempts.find(({ state }) => state === PaymentState.Paid) ??
         attempts[0];

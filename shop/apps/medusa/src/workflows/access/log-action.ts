@@ -11,10 +11,10 @@ import { ActorKind } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
-import { type LogEntry, writeLog } from '../../modules/staff/access/log.ts';
-import { LoggedAction } from '../../modules/staff/access/log-details.ts';
-import { TELEGRAM_MODULE } from '../../modules/telegram/index.ts';
-import type { TelegramService } from '../../modules/telegram/service.ts';
+import { type LogEntry, writeLog } from '~/modules/staff/access/log';
+import { LoggedAction } from '~/modules/staff/access/log-details';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
 import { queueMessage } from '../messages/queue-message.ts';
 
 const GROUP_CHAT_PREFIX = '-';

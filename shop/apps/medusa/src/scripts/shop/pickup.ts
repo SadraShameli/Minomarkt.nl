@@ -7,28 +7,26 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readDay, readTime } from '../../telegram/forms/values.ts';
-import { requireDayAhead } from '../../workflows/orders/change-pickup-day.ts';
-import {
-    moveOrder,
-    NOT_PICKED_UP_YET,
-} from '../../workflows/orders/move-order.ts';
+import { readDay, readTime } from '~/telegram/forms/values';
+import { requireDayAhead } from '~/workflows/orders/change-pickup-day';
+import { moveOrder } from '~/workflows/orders/move-order';
 import {
     carryOutClosing,
     carryOutReopening,
     ClosingReason,
     closingLines,
     reopeningLines,
-} from '../../workflows/staff-orders/confirm-day.ts';
-import type { Asker } from '../../workflows/staff-orders/confirmation.ts';
-import { movingLines } from '../../workflows/staff-orders/move-with-question.ts';
-import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
-import { readInShort } from '../../workflows/staff-orders/read/order-in-short.ts';
-import { readPickupDay } from '../../workflows/staff-orders/read/pickup-days.ts';
+} from '~/workflows/staff-orders/confirm-day';
+import type { Asker } from '~/workflows/staff-orders/confirmation';
+import { movingLines } from '~/workflows/staff-orders/move-with-question';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
+import { readInShort } from '~/workflows/staff-orders/read/order-in-short';
+import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
 import {
     actorFrom,
     type CommandContext,
@@ -110,7 +108,7 @@ async function planMove(
     const [order] = await readInShort(scope, [
         await findRecord(scope, number),
     ]);
-    if (!order?.pickup || !NOT_PICKED_UP_YET.includes(order.state)) {
+    if (!order?.pickup || !TO_BE_PICKED_UP.includes(order.state)) {
         throw new Error(`Bestelling #${number} kan niet worden verzet.`);
     }
     const { times } = await readPickupDay(scope, to.day, order.id);

@@ -7,8 +7,8 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../../lib/problem.ts';
-import { isIssuedAfter, throwUnauthorized } from '../../../lib/session.ts';
+import { throwProblem } from '~/lib/problem';
+import { isIssuedAfter, throwUnauthorized } from '~/lib/session';
 import { STAFF_MODULE } from '../index.ts';
 import type { StaffService } from '../service.ts';
 import { STAFF_ACTIONS } from './actions.ts';
@@ -20,6 +20,8 @@ const STAFF_ACTOR = 'user';
 const MFA_ENABLED = 'enabled';
 
 const PasswordMoment = z.coerce.date();
+
+const justAdmitted = new WeakMap<AuthContext, StaffPerson>();
 
 async function hasSecondStep(
     scope: MedusaContainer,
@@ -90,10 +92,31 @@ async function noteSignIn(
     }
 }
 
+export function noteAdmitted(
+    auth: AuthContext | undefined,
+    person: StaffPerson,
+): void {
+    if (auth) {
+        justAdmitted.set(auth, person);
+    }
+}
+
+function takeAdmitted(auth: AuthContext | undefined): StaffPerson | undefined {
+    const person = auth && justAdmitted.get(auth);
+    if (person) {
+        justAdmitted.delete(auth);
+    }
+    return person;
+}
+
 export async function requireStaffSettingUp(
     scope: MedusaContainer,
     auth: AuthContext | undefined,
 ): Promise<StaffPerson> {
+    const admitted = takeAdmitted(auth);
+    if (admitted) {
+        return admitted;
+    }
     if (
         auth?.actor_type !== STAFF_ACTOR ||
         !auth.actor_id ||

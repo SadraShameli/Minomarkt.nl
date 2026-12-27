@@ -12,7 +12,7 @@ import {
     rememberShown,
     removeOldForm,
     saveArgument,
-} from '../../src/telegram/session-store.ts';
+} from '~/telegram/session-store';
 
 interface Row {
     content: object;

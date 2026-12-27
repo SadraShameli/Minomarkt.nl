@@ -7,29 +7,29 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { SendResult, sendOutsideCopy } from '../../lib/outside-copy.ts';
+import { SendResult, sendOutsideCopy } from '~/lib/outside-copy';
 import algolia, {
     CHANGED_DOCUMENTS,
-} from '../../outside-copies/algolia.ts';
+} from '~/outside-copies/algolia';
 import {
     countCompounds,
     forgetCompounds,
-} from '../../workflows/search/compounds.ts';
+} from '~/workflows/search/compounds';
 import {
     countSalesRank,
     readRankChanges,
-} from '../../workflows/search/count-sales-rank.ts';
+} from '~/workflows/search/count-sales-rank';
 import {
     fillList,
     SearchList,
-} from '../../workflows/search/fill-list.ts';
-import { ALGOLIA_OPTIONS } from '../../workflows/search/index-settings.ts';
-import { putSearchSettings } from '../../workflows/search/put-search-settings.ts';
-import { readSearchList } from '../../workflows/search/read-search-list.ts';
+} from '~/workflows/search/fill-list';
+import { ALGOLIA_OPTIONS } from '~/workflows/search/index-settings';
+import { putSearchSettings } from '~/workflows/search/put-search-settings';
+import { readSearchList } from '~/workflows/search/read-search-list';
 import {
     refreshSearch,
     type SearchRefresh,
-} from '../../workflows/search/refresh-search.ts';
+} from '~/workflows/search/refresh-search';
 import {
     defineCommand,
     defineWork,

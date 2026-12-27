@@ -8,7 +8,7 @@ import {
     MeasureViewedDish,
 } from '~/features/menu/measure-lists';
 
-import { sampleDish } from '../../sample-dish';
+import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 
 const { measureFilterMenu, measureViewItem, startListsAgain } = vi.hoisted(
     () => ({

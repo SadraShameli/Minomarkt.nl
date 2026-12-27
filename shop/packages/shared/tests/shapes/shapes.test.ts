@@ -1,23 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
-import { Amounts, LineAmounts, RateAmounts } from '../../src/shapes/amounts.ts';
-import { OrderedChoices } from '../../src/shapes/choices.ts';
-import { CouponConditions } from '../../src/shapes/coupon.ts';
+import { Amounts, LineAmounts, RateAmounts } from '@minomarkt/shared/shapes/amounts';
+import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
+import { CouponConditions } from '@minomarkt/shared/shapes/coupon';
 import {
     BrowserEvent,
     OrderMeasuring,
     OrderOrigin,
-} from '../../src/shapes/measuring.ts';
+} from '@minomarkt/shared/shapes/measuring';
 import {
     ChangeWayOfPayingInput,
     HandOverInput,
     PlaceOrderInput,
-} from '../../src/shapes/order.ts';
-import { CustomerReview, GuestReview } from '../../src/shapes/people.ts';
-import { ChosenTime } from '../../src/shapes/pickup.ts';
-import { receiptDataSchema } from '../../src/shapes/receipt.ts';
-import { SendRefundInput } from '../../src/shapes/refund.ts';
-import { RequestForms, RequestInput } from '../../src/shapes/requests.ts';
+} from '@minomarkt/shared/shapes/order';
+import { CustomerReview, GuestReview } from '@minomarkt/shared/shapes/people';
+import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import { receiptDataSchema } from '@minomarkt/shared/shapes/receipt';
+import { SendRefundInput } from '@minomarkt/shared/shapes/refund';
+import { RequestForms, RequestInput } from '@minomarkt/shared/shapes/requests';
 
 const noConditions = {
     minimumCents: null,

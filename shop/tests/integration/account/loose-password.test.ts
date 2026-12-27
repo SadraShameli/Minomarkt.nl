@@ -13,11 +13,11 @@ import {
 } from 'vitest';
 import { z } from 'zod';
 
-import { actorOf } from '../../../apps/medusa/src/modules/staff/access/log.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
-import { writeTarget } from '../../../apps/medusa/src/workflows/account/ask-sign-in-link.ts';
-import { inviteStaff } from '../../../apps/medusa/src/workflows/staff/invite-staff.ts';
+import { actorOf } from '@minomarkt/medusa/src/modules/staff/access/log';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { writeTarget } from '@minomarkt/medusa/src/workflows/account/ask-sign-in-link';
+import { inviteStaff } from '@minomarkt/medusa/src/workflows/staff/invite-staff';
 import { makeOwner } from '../catalogue/catalogue.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import { accountsOf, newAddress, OLD_PASSWORD } from './accounts.ts';

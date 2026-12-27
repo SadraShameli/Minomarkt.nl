@@ -33,18 +33,18 @@ import {
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { DOCUMENTS_MODULE } from '../../modules/documents/index.ts';
+import { throwProblem } from '~/lib/problem';
+import { DOCUMENTS_MODULE } from '~/modules/documents/index';
 import type {
     DocumentsService,
     StoredDocument,
-} from '../../modules/documents/service.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
-import { PrintRefusal } from '../../modules/printing/refusals.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/documents/service';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { PrintRefusal } from '~/modules/printing/refusals';
+import { readSettings } from '~/modules/system/settings/read';
 import { readShopDetails } from '../messages/shop-details.ts';
 import {
     type CustomerOrder,

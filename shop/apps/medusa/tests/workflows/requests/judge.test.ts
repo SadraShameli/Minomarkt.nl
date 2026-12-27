@@ -9,7 +9,7 @@ import {
     judgeRequest,
     makeChallenge,
     noteStart,
-} from '../../../src/workflows/requests/judge.ts';
+} from '~/workflows/requests/judge';
 
 const { captureException, redis, rows, state } = vi.hoisted(() => {
     const kept = new Map<string, { ends: number; value: string }>();
@@ -45,7 +45,7 @@ const { captureException, redis, rows, state } = vi.hoisted(() => {
 });
 
 vi.mock('@sentry/bun', () => ({ captureException }));
-vi.mock('../../../src/lib/redis.ts', () => ({
+vi.mock('~/lib/redis', () => ({
     withRedis: async (work: (client: typeof redis) => Promise<unknown>) => {
         if (state.isSilent) {
             throw new Error('Connection closed');
@@ -53,7 +53,7 @@ vi.mock('../../../src/lib/redis.ts', () => ({
         return work(redis);
     },
 }));
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         ALTCHA_SECRET: 'invented-altcha-secret-with-enough-characters',
         PERSON_KEY: 'invented-person-key-with-enough-characters',

@@ -9,24 +9,24 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subHours, subMinutes } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { withRedis } from '../../../apps/medusa/src/lib/redis.ts';
+import { withRedis } from '@minomarkt/medusa/src/lib/redis';
 import {
     createPayment,
     MollieResult,
-} from '../../../apps/medusa/src/modules/mollie/client.ts';
-import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { encryptText } from '../../../apps/medusa/src/modules/system/settings/cipher.ts';
-import { readSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
+} from '@minomarkt/medusa/src/modules/mollie/client';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
+import { readSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
 import {
     afterRestore,
     NUMBERS_SKIPPED,
-} from '../../../apps/medusa/src/workflows/running/after-restore.ts';
-import { RESTART_WANTED } from '../../../apps/medusa/src/workflows/system/restart.ts';
-import { startMollie } from '../../../infra/local/mollie/server.ts';
-import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
+} from '@minomarkt/medusa/src/workflows/running/after-restore';
+import { RESTART_WANTED } from '@minomarkt/medusa/src/workflows/system/restart';
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { type StartedShop, startShop } from '../start.ts';
 
 const INVENTED_KEY = `test_${'a'.repeat(30)}`;

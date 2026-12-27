@@ -3,12 +3,12 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import DishOffer from '../../../src/admin/widgets/dish-offer.tsx';
-import DishPreorder from '../../../src/admin/widgets/dish-preorder.tsx';
-import DishPriceVat from '../../../src/admin/widgets/dish-price-vat.tsx';
-import DishStockAvailability from '../../../src/admin/widgets/dish-stock-availability.tsx';
-import DishVisibility from '../../../src/admin/widgets/dish-visibility.tsx';
-import { PRODUCT_STATUS } from '../../../src/workflows/catalogue/product-status.ts';
+import DishOffer from '~/admin/widgets/dish-offer';
+import DishPreorder from '~/admin/widgets/dish-preorder';
+import DishPriceVat from '~/admin/widgets/dish-price-vat';
+import DishStockAvailability from '~/admin/widgets/dish-stock-availability';
+import DishVisibility from '~/admin/widgets/dish-visibility';
+import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
 import {
     DISH_ID,
     inventDish,
@@ -317,6 +317,25 @@ describe('the offer of a dish', () => {
         expect(
             screen.queryByLabelText('catalogue:fields.offer.starts_at.label'),
         ).toBeNull();
+    });
+
+    it('sends which offer was seen when it changes', async () => {
+        const asked = show(DishOffer, { offers: [inventOffer()] });
+        await press('dish.offer.change');
+        await type('offer.price_cents', '7');
+        await press('form.save');
+        await waitFor(() =>
+            expect(asked).toContainEqual(
+                expect.objectContaining({
+                    address: `${OFFERS}/price_1`,
+                    body: expect.objectContaining({
+                        price_cents: 700,
+                        seen: 'seen_1',
+                    }),
+                    method: 'POST',
+                }),
+            ),
+        );
     });
 
     it('stops only after a yes', async () => {

@@ -2,12 +2,12 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readSettings } from '../../../../modules/system/settings/read.ts';
+import { readSettings } from '~/modules/system/settings/read';
 import {
     readStoredCatalogue,
     type StoredCatalogue,
     variantOf,
-} from '../../../menu/stored-catalogue.ts';
+} from '~/workflows/menu/stored-catalogue';
 import { count, text } from '../view.ts';
 import {
     sortedTable,

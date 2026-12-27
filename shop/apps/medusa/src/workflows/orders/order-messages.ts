@@ -14,9 +14,9 @@ import {
     PaymentOutcome,
 } from '@minomarkt/shared/values/order';
 
-import { readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import { SubjectType } from '../messages/person-message.ts';
 import { MESSAGE_OFF, queueMessage } from '../messages/queue-message.ts';
 import { readOrder } from '../staff-orders/read/read-order.ts';

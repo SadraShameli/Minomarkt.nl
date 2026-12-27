@@ -6,9 +6,9 @@ import type {
 } from 'algoliasearch';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AlgoliaService } from '../../../src/modules/algolia/service.ts';
-import { forgetCompounds } from '../../../src/workflows/search/compounds.ts';
-import { ALGOLIA_OPTIONS } from '../../../src/workflows/search/index-settings.ts';
+import { AlgoliaService } from '~/modules/algolia/service';
+import { forgetCompounds } from '~/workflows/search/compounds';
+import { ALGOLIA_OPTIONS } from '~/workflows/search/index-settings';
 
 const LIST = 'test_site_v1';
 const LIVE_LIST = 'live_site_v1';
@@ -22,7 +22,7 @@ const { algoliasearch, readKey, readSettings } = vi.hoisted(() => ({
 
 vi.mock('algoliasearch', () => ({ algoliasearch }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey,
     readSettings,
 }));

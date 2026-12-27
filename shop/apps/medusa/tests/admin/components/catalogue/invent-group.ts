@@ -1,4 +1,4 @@
-import type { ChoiceGroupForOwner } from '../../../../src/workflows/catalogue/read/read-choice-groups.ts';
+import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
 
 const choice = {
     allergen_ids: [],

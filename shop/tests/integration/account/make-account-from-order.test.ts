@@ -15,14 +15,14 @@ import {
     it,
 } from 'vitest';
 
-import { makeForgottenAccounts } from '../../../apps/medusa/src/jobs/order-accounts.ts';
-import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { forgetSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
-import { giveAskedAccount } from '../../../apps/medusa/src/workflows/account/make-account-from-order.ts';
+import { makeForgottenAccounts } from '@minomarkt/medusa/src/jobs/order-accounts';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { giveAskedAccount } from '@minomarkt/medusa/src/workflows/account/make-account-from-order';
 import { type StartedShop, startShop } from '../start.ts';
 import { accountsOf, newAddress } from './accounts.ts';
 

@@ -58,9 +58,40 @@ Patterns taken from the owner's projects: asking Dokploy again but never startin
 - PostgreSQL and Redis have the order **"stop first"**. Dokploy's normal order starts the new one first, and then two programs would open the same files.
 - `worker` has **"stop first"** too. When an old and a new worker run side by side, the old one gets a job that only the new version has, does not know it, and takes its schedule away for good (read in `executeScheduledJob` of `workflow-orchestrator-storage.js`). The new job would then never run until the next restart. Without a worker for a minute nothing is lost: messages and events wait in PostgreSQL and Redis, and a missed turn is caught up.
 - Dokploy fills in its own order and failure action **only when an application has no "Update config" at all** (read in `docker/utils.ts`). So `applications.ts` always writes the whole block for each one: order, failure action, waiting and watching time. It also writes that a program is started again after every stop, also a normal one, because the restart button counts on that. What Dokploy really does with these fields is checked in part 13 of the final round.
-- When the second server is away, PostgreSQL keeps the changes on its own disk. `archive-push-queue-max` stays unset, because it would throw changes away. The alert `backup_late` comes after 5 minutes, from the shop itself, because the watching runs on that same second server. So the job `backup-check` looks every 5 minutes at the changes, and at 06:00 at everything.
+- When the second server is away, PostgreSQL keeps the changes on its own disk. `archive-push-queue-max` stays unset, because it would throw changes away. The alert `backup_late` comes after 5 minutes, from the shop itself, because the watching runs on that same second server. So the job `backup-check` looks every 5 minutes at the changes, and at 06:00 at everything. While a copy is not good, or was never looked at, it looks at everything at each turn, so a repair is seen within 5 minutes.
 - The restore test starts its scratch database with pgBackRest's `--archive-mode=off`, an option of its `restore` command that "disables archiving on the restored cluster" ([command reference](https://pgbackrest.org/command.html), read on 26 December 2026). Otherwise it would send its own changes into the live copies.
 - Redis is not copied. After its loss people sign in again and limits start at zero. Orders, messages and jobs stand in PostgreSQL, and the jobs `repair-orders` and `messages` go on from there.
+
+## Connections to PostgreSQL
+
+Medusa 2.25.5 has one pool per process, shared by all modules (`pg-connection-loader.js`). Of `databaseDriverOptions.pool` it passes on `min`, `max` and three times for opening and closing; not the time a question waits, which stays 60 seconds. Without `max` it is 10. Payload has its own pool. The numbers are in `apps/medusa/src/database-pool.ts` and `apps/web/src/database-pool.ts`; `tests/infra/postgres/connections.test.ts` compares the sum with `max_connections`.
+
+What is asked, measured on 27 December 2026 in a started shop with invented data:
+
+| Work | Questions | Wanted at once |
+| --- | --- | --- |
+| One order (`readOrder`) | 29 | 14 |
+| The board | 12 | 8 |
+| The menu | 33 | 11 |
+| 8 orders at once | 232 | 112, done in 0.12 seconds with 20 connections |
+| 50 people ordering | | 43 in use at the peak, 15 in 95% of the time |
+| All 29 jobs together | 42,347 | 55, all done with 20 connections |
+
+More is asked than there are connections, and that is fine: a question takes a few milliseconds and the rest waits in line. 25 people ordering took as long with 20 connections as with 45 (12.7 to 18.4 against 11.8 to 15.5 seconds, development mode on a busy computer), and 12 people were also served with 5, so nothing blocks itself. With 45 per server, 96 of the 100 connections were open.
+
+| At the busiest moment of a release | Connections |
+| --- | --- |
+| `medusa`, 20 for the old and 20 for the new copy ("start first") | 40 |
+| `worker` ("stop first", so one copy) | 10 |
+| `web`, Payload. Its second copy starts after the one of `medusa` is ready, and counts less | 10 |
+| One command, or the step that changes the tables | 20 |
+| Short ones: health and state of the programs 5, settings read at a start 3, the job `backup-check` 2, `backup.sh` and pgBackRest 2, the publishable key 1 | 13 |
+| **Together** | **93** |
+| Allowed: `max_connections` 100, less 3 that PostgreSQL keeps for its administrator | **97** |
+
+The restore test has a PostgreSQL of its own, and the changes that are sent to the second server need no connection. `max_connections` stays 100. Memory: 512 MB is shared, and `work_mem` is 8 MB for each sort. In part 13 of the final round the use of the container is looked at under load, within its limit of 2 GB.
+
+**Settings use the pool of Medusa.** They had a pool of their own: 2 connections, and an error after 5 seconds. When the server stood still for longer, as in development mode while it builds a page, that pool failed although PostgreSQL had nothing to do. The own pool is now only used before Medusa has started.
 
 ## Putting back
 
@@ -104,13 +135,15 @@ Going back means: all four programs get the previous commit, also those that wer
 
 **Headers that are only for inside.** When the site passes a machine address on to Medusa, Next.js puts Medusa's inside address in the answer, in `x-middleware-rewrite`. `make-applications.ts` writes a rule in a Traefik file of its own (`dynamic/shop-<place>-headers.yml`, through Dokploy's `settings.updateTraefikFile`) and names it at both domains of the site, so the server in front removes that header. The key of Dokploy needs the permission for Traefik files.
 
+**Networks and passwords.** The owner's server also runs other projects in Dokploy, and all of those share `dokploy-network`. So each place has an overlay network of its own, made with Dokploy's own `network.create` and closed for containers that want to join by hand. Only `web` and `medusa` also stand in `dokploy-network`, for the proxy. Redis asks for `REDIS_PASSWORD`, as PostgreSQL does for its roles. The network is not `internal`, because `worker` calls Mollie and `postgres` sends the copies.
+
 ## Watching
 
 Two checks look from the second server, so they also work when the shop's server is gone. The alert goes through an own Telegram bot and by mail, not through the shop.
 
 | Check | Every | Sees |
 | --- | --- | --- |
-| `GET /api/shop-check` with a key in the header | 60 seconds, alert after 2 misses | Database, Redis, menu, one price calculation, Mollie's list of payment methods (kept for 60 seconds), orders not told to staff for 2 minutes, whether the worker runs its jobs, messages that keep failing, waiting and uncertain prints, failed jobs, age of the copies, disk (80% full), memory of every program (90% of its limit). Dokploy 0.32.0 sends no alert for the last two |
+| `GET /api/shop-check` with a key in the header, `?parts=` for some parts; one monitor per part, so one red part hides no other | 60 seconds, alert after 2 misses, and again while it stays wrong | Database, Redis, menu, one price calculation, Mollie's list of payment methods (kept for 60 seconds), orders not told to staff for 2 minutes, whether the worker runs its jobs, messages that keep failing, waiting and uncertain prints, failed jobs, age of the copies, disk (80% full), memory of every program (90% of its limit). Dokploy 0.32.0 sends no alert for the last two |
 | One push monitor per job | The job's own time plus one hour. 5 minutes for jobs that run every one or two minutes, and 10 for those that run every five, so one late turn is no alert | P04's `defineJob` reports every good turn; silence gives the alert |
 | `check-shop.ts` in a browser | 2 minutes, alert after 2 misses | Menu, a dish in the cart, checkout with its form and times. Stops before ordering |
 | Certificates and the staff address | 1 hour, 60 seconds | Expiry, dashboard opens |

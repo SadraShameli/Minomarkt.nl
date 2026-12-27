@@ -6,8 +6,8 @@ import type { Channel } from '@minomarkt/shared/values/people';
 import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { useConfirmation } from '../../modules/staff/access/confirm.ts';
+import { throwProblem } from '~/lib/problem';
+import { useConfirmation } from '~/modules/staff/access/confirm';
 
 export interface Asker {
     readonly channel: Channel;

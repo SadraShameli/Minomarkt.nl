@@ -7,13 +7,13 @@ import {
     type BotStatus,
     type ChatStatus,
     readTelegramStatus,
-} from '../../modules/system/status/chats.ts';
-import { COMMANDS } from '../../telegram/command-list.ts';
-import { setupScreen } from '../../telegram/commands/webhook.ts';
-import { toText } from '../../telegram/screen-text.ts';
-import { CONNECTION_TEXTS } from '../../telegram/screens/status.ts';
-import { readSetupPlan, SetupWork } from '../../telegram/setup.ts';
-import { telegramSetup } from '../../workflows/telegram/telegram-setup.ts';
+} from '~/modules/system/status/chats';
+import { COMMANDS } from '~/telegram/command-list';
+import { setupScreen } from '~/telegram/commands/webhook';
+import { toText } from '~/telegram/screen-text';
+import { CONNECTION_TEXTS } from '~/telegram/screens/status';
+import { readSetupPlan, SetupWork } from '~/telegram/setup';
+import { telegramSetup } from '~/workflows/telegram/telegram-setup';
 import {
     type CommandAnswer,
     type CommandContext,

@@ -1,34 +1,26 @@
 'use client';
 
-import type { Package } from '@minomarkt/shared/shapes/catalogue';
-
 import { OrderPageLink } from '~/components/page/order-page-link';
 import { OrderButton, useVisitor } from '~/features/menu';
 
-import { type DishInPackage, packageNeedsChoices } from '../package-choices';
+import type { PackageToOrder } from '../package-choices';
 
 interface PackageOrderProps {
     readonly className?: string;
-    readonly dishes: readonly DishInPackage[];
     readonly isShort?: boolean;
-    readonly offered: Package;
+    readonly offered: PackageToOrder;
 }
 
 export function PackageOrder({
     className,
-    dishes,
     isShort,
     offered,
 }: PackageOrderProps) {
     const { mayOrder } = useVisitor();
 
     return mayOrder && offered.priceCents !== null ? (
-        <OrderButton
-            className={className}
-            dishes={dishes}
-            offered={offered}
-        >
-            {isShort && !packageNeedsChoices(offered, dishes)
+        <OrderButton className={className} offered={offered}>
+            {isShort && !offered.needsChoices
                 ? 'In winkelmandje'
                 : undefined}
         </OrderButton>

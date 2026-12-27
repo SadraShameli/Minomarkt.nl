@@ -6,16 +6,16 @@ import {
 } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import {
     PointsCause,
     type PointsService,
-} from '../../../apps/medusa/src/modules/points/service.ts';
-import { PointsFilter } from '../../../apps/medusa/src/workflows/customers/points-filter.ts';
+} from '@minomarkt/medusa/src/modules/points/service';
+import { PointsFilter } from '@minomarkt/medusa/src/workflows/customers/points-filter';
 import {
     PointsListQuestion,
     readPointsList,
-} from '../../../apps/medusa/src/workflows/customers/read/points-list.ts';
+} from '@minomarkt/medusa/src/workflows/customers/read/points-list';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeCustomer } from './invented-people.ts';
 

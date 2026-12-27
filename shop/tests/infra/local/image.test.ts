@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { ImageProgram, ReleaseImage } from '../../../infra/local/image.ts';
-import { describePrograms } from '../../../infra/local/programs.ts';
-import type { LocalSettings } from '../../../infra/local/settings.ts';
+import { ImageProgram, ReleaseImage } from '@minomarkt/infra/local/image';
+import { describePrograms } from '@minomarkt/infra/local/programs';
+import type { LocalSettings } from '@minomarkt/infra/local/settings';
 
 const COMMIT = 'a'.repeat(40);
 const settings = {

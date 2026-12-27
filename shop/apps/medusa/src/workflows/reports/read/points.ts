@@ -14,15 +14,15 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { POINTS_MODULE } from '../../../modules/points/index.ts';
+import { POINTS_MODULE } from '~/modules/points/index';
 import {
     balanceOf,
     type NextExpiry,
     nextExpiryOf,
-} from '../../../modules/points/lots.ts';
-import type { PointsEntry } from '../../../modules/points/models/points-entry.ts';
-import type { PointsService } from '../../../modules/points/service.ts';
-import { readSettings } from '../../../modules/system/settings/read.ts';
+} from '~/modules/points/lots';
+import type { PointsEntry } from '~/modules/points/models/points-entry';
+import type { PointsService } from '~/modules/points/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { momentsOf, type Period } from './period.ts';
 import {
     buildReport,

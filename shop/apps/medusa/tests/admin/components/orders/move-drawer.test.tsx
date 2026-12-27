@@ -4,14 +4,14 @@ import { OrderState, PickupTimeState } from '@minomarkt/shared/values/order';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MoveDrawer } from '../../../../src/admin/components/orders/move-drawer.tsx';
-import { assembleOrder } from '../../../../src/workflows/staff-orders/read/read-order.ts';
-import { inventFacts } from '../../../workflows/staff-orders/invent-facts.ts';
+import { MoveDrawer } from '~/admin/components/orders/move-drawer';
+import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
+import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { showInDashboard } from './pretend-dashboard.tsx';
 
 const { prompt } = vi.hoisted(() => ({ prompt: vi.fn() }));
 
-vi.mock('../../../../src/admin/components/access/ask-question.tsx', () => ({
+vi.mock('~/admin/components/access/ask-question', () => ({
     askQuestion: prompt,
 }));
 

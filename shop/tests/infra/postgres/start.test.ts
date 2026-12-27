@@ -65,9 +65,12 @@ function replacedFolders(): readonly string[] {
 beforeEach(() => {
     server = new PretendServer({
         'chown': '',
+        'df': 'printf "Avail\\n%s\\n" 9000000000000',
+        'du': 'printf "1000\\t%s\\n" "$3"',
         'docker-entrypoint.sh': '',
         'gosu': 'shift\nexec "$@"',
         'pgbackrest': RESTORE,
+        'psql': 'cat >/dev/null\necho t',
     });
     data = join(server.folder, 'disk/18/docker');
     restores = join(server.folder, 'disk/restores');
@@ -142,6 +145,37 @@ describe('start.sh', () => {
         expect(result.status).toBe(1);
         expect(version()).toBe('live');
         expect(hasStarted()).toBe(false);
+    });
+
+    it('changes nothing when the copy does not fit next to the old files', () => {
+        fillDisk();
+        server.write('df', 'printf "Avail\\n%s\\n" 2000');
+        const result = start({ RESTORE_ID: 'first', RESTORE_REPLACES_DATA: 'yes' });
+        expect(result.status).toBe(1);
+        expect(result.errors).toContain('no room');
+        expect(version()).toBe('live');
+        expect(restoreCount()).toBe(0);
+    });
+
+    it('is not healthy before the passwords of the settings are set', () => {
+        const copies = join(server.folder, 'copies');
+        server.write('pg_isready', '');
+        const isHealthy = () => server.run('health.sh', [], { COPIES_FOLDER: copies }).status === 0;
+        expect(isHealthy()).toBe(false);
+        expect(start({ RESTORE_ID: 'first' }).status).toBe(0);
+        expect(server.calls().filter((call) => call.startsWith('psql'))).toHaveLength(2);
+        expect(isHealthy()).toBe(true);
+    });
+
+    it('waits until every change was put back before it sets passwords', () => {
+        const asked = join(server.folder, 'asked');
+        server.write('sleep', '');
+        server.write(
+            'psql',
+            `cat >/dev/null\n[ -e "${asked}" ] && echo t || echo f\ntouch "${asked}"`,
+        );
+        expect(start().status).toBe(0);
+        expect(server.calls().filter((call) => call.startsWith('psql'))).toHaveLength(3);
     });
 
     it('goes on after a restore that stopped halfway', () => {

@@ -5,9 +5,9 @@ import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import { AmountPart } from '@minomarkt/shared/values/order';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrderLineAmount } from '../../modules/orders/models/order-line-amount.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrderLineAmount } from '~/modules/orders/models/order-line-amount';
+import type { OrdersService } from '~/modules/orders/service';
 
 export type LineRow = InferTypeOf<typeof OrderLineAmount>;
 

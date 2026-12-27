@@ -266,6 +266,10 @@ export const ALERT_VALUES = {
     [AlertKind.PaymentWayOn]: z.object({
         way: z.union([z.enum(PayMethod), z.literal(WayToPay.Cash)]),
     }),
+    [AlertKind.OrderingStillOff]: z.object({
+        alert: z.literal(AlertKind.OrderingStillOff),
+        reopensAt: Moment,
+    }),
     [AlertKind.ChoiceStockWrong]: z.object({
         alert: z.literal(AlertKind.ChoiceStockWrong),
         ...dishCheck,
@@ -355,6 +359,7 @@ export const ALERT_MAILS = {
     [AlertKind.MailboxConfirm]: MessageKind.ShopMailboxConfirm,
     [AlertKind.MailboxChanged]: MessageKind.ShopMailboxChanged,
     [AlertKind.PaymentWayOn]: MessageKind.ShopPaymentWayOn,
+    [AlertKind.OrderingStillOff]: MessageKind.ShopSetupProblem,
     [AlertKind.ChoiceStockWrong]: MessageKind.ShopTechnical,
     [AlertKind.SearchRefreshRefused]: MessageKind.ShopTechnical,
     [AlertKind.GoogleFailed]: MessageKind.ShopTechnical,

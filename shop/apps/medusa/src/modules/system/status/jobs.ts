@@ -5,7 +5,7 @@ import { ClockTime } from '@minomarkt/shared/shapes/basics';
 import {
     type JobForStaff,
     readJobs,
-} from '../../../workflows/messages/message-overview.ts';
+} from '~/workflows/messages/message-overview';
 
 const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;

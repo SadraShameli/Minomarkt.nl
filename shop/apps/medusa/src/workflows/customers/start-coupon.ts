@@ -4,12 +4,12 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { throwProblem } from '../../lib/problem.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { throwProblem } from '~/lib/problem';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
+} from '~/modules/staff/access/confirm';
 import {
     type CouponChange,
     CouponWork,
@@ -29,6 +29,7 @@ import {
 
 export const ChangeCouponInput = z.strictObject({
     coupon: CouponInput,
+    seen: z.string().min(1),
     switchOn: z.boolean().default(false),
 });
 
@@ -43,6 +44,7 @@ const PreparedChange = z.discriminatedUnion('work', [
     z.object({
         coupon: CouponInput,
         promotionId: Id,
+        seen: z.string().min(1),
         switchOn: z.boolean(),
         work: z.literal(CouponWork.Change),
     }),

@@ -5,16 +5,16 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     askConfirmation,
     cancelConfirmation,
     useConfirmation,
-} from '../../../../src/modules/staff/access/confirm.ts';
+} from '~/modules/staff/access/confirm';
 import type {
     NewLogRow,
     NewQuestion,
-} from '../../../../src/modules/staff/service.ts';
+} from '~/modules/staff/service';
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 

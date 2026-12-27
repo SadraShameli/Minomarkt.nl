@@ -1,5 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { FilterName } from '@minomarkt/shared/shapes/measuring';
 import type { ReactNode } from 'react';
 
@@ -232,7 +233,7 @@ export async function CatalogueScreen({
                                       ({ id }) => id === dish.categoryIds[0],
                                   )?.name
                                 : undefined,
-                            dish,
+                            dish: DishCard.parse(dish),
                         }))}
                         filters={catalogueFilters(searched, selection, menu)}
                         notice={emptyNotice(

@@ -9,9 +9,9 @@ import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
 import { captureException } from '@sentry/bun';
 import { subMinutes } from 'date-fns';
 
-import { describeError } from '../../lib/describe-error.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { describeError } from '~/lib/describe-error';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 import { runErasing } from './erase-person.ts';
 import { exportPerson } from './export-person.ts';
 

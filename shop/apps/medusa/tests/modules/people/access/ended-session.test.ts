@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
     endThisSession,
     isEnded,
-} from '../../../../src/modules/people/access/ended-session.ts';
+} from '~/modules/people/access/ended-session';
 
 const NOW = new Date('2027-01-09T12:00:00Z');
 const kept = new Map<string, unknown>();

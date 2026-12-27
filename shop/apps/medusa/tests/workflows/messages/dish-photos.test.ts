@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { expect, it, vi } from 'vitest';
 
-import { readDishPhotos } from '../../../src/workflows/messages/dish-photos.ts';
+import { readDishPhotos } from '~/workflows/messages/dish-photos';
 
 it('takes the first photo of each dish, asked once', async () => {
     const listProducts = vi.fn(async () => [

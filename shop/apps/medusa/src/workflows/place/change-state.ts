@@ -5,7 +5,7 @@ import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { type CancelCause, OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     columnsAfterStep,
     judgeStep,
@@ -14,14 +14,15 @@ import {
     type StateChangeRow,
     StateReason,
     type StepKind,
-} from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
+} from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
 import type {
     OrdersService,
     StateColumns,
-} from '../../modules/orders/service.ts';
-import { STAFF_MODULE } from '../../modules/staff/index.ts';
-import type { StaffService } from '../../modules/staff/service.ts';
+} from '~/modules/orders/service';
+import { actorOf } from '~/modules/staff/access/log';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
 
 export interface AskedChange {
     readonly orderId: string;
@@ -75,6 +76,19 @@ export async function readStateOfNow(
         at: change?.changed_at.toISOString() ?? null,
         start: null,
     };
+}
+
+export async function readActorOfChange(
+    scope: MedusaContainer,
+    { person }: Pick<StateChangeRow, 'person'>,
+): Promise<Actor> {
+    const [member] =
+        person === null
+            ? []
+            : await scope
+                  .resolve<StaffService>(STAFF_MODULE)
+                  .listStaffMembers({ id: person }, { take: 1 });
+    return member ? actorOf(member) : { kind: ActorKind.System };
 }
 
 function momentOf(moment: Date | Moment | null): Date | null {

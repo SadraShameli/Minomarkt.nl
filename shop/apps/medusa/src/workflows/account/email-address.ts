@@ -1,8 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { personKeys } from '../../lib/person-key.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { personKeys } from '~/lib/person-key';
 
 export function cleanAddress(email: string | null | undefined): string {
     return email?.trim().toLowerCase() ?? '';

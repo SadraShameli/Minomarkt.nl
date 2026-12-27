@@ -2,17 +2,17 @@ import type { MedusaResponse } from '@medusajs/framework/http';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { ActorInput } from '@minomarkt/shared/shapes/staff';
 
-import { cancelOwnOrder } from '../../../../../../workflows/checkout/order-actions.ts';
+import { cancelOwnOrder } from '~/workflows/checkout/order-actions';
 import {
     findAskedOrder,
     viewOfOrder,
-} from '../../../../../../workflows/checkout/read-order-view.ts';
-import { readInput } from '../../../../../read-input.ts';
+} from '~/workflows/checkout/read-order-view';
+import { readInput } from '~/api/read-input';
 import {
     actionOf,
     askedOrderOf,
     type VisitorRequest,
-} from '../../../visitor.ts';
+} from '~/api/store/shop/visitor';
 
 export async function POST(
     request: VisitorRequest,

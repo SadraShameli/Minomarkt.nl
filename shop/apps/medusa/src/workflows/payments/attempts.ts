@@ -8,22 +8,22 @@ import {
     PayMethod,
 } from '@minomarkt/shared/values/order';
 
-import { readEnvironment } from '../../environment.ts';
+import { readEnvironment } from '~/environment';
 import {
     closePayment,
     createPayment,
     findPayment,
     MollieResult,
     readPayment,
-} from '../../modules/mollie/client.ts';
+} from '~/modules/mollie/client';
 import {
     type PaymentAtMollie,
     payKey,
-} from '../../modules/mollie/schemas.ts';
-import type { OrderRow } from '../../modules/orders/history.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { MolliePayment } from '../../modules/payments/models/mollie-payment.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+} from '~/modules/mollie/schemas';
+import type { OrderRow } from '~/modules/orders/history';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
+import type { PaymentsService } from '~/modules/payments/service';
 import { orderAddresses } from '../orders/order-addresses.ts';
 
 const ATTEMPT_ID = 'molpay';

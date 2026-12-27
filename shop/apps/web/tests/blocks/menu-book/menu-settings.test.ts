@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { menuSettings } from '~/blocks/menu-book/menu-settings';
 import { cardCategories } from '~/features/menu/card/card-data';
 
-import { MENU } from '../../features/menu/catalogue/examples';
-import { blockOf } from '../../views/page';
+import { MENU } from '@minomarkt/web/tests/features/menu/catalogue/examples';
+import { blockOf } from '@minomarkt/web/tests/views/page';
 
 function book(values: Readonly<Record<string, unknown>> = {}) {
     return blockOf('menu-book', values);

@@ -2,7 +2,7 @@ import { Heading, Text } from '@medusajs/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { AvailabilityItem } from '../../../workflows/catalogue/availability.ts';
+import type { AvailabilityItem } from '~/workflows/catalogue/availability';
 import { AvailabilitySwitch } from './availability-switch.tsx';
 
 interface AvailabilityListProps {

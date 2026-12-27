@@ -1,7 +1,7 @@
 import type { Page, Request, Route } from '@playwright/test';
 import { z } from 'zod';
 
-import { dishes } from '../../../infra/start-data/data/dishes.ts';
+import { dishes } from '@minomarkt/infra/start-data/data/dishes';
 
 const ADDRESS = /^https:\/\/[^/]*(?:algolia\.(?:net|io)|algolianet\.com)\//;
 const EVENTS = 'insights.';

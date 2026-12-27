@@ -10,11 +10,11 @@ import {
 } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { RefundRecord } from '../../modules/payments/models/refund-record.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { RefundRecord } from '~/modules/payments/models/refund-record';
+import type { PaymentsService } from '~/modules/payments/service';
 import type { LineRow } from '../place/save-line-amounts.ts';
 
 export type RefundRow = InferTypeOf<typeof RefundRecord>;

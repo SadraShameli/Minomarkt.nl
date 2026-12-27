@@ -9,17 +9,17 @@ import {
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { handOver } from '../../apps/medusa/src/workflows/orders/hand-over.ts';
-import { makeReady } from '../../apps/medusa/src/workflows/orders/make-ready.ts';
-import { startPreparing } from '../../apps/medusa/src/workflows/orders/start-preparing.ts';
+import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
+import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
+import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
 import {
     ledgerRowOf,
     readRows,
     standingRows,
-} from '../../apps/medusa/src/workflows/place/write-amount-rows.ts';
-import { previewRefund } from '../../apps/medusa/src/workflows/refunds/preview-refund.ts';
-import { refundOrder } from '../../apps/medusa/src/workflows/refunds/refund-order.ts';
-import { readOrder } from '../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
+} from '@minomarkt/medusa/src/workflows/place/write-amount-rows';
+import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
+import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import {
     cartOf,
     EXAMPLE_CARTS,

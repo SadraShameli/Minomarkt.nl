@@ -10,12 +10,12 @@ import {
     logView,
     writeLog,
     writeRefused,
-} from '../../../../src/modules/staff/access/log.ts';
+} from '~/modules/staff/access/log';
 import {
     LOG_DETAILS,
     LoggedAction,
-} from '../../../../src/modules/staff/access/log-details.ts';
-import type { NewLogRow } from '../../../../src/modules/staff/service.ts';
+} from '~/modules/staff/access/log-details';
+import type { NewLogRow } from '~/modules/staff/service';
 
 const NOW = new Date('2027-01-09T12:09:00.000Z');
 

@@ -1,6 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 
-import { readEnvironment } from '../../../../../environment.ts';
+import { readEnvironment } from '~/environment';
 
 const HOUR = 3600;
 

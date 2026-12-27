@@ -9,7 +9,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import type { MoneyRows } from '../../../../src/workflows/staff-orders/read/order-money.ts';
+import type { MoneyRows } from '~/workflows/staff-orders/read/order-money';
 import {
     type OrderQuestion,
     OtherWay,
@@ -17,7 +17,7 @@ import {
     ReportDate,
     type ReportOrder,
     wayPaid,
-} from '../../../../src/workflows/reports/read/order-facts.ts';
+} from '~/workflows/reports/read/order-facts';
 import {
     DAY,
     idOf,

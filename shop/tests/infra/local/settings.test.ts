@@ -8,7 +8,7 @@ import {
     keepSettings,
     prepareSettings,
     readKept,
-} from '../../../infra/local/settings.ts';
+} from '@minomarkt/infra/local/settings';
 
 let folder: string;
 let file: string;

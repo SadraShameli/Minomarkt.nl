@@ -13,8 +13,8 @@ import {
 } from '@minomarkt/shared/shapes/receipt';
 import { DocumentKind } from '@minomarkt/shared/values/order';
 
-import { lockedTransaction } from '../../lib/locked-transaction.ts';
-import { SmallLock } from '../../lib/locks.ts';
+import { lockedTransaction } from '~/lib/locked-transaction';
+import { SmallLock } from '~/lib/locks';
 import { Document } from './models/document';
 import { nextNumber, skipNumbers } from './numbering.ts';
 

@@ -5,7 +5,7 @@ import {
     nextTurn,
     scheduleOf,
     turnByHand,
-} from '../../../src/lib/jobs/dutch-clock.ts';
+} from '~/lib/jobs/dutch-clock';
 
 function quartersOf(from: string, hours: number): Date[] {
     const start = new Date(from).getTime();

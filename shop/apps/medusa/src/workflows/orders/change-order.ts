@@ -29,8 +29,8 @@ import { AmountPart, OrderState } from '@minomarkt/shared/values/order';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { HiddenProduct } from '../../lib/hidden-products.ts';
-import { readProblem } from '../../lib/problem.ts';
+import { HiddenProduct } from '~/lib/hidden-products';
+import { readProblem } from '~/lib/problem';
 import { adjustmentsOf } from '../cart/apply-amounts.ts';
 import { newCopyKey } from '../cart/package-lines.ts';
 import { LineKind } from '../cart/read-cart.ts';

@@ -12,14 +12,14 @@ import {
 } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem, throwProblem } from '../../../src/lib/problem.ts';
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { PAYMENTS_MODULE } from '../../../src/modules/payments/index.ts';
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import { PEOPLE_MODULE } from '~/modules/people/index';
 import {
     askPrivacy,
     confirmPrivacy,
-} from '../../../src/workflows/account/privacy-request.ts';
+} from '~/workflows/account/privacy-request';
 
 const calls = vi.hoisted(() => ({
     emit: vi.fn(),
@@ -41,10 +41,10 @@ const people = {
     useLink: vi.fn(),
 };
 
-vi.mock('../../../src/lib/person-key.ts', () => ({
+vi.mock('~/lib/person-key', () => ({
     personKeys: () => ({ emailKey: 'invented-key' }),
 }));
-vi.mock('../../../src/workflows/account/allow-mail.ts', async () => {
+vi.mock('~/workflows/account/allow-mail', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         allowAccountMail: sdk.createStep(
@@ -53,7 +53,7 @@ vi.mock('../../../src/workflows/account/allow-mail.ts', async () => {
         ),
     };
 });
-vi.mock('../../../src/workflows/messages/queue-message.ts', async () => {
+vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         queueMessage: sdk.createStep('queue-message', async (message) => {
@@ -62,7 +62,7 @@ vi.mock('../../../src/workflows/messages/queue-message.ts', async () => {
         }),
     };
 });
-vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
+vi.mock('~/workflows/messages/raise-alert', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     const step = sdk.createStep('raise-alert', async (alert) => {
         await calls.raiseAlert(alert);

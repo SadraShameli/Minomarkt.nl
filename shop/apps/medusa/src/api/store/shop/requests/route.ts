@@ -1,9 +1,9 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { FormKind } from '@minomarkt/shared/values/requests';
 
-import { checkRequest } from '../../../../workflows/requests/check-request.ts';
-import { takeRequest } from '../../../../workflows/requests/take-request.ts';
-import { readVisitor } from '../../../limits/visitor.ts';
+import { checkRequest } from '~/workflows/requests/check-request';
+import { takeRequest } from '~/workflows/requests/take-request';
+import { readVisitor } from '~/api/limits/visitor';
 
 const RECEIVED = { received: true } as const;
 

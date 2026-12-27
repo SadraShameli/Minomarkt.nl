@@ -12,12 +12,8 @@ const config = defineConfig({
     resolve: {
         alias: {
             'server-only': pathOf('tests/stubs/server-only.ts'),
-            '~/print-connector/': pathOf(
-                'packages/connector/src/print-connector/',
-            ),
-            '~/printing/': pathOf('packages/print/src/printing/'),
-            '~/': pathOf('apps/web/src/'),
         },
+        tsconfigPaths: true,
     },
     test: {
         env: { TZ: 'UTC' },

@@ -4,7 +4,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import type { Locator, Page } from '@playwright/test';
 
-import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { dashboard, readLog } from '../access/own-staff.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { readSetting } from '../fixtures/settings.ts';

@@ -11,14 +11,14 @@ import * as z from 'zod';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../../../../modules/staff/access/confirm.ts';
-import { actorOf } from '../../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
-import { readBody } from '../../../../../workflows/settings/input.ts';
+} from '~/modules/staff/access/confirm';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { readBody } from '~/workflows/settings/input';
 import {
     type Refreshed,
     refreshSite,
-} from '../../../../../workflows/system/refresh-site.ts';
+} from '~/workflows/system/refresh-site';
 
 const Body = z.strictObject({
     confirmation: z.string().min(1).max(200).optional(),

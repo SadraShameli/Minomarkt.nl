@@ -1,12 +1,12 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 
-import { SmallLock, underSmallLock } from '../../../lib/locks.ts';
-import { personKeys } from '../../../lib/person-key.ts';
-import { COUPONS_MODULE } from '../../../modules/coupons/index.ts';
-import type { CouponsService } from '../../../modules/coupons/service.ts';
-import { encryptText } from '../../../modules/system/settings/cipher.ts';
-import { readAllowedEmails } from '../../cart/check-coupon.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { personKeys } from '~/lib/person-key';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
+import { encryptText } from '~/modules/system/settings/cipher';
+import { readAllowedEmails } from '~/workflows/cart/check-coupon';
 import { keysOf } from './people.ts';
 import {
     done,

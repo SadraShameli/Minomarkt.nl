@@ -1,9 +1,11 @@
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { removeStaff } from '../../../src/workflows/staff/remove-staff.ts';
-import { saveStaff } from '../../../src/workflows/staff/save-staff.ts';
-import type { StaffChanges } from '../../../src/workflows/staff/staff-input.ts';
+import { savedStateOfMember } from '~/modules/staff/overview';
+import { requireMember } from '~/workflows/staff/staff-rules';
+import { removeStaff } from '~/workflows/staff/remove-staff';
+import { saveStaff } from '~/workflows/staff/save-staff';
+import type { StaffChanges } from '~/workflows/staff/staff-input';
 import { flows } from './pretend-flows.ts';
 import {
     ACT,
@@ -17,14 +19,20 @@ vi.mock(
     '@medusajs/medusa/core-flows',
     async () => (await import('./pretend-flows.ts')).coreFlows,
 );
-vi.mock('../../../src/workflows/access/log-action.ts', async () => ({
+vi.mock('~/workflows/access/log-action', async () => ({
     logAction: (await import('./pretend-flows.ts')).logAction,
 }));
 
 let shop: PretendStaff;
 
-function save(staffId: string, changes: StaffChanges) {
-    return saveStaff(shop.scope).run({ input: { ...ACT, changes, staffId } });
+function save(
+    staffId: string,
+    changes: StaffChanges,
+    seen: string | null = null,
+) {
+    return saveStaff(shop.scope).run({
+        input: { ...ACT, changes, seen, staffId },
+    });
 }
 
 function remove(staffId: string) {
@@ -63,6 +71,19 @@ describe('changing staff', () => {
             ).toBeInstanceOf(Date);
         },
     );
+
+    it('refuses a person that another owner changed meanwhile', async () => {
+        const seen = savedStateOfMember(
+            await requireMember(shop.scope, 'staff_cook'),
+        );
+        await save('staff_cook', { telegramNumbers: ['1001'] }, seen);
+        await expect(
+            save('staff_cook', { telegramNumbers: ['1002'] }, seen),
+        ).rejects.toMatchObject({ code: 'shop:changed_meanwhile' });
+        expect(
+            shop.accounts.map(({ telegram_user_id }) => telegram_user_id),
+        ).toEqual(['1001']);
+    });
 
     it('refuses to take power from oneself', async () => {
         shop.members.push(memberRow('staff_second', { role: Role.Owner }));

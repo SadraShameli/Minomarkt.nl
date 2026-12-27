@@ -8,15 +8,15 @@ import { VatClass } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { LEDGER_MODULE } from '../../../src/modules/ledger/index.ts';
-import { setVatRate } from '../../../src/workflows/vat/set-vat-rate.ts';
+import { readProblem } from '~/lib/problem';
+import { LEDGER_MODULE } from '~/modules/ledger/index';
+import { setVatRate } from '~/workflows/vat/set-vat-rate';
 
 const { writeLog } = vi.hoisted(() => ({
     writeLog: vi.fn<(line: unknown) => Promise<void>>(),
 }));
 
-vi.mock('../../../src/workflows/access/log-action.ts', () => ({
+vi.mock('~/workflows/access/log-action', () => ({
     logAction: createStep('log-action', async (line: unknown) => {
         await writeLog(line);
         return new StepResponse(null);

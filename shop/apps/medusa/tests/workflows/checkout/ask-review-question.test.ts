@@ -1,7 +1,7 @@
 import { OrderState } from '@minomarkt/shared/values/order';
 import { expect, it } from 'vitest';
 
-import { mayAskForReview } from '../../../src/workflows/checkout/ask-review-question.ts';
+import { mayAskForReview } from '~/workflows/checkout/ask-review-question';
 
 const ASKED = new Date('2027-01-09T16:30:00.000Z');
 

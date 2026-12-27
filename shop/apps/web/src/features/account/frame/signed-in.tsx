@@ -37,10 +37,10 @@ export async function SignedIn({
     intro,
     returnTo = AccountPlace.Dashboard,
 }: SignedInProps) {
-    const [account, settings, session] = await Promise.all([
+    const session = await readSession();
+    const [account, settings] = await Promise.all([
         readOwnAccount(),
         readSettings(),
-        readSession(),
     ]);
     if (isProblem(account) && account.code === ProblemCode.NotAllowed) {
         return (

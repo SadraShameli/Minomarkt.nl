@@ -6,12 +6,12 @@ import { LimitName } from '@minomarkt/shared/limits';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { PaymentNumber } from '../../../../../modules/mollie/schemas.ts';
-import { PAYMENTS_MODULE } from '../../../../../modules/payments/index.ts';
-import type { PaymentsService } from '../../../../../modules/payments/service.ts';
-import { saveMessage } from '../../../../../workflows/payments/save-message.ts';
-import { countAttempt } from '../../../../limits/count.ts';
-import { readVisitor } from '../../../../limits/visitor.ts';
+import { countAttempt } from '~/api/limits/count';
+import { readVisitor } from '~/api/limits/visitor';
+import { PaymentNumber } from '~/modules/mollie/schemas';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { saveMessage } from '~/workflows/payments/save-message';
 
 const ADDRESS = '/wp-json/mollie/v1/webhook';
 const SAVED = 200;

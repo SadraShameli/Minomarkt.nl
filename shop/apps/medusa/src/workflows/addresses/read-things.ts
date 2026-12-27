@@ -8,9 +8,9 @@ import { MovedKind } from '@minomarkt/shared/shapes/moved-address';
 import type { TermKind } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
-import { HiddenProduct, PACKAGE_TYPE } from '../../lib/hidden-products.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
+import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
 
 export const ThingSource = {
     Categories: 'categories',

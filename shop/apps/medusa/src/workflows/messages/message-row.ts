@@ -8,7 +8,7 @@ import {
 import type { InferTypeOf } from '@medusajs/framework/types';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 
-import type { Message } from '../../modules/system/models/message.ts';
+import type { Message } from '~/modules/system/models/message';
 
 const ALERT_KEY = 'alert:';
 

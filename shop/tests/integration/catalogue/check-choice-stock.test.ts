@@ -19,16 +19,16 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { subHours } from 'date-fns';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { checkChoiceStock } from '../../../apps/medusa/src/workflows/catalogue/check-choice-stock.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { checkChoiceStock } from '@minomarkt/medusa/src/workflows/catalogue/check-choice-stock';
 import {
     readVariantStock,
     type StockWish,
     writeVariantStock,
-} from '../../../apps/medusa/src/workflows/catalogue/variant-stock.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/variant-stock';
 import { type StartedShop, startShop } from '../start.ts';
 import { choicesOf, makeGroup, makeProduct } from './catalogue.ts';
 

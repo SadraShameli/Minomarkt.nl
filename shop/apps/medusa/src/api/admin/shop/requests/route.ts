@@ -4,14 +4,14 @@ import type {
 } from '@medusajs/framework/http';
 import { Channel } from '@minomarkt/shared/values/people';
 
-import { actorOf, logView } from '../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
+import { actorOf, logView } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type FoundRequests,
     readRequests,
     RequestQuestion,
-} from '../../../../workflows/requests/read-requests.ts';
-import { readBody } from '../../../../workflows/settings/input.ts';
+} from '~/workflows/requests/read-requests';
+import { readBody } from '~/workflows/settings/input';
 
 const SCREEN = 'requests';
 

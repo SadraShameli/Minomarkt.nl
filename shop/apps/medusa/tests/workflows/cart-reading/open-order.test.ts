@@ -1,7 +1,7 @@
 import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { givesCartBack } from '../../../src/workflows/cart-reading/open-order.ts';
+import { givesCartBack } from '~/workflows/cart-reading/open-order';
 
 const RECEIVED = new Date('2027-01-09T16:30:00.000Z');
 

@@ -2,9 +2,9 @@ import type { SubscriberArgs } from '@medusajs/framework';
 import { Modules } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import passwordChanged from '../../../src/subscribers/staff-messages/password-changed.ts';
-import password from '../../../src/subscribers/staff-messages/password.ts';
-import verification from '../../../src/subscribers/staff-messages/verification.ts';
+import passwordChanged from '~/subscribers/staff-messages/password-changed';
+import password from '~/subscribers/staff-messages/password';
+import verification from '~/subscribers/staff-messages/verification';
 
 const calls = vi.hoisted(() => ({
     findMember: vi.fn(),
@@ -15,17 +15,17 @@ const calls = vi.hoisted(() => ({
     raise: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/staff/access/staff-person.ts', () => ({
+vi.mock('~/modules/staff/access/staff-person', () => ({
     findMember: calls.findMember,
 }));
-vi.mock('../../../src/workflows/staff/may-send-password-link.ts', () => ({
+vi.mock('~/workflows/staff/may-send-password-link', () => ({
     maySendPasswordLink: calls.maySendPasswordLink,
 }));
 vi.mock(
-    '../../../src/workflows/staff-messages/queue-staff-message.ts',
+    '~/workflows/staff-messages/queue-staff-message',
     () => ({ queueStaffMessage: () => ({ run: calls.queue }) }),
 );
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({ run: calls.raise }),
 }));
 

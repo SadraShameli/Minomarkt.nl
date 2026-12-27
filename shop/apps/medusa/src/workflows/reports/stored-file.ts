@@ -6,16 +6,16 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { addHours, addMinutes } from 'date-fns';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { STAFF_ACTIONS } from '../../modules/staff/access/actions.ts';
-import type { StaffActor } from '../../modules/staff/access/log.ts';
-import { hasRole } from '../../modules/staff/access/require-staff.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { STAFF_ACTIONS } from '~/modules/staff/access/actions';
+import type { StaffActor } from '~/modules/staff/access/log';
+import { hasRole } from '~/modules/staff/access/require-staff';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import {
     decryptText,
     encryptText,
-} from '../../modules/system/settings/cipher.ts';
+} from '~/modules/system/settings/cipher';
 import { actionFor } from './asked-report.ts';
 
 const HOURS_KEPT = 24;

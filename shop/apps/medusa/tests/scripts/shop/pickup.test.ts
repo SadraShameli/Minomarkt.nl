@@ -1,9 +1,9 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import pickup from '../../../src/scripts/shop/pickup.ts';
-import { inventShort } from '../../telegram/invent-short.ts';
+import { readProblem } from '~/lib/problem';
+import pickup from '~/scripts/shop/pickup';
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { contextWith, onlyLook } from './person.ts';
 
 const calls = vi.hoisted(() => ({
@@ -15,15 +15,14 @@ const calls = vi.hoisted(() => ({
     readPickupDay: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/orders/move-order.ts', () => ({
+vi.mock('~/workflows/orders/move-order', () => ({
     moveOrder: () => ({ run: calls.move }),
-    NOT_PICKED_UP_YET: ['received', 'preparing', 'ready'],
 }));
 vi.mock(
-    '../../../src/workflows/staff-orders/confirm-day.ts',
+    '~/workflows/staff-orders/confirm-day',
     async (load) => ({
         ...(await load<
-            typeof import('../../../src/workflows/staff-orders/confirm-day.ts')
+            typeof import('~/workflows/staff-orders/confirm-day')
         >()),
         carryOutClosing: calls.carryOutClosing,
         carryOutReopening: calls.carryOutReopening,
@@ -32,17 +31,17 @@ vi.mock(
     }),
 );
 vi.mock(
-    '../../../src/workflows/staff-orders/move-with-question.ts',
+    '~/workflows/staff-orders/move-with-question',
     () => ({ movingLines: async () => ['Van 18:00 naar 17:30.'] }),
 );
-vi.mock('../../../src/workflows/staff-orders/read/find-record.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ order_id: 'order_1042' }),
 }));
 vi.mock(
-    '../../../src/workflows/staff-orders/read/order-in-short.ts',
+    '~/workflows/staff-orders/read/order-in-short',
     () => ({ readInShort: calls.readInShort }),
 );
-vi.mock('../../../src/workflows/staff-orders/read/pickup-days.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/pickup-days', () => ({
     readPickupDay: calls.readPickupDay,
 }));
 

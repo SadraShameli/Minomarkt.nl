@@ -4,7 +4,7 @@ import type {
 } from '@medusajs/framework/http';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { POST } from '../../../../../../src/api/wp-json/mollie/v1/webhook/route.ts';
+import { POST } from '~/api/wp-json/mollie/v1/webhook/route';
 
 const { countAttempt, listMolliePayments, run } = vi.hoisted(() => ({
     countAttempt: vi.fn(),
@@ -12,11 +12,11 @@ const { countAttempt, listMolliePayments, run } = vi.hoisted(() => ({
     run: vi.fn(),
 }));
 
-vi.mock('../../../../../../src/workflows/payments/save-message.ts', () => ({
+vi.mock('~/workflows/payments/save-message', () => ({
     saveMessage: () => ({ run }),
 }));
-vi.mock('../../../../../../src/api/limits/count.ts', () => ({ countAttempt }));
-vi.mock('../../../../../../src/api/limits/visitor.ts', () => ({
+vi.mock('~/api/limits/count', () => ({ countAttempt }));
+vi.mock('~/api/limits/visitor', () => ({
     readVisitor: () => '192.0.2.1',
 }));
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));

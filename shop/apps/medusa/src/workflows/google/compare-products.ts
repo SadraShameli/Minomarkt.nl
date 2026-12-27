@@ -7,16 +7,16 @@ import { z } from 'zod';
 import {
     isWithoutConnection,
     readGoogleFault,
-} from '../../lib/google/errors.ts';
+} from '~/lib/google/errors';
 import {
     fingerprintOf,
     type OutsideCopyRow,
     sendOutsideCopy,
     SendResult,
-} from '../../lib/outside-copy.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
-import merchantCopy from '../../outside-copies/merchant.ts';
+} from '~/lib/outside-copy';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import merchantCopy from '~/outside-copies/merchant';
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import {
     type Merchant,

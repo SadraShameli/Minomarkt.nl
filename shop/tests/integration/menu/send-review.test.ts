@@ -21,20 +21,20 @@ import {
     vi,
 } from 'vitest';
 
-import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
-import type { DishService } from '../../../apps/medusa/src/modules/dish/service.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
-import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
-import { REVIEWS_MODULE } from '../../../apps/medusa/src/modules/reviews/index.ts';
-import type { ReviewsService } from '../../../apps/medusa/src/modules/reviews/service.ts';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
+import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/service';
 import {
     type Reviewer,
     sendReview,
-} from '../../../apps/medusa/src/workflows/menu/send-review.ts';
+} from '@minomarkt/medusa/src/workflows/menu/send-review';
 import { type StartedShop, startShop } from '../start.ts';
 
 const GUEST: Reviewer = {

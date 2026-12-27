@@ -6,14 +6,14 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { MessageGroup } from '../../../src/define.ts';
-import { ALERT_MAILS } from '../../../src/lib/alerts.ts';
-import { messages } from '../../../src/messages/index.ts';
-import { MESSAGES } from '../../../src/registry.ts';
-import { samples } from '../../../src/samples/index.ts';
-import { renderMail } from '../../../src/render.tsx';
-import { shop } from '../../shop.ts';
-import { sampleValues, writtenMail } from '../../written.ts';
+import { MessageGroup } from '@minomarkt/emails/define';
+import { ALERT_MAILS } from '@minomarkt/emails/lib/alerts';
+import { messages } from '@minomarkt/emails/messages/index';
+import { MESSAGES } from '@minomarkt/emails/registry';
+import { samples } from '@minomarkt/emails/samples/index';
+import { renderMail } from '@minomarkt/emails/render';
+import { shop } from '@minomarkt/emails/tests/shop';
+import { sampleValues, writtenMail } from '@minomarkt/emails/tests/written';
 
 const OFF: ReadonlySet<string> = new Set([
     MessageKind.ShopFormNewsletter,

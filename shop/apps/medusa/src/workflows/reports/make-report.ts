@@ -22,14 +22,14 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     type StaffActor,
     writeLog,
-} from '../../modules/staff/access/log.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/staff/access/log';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { askRender } from '../documents/render-document.ts';
 import {

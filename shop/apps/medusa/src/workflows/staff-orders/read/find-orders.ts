@@ -19,11 +19,11 @@ import {
 } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { personKeys } from '../../../lib/person-key.ts';
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
-import type { PickupService } from '../../../modules/pickup/service.ts';
+import { personKeys } from '~/lib/person-key';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
 import { bookingOfNow } from './order-facts.ts';
 import { readInShort } from './order-in-short.ts';
 import { payStateOf, readPaymentRows } from './order-money.ts';

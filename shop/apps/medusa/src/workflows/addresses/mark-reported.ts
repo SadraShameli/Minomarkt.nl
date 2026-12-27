@@ -8,9 +8,9 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { MovedKind } from '@minomarkt/shared/shapes/moved-address';
 
-import { withCatalogueLock } from '../../lib/locks.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
+import { withCatalogueLock } from '~/lib/locks';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
 import { changeCategoryMetadata } from '../catalogue/category-metadata.ts';
 import type { Thing } from './read-things.ts';
 

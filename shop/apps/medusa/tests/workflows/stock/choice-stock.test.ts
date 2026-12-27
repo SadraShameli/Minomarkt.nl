@@ -8,7 +8,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     freeChoiceStock,
     giveBackChoiceStock,
@@ -17,11 +17,11 @@ import {
     type HoldChoiceStock,
     type OrderStock,
     useChoiceStock,
-} from '../../../src/workflows/stock/choice-stock.ts';
+} from '~/workflows/stock/choice-stock';
 import {
     mergeChanges,
     stockAlerts,
-} from '../../../src/workflows/stock/report-stock.ts';
+} from '~/workflows/stock/report-stock';
 import {
     CHOICE,
     CHOICE_VARIANT,
@@ -41,16 +41,16 @@ const alerts = vi.hoisted(() => ({
     raised: [] as { kind: string; subject: unknown; values: unknown }[],
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => ({ lowStockAt: 2 }),
 }));
 
-vi.mock('../../../src/workflows/messages/dish-photos.ts', () => ({
+vi.mock('~/workflows/messages/dish-photos', () => ({
     readDishPhotos: async (_: unknown, ids: readonly string[]) =>
         new Map(ids.map((id) => [id, PHOTO])),
 }));
 
-vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
+vi.mock('~/workflows/messages/raise-alert', async () => {
     const { createStep, StepResponse } =
         await import('@medusajs/framework/workflows-sdk');
     const raise = createStep(

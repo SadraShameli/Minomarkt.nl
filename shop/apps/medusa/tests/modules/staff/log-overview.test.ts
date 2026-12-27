@@ -3,19 +3,19 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
 import {
     LogFilters,
     noteLogRead,
     readLog,
-} from '../../../src/modules/staff/log-overview.ts';
+} from '~/modules/staff/log-overview';
 
 const { listOrderRecords, writeLog } = vi.hoisted(() => ({
     listOrderRecords: vi.fn(),
     writeLog: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/staff/access/log.ts', () => ({ writeLog }));
+vi.mock('~/modules/staff/access/log', () => ({ writeLog }));
 
 const where = vi.fn();
 const whereRaw = vi.fn();

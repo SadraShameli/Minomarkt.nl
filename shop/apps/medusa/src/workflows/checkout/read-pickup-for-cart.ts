@@ -12,15 +12,15 @@ import { BookingState, PickupTimeState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { isHeld } from '../../modules/pickup/count.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
-import { chosenTimeOf, type OfferedDay } from '../../modules/pickup/times.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { isHeld } from '~/modules/pickup/count';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { chosenTimeOf, type OfferedDay } from '~/modules/pickup/times';
+import { readSettings } from '~/modules/system/settings/read';
 import { type AskedCart, requireOwnCart } from './own-cart.ts';
 
 const CART_FIELDS = [

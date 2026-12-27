@@ -5,18 +5,18 @@ import { CouponUseState } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
-import { COUPONS_MODULE } from '../../../apps/medusa/src/modules/coupons/index.ts';
-import type { CouponsService } from '../../../apps/medusa/src/modules/coupons/service.ts';
-import { CouponWork } from '../../../apps/medusa/src/workflows/customers/check-coupon-change.ts';
-import { CouponInput } from '../../../apps/medusa/src/workflows/customers/coupon-input.ts';
-import { CouponState } from '../../../apps/medusa/src/workflows/customers/coupon-state.ts';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
+import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
+import { CouponWork } from '@minomarkt/medusa/src/workflows/customers/check-coupon-change';
+import { CouponInput } from '@minomarkt/medusa/src/workflows/customers/coupon-input';
+import { CouponState } from '@minomarkt/medusa/src/workflows/customers/coupon-state';
 import {
     CouponQuestion,
     readCoupon,
     readCoupons,
-} from '../../../apps/medusa/src/workflows/customers/read/coupons.ts';
-import { runSaveCoupon } from '../../../apps/medusa/src/workflows/customers/save-coupon.ts';
+} from '@minomarkt/medusa/src/workflows/customers/read/coupons';
+import { runSaveCoupon } from '@minomarkt/medusa/src/workflows/customers/save-coupon';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeStaff } from './invented-owner.ts';
 import { makeOrder } from './invented-people.ts';
@@ -98,6 +98,19 @@ describe('reading coupons', () => {
             byPerson: 1,
             inTotal: 1,
         });
+    });
+
+    it('counts the uses of each coupon by itself', async () => {
+        const other = `promo_${randomUUID()}`;
+        const unused = `promo_${randomUUID()}`;
+        await coupons.createCouponUses([
+            { promotion_id: other, state: CouponUseState.Held },
+            { promotion_id: other, state: CouponUseState.Used },
+            { promotion_id: other, state: CouponUseState.GivenBack },
+        ]);
+        const counts = await coupons.countUses([other, unused]);
+        expect([...counts]).toEqual([[other, 2]]);
+        expect((await coupons.countUses([])).size).toBe(0);
     });
 
     it('finds by a part of the code and by state', async () => {

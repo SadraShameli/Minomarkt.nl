@@ -17,12 +17,12 @@ import { captureException } from '@sentry/bun';
 import { subMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { readProblem } from '../../lib/problem.ts';
-import { CHOICES_MODULE } from '../../modules/choices/index.ts';
-import type { ChoicesService } from '../../modules/choices/service.ts';
-import { readLastChange, readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { readProblem } from '~/lib/problem';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { ChoicesService } from '~/modules/choices/service';
+import { readLastChange, readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import {

@@ -13,8 +13,8 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
+import { throwProblem } from '~/lib/problem';
+import { actorOf } from '~/modules/staff/access/log';
 import { logAction } from '../access/log-action.ts';
 import { readIdentity, writeStaffEmail } from './change-email.ts';
 import { withStaffLock } from './staff-lock.ts';

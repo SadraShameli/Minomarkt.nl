@@ -2,13 +2,13 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { subDays } from 'date-fns';
 
-import { PEOPLE_MODULE } from '../../../modules/people/index.ts';
-import type { PeopleService } from '../../../modules/people/service.ts';
-import { STAFF_MODULE } from '../../../modules/staff/index.ts';
-import type { StaffService } from '../../../modules/staff/service.ts';
-import { TELEGRAM_MODULE } from '../../../modules/telegram/index.ts';
-import type { TelegramService } from '../../../modules/telegram/service.ts';
-import { KeyStart } from '../../../telegram/session-store.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
+import { KeyStart } from '~/telegram/session-store';
 import { inBatches, ONE_BATCH } from './batches.ts';
 import { KEEP_DAYS } from './periods.ts';
 

@@ -2,18 +2,18 @@ import { ReportBlockKind } from '@minomarkt/shared/shapes/report';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Downloads } from '../../../components/reports/downloads.tsx';
-import { Choice } from '../../../components/reports/fields.tsx';
+import { Downloads } from '~/admin/components/reports/downloads';
+import { Choice } from '~/admin/components/reports/fields';
 import {
     ownPeriodOf,
     OwnPeriodFields,
-} from '../../../components/reports/own-period.tsx';
+} from '~/admin/components/reports/own-period';
 import {
     type ReportQuery,
     useReport,
-} from '../../../components/reports/read-report.ts';
-import { Report } from '../../../components/reports/report.tsx';
-import { useQuestion } from '../../../components/reports/use-question.ts';
+} from '~/admin/components/reports/read-report';
+import { Report } from '~/admin/components/reports/report';
+import { useQuestion } from '~/admin/components/reports/use-question';
 
 const ALL = 'all';
 const CATEGORY_COLUMN = 'Categorie';

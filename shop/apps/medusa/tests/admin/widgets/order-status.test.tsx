@@ -2,13 +2,13 @@ import { AttentionKind, OrderState } from '@minomarkt/shared/values/order';
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import OrderAmounts from '../../../src/admin/widgets/order-amounts.tsx';
-import OrderCustomer from '../../../src/admin/widgets/order-customer.tsx';
-import OrderHistory from '../../../src/admin/widgets/order-history.tsx';
-import OrderNotes from '../../../src/admin/widgets/order-notes.tsx';
-import OrderPayments from '../../../src/admin/widgets/order-payments.tsx';
-import OrderStatus from '../../../src/admin/widgets/order-status.tsx';
-import { inventTerm } from '../../workflows/staff-orders/invent-facts.ts';
+import OrderAmounts from '~/admin/widgets/order-amounts';
+import OrderCustomer from '~/admin/widgets/order-customer';
+import OrderHistory from '~/admin/widgets/order-history';
+import OrderNotes from '~/admin/widgets/order-notes';
+import OrderPayments from '~/admin/widgets/order-payments';
+import OrderStatus from '~/admin/widgets/order-status';
+import { inventTerm } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { showOrder } from './show-order.tsx';
 
 vi.mock('react-i18next', () => {
@@ -17,7 +17,7 @@ vi.mock('react-i18next', () => {
     return { useTranslation: () => ({ t }) };
 });
 
-vi.mock('../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => ({
         isOwner: false,
         isPending: false,
@@ -25,7 +25,7 @@ vi.mock('../../../src/admin/components/access/use-staff.ts', () => ({
     }),
 }));
 
-vi.mock('../../../src/admin/lib/live.ts', () => ({ useLive: vi.fn() }));
+vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
 
 const TEXTS = {
     [AttentionKind.CallCustomer]: /Bel de klant/,

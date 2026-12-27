@@ -1,6 +1,6 @@
-import type { ChatKind } from '../../src/define.ts';
-import { CHAT_MESSAGES } from '../../src/registry.ts';
-import { chatSamples } from '../../src/samples/index.ts';
+import type { ChatKind } from '@minomarkt/emails/define';
+import { CHAT_MESSAGES } from '@minomarkt/emails/registry';
+import { chatSamples } from '@minomarkt/emails/samples/index';
 import { shop } from '../shop.ts';
 
 export function writtenAlert(kind: ChatKind, name?: string) {

@@ -2,8 +2,8 @@ import { Modules } from '@medusajs/framework/utils';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { accountsOf, newAddress } from '../account/accounts.ts';
 import { inventDish, inventOrder } from '../money/invented-order.ts';
 import { type StartedShop, startShop } from '../start.ts';

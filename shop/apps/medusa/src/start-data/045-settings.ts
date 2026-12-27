@@ -7,12 +7,12 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, LinkKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import type { PhotoKey } from '../../../../infra/start-data/data/photos.ts';
+import type { PhotoKey } from '@minomarkt/infra/start-data/data/photos';
 import {
     pickupDays,
     printStation,
     settings,
-} from '../../../../infra/start-data/data/settings.ts';
+} from '@minomarkt/infra/start-data/data/settings';
 import { PEOPLE_MODULE } from '../modules/people';
 import type { PeopleService } from '../modules/people/service';
 import { PICKUP_MODULE } from '../modules/pickup';
@@ -162,7 +162,12 @@ async function ensurePickupDays(container: Container): Promise<void> {
         const day = dayOf(dateOf({ daysFromNow, time: '12:00' }));
         if (opens !== null && closes !== null) {
             await setDayHours(container).run({
-                input: { ...newAct(), day, hours: { closes, opens } },
+                input: {
+                    ...newAct(),
+                    day,
+                    hours: { closes, opens },
+                    seen: null,
+                },
             });
         }
         if (isClosed) {

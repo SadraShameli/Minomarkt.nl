@@ -8,17 +8,17 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { isActive, mayPrint } from '../../modules/printing/job-machine.ts';
-import { PrintRefusal } from '../../modules/printing/refusals.ts';
-import { printerScreen } from '../../telegram/commands/printer.ts';
+import { isActive, mayPrint } from '~/modules/printing/job-machine';
+import { PrintRefusal } from '~/modules/printing/refusals';
+import { printerScreen } from '~/telegram/commands/printer';
 import {
     jobText,
     REFUSAL_TEXTS,
     textIfRefused,
-} from '../../telegram/screens/receipt.ts';
-import { printAgain } from '../../workflows/printing/print-receipt.ts';
-import { readPrinting } from '../../workflows/printing/read/printing.ts';
-import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
+} from '~/telegram/screens/receipt';
+import { printAgain } from '~/workflows/printing/print-receipt';
+import { readPrinting } from '~/workflows/printing/read/printing';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import {
     actorFrom,
     defineCommand,

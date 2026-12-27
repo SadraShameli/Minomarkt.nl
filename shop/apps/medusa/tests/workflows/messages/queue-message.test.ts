@@ -8,12 +8,12 @@ import {
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { personKeys } from '../../../src/lib/person-key.ts';
+import { personKeys } from '~/lib/person-key';
 import {
     queueMessage,
     type QueueMessageInput,
-} from '../../../src/workflows/messages/queue-message.ts';
-import { openContent } from '../../../src/workflows/messages/saved-content.ts';
+} from '~/workflows/messages/queue-message';
+import { openContent } from '~/workflows/messages/saved-content';
 import { CHATS, makePretend, type Pretend } from './pretend-scope.ts';
 import {
     KEY,
@@ -25,10 +25,10 @@ const { state } = vi.hoisted(() => ({
     state: { settings: {} as Record<string, unknown> },
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async (group: string) => state.settings[group],
 }));
 
@@ -174,6 +174,22 @@ describe('queueMessage', () => {
             ['order_ready_sms', null],
             ['sms_failed', 'dashboard'],
         ]);
+    });
+
+    it.each([
+        MessageKind.StockAlertBack,
+        MessageKind.StockAlertConfirmed,
+        MessageKind.WithdrawalReceived,
+    ])('sends %s whenever its button is used', async (kind) => {
+        state.settings = pretendSettings({ kinds: { [kind]: false } });
+        await run({
+            key: `test:${kind}`,
+            kind,
+            receiver: 'anna@example.test',
+            subject,
+            values: valuesOf(kind),
+        });
+        expect(shop.rows).toHaveLength(1);
     });
 
     it('writes no row for a kind that is off, except by hand', async () => {

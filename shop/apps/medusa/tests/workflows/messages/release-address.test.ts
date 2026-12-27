@@ -4,11 +4,11 @@ import { createMedusaContainer } from '@medusajs/framework/utils';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
 import {
     releaseAddress,
     type ReleaseAddressInput,
-} from '../../../src/workflows/messages/release-address.ts';
+} from '~/workflows/messages/release-address';
 import { pretendEnvironment } from './pretend-settings.ts';
 
 const { log, releaseAtLettermint } = vi.hoisted(() => ({
@@ -16,10 +16,10 @@ const { log, releaseAtLettermint } = vi.hoisted(() => ({
     releaseAtLettermint: vi.fn(),
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
-vi.mock('../../../src/modules/lettermint/service.ts', () => ({
+vi.mock('~/modules/lettermint/service', () => ({
     releaseAtLettermint,
     ReleaseResult: {
         HeldBack: 'held_back',
@@ -27,7 +27,7 @@ vi.mock('../../../src/modules/lettermint/service.ts', () => ({
         Released: 'released',
     },
 }));
-vi.mock('../../../src/workflows/access/log-action.ts', async () => {
+vi.mock('~/workflows/access/log-action', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         logAction: sdk.createStep('log-action', async (entry: object) => {

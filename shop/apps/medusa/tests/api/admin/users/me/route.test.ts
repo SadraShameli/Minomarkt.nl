@@ -2,18 +2,18 @@ import type { MedusaResponse } from '@medusajs/framework/http';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { POST } from '../../../../../src/api/admin/users/me/route.ts';
+import { POST } from '~/api/admin/users/me/route';
 
 const calls = vi.hoisted(() => ({ update: vi.fn(), writeLog: vi.fn() }));
 
 vi.mock('@medusajs/medusa/core-flows', () => ({
     updateUsersWorkflow: () => ({ run: calls.update }),
 }));
-vi.mock('../../../../../src/modules/staff/access/log.ts', async (load) => ({
+vi.mock('~/modules/staff/access/log', async (load) => ({
     ...(await load<object>()),
     writeLog: calls.writeLog,
 }));
-vi.mock('../../../../../src/modules/staff/access/require-staff.ts', () => ({
+vi.mock('~/modules/staff/access/require-staff', () => ({
     requireStaff: async () => ({ id: 'staff_1', role: Role.Staff }),
 }));
 

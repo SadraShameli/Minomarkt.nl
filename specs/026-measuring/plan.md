@@ -238,7 +238,7 @@ Both send: `transaction_id` the visible order number, `currency`, `value` the to
 
 Provider: `POST https://www.google-analytics.com/mp/collect`, 5 seconds at most. Google answers 2xx also for a wrong body, so the shape is checked with zod before sending. Google says a request with another answer must not be sent unchanged again; no answer, 429 and 5xx wait for the job `outside-copies`. The file `outside-copies/google_analytics.ts`, made with `defineOutsideCopy`, sends again after 5, 10, 20 and 40 minutes and then every hour, for at most 72 hours, because Google refuses older events. Other answers go to Sentry once. The secret comes from the settings and is never logged.
 
-**What an order keeps**: origin with detail (`OrderOrigin`), which stays as long as the order because the figures of P19 count it and it holds nothing of a person; and, for 90 days until P29 removes it, `OrderMeasuring`: statistics (`yes`, `not_chosen`, `refused`), marketing, `client_id` from `_ga`, `session_id` from `_ga_<id>`, and with a yes the Algolia token and the clicks. `order-measuring.ts` reads this from the cookies on the site's server when the order is placed, and P13 passes both shapes on in `POST /cart/:id/place`; the browser is not asked for it. Refused: nothing is kept.
+**What an order keeps**: the kind of origin, which stays as long as the order because the figures of P19 count it; and, for 90 days until P29 removes them, the detail of `OrderOrigin`, which names the site, and `OrderMeasuring`: statistics (`yes`, `not_chosen`, `refused`), marketing, `client_id` from `_ga`, `session_id` from `_ga_<id>`, and with a yes the Algolia token and the clicks. `order-measuring.ts` reads this from the cookies on the site's server when the order is placed, and P13 passes both shapes on in `POST /cart/:id/place`; the browser is not asked for it. Refused: nothing is kept.
 
 **Refusing afterwards.** `refuse-measuring`, called by P20's address `POST /refusals` with the number of the `_ga` cookie, removes these values from every order with that number and counts for the limit "Measuring refusal". A customer who refused in their profile gives orders without values.
 
@@ -250,7 +250,7 @@ Only after a saved yes to statistics, only on the live shop.
 | --- | --- | --- | --- |
 | Dish viewed | `viewedObjectIDs`, "Result Viewed" | Results are shown, in the search window and in the search of the menu | Index, ids of the results, at most 20 |
 | Result clicked | `clickedObjectIDsAfterSearch`, or `clickedObjectIDs` without a query number, "Result Clicked" | A result is opened | Index, id, place in the list, query number |
-| Order completed | `conversion`, subtype `purchase`, "Order Completed" | `shop.order.received` | Index, visitor token or `order-<number>`, ids, and per line price without VAT, number and query number; `currency`, `value` |
+| Order completed | `conversion`, subtype `purchase`, "Order Completed" | `shop.order.received` | Index, visitor token, or a new one by chance that names nobody, ids, and per line price without VAT, number and query number; `currency`, `value` |
 
 `_ALGOLIA` holds the visitor token, 6 months. `mino_algolia_attribution` holds the last 20 clicked dishes with query number and index, 14 days. P15 sends the first two events from its search window and asks `algoliaMeasuring()` for the token, the answer whether it may measure, and the place to keep a click; without a yes the answer is empty and `search-insights` is not even loaded. P26 owns both cookies, so there is one writer. The name of the list in use changes at each full rebuild; the browser gets it from `GET /settings`, the server from `readSearchList` of P15. The order goes to Algolia from an own subscriber with `send-algolia-order`, because Medusa's Analytics Module takes one provider. Once per order through `outside_copy`, service `algolia_orders`; `outside-copies/algolia_orders.ts` sends again with the same waiting times and at most 72 hours.
 
@@ -290,10 +290,12 @@ The names are the list "Cookies and storage" of [store-api.md](../001-nextjs-sho
 | Mino Grill & Toast | Functional | "Winkelmandje, bestellen, inloggen in je account en je keuze voor cookies." |
 | Inloggen met Google | Functional | "Knop om met je Google-account in te loggen, op de pagina's Account en Afrekenen." |
 | Mollie | Functional | "Betalen met iDEAL of kaart. De velden voor je kaart komen van Mollie en laden pas als je kaart kiest. Mollie krijgt dan je IP-adres." |
+| Google Tag Manager | Statistics | "Start Google Analytics en Clarity en geeft je keuze voor cookies door aan Google. Laadt vanaf je eerste bezoek, tot je statistieken en marketing weigert. Google krijgt dan je IP-adres en gegevens van je browser." |
 | Google Analytics | Statistics | "Telt bezoekers en bestellingen. Loopt tot je weigert." |
 | Herkomst van bestellingen | Statistics | "Bewaart bij een bestelling via welke site je kwam. Loopt tot je weigert." |
 | Clarity | Statistics | "Laat zien hoe bezoekers een pagina gebruiken. Start pas na je toestemming." |
 | Algolia | Statistics | "Meet welke zoekresultaten worden gekozen. Start pas na je toestemming." |
+| Google-advertenties | Marketing | "Google mag gegevens over je bezoek en je bestelling gebruiken om een profiel te maken, advertenties op andere sites op jou af te stemmen en te meten of ze werken. Op onze site staan geen advertenties. Start pas na je toestemming." |
 | Google Maps | Marketing | "Toont de kaart met onze winkel. Laadt pas na je toestemming, of als je op Kaart tonen klikt. Google krijgt dan je IP-adres." |
 | Google klantbeoordelingen | Marketing | "Vraagt na een bestelling of Google je om een beoordeling mag mailen. Start pas na je toestemming." |
 | Alleen voor medewerkers | Functional | "Inloggen en werken in het beheer. Bezoekers krijgen deze cookies niet." |

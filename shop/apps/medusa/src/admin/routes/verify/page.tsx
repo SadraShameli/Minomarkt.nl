@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
-import { useConfirmedAction } from '../../components/access/use-confirmed-action.tsx';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 
 export default function ConfirmEmailPage() {
     const [isConfirmed, setIsConfirmed] = useState(false);
