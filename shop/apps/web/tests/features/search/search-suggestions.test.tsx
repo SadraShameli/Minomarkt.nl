@@ -137,7 +137,10 @@ describe('the field with suggestions', () => {
         const field = show();
         fireEvent.focus(field);
         for (const word of ['k', 'ki', 'kip']) {
-            fireEvent.change(field, { target: { value: word } });
+            fireEvent.input(field, {
+                inputType: 'insertText',
+                target: { value: word },
+            });
         }
         await act(() => vi.advanceTimersByTimeAsync(600));
         expect(askedWords()).toEqual(['kip']);

@@ -254,11 +254,11 @@ function SuggestionField({
                         type(typed);
                     }
                 }}
-                onOpenChange={(wantsOpen) => {
-                    if (wantsOpen) {
-                        showAnswer();
-                    } else {
+                onOpenChange={(wantsOpen, { reason }) => {
+                    if (!wantsOpen) {
                         setIsOpen(false);
+                    } else if (reason !== 'input-change') {
+                        showAnswer();
                     }
                 }}
                 open={
