@@ -27,7 +27,7 @@ export interface AddressBookKeeper {
 }
 
 export function keepAddressBook(
-    ask: () => Promise<unknown>,
+    ask: (isFirst: boolean) => Promise<unknown>,
 ): AddressBookKeeper {
     let book: AddressBook | null = null;
     let askedAt = Number.NEGATIVE_INFINITY;
@@ -36,7 +36,9 @@ export function keepAddressBook(
 
     async function take(): Promise<void> {
         try {
-            const stored = StoredAddressBook.parse(await ask());
+            const stored = StoredAddressBook.parse(
+                await ask(book === null),
+            );
             book = {
                 live: new Set(stored.live),
                 oldNumbers: new Map(stored.oldNumbers),

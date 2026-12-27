@@ -16,7 +16,7 @@ function bookOf(...live: string[]): StoredAddressBook {
     };
 }
 
-const ask = vi.fn<() => Promise<unknown>>();
+const ask = vi.fn<(isFirst: boolean) => Promise<unknown>>();
 
 function addressesOf(
     book: ReturnType<ReturnType<typeof keepAddressBook>['read']>,
@@ -42,6 +42,17 @@ describe('the list of addresses', () => {
         const books = await Promise.all([keeper.open(), keeper.open()]);
         expect(books.map(addressesOf)).toEqual([['/'], ['/']]);
         expect(ask).toHaveBeenCalledTimes(1);
+    });
+
+    it('may take longer as long as there is no list at all', async () => {
+        ask.mockRejectedValueOnce(new Error('No answer'));
+        ask.mockResolvedValue(bookOf('/'));
+        const keeper = keepAddressBook(ask);
+        for (let time = 0; time < 3; time += 1) {
+            await keeper.open();
+            await vi.advanceTimersByTimeAsync(60_000);
+        }
+        expect(ask.mock.calls).toEqual([[true], [true], [false]]);
     });
 
     it('is waited for again after a minute without visitors', async () => {
