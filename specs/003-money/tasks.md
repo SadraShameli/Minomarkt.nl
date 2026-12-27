@@ -110,12 +110,12 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Done when**: P03, P04 and P19 find every field that data-model.md names
 
 - [x] **P02-T011** (B) Links and the list of modules
-  - **Files**: `medusa/links/`, one file per link, `medusa/modules/index.ts`
+  - **Files**: `medusa/links/`, `medusa/modules/index.ts`
   - **Lines**: FR-024
   - **Rules**: M1
-  - **Builds**: Medusa links from own tables to product, variant, promotion, customer, order, payment (also from `cash_payment`), refund, reservation and user. `modules/index.ts` exports the list with options that `medusa-config.ts` reads: the 17 modules, and `generateCustomDisplayId` of the order module, so a moved order keeps its number. T012 adds the two providers. The lead puts the one line in `medusa-config.ts`.
+  - **Builds**: Medusa links between a product and its dish, package and terms, and between a choice and its terms: the ones a query uses. `modules/index.ts` exports the list with options that `medusa-config.ts` reads: the 17 modules, and `generateCustomDisplayId` of the order module, so a moved order keeps its number. T012 adds the two providers. The lead puts the one line in `medusa-config.ts`.
   - **Waits for**: T006, T007, T008, T009, T010
-  - **Done when**: `query.graph` can go from an order to its record, amounts, payments and booking
+  - **Done when**: `query.graph` can go from a product to its dish, package and terms
 
 - [x] **P02-T012** (B) First set-up of a shop
   - **Files**: `medusa/migration-scripts/shop-base.ts`, `medusa/migration-scripts/shop-base.test.ts`, `medusa/modules/index.ts`
