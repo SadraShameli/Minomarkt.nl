@@ -18,6 +18,7 @@ import { z } from 'zod';
 import { askShop } from '~/admin/components/access/ask-shop';
 import { readFromShop } from '~/admin/components/access/read-shop';
 import { NotRead } from '~/admin/components/not-read';
+import { hasFailed } from '~/admin/lib/fresh';
 import {
     CONNECTION_PARAMETER,
     ConnectionOutcome,
@@ -162,8 +163,8 @@ export function GoogleConnection() {
         queryFn: () => readFromShop(CONNECT, GoogleConnectionState),
         queryKey: CONNECTION_KEY,
     });
-    const { data: connection, isError } = query;
-    if (isError) {
+    const { data: connection } = query;
+    if (hasFailed(query)) {
         return (
             <Container>
                 <NotRead query={query} />

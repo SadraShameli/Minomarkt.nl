@@ -8,6 +8,7 @@ import { OldContent } from '~/admin/components/old-content';
 import { OrderActions } from '~/admin/components/orders/order-actions';
 import { OrderCard } from '~/admin/components/orders/order-card';
 import type { OpenWindow } from '~/admin/components/orders/order-windows';
+import { wasNeverRead } from '~/admin/lib/fresh';
 import type { BoardAnswer } from '~/admin/lib/orders/answers';
 
 import type { BoardQuery } from './use-board';
@@ -43,7 +44,7 @@ export function BoardFrame({
     return (
         <>
             <OldContent query={query} />
-            {data === undefined && <NotRead query={query} />}
+            {wasNeverRead(query) && <NotRead query={query} />}
             {data?.broken.map(({ id, number }) => (
                 <Container className="p-4" key={id}>
                     <Text size="small" weight="plus">

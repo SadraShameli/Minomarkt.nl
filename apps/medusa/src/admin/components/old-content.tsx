@@ -4,7 +4,7 @@ import { momentText } from '@minomarkt/shared/format';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import { LIVE_MS, useIsOld } from '~/admin/lib/fresh';
+import { LIVE_MS, useAskAgain, useIsOld } from '~/admin/lib/fresh';
 
 interface OldContentProps {
     readonly className?: string;
@@ -27,6 +27,7 @@ export function OldContent({
     query: { data, dataUpdatedAt, isError, refetch },
 }: OldContentProps) {
     const { t } = useTranslation('access');
+    const { askAgain, isAsking } = useAskAgain(refetch);
     const isOld = useIsOld(dataUpdatedAt, everyMs);
     return data === undefined || !(isError || isOld) ? null : (
         <InlineTip
@@ -37,7 +38,8 @@ export function OldContent({
         >
             {t('old.text', { time: readText(new Date(dataUpdatedAt)) })}
             <Button
-                onClick={() => void refetch()}
+                isLoading={isAsking}
+                onClick={() => void askAgain()}
                 size="small"
                 variant="transparent"
             >

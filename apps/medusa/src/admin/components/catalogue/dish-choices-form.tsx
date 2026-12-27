@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 import { useField } from '~/admin/components/field-place';
 import { NotRead } from '~/admin/components/not-read';
+import { hasFailed } from '~/admin/lib/fresh';
 import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
 import type { DishGroupForOwner } from '~/workflows/catalogue/read/read-dish-choices';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
@@ -165,7 +166,7 @@ function ChoiceGroups({
                 placeholder={t('dishChoices.add')}
                 value=""
             />
-            {choiceGroups.isError && <NotRead query={choiceGroups} />}
+            {hasFailed(choiceGroups) && <NotRead query={choiceGroups} />}
             {opened && (
                 <ChoiceAnswers
                     group={opened}

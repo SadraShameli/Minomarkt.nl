@@ -1,3 +1,4 @@
+import type { UseQueryResult } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
 const LOOK_MS = 5000;
@@ -11,6 +12,36 @@ export const ASKS_AGAIN = {
     refetchInterval: LIVE_MS,
     refetchOnWindowFocus: 'always',
 } as const;
+
+type NeverRead = Pick<UseQueryResult, 'dataUpdatedAt' | 'errorUpdateCount'>;
+
+export function wasNeverRead({
+    dataUpdatedAt,
+    errorUpdateCount,
+}: NeverRead): boolean {
+    return dataUpdatedAt === 0 && errorUpdateCount > 0;
+}
+
+export function hasFailed(
+    query: NeverRead & Pick<UseQueryResult, 'isError'>,
+): boolean {
+    return query.isError || wasNeverRead(query);
+}
+
+export function useAskAgain(refetch: () => unknown) {
+    const [isAsking, setIsAsking] = useState(false);
+
+    async function askAgain(): Promise<void> {
+        setIsAsking(true);
+        try {
+            await refetch();
+        } finally {
+            setIsAsking(false);
+        }
+    }
+
+    return { askAgain, isAsking };
+}
 
 export function useIsOld(updatedAt: number, everyMs: number | null): boolean {
     const [oldAt, setOldAt] = useState<number | null>(null);

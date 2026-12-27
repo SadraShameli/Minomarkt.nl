@@ -1,6 +1,8 @@
 import { Button, clx, Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
+import { useAskAgain } from '~/admin/lib/fresh';
+
 interface NotReadProps {
     readonly className?: string;
     readonly failed?: string;
@@ -16,17 +18,20 @@ export function NotRead({
     query: { isError, refetch },
 }: NotReadProps) {
     const { t } = useTranslation('access');
+    const { askAgain, isAsking } = useAskAgain(refetch);
+    const isFailed = isError || isAsking;
     return (
         <div
             className={clx('flex flex-col items-start gap-y-4', className)}
-            role={isError ? 'alert' : 'status'}
+            role={isFailed ? 'alert' : 'status'}
         >
             <Text size="small">
-                {isError ? (failed ?? t('reading.failed')) : t('reading.wait')}
+                {isFailed ? (failed ?? t('reading.failed')) : t('reading.wait')}
             </Text>
-            {isError && (
+            {isFailed && (
                 <Button
-                    onClick={() => void refetch()}
+                    isLoading={isAsking}
+                    onClick={() => void askAgain()}
                     size="small"
                     type="button"
                     variant="secondary"

@@ -26,6 +26,7 @@ import {
 } from '~/admin/components/coupons/read-coupons';
 import { CouponStateBadge } from '~/admin/components/coupons/state-badge';
 import { NotRead } from '~/admin/components/not-read';
+import { hasFailed } from '~/admin/lib/fresh';
 import { CouponWork } from '~/workflows/customers/coupon-input';
 
 const WELCOME_SETTINGS = '/settings/winkel/welcome';
@@ -152,9 +153,9 @@ function Details({ id }: { readonly id: string }) {
     const { t } = useTranslation('coupons');
     const [isChanging, setIsChanging] = useState(false);
     const query = useCoupon(id);
-    const { data: coupon, isError } = query;
+    const { data: coupon } = query;
 
-    if (isError) {
+    if (hasFailed(query)) {
         return (
             <Container>
                 <NotRead query={query} />

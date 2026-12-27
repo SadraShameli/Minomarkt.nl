@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { NotRead } from '~/admin/components/not-read';
+import { hasFailed } from '~/admin/lib/fresh';
 
 import { useDishes } from './catalogue-client';
 import { OrderList } from './order-list';
@@ -30,7 +31,7 @@ export function DishChoice({
         data.find((dish) => dish.id === id)?.name ?? t('dishes.gone');
     return (
         <div className="flex flex-col gap-y-3">
-            {dishes.isError && <NotRead query={dishes} />}
+            {hasFailed(dishes) && <NotRead query={dishes} />}
             <OrderList
                 items={dishIds}
                 keyOf={(id) => id}

@@ -28,6 +28,7 @@ import {
 } from '~/admin/components/fields';
 import { NotRead } from '~/admin/components/not-read';
 import { PhotoField, toLinkedPhoto } from '~/admin/components/photo-field';
+import { hasFailed } from '~/admin/lib/fresh';
 import type { CategoryForOwner } from '~/workflows/catalogue/read/read-category';
 
 const LONGEST_LINE = 255;
@@ -68,9 +69,9 @@ function CategoryForm({
         queryFn: () => readFromShop(address, Category),
         queryKey: [...CATALOGUE_KEY, 'category', id, name],
     });
-    const { data, isError } = query;
+    const { data } = query;
 
-    if (isError) {
+    if (hasFailed(query)) {
         return (
             <Container>
                 <NotRead query={query} />

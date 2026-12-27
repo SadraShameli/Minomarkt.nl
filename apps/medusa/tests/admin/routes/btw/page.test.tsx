@@ -114,12 +114,23 @@ describe('the page Btw', () => {
         await waitFor(() => {
             expect(asked('/mollie')).toHaveLength(1);
         });
-        fireEvent.click(
-            await screen.findByRole('button', { name: 'tax.refresh' }),
-        );
+        const again = await screen.findByRole('button', {
+            name: 'tax.refresh',
+        });
+        await waitFor(() => expect(again).toHaveProperty('disabled', false));
+        fireEvent.click(again);
         await waitFor(() => {
             expect(asked('/mollie')).toHaveLength(2);
         });
+    });
+
+    it('shows that it is asking Mollie', async () => {
+        show('/btw?day=2027-02-14');
+        await screen.findByText(GOOD.text);
+        known.askShop.mockReturnValue(new Promise(() => undefined));
+        const button = screen.getByRole('button', { name: 'tax.start' });
+        fireEvent.click(button);
+        await waitFor(() => expect(button).toHaveProperty('disabled', true));
     });
 });
 

@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { readFromShop } from '~/admin/components/access/read-shop';
 import { NotRead } from '~/admin/components/not-read';
 import { labelIdOf } from '~/admin/components/settings/field-frame';
+import { hasFailed } from '~/admin/lib/fresh';
 import type { ChosenPhoto } from '~/workflows/catalogue/schemas';
 
 import { useSiteAddress } from './catalogue-client';
@@ -77,7 +78,7 @@ function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
                     ))}
                 </Select.Content>
             </Select>
-            {found.isError && <NotRead query={found} />}
+            {hasFailed(found) && <NotRead query={found} />}
             {data?.photos.length === 0 && <Text>{t('photos.none')}</Text>}
             <ul className="grid grid-cols-2 gap-3">
                 {data?.photos.map((photo) => (

@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OldContent } from '~/admin/components/old-content';
@@ -86,6 +86,27 @@ describe('the warning above old content', () => {
             vi.advanceTimersByTime(300_000);
         });
         expect(isShown()).toBe(false);
+    });
+
+    it('shows that it is asked for again until the answer is there', async () => {
+        const answer: PromiseWithResolvers<void> = Promise.withResolvers();
+        show({ isError: true, refetch: () => answer.promise });
+        const button = screen.getByRole('button', { name: 'reading.retry' });
+        expect(button).toHaveProperty('disabled', false);
+        fireEvent.click(button);
+        expect(button).toHaveProperty('disabled', true);
+        await act(async () => {
+            answer.resolve();
+            await answer.promise;
+        });
+        expect(button).toHaveProperty('disabled', false);
+    });
+
+    it('can be pressed while a reading of the page itself hangs', () => {
+        show({ isError: true, isFetching: true });
+        expect(
+            screen.getByRole('button', { name: 'reading.retry' }),
+        ).toHaveProperty('disabled', false);
     });
 
     it('leaves a page without content to its own text', () => {

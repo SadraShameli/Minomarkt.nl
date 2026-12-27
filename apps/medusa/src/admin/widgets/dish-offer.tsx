@@ -32,6 +32,7 @@ import {
 } from '~/admin/components/catalogue/offers';
 import { MomentField, NumberField } from '~/admin/components/fields';
 import { NotRead } from '~/admin/components/not-read';
+import { hasFailed } from '~/admin/lib/fresh';
 import {
     type OfferForOwner,
     OfferState,
@@ -278,7 +279,7 @@ function DishOffers({ dish: { dish, id } }: { readonly dish: DishForStaff }) {
                         </Button>
                     )}
                 </div>
-                {query.isError && (
+                {hasFailed(query) && (
                     <NotRead className="px-6 py-4" query={query} />
                 )}
                 {data !== undefined && offers.length === 0 && (

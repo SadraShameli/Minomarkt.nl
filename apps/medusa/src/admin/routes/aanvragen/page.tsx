@@ -11,7 +11,7 @@ import { Choice } from '~/admin/components/filters';
 import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import { useQuestion } from '~/admin/components/reports/use-question';
-import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
+import { ASKS_AGAIN, LIVE_QUERY, wasNeverRead } from '~/admin/lib/fresh';
 import { askedOf, FIRST_PAGE } from '~/admin/lib/list-question';
 import { RequestView } from '~/workflows/requests/request-views';
 
@@ -41,7 +41,7 @@ export default function RequestsPage() {
         ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
-    const { data, isError, isPending, refetch } = query;
+    const { data, isPending, refetch } = query;
     const handleMany = useHandleMany(refetch);
 
     return (
@@ -68,7 +68,7 @@ export default function RequestsPage() {
                 </Tabs.List>
             </Tabs>
             <OldContent className="mx-6 mb-4" query={query} />
-            {isError && data === undefined ? (
+            {wasNeverRead(query) ? (
                 <NotRead className="px-6 py-4" query={query} />
             ) : (
                 <RequestsTable

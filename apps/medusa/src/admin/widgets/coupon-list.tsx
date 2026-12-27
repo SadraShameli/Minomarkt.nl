@@ -20,6 +20,7 @@ import { CouponStateBadge } from '~/admin/components/coupons/state-badge';
 import { Choice } from '~/admin/components/filters';
 import { NotRead } from '~/admin/components/not-read';
 import { useQuestion } from '~/admin/components/reports/use-question';
+import { wasNeverRead } from '~/admin/lib/fresh';
 import { askedOf, FIRST_PAGE, PER_PAGE } from '~/admin/lib/list-question';
 
 const column = createDataTableColumnHelper<CouponForStaff>();
@@ -112,7 +113,7 @@ function Coupons() {
         queryFn: () => readCoupons(question),
         queryKey: [...COUPONS_KEY, 'list', question.toString()],
     });
-    const { data, isError, isPending } = query;
+    const { data, isError, isPending, isPlaceholderData } = query;
     const empty = isError
         ? { custom: <NotRead className="px-6 py-4" query={query} /> }
         : { heading: t('empty') };
@@ -142,7 +143,9 @@ function Coupons() {
                 }
                 getRowId={({ id }) => id}
                 heading={t('title')}
-                isLoading={isPending}
+                isLoading={
+                    isPending || (isPlaceholderData && wasNeverRead(query))
+                }
                 pageSize={PER_PAGE}
                 rowCount={data?.total}
                 rowHref={({ id }) => pageOf(id)}
