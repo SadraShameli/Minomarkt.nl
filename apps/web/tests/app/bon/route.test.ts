@@ -2,7 +2,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GET } from '~/app/(site)/afrekenen/order-received/[number]/bon/route';
+import { GET } from '~/app/[locale]/(site)/afrekenen/order-received/[number]/bon/route';
 
 const { readReceipt } = vi.hoisted(() => ({ readReceipt: vi.fn() }));
 

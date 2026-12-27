@@ -2,7 +2,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GET } from '~/app/(site)/menu-bestanden/[file]/route';
+import { GET } from '~/app/menu-bestanden/[file]/route';
 
 const { loadDesigns, makeMenuFile, readStaff } = vi.hoisted(() => ({
     loadDesigns: vi.fn(),

@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ConfirmedPage, {
     generateMetadata,
-} from '~/app/(site)/nieuwsbrief/bevestigd/page';
+} from '~/app/[locale]/(site)/nieuwsbrief/bevestigd/page';
 import {
     NewsletterResult,
     resultOf,

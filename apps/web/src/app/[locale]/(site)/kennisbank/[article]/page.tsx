@@ -1,0 +1,45 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+
+import { LinkKind } from '~/content/fields/link';
+import { articleMetadata, missingMetadata } from '~/features/findability';
+import { addressOf } from '~/server/content-address';
+import { readArticle } from '~/server/content/articles';
+import { ArticleView } from '~/views/article/article-view';
+import { BlockBoundary } from '~/views/block-boundary';
+import { ArticleRecords } from '~/views/page-records';
+import { readMetadataFacts } from '~/views/parts/metadata-facts';
+
+async function readShownArticle(
+    params: PageProps<'/[locale]/kennisbank/[article]'>['params'],
+) {
+    const { article } = await params;
+    return readArticle(addressOf(LinkKind.Article, article));
+}
+
+export async function generateMetadata({
+    params,
+}: PageProps<'/[locale]/kennisbank/[article]'>): Promise<Metadata> {
+    const article = await readShownArticle(params);
+    return article === null
+        ? missingMetadata()
+        : articleMetadata(article, await readMetadataFacts());
+}
+
+export default async function ArticlePage({
+    params,
+    searchParams,
+}: PageProps<'/[locale]/kennisbank/[article]'>) {
+    const article = await readShownArticle(params);
+    if (article === null) {
+        notFound();
+    }
+    return (
+        <main>
+            <ArticleView article={article} searchParams={searchParams} />
+            <BlockBoundary name="article-records">
+                <ArticleRecords article={article} />
+            </BlockBoundary>
+        </main>
+    );
+}
