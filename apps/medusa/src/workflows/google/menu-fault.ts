@@ -26,15 +26,25 @@ const ThrownMenuFault = z.object({
 
 export type ThrownMenuFault = z.infer<typeof ThrownMenuFault>;
 
+class GoogleMenuFault extends Error {
+    override readonly name = FAULT_NAME;
+
+    constructor(
+        readonly fault: MenuFault,
+        readonly dish: FaultyDish | null,
+    ) {
+        super(`The Google menu stops: ${fault}`);
+    }
+}
+
 export function throwMenuFault(
     fault: MenuFault,
     dish: FaultyDish | null = null,
 ): never {
-    throw Object.assign(new Error(`The Google menu stops: ${fault}`), {
-        dish: dish && { id: dish.id, name: dish.name },
+    throw new GoogleMenuFault(
         fault,
-        name: FAULT_NAME,
-    });
+        dish && { id: dish.id, name: dish.name },
+    );
 }
 
 export function readMenuFault(error: unknown): ThrownMenuFault | null {

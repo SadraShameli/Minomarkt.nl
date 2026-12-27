@@ -4,11 +4,14 @@ import { describeError } from '~/lib/describe-error';
 
 const SECRET = 'anna@example.test';
 
+class NamedError extends Error {
+    constructor(override readonly name: string) {
+        super(`${SECRET} was refused`);
+    }
+}
+
 function thrown(name: string, details: object = {}, place = ''): Error {
-    const error = Object.assign(new Error(`${SECRET} was refused`), {
-        name,
-        ...details,
-    });
+    const error = Object.assign(new NamedError(name), details);
     error.stack = [
         `${name}: ${SECRET} was refused`,
         '    at query (/x/shop/node_modules/pg/packages/lib/a.js:9:1)',

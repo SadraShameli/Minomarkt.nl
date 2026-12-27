@@ -57,11 +57,16 @@ const CONNECTION_FAULTS: ReadonlySet<GoogleFault> = new Set([
     GoogleFault.Unreadable,
 ]);
 
+class GoogleSourceFault extends Error {
+    override readonly name = FAULT_NAME;
+
+    constructor(readonly fault: SourceFault) {
+        super(`Google has no figures: ${fault}`);
+    }
+}
+
 export function throwSourceFault(fault: SourceFault): never {
-    throw Object.assign(new Error(`Google has no figures: ${fault}`), {
-        fault,
-        name: FAULT_NAME,
-    });
+    throw new GoogleSourceFault(fault);
 }
 
 export function readSourceFault(error: unknown): SourceFault | null {

@@ -71,16 +71,24 @@ const ThrownFault = z.object({
 
 export type ThrownFault = z.infer<typeof ThrownFault>;
 
+class GoogleAnalyticsFault extends Error {
+    override readonly name = FAULT_NAME;
+
+    constructor(
+        readonly fault: GoogleFault,
+        message: string,
+        readonly status?: number,
+    ) {
+        super(message);
+    }
+}
+
 export function throwFault(
     fault: GoogleFault,
     message: string,
     status?: number,
 ): never {
-    throw Object.assign(new Error(message), {
-        name: FAULT_NAME,
-        fault,
-        status,
-    });
+    throw new GoogleAnalyticsFault(fault, message, status);
 }
 
 export function readFault(error: unknown): ThrownFault | null {
