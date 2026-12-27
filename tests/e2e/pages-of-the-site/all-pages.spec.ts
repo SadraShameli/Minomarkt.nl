@@ -77,7 +77,7 @@ async function followPressables(page: Page): Promise<void> {
                 }
             };
             requestAnimationFrame(look);
-            window.topsOfPressables = tops;
+            Reflect.set(window, 'topsOfPressables', tops);
         },
         { pressable: PRESSABLE, watched: WATCHED_MS },
     );

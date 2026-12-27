@@ -157,7 +157,7 @@ async function readBoard(browser: Browser): Promise<readonly BoardDesign[]> {
     await expect(cards.first()).toBeVisible();
     const designs = await cards.evaluateAll((parts) =>
         parts.map((part) => ({
-            address: part.getAttribute('data-design') ?? '',
+            address: part.dataset.design ?? '',
             name: part.querySelector('h3')?.textContent.trim() ?? '',
         })),
     );

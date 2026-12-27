@@ -24,10 +24,14 @@ describe('cleanPhone', () => {
         expect(cleanPhone('020 000 1234')).toBe('+31200001234');
     });
 
-    it.each(['', '   ', '06', '061234567', '06123456789', 'bel 0612345678'])(
-        'refuses "%s"',
-        (input) => {
-            expect(cleanPhone(input)).toBeNull();
-        },
-    );
+    it.each([
+        '',
+        ' '.repeat(3),
+        '06',
+        '061234567',
+        '06123456789',
+        'bel 0612345678',
+    ])('refuses "%s"', (input) => {
+        expect(cleanPhone(input)).toBeNull();
+    });
 });

@@ -154,7 +154,7 @@ describe('add-note', () => {
 describe('the text of a note', () => {
     it.each([
         ['', false],
-        ['   ', false],
+        [' '.repeat(3), false],
         ['a', true],
         ['a'.repeat(1000), true],
         ['a'.repeat(1001), false],

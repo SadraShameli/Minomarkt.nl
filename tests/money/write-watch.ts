@@ -55,7 +55,7 @@ export function watchDatabase(
     const { prototype } = DatabaseClient.parse(databaseClient).driver.Client;
     const real = prototype.query;
     const connections = new WeakMap<object, Connection>();
-    prototype.query = function query(...given) {
+    prototype.query = function query(this: object, ...given) {
         const known = connections.get(this) ?? {
             isInTransaction: false,
             written: null,

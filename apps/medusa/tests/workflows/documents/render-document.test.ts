@@ -120,7 +120,9 @@ describe('the file of a receipt', () => {
         expect(file.name).toBe(
             `minomarkt-bon-2027-01-09-bestelling-1234-${end}`,
         );
-        expect(sentAddress(ask)).toBe(`http://render.example.test${path}`);
+        expect(sentAddress(ask)).toBe(
+            new URL(path, 'http://render.example.test').href,
+        );
         const body = sentBody(ask);
         expect(body).toHaveProperty(
             'html',

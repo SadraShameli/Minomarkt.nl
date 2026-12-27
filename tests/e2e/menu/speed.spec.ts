@@ -34,7 +34,7 @@ declare global {
 async function followSpeed(page: Page): Promise<void> {
     await page.addInitScript(() => {
         const measured = { largestPaintMs: 0, movedLayout: 0, pressMs: 0 };
-        window.measured = measured;
+        Reflect.set(window, 'measured', measured);
         const follow = (
             type: string,
             note: (entry: PerformanceEntry) => void,
