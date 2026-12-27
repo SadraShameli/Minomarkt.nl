@@ -212,7 +212,7 @@ test.describe('the dishes in Merchant Center', () => {
             menu,
         }) => {
             const dish = await makeListed(make, menu);
-        await sendAll(google);
+            await sendAll(google);
             const { offerId } = await sentProduct(google, dish);
             await google.changeDish(dish, change);
             await expectGone(google, dish);
@@ -261,15 +261,13 @@ test.describe('the dishes in Merchant Center', () => {
     }) => {
         const dish = await makeListed(make, menu);
         await sendAll(google);
-        const readIds = () =>
-            Promise.all(
-                IDS.map(async ([key]) => [
-                    key,
-                    (await google.productOf(dish))?.offerId,
-                ]),
-            );
-        expect(await readIds()).toEqual(IDS);
-        const before = (await google.products()).length;
+        const readIds = async () =>
+            (await google.products()).map(({ offerId }) => offerId).toSorted();
+        const before = await readIds();
+        expect(new Set(before).size).toBe(before.length);
+        const [known = null] = await menu.listed();
+        const sent = known && (await google.productOf(known));
+        expect(sent?.offerId).toBe(`gla_${known?.googleId}`);
         await google.changeDish(dish, { title: 'Verzonnen trekker' });
         await expectAtGoogle(google, dish, { title: 'Verzonnen trekker' });
         await google.runJob();

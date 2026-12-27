@@ -75,7 +75,7 @@ test('the owner sets where a category stands, and its text in Google', async ({
 });
 
 test('staff cannot read or change a category', async ({ make, staff }) => {
-    const id = await make.categoryId('winkeltje');
+    const id = await make.categoryId();
     const address = dashboard(`/admin/shop/categories/${id}`);
     const { request } = staff.page;
     for (const answer of [

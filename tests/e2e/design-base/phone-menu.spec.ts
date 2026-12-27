@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-const ARTICLE = '/kennisbank/hoeveel-eten-voor-een-groep/';
+const PAGE = '/contact/';
 
 const SCREENS = [
     { height: 568, width: 320 },
@@ -16,8 +16,7 @@ function barOf(page: Page) {
 function partsOf(page: Page) {
     const menu = page.getByRole('dialog', { name: 'Menu' });
     return {
-        group: (name: string) =>
-            menu.getByRole('button', { exact: true, name }),
+        groups: menu.locator('button[aria-expanded]'),
         menu,
         open: barOf(page).getByRole('button', { exact: true, name: 'Menu' }),
     };
@@ -26,20 +25,15 @@ function partsOf(page: Page) {
 for (const screen of SCREENS) {
     test(`fits and folds on ${screen.width} pixels`, async ({ page }) => {
         await page.setViewportSize(screen);
-        await page.goto(ARTICLE);
-        const { group, menu, open } = partsOf(page);
+        await page.goto(PAGE);
+        const { groups, menu, open } = partsOf(page);
         await expect(open).toBeInViewport({ ratio: 1 });
         await open.click();
-        await group('Eten bestellen').click();
-        await expect(menu.getByRole('link', { name: 'Rollen' })).toBeVisible();
-        await group('Kennisbank').click();
-        await expect(group('Eten bestellen')).toHaveAttribute(
-            'aria-expanded',
-            'false',
-        );
-        await expect(
-            menu.getByRole('link', { name: 'Eten voor een groep' }),
-        ).toBeVisible();
+        for (const group of [groups.first(), groups.nth(1)]) {
+            await group.click();
+            await expect(group).toHaveAttribute('aria-expanded', 'true');
+        }
+        await expect(groups.first()).toHaveAttribute('aria-expanded', 'false');
         await menu
             .getByRole('link', { exact: true, name: 'Account' })
             .scrollIntoViewIfNeeded();
@@ -58,18 +52,18 @@ test.describe('on a phone', () => {
     test('the back button closes the menu and keeps the page', async ({
         page,
     }) => {
-        await page.goto(ARTICLE);
+        await page.goto(PAGE);
         const { menu, open } = partsOf(page);
         await open.click();
         await expect(menu).toBeVisible();
         await page.goBack();
         await expect(menu).toHaveCount(0);
-        await expect(page).toHaveURL(new RegExp(`${ARTICLE}$`));
+        await expect(page).toHaveURL(new RegExp(`${PAGE}$`));
         await expect(open).toBeFocused();
     });
 
     test('Escape and "Sluiten" close it', async ({ page }) => {
-        await page.goto(ARTICLE);
+        await page.goto(PAGE);
         const { menu, open } = partsOf(page);
         await open.click();
         await page.keyboard.press('Escape');
@@ -84,17 +78,20 @@ test.describe('on a phone', () => {
     test('the link to this page is marked and closes the menu', async ({
         page,
     }) => {
-        await page.goto(ARTICLE);
-        const { group, menu, open } = partsOf(page);
+        await page.goto(PAGE);
+        const { menu, open } = partsOf(page);
         await open.click();
-        await group('Kennisbank').click();
-        const here = menu.getByRole('link', {
-            exact: true,
-            name: 'Eten voor een groep',
-        });
-        await expect(here).toHaveAttribute('aria-current', 'page');
+        const link = menu.locator('a[href^="/"]:not([href*="#"])').first();
+        const address = (await link.getAttribute('href')) ?? '';
+        await page.goto(address);
+        await open.click();
+        const here = menu.locator('a[aria-current="page"]').first();
+        await expect(here).toHaveAttribute('href', address);
+        if (!(await here.isVisible())) {
+            await partsOf(page).groups.first().click();
+        }
         await here.click();
         await expect(menu).toHaveCount(0);
-        await expect(page).toHaveURL(new RegExp(`${ARTICLE}$`));
+        await expect(page).toHaveURL(address);
     });
 });

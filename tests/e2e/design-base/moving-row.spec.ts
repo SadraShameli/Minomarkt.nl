@@ -1,5 +1,9 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import type { Locator, Page } from '@playwright/test';
 
+import type { FoundMenu } from '../fixtures/found-menu.ts';
+import { expect, test } from '../fixtures/shop.ts';
+import { OWN_ADDRESS } from '../fixtures/store.ts';
 import { dishPage } from '../menu/shop-data.ts';
 
 function rowOf(page: Page, name: string): Locator {
@@ -8,9 +12,33 @@ function rowOf(page: Page, name: string): Locator {
 
 async function openPhotos(page: Page): Promise<Locator> {
     await page.goto('/winkel/');
-    const row = rowOf(page, 'Kijk rond');
+    const row = page
+        .getByRole('region')
+        .filter({ has: page.getByRole('button', { name: 'Volgende foto’s' }) })
+        .first();
     await row.scrollIntoViewIfNeeded();
     return row;
+}
+
+async function dishInPackages(
+    menu: FoundMenu,
+    fits: (count: number) => boolean,
+): Promise<Dish> {
+    const { dishes, packages } = await menu.read();
+    const known = packages.filter(
+        ({ address }) => !address.startsWith(OWN_ADDRESS),
+    );
+    const found = dishes.find(({ id }) =>
+        fits(
+            known.filter(({ items }) =>
+                items.some(({ dishId }) => dishId === id),
+            ).length,
+        ),
+    );
+    if (found === undefined) {
+        throw new Error('No dish stands in that many packages.');
+    }
+    return found;
 }
 
 async function placeOf(card: Locator): Promise<number> {
@@ -35,8 +63,8 @@ test('the buttons stop at both ends', async ({ page }) => {
     await expect(row.getByRole('listitem').first()).toBeInViewport();
 });
 
-test('a row that fits has no buttons', async ({ page }) => {
-    await page.goto(dishPage('burger-tractor'));
+test('a row that fits has no buttons', async ({ menu, page }) => {
+    await page.goto(dishPage(await dishInPackages(menu, (count) => count === 1)));
     const row = rowOf(page, 'Onderdeel van dit pakket');
     await row.scrollIntoViewIfNeeded();
     await expect(row.getByRole('button', { name: /pakketten$/ })).toHaveCount(
@@ -46,10 +74,11 @@ test('a row that fits has no buttons', async ({ page }) => {
 
 test('a card out of view comes into view with the focus', async ({
     isMobile,
+    menu,
     page,
 }) => {
     test.skip(!isMobile, 'Both packages fit on a computer');
-    await page.goto(dishPage('limonade-vlierwolk'));
+    await page.goto(dishPage(await dishInPackages(menu, (count) => count > 1)));
     const row = rowOf(page, 'Onderdeel van deze pakketten');
     await row.scrollIntoViewIfNeeded();
     const last = row.getByRole('listitem').last().getByRole('link').first();

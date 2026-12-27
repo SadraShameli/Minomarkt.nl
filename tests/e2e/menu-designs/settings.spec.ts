@@ -1,6 +1,15 @@
 import { expect, test } from '../content/content-test.ts';
-import { dishOf, ONE_PROJECT } from '../menu/shop-data.ts';
-import { BoardSteps, DESIGN } from './board-steps.ts';
+import { namesIn, twoCategories } from '../menu/catalogue-steps.ts';
+import { LONGEST_CACHE_MS, ONE_PROJECT } from '../menu/shop-data.ts';
+import { type BoardDesign, BoardSteps } from './board-steps.ts';
+import { makeCreme } from './own-design.ts';
+
+function openWith(board: BoardSteps, design: BoardDesign): Promise<void> {
+    return expect(async () => {
+        await board.open();
+        await expect(board.card(design)).toHaveCount(1, { timeout: 1000 });
+    }).toPass({ timeout: LONGEST_CACHE_MS });
+}
 
 test.describe('in the content admin', () => {
     test.beforeEach(({}, { project }) => {
@@ -31,30 +40,64 @@ test.describe('in the content admin', () => {
     });
 });
 
-test('4.2 a category without a place gets an extra screen', async ({
-    page,
-}) => {
-    const board = new BoardSteps(page);
-    await board.open();
-    const screen = await board.goToScreen(DESIGN.Creme, /Toetjes/);
-    await expect(screen).toContainText(dishOf('taart-honingraat').name);
-    await expect(board.card(DESIGN.Table)).not.toContainText('Toetjes');
-});
+test.describe('an own design', () => {
+    test.beforeEach(({}, { project }) => {
+        test.skip(
+            project.name !== ONE_PROJECT,
+            'The designs belong to the whole shop, so one browser makes one.',
+        );
+        test.slow();
+    });
 
-test('4.3 an empty title shows the names of the categories', async ({
-    page,
-}) => {
-    const board = new BoardSteps(page);
-    await board.open();
-    const [first] = await board.screenNames(DESIGN.Creme);
-    expect(first).toMatch(/van de proefkeuken/);
-    expect(first).toMatch(/Dichtgevouwen/);
-});
+    test('4.2 a category without a place gets an extra screen', async ({
+        content,
+        menu,
+        page,
+    }) => {
+        const [placed, other] = await twoCategories(menu);
+        const design = await makeCreme(content, {
+            creme_special_categories: [placed.id],
+        });
+        const [dish] = await namesIn(menu, other);
+        const board = new BoardSteps(page);
+        await openWith(board, design);
+        const screen = await board.goToScreen(design, other.name);
+        await expect(screen).toContainText(dish ?? '');
+    });
 
-test('4.4 a box leaves out the dish that is gone', async ({ page }) => {
-    const board = new BoardSteps(page);
-    await board.open();
-    const screen = await board.goToScreen(DESIGN.Creme, /Schalen/);
-    await expect(screen).toContainText('Om te delen');
-    await expect(screen).toContainText(dishOf('gehakt-per-kilo').name);
+    test('4.3 an empty title shows the names of the categories', async ({
+        content,
+        menu,
+        page,
+    }) => {
+        const [first, second] = await twoCategories(menu);
+        const design = await makeCreme(content, {
+            creme_special_categories: [first.id],
+            creme_special_panel_categories: [second.id],
+        });
+        const board = new BoardSteps(page);
+        await openWith(board, design);
+        const [name] = await board.screenNames(design);
+        expect(name).toContain(first.name);
+        expect(name).toContain(second.name);
+    });
+
+    test('4.4 a box leaves out the dish that is gone', async ({
+        content,
+        menu,
+        page,
+    }) => {
+        const [category] = await twoCategories(menu);
+        const dish = await menu.dish();
+        const design = await makeCreme(content, {
+            creme_grill_left_categories: [category.id],
+            creme_grill_panel_products: ['prod_verdwenen', dish.id],
+            creme_grill_panel_title: 'Om te delen',
+        });
+        const board = new BoardSteps(page);
+        await openWith(board, design);
+        const screen = await board.goToScreen(design, category.name);
+        await expect(screen).toContainText('Om te delen');
+        await expect(screen).toContainText(dish.name);
+    });
 });

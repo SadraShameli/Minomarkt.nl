@@ -54,12 +54,13 @@ const OPENED: Readonly<Record<string, (page: Page) => Promise<void>>> = {
     'the menu': async (page) => {
         await page.goto(FRAME_PAGE);
         const isPhone = (page.viewportSize()?.width ?? 0) < PHONE_WIDTH;
-        await barOf(page)
-            .getByRole('button', {
-                exact: true,
-                name: isPhone ? 'Menu' : 'Pakketten',
-            })
-            .click();
+        const opener = isPhone
+            ? barOf(page).getByRole('button', { exact: true, name: 'Menu' })
+            : barOf(page)
+                  .getByRole('navigation', { name: 'Hoofdnavigatie' })
+                  .getByRole('button')
+                  .first();
+        await opener.click();
         await expect(
             isPhone
                 ? page.getByRole('dialog', { name: 'Menu' })

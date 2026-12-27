@@ -2,14 +2,14 @@ import { randomUUID } from 'node:crypto';
 
 import { DiscountKind } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { CouponUseState } from '@minomarkt/shared/values/order';
+import { CouponUseState, WayToPay } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { dashboard, doConfirmed, inDatabase } from '../access/own-staff.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { openStore } from '../fixtures/store.ts';
+import { openStore, OWN_COUPON } from '../fixtures/store.ts';
 import { signInAs } from '../settings/settings-page.ts';
 import { question } from './invented.ts';
 
@@ -33,7 +33,7 @@ const NO_CONDITIONS = {
 const Coupon = z.object({ id: z.string() });
 
 function newCode(): string {
-    return `PW${randomUUID().slice(0, 8).toUpperCase()}`;
+    return `${OWN_COUPON}${randomUUID().slice(0, 8).toUpperCase()}`;
 }
 
 async function idOf(code: string): Promise<string> {
@@ -56,13 +56,19 @@ async function makeByCall(page: Page): Promise<{ code: string; id: string }> {
     return { code, id: await idOf(code) };
 }
 
-test('scenario 17: a coupon only for pizzas and not with offers', async ({
+test('scenario 17: a coupon only for one category and not with offers', async ({
+    menu,
     newVisitor,
     playwright,
     request,
 }) => {
     const { page } = await signInAs(Role.Owner, { newVisitor, request });
     const code = newCode();
+    const dish = await menu.dish();
+    const category = (await menu.categories()).find(
+        ({ id }) => !dish.categoryIds.includes(id),
+    );
+    const name = category?.name ?? '';
     await page.goto(dashboard('/app/promotions'));
     await page.getByRole('button', { name: 'Nieuwe kortingscode' }).click();
     const form = page.getByRole('dialog');
@@ -71,19 +77,23 @@ test('scenario 17: a coupon only for pizzas and not with offers', async ({
     await form.getByLabel('Niet met aanbiedingen').click();
     const categories = form.getByLabel('Alleen voor deze categorieën');
     await categories.click();
-    await categories.fill('Pizza');
-    await page.getByRole('option', { name: /pizza/i }).first().click();
+    await categories.fill(name);
+    await page.getByRole('option', { name }).first().click();
     await page.keyboard.press('Escape');
     await form.getByRole('button', { name: 'Verder', exact: true }).click();
 
     await expect(question(page)).toContainText(`Code: ${code}.`);
     await expect(question(page)).toContainText('Niet met aanbiedingen.');
-    await expect(question(page)).toContainText(/Alleen voor: .*pizza/i);
+    await expect(question(page)).toContainText(
+        new RegExp(`Alleen voor: .*${RegExp.escape(name)}`),
+    );
     await question(page).getByRole('button', { name: 'Bevestigen' }).click();
     await expect(page).toHaveURL(/\/promotions\/promo_/);
 
     const store = await openStore(playwright);
-    const { cartId } = await store.fillCart();
+    const { cartId } = await store.fillCart(WayToPay.Cash, {
+        dishAddresses: [dish.address],
+    });
     const answer = await store.tryCoupon(cartId, code.toLowerCase());
     expect(await answer.json()).toMatchObject({
         code: ProblemCode.CouponNotForThese,

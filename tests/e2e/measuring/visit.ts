@@ -1,3 +1,4 @@
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 
@@ -7,7 +8,6 @@ import { readSetting } from '../fixtures/settings.ts';
 import { dishPage } from '../menu/shop-data.ts';
 import { expect, type PretendServices } from './measuring-test.ts';
 
-export const DISH = 'burger-moestuin';
 export const YEAR_SECONDS = 365 * 24 * 60 * 60;
 export const SETTLED_MS = 1500;
 
@@ -20,7 +20,9 @@ export const EVERYTHING: Kinds = { marketing: true, statistics: true };
 export const NOTHING: Kinds = { marketing: false, statistics: false };
 
 export interface Visit {
+    readonly dish: Dish;
     readonly messages: KeptMessages;
+    readonly owner: Page;
     readonly page: Page;
     readonly services: PretendServices;
 }
@@ -48,6 +50,19 @@ export async function chooseBefore(
             value: ['1', ...kinds].join('.'),
         },
     ]);
+}
+
+export async function followLink(page: Page): Promise<string> {
+    const { pathname } = new URL(page.url());
+    const link = page
+        .locator('main a[href^="/"], footer a[href^="/"]')
+        .filter({ visible: true })
+        .and(page.locator(`:not([href*="#"], [href="${pathname}"])`))
+        .first();
+    const address = (await link.getAttribute('href')) ?? '';
+    await link.click();
+    await expect(page).toHaveURL(address);
+    return address;
 }
 
 export async function press(place: Locator, name: string): Promise<void> {
@@ -78,8 +93,12 @@ export async function cookieNames(context: BrowserContext): Promise<string[]> {
     return cookies.map(({ name }) => name);
 }
 
-export async function addDish(page: Page, pieces = 1): Promise<void> {
-    await page.goto(dishPage(DISH));
+export async function addDish(
+    page: Page,
+    dish: Dish,
+    pieces = 1,
+): Promise<void> {
+    await page.goto(dishPage(dish));
     const more = page.getByRole('button', { name: 'Verhogen' });
     const form = page
         .getByRole('main')
@@ -103,16 +122,17 @@ export async function fillCheckout(page: Page): Promise<Locator> {
     return main;
 }
 
-export async function openCheckout(page: Page): Promise<Locator> {
-    await addDish(page);
+export async function openCheckout(page: Page, dish: Dish): Promise<Locator> {
+    await addDish(page, dish);
     return fillCheckout(page);
 }
 
 export async function orderAndPayLater(
     page: Page,
+    dish: Dish,
     email: string,
 ): Promise<void> {
-    const main = await openCheckout(page);
+    const main = await openCheckout(page, dish);
     await main.getByLabel('E-mailadres').fill(email);
     await main.getByRole('radio', { name: 'Contant bij afhalen' }).click();
     await main.getByRole('checkbox', { name: /^Ik begrijp/ }).click();
@@ -123,7 +143,7 @@ export async function orderAndPayLater(
 }
 
 export async function makeAccount(
-    { messages, page }: Visit,
+    { messages, page }: Pick<Visit, 'messages' | 'page'>,
     kind: MessageKind,
 ): Promise<void> {
     await new AccountPage(page, messages).makeAccount(kind);

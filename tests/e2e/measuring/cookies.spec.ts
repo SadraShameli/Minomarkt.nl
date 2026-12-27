@@ -4,7 +4,7 @@ import type { BrowserContext, Page } from '@playwright/test';
 
 import { inventEmail } from '../account/account-page.ts';
 import { test as realTest } from '../fixtures/shop.ts';
-import { expect, FOUND_DISH, test } from './measuring-test.ts';
+import { expect, test } from './measuring-test.ts';
 import {
     chooseBefore,
     chooseInNotice,
@@ -72,6 +72,7 @@ function withoutLine(
 
 test('a visit through the whole shop stores only what is in the list', async ({
     context,
+    menu,
     messages,
     page,
     services,
@@ -96,13 +97,13 @@ test('a visit through the whole shop stores only what is in the list', async ({
     await chooseInNotice(page, EVERYTHING);
     await note();
     await searchInHeader(page, 'burger');
-    await page.getByRole('option', { name: FOUND_DISH.name }).click();
+    await page.getByRole('option', { name: services.found.name }).click();
     await note();
-    await makeAccount({ messages, page, services }, MessageKind.SignInLinkNew);
+    await makeAccount({ messages, page }, MessageKind.SignInLinkNew);
     await note();
     await page.goto('/menu-tv/');
     await note();
-    await openCheckout(page);
+    await openCheckout(page, await menu.dish());
     await note();
 
     expect(withoutLine(met, list)).toEqual([]);
@@ -111,13 +112,14 @@ test('a visit through the whole shop stores only what is in the list', async ({
 
 test('an order of a guest stores only what is in the list', async ({
     context,
+    menu,
     page,
     services,
 }) => {
     test.slow();
     const list = await readList(page);
     await chooseBefore(context, EVERYTHING);
-    await orderAndPayLater(page, inventEmail());
+    await orderAndPayLater(page, await menu.dish(), inventEmail());
     await page.waitForTimeout(SETTLED_MS);
     expect(services.hits.length).toBeGreaterThan(0);
     expect(withoutLine(await readStored(context, page), list)).toEqual([]);
@@ -129,7 +131,7 @@ realTest("Mollie's card fields store nothing", async ({ context, page }) => {
         'Only a shop in test mode loads the card fields of the real Mollie.',
     );
     realTest.slow();
-    const main = await openCheckout(page);
+    const main = await openCheckout(page, await menu.dish());
     const before = await readStored(context, page);
     await main.getByRole('radio', { exact: true, name: 'Kaart' }).click();
     const fields = page.locator(MOLLIE_FRAME).locator('visible=true');

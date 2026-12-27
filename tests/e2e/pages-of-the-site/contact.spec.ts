@@ -1,3 +1,4 @@
+import { SocialIcon } from '@minomarkt/shared/shapes/site-settings';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
@@ -36,19 +37,19 @@ test('gives four ways to contact', async ({ page, pages }) => {
     ).toHaveAttribute('href', /^tel:/);
 });
 
-test('has the WhatsApp link of the footer', async ({ page, pages }) => {
+test('has the WhatsApp link of the settings', async ({
+    page,
+    pages,
+    settings,
+}) => {
     await openContact(page, pages);
     const link = page
         .getByRole('main')
         .getByRole('link', { name: /Stuur een appje/ });
-    const footer = page
-        .getByRole('contentinfo')
-        .getByRole('link', { exact: true, name: 'WhatsApp' })
-        .first();
-    await expect(link).toHaveAttribute(
-        'href',
-        (await footer.getAttribute('href')) ?? '',
+    const social = settings.company.socials.find(
+        ({ icon }) => icon === SocialIcon.WhatsApp,
     );
+    await expect(link).toHaveAttribute('href', social?.url ?? '');
 });
 
 test('goes from the button to the form', async ({ page, pages }) => {

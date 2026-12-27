@@ -1,6 +1,7 @@
-import { expect, type Page, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { readSetting } from '../fixtures/settings.ts';
+import { expect, test } from '../fixtures/shop.ts';
 import { addDish } from '../measuring/visit.ts';
 
 const ERROR = { kind: 'error', text: 'Er is iets verzonnens misgegaan.' };
@@ -93,9 +94,9 @@ test('opens and folds with the round button', async ({ page }) => {
     await expect(count).toHaveAttribute('aria-expanded', 'true');
 });
 
-test('stands off every bar', async ({ page }) => {
+test('stands off every bar', async ({ menu, page }) => {
     const { messages } = partsOf(page);
-    await addDish(page);
+    await addDish(page, await menu.dish());
     await expect(messages).toHaveCSS('opacity', '1');
     const message = await messages.boundingBox();
     if (!message) {

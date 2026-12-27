@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 const WIDE = { height: 800, width: 1081 };
 
@@ -6,16 +6,20 @@ test.use({ viewport: WIDE });
 
 function partsOf(page: Page) {
     const header = page.getByRole('banner');
+    const menu = header.getByRole('navigation', { name: 'Hoofdnavigatie' });
     return {
+        first: menu.getByRole('button').first(),
         header,
-        item: (name: string) =>
-            header
-                .getByRole('navigation', { name: 'Hoofdnavigatie' })
-                .getByRole('button', { exact: true, name }),
+        menu,
         panel: page.locator('[data-slot=navigation-menu-popup]').filter({
             has: page.locator('[data-layout]'),
         }),
+        second: menu.getByRole('button').nth(1),
     };
+}
+
+async function nameOf(part: Locator): Promise<string> {
+    return (await part.innerText()).trim();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -27,38 +31,39 @@ test('the page has one banner', async ({ page }) => {
 });
 
 test('a click opens the panel, pointing does not', async ({ page }) => {
-    const { item, panel } = partsOf(page);
-    await item('Eten bestellen').hover();
+    const { first, panel, second } = partsOf(page);
+    await first.hover();
     await page.waitForTimeout(400);
     await expect(panel).toHaveCount(0);
-    await item('Eten bestellen').click();
-    await expect(panel.getByRole('link', { name: 'Rollen' })).toBeVisible();
-    await item('Pakketten').click();
-    await expect(
-        panel.getByRole('link', { name: 'Pakket Keukentafel' }),
-    ).toBeVisible();
-    await item('Pakketten').click();
+    await first.click();
+    await expect(panel.getByRole('link').first()).toBeVisible();
+    const links = await panel.getByRole('link').allInnerTexts();
+    await second.click();
+    await expect
+        .poll(() => panel.getByRole('link').allInnerTexts())
+        .not.toEqual(links);
+    await second.click();
     await expect(panel).toHaveCount(0);
 });
 
 for (const way of ['Escape', 'beside'] as const) {
     test(`closes by ${way} and gives the focus back`, async ({ page }) => {
-        const { item, panel } = partsOf(page);
-        await item('Pakketten').click();
+        const { first, panel } = partsOf(page);
+        await first.click();
         await expect(panel).toBeVisible();
         await (way === 'Escape'
             ? page.keyboard.press('Escape')
             : page.mouse.click(5, WIDE.height - 5));
         await expect(panel).toHaveCount(0);
-        await expect(item('Pakketten')).toBeFocused();
+        await expect(first).toBeFocused();
     });
 }
 
 test('Tab goes through the panel and then to the next item', async ({
     page,
 }) => {
-    const { header, item, panel } = partsOf(page);
-    await item('Pakketten').focus();
+    const { first, panel, second } = partsOf(page);
+    await first.focus();
     await page.keyboard.press('Enter');
     await expect(panel.getByRole('link').last()).toBeVisible();
     for (const link of await panel.getByRole('link').all()) {
@@ -66,15 +71,19 @@ test('Tab goes through the panel and then to the next item', async ({
         await expect(link).toBeFocused();
     }
     await page.keyboard.press('Tab');
-    await expect(
-        header.getByRole('link', { exact: true, name: 'Catering' }),
-    ).toBeFocused();
+    await expect(second).toBeFocused();
 });
 
 test('the picture follows the link', async ({ page }) => {
-    const { item, panel } = partsOf(page);
-    await item('Pakketten').click();
+    const { menu, panel } = partsOf(page);
     const pictures = panel.locator('[data-picture]');
+    for (const item of await menu.getByRole('button').all()) {
+        await item.click();
+        await expect(panel.getByRole('link').first()).toBeVisible();
+        if ((await pictures.count()) > 1) {
+            break;
+        }
+    }
     await expect(pictures.first()).toBeVisible();
     await panel.locator('ul').getByRole('link').last().hover();
     await expect(pictures.last()).toBeVisible();
@@ -83,27 +92,28 @@ test('the picture follows the link', async ({ page }) => {
 
 test('an item without lower items is a link', async ({ page }) => {
     await expect(
-        partsOf(page).header.getByRole('link', { name: 'Catering' }),
-    ).toHaveAttribute('href', '/catering/');
+        partsOf(page).menu.getByRole('link').first(),
+    ).toHaveAttribute('href', /^\/[^/]/);
 });
 
 test('the script turns the link into a button, without a jump', async ({
     browser,
     page,
 }) => {
-    const { item } = partsOf(page);
-    await expect(item('Pakketten')).toHaveAttribute('aria-expanded', 'false');
+    const { first } = partsOf(page);
+    await expect(first).toHaveAttribute('aria-expanded', 'false');
+    const name = await nameOf(first);
     const plain = await browser.newPage({
         javaScriptEnabled: false,
         viewport: WIDE,
     });
     await plain.goto(page.url());
     const link = partsOf(plain)
-        .header.getByRole('navigation', { name: 'Hoofdnavigatie' })
-        .getByRole('link', { exact: true, name: 'Pakketten' });
+        .menu.getByRole('link', { exact: true, name })
+        .first();
     const [before, after] = await Promise.all([
         link.boundingBox(),
-        item('Pakketten').boundingBox(),
+        first.boundingBox(),
     ]);
     expect(after?.width).toBeCloseTo(before?.width ?? 0, 1);
     expect(after?.height).toBeCloseTo(before?.height ?? 0, 1);
@@ -127,14 +137,12 @@ test.describe('without scripts', () => {
     });
 
     test('a main item goes to its page', async ({ page }) => {
-        const { header, item } = partsOf(page);
-        const link = header
-            .getByRole('navigation', { name: 'Hoofdnavigatie' })
-            .getByRole('link', { exact: true, name: 'Pakketten' });
-        await expect(link).toHaveAttribute('href', '/pakketten/');
+        const { menu } = partsOf(page);
+        const link = menu.getByRole('link').first();
+        const address = (await link.getAttribute('href')) ?? '';
         await expect(link).not.toHaveAttribute('aria-expanded');
-        await expect(item('Pakketten')).toHaveCount(0);
+        await expect(menu.getByRole('button')).toHaveCount(0);
         await link.click();
-        await expect(page).toHaveURL(/\/pakketten\/$/);
+        await expect(page).toHaveURL(address);
     });
 });

@@ -1,20 +1,23 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
+import { mergeTests, type Page } from '@playwright/test';
 
+import { test as contentTest } from '../content/content-test.ts';
 import { expect } from '../fixtures/shop.ts';
-import {
-    LONGEST_FOLLOWING_MS,
-    ONE_PROJECT,
-    test,
-} from '../search/own-dishes.ts';
-import { BoardSteps, DESIGN } from './board-steps.ts';
+import { LONGEST_CACHE_MS, ONE_PROJECT } from '../menu/shop-data.ts';
+import { BoardSteps, DesignKind, test as boardTest } from './board-steps.ts';
+import { makeCreme } from './own-design.ts';
+
+const test = mergeTests(boardTest, contentTest);
 
 const LEVELS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const LOOK_AGAIN_MS = 3000;
 const GROUPS = [
-    ['Voor de tv', [DESIGN.Classic, DESIGN.Creme]],
-    ['Om te printen', [DESIGN.Table, DESIGN.GrillMenu, DESIGN.MenuCard]],
-    ['Om te vouwen', [DESIGN.Trifold]],
+    ['Voor de tv', [DesignKind.Classic, DesignKind.Creme]],
+    [
+        'Om te printen',
+        [DesignKind.Table, DesignKind.GrillMenu, DesignKind.MenuCard],
+    ],
+    ['Om te vouwen', [DesignKind.Trifold]],
 ] as const;
 
 async function faultsOf(page: Page): Promise<string[]> {
@@ -29,83 +32,91 @@ async function faultsOf(page: Page): Promise<string[]> {
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-test(
-    '1.1 six designs stand in three groups',
-    async ({ page }) => {
-        const board = new BoardSteps(page);
-        await board.open();
-        for (const [title, designs] of GROUPS) {
-            const group = page
-                .locator('[data-purpose]')
-                .filter({ has: page.getByRole('heading', { name: title }) });
-            await expect(group.locator('[data-design]')).toHaveCount(
-                designs.length,
-            );
-            expect(
-                await group
-                    .locator('[data-design]')
-                    .evaluateAll((cards) =>
-                        cards.map((card) => card.getAttribute('data-design')),
-                    ),
-            ).toEqual(designs.map(({ address }) => address));
+test('1.1 the designs stand in three groups', async ({ designOf, page }) => {
+    const board = new BoardSteps(page);
+    await board.open();
+    for (const [title, kinds] of GROUPS) {
+        const group = page
+            .locator('[data-purpose]')
+            .filter({ has: page.getByRole('heading', { name: title }) });
+        for (const kind of kinds) {
+            const { address } = designOf(kind);
+            await expect(
+                group.locator(`[data-design="${address}"]`),
+            ).toHaveCount(1);
         }
-        await expect(board.card(DESIGN.Creme)).toContainText('1920 × 1080');
-        await expect(board.card(DESIGN.MenuCard)).toContainText('A4 staand');
-        await expect(board.card(DESIGN.Trifold)).toContainText('A4 gevouwen');
-        await expect(board.card(DESIGN.Trifold)).toContainText(
-            'Het hele menu staat erop.',
+    }
+    for (const [kind, size] of [
+        [DesignKind.Creme, '1920 × 1080'],
+        [DesignKind.MenuCard, 'A4 staand'],
+        [DesignKind.Trifold, 'A4 gevouwen'],
+    ] as const) {
+        await expect(board.card(designOf(kind))).toContainText(size);
+    }
+    for (const kind of Object.values(DesignKind)) {
+        await expect(board.card(designOf(kind))).toContainText(
+            /Het hele menu staat erop\.|Alleen .+\./,
         );
-        await expect(board.card(DESIGN.Table)).toContainText(/Alleen .+\./);
-    },
-);
+    }
+});
 
 test('1.2 a changed price is on the designs a minute later', async ({
-    ownDishes,
+    content,
+    make,
+    menu,
     page,
 }, { project }) => {
     test.skip(project.name !== ONE_PROJECT, 'It makes a dish for the shop.');
     test.setTimeout(240_000);
-    const name = `Verzonnen lampion ${Date.now()}`;
+    const [category] = await menu.categories();
+    const dish = await make.dish({
+        change: { category_ids: [category?.id] },
+        details: { hidden: false },
+        priceCents: 777,
+    });
+    const design = await makeCreme(content, {
+        creme_special_categories: [category?.id],
+    });
     const board = new BoardSteps(page);
-    const { id } = await ownDishes.make({ name });
     const untilItShows = (price: string): Promise<void> =>
         expect(async () => {
             await board.open();
-            const screen = await board.goToScreen(DESIGN.Creme, /winkeltje/i);
-            await expect(screen).toContainText(name, { timeout: 1000 });
+            const screen = await board.goToScreen(design, category?.name ?? '');
+            await expect(screen).toContainText(dish.name, { timeout: 1000 });
             await expect(screen).toContainText(price, { timeout: 1000 });
         }).toPass({
             intervals: [LOOK_AGAIN_MS],
-            timeout: LONGEST_FOLLOWING_MS,
+            timeout: LONGEST_CACHE_MS,
         });
     await untilItShows('7,77');
-    await ownDishes.change(id, { price_cents: 888 });
+    await make.change(dish.id, { price_cents: 888 });
     await untilItShows('8,88');
 });
 
 test('1.3 arrows, a swipe and the keys show the next screen', async ({
+    designOf,
     page,
 }) => {
     const board = new BoardSteps(page);
     await board.open();
-    const card = board.card(DESIGN.Creme);
-    const total = (await board.screenNames(DESIGN.Creme)).length;
+    const card = board.card(designOf(DesignKind.Creme));
+    const total = (await board.screenNames(designOf(DesignKind.Creme))).length;
     const isAt = (place: number): Promise<void> =>
         expect(card.getByText(`${place} van ${total}`)).toBeVisible();
 
     await card.scrollIntoViewIfNeeded();
-    await expect(board.previous(DESIGN.Creme)).toBeDisabled();
-    await board.next(DESIGN.Creme).click();
+    await expect(board.previous(designOf(DesignKind.Creme))).toBeDisabled();
+    await board.next(designOf(DesignKind.Creme)).click();
     await isAt(2);
 
-    await board.currentScreen(DESIGN.Creme).focus();
+    await board.currentScreen(designOf(DesignKind.Creme)).focus();
     await page.keyboard.press('ArrowRight');
     await isAt(3);
-    await expect(board.currentScreen(DESIGN.Creme)).toBeFocused();
+    await expect(board.currentScreen(designOf(DesignKind.Creme))).toBeFocused();
     await page.keyboard.press('ArrowLeft');
     await isAt(2);
 
-    const box = await board.currentScreen(DESIGN.Creme).boundingBox();
+    const box = await board.currentScreen(designOf(DesignKind.Creme)).boundingBox();
     if (box === null) {
         throw new Error('The screen is not in view.');
     }
@@ -118,26 +129,27 @@ test('1.3 arrows, a swipe and the keys show the next screen', async ({
     expect(page.context().pages()).toHaveLength(1);
 });
 
-test('screens far away are not drawn yet', async ({ page }) => {
+test('screens far away are not drawn yet', async ({ designOf, page }) => {
     const board = new BoardSteps(page);
     await board.open();
     const drawn = (): Promise<number> =>
         page.locator('[data-design] [data-screen-format]').count();
-    const names = await board.screenNames(DESIGN.Creme);
-    await board.card(DESIGN.Creme).scrollIntoViewIfNeeded();
+    const names = await board.screenNames(designOf(DesignKind.Creme));
+    await board.card(designOf(DesignKind.Creme)).scrollIntoViewIfNeeded();
     await expect.poll(drawn).toBeGreaterThan(0);
     await expect(
-        board.card(DESIGN.Creme).locator('[data-screen-format]'),
+        board.card(designOf(DesignKind.Creme)).locator('[data-screen-format]'),
     ).toHaveCount(Math.min(2, names.length));
 });
 
 test('1.4 a screen opens as a plain picture of its own size', async ({
+    designOf,
     isMobile,
     page,
 }) => {
     const board = new BoardSteps(page);
     await board.open();
-    const picture = await board.view(DESIGN.MenuCard);
+    const picture = await board.view(designOf(DesignKind.MenuCard));
     const screen = picture.locator('[data-screen-format]');
     await expect(screen).toHaveCount(1);
     await expect(screen).toHaveCSS('width', '794px');
@@ -145,17 +157,18 @@ test('1.4 a screen opens as a plain picture of its own size', async ({
     if (isMobile) {
         expect(await picture.evaluate(() => innerWidth)).toBe(794);
     }
-    await expect(board.card(DESIGN.MenuCard)).toBeVisible();
+    await expect(board.card(designOf(DesignKind.MenuCard))).toBeVisible();
 });
 
 test('1.5 an address with a design shows it in the middle', async ({
+    designOf,
     page,
 }) => {
     const board = new BoardSteps(page);
-    await board.open(`?view=${DESIGN.Trifold.address}`);
+    await board.open(`?view=${designOf(DesignKind.Trifold).address}`);
     await expect
         .poll(() =>
-            board.card(DESIGN.Trifold).evaluate((card) => {
+            board.card(designOf(DesignKind.Trifold)).evaluate((card) => {
                 const { bottom, top } = card.getBoundingClientRect();
                 return Math.abs((top + bottom) / 2 - innerHeight / 2);
             }),
@@ -164,6 +177,7 @@ test('1.5 an address with a design shows it in the middle', async ({
 });
 
 test('2.1 and 2.2 dark counts everywhere and is remembered', async ({
+    designOf,
     page,
 }) => {
     const board = new BoardSteps(page);
@@ -186,7 +200,7 @@ test('2.1 and 2.2 dark counts everywhere and is remembered', async ({
 
     await board.open();
     await expect.poll(themes).toEqual(['dark']);
-    const picture = await board.view(DESIGN.Classic);
+    const picture = await board.view(designOf(DesignKind.Classic));
     await expect(picture.locator('[data-screen-format]')).toHaveAttribute(
         'data-screen-theme',
         'dark',
@@ -197,18 +211,19 @@ test('2.1 and 2.2 dark counts everywhere and is remembered', async ({
 });
 
 test('what is taken off the receipt comes back with one press', async ({
+    designOf,
     page,
 }) => {
     const board = new BoardSteps(page);
     await board.open();
-    const card = board.card(DESIGN.Table);
+    const card = board.card(designOf(DesignKind.Table));
     await card.getByRole('button', { name: 'Beide op de bon' }).click();
     await expect(board.receipt).toContainText('2 gekozen');
     await expect(page).toHaveURL(/selection=/);
     await card.getByRole('button', { name: 'Haal van de bon' }).click();
     await expect(board.receipt).not.toContainText('gekozen');
     await board
-        .message(`${DESIGN.Table.name} van de bon gehaald`)
+        .message(`${designOf(DesignKind.Table).name} van de bon gehaald`)
         .getByRole('button', { name: 'Ongedaan maken' })
         .click();
     await expect(board.receipt).toContainText('2 gekozen');
@@ -217,16 +232,19 @@ test('what is taken off the receipt comes back with one press', async ({
     await expect(board.receipt).toContainText('2 gekozen');
 });
 
-test('a screen that is gone falls off the receipt', async ({ page }) => {
+test('a screen that is gone falls off the receipt', async ({
+    designOf,
+    page,
+}) => {
     const board = new BoardSteps(page);
-    const { address } = DESIGN.Table;
+    const { address } = designOf(DesignKind.Table);
     await board.open(`?selection=${address}:grill,${address}:weg,oud:1`);
     await expect(board.receipt).toContainText('1 gekozen');
 });
 
-test('the receipt has no accessibility faults', async ({ page }) => {
+test('the receipt has no accessibility faults', async ({ designOf, page }) => {
     const board = new BoardSteps(page);
-    await board.open(`?selection=${DESIGN.Table.address}:grill`);
+    await board.open(`?selection=${designOf(DesignKind.Table).address}:grill`);
     await board.unfoldReceipt();
     expect(await faultsOf(page)).toEqual([]);
 });

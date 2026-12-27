@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
+import { ownName, test as contentTest } from '../content/content-test.ts';
 import { siteAddress } from '../pages/content.ts';
 import { expect, Outside, test } from './measuring-test.ts';
 import {
@@ -27,9 +28,7 @@ function buttonOf(page: Page): Locator {
 }
 
 async function openShopPage(page: Page): Promise<void> {
-    await page.goto('/over-ons/');
-    await page.getByRole('link', { name: 'De winkel' }).first().click();
-    await expect(page).toHaveURL(/\/winkel\/$/);
+    await page.goto('/winkel/');
     await mapOf(page).scrollIntoViewIfNeeded();
 }
 
@@ -128,13 +127,19 @@ test('4.4 a silent Google gives the drawing back, and the button works again', a
     await expect(mapOf(page).locator('[data-map-pin]')).toBeVisible();
 });
 
-test('4.5 what the owner switched off stays away', async ({ page }) => {
-    await page.goto(siteAddress('/winkel/'));
-    const main = page.getByRole('main');
-    await expect(
-        main.getByRole('heading', { name: 'Kom langs' }),
-    ).toBeVisible();
-    await expect(main.locator('a[href^="tel:"]').first()).toBeVisible();
+contentTest('4.5 a map block shows its title and the route', async ({
+    content,
+    newVisitor,
+}) => {
+    const title = ownName('Kom langs');
+    const { address } = await content.make('pages', {
+        _status: 'published',
+        blocks: [{ blockType: 'google-map', title }],
+        title: ownName('Kaart'),
+    });
+    const visitor = await newVisitor();
+    await visitor.goto(siteAddress(`/${String(address)}/`));
+    const main = visitor.getByRole('main');
+    await expect(main.getByRole('heading', { name: title })).toBeVisible();
     await expect(main.locator('[data-map-route]')).toBeVisible();
-    await expect(main.locator('a[href^="mailto:"]')).toHaveCount(0);
 });

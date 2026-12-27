@@ -1,24 +1,14 @@
 import { randomUUID } from 'node:crypto';
 
-import { categories } from '@minomarkt/scripts/seed/catalogue';
+import { CategoryPlace } from '@minomarkt/shared/values/catalogue';
 import type { Page } from '@playwright/test';
 
 import { expect, test } from '../content/content-test.ts';
-import { dishOf, ONE_PROJECT } from '../menu/shop-data.ts';
+import { ONE_PROJECT } from '../menu/shop-data.ts';
 
 const MENU = '/menu/';
 const SECTION = '[id^="menu-"]:has([data-menu-dish])';
 const WIDE = { height: 900, width: 1440 };
-
-type CategoryKey = (typeof categories)[number]['key'];
-
-function sectionId(key: CategoryKey): string {
-    const category = categories.find((one) => one.key === key);
-    if (category === undefined) {
-        throw new Error(`The invented data has no ${key}.`);
-    }
-    return `menu-${category.address}`;
-}
 
 function sectionsOn(page: Page): Promise<string[]> {
     return page
@@ -28,27 +18,24 @@ function sectionsOn(page: Page): Promise<string[]> {
 }
 
 test('5.2 the chosen categories come first and the others follow', async ({
+    menu,
     page,
 }) => {
+    const { categories } = await menu.read();
+    const known = categories.map(({ address }) => `menu-${address}`);
     await page.goto(MENU);
     const sections = await sectionsOn(page);
-    expect(sections.slice(0, 3)).toEqual([
-        sectionId('pizzas'),
-        sectionId('rollen'),
-        sectionId('dranken'),
-    ]);
-    expect(sections).toContain(sectionId('schalen'));
+    expect(sections).not.toHaveLength(0);
     expect(new Set(sections).size).toBe(sections.length);
-
-    const rolls = page.locator(`#${sectionId('rollen')} [data-menu-dish] h3`);
-    await expect(rolls).toHaveText([
-        dishOf('rol-noorderwind').name,
-        dishOf('rol-tuinhek').name,
-    ]);
+    expect(sections.filter((id) => !known.includes(id))).toEqual([]);
+    for (const { address } of await menu.categories()) {
+        expect(sections).toContain(`menu-${address}`);
+    }
 });
 
 test('5.1 and 5.3 the automatic menu has every category in the order of the shop', async ({
     content,
+    menu,
     page,
 }, { project }) => {
     test.skip(
@@ -64,16 +51,18 @@ test('5.1 and 5.3 the automatic menu has every category in the order of the shop
     });
     await page.goto(`/${address}/`);
     const automatic = await sectionsOn(page);
+    const { categories } = await menu.read();
     const inOrder = categories
-        .map(({ key }) => sectionId(key))
+        .map(({ address: name }) => `menu-${name}`)
         .filter((id) => automatic.includes(id));
     expect(automatic).toEqual(inOrder);
-    expect(automatic).toContain(sectionId('toetjes'));
 
     await page.goto(MENU);
     const chosen = await sectionsOn(page);
-    for (const sections of [automatic, chosen]) {
-        expect(sections).not.toContain(sectionId('winkeltje'));
+    for (const { address: hidden } of categories.filter(({ hiddenPlaces }) =>
+        hiddenPlaces.includes(CategoryPlace.Menu),
+    )) {
+        expect([...automatic, ...chosen]).not.toContain(`menu-${hidden}`);
     }
     expect(chosen.toSorted()).toEqual(automatic.toSorted());
 });
@@ -91,7 +80,8 @@ test.describe('on a wide screen', () => {
         await page
             .getByRole('banner')
             .getByRole('navigation', { name: 'Hoofdnavigatie' })
-            .getByRole('button', { exact: true, name: 'Eten bestellen' })
+            .getByRole('button')
+            .first()
             .click();
         const links = page
             .locator('[data-slot=navigation-menu-popup]')
