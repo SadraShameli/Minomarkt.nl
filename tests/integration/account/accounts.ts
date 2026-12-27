@@ -50,7 +50,7 @@ export function accountsOf(shop: StartedShop) {
                 method: 'POST',
             });
             const answer: unknown = await response.json();
-    return { answer, status: response.status };
+            return { answer, status: response.status };
         },
         async isSignedIn(token: string) {
             const response = await shop.ask('/store/customers/me', {
