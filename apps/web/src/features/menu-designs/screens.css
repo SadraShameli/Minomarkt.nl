@@ -9,7 +9,7 @@
 @source './kit';
 
 @layer screens {
-    @scope ([data-screen-format]) {
+    @scope (:has(> [data-screen-format])) {
         @tailwind utilities source(none);
     }
 }
