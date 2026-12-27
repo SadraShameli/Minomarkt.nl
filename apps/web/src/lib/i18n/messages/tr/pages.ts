@@ -85,7 +85,7 @@ export const pages: Translated<typeof source> = {
             cartOrTab: 'Yemekler sepetine girene ya da sekmeyi kapatana kadar',
             cleared: 'Silene kadar',
             customer:
-                '“Oturum açık kalsın” ile 14 gün, yoksa tarayıcıyı kapatana kadar, en fazla 2 gün',
+                '“Oturumum açık kalsın” ile 14 gün, yoksa tarayıcıyı kapatana kadar, en fazla 2 gün',
             day: '1 gün',
             days10: '10 gün',
             days14: '14 gün',

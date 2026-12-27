@@ -219,6 +219,10 @@ async function saveRequest(
         const sent: SentRequest = { box, input, sentAt: new Date() };
         const repeat = await findRepeat(scope, sent, context);
         if (repeat !== null) {
+            await requestsOf(scope).updateFormRequests(
+                { id: repeat.earlier.id, language },
+                context,
+            );
             return { as: TakenAs.Repeat, ...repeat } as const;
         }
         return (await isDropped(sent))

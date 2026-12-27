@@ -9,6 +9,9 @@ import { makeEmptyDatabase, readPlace } from '../databases.ts';
 const LANGUAGES = '20261227_104025_languages';
 const TEXT = { root: { children: [], type: 'root' } };
 
+type Database = ReturnType<typeof drizzle>;
+
+let pool: Database['$client'];
 let sql: SQL;
 let db: MigrateUpArgs['db'];
 
@@ -35,7 +38,9 @@ function namesBefore(name: string): string[] {
 beforeAll(async () => {
     const address = await makeEmptyDatabase(readPlace());
     sql = new SQL(address, { max: 1 });
-    db = drizzle(address) as unknown as MigrateUpArgs['db'];
+    const database = drizzle(address);
+    pool = database.$client;
+    db = database as unknown as MigrateUpArgs['db'];
     await migrate('up', namesBefore(LANGUAGES));
     await sql`
         INSERT INTO pages (id, title, text, meta_title, address)
@@ -56,6 +61,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+    await pool.end();
     await sql.close();
 });
 
