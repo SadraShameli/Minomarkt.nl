@@ -21,7 +21,7 @@ folder.path = mkdtempSync(path.join(tmpdir(), 'mail-logo-'));
 
 vi.mock('~/environment', () => ({
     environment: {
-        get PHOTOS_FOLDER() {
+        get MEDIA_FOLDER() {
             return folder.path;
         },
     },

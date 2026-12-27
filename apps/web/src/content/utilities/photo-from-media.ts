@@ -1,11 +1,15 @@
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import * as z from 'zod';
 
+import { isShownKind } from './photo-kinds';
+
 export interface PhotoView extends Photo {
     readonly focus?: { readonly x: number; readonly y: number };
     readonly height?: number;
     readonly width?: number;
 }
+
+const Kind = z.object({ mimeType: z.string().nullish() });
 
 const MediaRecord = z.object({
     alternativeText: z.string().nullish(),
@@ -20,6 +24,10 @@ const MediaRecord = z.object({
 
 export function photoFromMedia(record: unknown): PhotoView | null {
     if (record === null || record === undefined) {
+        return null;
+    }
+    const { mimeType } = Kind.parse(record);
+    if (mimeType && !isShownKind(mimeType)) {
         return null;
     }
     const media = MediaRecord.parse(record);

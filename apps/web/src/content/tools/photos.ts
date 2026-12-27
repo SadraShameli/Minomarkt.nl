@@ -4,12 +4,12 @@ import path from 'node:path';
 import type { Payload } from 'payload';
 import * as z from 'zod';
 
+import { DRAWING_KIND, ONLY_PHOTOS } from '~/content/utilities/photo-kinds';
 import { PHOTO_SETTINGS } from '~/content/utilities/photo-settings';
 import { environment } from '~/environment';
 
 const PROGRESS = 'photo-copies:last';
 const QUALITY = '75';
-const DRAWING = 'image/svg+xml';
 const LONGEST_COPY_MS = 60_000;
 const WIDTHS = [...PHOTO_SETTINGS.imageSizes, ...PHOTO_SETTINGS.deviceSizes];
 
@@ -34,6 +34,7 @@ async function readPhotos(payload: Payload): Promise<StoredPhoto[]> {
         depth: 0,
         pagination: false,
         sort: 'id',
+        where: ONLY_PHOTOS,
     });
     return z.array(StoredPhoto).parse(docs);
 }
@@ -42,7 +43,7 @@ export async function countPhotos(payload: Payload): Promise<string[]> {
     const photos = await readPhotos(payload);
     const withoutFile = photos.filter(
         ({ filename }) =>
-            !existsSync(path.join(environment.PHOTOS_FOLDER, filename)),
+            !existsSync(path.join(environment.MEDIA_FOLDER, filename)),
     );
     const withoutText = photos.filter(
         ({ alternativeText, onlyDecoration }) =>
@@ -85,7 +86,7 @@ export async function makeCopies(
     const end = seconds === null ? Infinity : now() + seconds * 1000;
     const last = (await payload.kv.get<number>(PROGRESS)) ?? 0;
     const photos = (await readPhotos(payload)).filter(
-        ({ mimeType }) => mimeType !== DRAWING,
+        ({ mimeType }) => mimeType !== DRAWING_KIND,
     );
     const waiting = photos.filter(({ id }) => id > last);
     const failed: string[] = [];

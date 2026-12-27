@@ -1,19 +1,17 @@
 import type { CollectionBeforeOperationHook } from 'payload';
 import sharp from 'sharp';
 
+import { PHOTO_KINDS } from '~/content/utilities/photo-kinds';
+
 import { isNamedSvg } from './clean-svg';
 import { refusedFile } from './refuse-file';
 
-export const PHOTO_KINDS = [
-    'image/jpeg',
-    'image/png',
-    'image/webp',
-    'image/avif',
-    'image/gif',
-] as const;
-
 const NOT_A_PHOTO =
-    'Dit bestand kan niet worden gebruikt. Kies een foto of tekening als JPG, PNG, WebP, AVIF, GIF of SVG.';
+    'Deze foto kan niet worden gelezen. Sla hem opnieuw op en probeer het nog eens.';
+
+function isPhotoKind(kind: string | undefined): boolean {
+    return PHOTO_KINDS.some((known) => known === kind);
+}
 
 async function readKind(data: Buffer): Promise<string | undefined> {
     try {
@@ -26,11 +24,14 @@ async function readKind(data: Buffer): Promise<string | undefined> {
 
 export const checkPhoto: CollectionBeforeOperationHook = async ({ req }) => {
     const { file } = req;
-    if (file === undefined || isNamedSvg(file.name)) {
+    if (
+        file === undefined ||
+        isNamedSvg(file.name) ||
+        !isPhotoKind(file.mimetype)
+    ) {
         return;
     }
-    const kind = await readKind(file.data);
-    if (!PHOTO_KINDS.some((allowed) => allowed === kind)) {
+    if (!isPhotoKind(await readKind(file.data))) {
         throw refusedFile(req, NOT_A_PHOTO);
     }
 };

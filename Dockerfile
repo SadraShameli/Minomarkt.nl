@@ -56,7 +56,7 @@ COPY --link --from=build /app/apps/medusa/.medusa/server ./apps/medusa/.medusa/s
 COPY --link --from=build /app/apps/web/.env ./apps/medusa/.medusa/server/.env
 COPY --link --from=build --exclude=**/node_modules --exclude=**/.next /app/apps/web ./apps/web
 COPY --from=build --chown=bun:bun /app/apps/web/.next ./apps/web/.next
-RUN install --directory --owner=bun --group=bun /photos
+RUN install --directory --owner=bun --group=bun /media
 USER bun
 
 FROM runtime AS medusa

@@ -25,7 +25,7 @@ const { folder } = await vi.hoisted(async () => {
 
 vi.mock('~/environment', () => ({
     environment: {
-        PHOTOS_FOLDER: folder,
+        MEDIA_FOLDER: folder,
         SITE_ADDRESS: 'https://shop.example.test',
         SITE_URL: 'http://site.example.test',
     },

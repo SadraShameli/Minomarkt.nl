@@ -10,7 +10,7 @@ const settings = {
     MEDUSA_URL: 'http://medusa.example.test:9000',
     PAYLOAD_DATABASE_URL: `postgres://payload:${SECRET}@example.test/payload`,
     PAYLOAD_SECRET: SECRET,
-    PHOTOS_FOLDER: '/photos',
+    MEDIA_FOLDER: '/photos',
     REDIS_URL: 'redis://example.test:6379',
     RENDER_URL: 'http://render.example.test:4000',
     SITE_ADDRESS: 'https://shop.example.test',

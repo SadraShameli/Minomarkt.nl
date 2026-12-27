@@ -52,7 +52,7 @@ export function richText({
                 HorizontalRuleFeature(),
                 EXPERIMENTAL_TableFeature(),
                 LinkFeature({
-                    enabledCollections: ['pages', 'articles'],
+                    enabledCollections: ['pages', 'articles', 'media'],
                     fields: ({ defaultFields }) =>
                         defaultFields.map((field) =>
                             field.name === 'url'

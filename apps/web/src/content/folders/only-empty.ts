@@ -13,7 +13,7 @@ export const onlyEmpty: CollectionBeforeDeleteHook = async ({
     req,
 }) => {
     const where = { folder: { equals: id } };
-    const photos = await req.payload.count({
+    const files = await req.payload.count({
         collection: 'media',
         req,
         where,
@@ -23,12 +23,12 @@ export const onlyEmpty: CollectionBeforeDeleteHook = async ({
         req,
         where,
     });
-    const things = photos.totalDocs + folders.totalDocs;
+    const things = files.totalDocs + folders.totalDocs;
     if (things === 0) {
         return;
     }
     const inside = [
-        ...countWith(photos.totalDocs, 'foto', "foto's"),
+        ...countWith(files.totalDocs, 'bestand', 'bestanden'),
         ...countWith(folders.totalDocs, 'map', 'mappen'),
     ].join(' en ');
     throw new APIError(

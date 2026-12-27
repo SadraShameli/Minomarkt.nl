@@ -1,7 +1,8 @@
-import type { CollectionConfig } from 'payload';
+import type { CollectionConfig, TextFieldSingleValidation } from 'payload';
+import * as z from 'zod';
 
 import { ownerOnly, ownerOrPublishedFile } from '~/content/access';
-import { checkPhoto, PHOTO_KINDS } from '~/content/hooks/check-photo';
+import { checkPhoto } from '~/content/hooks/check-photo';
 import { cleanSvg } from '~/content/hooks/clean-svg';
 import {
     keepOnlyFocusPoint,
@@ -10,9 +11,23 @@ import {
 import { markChange, passOnChange } from '~/content/hooks/photo-changed';
 import { refuseUsedPhoto } from '~/content/hooks/photo-in-use';
 import { refuseInDutch } from '~/content/hooks/refuse-file';
+import { onlyOpenSafeKinds } from '~/content/utilities/file-headers';
+import { isShownKind } from '~/content/utilities/photo-kinds';
 import { environment } from '~/environment';
 
 const LONGEST_SIDE_PIXELS = 6000;
+
+const FileFacts = z.object({ mimeType: z.string().nullish() });
+
+function isOtherFile(data: unknown): boolean {
+    const { mimeType } = FileFacts.parse(data);
+    return Boolean(mimeType) && !isShownKind(mimeType);
+}
+
+const describesPhoto: TextFieldSingleValidation = (value, { data, req }) =>
+    Boolean(value?.trim()) ||
+    !isShownKind(FileFacts.parse(data).mimeType) ||
+    req.t('validation:required');
 
 export const media: CollectionConfig = {
     access: {
@@ -23,23 +38,28 @@ export const media: CollectionConfig = {
     },
     admin: {
         defaultColumns: ['filename', 'alternativeText', 'folder', 'updatedAt'],
+        description:
+            "Foto's en alle andere bestanden, zoals een pdf, Word, Excel, geluid of video. Wie het adres van een bestand heeft, kan het openen.",
         listSearchableFields: ['filename', 'alternativeText'],
     },
     disableDuplicate: true,
     fields: [
         {
             admin: {
-                condition: (data) => data.onlyDecoration !== true,
+                condition: (data) =>
+                    data.onlyDecoration !== true && !isOtherFile(data),
                 description:
-                    'Zeg kort wat er te zien is, voor wie de foto niet kan zien. Bijvoorbeeld: "Pizza met champignons op een houten plank".',
+                    'Alleen nodig bij een foto. Zeg kort wat er te zien is, voor wie de foto niet kan zien. Bijvoorbeeld: "Pizza met champignons op een houten plank".',
             },
             label: 'Beschrijving',
             name: 'alternativeText',
             required: true,
             type: 'text',
+            validate: describesPhoto,
         },
         {
             admin: {
+                condition: (data) => !isOtherFile(data),
                 description:
                     'Zet dit aan als de foto niets vertelt en alleen mooi staat. Een beschrijving is dan niet nodig.',
             },
@@ -71,13 +91,14 @@ export const media: CollectionConfig = {
         beforeDelete: [refuseUsedPhoto],
         beforeOperation: [keepOnlyFocusPoint, cleanSvg, checkPhoto],
     },
-    labels: { plural: "Foto's", singular: 'Foto' },
+    labels: { plural: 'Media', singular: 'Bestand' },
     slug: 'media',
     upload: {
+        allowRestrictedFileTypes: true,
         crop: false,
         displayPreview: true,
         formatOptions: { format: 'webp', options: { quality: 95 } },
-        mimeTypes: [...PHOTO_KINDS, 'image/svg+xml'],
+        modifyResponseHeaders: onlyOpenSafeKinds,
         pasteURL: false,
         resizeOptions: {
             fit: 'inside',
@@ -85,6 +106,6 @@ export const media: CollectionConfig = {
             width: LONGEST_SIDE_PIXELS,
             withoutEnlargement: true,
         },
-        staticDir: environment.PHOTOS_FOLDER,
+        staticDir: environment.MEDIA_FOLDER,
     },
 };

@@ -10,7 +10,7 @@ import { notBelowItself } from '~/content/folders/not-below-itself';
 import { onlyEmpty } from '~/content/folders/only-empty';
 import { guardFolders, nameFoldersInDutch } from '~/content/folders/settings';
 
-vi.mock('~/environment', () => ({ environment: { PHOTOS_FOLDER: '/photos' } }));
+vi.mock('~/environment', () => ({ environment: { MEDIA_FOLDER: '/photos' } }));
 
 type MoveArguments = Parameters<typeof notBelowItself>[0];
 type DeleteArguments = Parameters<typeof onlyEmpty>[0];
@@ -115,10 +115,10 @@ describe('deleting a folder', () => {
     });
 
     it.each([
-        [1, 0, 'zit nog 1 foto.'],
+        [1, 0, 'zit nog 1 bestand.'],
         [0, 1, 'zit nog 1 map.'],
-        [3, 0, "zitten nog 3 foto's."],
-        [3, 2, "zitten nog 3 foto's en 2 mappen."],
+        [3, 0, 'zitten nog 3 bestanden.'],
+        [3, 2, 'zitten nog 3 bestanden en 2 mappen.'],
     ])(
         'is refused with %i photos and %i folders in it',
         async (photos, folders, reason) => {
