@@ -120,3 +120,24 @@ it('orders again before it counts the orders again', () => {
         ['ordering', true],
     ]);
 });
+
+it('takes exactly the packages of bun.lock before anything else', () => {
+    expect(describeSteps()[0]?.command).toEqual([
+        'bun',
+        'install',
+        '--frozen-lockfile',
+    ]);
+});
+
+it('stops programs in steps of their own, one test at a time', () => {
+    const jobs = describeJobs();
+    const kills = jobs.find(({ id }) => id === 'money-kills')?.steps ?? [];
+    const money = jobs.find(({ id }) => id === 'money')?.steps[0];
+
+    expect(kills).not.toEqual([]);
+    for (const { command = [], needs } of kills) {
+        expect(command).toContain('--maxWorkers=1');
+        expect(needs).toHaveLength(1);
+    }
+    expect(money?.command).toContain('--exclude=tests/money/kills/**');
+});

@@ -1,42 +1,66 @@
-x-settings: &settings
-  ALTCHA_SECRET:
-  COOKIE_SECRET:
-  DASHBOARD_ADDRESS:
-  JWT_SECRET:
-  MEASUREMENTS_FOLDER: /measurements
-  MEDUSA_DATABASE_URL: postgres://medusa:${MEDUSA_DATABASE_PASSWORD:?}@postgres:5432/medusa
-  MEDUSA_PUBLISHABLE_KEY:
-  MEDUSA_URL: http://medusa:9000
-  MFA_ENCRYPTION_KEY:
-  MOLLIE_API_ENDPOINT: http://host.docker.internal:${MOLLIE_PORT:?}/v2/
-  PAYLOAD_DATABASE_URL: postgres://payload:${PAYLOAD_DATABASE_PASSWORD:?}@postgres:5432/payload
-  PAYLOAD_SECRET:
-  PERSON_KEY:
-  PHOTOS_FOLDER: /photos
+x-shared-settings: &shared-settings
+  BUN_CONFIG_DNS_TIME_TO_LIVE_SECONDS: '5'
   REDIS_URL: redis://redis:6379
-  RENDER_URL: http://render:4000
-  SETTINGS_KEY:
   SHOP_MODE:
-  SITE_ADDRESS:
   SITE_KEY:
   SITE_URL: http://site:3000
-  TELEGRAM_API_ROOT: http://host.docker.internal:${TELEGRAM_PORT:?}
   TZ: UTC
 
+x-program-settings: &program-settings
+  ALTCHA_SECRET:
+  DASHBOARD_ADDRESS:
+  MEASUREMENTS_FOLDER: /measurements
+  RENDER_URL: http://render:4000
+  SITE_ADDRESS:
+
+x-site-settings: &site-settings
+  MEDUSA_PUBLISHABLE_KEY:
+  MEDUSA_URL: http://medusa:9000
+  PAYLOAD_DATABASE_URL: postgres://payload:${PAYLOAD_DATABASE_PASSWORD:?}@postgres:5432/payload
+  PAYLOAD_SECRET:
+  PHOTOS_FOLDER: /photos
+
+x-medusa-settings: &medusa-settings
+  COOKIE_SECRET:
+  JWT_SECRET:
+  MEDUSA_DATABASE_URL: postgres://medusa:${MEDUSA_DATABASE_PASSWORD:?}@postgres:5432/medusa
+  MFA_ENCRYPTION_KEY:
+  MOLLIE_API_ENDPOINT: http://host.docker.internal:${MOLLIE_PORT:?}/v2/
+  PERSON_KEY:
+  SETTINGS_KEY:
+  TELEGRAM_API_ROOT: http://host.docker.internal:${TELEGRAM_PORT:?}
+
+x-container: &container
+  cap_drop:
+    - ALL
+  pull_policy: never
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+
 x-shop: &shop
+  <<: *container
   image: minomarkt-shop:${SHOP_COMMIT:?}
+  init: true
   mem_limit: 1g
   memswap_limit: 1g
   extra_hosts:
     - host.docker.internal:host-gateway
-  pull_policy: never
-  restart: unless-stopped
-  environment: *settings
 
 services:
+  step:
+    <<: *shop
+    restart: 'no'
+    environment:
+      <<: [*shared-settings, *program-settings, *site-settings, *medusa-settings]
+      WORKER_MODE: server
+
   medusa:
     <<: *shop
     command: [infra/docker/start.sh, medusa]
+    environment:
+      <<: [*shared-settings, *program-settings, *medusa-settings]
+      WORKER_MODE: server
     ports:
       - 127.0.0.1:${MEDUSA_PORT:?}:9000
     volumes:
@@ -46,6 +70,9 @@ services:
   worker:
     <<: *shop
     command: [infra/docker/start.sh, worker]
+    environment:
+      <<: [*shared-settings, *program-settings, *medusa-settings]
+      DASHBOARD: 'off'
     mem_limit: 768m
     memswap_limit: 768m
     ports:
@@ -57,6 +84,8 @@ services:
   site:
     <<: *shop
     command: [infra/docker/start.sh, web]
+    environment:
+      <<: [*shared-settings, *program-settings, *site-settings]
     ports:
       - 127.0.0.1:${SITE_PORT:?}:3000
     volumes:
@@ -64,17 +93,11 @@ services:
       - ${PHOTOS_FOLDER:?}:/photos
 
   render:
+    <<: *container
     image: minomarkt-render:${SHOP_COMMIT:?}
     mem_limit: 768m
     memswap_limit: 768m
-    pull_policy: never
-    restart: unless-stopped
-    environment:
-      REDIS_URL: redis://redis:6379
-      SHOP_MODE:
-      SITE_KEY:
-      SITE_URL: http://site:3000
-      TZ: UTC
+    environment: *shared-settings
     ports:
       - 127.0.0.1:${RENDER_PORT:?}:4000
 
