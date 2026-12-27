@@ -27,6 +27,7 @@ import { EXAMPLE_PICKUP, TODAY } from './example-pickup';
 const {
     lostCoupons,
     openPrivatePage,
+    readTimes,
     replaceMessages,
     saveDetails,
     snapshot,
@@ -36,6 +37,7 @@ const {
     return {
         lostCoupons: vi.fn(),
         openPrivatePage: vi.fn(),
+        readTimes: vi.fn(),
         replaceMessages: vi.fn(),
         saveDetails: vi.fn(),
         snapshot,
@@ -53,7 +55,7 @@ vi.mock('~/features/checkout/checkout-parts', () => ({
     useCheckoutParts: () => ({ showFilled: vi.fn() }),
 }));
 vi.mock('~/features/checkout/actions', () => ({
-    readTimes: vi.fn(),
+    readTimes,
     saveDetails,
     submitOrder,
 }));
@@ -71,6 +73,13 @@ vi.mock('~/components/messages', () => ({
 }));
 
 const CART = { ...EXAMPLE_CART, count: 1 };
+const CART_TO_PAY = {
+    ...CART,
+    amounts: {
+        ...CART.amounts,
+        total: { ...CART.amounts.total, netCents: 1000 },
+    },
+};
 const KEPT = { cart: CART, keptUntil: 1 };
 const LOADED = { kept: KEPT, problem: null };
 
@@ -117,6 +126,7 @@ beforeEach(() => {
     window.sessionStorage.clear();
     Element.prototype.scrollIntoView = vi.fn();
     lostCoupons.mockReturnValue([]);
+    readTimes.mockResolvedValue(EXAMPLE_PICKUP);
     saveDetails.mockResolvedValue(LOADED);
     snapshot.current = {
         cart: CART,
@@ -195,7 +205,7 @@ describe('CheckoutForm', () => {
                 way: WayToPay.Cash,
             }),
         );
-        openCheckout();
+        openCheckout({ cart: CART_TO_PAY });
         await act(async () => undefined);
         expect(
             screen
@@ -209,7 +219,7 @@ describe('CheckoutForm', () => {
         expect(screen.queryByDisplayValue('Sam')).toBeNull();
         expect(screen.queryByDisplayValue('0600000042')).toBeNull();
         fireEvent.click(box());
-        await press();
+        await press('Bestellen en betalen');
         await waitFor(() => expect(submitOrder).toHaveBeenCalledOnce());
         expect(JSON.stringify(saveDetails.mock.calls)).not.toMatch(
             /Sam|Zonder ui|0600000042/,
@@ -221,7 +231,7 @@ describe('CheckoutForm', () => {
             'mino-checkout-draft',
             JSON.stringify({ method: null, way: WayToPay.Cash }),
         );
-        openCheckout();
+        openCheckout({ cart: CART_TO_PAY });
         const cash = screen.getByRole('radio', { name: /Contant/ });
         await waitFor(() =>
             expect(cash.getAttribute('aria-checked')).toBe('true'),
@@ -271,13 +281,7 @@ describe('CheckoutForm', () => {
 
     it('says that card is not possible without card fields', async () => {
         openCheckout({
-            cart: {
-                ...CART,
-                amounts: {
-                    ...CART.amounts,
-                    total: { ...CART.amounts.total, netCents: 1000 },
-                },
-            },
+            cart: CART_TO_PAY,
             ways: {
                 payMethods: [PayMethod.CreditCard],
                 waysToPay: [WayToPay.Online],

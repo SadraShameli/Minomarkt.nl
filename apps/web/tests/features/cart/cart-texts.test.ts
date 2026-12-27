@@ -110,5 +110,7 @@ describe('the checkout', () => {
 it.each(LOCALES)('names the dish that was added in %s', (locale) => {
     const { common } = shopWordsIn(locale);
     expect(addedText('Kapsalon', 1, common)).toContain('Kapsalon');
-    expect(addedText('Kapsalon', 3, common)).toContain('3× Kapsalon');
+    expect(addedText('Kapsalon', 3, common)).toContain(
+        locale === Locale.Persian ? '3 عدد Kapsalon' : '3× Kapsalon',
+    );
 });
