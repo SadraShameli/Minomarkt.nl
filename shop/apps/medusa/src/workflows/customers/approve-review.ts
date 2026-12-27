@@ -17,11 +17,11 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { REVIEWS_MODULE } from '../../modules/reviews/index.ts';
-import type { Review } from '../../modules/reviews/models/review.ts';
-import type { ReviewsService } from '../../modules/reviews/service.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
+import { throwProblem } from '~/lib/problem';
+import { REVIEWS_MODULE } from '~/modules/reviews/index';
+import type { Review } from '~/modules/reviews/models/review';
+import type { ReviewsService } from '~/modules/reviews/service';
+import { actorOf } from '~/modules/staff/access/log';
 import { logAction } from '../access/log-action.ts';
 import { readStaffNames } from './read/staff-names.ts';
 import type { StaffAct } from './staff-act.ts';

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import choices from '../../../src/scripts/shop/choices.ts';
+import choices from '~/scripts/shop/choices';
 import { contextWith, onlyLook } from './person.ts';
 
 const { checkChoiceStock, findWrongChoices, writeLog } = vi.hoisted(() => ({
@@ -9,17 +9,17 @@ const { checkChoiceStock, findWrongChoices, writeLog } = vi.hoisted(() => ({
     writeLog: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/staff/access/log.ts', async (load) => ({
+vi.mock('~/modules/staff/access/log', async (load) => ({
     ...(await load<
-        typeof import('../../../src/modules/staff/access/log.ts')
+        typeof import('~/modules/staff/access/log')
     >()),
     writeLog,
 }));
-vi.mock('../../../src/workflows/catalogue/check-choice-stock.ts', () => ({
+vi.mock('~/workflows/catalogue/check-choice-stock', () => ({
     checkChoiceStock,
     findWrongChoices,
 }));
-vi.mock('../../../src/workflows/staff-orders/read/find-record.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ order_id: 'order_1' }),
 }));
 

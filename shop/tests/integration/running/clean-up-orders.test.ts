@@ -17,19 +17,19 @@ import {
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { LEDGER_MODULE } from '../../../apps/medusa/src/modules/ledger/index.ts';
-import type { LedgerService } from '../../../apps/medusa/src/modules/ledger/service.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
-import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
+import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
+import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import {
     PointsCause,
     type PointsService,
-} from '../../../apps/medusa/src/modules/points/service.ts';
-import { removeOldOrders } from '../../../apps/medusa/src/workflows/running/clean-up/orders.ts';
-import { firstDayOfBooks } from '../../../apps/medusa/src/workflows/running/clean-up/periods.ts';
+} from '@minomarkt/medusa/src/modules/points/service';
+import { removeOldOrders } from '@minomarkt/medusa/src/workflows/running/clean-up/orders';
+import { firstDayOfBooks } from '@minomarkt/medusa/src/workflows/running/clean-up/periods';
 import { type StartedShop, startShop } from '../start.ts';
 
 const CUSTOMER = 'cus_invented';

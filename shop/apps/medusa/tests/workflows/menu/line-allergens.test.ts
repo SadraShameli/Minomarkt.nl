@@ -8,8 +8,8 @@ import type { OrderLine } from '@minomarkt/shared/shapes/order';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { DISH_MODULE } from '../../../src/modules/dish/index.ts';
-import { lineAllergens } from '../../../src/workflows/menu/line-allergens.ts';
+import { DISH_MODULE } from '~/modules/dish/index';
+import { lineAllergens } from '~/workflows/menu/line-allergens';
 
 const TERMS_OF = {
     choice: { garlic: ['milk'], plain: [] },

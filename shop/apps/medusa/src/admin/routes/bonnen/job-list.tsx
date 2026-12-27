@@ -11,17 +11,17 @@ import { PayState } from '@minomarkt/shared/values/order';
 import { createContext, useContext, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { isActive } from '../../../modules/printing/job-machine.ts';
+import { isActive } from '~/modules/printing/job-machine';
 import type {
     PrintedOrder,
     PrintJobView,
     PrintStationView,
-} from '../../../workflows/printing/read/board-shape.ts';
-import { StateBadge } from '../../components/orders/state-badge.tsx';
-import { JobBadge } from '../../components/printing/job-badge.tsx';
-import { JobButtons } from '../../components/printing/job-buttons.tsx';
-import { momentText } from '../../lib/moment-text.ts';
-import { ageText } from '../../lib/printing/show-jobs.ts';
+} from '~/workflows/printing/read/board-shape';
+import { StateBadge } from '~/admin/components/orders/state-badge';
+import { JobBadge } from '~/admin/components/printing/job-badge';
+import { JobButtons } from '~/admin/components/printing/job-buttons';
+import { momentText } from '~/admin/lib/moment-text';
+import { ageText } from '~/admin/lib/printing/show-jobs';
 
 const column = createDataTableColumnHelper<PrintJobView>();
 

@@ -13,33 +13,33 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { readProblem } from '../../src/lib/problem.ts';
-import { LOG_DETAILS } from '../../src/modules/staff/access/log-details.ts';
-import { topicsOf } from '../../src/modules/telegram/topics.ts';
+import { readProblem } from '~/lib/problem';
+import { LOG_DETAILS } from '~/modules/staff/access/log-details';
+import { topicsOf } from '~/modules/telegram/topics';
 import {
     LineNotes,
     NEW_NOTES,
     StoredNotes,
-} from '../../src/workflows/cart/read-cart.ts';
-import { VersionContent } from '../../src/workflows/catalogue/version-shapes.ts';
-import { DataFile } from '../../src/workflows/customers/data-file.ts';
+} from '~/workflows/cart/read-cart';
+import { VersionContent } from '~/workflows/catalogue/version-shapes';
+import { DataFile } from '~/workflows/customers/data-file';
 import {
     EraseResult,
     SourceStates,
-} from '../../src/workflows/customers/erase-person.ts';
-import { OpenChange } from '../../src/workflows/orders/open-change.ts';
-import { Placing } from '../../src/workflows/place/placing.ts';
+} from '~/workflows/customers/erase-person';
+import { OpenChange } from '~/workflows/orders/open-change';
+import { Placing } from '~/workflows/place/placing';
 import {
     type RefundRow,
     sharesOf,
-} from '../../src/workflows/refunds/refund-shares.ts';
-import { showRequest } from '../../src/workflows/requests/show-request.ts';
-import { BackupResult } from '../../src/workflows/running/read-backup-state.ts';
-import { readConfirmed } from '../../src/workflows/staff-orders/confirmation.ts';
+} from '~/workflows/refunds/refund-shares';
+import { showRequest } from '~/workflows/requests/show-request';
+import { BackupResult } from '~/workflows/running/read-backup-state';
+import { readConfirmed } from '~/workflows/staff-orders/confirmation';
 
 const { useConfirmation } = vi.hoisted(() => ({ useConfirmation: vi.fn() }));
 
-vi.mock('../../src/modules/staff/access/confirm.ts', () => ({
+vi.mock('~/modules/staff/access/confirm', () => ({
     askConfirmation: vi.fn(),
     useConfirmation,
 }));

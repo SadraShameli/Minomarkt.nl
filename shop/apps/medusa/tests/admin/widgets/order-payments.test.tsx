@@ -3,7 +3,7 @@ import { AttentionKind, RefundState } from '@minomarkt/shared/values/order';
 import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import OrderPayments from '../../../src/admin/widgets/order-payments.tsx';
+import OrderPayments from '~/admin/widgets/order-payments';
 import { showOrder } from './show-order.tsx';
 
 const { staff } = vi.hoisted(() => ({
@@ -16,7 +16,7 @@ vi.mock('react-i18next', () => {
     return { useTranslation: () => ({ t }) };
 });
 
-vi.mock('../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
 

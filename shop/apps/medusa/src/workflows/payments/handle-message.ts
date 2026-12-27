@@ -2,11 +2,11 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { HandleMessageInput } from '@minomarkt/shared/shapes/order';
 
-import { describeError } from '../../lib/describe-error.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { MollieResult, readPayment } from '../../modules/mollie/client.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+import { describeError } from '~/lib/describe-error';
+import { throwProblem } from '~/lib/problem';
+import { MollieResult, readPayment } from '~/modules/mollie/client';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
 import type { AttemptRow } from './attempts.ts';
 import { settlePayment } from './settle-payment.ts';
 

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { readCommand, readWishes } from '../../src/scripts/measure.ts';
+import { readCommand, readWishes } from '~/scripts/measure';
 
-vi.mock('../../src/environment.ts', () => ({ readEnvironment: () => ({}) }));
-vi.mock('../../src/workflows/running/read-speed.ts', () => ({
+vi.mock('~/environment', () => ({ readEnvironment: () => ({}) }));
+vi.mock('~/workflows/running/read-speed', () => ({
     USUAL_ROWS: 15,
 }));
 

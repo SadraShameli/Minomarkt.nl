@@ -20,9 +20,9 @@ import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { requireWayThatIsOn } from '../cart/set-details.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { receiveOrder } from '../place/finish-order.ts';

@@ -10,18 +10,18 @@ import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../../lib/problem.ts';
-import { STAFF_MODULE } from '../../../modules/staff/index.ts';
-import type { StaffService } from '../../../modules/staff/service.ts';
-import { SYSTEM_MODULE } from '../../../modules/system/index.ts';
-import type { SystemService } from '../../../modules/system/service.ts';
-import { Fields } from '../../../modules/system/settings/change.ts';
+import { throwProblem } from '~/lib/problem';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { Fields } from '~/modules/system/settings/change';
 import {
     contentOf,
     KeyFault,
     keyOf,
     SettingRow,
-} from '../../../modules/system/settings/row.ts';
+} from '~/modules/system/settings/row';
 
 const NEWEST_FIRST = { time: 'DESC', id: 'DESC' } as const;
 

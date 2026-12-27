@@ -13,7 +13,7 @@ import {
     sampleDish,
     sampleGroup,
     samplePackage,
-} from '../../sample-dish';
+} from '@minomarkt/web/tests/sample-dish';
 
 const { addDish, addPackage, openWindow, visitor } = vi.hoisted(() => ({
     addDish: vi.fn(),

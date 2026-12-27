@@ -1,15 +1,15 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { maySendPasswordLink } from '../../../src/workflows/staff/may-send-password-link.ts';
+import { maySendPasswordLink } from '~/workflows/staff/may-send-password-link';
 
 const { countAttempt, findMember } = vi.hoisted(() => ({
     countAttempt: vi.fn(),
     findMember: vi.fn(),
 }));
 
-vi.mock('../../../src/api/limits/count.ts', () => ({ countAttempt }));
-vi.mock('../../../src/modules/staff/access/staff-person.ts', () => ({
+vi.mock('~/api/limits/count', () => ({ countAttempt }));
+vi.mock('~/modules/staff/access/staff-person', () => ({
     findMember,
 }));
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     OrderQuestion,
     phoneDigitsOf,
-} from '../../../../src/workflows/staff-orders/read/find-orders.ts';
+} from '~/workflows/staff-orders/read/find-orders';
 
 describe('phoneDigitsOf', () => {
     it.each([

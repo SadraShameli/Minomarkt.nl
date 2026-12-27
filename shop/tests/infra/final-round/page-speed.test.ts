@@ -6,13 +6,13 @@ import {
     middleOf,
     noiseOf,
     Verdict,
-} from '../../../infra/final-round/page-speed/compare.ts';
+} from '@minomarkt/infra/final-round/page-speed/compare';
 import {
     PageName,
     type Reading,
     Session,
     Visit,
-} from '../../../infra/final-round/page-speed/shapes.ts';
+} from '@minomarkt/infra/final-round/page-speed/shapes';
 
 const READING: Reading = {
     bytes: 500_000,

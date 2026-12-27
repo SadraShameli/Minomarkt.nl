@@ -24,26 +24,26 @@ import {
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { withOrderLock } from '../../../apps/medusa/src/lib/locks.ts';
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { COUPONS_MODULE } from '../../../apps/medusa/src/modules/coupons/index.ts';
-import type { CouponsService } from '../../../apps/medusa/src/modules/coupons/service.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../../apps/medusa/src/modules/pickup/index.ts';
-import type { PickupService } from '../../../apps/medusa/src/modules/pickup/service.ts';
-import { TimeRule } from '../../../apps/medusa/src/modules/pickup/times.ts';
-import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
-import type { PointsService } from '../../../apps/medusa/src/modules/points/service.ts';
-import { readSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
-import { NEW_NOTES } from '../../../apps/medusa/src/workflows/cart/read-cart.ts';
-import { takeForCheckout } from '../../../apps/medusa/src/workflows/hooks/complete-cart.ts';
+import { withOrderLock } from '@minomarkt/medusa/src/lib/locks';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
+import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { TimeRule } from '@minomarkt/medusa/src/modules/pickup/times';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { readSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { NEW_NOTES } from '@minomarkt/medusa/src/workflows/cart/read-cart';
+import { takeForCheckout } from '@minomarkt/medusa/src/workflows/hooks/complete-cart';
 import {
     type HoldOwner,
     readHolds,
     takeAgain,
     type TakeAgainInput,
-} from '../../../apps/medusa/src/workflows/payments/take-again.ts';
+} from '@minomarkt/medusa/src/workflows/payments/take-again';
 import { type StartedShop, startShop } from '../start.ts';
 
 interface TryInput extends TakeAgainInput {

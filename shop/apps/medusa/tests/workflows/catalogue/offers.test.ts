@@ -2,16 +2,16 @@ import { PriceListStatus, PriceListType } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { describe, expect, it } from 'vitest';
 
-import { wasPriceOf } from '../../../src/workflows/catalogue/offer-overview.ts';
-import type { OfferList } from '../../../src/workflows/catalogue/offer-rows.ts';
+import { wasPriceOf } from '~/workflows/catalogue/offer-overview';
+import type { OfferList } from '~/workflows/catalogue/offer-rows';
 import {
     isSameDays,
     sentenceOfOffer,
-} from '../../../src/workflows/catalogue/offer-rules.ts';
+} from '~/workflows/catalogue/offer-rules';
 import {
     withListChange,
     withPriceChanges,
-} from '../../../src/workflows/catalogue/set-offer.ts';
+} from '~/workflows/catalogue/set-offer';
 
 const NOW = new Date('2027-02-15T12:00:00.000Z');
 const on = (day: string) => new Date(`2027-02-${day}T00:00:00.000Z`);

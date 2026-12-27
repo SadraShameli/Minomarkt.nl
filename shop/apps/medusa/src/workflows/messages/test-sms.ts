@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { ShopDetails, SmsMessage } from '@minomarkt/emails';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 
-import { BirdService } from '../../modules/bird/service.ts';
+import { BirdService } from '~/modules/bird/service';
 
 export interface TestSms {
     readonly message: SmsMessage;

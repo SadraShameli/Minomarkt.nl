@@ -2,12 +2,12 @@ import { Button } from '@medusajs/ui';
 import { ReportFileType } from '@minomarkt/shared/values/staff-actions';
 import { useTranslation } from 'react-i18next';
 
-import type { Period } from '../../../../workflows/reports/read/period.ts';
+import type { Period } from '~/workflows/reports/read/period';
 import {
     Downloads,
     useFile,
-} from '../../../components/reports/downloads.tsx';
-import { Block, Report } from '../../../components/reports/report.tsx';
+} from '~/admin/components/reports/downloads';
+import { Block, Report } from '~/admin/components/reports/report';
 import { Check, withoutCheck } from './check.tsx';
 
 const TAX_FILE = '/admin/shop/tax/file';

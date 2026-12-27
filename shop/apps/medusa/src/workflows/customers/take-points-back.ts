@@ -1,8 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { POINTS_MODULE } from '../../modules/points/index.ts';
-import type { PointsService } from '../../modules/points/service.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { PointsService } from '~/modules/points/service';
 
 export interface BookedEntry {
     readonly customerId: string;

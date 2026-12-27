@@ -10,16 +10,16 @@ import {
     describeApplications,
     Place,
     Program,
-} from '../../../../../infra/release/applications.ts';
-import { LEDGER_MODULE } from '../../../src/modules/ledger/index.ts';
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { PRINTING_MODULE } from '../../../src/modules/printing/index.ts';
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
-import { TELEGRAM_MODULE } from '../../../src/modules/telegram/index.ts';
+} from '@minomarkt/infra/release/applications';
+import { LEDGER_MODULE } from '~/modules/ledger/index';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { PRINTING_MODULE } from '~/modules/printing/index';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import {
     readShopState,
     REDIS_MEMORY_BYTES,
-} from '../../../src/workflows/running/read-shop-state.ts';
+} from '~/workflows/running/read-shop-state';
 
 const mocks = vi.hoisted(() => ({
     askMonitor: vi.fn(),
@@ -37,27 +37,27 @@ vi.mock('@minomarkt/observing/memory', () => ({
     readRedisMemory: mocks.readRedisMemory,
 }));
 vi.mock('node:fs/promises', () => ({ statfs: mocks.statfs }));
-vi.mock('../../../src/lib/jobs/run-job.ts', () => ({
+vi.mock('~/lib/jobs/run-job', () => ({
     loadJobs: async () => [{ config: { name: 'messages' } }],
 }));
-vi.mock('../../../src/lib/redis.ts', () => ({
+vi.mock('~/lib/redis', () => ({
     withRedis: (work: (redis: unknown) => unknown) =>
         work({ get: mocks.get, ping: async () => 'PONG' }),
 }));
-vi.mock('../../../src/modules/mollie/client.ts', () => ({
+vi.mock('~/modules/mollie/client', () => ({
     MollieResult: { Done: 'done' },
     readMethods: mocks.readMethods,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async (group: string) =>
         group === SettingGroup.Points
             ? PointsSettings.parse({})
             : { depositMode: DepositMode.Off },
 }));
-vi.mock('../../../src/workflows/menu/read-menu.ts', () => ({
+vi.mock('~/workflows/menu/read-menu', () => ({
     readMenu: mocks.readMenu,
 }));
-vi.mock('../../../src/workflows/running/read-backup-state.ts', () => ({
+vi.mock('~/workflows/running/read-backup-state', () => ({
     askMonitor: mocks.askMonitor,
     readBackupState: mocks.readBackupState,
 }));

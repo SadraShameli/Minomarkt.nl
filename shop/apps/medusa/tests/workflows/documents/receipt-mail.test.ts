@@ -3,22 +3,22 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { RefundPurpose, RefundState } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import { kindOf } from '../../../src/workflows/documents/receipt-mail.ts';
+import { kindOf } from '~/workflows/documents/receipt-mail';
 import {
     refundMessage,
     type SavedRefund,
-} from '../../../src/workflows/order-messages/refund-message.ts';
+} from '~/workflows/order-messages/refund-message';
 
 const { readOrderMoney, readRefundsOfSale } = vi.hoisted(() => ({
     readOrderMoney: vi.fn(),
     readRefundsOfSale: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/place/read-order-money.ts', () => ({
+vi.mock('~/workflows/place/read-order-money', () => ({
     readOrderMoney,
 }));
 vi.mock(
-    '../../../src/workflows/order-messages/queue-refund-message.ts',
+    '~/workflows/order-messages/queue-refund-message',
     () => ({ readRefundsOfSale }),
 );
 

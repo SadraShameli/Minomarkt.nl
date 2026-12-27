@@ -13,12 +13,12 @@ import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { RefusalKind } from '@minomarkt/shared/values/people';
 import { addHours } from 'date-fns';
 
-import { doEach } from '../../lib/do-each.ts';
-import { withOrderLock } from '../../lib/locks.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
+import { doEach } from '~/lib/do-each';
+import { withOrderLock } from '~/lib/locks';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import {

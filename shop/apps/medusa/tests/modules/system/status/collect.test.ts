@@ -8,11 +8,11 @@ import { Role } from '@minomarkt/shared/values/people';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GET } from '../../../../src/api/admin/shop/status/route.ts';
+import { GET } from '~/api/admin/shop/status/route';
 import {
     forgetStatus,
     readStatus,
-} from '../../../../src/modules/system/status/collect.ts';
+} from '~/modules/system/status/collect';
 
 const calls = vi.hoisted(() => ({
     ask: vi.fn(),
@@ -26,31 +26,31 @@ const calls = vi.hoisted(() => ({
     requireStaff: vi.fn(),
 }));
 
-vi.mock('../../../../src/lib/google/connection.ts', () => ({
+vi.mock('~/lib/google/connection', () => ({
     connectionState: calls.connectionState,
 }));
-vi.mock('../../../../src/modules/staff/access/require-staff.ts', () => ({
+vi.mock('~/modules/staff/access/require-staff', () => ({
     requireStaff: calls.requireStaff,
 }));
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey: calls.readKey,
     readSettings: calls.readSettings,
 }));
-vi.mock('../../../../src/modules/system/status/chats.ts', () => ({
+vi.mock('~/modules/system/status/chats', () => ({
     BotConnection: { Disconnected: 'disconnected', NoKey: 'no_key' },
     readTelegramStatus: calls.readTelegramStatus,
 }));
-vi.mock('../../../../src/modules/system/status/printers.ts', () => ({
+vi.mock('~/modules/system/status/printers', () => ({
     readPrinterStatus: calls.readPrinterStatus,
 }));
-vi.mock('../../../../src/workflows/messages/message-overview.ts', () => ({
+vi.mock('~/workflows/messages/message-overview', () => ({
     readJobs: calls.readJobs,
     readMessages: calls.readMessages,
 }));
-vi.mock('../../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     AlertPlace: { Dashboard: 'dashboard' },
 }));
-vi.mock('../../../../src/workflows/settings/ask-service.ts', () => ({
+vi.mock('~/workflows/settings/ask-service', () => ({
     askAlgoliaSearchKey: calls.ask,
     askBird: calls.ask,
     askBrevoKey: calls.ask,

@@ -13,28 +13,28 @@ import {
     TO_BE_PICKED_UP,
 } from '@minomarkt/shared/values/order-steps';
 
-import { LEDGER_MODULE } from '../../../modules/ledger/index.ts';
-import type { LedgerService } from '../../../modules/ledger/service.ts';
-import type { OrderRow } from '../../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../modules/payments/index.ts';
-import type { CashPayment } from '../../../modules/payments/models/cash-payment.ts';
-import type { Chargeback } from '../../../modules/payments/models/chargeback.ts';
-import type { MolliePayment } from '../../../modules/payments/models/mollie-payment.ts';
-import type { RefundRecord } from '../../../modules/payments/models/refund-record.ts';
-import type { PaymentsService } from '../../../modules/payments/service.ts';
+import { LEDGER_MODULE } from '~/modules/ledger/index';
+import type { LedgerService } from '~/modules/ledger/service';
+import type { OrderRow } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { CashPayment } from '~/modules/payments/models/cash-payment';
+import type { Chargeback } from '~/modules/payments/models/chargeback';
+import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
+import type { RefundRecord } from '~/modules/payments/models/refund-record';
+import type { PaymentsService } from '~/modules/payments/service';
 import {
     addUpMoney,
     idsOfBookedRefunds,
     type MoneyFacts,
     type OrderMoney,
-} from '../../place/read-order-money.ts';
-import type { LineRow } from '../../place/save-line-amounts.ts';
+} from '~/workflows/place/read-order-money';
+import type { LineRow } from '~/workflows/place/save-line-amounts';
 import {
     standingRows,
     type StoredRow,
-} from '../../place/write-amount-rows.ts';
+} from '~/workflows/place/write-amount-rows';
 
 export type OnlinePayment = InferTypeOf<typeof MolliePayment>;
 export type CashRow = InferTypeOf<typeof CashPayment>;

@@ -17,10 +17,10 @@ import type { RequestInput } from '@minomarkt/shared/shapes/requests';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 
-import { countAttempt } from '../../api/limits/count.ts';
-import { SmallLock } from '../../lib/locks.ts';
-import { REQUESTS_MODULE } from '../../modules/requests/index.ts';
-import type { RequestsService } from '../../modules/requests/service.ts';
+import { countAttempt } from '~/api/limits/count';
+import { SmallLock } from '~/lib/locks';
+import { REQUESTS_MODULE } from '~/modules/requests/index';
+import type { RequestsService } from '~/modules/requests/service';
 import {
     queueMessage,
     type QueueMessageInput,

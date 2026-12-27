@@ -6,7 +6,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
-import { OfferForOwner } from '../../../workflows/catalogue/offer-shapes.ts';
+import { OfferForOwner } from '~/workflows/catalogue/offer-shapes';
 import {
     CATALOGUE_KEY,
     readFromShop,

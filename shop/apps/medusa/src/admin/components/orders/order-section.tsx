@@ -3,7 +3,7 @@ import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useOrder } from '../../lib/orders/use-order.ts';
+import { useOrder } from '~/admin/lib/orders/use-order';
 
 interface OrderSectionProps {
     readonly children: (order: OrderForStaff) => ReactNode;

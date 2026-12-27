@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { OrderState, PayState } from '../../src/values/order.ts';
+import { OrderState, PayState } from '@minomarkt/shared/values/order';
 import {
     CORRECT_STEPS,
     countsAsOrder,
     ORDER_STEPS,
     payState,
     TO_BE_PICKED_UP,
-} from '../../src/values/order-steps.ts';
+} from '@minomarkt/shared/values/order-steps';
 
 type Step = readonly [from: OrderState, to: OrderState];
 

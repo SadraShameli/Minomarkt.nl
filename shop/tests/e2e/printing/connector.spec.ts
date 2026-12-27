@@ -8,8 +8,8 @@ import {
     PaperLayout,
 } from '@minomarkt/shared/values/order';
 
-import { Behaviour } from '../../../infra/local/printer/page.ts';
-import { FlowTag } from '../../flows.ts';
+import { Behaviour } from '@minomarkt/infra/local/printer/page';
+import { FlowTag } from '@minomarkt/tests/flows';
 import {
     choosePrinting,
     expect,

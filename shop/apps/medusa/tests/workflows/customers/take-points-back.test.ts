@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { expect, it, vi } from 'vitest';
 
-import { takePointsBack } from '../../../src/workflows/customers/take-points-back.ts';
+import { takePointsBack } from '~/workflows/customers/take-points-back';
 
 const { underSmallLock } = vi.hoisted(() => ({
     underSmallLock: vi.fn(
@@ -9,7 +9,7 @@ const { underSmallLock } = vi.hoisted(() => ({
     ),
 }));
 
-vi.mock('../../../src/lib/locks.ts', () => ({
+vi.mock('~/lib/locks', () => ({
     SmallLock: { points: (customerId: string) => `points:${customerId}` },
     underSmallLock,
 }));

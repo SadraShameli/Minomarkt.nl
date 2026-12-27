@@ -8,8 +8,8 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { VisitorNumber } from '@minomarkt/shared/shapes/refusals';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import { inBatches, ONE_BATCH } from '../running/clean-up/batches.ts';
 
 export interface RefuseMeasuringInput {

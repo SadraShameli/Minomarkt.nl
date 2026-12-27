@@ -6,12 +6,12 @@ import {
     defineOutsideCopy,
     SendResult,
     sendOutsideCopy,
-} from '../../../apps/medusa/src/lib/outside-copy.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
+} from '@minomarkt/medusa/src/lib/outside-copy';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import {
     CopyClaim,
     type SystemService,
-} from '../../../apps/medusa/src/modules/system/service.ts';
+} from '@minomarkt/medusa/src/modules/system/service';
 import { type StartedShop, startShop } from '../start.ts';
 
 const service = OutsideCopyService.Merchant;

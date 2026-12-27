@@ -5,8 +5,8 @@ import { createPortal } from 'react-dom';
 
 import type { classicSettings } from '~/content/designs/classic';
 
-import { SCREEN_FORMATS, ScreenTheme } from '../../format/screen-format';
-import { Surface } from '../../kit/surface';
+import { SCREEN_FORMATS, ScreenTheme } from '~/features/menu-designs/format/screen-format';
+import { Surface } from '~/features/menu-designs/kit/surface';
 import type { MeasuredScreensProps } from '../design';
 import { BlockView } from './block-view';
 import {

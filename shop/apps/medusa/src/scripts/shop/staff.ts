@@ -4,8 +4,8 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import {
     readStaff,
     type StaffOverview,
-} from '../../modules/staff/overview.ts';
-import { ROLE_NAMES } from '../../workflows/staff/change-staff.ts';
+} from '~/modules/staff/overview';
+import { ROLE_NAMES } from '~/workflows/staff/change-staff';
 import {
     makeOwner,
     NewOwner,

@@ -4,17 +4,17 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type ListedDish,
     readDishList,
-} from '../../../../workflows/catalogue/read/read-dishes.ts';
+} from '~/workflows/catalogue/read/read-dishes';
 import {
     type SavedDish,
     startMakingDish,
-} from '../../../../workflows/catalogue/save-dish.ts';
-import { NewDish } from '../../../../workflows/catalogue/schemas.ts';
-import { readInput } from '../../../read-input.ts';
+} from '~/workflows/catalogue/save-dish';
+import { NewDish } from '~/workflows/catalogue/schemas';
+import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context: auth, scope }: AuthenticatedMedusaRequest,

@@ -3,31 +3,31 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { couponOf } from '../../telegram/forms/coupon.ts';
+import { couponOf } from '~/telegram/forms/coupon';
 import {
     type AskedField,
     FieldKind,
     type FieldValue,
     readAnswer,
-} from '../../telegram/forms/values.ts';
-import { STATE_TEXTS } from '../../telegram/screens/coupon.ts';
+} from '~/telegram/forms/values';
+import { STATE_TEXTS } from '~/telegram/screens/coupon';
 import {
     CouponWork,
     readCouponNames,
     requirePossible,
-} from '../../workflows/customers/check-coupon-change.ts';
-import type { CouponInput } from '../../workflows/customers/coupon-input.ts';
+} from '~/workflows/customers/check-coupon-change';
+import type { CouponInput } from '~/workflows/customers/coupon-input';
 import {
     conditionLines,
     couponLines,
-} from '../../workflows/customers/coupon-lines.ts';
+} from '~/workflows/customers/coupon-lines';
 import {
     type CouponForStaff,
     CouponQuestion,
     readCoupons,
-} from '../../workflows/customers/read/coupons.ts';
-import { logFault } from '../../workflows/customers/staff-act.ts';
-import { carryOut } from '../../workflows/customers/start-coupon.ts';
+} from '~/workflows/customers/read/coupons';
+import { logFault } from '~/workflows/customers/staff-act';
+import { carryOut } from '~/workflows/customers/start-coupon';
 import {
     type CommandContext,
     defineCommand,

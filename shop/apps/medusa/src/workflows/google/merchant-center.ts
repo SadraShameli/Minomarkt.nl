@@ -10,17 +10,17 @@ import {
     askGoogle,
     type GoogleCall,
     googleClient,
-} from '../../lib/google/client.ts';
+} from '~/lib/google/client';
 import {
     GoogleAction,
     readGoogleFault,
-} from '../../lib/google/errors.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
+} from '~/lib/google/errors';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import {
     forgetSettings,
     readSettings,
-} from '../../modules/system/settings/read.ts';
+} from '~/modules/system/settings/read';
 import {
     CONTENT_LANGUAGE,
     FEED_LABEL,

@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import {
     joining,
     joinNotes,
-} from '../../../src/workflows/cart/join-carts.ts';
-import { NEW_NOTES } from '../../../src/workflows/cart/read-cart.ts';
+} from '~/workflows/cart/join-carts';
+import { NEW_NOTES } from '~/workflows/cart/read-cart';
 import { cartWith, rowOf } from './shop-cart.ts';
 
 const REMOVED: CartNotes['removedLines'][number] = {

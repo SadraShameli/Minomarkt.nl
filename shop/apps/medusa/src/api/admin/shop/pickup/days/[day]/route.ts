@@ -5,12 +5,12 @@ import type {
 import { Day, Id } from '@minomarkt/shared/shapes/basics';
 import { z } from 'zod';
 
-import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
-import { readBody } from '../../../../../../workflows/settings/input.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { readBody } from '~/workflows/settings/input';
 import {
     type DayForStaff,
     readDayForStaff,
-} from '../../../../../../workflows/staff-orders/confirm-day.ts';
+} from '~/workflows/staff-orders/confirm-day';
 
 const DayQuestion = z.object({ order: Id.nullable().default(null) });
 

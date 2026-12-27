@@ -6,9 +6,9 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { noteText } from '../../lib/sms-text.ts';
-import { always } from '../../lib/useful.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { noteText } from '@minomarkt/emails/lib/sms-text';
+import { always } from '@minomarkt/emails/lib/useful';
 
 export const orderNoteSms = defineMessage({
     kind: MessageKind.OrderNoteSms,

@@ -1,7 +1,7 @@
 import { RefundState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { ordersRefundedInFull } from '../../../src/modules/payments/refunded-in-full.ts';
+import { ordersRefundedInFull } from '~/modules/payments/refunded-in-full';
 
 type Refund = Parameters<typeof ordersRefundedInFull>[1][number];
 

@@ -7,7 +7,7 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { describe, expect, it } from 'vitest';
 
-import { readProblem, throwProblem } from '../../src/lib/problem.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
 
 const VALUES = { state: 'preparing', person: 'Invented Person', at: null };
 const PROBLEM = { code: ProblemCode.AlreadyDone, values: VALUES };

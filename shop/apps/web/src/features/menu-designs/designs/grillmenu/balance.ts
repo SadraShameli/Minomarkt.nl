@@ -1,7 +1,7 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 
-import type { MenuIndex } from '../../menu/menu-index';
-import type { MenuItem } from '../../menu/menu-item';
+import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
+import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 
 const TITLE_ROWS = 1.6;
 const TEXT_LINE_ROWS = 0.85;

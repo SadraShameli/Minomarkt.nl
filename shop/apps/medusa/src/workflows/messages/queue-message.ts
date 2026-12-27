@@ -20,12 +20,12 @@ import {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 import type {
     NewMessage,
     SystemService,
-} from '../../modules/system/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/system/service';
+import { readSettings } from '~/modules/system/settings/read';
 import {
     chooseChannel,
     type Contact,

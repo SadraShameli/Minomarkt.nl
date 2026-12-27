@@ -4,14 +4,14 @@ import { Button, Container, Heading, Table, Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import type { ListedGroup } from '../../../workflows/catalogue/read/read-choice-groups.ts';
+import type { ListedGroup } from '~/workflows/catalogue/read/read-choice-groups';
 import {
     CHOICE_GROUPS,
     CHOICES_PAGE,
     NEW_GROUP,
     useChoiceGroups,
-} from '../../components/catalogue/choice-group-client.ts';
-import { OwnerPage } from '../../components/settings/owner-page.tsx';
+} from '~/admin/components/catalogue/choice-group-client';
+import { OwnerPage } from '~/admin/components/settings/owner-page';
 
 const COLUMNS = ['staffName', 'title', 'choices', 'dishes'] as const;
 

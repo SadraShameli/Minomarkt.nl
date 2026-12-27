@@ -1,8 +1,8 @@
-import { SCREEN_FORMATS } from '../../format/screen-format';
-import { Legend } from '../../kit/items';
-import { type ExtraPage, ExtraSections } from '../../kit/overflow';
-import { FillingPhoto } from '../../kit/photos';
-import type { MenuItem } from '../../menu/menu-item';
+import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
+import { Legend } from '~/features/menu-designs/kit/items/index';
+import { type ExtraPage, ExtraSections } from '~/features/menu-designs/kit/overflow/index';
+import { FillingPhoto } from '~/features/menu-designs/kit/photos';
+import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 import {
     CremeBody,
     CremeColumn,

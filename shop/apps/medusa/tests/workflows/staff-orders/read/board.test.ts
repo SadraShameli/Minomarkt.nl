@@ -15,7 +15,7 @@ import {
     groupOf,
     isInFilter,
     toHandOver,
-} from '../../../../src/workflows/staff-orders/read/board.ts';
+} from '~/workflows/staff-orders/read/board';
 
 const TODAY = '2027-01-09';
 const NOW = new Date('2027-01-09T16:00:00Z');

@@ -1,6 +1,6 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 
-import { type MenuItem, sizeColumns } from '../../menu/menu-item';
+import { type MenuItem, sizeColumns } from '~/features/menu-designs/menu/menu-item';
 
 const TITLE_ROWS = 1.5;
 const SIZES_ROWS = 1;

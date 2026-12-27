@@ -5,12 +5,12 @@ import {
 import { LatePayment } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
-import { defineMessage, MessageGroup, type ShopDetails } from '../../define.ts';
-import { CustomerOrderMail } from '../../layout/order-mail.tsx';
-import { pickupTextWithoutYear } from '../../lib/dutch.ts';
-import { withShopName } from '../../lib/subject.ts';
-import { whileOrderIs } from '../../lib/useful.ts';
-import { type CustomerOrder, OrderValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup, type ShopDetails } from '@minomarkt/emails/define';
+import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
+import { pickupTextWithoutYear } from '@minomarkt/emails/lib/dutch';
+import { withShopName } from '@minomarkt/emails/lib/subject';
+import { whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { type CustomerOrder, OrderValues } from '@minomarkt/emails/lib/values';
 
 function subjectOf({ late, number, pickup }: CustomerOrder): string {
     if (late === LatePayment.Over) {

@@ -6,7 +6,7 @@ import {
     restoredEntry,
 } from '~/features/cart/page/cart-entries';
 
-import { EXAMPLE_CART } from '../../checkout/example-cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { sampleLine, samplePackage } from '../sample-cart';
 
 const A = sampleLine('a', { name: 'Wrap', position: 0 });

@@ -25,12 +25,12 @@ import {
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { readEnvironment } from '../../environment.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { DOCUMENTS_MODULE } from '../../modules/documents/index.ts';
-import type { DocumentsService } from '../../modules/documents/service.ts';
-import { PrintRefusal } from '../../modules/printing/refusals.ts';
-import { writeLog } from '../../modules/staff/access/log.ts';
+import { readEnvironment } from '~/environment';
+import { throwProblem } from '~/lib/problem';
+import { DOCUMENTS_MODULE } from '~/modules/documents/index';
+import type { DocumentsService } from '~/modules/documents/service';
+import { PrintRefusal } from '~/modules/printing/refusals';
+import { writeLog } from '~/modules/staff/access/log';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 import { type AskedAction, orRefuse } from '../orders/staff-step.ts';
 import { findRecord } from '../staff-orders/read/find-record.ts';

@@ -2,7 +2,7 @@ import type { SubscriberArgs } from '@medusajs/framework';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
-import { FinderJob, listen } from '../../src/lib/listen.ts';
+import { FinderJob, listen } from '~/lib/listen';
 
 const logger = { error: vi.fn() };
 

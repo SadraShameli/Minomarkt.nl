@@ -4,11 +4,11 @@ import type { Day, Moment } from '@minomarkt/shared/shapes/basics';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { type PointsKind, PointsState } from '@minomarkt/shared/values/order';
 
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { POINTS_MODULE } from '../../../modules/points/index.ts';
-import type { PointsEntry } from '../../../modules/points/models/points-entry.ts';
-import type { PointsService } from '../../../modules/points/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { PointsEntry } from '~/modules/points/models/points-entry';
+import type { PointsService } from '~/modules/points/service';
 import { readStaffNames } from './staff-names.ts';
 
 export const POINTS_PER_PAGE = 20;

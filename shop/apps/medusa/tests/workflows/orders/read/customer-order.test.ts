@@ -12,14 +12,14 @@ import {
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DISH_MODULE } from '../../../../src/modules/dish/index.ts';
-import { DOCUMENTS_MODULE } from '../../../../src/modules/documents/index.ts';
-import { ORDERS_MODULE } from '../../../../src/modules/orders/index.ts';
-import { PAYMENTS_MODULE } from '../../../../src/modules/payments/index.ts';
-import { PICKUP_MODULE } from '../../../../src/modules/pickup/index.ts';
-import { POINTS_MODULE } from '../../../../src/modules/points/index.ts';
-import { STAFF_MODULE } from '../../../../src/modules/staff/index.ts';
-import { readCustomerOrder } from '../../../../src/workflows/orders/read/customer-order.ts';
+import { DISH_MODULE } from '~/modules/dish/index';
+import { DOCUMENTS_MODULE } from '~/modules/documents/index';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import { POINTS_MODULE } from '~/modules/points/index';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 
 const { money, readRefusalToTakeAgain, refusalOfWelcome } = vi.hoisted(
     () => ({
@@ -29,21 +29,21 @@ const { money, readRefusalToTakeAgain, refusalOfWelcome } = vi.hoisted(
     }),
 );
 
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async (group: SettingGroup) => Settings[group].parse({}),
 }));
-vi.mock('../../../../src/workflows/menu/line-allergens.ts', () => ({
+vi.mock('~/workflows/menu/line-allergens', () => ({
     lineAllergens: async (_scope: unknown, lines: { dishId: string }[]) =>
         lines.map(({ dishId }) => ({
             allergens: [],
             allergensChecked: dishId === 'prod_1',
         })),
 }));
-vi.mock('../../../../src/workflows/place/read-order-money.ts', () => ({
+vi.mock('~/workflows/place/read-order-money', () => ({
     readOrderMoney: async () => money.current,
 }));
 vi.mock(
-    '../../../../src/workflows/checkout/order-possibilities.ts',
+    '~/workflows/checkout/order-possibilities',
     async (original) => ({
         ...(await original<object>()),
         readRefusalToTakeAgain,

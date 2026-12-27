@@ -3,12 +3,12 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     askMedusaCouponChange,
     askMedusaCouponRemoval,
-} from '../../../../workflows/customers/medusa-coupon.ts';
-import { readBody } from '../../../../workflows/settings/input.ts';
+} from '~/workflows/customers/medusa-coupon';
+import { readBody } from '~/workflows/settings/input';
 
 export async function POST({
     auth_context: auth,

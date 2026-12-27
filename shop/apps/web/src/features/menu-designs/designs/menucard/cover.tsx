@@ -1,9 +1,9 @@
-import { HalalSeal } from '../../kit/halal-seal';
-import { DishPhoto, ShopLogo } from '../../kit/photos';
-import { PriceBadge } from '../../kit/price-badge';
-import { Sheet } from '../../kit/sheet';
-import { pickupGroup } from '../../menu/business';
-import { word } from '../../words';
+import { HalalSeal } from '~/features/menu-designs/kit/halal-seal';
+import { DishPhoto, ShopLogo } from '~/features/menu-designs/kit/photos';
+import { PriceBadge } from '~/features/menu-designs/kit/price-badge';
+import { Sheet } from '~/features/menu-designs/kit/sheet';
+import { pickupGroup } from '~/features/menu-designs/menu/business';
+import { word } from '~/features/menu-designs/words';
 import { CARD, LABEL, QUIET, withDots } from './looks';
 import type { CardSource } from './source';
 

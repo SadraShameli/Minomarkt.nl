@@ -2,9 +2,9 @@ import { MeasuringChoice } from '@minomarkt/shared/values/people';
 import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SendResult, sendOutsideCopy } from '../../../src/lib/outside-copy.ts';
-import algoliaOrders from '../../../src/outside-copies/algolia_orders.ts';
-import { algoliaEvents } from '../../../src/workflows/measuring/send-algolia-order.ts';
+import { SendResult, sendOutsideCopy } from '~/lib/outside-copy';
+import algoliaOrders from '~/outside-copies/algolia_orders';
+import { algoliaEvents } from '~/workflows/measuring/send-algolia-order';
 import {
     amountRow,
     hoursAgo,
@@ -26,10 +26,10 @@ const { insightsClient, pushEvents, readSearchList, readSettings } =
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('algoliasearch', () => ({ insightsClient }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
-vi.mock('../../../src/workflows/search/read-search-list.ts', () => ({
+vi.mock('~/workflows/search/read-search-list', () => ({
     readSearchList,
 }));
 

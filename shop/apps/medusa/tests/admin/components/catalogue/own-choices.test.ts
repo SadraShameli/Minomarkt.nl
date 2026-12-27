@@ -4,8 +4,8 @@ import {
     toBody,
     toFormField,
     valuesOf,
-} from '../../../../src/admin/components/catalogue/own-choices.ts';
-import { DishChoicesInput } from '../../../../src/workflows/catalogue/schemas.ts';
+} from '~/admin/components/catalogue/own-choices';
+import { DishChoicesInput } from '~/workflows/catalogue/schemas';
 import { CHOICES } from './sample-choices.ts';
 
 const AS_IN_GROUP = { available: null, label: null, price_cents: null };

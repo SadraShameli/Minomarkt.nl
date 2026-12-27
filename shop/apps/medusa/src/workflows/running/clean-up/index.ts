@@ -3,8 +3,8 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { dayOf } from '@minomarkt/shared/dates';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
-import { describeError } from '../../../lib/describe-error.ts';
-import { raiseAlertAlone } from '../../messages/raise-alert.ts';
+import { describeError } from '~/lib/describe-error';
+import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
 import { removeLooseAddresses } from './addresses.ts';
 import { removeOldCarts } from './carts.ts';
 import {

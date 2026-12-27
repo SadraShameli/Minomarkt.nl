@@ -10,25 +10,25 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { BookingState, DepositMode } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
-import type { CouponsService } from '../../modules/coupons/service.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { isHeld } from '../../modules/pickup/count.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
-import { chosenTimeOf } from '../../modules/pickup/times.ts';
+import { throwProblem } from '~/lib/problem';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { isHeld } from '~/modules/pickup/count';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { chosenTimeOf } from '~/modules/pickup/times';
 import {
     changedFields,
     type Fields,
     type KeyTexts,
-} from '../../modules/system/settings/change.ts';
+} from '~/modules/system/settings/change';
 import {
     contentOf,
     keyOf,
     type SettingRow,
-} from '../../modules/system/settings/row.ts';
+} from '~/modules/system/settings/row';
 import {
     askAlgoliaSearchKey,
     askAlgoliaWriteKey,

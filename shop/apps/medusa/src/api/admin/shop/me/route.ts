@@ -4,7 +4,7 @@ import type {
 } from '@medusajs/framework/http';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 
-import { requireStaffSettingUp } from '../../../../modules/staff/access/require-staff.ts';
+import { requireStaffSettingUp } from '~/modules/staff/access/require-staff';
 
 export async function GET(
     request: AuthenticatedMedusaRequest,

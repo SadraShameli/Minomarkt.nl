@@ -6,13 +6,13 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { logView } from '../../modules/staff/access/log.ts';
+import { logView } from '~/modules/staff/access/log';
 import {
     type Board,
     BoardFilter,
     BoardShown,
     readBoard,
-} from '../../workflows/staff-orders/read/board.ts';
+} from '~/workflows/staff-orders/read/board';
 import {
     actorFrom,
     type CommandContext,

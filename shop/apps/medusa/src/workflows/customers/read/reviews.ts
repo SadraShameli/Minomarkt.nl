@@ -5,10 +5,10 @@ import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { REVIEWS_MODULE } from '../../../modules/reviews/index.ts';
-import type { ReviewsService } from '../../../modules/reviews/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { REVIEWS_MODULE } from '~/modules/reviews/index';
+import type { ReviewsService } from '~/modules/reviews/service';
 import type { ReviewRow } from '../approve-review.ts';
 import { readStaffNames } from './staff-names.ts';
 

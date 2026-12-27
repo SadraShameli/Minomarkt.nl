@@ -9,8 +9,8 @@ import {
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
-import { MESSAGES } from '../../../src/registry.ts';
-import { sampleValues, writtenMail } from '../../written.ts';
+import { MESSAGES } from '@minomarkt/emails/registry';
+import { sampleValues, writtenMail } from '@minomarkt/emails/tests/written';
 
 const LINK = 'https://example.test/account/link/open?code=voorbeeld';
 

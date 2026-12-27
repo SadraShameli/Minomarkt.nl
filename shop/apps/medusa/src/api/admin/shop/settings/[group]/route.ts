@@ -4,21 +4,21 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     SaveSettingsBody,
     type SettingsAnswer,
     startSaving,
-} from '../../../../../workflows/settings/change-settings.ts';
+} from '~/workflows/settings/change-settings';
 import {
     type OwnerFacts,
     readOwnerFacts,
-} from '../../../../../workflows/settings/read/owner-facts.ts';
+} from '~/workflows/settings/read/owner-facts';
 import {
     type OwnerSettings,
     readOwnerSettings,
-} from '../../../../../workflows/settings/read/owner-settings.ts';
-import { readBody, readGroup } from '../../../../../workflows/settings/input.ts';
+} from '~/workflows/settings/read/owner-settings';
+import { readBody, readGroup } from '~/workflows/settings/input';
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

@@ -4,35 +4,35 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
-import notitie from '../../../src/telegram/commands/notitie.ts';
-import { notesScreen } from '../../../src/telegram/commands/notities.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import { openForm } from '../../../src/telegram/forms/base.ts';
-import { noteForm, saveNote } from '../../../src/telegram/forms/note.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
-import { writeNote } from '../../../src/workflows/staff-orders/add-note.ts';
-import { findRecord } from '../../../src/workflows/staff-orders/read/find-record.ts';
-import { assembleOrder } from '../../../src/workflows/staff-orders/read/read-order.ts';
+import { throwProblem } from '~/lib/problem';
+import notitie from '~/telegram/commands/notitie';
+import { notesScreen } from '~/telegram/commands/notities';
+import type { ShopContext } from '~/telegram/context';
+import { openForm } from '~/telegram/forms/base';
+import { noteForm, saveNote } from '~/telegram/forms/note';
+import { toText } from '~/telegram/screen-text';
+import { writeNote } from '~/workflows/staff-orders/add-note';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
+import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
 import {
     at,
     inventChange,
     inventFacts,
     ORDER,
     SAM,
-} from '../../workflows/staff-orders/invent-facts.ts';
+} from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 
-vi.mock('../../../src/workflows/staff-orders/add-note.ts', () => ({
+vi.mock('~/workflows/staff-orders/add-note', () => ({
     writeNote: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/staff-orders/read/find-record.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: vi.fn(),
 }));
 
-vi.mock('../../../src/telegram/forms/base.ts', async (importOriginal) => ({
+vi.mock('~/telegram/forms/base', async (importOriginal) => ({
     ...(await importOriginal<
-        typeof import('../../../src/telegram/forms/base.ts')
+        typeof import('~/telegram/forms/base')
     >()),
     openForm: vi.fn(async () => null),
 }));

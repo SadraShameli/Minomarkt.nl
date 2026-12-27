@@ -4,7 +4,7 @@ import type {
 } from '@medusajs/framework/http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { POST } from '../../../../../src/api/admin/shop/system/restart/route.ts';
+import { POST } from '~/api/admin/shop/system/restart/route';
 
 const calls = vi.hoisted(() => ({
     askConfirmation: vi.fn(),
@@ -13,23 +13,23 @@ const calls = vi.hoisted(() => ({
     useConfirmation: vi.fn(),
 }));
 
-vi.mock('../../../../../src/modules/pickup/index.ts', () => ({
+vi.mock('~/modules/pickup/index', () => ({
     PICKUP_MODULE: 'pickup',
 }));
-vi.mock('../../../../../src/modules/staff/access/confirm.ts', () => ({
+vi.mock('~/modules/staff/access/confirm', () => ({
     askConfirmation: calls.askConfirmation,
     useConfirmation: calls.useConfirmation,
 }));
-vi.mock('../../../../../src/modules/staff/access/log.ts', () => ({
+vi.mock('~/modules/staff/access/log', () => ({
     actorOf: ({ id }: { id: string }) => ({ staffId: id }),
 }));
-vi.mock('../../../../../src/modules/staff/access/require-staff.ts', () => ({
+vi.mock('~/modules/staff/access/require-staff', () => ({
     requireStaff: calls.requireStaff,
 }));
-vi.mock('../../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => ({ groups: [] }),
 }));
-vi.mock('../../../../../src/workflows/system/restart.ts', () => ({
+vi.mock('~/workflows/system/restart', () => ({
     readRestart: vi.fn(),
     restart: () => ({ run: calls.restart }),
 }));

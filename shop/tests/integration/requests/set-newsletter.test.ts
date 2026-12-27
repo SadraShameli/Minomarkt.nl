@@ -10,18 +10,18 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
     readOutsideCopy,
     sendOutsideCopy,
-} from '../../../apps/medusa/src/lib/outside-copy.ts';
-import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
-import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
-import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { encryptKeys } from '../../../apps/medusa/src/modules/system/settings/change.ts';
+} from '@minomarkt/medusa/src/lib/outside-copy';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { encryptKeys } from '@minomarkt/medusa/src/modules/system/settings/change';
 import brevo, {
     optOutSubject,
-} from '../../../apps/medusa/src/outside-copies/brevo.ts';
-import { confirmSignup } from '../../../apps/medusa/src/workflows/newsletter/confirm-signup.ts';
-import { setNewsletter } from '../../../apps/medusa/src/workflows/newsletter/set-newsletter.ts';
+} from '@minomarkt/medusa/src/outside-copies/brevo';
+import { confirmSignup } from '@minomarkt/medusa/src/workflows/newsletter/confirm-signup';
+import { setNewsletter } from '@minomarkt/medusa/src/workflows/newsletter/set-newsletter';
 import { type StartedShop, startShop } from '../start.ts';
 
 const SECRET = 'invented-webhook-secret';

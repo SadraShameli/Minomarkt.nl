@@ -19,14 +19,14 @@ import {
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { captureException } from '@sentry/bun';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { readProblem } from '../../lib/problem.ts';
-import { POINTS_MODULE } from '../../modules/points/index.ts';
-import type { PointsEntry } from '../../modules/points/models/points-entry.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { readProblem } from '~/lib/problem';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { PointsEntry } from '~/modules/points/models/points-entry';
 import {
     PointsCause,
     type PointsService,
-} from '../../modules/points/service.ts';
+} from '~/modules/points/service';
 import { SubjectType } from '../messages/person-message.ts';
 import {
     type OrderAlert,

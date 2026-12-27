@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { SendDetails } from '../../lib/sending.ts';
+import { SendDetails } from '~/lib/sending';
 
 export const SmsStatus = {
     Accepted: 'accepted',

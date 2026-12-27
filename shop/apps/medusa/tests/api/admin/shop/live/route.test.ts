@@ -8,8 +8,8 @@ import { Modules } from '@medusajs/framework/utils';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GET } from '../../../../../src/api/admin/shop/live/route.ts';
-import { live } from '../../../../../src/api/rules/live.ts';
+import { GET } from '~/api/admin/shop/live/route';
+import { live } from '~/api/rules/live';
 
 type Notice = Readonly<Record<string, unknown>>;
 
@@ -21,7 +21,7 @@ interface Subscription {
 
 const { requireStaff } = vi.hoisted(() => ({ requireStaff: vi.fn() }));
 
-vi.mock('../../../../../src/modules/staff/access/require-staff.ts', () => ({
+vi.mock('~/modules/staff/access/require-staff', () => ({
     requireStaff,
 }));
 

@@ -6,7 +6,7 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { writeLog } from '../../modules/staff/access/log.ts';
+import { writeLog } from '~/modules/staff/access/log';
 import { actorFrom, type CommandContext } from './define-command.ts';
 
 export async function logWork<Answer>(

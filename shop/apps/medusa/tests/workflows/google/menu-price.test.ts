@@ -3,11 +3,11 @@ import type { ChoiceGroup } from '@minomarkt/shared/shapes/choices';
 import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
 
-import { readMenuFault } from '../../../src/workflows/google/menu-fault.ts';
+import { readMenuFault } from '~/workflows/google/menu-fault';
 import {
     menuPricesOf,
     moneyOf,
-} from '../../../src/workflows/google/menu-price.ts';
+} from '~/workflows/google/menu-price';
 import { makeChoice, makeDish, makeGroup } from '../menu/examples.ts';
 
 function groupWith(

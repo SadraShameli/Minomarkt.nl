@@ -8,18 +8,18 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
-import { readLastVersionId } from '../../../apps/medusa/src/workflows/catalogue/read-version.ts';
-import { saveDish } from '../../../apps/medusa/src/workflows/catalogue/save-dish.ts';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
+import { saveDish } from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
 import {
     type DishStockBody,
     type SavedDishStock,
     setDishStock,
-} from '../../../apps/medusa/src/workflows/catalogue/set-dish-stock.ts';
-import type { DishChange } from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
-import { makeReady } from '../../../apps/medusa/src/workflows/orders/make-ready.ts';
-import { startPreparing } from '../../../apps/medusa/src/workflows/orders/start-preparing.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/set-dish-stock';
+import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
+import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
+import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
 import { askedBy, inventStaff } from '../money/invented-order.ts';
 import { inputFor, newCart, place } from '../money/ordering.ts';
 import { type StartedShop, startShop } from '../start.ts';

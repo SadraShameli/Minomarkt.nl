@@ -17,7 +17,7 @@ import {
     BoardShown,
     groupOf,
     readBoard,
-} from '../../workflows/staff-orders/read/board.ts';
+} from '~/workflows/staff-orders/read/board';
 import { openPersonal } from '../access.ts';
 import type { ShopContext } from '../context.ts';
 import {

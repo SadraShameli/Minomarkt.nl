@@ -35,47 +35,47 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { DISH_MODULE } from '../../../modules/dish/index.ts';
-import type { DishService } from '../../../modules/dish/service.ts';
-import { DOCUMENTS_MODULE } from '../../../modules/documents/index.ts';
-import type { DocumentsService } from '../../../modules/documents/service.ts';
-import { type OrderRow, readRecord } from '../../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrderLineAmount } from '../../../modules/orders/models/order-line-amount.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../modules/payments/index.ts';
-import type { Chargeback } from '../../../modules/payments/models/chargeback.ts';
-import type { MolliePayment } from '../../../modules/payments/models/mollie-payment.ts';
-import type { RefundRecord } from '../../../modules/payments/models/refund-record.ts';
-import type { PaymentsService } from '../../../modules/payments/service.ts';
-import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
-import type { Booking, PickupService } from '../../../modules/pickup/service.ts';
-import { chosenTimeOf } from '../../../modules/pickup/times.ts';
-import { POINTS_MODULE } from '../../../modules/points/index.ts';
-import type { PointsEntry } from '../../../modules/points/models/points-entry.ts';
-import type { PointsService } from '../../../modules/points/service.ts';
-import { STAFF_MODULE } from '../../../modules/staff/index.ts';
-import type { StaffService } from '../../../modules/staff/service.ts';
-import { readSettings } from '../../../modules/system/settings/read.ts';
-import { LineKind } from '../../cart/read-cart.ts';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { DOCUMENTS_MODULE } from '~/modules/documents/index';
+import type { DocumentsService } from '~/modules/documents/service';
+import { type OrderRow, readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrderLineAmount } from '~/modules/orders/models/order-line-amount';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { Chargeback } from '~/modules/payments/models/chargeback';
+import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
+import type { RefundRecord } from '~/modules/payments/models/refund-record';
+import type { PaymentsService } from '~/modules/payments/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { Booking, PickupService } from '~/modules/pickup/service';
+import { chosenTimeOf } from '~/modules/pickup/times';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { PointsEntry } from '~/modules/points/models/points-entry';
+import type { PointsService } from '~/modules/points/service';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
+import { readSettings } from '~/modules/system/settings/read';
+import { LineKind } from '~/workflows/cart/read-cart';
 import {
     orderPossibilities,
     readRefusalToTakeAgain,
     refusalOfWelcome,
-} from '../../checkout/order-possibilities.ts';
-import { lineAllergens } from '../../menu/line-allergens.ts';
-import { readOrderMoney } from '../../place/read-order-money.ts';
-import { depositOf } from '../../place/save-line-amounts.ts';
+} from '~/workflows/checkout/order-possibilities';
+import { lineAllergens } from '~/workflows/menu/line-allergens';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+import { depositOf } from '~/workflows/place/save-line-amounts';
 import {
     OtherWay,
     type WayPaid,
     wayPaid,
-} from '../../reports/read/order-facts.ts';
+} from '~/workflows/reports/read/order-facts';
 import {
     addColumns,
     amountsOfRemovedLines,
     orderAmounts,
-} from '../../staff-orders/read/order-lines.ts';
+} from '~/workflows/staff-orders/read/order-lines';
 import { orderAddresses } from '../order-addresses.ts';
 import { AddressNotes, collectorOf } from './collector.ts';
 

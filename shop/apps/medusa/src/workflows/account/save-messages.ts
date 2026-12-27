@@ -12,10 +12,10 @@ import {
 import type { MessageChoices } from '@minomarkt/shared/shapes/account';
 import { type ActorKind, RefusalKind } from '@minomarkt/shared/values/people';
 
-import { personKeys } from '../../lib/person-key.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { MessageRefusal } from '../../modules/people/models/message-refusal.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { personKeys } from '~/lib/person-key';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { MessageRefusal } from '~/modules/people/models/message-refusal';
+import type { PeopleService } from '~/modules/people/service';
 import { setNewsletter } from '../newsletter/set-newsletter.ts';
 
 type Refusal = InferTypeOf<typeof MessageRefusal>;

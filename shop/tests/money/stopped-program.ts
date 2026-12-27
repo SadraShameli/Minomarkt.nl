@@ -1,6 +1,6 @@
 import { MEDUSA_FOLDER } from '../integration/places.ts';
-import { openScope } from '../../apps/medusa/tests/open-scope.ts';
-import { changeOrder } from '../../apps/medusa/src/workflows/orders/change-order.ts';
+import { openScope } from '@minomarkt/medusa/tests/open-scope';
+import { changeOrder } from '@minomarkt/medusa/src/workflows/orders/change-order';
 import { StoppedProgram } from './stop-at.ts';
 
 const { after, before, input, settings } = StoppedProgram.parse(

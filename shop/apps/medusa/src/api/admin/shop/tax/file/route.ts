@@ -3,9 +3,9 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 
-import { ReportName } from '../../../../../workflows/reports/asked-report.ts';
-import { readAsked } from '../../../../../workflows/reports/report-query.ts';
-import { answerFile } from '../../figures/answer.ts';
+import { ReportName } from '~/workflows/reports/asked-report';
+import { readAsked } from '~/workflows/reports/report-query';
+import { answerFile } from '~/api/admin/shop/figures/answer';
 
 export async function GET(
     request: AuthenticatedMedusaRequest,

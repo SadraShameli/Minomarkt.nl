@@ -6,7 +6,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 
-import type { LiveChange } from '../../lib/live-change.ts';
+import type { LiveChange } from '~/lib/live-change';
 
 export const ANNOUNCE = 'announce';
 

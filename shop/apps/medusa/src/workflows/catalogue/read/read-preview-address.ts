@@ -2,8 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 
-import { readEnvironment } from '../../../environment.ts';
-import { throwProblem } from '../../../lib/problem.ts';
+import { readEnvironment } from '~/environment';
+import { throwProblem } from '~/lib/problem';
 import { makePreviewCode } from '../preview-code.ts';
 import { readSubjects } from '../subjects.ts';
 

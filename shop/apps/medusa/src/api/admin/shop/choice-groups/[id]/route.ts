@@ -5,18 +5,18 @@ import type {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type ChoiceGroupForOwner,
     readChoiceGroup,
-} from '../../../../../workflows/catalogue/read/read-choice-groups.ts';
-import { startRemovingGroup } from '../../../../../workflows/catalogue/remove-choice-group.ts';
+} from '~/workflows/catalogue/read/read-choice-groups';
+import { startRemovingGroup } from '~/workflows/catalogue/remove-choice-group';
 import {
     SaveChoiceGroupBody,
     type SavedChoiceGroup,
     startSavingGroup,
-} from '../../../../../workflows/catalogue/save-choice-group.ts';
-import { readInput } from '../../../../read-input.ts';
+} from '~/workflows/catalogue/save-choice-group';
+import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

@@ -14,11 +14,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { askShop } from '../../access/ask-shop.ts';
+import { askShop } from '~/admin/components/access/ask-shop';
 import {
     type ConfirmedAction,
     useConfirmedAction,
-} from '../../access/use-confirmed-action.tsx';
+} from '~/admin/components/access/use-confirmed-action';
 import { FieldFrame } from '../field-frame.tsx';
 
 const DAYS = '/admin/shop/pickup/days';

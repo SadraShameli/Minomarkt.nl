@@ -6,7 +6,14 @@
     "description": "Every mail, SMS and Telegram text.",
     "exports": {
         ".": "./src/index.ts",
-        "./*": "./src/*.ts"
+        "./*": "./src/*.ts",
+        "./layout/*": "./src/layout/*.tsx",
+        "./messages/customers/*": "./src/messages/customers/*.tsx",
+        "./messages/customers/newsletter-template": "./src/messages/customers/newsletter-template.ts",
+        "./messages/orders/*": "./src/messages/orders/*.tsx",
+        "./messages/shop/*": "./src/messages/shop/*.tsx",
+        "./messages/staff/*": "./src/messages/staff/*.tsx",
+        "./render": "./src/render.tsx"
     },
     "scripts": {
         "typecheck": "bun check"

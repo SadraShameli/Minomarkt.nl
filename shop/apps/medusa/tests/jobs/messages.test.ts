@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { sendDueMessages } from '../../src/jobs/messages.ts';
+import { sendDueMessages } from '~/jobs/messages';
 
 const { followSms, run } = vi.hoisted(() => ({
     followSms: vi.fn(),
@@ -10,11 +10,11 @@ const { followSms, run } = vi.hoisted(() => ({
     >(),
 }));
 
-vi.mock('../../src/lib/jobs/run-job.ts', () => ({
+vi.mock('~/lib/jobs/run-job', () => ({
     defineJob: (job: object) => Object.assign(async () => {}, { config: job }),
 }));
-vi.mock('../../src/workflows/messages/follow-sms.ts', () => ({ followSms }));
-vi.mock('../../src/workflows/messages/send-message.ts', () => ({
+vi.mock('~/workflows/messages/follow-sms', () => ({ followSms }));
+vi.mock('~/workflows/messages/send-message', () => ({
     sendMessage: () => ({ run }),
 }));
 

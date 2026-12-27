@@ -3,9 +3,9 @@ import type { MailRequest } from '@minomarkt/emails/lib/values';
 import { cleanPhone } from '@minomarkt/shared/phone';
 import { FormKind } from '@minomarkt/shared/values/requests';
 
-import { SmallLock } from '../../lib/locks.ts';
-import { REQUESTS_MODULE } from '../../modules/requests/index.ts';
-import type { RequestsService } from '../../modules/requests/service.ts';
+import { SmallLock } from '~/lib/locks';
+import { REQUESTS_MODULE } from '~/modules/requests/index';
+import type { RequestsService } from '~/modules/requests/service';
 import { eraseSignups, forgetSignups } from '../newsletter/end-signups.ts';
 import { showRequest } from './show-request.ts';
 

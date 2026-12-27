@@ -29,7 +29,7 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { withCatalogueLock } from '../../lib/locks.ts';
+import { withCatalogueLock } from '~/lib/locks';
 import { logAction } from '../access/log-action.ts';
 import {
     type OfferList,

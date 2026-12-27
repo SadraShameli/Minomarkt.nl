@@ -12,7 +12,7 @@ import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import { kindOf } from '../cart/check-coupon.ts';
 import { readBody } from '../settings/input.ts';
 import { CouponWork } from './check-coupon-change.ts';

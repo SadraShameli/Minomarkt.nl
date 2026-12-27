@@ -1,7 +1,7 @@
 import * as z from 'zod';
 
-import { LogFilters } from '../../../../modules/staff/log-overview.ts';
-import { readBody } from '../../../../workflows/settings/input.ts';
+import { LogFilters } from '~/modules/staff/log-overview';
+import { readBody } from '~/workflows/settings/input';
 
 const LogQuestion = LogFilters.extend({
     page: z.coerce.number().int().min(1).default(1),

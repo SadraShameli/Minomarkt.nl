@@ -17,8 +17,8 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { PACKAGE_TYPE } from '../../lib/hidden-products.ts';
-import { withCatalogueLock } from '../../lib/locks.ts';
+import { PACKAGE_TYPE } from '~/lib/hidden-products';
+import { withCatalogueLock } from '~/lib/locks';
 import { logAction } from '../access/log-action.ts';
 import { requireSubject } from './dish-variant.ts';
 import { makeProduct } from './make-product.ts';

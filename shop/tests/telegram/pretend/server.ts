@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { z } from 'zod';
 
-import { readAuthority } from '../../../infra/local/certificate.ts';
+import { readAuthority } from '@minomarkt/infra/local/certificate';
 
 const LONGEST_TEXT = 4096;
 const LONGEST_BUTTON_BYTES = 64;

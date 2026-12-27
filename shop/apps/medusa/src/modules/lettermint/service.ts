@@ -15,7 +15,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { type EmailMessage, Lettermint, NotFoundError } from 'lettermint';
 import { z } from 'zod';
 
-import { keepMessage } from '../../lib/kept-message.ts';
+import { keepMessage } from '~/lib/kept-message';
 import {
     faultNamed,
     keyOfTurn,
@@ -26,7 +26,7 @@ import {
     SendDetails,
     SendFaultName,
     throwSendFault,
-} from '../../lib/sending.ts';
+} from '~/lib/sending';
 import { KeyConflict, mailFault, readKeyConflict } from './errors.ts';
 
 const LONGEST_ANSWER_MS = 10_000;

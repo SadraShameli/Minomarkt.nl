@@ -11,11 +11,11 @@ import { type ChangeEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import type { ImportedDishes } from '../../../workflows/catalogue/import-dishes.ts';
+import type { ImportedDishes } from '~/workflows/catalogue/import-dishes';
 import type {
     ImportLook,
     LookedRow,
-} from '../../../workflows/catalogue/look-at-import.ts';
+} from '~/workflows/catalogue/look-at-import';
 import { useCatalogueSave, type WrongField } from './catalogue-client.ts';
 
 const IMPORT = '/admin/shop/dishes/import';

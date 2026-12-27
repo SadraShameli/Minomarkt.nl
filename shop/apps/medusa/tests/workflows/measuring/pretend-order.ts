@@ -15,10 +15,10 @@ import {
 import { Channel, MeasuringChoice } from '@minomarkt/shared/values/people';
 import { vi } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { PAYMENTS_MODULE } from '../../../src/modules/payments/index.ts';
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
-import { pretendClaims } from '../../lib/pretend-claims.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import { pretendClaims } from '@minomarkt/medusa/tests/lib/pretend-claims';
 
 type Row = Record<string, unknown>;
 

@@ -16,22 +16,22 @@ import {
     vi,
 } from 'vitest';
 
-import { pretendBrevo } from '../../../apps/medusa/src/lib/brevo/pretend.ts';
+import { pretendBrevo } from '@minomarkt/medusa/src/lib/brevo/pretend';
 import {
     readOutsideCopy,
     sendOutsideCopy,
-} from '../../../apps/medusa/src/lib/outside-copy.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
-import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { forgetSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
+} from '@minomarkt/medusa/src/lib/outside-copy';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
 import brevo, {
     pickupSubject,
-} from '../../../apps/medusa/src/outside-copies/brevo.ts';
-import { setNewsletter } from '../../../apps/medusa/src/workflows/newsletter/set-newsletter.ts';
+} from '@minomarkt/medusa/src/outside-copies/brevo';
+import { setNewsletter } from '@minomarkt/medusa/src/workflows/newsletter/set-newsletter';
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;

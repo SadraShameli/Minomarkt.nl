@@ -7,11 +7,11 @@ import {
 } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     type DepositQuestion,
     readDeposits,
-} from '../../../../src/workflows/reports/read/deposits.ts';
+} from '~/workflows/reports/read/deposits';
 import { figuresOf, NAMES_WHAT_COUNTS, rowsOf } from './blocks.ts';
 import { DAY, pretendShop, tablesOf } from './pretend-shop.ts';
 
@@ -20,11 +20,11 @@ const { readMedusaPrices, readSettings } = vi.hoisted(() => ({
     readSettings: vi.fn(),
 }));
 
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
 vi.mock(
-    '../../../../src/workflows/catalogue/write-price-change.ts',
+    '~/workflows/catalogue/write-price-change',
     () => ({ readMedusaPrices }),
 );
 

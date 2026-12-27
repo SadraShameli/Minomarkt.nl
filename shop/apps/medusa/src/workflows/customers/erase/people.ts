@@ -3,11 +3,11 @@ import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { LinkKind, PrivacyKind } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { personKeys } from '../../../lib/person-key.ts';
-import { DISH_MODULE } from '../../../modules/dish/index.ts';
-import type { DishService } from '../../../modules/dish/service.ts';
-import { PEOPLE_MODULE } from '../../../modules/people/index.ts';
-import type { PeopleService } from '../../../modules/people/service.ts';
+import { personKeys } from '~/lib/person-key';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 import {
     done,
     lines,

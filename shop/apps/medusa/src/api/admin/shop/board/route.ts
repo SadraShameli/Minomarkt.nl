@@ -3,13 +3,13 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
-import { readBody } from '../../../../workflows/settings/input.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { readBody } from '~/workflows/settings/input';
 import {
     type Board,
     BoardQuestion,
     readBoard,
-} from '../../../../workflows/staff-orders/read/board.ts';
+} from '~/workflows/staff-orders/read/board';
 
 export async function GET(
     { auth_context: auth, query, scope }: AuthenticatedMedusaRequest,

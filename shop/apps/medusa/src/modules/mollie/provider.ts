@@ -31,7 +31,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { PaymentState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     closePayment,
     MollieResult,

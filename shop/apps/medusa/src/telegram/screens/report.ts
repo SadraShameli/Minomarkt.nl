@@ -8,7 +8,7 @@ import type { ReportView } from '@minomarkt/shared/shapes/report';
 import {
     type AskedView,
     readAskedReport,
-} from '../../workflows/reports/asked-report.ts';
+} from '~/workflows/reports/asked-report';
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { toScreen } from '../order-list.ts';

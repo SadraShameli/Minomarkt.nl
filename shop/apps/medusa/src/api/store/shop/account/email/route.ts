@@ -5,9 +5,9 @@ import type {
 import type { Received } from '@minomarkt/shared/shapes/answers';
 import { EmailChangeInput } from '@minomarkt/shared/shapes/sign-in';
 
-import { requireCustomer } from '../../../../../modules/people/access/require-customer.ts';
-import { askEmailChange } from '../../../../../workflows/account/email-change.ts';
-import { readInput } from '../../../../read-input.ts';
+import { requireCustomer } from '~/modules/people/access/require-customer';
+import { askEmailChange } from '~/workflows/account/email-change';
+import { readInput } from '~/api/read-input';
 
 export async function POST(
     { auth_context, body, scope }: AuthenticatedMedusaRequest<unknown>,

@@ -4,13 +4,13 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { TermKind, VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
-import { readDishList } from '../../../apps/medusa/src/workflows/catalogue/read/read-dishes.ts';
-import { readTermList } from '../../../apps/medusa/src/workflows/catalogue/read/read-terms.ts';
+import { readDishList } from '@minomarkt/medusa/src/workflows/catalogue/read/read-dishes';
+import { readTermList } from '@minomarkt/medusa/src/workflows/catalogue/read/read-terms';
 import {
     saveOrder,
     type SaveOrderBody,
-} from '../../../apps/medusa/src/workflows/catalogue/save-order.ts';
-import { readMenu } from '../../../apps/medusa/src/workflows/menu/read-menu.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/save-order';
+import { readMenu } from '@minomarkt/medusa/src/workflows/menu/read-menu';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,

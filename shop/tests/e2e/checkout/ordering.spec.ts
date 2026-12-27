@@ -4,8 +4,8 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import type { Page } from '@playwright/test';
 
-import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
-import { FlowTag } from '../../flows.ts';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { inDatabase } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';

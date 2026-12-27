@@ -28,8 +28,8 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { writeRefused } from '../../modules/staff/access/log.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { writeRefused } from '~/modules/staff/access/log';
 import { logAction } from '../access/log-action.ts';
 import { refuseAsChanged } from '../orders/refuse-as-changed.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';

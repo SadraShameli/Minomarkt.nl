@@ -5,8 +5,8 @@ import { readDesignValues } from '~/features/menu-designs';
 import { creme } from '~/features/menu-designs/designs/creme';
 import { placeCategories } from '~/features/menu-designs/designs/creme/placement';
 
-import { sampleItem } from '../../menu/sample-item';
-import { sampleMenu } from '../../menu/sample-menu';
+import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
+import { sampleMenu } from '@minomarkt/web/tests/features/menu-designs/menu/sample-menu';
 
 const MENU = {
     Burgers: [sampleItem('Runderburger')],
