@@ -68,7 +68,7 @@ export type JobStep =
     | { readonly event: JobEvent | null; readonly job: Job; readonly ok: true }
     | { readonly ok: false; readonly refusal: JobRefusal };
 
-const PRINTABLE: readonly OrderState[] = new Set([
+const PRINTABLE: ReadonlySet<OrderState> = new Set([
     OrderState.Received,
     OrderState.Preparing,
     OrderState.Ready,
@@ -90,26 +90,26 @@ export const NEEDS_ATTENTION: readonly JobState[] = [
     JobState.Uncertain,
 ];
 
-const RELEASABLE: readonly JobState[] = new Set([
+const RELEASABLE: ReadonlySet<JobState> = new Set([
     JobState.Held,
     JobState.Failed,
     JobState.Uncertain,
 ]);
 
-const CANCELLABLE: readonly JobState[] = new Set([
+const CANCELLABLE: ReadonlySet<JobState> = new Set([
     JobState.Held,
     JobState.Queued,
     JobState.Failed,
     JobState.Cancelled,
 ]);
 
-const RESULTS: readonly JobState[] = new Set([
+const RESULTS: ReadonlySet<JobState> = new Set([
     JobState.Submitted,
     JobState.Failed,
     JobState.Uncertain,
 ]);
 
-const WAITS_FOR_RESULT: readonly JobState[] = new Set([
+const WAITS_FOR_RESULT: ReadonlySet<JobState> = new Set([
     JobState.Claimed,
     JobState.Submitting,
     JobState.Uncertain,
