@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
@@ -55,6 +57,7 @@ export async function makeSession(
             app_metadata: { customer_id: customerId },
             auth_identity_id: '',
             iat,
+            jti: randomUUID(),
             mfa_challenge_completed_at: null,
             mfa_enabled: false,
             user_metadata: {},

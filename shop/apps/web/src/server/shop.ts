@@ -690,6 +690,10 @@ export function signInWithPassword(input: PasswordSignInInput) {
     return tell(`${OWN}/account/sign-in`, input, SignedIn);
 }
 
+export function endCustomerSession() {
+    return tell(`${OWN}/account/sign-out`, {}, Received);
+}
+
 export function askSignInLink(input: SignInLinkInput) {
     return tell(`${OWN}/account/link`, input, Received);
 }
