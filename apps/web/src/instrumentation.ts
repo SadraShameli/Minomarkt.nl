@@ -27,4 +27,7 @@ export async function register(): Promise<void> {
         program: 'web',
         start: init,
     });
+    const { checkPhotoLibrary } =
+        await import('~/features/error-reports/photo-library');
+    void checkPhotoLibrary();
 }

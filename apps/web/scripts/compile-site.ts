@@ -7,6 +7,7 @@ import { build, type BunPlugin, Glob } from 'bun';
 const IMAGE_CACHE = 'src/server/image-cache.ts';
 const PREPARATION = 'scripts/prepare-runtime.ts';
 const PACKAGES = 'node_modules/.bun';
+const UNUSED_PHOTO_LIBRARY = '@next/safe-image-optimization';
 
 const project = process.cwd();
 const workspace = path.resolve(project, '../..');
@@ -50,13 +51,16 @@ const site = path.join(staging, folder);
 
 const librariesOnDisk: BunPlugin = {
     name: 'libraries-on-disk',
-    setup({ onResolve }) {
-        onResolve({ filter: /^[./].*\.node$/ }, ({ importer, path: name }) => ({
-            external: true,
-            path: path
-                .resolve(path.dirname(importer), name)
-                .replace(staging, () => workspace),
-        }));
+    setup(builder) {
+        builder.onResolve(
+            { filter: /^[./].*\.node$/ },
+            ({ importer, path: name }) => ({
+                external: true,
+                path: path
+                    .resolve(path.dirname(importer), name)
+                    .replace(staging, () => workspace),
+            }),
+        );
     },
 };
 
@@ -112,6 +116,7 @@ try {
             `./${IMAGE_CACHE}`,
             ...filesOf('.next/server/**/*.js'),
         ],
+        external: [UNUSED_PHOTO_LIBRARY],
         plugins: [instrumentation, initialisation, librariesOnDisk],
         root: site,
         target: 'bun',
