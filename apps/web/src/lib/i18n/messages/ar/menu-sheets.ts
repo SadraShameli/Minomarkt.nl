@@ -7,7 +7,7 @@ export const menuSheets: Translated<typeof source> = {
     alsoOrderVia: 'اطلب أيضًا عبر {service}',
     call: 'اتصل بنا',
     callNumber: 'اتصل على {phone}',
-    chooseGlaze: 'اختر الصوص',
+    chooseGlaze: 'اختر التغليفة',
     continued: '{title} · تتمة',
     delivery: 'توصيل',
     deliveryVia: 'التوصيل عبر {service}',
@@ -39,7 +39,7 @@ export const menuSheets: Translated<typeof source> = {
     },
     tableCards: {
         grill: 'بطاقة المشاوي',
-        kapsalon: 'بطاقة كبسالون',
+        kapsalon: 'بطاقة كابسالون',
     },
     titles: {
         more: 'المزيد',

@@ -1,10 +1,5 @@
-import {
-    DEFAULT_LOCALE,
-    Direction,
-    directionOf,
-    LANGUAGES,
-    type Locale,
-} from './values/locale.ts';
+import { isolated } from './isolated.ts';
+import { DEFAULT_LOCALE, LANGUAGES, type Locale } from './values/locale.ts';
 
 export const AmountLook = {
     Exact: 'exact',
@@ -23,19 +18,11 @@ interface AmountOptions {
 const CENTS_IN_EURO = 100;
 const DECIMALS = 2;
 const EXACT_DECIMALS = 4;
-const KEPT_TOGETHER_START = '\u2066';
-const KEPT_TOGETHER_END = '\u2069';
 
 function fewestDecimals(cents: number, look: AmountLook): number {
     return look === AmountLook.Short && cents % CENTS_IN_EURO === 0
         ? 0
         : DECIMALS;
-}
-
-export function keptTogether(text: string, locale: Locale): string {
-    return text !== '' && directionOf(locale) === Direction.RightToLeft
-        ? `${KEPT_TOGETHER_START}${text}${KEPT_TOGETHER_END}`
-        : text;
 }
 
 export function amountText(
@@ -62,5 +49,5 @@ export function amountText(
     ]
         .map(({ value }) => value)
         .join('');
-    return keptTogether(cents < 0 ? `-${amount}` : amount, locale);
+    return isolated(cents < 0 ? `-${amount}` : amount, locale);
 }

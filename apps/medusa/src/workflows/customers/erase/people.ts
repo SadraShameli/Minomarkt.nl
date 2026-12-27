@@ -8,7 +8,8 @@ import { escapeLike } from '~/lib/typed-words';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { peopleOf } from '~/modules/people/people-of';
-import { readDishNames } from '~/workflows/customers/read/dish-names';
+import { dishNamesInLanguage } from '~/workflows/customers/read/dish-names';
+import { inLanguage } from '~/workflows/menu/in-language';
 
 import {
     done,
@@ -112,7 +113,7 @@ export const people: PersonSource = {
         return done(alerts.length + links + saved.length);
     },
     export: async (scope, person, words) => {
-        const { t } = words;
+        const { locale, t } = words;
         const { customerIds, emails } = person;
         const own = peopleOf(scope);
         const ofPerson = { customer_id: [...customerIds] };
@@ -139,13 +140,23 @@ export const people: PersonSource = {
             findRefusals(scope, person),
             scope
                 .resolve<DishService>(DISH_MODULE)
-                .listDishTerms({}, { select: ['id', 'name'], take: null }),
+                .listDishTerms(
+                    {},
+                    { select: ['id', 'name'], take: null, withDeleted: true },
+                ),
         ]);
-        const titles = await readDishNames(scope, [
-            ...saved.map(({ dish_id }) => dish_id),
-            ...alerts.map(({ dish_id }) => dish_id),
+        const [titles, shownTerms] = await Promise.all([
+            dishNamesInLanguage(scope, locale, [
+                ...saved.map(({ dish_id }) => dish_id),
+                ...alerts.map(({ dish_id }) => dish_id),
+            ]),
+            inLanguage(
+                scope,
+                locale,
+                terms.map(({ id, name }) => ({ id, name })),
+            ),
         ]);
-        const names = new Map(terms.map(({ id, name }) => [id, name]));
+        const names = new Map(shownTerms.map(({ id, name }) => [id, name]));
         return [
             ...part(
                 t('file.titles.preferences'),
@@ -154,7 +165,7 @@ export const people: PersonSource = {
                         displayName: profile.display_name,
                         confirmedEmail: profile.confirmed_email,
                         avoidedAllergens: (profile.allergens ?? [])
-                            .map((id) => names.get(id) ?? id)
+                            .flatMap((id) => names.get(id) ?? [])
                             .join(', '),
                         allergenConsent: momentText(
                             words,
@@ -210,7 +221,7 @@ export const people: PersonSource = {
                 signups.map((signup) => ({
                     lines: lines(words, {
                         email: signup.contact,
-                        state: signup.state,
+                        state: t(`file.signupStates.${signup.state}`),
                         consentOn: momentText(words, signup.consent_at),
                         consentText: signup.consent_text,
                     }),

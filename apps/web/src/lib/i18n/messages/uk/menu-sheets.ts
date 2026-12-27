@@ -23,7 +23,7 @@ export const menuSheets: Translated<typeof source> = {
     orderOnline: 'Замовити онлайн і забрати',
     orOrderVia: 'Або замовляйте через {service}',
     pickup: 'Самовивіз',
-    pickupOrVisit: 'Заберіть або завітайте',
+    pickupOrVisit: 'Заберіть замовлення або завітайте до нас',
     pickupVia: 'Самовивіз через {site}',
     price: {
         extra: '{choice} + {amount}',
@@ -38,8 +38,8 @@ export const menuSheets: Translated<typeof source> = {
         outside: 'Зовні',
     },
     tableCards: {
-        grill: 'Картка гриль',
-        kapsalon: 'Картка капсалон',
+        grill: 'Картка «Гриль»',
+        kapsalon: 'Картка «Капсалон»',
     },
     titles: {
         more: 'інше',

@@ -21,12 +21,12 @@ export const menuBoard: Translated<typeof source> = {
     download: {
         all: 'Hepsini indir ({count})',
         allShort: 'Hepsi ({count})',
-        busy: 'Bir saniye, hazır olan: {done}/{count}',
+        busy: 'Lütfen bekle, {done}/{count} hazır',
         close: 'Kapat',
         done: '{name} indirildi.',
         doneMany:
             '{count, plural, one {{count} dosya} other {{count} dosya}} indirildi, hepsi {name} içinde.',
-        failed: 'Bazıları olmadı',
+        failed: 'Bazı dosyalar indirilemedi',
         notMade: 'Ekran dosyaya dönüştürülemedi.',
         pages:
             '{count, plural, one {{count} sayfa} other {{count} sayfa}} indir',

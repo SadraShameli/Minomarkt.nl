@@ -5,7 +5,7 @@ import type { findability as source } from '~/lib/i18n/messages/nl/findability';
 export const findability: Translated<typeof source> = {
     descriptions: {
         category:
-            '{name}: online bestellen bei {shop} {town} und selbst abholen.',
+            'Entdecke unsere Auswahl an Gerichten in der Kategorie „{name}“. Bestell online bei {shop} {town} und hol deine Bestellung ab.',
         dish: 'Bestell online bei {shop} {town} und hol dein Essen ab.',
         tag: 'Das sind unsere Gerichte mit dem Hinweis „{name}“.',
         term: {
@@ -13,14 +13,14 @@ export const findability: Translated<typeof source> = {
                 'Bei diesen Gerichten ist dieses Allergen eingetragen: {name}. Hast du eine Allergie? Melde dich vor dem Bestellen bei uns.',
             diet: 'Sieh dir unsere Gerichte an, die als „{name}“ eingeordnet sind. Sprich besondere Ernährungswünsche vor dem Bestellen mit uns ab.',
             ingredient:
-                'Sieh dir unsere Gerichte mit dieser Zutat an: {name}. Prüf bei jedem Gericht die Zutaten und Optionen.',
+                'Bei diesen Gerichten ist {name} als Zutat angegeben. Prüf bei jedem Gericht die Zutaten und die verfügbaren Optionen.',
         },
     },
     structured: {
         menu: 'Speisekarte von {shop}',
         parking: 'Kostenlos parken',
         summary:
-            '{shop} {town}: halal Pizzen, Burger und Kapsalons zum Abholen, dazu ein türkischer und persischer Supermarkt mit Halal-Metzger.',
+            '{shop} {town}: Halal-Pizzen, Burger und Kapsalons zum Abholen sowie ein türkischer und persischer Supermarkt mit Spezialitäten und Halal-Metzger.',
     },
     titles: {
         missing: 'Seite nicht gefunden',
