@@ -147,7 +147,9 @@ async function findSent(message: string): Promise<string | null> {
         const fault = readSendFault(error) ?? mailFault(error);
         return throwSendFault(
             faultNamed(
-                KEY_FAULTS.has(fault.name) ? fault.name : SendFaultName.NoAnswer,
+                KEY_FAULTS.has(fault.name)
+                    ? fault.name
+                    : SendFaultName.NoAnswer,
             ),
         );
     }
