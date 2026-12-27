@@ -7,7 +7,9 @@ import {
     type WorkflowData,
 } from '@medusajs/framework/workflows-sdk';
 import { LinkKind } from '@minomarkt/shared/values/people';
+import { z } from 'zod';
 
+import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { endSessions } from './customer-token.ts';
@@ -21,7 +23,6 @@ import {
 import { makeOneTimeLink } from './one-time-links.ts';
 import {
     dropLoosePasswordsStep,
-    isFromOldShop,
     isOfProvider,
     PASSWORD_PROVIDER,
     readIdentitiesOf,
@@ -34,22 +35,29 @@ interface Dropped {
 
 const NOTHING: Dropped = { customerId: null, hadPassword: false };
 
-function isUnproven(
-    { provider_identities }: AuthIdentityDTO,
-    email: string,
-): boolean {
-    return (provider_identities ?? []).some(({ provider, user_metadata }) => {
-        if (isFromOldShop(user_metadata)) {
-            return false;
-        }
-        const address = user_metadata?.email;
-        const isProvenByGoogle =
-            typeof address === 'string' && cleanAddress(address) === email;
-        return (
-            provider === PASSWORD_PROVIDER ||
-            (provider === GOOGLE_PROVIDER && !isProvenByGoogle)
-        );
-    });
+const FromOldShop = z.object({ from_old_shop: z.literal(true) });
+
+function isPassword(identity: AuthIdentityDTO): boolean {
+    return (
+        isOfProvider(identity, PASSWORD_PROVIDER) ||
+        isOfProvider(identity, OLD_PASSWORD_PROVIDER)
+    );
+}
+
+function isUnproven(identity: AuthIdentityDTO, email: string): boolean {
+    const isUnprovenGoogle = (identity.provider_identities ?? []).some(
+        ({ provider, user_metadata }) => {
+            const address = user_metadata?.email;
+            const isProvenByGoogle =
+                typeof address === 'string' && cleanAddress(address) === email;
+            return (
+                provider === GOOGLE_PROVIDER &&
+                !isProvenByGoogle &&
+                !FromOldShop.safeParse(user_metadata).success
+            );
+        },
+    );
+    return isPassword(identity) || isUnprovenGoogle;
 }
 
 export const dropWays = createStep(
@@ -72,9 +80,7 @@ export const dropWays = createStep(
         }
         const dropped: Dropped = {
             customerId,
-            hadPassword: unproven.some((identity) =>
-                isOfProvider(identity, PASSWORD_PROVIDER),
-            ),
+            hadPassword: unproven.some(isPassword),
         };
         return new StepResponse(
             dropped,

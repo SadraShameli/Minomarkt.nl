@@ -185,9 +185,34 @@ describe('the link', () => {
     });
 
     it.each([false, true])(
-        'keeps a password of the old shop, used before: %s',
+        'removes a password of the old shop too, used before: %s',
         async (isUsedBefore) => {
             const id = await accounts.makeAccount(email, false);
+            await accounts.addOldPassword(email, id);
+            if (isUsedBefore) {
+                expect(await signInWith(OLD_PASSWORD)).toBe(200);
+            }
+            const earlier = await accounts.tokenOf(id);
+            const used = await post('link/use', {
+                code: await makeCode(LinkKind.SignIn, id),
+            });
+            const { passwordCode, token } = await used.json();
+            expect(await accounts.isSignedIn(token)).toBe(true);
+            expect(await accounts.isSignedIn(earlier)).toBe(false);
+            expect(await signInWith(OLD_PASSWORD)).toBe(401);
+            const chosen = await post('password/set', {
+                code: passwordCode,
+                password: 'een nieuw woord',
+            });
+            expect(chosen.status).toBe(200);
+            expect(await signInWith('een nieuw woord')).toBe(200);
+        },
+    );
+
+    it.each([false, true])(
+        'keeps it when the old shop had confirmed the address, used before: %s',
+        async (isUsedBefore) => {
+            const id = await accounts.makeAccount(email);
             await accounts.addOldPassword(email, id);
             if (isUsedBefore) {
                 expect(await signInWith(OLD_PASSWORD)).toBe(200);
@@ -201,6 +226,14 @@ describe('the link', () => {
             expect(await signInWith(OLD_PASSWORD)).toBe(200);
         },
     );
+
+    it('asks nothing of a moved customer without a password', async () => {
+        const id = await accounts.makeAccount(email, false);
+        const used = await post('link/use', {
+            code: await makeCode(LinkKind.SignIn, id),
+        });
+        expect(await used.json()).toMatchObject({ passwordCode: null });
+    });
 
     it('removes it too when the link was for earlier orders', async () => {
         const id = await accounts.makeAccount(email, false);
@@ -216,7 +249,6 @@ describe('the link', () => {
 
     it('removes a Google account that was connected before', async () => {
         const id = await accounts.makeAccount(email, false);
-        await accounts.addOldPassword(email, id);
         await accounts.addGoogle(newAddress(), randomUUID(), id);
         const earlier = await accounts.tokenOf(id);
         const used = await post('link/use', {
@@ -227,7 +259,6 @@ describe('the link', () => {
         expect(await accounts.isSignedIn(token)).toBe(true);
         expect(await accounts.isSignedIn(earlier)).toBe(false);
         expect(await accounts.providersOf(id)).toEqual([
-            `old-password:${email}`,
             `${SIGN_IN_LINK_PROVIDER}:${email}`,
         ]);
     });
