@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useId, useRef } from 'react';
+import { useDeferredValue, useId, useRef } from 'react';
 
 import { showMissingPart } from '~/components/messages';
 import { Button } from '~/components/ui/button';
@@ -34,6 +34,7 @@ export function PhoneMenu({ isOpen, onOpenChange, ...menu }: PhoneMenuProps) {
         close();
         showMissingPart();
     });
+    const isReady = useDeferredValue(loaded !== null, false);
 
     function isInMenu(place: Element): boolean {
         return (
@@ -75,7 +76,7 @@ export function PhoneMenu({ isOpen, onOpenChange, ...menu }: PhoneMenuProps) {
                 <loaded.PhoneMenuWindow
                     {...menu}
                     id={id}
-                    isOpen={isOpen}
+                    isOpen={isOpen && isReady}
                     onClose={close}
                     opener={button}
                 />

@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { type ComponentProps, useState } from 'react';
 
-import { ConfirmDialog } from '~/components/confirm-dialog';
+import { LateConfirmDialog } from '~/components/late-confirm-dialog';
 import { Button, buttonVariants } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
@@ -69,7 +69,7 @@ export function CancelOrder({
             >
                 {children}
             </Button>
-            <ConfirmDialog
+            <LateConfirmDialog
                 cancelLabel={common('back')}
                 confirmLabel={yes}
                 confirmVariant="dark"
