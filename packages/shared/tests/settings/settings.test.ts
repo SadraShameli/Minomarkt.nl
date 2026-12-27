@@ -47,7 +47,6 @@ describe('start values', () => {
             cartDaysAccount: 7,
             showPickupNote: false,
             showSavedAddresses: true,
-            withdrawalEnabled: false,
         });
     });
 

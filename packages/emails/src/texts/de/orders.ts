@@ -51,11 +51,4 @@ export const orders: Translated<typeof source> = {
         title: 'Erinnerung: heute abholen',
     },
     thanks: 'Danke für deine Bestellung',
-    withdrawal: {
-        askedOn: 'Angefragt am',
-        next: 'Wir sehen uns deine Anfrage an und melden uns mit den nächsten Schritten, auch zu dem Geld, das du zurückbekommst.',
-        subject: 'Deine Anfrage zu Bestellung {number} ist da',
-        text: 'Wir haben deine Anfrage zum Widerruf dieser Bestellung erhalten.',
-        title: 'Deine Anfrage ist angekommen',
-    },
 };

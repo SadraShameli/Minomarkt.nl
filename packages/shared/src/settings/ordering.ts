@@ -27,7 +27,6 @@ export const OrderingSettings = z
         cartDaysAccount: shape.cartDaysAccount.default(7),
         showPickupNote: shape.showPickupNote.default(false),
         showSavedAddresses: shape.showSavedAddresses.default(true),
-        withdrawalEnabled: shape.withdrawalEnabled.default(false),
     })
     .refine(({ maxPerDish, maxItems }) => maxPerDish <= maxItems, {
         path: ['maxPerDish'],

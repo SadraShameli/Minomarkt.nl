@@ -51,11 +51,4 @@ export const orders: Translated<typeof source> = {
         title: 'Hatırlatma: bugün teslim alma günün',
     },
     thanks: 'Siparişin için teşekkürler',
-    withdrawal: {
-        askedOn: 'Talep tarihi',
-        next: 'Talebine bakıp sonraki adımlar ve sana iade edilecek para hakkında seninle iletişime geçeceğiz.',
-        subject: 'Sipariş {number} için talebini aldık',
-        text: 'Bu siparişten cayma talebini aldık.',
-        title: 'Talebini aldık',
-    },
 };

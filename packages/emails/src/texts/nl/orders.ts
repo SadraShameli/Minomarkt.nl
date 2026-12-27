@@ -48,11 +48,4 @@ export const orders = {
         title: 'Herinnering: je afhaalmoment',
     },
     thanks: 'Bedankt voor je bestelling',
-    withdrawal: {
-        askedOn: 'Aangevraagd op',
-        next: 'We bekijken je verzoek en nemen contact met je op over de volgende stappen, ook over het geld dat je terugkrijgt.',
-        subject: 'Verzoek ontvangen voor bestelling {number}',
-        text: 'We hebben je verzoek om deze bestelling te herroepen ontvangen.',
-        title: 'Je verzoek is ontvangen',
-    },
 };

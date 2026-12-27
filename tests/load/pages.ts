@@ -75,7 +75,7 @@ async function orderOneDish(addresses: readonly string[]): Promise<string> {
             }
             await direct.click();
             await page.waitForFunction(() =>
-                document.cookie.includes('mino_cart_count='),
+                document.cookie.includes('mino_cart_size='),
             );
             return (await context.cookies())
                 .map(({ name, value }) => `${name}=${value}`)

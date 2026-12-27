@@ -19,7 +19,6 @@ export const order: Translated<typeof source> = {
         review: 'Bizi Google’da değerlendir',
         signIn: 'Giriş yap veya hesap oluştur',
         tryAgain: 'Tekrar dene',
-        withdraw: 'Siparişten cay',
     },
     cards: {
         collector: 'Kim teslim alacak?',
@@ -50,7 +49,6 @@ export const order: Translated<typeof source> = {
         pointsTakenOff:
             '{count, plural, one {Bu siparişten kazandığın {count} Mino Puan geri alındı.} other {Bu siparişten kazandığın {count} Mino Puan geri alındı.}}',
         timeChanged: 'Teslim alma saatin değişti.',
-        withdrawalAsked: 'Bu siparişten cayma talebini aldık.',
     },
     facts: {
         chosenMoment: 'Seçtiğin teslim alma saati',
@@ -121,11 +119,6 @@ export const order: Translated<typeof source> = {
             text: 'Siparişini hazırlamayız ve teslim alma saatin boşa çıkar.',
             title: 'Sipariş iptal edilsin mi?',
             yes: 'Siparişi iptal et',
-        },
-        withdraw: {
-            text: 'Bu siparişten cayma talebin bize ulaşır, biz de seninle iletişime geçeriz.',
-            title: 'Siparişten caymak istiyor musun?',
-            yes: 'Talebi gönder',
         },
     },
     receipts: {

@@ -984,22 +984,6 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "withdrawal_asked_at": {
-          "name": "withdrawal_asked_at",
-          "type": "timestamptz",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": 6,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
         "placed_at": {
           "name": "placed_at",
           "type": "timestamptz",

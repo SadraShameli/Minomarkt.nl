@@ -213,7 +213,6 @@ Steps are shown in 9 to 16, each with its drawing: phone, grill, bag and wrap; u
 | Bestelling wijzigen (as the full cart of today) | In rows 1 to 4. Opens the cart with everything of this order and closes the unpaid order, without a mail. First the payment is read at Mollie: when it is paid, the page shows the paid order. In rows 5 to 8 "Opnieuw bestellen" does the same, so dishes never come in twice |
 | Bestelling annuleren (new)                      | While waiting for payment or after the hold, with a question first. Then row 20. The mail is that of P20. An order to be paid in the shop is cancelled by phone                                                                                                                |
 | Opnieuw bestellen                               | P14's button, from row 9 on                                                                                                                                                                                                                                                    |
-| Bestelling herroepen                            | Built and off, as live (inventory: "order withdrawal" is off). Switched on by the owner, it sends the request to customer and staff (P20) and writes a note. It changes nothing in the order                                                                                   |
 
 On a phone the cards stand under each other in this order. From 1001 pixels there are two columns: dishes and amounts on the left; map, moment, note, points and links beside them.
 

@@ -43,8 +43,6 @@ const CUSTOMER_OF: Readonly<Partial<Record<MailOrSmsKind, CustomerOf>>> = {
             ALERT_VALUES[AlertKind.PasswordChanged].parse(values);
         return account === ActorKind.Customer ? email : null;
     },
-    [MessageKind.ShopWithdrawal]: (values) =>
-        ALERT_VALUES[AlertKind.Withdrawal].parse(values).email,
 };
 
 export function senderOf(

@@ -210,22 +210,6 @@ function extrasOf(view: OrderView, changes: Partial<OrderAround> = {}) {
 }
 
 describe('the examples', () => {
-    it('keeps saying that a request to withdraw came in', () => {
-        const [example] = ORDER_EXAMPLES;
-        if (example === undefined) {
-            throw new Error('There is no example');
-        }
-        const kindsWith = (withdrawalAskedAt: string | null) =>
-            orderState(
-                { ...example.view, withdrawalAskedAt },
-                around,
-            ).extras.map(({ kind }) => kind);
-        expect(kindsWith('2027-01-10T12:00:00.000Z')).toContain(
-            OrderExtra.WithdrawalAsked,
-        );
-        expect(kindsWith(null)).not.toContain(OrderExtra.WithdrawalAsked);
-    });
-
     it.each(ORDER_EXAMPLES)(
         '$name is an order in row $row',
         ({ row, view }) => {
@@ -293,18 +277,6 @@ describe('the table', () => {
             'change',
         ]);
         expect(actionOf(OrderRow.CancelledUnpaid)).toBe('again');
-    });
-
-    it('offers to withdraw only when that is possible', () => {
-        const view = exampleOf(OrderRow.PickedUp);
-        const possible = {
-            ...view.possible,
-            withdraw: { possible: true } as const,
-        };
-        expect(labelsOf(view)).not.toContain('Bestelling herroepen');
-        expect(labelsOf({ ...view, possible })).toContain(
-            'Bestelling herroepen',
-        );
     });
 });
 

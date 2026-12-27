@@ -1,17 +1,5 @@
-import {
-    defineMessage,
-    MessageGroup,
-    type ShopDetails,
-} from '@minomarkt/emails/define';
-import {
-    Facts,
-    Greeting,
-    OrderAgain,
-    OrderHelp,
-    Paragraph,
-    Quote,
-} from '@minomarkt/emails/layout/blocks';
-import { Mail } from '@minomarkt/emails/layout/layout';
+import type { ShopDetails } from '@minomarkt/emails/define';
+import { OrderAgain, OrderHelp, Quote } from '@minomarkt/emails/layout/blocks';
 import { defineOrderMail } from '@minomarkt/emails/layout/order-mail';
 import { pickupTextWithoutYear } from '@minomarkt/emails/lib/dutch';
 import { orderNumber } from '@minomarkt/emails/lib/order-number';
@@ -22,20 +10,12 @@ import {
     beforePickup,
     whileOrderIs,
 } from '@minomarkt/emails/lib/useful';
-import {
-    type CustomerOrder,
-    OrderValues,
-    PersonValues,
-} from '@minomarkt/emails/lib/values';
-import { dateText, momentText } from '@minomarkt/shared/format';
+import { type CustomerOrder, OrderValues } from '@minomarkt/emails/lib/values';
+import { dateText } from '@minomarkt/shared/format';
 import { isolated } from '@minomarkt/shared/isolated';
-import { Moment } from '@minomarkt/shared/shapes/basics';
 import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import type { Locale } from '@minomarkt/shared/values/locale';
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LatePayment, OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import * as z from 'zod';
@@ -288,60 +268,4 @@ export const orderCancelledShort = defineOrderMail({
         };
     },
     isStillUseful: whileOrderIs(OrderState.Cancelled),
-});
-
-export const withdrawalReceived = defineMessage({
-    kind: MessageKind.WithdrawalReceived,
-    channel: MessageChannel.Email,
-    group: MessageGroup.Orders,
-    label: 'Annulering aangevraagd',
-    values: PersonValues.extend({
-        askedAt: Moment,
-        number: z.string(),
-        placedAt: Moment,
-    }),
-    subject: ({ number }, shop, locale) =>
-        withShopName(
-            textIn(locale, 'orders')('withdrawal.subject', {
-                number: orderNumber(number, locale),
-            }),
-            shop,
-        ),
-    body: ({ askedAt, firstName, number, placedAt }, shop, locale) => {
-        const facts = textIn(locale, 'order');
-        const t = textIn(locale, 'orders');
-        const text = t('withdrawal.text');
-
-        return (
-            <Mail
-                locale={locale}
-                preview={text}
-                shop={shop}
-                title={t('withdrawal.title')}
-            >
-                <Greeting locale={locale} name={firstName} />
-                <Paragraph>{text}</Paragraph>
-                <Facts
-                    locale={locale}
-                    rows={[
-                        {
-                            isLatin: true,
-                            label: facts('facts.order'),
-                            value: `#${number}`,
-                        },
-                        {
-                            label: facts('facts.placedOn'),
-                            value: momentText(placedAt, locale),
-                        },
-                        {
-                            label: t('withdrawal.askedOn'),
-                            value: momentText(askedAt, locale),
-                        },
-                    ]}
-                />
-                <Paragraph>{t('withdrawal.next')}</Paragraph>
-            </Mail>
-        );
-    },
-    isStillUseful: always,
 });

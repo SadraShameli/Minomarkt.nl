@@ -1,6 +1,7 @@
 import { PageType } from '@minomarkt/shared/values/measuring';
 import { type RefObject, useEffect, useState } from 'react';
 
+import { COUNT_COOKIE } from '~/features/cart/count-cookie';
 import { readCookie } from '~/features/consent/choice';
 import { currentPageType } from '~/features/measuring';
 import {
@@ -15,7 +16,6 @@ import { CONSENT_OPENER_MARK } from './texts';
 
 const GAP = 12;
 
-const CART_COOKIE = 'mino_cart_count';
 const FILLED_CART = /^[1-9]/;
 const FILLED_BUTTON =
     '[data-slot="button"][data-size="default"]:is([data-variant="default"], [data-variant="dark"])';
@@ -53,7 +53,7 @@ export function standsBesideOrder(page: PageType, cookies: string): boolean {
         }
         case PageType.Cart:
         case PageType.Checkout: {
-            return FILLED_CART.test(readCookie(cookies, CART_COOKIE) ?? '');
+            return FILLED_CART.test(readCookie(cookies, COUNT_COOKIE) ?? '');
         }
         default: {
             return false;

@@ -5,7 +5,6 @@ import {
 } from '@medusajs/framework/utils';
 import type { CustomerOrder as MailOrder } from '@minomarkt/emails/lib/values';
 import { roundToCents, sumColumns } from '@minomarkt/money';
-import { coolingOff } from '@minomarkt/shared/cooling-off';
 import type {
     AmountColumns,
     LineAmounts,
@@ -13,7 +12,7 @@ import type {
 import { OrderedPackage } from '@minomarkt/shared/shapes/catalogue';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import type { OrderLine, OrderView } from '@minomarkt/shared/shapes/order';
-import { CategoryKind, DishUnit } from '@minomarkt/shared/values/catalogue';
+import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import {
     AmountPart,
     BookingState,
@@ -149,15 +148,6 @@ const Product = z.object({
             }),
         )
         .nullish(),
-    categories: z
-        .array(
-            z.object({
-                metadata: z
-                    .object({ kind: z.enum(CategoryKind).nullish() })
-                    .nullish(),
-            }),
-        )
-        .nullish(),
     variants: z.array(z.object({ id: z.string(), sku: text })).nullish(),
 });
 type Product = z.infer<typeof Product>;
@@ -166,7 +156,6 @@ interface DishFacts {
     readonly details:
         | {
               readonly mail_note: string | null;
-              readonly packaged: boolean | null;
               readonly unit: DishUnit;
           }
         | undefined;
@@ -244,7 +233,6 @@ async function readDishes(
                 'images.rank',
                 'images.url',
                 'images.metadata',
-                'categories.metadata',
                 'variants.id',
                 'variants.sku',
             ],
@@ -640,17 +628,6 @@ export async function readCustomerOrder(
         depositOf(rows),
         pointsToShow(points),
     );
-    const answer = coolingOff(
-        lines.map(({ dishId }) => {
-            const dish = dishes.get(dishId ?? '');
-            return {
-                packaged: dish?.details?.packaged ?? null,
-                categoryKinds: (dish?.product?.categories ?? []).map(
-                    ({ metadata }) => metadata?.kind ?? null,
-                ),
-            };
-        }),
-    );
     const time =
         booking === null
             ? null
@@ -735,14 +712,11 @@ export async function readCustomerOrder(
         refunds: refundsOf(refunds, attempts),
         ...sentBackOf(refunds, attempts),
         chargeback: chargebackOf(chargebacks),
-        withdrawalAskedAt: momentOf(record.withdrawal_asked_at),
         possible: orderPossibilities({
-            coolingOff: answer,
             openCents: money.openCents,
             ordering,
             refusal,
             state: record.state,
-            withdrawalAskedAt: record.withdrawal_asked_at,
         }),
         collector: collectorOf(contact),
         paidAt: momentOf(money.paymentsNewestFirst[0]?.paidAt ?? null),

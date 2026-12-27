@@ -33,7 +33,6 @@ export const ORDER: OrderRow = {
     google_review_asked_at: null,
     wants_account: false,
     language: 'nl',
-    withdrawal_asked_at: null,
     placed_at: PLACED_AT,
     received_at: null,
     picked_up_at: null,

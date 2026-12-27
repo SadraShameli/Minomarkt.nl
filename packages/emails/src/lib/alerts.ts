@@ -191,14 +191,6 @@ export const ALERT_VALUES = {
         request: z.enum(PrivacyKind),
         confirmedAt: Moment,
     }),
-    [AlertKind.Withdrawal]: z.object({
-        ...aboutOrder,
-        name: z.string(),
-        email: Email.nullable(),
-        placedAt: Moment,
-        askedAt: Moment,
-        periodOver: z.boolean(),
-    }),
     [AlertKind.OptOutFailed]: z.object({
         customerId: Id.nullable(),
         email: Email,
@@ -324,7 +316,6 @@ export const ALERT_MAILS = {
     [AlertKind.PasswordChanged]: MessageKind.ShopPasswordChanged,
     [AlertKind.EmailByHand]: MessageKind.ShopEmailByHand,
     [AlertKind.PrivacyRequest]: MessageKind.ShopPrivacyRequest,
-    [AlertKind.Withdrawal]: MessageKind.ShopWithdrawal,
     [AlertKind.OptOutFailed]: MessageKind.ShopOptOutFailed,
     [AlertKind.SmsFailed]: MessageKind.ShopSmsFailed,
     [AlertKind.MessageFailed]: MessageKind.ShopMessageFailed,

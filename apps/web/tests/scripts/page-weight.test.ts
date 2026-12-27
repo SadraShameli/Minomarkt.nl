@@ -3,9 +3,10 @@ import path from 'node:path';
 
 import { PAGE_KINDS } from '@minomarkt/web/scripts/page-kinds';
 import { limitsFrom, weightProblems } from '@minomarkt/web/scripts/page-weight';
+import { SOURCE_FOLDER } from '@minomarkt/web/tests/folders';
 import { expect, it } from 'vitest';
 
-const APP = path.join(import.meta.dirname, '../../src/app');
+const APP = path.join(SOURCE_FOLDER, 'app');
 const GROUP = /\/\([^)]+\)/g;
 const OWN_PAGE_OF_NEXT = '/_not-found';
 

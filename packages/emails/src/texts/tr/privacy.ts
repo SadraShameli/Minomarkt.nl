@@ -142,7 +142,6 @@ export const privacy: Translated<typeof source> = {
             stock_alert_back: 'Yine sipariş edilebilir',
             stock_alert_confirm: 'Stok bildirimini onaylama',
             stock_alert_confirmed: 'Stok bildirimi onaylandı',
-            withdrawal_received: 'İptal istendi',
         },
         no: 'Hayır',
         nothing: 'Sana ait veri bulamadık.',

@@ -19,7 +19,6 @@ export const order: Translated<typeof source> = {
         review: 'Bewerte uns auf Google',
         signIn: 'Anmelden oder Konto erstellen',
         tryAgain: 'Noch mal versuchen',
-        withdraw: 'Bestellung widerrufen',
     },
     cards: {
         collector: 'Wer holt ab?',
@@ -54,8 +53,6 @@ export const order: Translated<typeof source> = {
         pointsTakenOff:
             '{count, plural, one {{count} gesammelter Mino Punkt aus dieser Bestellung wurde wieder abgezogen.} other {{count} gesammelte Mino Punkte aus dieser Bestellung wurden wieder abgezogen.}}',
         timeChanged: 'Deine Abholzeit hat sich geändert.',
-        withdrawalAsked:
-            'Wir haben deine Anfrage zum Widerruf dieser Bestellung erhalten.',
     },
     facts: {
         chosenMoment: 'Gewählte Abholzeit',
@@ -126,11 +123,6 @@ export const order: Translated<typeof source> = {
             text: 'Wir bereiten deine Bestellung dann nicht zu und deine Abholzeit wird frei.',
             title: 'Bestellung stornieren?',
             yes: 'Bestellung stornieren',
-        },
-        withdraw: {
-            text: 'Wir bekommen dann deine Anfrage zum Widerruf dieser Bestellung und melden uns bei dir.',
-            title: 'Bestellung widerrufen?',
-            yes: 'Anfrage senden',
         },
     },
     receipts: {

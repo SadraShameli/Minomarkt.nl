@@ -2,12 +2,13 @@ import { globSync } from 'node:fs';
 import path from 'node:path';
 
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
+import { SOURCE_FOLDER } from '@minomarkt/web/tests/folders';
 import { describe, expect, it } from 'vitest';
 
 import { isUnder } from '~/lib/paths';
 import { apiRoutes, folders, routes } from '~/lib/routes';
 
-const APP = path.join(import.meta.dirname, '../../src/app');
+const APP = path.join(SOURCE_FOLDER, 'app');
 const PART = 'invented';
 const CHANGING: ReadonlySet<string> = new Set([PART, DEFAULT_LOCALE]);
 
