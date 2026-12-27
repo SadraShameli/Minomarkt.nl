@@ -1,4 +1,3 @@
-import { pages } from '@minomarkt/scripts/seed/pages';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
@@ -25,12 +24,12 @@ const PAGES = [
     '/account/voorkeuren/',
 ] as const;
 
-const AccountBlock = z.object({ heading: z.string(), intro: z.string() });
-
-function accountBlock() {
-    const page = pages.find(({ address }) => address === '/account/');
-    return AccountBlock.parse(page?.blocks[0]);
-}
+const ACCOUNT_BLOCK = 'account-dashboard';
+const Words = z
+    .string()
+    .nullish()
+    .transform((text) => text ?? '');
+const AccountBlock = z.object({ heading: Words, intro: Words });
 
 function partsOutside(page: Page): Promise<string[]> {
     return page.getByRole('main').evaluate((main) => {
@@ -66,11 +65,15 @@ function partsOutside(page: Page): Promise<string[]> {
 test('the page block gives the account its heading and text', async ({
     account,
     page,
+    pages,
 }) => {
-    const { heading: title, intro: text } = accountBlock();
+    const { blocks } = await pages.withBlock(ACCOUNT_BLOCK);
+    const { heading: title, intro: text } = AccountBlock.parse(
+        blocks.find(({ blockType }) => blockType === ACCOUNT_BLOCK),
+    );
     await account.open();
     const main = page.getByRole('main');
-    await expect(main).toContainText(title);
+    await expect(main).toContainText(title || 'Mijn account');
     await expect(main).toContainText(text);
 
     await account.makeAccount(MessageKind.SignInLinkNew);
