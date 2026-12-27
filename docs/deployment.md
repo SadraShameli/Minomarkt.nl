@@ -4,36 +4,77 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy reads [d
 
 ## Set up
 
-1. In Dokploy: "Create Service", "Compose", type "Docker Compose". "Compose Path" is `docker-compose.dokploy.yml`. "Isolated Deployments" on, "Domains" empty, no mounts.
-2. "Advanced", "Command": `compose -p <app> -f docker-compose.dokploy.yml build && docker compose -p <app> -f docker-compose.dokploy.yml up -d --wait --remove-orphans`, with the name of the service at `<app>`.
-3. "Environment". A missing name stops the deploy and stands in its log.
+`<app>` is the name that Dokploy gives the service. Images, Traefik's names, networks and disks begin with it, so a place `test` and the live shop on one server share nothing.
 
-    | Setting                                                                                                                                 | Holds                                                                                                           |
-    | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-    | `SHOP_MODE`                                                                                                                             | `test` or `live`                                                                                                |
-    | `SITE_HOST`, `DASHBOARD_HOST`, `SECOND_HOST`                                                                                            | Host names without `https://`. They and `www.` lead to the server                                               |
-    | `POSTGRES_PASSWORD`, `SITE_KEY`, `SETTINGS_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `MFA_ENCRYPTION_KEY`, `PAYLOAD_SECRET`, `ALTCHA_SECRET` | `openssl rand -hex 32`, each its own                                                                            |
-    | `MEDUSA_PUBLISHABLE_KEY`                                                                                                                | `pk_` and `openssl rand -hex 32`. A new database gets this key; after a restore it must be the key of the copy  |
-    | `PERSON_KEY`                                                                                                                            | Never change it, also not for the move: refusals and blocked addresses hang on it                               |
-    | `TEST_RECEIVERS`, `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`                                                     | May stay empty. `SENTRY_DSN` is the address for error reports, the last three send source maps during the build |
+1. In Dokploy: "Create Service", "Compose", type "Docker Compose". "Compose Path" is `docker-compose.dokploy.yml`, "Domains" stays empty, no mounts. "Isolated Deployments" is not needed.
+2. Once by hand on the server, before the first deploy. Without one of them Compose stops before it touches anything:
 
-4. "Deploy". An empty shop starts green. Then the data goes in, see "Restore".
-5. "Backups", service `database`, user `minomarkt`: `medusa` and `payload`, each every hour (`10 * * * *`, keep 48) and every night (`30 1 * * *`, keep 30). "Volume Backups": `<app>_media`, every night, keep 14.
+    ```sh
+    docker network create --attachable <app>
+    docker network connect <app> dokploy-traefik
+    docker volume create <app>-postgres19
+    docker volume create <app>_media
+    ```
+
+    The network is for Traefik and the programs that need the internet. The two disks hold what exists only once, the databases and the photos. They belong to no deploy, so "Deploy with Fresh Volumes" and deleting the service leave them alone.
+
+3. "Advanced", "Command". It stands here because Dokploy keeps it in its own database:
+
+    ```
+    compose -p <app> -f docker-compose.dokploy.yml build && docker compose -p <app> -f docker-compose.dokploy.yml run --rm migrate && docker compose -p <app> -f docker-compose.dokploy.yml up -d --wait --wait-timeout 600 --remove-orphans
+    ```
+
+4. "Environment". A missing name stops the deploy and stands in its log.
+
+    | Setting                                                                                                              | Holds                                                                                                                                                                                |
+    | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+    | `SHOP_MODE`                                                                                                          | Exactly `test` or `live`. Another word stops the programs                                                                                                                            |
+    | `SITE_HOST`, `DASHBOARD_HOST`, `SECOND_HOST`                                                                         | Host names without `https://`. They and `www.` lead to the server                                                                                                                    |
+    | `POSTGRES_PASSWORD`                                                                                                  | `openssl rand -hex 32`, for `minomarkt`, the owner of both databases. Only `migrate`, the backups and a restore use it. The database keeps the first one                             |
+    | `SITE_DATABASE_PASSWORD`                                                                                             | `openssl rand -hex 32`, for `site`, with which the site reads and writes the rows of `payload`. `migrate` sets it at every run                                                       |
+    | `MEDUSA_DATABASE_PASSWORD`                                                                                           | The same for `medusa`, with which `medusa` and `worker` use the database `medusa`                                                                                                    |
+    | `SITE_KEY`, `SETTINGS_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `MFA_ENCRYPTION_KEY`, `PAYLOAD_SECRET`, `ALTCHA_SECRET`   | `openssl rand -hex 32`, each its own                                                                                                                                                 |
+    | `MEDUSA_PUBLISHABLE_KEY`                                                                                             | `pk_` and `openssl rand -hex 32`. A new database gets this key; after a restore it must be the key of the copy                                                                       |
+    | `PERSON_KEY`                                                                                                         | Never change it, also not for the move: refusals and blocked addresses hang on it                                                                                                    |
+    | `TEST_RECEIVERS`, `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`                                  | May stay empty. `SENTRY_DSN` is the address for error reports, the last three send source maps during the build                                                                      |
+    | `TRAEFIK_ENABLE`                                                                                                     | Leave it out. `false` hides the shop from Traefik, for a start on an own computer                                                                                                    |
+
+5. The certificates, when the addresses do not lead to this server yet: see "Certificates before the address records change".
+6. "Deploy". An empty shop starts green. Then the data goes in, see "Restore".
+7. "Backups", service `database`, user `minomarkt`: `medusa` and `payload`, each every hour (`10 * * * *`, keep 48) and every night (`30 1 * * *`, keep 30). "Volume Backups": `<app>_media`, every six hours (`20 */6 * * *`, keep 56), so a lost server costs at most six hours of photos.
 
 Keep the settings also in the owner's own store: without `SETTINGS_KEY` and `MFA_ENCRYPTION_KEY` of the moment of a copy, no key and no second step in it can be read.
+
+## Certificates before the address records change
+
+Traefik asks Let's Encrypt for a certificate by itself, but only for an address that leads to this server already. For the days before that, the lead brings one certificate. Traefik takes it over without a restart, asks for none of its own for those names, and the other projects on the server notice nothing.
+
+1. **Before the first deploy**, on an own computer. The key `HOSTINGER_API_TOKEN` may change the address records of these domains, so it needs the owner's yes and never goes to the server. lego adds a text record per name and removes it again; it leaves all other records alone.
+
+    ```sh
+    brew install lego
+    lego run --dns hostinger --domains <SITE_HOST> --domains www.<SITE_HOST> --domains <SECOND_HOST>
+    ```
+
+    It asks for the terms of Let's Encrypt and says where it writes the certificate (`.crt`) and its key (`.key`). `DASHBOARD_HOST` is not in the list when its address leads to this server from the start. Otherwise add it.
+
+2. In Dokploy: "Certificates", "Add Certificate". The whole `.crt` goes under the certificate, the whole `.key` under the private key.
+3. Look, for each name: `curl --silent --output /dev/null --write-out '%{ssl_verify_result} %{http_code}\n' --resolve <name>:443:<address of the server> https://<name>/`. The first number must be `0`. It is the same before and after the change of the records.
+4. **Afterwards**, once the records lead here, in an hour in which the shop is closed and within 60 days: delete the certificate in Dokploy. Traefik asks for its own at once. Until it is there, some seconds, visitors get a warning. Look again with step 3, and delete the files on the own computer.
+
+**To undo it** at any moment: delete the certificate in Dokploy. Nothing else was changed.
 
 ## Release
 
 1. Look at the room on the server: `df -h /` and `free -g`. The shop may take 8.25 GB.
-2. Run the backups of `medusa` and `payload` by hand when the release changes tables.
-3. Merge to `release`, or press "Deploy". The images are built, `migrate` changes the tables, and the programs start again one after the other. The shop is away for that short time, so release while it is closed.
-4. Open the home page, the menu, the cart, the checkout and "Status" in the dashboard.
+2. Merge to `release`, or press "Deploy". The images are built, `migrate` changes the tables, and only then the programs start again one after the other. The shop is away during that last part, so release while it is closed.
+3. Open the home page, the menu, the cart, the checkout and "Status" in the dashboard.
 
-A build that fails leaves the old version running. When `migrate` fails, the deploy is red and the programs do not start: go back one version at once. A change that takes a table or field away is only allowed in a release after the one that stopped using it.
+When the build or `migrate` fails, the old shop keeps running. When a program does not get healthy within 10 minutes, the deploy is red and the log names it. There is no older version to go back to: a fault is repaired with the next release.
 
-## Go back one version
+**A release only adds.** For a moment, and after a failed start for longer, the old programs work on the new tables. What a program no longer uses goes one release later. The migrations that were made before the first deploy do not follow this, and need not: no server ran anything older. They are `languages`, `addresses_per_language`, `no_redirects` and `menu_design_words` of Payload, and `Migration20261227135500` of the module `dish`.
 
-Revert the merge and merge that, or set the branch in Dokploy on the older commit and press "Deploy". Tables only grow, so the older version works and orders stay. The one exception is the release with the languages (`20261227_104025_languages`), which moves the words of the pages to other tables: going back past it is a restore. No server has run anything older. When the change of the tables itself was wrong, it is a restore.
+**After the shop was away for more than an hour**, a daily job may have lost its turn: it starts up to 60 minutes after its time and otherwise waits until tomorrow. Look at "Status" and start the ones that were missed.
 
 ## Restore
 
@@ -42,10 +83,11 @@ Orders after the copy are lost, so ask first whether it is needed.
 1. "Auto Deploy" off. "Containers": "Stop" at `worker`, `web`, `medusa` and `render`.
 2. In the terminal of `database`: `for name in medusa payload; do dropdb --username=minomarkt --force $name; createdb --username=minomarkt $name; done`
 3. "Backups", "Restore Backup": the copies of `medusa` and `payload` of the same hour. Media only when they are gone: "Volume Backups", "Restore".
-4. Only when the programs are newer than the copy, on the server in `/etc/dokploy/compose/<app>/code`: `docker compose -p <app> -f docker-compose.dokploy.yml run --rm --no-deps migrate`.
+4. **Always**, on the server in `/etc/dokploy/compose/<app>/code`: `docker compose -p <app> -f docker-compose.dokploy.yml run --rm --no-deps migrate`. A copy brings no rights along, so before this no program can read its database. It also changes the tables when the programs are newer than the copy.
 5. "Containers": "Start" at `medusa` only, so nobody can order yet. In its terminal: `bun run cli after-restore --restored 2027-01-09T21:10:00+01:00 --confirm`, with the moment of the copy. It empties Redis, skips 100 numbers of orders and receipts, books the known payments and **lists the payments without an order: copy that list**.
 6. "Deploy". It starts the other programs, and `worker` writes the schedule of the jobs again. Then in the dashboard, "Instellingen", "Onderhoud": "Site opnieuw laden", or the site keeps showing pages of before the restore.
 7. Look as after a release, run the jobs `refresh-search` and `google-menu` on "Status", and "Auto Deploy" on. For each listed payment: call the customer, then enter the order or pay it back at Mollie.
+8. `content:photos count`, see "By hand", names each photo that has no file. The photos are copied less often than the databases, so ask the owner for those.
 
 On a new server: "Set up", then this list. The old server stays off, or two workers send messages.
 
@@ -53,16 +95,23 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 
 - **Commands**: in the terminal of `medusa`, `bun run cli --help` lists them all. A command that changes something needs `--confirm`; `--dry-run` only shows what would happen.
 - **Photos**: `content:photos` runs from the image of Medusa, on the server in `/etc/dokploy/compose/<app>/code`: `docker compose -p <app> -f docker-compose.dokploy.yml run --rm --no-deps --workdir /app/apps/web migrate bun run content:photos count`. `content:photos make` makes all copies that are not on the disk yet, so no visitor waits; the site must run. Copies of photos that are gone stay there: remove the disk `photo_cache` when it gets large, it fills itself again. `content:upgrade test` goes the same way and shows which changes of the tables are done.
-- **A new key**: change it in "Environment" and in the owner's store, and press "Deploy". Not `MEDUSA_PUBLISHABLE_KEY`: that one stands in the database too, and must be equal. `POSTGRES_PASSWORD` first in the database, with `\password`. A new `SETTINGS_KEY` makes every key in the dashboard unreadable. New keys for signing in with Google count after a restart of the programs.
-- **A new version of PostgreSQL** (19 to 20): a new, empty disk in the same change, and then "Restore".
+- **A new key**: change it in "Environment" and in the owner's store, and press "Deploy". `migrate` puts new passwords of `site` and `medusa` in the database itself. Not `MEDUSA_PUBLISHABLE_KEY`: that one stands in the database too, and must be equal. `POSTGRES_PASSWORD` first in the database, with `\password`. A new `SETTINGS_KEY` makes every key in the dashboard unreadable. New keys for signing in with Google count after a restart of the programs.
+- **A new version of PostgreSQL** (19 to 20): a new, empty disk with the new number in its name, made by hand, in the same change, and then "Restore". The old disk stays until the owner says it can go.
 - **Dokploy tells it in Telegram** when a deploy or copy fails, once the owner switches that on under "Notifications". It says nothing about a full disk: look once a month.
+- **Once a month, newer Chromium**: the image of `render` keeps the version of its first build. On the server in `/etc/dokploy/compose/<app>/code`: `docker compose -p <app> -f docker-compose.dokploy.yml build --no-cache --pull render`, and then "Deploy".
+- **Large uploads**: Traefik stops reading a request after 60 seconds, and a file may be 100 MB. When an upload breaks off: Dokploy, "Traefik File System", `traefik.yml`, and under `entryPoints`, `websecure`: `transport: { respondingTimeouts: { readTimeout: 600s } }`. It counts after "Reload" of Traefik under "Web Server", which takes every project on the server away for some seconds, so ask the owner. To undo it, take the line out and reload.
+- **After an update of Traefik or Dokploy**: open the site. `docker network inspect <app> --format '{{range .Containers}}{{.Name}} {{end}}'` must name `dokploy-traefik`; otherwise connect it again, see "Set up".
 - **A full disk**: Dokploy's "Settings", "Web Server" removes old builds. That counts for all projects.
 
 ## Different from sadra.nl, and why
 
 | Here                                                                                 | Why                                                                                              |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| PostgreSQL logs with `log_error_verbosity=terse` and `log_min_error_statement=panic` | Without them the log of a failed query holds its values: names, addresses and phone numbers      |
+| `medusa` may make tables in its own database, and owns its search tables             | Every rebuild of the search list makes a new table and drops an old one (`search/dist/utils/seeding.js:327`, `versions.js:100`, `search-postgres/dist/services/postgres-search.js:109` and `:168` of Medusa 2.25.5) |
+| `medusa`, `worker` and `migrate` are in `edge` too, beside the site and Traefik      | They call Mollie, Google, Algolia and the mail; staff open the dashboard in `medusa`             |
+| The disk `media` is made by hand, as that of the database                            | It holds the only photos of the owner                                                            |
+| The container of `database` is not read-only                                         | Compose writes the file that makes the second database into it, and refuses that for a read-only one |
+| `render` may start 512 processes, the others 256                                     | Chromium starts many for each page. Not measured yet                                             |
 | Two databases, `medusa` and `payload`                                                | Medusa and Payload each make and change their own tables                                         |
 | Redis                                                                                | Medusa keeps its events, locks and workflows in it                                               |
 | Four programs (`web`, `medusa`, `worker`, `render`) from three images instead of one | Medusa runs apart from its worker, the site is Next.js with Payload, and `render` needs Chromium |
@@ -70,7 +119,7 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 | `migrate` has internet, through `edge`                                               | Medusa makes a new or changed search list at Algolia while it migrates                           |
 | The compiled site keeps copies of photos on the disk `photo_cache`                   | A photo is made in 14 sizes and kinds. Without a disk every visitor waits for that again         |
 | `migrate`, `medusa` and `worker` are not compiled                                    | Medusa cannot be, see below, and Payload reads its migrations from a folder                      |
-| `medusa` and `worker` get 120 seconds to stop                                        | A lock on an order or cart lasts 120 seconds, so work that has started can finish                |
+| `medusa` and `worker` get 120 seconds to stop, `web` 60                              | A lock on an order or cart lasts 120 seconds, so work that has started can finish. Placing an order takes at most 45 |
 | A disk `media`                                                                       | Payload keeps the photos and files of the owner there                                            |
 | `web` waits until `medusa` answers                                                   | Otherwise a dish page can open before the shop knows its price                                   |
 | Higher limits for memory                                                             | Medusa, Payload and Chromium need more than one site                                             |
@@ -93,9 +142,9 @@ The program starts with three files, in this order: the start code of Sentry, `s
 
 **What goes in.** The packages in the list that Next.js makes, not a second library for photos that this site does not use (`@next/safe-image-optimization`), and of `.next` only what the server reads: no source maps, no lists, and no code that is already compiled. One thing is missing in that list. `@sentry/nextjs` has other files for Bun than for Node, and Next.js lists those for Node. So `compile-site.ts` adds all packages of `@sentry`. `pg`, `pino`, `redis`, `dataloader` and `sharp` are in the list, also where Payload asks for them. A new package that has a `bun` entry in the `exports` of its `package.json` and is not built into the pages needs the same line.
 
-**Nothing can be written.** The container of `web` is read-only, except `/media` and `/app/cache`. Bun would unpack the library of `sharp` in `/tmp` when the site loads it. Where that is not allowed, Next.js sends the original photo with status 200 and reports nothing. So that library stays outside the program, as in sadra.nl and shiftpilot: `compile-site.ts` leaves out every `.node` file, and the `Dockerfile` puts them where they were at the build. The folder of the build, `/app`, is therefore also the folder of the container. When the library does not load, the log and Sentry get an error with the mark `photos` at the start.
+**Nothing can be written.** The container of `web` is read-only, except `/media`, `/app/cache` and `/tmp`, which is memory from which no program can start. Bun would unpack the library of `sharp` in `/tmp` when the site loads it. Where it cannot start, Next.js sends the original photo with status 200 and reports nothing. So that library stays outside the program, as in sadra.nl and shiftpilot: `compile-site.ts` leaves out every `.node` file, and the `Dockerfile` puts them where they were at the build. The folder of the build, `/app`, is therefore also the folder of the container. When the library does not load, the log and Sentry get an error with the mark `photos` at the start.
 
-**A photo in the final round.** Start the built image with `docker-compose.production.yml`, so with the read-only disk, and ask for one photo of the site in a size nobody opened yet:
+**A photo in the final round.** Start the built image with `docker-compose.production.yml`, so with the read-only disk. On an own computer that takes the network and the two disks of "Set up", `APP_NAME`, invented values for all settings, `TRAEFIK_ENABLE=false`, and a second compose file that opens port 3000 of `web`. Ask for one photo of the site in a size nobody opened yet:
 
 ```bash
 photo=https://<SITE_HOST>/api/media/file/<photo>.jpg
@@ -110,7 +159,7 @@ The second line must say `200 image/avif` or `200 image/webp`, with fewer bytes 
 - Too small: in the second round the log has lines `FileSystemCache: get ... FETCH false` for something that was kept in the first round. With enough room there are none.
 - Too large: `docker stats --no-stream` shows `web` above 1 GB after that round. Photos that are made and files that staff upload need the rest.
 
-**What travels packed.** Traefik packs the answers of the site, in Brotli and for old browsers in gzip. `minomarkt-plain` asks Next.js for a plain answer, so nothing is packed twice; without Traefik in front Next.js still packs in gzip itself. `minomarkt-pack` stands first, or Traefik would not see what the browser accepts. It names the kinds of files that are packed, so photos, fonts, PDFs, films and event streams stay as they are, and so does a kind that nobody thought of. It packs from the first byte: a small first part of a page would otherwise wait for more. The dashboard is not in it: Medusa packs its files itself. Traefik has no limit on visitors here, so files below `/_next/static/` are never counted.
+**What travels packed.** Traefik packs the answers of the site, in Brotli and for old browsers in gzip. `<app>-plain` asks Next.js for a plain answer, so nothing is packed twice; without Traefik in front Next.js still packs in gzip itself. `<app>-pack` stands before it, or Traefik would not see what the browser accepts. It names the kinds of files that are packed, so photos, fonts, PDFs, films and event streams stay as they are, and so does a kind that nobody thought of. It packs from the first byte: a small first part of a page would otherwise wait for more. The dashboard is not in it: Medusa packs its files itself. Traefik has no limit on visitors here, so files below `/_next/static/` are never counted.
 
 "Domains" in Dokploy is empty, so Dokploy writes no rules of its own and these labels are all there is. They are meant for Traefik 3.8.3. Before the first deploy, look on the server with `docker exec dokploy-traefik traefik version`: a version that does not know a label ignores the whole container. The proof, after a deploy:
 
@@ -118,9 +167,13 @@ The second line must say `200 image/avif` or `200 image/webp`, with fewer bytes 
 curl --silent --output /dev/null --header 'Accept-Encoding: br, gzip' --write-out '%{http_code} %header{content-encoding} %{size_download}\n' https://<SITE_HOST>/
 ```
 
-It must say `200 br`. Next.js itself only knows gzip, so `gzip` means that Traefik does not pack, and nothing at all that only `minomarkt-plain` works.
+It must say `200 br`. Next.js itself only knows gzip, so `gzip` means that Traefik does not pack, and nothing at all that only `<app>-plain` works.
 
 A page in parts still arrives in parts: another project of the owner sent three parts 0.7 seconds apart through Traefik 3.8.3, and they came 0.7 seconds apart. Here it shows in a browser: signed in, `/account/bestellingen/` draws its waiting look before the orders are there.
+
+**Only https.** Traefik adds `Strict-Transport-Security` to every answer of the four addresses, also to photos, files and redirects: two years, for all subdomains, and with leave to put the domain on the list in browsers. So every subdomain of these domains must have https, also one of another service. A browser that has seen it does not go back for two years.
+
+**Which version runs.** The build makes one name from its moment and the commit in the folder of Dokploy, such as `20270109-201500-0a1b2c3d4e5f`. Next.js, the error reports and the note of the worker in Redis (`redis-cli get state:worker`, under `commit`) carry it. The image has no label with the commit: Dokploy gives a build no commit, and its "Command" refuses the signs that could fetch it.
 
 **Which code may run.** The checkout has a policy with a mark that is new at every visit (`lib/checkout-policy.ts`). Every other page of the shop has one fixed policy (`lib/site-policy.ts`), which the proxy adds, so the pages themselves can be kept. It has to allow code inside the page: Next.js writes the data of a page as such code, and that differs per page. A new mark per visit would mean that no page can be kept, and shiftpilot measured the third way, `experimental.sri` of Next.js 16.5.3: 67 of the 68 pieces of code in a page were blocked and the page did not work (its ADR 0041). The fixed policy still stops code of an unknown host, code in an attribute, plug-ins and another base address. `'unsafe-eval'` and the hosts of the map are what Google writes down for Maps and for own variables in Tag Manager. Pictures and requests are free, as on the checkout, because Google asks for an own address in every country. The admin of Payload and the page preview have no policy, because Payload loads an editor from another host. A new service that loads a script or a frame needs its host in this file. The checkout has a root layout of its own, so opening it is always a whole new page with its own policy; Mollie would be blocked otherwise.
 

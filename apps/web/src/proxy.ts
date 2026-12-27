@@ -77,7 +77,6 @@ const ONLY_ON_THE_SITE = /^\/api(?=\/)/;
 const STOP_MESSAGES = 'mino_review_optout';
 
 const ONLY_HTTPS = 'upgrade-insecure-requests';
-const HTTPS_PERIOD = 'max-age=15811200';
 
 export const config = {
     matcher: '/((?!_next/static/|_next/image|api/media(?:/|$)).*)',
@@ -353,7 +352,6 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
             POLICY_HEADER,
             policy === null ? ONLY_HTTPS : `${policy}; ${ONLY_HTTPS}`,
         );
-        response.headers.set('Strict-Transport-Security', HTTPS_PERIOD);
     }
     return response;
 }

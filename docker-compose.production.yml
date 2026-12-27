@@ -23,6 +23,7 @@ x-build: &build
 x-app: &app
     <<: *service-defaults
     init: true
+    read_only: true
     cap_drop:
         - ALL
 
@@ -31,20 +32,22 @@ x-medusa: &medusa
     build:
         <<: *build
         target: medusa
-    image: localhost/minomarkt/medusa:current
+    image: localhost/${APP_NAME}/medusa:current
 
 x-app-environment: &app-environment
     ALTCHA_SECRET: ${ALTCHA_SECRET:?set a random secret of at least 32 characters}
     DASHBOARD_ADDRESS: https://${DASHBOARD_HOST:?set the host name for staff, such as staff.example.org}
     REDIS_URL: redis://redis:6379
     RENDER_URL: http://render:4000
-    SENTRY_DSN: ${SENTRY_DSN:-}
     SHOP_MODE: ${SHOP_MODE:?set test or live}
     SITE_ADDRESS: https://${SITE_HOST:?set the public host name, such as example.org}
     SITE_KEY: ${SITE_KEY:?set a random secret of at least 32 characters}
     SITE_URL: http://web:3000
     TEST_RECEIVERS: ${TEST_RECEIVERS:-}
     TZ: UTC
+
+x-report-environment: &report-environment
+    SENTRY_DSN: ${SENTRY_DSN:-}
 
 x-web-environment: &web-environment
     MEDUSA_PUBLISHABLE_KEY: ${MEDUSA_PUBLISHABLE_KEY:?set pk_ and 64 random letters and digits}
@@ -80,6 +83,8 @@ services:
             PAYLOAD_DATABASE_URL: postgresql://minomarkt:${POSTGRES_PASSWORD}@minomarkt-database:5432/payload
             SITE_DATABASE_PASSWORD: ${SITE_DATABASE_PASSWORD}
             WORKER_MODE: server
+        tmpfs:
+            - /tmp:size=64m
         volumes:
             - media:/media
         depends_on:
@@ -97,16 +102,19 @@ services:
                 limits:
                     cpus: '2.0'
                     memory: 1G
+                    pids: 256
 
     web:
         <<: *app
         build:
             <<: *build
             target: web
-        image: localhost/minomarkt/web:current
-        read_only: true
+        image: localhost/${APP_NAME}/web:current
         environment:
-            <<: [*app-environment, *web-environment]
+            <<: [*app-environment, *report-environment, *web-environment]
+            KEEP_ALIVE_TIMEOUT: '95000'
+        tmpfs:
+            - /tmp:size=64m
         volumes:
             - media:/media
             - photo_cache:/app/cache
@@ -120,53 +128,59 @@ services:
         networks:
             - backend
             - edge
-        stop_grace_period: 30s
+        stop_grace_period: 60s
         labels:
             - traefik.enable=${TRAEFIK_ENABLE:-true}
             - traefik.docker.network=${APP_NAME:?Dokploy sets the name of the service}
-            - traefik.http.services.minomarkt.loadbalancer.server.port=3000
-            - traefik.http.routers.minomarkt.rule=Host(`${SITE_HOST}`)
-            - traefik.http.routers.minomarkt.entrypoints=websecure
-            - traefik.http.routers.minomarkt.tls.certresolver=letsencrypt
-            - traefik.http.routers.minomarkt.middlewares=minomarkt-pack,minomarkt-plain
-            - traefik.http.routers.minomarkt.service=minomarkt
-            - traefik.http.routers.minomarkt-www.rule=Host(`www.${SITE_HOST}`)
-            - traefik.http.routers.minomarkt-www.entrypoints=websecure
-            - traefik.http.routers.minomarkt-www.tls.certresolver=letsencrypt
-            - traefik.http.routers.minomarkt-www.middlewares=minomarkt-www
-            - traefik.http.routers.minomarkt-www.service=noop@internal
-            - traefik.http.routers.minomarkt-second.rule=Host(`${SECOND_HOST:?set the second domain, without https://}`)
-            - traefik.http.routers.minomarkt-second.entrypoints=websecure
-            - traefik.http.routers.minomarkt-second.tls.certresolver=letsencrypt
-            - traefik.http.routers.minomarkt-second.middlewares=minomarkt-second
-            - traefik.http.routers.minomarkt-second.service=noop@internal
-            - traefik.http.routers.minomarkt-http.rule=Host(`${SITE_HOST}`) || Host(`www.${SITE_HOST}`) || Host(`${SECOND_HOST}`) || Host(`${DASHBOARD_HOST}`)
-            - traefik.http.routers.minomarkt-http.entrypoints=web
-            - traefik.http.routers.minomarkt-http.middlewares=minomarkt-https
-            - traefik.http.routers.minomarkt-http.service=noop@internal
-            - traefik.http.middlewares.minomarkt-pack.compress.encodings=br,gzip
-            - traefik.http.middlewares.minomarkt-pack.compress.includedcontenttypes=text/html,text/css,text/javascript,application/javascript,text/x-component,application/json,application/manifest+json,application/xml,application/rss+xml,text/plain,image/svg+xml
-            - traefik.http.middlewares.minomarkt-pack.compress.minresponsebodybytes=1
-            - traefik.http.middlewares.minomarkt-plain.headers.customrequestheaders.Accept-Encoding=identity
-            - traefik.http.middlewares.minomarkt-https.redirectscheme.scheme=https
-            - traefik.http.middlewares.minomarkt-https.redirectscheme.permanent=true
-            - traefik.http.middlewares.minomarkt-www.redirectregex.regex=^https://www\.(.*)
-            - traefik.http.middlewares.minomarkt-www.redirectregex.replacement=https://$${1}
-            - traefik.http.middlewares.minomarkt-www.redirectregex.permanent=true
-            - traefik.http.middlewares.minomarkt-second.redirectregex.regex=^https://.*
-            - traefik.http.middlewares.minomarkt-second.redirectregex.replacement=https://${SITE_HOST}/
-            - traefik.http.middlewares.minomarkt-second.redirectregex.permanent=false
+            - traefik.http.services.${APP_NAME}.loadbalancer.server.port=3000
+            - traefik.http.routers.${APP_NAME}.rule=Host(`${SITE_HOST}`)
+            - traefik.http.routers.${APP_NAME}.entrypoints=websecure
+            - traefik.http.routers.${APP_NAME}.tls.certresolver=letsencrypt
+            - traefik.http.routers.${APP_NAME}.middlewares=${APP_NAME}-strict,${APP_NAME}-pack,${APP_NAME}-plain
+            - traefik.http.routers.${APP_NAME}.service=${APP_NAME}
+            - traefik.http.routers.${APP_NAME}-www.rule=Host(`www.${SITE_HOST}`)
+            - traefik.http.routers.${APP_NAME}-www.entrypoints=websecure
+            - traefik.http.routers.${APP_NAME}-www.tls.certresolver=letsencrypt
+            - traefik.http.routers.${APP_NAME}-www.middlewares=${APP_NAME}-strict,${APP_NAME}-www
+            - traefik.http.routers.${APP_NAME}-www.service=noop@internal
+            - traefik.http.routers.${APP_NAME}-second.rule=Host(`${SECOND_HOST:?set the second domain, without https://}`)
+            - traefik.http.routers.${APP_NAME}-second.entrypoints=websecure
+            - traefik.http.routers.${APP_NAME}-second.tls.certresolver=letsencrypt
+            - traefik.http.routers.${APP_NAME}-second.middlewares=${APP_NAME}-strict,${APP_NAME}-second
+            - traefik.http.routers.${APP_NAME}-second.service=noop@internal
+            - traefik.http.routers.${APP_NAME}-http.rule=Host(`${SITE_HOST}`) || Host(`www.${SITE_HOST}`) || Host(`${SECOND_HOST}`) || Host(`${DASHBOARD_HOST}`)
+            - traefik.http.routers.${APP_NAME}-http.entrypoints=web
+            - traefik.http.routers.${APP_NAME}-http.middlewares=${APP_NAME}-https
+            - traefik.http.routers.${APP_NAME}-http.service=noop@internal
+            - traefik.http.middlewares.${APP_NAME}-strict.headers.stsSeconds=63072000
+            - traefik.http.middlewares.${APP_NAME}-strict.headers.stsIncludeSubdomains=true
+            - traefik.http.middlewares.${APP_NAME}-strict.headers.stsPreload=true
+            - traefik.http.middlewares.${APP_NAME}-pack.compress.encodings=br,gzip
+            - traefik.http.middlewares.${APP_NAME}-pack.compress.includedcontenttypes=text/html,text/css,text/javascript,application/javascript,text/x-component,application/json,application/manifest+json,application/xml,application/rss+xml,text/plain,image/svg+xml
+            - traefik.http.middlewares.${APP_NAME}-pack.compress.minresponsebodybytes=1
+            - traefik.http.middlewares.${APP_NAME}-plain.headers.customrequestheaders.Accept-Encoding=identity
+            - traefik.http.middlewares.${APP_NAME}-https.redirectscheme.scheme=https
+            - traefik.http.middlewares.${APP_NAME}-https.redirectscheme.permanent=true
+            - traefik.http.middlewares.${APP_NAME}-www.redirectregex.regex=^https://www\.(.*)
+            - traefik.http.middlewares.${APP_NAME}-www.redirectregex.replacement=https://$${1}
+            - traefik.http.middlewares.${APP_NAME}-www.redirectregex.permanent=true
+            - traefik.http.middlewares.${APP_NAME}-second.redirectregex.regex=^https://.*
+            - traefik.http.middlewares.${APP_NAME}-second.redirectregex.replacement=https://${SITE_HOST}/
+            - traefik.http.middlewares.${APP_NAME}-second.redirectregex.permanent=false
         deploy:
             resources:
                 limits:
                     cpus: '2.0'
                     memory: 1536M
+                    pids: 256
 
     medusa:
         <<: *medusa
         environment:
-            <<: [*app-environment, *medusa-environment]
+            <<: [*app-environment, *report-environment, *medusa-environment]
             WORKER_MODE: server
+        tmpfs:
+            - /tmp:size=64m
         expose:
             - '9000'
         depends_on:
@@ -179,24 +193,29 @@ services:
         labels:
             - traefik.enable=${TRAEFIK_ENABLE:-true}
             - traefik.docker.network=${APP_NAME}
-            - traefik.http.services.minomarkt-staff.loadbalancer.server.port=9000
-            - traefik.http.routers.minomarkt-staff.rule=Host(`${DASHBOARD_HOST}`) && (PathPrefix(`/app`) || PathPrefix(`/admin`) || PathPrefix(`/api/media/file/`) || PathPrefix(`/auth/user`) || PathPrefix(`/auth/session`) || PathPrefix(`/auth/token/refresh`) || PathPrefix(`/auth/mfa`) || PathPrefix(`/auth/verification`))
-            - traefik.http.routers.minomarkt-staff.entrypoints=websecure
-            - traefik.http.routers.minomarkt-staff.tls.certresolver=letsencrypt
-            - traefik.http.routers.minomarkt-staff.middlewares=minomarkt-staff
-            - traefik.http.routers.minomarkt-staff.service=minomarkt-staff
-            - traefik.http.middlewares.minomarkt-staff.headers.stsseconds=15811200
+            - traefik.http.services.${APP_NAME}-staff.loadbalancer.server.port=9000
+            - traefik.http.routers.${APP_NAME}-staff.rule=Host(`${DASHBOARD_HOST}`) && (PathPrefix(`/app`) || PathPrefix(`/admin`) || PathPrefix(`/api/media/file/`) || PathPrefix(`/auth/user`) || PathPrefix(`/auth/session`) || PathPrefix(`/auth/token/refresh`) || PathPrefix(`/auth/mfa`) || PathPrefix(`/auth/verification`))
+            - traefik.http.routers.${APP_NAME}-staff.entrypoints=websecure
+            - traefik.http.routers.${APP_NAME}-staff.tls.certresolver=letsencrypt
+            - traefik.http.routers.${APP_NAME}-staff.middlewares=${APP_NAME}-staff
+            - traefik.http.routers.${APP_NAME}-staff.service=${APP_NAME}-staff
+            - traefik.http.middlewares.${APP_NAME}-staff.headers.stsSeconds=63072000
+            - traefik.http.middlewares.${APP_NAME}-staff.headers.stsIncludeSubdomains=true
+            - traefik.http.middlewares.${APP_NAME}-staff.headers.stsPreload=true
         deploy:
             resources:
                 limits:
                     cpus: '2.0'
                     memory: 1536M
+                    pids: 256
 
     worker:
         <<: *medusa
         environment:
-            <<: [*app-environment, *medusa-environment]
+            <<: [*app-environment, *report-environment, *medusa-environment]
             WORKER_MODE: worker
+        tmpfs:
+            - /tmp:size=64m
         depends_on:
             migrate:
                 condition: service_completed_successfully
@@ -209,19 +228,21 @@ services:
                 limits:
                     cpus: '1.0'
                     memory: 1G
+                    pids: 256
 
     render:
         <<: *app
         build:
             context: .
             dockerfile: apps/render/Dockerfile
-        image: localhost/minomarkt/render:current
+        image: localhost/${APP_NAME}/render:current
         environment:
-            SENTRY_DSN: ${SENTRY_DSN:-}
-            SHOP_MODE: ${SHOP_MODE}
+            HOME: /tmp
             SITE_KEY: ${SITE_KEY}
             SITE_URL: http://web:3000
             TZ: UTC
+        tmpfs:
+            - /tmp:size=512m
         networks:
             - backend
         stop_grace_period: 30s
@@ -230,14 +251,21 @@ services:
                 limits:
                     cpus: '2.0'
                     memory: 1536M
+                    pids: 512
 
     database:
         <<: *service-defaults
-        image: postgres:19.0-alpine
+        image: postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
         command:
             - postgres
-            - -clog_error_verbosity=terse
-            - -clog_min_error_statement=panic
+            - -c
+            - log_error_verbosity=terse
+            - -c
+            - log_min_error_statement=panic
+            - -c
+            - log_parameter_max_length=0
+            - -c
+            - log_parameter_max_length_on_error=0
         environment:
             POSTGRES_DB: medusa
             POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C --locale-provider=builtin --builtin-locale=C.UTF-8
@@ -245,7 +273,7 @@ services:
             POSTGRES_USER: minomarkt
         shm_size: 128m
         volumes:
-            - postgres_data:/var/lib/postgresql
+            - database:/var/lib/postgresql
         configs:
             - source: payload
               target: /docker-entrypoint-initdb.d/payload.sql
@@ -281,10 +309,12 @@ services:
                 limits:
                     cpus: '2.0'
                     memory: 2G
+                    pids: 256
 
     redis:
         <<: *service-defaults
-        image: redis:8.12.2-alpine
+        image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+        read_only: true
         command:
             - redis-server
             - --appendonly
@@ -322,6 +352,7 @@ services:
                 limits:
                     cpus: '0.5'
                     memory: 768M
+                    pids: 256
 
 secrets:
     SENTRY_AUTH_TOKEN:
@@ -339,7 +370,11 @@ networks:
         name: ${APP_NAME}
 
 volumes:
+    database:
+        external: true
+        name: ${APP_NAME}-postgres19
     media:
+        external: true
+        name: ${APP_NAME}_media
     photo_cache:
-    postgres_data:
     redis_data:

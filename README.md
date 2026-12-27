@@ -54,7 +54,7 @@ A version that two packages use stands once, in `catalog` of the root `package.j
 | ---------------------------------------- | ------------------------------------- |
 | [AGENTS.md](AGENTS.md)                   | The rules for the code                |
 | [plan.md](specs/001-nextjs-shop/plan.md) | How it fits together, and the folders |
-| [deployment.md](docs/deployment.md)      | Deploy, go back, restore              |
+| [deployment.md](docs/deployment.md)      | Deploy, certificates, restore          |
 | [measuring.md](docs/measuring.md)        | Google Analytics and Tag Manager      |
 | [mail-records.md](docs/mail-records.md)  | The DNS records for the shop's mail   |
 
