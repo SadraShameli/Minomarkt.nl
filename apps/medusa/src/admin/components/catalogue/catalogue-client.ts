@@ -6,8 +6,8 @@ import {
 } from '@minomarkt/shared/problems';
 import { ChoiceKind, TermKind } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { type QueryKey, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -32,8 +32,6 @@ import { readSettings } from '../settings/read-settings.ts';
 export const CATALOGUE_KEY = ['shop', 'catalogue'] as const;
 
 const PRODUCTS = 'products';
-
-const ProductsKey = z.tuple([z.literal(PRODUCTS)], z.unknown());
 
 const MEDUSA_KEYS = [
     'categories',
@@ -169,41 +167,14 @@ export function dishAddress(id: string) {
     return `/admin/shop/dishes/${id}` as const;
 }
 
-const MedusaProduct = z.object({ product: z.object({ id: z.string() }) });
-
-function useFollowedProduct(id: string, queryKey: QueryKey): void {
-    const queryClient = useQueryClient();
-    const readAgain = useEffectEvent(() => {
-        void queryClient.invalidateQueries(
-            { queryKey },
-            { cancelRefetch: false },
-        );
-    });
-    useEffect(
-        () =>
-            queryClient.getQueryCache().subscribe((event) => {
-                if (
-                    event.type !== 'updated' ||
-                    event.action.type !== 'success' ||
-                    !ProductsKey.safeParse(event.query.queryKey).success
-                ) {
-                    return;
-                }
-                const read = MedusaProduct.safeParse(event.query.state.data);
-                if (read.data?.product.id === id) {
-                    readAgain();
-                }
-            }),
-        [id, queryClient],
-    );
+function keyOfProduct(id: string, part: string) {
+    return [PRODUCTS, 'detail', id, 'shop', part] as const;
 }
 
 export function useDish(id: string) {
-    const queryKey = [...CATALOGUE_KEY, 'dish', id];
-    useFollowedProduct(id, queryKey);
     return useQuery({
         queryFn: () => readFromShop(dishAddress(id), Dish),
-        queryKey,
+        queryKey: keyOfProduct(id, 'dish'),
     });
 }
 
@@ -224,8 +195,6 @@ export function useTerms() {
 }
 
 export function useVersions(productId: string) {
-    const queryKey = [...CATALOGUE_KEY, 'versions', productId];
-    useFollowedProduct(productId, queryKey);
     return useQuery({
         queryFn: async () =>
             (
@@ -234,7 +203,7 @@ export function useVersions(productId: string) {
                     Versions,
                 )
             ).versions,
-        queryKey,
+        queryKey: keyOfProduct(productId, 'versions'),
     });
 }
 
