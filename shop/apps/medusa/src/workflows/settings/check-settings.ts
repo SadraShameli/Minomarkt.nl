@@ -193,15 +193,28 @@ const checkHours: Check<typeof SettingGroup.Hours> = async ({
     ];
 };
 
-const checkOrdering: Check<typeof SettingGroup.Ordering> = ({
+async function hasMailbox(scope: MedusaContainer): Promise<boolean> {
+    const row = await readSettingRow(scope, SettingGroup.Messages);
+    return Boolean(row?.content.shopMailbox);
+}
+
+const checkOrdering: Check<typeof SettingGroup.Ordering> = async ({
     after,
     changed,
+    scope,
 }) => {
     if (
         changed.has('depositMode') &&
         after.depositMode === DepositMode.Separate
     ) {
         refuse(DetailFault.Invalid, 'depositMode');
+    }
+    if (
+        changed.has('withdrawalEnabled') &&
+        after.withdrawalEnabled &&
+        !(await hasMailbox(scope))
+    ) {
+        refuse(DetailFault.Invalid, 'withdrawalEnabled');
     }
     return changed.has('vatDay')
         ? [

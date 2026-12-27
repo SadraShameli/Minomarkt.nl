@@ -264,14 +264,14 @@ Heading in coverage.md: "From WordPress, WooCommerce or plugins (29)". "Ends" me
 | Beheer: WordPress bijgewerkt | Ends | Same | | On | |
 | Beheer: technisch probleem | Replaced | The mail for alerts of the shop itself, see "Alerts to staff"; next to it Sentry for a new error and Uptime Kuma (FR-084, P29) | `shop_technical` | On, no switch | On |
 | Kassabon, gedeeltelijk terugbetaald | Replaced | As `receipt_refunded`, with "Je bestelling bij <winkel> is gedeeltelijk terugbetaald." | `receipt_part_refunded` | Off | Off |
-| Annulering aangevraagd | Replaced | Table H | `withdrawal_received` | Off | Off |
-| Beheer: annulering aangevraagd | Replaced | Table H | `shop_withdrawal` | Off | Off |
+| Annulering aangevraagd | Replaced | Table H | `withdrawal_received` | Off | With its button, no switch |
+| Beheer: annulering aangevraagd | Replaced | Table H | `shop_withdrawal` | Off | With its button, no switch |
 | Verzending aangemaakt | Ends | The shop sends no parcels: pickup only (FR-017), and own delivery is not included in the overall spec. "Klaar om op te halen" is the message for this moment | | Off | |
 | Verzending gewijzigd | Ends | Same; a changed time is told by `order_delayed_sms` | | Off | |
 | Verzending verwijderd | Ends | Same | | Off | |
 | Voorraadmelding bevestigen | Replaced | Table H | `stock_alert_confirm` | Off | Off |
-| Voorraadmelding bevestigd | Replaced | Table H | `stock_alert_confirmed` | Off | Off |
-| Weer op voorraad | Replaced | Table H | `stock_alert_back` | Off | Off |
+| Voorraadmelding bevestigd | Replaced | Table H | `stock_alert_confirmed` | Off | With `stock_alert_confirm`, no switch |
+| Weer op voorraad | Replaced | Table H | `stock_alert_back` | Off | With `stock_alert_confirm`, no switch |
 | Beoordeling vragen, van WooCommerce | Replaced | The shop's own request, table A. Two requests for one order would break FR-063 | `review_request` | Off | |
 
 ### H. The mails that table G and the requirements ask for
@@ -365,7 +365,7 @@ These have no line in the inventory. The contract names them, and they are built
 | --- | --- | --- | --- |
 | `password_changed` | Off | On | `shop_password_changed` |
 | `privacy_request` | Off | On | `shop_privacy_request` |
-| `withdrawal` | Off | Off | `shop_withdrawal` |
+| `withdrawal` | With its button, no switch | With its button, no switch | `shop_withdrawal` |
 | `mailbox_confirm`, `mailbox_changed` | Off | On | `shop_mailbox_confirm`, `shop_mailbox_changed` |
 | `payment_way_on` | Off | On | `shop_payment_way_on` |
 | `ordering_still_off` | On | On | `shop_setup_problem` |
@@ -397,7 +397,7 @@ Job `reminders`, every 5 minutes, through `defineJob`, starts `send-reminders`. 
 
 ## Review requests
 
-At `shop.order.picked_up` the workflow `plan-review-request` plans a row in `review_request`: end of the pickup time plus the waiting time of the settings. The job `review-requests` of 11:00 starts `send-review-requests`. It takes rows that are due and not older than 7 days after pickup, and checks again:
+At `shop.order.picked_up` the workflow `plan-review-request` plans a row in `review_request`: end of the pickup time plus the waiting time of the settings. The job `review-requests` of 11:00 starts `send-review-requests`. It takes rows that became due in the past 7 days, and checks again:
 
 | Check, in this order | Result when not met | Final |
 | --- | --- | --- |

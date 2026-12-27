@@ -176,6 +176,22 @@ describe('queueMessage', () => {
         ]);
     });
 
+    it.each([
+        MessageKind.StockAlertBack,
+        MessageKind.StockAlertConfirmed,
+        MessageKind.WithdrawalReceived,
+    ])('sends %s whenever its button is used', async (kind) => {
+        state.settings = pretendSettings({ kinds: { [kind]: false } });
+        await run({
+            key: `test:${kind}`,
+            kind,
+            receiver: 'anna@example.test',
+            subject,
+            values: valuesOf(kind),
+        });
+        expect(shop.rows).toHaveLength(1);
+    });
+
     it('writes no row for a kind that is off, except by hand', async () => {
         state.settings = pretendSettings({
             kinds: { order_ready_sms: false },

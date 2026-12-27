@@ -90,6 +90,31 @@ describe('the job that watches the copies', () => {
         expect(mocks.readCopies).not.toHaveBeenCalled();
     });
 
+    it('looks at once when nothing was looked at before', async () => {
+        vi.setSystemTime(new Date('2027-01-09T00:45:00.000Z'));
+        mocks.readLastCopies.mockResolvedValue(null);
+        expect(await checkBackups(scope)).toEqual({
+            changes: good,
+            copies: copiesOf('2027-01-09'),
+        });
+    });
+
+    it.each(['copy', 'photos', 'restoreTest'] as const)(
+        'looks at every turn while %s is not good, also before 06:00',
+        async (part) => {
+            mocks.readLastCopies.mockResolvedValue(
+                copiesOf('2027-01-09', { [part]: late }),
+            );
+            for (const time of ['01:00', '09:00']) {
+                vi.setSystemTime(new Date(`2027-01-09T${time}:00.000Z`));
+                expect(await checkBackups(scope)).toEqual({
+                    changes: good,
+                    copies: copiesOf('2027-01-09'),
+                });
+            }
+        },
+    );
+
     it('gives each late part its own alert of the day', async () => {
         mocks.readChanges.mockResolvedValue(late);
         mocks.readCopies.mockResolvedValue(

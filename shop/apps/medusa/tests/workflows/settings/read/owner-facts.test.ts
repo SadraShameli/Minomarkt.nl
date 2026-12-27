@@ -74,6 +74,21 @@ describe('what a settings page knows besides the settings', () => {
         expect(welcomeCoupons).toEqual([{ code: 'VOORBEELD', id: 'promo_1' }]);
     });
 
+    it('is every switch, except of messages that go with a button', async () => {
+        calls.listOneTimeLinks.mockResolvedValue([]);
+        const { alertSwitches, messageSwitches } = await readOwnerFacts(
+            scope,
+            SettingGroup.Messages,
+        );
+        const kinds = messageSwitches.map(({ kind }) => kind);
+        expect(kinds).toContain('stock_alert_confirm');
+        expect(kinds).not.toContain('stock_alert_back');
+        expect(kinds).not.toContain('shop_withdrawal');
+        expect(alertSwitches.map(({ kind }) => kind)).not.toContain(
+            'withdrawal',
+        );
+    });
+
     it('is the mailbox that waits, until it is confirmed', async () => {
         const link = {
             expires_at: '2130-01-09T12:00:00.000Z',

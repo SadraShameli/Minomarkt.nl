@@ -341,4 +341,21 @@ describe('ordering', () => {
             await check(SettingGroup.Ordering, { vatDay: 'pickup_day' }),
         ).toHaveLength(1);
     });
+
+    it('puts the button to withdraw on only when mail has an address', async () => {
+        const wanted = { withdrawalEnabled: true };
+        await expect(
+            check(SettingGroup.Ordering, wanted),
+        ).rejects.toMatchObject(refusal('withdrawalEnabled'));
+        calls.readSettingRow.mockImplementation(
+            async (_scope: unknown, group: SettingGroup) =>
+                group === SettingGroup.Messages
+                    ? {
+                          content: { shopMailbox: 'winkel@example.test' },
+                          encrypted_keys: null,
+                      }
+                    : null,
+        );
+        expect(await check(SettingGroup.Ordering, wanted)).toEqual([]);
+    });
 });
