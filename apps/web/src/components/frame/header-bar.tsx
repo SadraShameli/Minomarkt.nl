@@ -290,16 +290,18 @@ export function HeaderBar({
                         )}
                         ref={bar}
                     >
-                        <Link
-                            aria-label={t('home', { shop: shopName })}
-                            className="tap-target me-auto min-w-0 large-text:ps-2"
-                            href={routes.home}
-                        >
-                            {logo}
-                        </Link>
+                        <div className="me-auto flex min-w-0 navigation:me-0 navigation:flex-1">
+                            <Link
+                                aria-label={t('home', { shop: shopName })}
+                                className="tap-target min-w-0 large-text:ps-2"
+                                href={routes.home}
+                            >
+                                {logo}
+                            </Link>
+                        </div>
                         <nav
                             aria-label={t('navigation')}
-                            className="me-[18px] hidden navigation:block"
+                            className="me-3.5 hidden navigation:block"
                         >
                             <NavigationMenuList>
                                 {items.map((item) => (
@@ -307,7 +309,7 @@ export function HeaderBar({
                                 ))}
                             </NavigationMenuList>
                         </nav>
-                        <div className="flex flex-none items-center gap-0.5">
+                        <div className="flex flex-none items-center justify-end gap-0.5 navigation:flex-1">
                             <LanguagePicker className="hidden navigation:inline-flex" />
                             <SearchButton search={search} />
                             <Link
