@@ -7,7 +7,6 @@ import type { ProviderSendNotificationDTO } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { MailRoute } from '@minomarkt/emails/lib/sender';
 import { openBrevo } from '@minomarkt/medusa/src/lib/brevo/client';
-import { pretendBrevo } from '@minomarkt/medusa/src/lib/brevo/pretend';
 import {
     googleClient,
     requireLeave,
@@ -397,12 +396,7 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
         await expectNobody();
     },
     [OutsideService.Brevo]: async () => {
-        const brevo = await openBrevo();
-        expect(brevo).toBe(pretendBrevo);
-        const contact = { email: CUSTOMER.email };
-        await brevo?.addToList(contact);
-        await brevo?.invite(contact, 'https://shop.example.test/');
-        await brevo?.forget(CUSTOMER.email);
+        expect(await openBrevo()).toBeNull();
         await expectNobody();
     },
     [OutsideService.Statistics]: async () => {

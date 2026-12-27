@@ -1,12 +1,16 @@
+import {
+    GOOGLE_PERMISSIONS,
+    GOOGLE_SCOPES,
+} from '@minomarkt/medusa/src/lib/google/permissions';
 import { GooglePermission } from '@minomarkt/shared/settings/google';
 import * as z from 'zod';
 
-import { GOOGLE_PERMISSIONS, GOOGLE_SCOPES } from './permissions.ts';
-import { answerFigures } from './pretend-figures.ts';
-import { answerMenu } from './pretend-menu.ts';
-import { answerMerchant } from './pretend-merchant.ts';
-import { LEFT_OUT, PRETEND_CODE } from './pretend-names.ts';
+import { answerFigures } from './google-figures.ts';
+import { answerMenu } from './google-menu.ts';
+import { answerMerchant } from './google-merchant.ts';
+import { LEFT_OUT, PRETEND_CODE, type UseRedis } from './google-names.ts';
 
+const SIGN_IN_HOST = 'accounts.google.com';
 const TOKEN_ADDRESS = 'https://oauth2.googleapis.com/token';
 const HOUR_IN_SECONDS = 3600;
 
@@ -43,17 +47,28 @@ function answerToken(form: URLSearchParams): Response {
         : answer({ error: 'invalid_grant' }, 400);
 }
 
-export async function askPretendGoogle(
-    ...[input, init]: Parameters<typeof fetch>
+function sendBack({ searchParams }: URL): Response {
+    const address = new URL(searchParams.get('redirect_uri') ?? '');
+    address.searchParams.set('code', searchParams.get('code') ?? PRETEND_CODE);
+    address.searchParams.set('state', searchParams.get('state') ?? '');
+    return Response.redirect(address.href);
+}
+
+export async function answerGoogle(
+    request: Request,
+    withRedis: UseRedis,
 ): Promise<Response> {
-    const request = new Request(input, init);
+    const address = new URL(request.url);
+    if (address.hostname === SIGN_IN_HOST) {
+        return sendBack(address);
+    }
     if (request.url === TOKEN_ADDRESS) {
         return answerToken(new URLSearchParams(await request.text()));
     }
     const found =
         (await answerFigures(request)) ??
-        (await answerMenu(request)) ??
-        (await answerMerchant(request));
+        (await answerMenu(request, withRedis)) ??
+        (await answerMerchant(request, withRedis));
     return found === null
         ? answer({ error: { code: 404, status: 'NOT_FOUND' } }, 404)
         : answer(found);

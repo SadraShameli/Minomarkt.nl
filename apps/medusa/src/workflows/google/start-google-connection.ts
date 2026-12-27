@@ -10,12 +10,11 @@ import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { CodeChallengeMethod } from 'google-auth-library';
 
-import { isPretend, makeClient, requireLeave } from '~/lib/google/client';
+import { makeClient, requireLeave } from '~/lib/google/client';
 import {
     fingerprintOfClient,
     type GoogleAccount,
     readAccount,
-    returnAddress,
 } from '~/lib/google/connection';
 import {
     GoogleAction,
@@ -24,7 +23,6 @@ import {
 } from '~/lib/google/errors';
 import { dropPending, keepPending } from '~/lib/google/pending';
 import { GOOGLE_SCOPES } from '~/lib/google/permissions';
-import { PRETEND_CODE } from '~/lib/google/pretend-names';
 import { throwProblem } from '~/lib/problem';
 
 export interface StartGoogleConnectionInput {
@@ -56,15 +54,6 @@ async function readFilledAccount(): Promise<GoogleAccount> {
     }
 }
 
-function pretendAddress(state: string): string {
-    const address = new URL(returnAddress());
-    address.search = new URLSearchParams({
-        code: PRETEND_CODE,
-        state,
-    }).toString();
-    return address.href;
-}
-
 const prepareStep = createStep(
     'prepare-google-connection',
     async ({ person, sessionId }: StartGoogleConnectionInput) => {
@@ -81,16 +70,14 @@ const prepareStep = createStep(
             },
             codeVerifier,
         );
-        const address = isPretend()
-            ? pretendAddress(state)
-            : client.generateAuthUrl({
-                  access_type: 'offline',
-                  code_challenge: codeChallenge,
-                  code_challenge_method: CodeChallengeMethod.S256,
-                  prompt: 'consent',
-                  scope: Object.values(GOOGLE_SCOPES),
-                  state,
-              });
+        const address = client.generateAuthUrl({
+            access_type: 'offline',
+            code_challenge: codeChallenge,
+            code_challenge_method: CodeChallengeMethod.S256,
+            prompt: 'consent',
+            scope: Object.values(GOOGLE_SCOPES),
+            state,
+        });
         return new StepResponse({ address }, state);
     },
     async (state) => {

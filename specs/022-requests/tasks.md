@@ -80,7 +80,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 - [x] **P22-T010 [P] Brevo client**
   - Files: `apps/medusa/src/lib/brevo/client.ts`, `apps/medusa/src/lib/brevo/answers.ts`
-  - Does: one thin layer over `@getbrevo/brevo` with key and list from the settings, 5 seconds at most per call, each answer as accepted, invited, try again or refused, and a pretend Brevo wherever `mayLeave` says no
+  - Does: one thin layer over `@getbrevo/brevo` with key and list from the settings, 5 seconds at most per call, each answer as accepted, invited, try again or refused, and nothing wherever `mayLeave` says no; the local shop asks the pretend Brevo of `infra/local/outside`
   - Lines: `Newsletter signups that still have to be sent on`
   - Waits for: P02-T001 to T011; P03-T005, T010
   - Done when: no other file imports Brevo's package, and nothing leaves the computer outside live

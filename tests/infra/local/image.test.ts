@@ -21,6 +21,7 @@ const settings = {
     MEDUSA_PUBLISHABLE_KEY: 'pk_invented',
     MEDUSA_URL: 'http://127.0.0.1:20002',
     MOLLIE_PORT: '20003',
+    OUTSIDE_PORT: '20008',
     RENDER_URL: 'http://127.0.0.1:20004',
     SITE_PORT: '20005',
     SITE_URL: 'http://127.0.0.1:20005',
@@ -47,13 +48,14 @@ describe('a shop from the release image', () => {
         }
     });
 
-    it('keeps the pretend Mollie, the pretend Telegram and the gateway here', () => {
+    it('keeps the pretend services and the gateway here', () => {
         const others = describePrograms(settings, image).filter(
             ({ work }) => !inImage.has(work.name),
         );
 
         expect(others.map(({ work }) => work.command)).toEqual([
             ['bun', 'infra/local/mollie/server.ts'],
+            ['bun', 'infra/local/outside/server.ts'],
             ['bun', 'tests/telegram/pretend/server.ts'],
             ['bun', 'infra/local/gateway.ts'],
         ]);
@@ -90,7 +92,12 @@ const { services } = z
             readFileSync(join(SHOP_FOLDER, 'infra/local/image.yaml'), 'utf8'),
         ),
     );
-const ONLY_HERE = new Set(['MOLLIE_API_ENDPOINT', 'TELEGRAM_API_ROOT']);
+const ONLY_HERE = new Set([
+    'BREVO_API_ROOT',
+    'GOOGLE_API_ROOT',
+    'MOLLIE_API_ENDPOINT',
+    'TELEGRAM_API_ROOT',
+]);
 const ONLY_ON_THE_SERVER = new Set([
     'SENTRY_DSN',
     'SENTRY_ORGANIZATION',

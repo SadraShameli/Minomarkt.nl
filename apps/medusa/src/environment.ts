@@ -44,6 +44,16 @@ const environmentSchema = z.object({
             error: 'The pretend Telegram works only with SHOP_MODE=local',
         })
         .optional(),
+    BREVO_API_ROOT: webAddress
+        .refine(() => readMode() === ShopMode.Local, {
+            error: 'The pretend Brevo works only with SHOP_MODE=local',
+        })
+        .optional(),
+    GOOGLE_API_ROOT: webAddress
+        .refine(() => readMode() === ShopMode.Local, {
+            error: 'The pretend Google works only with SHOP_MODE=local',
+        })
+        .optional(),
     SENTRY_DSN: z.string().optional(),
     SENTRY_ORGANIZATION: z.string().optional(),
     SENTRY_READ_KEY: z.string().optional(),

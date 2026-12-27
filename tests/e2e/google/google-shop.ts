@@ -8,7 +8,7 @@ import {
     PRETEND_MENU,
     PRETEND_PRODUCTS,
     PRETEND_REFUSALS,
-} from '@minomarkt/medusa/src/lib/google/pretend-names';
+} from '@minomarkt/infra/local/outside/google-names';
 import type { GooglePermission } from '@minomarkt/shared/settings/google';
 import type { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
@@ -148,7 +148,9 @@ async function withLocalRedis<Result>(
 export async function startConnecting(page: Page): Promise<string> {
     const answer = await page.request.post(dashboard(CONNECT));
     expect(answer.ok(), `connect: ${answer.status()}`).toBe(true);
-    return Start.parse(await answer.json()).address;
+    const address = new URL(Start.parse(await answer.json()).address);
+    address.hostname = 'localhost';
+    return address.href;
 }
 
 export function letTenMinutesPass(): Promise<void> {

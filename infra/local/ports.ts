@@ -16,6 +16,7 @@ export const PORT_NAMES = [
     'GATEWAY_SITE_PORT',
     'GATEWAY_DASHBOARD_PORT',
     'MOLLIE_PORT',
+    'OUTSIDE_PORT',
     'TELEGRAM_PORT',
 ] as const;
 
@@ -108,6 +109,7 @@ export async function choosePorts(
         GATEWAY_SITE_PORT: await portOf('GATEWAY_SITE_PORT'),
         GATEWAY_DASHBOARD_PORT: await portOf('GATEWAY_DASHBOARD_PORT'),
         MOLLIE_PORT: await portOf('MOLLIE_PORT'),
+        OUTSIDE_PORT: await portOf('OUTSIDE_PORT'),
         TELEGRAM_PORT: await portOf('TELEGRAM_PORT'),
     };
 }

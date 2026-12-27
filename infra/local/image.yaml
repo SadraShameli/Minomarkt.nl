@@ -21,7 +21,9 @@ x-site-settings: &site-settings
     PHOTOS_FOLDER: /photos
 
 x-medusa-settings: &medusa-settings
+    BREVO_API_ROOT: http://host.docker.internal:${OUTSIDE_PORT:?}/brevo
     COOKIE_SECRET:
+    GOOGLE_API_ROOT: http://host.docker.internal:${OUTSIDE_PORT:?}/google
     JWT_SECRET:
     MEDUSA_DATABASE_URL: postgres://medusa:${MEDUSA_DATABASE_PASSWORD:?}@postgres:5432/medusa
     MFA_ENCRYPTION_KEY:

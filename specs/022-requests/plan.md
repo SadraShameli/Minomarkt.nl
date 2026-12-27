@@ -224,7 +224,7 @@ The first attempt runs right after the form, within the same request and at most
 
 **The template.** `prepare-template` puts P20's mail `newsletter_confirm` with Brevo's `{{ params.DOIurl }}` in Brevo under the name of today, with the subject and the sender of today and the tag `optin`, and checks that Brevo accepted it as a double sign-up template. Its number is stored in `newsletter.brevoTemplateId`. It runs only by the command of P28, on the owner's word.
 
-**Outside live** the Brevo client answers from a pretend Brevo (`mayLeave`, P01). Nothing leaves the computer.
+**Outside live** nothing goes to Brevo. The local shop asks the pretend Brevo of `infra/local/outside`, through `BREVO_API_ROOT`. In the mode `test` the newsletter is off (`mayLeave`, P01).
 
 ## For other parts
 

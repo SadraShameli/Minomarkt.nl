@@ -1,119 +1,120 @@
 import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
 
-import { readMode, ShopMode } from '@minomarkt/shared/mode';
+import {
+    keepMessage,
+    type KeptMessage,
+} from '@minomarkt/medusa/src/lib/kept-message';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import { z } from 'zod';
 
-import { keepMessage, type KeptMessage } from '../kept-message.ts';
-import {
-    answerOf,
-    type BrevoAnswer,
-    type BrevoReading,
-    type BrevoResponse,
-    BrevoResult,
-    ContactStanding,
-} from './answers.ts';
-import type { Brevo } from './client.ts';
+import type { BrevoCall } from './server.ts';
 
-const PRETEND_LIST = '1';
-const PRETEND_TEMPLATE = 1;
+const LIST = 1;
+const TEMPLATE = { doiTemplate: true, id: 1, isActive: true, name: 'Pretend' };
+const INVITATION = 'contacts/doubleOptinConfirmation';
+const CONTACT = /^contacts\/([^/]+@[^/]+)$/;
 const TAG = /[+@]/;
 
-const ACCEPTED: BrevoResponse = { headers: null, status: 201 };
-
-const FAULTS: Readonly<Record<string, BrevoResponse>> = {
-    busy: { headers: new Headers({ 'retry-after': '60' }), status: 429 },
-    broken: { headers: null, status: 500 },
-    refused: { headers: null, status: 400 },
-    silent: { headers: null, status: null },
+const SILENT = 'silent';
+const FAULTS: Readonly<Record<string, ResponseInit>> = {
+    broken: { status: 500 },
+    busy: { headers: { 'retry-after': '60' }, status: 429 },
+    refused: { status: 400 },
+};
+const LISTS_OF: Readonly<Record<string, readonly number[]>> = {
+    subscribed: [LIST],
+    unsubscribed: [],
 };
 
-const STANDINGS: Readonly<Record<string, ContactStanding>> = {
-    subscribed: ContactStanding.Subscribed,
-    unsubscribed: ContactStanding.Unsubscribed,
-};
+const Invitation = z.object({ email: z.email(), redirectionUrl: z.url() });
+const WithEmail = z.union([
+    z.object({ email: z.email() }).transform(({ email }) => email),
+    z
+        .object({ emails: z.tuple([z.email()]) })
+        .transform(({ emails: [email] }) => email),
+]);
 
 function nameOf(email: string): string {
     return email.trim().toLowerCase().split(TAG, 1)[0] ?? '';
 }
 
-function answerFor(email: string): BrevoAnswer {
-    return answerOf(FAULTS[nameOf(email)] ?? ACCEPTED);
-}
-
-function readStanding(email: string): BrevoReading<ContactStanding> {
-    const answer = answerFor(email);
-    return answer.result === BrevoResult.Accepted
-        ? {
-              ok: true,
-              value: STANDINGS[nameOf(email)] ?? ContactStanding.Unknown,
-          }
-        : { answer, ok: false };
-}
-
-async function keepLocally(
-    message: Pick<KeptMessage, 'buttons' | 'kind' | 'receiver' | 'text'>,
-    subject: string,
+function keepLocally(
+    message: Pick<
+        KeptMessage,
+        'buttons' | 'kind' | 'receiver' | 'subject' | 'text'
+    >,
 ): Promise<void> {
-    if (readMode() === ShopMode.Local) {
-        await keepMessage(`brevo-${randomUUID()}`, {
-            ...message,
-            channel: MessageChannel.Email,
-            html: null,
-            subject,
+    return keepMessage(`brevo-${randomUUID()}`, {
+        ...message,
+        channel: MessageChannel.Email,
+        html: null,
+    });
+}
+
+function answerTemplates({ method, path }: BrevoCall): Response {
+    return Response.json(
+        method === 'GET' && path === 'smtp/templates'
+            ? { count: 1, templates: [TEMPLATE] }
+            : TEMPLATE,
+    );
+}
+
+function answerStanding(email: string): Response {
+    const listIds = LISTS_OF[nameOf(email)];
+    return listIds === undefined
+        ? Response.json({ code: 'document_not_found' }, { status: 404 })
+        : Response.json({ email, emailBlacklisted: false, listIds });
+}
+
+async function keepCall(
+    { body, method, path }: BrevoCall,
+    email: string,
+): Promise<void> {
+    if (path === INVITATION) {
+        const { redirectionUrl } = Invitation.parse(body);
+        await keepLocally({
+            buttons: [
+                { address: redirectionUrl, text: 'Aanmelding bevestigen' },
+            ],
+            kind: MessageKind.NewsletterConfirm,
+            receiver: email,
+            subject: 'Bevestig je aanmelding voor onze nieuwsbrief',
+            text: `Bevestig je aanmelding: ${redirectionUrl}`,
+        });
+    } else if (method === 'PUT') {
+        await keepLocally({
+            buttons: [],
+            kind: 'brevo_contact',
+            receiver: email,
+            subject: 'Gegevens bij Brevo bijgewerkt',
+            text: JSON.stringify(body),
         });
     }
 }
 
-export const pretendBrevo: Brevo = {
-    canInvite: true,
-    list: PRETEND_LIST,
-    addToList: async ({ email }) => answerFor(email),
-    findTemplates: async () => ({
-        ok: true,
-        value: [{ id: PRETEND_TEMPLATE, name: 'Pretend template' }],
-    }),
-    forget: async (email) => answerFor(email),
-    invite: async ({ email }, confirmAddress) => {
-        const answer = answerFor(email);
-        if (answer.result !== BrevoResult.Accepted) {
-            return answer;
-        }
-        await keepLocally(
-            {
-                buttons: [
-                    {
-                        address: confirmAddress,
-                        text: 'Aanmelding bevestigen',
-                    },
-                ],
-                kind: MessageKind.NewsletterConfirm,
-                receiver: email,
-                text: `Bevestig je aanmelding: ${confirmAddress}`,
-            },
-            'Bevestig je aanmelding voor onze nieuwsbrief',
-        );
-        return { ...answer, result: BrevoResult.Invited };
-    },
-    isInviteTemplate: async () => ({ ok: true, value: true }),
-    readStanding: async (email) => readStanding(email),
-    removeFromList: async (email) => answerFor(email),
-    saveTemplate: async (id) => ({ ok: true, value: id ?? PRETEND_TEMPLATE }),
-    updateContact: async ({ email, ...values }) => {
-        const answer = answerFor(email);
-        if (answer.result === BrevoResult.Accepted) {
-            await keepLocally(
-                {
-                    buttons: [],
-                    kind: 'brevo_contact',
-                    receiver: email,
-                    text: JSON.stringify(values),
-                },
-                'Gegevens bij Brevo bijgewerkt',
-            );
-        }
-        return answer;
-    },
-};
+export async function answerBrevo(
+    call: BrevoCall,
+    signal: AbortSignal,
+): Promise<Response> {
+    if (call.path.startsWith('smtp/')) {
+        return answerTemplates(call);
+    }
+    const email = CONTACT.exec(call.path)?.[1] ?? WithEmail.parse(call.body);
+    const name = nameOf(email);
+    if (name === SILENT) {
+        await once(signal, 'abort');
+    }
+    const fault = FAULTS[name];
+    if (fault !== undefined) {
+        return Response.json({ code: name }, fault);
+    }
+    if (call.method === 'GET') {
+        return answerStanding(email);
+    }
+    await keepCall(call, email);
+    return Response.json({ id: 1 }, { status: 201 });
+}

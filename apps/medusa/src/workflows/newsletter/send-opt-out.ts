@@ -4,7 +4,7 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SignupState } from '@minomarkt/shared/values/requests';
 
 import { BrevoResult } from '~/lib/brevo/answers';
-import { openBrevo } from '~/lib/brevo/client';
+import { mayAskBrevo, openBrevo } from '~/lib/brevo/client';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import type { SentCopy } from '~/lib/outside-copy';
 import { PEOPLE_MODULE } from '~/modules/people/index';
@@ -125,6 +125,10 @@ export function sendOptOut(
     { signupId }: OptOut,
 ): Promise<SentCopy | null> {
     return underAddress(scope, signupId, async (email) => {
+        if (!mayAskBrevo()) {
+            await forgetAddress(scope, signupId);
+            return null;
+        }
         const brevo = await openBrevo();
         if (brevo === null) {
             throw new Error('Brevo has no key or list');

@@ -1,13 +1,10 @@
 import { KeyFault } from '@minomarkt/emails/lib/alerts';
-import {
-    mayLeave,
-    type OutsideService,
-    readMode,
-    ShopMode,
-} from '@minomarkt/shared/mode';
+import { mayLeave, type OutsideService } from '@minomarkt/shared/mode';
 import type { GooglePermission } from '@minomarkt/shared/settings/google';
 import { OAuth2Client } from 'google-auth-library';
 import type * as z from 'zod';
+
+import { readEnvironment } from '~/environment';
 
 import {
     endConnection,
@@ -26,7 +23,6 @@ import {
     throwGoogleFault,
 } from './errors.ts';
 import { serviceOf } from './permissions.ts';
-import { askPretendGoogle } from './pretend.ts';
 
 const LONGEST_WAIT_MS = 30_000;
 
@@ -46,25 +42,31 @@ interface KeptClient {
 
 let kept: KeptClient | null = null;
 
-export function isPretend(): boolean {
-    return readMode() === ShopMode.Local;
-}
-
 export function requireLeave(service: OutsideService, action: string): void {
-    if (!isPretend() && !mayLeave(service)) {
+    if (!readEnvironment().GOOGLE_API_ROOT && !mayLeave(service)) {
         throwGoogleFault(action, GoogleFault.HeldBack);
     }
 }
 
+function atRoot(root: string, asked: Request): Request {
+    return new Request(asked.url.replace('https:/', root), asked);
+}
+
 export function makeClient(account: GoogleAccount): OAuth2Client {
+    const { GOOGLE_API_ROOT: root } = readEnvironment();
     return new OAuth2Client({
         ...account,
+        ...(root !== undefined && {
+            endpoints: {
+                oauth2AuthBaseUrl: `${root}/accounts.google.com/o/oauth2/v2/auth`,
+            },
+        }),
         redirectUri: returnAddress(),
         transporterOptions: {
             fetchImplementation: (input, init) =>
-                isPretend()
-                    ? askPretendGoogle(input, init)
-                    : fetch(input, init),
+                root === undefined
+                    ? fetch(input, init)
+                    : fetch(atRoot(root, new Request(input, init))),
             retryConfig: { retry: 0 },
             timeout: LONGEST_WAIT_MS,
         },

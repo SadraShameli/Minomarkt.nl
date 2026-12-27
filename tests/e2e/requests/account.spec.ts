@@ -177,8 +177,10 @@ test('5.10 Brevo hears about a pickup, with consent', async ({
         .toBe(1);
     const { text } = await messages.waitFor(wanted);
     expect(JSON.parse(text)).toMatchObject({
-        lastOrderDay: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
-        orderCount: 1,
+        attributes: {
+            LAST_ORDER_AT: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+            ORDER_COUNT: 1,
+        },
     });
 });
 
