@@ -386,7 +386,10 @@ async function removeOrder(
         return false;
     }
     if (record.ended_at === null) {
-        await forgetCard(scope, { orderIds: [orderId] });
+        const { failed } = await forgetCard(scope, { orderIds: [orderId] });
+        if (failed > 0) {
+            throw new Error(`A chat still holds the person of ${orderId}`);
+        }
     }
     await letPointsGo(scope, orderId);
     await removeReservations(scope, orderId);

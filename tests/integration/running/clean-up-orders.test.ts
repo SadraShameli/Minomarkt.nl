@@ -15,6 +15,9 @@ import {
     PointsCause,
     type PointsService,
 } from '@minomarkt/medusa/src/modules/points/service';
+import { TELEGRAM_MODULE } from '@minomarkt/medusa/src/modules/telegram/index';
+import type { TelegramService } from '@minomarkt/medusa/src/modules/telegram/service';
+import { FORGOTTEN_MARK } from '@minomarkt/medusa/src/telegram/card';
 import { removeOldOrders } from '@minomarkt/medusa/src/workflows/running/clean-up/orders';
 import { firstDayOfBooks } from '@minomarkt/medusa/src/workflows/running/clean-up/periods';
 import { addMinutes, dayOf, momentOf } from '@minomarkt/shared/dates';
@@ -218,6 +221,34 @@ describe('the clean-up of orders', () => {
                 ...before,
                 pending: before.pending - 7,
             });
+        });
+
+        it('stays while a chat still shows its person', async () => {
+            const telegram =
+                shop.scope.resolve<TelegramService>(TELEGRAM_MODULE);
+            const { orderId } = await makeOrder(null);
+            const chat = await telegram.createTelegramChats({
+                bot: 'without-a-key',
+                chat_id: '-1000000000001',
+                events: [],
+                forms: [],
+                label: 'Verzonnen groep',
+            });
+            const card = await telegram.createTelegramCards({
+                chat_id: chat.id,
+                message_id: 1,
+                order_id: orderId,
+            });
+            await expect(removeOldOrders(shop.scope)).rejects.toThrow(
+                '1 rows were not removed',
+            );
+            expect(await isThere(orderId)).toBe(true);
+            await telegram.updateTelegramCards({
+                fingerprint: FORGOTTEN_MARK,
+                id: card.id,
+            });
+            await removeOldOrders(shop.scope);
+            expect(await isThere(orderId)).toBe(false);
         });
 
         it('goes although somebody waits for it to erase their data', async () => {

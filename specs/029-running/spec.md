@@ -27,7 +27,7 @@ This part keeps the shop running and its data safe: copies and putting back, err
 
 **Keeping things private**
 
-13. **Given** an order that was finished 7 years ago, counted from the end of that year, **When** the clean-up runs, **Then** the order and everything that belongs to it is gone, and the points balance of the customer is the same. An order that staff never finished goes in the same way, counted from its pickup day, or without one from the day it was placed. Points that were still on their way with it are void.
+13. **Given** an order that was finished 7 years ago, counted from the end of that year, **When** the clean-up runs, **Then** the order and everything that belongs to it is gone, and the points balance of the customer is the same. An order that staff never finished goes in the same way, counted from its pickup day, or without one from the day it was placed. Points that were still on their way with it are void. Its card in Telegram is emptied first; when that fails, the order stays and the next night tries again.
 14. **Given** a request that nobody touched for a year, **When** the clean-up runs, **Then** it is closed, and it is deleted one year after that.
 15. **Given** a test system with a copy of the live data, **When** any job, order or message runs, **Then** nothing reaches a customer, Mollie's live side, Google, Brevo or a search engine.
 
