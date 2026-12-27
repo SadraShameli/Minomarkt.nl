@@ -35,7 +35,14 @@ import {
     PARTS_OF_PIECE,
     type UsedParts,
 } from './discounts.ts';
-import { at, divideAmount, Rounding, shareOf, sum } from './divide.ts';
+import {
+    at,
+    divideAmount,
+    Rounding,
+    shareOf,
+    sum,
+    WHOLE_IN_HUNDREDTHS,
+} from './divide.ts';
 import { basicPricesInCopy, type BookedSaving } from './packages.ts';
 import { pointsDiscount } from './points.ts';
 import {
@@ -44,7 +51,6 @@ import {
     shareOfNet,
     subtractCoupons,
 } from './refund-amounts.ts';
-import { WHOLE_IN_HUNDREDTHS } from './vat.ts';
 
 export type ChangedLine = OrderedLine & {
     dishId: string;

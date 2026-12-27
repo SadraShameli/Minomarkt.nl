@@ -1,3 +1,5 @@
+export const WHOLE_IN_HUNDREDTHS = 10_000;
+
 export const Rounding = {
     Down: 'down',
     HalfDown: 'half_down',
@@ -111,4 +113,13 @@ export function divideAmount(
         const cents = withCent.has(index) ? share + 1 : share;
         return amount < 0 ? 0 - cents : cents;
     });
+}
+
+export function vatInside(cents: number, vatRate: number): number {
+    return shareOf(
+        cents,
+        vatRate,
+        WHOLE_IN_HUNDREDTHS + vatRate,
+        Rounding.HalfDown,
+    );
 }
