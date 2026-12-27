@@ -171,10 +171,7 @@ async function loadPackage(
           };
 }
 
-async function load(
-    request: WindowRequest,
-    startAt: StartAt,
-): Promise<Loaded> {
+async function load(request: WindowRequest, startAt: StartAt): Promise<Loaded> {
     try {
         const [loaded] = await Promise.all([
             request.kind === WindowKind.Dish
