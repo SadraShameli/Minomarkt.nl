@@ -93,6 +93,7 @@ describe.each(LOCALES)('in %s', (locale) => {
         const offered = {
             dishesCents: 2200,
             priceCents: 1980,
+            requiredCents: 0,
             savingCents: 220,
         };
         const { container } = render(

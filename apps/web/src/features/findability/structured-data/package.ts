@@ -1,4 +1,4 @@
-import { sumOf } from '@minomarkt/money';
+import { lowestPackagePrice } from '@minomarkt/money';
 import type {
     Category,
     Dish,
@@ -38,25 +38,17 @@ export function packageNode(
     { address, categories, dishes, shownPackage }: ShownPackage,
     site: Site,
 ): ProductLeaf | null {
-    const { description, dishesCents, items, name, priceCents, subtitle } =
-        shownPackage;
+    const { description, items, name, subtitle } = shownPackage;
+    const price = lowestPackagePrice(shownPackage);
     const contents = items.flatMap(({ dishId, pieces }) =>
         dishes
             .filter(({ id }) => id === dishId)
             .map((dish) => ({ dish, pieces })),
     );
-    if (
-        priceCents === null ||
-        dishesCents === null ||
-        contents.length !== items.length
-    ) {
+    if (price === null || contents.length !== items.length) {
         return null;
     }
     const url = fullAddress(address, site);
-    const choicesCents = sumOf(
-        contents,
-        ({ dish, pieces }) => dish.requiredCents * pieces,
-    );
     return withoutEmpty({
         '@id': `${url}#product`,
         '@type': 'Product',
@@ -73,13 +65,13 @@ export function packageNode(
                 name: dish.name,
                 packaged: dish.packaged,
             })),
-            priceCents: priceCents + choicesCents,
+            priceCents: price.nowCents,
             siteAddress: site.siteAddress,
             state: stateOf(
                 shownPackage,
                 contents.map(({ dish }) => dish),
             ),
-            wasCents: dishesCents + choicesCents,
+            wasCents: price.wasCents,
         }),
         sku: shownPackage.googleId,
         url,

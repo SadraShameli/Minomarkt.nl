@@ -127,6 +127,7 @@ export function makePackage(
         price: { rule: PriceRule.Sum },
         priceCents: 2000,
         salesRank: null,
+        requiredCents: 0,
         savingCents: 0,
         searchDescription: '',
         titleLanguages: [],

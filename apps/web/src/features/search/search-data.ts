@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { lowestPrice } from '@minomarkt/money';
+import { lowestPackagePrice, lowestPrice } from '@minomarkt/money';
 import { amountText } from '@minomarkt/shared/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Menu, Photo } from '@minomarkt/shared/shapes/catalogue';
@@ -110,9 +110,12 @@ function pricesOf(
             const price = priceText(dish, language);
             return price === null ? [] : [[dish.id, price]];
         }),
-        ...packages.flatMap(({ id, priceCents }): [string, string][] =>
-            priceCents === null ? [] : [[id, amountText(priceCents, language)]],
-        ),
+        ...packages.flatMap((offered): [string, string][] => {
+            const price = lowestPackagePrice(offered);
+            return price === null
+                ? []
+                : [[offered.id, amountText(price.nowCents, language)]];
+        }),
     ]);
 }
 
