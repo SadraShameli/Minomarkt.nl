@@ -53,7 +53,7 @@ async function statusLines(
 async function refusalOf(
     scope: MedusaContainer,
     order: string,
-): Promise<PrintRefusal | null> {
+): Promise<keyof typeof REFUSAL_TEXTS | null> {
     const { order_id: orderId, state } = await findRecord(scope, order);
     const { jobs, settings } = await readPrinting(scope, orderId);
     if (!mayPrint(state)) {

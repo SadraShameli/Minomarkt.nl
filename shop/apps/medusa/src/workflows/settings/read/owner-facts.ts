@@ -2,7 +2,11 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules, PromotionStatus } from '@medusajs/framework/utils';
 import { CHAT_MESSAGES, MESSAGES } from '@minomarkt/emails';
 import { readMode, type ShopMode } from '@minomarkt/shared/mode';
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    AlertKind,
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
@@ -12,6 +16,7 @@ import type { CouponsService } from '~/modules/coupons/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { readKey } from '~/modules/system/settings/read';
+import { isSmsOn } from '~/modules/system/settings/services-on';
 import { hasOwnSwitch } from '~/workflows/messages/message-switches';
 
 const LIVE_KEY_PREFIX = 'live_';
@@ -104,14 +109,32 @@ async function readWaitingMailbox(
     return isOpen ? link.target : null;
 }
 
-function readSwitches() {
+const ABOUT_SMS: readonly string[] = [
+    AlertKind.SmsFailed,
+    MessageKind.ShopSmsFailed,
+];
+
+async function readSwitches() {
     const alerts: readonly string[] = Object.values(AlertKind);
+    const hasSms = await isSmsOn({ fresh: true });
+    const isShown = (kind: string): boolean =>
+        hasSms || !ABOUT_SMS.includes(kind);
     return {
         alertSwitches: CHAT_MESSAGES.entries
-            .filter(({ kind }) => alerts.includes(kind) && hasOwnSwitch(kind))
+            .filter(
+                ({ kind }) =>
+                    alerts.includes(kind) &&
+                    hasOwnSwitch(kind) &&
+                    isShown(kind),
+            )
             .map(({ kind, label }) => ({ group: null, kind, label })),
         messageSwitches: MESSAGES.entries
-            .filter(({ kind }) => hasOwnSwitch(kind))
+            .filter(
+                ({ channel, kind }) =>
+                    hasOwnSwitch(kind) &&
+                    isShown(kind) &&
+                    (hasSms || channel !== MessageChannel.Sms),
+            )
             .map(({ group, kind, label }) => ({ group, kind, label })),
     };
 }
@@ -123,7 +146,7 @@ export async function readOwnerFacts(
     const isMessages = group === SettingGroup.Messages;
     return {
         ...(isMessages
-            ? readSwitches()
+            ? await readSwitches()
             : { alertSwitches: [], messageSwitches: [] }),
         brevoAddress:
             group === SettingGroup.Newsletter ? await readBrevoAddress() : null,
