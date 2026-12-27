@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import type { TextNode, TextView } from '~/server/content';
 import { consentPlace, splitIntroduction } from '~/views/legal/legal-document';
 
-vi.mock('server-only', () => ({}));
 
 const ITALIC = 2;
 

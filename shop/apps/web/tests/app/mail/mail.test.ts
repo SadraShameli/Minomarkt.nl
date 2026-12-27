@@ -19,7 +19,6 @@ const { folder, readSettings } = vi.hoisted(() => ({
 
 folder.path = mkdtempSync(join(tmpdir(), 'mail-logo-'));
 
-vi.mock('server-only', () => ({}));
 vi.mock('~/environment', () => ({
     environment: {
         get PHOTOS_FOLDER() {

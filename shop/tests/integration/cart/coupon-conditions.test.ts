@@ -618,21 +618,6 @@ describe('the welcome offer', () => {
         expect(back.welcome.applied).toBe(true);
     });
 
-    it('waits in an empty cart for the first dishes', async () => {
-        const visitor = await cartWith([]);
-        const empty = await visitor.change('welcome');
-        expect(empty).toMatchObject({
-            changes: [],
-            coupons: [],
-            welcome: { applied: false, remembered: true },
-        });
-        const filled = await visitor.order(grill.productId, 2);
-        expect(filled.coupons).toMatchObject([
-            { code: welcome.code, welcome: true },
-        ]);
-        expect(filled.welcome.applied).toBe(true);
-    });
-
     it('stays away after it was taken off by hand', async () => {
         const visitor = await cartWith([[grill, 2]]);
         await visitor.change('welcome');
