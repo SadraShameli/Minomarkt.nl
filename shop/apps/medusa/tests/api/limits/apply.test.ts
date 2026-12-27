@@ -270,6 +270,7 @@ const ONLY_LOOKING = [
 const AUTOMATIC: readonly LimitName[] = [
     LimitName.AdminInteraction,
     LimitName.AdminOwnRefresh,
+    LimitName.AdminPersonList,
     LimitName.AdminPersonalData,
     LimitName.CounterWork,
     LimitName.CounterView,
