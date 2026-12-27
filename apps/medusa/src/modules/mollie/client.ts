@@ -29,6 +29,7 @@ import {
 
 const ANSWER_TIME = 10_000;
 const ROWS_PER_PAGE = 250;
+const BEGINNING = new Date(0);
 const CLOCK_DIFFERENCE_MINUTES = 5;
 const CURRENCY = 'EUR';
 const MESSAGE_PATH = '/wp-json/mollie/v1/webhook';
@@ -244,29 +245,6 @@ function toWriteAnswer<Value>(answer: Answer<Value>): WriteAnswer<Value> {
     );
 }
 
-async function readRows<Row, Page>(
-    schema: z.ZodType<Row>,
-    openList: OpenList<Page>,
-    rowsOf: (page: Page) => unknown,
-    isEnough: (rows: readonly Row[]) => boolean = () => false,
-): Promise<ReadAnswer<Row[]>> {
-    const pageSchema = z.array(schema);
-    return toReadAnswer(
-        await ask(async (mollie) => {
-            const rows: Row[] = [];
-            const pages = await openList(mollie, { limit: ROWS_PER_PAGE });
-            for await (const page of pages) {
-                const found = pageSchema.parse(rowsOf(page));
-                rows.push(...found);
-                if (isEnough(found)) {
-                    break;
-                }
-            }
-            return rows;
-        }),
-    );
-}
-
 export async function readRowsSince<Row extends { createdAt: string }, Page>(
     schema: z.ZodType<Row>,
     openList: OpenList<Page>,
@@ -274,12 +252,21 @@ export async function readRowsSince<Row extends { createdAt: string }, Page>(
     since: Date,
 ): Promise<ReadAnswer<Row[]>> {
     const start = since.toISOString();
-    const answer = await readRows(schema, openList, rowsOf, (rows) =>
-        rows.some((row) => row.createdAt < start),
+    return toReadAnswer(
+        await ask(async (mollie) => {
+            const rows: Row[] = [];
+            const pages = await openList(mollie, { limit: ROWS_PER_PAGE });
+            for await (const page of pages) {
+                const found = z.array(schema).parse(rowsOf(page));
+                const recent = found.filter((row) => row.createdAt >= start);
+                rows.push(...recent);
+                if (recent.length < found.length) {
+                    break;
+                }
+            }
+            return rows;
+        }),
     );
-    return answer.result === MollieResult.Done
-        ? done(answer.value.filter((row) => row.createdAt >= start))
-        : answer;
 }
 
 function findRow<Row>(
@@ -370,10 +357,11 @@ async function findRefund({
     key,
 }: NewRefund): Promise<ReadAnswer<RefundAtMollie>> {
     return findRow(
-        await readRows(
+        await readRowsSince(
             RefundAtMollie,
             (mollie, part) => mollie.refunds.list({ paymentId, ...part }),
             (page) => page.result.embedded.refunds,
+            BEGINNING,
         ),
         (refund) => refund.key === key,
     );
