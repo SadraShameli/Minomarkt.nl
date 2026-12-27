@@ -38,6 +38,7 @@ import {
     customerNoteLines,
     dishLines,
     extraLines,
+    languageLines,
     moneyLine,
     noMessagesLines,
     shopNoteLines,
@@ -188,6 +189,7 @@ function openSections(order: OrderForStaff): Section[] {
         {
             lines: [
                 contactLine(order),
+                ...languageLines(order),
                 ...noMessagesLines(order),
                 moneyLine(order),
             ],

@@ -267,6 +267,7 @@ export const orders = {
         heldUntil: 'We houden de afhaaltijd vast tot {{time}}.',
         historyAll: 'Alles tonen ({{count}})',
         inPackage: 'In {{name}}',
+        language: 'Taal klant',
         mail: 'Mailen',
         mailNote: 'Uitleg bij de bestelling: {{text}}',
         marketingRefused: 'Bezwaar marketing',

@@ -45,6 +45,10 @@ const DATES: Readonly<Record<Locale, Dates>> = {
 
 const inShop = tz(SHOP_TIME_ZONE);
 
+const DUTCH_LANGUAGES = new Intl.DisplayNames(LANGUAGES.nl.tag, {
+    type: 'language',
+});
+
 function dateIn(pattern: string, hasWeekday = false) {
     return (value: Date | string, locale: Locale = DEFAULT_LOCALE): string => {
         const {
@@ -98,3 +102,9 @@ function listText(type: Intl.ListFormatType) {
 
 export const conjunctionText = listText('conjunction');
 export const disjunctionText = listText('disjunction');
+
+export function foreignLanguageName(locale: Locale): string | null {
+    return locale === DEFAULT_LOCALE
+        ? null
+        : (DUTCH_LANGUAGES.of(locale) ?? null);
+}

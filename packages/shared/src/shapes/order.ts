@@ -255,6 +255,7 @@ export const OrderForStaff = z.object({
     channel: z.enum(Channel),
     enteredBy: NamedPerson.nullable(),
     origin: OrderOrigin,
+    language: StoredLocale,
     marketingRefused: z.boolean(),
     getsMessages: z.boolean(),
     allergensToAvoid: z.array(Term),

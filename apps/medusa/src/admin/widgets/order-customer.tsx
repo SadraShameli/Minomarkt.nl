@@ -2,6 +2,7 @@ import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
 import { Badge, Copy, Text } from '@medusajs/ui';
 import { SOURCE_NAMES } from '@minomarkt/emails/lib/names';
+import { foreignLanguageName } from '@minomarkt/shared/format';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -51,9 +52,11 @@ function Customer({ order }: { readonly order: OrderForStaff }) {
         endedAt,
         enteredBy,
         getsMessages,
+        language,
         marketingRefused,
         origin,
     } = order;
+    const languageName = foreignLanguageName(language);
     return (
         <>
             <div className="flex flex-wrap items-center gap-2">
@@ -107,6 +110,9 @@ function Customer({ order }: { readonly order: OrderForStaff }) {
                 </Link>
             )}
             <dl className="flex flex-col gap-y-1">
+                {languageName !== null && (
+                    <Fact label={t('order.language')}>{languageName}</Fact>
+                )}
                 {collector !== null && (
                     <Fact label={t('order.collector')}>
                         {[collector.name, collector.phone]

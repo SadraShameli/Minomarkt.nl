@@ -71,6 +71,20 @@ describe('the card of an open order', () => {
         expect(textFor(true)).not.toContain('krijgt geen berichten');
     });
 
+    it('names the language of a customer who does not read Dutch', () => {
+        const textFor = (language: string) =>
+            toText(
+                cardOf(
+                    orderIn(OrderState.Received, {
+                        record: inventRecord({ language }),
+                    }),
+                    BEFORE,
+                ),
+            );
+        expect(textFor('pl')).toContain('Taal klant: Pools');
+        expect(textFor('nl')).not.toContain('Taal klant');
+    });
+
     it('shows what the kitchen needs', () => {
         const text = toText(cardOf(orderIn(OrderState.Received), BEFORE));
         expect(text).toMatch(/^📥 Bestelling #1042 · Ontvangen\n/);
