@@ -1,4 +1,3 @@
-import { dayText } from '@minomarkt/shared/format';
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
@@ -12,6 +11,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
+import { dayText } from '@minomarkt/shared/format';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActionKey, ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import type { ActorInput } from '@minomarkt/shared/shapes/staff';

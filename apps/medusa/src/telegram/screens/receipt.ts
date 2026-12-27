@@ -1,4 +1,3 @@
-import { shortMomentText } from '@minomarkt/shared/format';
 import { createHash } from 'node:crypto';
 
 import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
@@ -7,6 +6,7 @@ import { problemText } from '@minomarkt/emails/chat/problems';
 import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import { PRINT_TEXTS } from '@minomarkt/emails/lib/order-texts';
+import { shortMomentText } from '@minomarkt/shared/format';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { JobState } from '@minomarkt/shared/values/order';

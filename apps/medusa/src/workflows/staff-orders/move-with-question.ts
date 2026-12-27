@@ -1,8 +1,8 @@
-import { dayText } from '@minomarkt/shared/format';
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
+import { dayText } from '@minomarkt/shared/format';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { Moment } from '@minomarkt/shared/shapes/basics';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';

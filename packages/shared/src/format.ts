@@ -3,7 +3,6 @@ import { format, type Locale } from 'date-fns';
 import { nl } from 'date-fns/locale/nl';
 
 import { SHOP_TIME_ZONE } from './dates.ts';
-import type { Day, Moment } from './shapes/basics.ts';
 
 const LANGUAGE = 'nl-NL';
 const HUNDREDTHS = 100;
@@ -22,8 +21,7 @@ const conjunction = new Intl.ListFormat(LANGUAGE, { type: 'conjunction' });
 const disjunction = new Intl.ListFormat(LANGUAGE, { type: 'disjunction' });
 
 function dateIn(pattern: string) {
-    return (value: Date | Day | Moment): string =>
-        format(value, pattern, inShop);
+    return (value: Date | string): string => format(value, pattern, inShop);
 }
 
 export const dateText = dateIn('d MMMM yyyy');

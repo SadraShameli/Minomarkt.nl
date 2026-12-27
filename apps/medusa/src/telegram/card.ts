@@ -1,4 +1,3 @@
-import { shortMomentText } from '@minomarkt/shared/format';
 import { createHash } from 'node:crypto';
 
 import {
@@ -17,6 +16,7 @@ import { Sign, STATE_SIGNS } from '@minomarkt/emails/chat/texts';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
 import { amountText } from '@minomarkt/shared/amounts';
 import { momentOf } from '@minomarkt/shared/dates';
+import { shortMomentText } from '@minomarkt/shared/format';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
 import {

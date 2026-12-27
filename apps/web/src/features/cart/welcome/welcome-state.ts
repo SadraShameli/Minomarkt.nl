@@ -30,9 +30,7 @@ export function conditionsOf({
         ...(minimumCents
             ? [`Vanaf ${amountText(minimumCents)} aan producten.`]
             : []),
-        ...(endsOn === null
-            ? []
-            : [`Geldig tot en met ${dateText(endsOn)}.`]),
+        ...(endsOn === null ? [] : [`Geldig tot en met ${dateText(endsOn)}.`]),
         'Alleen bij online bestellen en afhalen, niet in combinatie met andere kortingscodes.',
     ];
 }
