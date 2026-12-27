@@ -62,7 +62,7 @@ function onePerKind(addresses: readonly string[]): string[] {
 async function orderOneDish(addresses: readonly string[]): Promise<string> {
     const browser = await chromium.launch();
     try {
-        const context = await browser.newContext();
+        const context = await browser.newContext({ locale: 'nl-NL' });
         const page = await context.newPage();
         for (const address of addresses) {
             await page.goto(new URL(address, site).href);
