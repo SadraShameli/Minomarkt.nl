@@ -198,7 +198,7 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                         />
                         <Button
                             aria-disabled={link.isAsking}
-                            className="tap-target col-span-full inline-block justify-self-start py-space-9-10 text-left large-text:text-left"
+                            className="tap-target col-span-full inline-block justify-self-start py-space-9-10 text-left large-text:py-space-9-10 large-text:text-left"
                             onClick={link.ask}
                             size="none"
                             variant="plain"
