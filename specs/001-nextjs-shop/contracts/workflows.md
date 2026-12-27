@@ -231,7 +231,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `replace-photo` | Payload, owner | One new photo everywhere: product images, categories, packages, terms, and the settings `company.logo` and `restaurant.photo` | P06 |
 | `refresh-search`, `count-sales-rank` | Jobs, `shop.settings.changed` with a new search key | A full rebuild through Medusa's own reindex; best-seller order of the last 90 days | P15 |
 
-Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-dish` and `save-package` through its function `publishPlanned`, dishes first. `return-availability`, at 00:00 and every 15 minutes, switches on what was off until tomorrow, unless someone changed it: `returnAvailability` does that in one statement per table.
+Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-dish` and `save-package` through its function `publishPlanned`, dishes first. `return-availability`, at 00:00 and every 15 minutes, switches on what was off until tomorrow, unless someone changed it: `returnAvailability` does that under the lock of the catalogue.
 
 ### Customers and accounts
 
