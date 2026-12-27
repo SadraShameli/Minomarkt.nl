@@ -68,10 +68,7 @@ function Score({ average, count }: NonNullable<Dish['rating']>) {
 
     return (
         <>
-            <RatingStars
-                label={t('average', { score })}
-                stars={average}
-            />
+            <RatingStars label={t('average', { score })} stars={average} />
             <span aria-hidden className="link-line">
                 {score} ({count})
             </span>

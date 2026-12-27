@@ -12,7 +12,5 @@ export async function GET(
     const cartId = await requireCartOfVisitor(request);
     response
         .set('cache-control', 'no-store')
-        .json(
-            await readCartView(request.scope, cartId, languageOf(request)),
-        );
+        .json(await readCartView(request.scope, cartId, languageOf(request)));
 }

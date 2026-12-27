@@ -113,11 +113,9 @@ describe('hoursRows', () => {
         const shop = EVERY_DAY.map((day) =>
             day.weekday === Weekday.Saturday ? { ...day, opens: '10:00' } : day,
         );
-        expect(hoursRows(EVERY_DAY, shop, DUTCH).map(({ label }) => label)).toEqual([
-            'Maandag t/m vrijdag',
-            'Zaterdag',
-            'Zondag',
-        ]);
+        expect(
+            hoursRows(EVERY_DAY, shop, DUTCH).map(({ label }) => label),
+        ).toEqual(['Maandag t/m vrijdag', 'Zaterdag', 'Zondag']);
     });
 
     it('leaves out a day without hours and names a closed one', () => {

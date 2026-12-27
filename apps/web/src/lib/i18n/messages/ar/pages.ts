@@ -49,8 +49,7 @@ export const pages: Translated<typeof source> = {
     },
     articles: {
         all: 'الكل',
-        count:
-            '{count, plural, zero {لا مقالات} one {مقال واحد} two {مقالان} few {{count} مقالات} many {{count} مقالًا} other {{count} مقال}}',
+        count: '{count, plural, zero {لا مقالات} one {مقال واحد} two {مقالان} few {{count} مقالات} many {{count} مقالًا} other {{count} مقال}}',
         noAnswer: 'البحث لا يعمل الآن. حاول مرة أخرى بعد قليل.',
         none: 'لم نجد مقالات',
         otherFilter: 'اختر تصفية أخرى.',

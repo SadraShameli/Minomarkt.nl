@@ -118,9 +118,7 @@ export function LinkNotice({
         [LinkState.Done]: faceOf(
             LinkState.Done,
             <NoticeActions>
-                <ActionButton
-                    link={{ title: t('toHome'), url: routes.home }}
-                />
+                <ActionButton link={{ title: t('toHome'), url: routes.home }} />
             </NoticeActions>,
         ),
         [LinkState.Failed]: faceOf(

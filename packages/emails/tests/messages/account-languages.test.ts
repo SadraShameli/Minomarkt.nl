@@ -11,11 +11,7 @@ import {
     PRIVACY_FILE_MINUTES,
 } from '@minomarkt/shared/link-validity';
 import { localizedPath } from '@minomarkt/shared/locale-path';
-import {
-    directionOf,
-    Locale,
-    LOCALES,
-} from '@minomarkt/shared/values/locale';
+import { directionOf, Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import {
     MessageChannel,
     MessageKind,

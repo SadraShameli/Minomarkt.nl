@@ -341,10 +341,7 @@ export function isConfirmed(
     return contact.email ? confirmsByMail : confirmsBySms;
 }
 
-function confirmationText(
-    view: OrderView,
-    { t, ways }: OrderAround,
-): string {
+function confirmationText(view: OrderView, { t, ways }: OrderAround): string {
     if (!isConfirmed(view, ways)) {
         return t('texts.notConfirmed');
     }
@@ -357,11 +354,7 @@ const receivedText: RowText = (view, around) =>
     `${around.t('texts.received')} ${confirmationText(view, around)}`;
 
 const openPaymentText: RowText = ({ contact }, { t, ways }) =>
-    t(
-        contact.email && ways.confirmsByMail
-            ? 'texts.openByMail'
-            : 'texts.open',
-    );
+    t(contact.email && ways.confirmsByMail ? 'texts.openByMail' : 'texts.open');
 
 const failedText: RowText = ({ heldUntil }, { t }) => {
     const unpaid = t('texts.failed');
@@ -565,10 +558,7 @@ function lineIf(
     return isShown ? [{ buttons, kind, text }] : [];
 }
 
-function attemptLines(
-    view: OrderView,
-    words: OrderWords,
-): OrderExtraLine[] {
+function attemptLines(view: OrderView, words: OrderWords): OrderExtraLine[] {
     const { t } = words;
     if (!hasAttemptLine(view) || view.lastAttempt === null) {
         return [];

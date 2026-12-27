@@ -93,8 +93,7 @@ export const common = {
     invalidEmail: 'Vul een geldig e-mailadres in.',
     list: {
         noInternet: 'Er is geen internet. Probeer het zo nog eens.',
-        notLoaded:
-            'De lijst kon niet worden geladen. Probeer het zo nog eens.',
+        notLoaded: 'De lijst kon niet worden geladen. Probeer het zo nog eens.',
         tooLong:
             'Dit duurt te lang. Controleer je internet en probeer het opnieuw.',
     },
@@ -108,8 +107,7 @@ export const common = {
     order: {
         action: 'Bestellen',
         dish: '{dish} bestellen',
-        inCart:
-            '{count, plural, one {{count} in je winkelmandje} other {{count} in je winkelmandje}}',
+        inCart: '{count, plural, one {{count} in je winkelmandje} other {{count} in je winkelmandje}}',
     },
     orderAgain: 'Opnieuw bestellen',
     package: {

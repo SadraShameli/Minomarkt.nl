@@ -117,7 +117,9 @@ describe('a refusal of the shop', () => {
     });
 
     it('explains too many reviews and nothing else', () => {
-        expect(textOfProblem({ code: ProblemCode.TooManyAttempts }, TEXTS)).toBe(
+        expect(
+            textOfProblem({ code: ProblemCode.TooManyAttempts }, TEXTS),
+        ).toBe(
             'Je hebt het afgelopen uur al een paar beoordelingen geplaatst. Probeer het later opnieuw.',
         );
         expect(textOfProblem({ code: ProblemCode.NotFound }, TEXTS)).toBe(

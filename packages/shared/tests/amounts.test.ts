@@ -54,8 +54,6 @@ describe('amounts as the shop writes them', () => {
             '\u2066+31200000000\u2069',
         );
         expect(keptTogether('', Locale.Persian)).toBe('');
-        expect(keptTogether('+31200000000', Locale.Dutch)).toBe(
-            '+31200000000',
-        );
+        expect(keptTogether('+31200000000', Locale.Dutch)).toBe('+31200000000');
     });
 });

@@ -47,12 +47,7 @@ function SteadyExtras({ dishes, ...row }: CartDishesProps) {
     }
 
     return (
-        <CartDishes
-            {...row}
-            dishes={shown}
-            place={place}
-            title={t('extras')}
-        />
+        <CartDishes {...row} dishes={shown} place={place} title={t('extras')} />
     );
 }
 

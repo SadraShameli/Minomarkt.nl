@@ -108,11 +108,7 @@ function choiceLines({ choices }: OrderLine, { t }: Wording): string[] {
     );
 }
 
-function dishRow(
-    line: OrderLine,
-    order: MailOrder,
-    wording: Wording,
-): DishRow {
+function dishRow(line: OrderLine, order: MailOrder, wording: Wording): DishRow {
     const gross = sum(goodsOf(line).map(({ grossCents }) => grossCents));
     const number =
         isForShop(order) && line.productNumber

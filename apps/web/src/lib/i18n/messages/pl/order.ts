@@ -69,8 +69,7 @@ export const order: Translated<typeof source> = {
         copied: 'Skopiowano',
         copy: 'Kopiuj link',
         selected: 'Zaznaczono',
-        text:
-            'Nie wyślemy Ci potwierdzenia. Pod tym linkiem zawsze sprawdzisz, co z Twoim zamówieniem. Zachowaj go i nie udostępniaj: kto ma link, ten widzi zamówienie. Jeśli coś się zmieni, zadzwonimy.',
+        text: 'Nie wyślemy Ci potwierdzenia. Pod tym linkiem zawsze sprawdzisz, co z Twoim zamówieniem. Zachowaj go i nie udostępniaj: kto ma link, ten widzi zamówienie. Jeśli coś się zmieni, zadzwonimy.',
     },
     pay: {
         button: {
@@ -94,14 +93,12 @@ export const order: Translated<typeof source> = {
         choice: 'Metoda płatności',
         needsScripts:
             'Do płatności ta strona potrzebuje JavaScriptu. Włącz go albo zadzwoń: {phone}.',
-        none:
-            'Brak dostępnych metod płatności. Skontaktuj się z nami lub spróbuj później.',
+        none: 'Brak dostępnych metod płatności. Skontaktuj się z nami lub spróbuj później.',
         privacy:
             'Przechodząc dalej, akceptujesz naszą <link>politykę prywatności</link>.',
         title: 'Dokończ płatność',
         total: 'Razem z VAT',
-        unsure:
-            'Coś poszło nie tak. Zanim zapłacisz ponownie, sprawdź, czy pieniądze nie zostały już pobrane.',
+        unsure: 'Coś poszło nie tak. Zanim zapłacisz ponownie, sprawdź, czy pieniądze nie zostały już pobrane.',
         ways: {
             card: 'Karta',
             cash: 'Gotówka przy odbiorze',
@@ -113,14 +110,12 @@ export const order: Translated<typeof source> = {
     },
     questions: {
         cancel: {
-            text:
-                'Nie przygotujemy zamówienia, a Twój termin odbioru się zwolni.',
+            text: 'Nie przygotujemy zamówienia, a Twój termin odbioru się zwolni.',
             title: 'Anulować zamówienie?',
             yes: 'Anuluj zamówienie',
         },
         withdraw: {
-            text:
-                'Dostaniemy Twoją prośbę o odstąpienie od zamówienia i skontaktujemy się z Tobą.',
+            text: 'Dostaniemy Twoją prośbę o odstąpienie od zamówienia i skontaktujemy się z Tobą.',
             title: 'Odstąpić od zamówienia?',
             yes: 'Wyślij prośbę',
         },
@@ -153,8 +148,7 @@ export const order: Translated<typeof source> = {
             'Nie przygotujemy tego zamówienia. Zajmujemy się zwrotem pieniędzy. Masz pytania? Zadzwoń: {phone}.',
         confirmedByMail: 'Potwierdzenie przyjdzie e-mailem.',
         confirmedBySms: 'Dostaniesz SMS z linkiem do tej strony.',
-        failed:
-            'Zamówienie nie jest jeszcze opłacone, więc go nie przygotowujemy.',
+        failed: 'Zamówienie nie jest jeszcze opłacone, więc go nie przygotowujemy.',
         goneCoupon:
             'Nie można zapłacić: Twój kod rabatowy nie jest już dostępny. Zamów ponownie.',
         goneDish:
@@ -171,8 +165,7 @@ export const order: Translated<typeof source> = {
             'To zamówienie nie zostało odebrane. Masz pytania? Zadzwoń: {phone}.',
         notStarted:
             'Nie udało się rozpocząć płatności. Spróbuj ponownie albo wybierz inną metodę. Jeśli to nie pomoże, skontaktuj się z nami.',
-        open:
-            'Gdy tylko dotrze płatność, potwierdzimy zamówienie na tej stronie.',
+        open: 'Gdy tylko dotrze płatność, potwierdzimy zamówienie na tej stronie.',
         openByMail:
             'Gdy tylko dotrze płatność, wyślemy potwierdzenie e-mailem. Zwykle trwa to niecałą minutę.',
         paidAfterTime:
@@ -182,8 +175,7 @@ export const order: Translated<typeof source> = {
         payAtPickup: 'Zapłacisz {amount} przy odbiorze zamówienia.',
         pickedUp: 'Smacznego!',
         preparing: 'Przygotowujemy Twoje zamówienie.',
-        ready:
-            'Dobra wiadomość: Twoje zamówienie jest gotowe do odbioru. Czekamy na Ciebie!',
+        ready: 'Dobra wiadomość: Twoje zamówienie jest gotowe do odbioru. Czekamy na Ciebie!',
         received: 'Mamy Twoje zamówienie i bierzemy się do pracy.',
         refundFailed:
             'Zwrot pieniędzy jeszcze się nie udał. Pracujemy nad tym. Masz pytania? Zadzwoń: {phone}.',

@@ -4,10 +4,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { GoogleStartInput } from '@minomarkt/shared/shapes/sign-in';
 
 import { AccountMoment } from '~/components/problem-text/account';
-import {
-    showFault,
-    useRefusal,
-} from '~/features/account/details/use-refusal';
+import { showFault, useRefusal } from '~/features/account/details/use-refusal';
 import { answerInTime } from '~/lib/answer-in-time';
 
 import { submitGoogleStart } from './actions';

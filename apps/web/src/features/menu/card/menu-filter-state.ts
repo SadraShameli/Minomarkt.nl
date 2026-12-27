@@ -3,7 +3,6 @@ import { DishLabel } from '@minomarkt/shared/values/catalogue';
 import { createMultiParser, parseAsString } from 'nuqs/server';
 
 import { isSameList, splitValues } from '~/features/menu/catalogue/selection';
-
 import type { Translator } from '~/lib/i18n/translator';
 
 import type { CardCategory } from './card-data';

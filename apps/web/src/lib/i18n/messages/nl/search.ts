@@ -5,12 +5,10 @@ export const search = {
     categories: 'Categorieën',
     chooseDish: 'Kies een gerecht of categorie',
     clear: 'Wissen',
-    count:
-        '{count, plural, one {{count} resultaat} other {{count} resultaten}}',
+    count: '{count, plural, one {{count} resultaat} other {{count} resultaten}}',
     countFor:
         '{count, plural, one {{count} resultaat} other {{count} resultaten}} voor “{word}”',
-    failed:
-        'Zoeken lukt nu even niet. Probeer het zo nog eens, of kies een gerecht uit het menu.',
+    failed: 'Zoeken lukt nu even niet. Probeer het zo nog eens, of kies een gerecht uit het menu.',
     favourites: 'Favorieten',
     findDish: 'Zoek een gerecht',
     groups: {

@@ -161,9 +161,7 @@ export function CheckoutSteps() {
                         </span>
                         {t(name)}
                         {isDone && (
-                            <span className="sr-only">
-                                {t('steps.filled')}
-                            </span>
+                            <span className="sr-only">{t('steps.filled')}</span>
                         )}
                     </>
                 );

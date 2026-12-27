@@ -15,9 +15,7 @@ export default function NotFound() {
                     <h1 className="text-40-48 leading-none font-extrabold tracking-[-0.03em]">
                         {t('title')}
                     </h1>
-                    <p className="mt-space-14-16 max-w-[34em]">
-                        {t('text')}
-                    </p>
+                    <p className="mt-space-14-16 max-w-[34em]">{t('text')}</p>
                     <ArrowLink
                         className="mt-space-14-16"
                         link={{

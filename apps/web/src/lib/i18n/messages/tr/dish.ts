@@ -15,8 +15,7 @@ export const dish: Translated<typeof source> = {
         cola: '{count, plural, one {{count} kola} other {{count} kola}}',
         dish: '{count, plural, one {{count} yemek} other {{count} yemek}}',
         drink: '{count, plural, one {{count} içecek} other {{count} içecek}}',
-        fries:
-            '{count, plural, one {{count} patates kızartması} other {{count} patates kızartması}}',
+        fries: '{count, plural, one {{count} patates kızartması} other {{count} patates kızartması}}',
         friesOorlog:
             '{count, plural, one {{count} patat oorlog} other {{count} patat oorlog}}',
         kapsalon:
@@ -28,8 +27,7 @@ export const dish: Translated<typeof source> = {
         salad: '{count, plural, one {{count} salata} other {{count} salata}}',
         turkishPizza:
             '{count, plural, one {{count} lahmacun} other {{count} lahmacun}}',
-        wings:
-            '{count, plural, one {{count} tavuk kanadı} other {{count} tavuk kanadı}}',
+        wings: '{count, plural, one {{count} tavuk kanadı} other {{count} tavuk kanadı}}',
         wrap: '{count, plural, one {{count} dürüm} other {{count} dürüm}}',
         wrapOrBun:
             '{count, plural, one {{count} dürüm veya sandviç} other {{count} dürüm veya sandviç}}',
@@ -39,8 +37,7 @@ export const dish: Translated<typeof source> = {
     photos: 'Fotoğraflar',
     pickup: {
         collect: {
-            text:
-                'Yemeğin sıcak sıcak seni bekliyor: {place}. Otopark ücretsiz.',
+            text: 'Yemeğin sıcak sıcak seni bekliyor: {place}. Otopark ücretsiz.',
             title: 'Yemeğini al',
         },
         compose:
@@ -66,16 +63,13 @@ export const dish: Translated<typeof source> = {
     },
     related: 'Bunlar da hoşuna gidebilir',
     reviews: {
-        about:
-            'Herkes değerlendirme yazabilir. Her değerlendirmeyi yayımlamadan önce okuruz. Yanında ‘Doğrulanmış alıcı’ yazıyorsa, yazanın bu yemeği satın aldığını siparişten gördük. Diğer değerlendirmelerde bunu kontrol etmedik. Puan, onaylanan tüm yıldızlı değerlendirmelerin ortalamasıdır.',
+        about: 'Herkes değerlendirme yazabilir. Her değerlendirmeyi yayımlamadan önce okuruz. Yanında ‘Doğrulanmış alıcı’ yazıyorsa, yazanın bu yemeği satın aldığını siparişten gördük. Diğer değerlendirmelerde bunu kontrol etmedik. Puan, onaylanan tüm yıldızlı değerlendirmelerin ortalamasıdır.',
         account: 'Değerlendirmende hesabındaki ad görünür.',
-        agree:
-            'Değerlendirme göndererek <link>gizlilik politikamızı</link> kabul edersin.',
+        agree: 'Değerlendirme göndererek <link>gizlilik politikamızı</link> kabul edersin.',
         answer: 'Yanıtımız',
         average: 'Ortalama 5 üzerinden {score} yıldız',
         buyer: 'Doğrulanmış alıcı',
-        count:
-            '{count, plural, one {{count} değerlendirme} other {{count} değerlendirme}}',
+        count: '{count, plural, one {{count} değerlendirme} other {{count} değerlendirme}}',
         fields: {
             email: 'E-posta adresini gir.',
             name: 'Adını gir.',
@@ -87,8 +81,7 @@ export const dish: Translated<typeof source> = {
         send: 'Değerlendirmeyi gönder',
         stars: '{count, plural, one {{count} yıldız} other {{count} yıldız}}',
         starsOf: '5 üzerinden {stars} yıldız',
-        thanks:
-            'Değerlendirmen için teşekkürler! Yayımlamadan önce her değerlendirmeyi kontrol ederiz.',
+        thanks: 'Değerlendirmen için teşekkürler! Yayımlamadan önce her değerlendirmeyi kontrol ederiz.',
         title: 'Değerlendirmeler',
         tooLong: 'En fazla {maximum} karakter kullan.',
         tooMany:

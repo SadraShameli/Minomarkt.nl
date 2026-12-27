@@ -8,38 +8,28 @@ export const dish: Translated<typeof source> = {
         several: 'У цих наборах',
     },
     kinds: {
-        ayran:
-            '{count, plural, one {{count} айран} few {{count} айрани} many {{count} айранів} other {{count} айрану}}',
+        ayran: '{count, plural, one {{count} айран} few {{count} айрани} many {{count} айранів} other {{count} айрану}}',
         baklava:
             '{count, plural, one {{count} порція пахлави} few {{count} порції пахлави} many {{count} порцій пахлави} other {{count} порції пахлави}}',
-        burger:
-            '{count, plural, one {{count} бургер} few {{count} бургери} many {{count} бургерів} other {{count} бургера}}',
-        cola:
-            '{count, plural, one {{count} кола} few {{count} коли} many {{count} кол} other {{count} коли}}',
-        dish:
-            '{count, plural, one {{count} страва} few {{count} страви} many {{count} страв} other {{count} страви}}',
-        drink:
-            '{count, plural, one {{count} напій} few {{count} напої} many {{count} напоїв} other {{count} напою}}',
-        fries:
-            '{count, plural, one {{count} порція фрі} few {{count} порції фрі} many {{count} порцій фрі} other {{count} порції фрі}}',
+        burger: '{count, plural, one {{count} бургер} few {{count} бургери} many {{count} бургерів} other {{count} бургера}}',
+        cola: '{count, plural, one {{count} кола} few {{count} коли} many {{count} кол} other {{count} коли}}',
+        dish: '{count, plural, one {{count} страва} few {{count} страви} many {{count} страв} other {{count} страви}}',
+        drink: '{count, plural, one {{count} напій} few {{count} напої} many {{count} напоїв} other {{count} напою}}',
+        fries: '{count, plural, one {{count} порція фрі} few {{count} порції фрі} many {{count} порцій фрі} other {{count} порції фрі}}',
         friesOorlog:
             '{count, plural, one {{count} патат оорлог} few {{count} патат оорлог} many {{count} патат оорлог} other {{count} патат оорлог}}',
         kapsalon:
             '{count, plural, one {{count} капсалон} few {{count} капсалони} many {{count} капсалонів} other {{count} капсалону}}',
         nuggets:
             '{count, plural, =1 {курячі нагетси} one {{count} нагетс} few {{count} нагетси} many {{count} нагетсів} other {{count} нагетса}}',
-        pizza:
-            '{count, plural, one {{count} піца} few {{count} піци} many {{count} піц} other {{count} піци}}',
+        pizza: '{count, plural, one {{count} піца} few {{count} піци} many {{count} піц} other {{count} піци}}',
         platter:
             '{count, plural, one {{count} тарілка гриль} few {{count} тарілки гриль} many {{count} тарілок гриль} other {{count} тарілки гриль}}',
-        salad:
-            '{count, plural, one {{count} салат} few {{count} салати} many {{count} салатів} other {{count} салату}}',
+        salad: '{count, plural, one {{count} салат} few {{count} салати} many {{count} салатів} other {{count} салату}}',
         turkishPizza:
             '{count, plural, one {{count} турецька піца} few {{count} турецькі піци} many {{count} турецьких піц} other {{count} турецької піци}}',
-        wings:
-            '{count, plural, one {{count} крильце} few {{count} крильця} many {{count} крилець} other {{count} крильця}}',
-        wrap:
-            '{count, plural, one {{count} врап} few {{count} врапи} many {{count} врапів} other {{count} врапа}}',
+        wings: '{count, plural, one {{count} крильце} few {{count} крильця} many {{count} крилець} other {{count} крильця}}',
+        wrap: '{count, plural, one {{count} врап} few {{count} врапи} many {{count} врапів} other {{count} врапа}}',
         wrapOrBun:
             '{count, plural, one {{count} врап або булочка} few {{count} врапи або булочки} many {{count} врапів або булочок} other {{count} врапа або булочки}}',
     },
@@ -48,8 +38,7 @@ export const dish: Translated<typeof source> = {
     photos: 'Фотографії',
     pickup: {
         collect: {
-            text:
-                'Ваша гаряча їжа чекає на вас: {place}. Паркування безкоштовне.',
+            text: 'Ваша гаряча їжа чекає на вас: {place}. Паркування безкоштовне.',
             title: 'Заберіть свою їжу',
         },
         compose:
@@ -75,16 +64,13 @@ export const dish: Translated<typeof source> = {
     },
     related: 'Вам може сподобатися',
     reviews: {
-        about:
-            'Відгук може написати кожен. Ми читаємо кожен відгук перед публікацією. Позначка «Підтверджена покупка» означає, що ми бачили в замовленні покупку цієї страви. Для інших відгуків ми цього не перевіряли. Оцінка — це середнє значення всіх схвалених відгуків із зірками.',
+        about: 'Відгук може написати кожен. Ми читаємо кожен відгук перед публікацією. Позначка «Підтверджена покупка» означає, що ми бачили в замовленні покупку цієї страви. Для інших відгуків ми цього не перевіряли. Оцінка — це середнє значення всіх схвалених відгуків із зірками.',
         account: 'Біля відгуку буде ім’я з вашого кабінету.',
-        agree:
-            'Надсилаючи відгук, ви погоджуєтеся з нашою <link>політикою конфіденційності</link>.',
+        agree: 'Надсилаючи відгук, ви погоджуєтеся з нашою <link>політикою конфіденційності</link>.',
         answer: 'Наша відповідь',
         average: 'У середньому {score} з 5 зірок',
         buyer: 'Підтверджена покупка',
-        count:
-            '{count, plural, one {{count} відгук} few {{count} відгуки} many {{count} відгуків} other {{count} відгуку}}',
+        count: '{count, plural, one {{count} відгук} few {{count} відгуки} many {{count} відгуків} other {{count} відгуку}}',
         fields: {
             email: 'Введіть свою електронну пошту.',
             name: 'Введіть своє ім’я.',
@@ -94,11 +80,9 @@ export const dish: Translated<typeof source> = {
         google: 'Оцініть нас у Google',
         none: 'Відгуків ще немає. Напишіть перший.',
         send: 'Надіслати відгук',
-        stars:
-            '{count, plural, one {{count} зірка} few {{count} зірки} many {{count} зірок} other {{count} зірки}}',
+        stars: '{count, plural, one {{count} зірка} few {{count} зірки} many {{count} зірок} other {{count} зірки}}',
         starsOf: '{stars} з 5 зірок',
-        thanks:
-            'Дякуємо за відгук! Ми перевіряємо кожен відгук перед публікацією.',
+        thanks: 'Дякуємо за відгук! Ми перевіряємо кожен відгук перед публікацією.',
         title: 'Відгуки',
         tooLong: 'Не більше ніж {maximum} символів.',
         tooMany:

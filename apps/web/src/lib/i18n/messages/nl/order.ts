@@ -69,8 +69,7 @@ export const order = {
         copied: 'Gekopieerd',
         copy: 'Link kopiëren',
         selected: 'Geselecteerd',
-        text:
-            'Je krijgt geen bevestiging van ons. Met deze link zie je altijd hoe het met je bestelling staat. Bewaar hem goed en deel hem niet: wie de link heeft, ziet je bestelling. Verandert er iets, dan bellen we je.',
+        text: 'Je krijgt geen bevestiging van ons. Met deze link zie je altijd hoe het met je bestelling staat. Bewaar hem goed en deel hem niet: wie de link heeft, ziet je bestelling. Verandert er iets, dan bellen we je.',
     },
     pay: {
         button: {
@@ -94,14 +93,12 @@ export const order = {
         choice: 'Betaalmethode',
         needsScripts:
             'Voor betalen heeft deze pagina JavaScript nodig. Zet het aan, of bel ons op {phone}.',
-        none:
-            'Er zijn geen beschikbare betaalmethoden. Neem contact op of probeer het later opnieuw.',
+        none: 'Er zijn geen beschikbare betaalmethoden. Neem contact op of probeer het later opnieuw.',
         privacy:
             'Door verder te gaan ga je akkoord met ons <link>privacybeleid</link>.',
         title: 'Betaling afronden',
         total: 'Totaal inclusief btw',
-        unsure:
-            'Er ging iets mis. Kijk eerst of er al geld is afgeschreven voordat je opnieuw betaalt.',
+        unsure: 'Er ging iets mis. Kijk eerst of er al geld is afgeschreven voordat je opnieuw betaalt.',
         ways: {
             card: 'Kaart',
             cash: 'Contant bij afhalen',
@@ -113,14 +110,12 @@ export const order = {
     },
     questions: {
         cancel: {
-            text:
-                'We maken je bestelling dan niet klaar en je afhaalmoment komt vrij.',
+            text: 'We maken je bestelling dan niet klaar en je afhaalmoment komt vrij.',
             title: 'Bestelling annuleren?',
             yes: 'Bestelling annuleren',
         },
         withdraw: {
-            text:
-                'We krijgen dan je verzoek om deze bestelling te herroepen, en nemen contact met je op.',
+            text: 'We krijgen dan je verzoek om deze bestelling te herroepen, en nemen contact met je op.',
             title: 'Bestelling herroepen?',
             yes: 'Verzoek versturen',
         },
@@ -170,8 +165,7 @@ export const order = {
             'Je hebt deze bestelling niet opgehaald. Bel ons op {phone} als je vragen hebt.',
         notStarted:
             'Het is niet gelukt om de betaling te starten. Probeer het opnieuw of kies een andere betaalmethode. Neem contact met ons op als het probleem blijft.',
-        open:
-            'Zodra je betaling binnen is, bevestigen we je bestelling op deze pagina.',
+        open: 'Zodra je betaling binnen is, bevestigen we je bestelling op deze pagina.',
         openByMail:
             'Zodra je betaling binnen is, sturen we een bevestiging per e-mail. Dit duurt meestal minder dan een minuut.',
         paidAfterTime:
@@ -181,8 +175,7 @@ export const order = {
         payAtPickup: 'Je betaalt {amount} als je je bestelling ophaalt.',
         pickedUp: 'Eet smakelijk!',
         preparing: 'We zijn je bestelling aan het klaarmaken.',
-        ready:
-            'Goed nieuws: je bestelling staat klaar om opgehaald te worden. We zien je graag in de winkel.',
+        ready: 'Goed nieuws: je bestelling staat klaar om opgehaald te worden. We zien je graag in de winkel.',
         received:
             'We hebben je bestelling ontvangen en gaan ermee aan de slag.',
         refundFailed:

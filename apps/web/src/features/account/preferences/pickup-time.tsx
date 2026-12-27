@@ -23,10 +23,7 @@ function rangeFrom(
 ): string {
     const [hours = 0, minutes = 0] = start.split(':').map(Number);
     const end = new Date(Date.UTC(2000, 0, 1, hours, minutes + slotMinutes));
-    return keptTogether(
-        `${start}–${end.toISOString().slice(11, 16)}`,
-        locale,
-    );
+    return keptTogether(`${start}–${end.toISOString().slice(11, 16)}`, locale);
 }
 
 interface PickupTimeProps {

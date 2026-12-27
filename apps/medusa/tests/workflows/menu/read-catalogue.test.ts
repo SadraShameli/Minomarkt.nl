@@ -26,10 +26,7 @@ const LAST_WEEK = new Date('2027-02-22T12:00:00.000Z');
 
 const ROW = { created_at: LONG_AGO, deleted_at: null, updated_at: LONG_AGO };
 
-function makeProduct(
-    id: string,
-    values: Partial<StoredDish> = {},
-): StoredDish {
+function makeProduct(id: string, values: Partial<StoredDish> = {}): StoredDish {
     return {
         id,
         title: id,

@@ -1,7 +1,4 @@
-import {
-    mollieLocale,
-    speaksAtMollie,
-} from '@minomarkt/shared/mollie-locale';
+import { mollieLocale, speaksAtMollie } from '@minomarkt/shared/mollie-locale';
 import { LOCALES } from '@minomarkt/shared/values/locale';
 import { expect, it } from 'vitest';
 

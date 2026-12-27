@@ -24,8 +24,8 @@ import { answerInTime } from '~/lib/answer-in-time';
 import { submitNewPassword } from './actions';
 import {
     LEAST_LETTERS,
-    newPasswordEntry,
     type NewPasswordEntry,
+    newPasswordEntry,
 } from './schema';
 
 interface NewPasswordProps {

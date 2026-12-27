@@ -13,7 +13,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useShopWords } from '~/components/problem-text/shop-words';
 import { DetailsPart } from '~/features/checkout/details-part';
-import { checkoutEntry, type CheckoutEntry } from '~/features/checkout/schema';
+import { type CheckoutEntry, checkoutEntry } from '~/features/checkout/schema';
 import type { SavedAddress } from '~/features/checkout/start-contact';
 
 vi.mock('~/features/checkout/checkout-parts', () => ({

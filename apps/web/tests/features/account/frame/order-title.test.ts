@@ -22,9 +22,7 @@ function titleIn(
 describe('the title of an order', () => {
     it('joins the names', () => {
         expect(namesIn(['Kapsalon']).full).toBe('Kapsalon');
-        expect(namesIn(['Kapsalon', 'Ayran']).full).toBe(
-            'Kapsalon en Ayran',
-        );
+        expect(namesIn(['Kapsalon', 'Ayran']).full).toBe('Kapsalon en Ayran');
         expect(namesIn(['Kapsalon', 'Ayran', 'Lahmacun']).full).toBe(
             'Kapsalon, Ayran en Lahmacun',
         );

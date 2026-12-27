@@ -127,7 +127,9 @@ function SuggestionField({
     const failedOrEmpty = hasFailed ? t('failed') : emptyText;
     const spoken = hasNothing
         ? failedOrEmpty
-        : asked !== '' && isAnswered && t('count', { count: suggestions.length });
+        : asked !== '' &&
+          isAnswered &&
+          t('count', { count: suggestions.length });
 
     const letters: MotionStyle = {
         '--letters': String((word || placeholder).length),

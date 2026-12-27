@@ -146,12 +146,14 @@ it.each([
     [0, ['drinken'], 'Geen dranken'],
     [3, ['drinken', 'pizza'], '3 gerechten'],
 ])('counts %i in %o as "%s"', (count, chosen, expected) => {
-    expect(dishCountText(
+    expect(
+        dishCountText(
             count,
             chosen,
             MENU.categories,
             translatorIn('nl', 'common.count'),
-        )).toBe(expected);
+        ),
+    ).toBe(expected);
 });
 
 describe('the filters', () => {
@@ -217,7 +219,10 @@ describe('the filters', () => {
 describe('the categories', () => {
     it('are all pizzas together, then each filled one with its number', () => {
         expect(
-            categoryRows(MENU, DISHES, WORDS.t).map(({ count, name }) => [name, count]),
+            categoryRows(MENU, DISHES, WORDS.t).map(({ count, name }) => [
+                name,
+                count,
+            ]),
         ).toEqual([
             ['Alles', 7],
             ['Pizza’s', 2],
@@ -314,7 +319,9 @@ describe('the groups', () => {
 
 describe('the chosen filters', () => {
     const namesOf = (change: Partial<Selection>) =>
-        chosenFilters(select(change), GROUPS, BOOK, WORDS.labels).map(({ name }) => name);
+        chosenFilters(select(change), GROUPS, BOOK, WORDS.labels).map(
+            ({ name }) => name,
+        );
 
     it('leave out what the title or the row of categories says', () => {
         expect(namesOf({ categories: ['pizza'] })).toEqual([]);

@@ -12,8 +12,7 @@ export const search: Translated<typeof source> = {
     count: '{count, plural, one {{count} sonuç} other {{count} sonuç}}',
     countFor:
         '“{word}” için {count, plural, one {{count} sonuç} other {{count} sonuç}}',
-    failed:
-        'Arama şu an çalışmıyor. Birazdan tekrar dene ya da menüden bir yemek seç.',
+    failed: 'Arama şu an çalışmıyor. Birazdan tekrar dene ya da menüden bir yemek seç.',
     favourites: 'Favoriler',
     findDish: 'Yemek ara',
     groups: {

@@ -79,8 +79,8 @@ function reminderSubject(
               time: `${pickup.start}–${pickup.end}`,
           })
         : t('reminder.subjectWithoutTime', {
-            number: orderNumber(number, locale),
-        });
+              number: orderNumber(number, locale),
+          });
 }
 
 export const orderConfirmed = defineOrderMail({

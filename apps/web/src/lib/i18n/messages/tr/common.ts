@@ -98,8 +98,7 @@ export const common: Translated<typeof source> = {
     list: {
         noInternet: 'İnternet bağlantın yok. Birazdan tekrar dene.',
         notLoaded: 'Liste yüklenemedi. Birazdan tekrar dene.',
-        tooLong:
-            'Bu çok uzun sürüyor. İnternetini kontrol edip tekrar dene.',
+        tooLong: 'Bu çok uzun sürüyor. İnternetini kontrol edip tekrar dene.',
     },
     loading: 'Yükleniyor…',
     messages: 'Bildirimler',
@@ -111,8 +110,7 @@ export const common: Translated<typeof source> = {
     order: {
         action: 'Sipariş ver',
         dish: '{dish} sipariş et',
-        inCart:
-            '{count, plural, one {sepetinde {count} adet} other {sepetinde {count} adet}}',
+        inCart: '{count, plural, one {sepetinde {count} adet} other {sepetinde {count} adet}}',
     },
     orderAgain: 'Tekrar sipariş ver',
     package: {

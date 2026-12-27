@@ -72,8 +72,7 @@ export const order: Translated<typeof source> = {
         copied: 'Copied',
         copy: 'Copy link',
         selected: 'Selected',
-        text:
-            'We won’t send you a confirmation. This link always shows how your order is doing. Keep it safe and don’t share it: anyone with the link can see your order. If anything changes, we’ll call you.',
+        text: 'We won’t send you a confirmation. This link always shows how your order is doing. Keep it safe and don’t share it: anyone with the link can see your order. If anything changes, we’ll call you.',
     },
     pay: {
         button: {
@@ -97,13 +96,11 @@ export const order: Translated<typeof source> = {
         choice: 'Payment method',
         needsScripts:
             'This page needs JavaScript for payment. Turn it on, or call us on {phone}.',
-        none:
-            'There are no payment methods available. Contact us or try again later.',
+        none: 'There are no payment methods available. Contact us or try again later.',
         privacy: 'By continuing you agree to our <link>privacy policy</link>.',
         title: 'Complete payment',
         total: 'Total including VAT',
-        unsure:
-            'Something went wrong. Check whether money has already been taken before you pay again.',
+        unsure: 'Something went wrong. Check whether money has already been taken before you pay again.',
         ways: {
             card: 'Card',
             cash: 'Cash at pickup',
@@ -115,14 +112,12 @@ export const order: Translated<typeof source> = {
     },
     questions: {
         cancel: {
-            text:
-                'We won’t prepare your order and your pickup time will be released.',
+            text: 'We won’t prepare your order and your pickup time will be released.',
             title: 'Cancel order?',
             yes: 'Cancel order',
         },
         withdraw: {
-            text:
-                'We’ll receive your request to withdraw from this order and get in touch with you.',
+            text: 'We’ll receive your request to withdraw from this order and get in touch with you.',
             title: 'Withdraw from order?',
             yes: 'Send request',
         },
@@ -174,8 +169,7 @@ export const order: Translated<typeof source> = {
             'This order wasn’t picked up. Call us on {phone} if you have any questions.',
         notStarted:
             'We couldn’t start the payment. Try again or choose another payment method. Contact us if it still doesn’t work.',
-        open:
-            'As soon as your payment arrives, we’ll confirm your order on this page.',
+        open: 'As soon as your payment arrives, we’ll confirm your order on this page.',
         openByMail:
             'As soon as your payment arrives, we’ll email you a confirmation. This usually takes less than a minute.',
         paidAfterTime:

@@ -28,8 +28,7 @@ export const dish: Translated<typeof source> = {
         salad: '{count, plural, one {{count} salad} other {{count} salads}}',
         turkishPizza:
             '{count, plural, one {{count} Turkish pizza} other {{count} Turkish pizzas}}',
-        wings:
-            '{count, plural, one {{count} chicken wing} other {{count} chicken wings}}',
+        wings: '{count, plural, one {{count} chicken wing} other {{count} chicken wings}}',
         wrap: '{count, plural, one {{count} wrap} other {{count} wraps}}',
         wrapOrBun:
             '{count, plural, one {{count} wrap or sandwich} other {{count} wraps or sandwiches}}',
@@ -39,8 +38,7 @@ export const dish: Translated<typeof source> = {
     photos: 'Photos',
     pickup: {
         collect: {
-            text:
-                'Your food is waiting, nice and hot, at {place}. Parking is free.',
+            text: 'Your food is waiting, nice and hot, at {place}. Parking is free.',
             title: 'Pick up your food',
         },
         compose:
@@ -66,11 +64,9 @@ export const dish: Translated<typeof source> = {
     },
     related: 'You might also like',
     reviews: {
-        about:
-            'Anyone can write a review. We read every review before it goes online. ‘Verified buyer’ means we could see from the order that the writer bought this dish. We haven’t checked this for other reviews. The score is the average of all approved reviews with stars.',
+        about: 'Anyone can write a review. We read every review before it goes online. ‘Verified buyer’ means we could see from the order that the writer bought this dish. We haven’t checked this for other reviews. The score is the average of all approved reviews with stars.',
         account: 'Your review will show the name on your account.',
-        agree:
-            'By posting a review you agree to our <link>privacy policy</link>.',
+        agree: 'By posting a review you agree to our <link>privacy policy</link>.',
         answer: 'Our reply',
         average: '{score} out of 5 stars on average',
         buyer: 'Verified buyer',
@@ -86,8 +82,7 @@ export const dish: Translated<typeof source> = {
         send: 'Send review',
         stars: '{count, plural, one {{count} star} other {{count} stars}}',
         starsOf: '{stars} out of 5 stars',
-        thanks:
-            'Thanks for your review! We check every review before it goes online.',
+        thanks: 'Thanks for your review! We check every review before it goes online.',
         title: 'Reviews',
         tooLong: 'Please use no more than {maximum} characters.',
         tooMany:

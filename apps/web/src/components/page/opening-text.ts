@@ -127,7 +127,10 @@ function rangeOf(hours: DayHours | undefined, words: Words): string {
     const times = openTimes(hours);
 
     return times
-        ? pickupClockText({ end: times.closes, start: times.opens }, words.locale)
+        ? pickupClockText(
+              { end: times.closes, start: times.opens },
+              words.locale,
+          )
         : words.t('closed');
 }
 

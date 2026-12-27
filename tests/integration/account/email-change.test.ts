@@ -181,7 +181,10 @@ describe('confirming another address', () => {
 
     it('mails both addresses in the language of the page', async () => {
         await shop.ask('/store/shop/account/email', {
-            body: JSON.stringify({ currentPassword: PASSWORD, email: newEmail }),
+            body: JSON.stringify({
+                currentPassword: PASSWORD,
+                email: newEmail,
+            }),
             headers: {
                 authorization: `Bearer ${await accounts.tokenOf(customerId)}`,
                 'content-type': 'application/json',

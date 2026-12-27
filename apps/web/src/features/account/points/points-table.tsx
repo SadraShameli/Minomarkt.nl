@@ -128,9 +128,7 @@ function PointsRow({
                 className={cn(CELL, 'max-desktop:[grid-area:2/1]')}
                 role="cell"
             >
-                {pending
-                    ? t('points.table.afterPickup')
-                    : dateText(at, locale)}
+                {pending ? t('points.table.afterPickup') : dateText(at, locale)}
             </TableCell>
             <TableCell
                 className={cn(CELL, 'max-desktop:[grid-area:3/1]')}

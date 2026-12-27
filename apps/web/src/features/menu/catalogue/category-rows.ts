@@ -3,7 +3,6 @@ import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 
 import { DrawingName } from '~/components/drawings/names';
 import { DISH_KINDS } from '~/features/menu/dish-kinds';
-
 import type { Translator } from '~/lib/i18n/translator';
 
 import { chosenCategories, type LabelTranslator } from './filter-dishes';
@@ -262,7 +261,10 @@ export function groupAround(
     );
 }
 
-export function shortKindName(name: string, { isPizza }: CategoryGroup): string {
+export function shortKindName(
+    name: string,
+    { isPizza }: CategoryGroup,
+): string {
     return isPizza ? name.replace(PIZZA_ENDING, '') || name : name;
 }
 

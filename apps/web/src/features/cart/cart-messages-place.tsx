@@ -9,10 +9,7 @@ import { CartMessages } from './cart-messages';
 import { offerAmount } from './welcome/welcome-state';
 
 export async function CartMessagesPlace() {
-    const [locale, settings] = await Promise.all([
-        getLocale(),
-        readSettings(),
-    ]);
+    const [locale, settings] = await Promise.all([getLocale(), readSettings()]);
 
     return (
         <CartMessages

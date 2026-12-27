@@ -152,10 +152,7 @@ describe('the card form', () => {
             { error: { message: 'Vul je naam in' } },
             { fault: 'Vul je naam in', token: null },
         ],
-        [
-            {},
-            { fault: null, token: null },
-        ],
+        [{}, { fault: null, token: null }],
     ])('answers %j', async (answer, expected) => {
         createToken.mockResolvedValue(answer);
         const form = await openLoaded();

@@ -241,9 +241,7 @@ function ReviewLinks({
         state === OrderState.PickedUp &&
         dishes.size > 0 && (
             <OrderCard title={t('title')}>
-                <p className="mb-space-9-10">
-                    {t('text')}
-                </p>
+                <p className="mb-space-9-10">{t('text')}</p>
                 <ul>
                     {[...dishes].map(([address, name]) => (
                         <li key={address}>
@@ -361,9 +359,7 @@ export function OrderNotFound({
             showsPoints={showsPoints}
         >
             <Panel tone={PanelTone.Light}>
-                <p className="text-pretty desktop:text-[20px]">
-                    {t('text')}
-                </p>
+                <p className="text-pretty desktop:text-[20px]">{t('text')}</p>
                 <ButtonLink
                     className="mt-space-20-24"
                     href={ORDERS}

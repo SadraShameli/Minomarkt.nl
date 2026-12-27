@@ -89,7 +89,10 @@ export function DishCategories({
                     </Toggle>
                 ))}
             </div>
-            <nav aria-label={t('categories')} className="hidden noscript:contents">
+            <nav
+                aria-label={t('categories')}
+                className="hidden noscript:contents"
+            >
                 <div className={PLACE} style={count}>
                     {groups.flatMap(({ address, key, name }) =>
                         address === null

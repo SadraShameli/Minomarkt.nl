@@ -210,9 +210,7 @@ export function DishForm(props: DishFormProps) {
                         onPieces={setPieces}
                         pieceCents={pieceCents}
                         pieces={pieces}
-                        submitText={t(
-                            change ? 'window.save' : 'order.action',
-                        )}
+                        submitText={t(change ? 'window.save' : 'order.action')}
                     />
                 ) : (
                     <ClosedFoot

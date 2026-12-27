@@ -78,11 +78,13 @@ it.each([
     [null, [Spicy], '2 gerechten', 'Wis filters'],
 ])('counts %o with %o', (foundIds, labels, text, clearLabel) => {
     const filter = { foundIds, labels };
-    expect(cardResult(
+    expect(
+        cardResult(
             filterCard(CATEGORIES, filter),
             filter,
             translatorIn('nl', 'common'),
-        )).toMatchObject({
+        ),
+    ).toMatchObject({
         clearLabel,
         text,
     });

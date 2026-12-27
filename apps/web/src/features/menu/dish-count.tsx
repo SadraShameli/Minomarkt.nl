@@ -83,7 +83,7 @@ export function DishCount({
         <div
             aria-label={t('amount.ofDish', { dish: dish.name })}
             className={cn(
-                'relative z-1 flex min-h-touch flex-1 origin-right rtl:origin-left items-center justify-between rounded-pill bg-white noscript:hidden',
+                'relative z-1 flex min-h-touch flex-1 origin-right items-center justify-between rounded-pill bg-white rtl:origin-left noscript:hidden',
                 hasPressed &&
                     'motion-safe:animate-in motion-safe:duration-250 motion-safe:ease-soft motion-safe:zoom-in-75 motion-safe:fade-in',
                 className,

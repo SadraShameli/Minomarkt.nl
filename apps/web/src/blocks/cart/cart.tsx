@@ -111,9 +111,7 @@ export async function Cart({
                                 url: routes.packages,
                             }}
                             packages={offered}
-                            title={
-                                (chosen?.title ?? '') || t('cart.packages')
-                            }
+                            title={(chosen?.title ?? '') || t('cart.packages')}
                         />
                     </Panel>
                 )}

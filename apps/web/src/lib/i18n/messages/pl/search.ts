@@ -9,12 +9,10 @@ export const search: Translated<typeof source> = {
     categories: 'Kategorie',
     chooseDish: 'Wybierz danie lub kategorię',
     clear: 'Wyczyść',
-    count:
-        '{count, plural, one {{count} wynik} few {{count} wyniki} many {{count} wyników} other {{count} wyniku}}',
+    count: '{count, plural, one {{count} wynik} few {{count} wyniki} many {{count} wyników} other {{count} wyniku}}',
     countFor:
         '{count, plural, one {{count} wynik} few {{count} wyniki} many {{count} wyników} other {{count} wyniku}} dla „{word}”',
-    failed:
-        'Wyszukiwanie chwilowo nie działa. Spróbuj za moment albo wybierz danie z menu.',
+    failed: 'Wyszukiwanie chwilowo nie działa. Spróbuj za moment albo wybierz danie z menu.',
     favourites: 'Ulubione',
     findDish: 'Szukaj dania',
     groups: {

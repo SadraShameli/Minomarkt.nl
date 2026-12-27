@@ -11,8 +11,8 @@ import {
 } from '@minomarkt/medusa/src/workflows/customers/export-person';
 import { openContent } from '@minomarkt/medusa/src/workflows/messages/saved-content';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { Locale } from '@minomarkt/shared/values/locale';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     Channel,
     PrivacyKind,

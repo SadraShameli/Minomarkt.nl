@@ -52,7 +52,8 @@ export function PasswordView({ address }: { readonly address: string }) {
     const isRefused = problem !== null;
 
     return (
-        <NoticePage isAnswer={isRefused} 
+        <NoticePage
+            isAnswer={isRefused}
             trail={[
                 { title: common('home'), url: routes.home },
                 { title: t('trail') },

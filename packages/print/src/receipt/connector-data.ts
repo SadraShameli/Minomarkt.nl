@@ -106,8 +106,7 @@ export function detailRows(
     locale: Locale = DEFAULT_LOCALE,
 ): ReceiptRow[] {
     const texts = receiptTextsIn(locale);
-    const personText = (text = '') =>
-        isolated(savedText(text, locale), locale);
+    const personText = (text = '') => isolated(savedText(text, locale), locale);
     const { belongsTo, customer, kind, pickup, replaces } = content;
     return [
         {

@@ -26,9 +26,9 @@ describe('a changed dish', () => {
     ])('is written to the list "%s"', async (name, definition) => {
         followDishes.mockResolvedValue(CHANGES);
         expect(definition).toMatchObject({ events: [EVENT.name], name });
-        await expect(definition?.consume?.(EVENT, {} as never)).resolves.toEqual(
-            CHANGES,
-        );
+        await expect(
+            definition?.consume?.(EVENT, {} as never),
+        ).resolves.toEqual(CHANGES);
         expect(followDishes.mock.lastCall?.[1]).toBe(EVENT);
     });
 });

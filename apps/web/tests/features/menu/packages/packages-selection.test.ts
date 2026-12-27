@@ -52,7 +52,9 @@ const PACKAGES: Menu = {
 };
 
 function idsFor(parameters: Record<string, string | string[]>): string[] {
-    return packagesView(PACKAGES, parameters, DUTCH).packages.map(({ id }) => id);
+    return packagesView(PACKAGES, parameters, DUTCH).packages.map(
+        ({ id }) => id,
+    );
 }
 
 function choicesFor(parameters: Record<string, string>, menu: Menu = PACKAGES) {

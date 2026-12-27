@@ -80,11 +80,7 @@ async function receiptValues(
         .retrieveDocument(newest.id, { select: ['id', 'content'] });
     return ReceiptValues.parse({
         order,
-        receipt: await receiptAsCustomerRead(
-            scope,
-            orderId,
-            document.content,
-        ),
+        receipt: await receiptAsCustomerRead(scope, orderId, document.content),
         receiptAddress: receiptAddress(order.address, newest.id),
     });
 }
@@ -220,12 +216,7 @@ const prepareOrderMessage = createStep(
         if (!isSendable || wayOf(input.kind, usable, smsEnabled) === null) {
             return refuseOrder(container, orderId);
         }
-        const content = await contentOf(
-            container,
-            orderId,
-            input.kind,
-            facts,
-        );
+        const content = await contentOf(container, orderId, input.kind, facts);
         return new StepResponse({
             message: {
                 ...shared,

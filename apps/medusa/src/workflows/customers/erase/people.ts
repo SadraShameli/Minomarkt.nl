@@ -160,17 +160,14 @@ export const people: PersonSource = {
                             words,
                             profile.allergens_consent_at,
                         ),
-                        allergenConsentText:
-                            profile.allergens_consent_text,
+                        allergenConsentText: profile.allergens_consent_text,
                         pickupTime: profile.preferred_pickup_time,
-                        newsletterConsent:
-                            profile.newsletter_consent,
+                        newsletterConsent: profile.newsletter_consent,
                         newsletterConsentOn: momentText(
                             words,
                             profile.newsletter_consent_at,
                         ),
-                        newsletterConsentText:
-                            profile.newsletter_consent_text,
+                        newsletterConsentText: profile.newsletter_consent_text,
                         refusedStatistics: profile.refused_measuring,
                     }),
                     title: t('file.titles.preferences'),

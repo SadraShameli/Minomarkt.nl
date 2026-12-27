@@ -24,11 +24,7 @@ import { answerInTime } from '~/lib/answer-in-time';
 import { Link } from '~/lib/i18n/navigation';
 
 import { submitPasswordLink } from './actions';
-import {
-    askFault,
-    askPasswordEntry,
-    type AskPasswordEntry,
-} from './schema';
+import { askFault, type AskPasswordEntry, askPasswordEntry } from './schema';
 
 export function BackToSignIn() {
     const t = useTranslations('signIn.sent');
@@ -73,7 +69,8 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
                 'email',
                 {
                     message:
-                        askFault({ common }, problems, answer) ?? faults('general'),
+                        askFault({ common }, problems, answer) ??
+                        faults('general'),
                 },
                 { shouldFocus: true },
             );

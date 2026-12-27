@@ -90,9 +90,7 @@ export function CartNotices({
                 <Alert className={WIDE} variant="info">
                     <BareInfo />
                     <AlertContent>
-                        <AlertTitle>
-                            {t('unpaid')}
-                        </AlertTitle>
+                        <AlertTitle>{t('unpaid')}</AlertTitle>
                         <AlertAction>
                             <ButtonLink
                                 as="a"

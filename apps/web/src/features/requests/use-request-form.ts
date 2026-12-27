@@ -157,7 +157,9 @@ export function useRequestForm({
             follow({
                 kind: Outcome.Refused,
                 text:
-                    answer === faults('general') ? t('refused.notSent') : answer,
+                    answer === faults('general')
+                        ? t('refused.notSent')
+                        : answer,
             });
         } else {
             follow(outcomeOf(form, answers, answer, t));

@@ -10,11 +10,9 @@ const TOWN = { city: 'Proefstad', locality: '' };
 
 function textsFor(kind: PlaceKind, address: string, menu = MENU) {
     const found = findPlace({ address, kind }, menu, BOOK);
-    return found && placeTexts(
-        found,
-        TOWN,
-        translatorIn('nl', 'menu.headings'),
-        'nl',
+    return (
+        found &&
+        placeTexts(found, TOWN, translatorIn('nl', 'menu.headings'), 'nl')
     );
 }
 

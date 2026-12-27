@@ -21,12 +21,12 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { SubjectType } from '~/workflows/messages/person-message';
 import { queueMessage } from '~/workflows/messages/queue-message';
+import { asCustomerRead } from '~/workflows/orders/read/as-customer-read';
 import {
     type BookedOrder,
     readBookedOrders,
     readMovesAhead,
 } from '~/workflows/orders/read/booked-orders';
-import { asCustomerRead } from '~/workflows/orders/read/as-customer-read';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 
 const MINUTES_PER_HOUR = 60;

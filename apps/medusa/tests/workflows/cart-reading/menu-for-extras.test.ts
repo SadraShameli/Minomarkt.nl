@@ -7,8 +7,7 @@ import { readMenuForExtras } from '~/workflows/cart-reading/menu-for-extras';
 const { readStoredSale } = vi.hoisted(() => ({ readStoredSale: vi.fn() }));
 
 vi.mock('~/workflows/menu/in-language', () => ({
-    storedInLanguage: async (_: unknown, __: unknown, stored: object) =>
-        stored,
+    storedInLanguage: async (_: unknown, __: unknown, stored: object) => stored,
 }));
 vi.mock('~/workflows/menu/menu-history', () => ({ readRatings: vi.fn() }));
 vi.mock('~/workflows/menu/read-catalogue', () => ({

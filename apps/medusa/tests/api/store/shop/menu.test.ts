@@ -67,12 +67,7 @@ describe.each([
         read.mockResolvedValue(PAGE);
         const { done, response } = ask(get, { code: 'good' });
         await done;
-        expect(read).toHaveBeenCalledWith(
-            scope,
-            'proef',
-            'prod_draft',
-            'nl',
-        );
+        expect(read).toHaveBeenCalledWith(scope, 'proef', 'prod_draft', 'nl');
         expect(response.set).toHaveBeenCalledWith('cache-control', 'no-store');
     });
 

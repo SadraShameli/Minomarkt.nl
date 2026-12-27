@@ -77,7 +77,10 @@ export const paymentLink = defineOrderMail({
         children: <PayOrder address={payAddress} locale={locale} shop={shop} />,
         closing: <OrderHelp locale={locale} shop={shop} />,
         order,
-        text: textIn(locale, 'payments')(changed ? 'link.changed' : 'link.text'),
+        text: textIn(
+            locale,
+            'payments',
+        )(changed ? 'link.changed' : 'link.text'),
         title: textIn(locale, 'orders')('details.title', {
             number: orderNumber(order.number, locale),
         }),

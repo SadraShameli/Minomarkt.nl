@@ -12,8 +12,7 @@ export const search: Translated<typeof source> = {
     count: '{count, plural, one {{count} نتیجه} other {{count} نتیجه}}',
     countFor:
         '{count, plural, one {{count} نتیجه} other {{count} نتیجه}} برای «{word}»',
-    failed:
-        'جست‌وجو فعلاً کار نمی‌کند. کمی بعد دوباره امتحان کنید یا از منو غذایی انتخاب کنید.',
+    failed: 'جست‌وجو فعلاً کار نمی‌کند. کمی بعد دوباره امتحان کنید یا از منو غذایی انتخاب کنید.',
     favourites: 'محبوب‌ها',
     findDish: 'جست‌وجوی غذا',
     groups: {

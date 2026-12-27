@@ -114,8 +114,7 @@ describe('search rebuild', () => {
     it('counts what would be sent with --dry-run', async () => {
         expect((await runCli('search', 'rebuild', '--dry-run')).output).toBe(
             `${SEARCH_LISTS.map(
-                (list) =>
-                    `${LIST_NAMES[list]}: 2 bijwerken, 1 verwijderen.`,
+                (list) => `${LIST_NAMES[list]}: 2 bijwerken, 1 verwijderen.`,
             ).join('\n')}\n`,
         );
         expect(calls.refresh).not.toHaveBeenCalled();

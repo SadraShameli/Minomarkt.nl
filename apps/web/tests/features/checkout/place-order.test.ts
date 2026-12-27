@@ -4,8 +4,8 @@ import {
     ProblemCode,
     type ShopProblem,
 } from '@minomarkt/shared/problems';
-import { WayToPay } from '@minomarkt/shared/values/order';
 import { Locale } from '@minomarkt/shared/values/locale';
+import { WayToPay } from '@minomarkt/shared/values/order';
 import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -167,7 +167,10 @@ describe('the cart beside it', () => {
                         { code: ProblemCode.DishOff, values: { dish: DISH } },
                         {
                             code: ProblemCode.CouponEmail,
-                            values: { address: CouponAddress.Missing, code: 'X' },
+                            values: {
+                                address: CouponAddress.Missing,
+                                code: 'X',
+                            },
                         },
                     ],
                 },

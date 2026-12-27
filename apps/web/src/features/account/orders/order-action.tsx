@@ -40,7 +40,9 @@ export function OrderAction({
         <>
             {t(`actions.${isShort ? LABELS[step].short : LABELS[step].long}`)}
             {isShort && (
-                <span className="sr-only">: {t('number', { number: orderNumberText(number, locale) })}</span>
+                <span className="sr-only">
+                    : {t('number', { number: orderNumberText(number, locale) })}
+                </span>
             )}
         </>
     );

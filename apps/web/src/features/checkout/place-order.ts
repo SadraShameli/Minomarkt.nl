@@ -84,10 +84,7 @@ export async function askForOrder<Sent, Answer extends AnyAnswer>(
     }
 }
 
-export function noAnswerText(
-    way: WayToPay,
-    t: Translator<'checkout'>,
-): string {
+export function noAnswerText(way: WayToPay, t: Translator<'checkout'>): string {
     return t(way === WayToPay.Cash ? 'noAnswer.cash' : 'noAnswer.online');
 }
 

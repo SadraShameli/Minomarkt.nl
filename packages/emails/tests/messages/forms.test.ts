@@ -15,11 +15,7 @@ describe.each(LOCALES)('the mails of a form in %s', (locale) => {
 
     it.each([
         [MessageKind.FormReceipt, received.subject, received.closing],
-        [
-            MessageKind.NewsletterConfirm,
-            newsletter.subject,
-            newsletter.button,
-        ],
+        [MessageKind.NewsletterConfirm, newsletter.subject, newsletter.button],
     ])('%s is whole', async (kind, title, words) => {
         const message = MESSAGES.find(kind);
         if (message.channel !== MessageChannel.Email) {
