@@ -90,6 +90,7 @@ async function paid(attemptId: string, amountCents = 1090): Promise<string> {
         orderId: 'order_1001',
         orderNumber: '1001',
         amountCents,
+        language: Locale.Dutch,
         returnAddress: `${SHOP}/bestelling`,
         method: PayMethod.Ideal,
         cardToken: null,

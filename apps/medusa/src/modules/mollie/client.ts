@@ -4,6 +4,8 @@ import {
     OutsideService,
     TEST_KEY_PREFIX,
 } from '@minomarkt/shared/mode';
+import { mollieLocale } from '@minomarkt/shared/mollie-locale';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import type { PayMethod } from '@minomarkt/shared/values/order';
 import { subMinutes } from 'date-fns';
 import { Client as MollieClient } from 'mollie-api-typescript';
@@ -88,7 +90,8 @@ export type NewPayment = {
     readonly orderId: string;
     readonly orderNumber: string;
     readonly amountCents: number;
-    readonly returnAddress: string;
+    readonly language: Locale;
+    returnAddress: string;
     readonly method: PayMethod | null;
     readonly cardToken: string | null;
 };
@@ -303,6 +306,7 @@ export async function createPayment(
                 paymentRequest: {
                     amount,
                     description: `Bestelling ${payment.orderNumber}`,
+                    locale: mollieLocale(payment.language),
                     redirectUrl: payment.returnAddress,
                     webhookUrl: webhookUrl.href,
                     metadata: { key, orderId, attemptId },

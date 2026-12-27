@@ -14,9 +14,13 @@ import {
     withoutPerson,
     withPresent,
 } from '@minomarkt/print/receipt/build-receipt';
-import { readStylesheet } from '@minomarkt/print/styles/stylesheets';
+import {
+    readLetters,
+    readStylesheet,
+} from '@minomarkt/print/styles/stylesheets';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import {
@@ -31,6 +35,7 @@ import { DOCUMENTS_MODULE } from '~/modules/documents/index';
 import type { DocumentsService } from '~/modules/documents/service';
 import { PrintRefusal } from '~/modules/printing/refusals';
 import { writeLog } from '~/modules/staff/access/log';
+import { languageOfOrder } from '~/workflows/messages/language-of';
 import { receiptAsCustomerRead } from '~/workflows/orders/read/as-customer-read';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 import { type AskedAction, orRefuse } from '~/workflows/orders/staff-step';
@@ -138,7 +143,11 @@ async function toFile(
     name: string,
     { kind, paper, print }: FileQuestion,
 ): Promise<PrintedFile> {
-    const html = withStylesheet(page, await readStylesheet(paper));
+    const [styles, letters] = await Promise.all([
+        readStylesheet(paper),
+        readLetters(),
+    ]);
+    const html = withStylesheet(page, `${styles}\n${letters}`);
     if (kind === FileKind.Html) {
         return { content: print ? withPrintWindow(html) : html, kind, name };
     }
@@ -168,25 +177,25 @@ export async function renderReceipt(
     orderId: string,
     {
         document: documentId,
-        showsPerson,
+        isForStaff,
         ...question
-    }: ReceiptQuestion & { readonly showsPerson: boolean },
+    }: ReceiptQuestion & { readonly isForStaff: boolean },
 ) {
-    const [document, order] = await Promise.all([
+    const [document, order, language] = await Promise.all([
         findDocument(scope, orderId, documentId),
         readCustomerOrder(scope, orderId),
+        isForStaff ? DEFAULT_LOCALE : languageOfOrder(scope, orderId),
     ]);
-    const present = await receiptAsCustomerRead(
-        scope,
-        orderId,
-        withPresent(document.content, order),
-    );
+    const saved = withPresent(document.content, order);
+    const present = isForStaff
+        ? saved
+        : await receiptAsCustomerRead(scope, orderId, saved);
     const isForPerson =
         document.kind === DocumentKind.Invoice ||
-        (showsPerson && TO_BE_PICKED_UP.includes(order.state));
+        (isForStaff && TO_BE_PICKED_UP.includes(order.state));
     const receipt = isForPerson ? present : withoutPerson(present);
     const file = await toFile(
-        receiptPage(receipt, question.paper),
+        receiptPage(receipt, question.paper, language),
         receiptFileName(receipt, question.paper),
         question,
     );
@@ -204,7 +213,7 @@ export async function downloadReceipt(
     const { document, file } = await orRefuse(
         scope,
         { ...asked, action, subject: orderId },
-        () => renderReceipt(scope, orderId, { ...question, showsPerson: true }),
+        () => renderReceipt(scope, orderId, { ...question, isForStaff: true }),
     );
     if (question.kind !== FileKind.Html || question.print) {
         await writeLog(scope, {

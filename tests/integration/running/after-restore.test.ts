@@ -43,6 +43,7 @@ async function payAtMollie(
         amountCents: 2450,
         attemptId,
         cardToken: null,
+        language: DEFAULT_LOCALE,
         method: PayMethod.Ideal,
         orderId: `order_${orderNumber}`,
         orderNumber,
