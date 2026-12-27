@@ -17,6 +17,7 @@ export const common: Translated<typeof source> = {
         coupon: 'کد تخفیف {code}',
         deposit: 'ودیعه بطری',
         depositInside: 'شامل ودیعه بطری',
+        packageDiscount: 'تخفیف پک غذا',
         points: 'امتیاز Mino',
         subtotal: 'جمع جزء',
         total: 'جمع کل',

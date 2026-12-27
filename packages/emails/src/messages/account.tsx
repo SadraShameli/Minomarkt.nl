@@ -1,17 +1,24 @@
-import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import {
+    defineMessage,
+    MessageGroup,
+    type ShopDetails,
+} from '@minomarkt/emails/define';
 import { Greeting, Paragraph, TextLink } from '@minomarkt/emails/layout/blocks';
 import { Mail } from '@minomarkt/emails/layout/layout';
-import { defineLinkMail, NOT_ASKED } from '@minomarkt/emails/layout/link-mail';
-import { ACCOUNT_PAGE, onSite } from '@minomarkt/emails/lib/addresses';
+import { defineLinkMail } from '@minomarkt/emails/layout/link-mail';
+import { ACCOUNT_PAGE, pageOnSite } from '@minomarkt/emails/lib/addresses';
+import { periodText } from '@minomarkt/emails/lib/period';
 import { withShopName } from '@minomarkt/emails/lib/subject';
+import { textIn } from '@minomarkt/emails/lib/text-in';
 import { always, untilExpired } from '@minomarkt/emails/lib/useful';
 import {
     LinkValues,
     PersonalLinkValues,
     PersonValues,
 } from '@minomarkt/emails/lib/values';
-import { LINK_MINUTES, validityText } from '@minomarkt/shared/link-validity';
+import { LINK_MINUTES } from '@minomarkt/shared/link-validity';
 import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     MessageChannel,
     MessageKind,
@@ -19,30 +26,50 @@ import {
 import { LinkKind } from '@minomarkt/shared/values/people';
 import * as z from 'zod';
 
+function notAskedIn(locale: Locale): string {
+    return textIn(locale, 'frame')('notAsked');
+}
+
+function passwordLinkExpiry(locale: Locale): string {
+    return textIn(locale, 'account')('linkExpiry', {
+        period: periodText(LINK_MINUTES[LinkKind.SetPassword], locale),
+    });
+}
+
+function AccountLink({ locale, shop }: { locale: Locale; shop: ShopDetails }) {
+    return (
+        <Paragraph>
+            <TextLink href={pageOnSite(ACCOUNT_PAGE, shop, locale)}>
+                {textIn(locale, 'account')('created.link')}
+            </TextLink>
+        </Paragraph>
+    );
+}
+
 export const accountCreated = defineMessage({
     kind: MessageKind.AccountCreated,
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Nieuw account, eigen wachtwoord',
     values: PersonValues,
-    subject: (_, shop) => `Je account bij ${shop.name} is aangemaakt!`,
-    body: ({ firstName }, shop) => (
-        <Mail
-            preview={`Bedankt voor het aanmaken van een account op ${shop.name}.`}
-            shop={shop}
-            title={`Welkom bij ${shop.name}`}
-        >
-            <Greeting name={firstName} />
-            <Paragraph>
-                {`Bedankt voor het aanmaken van een account op ${shop.name}.`}
-            </Paragraph>
-            <Paragraph>
-                <TextLink href={onSite(ACCOUNT_PAGE, shop)}>
-                    Mijn account bekijken
-                </TextLink>
-            </Paragraph>
-        </Mail>
-    ),
+    subject: (_, shop, locale) =>
+        textIn(locale, 'account')('created.subject', { shop: shop.name }),
+    body: ({ firstName }, shop, locale) => {
+        const t = textIn(locale, 'account');
+        const text = t('created.text', { shop: shop.name });
+        return (
+            <Mail
+                locale={locale}
+                preview={text}
+                shop={shop}
+                title={t('created.title', { shop: shop.name })}
+            >
+                <Greeting locale={locale} name={firstName} />
+                <Paragraph>{text}</Paragraph>
+                <AccountLink locale={locale} shop={shop} />
+            </Mail>
+        );
+    },
     isStillUseful: always,
 });
 
@@ -50,22 +77,20 @@ export const accountCreatedSetPassword = defineLinkMail({
     kind: MessageKind.AccountCreatedSetPassword,
     label: 'Nieuw account, wachtwoord instellen',
     values: PersonalLinkValues,
-    subject: (_, shop) => `Je account bij ${shop.name} is aangemaakt!`,
-    content: ({ address, firstName }, shop) => ({
-        button: 'Stel je wachtwoord in',
-        closing: (
-            <Paragraph>
-                <TextLink href={onSite(ACCOUNT_PAGE, shop)}>
-                    Mijn account bekijken
-                </TextLink>
-            </Paragraph>
-        ),
-        firstName,
-        href: onSite(address, shop),
-        smallPrint: `Deze link werkt ${validityText(LINK_MINUTES[LinkKind.SetPassword])} en eenmalig.`,
-        text: `Bedankt voor het aanmaken van een account op ${shop.name}.`,
-        title: `Welkom bij ${shop.name}`,
-    }),
+    subject: (_, shop, locale) =>
+        textIn(locale, 'account')('created.subject', { shop: shop.name }),
+    content: ({ address, firstName }, shop, locale) => {
+        const t = textIn(locale, 'account');
+        return {
+            button: t('created.button'),
+            closing: <AccountLink locale={locale} shop={shop} />,
+            firstName,
+            href: pageOnSite(address, shop, locale),
+            smallPrint: passwordLinkExpiry(locale),
+            text: t('created.text', { shop: shop.name }),
+            title: t('created.title', { shop: shop.name }),
+        };
+    },
     isStillUseful: untilExpired,
 });
 
@@ -75,17 +100,23 @@ export const emailConfirm = defineLinkMail({
     values: PersonalLinkValues.extend({
         email: z.email().max(LONGEST_EMAIL),
     }),
-    subject: (_, shop) => `Bevestig je e-mailadres voor ${shop.name}`,
-    content: ({ address, email, firstName }, shop) => ({
-        button: 'E-mailadres bevestigen',
-        closing: (
-            <Paragraph>{NOT_ASKED} Je kunt deze e-mail negeren.</Paragraph>
-        ),
-        firstName,
-        href: onSite(address, shop),
-        text: `Zodra je bevestigt dat ${email} jouw e-mailadres is, koppelen we eerdere bestellingen aan je account.`,
-        title: 'Bevestig je e-mailadres',
-    }),
+    subject: (_, shop, locale) =>
+        textIn(locale, 'account')('confirm.subject', { shop: shop.name }),
+    content: ({ address, email, firstName }, shop, locale) => {
+        const t = textIn(locale, 'account');
+        return {
+            button: t('confirm.button'),
+            closing: (
+                <Paragraph>
+                    {`${notAskedIn(locale)} ${t('confirm.ignore')}`}
+                </Paragraph>
+            ),
+            firstName,
+            href: pageOnSite(address, shop, locale),
+            text: t('confirm.text', { email }),
+            title: t('confirm.title'),
+        };
+    },
     isStillUseful: untilExpired,
 });
 
@@ -93,14 +124,21 @@ export const emailChangeConfirm = defineLinkMail({
     kind: MessageKind.EmailChangeConfirm,
     label: 'Nieuw e-mailadres bevestigen',
     values: LinkValues,
-    subject: () => 'Bevestig je nieuwe e-mailadres',
-    content: ({ address }, shop) => ({
-        button: 'E-mailadres bevestigen',
-        href: onSite(address, shop),
-        smallPrint: `Deze link verloopt over ${validityText(LINK_MINUTES[LinkKind.EmailChange])} en werkt eenmalig. ${NOT_ASKED}`,
-        text: `Klik op de knop hieronder om dit e-mailadres te gebruiken voor je account bij ${shop.name}. Tot die tijd blijft je oude adres gelden.`,
-        title: 'Bevestig je nieuwe e-mailadres',
-    }),
+    subject: (_values, _shop, locale) =>
+        textIn(locale, 'account')('changeConfirm.title'),
+    content: ({ address }, shop, locale) => {
+        const t = textIn(locale, 'account');
+        const expiry = t('changeConfirm.expiry', {
+            period: periodText(LINK_MINUTES[LinkKind.EmailChange], locale),
+        });
+        return {
+            button: t('confirm.button'),
+            href: pageOnSite(address, shop, locale),
+            smallPrint: `${expiry} ${notAskedIn(locale)}`,
+            text: t('changeConfirm.text', { shop: shop.name }),
+            title: t('changeConfirm.title'),
+        };
+    },
     isStillUseful: untilExpired,
 });
 
@@ -110,14 +148,20 @@ export const emailChangeNotice = defineLinkMail({
     values: LinkValues.extend({
         newEmail: z.email().max(LONGEST_EMAIL),
     }),
-    subject: () => 'Je e-mailadres wordt gewijzigd',
-    content: ({ address, newEmail }, shop) => ({
-        button: 'Dit was ik niet',
-        href: onSite(address, shop),
-        smallPrint: `Met deze knop zet je je oude e-mailadres terug, ook als het al is gewijzigd. De knop werkt ${validityText(LINK_MINUTES[LinkKind.EmailUndo])} en eenmalig.`,
-        text: `Er is gevraagd om het e-mailadres van je account bij ${shop.name} te wijzigen in ${newEmail}. Was jij dit? Dan hoef je niets te doen.`,
-        title: 'Je e-mailadres wordt gewijzigd',
-    }),
+    subject: (_values, _shop, locale) =>
+        textIn(locale, 'account')('changeNotice.title'),
+    content: ({ address, newEmail }, shop, locale) => {
+        const t = textIn(locale, 'account');
+        return {
+            button: t('changeNotice.button'),
+            href: pageOnSite(address, shop, locale),
+            smallPrint: t('changeNotice.expiry', {
+                period: periodText(LINK_MINUTES[LinkKind.EmailUndo], locale),
+            }),
+            text: t('changeNotice.text', { email: newEmail, shop: shop.name }),
+            title: t('changeNotice.title'),
+        };
+    },
     isStillUseful: untilExpired,
 });
 
@@ -127,22 +171,32 @@ export const emailChanged = defineMessage({
     group: MessageGroup.Account,
     label: 'E-mailadres gewijzigd',
     values: PersonValues,
-    subject: (_, shop) => withShopName('Je e-mailadres is gewijzigd', shop),
-    body: ({ firstName }, shop) => (
-        <Mail
-            preview="Het e-mailadres van je account is gewijzigd."
-            shop={shop}
-            title="Je e-mailadres is gewijzigd"
-        >
-            <Greeting name={firstName} />
-            <Paragraph>Het e-mailadres van je account is gewijzigd.</Paragraph>
-            <Paragraph>
-                Was jij dit niet? Neem dan contact met ons op via {shop.phone}{' '}
-                of{' '}
-                <TextLink href={`mailto:${shop.email}`}>{shop.email}</TextLink>.
-            </Paragraph>
-        </Mail>
-    ),
+    subject: (_, shop, locale) =>
+        withShopName(textIn(locale, 'account')('changed.title'), shop),
+    body: ({ firstName }, shop, locale) => {
+        const t = textIn(locale, 'account');
+        return (
+            <Mail
+                locale={locale}
+                preview={t('changed.text')}
+                shop={shop}
+                title={t('changed.title')}
+            >
+                <Greeting locale={locale} name={firstName} />
+                <Paragraph>{t('changed.text')}</Paragraph>
+                <Paragraph>
+                    {t.rich('changed.help', {
+                        email: () => (
+                            <TextLink href={`mailto:${shop.email}`}>
+                                {shop.email}
+                            </TextLink>
+                        ),
+                        phone: () => <span dir="ltr">{shop.phone}</span>,
+                    })}
+                </Paragraph>
+            </Mail>
+        );
+    },
     isStillUseful: always,
 });
 
@@ -150,15 +204,21 @@ export const passwordReset = defineLinkMail({
     kind: MessageKind.PasswordReset,
     label: 'Nieuw wachtwoord',
     values: PersonalLinkValues,
-    subject: (_, shop) => `Reset je wachtwoord voor ${shop.name}`,
-    content: ({ address, firstName }, shop) => ({
-        button: 'Wachtwoord opnieuw instellen',
-        firstName,
-        href: onSite(address, shop),
-        smallPrint: `Deze link werkt ${validityText(LINK_MINUTES[LinkKind.SetPassword])} en eenmalig. ${NOT_ASKED}`,
-        text: `Er is een aanvraag gedaan voor een nieuw wachtwoord voor je account op ${shop.name}.`,
-        title: 'Reset je wachtwoord',
-    }),
+    subject: (_, shop, locale) =>
+        textIn(locale, 'account')('passwordReset.subject', {
+            shop: shop.name,
+        }),
+    content: ({ address, firstName }, shop, locale) => {
+        const t = textIn(locale, 'account');
+        return {
+            button: t('passwordReset.button'),
+            firstName,
+            href: pageOnSite(address, shop, locale),
+            smallPrint: `${passwordLinkExpiry(locale)} ${notAskedIn(locale)}`,
+            text: t('passwordReset.text', { shop: shop.name }),
+            title: t('passwordReset.title'),
+        };
+    },
     isStillUseful: untilExpired,
 });
 
@@ -168,21 +228,23 @@ export const passwordChanged = defineMessage({
     group: MessageGroup.Account,
     label: 'Wachtwoord gewijzigd',
     values: PersonValues,
-    subject: (_, shop) => withShopName('Je wachtwoord is gewijzigd', shop),
-    body: ({ firstName }, shop) => (
-        <Mail
-            preview={`Het wachtwoord van je account bij ${shop.name} is gewijzigd.`}
-            shop={shop}
-            title="Je wachtwoord is gewijzigd"
-        >
-            <Greeting name={firstName} />
-            <Paragraph>
-                {`Het wachtwoord van je account bij ${shop.name} is gewijzigd.`}
-            </Paragraph>
-            <Paragraph>
-                Was jij dit niet? Neem dan meteen contact met ons op.
-            </Paragraph>
-        </Mail>
-    ),
+    subject: (_, shop, locale) =>
+        withShopName(textIn(locale, 'account')('passwordChanged.title'), shop),
+    body: ({ firstName }, shop, locale) => {
+        const t = textIn(locale, 'account');
+        const text = t('passwordChanged.text', { shop: shop.name });
+        return (
+            <Mail
+                locale={locale}
+                preview={text}
+                shop={shop}
+                title={t('passwordChanged.title')}
+            >
+                <Greeting locale={locale} name={firstName} />
+                <Paragraph>{text}</Paragraph>
+                <Paragraph>{t('passwordChanged.help')}</Paragraph>
+            </Mail>
+        );
+    },
     isStillUseful: always,
 });

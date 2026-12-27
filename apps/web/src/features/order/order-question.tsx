@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { type ComponentProps, useState } from 'react';
 
 import { ConfirmDialog } from '~/components/confirm-dialog';
@@ -21,32 +22,33 @@ import { type OrderPress, useOrderPress } from './use-order-press';
 
 interface OrderButtonProps extends Pick<
     ComponentProps<typeof Button>,
-    'children' | 'size' | 'variant'
+    'children' | 'className' | 'size' | 'variant'
 > {
     readonly order: AskedOrder;
 }
 
 interface OrderQuestionProps extends OrderButtonProps {
-    readonly description: string;
+    readonly about: 'cancel' | 'withdraw';
     readonly submit: (press: OrderPress) => Promise<PressAnswer>;
     readonly submitWithoutScripts: PressWithoutScripts;
-    readonly title: string;
-    readonly yes: string;
 }
 
 function OrderQuestion({
+    about,
     children,
-    description,
+    className,
     order,
     size,
     submit,
     submitWithoutScripts,
-    title,
     variant,
-    yes,
 }: OrderQuestionProps) {
+    const common = useTranslations('common');
+    const t = useTranslations('order.questions');
     const [isOpen, setIsOpen] = useState(false);
     const { isBusy, press } = useOrderPress(order, submit);
+    const description = t(`${about}.text`);
+    const yes = t(`${about}.yes`);
 
     return (
         <>
@@ -54,6 +56,7 @@ function OrderQuestion({
                 <summary
                     className={cn(
                         buttonVariants({ size, variant }),
+                        className,
                         'cursor-pointer list-none [&::-webkit-details-marker]:hidden',
                     )}
                 >
@@ -71,7 +74,7 @@ function OrderQuestion({
                 </PressForm>
             </details>
             <Button
-                className="noscript:hidden"
+                className={cn('noscript:hidden', className)}
                 onClick={() => setIsOpen(true)}
                 size={size}
                 variant={variant}
@@ -79,7 +82,7 @@ function OrderQuestion({
                 {children}
             </Button>
             <ConfirmDialog
-                cancelLabel="Terug"
+                cancelLabel={common('back')}
                 confirmLabel={yes}
                 confirmVariant="dark"
                 description={description}
@@ -89,7 +92,7 @@ function OrderQuestion({
                     void press();
                 }}
                 open={isOpen}
-                title={title}
+                title={t(`${about}.title`)}
             />
         </>
     );
@@ -98,11 +101,9 @@ function OrderQuestion({
 export function CancelOrder(props: OrderButtonProps) {
     return (
         <OrderQuestion
-            description="We maken je bestelling dan niet klaar en je afhaalmoment komt vrij."
+            about="cancel"
             submit={submitCancel}
             submitWithoutScripts={cancelWithoutScripts}
-            title="Bestelling annuleren?"
-            yes="Bestelling annuleren"
             {...props}
         />
     );
@@ -111,11 +112,9 @@ export function CancelOrder(props: OrderButtonProps) {
 export function WithdrawOrder(props: OrderButtonProps) {
     return (
         <OrderQuestion
-            description="We krijgen dan je verzoek om deze bestelling te herroepen, en nemen contact met je op."
+            about="withdraw"
             submit={submitWithdrawal}
             submitWithoutScripts={withdrawWithoutScripts}
-            title="Bestelling herroepen?"
-            yes="Verzoek versturen"
             {...props}
         />
     );

@@ -100,14 +100,6 @@ export const order: Translated<typeof source> = {
             'Зараз немає доступних способів оплати. Зв’яжіться з нами або спробуйте пізніше.',
         privacy:
             'Продовжуючи, ви погоджуєтеся з нашою <link>політикою конфіденційності</link>.',
-        sentence: {
-            applepay: 'через Apple Pay',
-            bancontact: 'через Bancontact',
-            cash: 'готівкою під час отримання',
-            creditcard: 'карткою',
-            ideal: 'через iDEAL або Wero',
-            paypal: 'через PayPal',
-        },
         title: 'Завершити оплату',
         total: 'Усього з ПДВ',
         unsure:

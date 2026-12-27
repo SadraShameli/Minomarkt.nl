@@ -160,15 +160,17 @@ async function askForPayment(
 ) {
     const number = String(order.visible_number);
     const { address } = orderAddresses(number, order.access_key);
+    const language = StoredLocale.parse(order.language);
     return createPayment({
         attemptId: attempt.id,
         orderId: order.order_id,
         orderNumber: number,
         amountCents: attempt.amount_cents,
         returnAddress: new URL(
-            localizedPath(address, StoredLocale.parse(order.language)),
+            localizedPath(address, language),
             readEnvironment().SITE_ADDRESS,
         ).href,
+        language,
         method: attempt.method,
         cardToken,
     });

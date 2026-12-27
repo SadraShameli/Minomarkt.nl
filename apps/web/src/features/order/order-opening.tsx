@@ -1,6 +1,7 @@
 import { timeOf } from '@minomarkt/shared/dates';
 import { dateText, dayWithoutYearText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
@@ -82,6 +83,8 @@ function Fact({
 
 function Facts({ state, view }: Pick<OrderOpeningProps, 'state' | 'view'>) {
     const { number, pickup, placedAt } = view;
+    const locale = useLocale();
+    const t = useTranslations('order.facts');
     const change = state.extras.find(
         ({ kind }) => kind === OrderExtra.TimeChanged,
     );
@@ -95,10 +98,10 @@ function Facts({ state, view }: Pick<OrderOpeningProps, 'state' | 'view'>) {
             {pickup !== null && (
                 <Fact isMoment label={state.momentLabel}>
                     <span className="inline-block first-letter:uppercase">
-                        {unbroken(dayWithoutYearText(pickup.day))}
+                        {unbroken(dayWithoutYearText(pickup.day, locale))}
                     </span>{' '}
                     <span className="inline-block whitespace-nowrap tabular-nums">
-                        {pickupClockText(pickup)}
+                        {pickupClockText(pickup, locale)}
                     </span>
                     {change && (
                         <span className="mt-1 block text-[16px] leading-[1.35] font-medium tracking-normal desktop:text-[19px]">
@@ -107,9 +110,12 @@ function Facts({ state, view }: Pick<OrderOpeningProps, 'state' | 'view'>) {
                     )}
                 </Fact>
             )}
-            <Fact label="Bestelling">#{number}</Fact>
-            <Fact label="Geplaatst op">
-                {unbroken(dateText(placedAt))} · {timeOf(new Date(placedAt))}
+            <Fact label={t('number')}>
+                <span dir="ltr">#{number}</span>
+            </Fact>
+            <Fact label={t('placedAt')}>
+                {unbroken(dateText(placedAt, locale))} ·{' '}
+                {timeOf(new Date(placedAt))}
             </Fact>
         </Enter>
     );

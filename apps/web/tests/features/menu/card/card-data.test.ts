@@ -61,6 +61,7 @@ function makeGroup(
         choices,
         helpText: '',
         id,
+        isSize: title === 'Formaat',
         kind: ChoiceKind.Single,
         maximum: 0,
         minimum: 0,

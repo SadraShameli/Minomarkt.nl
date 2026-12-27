@@ -1,5 +1,7 @@
 import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { ORDER_EXAMPLES } from '@minomarkt/web/tests/features/order/order-examples';
+import { orderWordsIn } from '@minomarkt/web/tests/features/order/order-words-in';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -11,6 +13,7 @@ import {
 import { OrderRow } from '~/features/order/order-state';
 
 const around = {
+    ...orderWordsIn(Locale.Dutch),
     isSignedIn: true,
     phone: '020 000 1042',
     pointsAreOn: true,

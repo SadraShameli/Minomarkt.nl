@@ -13,6 +13,7 @@ export const common = {
         coupon: 'Kortingscode {code}',
         deposit: 'Statiegeld',
         depositInside: 'waarvan statiegeld',
+        packageDiscount: 'Pakketkorting',
         points: 'Mino Punten',
         subtotal: 'Subtotaal',
         total: 'Totaal',

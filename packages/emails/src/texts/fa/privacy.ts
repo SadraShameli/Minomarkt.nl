@@ -1,4 +1,27 @@
 import type { privacy as source } from '@minomarkt/emails/texts/nl/privacy';
 import type { Translated } from '@minomarkt/shared/translated';
 
-export const privacy: Translated<typeof source> = {};
+export const privacy: Translated<typeof source> = {
+    confirm: {
+        button: 'تأیید درخواست',
+        copyText:
+            'شما نسخه‌ای از اطلاعاتتان را خواستید. تأیید کنید که خودتان بودید.',
+        eraseKept:
+            'مبلغ و غذاهای سفارش‌هایتان را باید به خاطر مالیات 7 سال نگه داریم. نام و اطلاعات تماس شما را از آن‌ها پاک می‌کنیم.',
+        eraseText:
+            'شما خواستید اطلاعاتتان پاک شود. تأیید کنید که خودتان بودید.',
+        subject: 'درخواستتان را تأیید کنید',
+        title: 'تأیید کنید که خودتان بودید',
+    },
+    erased: {
+        kept: 'فقط مبلغ و غذاهای سفارش‌هایتان را نگه می‌داریم، چون اداره مالیات این را می‌خواهد. نام و اطلاعات تماس شما دیگر همراه آن‌ها نیست.',
+        text: 'اطلاعات شما پاک شد.',
+        title: 'اطلاعات شما پاک شد',
+    },
+    ready: {
+        button: 'دانلود اطلاعات',
+        notAsked: 'شما این را نخواسته‌اید؟ پس لطفاً با ما تماس بگیرید.',
+        text: 'نسخه اطلاعات شما آماده است. می‌توانید فایل را تا {period} دانلود کنید.',
+        title: 'اطلاعات شما آماده است',
+    },
+};

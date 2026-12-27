@@ -98,14 +98,6 @@ export const order = {
             'Er zijn geen beschikbare betaalmethoden. Neem contact op of probeer het later opnieuw.',
         privacy:
             'Door verder te gaan ga je akkoord met ons <link>privacybeleid</link>.',
-        sentence: {
-            applepay: 'met Apple Pay',
-            bancontact: 'met Bancontact',
-            cash: 'contant bij het ophalen',
-            creditcard: 'met kaart',
-            ideal: 'met iDEAL of Wero',
-            paypal: 'met PayPal',
-        },
         title: 'Betaling afronden',
         total: 'Totaal inclusief btw',
         unsure:

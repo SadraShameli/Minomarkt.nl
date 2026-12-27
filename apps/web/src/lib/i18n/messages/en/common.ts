@@ -17,6 +17,7 @@ export const common: Translated<typeof source> = {
         coupon: 'Discount code {code}',
         deposit: 'Deposit',
         depositInside: 'deposit included',
+        packageDiscount: 'Meal deal discount',
         points: 'Mino Points',
         subtotal: 'Subtotal',
         total: 'Total',

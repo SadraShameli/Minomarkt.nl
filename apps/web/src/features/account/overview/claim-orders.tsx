@@ -2,6 +2,7 @@
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 
 import { showMessage } from '~/components/messages';
@@ -12,19 +13,14 @@ import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import { Item, ItemActions, ItemContent } from '~/components/ui/item';
 import {
-    followRefusal,
     showFault,
-} from '~/features/account/details/follow-refusal';
+    useRefusal,
+} from '~/features/account/details/use-refusal';
 import { submitClaim } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 import { useRouter } from '~/lib/i18n/navigation';
 
-import { claimedText, LINK_SENT } from './claim-text';
-
-const FOUND =
-    'We vonden eerdere bestellingen met jouw e-mailadres die nog niet aan je account zijn gekoppeld.';
-const NOT_CONFIRMED =
-    'Bevestig je e-mailadres om eerdere bestellingen toe te voegen.';
+import { claimedText } from './claim-text';
 
 interface ClaimOrdersProps {
     readonly focusAfter: string;
@@ -32,11 +28,15 @@ interface ClaimOrdersProps {
 }
 
 export function ClaimOrders({ focusAfter, isConfirmed }: ClaimOrdersProps) {
+    const t = useTranslations('account');
+    const followRefusal = useRefusal();
     const router = useRouter();
     const key = useRef<string | null>(null);
     const [isLinkSent, setIsLinkSent] = useState(false);
     const [isBusy, startClaim] = useTransition();
-    const question = isConfirmed ? FOUND : NOT_CONFIRMED;
+    const question = isConfirmed
+        ? t('claim.found')
+        : t('claim.notConfirmed');
 
     const claim = async (): Promise<void> => {
         key.current ??= crypto.randomUUID();
@@ -58,7 +58,7 @@ export function ClaimOrders({ focusAfter, isConfirmed }: ClaimOrdersProps) {
             setIsLinkSent(true);
             return;
         }
-        showMessage({ kind: 'success', text: claimedText(answer) });
+        showMessage({ kind: 'success', text: claimedText(t, answer) });
         document.getElementById(focusAfter)?.focus({ preventScroll: true });
         router.refresh();
     };
@@ -71,7 +71,9 @@ export function ClaimOrders({ focusAfter, isConfirmed }: ClaimOrdersProps) {
         >
             <ItemContent className="text-pretty desktop:text-[19px]">
                 <p role="status">
-                    {wholeEmailWord(isLinkSent ? LINK_SENT : question)}
+                    {wholeEmailWord(
+                        isLinkSent ? t('claim.linkSent') : question,
+                    )}
                 </p>
             </ItemContent>
             {!isLinkSent && (
@@ -86,9 +88,7 @@ export function ClaimOrders({ focusAfter, isConfirmed }: ClaimOrdersProps) {
                         }}
                         variant="dark"
                     >
-                        {isConfirmed
-                            ? 'Voeg toe aan mijn account'
-                            : 'Stuur de link'}
+                        {isConfirmed ? t('claim.add') : t('claim.sendLink')}
                     </Button>
                 </ItemActions>
             )}

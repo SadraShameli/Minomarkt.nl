@@ -20,10 +20,10 @@ export async function GET(
     const { document } = readInput(Question, query);
     const { file } = await renderReceipt(scope, orderId, {
         document,
+        isForStaff: false,
         kind: FileKind.Pdf,
         paper: PaperLayout.A4,
         print: false,
-        showsPerson: false,
     });
     sendFile(response, file, 'inline');
 }

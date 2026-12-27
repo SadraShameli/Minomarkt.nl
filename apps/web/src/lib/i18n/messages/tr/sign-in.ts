@@ -18,6 +18,65 @@ export const signIn: Translated<typeof source> = {
         },
         title: 'Hesabınla',
     },
+    card: {
+        forgotten: 'Şifreni mi unuttun?',
+        google: 'Google ile devam et',
+        next: 'Devam et',
+        nextText:
+            'Giriş yapman ya da hesap oluşturman için sana bir bağlantı göndeririz.',
+        orByEmail: 'ya da e-posta adresinle',
+        password: 'Şifre',
+        signIn: 'Giriş yap',
+        stay: 'Oturumum açık kalsın',
+        title: 'Giriş yap ya da hesap oluştur',
+        withLink: 'E-postayla bağlantı mı istersin?',
+        withPassword: 'Şifreyle mi girmek istersin?',
+    },
+    errors: {
+        currentPassword: 'Mevcut şifreni gir.',
+        emailTooLong:
+            'Bu e-posta adresi çok uzun. En fazla {maximum} karakterlik bir adres kullan.',
+        passwordsDiffer: 'Şifreler aynı değil.',
+        required: '{field} alanı zorunludur.',
+        tooLong: 'En fazla {maximum} karakter kullan.',
+        tooShort: 'En az {minimum} karakter kullan.',
+    },
     needsScripts:
         'Hesabın için bu sayfada JavaScript gerekli. Aç ve tekrar dene.',
+    newPassword: {
+        ask: {
+            button: 'Bağlantıyı gönder',
+            text: 'E-posta adresini gir. Yeni şifre oluşturman için sana bir bağlantı gönderelim.',
+            title: 'Şifremi unuttum',
+        },
+        changed: 'Şifren değiştirildi.',
+        choose: {
+            button: 'Şifreyi kaydet',
+            password: 'Yeni şifre',
+            repeated: 'Yeni şifreyi onayla',
+            text: 'Hesabın için yeni bir şifre seç.',
+            title: 'Yeni şifre belirle',
+        },
+        saved: {
+            title: 'Şifre kaydedildi',
+            toAccount: 'Hesabına git',
+        },
+        sent: 'Bu e-posta adresiyle bir hesap varsa, şifreni sıfırlaman için bağlantı içeren bir e-posta alacaksın.',
+        undone: {
+            cancelled:
+                'Değişiklik iptal edildi ve tüm cihazlardan çıkış yapıldı. Şimdi yeni bir şifre seç.',
+            confirmed:
+                'E-posta adresin onaylandı. Eski şifren artık çalışmıyor. Yeni bir şifre seç.',
+            putBack:
+                'Eski e-posta adresin hesabına geri döndü ve tüm cihazlardan çıkış yapıldı. Şimdi yeni bir şifre seç.',
+        },
+    },
+    sent: {
+        back: 'Girişe dön',
+        text: 'Bir dakika içinde bağlantı içeren bir e-posta alacaksın. Devam etmek için bağlantıya tıkla.',
+        title: 'E-posta gönderildi',
+    },
+    sessionEnded:
+        'Bu arada oturumun kapanmış. Giriş yap, kaldığın yerden devam et.',
+    title: 'Hesabım',
 };

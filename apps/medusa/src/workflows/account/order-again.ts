@@ -17,6 +17,7 @@ import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import type { MeasuredItem } from '@minomarkt/shared/shapes/measuring';
 import type { OrderAgain, OrderLine } from '@minomarkt/shared/shapes/order';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
@@ -43,6 +44,8 @@ import {
     type AskedOrder,
     findAskedOrder,
 } from '~/workflows/checkout/read-order-view';
+import { linesInLanguage } from '~/workflows/menu/names-in-language';
+import { problemInLanguage } from '~/workflows/menu/problem-in-language';
 import type { SalePackage } from '~/workflows/menu/read-catalogue';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 
@@ -76,6 +79,7 @@ interface AskedAgain {
     readonly actor: Actor;
     readonly asked: AskedOrder;
     readonly input: OrderAgainInput;
+    readonly language: Locale;
 }
 
 interface AgainInCart {
@@ -308,6 +312,42 @@ async function findCart(
     return startCart(scope, { actor, channel: Channel.Site, key });
 }
 
+async function againInLanguage(
+    scope: MedusaContainer,
+    language: Locale,
+    lines: readonly OrderLine[],
+    again: OrderAgain,
+): Promise<OrderAgain> {
+    if (language === DEFAULT_LOCALE) {
+        return again;
+    }
+    const words = await linesInLanguage(scope, language, lines);
+    const names = new Map(
+        lines.flatMap(({ name, package: ordered }, place) => {
+            const shown = words[place];
+            return [
+                ...(ordered === null
+                    ? []
+                    : [[ordered.name, shown?.packageName] as const]),
+                [name, shown?.name] as const,
+            ];
+        }),
+    );
+    const inWords = (refused: readonly NotAdded[]): Promise<NotAdded[]> =>
+        Promise.all(
+            refused.map(async ({ address, name, problem }) => ({
+                address,
+                name: names.get(name) ?? name,
+                problem: await problemInLanguage(scope, language, problem),
+            })),
+        );
+    return {
+        added: again.added,
+        separated: await inWords(again.separated),
+        skipped: await inWords(again.skipped),
+    };
+}
+
 async function addToCart(
     scope: MedusaContainer,
     request: AskedAgain,
@@ -322,7 +362,11 @@ async function addToCart(
     if (fromLink && again.added.length > 0) {
         await rememberLink(scope, cartId);
     }
-    return { again, cart: await readCartView(scope, cartId), cartId };
+    return {
+        again: await againInLanguage(scope, request.language, lines, again),
+        cart: await readCartView(scope, cartId, request.language),
+        cartId,
+    };
 }
 
 export async function orderAgain(

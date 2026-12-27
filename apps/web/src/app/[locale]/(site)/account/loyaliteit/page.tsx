@@ -2,6 +2,7 @@ import type { PointsQuestion } from '@minomarkt/shared/shapes/account';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import {
     accountAddress,
@@ -12,7 +13,10 @@ import { askedPoints } from '~/features/account/points/points-list';
 import { PointsOff, PointsPage } from '~/features/account/points/points-page';
 import { readShownPoints, whenSignedIn } from '~/features/account/server/own';
 
-export const metadata: Metadata = { title: 'Mino Punten' };
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('account.frame');
+    return { title: t('titles.points') };
+}
 
 const ADDRESS = accountAddress(AccountSection.Points);
 

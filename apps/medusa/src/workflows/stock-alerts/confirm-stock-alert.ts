@@ -121,7 +121,8 @@ const writeConfirmedStep = createStep(
         if (confirmed === null || alert === null) {
             return new StepResponse(null);
         }
-        const { dishes } = await readCatalogue(container);
+        const language = StoredLocale.parse(alert.language);
+        const { dishes } = await readCatalogue(container, null, language);
         const dish = dishes.find(({ id }) => id === alert.dish_id);
         if (!dish) {
             return new StepResponse(null);
@@ -129,7 +130,7 @@ const writeConfirmedStep = createStep(
         return new StepResponse({
             key: `account:${MessageKind.StockAlertConfirmed}:${confirmed.linkId}`,
             kind: MessageKind.StockAlertConfirmed,
-            language: StoredLocale.parse(alert.language),
+            language,
             receiver: alert.email,
             subject: { id: alert.id, type: STOCK_ALERT },
             values: {

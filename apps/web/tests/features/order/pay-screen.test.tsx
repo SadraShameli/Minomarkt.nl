@@ -1,4 +1,5 @@
 import type { OrderingForSite } from '@minomarkt/shared/shapes/site-settings';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import {
     act,
@@ -16,6 +17,7 @@ import { payScreen } from '~/features/order/pay-screen';
 
 import { EXAMPLE_PAGES, EXAMPLE_SETTINGS } from './example-settings';
 import { ORDER_EXAMPLES } from './order-examples';
+import { orderWordsIn } from './order-words-in';
 
 const ORDER = { key: 'invented-key-1', number: '1001' };
 const PRIVATE_PAGE = '/afrekenen/order-received/1001/?key=invented-key-1';
@@ -68,6 +70,7 @@ function screenOf(row: OrderRow) {
             ordering: { ...EXAMPLE_SETTINGS.ordering, ...ORDERING },
         },
         view: example.view,
+        words: orderWordsIn(Locale.Dutch),
     });
 }
 

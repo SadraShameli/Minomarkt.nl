@@ -21,17 +21,23 @@ import {
     downloadReceipt,
     FileKind,
     renderFile,
+    renderReceipt,
     renderTest,
 } from '~/workflows/documents/render-document';
 
 const known = vi.hoisted(() => ({
     documentFor: vi.fn(),
+    language: { current: 'nl' },
+    receiptAsCustomerRead: vi.fn(),
     readCustomerOrder: vi.fn(),
     writeLog: vi.fn(),
 }));
 const ask = vi.fn<typeof fetch>();
 const scope = {
-    resolve: () => ({ findOfOrder: async () => null }),
+    resolve: () => ({
+        findOfOrder: async () => null,
+        listOrderRecords: async () => [{ language: known.language.current }],
+    }),
 } as unknown as MedusaContainer;
 const STAFF = {
     actor: {
@@ -53,6 +59,7 @@ const DOCUMENT = {
 
 vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('@minomarkt/print/styles/stylesheets', () => ({
+    readLetters: async () => '@font-face{}',
     readStylesheet: async () => '@page{margin:0}',
 }));
 vi.mock('~/environment', () => ({
@@ -64,6 +71,9 @@ vi.mock('~/environment', () => ({
 vi.mock('~/modules/staff/access/log', () => ({
     writeLog: known.writeLog,
     writeRefused: vi.fn(),
+}));
+vi.mock('~/workflows/orders/read/as-customer-read', () => ({
+    receiptAsCustomerRead: known.receiptAsCustomerRead,
 }));
 vi.mock('~/workflows/orders/read/customer-order', () => ({
     readCustomerOrder: known.readCustomerOrder,
@@ -105,6 +115,10 @@ beforeEach(() => {
     vi.clearAllMocks();
     vi.stubGlobal('fetch', ask);
     ask.mockImplementation(async () => new Response('file'));
+    known.language.current = 'nl';
+    known.receiptAsCustomerRead.mockImplementation(
+        async (_scope: unknown, _orderId: string, one: unknown) => one,
+    );
     known.documentFor.mockResolvedValue(DOCUMENT);
     known.readCustomerOrder.mockResolvedValue(orderIn(OrderState.Received));
 });
@@ -126,7 +140,7 @@ describe('the file of a receipt', () => {
         const body = sentBody(ask);
         expect(body).toHaveProperty(
             'html',
-            expect.stringContaining('<style>@page{margin:0}</style></head>'),
+            expect.stringContaining('<style>@page{margin:0}\n@font-face{}</style></head>'),
         );
         expect(body).toHaveProperty(
             'html',
@@ -180,6 +194,32 @@ describe('the file of a receipt', () => {
             'doc_other',
         ).catch((error: unknown) => error);
         expect(readProblem(error)?.code).toBe(ProblemCode.NotFound);
+    });
+});
+
+describe('the language of a receipt', () => {
+    const forWhom = (isForStaff: boolean) =>
+        renderReceipt(scope, 'order_invented', {
+            document: undefined,
+            isForStaff,
+            kind: FileKind.Html,
+            paper: PaperLayout.A4,
+            print: false,
+        });
+
+    it('is that of the order for the customer', async () => {
+        known.language.current = 'ar';
+        const { file } = await forWhom(false);
+        expect(file.content).toContain('<html dir="rtl" lang="ar">');
+        expect(file.content).toContain('(Totaal)');
+        expect(known.receiptAsCustomerRead).toHaveBeenCalledOnce();
+    });
+
+    it('is Dutch for the staff', async () => {
+        known.language.current = 'ar';
+        const { file } = await forWhom(true);
+        expect(file.content).toContain('<html dir="ltr" lang="nl">');
+        expect(known.receiptAsCustomerRead).not.toHaveBeenCalled();
     });
 });
 

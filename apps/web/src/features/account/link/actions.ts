@@ -55,7 +55,7 @@ async function signIn(code: string): Promise<LinkAnswer> {
     await clearLinkCode();
     return addedOrders > 0
         ? {
-              done: claimedText({
+              done: claimedText(await getTranslations('account'), {
                   orders: addedOrders,
                   pendingPoints: 0,
                   points: 0,

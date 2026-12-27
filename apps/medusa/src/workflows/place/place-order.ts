@@ -38,6 +38,7 @@ import {
 import { finishOrder } from './finish-order';
 import { openPaymentSession } from './payment-session';
 import { savePlacing } from './placing';
+import { saveShownWords } from './save-shown-words';
 
 export interface OrderOfCart extends PlacedOrder {
     readonly mustStartPayment: boolean;
@@ -122,6 +123,7 @@ const orderCart = createWorkflow(
         });
         const placing = checkTotal({ checked, input });
         savePlacing({ cartId: input.cartId, placing });
+        saveShownWords({ cartId: input.cartId, language: input.language });
         openPaymentSession(
             transform({ input, placing }, (data) => ({
                 cartId: data.input.cartId,

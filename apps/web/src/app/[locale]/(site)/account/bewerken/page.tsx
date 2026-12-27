@@ -1,6 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { DetailsPage } from '~/features/account/details/details-page';
 import { AccountOutOfReach } from '~/features/account/frame/faults';
@@ -15,7 +16,10 @@ import {
 import { whenSignedIn } from '~/features/account/server/own';
 import { readAddresses } from '~/server/shop';
 
-export const metadata: Metadata = { title: 'Accountdetails' };
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('account.frame');
+    return { title: t('tabs.details') };
+}
 
 const ADDRESS = accountAddress(AccountSection.Details);
 

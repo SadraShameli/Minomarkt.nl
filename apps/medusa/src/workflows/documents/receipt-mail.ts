@@ -27,6 +27,10 @@ import {
     receiptAddress,
     refundMessage,
 } from '~/workflows/order-messages/refund-message';
+import {
+    asCustomerRead,
+    receiptAsCustomerRead,
+} from '~/workflows/orders/read/as-customer-read';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 import { withWholeOrder } from '~/workflows/orders/whole-order';
 import { readOrderMoney } from '~/workflows/place/read-order-money';
@@ -116,9 +120,14 @@ const prepareReceiptMail = createStep(
         if (await hasReceiptMail(container, orderId, documentId)) {
             return new StepResponse(null);
         }
-        const [kind, order] = await Promise.all([
+        const [kind, order, shownReceipt] = await Promise.all([
             kindOf(container, input),
-            readCustomerOrder(container, orderId),
+            asCustomerRead(
+                container,
+                orderId,
+                await readCustomerOrder(container, orderId),
+            ),
+            receiptAsCustomerRead(container, orderId, receipt),
         ]);
         return new StepResponse({
             key: mailKey(orderId, kind, documentId),
@@ -126,7 +135,7 @@ const prepareReceiptMail = createStep(
             subject: { id: orderId, type: SubjectType.Order },
             values: ReceiptValues.parse({
                 order,
-                receipt,
+                receipt: shownReceipt,
                 receiptAddress: receiptAddress(order.address, documentId),
             }),
         });

@@ -1,10 +1,11 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { type SubmitEvent, useRef, useState } from 'react';
 
 import { MessageSource, replaceMessages } from '~/components/messages';
 import { PlainLink } from '~/components/page/plain-link';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
+import { useShopWords } from '~/components/problem-text/shop-words';
 import { openAddress } from '~/lib/i18n/open-address';
 import { holdPress } from '~/lib/press-guard';
 import { useFreshPage } from '~/lib/use-fresh-page';
@@ -53,6 +54,8 @@ export function PayForm({
     totalCents,
     ways: waysOfShop,
 }: PayFormProps) {
+    const t = useTranslations('order');
+    const words = useShopWords();
     const [wished, setWished] = useState(start);
     const { chosen, ways } = useWaysHere(waysOfShop, wished);
     const [isSending, setIsSending] = useState(false);
@@ -70,6 +73,7 @@ export function PayForm({
 
     async function pay(way: ChosenWay): Promise<boolean> {
         const cardToken = await readCardToken(
+            t,
             way,
             cardFields.current,
             showFault,
@@ -81,6 +85,8 @@ export function PayForm({
             submitPayment,
             { cardToken, key: keyFor(way), order },
             way,
+            t,
+            words,
         );
         switch (result.after) {
             case AfterPaying.GoOn: {
@@ -110,7 +116,7 @@ export function PayForm({
             isLeaving = await pay(way);
         } catch (error) {
             reportError(error);
-            showFault(GENERAL_FAULT);
+            showFault(words.faults('general'));
         } finally {
             release();
             if (!isLeaving) {
@@ -129,7 +135,7 @@ export function PayForm({
     return (
         <form
             aria-busy={isSending}
-            aria-label="Betaling afronden"
+            aria-label={t('pay.title')}
             method="post"
             noValidate
             onSubmit={submit}
@@ -146,16 +152,18 @@ export function PayForm({
                 ways={ways}
             >
                 <p className="mt-space-20-24 text-16-17">
-                    Door verder te gaan ga je akkoord met ons{' '}
-                    <PlainLink
-                        className="link-line-always font-bold"
-                        href={privacyUrl}
-                        rel="noopener"
-                        target="_blank"
-                    >
-                        privacybeleid
-                    </PlainLink>
-                    .
+                    {t.rich('pay.privacy', {
+                        link: (text) => (
+                            <PlainLink
+                                className="link-line-always font-bold"
+                                href={privacyUrl}
+                                rel="noopener"
+                                target="_blank"
+                            >
+                                {text}
+                            </PlainLink>
+                        ),
+                    })}
                 </p>
             </PayPart>
         </form>

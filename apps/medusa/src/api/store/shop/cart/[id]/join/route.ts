@@ -11,7 +11,7 @@ import {
     fromVisitor,
     requireCartOfVisitor,
 } from '~/api/store/shop/cart/answer-with-cart';
-import { fieldsOf } from '~/api/store/shop/visitor';
+import { fieldsOf, languageOf } from '~/api/store/shop/visitor';
 import { requireCustomer } from '~/modules/people/access/require-customer';
 import { readCartView } from '~/workflows/cart-reading/read-cart-view';
 import { findCartOfAccount, joinCarts } from '~/workflows/cart/join-carts';
@@ -26,7 +26,7 @@ export async function POST(
         requireCustomer(scope, auth_context),
         requireCartOfVisitor(request),
     ]);
-    await answerWithCart(scope, response, guestCartId, async () => {
+    await answerWithCart(request, response, guestCartId, async () => {
         const input = readInput(JoinCartsInput, {
             ...fieldsOf(body),
             ...fromVisitor(request),
@@ -44,6 +44,7 @@ export async function POST(
             cart: await readCartView(
                 scope,
                 result.cartId,
+                languageOf(request),
                 notes.flatMap(({ discountOrder }) => discountOrder),
             ),
             cartId: result.cartId,

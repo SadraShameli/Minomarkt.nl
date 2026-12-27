@@ -2,6 +2,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { AccountOutOfReach } from '~/features/account/frame/faults';
 import {
@@ -16,7 +17,10 @@ import { PreferencesPage } from '~/features/account/preferences/preferences-page
 import { readAllergensOnce } from '~/features/account/server/own';
 import { readMenu } from '~/server/shop';
 
-export const metadata: Metadata = { title: 'Voorkeuren' };
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('account.frame');
+    return { title: t('tabs.preferences') };
+}
 
 const ADDRESS = accountAddress(AccountSection.Preferences);
 

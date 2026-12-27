@@ -18,6 +18,7 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { SubjectType } from '~/workflows/messages/person-message';
 import { queueMessage } from '~/workflows/messages/queue-message';
+import { asCustomerRead } from '~/workflows/orders/read/as-customer-read';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 import { withWholeOrder } from '~/workflows/orders/whole-order';
 import { readOrderMoney } from '~/workflows/place/read-order-money';
@@ -77,7 +78,11 @@ const prepareRefundMessage = createStep(
             return new StepResponse(null);
         }
         const { actionId, amountCents, changed, kind } = message;
-        const order = await readCustomerOrder(container, orderId);
+        const order = await asCustomerRead(
+            container,
+            orderId,
+            await readCustomerOrder(container, orderId),
+        );
         return new StepResponse({
             key: refundMessageKey(orderId, kind, actionId),
             kind,

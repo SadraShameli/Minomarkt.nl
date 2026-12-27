@@ -18,9 +18,18 @@ vi.mock('~/workflows/menu/read-dish', () => ({ readDish, readPackage }));
 const PAGE = { invented: true };
 const scope = {};
 
-function ask(get: typeof getDish | typeof getPackage, query: object = {}) {
+function ask(
+    get: typeof getDish | typeof getPackage,
+    query: object = {},
+    locale?: string,
+) {
     const response = { json: vi.fn(), set: vi.fn() };
-    const request = { params: { address: 'proef' }, query, scope };
+    const request = {
+        locale,
+        params: { address: 'proef' },
+        query,
+        scope,
+    };
     return {
         done: get(
             request as unknown as MedusaRequest,
@@ -42,9 +51,15 @@ describe.each([
         read.mockResolvedValue(PAGE);
         const { done, response } = ask(get);
         await done;
-        expect(read).toHaveBeenCalledWith(scope, 'proef', null);
+        expect(read).toHaveBeenCalledWith(scope, 'proef', null, 'nl');
         expect(response.json).toHaveBeenCalledWith(PAGE);
         expect(response.set).not.toHaveBeenCalled();
+    });
+
+    it('asks in the language of the visitor', async () => {
+        read.mockResolvedValue(PAGE);
+        await ask(get, {}, 'ar').done;
+        expect(read).toHaveBeenCalledWith(scope, 'proef', null, 'ar');
     });
 
     it('passes on the id in a good code and is never kept', async () => {
@@ -52,7 +67,12 @@ describe.each([
         read.mockResolvedValue(PAGE);
         const { done, response } = ask(get, { code: 'good' });
         await done;
-        expect(read).toHaveBeenCalledWith(scope, 'proef', 'prod_draft');
+        expect(read).toHaveBeenCalledWith(
+            scope,
+            'proef',
+            'prod_draft',
+            'nl',
+        );
         expect(response.set).toHaveBeenCalledWith('cache-control', 'no-store');
     });
 
@@ -62,6 +82,6 @@ describe.each([
         await expect(ask(get, { code: 'wrong' }).done).rejects.toMatchObject({
             code: 'shop:not_found',
         });
-        expect(read).toHaveBeenCalledWith(scope, 'proef', null);
+        expect(read).toHaveBeenCalledWith(scope, 'proef', null, 'nl');
     });
 });

@@ -6,6 +6,7 @@ import { PointsKind } from '@minomarkt/shared/values/order';
 import type { SearchParams } from 'nuqs/server';
 
 import type { ListChoice } from '~/components/page/list-bar';
+import type { AccountTexts } from '~/features/account/account-texts';
 import {
     accountAddress,
     AccountSection,
@@ -16,9 +17,9 @@ export const PointsParameter = { Kind: 'soort', Page: 'pagina' } as const;
 const ENTRIES_PER_PAGE = 10;
 
 const KINDS = [
-    { kind: null, label: 'Alles', value: '' },
-    { kind: PointsKind.Earned, label: 'Gespaard', value: 'gespaard' },
-    { kind: PointsKind.Redeemed, label: 'Ingewisseld', value: 'ingewisseld' },
+    { kind: null, label: 'frame.everything', value: '' },
+    { kind: PointsKind.Earned, label: 'points.filters.earned', value: 'gespaard' },
+    { kind: PointsKind.Redeemed, label: 'points.filters.redeemed', value: 'ingewisseld' },
 ] as const;
 
 export function askedPoints(params: SearchParams): PointsQuestion {
@@ -45,11 +46,14 @@ export function pointsListAddress({ kind, page }: PointsQuestion): string {
     return parameters === '' ? address : `${address}?${parameters}`;
 }
 
-export function pointsChoices(chosen: PointsQuestion['kind']): ListChoice[] {
+export function pointsChoices(
+    t: AccountTexts,
+    chosen: PointsQuestion['kind'],
+): ListChoice[] {
     return KINDS.map(({ kind, label, value }) => ({
         isActive: kind === chosen,
         isAvailable: true,
-        label,
+        label: t(label),
         url: pointsListAddress({ kind, page: 1 }),
         value,
     }));

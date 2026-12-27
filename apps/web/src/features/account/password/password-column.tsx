@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { ArrivedMessages } from '~/components/messages/arrived-messages';
@@ -14,10 +15,6 @@ import { MailSent } from '~/features/account/sign-in/mail-sent';
 
 import { AskPassword, BackToSignIn } from './ask-password';
 import { NewPasswordForm } from './new-password';
-import { PASSWORD_CHANGED } from './schema';
-
-const LINK_SENT =
-    'Als er een account bestaat voor dit e-mailadres, ontvang je een e-mail met een link om je wachtwoord opnieuw in te stellen.';
 
 const PasswordStep = {
     Ask: 'ask',
@@ -28,14 +25,15 @@ const PasswordStep = {
 
 type PasswordStep = (typeof PasswordStep)[keyof typeof PasswordStep];
 
-const TITLES: Readonly<Record<PasswordStep, string>> = {
-    [PasswordStep.Ask]: 'Wachtwoord vergeten',
-    [PasswordStep.New]: 'Nieuw wachtwoord instellen',
-    [PasswordStep.Saved]: 'Wachtwoord opgeslagen',
-    [PasswordStep.Sent]: 'E-mail verzonden',
-};
+const TITLES = {
+    [PasswordStep.Ask]: 'newPassword.ask.title',
+    [PasswordStep.New]: 'newPassword.choose.title',
+    [PasswordStep.Saved]: 'newPassword.saved.title',
+    [PasswordStep.Sent]: 'sent.title',
+} as const satisfies Readonly<Record<PasswordStep, string>>;
 
 function PasswordSaved() {
+    const t = useTranslations('signIn.newPassword');
     const place = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -48,14 +46,14 @@ function PasswordSaved() {
             ref={place}
             tabIndex={-1}
         >
-            <p role="status">{PASSWORD_CHANGED}</p>
+            <p role="status">{t('changed')}</p>
             <ButtonLink
                 as="a"
                 className="w-full"
                 href={accountAddress(AccountSection.Overview)}
                 variant="dark"
             >
-                Naar je account
+                {t('saved.toAccount')}
             </ButtonLink>
             <ArrivedMessages />
         </div>
@@ -69,6 +67,7 @@ interface PasswordColumnProps {
 }
 
 export function PasswordColumn({ email, reason, undone }: PasswordColumnProps) {
+    const t = useTranslations('signIn');
     const [deadLink, setDeadLink] = useState(reason);
     const [step, setStep] = useState<PasswordStep>(
         email === null ? PasswordStep.Ask : PasswordStep.New,
@@ -76,7 +75,7 @@ export function PasswordColumn({ email, reason, undone }: PasswordColumnProps) {
 
     return (
         <>
-            <AuthTitle title={TITLES[step]} />
+            <AuthTitle title={t(TITLES[step])} />
             <AuthCard>
                 {step === PasswordStep.Ask && (
                     <AskPassword
@@ -87,10 +86,7 @@ export function PasswordColumn({ email, reason, undone }: PasswordColumnProps) {
                 {step === PasswordStep.New && (
                     <NewPasswordForm
                         email={email ?? ''}
-                        introduction={
-                            undone ??
-                            'Kies een nieuw wachtwoord voor je account.'
-                        }
+                        introduction={undone ?? t('newPassword.choose.text')}
                         onDeadLink={(text) => {
                             setDeadLink(text);
                             setStep(PasswordStep.Ask);
@@ -100,7 +96,7 @@ export function PasswordColumn({ email, reason, undone }: PasswordColumnProps) {
                 )}
                 {step === PasswordStep.Saved && <PasswordSaved />}
                 {step === PasswordStep.Sent && (
-                    <MailSent text={LINK_SENT}>
+                    <MailSent text={t('newPassword.sent')}>
                         <BackToSignIn />
                     </MailSent>
                 )}

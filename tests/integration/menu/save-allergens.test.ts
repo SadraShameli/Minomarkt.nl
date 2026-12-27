@@ -84,14 +84,19 @@ describe('save-allergens', () => {
         expect(profile?.allergens_consent_text).toBe(TEXT);
     });
 
-    it('keeps the first time when only the list changes', async () => {
+    it('keeps the first time and text when the list changes in another language', async () => {
         const wish = { consent: true, consentText: TEXT } as const;
         await save({ ...wish, allergenIds: [allergenId] });
         const first = (await readProfile())?.allergens_consent_at;
-        await save({ ...wish, allergenIds: [] });
+        await save({
+            allergenIds: [],
+            consent: true,
+            consentText: 'Yes, keep my invented allergens.',
+        });
         const profile = await readProfile();
         expect(profile?.allergens).toEqual([]);
         expect(profile?.allergens_consent_at).toEqual(first);
+        expect(profile?.allergens_consent_text).toBe(TEXT);
     });
 
     it('leaves nothing behind after withdrawing', async () => {

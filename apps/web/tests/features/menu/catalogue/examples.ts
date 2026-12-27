@@ -89,6 +89,8 @@ export function makeDish(id: string, values: Partial<Dish> = {}): Dish {
         text: '',
         unit: DishUnit.Piece,
         updatedAt: '2027-01-02T09:00:00.000Z',
+        textIsIngredients: false,
+        descriptionIsIngredients: false,
         usage: '',
         vatClass: null,
         weightGrams: null,

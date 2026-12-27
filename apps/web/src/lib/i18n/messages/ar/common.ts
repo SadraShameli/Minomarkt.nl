@@ -17,6 +17,7 @@ export const common: Translated<typeof source> = {
         coupon: 'رمز الخصم {code}',
         deposit: 'تأمين العبوة',
         depositInside: 'منها تأمين العبوة',
+        packageDiscount: 'خصم وجبة التوفير',
         points: 'نقاط Mino',
         subtotal: 'المجموع الفرعي',
         total: 'المجموع',

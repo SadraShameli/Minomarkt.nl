@@ -6,6 +6,7 @@ import {
 import type { SearchParams } from 'nuqs/server';
 
 import type { ListChoice } from '~/components/page/list-bar';
+import type { AccountTexts } from '~/features/account/account-texts';
 import {
     accountAddress,
     AccountSection,
@@ -20,16 +21,16 @@ export const OrdersParameter = {
 const ORDERS_PER_PAGE = 10;
 
 const KINDS = [
-    { kind: OwnOrderKind.Open, label: 'Lopend', value: 'lopend' },
-    { kind: OwnOrderKind.PickedUp, label: 'Opgehaald', value: 'opgehaald' },
+    { kind: OwnOrderKind.Open, label: 'open', value: 'lopend' },
+    { kind: OwnOrderKind.PickedUp, label: 'pickedUp', value: 'opgehaald' },
     {
         kind: OwnOrderKind.NotPickedUp,
-        label: 'Niet opgehaald',
+        label: 'notPickedUp',
         value: 'niet-opgehaald',
     },
     {
         kind: OwnOrderKind.Cancelled,
-        label: 'Geannuleerd',
+        label: 'cancelled',
         value: 'geannuleerd',
     },
 ] as const;
@@ -68,6 +69,7 @@ export function ordersListAddress({
 }
 
 export function orderChoices(
+    t: AccountTexts,
     perKind: OwnOrders['perKind'],
     { kind: chosen, search }: OwnOrdersQuestion,
 ): ListChoice[] {
@@ -75,14 +77,14 @@ export function orderChoices(
         {
             isActive: chosen === null,
             isAvailable: true,
-            label: 'Alles',
+            label: t('frame.everything'),
             url: ordersListAddress({ search }),
             value: '',
         },
         ...KINDS.map(({ kind, label, value }) => ({
             isActive: kind === chosen,
             isAvailable: kind === chosen || perKind[kind] > 0,
-            label,
+            label: t(`orders.kinds.${label}`),
             url: ordersListAddress({ kind, search }),
             value,
         })),
