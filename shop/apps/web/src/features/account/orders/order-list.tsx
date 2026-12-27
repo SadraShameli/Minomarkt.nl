@@ -16,6 +16,7 @@ import type { OrderAround } from '~/features/order';
 
 import { AccountEmpty } from '../frame/account-empty';
 import { AccountFrame } from '../frame/account-frame';
+import { AccountListFault } from '../frame/list-fault';
 import { AccountSection } from '../frame/sections';
 import { SignOutOnPhone } from '../frame/sign-out';
 import { clearLabel, emptyAdvice } from '../saved/saved-list';
@@ -42,7 +43,7 @@ function FoundOrders({ around, own, question }: FoundOrdersProps) {
     const asked = { kind: kindWord(kind), page, word: search };
 
     return (
-        <List>
+        <>
             <Enter effect={EntranceEffect.Rise}>
                 <ListBar
                     choices={{
@@ -102,18 +103,23 @@ function FoundOrders({ around, own, question }: FoundOrdersProps) {
                     label="Paginering van bestellingen"
                 />
             </ListResults>
-        </List>
+        </>
     );
 }
 
-interface OrderListProps extends FoundOrdersProps {
+interface OrderListProps extends Omit<FoundOrdersProps, 'own'> {
+    readonly own: OwnOrders | null;
     readonly showsPoints: boolean;
 }
 
-export function OrderList({ showsPoints, ...found }: OrderListProps) {
-    const { own, question } = found;
+export function OrderList({
+    around,
+    own,
+    question,
+    showsPoints,
+}: OrderListProps) {
     const hasNone =
-        own.total === 0 && question.kind === null && question.search === '';
+        own?.total === 0 && question.kind === null && question.search === '';
 
     return (
         <AccountFrame section={AccountSection.Orders} showsPoints={showsPoints}>
@@ -124,7 +130,19 @@ export function OrderList({ showsPoints, ...found }: OrderListProps) {
                         title="Nog geen bestellingen"
                     />
                 ) : (
-                    <FoundOrders {...found} />
+                    <List hasFailed={own === null}>
+                        {own === null ? (
+                            <AccountListFault
+                                address={ordersListAddress(question)}
+                            />
+                        ) : (
+                            <FoundOrders
+                                around={around}
+                                own={own}
+                                question={question}
+                            />
+                        )}
+                    </List>
                 )}
                 <SignOutOnPhone />
             </Panel>

@@ -60,7 +60,7 @@ type NumberColumn = {
     [Name in keyof StoredRow]: StoredRow[Name] extends number ? Name : never;
 }[keyof StoredRow];
 
-export function countRows(
+function countRows(
     orders: readonly DatedOrder[],
     period: Period,
 ): CountedOrders {
@@ -88,7 +88,7 @@ export function countRows(
     };
 }
 
-export function addUpSales({ orders, rows }: CountedOrders): SalesAmounts {
+function addUpSales({ orders, rows }: CountedOrders): SalesAmounts {
     const sum = (
         column: NumberColumn,
         counts: (row: CountedRow) => boolean = () => true,

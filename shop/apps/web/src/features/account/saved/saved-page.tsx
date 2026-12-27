@@ -13,6 +13,7 @@ import { Panel, PanelTone } from '~/components/page/panels';
 
 import { AccountEmpty } from '../frame/account-empty';
 import { AccountFrame } from '../frame/account-frame';
+import { AccountListFault } from '../frame/list-fault';
 import { AccountSection } from '../frame/sections';
 import { SignOutOnPhone } from '../frame/sign-out';
 import {
@@ -21,13 +22,15 @@ import {
     type SavedList,
     savedListAddress,
     SavedParameter,
+    type SavedQuestion,
 } from './saved-list';
 import { SavedPlace, SavedTiles } from './saved-place';
 
 interface SavedPageProps {
     readonly depositMode: DepositMode;
     readonly dishIds: readonly Id[];
-    readonly list: SavedList;
+    readonly list: SavedList | null;
+    readonly question: SavedQuestion;
     readonly showsPoints: boolean;
 }
 
@@ -36,11 +39,14 @@ const EVERYTHING = savedListAddress({});
 function SavedResults({
     depositMode,
     list,
-}: Pick<SavedPageProps, 'depositMode' | 'list'>) {
+}: {
+    readonly depositMode: DepositMode;
+    readonly list: SavedList;
+}) {
     const { choices, dishes, pages, question, total } = list;
 
     return (
-        <List>
+        <>
             <Enter effect={EntranceEffect.Rise}>
                 <ListBar
                     choices={{
@@ -84,7 +90,7 @@ function SavedResults({
                     label="Paginering van je verlanglijst"
                 />
             </ListResults>
-        </List>
+        </>
     );
 }
 
@@ -92,6 +98,7 @@ export function SavedPage({
     depositMode,
     dishIds,
     list,
+    question,
     showsPoints,
 }: SavedPageProps) {
     const empty = (
@@ -104,13 +111,24 @@ export function SavedPage({
     return (
         <AccountFrame section={AccountSection.Saved} showsPoints={showsPoints}>
             <Panel tone={PanelTone.Light}>
-                <SavedPlace dishIds={dishIds} empty={empty}>
-                    {list.isEmpty ? (
-                        empty
+                <List hasFailed={list === null}>
+                    {list === null ? (
+                        <AccountListFault
+                            address={savedListAddress(question)}
+                        />
                     ) : (
-                        <SavedResults depositMode={depositMode} list={list} />
+                        <SavedPlace dishIds={dishIds} empty={empty}>
+                            {list.isEmpty ? (
+                                empty
+                            ) : (
+                                <SavedResults
+                                    depositMode={depositMode}
+                                    list={list}
+                                />
+                            )}
+                        </SavedPlace>
                     )}
-                </SavedPlace>
+                </List>
                 <SignOutOnPhone />
             </Panel>
         </AccountFrame>

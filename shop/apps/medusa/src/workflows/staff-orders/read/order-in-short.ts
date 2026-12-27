@@ -37,7 +37,7 @@ export interface ShortFacts {
     readonly record: OrderRow;
 }
 
-export function assembleShort({
+function assembleShort({
     address,
     booking,
     money: rows,

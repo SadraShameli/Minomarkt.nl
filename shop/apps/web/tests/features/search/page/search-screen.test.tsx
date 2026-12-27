@@ -39,7 +39,13 @@ vi.mock('~/features/search/page/search-opening', () => ({
     ),
 }));
 vi.mock('~/components/page/list', () => ({
-    List: ({ children }: { children: ReactNode }) => children,
+    List: ({
+        children,
+        hasFailed,
+    }: {
+        children: ReactNode;
+        hasFailed: boolean;
+    }) => <div data-failed={hasFailed}>{children}</div>,
     ListResults: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock('~/features/menu', () => ({
@@ -78,6 +84,7 @@ describe('the search page', () => {
             'Zoeken lukt nu even niet',
         );
         expect(document.body.textContent).toContain('Salades');
+        expect(document.querySelector('[data-failed=true]')).not.toBeNull();
         expect(countSearchWord).not.toHaveBeenCalled();
     });
 
@@ -92,6 +99,7 @@ describe('the search page', () => {
         const title = screen.getByRole('heading', { level: 1 });
         expect(title.textContent).toBe('Geen resultaten voor “xyz”');
         expect(title.dataset.drawing).toBe('empty-plate');
+        expect(document.querySelector('[data-failed=true]')).toBeNull();
         expect(countSearchWord).toHaveBeenCalledWith({
             results: 0,
             word: 'xyz',

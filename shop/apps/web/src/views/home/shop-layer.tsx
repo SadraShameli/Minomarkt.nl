@@ -9,7 +9,7 @@ import { LateEntrance, LayerReveal } from './layer-reveal';
 import { Layer } from './layers';
 import { OpeningTitle } from './opening-title';
 
-export const SHOP_ANCHOR = 'onze-winkel';
+const SHOP_ANCHOR = 'onze-winkel';
 
 const PANEL =
     'bg-primary-950 text-white focus-on-dark [--visit-photo:min(100%-var(--visit-rise)-48px,87.5vw)] [--visit-rise:96px] desktop:flex desktop:items-center narrow:[--visit-rise:136px] low:pt-[100px] lowest:pb-[132px] upright:pb-[70px]';

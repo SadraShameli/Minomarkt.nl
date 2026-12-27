@@ -26,7 +26,7 @@ import {
 } from './coupon-rows.ts';
 
 export const COUPONS_PER_PAGE = 20;
-export const COUPON_USES_PER_PAGE = 20;
+const COUPON_USES_PER_PAGE = 20;
 
 export const CouponQuestion = z.object({
     page: z.coerce.number().int().positive().default(1),

@@ -9,7 +9,7 @@ import { makeReady } from '../orders/make-ready.ts';
 import { notPickedUp } from '../orders/not-picked-up.ts';
 import { startPreparing } from '../orders/start-preparing.ts';
 
-export const StaffStep = z.enum([
+const StaffStep = z.enum([
     OrderState.Preparing,
     OrderState.Ready,
     OrderState.PickedUp,

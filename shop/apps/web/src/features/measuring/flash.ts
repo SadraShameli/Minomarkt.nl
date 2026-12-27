@@ -21,7 +21,7 @@ import {
 import { cartLineItem, cartPackageItem } from './items';
 import { isPrivateAddress } from './private-address';
 
-export const FLASH_COOKIE = 'mino_analytics_flash';
+const FLASH_COOKIE = 'mino_analytics_flash';
 
 const SECONDS_KEPT = 120;
 const SEPARATOR = ',';

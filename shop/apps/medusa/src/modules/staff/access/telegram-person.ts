@@ -1,8 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 
-import { throwProblem } from '~/lib/problem';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
 import { STAFF_MODULE } from '../index.ts';
@@ -56,14 +54,4 @@ export async function readTelegramPerson(
     return isOn
         ? { person, refusal: null }
         : { person: null, refusal: TelegramRefusal.ChatOff };
-}
-
-export async function requireTelegramPerson(
-    scope: MedusaContainer,
-    chatId: string,
-    userId: string,
-    bot: string,
-): Promise<StaffPerson> {
-    const { person } = await readTelegramPerson(scope, chatId, userId, bot);
-    return person ?? throwProblem(ProblemCode.NotAllowed, {});
 }

@@ -466,7 +466,7 @@ async function bookPoints(
     ];
 }
 
-export async function undoPoints(
+async function undoPoints(
     scope: MedusaContainer,
     { before, sent, ...owner }: BookedPoints,
 ): Promise<void> {
@@ -495,7 +495,7 @@ export async function undoPoints(
     });
 }
 
-export async function settlePoints(
+async function settlePoints(
     scope: MedusaContainer,
     { customerId, ...order }: OrderPointsInput,
 ): Promise<BookedPoints | null> {

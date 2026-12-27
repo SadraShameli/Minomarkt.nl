@@ -43,7 +43,6 @@
         "grammy": "1.48.1",
         "json-2-csv": "5.7.4",
         "lettermint": "3.4.0",
-        "libphonenumber-js": "catalog:",
         "postcss": "catalog:",
         "rate-limiter-flexible": "11.9.0",
         "react": "catalog:",

@@ -45,7 +45,7 @@ export async function ArticleList({ address, searchParams }: ArticleListProps) {
     const cards = await readCards(list.articles);
 
     return (
-        <List>
+        <List hasFailed={hasFailed}>
             <Enter effect={EntranceEffect.Rise}>
                 <ListBar
                     choices={{

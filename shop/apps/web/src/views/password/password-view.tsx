@@ -21,7 +21,7 @@ const MINUTE = 60;
 const TRAIL = [{ title: 'Home', url: '/' }, { title: 'Beveiligde pagina' }];
 const NOTHING_TRIED: PasswordAnswer = { problem: null, refusals: 0 };
 
-export function passwordProblemText(problem: ShopProblem): string {
+function passwordProblemText(problem: ShopProblem): string {
     switch (problem.code) {
         case ProblemCode.WrongPassword:
             return 'Dit wachtwoord klopt niet.\nProbeer het opnieuw.';

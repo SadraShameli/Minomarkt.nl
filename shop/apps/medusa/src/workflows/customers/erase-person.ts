@@ -384,7 +384,7 @@ const eraseStep = createStep(
     },
 );
 
-export const erasePerson = createWorkflow(
+const erasePerson = createWorkflow(
     'erase-person',
     ({ requestId }: WorkflowData<{ readonly requestId: string }>) =>
         new WorkflowResponse(eraseStep(requestId)),

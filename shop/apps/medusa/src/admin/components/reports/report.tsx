@@ -85,7 +85,7 @@ export function Block({
     );
 }
 
-export function ReportHead({ view }: { readonly view: ReportView }) {
+function ReportHead({ view }: { readonly view: ReportView }) {
     const { t } = useTranslation('reports');
     return (
         <Container className="flex flex-col gap-y-1">

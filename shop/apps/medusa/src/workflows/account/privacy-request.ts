@@ -114,7 +114,7 @@ async function readOrderIdsOfAccount(
     return data.map(({ id }) => id);
 }
 
-export async function hasOpenOrders(
+async function hasOpenOrders(
     scope: MedusaContainer,
     email: string,
 ): Promise<boolean> {

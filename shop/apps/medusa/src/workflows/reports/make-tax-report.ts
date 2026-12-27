@@ -12,7 +12,7 @@ import { readTax, type TaxReport } from './read/tax.ts';
 
 type FiguresDiffer = Pick<AlertInput, 'subject' | 'values'>;
 
-export const raiseFiguresDiffer = createWorkflow(
+const raiseFiguresDiffer = createWorkflow(
     'make-tax-report',
     ({ subject, values }: WorkflowData<FiguresDiffer>) =>
         new WorkflowResponse(

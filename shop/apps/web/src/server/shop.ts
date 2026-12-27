@@ -17,7 +17,6 @@ import {
     AddressesAnswer,
     type AddressInput,
     CustomerAnswer,
-    type CustomerInput,
     FoundAddress,
     type PostcodeQuestion,
     RemovedAddress,
@@ -874,10 +873,6 @@ export function readCustomerOfSession(token: string) {
         },
         readAs(CustomerAnswer),
     );
-}
-
-export function changeCustomer(input: CustomerInput) {
-    return tell(CUSTOMER, input, CustomerAnswer);
 }
 
 export function readAddresses() {

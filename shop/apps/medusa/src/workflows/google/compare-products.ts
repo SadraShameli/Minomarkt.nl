@@ -35,7 +35,7 @@ const MOST_REFUSED_SHOWN = 50;
 const DISAPPROVED = 'DISAPPROVED';
 const SOME_DISH = 'Een gerecht';
 
-export const CompareState = {
+const CompareState = {
     Compared: 'compared',
     NotConnected: 'not_connected',
     Off: 'off',

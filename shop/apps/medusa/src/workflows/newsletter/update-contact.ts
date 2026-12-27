@@ -140,7 +140,7 @@ async function sendContact(contact: BrevoContact): Promise<UpdatedContact> {
     };
 }
 
-export async function updateAfterPickup(
+async function updateAfterPickup(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<UpdatedContact> {

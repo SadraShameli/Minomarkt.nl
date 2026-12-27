@@ -101,7 +101,7 @@ function resultButton(result: ActionResult, subject: string) {
         : toScreen(ScreenCode.Log, text, own);
 }
 
-export function logScreen(
+function logScreen(
     { lines, total }: LogOverview,
     { filter, page, subject }: LogView,
     dashboardLink: string,

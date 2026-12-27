@@ -30,7 +30,7 @@ declare global {
     }
 }
 
-export function startEarly(settings: EarlySettings): void {
+function startEarly(settings: EarlySettings): void {
     const layer = (window.dataLayer = window.dataLayer ?? []);
     const gtag = function gtag() {
         layer.push(arguments);

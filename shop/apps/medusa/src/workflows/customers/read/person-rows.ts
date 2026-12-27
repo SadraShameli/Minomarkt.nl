@@ -18,7 +18,7 @@ export const DIGITS_OF_PHONE = (column: string): string =>
         '${COUNTRY_OR_ZERO}', ''
     )`;
 
-export const EMAIL_OF_ORDER = (column: string): string =>
+const EMAIL_OF_ORDER = (column: string): string =>
     `lower(nullif(trim(${column}), ''))`;
 
 const PERSON_ORDERS = `"person_order" as not materialized (

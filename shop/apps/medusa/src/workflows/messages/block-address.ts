@@ -39,7 +39,7 @@ const MESSAGE_TAG = 'message';
 const REPORTS = 'mail-events';
 const MAIL_TO_THE_SHOP = 'E-mail aan de winkel';
 
-export const RELEASED_BY_LETTERMINT = 'lettermint';
+const RELEASED_BY_LETTERMINT = 'lettermint';
 
 const ReportKind = {
     Bounced: 'message.hard_bounced',

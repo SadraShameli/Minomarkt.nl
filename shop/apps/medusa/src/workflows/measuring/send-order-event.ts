@@ -194,7 +194,7 @@ export async function prepareOrderEvent(
     };
 }
 
-export async function trackOrderEvent(
+async function trackOrderEvent(
     scope: MedusaContainer,
     { event, result }: Prepared,
 ): Promise<EventResult> {

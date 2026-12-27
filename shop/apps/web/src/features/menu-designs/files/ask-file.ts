@@ -9,7 +9,7 @@ type AskFault = Omit<DownloadFault, 'screens'>;
 const LONGEST_WAIT_MS = 30_000;
 const TOO_MANY = 429;
 
-export class FileNotMade extends Error {
+class FileNotMade extends Error {
     public constructor(public readonly fault: AskFault) {
         super(`The file of the menu was not made: ${fault.reason}`);
     }

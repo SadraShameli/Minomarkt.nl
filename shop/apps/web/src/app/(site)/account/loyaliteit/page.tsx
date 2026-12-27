@@ -3,7 +3,6 @@ import type { PointsQuestion } from '@minomarkt/shared/shapes/account';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 import type { Metadata } from 'next';
 
-import { AccountOutOfReach } from '~/features/account/frame/out-of-reach';
 import {
     accountAddress,
     AccountSection,
@@ -24,18 +23,22 @@ interface OwnPointsPageProps {
 }
 
 async function OwnPoints({
+    balance,
     question,
     settings,
 }: {
+    readonly balance: number;
     readonly question: PointsQuestion;
     readonly settings: PointsForSite;
 }) {
     const shown = await readShownPoints(question);
 
-    return isProblem(shown) ? (
-        <AccountOutOfReach address={ADDRESS} />
-    ) : (
-        <PointsPage {...shown} settings={settings} />
+    return (
+        <PointsPage
+            {...(isProblem(shown) ? { own: null, question } : shown)}
+            balance={balance}
+            settings={settings}
+        />
     );
 }
 
@@ -50,7 +53,11 @@ export default async function OwnPointsPage({
                 account.points === null ? (
                     <PointsOff />
                 ) : (
-                    <OwnPoints question={question} settings={settings.points} />
+                    <OwnPoints
+                        balance={account.points.balance}
+                        question={question}
+                        settings={settings.points}
+                    />
                 )
             }
         </SignedIn>

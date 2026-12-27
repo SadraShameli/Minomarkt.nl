@@ -36,7 +36,7 @@ Input for `/speckit-plan`. "Decided" was chosen by the owner. "Proposed" was rec
 | Staff sign-in | Medusa users for everything, with Medusa's built-in two-step sign-in; Payload accepts that sign-in | One account per person. Forcing the second step, and the link between Payload and Medusa, are ours |
 | Checks on outside data | zod, shared by browser and server | 44,714 stars, 2 billion downloads a month |
 | Customer forms | react-hook-form with zod | 44,964 stars, 292 million downloads a month |
-| Customer pages | Server Components and Server Actions, `useOptimistic` for the cart | No separate API or state library needed |
+| Customer pages | Server Components and Server Actions; the cart has a small store of its own (plan of P12, "Queue of changes") | No separate API or state library needed |
 | Menu filters in the address | nuqs | 10,935 stars, 36 million downloads a month |
 | Components | shadcn on Base UI, with the ready blocks first; lucide-react for icons | 131,667 stars; Base UI is shadcn's recommended base since July 2026. Its components are installed in the foundation by the list in the plan of P05, so every agent has them. That plan names each one that is left out, with the reason. Unused ones go out at the end. Brand icons come from `simple-icons` |
 | Animation | CSS and Motion | Replaces the own card and motion code; only the shop's own drawings stay |

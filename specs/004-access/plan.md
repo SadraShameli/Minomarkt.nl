@@ -42,7 +42,7 @@ All under `shop/apps/medusa/src/`, unless another folder is named.
 | `modules/staff/access/require-staff.ts` | `requireStaff(scope, auth, action?)`, `requireRole` |
 | `modules/staff/access/log.ts`, `workflows/access/log-action.ts` | Writing the action log, as a function and as a workflow step |
 | `modules/staff/access/confirm.ts` | `askConfirmation`, `useConfirmation`, `cancelConfirmation` |
-| `modules/staff/access/telegram-person.ts` | `requireTelegramPerson(scope, chatId, userId)` |
+| `modules/staff/access/telegram-person.ts` | `readTelegramPerson(scope, chatId, userId, bot)` |
 | `modules/staff/access/print-station.ts` | `requireStation(scope, id, key)`, `requireOwnJob` |
 | `modules/people/access/require-customer.ts` | `requireCustomer(scope, auth)`: the one check of a customer. The rest of `people` is P14's |
 | `modules/staff/access/content-code.ts` | Code and handle for the content admin |

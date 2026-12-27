@@ -22,7 +22,7 @@ interface AmountFieldProps {
 const STEP_BUTTON =
     'relative size-[calc(var(--stepper-size,var(--spacing-size-60))-8px)] rounded-full! p-0 text-26 leading-none font-semibold after:absolute after:-inset-1 hover:enabled:bg-primary-200 focus-visible:bg-primary-200 focus-visible:outline-offset-0 active:enabled:bg-primary-200 disabled:cursor-not-allowed disabled:opacity-35';
 
-export function withinLimits(typed: string, most: number): number {
+function withinLimits(typed: string, most: number): number {
     const amount = Math.trunc(Number(typed));
     return Number.isFinite(amount)
         ? Math.max(LEAST_PIECES, Math.min(most, amount))

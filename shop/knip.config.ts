@@ -4,10 +4,12 @@ const CODE = '**/*.{ts,tsx}';
 
 const config: KnipConfig = {
     ignoreBinaries: ['docker', 'k6'],
+    ignoreExportsUsedInFile: { interface: true, type: true },
     workspaces: {
         '.': {
             entry: [
                 'infra/**/{main,run,server,start,restart-watch}.ts',
+                'infra/legal/services.ts',
                 'infra/release/{go-back,make-applications,release,step}.ts',
                 'lint/plugin.ts',
                 'tests/carts/compare.ts',

@@ -23,7 +23,7 @@ export interface ReportToSend {
 
 type QueuedReport = Parameters<typeof queueMessage>[0];
 
-export const queueReport = createWorkflow(
+const queueReport = createWorkflow(
     'send-report',
     (input: WorkflowData<QueuedReport>) =>
         new WorkflowResponse(queueMessage(input)),

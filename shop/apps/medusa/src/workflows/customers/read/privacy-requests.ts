@@ -14,7 +14,7 @@ import { readOpenOrderIds } from './data-preview.ts';
 import { findPersonData } from './person-data.ts';
 import { readStaffNames } from './staff-names.ts';
 
-export const PRIVACY_REQUESTS_PER_PAGE = 20;
+const PRIVACY_REQUESTS_PER_PAGE = 20;
 
 type RequestRow = InferTypeOf<typeof PrivacyRequest>;
 

@@ -19,7 +19,7 @@ export interface ArticleCardFacts
     readonly readingTime: string;
 }
 
-export const ArticleCardLook = {
+const ArticleCardLook = {
     Alone: 'alone',
     Large: 'large',
     Usual: 'usual',
@@ -88,7 +88,7 @@ const LARGE_PHOTO_SIZES =
 const LINK =
     "focus-visible:outline-0 after:absolute after:inset-0 after:content-[''] focus-visible:after:outline-3 focus-visible:after:outline-offset-4 focus-visible:after:outline-(--focus-ring)";
 
-export function ArticleCard({
+function ArticleCard({
     article: { address, date, photo, readingTime, summary, title },
     look = ArticleCardLook.Usual,
 }: {

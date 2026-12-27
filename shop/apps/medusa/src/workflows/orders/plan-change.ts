@@ -108,7 +108,7 @@ interface WantedAtPlace {
     readonly wanted: WantedLine;
 }
 
-export function wayOfDifference(
+function wayOfDifference(
     { money, record }: Pick<OrderToChange, 'money' | 'record'>,
     payDifference: WayToPay,
 ): WayToPay {
@@ -490,7 +490,7 @@ function newOrderOf(
     };
 }
 
-export function amountsBefore({
+function amountsBefore({
     allLines,
     depositCents,
     packages,

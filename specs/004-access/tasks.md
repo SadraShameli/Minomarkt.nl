@@ -97,7 +97,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
 
 ## Group F: Chats and printers
 
-- [x] **P03-T019** [P] **Telegram person.** `requireTelegramPerson(scope, chatId, userId)` in `modules/staff/access/telegram-person.ts`, `telegram-person.test.ts`. Needs a `telegram_chat` that is on **and** a `staff_account` whose person is on. Says why it refuses, so P17 can answer a stranger in a private chat with their own number.
+- [x] **P03-T019** [P] **Telegram person.** `readTelegramPerson(scope, chatId, userId, bot)` in `modules/staff/access/telegram-person.ts`, `telegram-person.test.ts`. Needs a `telegram_chat` that is on **and** a `staff_account` whose person is on. Says why it refuses, so P17 can answer a stranger in a private chat with their own number.
   - Lines: FR-069
   - Waits for: P03-T004, P02-T010
   - Done when: the tests cover all four combinations, a person switched off a moment ago, and Telegram's secret header compared in constant time

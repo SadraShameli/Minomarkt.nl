@@ -130,7 +130,7 @@ export function notesScreen(
     };
 }
 
-export function notesListScreen(
+function notesListScreen(
     orders: readonly OrderInShort[],
     wanted: number,
 ): Screen {

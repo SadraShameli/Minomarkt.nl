@@ -304,7 +304,7 @@ export async function readDatedOrders(
     return orders;
 }
 
-export function wasSold({ record, split }: DatedOrder): boolean {
+function wasSold({ record, split }: DatedOrder): boolean {
     return (
         record.state !== OrderState.Cancelled &&
         (split.dropped.length === 0 ||

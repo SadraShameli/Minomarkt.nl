@@ -70,7 +70,7 @@ export const ItemState = {
 
 export type ItemState = (typeof ItemState)[keyof typeof ItemState];
 
-export const DifferenceReason = {
+const DifferenceReason = {
     ByHand: 'Met de hand terugbetaald',
     OpenRefund: 'Terugbetaling loopt nog',
     OtherDay: 'Andere dag',

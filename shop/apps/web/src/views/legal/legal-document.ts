@@ -6,7 +6,7 @@ import { anchorsOf } from '../anchors';
 import { HEADING_ID } from '../parts/headings';
 import type { PageContent } from '../types';
 
-export const CONSENT_BLOCK = 'consent-switches';
+const CONSENT_BLOCK = 'consent-switches';
 export const CONSENT_ANCHOR = 'toestemming';
 
 const ITALIC = 2;

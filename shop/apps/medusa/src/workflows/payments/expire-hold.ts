@@ -81,7 +81,7 @@ interface AttemptOfHold extends OrderOfHold {
     readonly attemptId: string | null;
 }
 
-export const HoldEnd = {
+const HoldEnd = {
     Expired: 'expired',
     Freed: 'freed',
     NotEnded: 'not_ended',

@@ -62,7 +62,7 @@ export const RefundAnswer = {
 
 export type RefundAnswer = (typeof RefundAnswer)[keyof typeof RefundAnswer];
 
-export const RefundRoute = {
+const RefundRoute = {
     Medusa: 'medusa',
     Mollie: 'mollie',
     Till: 'till',

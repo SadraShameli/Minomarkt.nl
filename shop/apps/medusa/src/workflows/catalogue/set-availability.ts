@@ -142,7 +142,7 @@ async function writeRow(
     }
 }
 
-export async function dishesOfItem(
+async function dishesOfItem(
     scope: MedusaContainer,
     { id, kind }: Pick<AvailabilityItem, 'id' | 'kind'>,
 ): Promise<string[]> {

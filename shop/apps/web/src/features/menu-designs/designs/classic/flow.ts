@@ -3,7 +3,7 @@ import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
 import { type MenuItem, sizeGroups } from '~/features/menu-designs/menu/menu-item';
 
 export const COLUMNS = 3;
-export const LARGEST_SCALE = 1.6;
+const LARGEST_SCALE = 1.6;
 
 const LEAST_TOGETHER = 2;
 const SEARCH_STEPS = 8;

@@ -2,12 +2,6 @@ import type { ComponentProps } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
 import { ButtonLink } from '~/components/page/button-link';
-import {
-    Avatar,
-    AvatarFallback,
-    AvatarGroup,
-    AvatarGroupCount,
-} from '~/components/ui/avatar';
 import { Badge } from '~/components/ui/badge';
 import { Button } from '~/components/ui/button';
 import {
@@ -15,7 +9,6 @@ import {
     ButtonGroupSeparator,
     ButtonGroupText,
 } from '~/components/ui/button-group';
-import { Kbd, KbdGroup } from '~/components/ui/kbd';
 import { Spinner } from '~/components/ui/spinner';
 import { Toggle } from '~/components/ui/toggle';
 import { ToggleGroup, ToggleGroupItem } from '~/components/ui/toggle-group';
@@ -169,19 +162,6 @@ export function ButtonsExample() {
                         25
                     </Button>
                 </ButtonGroup>
-                <AvatarGroup>
-                    <Avatar>
-                        <AvatarFallback>AB</AvatarFallback>
-                    </Avatar>
-                    <Avatar>
-                        <AvatarFallback>CD</AvatarFallback>
-                    </Avatar>
-                    <AvatarGroupCount>+3</AvatarGroupCount>
-                </AvatarGroup>
-                <KbdGroup>
-                    <Kbd>F6</Kbd>
-                    <Kbd>Esc</Kbd>
-                </KbdGroup>
                 <Spinner />
             </div>
         </>

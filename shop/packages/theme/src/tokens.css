@@ -197,19 +197,6 @@
     --color-border: var(--color-primary-200);
     --color-input: var(--color-primary-700);
     --color-ring: var(--color-primary-700);
-    --color-sidebar: var(--color-white);
-    --color-sidebar-foreground: var(--color-primary-950);
-    --color-sidebar-primary: var(--color-primary-700);
-    --color-sidebar-primary-foreground: var(--color-white);
-    --color-sidebar-accent: var(--color-primary-100);
-    --color-sidebar-accent-foreground: var(--color-primary-950);
-    --color-sidebar-border: var(--color-primary-200);
-    --color-sidebar-ring: var(--color-primary-700);
-    --color-chart-1: var(--color-primary-700);
-    --color-chart-2: var(--color-primary-400);
-    --color-chart-3: var(--color-primary-950);
-    --color-chart-4: var(--color-primary-500);
-    --color-chart-5: var(--color-primary-300);
 }
 
 :root {

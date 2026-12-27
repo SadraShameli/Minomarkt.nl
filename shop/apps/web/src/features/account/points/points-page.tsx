@@ -27,6 +27,7 @@ import {
     ACCOUNT_TEXT,
     AccountFrame,
 } from '../frame/account-frame';
+import { AccountListFault } from '../frame/list-fault';
 import { AccountSection } from '../frame/sections';
 import { SignOutOnPhone } from '../frame/sign-out';
 import { PointsPizza } from '../overview/points-pizza';
@@ -159,7 +160,7 @@ function PointsHistory({
     const everything = pointsListAddress({ kind: null, page: 1 });
 
     return (
-        <List className="mt-4 desktop:mt-10">
+        <>
             <Enter effect={EntranceEffect.Rise}>
                 <ListBar
                     choices={{
@@ -202,7 +203,7 @@ function PointsHistory({
                     label="Paginering van het puntenoverzicht"
                 />
             </ListResults>
-        </List>
+        </>
     );
 }
 
@@ -252,14 +253,20 @@ export function PointsOff() {
 }
 
 interface PointsPageProps {
-    readonly own: OwnPoints;
+    readonly balance: number;
+    readonly own: OwnPoints | null;
     readonly question: PointsQuestion;
     readonly settings: PointsForSite;
 }
 
-export function PointsPage({ own, question, settings }: PointsPageProps) {
-    const { balance, nextExpiry, total } = own;
-    const hasHistory = total > 0 || question.kind !== null;
+export function PointsPage({
+    balance: knownBalance,
+    own,
+    question,
+    settings,
+}: PointsPageProps) {
+    const balance = own?.balance ?? knownBalance;
+    const hasNone = own?.total === 0 && question.kind === null;
 
     return (
         <AccountFrame
@@ -274,14 +281,7 @@ export function PointsPage({ own, question, settings }: PointsPageProps) {
                 >
                     Puntenoverzicht
                 </SplitTitle>
-                {hasHistory ? (
-                    <PointsHistory
-                        balance={balance}
-                        own={own}
-                        question={question}
-                        settings={settings}
-                    />
-                ) : (
+                {hasNone ? (
                     <Enter
                         className={ACCOUNT_TEXT}
                         effect={EntranceEffect.Rise}
@@ -289,6 +289,24 @@ export function PointsPage({ own, question, settings }: PointsPageProps) {
                     >
                         Je hebt nog geen punten gespaard.
                     </Enter>
+                ) : (
+                    <List
+                        className="mt-4 desktop:mt-10"
+                        hasFailed={own === null}
+                    >
+                        {own === null ? (
+                            <AccountListFault
+                                address={pointsListAddress(question)}
+                            />
+                        ) : (
+                            <PointsHistory
+                                balance={balance}
+                                own={own}
+                                question={question}
+                                settings={settings}
+                            />
+                        )}
+                    </List>
                 )}
             </Panel>
             <Panel tone={PanelTone.Light}>
@@ -301,7 +319,7 @@ export function PointsPage({ own, question, settings }: PointsPageProps) {
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    {conditionsText(settings, nextExpiry)}
+                    {conditionsText(settings, own?.nextExpiry ?? null)}
                 </Enter>
                 <SignOutOnPhone />
             </Panel>

@@ -75,7 +75,7 @@ const expireStep = createStep(
     },
 );
 
-export const expirePoints = createWorkflow(
+const expirePoints = createWorkflow(
     'expire-points',
     (input: WorkflowData<ExpirePointsInput>) =>
         new WorkflowResponse(expireStep(input)),

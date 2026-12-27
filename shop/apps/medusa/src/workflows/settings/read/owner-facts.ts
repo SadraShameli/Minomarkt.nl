@@ -17,7 +17,7 @@ import { hasOwnSwitch } from '~/workflows/messages/message-switches';
 const LIVE_KEY_PREFIX = 'live_';
 const BREVO_PATH = '/wp-json/mino/v1/newsletter/brevo';
 
-export const MollieKey = {
+const MollieKey = {
     Live: 'live',
     Test: 'test',
 } as const;

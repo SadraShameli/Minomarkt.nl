@@ -63,7 +63,7 @@ async function BlocksWithoutPlace({
     );
 }
 
-export function HomeLayers({ home }: { readonly home: HomeData }) {
+function HomeLayers({ home }: { readonly home: HomeData }) {
     const [firstGroup, ...otherGroups] = home.groups;
 
     return (

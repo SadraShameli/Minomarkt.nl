@@ -49,7 +49,7 @@ function weekdayOf({ from }: Period): string {
     return weekday.format(new Date(from));
 }
 
-export function lastYearOf(period: Period): EarlierPeriod {
+function lastYearOf(period: Period): EarlierPeriod {
     const earlier = yearBefore(period);
     return {
         label:

@@ -252,7 +252,7 @@ export async function readOrdersToClaim(
     );
 }
 
-export const askClaimLink = createWorkflow(
+const askClaimLink = createWorkflow(
     'ask-claim-link',
     (input: WorkflowData<ClaimLinkInput>) => {
         allowAccountMail(MessageKind.EmailConfirm);

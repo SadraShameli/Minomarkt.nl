@@ -63,7 +63,7 @@ function unknownCategory(name: string): Screen {
     };
 }
 
-export function categoriesScreen(
+function categoriesScreen(
     categories: readonly Category[],
     wanted: number,
 ): Screen {

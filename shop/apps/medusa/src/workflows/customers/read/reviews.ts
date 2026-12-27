@@ -12,7 +12,7 @@ import type { ReviewsService } from '~/modules/reviews/service';
 import type { ReviewRow } from '../approve-review.ts';
 import { readStaffNames } from './staff-names.ts';
 
-export const REVIEWS_PER_PAGE = 20;
+const REVIEWS_PER_PAGE = 20;
 
 const MOST_STARS = 5;
 const UNKNOWN_DISH = 'Verwijderd gerecht';

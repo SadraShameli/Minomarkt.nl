@@ -232,7 +232,7 @@ export function findUndoRows(
         }));
 }
 
-export async function recordPrices(
+async function recordPrices(
     scope: MedusaContainer,
     variantIds: readonly string[],
 ): Promise<WrittenPrices> {

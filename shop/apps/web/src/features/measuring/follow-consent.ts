@@ -21,7 +21,7 @@ import { readVisitorNumber } from './order-measuring';
 
 const REFUSAL_ADDRESS = '/api/measuring/refusal';
 
-export function signalsOf(consent: Consent): ConsentSignals {
+function signalsOf(consent: Consent): ConsentSignals {
     const ads = isAllowed(ConsentKind.Marketing, consent)
         ? 'granted'
         : 'denied';

@@ -353,7 +353,7 @@ async function takePoints(
     return shortBy > 0 ? { needed, available: needed - shortBy } : null;
 }
 
-export const takeHoldsAgain = createStep(
+const takeHoldsAgain = createStep(
     'take-holds-again',
     async (input: TakeAgainInput, { container }) => {
         const { orderId } = input;

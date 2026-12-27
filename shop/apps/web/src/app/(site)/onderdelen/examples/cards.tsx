@@ -1,7 +1,5 @@
 'use client';
 
-import { Bar, BarChart, XAxis } from 'recharts';
-
 import { Icon, IconName } from '~/components/icons';
 import {
     Alert,
@@ -10,7 +8,6 @@ import {
     AlertDescription,
     AlertTitle,
 } from '~/components/ui/alert';
-import { AspectRatio } from '~/components/ui/aspect-ratio';
 import { Button } from '~/components/ui/button';
 import {
     Card,
@@ -21,12 +18,6 @@ import {
     CardHeader,
     CardTitle,
 } from '~/components/ui/card';
-import {
-    type ChartConfig,
-    ChartContainer,
-    ChartTooltip,
-    ChartTooltipContent,
-} from '~/components/ui/chart';
 import {
     Empty,
     EmptyContent,
@@ -64,15 +55,6 @@ const DAYS = [
     { delivery: 'Gesloten', name: 'Woensdag', shop: 'Gesloten' },
 ];
 const TODAY = 'Dinsdag';
-
-const PORTIONS = [
-    { amount: 12, day: 'ma' },
-    { amount: 18, day: 'di' },
-    { amount: 9, day: 'wo' },
-];
-const CHART: ChartConfig = {
-    amount: { color: 'var(--color-chart-1)', label: 'Porties' },
-};
 
 type Ground = 'default' | 'white';
 
@@ -192,28 +174,8 @@ export function CardsExample() {
                         <Button size="sm">Opnieuw bestellen</Button>
                     </CardFooter>
                 </Card>
-                <Card size="sm">
-                    <CardTitle>Porties</CardTitle>
-                    <ChartContainer className="max-h-50 w-full" config={CHART}>
-                        <BarChart data={PORTIONS}>
-                            <XAxis
-                                axisLine={false}
-                                dataKey="day"
-                                tickLine={false}
-                            />
-                            <ChartTooltip content={<ChartTooltipContent />} />
-                            <Bar
-                                dataKey="amount"
-                                fill="var(--color-amount)"
-                                radius={8}
-                            />
-                        </BarChart>
-                    </ChartContainer>
-                </Card>
                 <div className="flex gap-space-14">
-                    <AspectRatio className="w-1/3" ratio={4 / 3}>
-                        <Skeleton className="size-full" />
-                    </AspectRatio>
+                    <Skeleton className="aspect-4/3 w-1/3" />
                     <div className="flex flex-1 flex-col gap-space-10">
                         <Skeleton className="h-size-28 w-2/3" />
                         <Skeleton className="h-size-20" />

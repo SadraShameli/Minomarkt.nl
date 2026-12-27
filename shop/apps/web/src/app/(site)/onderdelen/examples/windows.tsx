@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import type { Example } from '../example-list';
 
 import {
@@ -15,22 +13,6 @@ import {
     AlertDialogTrigger,
 } from '~/components/ui/alert-dialog';
 import { Button } from '~/components/ui/button';
-import {
-    Command,
-    CommandDialog,
-    CommandEmpty,
-    CommandGroup,
-    CommandInput,
-    CommandItem,
-    CommandList,
-} from '~/components/ui/command';
-import {
-    ContextMenu,
-    ContextMenuContent,
-    ContextMenuItem,
-    ContextMenuSeparator,
-    ContextMenuTrigger,
-} from '~/components/ui/context-menu';
 import {
     Dialog,
     DialogBody,
@@ -54,33 +36,6 @@ import {
     DrawerTrigger,
 } from '~/components/ui/drawer';
 import {
-    DropdownMenu,
-    DropdownMenuCheckboxItem,
-    DropdownMenuContent,
-    DropdownMenuGroup,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuRadioGroup,
-    DropdownMenuRadioItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '~/components/ui/dropdown-menu';
-import {
-    HoverCard,
-    HoverCardContent,
-    HoverCardTrigger,
-} from '~/components/ui/hover-card';
-import {
-    Menubar,
-    MenubarContent,
-    MenubarItem,
-    MenubarMenu,
-    MenubarSub,
-    MenubarSubContent,
-    MenubarSubTrigger,
-    MenubarTrigger,
-} from '~/components/ui/menubar';
-import {
     Popover,
     PopoverContent,
     PopoverDescription,
@@ -99,11 +54,6 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '~/components/ui/sheet';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from '~/components/ui/tooltip';
 
 const DISHES = ['Pizza', 'Kapsalon', 'Turkse pizza', 'Wrap', 'Salade'] as const;
 
@@ -125,8 +75,6 @@ const INGREDIENTS = [
     'Jalapeño',
     'Ananas',
 ] as const;
-
-const LAYOUTS = ['Klein', 'Groot'] as const;
 
 function Ingredients() {
     return (
@@ -296,131 +244,19 @@ function IndexSheet() {
     );
 }
 
-function SearchWindow() {
-    const [isOpen, setIsOpen] = useState(false);
-
+function Explanation() {
     return (
-        <>
-            <Button onClick={() => setIsOpen(true)}>Zoekvenster</Button>
-            <CommandDialog onOpenChange={setIsOpen} open={isOpen}>
-                <Command>
-                    <CommandInput placeholder="Zoek een gerecht" />
-                    <CommandList>
-                        <CommandEmpty>Geen gerechten gevonden.</CommandEmpty>
-                        <CommandGroup heading="Gerechten">
-                            {DISHES.map((name) => (
-                                <CommandItem key={name}>{name}</CommandItem>
-                            ))}
-                        </CommandGroup>
-                    </CommandList>
-                </Command>
-            </CommandDialog>
-        </>
-    );
-}
-
-function SortMenu() {
-    const [layout, setLayout] = useState<string>(LAYOUTS[0]);
-    const [hasPhotos, setHasPhotos] = useState(true);
-
-    return (
-        <DropdownMenu>
-            <DropdownMenuTrigger render={<Button />}>
-                Keuzemenu
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-60">
-                <DropdownMenuGroup>
-                    <DropdownMenuLabel>Kaarten</DropdownMenuLabel>
-                    <DropdownMenuRadioGroup
-                        onValueChange={setLayout}
-                        value={layout}
-                    >
-                        {LAYOUTS.map((name) => (
-                            <DropdownMenuRadioItem key={name} value={name}>
-                                {name}
-                            </DropdownMenuRadioItem>
-                        ))}
-                    </DropdownMenuRadioGroup>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuCheckboxItem
-                    checked={hasPhotos}
-                    onCheckedChange={setHasPhotos}
-                >
-                    Foto’s tonen
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuItem disabled>Afdrukken</DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
-    );
-}
-
-function DishMenubar() {
-    return (
-        <Menubar>
-            <MenubarMenu>
-                <MenubarTrigger>Menu</MenubarTrigger>
-                <MenubarContent>
-                    <MenubarItem>Alle gerechten</MenubarItem>
-                    <MenubarSub>
-                        <MenubarSubTrigger>Pizza</MenubarSubTrigger>
-                        <MenubarSubContent>
-                            <MenubarItem>Margherita</MenubarItem>
-                            <MenubarItem>Vegetariana</MenubarItem>
-                        </MenubarSubContent>
-                    </MenubarSub>
-                </MenubarContent>
-            </MenubarMenu>
-            <MenubarMenu>
-                <MenubarTrigger>Pakketten</MenubarTrigger>
-                <MenubarContent>
-                    <MenubarItem>Alle pakketten</MenubarItem>
-                </MenubarContent>
-            </MenubarMenu>
-        </Menubar>
-    );
-}
-
-function SmallLayers() {
-    return (
-        <>
-            <Popover>
-                <PopoverTrigger render={<Button />}>Uitleg</PopoverTrigger>
-                <PopoverContent>
-                    <PopoverHeader>
-                        <PopoverTitle>Statiegeld</PopoverTitle>
-                        <PopoverDescription>
-                            Je krijgt het terug als je je blikje inlevert.
-                        </PopoverDescription>
-                    </PopoverHeader>
-                </PopoverContent>
-            </Popover>
-            <Tooltip>
-                <TooltipTrigger render={<Button />}>Korte uitleg</TooltipTrigger>
-                <TooltipContent>Zonder vlees</TooltipContent>
-            </Tooltip>
-            <HoverCard>
-                <HoverCardTrigger
-                    className="font-bold link-line-always"
-                    href="#windows"
-                >
-                    Kapsalon
-                </HoverCardTrigger>
-                <HoverCardContent>
-                    Friet met vlees, kaas en salade.
-                </HoverCardContent>
-            </HoverCard>
-            <ContextMenu>
-                <ContextMenuTrigger className="rounded-corner-28 bg-primary-100 p-space-24">
-                    Klik hier met rechts
-                </ContextMenuTrigger>
-                <ContextMenuContent>
-                    <ContextMenuItem>Bekijken</ContextMenuItem>
-                    <ContextMenuSeparator />
-                    <ContextMenuItem>Bewaren</ContextMenuItem>
-                </ContextMenuContent>
-            </ContextMenu>
-        </>
+        <Popover>
+            <PopoverTrigger render={<Button />}>Uitleg</PopoverTrigger>
+            <PopoverContent>
+                <PopoverHeader>
+                    <PopoverTitle>Statiegeld</PopoverTitle>
+                    <PopoverDescription>
+                        Je krijgt het terug als je je blikje inlevert.
+                    </PopoverDescription>
+                </PopoverHeader>
+            </PopoverContent>
+        </Popover>
     );
 }
 
@@ -433,10 +269,7 @@ export const WindowsExample: Example = function WindowsExample() {
             <CategoryDrawer />
             <FilterSheet />
             <IndexSheet />
-            <SearchWindow />
-            <SortMenu />
-            <DishMenubar />
-            <SmallLayers />
+            <Explanation />
         </div>
     );
 };

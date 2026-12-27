@@ -46,7 +46,7 @@ const OPEN_STATES: readonly PaymentState[] = [
     PaymentState.Pending,
 ];
 
-export async function readOrderOfCart(
+async function readOrderOfCart(
     scope: MedusaContainer,
     cartId: string,
 ): Promise<OrderOfCart | null> {
@@ -99,7 +99,7 @@ const readPlacedOrder = createStep(
     },
 );
 
-export const orderCart = createWorkflow(
+const orderCart = createWorkflow(
     'order-cart',
     (input: WorkflowData<OrderCartInput>) => {
         const checked = checkBeforeOrder(input);

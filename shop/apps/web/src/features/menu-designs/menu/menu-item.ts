@@ -116,7 +116,7 @@ export function toMenuItem(dish: Dish, depositMode: DepositMode): MenuItem {
     };
 }
 
-export function optionsIn(
+function optionsIn(
     { options }: MenuItem,
     group: KnownGroup,
 ): readonly MenuOption[] {

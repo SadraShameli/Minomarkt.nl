@@ -109,20 +109,20 @@ export function givenBackPieces({ givenBack }: ChoiceHold): number {
     return givenBack.reduce((sum, { pieces }) => sum + pieces, 0);
 }
 
-export function holdPieces(hold: ChoiceHold, pieces: number): ChoiceHold {
+function holdPieces(hold: ChoiceHold, pieces: number): ChoiceHold {
     const open = pieces - hold.used - givenBackPieces(hold);
     return { ...hold, held: Math.max(0, open) };
 }
 
-export function spendHeldPieces(hold: ChoiceHold): ChoiceHold {
+function spendHeldPieces(hold: ChoiceHold): ChoiceHold {
     return { ...hold, held: 0, used: hold.used + hold.held };
 }
 
-export function freeAllPieces(hold: ChoiceHold): ChoiceHold {
+function freeAllPieces(hold: ChoiceHold): ChoiceHold {
     return { ...hold, held: 0, used: 0 };
 }
 
-export function giveBackPieces(
+function giveBackPieces(
     hold: ChoiceHold,
     key: string,
     pieces: number,

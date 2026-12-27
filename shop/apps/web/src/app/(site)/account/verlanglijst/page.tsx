@@ -1,11 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
 
-import { AccountOutOfReach } from '~/features/account/frame/out-of-reach';
-import {
-    accountAddress,
-    AccountSection,
-} from '~/features/account/frame/sections';
 import {
     type KnownCustomer,
     SignedIn,
@@ -33,17 +28,15 @@ async function SavedDishes({
     settings,
 }: KnownCustomer & { readonly question: SavedQuestion }) {
     const [menu, saved] = await Promise.all([readMenu(), readSavedDishes()]);
-    if (isProblem(menu) || isProblem(saved)) {
-        return (
-            <AccountOutOfReach address={accountAddress(AccountSection.Saved)} />
-        );
-    }
+    const known = isProblem(menu) || isProblem(saved) ? null : { menu, saved };
+    const dishIds = known?.saved.dishIds ?? [];
 
     return (
         <SavedPage
             depositMode={settings.ordering.depositMode}
-            dishIds={saved.dishIds}
-            list={savedListOf(menu, saved.dishIds, question)}
+            dishIds={dishIds}
+            list={known && savedListOf(known.menu, dishIds, question)}
+            question={question}
             showsPoints={account.points !== null}
         />
     );

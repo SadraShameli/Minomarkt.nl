@@ -22,7 +22,7 @@ type GoogleStartButtonProps = GoogleStartInput &
         'aria-label' | 'children' | 'className' | 'size'
     >;
 
-export function GoogleStartButton({
+function GoogleStartButton({
     purpose,
     returnTo,
     ...button

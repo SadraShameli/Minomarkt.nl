@@ -158,7 +158,7 @@ const dropMark = createStep(
     },
 );
 
-export const makeAccountFromOrder = createWorkflow(
+const makeAccountFromOrder = createWorkflow(
     'make-account-from-order',
     ({ orderId }: WorkflowData<{ readonly orderId: Id }>) => {
         const judged = withWholeOrder(orderId, () => {
