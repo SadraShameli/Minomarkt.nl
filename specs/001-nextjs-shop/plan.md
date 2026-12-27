@@ -41,6 +41,7 @@ packages/
   connector/    the print connector in the shop
   observability/ log lines, error reports and the counters of the limits
   theme/        Tailwind theme and fonts
+scripts/        the logins of the site and Medusa in the database, for the deploy
 tests/          integration, money, telegram, e2e, load and the fakes
 docs/           deployment, testing, measuring
 ```
@@ -162,7 +163,7 @@ Every package that somebody chose (C4). Stars and downloads belong to the first 
 
 Not in the table, because another package brings or asks for them: `class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css` and `react-day-picker` (shadcn), `@tanstack/react-query`, `react-i18next` and `react-router-dom` (Medusa's dashboard, in its versions), `react-is` (recharts), `graphql` (Payload), `@sentry/core`, `@testing-library/dom`, `postcss` and `@tailwindcss/postcss`, `server-only` (React), and all types.
 
-Younger than two years or under a million downloads a month (C3): `lettermint`, `mollie-api-typescript`, `@googleapis/searchconsole` (523,129), `@grammyjs/conversations` (89,590), `@grammyjs/auto-retry` (247,840), `@base-ui/react`, `tw-animate-css`, `@eloqnt/icu-minify` and `@react-email/ui`. Each is the maker's own part of something the owner chose; C39, C65 and C91 allow them.
+Younger than two years or under a million downloads a month (C3): `lettermint`, `mollie-api-typescript`, `@googleapis/searchconsole` (523,129), `@grammyjs/conversations` (89,590), `@grammyjs/auto-retry` (247,840), `@base-ui/react`, `tw-animate-css`, `@eloqnt/icu-minify` and `@react-email/ui`. Each is the maker's own part of something the owner chose, or that part asks for it; C39, C65 and C91 allow them.
 
 ## Own code, and why
 

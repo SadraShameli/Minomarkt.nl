@@ -19,10 +19,10 @@ import {
     SettingGroup,
 } from '@minomarkt/shared/values/staff-actions';
 import {
-    outsideSettings,
     type PretendOutside,
     startOutside,
 } from '@minomarkt/tests/fakes/outside/server';
+import { outsideSettings } from '@minomarkt/tests/fakes/outside/settings';
 import { subDays, subMinutes } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 

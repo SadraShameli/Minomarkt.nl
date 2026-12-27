@@ -11,8 +11,8 @@ import {
     whileOrderIs,
 } from '@minomarkt/emails/lib/useful';
 import { type CustomerOrder, OrderValues } from '@minomarkt/emails/lib/values';
-import { keptTogether } from '@minomarkt/shared/amounts';
 import { dateText } from '@minomarkt/shared/format';
+import { isolated } from '@minomarkt/shared/isolated';
 import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
@@ -44,7 +44,7 @@ function textOf(
     const t = textIn(locale, 'orders');
 
     return late === LatePayment.Over
-        ? t('confirmed.lateText', { phone: keptTogether(phone, locale) })
+        ? t('confirmed.lateText', { phone: isolated(phone, locale) })
         : t('confirmed.text', { shop: name });
 }
 

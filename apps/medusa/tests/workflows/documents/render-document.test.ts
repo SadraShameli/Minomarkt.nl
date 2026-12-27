@@ -178,6 +178,21 @@ describe('the file of a receipt', () => {
         expect(known.documentFor).toHaveBeenCalledOnce();
     });
 
+    it('reports why the render service made no file', async () => {
+        ask.mockResolvedValue(
+            Response.json(
+                { cause: 'Error: Target closed', text: 'No file' },
+                { status: 500 },
+            ),
+        );
+        await expect(download(FileKind.Pdf)).rejects.toThrow();
+        expect(captureError).toHaveBeenCalledWith(
+            expect.objectContaining({
+                message: expect.stringContaining('Error: Target closed'),
+            }),
+        );
+    });
+
     it('is also refused as failed when its image is too long', async () => {
         ask.mockResolvedValue(new Response('', { status: 422 }));
         const error = await download(FileKind.Png).catch(

@@ -20,6 +20,7 @@ import {
 } from '@minomarkt/print/styles/stylesheets';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
+import { readRenderRefusal } from '@minomarkt/shared/shapes/render-refusal';
 import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
@@ -103,9 +104,8 @@ async function askRender(
         signal: AbortSignal.timeout(RENDER_WAITS_MS),
     });
     if (!response.ok) {
-        throw new Error(`The render service answered ${response.status}.`, {
-            cause: response.status,
-        });
+        const { message } = await readRenderRefusal(response);
+        throw new Error(message, { cause: response.status });
     }
     return Buffer.from(await response.arrayBuffer());
 }

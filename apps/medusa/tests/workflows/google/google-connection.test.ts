@@ -1,10 +1,8 @@
 import { asValue } from '@medusajs/framework/awilix';
 import { createMedusaContainer } from '@medusajs/framework/utils';
 import { Role } from '@minomarkt/shared/values/people';
-import {
-    outsideSettings,
-    startOutside,
-} from '@minomarkt/tests/fakes/outside/server';
+import { startOutside } from '@minomarkt/tests/fakes/outside/server';
+import { outsideSettings } from '@minomarkt/tests/fakes/outside/settings';
 import {
     afterAll,
     afterEach,

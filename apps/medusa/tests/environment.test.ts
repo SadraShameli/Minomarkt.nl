@@ -1,3 +1,4 @@
+import { ShopMode } from '@minomarkt/shared/mode';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Dashboard, readEnvironment, WorkerMode } from '~/environment';
@@ -60,6 +61,19 @@ describe('readEnvironment', () => {
         const read = () => readEnvironment({ ...complete, [name]: 'wrong' });
         expect(read).toThrow(name);
         expect(read).not.toThrow('"wrong"');
+    });
+});
+
+describe('the mode', () => {
+    it.each(Object.values(ShopMode))('may be %s', (mode) => {
+        const source = { ...complete, SHOP_MODE: mode };
+        expect(readEnvironment(source).SHOP_MODE).toBe(mode);
+    });
+
+    it.each(['Live', 'production'])('is refused when it is %s', (mode) => {
+        expect(() =>
+            readEnvironment({ ...complete, SHOP_MODE: mode }),
+        ).toThrow('SHOP_MODE');
     });
 });
 

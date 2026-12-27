@@ -8,7 +8,10 @@ import { chooseBefore, NOTHING } from '../measuring/visit.ts';
 
 const LONGEST_MS = 900_000;
 const HEIGHT = 900;
-const WIDTHS = [640, 768, 900, 1024, 1180, 1280] as const;
+const NARROWEST = 320;
+const WIDTHS = [
+    320, 360, 390, 480, 640, 768, 900, 1024, 1180, 1280, 1440,
+] as const;
 const LETTERS = {
     'letters twice as large': 2,
     'the usual letters': 1,
@@ -27,7 +30,7 @@ test.beforeEach(async ({ context }, { project }) => {
 
 for (const locale of LANGUAGES) {
     for (const [name, times] of Object.entries(LETTERS)) {
-        test(`every page fits between a phone and a desk in ${locale} with ${name}`, async ({
+        test(`every page fits from a phone to a desk in ${locale} with ${name}`, async ({
             menu,
             page,
             pages,
@@ -38,7 +41,9 @@ for (const locale of LANGUAGES) {
                 expect
                     .soft(await openIn(page, locale, address), address)
                     .toBe(status);
-                for (const width of WIDTHS) {
+                for (const width of WIDTHS.filter(
+                    (one) => one / times >= NARROWEST,
+                )) {
                     await page.setViewportSize({
                         height: HEIGHT / times,
                         width: width / times,

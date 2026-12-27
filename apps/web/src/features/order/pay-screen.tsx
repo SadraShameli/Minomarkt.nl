@@ -1,7 +1,7 @@
 import 'server-only';
 
-import { keptTogether } from '@minomarkt/shared/amounts';
 import { dayWithoutYearText } from '@minomarkt/shared/format';
+import { isolated } from '@minomarkt/shared/isolated';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type {
     OrderingForSite,
@@ -173,7 +173,7 @@ export function payScreen({
                 >
                     <p className="mb-space-16-20 not-noscript:hidden">
                         {words.t('pay.needsScripts', {
-                            phone: keptTogether(phone, words.locale),
+                            phone: isolated(phone, words.locale),
                         })}
                     </p>
                     <PayForm

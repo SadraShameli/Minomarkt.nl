@@ -66,7 +66,7 @@ export const points: PersonSource = {
                       lines: lines(words, {
                           usedOn: momentText(words, entry.created_at),
                           points: entry.points,
-                          state: entry.state,
+                          state: t(`file.pointsStates.${entry.state}`),
                           order: entry.order_id
                               ? numbers.get(entry.order_id)
                               : null,

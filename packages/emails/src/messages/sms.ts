@@ -17,8 +17,8 @@ import {
     whilePickupStarts,
 } from '@minomarkt/emails/lib/useful';
 import { SmsValues } from '@minomarkt/emails/lib/values';
-import { keptTogether } from '@minomarkt/shared/amounts';
 import { dayWithoutYearText } from '@minomarkt/shared/format';
+import { isolated } from '@minomarkt/shared/isolated';
 import { ClockTime } from '@minomarkt/shared/shapes/basics';
 import { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
@@ -79,7 +79,7 @@ export const orderConfirmedSms = defineMessage({
             ? simpleLetters(
                   t('late', {
                       number,
-                      phone: keptTogether(shop.phone, locale),
+                      phone: isolated(shop.phone, locale),
                   }),
               )
             : greeted(
@@ -142,7 +142,7 @@ export const orderNoteSms = defineMessage({
     text: ({ note, number }, shop, locale) => {
         const opening = noteOpening(number, shop, locale);
         const rest = textIn(locale, 'sms')('noteRest', {
-            phone: keptTogether(shop.phone, locale),
+            phone: isolated(shop.phone, locale),
         });
 
         return shortenToFit(note, (text, isShortened) =>
@@ -167,7 +167,7 @@ export const orderCancelledSms = defineMessage({
                   name,
                   t('cancelled', {
                       number,
-                      phone: keptTogether(shop.phone, locale),
+                      phone: isolated(shop.phone, locale),
                       shop: shop.name,
                   }),
                   locale,

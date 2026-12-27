@@ -4,7 +4,7 @@ import * as z from 'zod';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { MovingRow } from '~/components/page/moving-row';
+import { MovingRow } from '~/components/page/on-demand';
 import { Photo } from '~/components/photo/photo';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { cn } from '~/lib/utils';

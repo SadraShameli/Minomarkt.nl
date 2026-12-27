@@ -1,4 +1,4 @@
-import { keptTogether } from '@minomarkt/shared/amounts';
+import { isolated } from '@minomarkt/shared/isolated';
 import type { ClockTime } from '@minomarkt/shared/shapes/basics';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import { useLocale, useTranslations } from 'next-intl';
@@ -23,7 +23,7 @@ function rangeFrom(
 ): string {
     const [hours = 0, minutes = 0] = start.split(':').map(Number);
     const end = new Date(Date.UTC(2000, 0, 1, hours, minutes + slotMinutes));
-    return keptTogether(`${start}–${end.toISOString().slice(11, 16)}`, locale);
+    return isolated(`${start}–${end.toISOString().slice(11, 16)}`, locale);
 }
 
 interface PickupTimeProps {

@@ -112,15 +112,17 @@ test('scenario 24: an offer begins and ends by itself', async ({
         ends_at: new Date(start + LASTS_MS).toISOString(),
         starts_at: new Date(start).toISOString(),
     });
-    const waitUntil = (moment: number) =>
-        visitor.page.waitForTimeout(Math.max(0, moment - Date.now()));
     await visitor.shows('11,11');
-    await waitUntil(start);
-    await visitor.shows('8,88');
-    await waitUntil(start + LASTS_MS);
-    await visitor.becomes(() =>
-        expect(visitor.page.getByRole('main').getByText('8,88')).toHaveCount(0),
+    await visitor.shows('8,88', start);
+    expect(Date.now()).toBeGreaterThanOrEqual(start);
+    await visitor.becomes(
+        () =>
+            expect(
+                visitor.page.getByRole('main').getByText('8,88'),
+            ).toHaveCount(0),
+        start + LASTS_MS,
     );
+    expect(Date.now()).toBeGreaterThanOrEqual(start + LASTS_MS);
     await visitor.shows('11,11');
 });
 

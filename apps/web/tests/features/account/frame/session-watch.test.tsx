@@ -52,6 +52,7 @@ beforeEach(() => {
 
 afterEach(() => {
     document.documentElement.hidden = false;
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.resetAllMocks();
 });
@@ -83,6 +84,20 @@ describe('a private page', () => {
     it('stays without a connection', async () => {
         hasSessionEnded.mockRejectedValue(new TypeError('Failed to fetch'));
         await show();
+        expect(document.documentElement.hidden).toBe(false);
+        expect(reload).not.toHaveBeenCalled();
+    });
+
+    it('is never covered by an answer that takes more than 5 seconds', async () => {
+        vi.useFakeTimers();
+        const answer = Promise.withResolvers<boolean>();
+        hasSessionEnded.mockReturnValue(answer.promise);
+        await show();
+        await act(() => vi.advanceTimersByTimeAsync(5000));
+        await act(async () => {
+            answer.resolve(true);
+            await answer.promise;
+        });
         expect(document.documentElement.hidden).toBe(false);
         expect(reload).not.toHaveBeenCalled();
     });

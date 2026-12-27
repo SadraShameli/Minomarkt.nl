@@ -4,7 +4,7 @@ The web shop of a restaurant in Alkmaar: the site for customers (Next.js, with P
 
 ## Start
 
-Needed: Bun 1.5.0, Make and Docker.
+Needed: Bun 1.5.0, Make, Docker and Google Chrome, which draws receipts, reports and menu files. Another Chromium goes in `CHROMIUM_PATH` of `.env`.
 
 ```sh
 make install
@@ -12,16 +12,20 @@ bun run fakes
 bun run dev
 ```
 
-`make install` makes `.env` with keys of its own, installs the packages, starts PostgreSQL and Redis and makes the tables. `bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. The shop starts empty. Its data comes from the move and nothing else: [030-data-move](specs/030-data-move/spec.md). pgAdmin shows the databases at http://localhost:5050, with `admin@example.com` and `admin_password`. Use `make down` to stop the containers. The [Makefile](Makefile) has the other local targets.
+`make install` makes `.env` with keys of its own, installs the packages, starts PostgreSQL and Redis and makes the tables. `bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. The shop starts empty. Its data comes from the move and nothing else: [030-data-move](specs/030-data-move/spec.md). `make pgadmin` shows the databases at http://localhost:5051, with `admin@example.com` and `admin_password`; the server in it is `postgres`, with `minomarkt` as name and password. Use `make down` to stop the containers. The [Makefile](Makefile) has the other local targets.
 
 | Address                   | Is                                                                                                               |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| http://localhost:3000     | The site                                                                                                         |
+| http://localhost:3300     | The site                                                                                                         |
 | http://localhost:9000/app | The dashboard. The first owner: `bun run cli staff owner --email <address> --name <name> --confirm` gives a link |
 | http://localhost:4100     | The pretend Mollie                                                                                               |
 | http://localhost:4200     | The pretend Telegram                                                                                             |
 
-Every program answers only this computer. No message leaves it: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data.
+Every program answers only this computer, except `bun run emails`: that preview has no setting for it, so the whole network can see its invented mails while it runs. No message leaves this computer: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data, and asks first.
+
+**A second checkout beside this one** gets a `COMPOSE_PROJECT_NAME` of its own in its `.env`, and with it databases of its own, and other numbers at the seven ports there and in the addresses of the pretend services.
+
+**A `.env` from before 27 December 2026** still names the ports 3000, 5432 and 6379. Take over the ports and the addresses with a port from [.env.example](.env.example); the keys and the local databases stay as they are.
 
 ## Commands
 
@@ -30,6 +34,7 @@ Every program answers only this computer. No message leaves it: each one is kept
 | `bun run check`, `bun run fix`       | All checks of the code, and repairing what can be repaired               |
 | `bun run verify`                     | Repairs first, then the checks that `fix` does not do                    |
 | `bun run test`, `bun run test:watch` | The unit tests. All others: [testing.md](docs/testing.md)                |
+| `bun run test:e2e`                   | Builds the shop and tests that build in a browser, on ports of its own   |
 | `bun run build`                      | Makes the generated files, then Medusa and the site                      |
 | `bun run --cwd=apps/web start`       | Starts the site that `build` compiled, with the settings of the terminal |
 | `bun run profile`                    | Which pages are slow, slowest first: [profiling.md](docs/profiling.md)   |
@@ -50,7 +55,7 @@ A version that two packages use stands once, in `catalog` of the root `package.j
 | ---------------------------------------- | ------------------------------------- |
 | [AGENTS.md](AGENTS.md)                   | The rules for the code                |
 | [plan.md](specs/001-nextjs-shop/plan.md) | How it fits together, and the folders |
-| [deployment.md](docs/deployment.md)      | Deploy, go back, restore              |
+| [deployment.md](docs/deployment.md)      | Deploy, certificates, restore          |
 | [measuring.md](docs/measuring.md)        | Google Analytics and Tag Manager      |
 | [mail-records.md](docs/mail-records.md)  | The DNS records for the shop's mail   |
 

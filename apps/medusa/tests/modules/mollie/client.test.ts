@@ -32,6 +32,8 @@ const HOUR = 3_600_000;
 const LINK = { href: 'https://mollie.example.test/', type: HAL };
 const LONG_AGO = new Date(0);
 const SHOP = 'http://127.0.0.1:1';
+const LONGEST_ANSWER_MS = 10_000;
+const SHORT_WAIT_MS = 250;
 
 const { place, readKey } = vi.hoisted(() => {
     const place: { MOLLIE_API_ENDPOINT?: string } = {};
@@ -51,6 +53,13 @@ let folder: string;
 let passed: number;
 let mollie: ReturnType<typeof startMollie>;
 
+function giveUpSooner() {
+    const giveUpAfter = AbortSignal.timeout.bind(AbortSignal);
+    return vi
+        .spyOn(AbortSignal, 'timeout')
+        .mockImplementation(() => giveUpAfter(SHORT_WAIT_MS));
+}
+
 beforeEach(() => {
     folder = mkdtempSync(path.join(tmpdir(), 'mollie-client-'));
     passed = 0;
@@ -65,6 +74,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
     await mollie.stop();
     rmSync(folder, { recursive: true });
@@ -341,13 +351,15 @@ describe('a refund', () => {
             action: PageAction.RefundAnswer,
             answer: RefundAnswer.NoAnswer,
         });
+        const limit = giveUpSooner();
 
         expect(await refundPayment(refund)).toMatchObject({
             result: MollieResult.NoAnswer,
         });
         expect(valueOf(await refundPayment(refund)).key).toBe(refund.key);
         expect(valueOf(await readRefundsSince(LONG_AGO))).toHaveLength(1);
-    }, 30_000);
+        expect(limit).toHaveBeenCalledWith(LONGEST_ANSWER_MS);
+    });
 
     it('with a key of Medusa itself never reaches Mollie', async () => {
         const server = answerWith(() => new Response(null, { status: 500 }));
@@ -736,6 +748,7 @@ describe('no certain answer', () => {
     });
 
     it('that stops halfway ends in time and is never a refusal', async () => {
+        const limit = giveUpSooner();
         const server = answerWith(
             () =>
                 new Response(
@@ -751,8 +764,9 @@ describe('no certain answer', () => {
         );
 
         expect(await pay()).toMatchObject({ result: MollieResult.NoAnswer });
+        expect(limit).toHaveBeenCalledWith(LONGEST_ANSWER_MS);
         await server.stop();
-    }, 15_000);
+    });
 
     it('never puts the text of an answer in the detail', async () => {
         const server = answerWith(

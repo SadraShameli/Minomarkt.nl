@@ -163,7 +163,7 @@ describe('the status of the shop', () => {
                     ({ service }) => service === 'brevo',
                 )?.answer,
         ).toBe('unknown');
-    }, 10_000);
+    });
 
     it('shows the other blocks when one cannot be read', async () => {
         calls.readPrinterStatus.mockRejectedValue(new Error('no table'));

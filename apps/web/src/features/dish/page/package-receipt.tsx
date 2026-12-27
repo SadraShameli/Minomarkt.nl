@@ -1,4 +1,5 @@
-import { amountText, keptTogether } from '@minomarkt/shared/amounts';
+import { amountText } from '@minomarkt/shared/amounts';
+import { isolated } from '@minomarkt/shared/isolated';
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -95,7 +96,7 @@ export function PackageReceipt({
                                 label={t('apart')}
                             />
                             <ReceiptLine
-                                amount={keptTogether(
+                                amount={isolated(
                                     `−${amountText(savingCents, { locale })}`,
                                     locale,
                                 )}

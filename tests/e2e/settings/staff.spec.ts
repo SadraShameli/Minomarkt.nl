@@ -20,6 +20,7 @@ import {
 } from '../access/own-staff.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
+import { BOT, withPretendBot } from './pretend-bot.ts';
 import {
     confirmIn,
     expectSaved,
@@ -30,7 +31,6 @@ import {
 
 const STAFF = '/admin/shop/staff';
 const CHATS = '/admin/shop/telegram/chats';
-const BOT = 'proefbot';
 const STRANGER = 1003;
 const NUMBERS = 'Telegram-nummers';
 const PROFILE = /\/app\/settings\/profile$/;
@@ -183,55 +183,57 @@ test.describe('staff', () => {
         const { page } = owner;
         const cook = await makePerson(request, Role.Staff);
         const other = await makePerson(request, Role.Staff);
-        const { chats } = Chats.parse(
-            await (await page.request.get(dashboard(CHATS))).json(),
-        );
-        const stranger = await askBot(page, '/hulp');
-        expect(stranger).toContain('Toegang tot de Mino-bot');
-        expect(stranger).toContain(String(STRANGER));
-        try {
-            await giveNumber(page, cook, STRANGER);
-            await expectSaved(page);
-            await expect(rowOf(page, cook)).toContainText(String(STRANGER));
-            await sendConfirmed(page, CHATS, {
-                chats: [
-                    ...chats,
-                    {
-                        bot: BOT,
-                        chatId: String(STRANGER),
-                        events: [],
-                        forms: [],
-                        id: null,
-                        label: 'Verzonnen chat',
-                        on: true,
-                        silent: false,
-                    },
-                ],
-                seen: await savedStateAt(page, CHATS),
-            });
-            const help = await askBot(page, '/hulp');
-            expect(help).toContain('Hulp bij de Mino-bot');
-            expect(help).toContain('/afhalen');
-            expect(help).not.toContain('/webhook');
-
-            await giveNumber(page, other, STRANGER);
-            await expect(
-                page.getByText(`Dit is al in gebruik bij ${cook.name}.`),
-            ).toBeVisible();
-            await expect(page.getByLabel(NUMBERS)).toHaveValue(
-                String(STRANGER),
+        await withPretendBot(page, async () => {
+            const { chats } = Chats.parse(
+                await (await page.request.get(dashboard(CHATS))).json(),
             );
-        } finally {
-            await doConfirmed(page, `${STAFF}/${cook.id}`, {
-                work: 'remove',
-            });
-            const removed = await askBot(page, '/hulp');
-            await sendConfirmed(page, CHATS, {
-                chats,
-                seen: await savedStateAt(page, CHATS),
-            });
-            expect(removed).toContain('Toegang tot de Mino-bot');
-        }
+            const stranger = await askBot(page, '/hulp');
+            expect(stranger).toContain('Toegang tot de Mino-bot');
+            expect(stranger).toContain(String(STRANGER));
+            try {
+                await giveNumber(page, cook, STRANGER);
+                await expectSaved(page);
+                await expect(rowOf(page, cook)).toContainText(String(STRANGER));
+                await sendConfirmed(page, CHATS, {
+                    chats: [
+                        ...chats,
+                        {
+                            bot: BOT,
+                            chatId: String(STRANGER),
+                            events: [],
+                            forms: [],
+                            id: null,
+                            label: 'Verzonnen chat',
+                            on: true,
+                            silent: false,
+                        },
+                    ],
+                    seen: await savedStateAt(page, CHATS),
+                });
+                const help = await askBot(page, '/hulp');
+                expect(help).toContain('Hulp bij de Mino-bot');
+                expect(help).toContain('/afhalen');
+                expect(help).not.toContain('/webhook');
+
+                await giveNumber(page, other, STRANGER);
+                await expect(
+                    page.getByText(`Dit is al in gebruik bij ${cook.name}.`),
+                ).toBeVisible();
+                await expect(page.getByLabel(NUMBERS)).toHaveValue(
+                    String(STRANGER),
+                );
+            } finally {
+                await doConfirmed(page, `${STAFF}/${cook.id}`, {
+                    work: 'remove',
+                });
+                const removed = await askBot(page, '/hulp');
+                await sendConfirmed(page, CHATS, {
+                    chats,
+                    seen: await savedStateAt(page, CHATS),
+                });
+                expect(removed).toContain('Toegang tot de Mino-bot');
+            }
+        });
     });
 
     test('set up a new second step after they lost their phone', async ({

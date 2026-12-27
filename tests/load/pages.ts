@@ -33,7 +33,10 @@ if (process.env.SHOP_MODE === 'live') {
     throw new Error('The pages of the live shop are never measured like this.');
 }
 
-const site = process.env.SITE_ADDRESS ?? 'http://localhost:3000';
+const { SITE_ADDRESS: site = '' } = process.env;
+if (site === '') {
+    throw new Error('SITE_ADDRESS is missing. Copy .env.example to .env.');
+}
 
 async function readSitemap(): Promise<string[]> {
     const response = await fetch(new URL('/sitemap.xml', site));

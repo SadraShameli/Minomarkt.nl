@@ -11,7 +11,7 @@ const STATEMENT =
 const TYPES = /^(?:import|export) type\b[^;]*;$/gm;
 const LATE = /\bimport\(\s*'([^']+)'/g;
 const LIST = /\{([^}]*)\}/;
-const ENDINGS = ['', '.ts', '.tsx', '/index.ts'];
+const ENDINGS = ['', '.ts', '.tsx', '/index.ts', '/index.tsx'];
 const CODE = /\.tsx?$/;
 const BESIDE_A_PAGE = [
     'error.tsx',

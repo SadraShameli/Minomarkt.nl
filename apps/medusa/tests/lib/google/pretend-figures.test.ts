@@ -1,7 +1,5 @@
-import {
-    outsideSettings,
-    startOutside,
-} from '@minomarkt/tests/fakes/outside/server';
+import { startOutside } from '@minomarkt/tests/fakes/outside/server';
+import { outsideSettings } from '@minomarkt/tests/fakes/outside/settings';
 import {
     afterAll,
     afterEach,

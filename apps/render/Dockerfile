@@ -28,4 +28,4 @@ USER bun
 EXPOSE 4000
 HEALTHCHECK --interval=15m --timeout=5s --start-period=5m --start-interval=2s --retries=3 \
     CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/4000 && printf 'GET /health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r _ code _ <&3 && [[ $code == 200 ]]"]
-CMD ["bun", "--preload", "./apps/render/instrument.ts", "apps/render/src/server.ts"]
+CMD ["bun", "apps/render/src/server.ts"]
