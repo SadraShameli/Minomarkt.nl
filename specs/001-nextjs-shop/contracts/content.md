@@ -9,7 +9,7 @@
 | Opening hours, company data and every shop setting, with the logo (`company.logo`) and the photo of the business (`restaurant.photo`) as number and address of a photo | Only page settings: links to pages (also the welcome page and "Over ons"), footer, packages page, error pages, the icon of the site and the standard picture for social media |
 
 - Payload refers to a dish, category, package or choice group by Medusa's id. The page reads name, price and photo at that moment. An id that no longer exists shows nothing and gives staff a note.
-- The dashboard reads Payload's photos through `GET /admin/shop/photos`, for the owner. A widget at the dish in Medusa opens them and stores the choice as the product's image, with the photo's number. `replace-photo` puts a new file under the same number, so it changes everywhere. In use, or no answer from Medusa: a photo cannot be deleted.
+- The dashboard reads Payload's photos through `GET /admin/shop/photos`, for the owner. A widget at the dish in Medusa opens them and stores the choice as the product's image, with the photo's number. `replace-photo` puts a new file under the same number, so it changes everywhere. A replaced file gets the moment in its name, so its address was never used before: browsers and the site keep a copy of a photo for 4 hours under its address. In use, or no answer from Medusa: a photo cannot be deleted.
 - The dashboard never edits a page, and Payload never edits a dish.
 
 ## Reading
@@ -23,7 +23,7 @@ Medusa reads from the site only through the internal addresses in [machine-addre
 | `menu`                                                                                                 | `shop.dish.changed`       |
 | `settings`, `hours`                                                                                    | `shop.settings.changed`   |
 | `page:<id>`, `menus`, `site`                                                              | Payload, after saving     |
-| `content`, on everything read from Payload, because a page shows addresses and photos of other records | Payload, after every save |
+| `content`, on everything read from Payload, because a page shows addresses and photos of other records | Payload, after every save. A new file under a photo empties every name instead |
 
 **Languages.** Payload keeps the words of a page in all languages of `Locale`, with Dutch where one is missing. `readKept` puts the language in the name of the cache; the list of addresses and the sitemap are always asked in Dutch. The sitemap then names a page in every language in which it has a title: `titleLanguages`, from `title-languages.ts`. Which fields have a language: [P31](../../031-languages/spec.md#payload). The address of a page and of an article is per language too; `paths` of `readPages` and `readArticles` has all of them, and `address` is that of the visitor ([P31](../../031-languages/spec.md#the-words-in-an-address)).
 

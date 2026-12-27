@@ -8,6 +8,7 @@ import {
     keepOnlyFocusPoint,
     storeFocusPoint,
 } from '~/content/hooks/focus-point';
+import { nameReplacedFile } from '~/content/hooks/new-file-name';
 import { markChange, passOnChange } from '~/content/hooks/photo-changed';
 import { refuseUsedPhoto } from '~/content/hooks/photo-in-use';
 import { refuseInDutch } from '~/content/hooks/refuse-file';
@@ -90,7 +91,12 @@ export const media: CollectionConfig = {
         afterError: [refuseInDutch],
         beforeChange: [storeFocusPoint, markChange],
         beforeDelete: [refuseUsedPhoto],
-        beforeOperation: [keepOnlyFocusPoint, cleanSvg, checkPhoto],
+        beforeOperation: [
+            keepOnlyFocusPoint,
+            cleanSvg,
+            checkPhoto,
+            nameReplacedFile,
+        ],
     },
     labels: { plural: 'Media', singular: 'Bestand' },
     slug: 'media',
