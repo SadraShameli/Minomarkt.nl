@@ -1,6 +1,6 @@
 import type { SubscriberArgs, SubscriberConfig } from '@medusajs/framework';
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { withoutCaller } from '@minomarkt/observability/caller';
+import { forNobody } from '@minomarkt/observability/caller';
 import { captureError } from '@minomarkt/observability/logger';
 import {
     SHOP_EVENT_CONTENT,
@@ -76,7 +76,7 @@ export function listen<const Event extends string>(
     }
 
     function listener(args: SubscriberArgs): Promise<void> {
-        return withoutCaller(() => hearAndReport(args));
+        return forNobody(() => hearAndReport(args));
     }
 
     Object.defineProperty(listener, 'name', { value: name });

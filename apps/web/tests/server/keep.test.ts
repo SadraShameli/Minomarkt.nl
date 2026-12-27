@@ -3,11 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { keep } from '~/server/keep';
 
-const { stored, wait } = vi.hoisted(() => ({
+const { forNobody, stored, wait } = vi.hoisted(() => ({
+    forNobody: vi.fn((work: () => unknown) => work()),
     stored: new Map<string, { isOld: boolean; value: unknown }>(),
     wait: vi.fn(),
 }));
 
+vi.mock('@minomarkt/observability/caller', () => ({ forNobody }));
 vi.mock('@minomarkt/observability/logger', async (load) => ({
     ...(await load<object>()),
     captureError: vi.fn(),
@@ -58,6 +60,7 @@ beforeEach(async () => {
     vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     vi.mocked(captureError).mockClear();
     stored.clear();
+    forNobody.mockClear();
     wait.mockReset().mockReturnValue(new Promise(() => undefined));
     read.mockReset().mockResolvedValueOnce('evening');
     await keep(MENU, read);
@@ -69,6 +72,13 @@ afterEach(() => {
 });
 
 describe('what the site keeps', () => {
+    it('is read for everybody, so in the name of nobody', async () => {
+        read.mockClear();
+        forNobody.mockReturnValueOnce(Promise.resolve('not started here'));
+        await expect(keep(MENU, read)).resolves.toBe('not started here');
+        expect(read).not.toHaveBeenCalled();
+    });
+
     it('is given without asking within its time', async () => {
         letTimePass(59);
         await expect(keep(MENU, read)).resolves.toBe('evening');

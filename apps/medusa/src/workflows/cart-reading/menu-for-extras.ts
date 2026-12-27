@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { forNobody } from '@minomarkt/observability/caller';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
 import { storedInLanguage } from '~/workflows/menu/in-language';
@@ -53,7 +54,7 @@ export function readMenuForExtras(
         return last.menu;
     }
     const reading: Kept = {
-        menu: readNow(scope, language),
+        menu: forNobody(() => readNow(scope, language)),
         until: Date.now() + LONGEST_KEPT_MS,
     };
     kept.set(language, reading);

@@ -1,6 +1,7 @@
 import { type LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { RateLimiterRedis } from 'rate-limiter-flexible';
 
+import { forNobody } from './caller.ts';
 import { connectRedis } from './redis.ts';
 
 interface CounterPlace {
@@ -23,9 +24,11 @@ export class LimitCounters {
 
     async counterOf(name: LimitName): Promise<RateLimiterRedis> {
         const { address, prefix } = this.#readPlace();
-        this.#connection ??= connectRedis(address, (fault) => {
-            this.#fault = fault;
-        });
+        this.#connection ??= forNobody(() =>
+            connectRedis(address, (fault) => {
+                this.#fault = fault;
+            }),
+        );
         return new RateLimiterRedis({
             duration: LIMITS[name].seconds,
             keyPrefix: `${prefix}:${name}`,

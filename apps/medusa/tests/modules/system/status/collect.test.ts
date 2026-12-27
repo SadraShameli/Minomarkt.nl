@@ -15,6 +15,7 @@ import { forgetStatus, readStatus } from '~/modules/system/status/collect';
 const calls = vi.hoisted(() => ({
     ask: vi.fn(),
     connectionState: vi.fn(),
+    forNobody: vi.fn((work: () => unknown) => work()),
     readJobs: vi.fn(),
     readKey: vi.fn(),
     readMessages: vi.fn(),
@@ -24,6 +25,9 @@ const calls = vi.hoisted(() => ({
     requireStaff: vi.fn(),
 }));
 
+vi.mock('@minomarkt/observability/caller', () => ({
+    forNobody: calls.forNobody,
+}));
 vi.mock('@minomarkt/observability/logger', () => ({
     captureError: vi.fn(),
 }));
@@ -194,6 +198,7 @@ describe('the status of the shop', () => {
     it('is asked once in 30 seconds', async () => {
         await Promise.all([readStatus(scope), readStatus(scope)]);
         expect(calls.readPrinterStatus).toHaveBeenCalledOnce();
+        expect(calls.forNobody).toHaveBeenCalledOnce();
     });
 });
 

@@ -4,8 +4,12 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { readMenuForExtras } from '~/workflows/cart-reading/menu-for-extras';
 
-const { readStoredSale } = vi.hoisted(() => ({ readStoredSale: vi.fn() }));
+const { forNobody, readStoredSale } = vi.hoisted(() => ({
+    forNobody: vi.fn((work: () => unknown) => work()),
+    readStoredSale: vi.fn(),
+}));
 
+vi.mock('@minomarkt/observability/caller', () => ({ forNobody }));
 vi.mock('~/workflows/menu/in-language', () => ({
     storedInLanguage: async (_: unknown, __: unknown, stored: object) => stored,
 }));
@@ -37,6 +41,7 @@ it('reads the menu once a minute for all carts', async () => {
     vi.advanceTimersByTime(59_999);
     await readMenuForExtras(scope);
     expect(readStoredSale).toHaveBeenCalledOnce();
+    expect(forNobody).toHaveBeenCalledOnce();
     vi.advanceTimersByTime(1);
     await readMenuForExtras(scope);
     expect(readStoredSale).toHaveBeenCalledTimes(2);

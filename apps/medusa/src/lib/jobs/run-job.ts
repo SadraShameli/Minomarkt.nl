@@ -2,7 +2,7 @@ import path from 'node:path';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-import { withoutCaller } from '@minomarkt/observability/caller';
+import { forNobody } from '@minomarkt/observability/caller';
 import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
@@ -225,7 +225,7 @@ export function defineJob(input: JobInput): Job {
     }
 
     function job(scope: MedusaContainer): Promise<void> {
-        return withoutCaller(async () => {
+        return forNobody(async () => {
             try {
                 await runWhenDue(scope);
             } catch (error) {
@@ -238,7 +238,7 @@ export function defineJob(input: JobInput): Job {
     return Object.assign(job, {
         config: { name, schedule: scheduleOf(times) },
         runByHand: (scope: MedusaContainer) =>
-            withoutCaller(() =>
+            forNobody(() =>
                 runAlone(scope, input, {
                     turn: turnByHand(times, new Date()),
                     repeatsFailed: true,

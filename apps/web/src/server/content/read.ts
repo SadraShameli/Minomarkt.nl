@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { forNobody } from '@minomarkt/observability/caller';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { getLocale } from 'next-intl/server';
@@ -69,7 +70,7 @@ export async function wordsOfVisitor(): Promise<WordsIn> {
 }
 
 export function openPayload(): Promise<Payload> {
-    return getPayload({ config, cron: true });
+    return forNobody(() => getPayload({ config, cron: true }));
 }
 
 export function liveRecord(id: Id): Where {

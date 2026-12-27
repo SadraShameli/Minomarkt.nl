@@ -31,6 +31,7 @@ import {
     nameFoldersInDutch,
 } from '~/content/folders/settings';
 import { unknownErrorInDutch } from '~/content/hooks/refuse-file';
+import { reportLostConnections } from '~/content/hooks/report-lost-connections';
 import { globals } from '~/content/lists/globals';
 import { refresh } from '~/content/plugins/refresh';
 import { seo } from '~/content/plugins/seo';
@@ -145,6 +146,7 @@ const built = buildConfig({
         })),
     },
     jobs: { autoRun: [{ cron: '* * * * *' }] },
+    onInit: reportLostConnections,
     plugins: [refresh, seo],
     secret: environment.PAYLOAD_SECRET,
     sharp,

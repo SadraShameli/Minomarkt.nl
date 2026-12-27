@@ -2,6 +2,7 @@ import 'server-only';
 
 import { setTimeout as wait } from 'node:timers/promises';
 
+import { forNobody } from '@minomarkt/observability/caller';
 import { captureError, logger } from '@minomarkt/observability/logger';
 import { unstable_cache } from 'next/cache';
 
@@ -31,7 +32,7 @@ function noteOld(name: string, error: unknown, isReported: boolean): void {
     captureError(new Error(text, { cause: error }), { tag: 'kept' });
 }
 
-export async function keep<Value>(
+async function readKeeping<Value>(
     {
         endsKeeping = () => false,
         isReported = false,
@@ -73,4 +74,11 @@ export async function keep<Value>(
     });
     const newest = await Promise.race([renewed, wait(LONGEST_WAIT_MS, kept)]);
     return newest.value;
+}
+
+export function keep<Value>(
+    keeping: Keeping,
+    read: () => Promise<Value>,
+): Promise<Value> {
+    return forNobody(() => readKeeping(keeping, read));
 }

@@ -6,6 +6,11 @@ import {
     type StoredAddressBook,
 } from '~/features/addresses/address-book';
 
+const { forNobody } = vi.hoisted(() => ({
+    forNobody: vi.fn((work: () => unknown) => work()),
+}));
+
+vi.mock('@minomarkt/observability/caller', () => ({ forNobody }));
 vi.mock('@minomarkt/observability/logger', async (load) => ({
     ...(await load<object>()),
     captureError: vi.fn(),
@@ -30,6 +35,7 @@ function addressesOf(
 beforeEach(() => {
     vi.useFakeTimers();
     ask.mockReset();
+    forNobody.mockClear();
     vi.mocked(captureError).mockClear();
 });
 
@@ -56,6 +62,7 @@ describe('the list of addresses', () => {
         const books = await Promise.all([keeper.open(), keeper.open()]);
         expect(books.map(addressesOf)).toEqual([['/'], ['/']]);
         expect(ask).toHaveBeenCalledTimes(1);
+        expect(forNobody).toHaveBeenCalledTimes(1);
     });
 
     it('may take longer as long as there is no list at all', async () => {
