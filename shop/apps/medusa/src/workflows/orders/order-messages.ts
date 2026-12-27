@@ -14,6 +14,7 @@ import {
     PaymentOutcome,
 } from '@minomarkt/shared/values/order';
 
+import { textOrNull } from '~/lib/text-or-null';
 import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -69,7 +70,7 @@ function customerOrderOf(
 }
 
 export function smsValuesOf({ collector, contact, number }: CustomerOrder) {
-    return { name: collector?.name || contact.firstName, number };
+    return { name: textOrNull(collector?.name) ?? contact.firstName, number };
 }
 
 export async function readMessageOrder(
