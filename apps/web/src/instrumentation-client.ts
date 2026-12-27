@@ -14,7 +14,7 @@ const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 if (dsn) {
     const client = init({
         ...makeReportOptions({
-            commit: process.env.NEXT_DEPLOYMENT_ID || undefined,
+            commit: process.env.NEXT_DEPLOYMENT_ID,
             dsn,
             program: 'browser',
         }),

@@ -52,7 +52,7 @@ it('writes one line with the place, the tag and the kind of error', () => {
     expect(JSON.parse(lines[0] ?? '')).toMatchObject({
         err: {
             message: 'The payment did not start',
-            stack: expect.stringContaining('logger.test.ts'),
+            stack: expect.stringContaining('logger.test.ts') as unknown,
             type: 'TypeError',
         },
         job: 'payments',

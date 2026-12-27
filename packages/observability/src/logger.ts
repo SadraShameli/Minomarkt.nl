@@ -32,6 +32,8 @@ interface CaptureContext {
     readonly tag: string;
 }
 
+const ANYWHERE: CaptureContext = { tag: 'app' };
+
 interface DescribedError {
     readonly cause?: DescribedError;
     readonly code?: string;
@@ -97,7 +99,7 @@ export const logger = {
 
 export function captureError(
     error: unknown,
-    { fields = {}, tag }: CaptureContext = { tag: 'app' },
+    { fields = {}, tag }: CaptureContext = ANYWHERE,
 ): void {
     output.error(
         { ...cleanFields(fields), err: error },

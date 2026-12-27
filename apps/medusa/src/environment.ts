@@ -66,9 +66,12 @@ export function readEnvironment(
         emptyStringAsUndefined: true,
         isServer: true,
         onValidationError: (issues) => {
-            const faults = issues.map(
-                ({ message, path = [] }) => `${path.join('.')}: ${message}`,
-            );
+            const faults = issues.map(({ message, path = [] }) => {
+                const names = path.map((part) =>
+                    String(typeof part === 'object' ? part.key : part),
+                );
+                return `${names.join('.')}: ${message}`;
+            });
             throw new Error(
                 `Settings are missing or wrong:\n${faults.join('\n')}`,
             );

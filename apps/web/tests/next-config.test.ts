@@ -60,7 +60,7 @@ describe('the settings of Next.js', () => {
     });
 
     it('ask for no camera, microphone or place, and never touch paying', async () => {
-        const { headers } = await readConfig('another-phase');
+        const { headers } = await loadConfig('another-phase');
         const everywhere = ((await headers?.()) ?? [])
             .filter(({ source }) => source === '/:path*')
             .flatMap((rule) => rule.headers);
@@ -75,7 +75,7 @@ describe('the settings of Next.js', () => {
     });
 
     it('keep the private answers silent, after the rule for all pages', async () => {
-        const { headers } = await readConfig('another-phase');
+        const { headers } = await loadConfig('another-phase');
         const policies = ((await headers?.()) ?? []).flatMap((rule) =>
             rule.headers
                 .filter(({ key }) => key === 'Referrer-Policy')

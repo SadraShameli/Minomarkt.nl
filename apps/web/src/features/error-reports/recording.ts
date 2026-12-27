@@ -11,10 +11,14 @@ type Client = NonNullable<ReturnType<typeof init>>;
 let replay: null | ReturnType<typeof makeReplay> = null;
 let mayRecord = false;
 
+function isWanted(): boolean {
+    return mayRecord;
+}
+
 async function start(client: Pick<Client, 'addIntegration'>): Promise<void> {
     mayRecord = true;
     const { makeReplay } = await import('./replay');
-    if (mayRecord) {
+    if (isWanted()) {
         replay = makeReplay();
         client.addIntegration(replay);
     }

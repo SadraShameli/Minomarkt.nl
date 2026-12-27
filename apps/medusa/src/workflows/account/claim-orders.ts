@@ -10,7 +10,6 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { updateOrdersStep } from '@medusajs/medusa/core-flows';
-import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ClaimedOrders } from '@minomarkt/shared/shapes/account';
 import type { ActionKey } from '@minomarkt/shared/shapes/basics';

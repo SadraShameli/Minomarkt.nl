@@ -38,12 +38,13 @@ const PERSON = {
 };
 
 const doubles = vi.hoisted(() => ({
-    applyLimits: vi.fn<
-        (asked: {
-            customerId?: unknown;
-            request: { auth_context?: unknown };
-        }) => unknown
-    >(),
+    applyLimits:
+        vi.fn<
+            (asked: {
+                customerId?: unknown;
+                request: { auth_context?: unknown };
+            }) => unknown
+        >(),
     authenticate: vi.fn(),
     captureError: vi.fn(),
     logView: vi.fn(),

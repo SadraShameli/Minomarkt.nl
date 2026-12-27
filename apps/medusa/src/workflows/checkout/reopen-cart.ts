@@ -513,9 +513,7 @@ async function reopenOnce(
         }
         return viewOfOrder(scope, orderId);
     }
-    await addOldDiscounts(scope)
-        .run({ input: reopening })
-        .catch(captureError);
+    await addOldDiscounts(scope).run({ input: reopening }).catch(captureError);
     return answerFrom(scope, reopening);
 }
 

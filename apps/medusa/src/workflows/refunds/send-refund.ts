@@ -602,9 +602,7 @@ function faultOf({
 
 function reportUnknown(error: unknown): void {
     if (readProblem(error) === null) {
-        captureError(
-            new Error('A refund stopped halfway', { cause: error }),
-        );
+        captureError(new Error('A refund stopped halfway', { cause: error }));
     }
 }
 

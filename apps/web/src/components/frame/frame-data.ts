@@ -120,10 +120,9 @@ async function askOrNull<Found extends object>(
         return null;
     }
     if (isProblem(answer)) {
-        captureError(
-            new Error(`The frame got the refusal ${answer.code}.`),
-            { tag: 'frame' },
-        );
+        captureError(new Error(`The frame got the refusal ${answer.code}.`), {
+            tag: 'frame',
+        });
         return null;
     }
     return answer;

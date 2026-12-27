@@ -8,7 +8,6 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { packageSaving } from '@minomarkt/money';
-import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type {
     OrderAgainInput,

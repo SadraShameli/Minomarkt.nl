@@ -13,11 +13,7 @@ interface Starting {
     readonly start: (options: ReportOptions) => unknown;
 }
 
-export function startReports({
-    integrations,
-    program,
-    start,
-}: Starting): void {
+export function startReports({ integrations, program, start }: Starting): void {
     cleanLogs();
     const { SENTRY_DSN: dsn, SHOP_COMMIT: commit } = process.env;
     if (!dsn || !mayLeave(OutsideService.ErrorReports)) {
