@@ -366,10 +366,6 @@ describe('the internal addresses', () => {
         const { status } = await ask('/internal/refresh', { key: SITE_KEY });
         expect(status).toBe(200);
     });
-
-    it('refuses an address that cannot be read', async () => {
-        expect((await ask('/%zz')).status).toBe(400);
-    });
 });
 
 describe('the headers', () => {
@@ -575,6 +571,10 @@ describe('the language in an address', () => {
         ['/EN/menu/', '/en/menu/'],
         ['/tr/yemek/kapsalon?a=1', '/tr/yemek/kapsalon/?a=1'],
         ['/PL/koszyk', '/pl/koszyk/'],
+        ['/en/Dish/kapsalon/', '/en/dish/kapsalon/'],
+        ['/pl/Koszyk', '/pl/koszyk/'],
+        ['/tr/HESAP/SIPARISLERIM/?a=B', '/tr/hesap/siparislerim/?a=B'],
+        ['/Winkelmandje/', '/winkelmandje/'],
     ])('is written in one way: %s', async (path, target) => {
         const response = await ask(path);
         expect(response.status).toBe(308);
@@ -583,6 +583,7 @@ describe('the language in an address', () => {
 
     it.each([
         ['/pl/cart/', 'pl'],
+        ['/pl/Cart/', 'pl'],
         ['/pl/warenkorb', 'pl'],
         ['/pl/gerecht/kapsalon/', 'pl'],
         ['/de/dish/kapsalon/', 'de'],
@@ -597,7 +598,27 @@ describe('the language in an address', () => {
             expect(passedOn(response, 'x-next-intl-locale')).toBe(locale);
             expect(
                 new URL(getRewrittenUrl(response) ?? SITE).pathname,
-            ).toBe(`/${locale}/~/`);
+            ).toBe(`/${locale}/~missing/`);
+        }
+        expect(answerFor).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['/%zz', 'nl'],
+        ['/gerecht/kapsalon-%C3', 'nl'],
+        ['/internal/%zz', 'nl'],
+        ['/api/webhooks/telegram/%zz', 'nl'],
+        ['/en/%E0%A4%A', 'en'],
+        ['/pl/danie/kapsalon%', 'pl'],
+    ])('decides which missing page a cut-off %s gets', async (path, locale) => {
+        for (const method of ['GET', 'POST']) {
+            const response = await ask(path, { method });
+            expect(response.status).toBe(404);
+            expect(response.headers.has('location')).toBe(false);
+            expect(passedOn(response, 'x-next-intl-locale')).toBe(locale);
+            expect(getRewrittenUrl(response)).toBe(
+                `${SITE}/${locale}/~missing/`,
+            );
         }
         expect(answerFor).not.toHaveBeenCalled();
     });
@@ -623,7 +644,7 @@ describe('the language in an address', () => {
     ])('is not for %s', async (path) => {
         const response = await ask(path, { key: SITE_KEY });
         expect(response.status).toBe(404);
-        expect(getRewrittenUrl(response)).toMatch(/\/(?:en|nl)\/~\/$/);
+        expect(getRewrittenUrl(response)).toMatch(/\/(?:en|nl)\/~missing\/$/);
     });
 
     it.each([
@@ -641,7 +662,7 @@ describe('the language in an address', () => {
     ])('is no way into the site at %s', async (path) => {
         const response = await ask(path);
         expect(response.status).toBe(404);
-        expect(getRewrittenUrl(response)).toBe(`${SITE}/nl/~/`);
+        expect(getRewrittenUrl(response)).toBe(`${SITE}/nl/~missing/`);
     });
 
     it.each(['/favicon.ico', '/foo.php', '/en/foo.php'])(

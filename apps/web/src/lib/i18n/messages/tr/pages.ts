@@ -90,7 +90,7 @@ export const pages: Translated<typeof source> = {
             days10: '10 gün',
             days14: '14 gün',
             hour: '1 saat',
-            hourOrTab: '1 saat ya da sekmeyi kapatana kadar',
+            hourOrTab: '1 saat ya da çıkış yapana veya sekmeyi kapatana kadar',
             hours10: '10 saat',
             link: 'Bağlantıyı kullanana kadar, en fazla 1 saat',
             minutes10: '10 dakika',
@@ -98,7 +98,8 @@ export const pages: Translated<typeof source> = {
             minutes20: '20 dakika',
             minutes30: '30 dakika',
             months6: '6 ay',
-            orderOrTab: 'Sipariş verene ya da sekmeyi kapatana kadar',
+            orderOrTab:
+                'Sipariş verene, çıkış yapana ya da sekmeyi kapatana kadar',
             refusal: 'İstatistikleri reddedene ya da kendin silene kadar',
             seen: 'Görene kadar, en fazla 10 dakika',
             signedIn: 'Oturumun açık kaldığı sürece',

@@ -1,5 +1,4 @@
 import { amountText } from '@minomarkt/shared/amounts';
-import { dayOf } from '@minomarkt/shared/dates';
 import { dateText } from '@minomarkt/shared/format';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { Photo as DishPhoto } from '@minomarkt/shared/shapes/catalogue';
@@ -20,7 +19,7 @@ import { PhotoOpens } from '~/components/motion/photo-opens';
 import { OrderPageLink } from '~/components/page/order-page-link';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
-import { pickupDayText } from '~/features/account/dates';
+import { pickupDayTexts } from '~/features/account/dates';
 import { titleOfOrder } from '~/features/account/frame/order-title';
 import { orderNumberText } from '~/features/account/order-number';
 import { OrderAction } from '~/features/account/orders/order-action';
@@ -31,8 +30,10 @@ import {
     stateLabel,
     stepToTake,
 } from '~/features/account/orders/order-summary';
+import { PickupDay } from '~/features/account/pickup-day';
 import { differenceText, type OrderAround, orderState } from '~/features/order';
 import { pickupClockText } from '~/lib/dutch';
+import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 const ROW =
@@ -160,11 +161,12 @@ function NextPickup({
             <div className={BODY}>
                 <h2 className="col-span-full">
                     <span className={DAY}>
-                        {pickupDayText(t, {
-                            day: pickup.day,
-                            locale,
-                            today: dayOf(new Date()),
-                        })}
+                        <PickupDay
+                            {...pickupDayTexts(t, {
+                                day: pickup.day,
+                                locale,
+                            })}
+                        />
                     </span>{' '}
                     <span className={TIME}>
                         <Digits>{pickupClockText(pickup, locale)}</Digits>
@@ -228,13 +230,19 @@ function LatestOrder({ around, beat, order }: OrderCardProps) {
                         parts={
                             isFollowed
                                 ? [
-                                      t('overview.pickup', {
-                                          day: pickupDayText(t, {
-                                              day: pickup.day,
-                                              locale,
-                                              today: dayOf(new Date()),
-                                          }),
-                                      }),
+                                      <PickupDay
+                                          key="day"
+                                          {...pickupDayTexts(
+                                              t,
+                                              { day: pickup.day, locale },
+                                              (day) =>
+                                                  unbroken(
+                                                      t('overview.pickup', {
+                                                          day,
+                                                      }),
+                                                  ),
+                                          )}
+                                      />,
                                       pickupClockText(pickup, locale),
                                       total,
                                   ]

@@ -14,12 +14,21 @@ import { routes } from '~/lib/routes';
 import { usePageOwner } from './page-owner';
 import { accountAddress, AccountSection } from './sections';
 
+function emptyTab(): void {
+    try {
+        window.sessionStorage.clear();
+    } catch (error) {
+        reportError(error);
+    }
+}
+
 async function leave(owner: Id | null): Promise<void> {
     const answer = await answerInTime(() => endSession(owner));
     if (typeof answer === 'string') {
         showMessage({ kind: 'error', text: answer });
         return;
     }
+    emptyTab();
     openAddress(
         isProblem(answer)
             ? routes.home

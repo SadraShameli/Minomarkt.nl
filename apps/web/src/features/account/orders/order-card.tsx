@@ -1,5 +1,5 @@
 import { amountText } from '@minomarkt/shared/amounts';
-import { dayOf, timeOf } from '@minomarkt/shared/dates';
+import { timeOf } from '@minomarkt/shared/dates';
 import { dateText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { Clock } from 'lucide-react';
@@ -11,13 +11,15 @@ import { Enter } from '~/components/motion/enter';
 import { PhotoOpens } from '~/components/motion/photo-opens';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
-import { pickupDayText } from '~/features/account/dates';
+import { pickupDayTexts } from '~/features/account/dates';
 import { OrderTitle, titleOfOrder } from '~/features/account/frame/order-title';
 import { orderAddress } from '~/features/account/frame/sections';
 import { orderNumberText } from '~/features/account/order-number';
+import { PickupDay } from '~/features/account/pickup-day';
 import { differenceText, type OrderAround, orderState } from '~/features/order';
 import { pickupClockText } from '~/lib/dutch';
 import { Link } from '~/lib/i18n/navigation';
+import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { OrderAction } from './order-action';
@@ -119,26 +121,25 @@ function StateLine({ around, order }: OrderCardProps) {
     const locale = useLocale();
     const t = useTranslations('account');
     const { pickup } = order;
-    const today = dayOf(new Date());
+    const moment =
+        pickup === null
+            ? []
+            : [
+                  <PickupDay
+                      key="day"
+                      {...pickupDayTexts(
+                          t,
+                          { day: pickup.day, locale },
+                          unbroken,
+                      )}
+                  />,
+                  pickupClockText(pickup, locale),
+              ];
 
     if (!isInHand(order)) {
         return (
             <p className={DETAILS}>
-                <Parts
-                    parts={[
-                        stateLabel(order, around),
-                        ...(pickup === null
-                            ? []
-                            : [
-                                  pickupDayText(t, {
-                                      day: pickup.day,
-                                      locale,
-                                      today,
-                                  }),
-                                  pickupClockText(pickup, locale),
-                              ]),
-                    ]}
-                />
+                <Parts parts={[stateLabel(order, around), ...moment]} />
             </p>
         );
     }
@@ -147,12 +148,7 @@ function StateLine({ around, order }: OrderCardProps) {
             <p className={cn(DETAILS, 'flex items-baseline gap-[7px]')}>
                 <Clock className="relative top-[0.2em] size-size-18-19 flex-none" />
                 <span className="sr-only">{t('orders.pickupMoment')} </span>
-                <Parts
-                    parts={[
-                        pickupDayText(t, { day: pickup.day, locale, today }),
-                        pickupClockText(pickup, locale),
-                    ]}
-                />
+                <Parts parts={moment} />
             </p>
         )
     );

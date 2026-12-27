@@ -29,6 +29,7 @@ import {
     DetailsEntry,
     isSameEmail,
 } from '~/features/account/details/schema';
+import { clearLinkCode } from '~/features/account/link/link-cookie';
 import { forgetCart } from '~/features/cart/server/cart-cookie';
 import { clearSession, readSession } from '~/server/session';
 import {
@@ -230,6 +231,7 @@ export async function endSession(
         await endCustomerSession();
     }
     await clearSession();
+    await clearLinkCode();
     await forgetCart();
     return { received: true };
 }

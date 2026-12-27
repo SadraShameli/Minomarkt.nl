@@ -66,6 +66,7 @@ export async function forgetCart(): Promise<void> {
     const store = await cookies();
     store.set({ ...CART, maxAge: 0, value: '' });
     store.set({ ...COUNT, maxAge: 0, value: '' });
+    store.set({ ...TOLD, maxAge: 0, value: '' });
 }
 
 export async function readVisit(): Promise<ActionKey | null> {

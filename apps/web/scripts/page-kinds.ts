@@ -73,5 +73,5 @@ export const PAGE_KINDS: readonly PageKind[] = [
         routes: ['/voorbeeld/[locale]/[collection]/[id]'],
     },
     { name: 'admin', routes: ['/admin/[[...segments]]'] },
-    { name: 'not found', routes: ['/_not-found'] },
+    { name: 'not found', routes: ['/[locale]/~missing', '/_not-found'] },
 ];

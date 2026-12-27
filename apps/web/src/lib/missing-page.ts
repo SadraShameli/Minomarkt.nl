@@ -1,1 +1,1 @@
-export const MISSING_PAGE = '/~/';
+export const MISSING_PAGE = '/~missing/';

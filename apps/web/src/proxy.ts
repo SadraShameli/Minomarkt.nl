@@ -261,12 +261,9 @@ function withoutLanguage(request: NextRequest, pathname: string): NextRequest {
     return new NextRequest(address, { headers, method });
 }
 
-function readAsked(request: NextRequest): Asked | null {
+function readAsked(request: NextRequest): Asked {
     const { locale: named, pathname } = splitLocale(request.nextUrl.pathname);
-    const path = decodePath(pathname);
-    if (path === null) {
-        return null;
-    }
+    const path = decodePath(pathname) ?? MISSING_PAGE;
     const asksForPart = named === null && !hasLanguage(path);
     const locale = asksForPart
         ? localeOr(request.headers.get(LOCALE_HEADER), DEFAULT_LOCALE)
@@ -283,8 +280,9 @@ async function answer(
 ): Promise<NextResponse> {
     const { headers, locale, named, path, plain } = asked;
     if (
-        named !== null &&
-        (!hasLanguage(path) || !isInOneLanguage(request.nextUrl.pathname))
+        path === MISSING_PAGE ||
+        (named !== null &&
+            (!hasLanguage(path) || !isInOneLanguage(request.nextUrl.pathname)))
     ) {
         return showInside(asked, MISSING_PAGE, { status: 404 });
     }
@@ -331,9 +329,6 @@ function keepLanguage({ named, plain }: Asked, response: NextResponse): void {
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
     const asked = readAsked(request);
-    if (asked === null) {
-        return new NextResponse(null, { status: 400 });
-    }
     const response = await answer(request, asked);
     keepLanguage(asked, response);
     keepWelcomeVisit(asked.plain, response);

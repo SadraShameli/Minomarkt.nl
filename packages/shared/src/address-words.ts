@@ -170,9 +170,10 @@ function entryOf(
     folder: string,
     known: readonly Locale[],
 ): Words | undefined {
+    const word = part.toLowerCase();
     return ADDRESS_WORDS[folder]?.find(
         (entry) =>
-            entry.nl === part || known.some((locale) => entry[locale] === part),
+            entry.nl === word || known.some((locale) => entry[locale] === word),
     );
 }
 

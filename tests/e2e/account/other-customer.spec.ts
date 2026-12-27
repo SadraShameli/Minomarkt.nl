@@ -5,10 +5,12 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { messagesIn } from '@minomarkt/web/src/lib/i18n/messages/index';
 
+import { CheckoutPage, Way } from '../checkout/checkout-page.ts';
 import type { KeptMessages } from '../fixtures/messages.ts';
 import { AccountPage, said } from './account-page.ts';
 import { expect, test } from './customer-orders.ts';
 
+const CHECKOUT = '**/afrekenen/';
 const DETAILS = '/account/bewerken/';
 const PREFERENCES = '/account/voorkeuren/';
 const REMINDER = 'Afhaalherinnering';
@@ -80,4 +82,26 @@ test('a preference of one customer never becomes one of another', async ({
     await expect(
         other.page.getByRole('switch', { name: REMINDER }),
     ).toBeChecked();
+});
+
+test('what one customer typed at the checkout is not shown to another', async ({
+    account,
+    menu,
+    messages,
+    page,
+}) => {
+    const checkout = new CheckoutPage(page);
+    const dish = await menu.dish();
+    await checkout.start(dish);
+    await page.route(CHECKOUT, (route) =>
+        route.request().method() === 'POST' ? route.abort() : route.fallback(),
+    );
+    await checkout.firstName.fill('Noor');
+    await checkout.note.fill('Zonder ui');
+    await letSomebodyElseIn(account, messages);
+    await page.unroute(CHECKOUT);
+    await checkout.start(dish);
+    await checkout.choose(Way.Cash);
+    await expect(checkout.firstName).not.toHaveValue('Noor');
+    await expect(checkout.note).toHaveValue('');
 });
