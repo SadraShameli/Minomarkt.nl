@@ -1,4 +1,5 @@
 import { model } from '@medusajs/framework/utils';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
 
 export const PrivacyRequest = model
@@ -6,6 +7,7 @@ export const PrivacyRequest = model
         id: model.id({ prefix: 'privreq' }).primaryKey(),
         kind: model.enum(PrivacyKind),
         contact: model.text().nullable(),
+        language: model.text().default(DEFAULT_LOCALE),
         state: model.enum(PrivacyState).default(PrivacyState.Asked),
         waits_for_orders: model.boolean().default(false),
         person: model.text().nullable(),

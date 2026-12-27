@@ -93,7 +93,9 @@ let scope: MedusaContainer;
 
 async function ask(kind: PrivacyKind) {
     return (
-        await askPrivacy(scope).run({ input: { customerId: 'cus_1', kind } })
+        await askPrivacy(scope).run({
+            input: { customerId: 'cus_1', kind, language: 'tr' },
+        })
     ).result;
 }
 
@@ -155,10 +157,12 @@ describe('asking', () => {
             contact: EMAIL,
             email_key: 'invented-key',
             kind,
+            language: 'tr',
             waits_for_orders: false,
         });
         expect(calls.queueMessage).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
+                language: 'tr',
                 key: `account:${mail}:link_1`,
                 kind: mail,
                 receiver: EMAIL,

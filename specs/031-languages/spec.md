@@ -56,7 +56,7 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 - Dutch addresses stay exactly as they are, without a prefix. Every other language has the same address behind its code: `/en/pakketten/`, `/ar/product/kapsalon/`. The words in an address stay Dutch, so there is one address book, one list of redirects and one name per dish. The home page is `/en`, without a slash.
 - `/nl/...` goes to the address without `/nl` (307) and remembers Dutch. It is the link of the language menu.
 - The codes of all languages are taken: no page of Payload gets one as its first part.
-- Without a prefix, and never in a language: `/api`, `/internal`, `/admin`, `/staff`, `/mail`, `/voorbeeld`, `/menu-scherm`, `/menu-bestanden`, `/feed`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/monitoring`. With a prefix they do not exist.
+- Without a prefix, and never in a language (`hasLanguage` in `packages/shared/src/locale-path.ts`, so `localizedPath` and `Link` leave them alone): `/api`, `/internal`, `/admin`, `/staff`, `/mail`, `/voorbeeld`, `/menu-scherm`, `/menu-bestanden`, `/feed`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/monitoring`. With a prefix they do not exist, and below them opens only what has a route: `[locale]` would take `/staff/cart/` for a page in the language "staff".
 - `proxy.ts` takes the prefix off first. All its rules look at the Dutch address, and every redirect gets the prefix back.
 - Every page names its own address as canonical, all languages with `hreflang`, and Dutch as `x-default`. A page of Payload, a dish or an article without a translated title is not offered to Google in that language: its canonical is the Dutch address, and it is not in the sitemap for that language.
 
@@ -113,6 +113,7 @@ What still makes every page anew is `await connection()` in the layouts and the 
 - `localization` with the languages, `nl` first, `fallback: true`.
 - Only fields with words for visitors are `localized`. Blocks and rows themselves are not, so a page has the same parts in every language and only its words differ. Addresses, links, switches and photos are not.
 - The migration copies today's words to Dutch before it drops the old columns, also in the versions.
+- What writes to Payload's tables by itself, such as a script of the data move, writes the words to the tables that end in `_locales`, with `nl`. Payload's own functions do that by themselves.
 - The site always asks with a language. Its cache has the language in its name. The address book, the sitemap and the list of redirects ask in Dutch.
 
 ### Medusa: dishes
@@ -133,10 +134,12 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 | Order                       | `order_record.language`                               | `nl`       |
 | Customer                    | `customer_profile.language`, the last one signed in with | `nl`    |
 | Mail or SMS that waits      | `language` in its saved content                       | `nl`       |
+| Stock alert                 | `stock_alert.language`, the page where it was asked last | `nl`    |
+| Question about own data     | `privacy_request.language`; it outlives the account   | `nl`       |
 
 - The site tells Medusa the language of the visitor in one header, `x-medusa-locale`. A route reads it with `languageOf(request)`.
 - The language at the press on the order button counts, not the one at the first dish: `place-order` writes it in the notes of the cart, and `finish-order` takes it from there, also when it is repaired later.
-- `queue-message` chooses once: the language it is given, else that of the order, else that of the customer, else Dutch. A message to the shop or to staff is always Dutch. A job that sends later uses what was saved.
+- `queue-message` chooses once: the language it is given, else that of the order, the customer or the question about own data it belongs to, else Dutch. What a visitor asks on a page (a link to sign in, a new password, a form, a stock alert) is answered in the language of that page. A message to the shop or to staff is always Dutch. A job that sends later uses what was saved.
 - Links in a mail open the page in the language of that mail. Photos and letters have no language.
 - An order that staff enter by hand gets the language of the customer, and Dutch for a guest.
 - A PDF receipt is in the language of the order, with the Dutch word for the VAT rows next to it. What the printer in the shop prints is Dutch.
@@ -152,7 +155,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 ### Right to left
 
 - `<html dir="rtl">` for Arabic, and Base UI's direction provider.
-- Only logical classes: `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`, `rounded-s-`, `border-e`.
+- The whole site has only logical classes already, because a class with `ps-` never replaces one with `pl-` in a part that is reused: `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`, `rounded-s-`, `border-e`.
 - Arrows that mean forward or back mirror (`rtl:-scale-x-100`). Not mirrored: the drawings, photos, logos, a tick, the magnifier, the arrow that opens another site, and the hands of a clock.
 - Phone numbers, email addresses, order numbers and postcodes are `dir="ltr"`.
 - No letter-spacing in Arabic: it breaks the joined letters.
@@ -236,11 +239,13 @@ The dashboard, Telegram, `menu-designs` and `components/ui` have no texts for cu
 
 ## Building: the parts of stage 2
 
-Stage 1 made the addresses, the language of a request, the message files, the switcher, the letters, the fields of Payload with their migration, and the language on order, customer and message. Header, footer, cookie notice, and the three mails with a link to sign in with their page are done in all languages: the example to follow.
+**Nothing of this goes live before part 8.** Google is offered every language from now on, while most words are still Dutch.
+
+Stage 1 made the addresses, the language of a request, the message files, the switcher, the letters, the fields of Payload with their migration, and the language on order, customer and message. Header, footer, cookie notice, and the three mails with a link to sign in with the page behind it are done in all languages: the example to follow. Of that page only the form to sign in, which it shows after a dead link, and the sentence about added orders wait for part 6.
 
 Eight parts that can be built side by side. Nobody touches an `index.ts` of the messages: all files exist. A part that needs a new word for everybody puts it in `common`.
 
-**Finished**, for every part: no visible Dutch in its files outside `messages/nl` and `texts/nl`; all seven languages written, natural and short; dates, numbers and amounts with the language; plurals in ICU; no class with left or right; arrows that mirror; `PartMessages` around its client parts, so the browser gets no more than it needs; its tests in the list below written; and the old Dutch constants gone.
+**Finished**, for every part: no visible Dutch in its files outside `messages/nl` and `texts/nl`; all seven languages written, natural and short; dates, numbers and amounts with the language; plurals in ICU; arrows that mirror; `PartMessages` around its client parts, so the browser gets no more than it needs; its tests in the list below written; and the old Dutch constants gone.
 
 | Part | Files | Message files | Also |
 | ---- | ----- | ------------- | ---- |
@@ -248,7 +253,7 @@ Eight parts that can be built side by side. Nobody touches an `index.ts` of the 
 | 2. Menu and dish on the site | `features/menu`, `features/dish`, `features/reviews`, `components/page`, `components/drawings`, `components/ui`, `components/photo` | `menu`, `dish`, `common` | First letters: `lib/dutch.ts`, `lib/unbroken.ts`, `title-measure.ts` work for Dutch only |
 | 3. Cart and checkout | `features/cart`, `features/order-again`, `features/checkout`, `features/pickup-status`, `components/problem-text/{cart,checkout,general}.ts`, `components/messages`, `lib/cart-period.ts` | `cart`, `checkout`, `problems` for the cart and the checkout | All refusals of `ShopProblem` that a customer can get there, with amounts and times |
 | 4. Paying, order page and receipt | `features/order`, `features/receipt`, `packages/print/src/receipt` | `order`; texts of the receipt in `packages/print/src/texts/<locale>.ts` | Names of the states. The language of Mollie's own page. The PDF in the language of the order, from right to left for Arabic; the thermal receipt stays Dutch |
-| 5. Mails and SMS of an order | `packages/emails/src/messages/{orders,payments,receipts,review-request,sms}`, `layout/{order,order-mail,receipt-mail,blocks}.tsx`, `lib/{order-texts,order-content,dutch,sms-text}.ts` | `order`, `orders`, `payments`, `receipts`, `review`, `sms` in `packages/emails/src/texts` | `pageOnSite` for every link to a page. Paddings on both sides |
+| 5. Mails and SMS of an order | `packages/emails/src/messages/{orders,payments,receipts,review-request,sms}`, `layout/{order,order-mail,receipt-mail,blocks}.tsx`, `lib/{order-texts,order-content,dutch,sms-text}.ts` | `order`, `orders`, `payments`, `receipts`, `review`, `sms` in `packages/emails/src/texts` | `pageOnSite` for every link to a page. Paddings on both sides. The mails load `gabarito-latin` only: ş, ğ, ł and ś fall back to Arial inside a word, so they need the extended file as well |
 | 6. Account and signing in | `features/account`, `components/problem-text/account.ts`, `packages/emails/src/messages/{account,privacy,stock-alert}` | `account`, `signIn`, `problems` for the account; `account`, `privacy`, `stock` in the mails | `NOT_ASKED` and `validityText` leave the mails to customers. The file with the own data |
 | 7. Pages, forms and search | `views`, `blocks`, `features/requests`, `features/link-notice`, `features/search`, `features/consent/{services,cookie-table}`, the pages under `app/[locale]`, `components/form-fields.tsx`, `packages/emails/src/messages/{form-receipt,newsletter}` | `pages`, `requests`, `search`, `consent`; `requests` in the mails | The words of Payload per language: a list and the script that puts them in once. The line on a legal page that Dutch counts. Preview in a language. Default texts in `content/utilities/{error-page,packages-page}-texts.ts` |
 | 8. Being found, and the whole | `features/findability`, `app/sitemap.ts`, `app/llms.txt`, `features/measuring/page-types.ts`, `features/addresses`, `tests/e2e/languages` | `findability` | A page without a translated title is not offered in that language. After the others: every screen in Arabic and on a phone of 320 pixels with the longest language |
@@ -268,6 +273,8 @@ Written with the code, run only in the round (C53). "All" is every value of `LOC
 | Header, footer links, cookie notice | All | `apps/web/tests/components/frame/languages.test.tsx` | Written |
 | Mail with a link to sign in, and its page | All | `packages/emails/tests/messages/sign-in.test.ts`, `apps/web/tests/features/account/link` | Written |
 | Language of order, customer and waiting message; from before the languages is Dutch | Per rule | `apps/medusa/tests/workflows/messages`, `tests/integration/account/sign-in-link.test.ts` | Written |
+| An address without a language opens no page; a file that is not there is a 404 | Per rule | `apps/web/tests/proxy.test.ts` | Written |
+| A private order page keeps its key when the language changes | `ar` | `apps/web/tests/features/order/kept-key.test.tsx` | Written |
 | Migration of Payload: every Dutch word is still there, also in the versions, up and down | `nl` | `tests/integration/content/languages.test.ts` | Part 7 |
 | Every mail and SMS: no Dutch word of another language, right `lang` and `dir`, links in the language, no `{` | All | `packages/emails/tests/messages/index.test.ts` | Parts 5, 6, 7 |
 | A mail that a job sends later: reminder, review request, stock alert, payment link | `ar`, `pl` | `tests/integration/messages-base` | Part 5 |

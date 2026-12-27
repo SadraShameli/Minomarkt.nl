@@ -409,6 +409,18 @@ describe('the language of a message', () => {
         expect(languageOfRow()).toBe(language);
     });
 
+    it('outlives the account that is erased', async () => {
+        shop.languages.request = 'uk';
+        await run({
+            key: 'account:privacy_erased:request_1',
+            kind: MessageKind.PrivacyErased,
+            receiver: 'anna@example.test',
+            subject: { id: 'request_1', type: 'privacy_request' },
+            values: valuesOf('privacy_erased'),
+        });
+        expect(languageOfRow()).toBe('uk');
+    });
+
     it('is the one it is given before all others', async () => {
         shop.languages.customer = 'tr';
         await run({ ...ofCustomer, language: 'ar' });

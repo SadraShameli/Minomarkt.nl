@@ -28,7 +28,11 @@ export interface Pretend {
     readonly chats: PretendChat[];
     readonly contact: Record<string, unknown>;
     readonly emit: ReturnType<typeof vi.fn>;
-    readonly languages: { customer: string | null; order: string };
+    readonly languages: {
+        customer: string | null;
+        order: string;
+        request: string;
+    };
     readonly logger: { error: ReturnType<typeof vi.fn> };
     readonly rows: AddedMessage[];
     readonly scope: MedusaContainer;
@@ -74,7 +78,11 @@ export function makePretend(): Pretend {
         shipping_address: { phone: '0612345678' },
     };
     const emit = vi.fn();
-    const languages: Pretend['languages'] = { customer: null, order: 'nl' };
+    const languages: Pretend['languages'] = {
+        customer: null,
+        order: 'nl',
+        request: 'nl',
+    };
     const logger = { error: vi.fn() };
     const scope = createMedusaContainer();
     scope.register(
@@ -115,6 +123,7 @@ export function makePretend(): Pretend {
                 languages.customer === null
                     ? []
                     : [{ language: languages.customer }],
+            listPrivacyRequests: async () => [{ language: languages.request }],
         }),
     );
     scope.register(

@@ -12,6 +12,8 @@ import type { PeopleService } from '~/modules/people/service';
 
 import { type Subject, SubjectType } from './person-message';
 
+const PRIVACY_REQUEST = 'privacy_request';
+
 async function languageOfOrder(
     scope: MedusaContainer,
     orderId: string,
@@ -41,6 +43,16 @@ export async function languageOfCustomer(
     return StoredLocale.parse(profile?.language);
 }
 
+async function languageOfPrivacyRequest(
+    scope: MedusaContainer,
+    id: string,
+): Promise<Locale> {
+    const [request] = await scope
+        .resolve<PeopleService>(PEOPLE_MODULE)
+        .listPrivacyRequests({ id }, { select: ['id', 'language'], take: 1 });
+    return StoredLocale.parse(request?.language);
+}
+
 export async function languageOfSubject(
     scope: MedusaContainer,
     { id, type }: Subject,
@@ -51,6 +63,9 @@ export async function languageOfSubject(
         }
         case SubjectType.Customer: {
             return languageOfCustomer(scope, id);
+        }
+        case PRIVACY_REQUEST: {
+            return languageOfPrivacyRequest(scope, id);
         }
         default: {
             return DEFAULT_LOCALE;

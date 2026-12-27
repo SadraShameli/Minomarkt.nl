@@ -1,6 +1,6 @@
 import { Migration } from "@medusajs/framework/mikro-orm/migrations";
 
-export class Migration20261228100000 extends Migration {
+export class Migration20261228100001 extends Migration {
 
   override async up(): Promise<void> {
     this.addSql(`alter table if exists "order_record" add column if not exists "language" text not null default 'nl';`);

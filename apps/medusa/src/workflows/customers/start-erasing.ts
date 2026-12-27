@@ -27,6 +27,7 @@ import { actorOf } from '~/modules/staff/access/log';
 import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { logAction } from '~/workflows/access/log-action';
 import { readOpenOrderIds } from '~/workflows/account/privacy-request';
+import { languageOfCustomer } from '~/workflows/messages/language-of';
 
 import { sealPlan } from './erase-person';
 import { AskedPerson, questionOf } from './privacy-question';
@@ -42,6 +43,7 @@ const NOT_ANSWERED = [
 
 interface AskErasingInput extends StaffAct {
     readonly asked: AskedPerson;
+    readonly customerId: string | null;
     readonly key: string;
     readonly subject: string | null;
     readonly waitsForOrders: boolean;
@@ -69,7 +71,7 @@ function contactOf(asked: AskedPerson): {
 const saveRequestStep = createStep(
     'save-request-to-erase',
     async (
-        { asked, person, waitsForOrders }: AskErasingInput,
+        { asked, customerId, person, waitsForOrders }: AskErasingInput,
         { container },
     ) => {
         const people = container.resolve<PeopleService>(PEOPLE_MODULE);
@@ -94,6 +96,7 @@ const saveRequestStep = createStep(
                 startedAt: null,
             }),
             kind: PrivacyKind.Erase,
+            language: await languageOfCustomer(container, customerId),
             person: person.id,
             state: PrivacyState.Confirmed,
             waits_for_orders: waitsForOrders,
@@ -188,6 +191,7 @@ export function startErasing(
                 input: {
                     ...act,
                     asked,
+                    customerId: person.customerIds[0] ?? null,
                     key: `erase-person:${key}`,
                     subject: subjectOf(person),
                     waitsForOrders,
