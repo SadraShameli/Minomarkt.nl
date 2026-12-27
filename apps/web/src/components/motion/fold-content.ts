@@ -11,7 +11,7 @@ const MOVES = [
         wait: 60,
     },
     {
-        from: 'translateX(-22px)',
+        from: 'translateX(calc(-22px * var(--forward)))',
         parts: `[${FOLD_PART_MARK}] tr`,
         step: 75,
         time: 600,

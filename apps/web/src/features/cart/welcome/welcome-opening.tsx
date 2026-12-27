@@ -19,7 +19,6 @@ const PANEL = [
 ].join(' ');
 
 const CONTENT = [
-    '[&_[data-slot=opening-content]]:self-start',
     'max-desktop:[&_[data-slot=opening-content]]:contents desktop:portrait:[&_[data-slot=opening-content]]:contents',
     'desktop:landscape:[&_[data-slot=opening-content]]:@container desktop:landscape:[&_[data-slot=opening-content]]:[--title-inset:0px]',
     'max-desktop:[&_[data-slot=opening-introduction]]:contents desktop:portrait:[&_[data-slot=opening-introduction]]:contents low:[&_[data-slot=opening-introduction]]:mt-1.5',

@@ -87,14 +87,20 @@
 @keyframes enter-move {
     from {
         opacity: 0;
-        transform: translate(var(--enter-x), var(--enter-y));
+        transform: translate(
+            calc(var(--enter-x) * var(--forward)),
+            var(--enter-y)
+        );
     }
 }
 
 @keyframes enter-card {
     from {
         opacity: 0;
-        transform: translate(var(--enter-x), var(--enter-y));
+        transform: translate(
+            calc(var(--enter-x) * var(--forward)),
+            var(--enter-y)
+        );
     }
 
     8% {
