@@ -107,7 +107,8 @@ async function readCredits(orderId: string) {
                 status: ['pending', 'requested'],
             },
         });
-    return data;
+    const credits: unknown[] = data;
+    return credits;
 }
 
 async function runJobTwice(orderId: string): Promise<void> {
