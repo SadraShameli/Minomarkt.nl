@@ -1,13 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import {
-    type ComponentProps,
-    type RefObject,
-    useEffect,
-    useRef,
-    useState,
-} from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
 import { hasReducedMotion } from '~/components/motion/reduced';
@@ -17,6 +11,7 @@ import {
     InputGroupButton,
     InputGroupInput,
 } from '~/components/ui/input-group';
+import { pixelsOf } from '~/lib/pixels-of';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -98,7 +93,7 @@ function withValue(address: string, parameter: string, value: string): string {
 
 function showInRow(row: HTMLElement, choice: HTMLElement): void {
     const { clientWidth, scrollLeft, scrollWidth } = row;
-    const edge = Number.parseFloat(getComputedStyle(row).paddingInlineStart);
+    const edge = pixelsOf(getComputedStyle(row).paddingInlineStart);
     const { offsetLeft, offsetWidth } = choice;
     const isCut =
         offsetLeft < scrollLeft + edge ||
@@ -206,7 +201,7 @@ function Choices({
                         value === ''
                             ? activeOnes.length === 0
                             : activeOnes.includes(value);
-                    const shared: ComponentProps<'a'> = {
+                    const shared = {
                         'aria-current': isActive || undefined,
                         className: cn(
                             CHOICE,
@@ -239,12 +234,13 @@ function Choices({
                             scroll={false}
                         />
                     ) : (
-                        <a
+                        <span
                             {...shared}
                             aria-disabled
                             data-slot="list-choice"
                             data-value={value}
                             key={value}
+                            role="link"
                         />
                     );
                 })}
