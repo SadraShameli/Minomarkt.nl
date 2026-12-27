@@ -124,7 +124,7 @@ describe('a round that is not green', () => {
             }),
         );
 
-        expect(report).toContain('Fout: 1. Nog open: 0. Zonder test: 0.');
+        expect(report).toContain('Fout: 1. Nog open: 0. Ontbreekt: 0.');
         expect(report).toMatch(/\| 2 \| .* \| Fout \|/);
         expect(report).toContain('one paid order');
         expect(report).toContain('.local/final-round/money.log');
