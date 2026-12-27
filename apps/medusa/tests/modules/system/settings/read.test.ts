@@ -12,13 +12,16 @@ import type { SettingRow } from '~/modules/system/settings/row';
 const MAIN_KEY = 'invented-settings-key-for-the-tests-only';
 const OTHER_KEY = 'another-invented-settings-key-for-the-tests';
 
-const { destroy, readRow, run, shared, state } = vi.hoisted(() => ({
+const { destroy, forNobody, readRow, run, shared, state } = vi.hoisted(() => ({
     destroy: vi.fn(async () => undefined),
+    forNobody: vi.fn((work: () => unknown) => work()),
     readRow: vi.fn(),
     run: vi.fn<(scope: unknown, about: { service: string }) => unknown>(),
     shared: { name: 'the pool of Medusa' },
     state: { isMedusaReady: true },
 }));
+
+vi.mock('@minomarkt/observability/caller', () => ({ forNobody }));
 
 vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SETTINGS_KEY: MAIN_KEY }),
@@ -109,6 +112,7 @@ describe('reading a group', () => {
             readSettings('company', { fresh: true }),
         ]);
         expect(readRow).toHaveBeenCalledTimes(2);
+        expect(forNobody).toHaveBeenCalledOnce();
     });
 
     it('asks again after a reading that failed', async () => {

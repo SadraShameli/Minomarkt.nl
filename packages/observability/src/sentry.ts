@@ -1,23 +1,26 @@
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
+import { expressIntegration, httpIntegration, init } from '@sentry/bun';
 
-import { cleanLogs } from './logs.ts';
-import {
-    type Integration,
-    makeReportOptions,
-    type ReportOptions,
-} from './report-options.ts';
+import { CHOICES } from './choices.ts';
+import { reportOptions } from './scrub.ts';
 
-interface Starting {
-    readonly integrations?: readonly Integration[];
-    readonly program: string;
-    readonly start: (options: ReportOptions) => unknown;
-}
+const VISITOR_HEADER = 'x-visitor-ip';
 
-export function startReports({ integrations, program, start }: Starting): void {
-    cleanLogs();
-    const { SENTRY_DSN: dsn, SHOP_COMMIT: commit } = process.env;
-    if (!dsn || !mayLeave(OutsideService.ErrorReports)) {
+export function startReports(program: string): void {
+    const { SENTRY_DSN: dsn } = process.env;
+    if (!dsn || !mayLeave(OutsideService.ErrorReports, dsn)) {
         return;
     }
-    start(makeReportOptions({ commit, dsn, integrations, program }));
+    init(
+        reportOptions({
+            ...CHOICES,
+            addressHeader: VISITOR_HEADER,
+            dsn,
+            integrations: [
+                expressIntegration({ shouldHandleError: false }),
+                httpIntegration({ sessions: false }),
+            ],
+            program,
+        }),
+    );
 }

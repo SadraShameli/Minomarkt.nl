@@ -10,12 +10,7 @@ import { HTML_LIMITED_BOT_UA_RE } from 'next/dist/shared/lib/router/utils/html-b
 import { PHOTO_SETTINGS } from './src/content/utilities/photo-settings.ts';
 import { MADE_PER_VISIT } from './src/lib/made-per-visit.ts';
 
-const {
-    NEXT_DEPLOYMENT_ID: version,
-    SENTRY_AUTH_TOKEN: authToken,
-    SENTRY_ORG: org,
-    SENTRY_PROJECT: project,
-} = process.env;
+const { NEXT_PUBLIC_SENTRY_DSN: reportsTo = '' } = process.env;
 
 const isAotBuild = process.env.SITE_AOT === '1';
 const isProduction = process.env.NODE_ENV === 'production';
@@ -51,6 +46,7 @@ const config: NextConfig = {
     cacheComponents: true,
     cacheMaxMemorySize: BYTES_OF_KEPT_PAGES,
     devIndicators: false,
+    env: { NEXT_PUBLIC_SENTRY_DSN: reportsTo },
     experimental: {
         ...(isAotBuild && { isrFlushToDisk: false }),
         cpus: Math.max(
@@ -114,12 +110,11 @@ function colourHintsForAdmin(whole: NextConfig): NextConfig {
 
 const siteConfig = colourHintsForAdmin(withPayload(withNextIntl(config)));
 
-export default withSentryConfig(siteConfig, {
-    ...(authToken && { authToken }),
-    ...(org && { org }),
-    ...(project && { project }),
-    buildTimeInstrumentation: false,
-    release: { ...(version && { name: version }), setCommits: false },
-    sourcemaps: { delete: true },
-    telemetry: false,
-});
+export default reportsTo === ''
+    ? siteConfig
+    : withSentryConfig(siteConfig, {
+          buildTimeInstrumentation: false,
+          release: { inject: false, setCommits: false },
+          sourcemaps: { delete: true },
+          telemetry: false,
+      });

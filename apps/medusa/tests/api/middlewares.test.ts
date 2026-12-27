@@ -47,7 +47,9 @@ const doubles = vi.hoisted(() => ({
         >(),
     authenticate: vi.fn(),
     captureError: vi.fn(),
+    forgetHeaders: vi.fn(),
     logView: vi.fn(),
+    nameCaller: vi.fn(),
     readCustomer: vi.fn(),
     readToken: vi.fn(),
     requireCustomer: vi.fn(),
@@ -55,6 +57,11 @@ const doubles = vi.hoisted(() => ({
     requireStaff: vi.fn(),
     requireStaffSettingUp: vi.fn(),
     writeRefused: vi.fn(),
+}));
+
+vi.mock('@minomarkt/observability/caller', () => ({
+    forgetHeaders: doubles.forgetHeaders,
+    nameCaller: doubles.nameCaller,
 }));
 
 vi.mock('@minomarkt/observability/logger', () => ({
@@ -447,6 +454,23 @@ describe('a new token for an old one', () => {
             session: { auth_context: STAFF },
         });
         expect(passed).toBe(true);
+    });
+});
+
+describe('a report', () => {
+    it.each([
+        ['a customer', '/store/customers/me', SITE_KEY, 'cus_invented'],
+        ['staff', '/admin/orders', undefined, PERSON.id],
+    ])('knows %s by the id alone', async (_, address, key, id) => {
+        await ask('GET', address, { auth: STAFF, key });
+        expect(doubles.nameCaller).toHaveBeenCalledExactlyOnceWith(id);
+    });
+
+    it('believes the internet address of the site alone', async () => {
+        await ask('GET', '/store/customers/me', { key: SITE_KEY });
+        expect(doubles.forgetHeaders).not.toHaveBeenCalled();
+        await ask('GET', '/admin/orders', { auth: STAFF });
+        expect(doubles.forgetHeaders).toHaveBeenCalledOnce();
     });
 });
 

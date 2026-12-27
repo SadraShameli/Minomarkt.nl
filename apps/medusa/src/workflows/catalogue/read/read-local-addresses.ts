@@ -49,7 +49,7 @@ async function readRows<Rows extends z.ZodType>(
     return shape.parse(data);
 }
 
-export async function readThingsOfKind(
+async function readThingsOfKind(
     scope: MedusaContainer,
     kind: AddressKind,
 ): Promise<PlacedThing[]> {

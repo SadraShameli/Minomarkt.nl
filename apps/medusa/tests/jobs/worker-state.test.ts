@@ -13,7 +13,7 @@ vi.mock('~/lib/redis', () => ({
 beforeEach(() => {
     set.mockReset().mockResolvedValue('OK');
     vi.stubEnv('SHOP_MODE', 'live');
-    vi.stubEnv('SHOP_COMMIT', '0123abc');
+    vi.stubEnv('SENTRY_RELEASE', '0123abc');
 });
 
 afterEach(() => {
@@ -37,7 +37,7 @@ describe('the note of the worker', () => {
     });
 
     it('says that the commit is not known', async () => {
-        vi.stubEnv('SHOP_COMMIT', '');
+        vi.stubEnv('SENTRY_RELEASE', '');
         await writeWorkerState();
         expect(JSON.parse(String(set.mock.calls[0]?.[1]))).toEqual({
             commit: null,

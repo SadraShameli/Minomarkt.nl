@@ -7,6 +7,11 @@ import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { listen } from '~/lib/listen';
 import { throwProblem } from '~/lib/problem';
 
+const { forNobody } = vi.hoisted(() => ({
+    forNobody: vi.fn((work: () => unknown) => work()),
+}));
+
+vi.mock('@minomarkt/observability/caller', () => ({ forNobody }));
 vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 
 function start(name: string, data: unknown): SubscriberArgs {
@@ -21,6 +26,7 @@ const orderReceived = start(ShopEvent.OrderReceived, { orderId: 'order_1' });
 
 beforeEach(() => {
     vi.mocked(captureError).mockClear();
+    forNobody.mockClear();
 });
 
 describe('listen', () => {
@@ -37,6 +43,7 @@ describe('listen', () => {
             content: { orderId: 'order_1' },
             scope: orderReceived.container,
         });
+        expect(forNobody).toHaveBeenCalledOnce();
     });
 
     it('does its work once when a unique key guards it', async () => {
@@ -142,8 +149,7 @@ describe('listen', () => {
         const message = start(ShopEvent.MollieMessage, { messageId: 'msg_1' });
         await expect(listener(message)).rejects.toBe(fault);
         expect(captureError).toHaveBeenCalledExactlyOnceWith(fault, {
-            fields: { listener: 'payments/mollie-message' },
-            tag: 'listeners',
+            tag: 'listener payments/mollie-message',
         });
     });
 

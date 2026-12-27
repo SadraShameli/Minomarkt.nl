@@ -475,7 +475,7 @@ files = ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts}"]
 
 [[lint.overrides]]
 files = ["apps/*/src/**"]
-excludeFiles = ["apps/*/src/environment.ts", "apps/web/src/instrumentation*.ts", "apps/web/src/lib/checkout-policy.ts"]
+excludeFiles = ["apps/*/src/environment.ts", "apps/web/src/instrumentation*.ts", "apps/web/src/lib/checkout-policy.ts", "apps/web/src/server/name-customer.ts"]
 
 [lint.overrides.rules]
 "no-process-env" = "error"
@@ -550,6 +550,12 @@ files = ["apps/web/src/components/problem-text/**", "apps/web/src/server/content
 
 [lint.overrides.rules]
 "@typescript-eslint/switch-exhaustiveness-check" = ["error", { considerDefaultExhaustiveForUnions = true }]
+
+[[lint.overrides]]
+files = ["apps/web/next.config.ts", "apps/web/tests/next-config.test.ts", "tests/e2e/build-shop.ts"]
+
+[lint.overrides.rules]
+"id-match" = "off"
 
 [[lint.overrides]]
 files = ["apps/web/src/content/tools/command.ts", "apps/web/src/instrumentation.ts"]

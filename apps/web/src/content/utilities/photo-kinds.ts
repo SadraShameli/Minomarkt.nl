@@ -8,7 +8,7 @@ export const PHOTO_KINDS = [
     'image/gif',
 ] as const;
 
-export const SHOWN_KINDS: string[] = [...PHOTO_KINDS, DRAWING_KIND];
+const SHOWN_KINDS: string[] = [...PHOTO_KINDS, DRAWING_KIND];
 
 export const ONLY_PHOTOS = { mimeType: { in: SHOWN_KINDS } };
 

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { WorkerMode } from '@minomarkt/medusa/src/environment';
 import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import { outsideSettings } from '@minomarkt/tests/fakes/outside/settings';
+import { dsnAt } from '@minomarkt/tests/fakes/reports/receiver';
 import type { PlaywrightTestConfig } from '@playwright/test';
 
 import { MEDUSA_BUILD } from './settings.ts';
@@ -31,6 +32,7 @@ const PLACES = [
     'mollie',
     'telegram',
     'outside',
+    'reports',
 ] as const;
 
 function portOf(place: (typeof PLACES)[number]): string {
@@ -48,6 +50,9 @@ function addressOf(place: (typeof PLACES)[number]): string {
 
 const hasPretendServices = readMode() === ShopMode.Local;
 
+export const REPORTS_DSN = dsnAt(portOf('reports'));
+export const REPORTS_ADDRESS = new URL(REPORTS_DSN).origin;
+
 export const OWN_ADDRESSES = {
     DASHBOARD_ADDRESS: addressOf('medusa'),
     MEDUSA_URL: addressOf('medusa'),
@@ -58,6 +63,7 @@ export const OWN_ADDRESSES = {
     ...(hasPretendServices && {
         ...outsideSettings(addressOf('outside')),
         MOLLIE_API_ENDPOINT: `${addressOf('mollie')}/v2/`,
+        SENTRY_DSN: REPORTS_DSN,
         TELEGRAM_API_ROOT: addressOf('telegram'),
     }),
 };
@@ -81,6 +87,7 @@ export const OWN_PROGRAMS: Program[] = [
         ? [
               program('fakes', {
                   command: 'bun run fakes',
+                  env: { REPORTS_PORT: portOf('reports') },
                   url: addressOf('telegram'),
               }),
           ]

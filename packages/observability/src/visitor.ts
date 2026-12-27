@@ -8,7 +8,7 @@ import {
 
 const IPV6_GROUPS = 8;
 const GROUPS_OF_ONE_PERSON = 3;
-const HIGH_HALF = 0xff00;
+const HIGH_HALF = 0xff_00;
 const IPV4_IN_IPV6 = '0:0:0:0:0:ffff';
 
 function groupsOf(address: string): readonly string[] {

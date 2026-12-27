@@ -6,13 +6,13 @@ import { followSms } from '~/workflows/messages/follow-sms';
 
 import { makeRow } from './pretend-road';
 
-const { captureRepeated, raiseSmsFailed, readSmsState } = vi.hoisted(() => ({
-    captureRepeated: vi.fn(),
+const { captureError, raiseSmsFailed, readSmsState } = vi.hoisted(() => ({
+    captureError: vi.fn(),
     raiseSmsFailed: vi.fn(),
     readSmsState: vi.fn(),
 }));
 
-vi.mock('@minomarkt/observability/logger', () => ({ captureRepeated }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError }));
 vi.mock('~/modules/bird/service', () => ({
     readSmsState,
     SmsState: {
@@ -98,7 +98,7 @@ describe('an SMS that Bird accepted', () => {
             .mockResolvedValue('delivered');
         await followSms(scope);
         expect(system.updateMessages).toHaveBeenCalledOnce();
-        expect(captureRepeated).toHaveBeenCalledExactlyOnceWith(
+        expect(captureError).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
                 message: 'The state of an SMS is not known',
             }),

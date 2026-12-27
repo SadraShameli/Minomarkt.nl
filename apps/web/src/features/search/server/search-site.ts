@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { ListGroup } from '@minomarkt/shared/values/search';
 
 import {
@@ -35,7 +35,7 @@ function idsPerKind(found: readonly FoundDocument[]): FoundOnSite {
 
 function report(source: string, error: unknown): void {
     const reason = error instanceof Error ? error.name : 'unknown';
-    captureRepeated(new Error(`${source} did not answer a search: ${reason}`), {
+    captureError(new Error(`${source} did not answer a search: ${reason}`), {
         tag: 'search',
     });
 }

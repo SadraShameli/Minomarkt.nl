@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { forNobody } from '@minomarkt/observability/caller';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -237,7 +238,7 @@ export function forgetStatus(): void {
 
 export function readStatus(scope: MedusaContainer): Promise<ShopHealth> {
     if (kept === null || kept.until <= Date.now()) {
-        const status = collect(scope);
+        const status = forNobody(() => collect(scope));
         kept = { status, until: Date.now() + KEEP_MS };
         status.catch(forgetStatus);
     }

@@ -1,6 +1,6 @@
 'use server';
 
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import {
     type SearchPage,
@@ -99,7 +99,7 @@ async function searchHits(input: unknown): Promise<SearchHit[] | null> {
         return found.flatMap(({ id }) => hits.get(id) ?? []).slice(0, most);
     } catch (error) {
         const reason = error instanceof Error ? error.name : 'unknown';
-        captureRepeated(new Error(`Our own search did not answer: ${reason}`), {
+        captureError(new Error(`Our own search did not answer: ${reason}`), {
             tag: 'search',
         });
         return null;

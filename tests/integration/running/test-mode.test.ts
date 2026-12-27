@@ -73,6 +73,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { NextRequest } from '@minomarkt/web/node_modules/next/server';
 import { proxy } from '@minomarkt/web/src/proxy';
+import { getClient } from '@sentry/bun';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { makeStaff } from '../customers/invented-owner.ts';
@@ -498,9 +499,8 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
         await expectOnly(Host.Postcode);
     },
     [OutsideService.ErrorReports]: async () => {
-        const start = vi.fn();
-        startReports({ program: 'invented', start });
-        expect(start).not.toHaveBeenCalled();
+        startReports('invented');
+        expect(getClient()).toBeUndefined();
         await expectNobody();
     },
 };

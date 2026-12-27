@@ -56,9 +56,9 @@ const SETTINGS = {
     WORKER_MODE: z.enum(WorkerMode),
 };
 
-export function readCommit(): string | null {
-    const { SHOP_COMMIT: commit = '' } = process.env;
-    return commit === '' ? null : commit;
+export function readRelease(): string | null {
+    const { SENTRY_RELEASE: release = '' } = process.env;
+    return release === '' ? null : release;
 }
 
 export function readEnvironment(

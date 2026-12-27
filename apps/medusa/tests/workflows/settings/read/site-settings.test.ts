@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { SettingKeys, Settings } from '@minomarkt/shared/settings/groups';
 import { Locale } from '@minomarkt/shared/values/locale';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -19,7 +19,7 @@ const { readKey, readSearchLists, saved } = vi.hoisted(() => {
 });
 
 vi.mock('@minomarkt/observability/logger', () => ({
-    captureRepeated: vi.fn(),
+    captureError: vi.fn(),
 }));
 
 vi.mock('~/modules/system/settings/read', () => ({
@@ -315,6 +315,6 @@ describe('the search list', () => {
         const { pickup, search } = await readSiteSettings(makeScope());
         expect(search.listName).toBeNull();
         expect(pickup.slotMinutes).toBe(15);
-        expect(captureRepeated).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
     });
 });

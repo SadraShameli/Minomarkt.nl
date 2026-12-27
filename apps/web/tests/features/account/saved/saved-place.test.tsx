@@ -6,13 +6,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PageOf } from '~/features/account/frame/page-owner';
 import { SavedPlace, SavedTiles } from '~/features/account/saved/saved-place';
 
-const { refresh, visitor } = vi.hoisted(() => ({
-    refresh: vi.fn(),
-    visitor: {
-        customerId: 'cus_1' as string | null,
-        savedDishIds: [] as string[],
-    },
-}));
+interface Visitor {
+    customerId: string | null;
+    savedDishIds: string[];
+}
+
+const { refresh, visitor } = vi.hoisted(() => {
+    const signedIn: Visitor = { customerId: 'cus_1', savedDishIds: [] };
+    return { refresh: vi.fn(), visitor: signedIn };
+});
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 vi.mock('~/features/menu', () => ({

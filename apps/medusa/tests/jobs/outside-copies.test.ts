@@ -31,7 +31,6 @@ const { loadFolder } = vi.hoisted(() => ({
 
 vi.mock('@minomarkt/observability/logger', () => ({
     captureError: vi.fn(),
-    captureRepeated: vi.fn(),
 }));
 vi.mock('~/lib/load-folder', () => ({ loadFolder }));
 vi.mock('~/modules/system/settings/read', () => ({

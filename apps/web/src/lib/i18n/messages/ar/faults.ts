@@ -8,6 +8,7 @@ export const faults: Translated<typeof source> = {
     leaveAnyway: 'غادر على أي حال',
     leaveTitle: 'هل تريد مغادرة هذه الصفحة؟',
     missingPart: 'تعذّر تحميل هذا الجزء.',
+    number: 'رقم الخطأ:',
     outdated: 'تم تحديث المتجر للتو. أعد تحميل الصفحة وحاول مرة أخرى.',
     page: 'تعذّر تحميل هذه الصفحة. حاول مرة أخرى أو اتصل بنا.',
     reload: 'إعادة تحميل الصفحة',

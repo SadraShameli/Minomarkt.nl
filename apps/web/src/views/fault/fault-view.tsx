@@ -8,6 +8,7 @@ import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { Phone } from '~/components/drawings/phone';
 import { ArrowLink } from '~/components/page/arrow-link';
+import { ErrorNumber } from '~/components/page/error-number';
 import { NoticePage } from '~/components/page/notice-page';
 import { NoticeActions, NoticeSign } from '~/components/page/notice-sign';
 import { Button } from '~/components/ui/button';
@@ -32,7 +33,11 @@ function useShopPhone(): ShopPhone | null {
     return link && shown !== '' ? { address: link.href, shown } : null;
 }
 
-export function FaultView({ retry }: Pick<ErrorInfo, 'retry'>) {
+interface FaultViewProps extends Pick<ErrorInfo, 'retry'> {
+    readonly number: string | null;
+}
+
+export function FaultView({ number, retry }: FaultViewProps) {
     const common = useTranslations('common');
     const t = useTranslations('faults');
     const phone = useShopPhone();
@@ -47,19 +52,27 @@ export function FaultView({ retry }: Pick<ErrorInfo, 'retry'>) {
             <NoticeSign
                 face={{
                     action: (
-                        <NoticeActions>
-                            <Button onClick={retry}>{t('retry')}</Button>
-                            {phone && (
-                                <ArrowLink
-                                    link={{
-                                        title: t('call', {
-                                            phone: phone.shown,
-                                        }),
-                                        url: phone.address,
-                                    }}
+                        <>
+                            <NoticeActions>
+                                <Button onClick={retry}>{t('retry')}</Button>
+                                {phone && (
+                                    <ArrowLink
+                                        link={{
+                                            title: t('call', {
+                                                phone: phone.shown,
+                                            }),
+                                            url: phone.address,
+                                        }}
+                                    />
+                                )}
+                            </NoticeActions>
+                            {number !== null && (
+                                <ErrorNumber
+                                    label={t('number')}
+                                    number={number}
                                 />
                             )}
-                        </NoticeActions>
+                        </>
                     ),
                     drawing: (
                         <MovingDrawing movement={MovementName.Phone}>

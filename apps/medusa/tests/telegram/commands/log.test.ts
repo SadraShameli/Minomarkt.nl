@@ -149,6 +149,7 @@ describe('/log', () => {
 describe('/wie', () => {
     it('shows linked accounts per role, and logs the reading', async () => {
         const member = {
+            askedEmail: null,
             email: 'eva@example.test',
             id: 'staff_1',
             invitation: null,

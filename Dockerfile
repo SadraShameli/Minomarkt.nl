@@ -22,7 +22,7 @@ COPY . .
 RUN head=$(cat .git/HEAD 2>/dev/null || true) \
     && commit=$(cat ".git/${head#ref: }" .git/HEAD 2>/dev/null | grep --max-count=1 --extended-regexp '^[0-9a-f]{40}$' | cut -c1-12) \
     && version=$(date --utc +%Y%m%d-%H%M%S)${commit:+-$commit} \
-    && printf 'NEXT_DEPLOYMENT_ID=%s\nSHOP_COMMIT=%s\n' "$version" "$version" > apps/web/.env
+    && printf 'NEXT_DEPLOYMENT_ID=%s\nSENTRY_RELEASE=%s\n' "$version" "$version" > apps/web/.env
 RUN bun run make-files
 RUN key=only-while-the-image-is-being-built \
     && address=http://build.example.test \
@@ -45,7 +45,7 @@ RUN key=only-while-the-image-is-being-built \
 RUN --mount=type=cache,id=minomarkt-next,sharing=locked,target=/app/apps/web/.next/cache \
     --mount=type=secret,id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN \
     bun run --cwd=apps/web build
-RUN test -z "$(find apps/web/.next/static -name '*.map')"
+RUN test -z "$(find apps/web/.next/static -name '*.map' -print -quit)"
 
 FROM ${BUN_IMAGE} AS medusa
 WORKDIR /app

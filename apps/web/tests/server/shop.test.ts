@@ -1,4 +1,4 @@
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import {
@@ -22,6 +22,8 @@ import {
     placeOrder,
     readCart,
     readCurrentStatus,
+    readCustomer,
+    readCustomerId,
     readDishReviews,
     readMenu,
     readMenuWithDraft,
@@ -43,6 +45,7 @@ const {
     io,
     keepAs,
     KEY,
+    nameCustomer,
     readHeaders,
     readSession,
     SITE_KEY,
@@ -52,6 +55,7 @@ const {
     io: vi.fn(),
     keepAs: vi.fn(),
     KEY: 'pk_invented',
+    nameCustomer: vi.fn(),
     readHeaders: vi.fn(),
     readSession: vi.fn(),
     SITE_KEY: 'invented-key-of-this-test-only-1',
@@ -59,7 +63,7 @@ const {
 
 vi.mock('@minomarkt/observability/logger', async (load) => ({
     ...(await load<object>()),
-    captureRepeated: vi.fn(),
+    captureError: vi.fn(),
 }));
 vi.mock('~/environment', () => ({
     environment: {
@@ -70,6 +74,7 @@ vi.mock('~/environment', () => ({
 }));
 vi.mock('next/headers', () => ({ headers: readHeaders }));
 vi.mock('~/lib/present-moment', () => ({ presentMoment: () => Date.now() }));
+vi.mock('~/server/name-customer', () => ({ nameCustomer }));
 vi.mock('~/server/session', () => ({ readSession }));
 vi.mock('next/cache', () => ({
     io,
@@ -189,13 +194,14 @@ beforeEach(() => {
     readHeaders.mockResolvedValue(incoming);
     readSession.mockResolvedValue('token-of-customer');
     vi.stubGlobal('fetch', ask);
-    vi.mocked(captureRepeated).mockClear();
+    vi.mocked(captureError).mockClear();
 });
 
 afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     ask.mockReset();
+    nameCustomer.mockReset();
     readHeaders.mockReset();
     readSession.mockReset();
 });
@@ -421,6 +427,73 @@ describe('an address', () => {
     });
 });
 
+describe('the customer', () => {
+    it('is known to the reports by the id that Medusa gave', async () => {
+        const customer = {
+            addresses: [],
+            email: 'noor@example.test',
+            first_name: 'Noor',
+            id: 'cus_1',
+            last_name: null,
+            phone: null,
+        };
+        ask.mockResolvedValue(Response.json({ customer }));
+        await readCustomer();
+        expect(nameCustomer).toHaveBeenCalledExactlyOnceWith('cus_1');
+    });
+
+    it('is nobody when the session has ended', async () => {
+        ask.mockResolvedValue(Response.json({}, { status: 401 }));
+        await readCustomer();
+        expect(nameCustomer).not.toHaveBeenCalled();
+    });
+});
+
+describe('whose report it is', () => {
+    const customer = {
+        addresses: [],
+        email: 'noor@example.test',
+        first_name: 'Noor',
+        id: 'cus_1',
+        last_name: 'Voorbeeld',
+        phone: null,
+    };
+
+    it('is said by Medusa, and by nothing the browser adds', async () => {
+        readSession.mockResolvedValue('invented-token');
+        incoming.set('x-visitor-ip', '198.51.100.9');
+        ask.mockResolvedValue(Response.json({ customer }));
+        await expect(readCustomerId()).resolves.toBe('cus_1');
+        expect(lastHeaders().get('authorization')).toBe(
+            'Bearer invented-token',
+        );
+        expect(lastHeaders().has('x-visitor-ip')).toBe(false);
+    });
+
+    it('is not asked without a session', async () => {
+        readSession.mockResolvedValue(null);
+        await expect(readCustomerId()).resolves.toBeNull();
+        expect(ask).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['a cookie somebody made up', 401],
+        ['a Medusa that is broken', 500],
+    ])('is nobody with %s', async (_, status) => {
+        readSession.mockResolvedValue('invented-token');
+        ask.mockResolvedValue(new Response('{}', { status }));
+        await expect(readCustomerId()).resolves.toBeNull();
+    });
+
+    it('is nobody when Medusa takes longer than 2 seconds', async () => {
+        const timeout = vi.spyOn(AbortSignal, 'timeout');
+        readSession.mockResolvedValue('invented-token');
+        ask.mockRejectedValue(new DOMException('Too late', 'TimeoutError'));
+        await expect(readCustomerId()).resolves.toBeNull();
+        expect(timeout).toHaveBeenCalledExactlyOnceWith(2000);
+    });
+});
+
 describe('a refusal', () => {
     it('is the problem that Medusa gave', async () => {
         const problem = {
@@ -435,7 +508,7 @@ describe('a refusal', () => {
         });
         expect(answer).toEqual(problem);
         expect(isProblem(answer)).toBe(true);
-        expect(captureRepeated).not.toHaveBeenCalled();
+        expect(captureError).not.toHaveBeenCalled();
     });
 
     it('keeps the cart that came with it', async () => {
@@ -495,7 +568,7 @@ describe('no good answer', () => {
         ask.mockImplementation(answer);
         const result = await makeCart(ACTION);
         expect(result).toEqual({ code: ProblemCode.Busy, values: {} });
-        expect(captureRepeated).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
     });
 
     it('gives up after ten seconds', async () => {
@@ -553,7 +626,7 @@ describe('no good answer', () => {
             staySignedIn: false,
         });
         const lines = vi
-            .mocked(captureRepeated)
+            .mocked(captureError)
             .mock.calls.map(([error]) => String(error))
             .join('\n');
         expect(lines).toContain('/store/shop/orders/:id');

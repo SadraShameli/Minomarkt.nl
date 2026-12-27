@@ -13,7 +13,7 @@ This part keeps the shop running and its data safe: copies and putting back, err
 
 3. **Given** a program that stops, **When** Docker sees it, **Then** it is started again.
 4. **Given** an order that is not accepted in time, **When** its moment has passed, **Then** staff have an alert.
-5. **Given** an error on a page where a customer typed a phone number, **When** it reaches Sentry, **Then** the number, name, address, cookies and private links are not in it.
+5. **Given** an error on a page where a customer typed a phone number, **When** it reaches Sentry, **Then** the number, name, address, cookies and private links are not in it. The id of the account and the internet address are (C94).
 
 **Releasing**
 

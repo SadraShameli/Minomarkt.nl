@@ -14,6 +14,9 @@
             ],
             "ignoreDependencies": [
                 "^@medusajs/.+",
+                "@payloadcms/db-postgres",
+                "k6",
+                "next",
                 "tailwindcss"
             ],
             "project": ["*.ts", "{scripts,tests}/**/*.{js,ts,tsx}"]
@@ -49,21 +52,28 @@
                 "src/server/image-cache.ts",
                 "scripts/program/prepare-runtime.ts"
             ],
-            "project": ["{scripts,src,tests}/**/*.{ts,tsx}", "*.ts"]
+            "project": ["{scripts,src,tests}/**/*.{css,ts,tsx}", "*.ts"]
         },
         "packages/emails": {
             "entry": ["previews/*.tsx"],
+            "ignoreDependencies": ["@react-email/ui"],
             "includeEntryExports": true,
             "project": "{previews,src,tests}/**/*.{ts,tsx}"
+        },
+        "packages/print": {
+            "ignoreDependencies": ["@minomarkt/theme"],
+            "includeEntryExports": true,
+            "project": "{scripts,src,tests}/**/*.{ts,tsx}"
         },
         "packages/*": {
             "includeEntryExports": true,
             "project": "{scripts,src,tests}/**/*.{ts,tsx}"
         }
     },
-    "ignoreBinaries": ["k6"],
+    "ignoreBinaries": ["k6", "medusa"],
     "ignoreIssues": {
         "apps/medusa/src/cli/base/**": ["exports"],
-        "packages/emails/previews/**": ["exports"]
+        "packages/emails/previews/**": ["exports"],
+        "packages/observability/src/server-sentry.ts": ["exports"]
     }
 }

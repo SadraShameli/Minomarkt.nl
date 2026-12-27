@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     Account,
@@ -122,12 +122,14 @@ import { presentMoment } from '~/lib/present-moment';
 
 import { CacheName } from './cache-names';
 import { keep } from './keep';
+import { nameCustomer } from './name-customer';
 import { readSession } from './session';
 import { readVisitorAddress } from './visitor-address';
 
 const LONGEST_WAIT_MS = 10_000;
 const LONGEST_WAIT_FOR_ORDER_MS = 45_000;
 const LONGEST_WAIT_FOR_STAFF_MS = 3000;
+const LONGEST_WAIT_FOR_REPORT_MS = 2000;
 const RENEWED_AFTER_SECONDS = 60;
 const MOST_REPORTED_ISSUES = 5;
 
@@ -204,7 +206,7 @@ function reasonOf(error: unknown): string {
 }
 
 function report({ address, method }: Question, reason: string): void {
-    captureRepeated(
+    captureError(
         new Error(
             `Medusa gave no good answer to ${method ?? Method.Get} ${address}: ${reason}`,
         ),
@@ -783,8 +785,12 @@ export function undoEmailChange(input: CodeInput) {
     return tell(`${OWN}/account/email/undo`, input, EmailUndone);
 }
 
-export function readAccount() {
-    return askForVisitor({ address: `${OWN}/me` }, Account);
+export async function readAccount(): ShopAnswer<Account> {
+    const account = await askForVisitor({ address: `${OWN}/me` }, Account);
+    if (!isProblem(account)) {
+        await nameCustomer(account.customerId);
+    }
+    return account;
 }
 
 export function saveDetails(input: DetailsInput) {
@@ -898,8 +904,25 @@ export function sendRefusal(input: RefusalInput) {
     return tell(`${OWN}/refusals`, input, Received);
 }
 
-export function readCustomer() {
-    return askForVisitor({ address: CUSTOMER }, CustomerAnswer);
+export async function readCustomer(): ShopAnswer<CustomerAnswer> {
+    const own = await askForVisitor({ address: CUSTOMER }, CustomerAnswer);
+    if (!isProblem(own)) {
+        await nameCustomer(own.customer.id);
+    }
+    return own;
+}
+
+export async function readCustomerId(): Promise<Id | null> {
+    const token = await readSession();
+    if (token === null) {
+        return null;
+    }
+    const own = await askMedusa(
+        { address: CUSTOMER, waitMs: LONGEST_WAIT_FOR_REPORT_MS },
+        { headers: { authorization: `Bearer ${token}` } },
+        readAs(CustomerAnswer),
+    );
+    return isProblem(own) ? null : own.customer.id;
 }
 
 export function readAddresses() {

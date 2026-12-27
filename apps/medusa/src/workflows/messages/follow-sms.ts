@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { SmsFault } from '@minomarkt/emails/lib/alerts';
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import {
     MessageChannel,
     MessageState,
@@ -65,7 +65,7 @@ export async function followSms(scope: MedusaContainer): Promise<number> {
         } catch (error) {
             const fault = readSendFault(error);
             if (fault === null) {
-                captureRepeated(
+                captureError(
                     new Error('The state of an SMS is not known', {
                         cause: error,
                     }),

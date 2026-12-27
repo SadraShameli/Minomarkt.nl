@@ -20,7 +20,7 @@ function openFile() {
         PhoneMenuWindow: ({ id, isOpen }: PhoneMenuWindowProps) =>
             isOpen ? (
                 <div aria-label="Menu" id={id} role="dialog">
-                    <a href="/menu/">Het menu</a>
+                    <a href="#menu">Het menu</a>
                 </div>
             ) : null,
     };
@@ -35,7 +35,7 @@ async function show(): Promise<void> {
         const [isOpen, setOpen] = useState(false);
         return (
             <>
-                <a href="/winkelmandje/">Winkelmandje</a>
+                <a href="#cart">Winkelmandje</a>
                 <PhoneMenu
                     account="Account"
                     contactUrl="/contact/"
