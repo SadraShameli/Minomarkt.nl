@@ -1,7 +1,7 @@
 'use client';
 
 import type { ErrorInfo } from 'next/error';
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 
 import { FaultView } from '~/views/fault/on-demand';
 
@@ -17,8 +17,10 @@ export default function SiteFault({ error, retry }: ErrorInfo) {
     }, [error]);
 
     return (
-        <main className="min-h-svh has-[>[role=alert]]:px-gutter has-[>[role=alert]]:pt-[97px] desktop:has-[>[role=alert]]:pt-[148px]">
-            <FaultView retry={retry} />
+        <main className="has-[>[role=alert]]:px-gutter has-[>[role=alert]]:pt-[97px] desktop:has-[>[role=alert]]:pt-[148px]">
+            <Suspense fallback={<div className="min-h-svh" />}>
+                <FaultView retry={retry} />
+            </Suspense>
         </main>
     );
 }
