@@ -60,31 +60,31 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 
 ## Different from sadra.nl, and why
 
-| Here                                                                                               | Why                                                                                              |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| PostgreSQL logs with `log_error_verbosity=terse` and `log_min_error_statement=panic`               | Without them the log of a failed query holds its values: names, addresses and phone numbers      |
-| Two databases, `medusa` and `payload`                                                              | Medusa and Payload each make and change their own tables                                         |
-| Redis                                                                                              | Medusa keeps its events, locks and workflows in it                                               |
-| Four programs (`web`, `medusa`, `worker`, `render`) from three images instead of one               | Medusa runs apart from its worker, the site is Next.js with Payload, and `render` needs Chromium |
-| `migrate` runs Medusa's and Payload's own commands, with the packages in the image                 | Both make their own tables, there is no `migrate.js` of Drizzle                                  |
-| The compiled site keeps copies of photos on disk, in `cache` beside the program                      | A photo is made in 14 sizes and kinds. Without a disk every visitor waits for that again          |
-| `migrate`, `medusa` and `worker` are not compiled                                                  | Medusa cannot be, see below, and Payload reads its migrations from a folder                      |
-| `medusa` and `worker` get 120 seconds to stop                                                      | A lock on an order or cart lasts 120 seconds, so work that has started can finish                |
-| A disk `media`                                                                                     | Payload keeps the photos and files of the owner there                                            |
-| Higher limits for memory                                                                           | Medusa, Payload and Chromium need more than one site                                             |
+| Here                                                                                 | Why                                                                                              |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| PostgreSQL logs with `log_error_verbosity=terse` and `log_min_error_statement=panic` | Without them the log of a failed query holds its values: names, addresses and phone numbers      |
+| Two databases, `medusa` and `payload`                                                | Medusa and Payload each make and change their own tables                                         |
+| Redis                                                                                | Medusa keeps its events, locks and workflows in it                                               |
+| Four programs (`web`, `medusa`, `worker`, `render`) from three images instead of one | Medusa runs apart from its worker, the site is Next.js with Payload, and `render` needs Chromium |
+| `migrate` runs Medusa's and Payload's own commands, with the packages in the image   | Both make their own tables, there is no `migrate.js` of Drizzle                                  |
+| The compiled site keeps copies of photos on disk, in `cache` beside the program      | A photo is made in 14 sizes and kinds. Without a disk every visitor waits for that again         |
+| `migrate`, `medusa` and `worker` are not compiled                                    | Medusa cannot be, see below, and Payload reads its migrations from a folder                      |
+| `medusa` and `worker` get 120 seconds to stop                                        | A lock on an order or cart lasts 120 seconds, so work that has started can finish                |
+| A disk `media`                                                                       | Payload keeps the photos and files of the owner there                                            |
+| Higher limits for memory                                                             | Medusa, Payload and Chromium need more than one site                                             |
 
 ## The compiled site
 
 As in sadra.nl, `bun run build` lets Next.js make its standalone server, and `apps/web/scripts/compile-site.ts` turns that into one program with Bun's experimental AOT compiler: `apps/web/.next/site`. It only runs on the system and processor it was built on. Its own files stand inside it and cannot change.
 
-| What                                     | Where it is now                                                                                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pages and data that are kept for a while | In memory, at most 50 MB, and empty after a restart                                                                                                           |
+| What                                     | Where it is now                                                                                                                                                                                                                   |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pages and data that are kept for a while | In memory, at most 50 MB, and empty after a restart                                                                                                                                                                               |
 | Copies of photos (`/_next/image`)        | `cache/photos` beside the program, through `src/server/image-cache.ts`: Next.js's own way to keep them elsewhere: its folder itself is fixed. They need no backup, stay after a restart and start empty after a deploy, as before |
-| The photos of the owner                  | The disk `media` , as before                                                                                                                                  |
-| The settings                             | Read when the site starts, in `src/instrumentation.ts`. A missing one stops the site. The version stands in `.env` beside the program                         |
-| `content:upgrade` and `content:photos`   | Not in the program. They run from the image of Medusa, which has the source and all packages: see "By hand"                                                   |
-| Fonts, texts, admin screens              | Inside the program                                                                                                                                            |
+| The photos of the owner                  | The disk `media` , as before                                                                                                                                                                                                      |
+| The settings                             | Read when the site starts, in `src/instrumentation.ts`. A missing one stops the site. The version stands in `.env` beside the program                                                                                             |
+| `content:upgrade` and `content:photos`   | Not in the program. They run from the image of Medusa, which has the source and all packages: see "By hand"                                                                                                                       |
+| Fonts, texts, admin screens              | Inside the program                                                                                                                                                                                                                |
 
 The program has no `prepareRuntime.ts` of sadra.nl. That repairs the clock for `cacheComponents`, which this site does not use. Next.js therefore writes one harmless line at the start, "Failed to install `Date` class extension".
 
