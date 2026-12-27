@@ -36,9 +36,9 @@ export function replaceMessages(
     });
 }
 
-export function askToReload(text: string, isFilledIn: boolean): void {
+export function askToReload(text: string, keepTyped: () => boolean): void {
     void inTurn((messages) => {
-        messages.askToReload(text, isFilledIn);
+        messages.askToReload(text, keepTyped);
     });
 }
 

@@ -1,6 +1,12 @@
+import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { keepDraft, takeDraft } from '~/features/account/form-draft';
+import {
+    keepDraft,
+    keepTyped,
+    takeDraft,
+    useDraftKeeper,
+} from '~/features/account/form-draft';
 
 const OWNER = { address: '/account/adres/', customerId: 'cus_1' };
 
@@ -45,4 +51,42 @@ it('waits for the page it belongs to', () => {
     keepDraft(OWNER, { city: 'Voorbeeldstad' });
     expect(takeDraft({ ...OWNER, address: '/account/bewerken/' })).toBeNull();
     expect(takeDraft(OWNER)).toEqual({ city: 'Voorbeeldstad' });
+});
+
+function KeptForm({ keep }: { readonly keep: () => void }) {
+    return (
+        <form ref={useDraftKeeper(keep)}>
+            <input aria-label="Plaats" />
+        </form>
+    );
+}
+
+it('is kept by the form of a changed field, while that form is there', () => {
+    const keep = vi.fn();
+    const { unmount } = render(<KeptForm keep={keep} />);
+    const field = screen.getByLabelText('Plaats');
+    expect(keepTyped([field])).toBe(true);
+    expect(keep).toHaveBeenCalledOnce();
+    unmount();
+    expect(keepTyped([field])).toBe(false);
+    expect(keep).toHaveBeenCalledOnce();
+});
+
+it('keeps one form, and still tells that another one is lost', () => {
+    const keep = vi.fn();
+    render(
+        <>
+            <KeptForm keep={keep} />
+            <form>
+                <input aria-label="Wachtwoord" type="password" />
+            </form>
+        </>,
+    );
+    expect(
+        keepTyped([
+            screen.getByLabelText('Wachtwoord'),
+            screen.getByLabelText('Plaats'),
+        ]),
+    ).toBe(false);
+    expect(keep).toHaveBeenCalledOnce();
 });

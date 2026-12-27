@@ -49,7 +49,7 @@ describe('a question in a window', () => {
 
     it('stays open while it is busy', () => {
         const { onClose } = ask({ isBusy: true });
-        const action = screen.getByRole('button', { name: 'Even geduld' });
+        const action = screen.getByRole('button', { name: 'Verwijderen' });
         fireEvent.click(screen.getByRole('button', { name: 'Terug' }));
 
         expect(action.getAttribute('aria-disabled')).toBe('true');

@@ -119,16 +119,17 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
     const { store } = useCart();
     const [code, setCode] = useState('');
     const [fault, setFault] = useState<string | null>(null);
-    const [isSending, setIsSending] = useState(false);
+    const [sent, setSent] = useState<WishKind | null>(null);
+    const isSending = sent !== null;
     const list = useRef<HTMLUListElement>(null);
     const field = useRef<HTMLInputElement>(null);
     const apply = useRef<HTMLButtonElement>(null);
 
     async function send(wish: CartWish) {
         const release = holdPress();
-        setIsSending(true);
+        setSent(wish.kind);
         const answer = await store.change(wish);
-        setIsSending(false);
+        setSent(null);
         release();
         return answer;
     }
@@ -210,6 +211,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                         value={code}
                     />
                     <Button
+                        aria-busy={sent === WishKind.AddCoupon}
                         aria-disabled={isSending}
                         className="px-space-18-22 text-16-17 max-[359px]:px-3 max-[359px]:text-[15px]"
                         onClick={() => {

@@ -20,6 +20,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { NotRead } from '~/admin/components/not-read';
 import { ChangeCompare } from '~/admin/components/orders/change-compare';
 import { Choices } from '~/admin/components/orders/order-form/choices';
@@ -137,6 +138,9 @@ function useChange(order: OrderForStaff, onSaved: () => void) {
     const { isRunning, run } = useConfirmedAction();
     const latest = useLatest();
     const { refresh, takeAnswer } = useOrderAnswer();
+    const hasChanges =
+        draft.added.length > 0 || Object.keys(draft.changed).length > 0;
+    const letGo = useLeaveQuestion(hasChanges);
     const { t } = useTranslation('orders');
 
     async function look(
@@ -188,6 +192,7 @@ function useChange(order: OrderForStaff, onSaved: () => void) {
         if (saved.isDone) {
             takeAnswer(saved.answer);
             toast.success(t('entry.saved'));
+            letGo();
             onSaved();
         } else if (refusals.length > 0) {
             refresh();
@@ -209,6 +214,7 @@ function useChange(order: OrderForStaff, onSaved: () => void) {
             void look(after);
         },
         draft,
+        hasChanges,
         isLooking,
         isRunning,
         look: () => look(draft),
@@ -234,6 +240,7 @@ function Change({
         change,
         choosePayment,
         draft,
+        hasChanges,
         isLooking,
         isRunning,
         look,
@@ -244,7 +251,6 @@ function Change({
         tellCustomer,
     } = useChange(order, () => void navigate(`/orders/${order.id}`));
     const { added, changed, payDifference } = draft;
-    const hasChanges = added.length > 0 || Object.keys(changed).length > 0;
     const mustChooseWay =
         preview !== null &&
         preview.differenceCents > 0 &&

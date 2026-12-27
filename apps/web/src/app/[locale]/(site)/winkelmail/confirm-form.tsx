@@ -49,8 +49,13 @@ export function ConfirmForm({ code }: { readonly code: string }) {
                     {textOf(answer)}
                 </p>
             )}
-            <Button disabled={isPending} type="submit" variant="dark">
-                {isPending ? 'Even geduld' : 'Adres bevestigen'}
+            <Button
+                aria-busy={isPending}
+                disabled={isPending}
+                type="submit"
+                variant="dark"
+            >
+                Adres bevestigen
             </Button>
         </form>
     );

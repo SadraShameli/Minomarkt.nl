@@ -8,7 +8,7 @@ import {
 import { use, useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { MovingProvider, useMove } from '~/lib/moving';
+import { MovingProvider, useMove, useSaidWaiting } from '~/lib/moving';
 
 const SAID_AFTER_MS = 700;
 
@@ -66,9 +66,51 @@ it('marks the page that is left, and says it when it takes long', async () => {
     expect(status.textContent).toBe('');
 });
 
+function Busy() {
+    useSaidWaiting();
+    return null;
+}
+
+it('says that a button takes long, and leaves the page as it is', () => {
+    const { rerender } = render(
+        <MovingProvider>
+            <Busy />
+            <Busy />
+        </MovingProvider>,
+    );
+    const status = screen.getByRole('status');
+    pass(SAID_AFTER_MS - 1);
+    expect(status.textContent).toBe('');
+    pass(1);
+    expect(status.textContent).toBe('Even geduld');
+    expect(document.documentElement.dataset.pageLeaving).toBeUndefined();
+
+    rerender(
+        <MovingProvider>
+            <Busy />
+        </MovingProvider>,
+    );
+    expect(status.textContent).toBe('Even geduld');
+    rerender(<MovingProvider>{null}</MovingProvider>);
+    expect(status.textContent).toBe('');
+});
+
 it('goes on without the provider', () => {
     const go = vi.fn();
     const { result } = renderHook(useMove);
     result.current(go);
     expect(go).toHaveBeenCalledOnce();
+});
+
+it('shows the page again when Back brings it from memory', () => {
+    const { dataset } = document.documentElement;
+    render(<MovingProvider>{null}</MovingProvider>);
+    dataset.pageLeaving = '';
+    fireEvent(window, new Event('pageshow'));
+    expect(dataset.pageLeaving).toBe('');
+    fireEvent(
+        window,
+        Object.assign(new Event('pageshow'), { persisted: true }),
+    );
+    expect(dataset.pageLeaving).toBeUndefined();
 });

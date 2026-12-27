@@ -44,6 +44,7 @@ export function AllergenConsentCard({
     const { keepAllergens } = useVisitor();
     const pageOwner = usePageOwner();
     const [isAnswered, setIsAnswered] = useState(false);
+    const [isAgreeing, setIsAgreeing] = useState(false);
     const [isSending, startSending] = useTransition();
     const title = t('questionTitle');
     const text = t('question', {
@@ -62,6 +63,7 @@ export function AllergenConsentCard({
         if (isSending) {
             return;
         }
+        setIsAgreeing(wish.consent);
         startSending(async () => {
             const saved = await answerInTime(() =>
                 submitAllergens(wish, customerId),
@@ -105,6 +107,7 @@ export function AllergenConsentCard({
             </CardContent>
             <CardFooter className="grid gap-space-11-12 min-[481px]:grid-cols-2 desktop:w-fit">
                 <Button
+                    aria-busy={isSending && isAgreeing}
                     aria-disabled={isSending}
                     onClick={() => answer(yes)}
                     variant="dark"
@@ -112,6 +115,7 @@ export function AllergenConsentCard({
                     {t('yes')}
                 </Button>
                 <Button
+                    aria-busy={isSending && !isAgreeing}
                     aria-disabled={isSending}
                     onClick={() => answer({ consent: false })}
                     variant="dark"

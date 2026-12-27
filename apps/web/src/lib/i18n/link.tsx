@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
+import { askBeforeLeaving } from '~/lib/leaving';
 import { useMove } from '~/lib/moving';
 import { isUnder } from '~/lib/paths';
 import { folders } from '~/lib/routes';
@@ -112,9 +113,11 @@ export function Link({
                     event.preventDefault();
                 } else if (typeof address === 'string') {
                     event.preventDefault();
-                    move(() => {
-                        router[replace ? 'replace' : 'push'](address, {
-                            scroll,
+                    askBeforeLeaving(address, () => {
+                        move(() => {
+                            router[replace ? 'replace' : 'push'](address, {
+                                scroll,
+                            });
                         });
                     });
                 }

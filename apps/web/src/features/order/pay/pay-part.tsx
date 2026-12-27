@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode, Ref } from 'react';
 
 import { Button } from '~/components/ui/button';
-import { Spinner } from '~/components/ui/spinner';
 
 import type { CardFieldsHandle } from './card-fields';
 import type { CardSettings } from './mollie-script';
@@ -33,7 +32,6 @@ function LastButton({
 }) {
     const locale = useLocale();
     const t = useTranslations('order');
-    const common = useTranslations('common');
 
     return (
         <div className="mt-space-26-32 grid gap-space-16-20 border-t-2 border-primary-100 pt-space-26-32 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-center desktop:gap-5">
@@ -53,14 +51,7 @@ function LastButton({
                 }}
                 type="submit"
             >
-                {isSending ? (
-                    <>
-                        <Spinner className="size-size-22-24 border-3" />
-                        {common('wait')}
-                    </>
-                ) : (
-                    lastButtonText(t, place, totalCents, chosen)
-                )}
+                {lastButtonText(t, place, totalCents, chosen)}
             </Button>
         </div>
     );

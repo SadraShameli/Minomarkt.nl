@@ -3,6 +3,13 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '~/lib/utils';
 
+import { ButtonWaiting } from './button-waiting';
+
+const WAITING =
+    'relative cursor-default disabled:opacity-100! [-webkit-text-fill-color:transparent] [&_*]:bg-none! [&_svg]:opacity-0';
+
+const RESTING = 'cursor-default opacity-45';
+
 const buttonVariants = cva(
     "group/button inline-flex shrink-0 items-center justify-center rounded-pill font-bold whitespace-nowrap transition-[background-color,color] select-none disabled:cursor-default disabled:opacity-45 large-text:h-auto large-text:py-1.5 large-text:text-center large-text:leading-[1.15] large-text:whitespace-normal [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[0.95em]",
     {
@@ -43,21 +50,41 @@ const buttonVariants = cva(
     },
 );
 
+type Flag = ButtonPrimitive.Props['aria-busy'];
+
+function isOn(flag: Flag): boolean {
+    return flag === true || flag === 'true';
+}
+
 function Button({
+    'aria-busy': isBusy,
+    'aria-disabled': isOff,
+    children,
     className,
     variant = 'default',
     size = 'default',
     ...props
 }: Omit<ButtonPrimitive.Props, 'nativeButton'> &
     VariantProps<typeof buttonVariants>) {
+    const isWaiting = isOn(isBusy ?? isOff);
+
     return (
         <ButtonPrimitive
+            aria-busy={isBusy}
+            aria-disabled={isOff}
             data-slot="button"
             data-size={size}
             data-variant={variant}
-            className={cn(buttonVariants({ variant, size, className }))}
+            className={cn(
+                isWaiting && WAITING,
+                !isWaiting && isOn(isOff) && RESTING,
+                buttonVariants({ variant, size, className }),
+            )}
             {...props}
-        />
+        >
+            {children}
+            {isWaiting && <ButtonWaiting />}
+        </ButtonPrimitive>
     );
 }
 

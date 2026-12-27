@@ -18,11 +18,18 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy reads [d
 
     The network is for Traefik and the two programs it sends visitors to, `web` and `medusa`. The two disks hold what exists only once, the databases and the photos. They belong to no deploy, so "Deploy with Fresh Volumes" and deleting the service leave them alone.
 
-3. "Advanced", "Command". It stands here because Dokploy keeps it in its own database:
+3. "Advanced", "Command". Dokploy keeps it in its own database, so a change here has to be made there too:
 
     ```
-    compose -p <app> -f docker-compose.dokploy.yml build && docker compose -p <app> -f docker-compose.dokploy.yml run --rm migrate && docker compose -p <app> -f docker-compose.dokploy.yml up -d --wait --wait-timeout 600 --remove-orphans
+    compose -p <app> -f docker-compose.dokploy.yml build && docker compose -p <app> -f docker-compose.dokploy.yml up -d --wait --wait-timeout 300 --no-recreate database redis && docker compose -p <app> -f docker-compose.dokploy.yml run --rm --no-deps -T migrate && docker compose -p <app> -f docker-compose.dokploy.yml up -d --wait --wait-timeout 600 --remove-orphans
     ```
+
+    | Step                         | Does                                                                                                                                  |
+    | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+    | `build`                      | Builds the images                                                                                                                     |
+    | `up ... database redis`      | Starts both when they do not run, as at the first deploy. `--no-recreate`: it never replaces them under the running shop              |
+    | `run ... migrate`            | Changes the tables and gives the logins their rights. `--no-deps`: without it Compose would replace a changed database or Redis first |
+    | `up ... --remove-orphans`    | Replaces everything that changed, also the database and Redis, and starts it. `migrate` runs once more and finds nothing to do        |
 
 4. "Environment". A missing name stops the deploy and stands in its log.
 
@@ -71,7 +78,11 @@ Traefik asks Let's Encrypt for a certificate by itself, but only for an address 
 2. Merge to `release`, or press "Deploy". The images are built, `migrate` changes the tables, and only then the programs start again one after the other. The shop is away during that last part, so release while it is closed.
 3. Open the home page, the menu, the cart, the checkout and "Status" in the dashboard.
 
-When the build or `migrate` fails, the old shop keeps running. When a program does not get healthy within 10 minutes, the deploy is red and the log names it. There is no older version to go back to: a fault is repaired with the next release.
+When one of the first three steps fails, the old shop keeps running. When a program does not get healthy within 10 minutes, the deploy is red and the log names it. There is no older version to go back to: a fault is repaired with the next release.
+
+After each merge, look whether the deploy started: Dokploy forgets a push that comes while it restarts. Only the two steps with `--wait` have a time limit, so a build or a `migrate` that hangs has to be stopped in Dokploy, or the next deploy waits behind it.
+
+**A release that changes `database` or `redis`** in the compose file, or `POSTGRES_PASSWORD`, replaces that container in the last step, while the shop is away anyway. `migrate` has worked on the old one by then. Give such a change a release of its own, with the shop closed. When the new container does not get healthy, every next deploy stops at its second step: repair the setting, remove the container by hand with `docker rm --force <container>`, and "Deploy". The data stands on the disks and stays.
 
 **A release only adds.** For a moment, and after a failed start for longer, the old programs work on the new tables. What a program no longer uses goes one release later. The migrations that were made before the first deploy do not follow this, and need not: no server ran anything older. They are `languages`, `addresses_per_language`, `no_redirects` and `menu_design_words` of Payload, and `Migration20261227135500` of the module `dish`.
 
@@ -97,12 +108,12 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 - **Commands**: in the terminal of `medusa`, `bun run cli --help` lists them all. A command that changes something needs `--confirm`; `--dry-run` only shows what would happen.
 - **Photos**: `content:photos` runs from the image of Medusa, on the server in `/etc/dokploy/compose/<app>/code`: `docker compose -p <app> -f docker-compose.dokploy.yml run --rm --no-deps --workdir /app/apps/web migrate bun run content:photos count`. `content:photos make` makes all copies that are not on the disk yet, so no visitor waits; the site must run. Copies of photos that are gone stay there: remove the disk `photo_cache` when it gets large, it fills itself again. `content:upgrade test` goes the same way and shows which changes of the tables are done.
 - **A new key**: change it in "Environment" and in the owner's store, and press "Deploy". `migrate` puts new passwords of `site` and `medusa` in the database itself. Not `MEDUSA_PUBLISHABLE_KEY`: that one stands in the database too, and must be equal. `POSTGRES_PASSWORD` first in the database, with `\password`. A new `SETTINGS_KEY` makes every key in the dashboard unreadable. New keys for signing in with Google count after a restart of the programs.
-- **A new version of PostgreSQL** (19 to 20): a new, empty disk with the new number in its name, made by hand, in the same change, and then "Restore". The old disk stays until the owner says it can go.
+- **A new version of PostgreSQL** (19 to 20): close the shop and make both copies by hand first. Then a new, empty disk with the new number in its name, made by hand, in the same change, and then "Restore". The old disk stays until the owner says it can go.
 - **Dokploy tells it in Telegram** when a deploy or copy fails, once the owner switches that on under "Notifications". It says nothing about a full disk: look once a month.
 - **Once a month, newer Chromium**: the image of `render` keeps the version of its first build. On the server in `/etc/dokploy/compose/<app>/code`: `docker compose -p <app> -f docker-compose.dokploy.yml build --no-cache --pull render`, and then "Deploy".
 - **Large uploads**: Traefik stops reading a request after 60 seconds, and a file may be 100 MB. When an upload breaks off: Dokploy, "Traefik File System", `traefik.yml`, and under `entryPoints`, `websecure`: `transport: { respondingTimeouts: { readTimeout: 600s } }`. It counts after "Reload" of Traefik under "Web Server", which takes every project on the server away for some seconds, so ask the owner. To undo it, take the line out and reload.
 - **After an update of Traefik or Dokploy**: open the site. `docker network inspect <app> --format '{{range .Containers}}{{.Name}} {{end}}'` must name `dokploy-traefik`; otherwise connect it again, see "Set up".
-- **A full disk**: Dokploy's "Settings", "Web Server" removes old builds. That counts for all projects.
+- **A full disk**: Dokploy's "Settings", "Web Server" removes old builds. That counts for all projects. Never clean up while a program or the database is stopped or removed: a disk that no container uses can go with it, also one that was made by hand.
 
 ## Different from sadra.nl, and why
 

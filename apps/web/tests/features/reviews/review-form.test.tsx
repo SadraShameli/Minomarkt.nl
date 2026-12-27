@@ -1,5 +1,5 @@
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -198,4 +198,16 @@ describe('ReviewForm', () => {
         });
         expect(screen.getByDisplayValue(TEXT)).toBeDefined();
     });
+});
+
+it('asks before a typed review is left, not for a number of stars', async () => {
+    const closesAtOnce = (): boolean =>
+        window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    showForm();
+    fireEvent.click(screen.getByRole('radio', { name: '4 sterren' }));
+    await act(() => vi.dynamicImportSettled());
+    expect(closesAtOnce()).toBe(true);
+    fill(/Wat vond je ervan/, TEXT);
+    await act(() => vi.dynamicImportSettled());
+    expect(closesAtOnce()).toBe(false);
 });

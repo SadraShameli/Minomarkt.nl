@@ -97,3 +97,11 @@
 @utility focus-on-dark {
     --focus-ring: var(--color-white);
 }
+
+@utility shows-late-shape {
+    animation:
+        var(--animate-pulse),
+        entrance-late 1ms backwards;
+    animation-delay: 100ms;
+    animation-duration: 2.2s, 1ms;
+}

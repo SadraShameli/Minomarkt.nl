@@ -9,6 +9,7 @@ import { type MouseEvent, type ReactNode, useState } from 'react';
 import { addressWithKey } from '~/features/order/kept-key';
 import { usePathname } from '~/lib/i18n/navigation';
 import { pageInLanguage, switchLanguage } from '~/lib/i18n/switch-language';
+import { askBeforeLeaving } from '~/lib/leaving';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
@@ -42,7 +43,10 @@ export function LanguageLink({
         onChoose?.();
         if (isPlain(event) && option !== locale) {
             event.preventDefault();
-            switchLanguage(addressWithKey(), option);
+            const address = addressWithKey();
+            askBeforeLeaving(pageInLanguage(address, option), () => {
+                switchLanguage(address, option);
+            });
         }
     };
 

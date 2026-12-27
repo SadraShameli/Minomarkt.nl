@@ -7,12 +7,12 @@ import { useTranslations } from 'next-intl';
 import { type ReactNode, useId } from 'react';
 import { Controller } from 'react-hook-form';
 
+import { LeaveQuestion } from '~/components/leave-question';
 import { PlainLink } from '~/components/page/plain-link';
 import { Alert, AlertContent } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
 import { FieldGroup } from '~/components/ui/field';
-import { Spinner } from '~/components/ui/spinner';
 
 import { HiddenFields, StartWithoutScripts } from './hidden-parts';
 import { RequestField } from './request-field';
@@ -42,6 +42,7 @@ export function RequestForm({
         errorOf,
         firstEarlierFault,
         isSending,
+        isTyped,
         keepElement,
         outcome,
         spamCheck,
@@ -110,9 +111,6 @@ export function RequestForm({
                         type="submit"
                         variant="dark"
                     >
-                        {isSending && (
-                            <Spinner className="size-[1em] border-2" />
-                        )}
                         {t(`send.${form}`)}
                     </Button>
                     <p className="col-span-full text-15-16 leading-[1.4] text-pretty">
@@ -133,6 +131,7 @@ export function RequestForm({
                     </p>
                 </FieldGroup>
             </form>
+            <LeaveQuestion isTyped={isTyped} />
             <SpamCheck ref={spamCheck} />
             <StartWithoutScripts />
         </RequestCard>
