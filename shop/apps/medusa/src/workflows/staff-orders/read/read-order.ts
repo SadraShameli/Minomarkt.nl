@@ -9,6 +9,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 
+import { textOrNull } from '~/lib/text-or-null';
 import { chosenTimeOf } from '~/modules/pickup/times';
 import { PointsCause } from '~/modules/points/service';
 import { collectorOf } from '~/workflows/orders/read/collector';
@@ -26,6 +27,7 @@ import {
     amountsOfRemovedLines,
     orderAmounts,
     orderLines,
+    pointsToShow,
 } from './order-lines.ts';
 import { methodOf, moneyForStaff } from './order-money.ts';
 import { refundChangedAt, refundTriedAgainAt } from './refund-moments.ts';
@@ -104,10 +106,7 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
             lines,
             amountsOfRemovedLines(facts),
             depositOf(rows.lines),
-            {
-                spent: points?.spent ?? 0,
-                earned: points?.earned || points?.expected || 0,
-            },
+            pointsToShow(points),
         ),
         pickup:
             booking === null
@@ -120,7 +119,7 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
             firstName: order.shipping_address?.first_name ?? '',
             lastName: order.shipping_address?.last_name ?? '',
             phone: order.shipping_address?.phone ?? '',
-            email: order.email || null,
+            email: textOrNull(order.email),
         },
         placedAt: record.placed_at.toISOString(),
         receivedAt: momentOf(record.received_at),
