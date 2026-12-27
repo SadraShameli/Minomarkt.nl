@@ -180,7 +180,11 @@ describe('/punten', () => {
             scope,
             expect.objectContaining({ channel: 'telegram' }),
             'cus_1',
-            expect.objectContaining({ points: -20, reason: 'te laat klaar' }),
+            expect.objectContaining({
+                key: expect.any(String),
+                points: -20,
+                reason: 'te laat klaar',
+            }),
         );
         expect(text).toContain('Nieuw saldo: 100 punten.');
         expect(text).toContain('[Ja, boek -20 punten]');
