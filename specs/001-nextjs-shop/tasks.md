@@ -13,7 +13,7 @@ Only what is still to do. What is done stands in the git history. Nothing here i
 
 ## Before the test round
 
-- [ ] The eight parts of [Languages](../031-languages/spec.md#building-the-parts-of-stage-2), and per language somebody who reads it.
+- [ ] Per language one person who speaks it from home reads the main pages and one of each mail: [what is left of the languages](../031-languages/spec.md#what-is-left).
 - [ ] Lay the privacy page next to what the code really calls: every service, period and country, "je" everywhere.
 
 ## The test round
