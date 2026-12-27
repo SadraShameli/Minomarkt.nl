@@ -577,17 +577,13 @@ const saveReturn = createWorkflow(
 );
 
 export function answerOf(error: unknown): RefundAnswer {
-    switch (readProblem(error)?.code) {
-        case ProblemCode.RefundWaiting: {
-            return RefundAnswer.Waiting;
-        }
-        case ProblemCode.RefundRefused: {
-            return RefundAnswer.Refused;
-        }
-        default: {
-            return RefundAnswer.NoAnswer;
-        }
+    const code = readProblem(error)?.code;
+    if (code === ProblemCode.RefundWaiting) {
+        return RefundAnswer.Waiting;
     }
+    return code === ProblemCode.RefundRefused
+        ? RefundAnswer.Refused
+        : RefundAnswer.NoAnswer;
 }
 
 function faultOf({
@@ -597,7 +593,7 @@ function faultOf({
     readonly errors: readonly { readonly error: unknown }[];
     readonly transaction: WorkflowTransaction;
 }): unknown {
-    return transaction.getState() === String(TransactionState.DONE)
+    return transaction.getState() === TransactionState.DONE
         ? null
         : (errors[0]?.error ?? new Error('The workflow gave no error.'));
 }
