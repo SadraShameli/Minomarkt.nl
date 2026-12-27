@@ -16,6 +16,7 @@ export const command = defineCommand({
             description: 'Command of the Telegram bot, and its words',
             required: false,
             type: 'positional',
+            valueHint: 'words...',
         },
     },
     meta: {

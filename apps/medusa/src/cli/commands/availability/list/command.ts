@@ -29,6 +29,7 @@ export const command = defineCommand({
             description: 'Part of the name of a dish or choice',
             required: false,
             type: 'positional',
+            valueHint: 'words...',
         },
     },
     meta: {

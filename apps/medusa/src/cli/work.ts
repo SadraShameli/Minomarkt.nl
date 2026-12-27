@@ -90,38 +90,19 @@ function textOf(error: unknown): string {
     return error instanceof Error ? error.message : String(error);
 }
 
-function faultIn(names: readonly string[]): Error {
+function readInput<Input>(schema: z.ZodType<Input>, flags: Flags): Input {
+    const input = schema.safeParse({
+        ...flags,
+        ...(flags._.length > 0 && { [WORDS]: flags._.join(' ') }),
+    });
+    if (input.success) {
+        return input.data;
+    }
+    const names = input.error.issues.map(({ path }) => path.join('.'));
     const faults = [...new Set(names)].map((name) =>
         name === WORDS ? 'de woorden' : `--${name}`,
     );
-    return new Error(`Dit ontbreekt of klopt niet: ${faults.join(', ')}.`);
-}
-
-function readInput<Input>(schema: z.ZodType<Input>, flags: Flags): Input {
-    if (flags._.length > 0 && !(WORDS in flags)) {
-        throw new Error(
-            'Hier horen geen losse woorden. Zet elke waarde achter haar naam, zoals --order 1042.',
-        );
-    }
-    const given: Readonly<Record<string, unknown>> = {
-        ...flags,
-        ...(flags._.length > 0 && { [WORDS]: flags._.join(' ') }),
-    };
-    const withoutValue = Object.entries(given)
-        .filter(
-            ([, value]) =>
-                value === '' ||
-                (typeof value === 'string' && value.startsWith('--')),
-        )
-        .map(([name]) => name);
-    if (withoutValue.length > 0) {
-        throw faultIn(withoutValue);
-    }
-    const input = schema.safeParse(given);
-    if (!input.success) {
-        throw faultIn(input.error.issues.map(({ path }) => path.join('.')));
-    }
-    return input.data;
+    throw new Error(`Dit ontbreekt of klopt niet: ${faults.join(', ')}.`);
 }
 
 async function requirePerson(
