@@ -15,6 +15,8 @@ import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 
+const Pieces = z.coerce.number();
+
 const WAIT_SECONDS = 30;
 const HOLD_SECONDS = 10;
 
@@ -191,7 +193,7 @@ export async function readFreePieces(
                 itemId: level.inventory_item_id,
                 locationId: level.location_id,
             }),
-            Number(level.available_quantity),
+            Pieces.parse(level.available_quantity),
         ]),
     );
 }
