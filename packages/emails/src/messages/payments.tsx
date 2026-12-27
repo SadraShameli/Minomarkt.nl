@@ -16,6 +16,7 @@ import {
 import { Mail } from '@minomarkt/emails/layout/layout';
 import { defineOrderMail } from '@minomarkt/emails/layout/order-mail';
 import { LinkAddress, pageOnSite } from '@minomarkt/emails/lib/addresses';
+import { orderNumber } from '@minomarkt/emails/lib/order-number';
 import { withShopName } from '@minomarkt/emails/lib/subject';
 import { textIn } from '@minomarkt/emails/lib/text-in';
 import { always, whileOrderIs } from '@minomarkt/emails/lib/useful';
@@ -69,7 +70,7 @@ export const paymentLink = defineOrderMail({
     }),
     subject: ({ order }, shop, locale) =>
         textIn(locale, 'orders')('details.subject', {
-            number: `#${order.number}`,
+            number: orderNumber(order.number, locale),
             shop: shop.name,
         }),
     content: ({ changed, order, payAddress }, shop, locale) => ({
@@ -78,7 +79,7 @@ export const paymentLink = defineOrderMail({
         order,
         text: textIn(locale, 'payments')(changed ? 'link.changed' : 'link.text'),
         title: textIn(locale, 'orders')('details.title', {
-            number: `#${order.number}`,
+            number: orderNumber(order.number, locale),
         }),
     }),
     isStillUseful: whileOrderIs(
@@ -118,7 +119,7 @@ export const orderUnpaid = defineOrderMail({
     subject: ({ order }, shop, locale) =>
         withShopName(
             textIn(locale, 'payments')('unpaid.subject', {
-                number: `#${order.number}`,
+                number: orderNumber(order.number, locale),
             }),
             shop,
         ),
@@ -170,7 +171,7 @@ export const orderRefunded = defineOrderMail({
     values: OrderValues,
     subject: ({ order }, shop, locale) =>
         textIn(locale, 'payments')('refunded.subject', {
-            number: `#${order.number}`,
+            number: orderNumber(order.number, locale),
             shop: shop.name,
         }),
     content: ({ order }, shop, locale) => {
@@ -202,7 +203,7 @@ export const orderPartRefunded = defineOrderMail({
     }),
     subject: ({ order }, shop, locale) =>
         textIn(locale, 'payments')('partRefunded.subject', {
-            number: `#${order.number}`,
+            number: orderNumber(order.number, locale),
             shop: shop.name,
         }),
     content: ({ amountCents, changed, order }, shop, locale) => {

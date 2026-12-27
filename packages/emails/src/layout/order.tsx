@@ -16,6 +16,7 @@ import {
     type PackageRow,
     type Row,
 } from '../lib/order-content.ts';
+import { orderNumber } from '../lib/order-number.ts';
 import { Edge, paddingAt, sideOf } from '../lib/sides.ts';
 import { textIn } from '../lib/text-in.ts';
 import {
@@ -358,7 +359,7 @@ export function Order({
                     link: (words) => (
                         <TextLink href={content.address}>{words}</TextLink>
                     ),
-                    number: `#${content.number}`,
+                    number: orderNumber(content.number, locale),
                 })}
                 locale={locale}
             >

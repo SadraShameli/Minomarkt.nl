@@ -145,6 +145,23 @@ describe.each(translated)('the mail with a receipt, in %s', (locale) => {
     });
 });
 
+describe.each(['ar', 'fa'] as const)('the order number, in %s', (locale) => {
+    it('keeps its sign in front, also in a subject', async () => {
+        const mail = mails.find(({ kind }) => kind === MessageKind.OrderReady);
+        if (!mail) {
+            throw new Error('There is no mail about a ready order');
+        }
+        const { subject, text } = await renderMail(
+            mail.message,
+            mail.values,
+            shop,
+            locale,
+        );
+        expect(subject).toContain('\u2066#1042\u2069');
+        expect(text.replaceAll('\u2066#1042\u2069', '')).not.toContain('#1042');
+    });
+});
+
 describe.each(LOCALES)('every SMS of an order, in %s', (locale) => {
     const kindsOfSms = [
         MessageKind.OrderCancelledSms,

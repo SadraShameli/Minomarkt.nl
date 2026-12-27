@@ -14,6 +14,7 @@ import {
     onSite,
     pageOnSite,
 } from '@minomarkt/emails/lib/addresses';
+import { orderNumber } from '@minomarkt/emails/lib/order-number';
 import { withShopName } from '@minomarkt/emails/lib/subject';
 import { textIn } from '@minomarkt/emails/lib/text-in';
 import { whileOrderIs } from '@minomarkt/emails/lib/useful';
@@ -54,7 +55,7 @@ export const reviewRequest = defineMessage({
     ),
     subject: ({ number }, shop, locale) =>
         withShopName(
-            textIn(locale, 'review')('subject', { number: `#${number}` }),
+            textIn(locale, 'review')('subject', { number: orderNumber(number, locale) }),
             shop,
         ),
     body: (values, shop, locale) => {

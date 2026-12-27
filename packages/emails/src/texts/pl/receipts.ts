@@ -21,6 +21,6 @@ export const receipts: Translated<typeof source> = {
     refundedTotal: 'Zwrot z VAT',
     total: 'Razem z VAT',
     vat: 'VAT {rate}',
-    vatNumber: 'NIP {number}',
+    vatNumber: 'Nr VAT',
     vatOnDeposit: 'VAT {rate} od kaucji',
 };

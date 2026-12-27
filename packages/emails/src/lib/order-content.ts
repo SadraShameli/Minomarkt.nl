@@ -1,4 +1,4 @@
-import { amountText } from '@minomarkt/shared/amounts';
+import { amountText, keptTogether } from '@minomarkt/shared/amounts';
 import { dateText, momentText, percentText } from '@minomarkt/shared/format';
 import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
@@ -322,7 +322,7 @@ function vatText(
             );
             return t('vatPart', {
                 amount: amount(vatCents - refunded),
-                rate: percentText(vatRate, locale),
+                rate: keptTogether(percentText(vatRate, locale), locale),
             });
         });
     return parts.length > 0 ? t('vat', { parts: parts.join(t('comma')) }) : '';

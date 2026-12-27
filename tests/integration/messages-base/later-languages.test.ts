@@ -29,6 +29,8 @@ import { inputFor, newCart, place } from '../money/ordering.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import { saveSender } from './sender.ts';
 
+const RECEIVER = 'anna@example.test';
+
 let shop: StartedShop;
 let system: SystemService;
 let dishId: string;
@@ -59,7 +61,7 @@ async function mailOf(kind: MailOrSmsKind, orderId: string) {
 beforeAll(async () => {
     shop = await startShop({
         mode: ShopMode.Test,
-        settings: { TEST_RECEIVERS: 'anna@example.test' },
+        settings: { TEST_RECEIVERS: RECEIVER },
     });
     system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
     await saveSender(system);
@@ -123,7 +125,7 @@ describe.each([Locale.Arabic, Locale.Polish])(
                 .createStockAlerts({
                     confirmed_at: new Date(),
                     dish_id: dishId,
-                    email: `${language}@example.test`,
+                    email: RECEIVER,
                     language,
                 });
             await sendStockAlerts(shop.scope, [dishId]);

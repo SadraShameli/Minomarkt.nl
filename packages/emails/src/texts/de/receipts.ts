@@ -22,6 +22,6 @@ export const receipts: Translated<typeof source> = {
     refundedTotal: 'Erstattet inkl. MwSt.',
     total: 'Gesamt inkl. MwSt.',
     vat: 'MwSt. {rate}',
-    vatNumber: 'USt-IdNr. {number}',
+    vatNumber: 'USt-IdNr.',
     vatOnDeposit: 'MwSt. {rate} auf Pfand',
 };

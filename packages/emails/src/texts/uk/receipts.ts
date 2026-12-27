@@ -21,6 +21,6 @@ export const receipts: Translated<typeof source> = {
     refundedTotal: 'Повернено з ПДВ',
     total: 'Разом із ПДВ',
     vat: 'ПДВ {rate}',
-    vatNumber: 'Номер ПДВ {number}',
+    vatNumber: 'Номер ПДВ',
     vatOnDeposit: 'ПДВ {rate} на заставу за тару',
 };

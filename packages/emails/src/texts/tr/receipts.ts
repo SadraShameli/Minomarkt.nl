@@ -21,6 +21,6 @@ export const receipts: Translated<typeof source> = {
     refundedTotal: 'KDV dahil iade',
     total: 'KDV dahil toplam',
     vat: 'KDV {rate}',
-    vatNumber: 'KDV no. {number}',
+    vatNumber: 'KDV no.',
     vatOnDeposit: 'Depozito için KDV {rate}',
 };

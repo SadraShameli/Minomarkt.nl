@@ -19,6 +19,6 @@ export const receipts = {
     refundedTotal: 'Terugbetaald inclusief btw',
     total: 'Totaal inclusief btw',
     vat: 'Btw {rate}',
-    vatNumber: 'Btw {number}',
+    vatNumber: 'Btw',
     vatOnDeposit: 'Btw {rate} over statiegeld',
 };

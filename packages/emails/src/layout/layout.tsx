@@ -117,7 +117,7 @@ function Foot({ locale, shop }: FrameProps) {
                             className="text-primary-900 underline dark:text-primary-50"
                             href={`mailto:${email}`}
                         >
-                            {email}
+                            <LeftToRight locale={locale} text={email} />
                         </Link>
                     )}
                 </Text>

@@ -58,7 +58,12 @@ export function ReceiptMail({
                                         part === AmountPart.Deposit
                                             ? 'vatOnDeposit'
                                             : 'vat',
-                                        { rate: percentText(vatRate, locale) },
+                                        {
+                                            rate: keptTogether(
+                                                percentText(vatRate, locale),
+                                                locale,
+                                            ),
+                                        },
                                     ),
                                     value: amountText(vatCents, { locale }),
                                 }),
@@ -89,11 +94,19 @@ export function ReceiptMail({
                         />
                     </Paragraph>
                     <Paragraph>
-                        <LeftToRight locale={locale} text={`KvK ${seller.kvk}`} />
-                        {seller.vat &&
-                            ` · ${t('vatNumber', {
-                                number: keptTogether(seller.vat, locale),
-                            })}`}
+                        <LeftToRight
+                            locale={locale}
+                            text={`KvK ${seller.kvk}`}
+                        />
+                        {seller.vat && (
+                            <>
+                                {` · ${t('vatNumber')} `}
+                                <LeftToRight
+                                    locale={locale}
+                                    text={seller.vat}
+                                />
+                            </>
+                        )}
                     </Paragraph>
                     <ReplyHelp locale={locale} />
                 </>

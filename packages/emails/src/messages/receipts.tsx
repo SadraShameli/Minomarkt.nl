@@ -1,5 +1,6 @@
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { ReceiptMail } from '@minomarkt/emails/layout/receipt-mail';
+import { orderNumber } from '@minomarkt/emails/lib/order-number';
 import { ReceiptValues } from '@minomarkt/emails/lib/receipt-values';
 import { withShopName } from '@minomarkt/emails/lib/subject';
 import { textIn } from '@minomarkt/emails/lib/text-in';
@@ -18,7 +19,7 @@ export const receipt = defineMessage({
     subject: ({ order }, shop, locale) =>
         withShopName(
             textIn(locale, 'receipts')('receipt.subject', {
-                number: `#${order.number}`,
+                number: orderNumber(order.number, locale),
             }),
             shop,
         ),

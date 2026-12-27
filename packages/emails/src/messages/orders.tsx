@@ -14,6 +14,7 @@ import {
 import { Mail } from '@minomarkt/emails/layout/layout';
 import { defineOrderMail } from '@minomarkt/emails/layout/order-mail';
 import { pickupTextWithoutYear } from '@minomarkt/emails/lib/dutch';
+import { orderNumber } from '@minomarkt/emails/lib/order-number';
 import { withShopName } from '@minomarkt/emails/lib/subject';
 import { textIn } from '@minomarkt/emails/lib/text-in';
 import {
@@ -45,12 +46,12 @@ function subjectOf(
     const t = textIn(locale, 'orders');
 
     return late === LatePayment.Over
-        ? t('confirmed.late', { number: `#${number}` })
+        ? t('confirmed.late', { number: orderNumber(number, locale) })
         : t('confirmed.subject', {
               moment: pickup
                   ? pickupTextWithoutYear(pickup, locale)
                   : t('confirmed.noMoment'),
-              number: `#${number}`,
+              number: orderNumber(number, locale),
           });
 }
 
@@ -74,10 +75,10 @@ function reminderSubject(
 
     return pickup
         ? t('reminder.subject', {
-              number: `#${number}`,
+              number: orderNumber(number, locale),
               time: `${pickup.start}–${pickup.end}`,
           })
-        : t('reminder.subjectWithoutTime', { number: `#${number}` });
+        : t('reminder.subjectWithoutTime', { number: orderNumber(number, locale) });
 }
 
 export const orderConfirmed = defineOrderMail({
@@ -106,7 +107,7 @@ export const orderReceivedShort = defineOrderMail({
         return {
             closing: <OrderHelp locale={locale} shop={shop} />,
             order,
-            text: t('received.text', { number: `#${order.number}` }),
+            text: t('received.text', { number: orderNumber(order.number, locale) }),
             title: t('thanks'),
         };
     },
@@ -119,7 +120,7 @@ export const orderDetails = defineOrderMail({
     values: OrderValues,
     subject: ({ order }, shop, locale) =>
         textIn(locale, 'orders')('details.subject', {
-            number: `#${order.number}`,
+            number: orderNumber(order.number, locale),
             shop: shop.name,
         }),
     content: ({ order }, shop, locale) => {
@@ -131,7 +132,7 @@ export const orderDetails = defineOrderMail({
             text: t('details.text', {
                 date: dateText(order.placedAt, locale),
             }),
-            title: t('details.title', { number: `#${order.number}` }),
+            title: t('details.title', { number: orderNumber(order.number, locale) }),
         };
     },
     isStillUseful: always,
@@ -185,7 +186,7 @@ export const orderReady = defineOrderMail({
     subject: ({ order }, shop, locale) =>
         withShopName(
             textIn(locale, 'orders')('ready.subject', {
-                number: `#${order.number}`,
+                number: orderNumber(order.number, locale),
             }),
             shop,
         ),
@@ -215,7 +216,7 @@ export const orderFinished = defineOrderMail({
     subject: ({ order }, shop, locale) =>
         withShopName(
             textIn(locale, 'orders')('finished.subject', {
-                number: `#${order.number}`,
+                number: orderNumber(order.number, locale),
             }),
             shop,
         ),
@@ -239,7 +240,7 @@ export const orderCancelled = defineOrderMail({
     subject: ({ order }, shop, locale) =>
         withShopName(
             textIn(locale, 'orders')('cancelled.subject', {
-                number: `#${order.number}`,
+                number: orderNumber(order.number, locale),
             }),
             shop,
         ),
@@ -273,7 +274,7 @@ export const orderCancelledShort = defineOrderMail({
         return {
             greets: false,
             order,
-            text: t('cancelledShort.text', { number: `#${order.number}` }),
+            text: t('cancelledShort.text', { number: orderNumber(order.number, locale) }),
             title: t('cancelledShort.title', { number: order.number }),
         };
     },
@@ -293,7 +294,7 @@ export const withdrawalReceived = defineMessage({
     subject: ({ number }, shop, locale) =>
         withShopName(
             textIn(locale, 'orders')('withdrawal.subject', {
-                number: `#${number}`,
+                number: orderNumber(number, locale),
             }),
             shop,
         ),

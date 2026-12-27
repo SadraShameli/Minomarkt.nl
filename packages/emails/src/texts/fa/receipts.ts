@@ -22,6 +22,6 @@ export const receipts: Translated<typeof source> = {
     refundedTotal: 'مبلغ برگشتی با مالیات',
     total: 'جمع کل با مالیات',
     vat: 'مالیات {rate}',
-    vatNumber: 'شماره مالیاتی {number}',
+    vatNumber: 'شماره مالیاتی',
     vatOnDeposit: 'مالیات {rate} روی گرویی بطری',
 };

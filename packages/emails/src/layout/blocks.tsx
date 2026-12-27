@@ -398,7 +398,11 @@ export function OrderHelp({
             {textIn(locale, 'order').rich('help', {
                 email: shop.email,
                 link: (words) => (
-                    <TextLink href={`mailto:${shop.email}`}>{words}</TextLink>
+                    <span dir="ltr">
+                        <TextLink href={`mailto:${shop.email}`}>
+                            {words}
+                        </TextLink>
+                    </span>
                 ),
             })}
         </LastParagraph>
