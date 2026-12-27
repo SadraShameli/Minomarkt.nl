@@ -16,7 +16,6 @@ import { NumberField, TextField } from '~/admin/components/settings/fields';
 import { KeyField } from '~/admin/components/settings/key-field';
 import { ListField } from '~/admin/components/settings/list-field';
 import { SettingsForm } from '~/admin/components/settings/settings-form';
-import { differencesOf } from '~/admin/components/settings/versions';
 
 const ask = vi.fn();
 
@@ -233,22 +232,5 @@ describe('a list', () => {
         expect(values()).toEqual(['een']);
         fireEvent.click(screen.getByRole('button', { name: 'form.add' }));
         expect(values()).toEqual(['een', '']);
-    });
-});
-
-describe('an earlier version', () => {
-    it('shows only what differs from now', () => {
-        expect(
-            differencesOf(
-                { address: { city: 'Stad', street: 'Oud 1' }, phone: '1' },
-                {
-                    address: { city: 'Stad', street: 'Nieuw 1' },
-                    email: 'later@example.test',
-                    phone: '1',
-                },
-            ),
-        ).toEqual([
-            { before: 'Oud 1', now: 'Nieuw 1', path: 'address.street' },
-        ]);
     });
 });

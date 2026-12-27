@@ -9,7 +9,6 @@ import {
     encryptKeys,
     filledContent,
     ownFields,
-    putBack,
 } from '~/modules/system/settings/change';
 import { decryptText } from '~/modules/system/settings/cipher';
 
@@ -71,16 +70,6 @@ describe('fields that have their own way', () => {
         expect(ownFields(group, { [field]: 'new', other: 1 })).toEqual({
             other: 1,
         });
-    });
-
-    it('keeps ordering closed when an open version is put back', () => {
-        expect(
-            putBack(
-                SettingGroup.Ordering,
-                { enabled: false, maxItems: 10, cartDays: 1 },
-                { enabled: true, maxItems: 40 },
-            ),
-        ).toEqual({ enabled: false, maxItems: 40 });
     });
 });
 

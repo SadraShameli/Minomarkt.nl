@@ -120,7 +120,6 @@ describe('prepare-template', () => {
         expect(saved).toHaveBeenCalledWith(
             expect.objectContaining({
                 content: { brevoTemplateId: '12' },
-                isWhole: false,
                 person: PERSON,
                 version: 'version_1',
             }),

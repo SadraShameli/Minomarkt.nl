@@ -58,8 +58,8 @@ All under `apps/medusa/src/`, unless another folder is named.
 | `api/admin/layouts/[zone]/configuration/route.ts`, `modules/staff/access/layouts.ts` | One layout per role |
 | `workflows/access/reset-second-step.ts` | Reset after a lost phone |
 | `modules/system/settings/cipher.ts`, `read.ts`, `read-at-start.ts` | Settings: encrypt, read, read before Medusa starts |
-| `workflows/settings/save-settings.ts`, `restore-settings.ts` | Save, versions, put back |
-| `api/admin/shop/settings/[group]/route.ts`, `versions/route.ts`, `versions/[id]/restore/route.ts` | Settings for the owner |
+| `workflows/settings/save-settings.ts` | Save, versions |
+| `api/admin/shop/settings/[group]/route.ts`, `versions/route.ts` | Settings for the owner |
 | `api/store/shop/settings/route.ts` | The settings the site may know |
 | `admin/i18n/index.ts`, `admin/i18n/<part>.ts` | One text file per part, made empty here and then owned by that part |
 | `admin/components/access/` | `useStaff`, `OwnerOnly`, `useConfirmedAction` |

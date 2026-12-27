@@ -143,12 +143,6 @@ export const access: PartRules = {
             role: Access.Owner,
         },
         {
-            action: StaffAction.SettingsChange,
-            address: '/admin/shop/settings/:group/versions/:number/restore',
-            method: Method.Post,
-            role: Access.Owner,
-        },
-        {
             address: '/store/shop/settings',
             method: Method.Get,
             role: Access.Site,

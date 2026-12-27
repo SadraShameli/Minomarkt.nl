@@ -98,7 +98,7 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Pair or withdraw a printer station | `print.station` | Owner | Yes | `POST /printing/stations`, `/printing/stations/:id/revoke` | `save-station` | No | P18 |
 | Release, retry or cancel a print job | `print.job` | Staff | Only when uncertain | `POST /printing/jobs/:id/release`, `/printing/jobs/:id/retry`, `/printing/jobs/:id/cancel` | `handle-print-job` | No | P18 |
 | Add, change or remove staff; new link, password link, reset of the second step | `staff.change` | Owner | Yes | `POST /staff`, `POST` and `DELETE /staff/:id`, `POST /staff/:id/invite`, `/staff/:id/password-link`, `/staff/:id/second-step` | `invite-staff`, `save-staff`, `remove-staff`, `reset-second-step` | No | P28 |
-| Change a setting, or put an earlier version back | `settings.change` | Owner | Only where the page warns | `POST /settings/:group`, `/settings/:group/versions/:id/restore` | `save-settings`, `restore-settings` | No | P03 |
+| Change a setting | `settings.change` | Owner | Only where the page warns | `POST /settings/:group` | `save-settings` | No | P03 |
 | Connect Google | `google.connect` | Owner | No | `POST /google/connect` | `start-google-connection`, `finish-google-connection` | No | P27 |
 | See or download the action log | `log.view` | Owner | No | `GET /log`, `/log/file` | None | Yes, seeing | P28 |
 
@@ -120,7 +120,7 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `POST /confirmations/cancel` | Cancels a question, so the log shows it (FR-042) | Staff | P03 |
 | `GET /content-link` | Address of the content admin, for the menu item "Inhoud" | Owner | P03 |
 | `POST /content-link` | Code for the content admin, with the state of the site. Answers the address to go to | Owner | P03 |
-| `GET /settings/:group`, `/settings/:group/versions` | Content without keys; earlier versions | Owner | P03 |
+| `GET /settings/:group`, `/settings/:group/versions` | Content without keys; who changed it when, for "Gestopt op … door …" | Owner | P03 |
 | `GET /photos` | Photos of Payload by name and folder | Owner | P06 |
 | `GET /api/media/file/:file`, outside `/admin/shop` | Sends the browser on to the same photo on the site. Medusa's own lists ask the dashboard's address for it | Open: the photos are public | P06 |
 | `GET /board`, `/orders/search`, `/orders/:id` | Board, search, `OrderForStaff`. View | Staff | P16 |
@@ -188,7 +188,7 @@ Own pages (`src/admin/routes`) and widgets (`src/admin/widgets`), only with Medu
 | Beoordelingen | Approving and answering | Staff read, owner changes | P21 |
 | Punten | Points per customer, history and correcting | Staff read, owner changes | P21 |
 | Klantgegevens | Find, download, erase | Staff | P21 |
-| Instellingen | Every group of settings, including opening hours, with earlier versions | Owner | P28 |
+| Instellingen | Every group of settings, including opening hours | Owner | P28 |
 | Medewerkers, Logboek | Staff, action log | Owner | P28 |
 | Status | Jobs and connections; messages that keep failing; the block "Snelheidsmeting" | Owner; staff: only the messages. Trying again: owner | P28 |
 | Inhoud | Hands the owner over to Payload | Owner | P03 |

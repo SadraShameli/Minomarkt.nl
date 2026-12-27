@@ -10,10 +10,10 @@ Paths without a folder in front are under `apps/medusa/src/`. "Lines" of the set
   - Lines: FR-039
   - Waits for: nothing
   - Done when: a staff member is refused on every address of this part except the messages of the status page
-- [x] **P28-T002** **Parts of a form.** `admin/components/settings/settings-form.tsx`, `key-field.tsx`, `list-field.tsx`, `versions.tsx`, `photo-field.tsx`, `settings-form.test.tsx`.
+- [x] **P28-T002** **Parts of a form.** `admin/components/settings/settings-form.tsx`, `key-field.tsx`, `list-field.tsx`, `photo-field.tsx`, `settings-form.test.tsx`.
   - Lines: FR-039
   - Waits for: P28-T001
-  - Done when: a group needs only its fields; wrong values show at the field; a key shows "ingesteld", "niet ingesteld" or "kan niet worden gelezen"; `changed_meanwhile` keeps what was typed; an earlier version can be seen and put back
+  - Done when: a group needs only its fields; wrong values show at the field; a key shows "ingesteld", "niet ingesteld" or "kan niet worden gelezen"; `changed_meanwhile` keeps what was typed
 - [x] **P28-T003** **Pages.** `admin/routes/settings/winkel/page.tsx`, `admin/routes/settings/winkel/[group]/page.tsx`. The list of groups with one sentence each, a row to Payload for the page settings, and the state of ordering on top.
   - Lines: FR-039
   - Waits for: P28-T002

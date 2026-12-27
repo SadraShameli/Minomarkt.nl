@@ -13,7 +13,6 @@ import {
     readOwnerSettings,
     readSettingVersions,
 } from '@minomarkt/medusa/src/workflows/settings/read/owner-settings';
-import { restoreSettings } from '@minomarkt/medusa/src/workflows/settings/restore-settings';
 import { saveSettings } from '@minomarkt/medusa/src/workflows/settings/save-settings';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
@@ -67,7 +66,6 @@ async function save(
             content,
             encryptedKeys: encryptKeys(keys),
             group,
-            isWhole: false,
             person: owner,
             version,
         },
@@ -120,27 +118,18 @@ describe('saving a group', () => {
         });
     });
 
-    it('keeps a key whose field stays empty, also at a restore', async () => {
+    it('keeps a key whose field stays empty, and writes a version', async () => {
         const [first] = await readSettingVersions(
             shop.scope,
             SettingGroup.Search,
         );
-        const second = await save(
+        await save(
             SettingGroup.Search,
             { appId: 'OTHER' },
             first?.id ?? null,
         );
-        await restoreSettings(shop.scope).run({
-            input: {
-                channel: Channel.Dashboard,
-                earlierVersion: first?.id ?? '',
-                group: SettingGroup.Search,
-                person: owner,
-                version: second.version,
-            },
-        });
         expect(await readSettings(SettingGroup.Search)).toMatchObject({
-            appId: 'INVENTED',
+            appId: 'OTHER',
         });
         expect(await readKey(SettingGroup.Search, 'writeKey')).toEqual({
             ok: true,
@@ -150,7 +139,7 @@ describe('saving a group', () => {
             shop.scope,
             SettingGroup.Search,
         );
-        expect(versions).toHaveLength(3);
+        expect(versions).toHaveLength(2);
         expect(versions[0]?.person?.name).toBe(owner.name);
         expect(JSON.stringify(versions)).not.toContain('writeKey');
     });

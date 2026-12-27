@@ -31,7 +31,7 @@ The store behind the settings, the check of a person and the log table are P03. 
 3. **Given** new opening hours, **When** they are saved, **Then** visitors see them and the checkout offers the new times within one minute.
 4. **Given** orders on times that no longer exist after the change, **When** the owner saves, **Then** they first see how many and which orders these are. The orders keep their time.
 5. **Given** a saved key, **When** the page opens, **Then** the owner reads "ingesteld" and never the key. An empty field keeps it.
-6. **Given** a mistake, **When** the owner opens the earlier versions, **Then** they see who changed what and when, and put one back.
+6. **Given** a mistake, **When** the owner opens the log, **Then** they see who changed which fields and when.
 7. **Given** a staff member, **When** they open a settings page by its address, **Then** they read that only the owner can do this, and the log has a line.
 
 ### Story 2: Stop and restart ordering (P1)

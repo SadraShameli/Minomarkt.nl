@@ -223,27 +223,6 @@ test.describe('the settings of the shop', () => {
         expect(content).toMatchObject({ address: { locality: typed } });
     });
 
-    test('put an earlier version back', async () => {
-        const { page, person } = owner;
-        for (const place of ['Verzonnen hof een', 'Verzonnen hof twee']) {
-            await openGroup(page, SettingGroup.Company);
-            await page.getByLabel(PLACE).fill(place);
-            await save(page);
-            await expectSaved(page);
-        }
-        await page.reload();
-        await page.getByRole('button', { name: 'Eerdere versies' }).click();
-        const versions = page.getByRole('dialog').getByRole('listitem');
-        await expect(versions.first()).toContainText(person.name);
-        const before = versions.nth(1);
-        await before.getByRole('button', { name: 'Bekijken' }).click();
-        await expect(before).toContainText(
-            'Toen: Verzonnen hof een. Nu: Verzonnen hof twee.',
-        );
-        await before.getByRole('button', { name: 'Terugzetten' }).click();
-        await expect(page.getByLabel(PLACE)).toHaveValue('Verzonnen hof een');
-    });
-
     test(
         'give one day other hours and take them back',
         { tag: FlowTag.EverydayChanges },

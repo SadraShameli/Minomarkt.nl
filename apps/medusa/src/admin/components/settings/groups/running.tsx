@@ -27,7 +27,7 @@ function StoppedSince() {
     return change !== null && isStopped(change) ? (
         <Text size="small">
             {t('notices.running.since', {
-                person: change.person?.name ?? t('versions.shop'),
+                person: change.person?.name ?? t('words.shop'),
                 time: momentText(change.time),
             })}
         </Text>

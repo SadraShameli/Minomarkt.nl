@@ -147,7 +147,6 @@ const makeSecretsStep = createStep(
                         ),
                     ),
                     group,
-                    isWhole: false,
                     person,
                     version,
                 },

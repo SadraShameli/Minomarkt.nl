@@ -28,12 +28,12 @@ All under `apps/medusa/src/`, unless another folder is named.
 | Files | Holds |
 | --- | --- |
 | `admin/routes/settings/winkel/page.tsx`, `admin/routes/settings/winkel/[group]/page.tsx` | List of groups; one group |
-| `admin/components/settings/` | `settings-form.tsx`, `key-field.tsx`, `list-field.tsx`, `versions.tsx`, `photo-field.tsx` and `groups/<group>.tsx` |
+| `admin/components/settings/` | `settings-form.tsx`, `key-field.tsx`, `list-field.tsx`, `photo-field.tsx` and `groups/<group>.tsx` |
 | `admin/routes/settings/medewerkers/page.tsx`, `admin/widgets/staff-member.tsx`, `admin/components/staff/` | Staff |
 | `admin/routes/settings/logboek/page.tsx` | Log |
 | `admin/routes/settings/status/page.tsx`, `admin/components/status/` | Status |
 | `admin/i18n/settings.ts` | All Dutch texts of this part |
-| `workflows/settings/` | `check-settings.ts`, `after-settings.ts`, `save-chats.ts`, `set-day-hours.ts`. `save-settings` and `restore-settings` are P03's, `stop-ordering` and `start-ordering` P02's |
+| `workflows/settings/` | `check-settings.ts`, `after-settings.ts`, `save-chats.ts`, `set-day-hours.ts`. `save-settings` is P03's, `stop-ordering` and `start-ordering` P02's |
 | `workflows/system/` | `refresh-site.ts`, `restart.ts`, `make-order-pass.ts` |
 | `modules/system/order-pass.ts` | `orderPassWorks`, `useOrderPass` |
 | `jobs/invitations.ts` | Links an accepted invitation that was not linked |
@@ -61,7 +61,7 @@ All under `apps/medusa/src/`, unless another folder is named.
 5. `after-settings` does what today happens after saving: a new webhook secret when there is none, `telegram-setup` when the bot's key changed, and the alert `payment_way_on` when a way of paying was switched on. When a field of `company.address` changed, it also writes street, postcode and city to the shop's stock location with Medusa's `updateStockLocationsWorkflow`, because `shop-base.ts` makes that location before the address is filled in.
 6. The event `shop.settings.changed` does the rest, each by its owner: P06's one subscriber refreshes the site at once, with the 60 seconds as the safety net; P15 rebuilds the search when it is switched on or its application or key changed; P29 passes new values on to the error reports.
 
-Every page has "Eerdere versies". Every group is one file, so two people can build two groups side by side.
+Every group is one file, so two people can build two groups side by side.
 
 ## Every setting
 

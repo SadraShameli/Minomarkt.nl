@@ -101,7 +101,6 @@ export const prepareTemplate = createWorkflow(
                     content: { brevoTemplateId: String(templateId) },
                     encryptedKeys: {},
                     group: SettingGroup.Newsletter,
-                    isWhole: false,
                     person,
                     version,
                 }),

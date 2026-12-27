@@ -116,10 +116,10 @@ Paths without a folder in front are under `apps/medusa/src/`. `[P]` can run side
   - Lines: same
   - Waits for: P03-T021, P02-T004, P02-T010
   - Done when: an unknown or missing field gives the start value, and the test proves that no field outside that table and no closed key leaves through the site's address; a key that cannot be read raises `keys_unreadable` once a day per service
-- [x] **P03-T023** **Saving and versions.** `workflows/settings/save-settings.ts`, `restore-settings.ts`, `save-settings.test.ts`, `api/admin/shop/settings/[group]/route.ts`, `api/admin/shop/settings/[group]/versions/route.ts`, `api/admin/shop/settings/[group]/versions/[id]/restore/route.ts`.
+- [x] **P03-T023** **Saving and versions.** `workflows/settings/save-settings.ts`, `save-settings.test.ts`, `api/admin/shop/settings/[group]/route.ts`, `api/admin/shop/settings/[group]/versions/route.ts`.
   - Lines: same
   - Waits for: P03-T003, P03-T005, P03-T022
-  - Done when: two owners at once give one save and one `changed_meanwhile`; an empty key field keeps the key; `shop.settings.changed` names the group and the changed fields; after the save P28's `after-settings` starts; a restore keeps the keys and is a new version
+  - Done when: two owners at once give one save and one `changed_meanwhile`; an empty key field keeps the key; `shop.settings.changed` names the group and the changed fields; after the save P28's `after-settings` starts; every save is a new version
 
 ## Group H: Browser tests
 

@@ -152,7 +152,6 @@ async function save(
             content,
             encryptedKeys: encryptKeys(keys),
             group,
-            isWhole: false,
             person: owner,
             version,
         },

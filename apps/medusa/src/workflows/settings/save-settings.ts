@@ -30,7 +30,6 @@ import {
     type Fields,
     type KeyTexts,
     ownFields,
-    putBack,
 } from '~/modules/system/settings/change';
 import { forgetSettings } from '~/modules/system/settings/read';
 
@@ -39,17 +38,13 @@ import { readPeople } from './read/owner-settings.ts';
 
 const BOT_BORDER = ':';
 
-export interface SettingsAct {
+export interface SaveSettingsInput {
     readonly channel: Channel;
+    readonly content: Fields;
+    readonly encryptedKeys: KeyTexts;
     readonly group: SettingGroup;
     readonly person: StaffPerson;
     readonly version: string | null;
-}
-
-export interface SaveSettingsInput extends SettingsAct {
-    readonly content: Fields;
-    readonly encryptedKeys: KeyTexts;
-    readonly isWhole: boolean;
 }
 
 export type SaveSettingsResult =
@@ -88,22 +83,15 @@ async function refuseStale(
 const writeSettingStep = createStep(
     'write-setting',
     async (
-        {
-            content,
-            encryptedKeys,
-            group,
-            isWhole,
-            person,
-            version,
-        }: SaveSettingsInput,
+        { content, encryptedKeys, group, person, version }: SaveSettingsInput,
         { container },
     ): Promise<StepResponse<SaveSettingsResult, Undo | null>> => {
         const system: SystemService = container.resolve(SYSTEM_MODULE);
         const result = await system.changeSetting({
-            change: (stored) =>
-                isWhole
-                    ? putBack(group, stored, content)
-                    : { ...stored, ...ownFields(group, content) },
+            change: (stored) => ({
+                ...stored,
+                ...ownFields(group, content),
+            }),
             encryptedKeys,
             group,
             person: person.id,

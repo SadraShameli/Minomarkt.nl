@@ -83,7 +83,7 @@ export function LogTable({ lines }: { readonly lines: readonly LogLine[] }) {
                                     </Table.Cell>
                                     <Table.Cell>
                                         {line.person?.name ??
-                                            t('versions.shop')}
+                                            t('words.shop')}
                                     </Table.Cell>
                                     <Table.Cell>
                                         {nameOf(line.action)}

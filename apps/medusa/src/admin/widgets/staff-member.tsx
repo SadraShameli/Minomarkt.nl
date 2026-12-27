@@ -22,7 +22,7 @@ export default function StaffMemberWidget({
     }
     const facts = [
         ['role', t(`staff.roles.${member.role}`)],
-        ['telegram', member.telegramNumbers.join(', ') || t('versions.empty')],
+        ['telegram', member.telegramNumbers.join(', ') || t('words.empty')],
         [
             'lastSignIn',
             member.lastSignInAt === null

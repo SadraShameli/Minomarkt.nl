@@ -60,7 +60,7 @@ The work of the roadmap row "P03 Access" without a line of its own is here too: 
 
 1. **Given** two owners with the same page open, **When** the second saves, **Then** they read that it changed meanwhile and nothing is overwritten.
 2. **Given** a saved key of an outside service, **When** anybody opens the page or the log, **Then** the key itself is never sent, only that there is one.
-3. **Given** an earlier version, **When** the owner puts it back, **Then** the content returns, the keys stay, and this is a new version.
+3. **Given** a changed group, **When** it is saved, **Then** a version is kept with who changed it and when, without keys.
 4. **Given** a key that can no longer be read, **When** a part asks for it, **Then** it gets "not readable", never an empty or wrong key.
 
 ### Story 6: A customer who is signed out everywhere (P1)
