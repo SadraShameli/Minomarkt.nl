@@ -44,9 +44,9 @@ Medusa worker: jobs, messages, Telegram, Google, Algolia ──> render containe
 | `web` | Next.js with Payload | 1.5 GB |
 | `medusa` | Medusa server with dashboard | 1.5 GB |
 | `worker` | Medusa worker: events, jobs, messages | 1 GB |
-| `render` | Bun with `puppeteer-core` and Chromium; inside only | 1 GB |
+| `render` | Bun with `puppeteer-core` and Chromium; inside only | 1.5 GB |
 | `postgres` | PostgreSQL 18 with pgBackRest | 2 GB |
-| `redis` | Redis 8 | 0.5 GB |
+| `redis` | Redis 8 | 0.75 GB |
 | `step` | The image of `medusa` or `web`, only during a release: changes the tables and asks each program which version it runs. Serves nobody (P29) | 1 GB |
 
 The final round sets the final limits. Images are built by GitHub Actions from `oven/bun:1.5.0-slim`, also in the build step, so there is no Node.js anywhere (C26).

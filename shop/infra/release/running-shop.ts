@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { ShopMode } from '@minomarkt/shared/mode';
 import { PUBLISHABLE_KEY_SETTING } from '../publishable-key.ts';
 import {
+    describeApplications,
     HostSetting,
     imageOf,
     nameOf,
@@ -16,9 +17,16 @@ import {
     SAVE_SCHEDULE,
     StepCommand,
 } from './applications.ts';
-import { type Dokploy, ReleaseProblem } from './dokploy.ts';
+import {
+    type Dokploy,
+    type DokployApplication,
+    ReleaseProblem,
+} from './dokploy.ts';
+import { findDifferences } from './find-differences.ts';
+import type { Given } from './wanted-domains.ts';
 
-const SAVE_MINUTES = 120;
+const SAVE_MINUTES = 60;
+const PAGES_MINUTES = 20;
 
 const ASK_COMMANDS: Readonly<Record<ReleasedProgram, StepCommand>> = {
     render: StepCommand.AskRender,
@@ -50,6 +58,7 @@ export type GoodCommits = z.infer<typeof goodSchema>;
 
 interface KnownApplication {
     readonly appName: string;
+    readonly found: DokployApplication;
     readonly id: string;
 }
 
@@ -58,8 +67,10 @@ interface ShopParts {
     readonly applications: ReadonlyMap<Program, KnownApplication>;
     readonly dokploy: Dokploy;
     readonly environmentId: string;
+    readonly given: Given;
     readonly mode: ShopMode;
     readonly note: Note;
+    readonly place: Place;
 }
 
 export function isCommit(text: string | undefined): text is string {
@@ -78,7 +89,9 @@ export class RunningShop {
     readonly #applications: ReadonlyMap<Program, KnownApplication>;
     readonly #dokploy: Dokploy;
     readonly #environmentId: string;
+    readonly #given: Given;
     readonly #note: Note;
+    readonly #place: Place;
 
     private constructor(parts: ShopParts) {
         this.address = parts.address;
@@ -86,7 +99,9 @@ export class RunningShop {
         this.#applications = parts.applications;
         this.#dokploy = parts.dokploy;
         this.#environmentId = parts.environmentId;
+        this.#given = parts.given;
         this.#note = parts.note;
+        this.#place = parts.place;
     }
 
     static async open(
@@ -95,7 +110,8 @@ export class RunningShop {
         place: Place,
     ): Promise<RunningShop> {
         const environment = await dokploy.readEnvironment(environmentId);
-        const settings = settingsSchema.safeParse(parseEnv(environment.env));
+        const given: Given = parseEnv(environment.env);
+        const settings = settingsSchema.safeParse(given);
         if (!settings.success) {
             throw new ReleaseProblem(
                 'SITE_ADDRESS or SHOP_MODE is missing or wrong in Dokploy',
@@ -113,7 +129,7 @@ export class RunningShop {
                 );
             }
             const found = await dokploy.readApplication(id);
-            applications.set(program, { appName: found.appName, id });
+            applications.set(program, { appName: found.appName, found, id });
             if (program === Program.Step) {
                 note = readNote(found.description);
             }
@@ -123,8 +139,10 @@ export class RunningShop {
             applications,
             dokploy,
             environmentId,
+            given,
             mode: settings.data.SHOP_MODE,
             note,
+            place,
         });
     }
 
@@ -136,6 +154,33 @@ export class RunningShop {
 
     get wasLive(): boolean {
         return this.#note.live !== undefined;
+    }
+
+    runs(commit: string): boolean {
+        return RELEASED_PROGRAMS.every(
+            (program) =>
+                this.#find(program).found.dockerImage ===
+                imageOf(program, commit),
+        );
+    }
+
+    async findDifferences(): Promise<readonly string[]> {
+        const texts: string[] = [];
+        for (const application of describeApplications(this.#place)) {
+            const { program } = application;
+            const { found, id } = this.#find(program);
+            const names = findDifferences({
+                application,
+                found,
+                given: this.#given,
+                place: this.#place,
+                schedules: await this.#dokploy.readSchedules(id),
+            });
+            if (names.length > 0) {
+                texts.push(`${program} (${names.join(', ')})`);
+            }
+        }
+        return texts;
     }
 
     async isDeploying(): Promise<boolean> {
@@ -184,7 +229,11 @@ export class RunningShop {
     }
 
     async openPages(): Promise<readonly string[]> {
-        const run = await this.#run(Program.Step, StepCommand.OpenPages, 45);
+        const run = await this.#run(
+            Program.Step,
+            StepCommand.OpenPages,
+            PAGES_MINUTES,
+        );
         const log = await this.#dokploy.readLog(run);
         return [...log.matchAll(/^Page failed: (\/[\w\-/]*)$/gm)].flatMap(
             ([, path]) => path ?? [],

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { WORKER_STATE } from '../../../apps/medusa/src/jobs/worker-state.ts';
 import {
     describeApplications,
+    imageOf,
     Place,
     Program,
     RELEASED_PROGRAMS,
@@ -27,6 +28,8 @@ import { PretendDokploy } from './pretend-dokploy.ts';
 const OLDER = 'a'.repeat(40);
 const OLD = 'b'.repeat(40);
 const NEW = 'c'.repeat(40);
+
+type Changeable = ReturnType<PretendDokploy['find']>;
 
 let dokploy: PretendDokploy;
 let outside: Outside;
@@ -79,10 +82,9 @@ async function release(
 
 function letProgramsRun(commit: string): void {
     for (const program of RELEASED_PROGRAMS) {
-        dokploy.running.set(
-            dokploy.find(program).appName,
-            `ghcr.io/invented:${commit}`,
-        );
+        const application = dokploy.find(program);
+        application.dockerImage = imageOf(program, commit);
+        dokploy.running.set(application.appName, application.dockerImage);
     }
 }
 
@@ -109,7 +111,7 @@ beforeEach(async () => {
     outside = {
         checkShop: () => Promise.resolve(true),
         hasImages: () => Promise.resolve(true),
-        readNewestCommit: () => Promise.resolve(NEW),
+        isReplaced: () => Promise.resolve(false),
         say: (text) => said.push(text),
     };
 });
@@ -174,7 +176,7 @@ describe('a normal release', () => {
                 () => {
                     outside = {
                         ...outside,
-                        readNewestCommit: () => Promise.resolve(OLDER),
+                        isReplaced: () => Promise.resolve(true),
                     };
                 },
             ],
@@ -212,10 +214,48 @@ describe('a normal release', () => {
         it('does not ask for the newest commit after a tag', async () => {
             outside = {
                 ...outside,
-                readNewestCommit: () => Promise.resolve(OLDER),
+                isReplaced: () => Promise.resolve(true),
             };
             await release();
             expect(runningCommits()).toEqual([NEW]);
+        });
+    });
+
+    describe('the comparison with applications.ts', () => {
+        it.each<[string, string, (application: Changeable) => void]>([
+            ['a setting', 'web (env)', (web) => {
+                web.env = 'OLD=1';
+            }],
+            ['a memory limit', 'web (memoryLimit)', (web) => {
+                web.memoryLimit = '1';
+            }],
+            ['an address', 'web (domains)', ({ domains }) => {
+                domains.pop();
+            }],
+        ])('stops at another %s and names it', async (_, name, change) => {
+            change(dokploy.find('web'));
+            await expect(release()).rejects.toThrow(name);
+            expect(runningCommits()).toEqual([OLD]);
+            expect(dokploy.called('schedule.runManually')).toEqual([]);
+        });
+
+        it('stops when a command has another time', async () => {
+            const [first] = dokploy.schedules;
+            Object.assign(first ?? {}, { cronExpression: '0 5 * * *' });
+            await expect(release()).rejects.toThrow('postgres (schedules)');
+        });
+
+        it('does not mind numbers that Dokploy gives back as text', async () => {
+            const web = dokploy.find('web');
+            web.stopGracePeriodSwarm = String(web.stopGracePeriodSwarm);
+            await release();
+            expect(runningCommits()).toEqual([NEW]);
+        });
+
+        it('tells no value of a setting', async () => {
+            dokploy.find('web').env = 'SITE_KEY=very-private';
+            const problem = await release().catch(String);
+            expect(problem).not.toContain('very-private');
         });
     });
 
@@ -227,10 +267,10 @@ describe('a normal release', () => {
     });
 
     it('stops in step 2 when a newer commit came during the saving', async () => {
-        const newest = [NEW, OLDER];
+        const answers = [false, true];
         outside = {
             ...outside,
-            readNewestCommit: () => Promise.resolve(newest.shift() ?? OLDER),
+            isReplaced: () => Promise.resolve(answers.shift() ?? true),
         };
         await expect(release(ReleaseForm.Normal, 'release')).rejects.toThrow(
             'newer commit',
@@ -455,6 +495,17 @@ describe('the way back by hand', () => {
         });
         expect(runningCommits()).toEqual([OLD]);
         expect(note()).toEqual({ live: { before: null, now: OLD } });
+    });
+
+    it('goes to the good commit itself after a release that was cut off', async () => {
+        writeNote({ live: { before: OLDER, now: OLD } });
+        dokploy.find('web').dockerImage = imageOf(Program.Web, OLD);
+        await goBackByHand({
+            hasImages: () => Promise.resolve(true),
+            shop: await open(),
+        });
+        expect(runningCommits()).toEqual([OLD]);
+        expect(note()).toEqual({ live: { before: OLDER, now: OLD } });
     });
 
     it('refuses without an earlier commit', async () => {

@@ -6,7 +6,6 @@ import { z } from 'zod';
 
 import {
     type Application,
-    CERTIFICATE_SETTING,
     describeApplications,
     headerRules,
     HostSetting,
@@ -19,6 +18,7 @@ import {
     RELEASED_PROGRAMS,
     secondDomainRedirect,
     swarmFields,
+    wwwRedirect,
 } from './applications.ts';
 import {
     Dokploy,
@@ -26,11 +26,10 @@ import {
     ReleaseProblem,
 } from './dokploy.ts';
 import { readDokploySettings, tellProblem } from './settings.ts';
+import { type Given, readGiven, wantedDomains } from './wanted-domains.ts';
 
 const INFRA = resolve(import.meta.dirname, '..');
 const SET_BY_RELEASE: readonly Program[] = [...RELEASED_PROGRAMS, Program.Step];
-
-type Given = Readonly<Record<string, string | undefined>>;
 
 interface Making {
     readonly commit: string;
@@ -45,22 +44,6 @@ interface Made extends Making {
     readonly applicationId: string;
     readonly found: DokployApplication;
     readonly given: Given;
-}
-
-function read(given: Given, name: string): string {
-    const value = given[name];
-    if (!value) {
-        throw new ReleaseProblem(`The setting ${name} is missing in Dokploy`);
-    }
-    return value;
-}
-
-function hostOf(given: Given, setting: HostSetting): string {
-    const address = read(given, setting);
-    if (!URL.canParse(address)) {
-        throw new ReleaseProblem(`The setting ${setting} is not an address`);
-    }
-    return new URL(address).hostname;
 }
 
 async function makeHeaderRules({ dokploy, place }: Making): Promise<void> {
@@ -89,18 +72,7 @@ async function makeNetwork({ dokploy, place }: Making): Promise<void> {
 
 async function makeDomains(made: Made): Promise<void> {
     const { application, applicationId, dokploy, found, given } = made;
-    const wanted = application.addresses.flatMap(
-        ({ host, middlewares = [], paths, port }) =>
-        paths.map((path) => ({
-            certificateType: 'custom',
-            customCertResolver: read(given, CERTIFICATE_SETTING),
-            host: hostOf(given, host),
-            https: true,
-            middlewares,
-            path,
-            port,
-        })),
-    );
+    const wanted = wantedDomains(given, application);
     const extra = found.domains.filter(
         (domain) =>
             domain.enabled &&
@@ -136,17 +108,16 @@ async function makeDomains(made: Made): Promise<void> {
     }
 }
 
-async function makeRedirect(made: Made): Promise<void> {
+async function makeRedirects(made: Made): Promise<void> {
     const { application, applicationId, dokploy, found, given } = made;
-    const isNeeded = application.addresses.some(
+    const hasSecond = application.addresses.some(
         ({ host }) => host === HostSetting.Second,
     );
-    const wanted = isNeeded
+    const site = () => readGiven(given, HostSetting.Site);
+    const wanted = hasSecond
         ? [
-              secondDomainRedirect(
-                  read(given, HostSetting.Second),
-                  read(given, HostSetting.Site),
-              ),
+              wwwRedirect(site()),
+              secondDomainRedirect(readGiven(given, HostSetting.Second), site()),
           ]
         : [];
     if (
@@ -158,10 +129,11 @@ async function makeRedirect(made: Made): Promise<void> {
             `${application.program} has a redirect in Dokploy that is not in the list`,
         );
     }
-    if (found.redirects.length > 0) {
-        return;
-    }
-    for (const redirect of wanted) {
+    const missing = wanted.filter(
+        (redirect) =>
+            !found.redirects.some((known) => Bun.deepMatch(redirect, known)),
+    );
+    for (const redirect of missing) {
         await dokploy.change('redirects.create', {
             ...redirect,
             applicationId,
@@ -277,7 +249,7 @@ async function makeOne(
     await makeDisks(made);
     await makeFiles(made);
     await makeDomains(made);
-    await makeRedirect(made);
+    await makeRedirects(made);
     await makeSchedules(made);
 }
 
