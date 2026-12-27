@@ -11,7 +11,10 @@ import {
     putEarlierPhotoBack,
 } from '~/content/hooks/earlier-photo';
 import { keepExactSize, writeExactBytes } from '~/content/hooks/exact-bytes';
-import { keepOnlyFocusPoint } from '~/content/hooks/focus-point';
+import {
+    keepOnlyFocusPoint,
+    storeFocusPoint,
+} from '~/content/hooks/focus-point';
 import { markChange, passOnChange } from '~/content/hooks/photo-changed';
 import { refuseUsedPhoto } from '~/content/hooks/photo-in-use';
 import { refuseInDutch } from '~/content/hooks/refuse-file';
@@ -93,7 +96,7 @@ export const media: CollectionConfig = {
         afterChange: [writeExactBytes, keepReplacedPhoto, passOnChange],
         afterDelete: [forgetEarlierPhotos],
         afterError: [refuseInDutch],
-        beforeChange: [keepExactSize, markChange],
+        beforeChange: [keepExactSize, storeFocusPoint, markChange],
         beforeDelete: [refuseUsedPhoto],
         beforeOperation: [
             keepOnlyFocusPoint,

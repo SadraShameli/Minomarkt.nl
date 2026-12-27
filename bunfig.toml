@@ -599,7 +599,7 @@ files = [
 "unicorn/prefer-top-level-await" = "off"
 
 [[lint.overrides]]
-files = ["apps/web/src/content/hooks/{earlier-photo,focus-point}.ts"]
+files = ["apps/web/src/content/hooks/earlier-photo.ts"]
 
 [lint.overrides.rules]
 "@typescript-eslint/no-deprecated" = "off"
