@@ -18,8 +18,16 @@ const ENTRIES_PER_PAGE = 10;
 
 const KINDS = [
     { kind: null, label: 'frame.everything', value: '' },
-    { kind: PointsKind.Earned, label: 'points.filters.earned', value: 'gespaard' },
-    { kind: PointsKind.Redeemed, label: 'points.filters.redeemed', value: 'ingewisseld' },
+    {
+        kind: PointsKind.Earned,
+        label: 'points.filters.earned',
+        value: 'gespaard',
+    },
+    {
+        kind: PointsKind.Redeemed,
+        label: 'points.filters.redeemed',
+        value: 'ingewisseld',
+    },
 ] as const;
 
 export function askedPoints(params: SearchParams): PointsQuestion {

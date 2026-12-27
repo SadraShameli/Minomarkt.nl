@@ -261,7 +261,8 @@ export function PointsTable({
                             )}
                             role="cell"
                         >
-                            {worthCents > 0 && amountText(worthCents, { locale })}
+                            {worthCents > 0 &&
+                                amountText(worthCents, { locale })}
                         </TableCell>
                         <TableCell
                             className={cn(
