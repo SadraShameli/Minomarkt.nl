@@ -62,6 +62,8 @@ All of them are made at every visit. "Extra" is what they need besides the layou
 
 `keep.ts:41-55` has a cost. When something is older than 60 seconds, the visitor waits for the new answer, for at most 2 seconds per read. Reads after each other add up: list of pages, page, then its parts. In a quiet hour that is nearly every visitor. The specification asks for it: "never longer than 60 seconds" (`contracts/store-api.md`, "Fresh data").
 
+**A second wait comes before every page.** `proxy.ts` looks up each address in a list. When that list is 60 seconds old, the visitor waits for a new one, for at most 3 seconds, or 10 the first time (`features/addresses/address-book.ts:71-79`, `features/addresses/answer-for.ts:16-17,78`). Pages that are kept would wait for it too.
+
 ### The menu of 736 kB is not the problem
 
 Counted from the shop's own cache: 735,940 bytes, 38 kB compressed, 115 dishes. Choices are 59% of it. Reading the text back takes 0.6 ms. It stays on the server; it is not sent to the browser as a whole.
@@ -107,7 +109,7 @@ Contact, menu, cart and home get the same 45 files. `views/index.ts:9-42` loads 
 | React Compiler | Stable | Used in production, `next.config.ts:52` | Good. The Rust version is experimental and only makes builds faster |
 | `Activity` | Comes with `cacheComponents` | Not used | Would keep the state of a page when going back |
 | View Transitions | Stable in React 19.3 | Not used | Looks smoother, loads nothing faster |
-| Image formats and sizes | Stable | Used, `content/utilities/photo-settings.ts` | Good |
+| Image formats and sizes | Stable | Used, `content/utilities/photo-settings.ts` | Good. A made photo is kept for the standard 4 hours; longer is possible when a changed photo gets a new address, not checked |
 | First image with priority | Stable | Used, `components/photo/photo.tsx:18` | Good |
 | Local fonts | Stable | Used, `fonts/fonts.ts` | Good |
 | `next/script` | Stable | Used for reviews; measuring follows the cookie choice | Good |
@@ -116,6 +118,8 @@ Contact, menu, cart and home get the same 45 files. `views/index.ts:9-42` loads 
 | `inlineCss` | Experimental | Does not fit | It would put 517 kB of CSS in every page |
 | `cssChunking` | Experimental, on | Standard | Tailwind makes one file, so it cannot split it |
 | Compression | Stable, gzip | Standard | Nothing in the compose files turns on brotli at Traefik |
+| Cache headers | Stable | Standard | Files of the build are kept for a year, pages made per visit never (`docs/guides/self-hosting.md:103-105`). Good for what they are |
+| Preloading | Stable | Font and first photo; no own `preload` or `preconnect` | Good |
 | `staleTimes` | Experimental | Standard: 0 s for our pages, 300 s for fully loaded links | See change 1 |
 | Cache handlers | Stable | Not used | Own code, only needed with several servers |
 | Shared Turbopack runtime | On by itself | Used | |
@@ -161,12 +165,18 @@ Steps for Cache Components, in order: 1. decide where the build gets its data; 2
 
 | Page | Suits | First |
 | --- | --- | --- |
-| Dish, package | Yes | Remove `connection()` from the layout |
+| Dish, package | Best candidates, not proven | The conditions below |
 | Article | Probably | Check that none of its blocks reads the query |
 | Home | Only below `[locale]` | A page without a parameter would be made at the build |
 | Contact, about, legal, menu | Not in `[...path]` | Give pages with a password, a list or staff parts a route of their own. A kept page may not start reading a cookie or the query later (`next/docs/messages/app-static-to-dynamic-error.md`) |
 | Category, packages, search | No | Filters are in the address |
 | Cart, account, checkout | No | Personal |
+
+Conditions for way A:
+
+- `connection()` leaves the layout, so every page without a parameter that must not be made at the build needs its own. `account/voorkeuren` and `account/bewerken` have none in their page file now.
+- A silent Medusa gives an error and not a kept "not found" (`views/parts/shop-answer.ts:10-13`). But the header and footer leave out what failed (`components/frame/frame-data.ts:98-124`), so a page with half a header could be kept. That has to become an error too.
+- `server/keep.ts:45` can read outside `unstable_cache`, with a request that is never kept. Test that this does not turn a kept page into an error.
 
 A page older than 60 seconds is then shown once more while the new one is made. That breaks the present promise. The changes that Medusa and Payload report still clear it at once.
 
@@ -176,12 +186,12 @@ Gains are expectations until a real build is measured. Effort: S is hours, M is 
 
 | # | Change | Expected gain | Effort | Risk | Collides with |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Load a page ahead when a pointer or keyboard reaches its link, and links in view on a phone when the page is quiet. As the `IntentLink` of shiftpilot, but with `prefetch={true}`, because that loads the whole page ahead, also one that is made per visit (`docs/api-reference/components/link.md:303`) | A click can show the page at once | S to M | More work for the server. A loaded page may be 5 minutes old: set `staleTimes.static` to 60 | Languages: links are changed there. Cart: its links stay as they are |
+| 1 | Load a page ahead when a pointer, finger or keyboard reaches its link, as the `IntentLink` of shiftpilot, but with `prefetch={true}`, because that loads the whole page ahead, also one that is made per visit (`docs/api-reference/components/link.md:303`). On a phone at most a few main links in view. Only public pages: not account, cart, checkout or addresses that are no page | A click can show the page at once | S to M | Each one is a whole page for the server; the menu has 205 links, so never all links in view. A loaded page may be 5 minutes old: set `staleTimes.static` to 60 | Languages: links are changed there. Cart: its links stay as they are |
 | 2 | Split the 10 designs, so a page brings only its own code. Heavy parts through `lazy()` in a client component, or a route per kind of page | Up to about 200 kB less on contact, menu and home, judged by the package page | M to L | A part appears late when it is split wrongly | Languages moves the same files |
-| 3 | Keep dish and package pages after the first visit (way A), then articles and home | No making of the page for most visitors | M | Old page once; memory | **Languages**, **Bun AOT** |
-| 4 | Do not let a visitor wait for `keep.ts`: give the kept answer and renew behind it | Removes up to 2 s per read after a quiet minute | S | One visitor sees an answer older than 60 s; needs a decision | None |
+| 3 | Keep dish and package pages after the first visit (way A), then articles and home. Only useful together with 4 | No making of the page for most visitors | M | Old page once; memory; the conditions in part 3 | **Languages**, **Bun AOT** |
+| 4 | Do not let a visitor wait for `keep.ts` or for the list of addresses: give the kept answer and renew behind it | Removes up to 2 s per read and up to 3 s before the page, after a quiet minute | S | One visitor sees an answer older than 60 s; needs a decision | None |
 | 5 | Load the cookie notice, messages and order questions only when needed | Part of the 321 kB of the layout; to be measured | M | Notice must still come before measuring | Cart |
-| 6 | Brotli at Traefik | CSS 88 to 63 kB counted; pages and scripts also smaller | S | Work for the processor | None |
+| 6 | Brotli at Traefik, together with `compress: false` in Next.js, because a proxy normally leaves an answer that is already gzip alone | CSS from 88 to 63 kB at the very best, at the highest setting; less in practice | S | Work for the processor; without the proxy nothing is compressed | None |
 | 7 | A `loading` file or Suspense on category, packages and search | Something changes at once after a click | S to M | A look that hides too much. Change 1 may be enough | Languages |
 | 8 | Send less in the page: the structured data of the menu is 64 kB and stands in it twice; a row of the home page is 97 kB | Smaller pages, less work on a phone. Little after compression | M | Google must keep its data | None |
 | 9 | Give the menu screens a style file of their own | About 10% of the CSS, an estimate | S | A class that is missing on a screen | None |
@@ -193,7 +203,7 @@ Do a real build and a measurement on a phone profile **before** 1, and after eve
 
 | Work | Collision | What to do |
 | --- | --- | --- |
-| **Languages** | The most urgent. Its specification reads the language from a header and rules out `generateStaticParams` (`specs/031-languages/spec.md` on its branch, the table of differences). That closes way A and Cache Components. `[locale]` itself is a help: it gives home a parameter | Before it is merged: take the language from the address in pages, and the header only in actions and route handlers. Six languages also means six times as many kept pages |
+| **Languages** | The most urgent. Its specification reads the language from a header and rules out `generateStaticParams` (`specs/031-languages/spec.md` on its branch, the table of differences). That closes way A, and leaves the prepared page of Cache Components nearly empty. `[locale]` itself is a help: it gives home a parameter | Before it is merged: take the language from the address in pages, and the header only in actions and route handlers. Six languages also means six times as many kept pages |
 | **Bun AOT, read-only files** | The branch had nothing written yet, so this follows from the settings of sadra.nl. Kept pages stay only in memory and are made again after each release. sadra.nl also turns off the disk cache for photos | Give the photo cache a folder that can be written, or check that photos are not made again at every request. Look at `cacheMaxMemorySize`: 50 MB is little for 166 addresses in six languages, and the site may use 1536 MB |
 | **Instant cart** | Small. It no longer makes the whole page again after a change, which suits kept pages | Merge it first. The count of the cart must stay in the browser |
 
