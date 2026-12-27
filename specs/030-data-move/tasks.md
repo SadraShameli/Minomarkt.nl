@@ -165,7 +165,7 @@ Each task makes one export and one writer.
 
 ## Before the evening
 
-- [ ] **P30-T025** Write the evening down.
+- [x] **P30-T025** Write the evening down.
   - Files: `specs/030-data-move/evening.md`, private `evening-private.md`
   - Holds: the 24 steps of switch-plan.md under the same numbers, each with command, time, person who decides, how "good" looks and what to do when it fails; the change of `SHOP_MODE` to `live` (step 12), the first release at the new server's address (step 13), what is cleaned after `test` (step 14), the connection of Telegram and the end of the old plugin at Merchant Center (step 17), the owner's order (step 20); the three ways back with their steps, also `SHOP_MODE` back to `test`, "Auto Deploy" off and "connect Merchant Center again"; the list "only one shop acts"
   - Lines: FR-079, SC-010
