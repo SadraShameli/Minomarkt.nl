@@ -35,7 +35,7 @@ export function keepPresses({
     const UNTIL_CLICK = 100;
     const REFUSED = 400;
     const HARMLESS = 'pointercancel';
-    const ASK_AGAIN = 50;
+    const ASK_AGAIN = 100;
     const PAUSES = [1000, 2000, 4000];
 
     const sending = new Set<EventTarget>();
@@ -77,7 +77,7 @@ export function keepPresses({
             hasArrived = true;
         };
         control.addEventListener(HARMLESS, arrive, { capture: true });
-        control.dispatchEvent(new PointerEvent(HARMLESS));
+        control.dispatchEvent(new PointerEvent(HARMLESS, { pointerId: -1 }));
         control.removeEventListener(HARMLESS, arrive, { capture: true });
 
         return hasArrived;

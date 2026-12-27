@@ -184,12 +184,15 @@ it('says after 20 seconds without scripts that a part is missing', () => {
 
 describe('on a part that gets its code later than the page', () => {
     let answers = (_: EventTarget | null): boolean => false;
+    const asked = vi.fn<(pointer: number) => void>();
 
     beforeEach(() => {
         answers = () => false;
+        asked.mockReset();
         document.addEventListener(
             'pointercancel',
             (event) => {
+                asked(event.pointerId);
                 if (!answers(event.target)) {
                     event.stopPropagation();
                 }
@@ -206,6 +209,16 @@ describe('on a part that gets its code later than the page', () => {
         answers = () => true;
         vi.advanceTimersByTime(100);
         expect(done).toHaveBeenCalledExactlyOnceWith('dish');
+    });
+
+    it('asks for it every 100 ms, as no pointer that exists', () => {
+        press(part('<button id="dish" type="button">Bestellen</button>'));
+        document.dispatchEvent(new Event(PRESSES_READY));
+        expect(asked).toHaveBeenCalledExactlyOnceWith(-1);
+        vi.advanceTimersByTime(99);
+        expect(asked).toHaveBeenCalledOnce();
+        vi.advanceTimersByTime(1);
+        expect(asked).toHaveBeenCalledTimes(2);
     });
 
     it('a press waits too when the page is ready already', () => {
