@@ -270,6 +270,8 @@ const ONLY_LOOKING = [
 const AUTOMATIC: readonly LimitName[] = [
     LimitName.AdminInteraction,
     LimitName.AdminPersonalData,
+    LimitName.CounterWork,
+    LimitName.CounterView,
 ];
 
 describe('the limits of every address', () => {
@@ -279,7 +281,7 @@ describe('the limits of every address', () => {
         );
     });
 
-    it('has a place for each of the 30 limits that count by address', () => {
+    it('has a place for each of the 32 limits that count by address', () => {
         const byAddress = Object.values(LimitName).filter((name) =>
             LIMITS[name].places.includes(LimitPlace.Address),
         );
@@ -586,10 +588,16 @@ describe('the dashboard', () => {
         role: Access.Staff,
         view: true,
     };
-    const delay: Rule = {
-        address: '/admin/shop/orders/:id/delay',
+    const save: Rule = {
+        address: '/admin/shop/settings/:group',
         method: Method.Post,
+        role: Access.Owner,
+    };
+    const request: Rule = {
+        address: '/admin/shop/requests/:id',
+        method: Method.Get,
         role: Access.Staff,
+        view: true,
     };
     const find: Rule = {
         address: '/admin/shop/people/find',
@@ -603,8 +611,8 @@ describe('the dashboard', () => {
     }
 
     it('counts every change and every view by itself', () => {
-        expect(limits(delay)).toEqual([LimitName.AdminInteraction]);
-        expect(limits(board)).toEqual([LimitName.AdminPersonalData]);
+        expect(limits(save)).toEqual([LimitName.AdminInteraction]);
+        expect(limits(request)).toEqual([LimitName.AdminPersonalData]);
     });
 
     it.each(ONLY_LOOKING)('counts nothing at %s', async (address) => {
@@ -632,7 +640,7 @@ describe('the dashboard', () => {
 
     it('does not count a refresh that the page makes by itself', () => {
         expect(limits(board, { 'x-own-refresh': '1' })).toEqual([]);
-        expect(limits(delay, { 'x-own-refresh': '1' })).toEqual([
+        expect(limits(save, { 'x-own-refresh': '1' })).toEqual([
             LimitName.AdminInteraction,
         ]);
     });
@@ -651,13 +659,42 @@ describe('the dashboard', () => {
 
     it('counts per person and screen', async () => {
         for (let turn = 0; turn < 20; turn += 1) {
-            await ask(board, { staffId: 'staff_1' });
+            await ask(request, { staffId: 'staff_1' });
         }
-        expect((await ask(board, { staffId: 'staff_1' })).goesOn).toBe(false);
-        expect((await ask(board, { staffId: 'staff_2' })).goesOn).toBe(true);
+        expect((await ask(request, { staffId: 'staff_1' })).goesOn).toBe(false);
+        expect((await ask(request, { staffId: 'staff_2' })).goesOn).toBe(true);
     });
 
     it('refuses a view without a person', async () => {
-        expect((await ask(board)).goesOn).toBe(false);
+        expect((await ask(request)).goesOn).toBe(false);
+    });
+});
+
+describe('a busy counter', () => {
+    it.each([
+        ['POST', '/admin/shop/orders/one/step'],
+        ['POST', '/admin/shop/orders/one/delay'],
+        ['POST', '/admin/shop/orders/one/cancel'],
+        ['POST', '/admin/shop/orders/one/move'],
+        ['POST', '/admin/shop/orders/one/notes'],
+        ['POST', '/admin/shop/orders/steps'],
+        ['POST', '/admin/shop/orders/hand-over'],
+        ['POST', '/admin/shop/availability'],
+        ['POST', '/admin/shop/printing/jobs'],
+        ['POST', '/admin/shop/printing/jobs/one/release'],
+        ['POST', '/admin/shop/confirmations/cancel'],
+        ['GET', '/admin/shop/board'],
+        ['GET', '/admin/shop/orders/one'],
+        ['GET', '/admin/shop/orders/search'],
+        ['GET', '/admin/shop/printing/board'],
+    ])('never meets a limit at %s %s', async (method, address) => {
+        const rule = findRule(method, address);
+        if (rule === null) {
+            throw new Error(`No rule for ${address}`);
+        }
+        for (let turn = 0; turn < 60; turn += 1) {
+            const { goesOn } = await ask(rule, { staffId: 'staff_1' });
+            expect(goesOn).toBe(true);
+        }
     });
 });

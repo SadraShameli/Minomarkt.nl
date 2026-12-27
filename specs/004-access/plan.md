@@ -170,9 +170,9 @@ A row is written for: every change, refused, cancelled and expired, and every vi
 - The command line writes the channel `system` with the person who was named.
 - The database refuses to change, delete or empty the table for rows younger than 7 years, with a trigger in a migration. Only `clean-up` removes older rows.
 
-## The 40 limits
+## The 42 limits
 
-One table, `LIMITS`, with the numbers of today. The last three rows are new. "By address" means the middleware counts it, and no other part has to do anything. "In the work" means the named part calls `countAttempt(name, subject)` or `isReached(name, subject)`.
+One table, `LIMITS`, with the numbers of today. "Menu files", "Page password", "Counter work" and "Counter view" are new. "By address" means the middleware counts it, and no other part has to do anything. "In the work" means the named part calls `countAttempt(name, subject)` or `isReached(name, subject)`.
 
 The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on the staff address it is the address that the proxy gives. The site's `proxy.ts` (L010) removes both headers from every request that comes in and sets them itself on every rewrite, also for Telegram, Brevo, Lettermint, Mollie and the print connector. A machine address that arrives without a visitor counts each caller apart by its own proof and is never counted together with others, so a mistake there can never lock out Telegram. IPv4 counts whole, IPv6 by its first 64 bits, as today. A page that the site makes for its cache has no visitor and is not counted.
 
@@ -212,8 +212,10 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 | Newsletter invite | 3 in 1 day | Refuse | Email address | In the work: P22, before a confirmation mail |
 | Newsletter invite total | 100 in 1 day | Refuse | Everybody together | Same |
 | Pickup slots | 120 in 1 hour | Let through | Visitor | By address: `pickup` |
-| Admin interaction | 10 in 1 minute | Refuse | Person, channel and action | By address: every change under `/admin/shop` whose rule names no `limit` and no `view`; P17 for Telegram. An address that only calculates or shows a preview has `limit: []` and counts nothing, like other reading: `/packages/price`, `/dishes/:id/preview`, `/orders/preview`, `/orders/:id/change/preview`, `/orders/:id/refund/preview` |
-| Admin personal data | 20 in 1 minute | Refuse | Person, channel and screen | By address: every rule with `view`, and a search sent as `POST` whose rule names this limit, and `POST /requests/:id/read`, which belongs to opening a request. An address counts once, as what its rule says; P17 for Telegram |
+| Admin interaction | 10 in 1 minute | Refuse | Person, channel and action | By address: every change under `/admin/shop` whose rule names no `limit` and no `view`, and that is no "Counter work"; P17 for Telegram. An address that only calculates or shows a preview has `limit: []` and counts nothing, like other reading: `/packages/price`, `/dishes/:id/preview`, `/orders/preview`, `/orders/:id/change/preview`, `/orders/:id/refund/preview` |
+| Admin personal data | 20 in 1 minute | Refuse | Person, channel and screen | By address: every rule with `view` that is no "Counter view", and a search sent as `POST` whose rule names this limit, and `POST /requests/:id/read`, which belongs to opening a request. An address counts once, as what its rule says; P17 for Telegram |
+| Counter work | 300 in 1 minute | Let through | Person, channel and action | By address: what staff do on a busy evening, `COUNTER_ACTIONS` in `api/limits/apply.ts`; P17 for Telegram, `COUNTER_WORK` in `telegram/access.ts` |
+| Counter view | 300 in 1 minute | Let through | Person, channel and screen | By address: the board, an order, the search of orders, a pickup day and the receipts; P17 for Telegram, `COUNTER_SCREENS` |
 | Measuring refusal | 30 in 1 hour | Let through | Visitor | By address: `refusals` |
 | Own search | 300 in 1 hour | Let through | Visitor | By address: `GET /store/shop/search`, `search/words` |
 | Menu files | 120 in 10 minutes | Refuse | Visitor | In the work: P24, on the site, for `/menu-bestanden/` |

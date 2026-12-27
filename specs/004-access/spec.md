@@ -17,7 +17,7 @@ It is part of the foundation. The pages for settings, staff and the log are P28.
 | Lines | Where |
 | --- | --- |
 | FR-040, FR-067, FR-069 | [spec.md](../001-nextjs-shop/spec.md) |
-| All 40 lines of "Limits on attempts" | [plan.md](plan.md), "The 40 limits" |
+| All 40 lines of "Limits on attempts" | [plan.md](plan.md), "The 42 limits" |
 
 The work of the roadmap row "P03 Access" without a line of its own is here too: lists of open routes, roles, second step, action log and the store of settings. FR-041, FR-042 and FR-055 are finished by P28 and P23 on top of it.
 

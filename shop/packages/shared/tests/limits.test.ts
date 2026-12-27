@@ -60,8 +60,8 @@ describe.each([
     ['the inventory', inventory],
     ['the plan', plan],
 ])('LIMITS next to %s', (_source, rows) => {
-    it('has the same 40 limits', () => {
-        expect(rows).toHaveLength(40);
+    it('has the same 42 limits', () => {
+        expect(rows).toHaveLength(42);
         expect(rows.map(({ name }) => name).toSorted()).toEqual(names);
     });
 
@@ -99,10 +99,10 @@ describe('the place of a limit', () => {
         },
     );
 
-    it('counts 30 limits by address', () => {
+    it('counts 32 limits by address', () => {
         const byAddress = Object.values(LIMITS).filter(({ places }) =>
             places.includes(LimitPlace.Address),
         );
-        expect(byAddress).toHaveLength(30);
+        expect(byAddress).toHaveLength(32);
     });
 });
