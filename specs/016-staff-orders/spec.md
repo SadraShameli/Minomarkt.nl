@@ -280,7 +280,7 @@ Only the owner, while the order waits for payment, is received or is being prepa
 | Case | What happens |
 | --- | --- |
 | No connection, or the server does not answer | The page keeps the last list, says since when it is old, and tries again. A button that got no answer is not repeated by itself; the page loads the state first |
-| The live connection is gone | The page asks every 10 seconds |
+| The connection is gone | The page says how old it is, and keeps asking |
 | Summer and winter time | All times are Dutch wall time; a day has 23, 24 or 25 hours |
 | A confirmation older than five minutes | "Deze bevestiging is verlopen." The window opens again with fresh figures |
 | Signed out while a window is open | Sign in, and nothing was done |

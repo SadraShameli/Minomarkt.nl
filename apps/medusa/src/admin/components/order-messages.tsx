@@ -18,11 +18,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { LiveKind } from '~/lib/live-change';
 import { OrderMessagesView } from '~/workflows/order-messages/shapes';
 
-import { LIVE_QUERY } from '../lib/fresh.ts';
-import { useLive } from '../lib/live.ts';
+import { ASKS_AGAIN, LIVE_QUERY } from '../lib/fresh.ts';
 import { momentText } from '../lib/moment-text.ts';
 import { askShop } from './access/ask-shop.ts';
 import { useConfirmedAction } from './access/use-confirmed-action.tsx';
@@ -269,10 +267,10 @@ export function OrderMessages({ orderId }: { readonly orderId: string }) {
     const query = useQuery({
         queryFn: () => readView(address),
         queryKey,
+        ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
     const { data: view, isError } = query;
-    useLive([LiveKind.Order, LiveKind.Refund], [queryKey]);
 
     const panel = {
         address,

@@ -111,13 +111,11 @@ function ReportHead({ view }: { readonly view: ReportView }) {
 
 interface ReportProps extends AskedPart {
     readonly children?: (view: ReportView) => ReactNode;
-    readonly everyMs?: number | null;
     readonly mainTable?: TableChoices;
 }
 
 export function Report({
     children,
-    everyMs = null,
     mainTable,
     ...asked
 }: ReportProps) {
@@ -157,7 +155,7 @@ export function Report({
     );
     return (
         <div className="flex flex-col gap-y-3">
-            <OldContent everyMs={everyMs} query={report} />
+            <OldContent everyMs={asked.everyMs ?? null} query={report} />
             <ReportHead view={data} />
             {children
                 ? children(data)

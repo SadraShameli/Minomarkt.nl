@@ -14,6 +14,7 @@ export type ReportQuery = Readonly<Record<string, string>>;
 
 export interface AskedPart {
     readonly address: ReportAddress;
+    readonly everyMs?: number | null;
     readonly isEnabled?: boolean;
     readonly query: ReportQuery;
 }
@@ -47,12 +48,19 @@ async function readReport(address: ReportAddress): Promise<ReportView> {
     );
 }
 
-export function useReport({ address, isEnabled = true, query }: AskedPart) {
+export function useReport({
+    address,
+    everyMs = null,
+    isEnabled = true,
+    query,
+}: AskedPart) {
     const asked = addressOf(address, query);
     return useQuery({
         enabled: isEnabled,
         queryFn: () => readReport(asked),
         queryKey: [...REPORTS_KEY, asked],
+        refetchInterval: everyMs ?? false,
+        refetchIntervalInBackground: true,
         ...LIVE_QUERY,
     });
 }

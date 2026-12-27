@@ -125,7 +125,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [x] **P16-T014 [P] Page "Afhalen": today and open**
   - Files: `admin/routes/afhalen/page.tsx`, `admin/routes/afhalen/board/today.tsx`, `admin/routes/afhalen/board/open.tsx`, `admin/routes/afhalen/hand-over/selection.tsx`, `admin/components/orders/several-orders.tsx`
-  - Does: the two tabs, `useLive`, the age of the list when the connection is gone, choosing orders with `CommandBar`: on "Openstaand" "Voorbereiden", "Klaar voor afhalen", "Opgehaald", "Niet opgehaald" and "Annuleren…", each with one confirmation that lists them; the answer with skipped orders. `several-orders.tsx` is also used by the list of T018
+  - Does: the two tabs, asking again every 5 seconds, the age of the list when the connection is gone, choosing orders with `CommandBar`: on "Openstaand" "Voorbereiden", "Klaar voor afhalen", "Opgehaald", "Niet opgehaald" and "Annuleren…", each with one confirmation that lists them; the answer with skipped orders. `several-orders.tsx` is also used by the list of T018
   - Lines: FR-032, FR-033, Mark several orders picked up, Delay an order by 15 minutes
   - Waits for: P16-T006, P16-T012, P04-T011
   - Done when: scenarios 1 to 8, 29 and 30 can be followed on a tablet and a computer, and a refresh keeps focus and choice

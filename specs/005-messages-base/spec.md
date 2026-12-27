@@ -4,7 +4,7 @@
 
 **Overall spec**: [spec.md](../001-nextjs-shop/spec.md) | **Contract**: [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md)
 
-This part is the road that every mail, SMS and Telegram alert takes, plus the events, the timed jobs and the live connection of the dashboard. It writes no text for a customer: those are in [P20](../020-messages/spec.md) and, for Telegram, in P17. It adds and changes no rule of the overall spec.
+This part is the road that every mail, SMS and Telegram alert takes, plus the events, the timed jobs and how open pages of the dashboard stay up to date. It writes no text for a customer: those are in [P20](../020-messages/spec.md) and, for Telegram, in P17. It adds and changes no rule of the overall spec.
 
 ## What it does
 
@@ -52,8 +52,8 @@ This is the only line that P04 must finish. It also builds the road for these li
 ### 4. The dashboard is live (P1)
 
 1. **Given** two open dashboards, **When** an order changes in Telegram, **Then** both show it within 10 seconds.
-2. **Given** a broken live connection, **When** nothing arrives, **Then** the page asks again every 10 seconds by itself.
-3. **Given** a staff member who is removed, **When** their page is still open, **Then** the live connection closes at the next check and gives nothing more.
+2. **Given** an open page, **When** the shop does not answer, **Then** the page says how old it is and asks again every 10 seconds.
+3. **Given** a staff member who is removed, **When** their page is still open, **Then** the next question is refused and the page shows nothing new.
 
 ### 5. Jobs run on Dutch time (P1)
 

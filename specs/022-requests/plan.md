@@ -180,7 +180,7 @@ A limit that is reached skips the mail and leaves a line in `form_request_event`
 | One request | Every answer, page it came from, times, history with person, mail that was skipped. Buttons "Beantwoorden per e-mail", "Bellen", and the actions above |
 | Empty, fault | "Er zijn geen aanvragen in dit overzicht." and "De aanvragen kunnen nu niet worden geladen." with a button to try again |
 
-New requests appear by themselves through `useLive` (P04). Staff who are not the owner see no action buttons; the server refuses anyway.
+New requests appear by themselves because the page asks again every 10 seconds (P04). Staff who are not the owner see no action buttons; the server refuses anyway.
 
 ## Newsletter
 

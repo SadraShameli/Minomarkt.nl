@@ -99,13 +99,12 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: after the call no address, number, name or link is left in either table, and keys and times are
   - Tests: `forget-receiver.test.ts`
 
-- [x] **P04-T011 [P] Live connection**
-  - Files: `apps/medusa/src/workflows/live/announce.ts`, `apps/medusa/src/subscribers/live/announce.ts`, `apps/medusa/src/api/admin/shop/live/route.ts`, `apps/medusa/src/api/rules/live.ts`, `apps/medusa/src/admin/lib/live.ts`
-  - Does: passes the kind of change and ids of every event that names the dashboard in the contract (orders, refunds, settings, requests, reviews) from the worker to every open dashboard, checks the person again every 25 seconds, and gives pages one hook with the question every 10 seconds
+- [x] **P04-T011 [P] Open pages ask again**
+  - Files: `apps/medusa/src/admin/lib/fresh.ts`
+  - Does: gives pages the interval of 10 seconds for TanStack Query, and the mark for an answer that is too old
   - Lines: FR-065
-  - Waits for: P04-T009, P03-T004, P03-T005
-  - Done when: P16, P18 and P22 can use `useLive` without own connections, and only ids go over it
-  - Tests: `route.test.ts` (no session, removed person, closed page cleans up), browser test `tests/e2e/messages-base/live.spec.ts` with two dashboards
+  - Waits for: P03-T005
+  - Done when: a change in Telegram is on every open page of the dashboard within 10 seconds
 
 - [x] **P04-T012 [P] Messages for "Status" and for an order**
   - Files: `apps/medusa/src/workflows/messages/message-overview.ts`

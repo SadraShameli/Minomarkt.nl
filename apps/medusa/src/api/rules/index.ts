@@ -7,7 +7,6 @@ import { content } from './content.ts';
 import { customers } from './customers.ts';
 import { findability } from './findability.ts';
 import { google } from './google.ts';
-import { live } from './live.ts';
 import { mailEvents } from './mail-events.ts';
 import { measuring } from './measuring.ts';
 import { medusaAdmin } from './medusa-admin.ts';
@@ -38,7 +37,6 @@ const PARTS: readonly PartRules[] = [
     customers,
     findability,
     google,
-    live,
     mailEvents,
     measuring,
     medusaAdmin,

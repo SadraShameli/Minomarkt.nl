@@ -6,18 +6,18 @@ Medusa's own events are used for dishes, customers and staff accounts. For order
 
 | Event | Sent by | Listeners, with their part |
 | --- | --- | --- |
-| `shop.order.received` | `place-order`, `settle-payment`, `enter-order` (P02) | Print job (P18), points checked with `check-order-points` (P21), Telegram card (P17), account asked with the order (P14), dashboard (P04), statistics `order_placed` and Algolia (P26) |
-| `shop.order.waiting` | `place-order`, `retry-payment` (P02) | Dashboard (P04), statistics `order_placed` (P26) |
-| `shop.order.changed` | Every order step, change, move, delay (P02), note (P16) | Telegram card (P17), dashboard (P04), print jobs that wait (P18) |
-| `shop.order.picked_up` | `hand-over` (P02) | Points checked (P21), statistics `purchase` (P26), Brevo with consent (P22), review request planned (P20), receipt mail and print queue (P18), Telegram card (P17), dashboard (P04), waiting privacy requests (P21) |
-| `shop.order.ended` | Cancel, end of an unpaid order (P02) | Points checked (P21), waiting print jobs cancelled (P18), Telegram card (P17), dashboard (P04), waiting privacy requests (P21) |
-| `shop.refund.changed` | `send-refund`, `refund-by-hand`, `book-refund`, `sync-payments` (P02) | Dashboard (P04), Telegram card (P17), refund mails (P20), refund receipt (P18), points checked and waiting privacy requests (P21) |
+| `shop.order.received` | `place-order`, `settle-payment`, `enter-order` (P02) | Print job (P18), points checked with `check-order-points` (P21), Telegram card (P17), account asked with the order (P14), statistics `order_placed` and Algolia (P26) |
+| `shop.order.waiting` | `place-order`, `retry-payment` (P02) | statistics `order_placed` (P26) |
+| `shop.order.changed` | Every order step, change, move, delay (P02), note (P16) | Telegram card (P17), print jobs that wait (P18) |
+| `shop.order.picked_up` | `hand-over` (P02) | Points checked (P21), statistics `purchase` (P26), Brevo with consent (P22), review request planned (P20), receipt mail and print queue (P18), Telegram card (P17), waiting privacy requests (P21) |
+| `shop.order.ended` | Cancel, end of an unpaid order (P02) | Points checked (P21), waiting print jobs cancelled (P18), Telegram card (P17), waiting privacy requests (P21) |
+| `shop.refund.changed` | `send-refund`, `refund-by-hand`, `book-refund`, `sync-payments` (P02) | Telegram card (P17), refund mails (P20), refund receipt (P18), points checked and waiting privacy requests (P21) |
 | `shop.mollie.message` | Mollie's address, after saving (P02) | `handle-message` (P02) |
 | `shop.dish.changed` | One subscriber for product, choice, package, availability, price, stock (P10) | Site refresh (P06), both search lists (P15), Merchant Center (P27), stock alerts (P20), checks of the dish (P10) |
 | `shop.address.changed` | `save-term`, `join-terms` (P10); holds kind, id, old and new address | Redirect (P25) |
-| `shop.settings.changed` | `save-settings`, `restore-settings`, `stop-ordering`, `start-ordering`, `set-day-hours`, `close-day`, `reopen-day`; holds the group and the names of changed fields. Closing, reopening and other hours of a day give the group `hours` with the field `otherDays` | Site refresh (P06), new search keys (P15), error reports (P29), dashboard (P04) |
-| `shop.request.received` | `take-request` (P22) | Dashboard (P04). The alert and the mail are queued by the workflow itself |
-| `shop.review.received` | `send-review` (P11) | Alert `review_new` (P21), dashboard (P04) |
+| `shop.settings.changed` | `save-settings`, `restore-settings`, `stop-ordering`, `start-ordering`, `set-day-hours`, `close-day`, `reopen-day`; holds the group and the names of changed fields. Closing, reopening and other hours of a day give the group `hours` with the field `otherDays` | Site refresh (P06), new search keys (P15), error reports (P29) |
+| `shop.request.received` | `take-request` (P22) | The alert and the mail are queued by the workflow itself |
+| `shop.review.received` | `send-review` (P11) | Alert `review_new` (P21) |
 | `shop.privacy.confirmed` | `confirm-privacy` (P14) | `export-person` or `erase-person` (P21) |
 | `shop.message.queued` | `queue-message` (P04) | The worker sends the message (P04) |
 | `shop.telegram.update` | Telegram's address, after saving (P17) | The worker handles the message (P17) |
@@ -29,7 +29,7 @@ Medusa's own events are used for dishes, customers and staff accounts. For order
 | `auth.credentials_updated`, only for staff who are not an owner | Alert `password_changed` (P20) |
 | `user.created` | Links an accepted invitation (P28) |
 
-An alert has no event of its own: `raise-alert` writes its rows in the same workflow as the change. The dashboard sees an alert through the question that `useLive` asks every 10 seconds.
+An alert has no event of its own: `raise-alert` writes its rows in the same workflow as the change. The dashboard sees an alert through the question that open pages ask every 10 seconds.
 
 A listener may be started twice. It must give the same result: by a unique key, or by comparing a fingerprint. Exactly one subscriber refreshes the site for `shop.settings.changed`: `subscribers/site/refresh.ts` of P06.
 

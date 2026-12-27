@@ -23,4 +23,4 @@
 
 - [x] CHK011 Are both clock changes, a missed turn and two workers described? [plan "Jobs"; spec 5]
 - [x] CHK012 Is the order of the jobs after the switch taken from switch-plan.md and not written again? [plan "Jobs"; T007]
-- [x] CHK013 Is there a way without the live connection that still meets the 10 seconds? [plan "Live"; spec 4]
+- [x] CHK013 Do open pages of the dashboard meet the 10 seconds? [plan "Live"; spec 4]

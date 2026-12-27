@@ -22,7 +22,7 @@ This file divides the shop into parts. It is not a list of phases: **all parts a
 | P01 Base | `002-base` | Folder, Bun workspaces, rules, local start with invented data, images, the render service, `infra/` for the local start | |
 | P02 Money | `003-money` | `packages/shared`, `packages/money`, 112 example carts, all modules with their tables, hooks, cart workflows, Mollie, place, pay, cancel, refund, change, order steps, VAT by date with `set-vat-rate`, and the one script that sets up every shop | P01. It merges its types and tables first and calls the functions of P03 and P04 by the paths in their plans, without waiting for them |
 | P03 Access | `004-access` | Lists of open routes with the size of a body, the check of a customer on every address, roles, confirmations, action log, limits, store of settings with versions and encryption | P01, tables of P02 |
-| P04 Messages base | `005-messages-base` | `queueMessage`, providers for mail, SMS and Telegram, jobs, events, the job `outside-copies`, live connection | P01, tables of P02, store of settings of P03 |
+| P04 Messages base | `005-messages-base` | `queueMessage`, providers for mail, SMS and Telegram, jobs, events, the job `outside-copies` | P01, tables of P02, store of settings of P03 |
 | P05 Design base | `006-design-base` | Tailwind theme, fonts, `PageBase` for the site and the checkout, all shadcn parts, header, footer, toasts, drawings and motion | P01; footer and layout also P06 |
 | P06 Content base | `007-content-base` | Payload with collections, folders, sign-in, `server/shop.ts`, `server/content.ts`, `server/session.ts`, cache and refresh, `replace-photo` | P01; for looking at the sign-in P03 |
 

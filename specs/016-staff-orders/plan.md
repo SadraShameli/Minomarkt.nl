@@ -14,7 +14,7 @@ Facts about Medusa were read in the source of 2.25.5 (`@medusajs/dashboard`, `ui
 | Windows | `FocusModal` for a refund, `Drawer` for a move and contact details, `Prompt` for a confirmation | `@medusajs/ui` |
 | Fields | `Form`, `Combobox`, `CurrencyInput`, `DatePicker`, `RadioGroup`, `Checkbox`, `Switch`, `Textarea` | Same |
 | State, copy, waiting | `StatusBadge`, `Copy`, `Skeleton`, `InlineTip`, `toast` | Same |
-| Reading and refreshing | TanStack Query, which the dashboard already runs on; `useLive` of P04 | `AGENTS.md` of the dashboard, plan of P04 |
+| Reading and refreshing | TanStack Query, which the dashboard already runs on; `ASKS_AGAIN` of P04, and every 5 seconds on the board | `AGENTS.md` of the dashboard, plan of P04 |
 | Finding orders by number, name, email and phone | Medusa's own `q` on orders | `models/order.js`, `models/address.js`: these fields are searchable; dishes are not |
 | Export of orders | Not Medusa's: its export writes a file with names to a place that anyone can open, so P03 closes it. P19 makes the order export; the list here has a button that opens it | `order-list-table.tsx`, `workflow-engine` export steps, review 5 number 8 |
 
@@ -64,7 +64,7 @@ tests/e2e/staff-orders/
 | `cancel-order`, `refund-order`, `refund-by-hand`, `change-order`, `enter-order`, `change-contact`, all of "Order steps" | P02, [workflows.md](../001-nextjs-shop/contracts/workflows.md) |
 | `ORDER_STEPS`, `OrderState`, `PayState`, `OrderForStaff`, `RefundPreview`, `ChangePreview`, `PickupDay`, `Amounts`, `LineChoices`, `ShopProblem` | P02, [shared-types.md](../001-nextjs-shop/contracts/shared-types.md) |
 | `requireStaff`, `ADMIN_RULES`, `askConfirmation`, `useConfirmedAction`, `OwnerOnly`, action log, layout per role | P03, [its plan](../004-access/plan.md) and [admin-api.md](../001-nextjs-shop/contracts/admin-api.md) |
-| `shop.order.*` and `shop.refund.changed`, `useLive`, `readMessagesOfOrder` | P02 and P04, [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) |
+| `shop.order.*` and `shop.refund.changed`, `ASKS_AGAIN`, `readMessagesOfOrder` | P02 and P04, [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) |
 | `lineAllergens`: the allergens of each line, dish and choices together | P11, `workflows/menu/line-allergens.ts` |
 | `readPrinting` for the section with prints; `OrderMessages` for the section with messages | P18, P20 |
 
@@ -79,7 +79,7 @@ One way for all, so no screen has a rule of its own:
 1. `actions-per-state.ts` gives the buttons for a state and a role. It asks `ORDER_STEPS` for steps, and holds only what is no step: delay, move, change, contact, refund, note. The table in the spec is its test.
 2. The button sends the action with what the person saw: `seenState`, and `seenStart` for a delay or move. The server compares inside the lock. A step that was done gives `already_done` with person and time; a state from which the action is not possible gives `not_possible_now` with that state; another state from which it still is possible gives `changed_meanwhile` with that state, person and time of the change; another pickup time gives `changed_meanwhile` with the new pickup time in `at` and no person.
 3. An action that needs a confirmation is first sent without a code. The answer is `needs_confirmation` with a code, the end time and the lines to show, made by the server. P03's `useConfirmedAction` shows them. The second call has only the code: what was stored is what runs. The workflow compares again under the lock. A refund and a change have their own window, which shows the preview and sends the same code.
-4. The answer replaces the order in the query cache; the live connection refreshes other screens. There is no optimistic change: a step is shown when the server says so.
+4. The answer replaces the order in the query cache; other screens ask again by themselves. There is no optimistic change: a step is shown when the server says so.
 
 | Refusal | On screen |
 | --- | --- |

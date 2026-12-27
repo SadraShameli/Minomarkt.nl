@@ -121,7 +121,6 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /content-link` | Address of the content admin, for the menu item "Inhoud" | Owner | P03 |
 | `POST /content-link` | Code for the content admin, with the state of the site. Answers the address to go to | Owner | P03 |
 | `GET /settings/:group`, `/settings/:group/versions` | Content without keys; earlier versions | Owner | P03 |
-| `GET /live` | The live connection | Staff | P04 |
 | `GET /photos` | Photos of Payload by name and folder | Owner | P06 |
 | `GET /api/media/file/:file`, outside `/admin/shop` | Sends the browser on to the same photo on the site. Medusa's own lists ask the dashboard's address for it | Open: the photos are public | P06 |
 | `GET /board`, `/orders/search`, `/orders/:id` | Board, search, `OrderForStaff`. View | Staff | P16 |
@@ -217,7 +216,7 @@ Use only the plain zone names below. Medusa 2.25.5 still accepts the old endings
 
 The zones for price lists and promotions exist in Medusa 2.25.5 (named by the first review).
 
-New orders reach the open dashboard and the board through one live connection, `GET /admin/shop/live` (server-sent events, as in Medusa's restaurant example), with a refresh every 10 seconds as the safety net.
+Open pages ask again every 10 seconds with `refetchInterval` of TanStack Query, and the board every 5 seconds. A new order is on the screen within that time.
 
 ## Telegram
 

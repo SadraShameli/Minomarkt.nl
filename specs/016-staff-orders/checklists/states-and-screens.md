@@ -17,7 +17,7 @@
 - [x] CHK005 Is there an answer for each pair of actions that can meet: the same step, step and cancel, delay, move, refund, change, several at once?
 - [x] CHK006 Does the second person always read what happened, by whom and when?
 - [x] CHK007 Can a double press never move an order by 30 minutes or refund twice?
-- [x] CHK008 Is it stated within how many seconds other screens follow, and what happens without the live connection?
+- [x] CHK008 Is it stated within how many seconds other screens follow, and what happens without a connection?
 
 ## Screens
 

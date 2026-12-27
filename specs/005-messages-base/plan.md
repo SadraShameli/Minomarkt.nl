@@ -32,7 +32,6 @@ Versions are those of [research.md](../001-nextjs-shop/research.md), section 5. 
 | Lettermint keeps its own list of blocked addresses | Releasing an address also removes it there, with the team key |
 | Bird answers 202 for "accepted". The real result comes later | The job asks for the state of each SMS until it is final, for at most 30 minutes. This needs no extra public address |
 | Medusa loads every file in `src/jobs`, also in folders below it, and stops at the start when one has no `config`. Files that start with `_` and tests are skipped (`resource-files.js`, `job-loader.js`) | Helpers are in `src/lib/`, never in `jobs/` or `subscribers/` |
-| The workflow engine passes a result to other containers only when the workflow has an asynchronous step | The workflow `announce` has exactly one step, marked `async` |
 
 ## Files
 
@@ -48,17 +47,14 @@ apps/medusa/src/
 ├── workflows/messages/        queue-message.ts, send-message.ts, channels.ts, backoff.ts,
 │                              useful.ts, raise-alert.ts, block-address.ts, release-address.ts,
 │                              forget-receiver.ts, message-overview.ts
-├── workflows/live/            announce.ts
 ├── subscribers/messages/      message-queued.ts
-├── subscribers/live/          announce.ts
 ├── jobs/                      messages.ts, outside-copies.ts
 ├── outside-copies/            one file per service, by the part of that service
 ├── scripts/                   run-daily-jobs.ts
 ├── lib/                       listen.ts, outside-copy.ts, jobs/run-job.ts, jobs/dutch-clock.ts
-├── api/admin/shop/live/       route.ts
 ├── api/mail-events/           route.ts
-├── api/rules/                 live.ts, mail-events.ts
-└── admin/lib/live.ts          hook for dashboard pages
+├── api/rules/                 mail-events.ts
+└── admin/lib/fresh.ts         how often open pages ask again
 packages/emails/src/           define.ts, render.tsx, registry.ts, messages/index.ts, chat/index.ts
 ```
 
@@ -159,7 +155,7 @@ A blocked address of staff or of the shop's own mailbox gives `message_failed` i
 
 **Reading.** `message-overview.ts` gives `readMessages(state, period)`, `readMessagesOfOrder(orderId)` and `readJobs()` to P16, P20, P21 and P28: kind, channel, time and result, and never the text of a link.
 
-**Live.** `announce` is started by every event that names the dashboard in the contract: received, waiting, changed, picked up and ended orders, refunds, settings, requests and reviews. It carries only the kind of change and ids. `GET /admin/shop/live` is server-sent events, allowed for staff who are on, checked at the start and again every 25 seconds together with the sign of life. The hook `useLive(kinds, keys)` in the dashboard reads changed parts again through the normal addresses, and asks every 10 seconds by itself. So the live connection never carries personal data and is never the only way.
+**Live.** Open pages of the dashboard ask again every 10 seconds, and the board every 5, with `refetchInterval` of TanStack Query (`ASKS_AGAIN` in `admin/lib/fresh.ts`). There is no connection that stays open.
 
 ## Own code, and why
 
@@ -170,7 +166,6 @@ A blocked address of staff or of the shop's own mailbox gives `message_failed` i
 | Provider `telegram-chat` | Medusa has none; the small plugins are refused in research.md. grammY does the transport |
 | `defineJob` with the Dutch clock | The contract asks it: Medusa's schedule does not catch up a missed turn, and nothing about a time zone per job is in its documentation |
 | The table of safety nets | Medusa's bus gives up after its attempts, and an empty Redis loses what waited |
-| `useLive` | Medusa's dashboard has no live connection; the pattern is from its restaurant example |
 
 ## Personal data
 
@@ -203,7 +198,6 @@ Erasing a person empties both tables for that address and phone number at once. 
 | Point | Checked in | If it fails |
 | --- | --- | --- |
 | A row on `pending` after a crash is found and sent | Final round, with a worker that is stopped halfway | Only `send-message.ts` changes |
-| `announce` reaches the other container | Final round, server and worker apart | The page's own question every 10 seconds keeps the 10 seconds of story 2 in the overall spec; the relay then uses Redis directly in `workflows/live/` |
 | Bird's answers and sender name | Final round, when the owner has given the key (C35) | Only `modules/bird` changes |
 | Mail arrives at the large mail providers | Days before the switch, switch-plan.md | Sender records are corrected |
 

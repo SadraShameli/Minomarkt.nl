@@ -137,7 +137,7 @@ Kept from today: a new category goes to the end of the list, and a changed name 
 
 `set-availability` takes the state that the person saw. If it changed meanwhile, the answer is `already_done` or `changed_meanwhile` with the state of now. `return-availability` switches on only rows whose `off_until` has passed, in one statement that checks again, so a change of a person at that moment wins.
 
-The page Beschikbaarheid shows what is off first, then a search over all dishes and choices, which finds from the start of a name first, without looking at accents, as today. Telegram reads the same through `readAvailability` (P17). It refreshes with the live connection and every 10 seconds. After every "off" a line reminds of Thuisbezorgd with the link from the settings.
+The page Beschikbaarheid shows what is off first, then a search over all dishes and choices, which finds from the start of a name first, without looking at accents, as today. Telegram reads the same through `readAvailability` (P17). It refreshes every 10 seconds. After every "off" a line reminds of Thuisbezorgd with the link from the settings.
 
 ### A typed stock number
 

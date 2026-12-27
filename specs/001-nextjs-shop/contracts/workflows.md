@@ -291,7 +291,6 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `block-address`, `release-address` | Lettermint's report, owner | `blocked_address`, also at Lettermint | P04 |
 | `forget-receiver` | `erase-person`, `clean-up` | Empties receiver and values in `message` and Medusa's notification | P04 |
 | `report-blocked-chat`, `clear-blocked-chat` | A Telegram message that is refused because the bot was blocked; the next one that arrives | One alert per time that a chat blocks the bot; takes the mark away again | P04 |
-| `announce` | Every event the dashboard shows | Passes the kind of change and ids to the open dashboards | P04 |
 | `send-order-message` | Staff | Sends an order message again, or a note to the customer | P20 |
 | `queue-refund-message` | `shop.refund.changed`, job `reminders` | One message per refund | P20 |
 | `queue-staff-message` | Medusa's events for a new password and for verifying an email address of staff | The mail to a staff member | P20 |

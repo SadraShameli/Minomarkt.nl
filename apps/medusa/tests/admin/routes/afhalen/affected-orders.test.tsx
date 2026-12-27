@@ -36,8 +36,6 @@ vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
 
-vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
-
 const today = dayOf(new Date());
 const closedDay = addDays(today, 1);
 const noor = { id: 'staff_noor', name: 'Noor' };

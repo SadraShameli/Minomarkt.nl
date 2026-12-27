@@ -10,8 +10,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { OrderMessages } from '~/admin/components/order-messages';
 import type { OrderMessagesView } from '~/workflows/order-messages/shapes';
 
-vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
-
 const ask = vi.fn();
 
 const VIEW: OrderMessagesView = {

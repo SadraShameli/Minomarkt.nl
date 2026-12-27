@@ -6,14 +6,11 @@ import { useTranslation } from 'react-i18next';
 
 import { AvailabilitySearch } from '~/admin/components/catalogue/availability-search';
 import {
-    AVAILABILITY_KEY,
     DeliveryReminder,
     useAvailability,
 } from '~/admin/components/catalogue/availability-switch';
 import { OffList } from '~/admin/components/catalogue/off-list';
 import { OldContent } from '~/admin/components/old-content';
-import { useLive } from '~/admin/lib/live';
-import { LiveKind } from '~/lib/live-change';
 
 export default function AvailabilityPage() {
     const { t } = useTranslation('catalogue');
@@ -21,7 +18,6 @@ export default function AvailabilityPage() {
     const asked = useDeferredValue(words.trim());
     const query = useAvailability({ words: asked });
     const { data, isError, isPlaceholderData, refetch } = query;
-    useLive([LiveKind.Settings], [AVAILABILITY_KEY]);
     const reminder = <DeliveryReminder address={data?.deliveryUrl ?? ''} />;
     const readAgain = (): void => void refetch();
 

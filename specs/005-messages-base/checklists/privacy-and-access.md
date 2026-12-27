@@ -8,7 +8,7 @@
 - [x] CHK003 Is erasing a person complete for our table, Medusa's table and the services? [plan "Personal data"; T010; 021 plan "Erasing"]
 - [x] CHK004 Is every open address of this part in machine-addresses.md or admin-api.md? [both; T008, T011]
 - [x] CHK005 Is it clear what proves that a report from Lettermint is genuine, and what happens without proof? [FR-068]
-- [x] CHK006 Is it described how the live connection ends for a removed person? [FR-041]
+- [x] CHK006 Is it described what an open page of a removed person still gets? [FR-041]
 - [x] CHK007 Is it ruled out that a test system reaches a real person? [FR-086]
 - [x] CHK008 Is it clear who may release a blocked address, and is that recorded? [admin-api.md, `customer.correct`; every staff action writes the log]
 - [x] CHK009 Is Bird, Lettermint and Telegram named for the privacy text with purpose, period and country? [FR-072, owner: its own part]

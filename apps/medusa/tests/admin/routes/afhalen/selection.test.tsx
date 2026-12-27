@@ -2,15 +2,14 @@ import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders
 import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
 import { Open } from '~/admin/routes/afhalen/board/open';
 
-const { live, prompt } = vi.hoisted(() => ({
-    live: { refresh: (): void => undefined },
-    prompt: vi.fn(),
-}));
+const { prompt } = vi.hoisted(() => ({ prompt: vi.fn() }));
 
 vi.mock('~/admin/components/access/ask-question', () => ({
     askQuestion: prompt,
@@ -25,16 +24,6 @@ vi.mock('react-i18next', () => {
 vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => ({ person: { role: 'staff' } }),
 }));
-
-vi.mock('~/admin/lib/live', async () => {
-    const { useQueryClient } = await import('@tanstack/react-query');
-    return {
-        useLive: (_kinds: unknown, [queryKey]: readonly string[][]) => {
-            const client = useQueryClient();
-            live.refresh = () => void client.invalidateQueries({ queryKey });
-        },
-    };
-});
 
 const ask = vi.fn();
 const { Ready } = OrderState;
@@ -60,6 +49,25 @@ const board = () => ({
     readAt: '2027-01-09T16:42:00.000Z',
     toHandOver: orders.map(({ id }) => id),
 });
+
+let known: QueryClient | undefined;
+
+function Client() {
+    known = useQueryClient();
+    return null;
+}
+
+function show(): void {
+    showInDashboard(
+        <>
+            <Open onOpen={vi.fn()} />
+            <Client />
+        </>,
+    );
+}
+
+const readAgain = () =>
+    known?.invalidateQueries({ queryKey: ORDER_KEYS.board });
 
 const tick = (number: number) =>
     screen.findByRole('checkbox', { name: `board.choose ${number}` });
@@ -97,12 +105,12 @@ afterEach(() => {
 
 describe('choosing orders', () => {
     it('keeps the choice and tells new orders when the list refreshes', async () => {
-        showInDashboard(<Open onOpen={vi.fn()} />);
+        show();
         const box = await tick(2);
         box.focus();
         fireEvent.click(box);
         orders = [...orders, inventShort(4, undefined, { state: Ready })];
-        live.refresh();
+        void readAgain();
         expect(await tick(4)).toBeTruthy();
         expect(await isTicked(2)).toBe(true);
         expect(await isTicked(4)).toBe(false);
@@ -148,7 +156,7 @@ describe('choosing orders', () => {
             },
         ];
         prompt.mockResolvedValue(true);
-        showInDashboard(<Open onOpen={vi.fn()} />);
+        show();
         fireEvent.click(await tick(1));
         fireEvent.click(await tick(3));
         fireEvent.click(
@@ -170,10 +178,19 @@ describe('choosing orders', () => {
     });
 
     it('chooses everything that is ready', async () => {
-        showInDashboard(<Open onOpen={vi.fn()} />);
+        show();
         fireEvent.click(await screen.findByText('board.chooseReady 3'));
         expect(await isTicked(1)).toBe(true);
         expect(await isTicked(3)).toBe(true);
+    });
+
+    it('asks for the board again every 5 seconds', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        show();
+        await tick(1);
+        ask.mockClear();
+        await vi.advanceTimersByTimeAsync(5500);
+        expect(ask).toHaveBeenCalledTimes(1);
     });
 
     it('keeps the list and says how old it is without a connection', async () => {
@@ -181,10 +198,10 @@ describe('choosing orders', () => {
             now: new Date('2027-01-09T16:42:00.000Z'),
             toFake: ['Date'],
         });
-        showInDashboard(<Open onOpen={vi.fn()} />);
+        show();
         await tick(1);
         isOffline = true;
-        live.refresh();
+        void readAgain();
         expect(await screen.findByText(/old\.text 17:42/)).toBeTruthy();
         expect(await tick(1)).toBeTruthy();
     });

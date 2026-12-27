@@ -19,7 +19,7 @@ This part changes no money and no booking itself. It reads, asks the workflows o
 | Cooling-off period | `coolingOff(lines)` in `packages/shared` (P02); `CartView` and `OrderView` hold its answer | The text per answer |
 | Amounts, coupon, points in "Jouw bestelling" | Exported by P12 | Place |
 | Open or closed | `OpeningStatus` and `opening-text.ts` of P05 | The hint for today, and the answer `GET /status` |
-| New state while the page is open | Next.js `router.refresh()` with a timer | When to ask. The live connection of the dashboard is for staff and asks a sign-in |
+| New state while the page is open | Next.js `router.refresh()` with a timer | When to ask. The dashboard asks again in the same way, with TanStack Query |
 | Map | The map card of P26, with its permission | Place |
 
 ## Screens and shadcn

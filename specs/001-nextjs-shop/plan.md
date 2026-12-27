@@ -187,7 +187,7 @@ One small group builds this first, because everything else stands on it. The exa
 | F6 | Mollie provider, `place-order` and the payment workflows | F5 |
 | F7 | Cancel, refund, change, order steps, stock of choices | F6 |
 | F8 | Routes with their lists, roles, action log, confirmations, limits | F4 |
-| F9 | `queueMessage`, notification providers, `job_run`, live connection | F4 |
+| F9 | `queueMessage`, notification providers, `job_run` | F4 |
 | F10 | Payload with collections, sign-in, `server/shop.ts` and `server/content.ts` | F1 |
 | F11 | Images and invented start data for building. The release and restore scripts belong to P29 | F1 |
 

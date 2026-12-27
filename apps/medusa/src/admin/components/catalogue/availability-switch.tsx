@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Refuse } from '~/admin/components/access/use-confirmed-action';
-import { LIVE_QUERY } from '~/admin/lib/fresh';
+import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { momentText } from '~/admin/lib/moment-text';
 import {
     Availability,
@@ -20,8 +20,6 @@ import {
 
 const ADDRESS = '/admin/shop/availability';
 
-export const AVAILABILITY_KEY = [...CATALOGUE_KEY, 'availability'] as const;
-
 export function useAvailability(
     question: { readonly id: string } | { readonly words: string },
 ) {
@@ -32,7 +30,8 @@ export function useAvailability(
                 `${ADDRESS}?${new URLSearchParams(question)}`,
                 Availability,
             ),
-        queryKey: [...AVAILABILITY_KEY, question],
+        queryKey: [...CATALOGUE_KEY, 'availability', question],
+        ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
 }
