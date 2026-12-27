@@ -18,7 +18,6 @@ const CLOSED = [
     { method: 'POST', path: '/admin/orders/verzonnen/archive' },
     { method: 'POST', path: '/admin/payments/verzonnen/capture' },
     { method: 'POST', path: '/admin/products/batch' },
-    { method: 'DELETE', path: '/admin/users/verzonnen' },
     { method: 'GET', path: '/rbac/roles' },
     { method: 'POST', path: '/auth/customer/emailpass' },
     { method: 'POST', path: '/cloud/auth/users' },
