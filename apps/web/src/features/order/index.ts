@@ -1,6 +1,6 @@
-export { AmountRow, OrderAmounts, TotalRow, vatLabel } from './order-amounts';
+export { AmountRow, OrderAmounts, TotalRow, VatRow } from './order-amounts';
 export { vatPerRate } from './order-contents';
-export { DishChoices, OrderLines, unitOf } from './order-lines';
+export { DishChoices, OrderLines } from './order-lines';
 export {
     differenceText,
     type OrderAround,
@@ -9,6 +9,7 @@ export {
     orderState,
     type OrderStateView,
     OrderTone,
+    type OrderWords,
 } from './order-state';
 export { OrderSteps } from './order-steps';
 export { type CardFieldsHandle, readCardToken } from './pay/card-fields';

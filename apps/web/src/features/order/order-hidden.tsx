@@ -1,4 +1,5 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { useTranslations } from 'next-intl';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -26,12 +27,10 @@ const NOT_TO_BE_SEEN: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.NotFound,
 ]);
 
-const TEXTS: Readonly<Record<Unseen, string>> = {
-    [Unseen.Hidden]:
-        'Gebruik de originele bevestigingslink van je bestelling. Heb je die niet? Neem contact met ons op en houd je bestelnummer bij de hand.',
-    [Unseen.OutOfReach]:
-        'We kunnen je bestelling nu niet laten zien. Probeer het over een paar minuten opnieuw. Je bestelling blijft gewoon staan.',
-};
+const TEXTS = {
+    [Unseen.Hidden]: 'hidden.noAccess',
+    [Unseen.OutOfReach]: 'hidden.outOfReach',
+} as const satisfies Readonly<Record<Unseen, string>>;
 
 export function unseenAfter({ code }: ShopProblem): Unseen {
     return NOT_TO_BE_SEEN.has(code) ? Unseen.Hidden : Unseen.OutOfReach;
@@ -46,21 +45,25 @@ export function OrderHidden({
     readonly pages: ShopPages;
     readonly reason: Unseen;
 }) {
+    const t = useTranslations('order');
     const [first, second] =
         reason === Unseen.Hidden
-            ? [contactLink(pages), shoppingLink(pages)]
-            : [{ title: 'Probeer opnieuw', url: address }, contactLink(pages)];
+            ? [contactLink(pages, t), shoppingLink(pages, t)]
+            : [
+                  { title: t('actions.tryAgain'), url: address },
+                  contactLink(pages, t),
+              ];
     return (
         <Panels>
             <Panel tone={PanelTone.Sand}>
-                <PageTitle beat={0} title="Bestelling niet te zien" />
+                <PageTitle beat={0} title={t('hidden.title')} />
                 <Enter
                     beat={2}
                     className={OPENING_TEXT}
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    {TEXTS[reason]}
+                    {t(TEXTS[reason])}
                 </Enter>
                 <Enter
                     beat={4}

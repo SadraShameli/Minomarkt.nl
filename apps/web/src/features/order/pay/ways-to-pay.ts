@@ -1,6 +1,8 @@
 import type { OrderingForSite } from '@minomarkt/shared/shapes/site-settings';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 
+import type { Translator } from '~/lib/i18n/translator';
+
 export const PayPlace = {
     Checkout: 'checkout',
     Order: 'order',
@@ -15,15 +17,6 @@ export type ChosenWay =
 export type PayOption = PayMethod | typeof WayToPay.Cash;
 
 export type WaysThatAreOn = Pick<OrderingForSite, 'payMethods' | 'waysToPay'>;
-
-const IN_SENTENCE: Readonly<Record<PayOption, string>> = {
-    [PayMethod.Ideal]: 'met iDEAL of Wero',
-    [PayMethod.CreditCard]: 'met kaart',
-    [PayMethod.Bancontact]: 'met Bancontact',
-    [PayMethod.ApplePay]: 'met Apple Pay',
-    [PayMethod.PayPal]: 'met PayPal',
-    [WayToPay.Cash]: 'contant bij het ophalen',
-};
 
 export function payOptions({
     payMethods,
@@ -58,23 +51,25 @@ export function startWay(
     return option === undefined ? null : wayOf(option);
 }
 
-export function wayInSentence(chosen: ChosenWay): string {
-    return IN_SENTENCE[optionOf(chosen)];
+export function wayInSentence(
+    t: Translator<'order'>,
+    chosen: ChosenWay,
+): string {
+    return t(`pay.sentence.${optionOf(chosen)}`);
 }
 
 export function lastButtonText(
+    t: Translator<'order'>,
     place: PayPlace,
     totalCents: number,
     chosen: ChosenWay | null,
 ): string {
     if (totalCents === 0) {
-        return 'Bestelling plaatsen';
+        return t('pay.button.free');
     }
     const isInShop = chosen?.way === WayToPay.Cash;
     if (place === PayPlace.Order) {
-        return isInShop ? 'Bestelling bevestigen' : 'Nu betalen';
+        return t(isInShop ? 'pay.button.confirm' : 'pay.button.now');
     }
-    return isInShop
-        ? 'Bestellen en betalen bij afhalen'
-        : 'Bestellen en betalen';
+    return t(isInShop ? 'pay.button.cash' : 'pay.button.online');
 }

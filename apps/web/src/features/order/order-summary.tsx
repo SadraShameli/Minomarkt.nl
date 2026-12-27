@@ -1,4 +1,5 @@
 import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { useTranslations } from 'next-intl';
 
 import {
     type SummaryDish,
@@ -48,6 +49,8 @@ function contentsOf(view: OrderView) {
 }
 
 export function OrderSummary({ view }: { readonly view: OrderView }) {
+    const t = useTranslations('order.cards');
+
     return (
         <aside
             aria-labelledby={TITLE_ID}
@@ -57,7 +60,7 @@ export function OrderSummary({ view }: { readonly view: OrderView }) {
                 className="text-[24px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[34px] min-[1001px]:text-[clamp(27px,2.4vw,34px)] min-[1001px]:whitespace-nowrap"
                 id={TITLE_ID}
             >
-                Jouw bestelling
+                {t('order')}
             </h2>
             <div className="my-space-12-14 border-b-2 border-current/22 pb-space-11-12">
                 <SummaryDishes cart={contentsOf(view)} />

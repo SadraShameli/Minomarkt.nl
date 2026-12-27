@@ -1,6 +1,7 @@
 'use client';
 
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
+import { useTranslations } from 'next-intl';
 import Image, { type StaticImageData } from 'next/image';
 import { type Ref, useRef, useState } from 'react';
 
@@ -8,11 +9,7 @@ import { FieldChoice, FieldTitle } from '~/components/ui/field';
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group';
 import { holdPlace } from '~/lib/hold-place';
 
-import {
-    CARD_NOT_POSSIBLE,
-    CardFields,
-    type CardFieldsHandle,
-} from './card-fields';
+import { CardFields, type CardFieldsHandle } from './card-fields';
 import applePay from './logos/applepay.svg';
 import bancontact from './logos/bancontact.svg';
 import creditCard from './logos/creditcard.svg';
@@ -39,7 +36,6 @@ interface PayChoiceProps {
 
 interface Look {
     readonly logo: StaticImageData | string | null;
-    readonly title: string;
     readonly width: number;
 }
 
@@ -62,27 +58,40 @@ function logoOf(file: unknown): Look['logo'] {
 const LOOKS: Readonly<Record<PayOption, Look>> = {
     [PayMethod.Ideal]: {
         logo: logoOf(ideal),
-        title: 'iDEAL | Wero',
         width: 80,
     },
     [PayMethod.CreditCard]: {
         logo: logoOf(creditCard),
-        title: 'Kaart',
         width: 40,
     },
     [PayMethod.Bancontact]: {
         logo: logoOf(bancontact),
-        title: 'Bancontact',
         width: 40,
     },
     [PayMethod.ApplePay]: {
         logo: logoOf(applePay),
-        title: 'Apple Pay',
         width: 40,
     },
-    [PayMethod.PayPal]: { logo: logoOf(payPal), title: 'PayPal', width: 40 },
-    [WayToPay.Cash]: { logo: null, title: 'Contant bij afhalen', width: 0 },
+    [PayMethod.PayPal]: { logo: logoOf(payPal), width: 40 },
+    [WayToPay.Cash]: { logo: null, width: 0 },
 };
+
+const BRANDS = {
+    [PayMethod.Ideal]: 'iDEAL | Wero',
+    [PayMethod.Bancontact]: 'Bancontact',
+    [PayMethod.ApplePay]: 'Apple Pay',
+    [PayMethod.PayPal]: 'PayPal',
+} as const satisfies Partial<Record<PayOption, string>>;
+
+function titleOf(
+    option: PayOption,
+    ways: Readonly<Record<'card' | 'cash', string>>,
+): string {
+    if (option === WayToPay.Cash) {
+        return ways.cash;
+    }
+    return option === PayMethod.CreditCard ? ways.card : BRANDS[option];
+}
 
 export function PayChoice({
     card,
@@ -92,6 +101,8 @@ export function PayChoice({
     onChoose,
     ways,
 }: PayChoiceProps) {
+    const t = useTranslations('order.pay');
+    const titles = { card: t('ways.card'), cash: t('ways.cash') };
     const group = useRef<HTMLDivElement>(null);
     const [hasCardFailed, setHasCardFailed] = useState(false);
     const isCardOff = card === null || hasCardFailed;
@@ -100,8 +111,7 @@ export function PayChoice({
     if (options.length === 0) {
         return (
             <p className="text-16-18" role="status">
-                Er zijn geen beschikbare betaalmethoden. Neem contact op of
-                probeer het later opnieuw.
+                {t('none')}
             </p>
         );
     }
@@ -121,7 +131,7 @@ export function PayChoice({
 
     return (
         <RadioGroup
-            aria-label="Betaalmethode"
+            aria-label={t('choice')}
             disabled={isDisabled}
             onValueChange={(next: PayOption | null) => {
                 if (next !== null) {
@@ -132,7 +142,7 @@ export function PayChoice({
             value={option}
         >
             {options.map((one) => {
-                const { logo, title, width } = LOOKS[one];
+                const { logo, width } = LOOKS[one];
                 const isCard = one === PayMethod.CreditCard;
                 return (
                     <div data-pay={one} key={one}>
@@ -141,7 +151,7 @@ export function PayChoice({
                                 disabled={isCard && isCardOff}
                                 value={one}
                             />
-                            <FieldTitle>{title}</FieldTitle>
+                            <FieldTitle>{titleOf(one, titles)}</FieldTitle>
                             {logo !== null && (
                                 <Image
                                     alt=""
@@ -158,7 +168,7 @@ export function PayChoice({
                                 className="mt-1.5 px-space-16-18 text-16-17"
                                 role="status"
                             >
-                                {CARD_NOT_POSSIBLE}
+                                {t('card.notPossible')}
                             </p>
                         )}
                         {isCard && card !== null && !hasCardFailed && (

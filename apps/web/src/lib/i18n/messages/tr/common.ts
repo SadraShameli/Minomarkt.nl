@@ -17,6 +17,7 @@ export const common: Translated<typeof source> = {
         coupon: 'İndirim kodu {code}',
         deposit: 'Depozito',
         depositInside: 'depozito dahil',
+        packageDiscount: 'Paket indirimi',
         points: 'Mino Puan',
         subtotal: 'Ara toplam',
         total: 'Toplam',

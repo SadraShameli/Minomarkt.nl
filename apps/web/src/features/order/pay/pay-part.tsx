@@ -1,6 +1,7 @@
 'use client';
 
 import { amountText } from '@minomarkt/shared/amounts';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode, Ref } from 'react';
 
 import { Button } from '~/components/ui/button';
@@ -30,12 +31,16 @@ function LastButton({
     readonly place: PayPlace;
     readonly totalCents: number;
 }) {
+    const locale = useLocale();
+    const t = useTranslations('order');
+    const common = useTranslations('common');
+
     return (
         <div className="mt-space-26-32 grid gap-space-16-20 border-t-2 border-primary-100 pt-space-26-32 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-center desktop:gap-5">
             <p className="flex items-baseline justify-between leading-[1.1] desktop:block">
-                Totaal inclusief btw{' '}
+                {t('pay.total')}{' '}
                 <strong className="text-[27px] font-extrabold tracking-[-0.02em] tabular-nums desktop:mt-2.5 desktop:block desktop:text-[36px]">
-                    {amountText(totalCents)}
+                    {amountText(totalCents, { locale })}
                 </strong>
             </p>
             <Button
@@ -51,10 +56,10 @@ function LastButton({
                 {isSending ? (
                     <>
                         <Spinner className="size-size-22-24 border-3" />
-                        Even geduld
+                        {common('wait')}
                     </>
                 ) : (
-                    lastButtonText(place, totalCents, chosen)
+                    lastButtonText(t, place, totalCents, chosen)
                 )}
             </Button>
         </div>
