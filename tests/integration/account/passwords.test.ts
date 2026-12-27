@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
+import { Session } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import {
     afterAll,
@@ -45,7 +46,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 beforeEach(async () => {
@@ -109,8 +110,9 @@ describe('a password through a link', () => {
             password: ` ${NEW} `,
         });
         expect(status).toBe(200);
-        expect(answer.keepUntil).toBeNull();
-        expect(await accounts.isSignedIn(answer.token)).toBe(true);
+        const session = Session.parse(answer);
+        expect(session.keepUntil).toBeNull();
+        expect(await accounts.isSignedIn(session.token)).toBe(true);
         expect(await accounts.isSignedIn(before)).toBe(false);
         expect(await accounts.providersOf(customerId)).toEqual([
             `emailpass:${email}`,
@@ -200,8 +202,9 @@ describe('changing a password', () => {
             token,
         );
         expect(status).toBe(200);
-        expect(answer.keepUntil).not.toBeNull();
-        expect(await accounts.isSignedIn(answer.token)).toBe(true);
+        const session = Session.parse(answer);
+        expect(session.keepUntil).not.toBeNull();
+        expect(await accounts.isSignedIn(session.token)).toBe(true);
         expect(await accounts.isSignedIn(other)).toBe(false);
         expect(await accounts.isSignedIn(token)).toBe(false);
         expect((await signIn(NEW)).status).toBe(200);

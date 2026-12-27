@@ -847,7 +847,7 @@ files = ["packages/observing/tests/sentry.test.ts"]
 "@typescript-eslint/no-deprecated" = "off"
 
 [[lint.overrides]]
-files = ["infra/final-round/job/run.ts"]
+files = ["infra/final-round/job/run.ts", "tests/money/stopped-program.ts"]
 
 [lint.overrides.rules]
 "unicorn/no-process-exit" = "off"
@@ -902,7 +902,7 @@ files = [
 "import/no-cycle" = "off"
 
 [[lint.overrides]]
-files = ["apps/medusa/src/modules/mollie/client.ts"]
+files = ["apps/medusa/src/modules/mollie/client.ts", "tests/money/mollie.ts"]
 
 [lint.overrides.rules]
 "@typescript-eslint/no-deprecated" = "off"

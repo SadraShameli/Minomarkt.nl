@@ -50,10 +50,6 @@ const BUYER: Buyer = {
 let shop: StartedShop;
 let dish: InventedDish;
 
-function service<Service>(name: string): Service {
-    return shop.scope.resolve<Service>(name);
-}
-
 beforeAll(async () => {
     shop = await startShop();
     dish = await inventDish(shop.scope);
@@ -90,7 +86,7 @@ async function changeLine(
         >
     >,
 ): Promise<void> {
-    const orders = service<OrdersService>(ORDERS_MODULE);
+    const orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
     const [line] = await orders.listOrderLineAmounts({ order_id: orderId });
     await orders.updateOrderLineAmounts({ ...changes, id: line?.id ?? '' });
 }
@@ -121,7 +117,7 @@ async function giveBack(
     vatCents: number,
     changeId: string | null = null,
 ): Promise<string> {
-    const payments = service<PaymentsService>(PAYMENTS_MODULE);
+    const payments = shop.scope.resolve<PaymentsService>(PAYMENTS_MODULE);
     const now = new Date();
     const [known] = await payments.listCashPayments({ order_id: orderId });
     const payment =
@@ -131,7 +127,7 @@ async function giveBack(
             order_id: orderId,
             received_at: now,
         }));
-    const [line] = await service<OrdersService>(
+    const [line] = await shop.scope.resolve<OrdersService>(
         ORDERS_MODULE,
     ).listOrderLineAmounts({ order_id: orderId });
     const shares = sharesOfSoup(line?.line_item_id ?? '', netCents, vatCents);
@@ -150,7 +146,7 @@ async function giveBack(
         way: RefundWay.ByHand,
     });
     const today = dayOf(now);
-    await service<LedgerService>(LEDGER_MODULE).createAmountRows({
+    await shop.scope.resolve<LedgerService>(LEDGER_MODULE).createAmountRows({
         base_cents: vatCents - netCents,
         booked_on: today,
         coupon_cents: 0,
@@ -193,7 +189,7 @@ describe('a receipt', () => {
         const second = await receiptOf(orderId);
         expect(second?.number).not.toBe(first?.number);
         expect(second?.content.replaces?.number).toBe(first?.number);
-        const kept = await service<DocumentsService>(
+        const kept = await shop.scope.resolve<DocumentsService>(
             DOCUMENTS_MODULE,
         ).findOfOrder(orderId, first?.id ?? '');
         expect(kept).toEqual(first);
@@ -220,7 +216,8 @@ describe('a receipt', () => {
     it('keeps its amounts when the person was erased', async () => {
         const orderId = await newOrder();
         const first = await receiptOf(orderId);
-        const documents = service<DocumentsService>(DOCUMENTS_MODULE);
+        const documents =
+            shop.scope.resolve<DocumentsService>(DOCUMENTS_MODULE);
         await documents.forgetPerson([orderId]);
         const erased = await documents.findOfOrder(orderId, first?.id ?? '');
         expect(erased?.content.customer).toEqual({
@@ -274,7 +271,7 @@ describe('a refund receipt', () => {
 
     it('is not made for a payment that was sent back by itself', async () => {
         const orderId = await newOrder();
-        const payments = service<PaymentsService>(PAYMENTS_MODULE);
+        const payments = shop.scope.resolve<PaymentsService>(PAYMENTS_MODULE);
         const payment = await payments.createMolliePayments({
             amount_cents: SOUP_CENTS,
             key: randomUUID(),
@@ -311,7 +308,7 @@ describe('an invoice', () => {
             await problemOf(documentFor(shop.scope, question)),
         ).toMatchObject({ values: { state: PrintRefusal.NoVatNumber } });
 
-        await service<SystemService>(SYSTEM_MODULE).createSettings({
+        await shop.scope.resolve<SystemService>(SYSTEM_MODULE).createSettings({
             content: { vat: 'NL000000000B00' },
             group: SettingGroup.Company,
         });

@@ -48,7 +48,7 @@ beforeAll(async () => {
     });
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 describe('findPeople', () => {
     it.each(['06 12 34 56 78', '0612345678', PHONE, '345678'])(

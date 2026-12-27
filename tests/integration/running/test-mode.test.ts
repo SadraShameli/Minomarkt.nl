@@ -1,7 +1,7 @@
 import './watch-https.ts';
 
 import { readdirSync } from 'node:fs';
-import { join, parse } from 'node:path';
+import path from 'node:path';
 
 import type { ProviderSendNotificationDTO } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
@@ -134,8 +134,8 @@ let shop: StartedShop;
 let owner: StaffPerson;
 
 function jobNames(): string[] {
-    return readdirSync(join(MEDUSA_FOLDER, 'src/jobs')).map(
-        (file) => parse(file).name,
+    return readdirSync(path.join(MEDUSA_FOLDER, 'src/jobs')).map(
+        (file) => path.parse(file).name,
     );
 }
 
@@ -241,8 +241,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
-    await outside?.stop();
+    try {
+        await shop.stop();
+    } finally {
+        await outside.stop();
+    }
 });
 
 function notification(
@@ -449,9 +452,9 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
         await expectNobody();
     },
     [OutsideService.SearchEngines]: async () => {
-        for (const path of ['/', '/producten/', '/robots.txt']) {
+        for (const address of ['/', '/producten/', '/robots.txt']) {
             const answer = await proxy(
-                new NextRequest(`https://shop.example.test${path}`),
+                new NextRequest(`https://shop.example.test${address}`),
             );
             expect(answer.headers.get('X-Robots-Tag')).toBe('noindex');
         }

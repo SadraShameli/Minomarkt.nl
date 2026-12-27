@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { chooseSubnet } from '@minomarkt/infra/local/project';
 import { RedisClient } from 'bun';
@@ -7,7 +7,7 @@ import { RedisClient } from 'bun';
 import { findFreePort, LOCALHOST, SHOP_FOLDER } from './places.ts';
 import { runCommand, type Settings } from './run-command.ts';
 
-const COMPOSE_FILE = join(SHOP_FOLDER, 'infra/local/compose.yaml');
+const COMPOSE_FILE = path.join(SHOP_FOLDER, 'infra/local/compose.yaml');
 const PREPARED_DATABASE = 'medusa';
 
 export interface DatabasePlace {

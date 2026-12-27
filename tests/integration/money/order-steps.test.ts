@@ -7,6 +7,7 @@ import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
+import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -89,7 +90,7 @@ describe('preparing and ready', () => {
         expect(problems).toContainEqual({
             code: ProblemCode.AlreadyDone,
             values: {
-                at: expect.any(String),
+                at: like.any(String),
                 person: 'Sam',
                 state: OrderState.Preparing,
             },

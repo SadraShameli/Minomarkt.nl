@@ -321,7 +321,7 @@ describe('a search that finds much', () => {
                 ? [...value]
                 : value,
         );
-        const found: unknown = await database.transaction(
+        const found: unknown = await database.transaction<unknown>(
             async (transaction) => {
                 await transaction.raw('set local enable_seqscan = off');
                 return transaction.raw(

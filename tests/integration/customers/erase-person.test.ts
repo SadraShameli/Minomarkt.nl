@@ -114,7 +114,7 @@ beforeAll(async () => {
     system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 afterEach(() => {
     vi.restoreAllMocks();

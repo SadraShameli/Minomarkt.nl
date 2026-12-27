@@ -1,6 +1,6 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { startMollie } from '@minomarkt/infra/local/mollie/server';
 import { orders } from '@minomarkt/infra/start-data/data/orders';
@@ -90,8 +90,8 @@ beforeAll(async () => {
     vi.stubEnv('LOCAL_CUSTOMER_PASSWORD', 'invented customer password');
     vi.stubEnv('LOCAL_OWNER_PASSWORD', 'invented owner password');
     vi.stubEnv('LOCAL_STAFF_PASSWORD', 'invented staff password');
-    folder = await mkdtemp(join(tmpdir(), 'shop-start-orders-'));
-    mollie = startMollie({ file: join(folder, 'mollie.json'), port: 0 });
+    folder = await mkdtemp(path.join(tmpdir(), 'shop-start-orders-'));
+    mollie = startMollie({ file: path.join(folder, 'mollie.json'), port: 0 });
     shop = await startShop({
         settings: {
             MOLLIE_API_ENDPOINT: `${mollie.address}/v2/`,
@@ -105,9 +105,12 @@ beforeAll(async () => {
 
 afterAll(async () => {
     vi.unstubAllEnvs();
-    await shop?.stop();
-    await mollie?.stop();
-    await rm(folder, { force: true, recursive: true });
+    try {
+        await shop.stop();
+    } finally {
+        await mollie.stop();
+        await rm(folder, { force: true, recursive: true });
+    }
 });
 
 it('brings every order of the list in its state', async () => {

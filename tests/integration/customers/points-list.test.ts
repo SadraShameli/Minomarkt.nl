@@ -63,7 +63,7 @@ beforeAll(async () => {
     waiting = await customerWith([15, PointsState.Pending]);
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 describe('readPointsList', () => {
     it.each([

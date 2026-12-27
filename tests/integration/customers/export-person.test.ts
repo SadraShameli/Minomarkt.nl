@@ -65,7 +65,7 @@ beforeAll(async () => {
     });
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 describe('a copy for a customer', () => {
     it('scenario 15: is made once, and can be opened again and again', async () => {

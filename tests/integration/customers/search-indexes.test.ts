@@ -18,7 +18,7 @@ beforeAll(async () => {
     shop = await startShop();
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 const PHONE = `${DIGITS_OF_PHONE('"phone"')} like '%345678%'`;
 const EMAIL = `${EMAIL_OF_ORDER('"email"')} = any('{anna@example.test}')`;
@@ -43,7 +43,7 @@ describe('searching for people', () => {
             const database = shop.scope.resolve(
                 ContainerRegistrationKeys.PG_CONNECTION,
             );
-            const found: unknown = await database.transaction(
+            const found: unknown = await database.transaction<unknown>(
                 async (transaction) => {
                     await transaction.raw('set local enable_seqscan = off');
                     return transaction.raw(

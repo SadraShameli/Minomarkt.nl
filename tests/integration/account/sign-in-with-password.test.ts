@@ -10,6 +10,7 @@ import {
     moveOldPassword,
     type RightPassword,
 } from '@minomarkt/medusa/src/workflows/account/password-identity';
+import { SignedIn } from '@minomarkt/shared/shapes/sign-in';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -56,7 +57,8 @@ async function signIn(password: string, address = email) {
         },
         method: 'POST',
     });
-    return { answer: await response.json(), status: response.status };
+    const answer: unknown = await response.json();
+    return { answer, status: response.status };
 }
 
 beforeAll(async () => {
@@ -65,7 +67,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 beforeEach(async () => {
@@ -82,7 +84,7 @@ describe('signing in with a password', () => {
             answer: { newAccount: false },
             status: 200,
         });
-        expect(first.answer.keepUntil).not.toBeNull();
+        expect(SignedIn.parse(first.answer).keepUntil).not.toBeNull();
         expect(await accounts.providersOf(customerId)).toEqual([
             `emailpass:${email}`,
         ]);

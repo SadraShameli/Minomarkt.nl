@@ -96,7 +96,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 beforeEach(() => {
@@ -105,11 +105,10 @@ beforeEach(() => {
 
 describe('an order that asked for an account', () => {
     it('gets one with its name, phone and a link', async () => {
-        const { accountsWith, kindsAbout, people, profileOf } =
-            accountsOf(shop);
+        const accounts = accountsOf(shop);
         const orderId = await makeOrder();
         expect(await give(orderId)).toBe(true);
-        const [account] = await accountsWith(email);
+        const [account] = await accounts.accountsWith(email);
         expect(account).toMatchObject({
             first_name: 'Noor',
             last_name: 'Voorbeeld',
@@ -118,12 +117,13 @@ describe('an order that asked for an account', () => {
         const customerId = account?.id ?? '';
         expect(await ownerOf(orderId)).toBe(customerId);
         expect(await hasMark(orderId)).toBe(false);
-        expect((await profileOf(customerId))?.confirmed_email).toBeNull();
-        const kinds = await kindsAbout(customerId);
+        const profile = await accounts.profileOf(customerId);
+        expect(profile?.confirmed_email).toBeNull();
+        const kinds = await accounts.kindsAbout(customerId);
         expect(kinds).toContain(MessageKind.SignInLinkCheckout);
         expect(kinds).not.toContain(MessageKind.AccountCreated);
         expect(
-            await people.listOneTimeLinks({
+            await accounts.people.listOneTimeLinks({
                 kind: LinkKind.SignIn,
                 subject: customerId,
             }),
@@ -131,7 +131,7 @@ describe('an order that asked for an account', () => {
     });
 
     it('gets one without a mail or a link when that mail is off', async () => {
-        const { accountsWith, kindsAbout, people } = accountsOf(shop);
+        const accounts = accountsOf(shop);
         const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
         const { id } = await system.createSettings({
             content: { kinds: { [MessageKind.SignInLinkCheckout]: false } },
@@ -141,15 +141,15 @@ describe('an order that asked for an account', () => {
         try {
             const orderId = await makeOrder();
             expect(await give(orderId)).toBe(true);
-            const [account] = await accountsWith(email);
+            const [account] = await accounts.accountsWith(email);
             const customerId = account?.id ?? '';
             expect(await ownerOf(orderId)).toBe(customerId);
             expect(await hasMark(orderId)).toBe(false);
-            expect(await kindsAbout(customerId)).not.toContain(
+            expect(await accounts.kindsAbout(customerId)).not.toContain(
                 MessageKind.SignInLinkCheckout,
             );
             expect(
-                await people.listOneTimeLinks({ subject: customerId }),
+                await accounts.people.listOneTimeLinks({ subject: customerId }),
             ).toEqual([]);
         } finally {
             await system.deleteSettings(id);
@@ -169,13 +169,13 @@ describe('an order that asked for an account', () => {
     });
 
     it('stays a guest order when the address has an account', async () => {
-        const { kindsAbout, makeAccount } = accountsOf(shop);
-        const customerId = await makeAccount(email);
+        const accounts = accountsOf(shop);
+        const customerId = await accounts.makeAccount(email);
         const orderId = await makeOrder();
         expect(await give(orderId)).toBe(false);
         expect(await ownerOf(orderId)).not.toBe(customerId);
         expect(await hasMark(orderId)).toBe(false);
-        expect(await kindsAbout(customerId)).toEqual([]);
+        expect(await accounts.kindsAbout(customerId)).toEqual([]);
     });
 
     it('only loses its mark when the address is too long', async () => {

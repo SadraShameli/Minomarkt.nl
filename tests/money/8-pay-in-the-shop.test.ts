@@ -38,11 +38,11 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
-import { createMollieClient } from '@mollie/api-client';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { askedBy } from '../integration/money/invented-order.ts';
-import type { PretendMollie } from './mollie.ts';
+import { like } from '../like.ts';
+import { mollieClient, type PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
 import { together, waitFor } from './together.ts';
@@ -211,7 +211,7 @@ describe('money check 8: paying in the shop', () => {
             {
                 code: ProblemCode.AlreadyDone,
                 values: {
-                    at: expect.any(String),
+                    at: like.any(String),
                     person: sam.name,
                     state: OrderState.Preparing,
                 },
@@ -284,9 +284,9 @@ describe('money check 8: paying in the shop', () => {
             state: OrderState.Ready,
         });
         expect(order.notes).toContainEqual(
-            expect.objectContaining({
+            like.objectContaining({
                 person: { id: owner.staffId, name: owner.name },
-                text: expect.stringContaining('Verkeerde knop'),
+                text: like.stringContaining('Verkeerde knop'),
             }),
         );
         expect(order.cash).toHaveLength(1);
@@ -365,10 +365,9 @@ describe('money check 8: paying in the shop', () => {
 
 describe("Medusa's own workflows, started directly", () => {
     async function refundsAtMollie(mollieId: string): Promise<number> {
-        const refunds = await createMollieClient({
-            apiEndpoint: shop.mollie.settings.MOLLIE_API_ENDPOINT,
-            apiKey: shop.mollie.key,
-        }).paymentRefunds.page({ paymentId: mollieId });
+        const refunds = await mollieClient(shop.mollie).paymentRefunds.page({
+            paymentId: mollieId,
+        });
         return refunds.length;
     }
 

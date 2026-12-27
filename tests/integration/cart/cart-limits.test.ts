@@ -51,7 +51,7 @@ beforeAll(async () => {
     lunch = await makePackage(scope, [[toast.productId, 2]], 100);
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 describe('at most 100 items', () => {
     it('counts them all, by adding and by changing', async () => {

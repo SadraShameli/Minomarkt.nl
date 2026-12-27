@@ -12,6 +12,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { subDays } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { like } from '../like.ts';
 import { FORUM_CHAT } from './pretend/server.ts';
 import {
     type InventedOrder,
@@ -72,7 +73,7 @@ describe('the card of an order', () => {
         expect(card).toMatchObject({
             isProtected: true,
             isSilent: false,
-            topic: expect.stringContaining('Bestellingen'),
+            topic: like.stringContaining('Bestellingen'),
         });
         expect(telegramShop.cardsIn(READY_CHAT, order.number)).toEqual([]);
     });
