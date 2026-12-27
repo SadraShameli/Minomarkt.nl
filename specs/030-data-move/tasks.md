@@ -233,7 +233,7 @@ Each task makes one export and one writer.
   - Files: `.github/workflows/deploy-theme.yml` (removed), private folder (deleted), the prepared databases on the server (deleted)
   - Lines: FR-075, FR-081
   - Waits for: P30-T033, P30-T034
-  - Done when: no script, copy or private note is left, except the kept copy, and the old shop's connections to Telegram, Brevo and Google are withdrawn
+  - Done when: no script, copy or private note is left, except the kept copy, and the old shop's connections to Telegram and Brevo are withdrawn; that to Google is only removed from the old shop, never withdrawn, because the new shop uses the same token
 
 ## Order
 

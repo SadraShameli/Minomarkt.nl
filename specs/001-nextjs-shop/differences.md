@@ -141,7 +141,7 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | Measuring slow pages stands on the page "Status", as the block "Snelheidsmeting" | Today it is a page of its own in WordPress. It can do the same |
 | The export of orders is on the page "Cijfers", for you only. The file can be downloaded for 24 hours | A file with names and addresses must not stay around |
 | Every message can be switched on or off apart | You asked for it. At the start they stand as today |
-| Google is connected once more | The new shop has another address to return to, and needs one more permission for the products, which a plugin sends today |
+| Google stays connected | The new shop goes on with today's connection, which already has every permission it needs. Only when Google refuses it in the rehearsal is it connected once more |
 | Google also reads closed days and days with other hours | Today it only sees the normal week |
 | One mail about a new review instead of two | Every review waits for approval, so there is one moment |
 | The Google figures go to owners only | Today every chat gets them, also when staff read along. **Your choice** |
@@ -167,4 +167,4 @@ These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give),
 3. One yes for the list of young or little used packages in [research.md](research.md#every-young-or-little-used-package-c3).
 4. May the program that watches the shop, Uptime Kuma, run on Node.js in its own container on your second server?
 
-**Later, each before its moment:** the bookkeeper's three answers, the VAT number, the keys of Bird and Postcode.eu, Google connected once more, and your word for the server, the live data, the date, the one real order on the evening and every deploy.
+**Later, each before its moment:** the bookkeeper's three answers, the VAT number, the keys of Bird and Postcode.eu, and your word for the server, the live data, the date, the one real order on the evening and every deploy.
