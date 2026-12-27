@@ -3,29 +3,39 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 
 import { cartProblemText } from '~/components/problem-text/cart';
 import { checkoutProblemTexts } from '~/components/problem-text/checkout';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
+import type { ShopWords } from '~/components/problem-text/shop-words';
+import type { Translator } from '~/lib/i18n/translator';
 
-export function addedText(name: string, pieces: number): string {
-    const ordered = pieces > 1 ? `${pieces}× ${name}` : name;
-    return `${ordered} toegevoegd aan winkelmandje`;
+export function addedText(
+    name: string,
+    pieces: number,
+    t: Translator<'common'>,
+): string {
+    return pieces > 1
+        ? t('cart.addedPieces', { name, pieces })
+        : t('cart.added', { name });
 }
 
-export function refusalText(problem: ShopProblem): string {
+export function refusalText(problem: ShopProblem, words: ShopWords): string {
+    const general = words.faults('general');
     if (problem.code === ProblemCode.Busy) {
-        return GENERAL_FAULT;
+        return general;
     }
     return (
-        cartProblemText(problem) ??
-        checkoutProblemTexts(problem)?.[0]?.text ??
-        GENERAL_FAULT
+        cartProblemText(problem, words) ??
+        checkoutProblemTexts(problem, words)?.[0]?.text ??
+        general
     );
 }
 
-export function closedText({
-    lines,
-    packages,
-    problems,
-}: Pick<CartView, 'lines' | 'packages' | 'problems'>): string | null {
+export function closedText(
+    {
+        lines,
+        packages,
+        problems,
+    }: Pick<CartView, 'lines' | 'packages' | 'problems'>,
+    words: ShopWords,
+): string | null {
     const closing = [
         ...problems,
         ...lines.flatMap((line) => line.problems),
@@ -34,5 +44,5 @@ export function closedText({
             ...copy.lines.flatMap((line) => line.problems),
         ]),
     ].find(({ code }) => code !== ProblemCode.HasYourAllergen);
-    return closing === undefined ? null : refusalText(closing);
+    return closing === undefined ? null : refusalText(closing, words);
 }

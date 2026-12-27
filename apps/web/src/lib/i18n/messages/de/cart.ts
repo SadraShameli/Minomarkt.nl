@@ -40,7 +40,7 @@ export const cart: Translated<typeof source> = {
         pieces: 'Anzahl: {pieces}',
         remove: '{name} entfernen',
         removePackage: 'Paket {name} entfernen',
-        saving: 'Du sparst <amount>{amount}</amount>',
+        saving: 'Du sparst <sum>{amount}</sum>',
     },
     notices: {
         points: 'Dein Stand an Mino Punkten hat sich geändert. Prüf deinen Rabatt.',
@@ -58,17 +58,17 @@ export const cart: Translated<typeof source> = {
     points: {
         guest: 'Mit einem Konto sammelst du bei jeder Bestellung Mino Punkte.',
         guestEarns:
-            'Mit einem Konto sammelst du bei dieser Bestellung <points>{earned}</points> {earned, plural, one {Mino Punkt} other {Mino Punkte}} (<amount>{amount}</amount>).',
+            'Mit einem Konto sammelst du bei dieser Bestellung <points>{earned}</points> {earned, plural, one {Mino Punkt} other {Mino Punkte}} (<sum>{amount}</sum>).',
         memberEarns:
-            'Mit dieser Bestellung sammelst du <points>{earned}</points> {earned, plural, one {Mino Punkt} other {Mino Punkte}} (<amount>{amount}</amount>).',
-        needed: 'Noch <points>{needed}</points> {needed, plural, one {Punkt} other {Punkte}} bis <amount>{amount}</amount> Rabatt',
+            'Mit dieser Bestellung sammelst du <points>{earned}</points> {earned, plural, one {Mino Punkt} other {Mino Punkte}} (<sum>{amount}</sum>).',
+        needed: 'Noch <points>{needed}</points> {needed, plural, one {Punkt} other {Punkte}} bis <sum>{amount}</sum> Rabatt',
         progress: 'Fortschritt bis zu deinem Rabatt mit Mino Punkten',
         progressValue:
             '{balance} von {goal} {goal, plural, one {Punkt} other {Punkten}}',
         signIn: 'Anmelden oder Konto erstellen',
         spend: 'Punkte einlösen',
         spendable:
-            'Du hast {balance} {balance, plural, one {Mino Punkt} other {Mino Punkte}}. Lös {balance, plural, one {ihn} other {sie}} für <amount>{amount}</amount> Rabatt ein.',
+            'Du hast {balance} {balance, plural, one {Mino Punkt} other {Mino Punkte}}. Lös {balance, plural, one {ihn} other {sie}} für <sum>{amount}</sum> Rabatt ein.',
     },
     retry: 'Versuch es noch einmal',
     updated:

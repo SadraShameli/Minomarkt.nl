@@ -4,12 +4,16 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { CartSubject } from '@minomarkt/shared/values/order';
 import { Calendar, ExclamationMark } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { BareInfo } from '~/components/icons';
 import { ButtonLink } from '~/components/page/button-link';
 import { removedCouponText, shownCode } from '~/components/problem-text/cart';
+import {
+    type ShopWords,
+    useShopWords,
+} from '~/components/problem-text/shop-words';
 import {
     Alert,
     AlertAction,
@@ -20,23 +24,21 @@ import { orderUntilText, preorderTitle } from '~/features/menu';
 import { unbroken } from '~/lib/unbroken';
 
 const WIDE = 'w-auto max-w-none';
-const POINTS_CHANGED =
-    'Je Mino Punten-saldo is gewijzigd. Controleer je korting.';
 
-function changeText({
-    name,
-    problem,
-    subject,
-}: CartView['changes'][number]): string {
+function changeText(
+    { name, problem, subject }: CartView['changes'][number],
+    words: ShopWords,
+    pointsText: string,
+): string {
     return subject === CartSubject.Points
-        ? POINTS_CHANGED
-        : removedCouponText(shownCode(name), problem);
+        ? pointsText
+        : removedCouponText(shownCode(name), problem, words);
 }
 
 function useChangesSinceLastTime(
     changes: CartView['changes'],
     toldCoupons: readonly string[],
-): string[] {
+): CartView['changes'] {
     const [lostBefore] = useState(() =>
         changes
             .filter(
@@ -46,12 +48,11 @@ function useChangesSinceLastTime(
             )
             .map(({ name }) => name),
     );
-    const shown = changes.filter(({ name, subject }) =>
+    return changes.filter(({ name, subject }) =>
         subject === CartSubject.Coupon
             ? lostBefore.includes(name)
             : subject === CartSubject.Points,
     );
-    return [...new Set(shown.map(changeText))];
 }
 
 export function CartNotices({
@@ -61,10 +62,18 @@ export function CartNotices({
     readonly cart: Pick<CartView, 'changes' | 'openOrder' | 'preorder'>;
     readonly toldCoupons: readonly string[];
 }) {
-    const t = useTranslations('common');
-    const locale = useLocale();
+    const t = useTranslations('cart.notices');
+    const words = useShopWords();
+    const { common, locale } = words;
     const { openOrder, preorder } = cart;
-    const changes = useChangesSinceLastTime(cart.changes, toldCoupons);
+    const shownChanges = useChangesSinceLastTime(cart.changes, toldCoupons);
+    const changes = [
+        ...new Set(
+            shownChanges.map((change) =>
+                changeText(change, words, t('points')),
+            ),
+        ),
+    ];
 
     if (!openOrder && !preorder && changes.length === 0) {
         return null;
@@ -82,7 +91,7 @@ export function CartNotices({
                     <BareInfo />
                     <AlertContent>
                         <AlertTitle>
-                            Je hebt deze bestelling nog niet betaald.
+                            {t('unpaid')}
                         </AlertTitle>
                         <AlertAction>
                             <ButtonLink
@@ -91,7 +100,7 @@ export function CartNotices({
                                 href={openOrder.address}
                                 size="sm"
                             >
-                                Verder met betalen
+                                {common('cart.unpaid.pay')}
                             </ButtonLink>
                         </AlertAction>
                     </AlertContent>
@@ -102,9 +111,9 @@ export function CartNotices({
                     <Calendar />
                     <AlertContent className="gap-0">
                         <strong className="text-18-20 leading-[1.25] font-extrabold">
-                            {unbroken(preorderTitle(ordered, t, locale) ?? '')}
+                            {unbroken(preorderTitle(ordered, common, locale) ?? '')}
                         </strong>
-                        {unbroken(orderUntilText(ordered, t, locale) ?? '')}
+                        {unbroken(orderUntilText(ordered, common, locale) ?? '')}
                     </AlertContent>
                 </Alert>
             )}

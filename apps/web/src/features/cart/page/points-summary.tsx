@@ -3,7 +3,8 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
-import { useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { type ReactNode, useRef, useState } from 'react';
 
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Waiting, WaitingPart } from '~/components/page/waiting';
@@ -16,45 +17,37 @@ import {
 import { useCart } from '~/features/cart/cart-provider';
 import { WishKind } from '~/features/cart/cart-wishes';
 import { holdPress } from '~/lib/press-guard';
-import { unbroken } from '~/lib/unbroken';
 
 type Points = NonNullable<CartView['points']>;
 
-function pointsText(points: number): string {
-    return `${points} Mino ${points === 1 ? 'Punt' : 'Punten'}`;
+function changing(words: ReactNode) {
+    return <WaitingPart>{words}</WaitingPart>;
 }
 
-function Changing({ children }: { readonly children: string }) {
-    return <WaitingPart>{unbroken(children)}</WaitingPart>;
-}
+function useEarned(name: 'guestEarns' | 'memberEarns', points: Points) {
+    const t = useTranslations('cart.points');
+    const locale = useLocale();
+    const { earned, earnedCents } = points;
 
-function Earns({ earned, earnedCents }: Points) {
-    return (
-        <>
-            <Changing>{String(earned)}</Changing> Mino{' '}
-            {earned === 1 ? 'Punt' : 'Punten'} (
-            <Changing>{amountText(earnedCents)}</Changing>)
-        </>
-    );
+    return t.rich(name, {
+        amount: amountText(earnedCents, { locale }),
+        earned,
+        points: changing,
+        sum: changing,
+    });
 }
 
 function Guest({ points }: { readonly points: Points }) {
+    const t = useTranslations('cart.points');
+    const earns = useEarned('guestEarns', points);
+
     return (
         <>
-            <p>
-                {points.earned > 0 ? (
-                    <>
-                        Met een account spaar je <Earns {...points} /> met deze
-                        bestelling.
-                    </>
-                ) : (
-                    'Met een account spaar je Mino Punten bij elke bestelling.'
-                )}
-            </p>
+            <p>{points.earned > 0 ? earns : t('guest')}</p>
             <ArrowLink
                 className="relative mt-space-11-12 min-h-0 text-16-17 after:absolute after:inset-x-0 after:-inset-y-3 max-[379px]:text-[15px]"
                 link={{
-                    title: 'Inloggen of account aanmaken',
+                    title: t('signIn'),
                     url: accountAddress(AccountSection.Overview),
                 }}
             />
@@ -69,6 +62,9 @@ function Member({
     readonly onSpend: () => void;
     readonly points: Points;
 }) {
+    const t = useTranslations('cart.points');
+    const locale = useLocale();
+    const earns = useEarned('memberEarns', points);
     const {
         balance,
         earned,
@@ -82,35 +78,36 @@ function Member({
 
     return (
         <>
-            {earned > 0 && (
-                <p>
-                    Met deze bestelling spaar je <Earns {...points} />.
-                </p>
-            )}
+            {earned > 0 && <p>{earns}</p>}
             {needed > 0 && spent === 0 && (
                 <>
                     <Progress
-                        aria-label="Voortgang naar je Mino Punten-korting"
+                        aria-label={t('progress')}
                         className="mt-space-11-12 mb-2"
-                        getAriaValueText={() => `${balance} van ${goal} punten`}
+                        getAriaValueText={() =>
+                            t('progressValue', { balance, goal })
+                        }
                         max={goal}
                         value={Math.max(0, balance)}
                     />
                     <p>
-                        Nog <Changing>{String(needed)}</Changing>{' '}
-                        {needed === 1 ? 'punt' : 'punten'} tot{' '}
-                        <Changing>{amountText(neededForCents)}</Changing>{' '}
-                        korting
+                        {t.rich('needed', {
+                            amount: amountText(neededForCents, { locale }),
+                            needed,
+                            points: changing,
+                            sum: changing,
+                        })}
                     </p>
                 </>
             )}
             {spendable > 0 && spent === 0 && (
                 <div className="not-first:mt-1.5">
                     <p>
-                        Je hebt {pointsText(balance)}. Wissel{' '}
-                        {balance === 1 ? 'het' : 'ze'} in voor{' '}
-                        <Changing>{amountText(spendableCents)}</Changing>{' '}
-                        korting.
+                        {t.rich('spendable', {
+                            amount: amountText(spendableCents, { locale }),
+                            balance,
+                            sum: changing,
+                        })}
                     </p>
                     <Button
                         className="mt-space-11-12"
@@ -118,7 +115,7 @@ function Member({
                         size="sm"
                         variant="outline"
                     >
-                        Punten inwisselen
+                        {t('spend')}
                     </Button>
                 </div>
             )}

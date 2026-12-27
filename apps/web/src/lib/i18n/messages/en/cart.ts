@@ -38,7 +38,7 @@ export const cart: Translated<typeof source> = {
         pieces: 'Quantity: {pieces}',
         remove: 'Remove {name}',
         removePackage: 'Remove meal deal {name}',
-        saving: 'You save <amount>{amount}</amount>',
+        saving: 'You save <sum>{amount}</sum>',
     },
     notices: {
         points: 'Your Mino Points balance has changed. Check your discount.',
@@ -56,17 +56,17 @@ export const cart: Translated<typeof source> = {
     points: {
         guest: 'With an account you earn Mino Points on every order.',
         guestEarns:
-            'With an account you’d earn <points>{earned}</points> {earned, plural, one {Mino Point} other {Mino Points}} (<amount>{amount}</amount>) on this order.',
+            'With an account you’d earn <points>{earned}</points> {earned, plural, one {Mino Point} other {Mino Points}} (<sum>{amount}</sum>) on this order.',
         memberEarns:
-            'You earn <points>{earned}</points> {earned, plural, one {Mino Point} other {Mino Points}} (<amount>{amount}</amount>) on this order.',
-        needed: '<points>{needed}</points> more {needed, plural, one {point} other {points}} until <amount>{amount}</amount> off',
+            'You earn <points>{earned}</points> {earned, plural, one {Mino Point} other {Mino Points}} (<sum>{amount}</sum>) on this order.',
+        needed: '<points>{needed}</points> more {needed, plural, one {point} other {points}} until <sum>{amount}</sum> off',
         progress: 'Progress to your Mino Points discount',
         progressValue:
             '{balance} of {goal} {goal, plural, one {point} other {points}}',
         signIn: 'Sign in or create an account',
         spend: 'Use points',
         spendable:
-            'You have {balance} {balance, plural, one {Mino Point} other {Mino Points}}. Swap {balance, plural, one {it} other {them}} for <amount>{amount}</amount> off.',
+            'You have {balance} {balance, plural, one {Mino Point} other {Mino Points}}. Swap {balance, plural, one {it} other {them}} for <sum>{amount}</sum> off.',
     },
     retry: 'Try again',
     updated:

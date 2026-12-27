@@ -38,7 +38,7 @@ export const cart: Translated<typeof source> = {
         pieces: 'Adet: {pieces}',
         remove: 'Çıkar: {name}',
         removePackage: 'Fırsat menüsünü çıkar: {name}',
-        saving: '<amount>{amount}</amount> tasarruf',
+        saving: '<sum>{amount}</sum> tasarruf',
     },
     notices: {
         points: 'Mino Puan bakiyen değişti. İndirimini kontrol et.',
@@ -56,17 +56,17 @@ export const cart: Translated<typeof source> = {
     points: {
         guest: 'Hesabınla her siparişte Mino Puan kazanırsın.',
         guestEarns:
-            'Hesabın olursa bu siparişle <points>{earned}</points> {earned, plural, one {Mino Puan} other {Mino Puan}} (<amount>{amount}</amount>) kazanırsın.',
+            'Hesabın olursa bu siparişle <points>{earned}</points> {earned, plural, one {Mino Puan} other {Mino Puan}} (<sum>{amount}</sum>) kazanırsın.',
         memberEarns:
-            'Bu siparişle <points>{earned}</points> {earned, plural, one {Mino Puan} other {Mino Puan}} (<amount>{amount}</amount>) kazanıyorsun.',
-        needed: '<amount>{amount}</amount> indirime <points>{needed}</points> {needed, plural, one {puan} other {puan}} kaldı',
+            'Bu siparişle <points>{earned}</points> {earned, plural, one {Mino Puan} other {Mino Puan}} (<sum>{amount}</sum>) kazanıyorsun.',
+        needed: '<sum>{amount}</sum> indirime <points>{needed}</points> {needed, plural, one {puan} other {puan}} kaldı',
         progress: 'Mino Puan indirimine ne kadar kaldığı',
         progressValue:
             '{goal} {goal, plural, one {puan} other {puan}} içinden {balance}',
         signIn: 'Giriş yap veya hesap aç',
         spend: 'Puanları kullan',
         spendable:
-            '{balance} {balance, plural, one {Mino Puan} other {Mino Puan}} sahibisin. <amount>{amount}</amount> indirim için kullan.',
+            '{balance} {balance, plural, one {Mino Puan} other {Mino Puan}} sahibisin. <sum>{amount}</sum> indirim için kullan.',
     },
     retry: 'Tekrar dene',
     updated:

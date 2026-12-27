@@ -38,7 +38,7 @@ export const cart: Translated<typeof source> = {
         pieces: 'تعداد: {pieces}',
         remove: 'حذف {name}',
         removePackage: 'حذف پک {name}',
-        saving: '<amount>{amount}</amount> صرفه‌جویی',
+        saving: '<sum>{amount}</sum> صرفه‌جویی',
     },
     notices: {
         points: 'امتیاز Mino شما تغییر کرده است. تخفیفتان را بررسی کنید.',
@@ -56,17 +56,17 @@ export const cart: Translated<typeof source> = {
     points: {
         guest: 'با حساب کاربری، با هر سفارش امتیاز Mino می‌گیرید.',
         guestEarns:
-            'با حساب کاربری، از این سفارش <points>{earned}</points> {earned, plural, one {امتیاز Mino} other {امتیاز Mino}} (<amount>{amount}</amount>) می‌گیرید.',
+            'با حساب کاربری، از این سفارش <points>{earned}</points> {earned, plural, one {امتیاز Mino} other {امتیاز Mino}} (<sum>{amount}</sum>) می‌گیرید.',
         memberEarns:
-            'از این سفارش <points>{earned}</points> {earned, plural, one {امتیاز Mino} other {امتیاز Mino}} (<amount>{amount}</amount>) می‌گیرید.',
-        needed: '<points>{needed}</points> {needed, plural, one {امتیاز} other {امتیاز}} دیگر تا <amount>{amount}</amount> تخفیف',
+            'از این سفارش <points>{earned}</points> {earned, plural, one {امتیاز Mino} other {امتیاز Mino}} (<sum>{amount}</sum>) می‌گیرید.',
+        needed: '<points>{needed}</points> {needed, plural, one {امتیاز} other {امتیاز}} دیگر تا <sum>{amount}</sum> تخفیف',
         progress: 'پیشرفت تا تخفیف امتیاز Mino',
         progressValue:
             '{balance} از {goal} {goal, plural, one {امتیاز} other {امتیاز}}',
         signIn: 'ورود یا ساخت حساب کاربری',
         spend: 'استفاده از امتیاز',
         spendable:
-            '{balance} {balance, plural, one {امتیاز Mino} other {امتیاز Mino}} دارید. آن را به <amount>{amount}</amount> تخفیف تبدیل کنید.',
+            '{balance} {balance, plural, one {امتیاز Mino} other {امتیاز Mino}} دارید. آن را به <sum>{amount}</sum> تخفیف تبدیل کنید.',
     },
     retry: 'دوباره امتحان کنید',
     updated:

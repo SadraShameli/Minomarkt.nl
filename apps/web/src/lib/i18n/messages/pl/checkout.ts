@@ -14,10 +14,10 @@ export const checkout: Translated<typeof source> = {
         'Rozumiem, że zamówienie odbieram osobiście. Nie dowozimy. Składając zamówienie, akceptujesz naszą <link>politykę prywatności</link>.',
     details: {
         addresses: 'Wybierz zapisany adres',
-        confirmation: 'Potwierdzenie wyślemy na <email>{email}</email>.',
+        confirmation: 'Potwierdzenie wyślemy na <strong>{email}</strong>.',
         firstName: 'Imię',
         lastName: 'Nazwisko',
-        news: 'Wiadomości o zamówieniu wyślemy na <email>{email}</email>.',
+        news: 'Wiadomości o zamówieniu wyślemy na <strong>{email}</strong>.',
         otherAddress: 'Inny adres',
         title: 'Twoje dane',
     },

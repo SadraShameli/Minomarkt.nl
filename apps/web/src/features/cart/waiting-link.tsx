@@ -1,11 +1,11 @@
 'use client';
 
 import { splitLocale } from '@minomarkt/shared/locale-path';
+import { useTranslations } from 'next-intl';
 import { type ComponentProps, useEffect, useEffectEvent, useRef } from 'react';
 
 import { MessageSource, MessageType, showMessage } from '~/components/messages';
 import { WaitingLimit } from '~/components/page/waiting';
-import { TOO_SLOW } from '~/components/problem-text/general';
 import { Link, useRouter } from '~/lib/i18n/navigation';
 import { holdPress } from '~/lib/press-guard';
 import { routes } from '~/lib/routes';
@@ -36,6 +36,7 @@ function isPlain(event: MouseEvent, { target }: HTMLAnchorElement): boolean {
 async function isInOrder(
     store: CartStore,
     work: Promise<boolean>,
+    tooSlowText: string,
 ): Promise<boolean> {
     let clock: number | undefined;
     const tooSlow = new Promise<null>((resolve) => {
@@ -50,7 +51,7 @@ async function isInOrder(
         showMessage({
             kind: MessageType.Error,
             source: MessageSource.Cart,
-            text: TOO_SLOW,
+            text: tooSlowText,
         });
     }
     return isAccepted === true;
@@ -64,6 +65,7 @@ async function settle(store: CartStore, opensOrder: boolean) {
 }
 
 export function useWaitingLinks(store: CartStore): void {
+    const t = useTranslations('faults');
     const router = useRouter();
     const isFollowing = useRef(false);
 
@@ -74,7 +76,11 @@ export function useWaitingLinks(store: CartStore): void {
             const { pathname } = splitLocale(link.pathname);
             isFollowing.current = true;
             link.ariaBusy = 'true';
-            const mayLeave = await isInOrder(store, settle(store, opensOrder));
+            const mayLeave = await isInOrder(
+                store,
+                settle(store, opensOrder),
+                t('tooSlow'),
+            );
             isFollowing.current = false;
             link.ariaBusy = null;
             release();

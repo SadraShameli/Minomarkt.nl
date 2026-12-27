@@ -38,7 +38,7 @@ export const cart: Translated<typeof source> = {
         pieces: 'Кількість: {pieces}',
         remove: 'Прибрати: {name}',
         removePackage: 'Прибрати набір: {name}',
-        saving: 'Ви заощаджуєте <amount>{amount}</amount>',
+        saving: 'Ви заощаджуєте <sum>{amount}</sum>',
     },
     notices: {
         points: 'Кількість ваших балів Mino змінилася. Перевірте знижку.',
@@ -56,17 +56,17 @@ export const cart: Translated<typeof source> = {
     points: {
         guest: 'З кабінетом ви збираєте бали Mino з кожним замовленням.',
         guestEarns:
-            'З кабінетом ви отримаєте за це замовлення <points>{earned}</points> {earned, plural, one {бал Mino} few {бали Mino} many {балів Mino} other {бала Mino}} (<amount>{amount}</amount>).',
+            'З кабінетом ви отримаєте за це замовлення <points>{earned}</points> {earned, plural, one {бал Mino} few {бали Mino} many {балів Mino} other {бала Mino}} (<sum>{amount}</sum>).',
         memberEarns:
-            'За це замовлення ви отримаєте <points>{earned}</points> {earned, plural, one {бал Mino} few {бали Mino} many {балів Mino} other {бала Mino}} (<amount>{amount}</amount>).',
-        needed: 'Ще <points>{needed}</points> {needed, plural, one {бал} few {бали} many {балів} other {бала}} до знижки <amount>{amount}</amount>',
+            'За це замовлення ви отримаєте <points>{earned}</points> {earned, plural, one {бал Mino} few {бали Mino} many {балів Mino} other {бала Mino}} (<sum>{amount}</sum>).',
+        needed: 'Ще <points>{needed}</points> {needed, plural, one {бал} few {бали} many {балів} other {бала}} до знижки <sum>{amount}</sum>',
         progress: 'Скільки зібрано до знижки за бали Mino',
         progressValue:
             '{balance} з {goal} {goal, plural, one {бала} few {балів} many {балів} other {бала}}',
         signIn: 'Увійти або створити кабінет',
         spend: 'Обміняти бали',
         spendable:
-            'У вас {balance} {balance, plural, one {бал Mino} few {бали Mino} many {балів Mino} other {бала Mino}}. Обміняйте на знижку <amount>{amount}</amount>.',
+            'У вас {balance} {balance, plural, one {бал Mino} few {бали Mino} many {балів Mino} other {бала Mino}}. Обміняйте на знижку <sum>{amount}</sum>.',
     },
     retry: 'Спробувати ще раз',
     updated:

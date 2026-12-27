@@ -3,6 +3,7 @@ import 'server-only';
 import type { CartDays } from '@minomarkt/shared/cart-days';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import type { DepositMode } from '@minomarkt/shared/values/order';
+import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
 import {
@@ -32,7 +33,6 @@ import type { PageContent } from '~/views/types';
 import type { Offer } from './welcome-state';
 
 const MOST_DISHES = 6;
-const USUAL_TITLE = 'Welkom bij Mino';
 const NO_STEPS: HomeSteps = { items: [], title: '' };
 
 const OfferValues = z.object({
@@ -125,11 +125,12 @@ export async function readWelcome(
     const hero = firstBlock(blocks, 'shop-hero');
     const selection = firstBlock(blocks, 'product-selection');
     const facts = firstBlock(blocks, 'ordering-facts');
-    const [favourites, links, settings, steps, trail] = await Promise.all([
+    const [favourites, links, settings, steps, t, trail] = await Promise.all([
         readFavourites(selection),
         readPageLinks(),
         readSettings().then(answerOrNull),
         readSteps(),
+        getTranslations('cart.welcome'),
         readPageBreadcrumb(page).then(trailOf),
     ]);
     if (settings === null) {
@@ -138,7 +139,7 @@ export async function readWelcome(
     const { benefits, text, title } = OfferValues.parse(block);
     const { welcome } = settings;
     return {
-        benefits: { items: benefits, text, title: title || USUAL_TITLE },
+        benefits: { items: benefits, text, title: title || t('title') },
         days: {
             cartDays: settings.ordering.cartDays,
             cartDaysAccount: settings.ordering.cartDaysAccount,
@@ -150,7 +151,7 @@ export async function readWelcome(
         offer: welcome.enabled ? welcome : null,
         opening: openingOf(hero, page),
         order: {
-            title: 'Kies je gerechten',
+            title: t('order'),
             url: links.menu?.address ?? USUAL_ADDRESSES.menu,
         },
         remembers: welcome.enabled && (links.welcome?.id ?? id) === id,

@@ -1,8 +1,8 @@
 import type { ActionKey } from '@minomarkt/shared/shapes/basics';
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
 import { showMessage } from '~/components/messages';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
 import { openAddress, replaceAddress } from '~/lib/i18n/open-address';
 import { routes } from '~/lib/routes';
@@ -43,6 +43,7 @@ export interface OrderedOrder {
 }
 
 export function useOrderAgain({ fromLink, order }: OrderedOrder) {
+    const t = useTranslations('faults');
     const key = useRef<string | null>(null);
     const [isBusy, setIsBusy] = useState(false);
 
@@ -60,7 +61,7 @@ export function useOrderAgain({ fromLink, order }: OrderedOrder) {
         );
         if (answer !== true) {
             setIsBusy(false);
-            showMessage({ kind: 'error', text: answer || GENERAL_FAULT });
+            showMessage({ kind: 'error', text: answer || t('general') });
             return;
         }
         if (fromLink) {
