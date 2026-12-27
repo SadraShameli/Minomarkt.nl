@@ -146,6 +146,7 @@ describe('with a station that releases by itself', () => {
             .createCashPayments({
                 amount_cents: SOUP_CENTS,
                 order_id: orderId,
+                payment_id: `pay_${orderId}`,
                 received_at: new Date(),
             });
         await printFirst(shop.scope, orderId);
