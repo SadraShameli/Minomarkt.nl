@@ -13,6 +13,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
 import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
+import { addPackage } from '../../../apps/medusa/src/workflows/cart/add-package.ts';
+import { makeCart } from '../../../apps/medusa/src/workflows/cart/make-cart.ts';
+import { setDetails } from '../../../apps/medusa/src/workflows/cart/set-details.ts';
 import {
     ChangeBody,
     PreviewChangeBody,
@@ -20,9 +23,10 @@ import {
     startChanging,
 } from '../../../apps/medusa/src/workflows/staff-orders/confirm-change.ts';
 import { readOrder } from '../../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
-import { makeDish, makePackage } from '../cart/cart-shop.ts';
+import { makeDish, makePackage, unpublish } from '../cart/cart-shop.ts';
 import type { MadeProduct } from '../catalogue/catalogue.ts';
 import { inventStaff, problemOf } from '../money/invented-order.ts';
+import { guest, inputFor, nextTime, place } from '../money/ordering.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     askerOf,
@@ -205,6 +209,52 @@ describe('changing a package', () => {
         expect(await linesOf(change(orderId, body))).toContain(
             'is niet meer compleet',
         );
+    });
+
+    it('never gives a saving back that was lost before ordering', async () => {
+        const { scope } = shop;
+        const gone = await makePackage(
+            scope,
+            [
+                [dish.productId, 1],
+                [salad.productId, 1],
+            ],
+            200,
+        );
+        const { cartId } = (await makeCart(scope).run({ input: guest() }))
+            .result;
+        await addPackage(scope).run({
+            input: {
+                ...guest(),
+                cartId,
+                items: gone.itemIds.map((itemId) => ({ choices: [], itemId })),
+                packageId: gone.packageId,
+                pieces: 1,
+            },
+        });
+        await setDetails(scope).run({
+            input: {
+                ...guest(),
+                cartId,
+                details: {
+                    email: 'anna@example.test',
+                    firstName: 'Anna',
+                    phone: '0612345678',
+                    pickup: nextTime(),
+                },
+            },
+        });
+        await unpublish(scope, gone.packageId);
+        const { orderId } = await place(scope, await inputFor(scope, cartId));
+        const { amounts } = await readOrder(scope, orderId);
+        expect(amounts.total.netCents).toBe(1100);
+
+        const { preview } = await wantedChange(orderId, 1, {
+            newDishes: [soup(dish.productId, 1)],
+        });
+        expect(preview.differenceCents).toBe(550);
+        expect(preview.new.total.netCents).toBe(1650);
+        expect(preview.new.packages).toMatchObject([{ savingCents: 0 }]);
     });
 });
 

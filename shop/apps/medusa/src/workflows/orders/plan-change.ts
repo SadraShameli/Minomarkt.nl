@@ -28,6 +28,7 @@ import {
     type ChangePreview,
     RefundWhat,
 } from '@minomarkt/shared/shapes/refund';
+import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import {
     AmountPart,
     DepositMode,
@@ -455,6 +456,11 @@ function newOrderOf(
             copy === null ? [] : [[copy.key, copy] as const],
         ),
     );
+    const withoutSaving = new Set(
+        order.packages
+            .filter(({ savingCents }) => savingCents === 0)
+            .map(({ key }) => key),
+    );
     return {
         depositMode: order.depositMode,
         discountsAsAdded: discountsOf(order, lines, facts),
@@ -471,7 +477,7 @@ function newOrderOf(
         packages: [...packages.values()].map(({ items, key, price }) => ({
             items,
             key,
-            price,
+            price: withoutSaving.has(key) ? { rule: PriceRule.Sum } : price,
         })),
         points: order.points,
     };
