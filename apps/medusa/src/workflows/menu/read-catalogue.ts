@@ -217,6 +217,7 @@ function groupsOf(
                       {
                           id: group.id,
                           title: group.title,
+                          dutchTitle: stored.dutchNames?.get(group.id),
                           helpText: group.help_text ?? '',
                           kind: group.kind,
                           required: group.required,
