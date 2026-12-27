@@ -19,10 +19,10 @@ import type { ChoicesService } from '~/modules/choices/service';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 
+import { orderAddresses } from '../orders/order-addresses.ts';
 import { type PackagesNow, readPackagesNow } from './package-on-menu.ts';
 
 const HUNDREDTHS = 100;
-const ORDER_PAGE = '/afrekenen/order-received/';
 
 export const LineKind = { Deposit: 'deposit' } as const;
 
@@ -70,7 +70,14 @@ const Item = z.object({
     requires_shipping: z.boolean(),
     metadata: z.unknown(),
     adjustments: z
-        .array(z.object({ id: z.string(), code: z.string().nullable() }))
+        .array(
+            z.object({
+                amount: z.number(),
+                code: z.string().nullable(),
+                description: z.string().nullable(),
+                id: z.string(),
+            }),
+        )
         .nullish(),
     tax_lines: z.array(z.object({ rate: z.number() })).nullish(),
 });
@@ -168,7 +175,9 @@ export interface CartRow {
 export interface ShopCart extends PriceRegion {
     readonly addressId: string | null;
     readonly adjustments: readonly {
+        readonly amount: number;
         readonly code: string | null;
+        readonly description: string | null;
         readonly id: string;
     }[];
     readonly customer: {
@@ -177,6 +186,8 @@ export interface ShopCart extends PriceRegion {
     } | null;
     readonly depositLine: {
         readonly id: string;
+        readonly name: string;
+        readonly pieces: number;
         readonly unitPrice: number;
     } | null;
     readonly email: string | null;
@@ -365,8 +376,10 @@ export async function readCart(
                 'promotions.id',
                 'promotions.code',
                 'items.*',
-                'items.adjustments.id',
+                'items.adjustments.amount',
                 'items.adjustments.code',
+                'items.adjustments.description',
+                'items.adjustments.id',
                 'items.tax_lines.rate',
             ],
             filters: { id: cartId },
@@ -465,7 +478,12 @@ export async function readCart(
             ? { email: cart.customer.email, id: cart.customer.id }
             : null,
         depositLine: deposit
-            ? { id: deposit.id, unitPrice: deposit.unit_price }
+            ? {
+                  id: deposit.id,
+                  name: deposit.title,
+                  pieces: deposit.quantity,
+                  unitPrice: deposit.unit_price,
+              }
             : null,
         email: cart.email,
         firstName: cart.shipping_address?.first_name ?? null,
@@ -486,10 +504,10 @@ export async function readCart(
     };
 }
 
-async function requireNoOrder(
+export async function findOrderOfCart(
     scope: MedusaContainer,
     cartId: string,
-): Promise<void> {
+): Promise<string | null> {
     const { data } = await scope
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({
@@ -498,18 +516,26 @@ async function requireNoOrder(
             filters: { cart_id: cartId },
         });
     const [link] = OrderOfCart.parse(data);
-    if (link === undefined) {
+    return link?.order_id ?? null;
+}
+
+async function requireNoOrder(
+    scope: MedusaContainer,
+    cartId: string,
+): Promise<void> {
+    const orderId = await findOrderOfCart(scope, cartId);
+    if (orderId === null) {
         return;
     }
     const [record] = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords({ order_id: link.order_id }, { take: 1 });
+        .listOrderRecords({ order_id: orderId }, { take: 1 });
     if (record === undefined) {
         throwProblem(ProblemCode.Busy, {});
     }
-    throwProblem(ProblemCode.CartAlreadyOrdered, {
-        address: `${ORDER_PAGE}${record.visible_number}/?key=${record.access_key}`,
-    });
+    const { access_key: key, visible_number: number } = record;
+    const { address } = orderAddresses(String(number), key);
+    throwProblem(ProblemCode.CartAlreadyOrdered, { address });
 }
 
 export async function readOpenCart(

@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { priceOfPiece, roundToCents } from '@minomarkt/money';
 import { cleanPhone } from '@minomarkt/shared/phone';
@@ -11,7 +10,6 @@ import {
 import type { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import type { TotalChange } from '@minomarkt/shared/shapes/amounts';
 import type { Day } from '@minomarkt/shared/shapes/basics';
-import { LineChoices } from '@minomarkt/shared/shapes/choices';
 import type { PlaceOrderInput } from '@minomarkt/shared/shapes/order';
 import { ContactInput } from '@minomarkt/shared/shapes/people';
 import {
@@ -22,7 +20,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 import { orderPassWorks } from '~/modules/system/order-pass';
@@ -31,7 +28,7 @@ import { readSettings } from '~/modules/system/settings/read';
 
 import { calculateCart } from '../cart/apply-amounts.ts';
 import { requireLinesToOrder } from '../cart/check-line.ts';
-import { readCart } from '../cart/read-cart.ts';
+import { readCart, type ShopCart } from '../cart/read-cart.ts';
 import { requireWayThatIsOn } from '../cart/set-details.ts';
 import { readPreorderDay } from '../hooks/complete-cart.ts';
 import type { Placing } from './placing.ts';
@@ -69,91 +66,41 @@ export interface TotalQuestion {
     readonly input: OrderCartInput;
 }
 
-const StoredCart = z.object({
-    email: z.string().nullable(),
-    shipping_address: z
-        .object({
-            first_name: z.string().nullable(),
-            last_name: z.string().nullable(),
-            phone: z.string().nullable(),
-        })
-        .nullish(),
-    items: z
-        .array(
-            z.object({
-                id: z.string(),
-                title: z.string(),
-                quantity: z.number(),
-                unit_price: z.number(),
-                metadata: z
-                    .object({ choices: LineChoices.optional() })
-                    .nullable(),
-                adjustments: z
-                    .array(
-                        z.object({
-                            amount: z.number(),
-                            code: z.string().nullable(),
-                            description: z.string().nullable(),
-                        }),
-                    )
-                    .nullish(),
-            }),
-        )
-        .nullish(),
-});
-type StoredCart = z.infer<typeof StoredCart>;
-
-async function readStoredCart(
-    scope: MedusaContainer,
-    cartId: string,
-): Promise<StoredCart> {
-    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
-        {
-            entity: 'cart',
-            fields: [
-                'email',
-                'shipping_address.first_name',
-                'shipping_address.last_name',
-                'shipping_address.phone',
-                'items.id',
-                'items.title',
-                'items.quantity',
-                'items.unit_price',
-                'items.metadata',
-                'items.adjustments.amount',
-                'items.adjustments.code',
-                'items.adjustments.description',
-            ],
-            filters: { id: cartId },
-        },
-        { throwIfKeyNotFound: true },
-    );
-    return StoredCart.parse(data[0]);
-}
-
-function shownCartOf({ items }: StoredCart): ShownCart {
+function shownCartOf({
+    adjustments,
+    depositLine,
+    lines,
+}: Pick<ShopCart, 'adjustments' | 'depositLine' | 'lines'>): ShownCart {
     const discounts = new Map<string, number>();
-    for (const { adjustments } of items ?? []) {
-        for (const { amount, code, description } of adjustments ?? []) {
-            const name = code ?? description ?? '';
-            discounts.set(
-                name,
-                (discounts.get(name) ?? 0) + roundToCents(amount),
-            );
-        }
+    for (const { amount, code, description } of adjustments) {
+        const name = code ?? description ?? '';
+        discounts.set(name, (discounts.get(name) ?? 0) + roundToCents(amount));
     }
     return {
-        lines: (items ?? []).map((item) => ({
-            id: item.id,
-            name: item.title,
-            pieces: item.quantity,
-            pieceCents: roundToCents(item.unit_price),
-            choicesCents: priceOfPiece({
-                choices: item.metadata?.choices ?? [],
-                dishCents: 0,
-            }),
-        })),
-        discounts: [...discounts].map(([name, cents]) => ({ name, cents })),
+        discounts: [...discounts].map(([name, cents]) => ({ cents, name })),
+        lines: [
+            ...lines.map(({ id, name, pieces, saved }) => ({
+                choicesCents: priceOfPiece({
+                    choices: saved.choices,
+                    dishCents: 0,
+                }),
+                id,
+                name,
+                pieceCents: roundToCents(saved.unitPrice),
+                pieces,
+            })),
+            ...(depositLine === null
+                ? []
+                : [
+                      {
+                          choicesCents: 0,
+                          id: depositLine.id,
+                          name: depositLine.name,
+                          pieceCents: roundToCents(depositLine.unitPrice),
+                          pieces: depositLine.pieces,
+                      },
+                  ]),
+        ],
     };
 }
 
@@ -251,12 +198,14 @@ export function changesBetween(
 
 export function requireDetails({
     email,
-    shipping_address: address,
-}: Pick<StoredCart, 'email' | 'shipping_address'>): void {
-    const phone = address?.phone ?? '';
+    firstName,
+    lastName,
+    phone: typedPhone,
+}: Pick<ShopCart, 'email' | 'firstName' | 'lastName' | 'phone'>): void {
+    const phone = typedPhone ?? '';
     const { error } = ContactInput.safeParse({
-        firstName: address?.first_name ?? '',
-        lastName: address?.last_name ?? '',
+        firstName: firstName ?? '',
+        lastName: lastName ?? '',
         phone,
         email,
     });
@@ -315,14 +264,11 @@ async function checkCartToOrder(
         fresh: true,
     });
     const needsPass = await needsOrderPass(scope, input, ordering);
-    const [cart, stored] = await Promise.all([
-        readCart(scope, cartId),
-        readStoredCart(scope, cartId),
-    ]);
+    const cart = await readCart(scope, cartId);
     if (cart.lines.length === 0) {
         throwProblem(ProblemCode.CartEmpty, {});
     }
-    requireDetails(stored);
+    requireDetails(cart);
     if (channel === Channel.Site && !pickupConfirmed) {
         throwProblem(ProblemCode.PickupNotConfirmed, {});
     }
@@ -341,7 +287,7 @@ async function checkCartToOrder(
     return {
         needsPass,
         preorderDay,
-        shown: shownCartOf(stored),
+        shown: shownCartOf(cart),
     };
 }
 
@@ -359,7 +305,7 @@ async function requireSameTotal(
             newCents: totalCents,
             changes: changesBetween(
                 checked.shown,
-                shownCartOf(await readStoredCart(scope, cartId)),
+                shownCartOf(cart),
                 input.agreedChanges,
             ),
         });

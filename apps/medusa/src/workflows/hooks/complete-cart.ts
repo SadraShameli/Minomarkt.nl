@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { StepResponse } from '@medusajs/framework/workflows-sdk';
 import { completeCartWorkflow } from '@medusajs/medusa/core-flows';
 import { addMinutes } from '@minomarkt/shared/dates';
@@ -22,7 +21,11 @@ import { PointsCause, type PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { calculateCart, type CalculatedCart } from '../cart/apply-amounts.ts';
-import { readCart, type ShopCart } from '../cart/read-cart.ts';
+import {
+    findOrderOfCart,
+    readCart,
+    type ShopCart,
+} from '../cart/read-cart.ts';
 import {
     type HoldOwner,
     type Holds,
@@ -31,8 +34,6 @@ import {
 } from '../payments/take-again.ts';
 
 const CHECKOUT_MINUTES = 5;
-
-const OrderLinks = z.array(z.object({ order_id: z.string() }));
 
 const StartOfOrder = z.object({
     id: z.string(),
@@ -44,21 +45,6 @@ export type StartOfOrder = z.infer<typeof StartOfOrder>;
 export interface TakenHolds {
     readonly before: Holds;
     readonly owner: HoldOwner;
-}
-
-export async function findOrderOfCart(
-    scope: MedusaContainer,
-    cartId: string,
-): Promise<string | null> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
-            entity: 'order_cart',
-            fields: ['order_id'],
-            filters: { cart_id: cartId },
-        });
-    const [link] = OrderLinks.parse(data);
-    return link?.order_id ?? null;
 }
 
 export async function readPreorderDay(

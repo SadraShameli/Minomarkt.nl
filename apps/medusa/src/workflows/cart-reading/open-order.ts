@@ -8,7 +8,7 @@ import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 
-import { findOrderOfCart } from '../hooks/complete-cart.ts';
+import { findOrderOfCart } from '../cart/read-cart.ts';
 import { orderAddresses } from '../orders/order-addresses.ts';
 
 const UNPAID: ReadonlySet<OrderState> = new Set([

@@ -34,7 +34,7 @@ import type { PickupService } from '~/modules/pickup/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
 
-import { findOrderOfCart } from '../hooks/complete-cart.ts';
+import { findOrderOfCart } from '../cart/read-cart.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import {
     NEVER_RECEIVED,

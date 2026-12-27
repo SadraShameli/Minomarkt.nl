@@ -20,16 +20,14 @@ function cartWith(changes: Partial<ShownCart> = {}): ShownCart {
     return { lines: [SOUP], discounts: [], ...changes };
 }
 
-function problemOf(address: Record<string, string>, email: string | null) {
+function problemOf(details: Record<string, string>, email: string | null) {
     try {
         requireDetails({
             email,
-            shipping_address: {
-                first_name: 'Anna',
-                last_name: '',
-                phone: '0612345678',
-                ...address,
-            },
+            firstName: 'Anna',
+            lastName: '',
+            phone: '0612345678',
+            ...details,
         });
     } catch (error) {
         return readProblem(error);
@@ -98,7 +96,7 @@ describe('what changed in a cart', () => {
 describe('the details of who orders', () => {
     it('need a first name and a phone number, and no email address', () => {
         expect(problemOf({}, null)).toBeNull();
-        expect(problemOf({ first_name: ' ', phone: '' }, null)).toEqual({
+        expect(problemOf({ firstName: ' ', phone: '' }, null)).toEqual({
             code: 'details_missing',
             values: {
                 fields: [
@@ -110,7 +108,7 @@ describe('the details of who orders', () => {
     });
 
     it('may not be too long', () => {
-        expect(problemOf({ last_name: 'a'.repeat(101) }, null)).toEqual({
+        expect(problemOf({ lastName: 'a'.repeat(101) }, null)).toEqual({
             code: 'details_missing',
             values: {
                 fields: [

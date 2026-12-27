@@ -25,8 +25,9 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 
+import { findOrderOfCart } from '../cart/read-cart.ts';
 import { writeNotes } from '../cart/write-notes.ts';
-import { findOrderOfCart, type StartOfOrder } from '../hooks/complete-cart.ts';
+import type { StartOfOrder } from '../hooks/complete-cart.ts';
 import { orderAddresses } from '../orders/order-addresses.ts';
 import { nameShortStock } from '../stock/name-short-stock.ts';
 import {
