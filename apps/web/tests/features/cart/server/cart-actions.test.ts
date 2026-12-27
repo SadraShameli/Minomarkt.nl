@@ -1,5 +1,7 @@
 import type { CartPackage, CartView } from '@minomarkt/shared/shapes/cart';
 import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
+import { Locale } from '@minomarkt/shared/values/locale';
+import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CartAnswer } from '~/features/cart/cart-answer';
@@ -272,7 +274,12 @@ describe('a dish that is ordered without scripts', () => {
         shop.addDish.mockResolvedValue(problem);
         await submitDishForm(form('1'));
         expect(passMessages).toHaveBeenCalledExactlyOnceWith(
-            [{ kind: 'error', text: refusalText(problem) }],
+            [
+                {
+                    kind: 'error',
+                    text: refusalText(problem, shopWordsIn(Locale.Dutch)),
+                },
+            ],
             5,
         );
     });

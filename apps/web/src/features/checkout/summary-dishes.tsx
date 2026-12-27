@@ -98,7 +98,9 @@ function Package({
                 <strong className={NAME}>
                     {pieces}× {name}
                 </strong>
-                <span className={TOTAL}>{amountText(totalCents, { locale })}</span>
+                <span className={TOTAL}>
+                    {amountText(totalCents, { locale })}
+                </span>
                 {savingCents > 0 && (
                     <Badge className="bg-primary-200 px-space-12-14 py-1 text-15-16 leading-[1.3] font-bold">
                         {t('saving', {

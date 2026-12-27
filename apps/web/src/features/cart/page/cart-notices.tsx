@@ -111,9 +111,13 @@ export function CartNotices({
                     <Calendar />
                     <AlertContent className="gap-0">
                         <strong className="text-18-20 leading-[1.25] font-extrabold">
-                            {unbroken(preorderTitle(ordered, common, locale) ?? '')}
+                            {unbroken(
+                                preorderTitle(ordered, common, locale) ?? '',
+                            )}
                         </strong>
-                        {unbroken(orderUntilText(ordered, common, locale) ?? '')}
+                        {unbroken(
+                            orderUntilText(ordered, common, locale) ?? '',
+                        )}
                     </AlertContent>
                 </Alert>
             )}

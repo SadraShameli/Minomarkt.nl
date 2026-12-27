@@ -146,7 +146,9 @@ export function PackageLine({
                                                 isWaiting={isWaiting}
                                                 render={<span />}
                                             >
-                                                <WaitingPart>{words}</WaitingPart>
+                                                <WaitingPart>
+                                                    {words}
+                                                </WaitingPart>
                                             </Waiting>
                                         ),
                                     })}

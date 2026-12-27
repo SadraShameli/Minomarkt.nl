@@ -79,7 +79,9 @@ export function ChangesWindow({
                                 newText={
                                     change.change === TotalChangeKind.Gone
                                         ? t('gone')
-                                        : amountText(change.newCents, { locale })
+                                        : amountText(change.newCents, {
+                                              locale,
+                                          })
                                 }
                                 oldCents={change.oldCents}
                             />

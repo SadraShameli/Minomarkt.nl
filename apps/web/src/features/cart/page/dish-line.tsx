@@ -40,7 +40,9 @@ export function LineTotal({
         <p className={className}>
             <Waiting isWaiting={isWaiting} render={<span />}>
                 <WaitingPart>
-                    <GlidingNumber>{amountText(cents, { locale })}</GlidingNumber>
+                    <GlidingNumber>
+                        {amountText(cents, { locale })}
+                    </GlidingNumber>
                 </WaitingPart>
             </Waiting>
         </p>
@@ -121,7 +123,9 @@ export function DishLine({
                 <p className="mt-1.5 text-[15px] max-[419px]:col-span-1! desktop:text-[17px]">
                     {wasPieceCents !== null && (
                         <>
-                            <del>{amountText(wasPieceCents, { locale })}</del>{' '}
+                            <del>
+                                {amountText(wasPieceCents, { locale })}
+                            </del>{' '}
                         </>
                     )}
                     {amountText(pieceCents, { locale })}{' '}
