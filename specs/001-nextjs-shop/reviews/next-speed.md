@@ -159,7 +159,33 @@ Three ways to give the pages their data:
 
 **Advice: way A now**, on the pages below, and Cache Components after Payload 4 is stable. Next.js 17 makes it the standard, so it will come.
 
-Steps for Cache Components, in order: 1. decide where the build gets its data; 2. decide about 5 minutes; 3. trial build in a separate branch with both settings on; 4. remove the two old settings; 5. repair the admin and test it by hand; 6. `instant = false` on every page; 7. repair the clock; 8. one page at a time, first the dish; 9. turn on `partialPrefetching`; 10. replace `when-made.test.ts`.
+Steps for Cache Components, in order: 1. decide where the build gets its data; 2. decide about 5 minutes; 3. trial build in a separate branch with both settings on; 4. remove the two old settings; 5. repair the admin and test it by hand; 6. `instant = false` on every page; 7. repair the clock; 8. one page at a time, first the dish; 9. turn on `partialPrefetching`; 10. replace `when-made.test.ts`; 11. in the same merge as step 3, change the places under "Styles and searches that reach a left page".
+
+### Styles and searches that reach a left page
+
+**Today a left page is not kept in the document.** Read in Next.js 16.5.3: one page is kept without `cacheComponents` and three with it (`next/client/components/bfcache-state-manager.js:13`), and only then a left page stays in the document, inside a hidden `<Activity>` (`next/client/components/layout-router.js:518-519`). The switch is `config.cacheComponents` (`next/build/define-env.js:55,86`). `next.config.ts` does not set it, and Payload only reads it (`@payloadcms/next/dist/withPayload/withPayload.js:26`). So nothing is wrong now.
+
+With Cache Components these places must change in the same merge. `:has()` and `querySelector` also find what is hidden. React does run the clean-up of effects when it hides a page, so a mark that an effect sets on `<html>` and takes away again is right, as `usePageMark` of sadra.nl does.
+
+| Mark of a page | Set in | Read in | What goes wrong on the next page |
+| --- | --- | --- | --- |
+| `data-page-bar` | `components/frame/page-bar.tsx:9`, for a dish, a package, the menu, the cart and catering | `components/frame/order-bar.tsx:70`, `packages/theme/src/tokens.css:334` | The order bar is missing, and messages keep room for a bar that is gone |
+| `data-no-order-bar` | `components/frame/page-bar.tsx:13`, for the menu designs | `components/frame/order-bar.tsx:70`, `components/ui/sonner.tsx:44`, `packages/theme/src/tokens.css:339` | The order bar is missing, and messages stand too low |
+| `data-messages-above="bar"` | `components/frame/order-bar.tsx:37`, also inside a page through `PageBar` | `packages/theme/src/tokens.css:339`, `lib/focus-in-view.ts:5`, `views/home/use-layers.ts:46,90` | Room for a hidden bar, and the hidden bar is measured |
+| `data-menu-board` | `blocks/menu-board/menu-board.tsx:80` | `components/frame/site-footer.tsx:364` | Too much room under the footer |
+| `data-footer-layer` | `components/frame/footer-edge.tsx:44`, for the home page | `components/frame/site-footer.tsx:59-65` | The footer of every page gets the height and place of the one at home |
+| `data-sign-in-form` | `features/account/sign-in/sign-in-card.tsx:218` | `components/frame/order-bar.tsx:70` | The order bar is missing on a low screen |
+| `data-search-tips` | `features/search/search-suggestions.tsx:293`, when the field stands in a page | `components/frame/order-bar.tsx:70` | The order bar is invisible |
+| `data-checkout-part` | `features/checkout/checkout-parts.tsx:111` | `features/checkout/checkout-steps.tsx:126` | The steps stay above a page without them |
+
+These searches in the whole document can find a part of a left page first:
+
+- What was typed: `components/messages/shown-messages.tsx:145`, `components/frame/keep-presses.ts:102`, and `KEPT_FIELD` in `features/account/frame/session-watch.tsx`. A left form then counts as filled in.
+- The title or the main part: `features/account/preferences/allergen-consent.tsx:21`, `features/dish/order-window.tsx:117`.
+- Buttons and links that open something: `features/dish/order-window-place.tsx:33`, `features/dish/order-window.tsx:88`, `features/menu/catalogue/chosen-filters.tsx:18`.
+- Fixed ids that two pages of the same kind both have: `features/checkout/checkout-form.tsx:131,135`, `features/checkout/checkout-steps.tsx:43`, `features/requests/request-start.tsx:55`, `features/menu/card/use-menu-guide.ts:180,221`, `features/menu/catalogue/catalogue-wish.tsx:112`, `features/cart/page/line-focus.ts:20,23`, `features/account/addresses/opened-title.tsx:17`, `features/account/addresses/address-card.tsx:86`, `features/account/overview/claim-orders.tsx:57`, `views/parts/contents.tsx:50`.
+
+These stay right, because the mark stands in the shared layout and not in a page: `data-site-footer`, `data-sonner-toast` and `data-consent-notice`. `:has()` inside one part, such as a field or a card, only sees its own page. The menu screens in `features/menu-designs/screens.css:12` have a layout of their own.
 
 ### Which pages suit way A
 

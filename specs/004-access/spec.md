@@ -21,6 +21,7 @@ It is part of the foundation. The pages for settings, staff and the log are P28.
 5. **Given** a staff member, **When** they open an address for the owner, **Then** it is refused and the log has a line with "refused".
 6. **Given** an address that a Medusa update or a plugin adds, **When** anybody opens it, **Then** it is refused until someone puts it on the list.
 7. **Given** a user of Medusa without a row in `staff_member`, **When** they sign in, **Then** they reach nothing.
+8. **Given** a dashboard that stays open, **When** the session ended elsewhere or somebody else signed in, and the person comes back to it, **Then** the page closes and asks to sign in; when a field was changed, it says so first and reloads only on the button.
 
 ### Story 2: Confirm once (P1)
 

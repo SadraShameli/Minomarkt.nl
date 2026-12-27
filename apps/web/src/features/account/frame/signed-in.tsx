@@ -14,6 +14,7 @@ import { readSession } from '~/server/session';
 import { readSettings } from '~/server/shop';
 
 import { AccountOutOfReach } from './faults';
+import { SessionWatch } from './session-watch';
 
 export interface KnownCustomer {
     readonly account: Account;
@@ -36,12 +37,12 @@ export async function SignedIn({
     returnTo = AccountPlace.Dashboard,
 }: SignedInProps) {
     const session = await readSession();
-    const [account, settings] = await Promise.all([
+    const [account, settings, t] = await Promise.all([
         readOwnAccount(),
         readSettings(),
+        getTranslations('signIn'),
     ]);
     if (isProblem(account) && account.code === ProblemCode.NotAllowed) {
-        const t = await getTranslations('signIn');
         return (
             <SignInPage
                 address={address}
@@ -55,6 +56,12 @@ export async function SignedIn({
     return isProblem(account) || isProblem(settings) ? (
         <AccountOutOfReach address={address} />
     ) : (
-        children({ account, settings })
+        <>
+            <SessionWatch
+                customerId={account.customerId}
+                text={t('sessionEnded')}
+            />
+            {children({ account, settings })}
+        </>
     );
 }

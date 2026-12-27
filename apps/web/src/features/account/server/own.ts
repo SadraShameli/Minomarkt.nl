@@ -18,6 +18,7 @@ import { readSession } from '~/server/session';
 import {
     readAccount,
     readAddresses,
+    readCustomer,
     readOwnAllergens,
     readOwnOrders,
     readOwnPoints,
@@ -45,6 +46,8 @@ export async function whenSignedIn<Own>(
         ? { code: ProblemCode.NotAllowed, values: {} }
         : read();
 }
+
+export const readOwnCustomer = cache(() => whenSignedIn(readCustomer));
 
 export const readAllergensOnce = cache(() => readOwnAllergens());
 

@@ -44,7 +44,7 @@ import {
     saveDetails,
 } from '~/server/shop';
 
-import { readAccountOf } from './own';
+import { readAccountOf, readOwnCustomer } from './own';
 import { keepSession } from './start-session';
 
 const SentDetails = z.object({ entry: DetailsEntry, owner: Id });
@@ -193,6 +193,13 @@ export async function submitPrivacy(
     return input.success
         ? askPrivacy(input.data)
         : { code: ProblemCode.NotFound, values: {} };
+}
+
+export async function hasSessionEnded(owner: Id): Promise<boolean> {
+    const own = await readOwnCustomer();
+    return isProblem(own)
+        ? own.code === ProblemCode.NotAllowed
+        : own.customer.id !== Id.safeParse(owner).data;
 }
 
 export async function endSession(): Promise<void> {

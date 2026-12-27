@@ -1,5 +1,10 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
+import { SessionPlace } from '~/features/account/server/session-place';
 import { redirect } from '~/lib/i18n/navigation';
 import { readSettings } from '~/server/shop';
 
@@ -47,8 +52,17 @@ export async function PayPage({
             />
         );
     }
-    return (
-        payScreen({ order, pages, settings, view, words }) ??
+    const screen = payScreen({ order, pages, settings, view, words });
+    return screen === null ? (
         redirect({ href: privateAddress(order), locale: words.locale })
+    ) : (
+        <>
+            {order.key === null && (
+                <SessionPlace
+                    signInAddress={accountAddress(AccountSection.Orders)}
+                />
+            )}
+            {screen}
+        </>
     );
 }
