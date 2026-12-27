@@ -30,9 +30,10 @@ import { settleOrderPoints } from '../orders/order-points.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { allowAccountMail } from './allow-mail.ts';
 import { writeTarget } from './ask-sign-in-link.ts';
+import { changeProfile } from './change-profile.ts';
 import { readPointsStep } from './claim-orders.ts';
 import { cleanAddress, isUsable, underAddressLocks } from './email-address.ts';
-import { findCustomerId, keepProfile, makeAccount } from './finish-sign-in.ts';
+import { findCustomerId, makeAccount } from './finish-sign-in.ts';
 import { makeOneTimeLink } from './one-time-links.ts';
 import { findLinkIdentity } from './use-sign-in-link.ts';
 
@@ -191,7 +192,7 @@ const makeAccountFromOrder = createWorkflow(
                         phone: given.found.phone,
                     })),
                 );
-                keepProfile(customerId);
+                changeProfile({ change: {}, customerId });
                 updateOrdersStep(
                     transform({ customerId, orderId }, (given) => ({
                         selector: { id: given.orderId },

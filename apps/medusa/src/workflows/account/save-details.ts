@@ -12,8 +12,8 @@ import type { DetailsInput } from '@minomarkt/shared/shapes/account';
 import type { ActorKind } from '@minomarkt/shared/values/people';
 
 import { throwProblem } from '~/lib/problem';
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService } from '~/modules/people/service';
+
+import { changeProfile } from './change-profile.ts';
 
 export interface SaveDetailsInput {
     readonly actor: {
@@ -35,31 +35,6 @@ const checkDetailsStep = createStep(
     },
 );
 
-const saveDisplayNameStep = createStep(
-    'save-display-name',
-    async (
-        { actor: { customerId }, details }: SaveDetailsInput,
-        { container },
-    ) => {
-        const before = await container
-            .resolve<PeopleService>(PEOPLE_MODULE)
-            .changeProfile(customerId, { display_name: details.displayName });
-        return new StepResponse(undefined, {
-            customerId,
-            displayName: before.display_name,
-        });
-    },
-    async (undo, { container }) => {
-        if (undo) {
-            await container
-                .resolve<PeopleService>(PEOPLE_MODULE)
-                .changeProfile(undo.customerId, {
-                    display_name: undo.displayName,
-                });
-        }
-    },
-);
-
 export const saveDetails = createWorkflow(
     'save-details',
     (input: WorkflowData<SaveDetailsInput>) => {
@@ -73,7 +48,10 @@ export const saveDetails = createWorkflow(
                 },
             })),
         });
-        saveDisplayNameStep(input);
+        changeProfile({
+            change: { display_name: input.details.displayName },
+            customerId: input.actor.customerId,
+        });
         return new WorkflowResponse(input.actor.customerId);
     },
 );

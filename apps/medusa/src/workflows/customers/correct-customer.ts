@@ -1,7 +1,5 @@
 import {
-    createStep,
     createWorkflow,
-    StepResponse,
     transform,
     when,
     type WorkflowData,
@@ -14,13 +12,10 @@ import {
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService } from '~/modules/people/service';
-
+import { changeProfile } from '../account/change-profile.ts';
 import type { AccountContact } from '../account/contact.ts';
-import { endSessions } from '../account/customer-token.ts';
 import { putOnAddress } from '../account/email-change.ts';
-import { keepProfile, makeAccount } from '../account/finish-sign-in.ts';
+import { makeAccount } from '../account/finish-sign-in.ts';
 import { ACCOUNT_LINK_KINDS, endOpenLinks } from '../account/one-time-links.ts';
 import { findLinkIdentity } from '../account/use-sign-in-link.ts';
 import { queueMessage } from '../messages/queue-message.ts';
@@ -77,28 +72,6 @@ export const correctCustomer = createWorkflow(
     },
 );
 
-const dropConfirmedAddress = createStep(
-    'drop-confirmed-address',
-    async (customerId: string, { container }) => {
-        const before = await container
-            .resolve<PeopleService>(PEOPLE_MODULE)
-            .changeProfile(customerId, { confirmed_email: null });
-        return new StepResponse(undefined, {
-            confirmedEmail: before.confirmed_email,
-            customerId,
-        });
-    },
-    async (undo, { container }) => {
-        if (undo) {
-            await container
-                .resolve<PeopleService>(PEOPLE_MODULE)
-                .changeProfile(undo.customerId, {
-                    confirmed_email: undo.confirmedEmail,
-                });
-        }
-    },
-);
-
 export const correctEmail = createWorkflow(
     'correct-customer-email',
     (input: WorkflowData<CorrectEmailInput>) => {
@@ -110,13 +83,18 @@ export const correctEmail = createWorkflow(
                 oldEmail: given.oldEmail,
             })),
         );
-        dropConfirmedAddress(customerId);
+        changeProfile({
+            change: transform({}, () => ({
+                confirmed_email: null,
+                sessions_valid_after: new Date().toISOString(),
+            })),
+            customerId,
+        });
         endOpenLinks({
             kinds: [...ACCOUNT_LINK_KINDS],
             since: null,
             subjects: input.linkSubjects,
         });
-        endSessions(customerId);
         queueMessage(
             transform({ input }, ({ input: given }) => ({
                 key: `account:${MessageKind.EmailChanged}:${given.key}`,
@@ -144,7 +122,7 @@ export const makeGuestAccount = createWorkflow(
                 phone: given.input.phone,
             })),
         );
-        keepProfile(customerId);
+        changeProfile({ change: {}, customerId });
         mailPasswordLink(
             transform({ customerId, input }, (given) => ({
                 customerId: given.customerId,
