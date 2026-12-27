@@ -112,16 +112,18 @@ function CheckoutButton({
 }
 
 export function Overview({
+    beat,
     cart,
     contactAddress,
     reopensAt,
     showsPickupNote,
-}: OverviewProps) {
+}: OverviewProps & { readonly beat: number }) {
     const titleId = useId();
 
     return (
         <Enter
             aria-labelledby={titleId}
+            beat={beat}
             className="min-w-0 rounded-[24px] bg-primary-950 px-4.5 pt-5.25 pb-5 text-white focus-on-dark desktop:rounded-[32px] desktop:px-9 desktop:pt-8 desktop:pb-9 narrow:px-7 narrow:pt-7 narrow:pb-7.5"
             effect={EntranceEffect.Card}
             render={<aside />}

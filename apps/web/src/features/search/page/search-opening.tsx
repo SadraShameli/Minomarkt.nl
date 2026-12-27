@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { DrawingName } from '~/components/drawings/names';
-import { EntranceEffect } from '~/components/motion/effects';
+import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { MotionStyle } from '~/components/motion/timing';
 import { Panel, PanelTone } from '~/components/page/panels';
@@ -23,6 +23,12 @@ import { useTypedWords } from './typed-words';
 const TRAIL = [{ title: 'Home', url: '/' }, { title: 'Zoeken' }];
 const CHOICES = ['kapsalon', 'pizza', 'burger', 'catering'];
 const FIELD_TEXT = 'Zoeken';
+
+const [TRAIL_BEAT, STATUS_BEAT, ...CHOICE_BEATS] = beatsOf([
+    EntranceEffect.Rise,
+    EntranceEffect.Rise,
+    ...CHOICES.map(() => EntranceEffect.Rise),
+]);
 
 const EXAMPLES: ReadonlyMap<string, DrawingName> = new Map([
     ['kapsalon', DrawingName.Kapsalon],
@@ -94,7 +100,11 @@ export function SearchOpening({
             tone={PanelTone.Dark}
         >
             <div className="contents desktop:block desktop:min-w-0 desktop:self-start desktop:pb-22 low:pb-16">
-                <Trail className="col-span-full" links={TRAIL} />
+                <Trail
+                    beat={TRAIL_BEAT}
+                    className="col-span-full"
+                    links={TRAIL}
+                />
                 <form
                     action="/"
                     className="relative col-span-full mt-3 scroll-mt-[77px] desktop:mt-7 low:mt-3"
@@ -114,6 +124,7 @@ export function SearchOpening({
                 </form>
                 <div className="@container mt-5 pb-[37px] desktop:mt-9 desktop:pb-0 smallest:mt-3 smallest:pb-[26px] low:mt-6">
                     <Enter
+                        beat={STATUS_BEAT}
                         className="line-clamp-3 text-[length:max(14px,min(22px,100cqi/(0.56*max(1,var(--letters)))))] leading-[1.15] font-bold tracking-[-0.02em] text-balance wrap-anywhere desktop:text-[length:max(20px,min(clamp(26px,2.2vw,32px),100cqi/(0.56*max(1,var(--letters)))))]"
                         effect={EntranceEffect.Rise}
                         render={<h1 />}
@@ -128,8 +139,9 @@ export function SearchOpening({
                             aria-label="Probeer een zoekwoord"
                             className="mt-4 flex flex-wrap gap-2 desktop:mt-6 desktop:gap-2.5 smallest:mt-[11px]"
                         >
-                            {CHOICES.map((choice) => (
+                            {CHOICES.map((choice, index) => (
                                 <Enter
+                                    beat={CHOICE_BEATS[index]}
                                     effect={EntranceEffect.Rise}
                                     key={choice}
                                     render={<li />}

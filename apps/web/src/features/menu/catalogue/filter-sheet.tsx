@@ -27,6 +27,7 @@ import { EVERYTHING, type Selection } from './selection';
 export interface FilterSheetProps {
     readonly count: string;
     readonly filters: readonly CatalogueFilter[];
+    readonly isOpen: boolean;
 }
 
 interface FilterGroupProps {
@@ -122,8 +123,8 @@ function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
     );
 }
 
-export function FilterSheet({ count, filters }: FilterSheetProps) {
-    const { choose, isFilterOpen, setFilterOpen, wished } = useCatalogueWish();
+export function FilterSheet({ count, filters, isOpen }: FilterSheetProps) {
+    const { choose, setFilterOpen, wished } = useCatalogueWish();
     const { isWaiting } = useList();
     const title = useRef<HTMLHeadingElement>(null);
     const hasChanged = useRef(false);
@@ -136,13 +137,13 @@ export function FilterSheet({ count, filters }: FilterSheetProps) {
     return (
         <Sheet
             onOpenChange={setFilterOpen}
-            onOpenChangeComplete={(isOpen) => {
-                if (!isOpen && hasChanged.current) {
+            onOpenChangeComplete={(isShown) => {
+                if (!isShown && hasChanged.current) {
                     showListStart(false);
                 }
                 hasChanged.current = false;
             }}
-            open={isFilterOpen}
+            open={isOpen}
         >
             <SheetContent initialFocus={title}>
                 <SheetHeader>

@@ -1,24 +1,39 @@
 import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { Takeaway } from '~/components/drawings/takeaway';
-import { EntranceEffect } from '~/components/motion/effects';
+import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
+
+const [TITLE_BEAT, TEXT_BEAT, ACTION_BEAT, DRAWING_BEAT] = beatsOf([
+    EntranceEffect.Title,
+    EntranceEffect.Rise,
+    EntranceEffect.Rise,
+    EntranceEffect.Drawing,
+]);
 
 export function EmptyCheckout({ orderUrl }: { readonly orderUrl: string }) {
     return (
         <div className="grid items-center gap-x-space-52-64 gap-y-space-26-32 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:py-6">
             <div>
-                <PageTitle title="Je winkelmandje is leeg" />
-                <p className="mt-3 mb-4 desktop:my-6 desktop:text-[20px]">
+                <PageTitle beat={TITLE_BEAT} title="Je winkelmandje is leeg" />
+                <Enter
+                    beat={TEXT_BEAT}
+                    className="mt-3 mb-4 desktop:my-6 desktop:text-[20px]"
+                    effect={EntranceEffect.Rise}
+                    render={<p />}
+                >
                     Voeg eerst producten toe aan je winkelmandje om af te
                     rekenen.
-                </p>
-                <ButtonLink href={orderUrl}>Eten bestellen</ButtonLink>
+                </Enter>
+                <Enter beat={ACTION_BEAT} effect={EntranceEffect.Rise}>
+                    <ButtonLink href={orderUrl}>Eten bestellen</ButtonLink>
+                </Enter>
             </div>
             <Enter
                 aria-hidden
+                beat={DRAWING_BEAT}
                 className="justify-self-end"
                 data-drawing-area=""
                 effect={EntranceEffect.Drawing}

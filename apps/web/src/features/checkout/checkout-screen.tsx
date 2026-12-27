@@ -8,6 +8,8 @@ import { ExclamationMark } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
@@ -32,6 +34,7 @@ import {
     readStatus,
 } from '~/server/shop';
 
+import { TEXT_BEAT, TITLE_BEAT } from './beats';
 import { CheckoutForm, type CheckoutFormProps } from './checkout-form';
 import { EmptyCheckout } from './empty-checkout';
 import { shownRefusal } from './place-order';
@@ -157,12 +160,23 @@ function Heading({
 }) {
     return (
         <header className="mb-4 flex flex-wrap items-baseline justify-between gap-x-space-26-32 gap-y-1 desktop:mb-8">
-            <ArrowLink className="order-1" isBack link={CART_LINK} />
-            <PageTitle title={title} />
+            <Enter
+                beat={TEXT_BEAT}
+                className="order-1"
+                effect={EntranceEffect.Rise}
+            >
+                <ArrowLink isBack link={CART_LINK} />
+            </Enter>
+            <PageTitle beat={TITLE_BEAT} title={title} />
             {introduction !== '' && (
-                <p className="order-2 max-w-[34em] basis-full">
+                <Enter
+                    beat={TEXT_BEAT}
+                    className="order-2 max-w-[34em] basis-full"
+                    effect={EntranceEffect.Rise}
+                    render={<p />}
+                >
                     {unbroken(introduction)}
-                </p>
+                </Enter>
             )}
         </header>
     );

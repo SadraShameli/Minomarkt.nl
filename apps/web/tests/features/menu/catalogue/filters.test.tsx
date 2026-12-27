@@ -22,7 +22,7 @@ import {
     FilterButton,
     pressOption,
 } from '~/features/menu/catalogue/filter-parts';
-import { FilterSheet } from '~/features/menu/catalogue/filter-sheet';
+import { FilterPlace } from '~/features/menu/catalogue/filter-place';
 import {
     CatalogueParameter,
     EVERYTHING,
@@ -69,7 +69,7 @@ function show(change: Partial<Selection>, isOpen = false): void {
             {isOpen && <OpenFilters />}
             <FilterButton />
             <ChosenFilters hasDishes />
-            <FilterSheet
+            <FilterPlace
                 count="Toon 3 gerechten"
                 filters={catalogueFilters(listedDishes(MENU), selection, MENU)}
             />

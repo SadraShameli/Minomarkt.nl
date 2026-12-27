@@ -11,9 +11,12 @@ import {
     useState,
 } from 'react';
 
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
 import { Card, CardContent, CardTitle } from '~/components/ui/card';
 import { cn } from '~/lib/utils';
 
+import { PART_BEATS } from './beats';
 import {
     type CheckoutPart,
     NO_PART,
@@ -110,12 +113,17 @@ export function CheckoutSection({
             onChange={() => markChanged(part)}
             ref={section}
         >
-            <Card className="gap-4 desktop:gap-6">
+            <Enter
+                beat={PART_BEATS[part]}
+                className="gap-4 desktop:gap-6"
+                effect={EntranceEffect.Card}
+                render={<Card />}
+            >
                 <CardTitle className="text-[24px] leading-none desktop:text-[34px]">
                     <h2 id={`${part}-titel`}>{title}</h2>
                 </CardTitle>
                 <CardContent>{children}</CardContent>
-            </Card>
+            </Enter>
         </section>
     );
 }
