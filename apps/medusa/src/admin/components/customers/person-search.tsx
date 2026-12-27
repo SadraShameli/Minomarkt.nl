@@ -5,14 +5,14 @@ import { useQuery } from '@tanstack/react-query';
 import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { NotRead } from '~/admin/components/not-read';
 import {
     CUSTOMERS_KEY,
     findPeople,
     type FoundPerson,
 } from '~/admin/lib/customers/api';
 
-import { NotRead } from '../not-read.tsx';
-import { Line } from './block.tsx';
+import { Line } from './block';
 
 const FEWEST_LETTERS = 2;
 

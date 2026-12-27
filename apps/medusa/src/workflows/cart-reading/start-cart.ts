@@ -5,10 +5,9 @@ import type { MakeCartInput } from '@minomarkt/shared/shapes/cart';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
 import { readProblem } from '~/lib/problem';
-
-import { findCartOfAccount } from '../cart/join-carts.ts';
-import { keepCart } from '../cart/keep-cart.ts';
-import { makeCart } from '../cart/make-cart.ts';
+import { findCartOfAccount } from '~/workflows/cart/join-carts';
+import { keepCart } from '~/workflows/cart/keep-cart';
+import { makeCart } from '~/workflows/cart/make-cart';
 
 async function isKept(
     scope: MedusaContainer,

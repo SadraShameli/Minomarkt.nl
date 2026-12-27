@@ -6,8 +6,11 @@ export const group = defineCommand({
         name: 'availability',
     },
     subCommands: {
-        list: async () => (await import('./list/command.ts')).command,
-        off: async () => (await import('./off/command.ts')).command,
-        on: async () => (await import('./on/command.ts')).command,
+        list: async () =>
+            (await import('~/cli/commands/availability/list/command')).command,
+        off: async () =>
+            (await import('~/cli/commands/availability/off/command')).command,
+        on: async () =>
+            (await import('~/cli/commands/availability/on/command')).command,
     },
 });

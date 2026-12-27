@@ -11,18 +11,18 @@ import {
     SwitchField,
     TextField,
 } from '~/admin/components/fields';
-
-import { ContentRow } from '../content-row.tsx';
-import { KeyField } from '../key-field.tsx';
-import { Notice, useSettingValue } from '../notice.tsx';
+import { ContentRow } from '~/admin/components/settings/content-row';
+import { KeyField } from '~/admin/components/settings/key-field';
+import { Notice, useSettingValue } from '~/admin/components/settings/notice';
 import {
     lastChangeOf,
     readVersions,
     type SettingVersion,
-} from '../read-settings.ts';
-import { useSettingsPlace } from '../settings-context.ts';
-import { Block, SettingsForm } from '../settings-form.tsx';
-import { PickupDays } from './pickup-days.tsx';
+} from '~/admin/components/settings/read-settings';
+import { useSettingsPlace } from '~/admin/components/settings/settings-context';
+import { Block, SettingsForm } from '~/admin/components/settings/settings-form';
+
+import { PickupDays } from './pickup-days';
 
 const MINUTES_STEP = 5;
 

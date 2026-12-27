@@ -4,15 +4,15 @@ import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 
 import { actorOf } from '~/modules/staff/access/log';
+import { resultScreen } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import { toScreen } from '~/telegram/order-list';
+import type { Screen } from '~/telegram/screen';
+import { keyOfUpdate } from '~/telegram/screens/order-actions';
 import { writeNote } from '~/workflows/staff-orders/add-note';
 
-import { resultScreen } from '../confirm.ts';
-import type { ShopContext } from '../context.ts';
-import { toScreen } from '../order-list.ts';
-import type { Screen } from '../screen.ts';
-import { keyOfUpdate } from '../screens/order-actions.ts';
-import { answerOf, type Form } from './base.ts';
-import { FieldKind } from './values.ts';
+import { answerOf, type Form } from './base';
+import { FieldKind } from './values';
 
 const TOO_LONG = `Een notitie heeft hoogstens ${LONGEST_NOTE} tekens. Maak je tekst korter.`;
 

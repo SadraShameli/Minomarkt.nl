@@ -5,14 +5,14 @@ import type { ReactNode } from 'react';
 import type { FieldValues } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { NotRead } from '~/admin/components/not-read';
 import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 import type { DishVersion } from '~/workflows/catalogue/version-shapes';
 
-import { OwnerOnly } from '../access/owner-only.tsx';
-import { NotRead } from '../not-read.tsx';
-import { dishAddress, useCatalogueSave, useDish } from './catalogue-client.ts';
-import { FormSection } from './form-section.tsx';
+import { dishAddress, useCatalogueSave, useDish } from './catalogue-client';
+import { FormSection } from './form-section';
 
 const HIDDEN: readonly string[] = Object.values(HiddenProduct);
 

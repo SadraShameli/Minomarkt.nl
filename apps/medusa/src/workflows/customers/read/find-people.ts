@@ -12,7 +12,7 @@ import {
     PERSON_OF_CUSTOMER,
     type PersonRow,
     readPersonRows,
-} from './person-rows.ts';
+} from './person-rows';
 
 export const MOST_PEOPLE = 24;
 

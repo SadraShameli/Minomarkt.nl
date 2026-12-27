@@ -9,9 +9,9 @@ import * as z from 'zod';
 
 import { readGoogleFault } from '~/lib/google/errors';
 
-import { analyticsSource } from './google/analytics.ts';
-import { profileSource } from './google/profile.ts';
-import { searchSource } from './google/search.ts';
+import { analyticsSource } from './google/analytics';
+import { profileSource } from './google/profile';
+import { searchSource } from './google/search';
 import {
     type GoogleSource,
     readSourceFault,
@@ -19,14 +19,9 @@ import {
     SourceFigures,
     throwSourceFault,
     unavailableBlock,
-} from './google/source.ts';
-import {
-    ClosedKind,
-    closedPeriod,
-    earlierClosed,
-    type Period,
-} from './period.ts';
-import { readFigures } from './staff-figures.ts';
+} from './google/source';
+import { ClosedKind, closedPeriod, earlierClosed, type Period } from './period';
+import { readFigures } from './staff-figures';
 import {
     buildReport,
     cents,
@@ -37,7 +32,7 @@ import {
     ORDER_CONTENTS,
     tableBlock,
     text,
-} from './view.ts';
+} from './view';
 
 const PLACE = 'owner-figures';
 const KEPT_FOR_SECONDS = 24 * 60 * 60;

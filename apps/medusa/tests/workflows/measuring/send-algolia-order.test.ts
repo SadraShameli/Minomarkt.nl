@@ -15,7 +15,7 @@ import {
     ORDER,
     PretendOrder,
     YES,
-} from './pretend-order.ts';
+} from './pretend-order';
 
 const { insightsClient, pushEvents, readSearchList, readSettings } = vi.hoisted(
     () => ({

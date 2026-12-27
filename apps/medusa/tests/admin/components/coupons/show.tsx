@@ -1,10 +1,9 @@
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 import { pretendResizeObserver } from '@minomarkt/medusa/tests/admin/pretend-resize-observer';
 import type { SentRequest } from '@minomarkt/medusa/tests/admin/pretend-shop';
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
-
-import { showInDashboard } from '../orders/pretend-dashboard.tsx';
 
 type Answer = (address: string, request: SentRequest) => unknown;
 

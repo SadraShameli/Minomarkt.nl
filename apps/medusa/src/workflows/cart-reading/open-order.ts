@@ -11,9 +11,8 @@ import { throwProblem } from '~/lib/problem';
 import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-
-import { findOrderOfCart } from '../cart/read-cart.ts';
-import { orderAddresses } from '../orders/order-addresses.ts';
+import { findOrderOfCart } from '~/workflows/cart/read-cart';
+import { orderAddresses } from '~/workflows/orders/order-addresses';
 
 export function givesCartBack({
     received_at: receivedAt,

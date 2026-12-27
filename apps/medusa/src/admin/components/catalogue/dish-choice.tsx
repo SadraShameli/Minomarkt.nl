@@ -3,9 +3,10 @@ import { Text } from '@medusajs/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { NotRead } from '../not-read.tsx';
-import { useDishes } from './catalogue-client.ts';
-import { OrderList } from './order-list.tsx';
+import { NotRead } from '~/admin/components/not-read';
+
+import { useDishes } from './catalogue-client';
+import { OrderList } from './order-list';
 
 interface DishChoiceProps {
     readonly children?: (dishId: string) => ReactNode;

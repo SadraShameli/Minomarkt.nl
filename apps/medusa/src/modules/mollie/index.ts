@@ -1,6 +1,6 @@
 import { ModuleProvider, Modules } from '@medusajs/framework/utils';
 
-import { MollieProvider } from './provider.ts';
+import { MollieProvider } from './provider';
 
 export const MOLLIE_PROVIDER_ID = `pp_${MollieProvider.identifier}`;
 

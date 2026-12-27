@@ -18,11 +18,11 @@ import { z } from 'zod';
 
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
+import { correctStep, readStepBack } from '~/workflows/orders/correct-step';
+import { orRefuse } from '~/workflows/orders/staff-step';
 
-import { correctStep, readStepBack } from '../orders/correct-step.ts';
-import { orRefuse } from '../orders/staff-step.ts';
-import { type Asker, askThenDo, Confirmed } from './confirmation.ts';
-import { readOrder } from './read/read-order.ts';
+import { type Asker, askThenDo, Confirmed } from './confirmation';
+import { readOrder } from './read/read-order';
 
 const { reason, seenState } = CorrectStepInput.shape;
 

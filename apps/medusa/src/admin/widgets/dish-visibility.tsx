@@ -6,21 +6,20 @@ import type {
 import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
-import { PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
-
 import {
     detailsOf,
     DishForm,
     DishWidget,
-} from '../components/catalogue/dish-widget.tsx';
-import { PreviewButton } from '../components/catalogue/preview-button.tsx';
+} from '~/admin/components/catalogue/dish-widget';
+import { PreviewButton } from '~/admin/components/catalogue/preview-button';
 import {
     ChoiceField,
     MomentField,
     NumberField,
     SwitchField,
-} from '../components/fields.tsx';
+} from '~/admin/components/fields';
+import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
+import { PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
 
 function PlannedMoment() {
     const status: unknown = useWatch({ name: 'status' });

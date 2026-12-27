@@ -8,7 +8,7 @@ import {
     type SettingsFormValues,
     textKeyOf,
     useSettingsPlace,
-} from './settings-context.ts';
+} from './settings-context';
 
 interface ListFieldProps {
     readonly children: (itemName: string, index: number) => ReactNode;

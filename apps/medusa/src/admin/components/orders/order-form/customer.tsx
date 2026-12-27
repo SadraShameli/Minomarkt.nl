@@ -5,9 +5,11 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PersonSearch } from '~/admin/components/customers/person-search';
+import {
+    ContactFields,
+    type ContactTexts,
+} from '~/admin/components/orders/contact-fields';
 import type { FoundPerson } from '~/admin/lib/customers/api';
-
-import { ContactFields, type ContactTexts } from '../contact-fields.tsx';
 
 export interface CustomerDraft {
     readonly customerId: string | null;

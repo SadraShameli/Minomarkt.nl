@@ -3,13 +3,12 @@ import { italic } from '@minomarkt/emails/chat/markup';
 import { Sign } from '@minomarkt/emails/chat/texts';
 import { Role } from '@minomarkt/shared/values/people';
 
+import { HOME_BUTTON } from '~/telegram/answer';
+import type { ShopContext } from '~/telegram/context';
+import { toAction, toScreen } from '~/telegram/order-list';
+import type { TelegramPart } from '~/telegram/part';
+import type { Screen } from '~/telegram/screen';
 import { readClosings } from '~/workflows/staff-orders/read/pickup-days';
-
-import { HOME_BUTTON } from '../answer.ts';
-import type { ShopContext } from '../context.ts';
-import { toAction, toScreen } from '../order-list.ts';
-import type { TelegramPart } from '../part.ts';
-import type { Screen } from '../screen.ts';
 
 export function adminScreen(closings: number): Screen {
     return {

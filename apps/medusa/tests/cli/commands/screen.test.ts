@@ -1,4 +1,9 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
+import {
+    BY_COOK,
+    registerStaff,
+} from '@minomarkt/medusa/tests/cli/register-staff';
+import { type CliResult, runCli } from '@minomarkt/medusa/tests/cli/run-cli';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,9 +13,6 @@ import { openForm } from '~/telegram/forms/base';
 import { FieldKind } from '~/telegram/forms/values';
 import { wordsOf } from '~/telegram/order-list';
 import type { Screen } from '~/telegram/screen';
-
-import { BY_COOK, registerStaff } from '../register-staff.ts';
-import { type CliResult, runCli } from '../run-cli.ts';
 
 vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/access', () => ({

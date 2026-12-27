@@ -6,9 +6,13 @@ export const group = defineCommand({
         name: 'newsletter',
     },
     subCommands: {
-        signups: async () => (await import('./signups/command.ts')).command,
-        template: async () => (await import('./template/command.ts')).command,
+        signups: async () =>
+            (await import('~/cli/commands/newsletter/signups/command')).command,
+        template: async () =>
+            (await import('~/cli/commands/newsletter/template/command'))
+                .command,
         'template-export': async () =>
-            (await import('./template-export/command.ts')).command,
+            (await import('~/cli/commands/newsletter/template-export/command'))
+                .command,
     },
 });

@@ -5,15 +5,18 @@ import { z } from 'zod';
 
 import { readEnvironment } from '~/environment';
 import { textOrNull } from '~/lib/text-or-null';
+import { assembleCatalogue } from '~/workflows/menu/read-catalogue';
+import {
+    readStoredCatalogue,
+    variantOf,
+} from '~/workflows/menu/stored-catalogue';
 
-import { assembleCatalogue } from '../menu/read-catalogue.ts';
-import { readStoredCatalogue, variantOf } from '../menu/stored-catalogue.ts';
 import {
     buildProduct,
     type GoogleProduct,
     offerIdOf,
     type ProductCategory,
-} from './build-product.ts';
+} from './build-product';
 
 const WithNumber = z
     .object({ google_id: z.coerce.string().optional() })

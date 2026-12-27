@@ -7,8 +7,8 @@ import type { OrderForStaff, OrderLine } from '@minomarkt/shared/shapes/order';
 import { AmountPart } from '@minomarkt/shared/values/order';
 import { useTranslation } from 'react-i18next';
 
-import { AmountFacts } from '../components/orders/order-form/amounts.tsx';
-import { Fact, OrderSection } from '../components/orders/order-section.tsx';
+import { AmountFacts } from '~/admin/components/orders/order-form/amounts';
+import { Fact, OrderSection } from '~/admin/components/orders/order-section';
 
 const NOTHING = '–';
 

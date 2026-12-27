@@ -27,8 +27,8 @@ import {
     type Fields,
     filledContent,
     type KeyTexts,
-} from './settings/change.ts';
-import { SettingRow } from './settings/row.ts';
+} from './settings/change';
+import { SettingRow } from './settings/row';
 
 const WAIT_FOR_LOCK = 'select pg_advisory_xact_lock(hashtextextended(?, 0))';
 

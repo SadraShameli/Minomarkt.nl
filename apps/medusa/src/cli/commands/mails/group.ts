@@ -6,9 +6,13 @@ export const group = defineCommand({
         name: 'mails',
     },
     subCommands: {
-        export: async () => (await import('./export/command.ts')).command,
-        list: async () => (await import('./list/command.ts')).command,
-        send: async () => (await import('./send/command.ts')).command,
-        sms: async () => (await import('./sms/command.ts')).command,
+        export: async () =>
+            (await import('~/cli/commands/mails/export/command')).command,
+        list: async () =>
+            (await import('~/cli/commands/mails/list/command')).command,
+        send: async () =>
+            (await import('~/cli/commands/mails/send/command')).command,
+        sms: async () =>
+            (await import('~/cli/commands/mails/sms/command')).command,
     },
 });

@@ -6,10 +6,10 @@ import {
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
+import { readBody } from '~/workflows/settings/input';
 
-import { readBody } from '../settings/input.ts';
-import { actionFor, AskedReport, kindOf, ReportName } from './asked-report.ts';
-import { PeriodChoice } from './read/period.ts';
+import { actionFor, AskedReport, kindOf, ReportName } from './asked-report';
+import { PeriodChoice } from './read/period';
 
 const words = z.string().trim().min(1).max(200).optional();
 

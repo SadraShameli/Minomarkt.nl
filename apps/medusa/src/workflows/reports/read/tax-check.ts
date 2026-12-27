@@ -16,7 +16,7 @@ import {
     type MoneyRows,
 } from '~/workflows/staff-orders/read/order-money';
 
-import { CHARGEBACK_KINDS, netOf, REFUND_KINDS } from './money-facts.ts';
+import { CHARGEBACK_KINDS, netOf, REFUND_KINDS } from './money-facts';
 
 const ENDED_WITHOUT_PICKUP: ReadonlySet<OrderState> = new Set([
     OrderState.Cancelled,

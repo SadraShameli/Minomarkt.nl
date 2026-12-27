@@ -629,7 +629,7 @@ files = ["apps/medusa/src/**"]
 "no-restricted-imports" = [
     "error",
     { patterns = [
-        { regex = "^\\.\\./\\.\\.(?:/|$)", message = "Write ~/ for another folder of Medusa." },
+        { regex = "^\\.\\.(?:/|$)", message = "Write ~/ for another folder of Medusa." },
         { regex = "^(?:payload$|@payloadcms/|next$|next/)", message = "Medusa never reads Payload's database. Ask the site through its internal addresses." },
         { regex = "^(?:@getbrevo/brevo|mollie-api-typescript)$", message = "Only the client of this service calls it, after mayLeave." },
     ] },
@@ -645,7 +645,7 @@ files = [
 "no-restricted-imports" = [
     "error",
     { patterns = [
-        { regex = "^\\.\\./\\.\\.(?:/|$)", message = "Write ~/ for another folder of Medusa." },
+        { regex = "^\\.\\.(?:/|$)", message = "Write ~/ for another folder of Medusa." },
         { regex = "^(?:payload$|@payloadcms/|next$|next/)", message = "Medusa never reads Payload's database. Ask the site through its internal addresses." },
     ] },
 ]

@@ -6,10 +6,9 @@ import type {
 import { Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
+import { DishForm, DishWidget } from '~/admin/components/catalogue/dish-widget';
+import { CountedTextField } from '~/admin/components/fields';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
-
-import { DishForm, DishWidget } from '../components/catalogue/dish-widget.tsx';
-import { CountedTextField } from '../components/fields.tsx';
 
 const SHOWN_BY_GOOGLE = { description: 160, title: 60 } as const;
 

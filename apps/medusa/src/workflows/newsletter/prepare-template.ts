@@ -12,13 +12,12 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import type { BrevoAnswer, BrevoReading } from '~/lib/brevo/answers';
 import { type Brevo, type NamedTemplate, openBrevo } from '~/lib/brevo/client';
-
-import { readShopDetails } from '../messages/shop-details.ts';
-import { readOwnerSettings } from '../settings/read/owner-settings.ts';
+import { readShopDetails } from '~/workflows/messages/shop-details';
+import { readOwnerSettings } from '~/workflows/settings/read/owner-settings';
 import {
     saveSettings,
     type SaveSettingsInput,
-} from '../settings/save-settings.ts';
+} from '~/workflows/settings/save-settings';
 
 export type PrepareTemplateInput = Pick<
     SaveSettingsInput,

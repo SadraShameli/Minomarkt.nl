@@ -10,7 +10,7 @@ import OrderNotes from '~/admin/widgets/order-notes';
 import OrderPayments from '~/admin/widgets/order-payments';
 import OrderStatus from '~/admin/widgets/order-status';
 
-import { showOrder } from './show-order.tsx';
+import { showOrder } from './show-order';
 
 vi.mock('react-i18next', () => {
     const t = (key: string, values: Record<string, unknown> = {}) =>

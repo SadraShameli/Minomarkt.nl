@@ -7,9 +7,9 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { DishChoice } from '../components/catalogue/dish-choice.tsx';
-import { DishForm, DishWidget } from '../components/catalogue/dish-widget.tsx';
-import { useField } from '../components/field-place.ts';
+import { DishChoice } from '~/admin/components/catalogue/dish-choice';
+import { DishForm, DishWidget } from '~/admin/components/catalogue/dish-widget';
+import { useField } from '~/admin/components/field-place';
 
 const Ids = z.array(Id);
 

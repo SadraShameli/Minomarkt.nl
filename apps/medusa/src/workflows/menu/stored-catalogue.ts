@@ -27,16 +27,16 @@ import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackageDetails } from '~/modules/packages/models/package-details';
 import type { PackageItem } from '~/modules/packages/models/package-item';
 import type { PackagesService } from '~/modules/packages/service';
-
-import { readVatClasses } from '../catalogue/read-vat-classes.ts';
+import { readVatClasses } from '~/workflows/catalogue/read-vat-classes';
 import {
     type PriceOfVariant,
     type PriceRow,
     readMedusaPrices,
-} from '../catalogue/write-price-change.ts';
-import { freePiecesAt, readFreePieces } from '../stock/stock-levels.ts';
-import { isRunning } from './dish-price.ts';
-import { readLastVersions, readRatings } from './menu-history.ts';
+} from '~/workflows/catalogue/write-price-change';
+import { freePiecesAt, readFreePieces } from '~/workflows/stock/stock-levels';
+
+import { isRunning } from './dish-price';
+import { readLastVersions, readRatings } from './menu-history';
 
 const HIDDEN: readonly string[] = Object.values(HiddenProduct);
 

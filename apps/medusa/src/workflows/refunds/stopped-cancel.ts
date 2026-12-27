@@ -8,11 +8,11 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+import type { StoppedWork } from '~/workflows/payments/sync-payments';
+import { wasRefused } from '~/workflows/payments/sync-refunds';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
 
-import type { StoppedWork } from '../payments/sync-payments.ts';
-import { wasRefused } from '../payments/sync-refunds.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import { freeAndAskMollie, refundAndFinish } from './cancel-order.ts';
+import { freeAndAskMollie, refundAndFinish } from './cancel-order';
 
 const DAYS_TO_LOOK_BACK = 3;
 

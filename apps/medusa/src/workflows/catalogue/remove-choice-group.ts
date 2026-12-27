@@ -13,20 +13,20 @@ import { throwProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 
-import { checkRemovedChoices } from './choice-group-rules.ts';
-import { dropVariants } from './drop-variants.ts';
-import { ownVariantsOfChoices } from './plan-choice-group.ts';
+import { checkRemovedChoices } from './choice-group-rules';
+import { dropVariants } from './drop-variants';
+import { ownVariantsOfChoices } from './plan-choice-group';
 import {
     readDishesOfGroup,
     readKnownGroups,
     readStoredGroup,
-} from './read/read-choice-groups.ts';
+} from './read/read-choice-groups';
 import {
     type CatalogueAct,
     CatalogueWork,
     logCatalogue,
     runAsStaff,
-} from './staff-work.ts';
+} from './staff-work';
 
 export interface RemoveChoiceGroupInput extends CatalogueAct {
     readonly groupId: string;

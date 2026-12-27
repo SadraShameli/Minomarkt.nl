@@ -7,6 +7,18 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { Role } from '@minomarkt/shared/values/people';
 
+import { openPersonal } from '~/telegram/access';
+import type { ShopContext } from '~/telegram/context';
+import {
+    brokenLines,
+    countText,
+    orderButton,
+    orderListLine,
+    refreshButton,
+    toScreen,
+} from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import { pageOf, type Screen, type ScreenButton } from '~/telegram/screen';
 import {
     type Board,
     BoardFilter,
@@ -15,19 +27,6 @@ import {
     groupOf,
     readBoard,
 } from '~/workflows/staff-orders/read/board';
-
-import { openPersonal } from '../access.ts';
-import type { ShopContext } from '../context.ts';
-import {
-    brokenLines,
-    countText,
-    orderButton,
-    orderListLine,
-    refreshButton,
-    toScreen,
-} from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import { pageOf, type Screen, type ScreenButton } from '../screen.ts';
 
 const BETWEEN = ' · ';
 

@@ -6,6 +6,7 @@ import { subDays } from 'date-fns';
 
 import { PermissionState } from '~/lib/google/permissions';
 import { isDaily } from '~/lib/jobs/dutch-clock';
+import { readSettings } from '~/modules/system/settings/read';
 import {
     type MessageForStaff,
     type MessageOverview,
@@ -14,21 +15,20 @@ import {
 import { AlertPlace } from '~/workflows/messages/raise-alert';
 import { ServiceAnswer } from '~/workflows/settings/ask-service';
 
-import { readSettings } from '../settings/read.ts';
 import {
     BotConnection,
     readTelegramStatus,
     type TelegramStatus,
-} from './chats.ts';
+} from './chats';
 import {
     type ConnectionsStatus,
     KeyHealth,
     readConnections,
     Service,
-} from './connections.ts';
-import { JobHealth, type JobStatus, readJobStatus } from './jobs.ts';
-import { type Part, readPart } from './part.ts';
-import { type PrinterStatus, readPrinterStatus } from './printers.ts';
+} from './connections';
+import { JobHealth, type JobStatus, readJobStatus } from './jobs';
+import { type Part, readPart } from './part';
+import { type PrinterStatus, readPrinterStatus } from './printers';
 
 const DAYS_OF_MESSAGES = 7;
 const KEEP_MS = 30_000;

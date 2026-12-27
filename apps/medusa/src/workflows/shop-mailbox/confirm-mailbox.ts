@@ -29,10 +29,9 @@ import {
     type SystemService,
 } from '~/modules/system/service';
 import { forgetSettings } from '~/modules/system/settings/read';
-
-import { logAction } from '../access/log-action.ts';
-import { useOneTimeLink } from '../account/one-time-links.ts';
-import { raiseAlert } from '../messages/raise-alert.ts';
+import { logAction } from '~/workflows/access/log-action';
+import { useOneTimeLink } from '~/workflows/account/one-time-links';
+import { raiseAlert } from '~/workflows/messages/raise-alert';
 
 const FIELDS = ['shopMailbox'];
 

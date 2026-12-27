@@ -10,16 +10,16 @@ import type { AddCouponInput } from '@minomarkt/shared/shapes/cart';
 
 import { throwProblem } from '~/lib/problem';
 
-import { codesOf } from './apply-amounts.ts';
-import { isOnCart, readRememberedCode } from './apply-remembered.ts';
-import { changeCartOnce, changeOf, REFRESH } from './change-cart.ts';
+import { codesOf } from './apply-amounts';
+import { isOnCart, readRememberedCode } from './apply-remembered';
+import { changeCartOnce, changeOf, REFRESH } from './change-cart';
 import {
     checkCoupons,
     codeThatStandsAlone,
     findCode,
     staysOnCart,
-} from './check-coupon.ts';
-import { readOpenCart } from './read-cart.ts';
+} from './check-coupon';
+import { readOpenCart } from './read-cart';
 
 const planAddedCoupon = createStep(
     'plan-added-coupon',

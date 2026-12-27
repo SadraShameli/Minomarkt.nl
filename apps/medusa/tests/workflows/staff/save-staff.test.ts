@@ -7,21 +7,25 @@ import { saveStaff } from '~/workflows/staff/save-staff';
 import type { StaffChanges } from '~/workflows/staff/staff-input';
 import { requireMember } from '~/workflows/staff/staff-rules';
 
-import { flows } from './pretend-flows.ts';
+import { flows } from './pretend-flows';
 import {
     ACT,
     memberRow,
     OWNER,
     type PretendStaff,
     pretendStaff,
-} from './pretend-staff.ts';
+} from './pretend-staff';
 
 vi.mock(
     '@medusajs/medusa/core-flows',
-    async () => (await import('./pretend-flows.ts')).coreFlows,
+    async () =>
+        (await import('@minomarkt/medusa/tests/workflows/staff/pretend-flows'))
+            .coreFlows,
 );
 vi.mock('~/workflows/access/log-action', async () => ({
-    logAction: (await import('./pretend-flows.ts')).logAction,
+    logAction: (
+        await import('@minomarkt/medusa/tests/workflows/staff/pretend-flows')
+    ).logAction,
 }));
 
 let shop: PretendStaff;

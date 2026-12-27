@@ -2,7 +2,7 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { QueryFunctionContext } from '@tanstack/react-query';
 import type { z } from 'zod';
 
-import { askShop } from './ask-shop.ts';
+import { askShop } from './ask-shop';
 
 interface Reading {
     readonly body?: Readonly<Record<string, unknown>>;

@@ -4,16 +4,16 @@ import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import { AmountPart } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
+import type { Period } from '~/workflows/reports/read/period';
 import { choicesOf } from '~/workflows/staff-orders/read/order-lines';
 
-import type { Period } from '../period.ts';
 import {
     type DatedOrder,
     type DatedStep,
     readDatedOrders,
     soldIn,
     type StandardQuestion,
-} from './question.ts';
+} from './question';
 
 const LINES_AT_ONCE = 1000;
 export const NO_CATEGORY = 'Zonder categorie';

@@ -19,7 +19,7 @@ import { throwProblem } from '~/lib/problem';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 
-import { logAction } from './log-action.ts';
+import { logAction } from './log-action';
 
 const SWITCHED_OFF = 'disabled';
 

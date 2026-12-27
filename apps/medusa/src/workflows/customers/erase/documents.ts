@@ -12,7 +12,7 @@ import {
     part,
     type PersonSource,
     PersonSourceName,
-} from './source.ts';
+} from './source';
 
 const DOCUMENT_NAMES: Readonly<Record<DocumentKind, string>> = {
     [DocumentKind.Invoice]: 'Factuur',

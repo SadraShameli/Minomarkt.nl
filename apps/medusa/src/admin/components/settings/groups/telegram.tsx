@@ -9,15 +9,17 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useTranslation } from 'react-i18next';
 
 import { SwitchField, TextField } from '~/admin/components/fields';
+import {
+    BotButtons,
+    BotConnection,
+} from '~/admin/components/settings/bot-connection';
+import { BOT_IDS_KEY, ChatsForm } from '~/admin/components/settings/chats-form';
+import { KeyField, KeyStateBadge } from '~/admin/components/settings/key-field';
+import { ListField } from '~/admin/components/settings/list-field';
+import { useSettingValue } from '~/admin/components/settings/notice';
+import { useSettingsPlace } from '~/admin/components/settings/settings-context';
+import { Block, SettingsForm } from '~/admin/components/settings/settings-form';
 import { STATUS_KEY } from '~/admin/components/status/read-status';
-
-import { BotButtons, BotConnection } from '../bot-connection.tsx';
-import { BOT_IDS_KEY, ChatsForm } from '../chats-form.tsx';
-import { KeyField, KeyStateBadge } from '../key-field.tsx';
-import { ListField } from '../list-field.tsx';
-import { useSettingValue } from '../notice.tsx';
-import { useSettingsPlace } from '../settings-context.ts';
-import { Block, SettingsForm } from '../settings-form.tsx';
 
 const ID_LENGTH = 8;
 

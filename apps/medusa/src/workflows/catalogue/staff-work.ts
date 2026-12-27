@@ -11,9 +11,9 @@ import {
 
 import { actorOf } from '~/modules/staff/access/log';
 import { logFault } from '~/modules/staff/access/log-fault';
+import { logAction } from '~/workflows/access/log-action';
 
-import { logAction } from '../access/log-action.ts';
-import type { GonePart } from './gone-parts.ts';
+import type { GonePart } from './gone-parts';
 
 export const CatalogueWork = {
     ChangeProduct: 'change-product',

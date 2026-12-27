@@ -5,8 +5,8 @@ import {
     SearchWordsQuestion,
 } from '~/workflows/reports/read/search-words';
 
-import { rowsOf, textOf, titlesOf } from './blocks.ts';
-import { DAY, pretendShop } from './pretend-shop.ts';
+import { rowsOf, textOf, titlesOf } from './blocks';
+import { DAY, pretendShop } from './pretend-shop';
 
 const NOW = new Date('2027-01-09T13:30:00.000Z');
 

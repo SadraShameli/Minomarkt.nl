@@ -6,16 +6,16 @@ import {
     defineOutsideCopy,
     readOutsideCopy,
     type SentCopy,
-} from '../lib/outside-copy.ts';
+} from '~/lib/outside-copy';
 import {
     alertAboutOptOut,
     type OptOut,
     sendOptOut,
-} from '../workflows/newsletter/send-opt-out.ts';
+} from '~/workflows/newsletter/send-opt-out';
 import {
     findPickupsToSend,
     updateContact,
-} from '../workflows/newsletter/update-contact.ts';
+} from '~/workflows/newsletter/update-contact';
 
 const service = OutsideCopyService.Brevo;
 

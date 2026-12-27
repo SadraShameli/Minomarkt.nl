@@ -20,11 +20,11 @@ import {
 
 import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
+import { logAction } from '~/workflows/access/log-action';
+import { queueMessage } from '~/workflows/messages/queue-message';
 
-import { logAction } from '../access/log-action.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { inviteAddress, inviteMessage } from './invite-staff.ts';
-import { requireMember, type StaffAct, withStaffLock } from './staff-rules.ts';
+import { inviteAddress, inviteMessage } from './invite-staff';
+import { requireMember, type StaffAct, withStaffLock } from './staff-rules';
 
 export interface InviteStaffAgainInput extends StaffAct {
     readonly staffId: string;

@@ -1,14 +1,14 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 
-import { withNotice } from '../answer.ts';
-import { wordsOf } from '../order-list.ts';
-import type { TelegramPart } from '../part.ts';
-import { shortenName } from '../screens/availability-item.ts';
+import { withNotice } from '~/telegram/answer';
+import { wordsOf } from '~/telegram/order-list';
+import type { TelegramPart } from '~/telegram/part';
+import { shortenName } from '~/telegram/screens/availability-item';
 import {
     listOfDays,
     type RequestList,
     showRequests,
-} from '../screens/request.ts';
+} from '~/telegram/screens/request';
 
 function otherDaysText(typed: string, { days }: RequestList): string | null {
     if (typed === '' || Number(typed) === (days ?? 0)) {

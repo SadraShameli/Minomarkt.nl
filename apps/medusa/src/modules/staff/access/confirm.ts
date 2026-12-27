@@ -11,11 +11,11 @@ import {
 import * as z from 'zod';
 
 import { throwProblem } from '~/lib/problem';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
 
-import { STAFF_MODULE } from '../index.ts';
-import type { StaffService } from '../service.ts';
-import { actorOf, writeLog, writeRefused } from './log.ts';
-import { requireRole } from './require-staff.ts';
+import { actorOf, writeLog, writeRefused } from './log';
+import { requireRole } from './require-staff';
 
 const CODE_BYTES = 16;
 const WORKS_FOR_IN_MS = 5 * 60_000;

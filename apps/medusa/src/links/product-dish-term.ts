@@ -1,7 +1,7 @@
 import { defineLink } from '@medusajs/framework/utils';
 import ProductModule from '@medusajs/medusa/product';
 
-import DishModule from '../modules/dish/index.ts';
+import DishModule from '~/modules/dish/index';
 
 export default defineLink(
     { linkable: ProductModule.linkable.product, isList: true },

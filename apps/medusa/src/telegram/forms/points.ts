@@ -3,6 +3,9 @@ import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { showQuestion } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import type { Screen } from '~/telegram/screen';
 import {
     AskedCorrection,
     PointsCorrection,
@@ -10,11 +13,8 @@ import {
 } from '~/workflows/customers/correct-points';
 import { readBody } from '~/workflows/settings/input';
 
-import { showQuestion } from '../confirm.ts';
-import type { ShopContext } from '../context.ts';
-import type { Screen } from '../screen.ts';
-import { answerOf, type Form } from './base.ts';
-import { FieldKind } from './values.ts';
+import { answerOf, type Form } from './base';
+import { FieldKind } from './values';
 
 const POINTS = {
     check: async (_: ShopContext, points: unknown) =>

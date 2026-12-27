@@ -5,15 +5,15 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
 import { connectBot } from '~/telegram/connection';
 import { webhookAddress } from '~/telegram/setup';
 
-import { SYSTEM_MODULE } from '../index.ts';
-import type { SystemService } from '../service.ts';
-import { readSettings } from '../settings/read.ts';
-import { inTime } from './part.ts';
+import { inTime } from './part';
 
 export const BotConnection = {
     Connected: 'connected',

@@ -9,9 +9,9 @@ import { AmountRowKind } from '@minomarkt/shared/values/order';
 import { LEDGER_MODULE } from '~/modules/ledger/index';
 import type { AmountRow } from '~/modules/ledger/models/amount-row';
 import type { LedgerService } from '~/modules/ledger/service';
+import { readTaxDayOfOrder } from '~/workflows/hooks/tax-day';
 
-import { readTaxDayOfOrder } from '../hooks/tax-day.ts';
-import { readLines } from './save-line-amounts.ts';
+import { readLines } from './save-line-amounts';
 
 const UNDONE = ':undone';
 

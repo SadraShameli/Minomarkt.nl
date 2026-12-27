@@ -5,12 +5,10 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { requireRole } from '~/modules/staff/access/require-staff';
-import { telegramSetup } from '~/workflows/telegram/telegram-setup';
-
-import { HOME_BUTTON } from '../answer.ts';
-import type { ShopContext } from '../context.ts';
-import type { TelegramPart } from '../part.ts';
-import type { Screen } from '../screen.ts';
+import { HOME_BUTTON } from '~/telegram/answer';
+import type { ShopContext } from '~/telegram/context';
+import type { TelegramPart } from '~/telegram/part';
+import type { Screen } from '~/telegram/screen';
 import {
     type BotReport,
     type ChatReport,
@@ -18,7 +16,8 @@ import {
     readSetupPlan,
     SetupFault,
     type SetupPlan,
-} from '../setup.ts';
+} from '~/telegram/setup';
+import { telegramSetup } from '~/workflows/telegram/telegram-setup';
 
 const FAULT_TEXTS = {
     [SetupFault.HeldBack]: 'mag vanaf dit testsysteem niet worden verbonden',

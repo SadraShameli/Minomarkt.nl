@@ -1,6 +1,6 @@
 import { Module } from '@medusajs/framework/utils';
 
-import { ChoicesService } from './service.ts';
+import { ChoicesService } from './service';
 
 export const CHOICES_MODULE = 'choices';
 

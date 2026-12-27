@@ -4,27 +4,27 @@ import { captureError } from '@minomarkt/observability/logger';
 import { describeError } from '~/lib/describe-error';
 import { mapInGroups } from '~/lib/do-each';
 
-import { account } from './account.ts';
-import { carts, looseAddresses } from './carts.ts';
-import { coupons } from './coupons.ts';
-import { documents } from './documents.ts';
-import { messages } from './messages.ts';
-import { orderExtras } from './order-extras.ts';
-import { orders } from './orders.ts';
-import { brevo, measuring } from './outside.ts';
-import { people } from './people.ts';
-import { points } from './points.ts';
-import { requests } from './requests.ts';
-import { reviews } from './reviews.ts';
+import { account } from './account';
+import { carts, looseAddresses } from './carts';
+import { coupons } from './coupons';
+import { documents } from './documents';
+import { messages } from './messages';
+import { orderExtras } from './order-extras';
+import { orders } from './orders';
+import { brevo, measuring } from './outside';
+import { people } from './people';
+import { points } from './points';
+import { requests } from './requests';
+import { reviews } from './reviews';
 import type {
     ErasedPart,
     ExportedPart,
     PersonData,
     PersonSource,
     PersonSourceName,
-} from './source.ts';
-import { telegram } from './telegram.ts';
-import { traces } from './traces.ts';
+} from './source';
+import { telegram } from './telegram';
+import { traces } from './traces';
 
 const SOURCES_AT_ONCE = 3;
 

@@ -10,7 +10,7 @@ import { OrderCard } from '~/admin/components/orders/order-card';
 import type { OpenWindow } from '~/admin/components/orders/order-windows';
 import type { BoardAnswer } from '~/admin/lib/orders/answers';
 
-import type { BoardQuery } from './use-board.ts';
+import type { BoardQuery } from './use-board';
 
 const WAITING_CARDS = 3;
 

@@ -2,7 +2,7 @@ import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { type Algoliasearch, algoliasearch } from 'algoliasearch';
 
-import { readKey, readSettings } from '../system/settings/read.ts';
+import { readKey, readSettings } from '~/modules/system/settings/read';
 
 export async function openAlgolia(list: string): Promise<Algoliasearch | null> {
     if (!mayLeave(OutsideService.Algolia, list)) {

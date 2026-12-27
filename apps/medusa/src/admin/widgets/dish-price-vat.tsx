@@ -8,15 +8,14 @@ import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { useTranslation } from 'react-i18next';
 
-import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
-import { DEPOSITS_IN_CENTS } from '~/workflows/catalogue/schemas';
-
 import {
     detailsOf,
     DishForm,
     DishWidget,
-} from '../components/catalogue/dish-widget.tsx';
-import { ChoiceField, NumberField, TextField } from '../components/fields.tsx';
+} from '~/admin/components/catalogue/dish-widget';
+import { ChoiceField, NumberField, TextField } from '~/admin/components/fields';
+import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
+import { DEPOSITS_IN_CENTS } from '~/workflows/catalogue/schemas';
 
 function PriceForm({ dish }: { readonly dish: DishForStaff }) {
     const { t } = useTranslation('catalogue');

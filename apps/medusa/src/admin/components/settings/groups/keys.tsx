@@ -3,12 +3,11 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useTranslation } from 'react-i18next';
 
 import { SwitchField, TextField } from '~/admin/components/fields';
-
-import { KeyField } from '../key-field.tsx';
-import { Notice, useHasKey } from '../notice.tsx';
-import type { Facts } from '../read-settings.ts';
-import { useSettingsPlace } from '../settings-context.ts';
-import { Block, SettingsForm } from '../settings-form.tsx';
+import { KeyField } from '~/admin/components/settings/key-field';
+import { Notice, useHasKey } from '~/admin/components/settings/notice';
+import type { Facts } from '~/admin/components/settings/read-settings';
+import { useSettingsPlace } from '~/admin/components/settings/settings-context';
+import { Block, SettingsForm } from '~/admin/components/settings/settings-form';
 
 function noteOfMollie({ mode, mollieKey }: Facts): string | null {
     if (mollieKey === null) {

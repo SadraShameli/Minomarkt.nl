@@ -4,7 +4,7 @@ import { AmountPart } from '@minomarkt/shared/values/order';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Fact } from '../order-section.tsx';
+import { Fact } from '~/admin/components/orders/order-section';
 
 const HUNDREDTHS = 100;
 

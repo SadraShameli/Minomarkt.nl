@@ -13,7 +13,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { readCatalogue } from '~/workflows/menu/read-catalogue';
 
-import { readReportOrders, ReportDate } from './order-facts.ts';
+import { readReportOrders, ReportDate } from './order-facts';
 import {
     buildReport,
     count,
@@ -21,7 +21,7 @@ import {
     tableBlock,
     text,
     textBlock,
-} from './view.ts';
+} from './view';
 
 const TO_PREPARE: ReadonlySet<OrderState> = new Set([
     OrderState.Received,

@@ -19,18 +19,18 @@ import { FormKind } from '@minomarkt/shared/values/requests';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { Access, Method, ProofPlace } from '~/api/rules/types';
+import type { Proof, Rule } from '~/api/rules/types';
 import { emailOf } from '~/lib/email-of';
 
-import { Access, Method, ProofPlace } from '../rules/types.ts';
-import type { Proof, Rule } from '../rules/types.ts';
 import {
     answerWithoutCounter,
     countAttempt,
     giveBackAttempt,
     isReached,
-} from './count.ts';
-import type { LimitAnswer } from './count.ts';
-import { readVisitor } from './visitor.ts';
+} from './count';
+import type { LimitAnswer } from './count';
+import { readVisitor } from './visitor';
 
 const SHOP_ADDRESS = '/admin/shop/';
 

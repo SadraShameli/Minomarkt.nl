@@ -11,6 +11,9 @@ import type { PickupDay } from '@minomarkt/shared/shapes/pickup';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 
+import type { ShopContext } from '~/telegram/context';
+import type { TelegramPart } from '~/telegram/part';
+import type { Screen, ScreenButton } from '~/telegram/screen';
 import { readAvailability } from '~/workflows/catalogue/read/read-availability';
 import {
     type Board,
@@ -20,10 +23,6 @@ import {
     readBoard,
 } from '~/workflows/staff-orders/read/board';
 import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
-
-import type { ShopContext } from '../context.ts';
-import type { TelegramPart } from '../part.ts';
-import type { Screen, ScreenButton } from '../screen.ts';
 
 const PAST_THEIR_TIME: ReadonlySet<BoardGroup> = new Set([
     BoardGroup.Late,

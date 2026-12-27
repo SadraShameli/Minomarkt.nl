@@ -8,10 +8,10 @@ import { mayAskBrevo, openBrevo } from '~/lib/brevo/client';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import type { SentCopy } from '~/lib/outside-copy';
 import { peopleOf } from '~/modules/people/people-of';
+import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
 
-import { raiseAlertAlone } from '../messages/raise-alert.ts';
-import { findCustomers } from './account-consent.ts';
-import { cancelled, started } from './states.ts';
+import { findCustomers } from './account-consent';
+import { cancelled, started } from './states';
 
 export interface OptOut {
     readonly customerId: string;

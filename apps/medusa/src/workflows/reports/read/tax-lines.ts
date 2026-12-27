@@ -8,9 +8,9 @@ import {
     type StoredRow,
 } from '~/workflows/place/write-amount-rows';
 
-import type { Period } from './period.ts';
-import { partName, readTaxRows } from './standard/vat.ts';
-import { AMOUNTS, KIND_NAMES } from './tax.ts';
+import type { Period } from './period';
+import { partName, readTaxRows } from './standard/vat';
+import { AMOUNTS, KIND_NAMES } from './tax';
 import {
     buildReport,
     cents,
@@ -20,7 +20,7 @@ import {
     percent,
     tableBlock,
     text,
-} from './view.ts';
+} from './view';
 
 const RATE_PARTS = 100;
 

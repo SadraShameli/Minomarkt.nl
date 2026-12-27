@@ -11,15 +11,15 @@ import { throwProblem } from '~/lib/problem';
 import { escapeLike } from '~/lib/typed-words';
 import { readSettings } from '~/modules/system/settings/read';
 import { refuseOtherState, stateOf } from '~/workflows/catalogue/state-of';
+import { readSubjects } from '~/workflows/catalogue/subjects';
 
-import { readSubjects } from '../catalogue/subjects.ts';
-import { type CouponInput, CouponWork } from './coupon-input.ts';
-import type { NamesById } from './coupon-lines.ts';
+import { type CouponInput, CouponWork } from './coupon-input';
+import type { NamesById } from './coupon-lines';
 import {
     type CouponRow,
     findCouponRow,
     wasCouponUsed,
-} from './read/coupon-rows.ts';
+} from './read/coupon-rows';
 
 export type CouponChange =
     | {

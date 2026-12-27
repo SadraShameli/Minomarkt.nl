@@ -4,7 +4,7 @@ import {
     type MedusaPrice,
     priceAt,
     type PriceRow,
-} from '../catalogue/write-price-change.ts';
+} from '~/workflows/catalogue/write-price-change';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const KNOWN_DAYS = 30;

@@ -1,14 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { z } from 'zod';
 
-import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
-import { SYSTEM_MODULE } from '../modules/system/index.ts';
-import type { SystemService } from '../modules/system/service.ts';
-import {
-    compareProducts,
-    Verdict,
-} from '../workflows/google/compare-products.ts';
-import { syncGoogleMenu } from '../workflows/google/sync-google-menu.ts';
+import { defineJob, type JobResult } from '~/lib/jobs/run-job';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { compareProducts, Verdict } from '~/workflows/google/compare-products';
+import { syncGoogleMenu } from '~/workflows/google/sync-google-menu';
 
 const JOB = 'google-menu';
 

@@ -19,8 +19,8 @@ import type { PickupService } from '~/modules/pickup/service';
 import { readSettings } from '~/modules/system/settings/read';
 import { readCartStay } from '~/workflows/cart/cart-end';
 
-import { forEachRow, ROWS_AT_ONCE, StoredRows } from './batches.ts';
-import { linksOf, SideOf } from './module-links.ts';
+import { forEachRow, ROWS_AT_ONCE, StoredRows } from './batches';
+import { linksOf, SideOf } from './module-links';
 
 const Collections = z.array(z.object({ payment_collection_id: z.string() }));
 

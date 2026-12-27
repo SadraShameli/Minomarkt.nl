@@ -2,7 +2,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, assert, describe, expect, it } from 'vitest';
 
-import { ask, fill, savedBody, showGroup } from './show-group.tsx';
+import { ask, fill, savedBody, showGroup } from './show-group';
 
 const LOCAL = 'fields.telegram.bots.localWebhookUrl.label';
 const content = { bots: [{ id: 'main' }] };

@@ -2,20 +2,17 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { PriceListStatus } from '@medusajs/framework/utils';
 import { subDays } from 'date-fns';
 
-import { doTogether } from '../lib/do-each.ts';
-import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
-import { SYSTEM_MODULE } from '../modules/system/index.ts';
-import type { SystemService } from '../modules/system/service.ts';
-import { checkDishes } from '../workflows/catalogue/check-dish.ts';
+import { doTogether } from '~/lib/do-each';
+import { defineJob, type JobResult } from '~/lib/jobs/run-job';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { checkDishes } from '~/workflows/catalogue/check-dish';
 import {
     readOfferLists,
     readOffersInLists,
-} from '../workflows/catalogue/offer-rows.ts';
-import { readDishesOfVariants } from '../workflows/catalogue/offer-rules.ts';
-import {
-    readSubjects,
-    sendDishChanged,
-} from '../workflows/catalogue/subjects.ts';
+} from '~/workflows/catalogue/offer-rows';
+import { readDishesOfVariants } from '~/workflows/catalogue/offer-rules';
+import { readSubjects, sendDishChanged } from '~/workflows/catalogue/subjects';
 
 const JOB = 'offers';
 

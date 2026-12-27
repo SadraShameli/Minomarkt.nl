@@ -4,14 +4,15 @@ import type { Amounts } from '@minomarkt/shared/shapes/amounts';
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
 import { AmountPart, DepositMode } from '@minomarkt/shared/values/order';
 
-import { equalCopies, type PackageCopy } from '../cart/package-lines.ts';
-import type { CartRow } from '../cart/read-cart.ts';
+import { equalCopies, type PackageCopy } from '~/workflows/cart/package-lines';
+import type { CartRow } from '~/workflows/cart/read-cart';
+
 import {
     mostPieces,
     problemsOfPackage,
     problemsOfRow,
     type SaleFacts,
-} from './cart-problems.ts';
+} from './cart-problems';
 
 export interface LineFacts extends SaleFacts {
     readonly amounts: Amounts;

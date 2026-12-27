@@ -4,7 +4,7 @@ import { momentText } from '@minomarkt/shared/format';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import { LIVE_MS, useIsOld } from '../lib/fresh.ts';
+import { LIVE_MS, useIsOld } from '~/admin/lib/fresh';
 
 interface OldContentProps {
     readonly className?: string;

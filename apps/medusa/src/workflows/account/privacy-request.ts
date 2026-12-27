@@ -37,11 +37,11 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
 import type { PeopleService } from '~/modules/people/service';
+import { raiseAlert } from '~/workflows/messages/raise-alert';
 
-import { raiseAlert } from '../messages/raise-alert.ts';
-import { allowAccountMail } from './allow-mail.ts';
-import { mailLink } from './mail-link.ts';
-import { useOneTimeLink } from './one-time-links.ts';
+import { allowAccountMail } from './allow-mail';
+import { mailLink } from './mail-link';
+import { useOneTimeLink } from './one-time-links';
 
 type RequestRow = InferTypeOf<typeof PrivacyRequest>;
 

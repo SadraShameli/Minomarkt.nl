@@ -2,9 +2,10 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { z } from 'zod';
 
-import type { PersonData } from '../erase/source.ts';
-import { phoneDigitsOf } from './find-people.ts';
-import { DIGITS_OF_PHONE, EMAIL_OF_ORDER } from './person-rows.ts';
+import type { PersonData } from '~/workflows/customers/erase/source';
+
+import { phoneDigitsOf } from './find-people';
+import { DIGITS_OF_PHONE, EMAIL_OF_ORDER } from './person-rows';
 
 export interface PersonQuestion {
     readonly customerId?: string | null;

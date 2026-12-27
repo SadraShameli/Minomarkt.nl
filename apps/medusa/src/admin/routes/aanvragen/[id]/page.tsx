@@ -12,15 +12,14 @@ import { findInShop, repeatOf } from '~/admin/components/access/read-shop';
 import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
-
-import { RequestActions } from '../parts/actions.tsx';
+import { RequestActions } from '~/admin/routes/aanvragen/parts/actions';
 import {
     OpenedRequest,
     REQUESTS,
     REQUESTS_KEY,
     senderOf,
-} from '../parts/read.ts';
-import { RequestStatus } from '../parts/table.tsx';
+} from '~/admin/routes/aanvragen/parts/read';
+import { RequestStatus } from '~/admin/routes/aanvragen/parts/table';
 
 const LIST = '/aanvragen';
 

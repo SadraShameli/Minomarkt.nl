@@ -5,8 +5,8 @@ import type {
 } from '@medusajs/framework/types';
 import { useTranslation } from 'react-i18next';
 
-import { DishChoicesForm } from '../components/catalogue/dish-choices-form.tsx';
-import { DishWidget } from '../components/catalogue/dish-widget.tsx';
+import { DishChoicesForm } from '~/admin/components/catalogue/dish-choices-form';
+import { DishWidget } from '~/admin/components/catalogue/dish-widget';
 
 export default function DishChoices({ data }: DetailWidgetProps<AdminProduct>) {
     const { t } = useTranslation('catalogue');

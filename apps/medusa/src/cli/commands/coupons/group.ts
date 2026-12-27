@@ -6,7 +6,9 @@ export const group = defineCommand({
         name: 'coupons',
     },
     subCommands: {
-        list: async () => (await import('./list/command.ts')).command,
-        make: async () => (await import('./make/command.ts')).command,
+        list: async () =>
+            (await import('~/cli/commands/coupons/list/command')).command,
+        make: async () =>
+            (await import('~/cli/commands/coupons/make/command')).command,
     },
 });

@@ -12,8 +12,8 @@ import { Channel } from '@minomarkt/shared/values/people';
 import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { parseISO } from 'date-fns';
 
-import { readProblem } from '../lib/problem.ts';
-import { holdsPersonalData } from '../modules/staff/access/actions.ts';
+import { readProblem } from '~/lib/problem';
+import { holdsPersonalData } from '~/modules/staff/access/actions';
 import {
     askConfirmation,
     type AskedQuestion,
@@ -21,11 +21,12 @@ import {
     type Question,
     readQuestion,
     useConfirmation,
-} from '../modules/staff/access/confirm.ts';
-import type { ShopContext } from './context.ts';
-import { answerShort } from './deliver.ts';
-import type { ActionHandler } from './part.ts';
-import type { Screen, ScreenButton } from './screen.ts';
+} from '~/modules/staff/access/confirm';
+
+import type { ShopContext } from './context';
+import { answerShort } from './deliver';
+import type { ActionHandler } from './part';
+import type { Screen, ScreenButton } from './screen';
 
 type NeedsConfirmation = Extract<
     ShopProblem,

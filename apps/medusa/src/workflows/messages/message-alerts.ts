@@ -14,13 +14,13 @@ import { SendFaultName } from '~/lib/sending';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 
-import { messageOf, type MessageRow } from './message-row.ts';
-import { type Subject, subjectOf, SubjectType } from './person-message.ts';
+import { messageOf, type MessageRow } from './message-row';
+import { type Subject, subjectOf, SubjectType } from './person-message';
 import {
     type AlertInput,
     type AlertSubject,
     raiseAlertAlone,
-} from './raise-alert.ts';
+} from './raise-alert';
 
 const SERVICES = {
     [MessageChannel.Email]: KeyedService.Lettermint,

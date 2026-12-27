@@ -1,5 +1,5 @@
-import { Access, Method } from './types.ts';
-import type { PartRules } from './types.ts';
+import { Access, Method } from './types';
+import type { PartRules } from './types';
 
 export const medusaStore: PartRules = {
     rules: [

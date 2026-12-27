@@ -23,15 +23,15 @@ import { peopleOf } from '~/modules/people/people-of';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { decryptText, encryptText } from '~/modules/system/settings/cipher';
+import { readOpenOrderIds } from '~/workflows/account/privacy-request';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
 
-import { readOpenOrderIds } from '../account/privacy-request.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { raiseAlertAlone } from '../messages/raise-alert.ts';
-import { erasePersonData } from './erase/index.ts';
-import { PersonSourceName } from './erase/source.ts';
-import { requirePrivacyRequest } from './export-person.ts';
-import { questionOf } from './privacy-question.ts';
-import { findPersonData } from './read/person-data.ts';
+import { erasePersonData } from './erase/index';
+import { PersonSourceName } from './erase/source';
+import { requirePrivacyRequest } from './export-person';
+import { questionOf } from './privacy-question';
+import { findPersonData } from './read/person-data';
 
 const MINUTES_FOR_ONE_TURN = 15;
 const DAYS_TO_TRY = 7;

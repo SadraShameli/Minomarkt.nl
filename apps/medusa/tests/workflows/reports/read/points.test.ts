@@ -11,8 +11,8 @@ import {
     readPointsFigures,
 } from '~/workflows/reports/read/points';
 
-import { figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
-import { pretendShop } from './pretend-shop.ts';
+import { figuresOf, rowsOf, textOf, titlesOf } from './blocks';
+import { pretendShop } from './pretend-shop';
 
 const { captureError, readSettings } = vi.hoisted(() => ({
     captureError: vi.fn(),

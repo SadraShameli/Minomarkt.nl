@@ -9,10 +9,10 @@ import type {
 } from '@minomarkt/shared/shapes/addresses';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { throwProblem } from '~/lib/problem';
 import { readKey } from '~/modules/system/settings/read';
 
-import { throwProblem } from '../problem.ts';
-import { PostcodeAnswer } from './schemas.ts';
+import { PostcodeAnswer } from './schemas';
 
 const SEARCH_ADDRESS = 'https://api.postcode.eu/nl/v1/addresses/postcode';
 const LONGEST_ANSWER_MS = 5000;

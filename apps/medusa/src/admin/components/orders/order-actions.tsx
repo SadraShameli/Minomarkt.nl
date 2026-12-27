@@ -9,6 +9,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as z from 'zod';
 
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useStaff } from '~/admin/components/access/use-staff';
 import {
     actionsFor,
     OrderAction,
@@ -18,9 +20,7 @@ import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { useNow } from '~/admin/lib/orders/use-order';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { useStaff } from '../access/use-staff.ts';
-import { CorrectStep } from './correct-step.tsx';
+import { CorrectStep } from './correct-step';
 
 export type OrderToAct = Pick<
     OrderForStaff,

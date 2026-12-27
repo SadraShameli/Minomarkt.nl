@@ -10,11 +10,11 @@ import { z } from 'zod';
 import type { MailContent, MailDetails } from '~/modules/lettermint/service';
 import type { ChatContent, ChatDetails } from '~/modules/telegram-chat/service';
 
-import type { MessageRow } from './message-row.ts';
-import type { Sending } from './notification.ts';
-import type { OpenChat } from './open-chats.ts';
-import type { SavedContent } from './saved-content.ts';
-import { readShopDetails } from './shop-details.ts';
+import type { MessageRow } from './message-row';
+import type { Sending } from './notification';
+import type { OpenChat } from './open-chats';
+import type { SavedContent } from './saved-content';
+import { readShopDetails } from './shop-details';
 
 const Topics = z.record(z.string(), z.number().int().positive()).nullable();
 

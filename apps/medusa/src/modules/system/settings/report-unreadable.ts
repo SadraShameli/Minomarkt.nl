@@ -13,7 +13,7 @@ export async function reportUnreadable(service: OutsideService): Promise<void> {
     logger.error(`A stored key of ${service} cannot be read.`);
     try {
         const { container } = await import('@medusajs/framework');
-        const { SYSTEM_MODULE } = await import('../index.ts');
+        const { SYSTEM_MODULE } = await import('~/modules/system/index');
         if (!container.hasRegistration(SYSTEM_MODULE)) {
             reported.delete(service);
             return;

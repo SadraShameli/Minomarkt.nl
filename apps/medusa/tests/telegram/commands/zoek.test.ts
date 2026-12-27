@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,8 +17,6 @@ import { readAvailability } from '~/workflows/catalogue/read/read-availability';
 import { findPeople } from '~/workflows/customers/read/find-people';
 import { findOrders } from '~/workflows/staff-orders/read/find-orders';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
-
-import { inventShort } from '../invent-short.ts';
 
 vi.mock('~/telegram/access', async (importOriginal) => ({
     ...(await importOriginal<object>()),

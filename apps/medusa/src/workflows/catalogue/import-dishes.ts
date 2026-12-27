@@ -15,20 +15,20 @@ import { z } from 'zod';
 
 import { holdCatalogueLonger, withCatalogueLock } from '~/lib/locks';
 
-import { ImportFile, type ImportRow, planImport } from './look-at-import.ts';
-import { readLastVersionId } from './read-version.ts';
-import { readDishChoices } from './read/read-dish-choices.ts';
-import { saveDishChoices } from './save-dish-choices.ts';
-import { saveDish } from './save-dish.ts';
-import type { DishChoicesInput } from './schemas.ts';
-import { setDishStock } from './set-dish-stock.ts';
+import { ImportFile, type ImportRow, planImport } from './look-at-import';
+import { readLastVersionId } from './read-version';
+import { readDishChoices } from './read/read-dish-choices';
+import { saveDish } from './save-dish';
+import { saveDishChoices } from './save-dish-choices';
+import type { DishChoicesInput } from './schemas';
+import { setDishStock } from './set-dish-stock';
 import {
     type CatalogueAct,
     CatalogueWork,
     logCatalogue,
     runAsStaff,
-} from './staff-work.ts';
-import { refuseOtherState } from './state-of.ts';
+} from './staff-work';
+import { refuseOtherState } from './state-of';
 
 export const ImportDishesBody = ImportFile.extend({
     key: z.string().min(1),

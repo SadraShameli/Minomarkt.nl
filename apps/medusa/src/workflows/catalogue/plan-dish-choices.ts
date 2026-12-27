@@ -4,14 +4,14 @@ import { Modules } from '@medusajs/framework/utils';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 
-import { refuseField } from './product-fields.ts';
-import type { DishChoicesInput } from './schemas.ts';
+import { refuseField } from './product-fields';
+import type { DishChoicesInput } from './schemas';
 import {
     AS_IN_GROUP,
     type DishChoiceRow,
     type DishChoiceRows,
     onlyOwnValues,
-} from './write-dish-choices.ts';
+} from './write-dish-choices';
 
 interface OwnVariant {
     readonly manage_inventory: false;

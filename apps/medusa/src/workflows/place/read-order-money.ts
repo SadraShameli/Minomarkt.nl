@@ -15,9 +15,9 @@ import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
 import type { RefundRecord } from '~/modules/payments/models/refund-record';
 import type { PaymentsService } from '~/modules/payments/service';
 
-import { readOrderRecord } from './change-state.ts';
-import { readLines } from './save-line-amounts.ts';
-import { readRows, standingRows, type StoredRow } from './write-amount-rows.ts';
+import { readOrderRecord } from './change-state';
+import { readLines } from './save-line-amounts';
+import { readRows, standingRows, type StoredRow } from './write-amount-rows';
 
 type MollieRow = Pick<
     InferTypeOf<typeof MolliePayment>,

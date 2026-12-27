@@ -3,7 +3,7 @@ import { Modules } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { z } from 'zod';
 
-import { LineNotes } from './read-cart.ts';
+import { LineNotes } from './read-cart';
 
 export interface LineToCopy {
     readonly lineId: string;

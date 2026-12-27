@@ -3,12 +3,12 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { requireStaff } from '../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     handleJob,
     type JobQuestion,
-} from '../workflows/printing/handle-print-job.ts';
-import { readBody } from '../workflows/settings/input.ts';
+} from '~/workflows/printing/handle-print-job';
+import { readBody } from '~/workflows/settings/input';
 
 const JobBody = z.object({
     confirmation: z.string().min(1).max(200).optional(),

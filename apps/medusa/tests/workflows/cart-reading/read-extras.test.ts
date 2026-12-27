@@ -1,3 +1,4 @@
+import { makeDish } from '@minomarkt/medusa/tests/workflows/menu/examples';
 import type { Category, Dish } from '@minomarkt/shared/shapes/catalogue';
 import {
     CategoryKind,
@@ -6,8 +7,6 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { readExtras } from '~/workflows/cart-reading/read-extras';
-
-import { makeDish } from '../menu/examples.ts';
 
 function category(id: string, kind: CategoryKind): Category {
     return {

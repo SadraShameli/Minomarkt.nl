@@ -6,7 +6,9 @@ export const group = defineCommand({
         name: 'print',
     },
     subCommands: {
-        again: async () => (await import('./again/command.ts')).command,
-        status: async () => (await import('./status/command.ts')).command,
+        again: async () =>
+            (await import('~/cli/commands/print/again/command')).command,
+        status: async () =>
+            (await import('~/cli/commands/print/status/command')).command,
     },
 });

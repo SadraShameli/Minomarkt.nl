@@ -33,8 +33,7 @@ import {
     saveOrderPass,
 } from '~/modules/system/order-pass';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { logAction } from '../access/log-action.ts';
+import { logAction } from '~/workflows/access/log-action';
 
 const CODE_BYTES = 32;
 const PASS_PAGE = '/afrekenen/testbestelling/';

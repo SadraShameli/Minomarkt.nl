@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { useOrderingState } from './ordering-switch.tsx';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+
+import { useOrderingState } from './ordering-switch';
 
 const PassLink = z.object({
     address: z.url({ protocol: /^https?$/ }),

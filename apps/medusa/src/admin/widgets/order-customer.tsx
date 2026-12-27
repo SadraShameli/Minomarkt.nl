@@ -6,7 +6,7 @@ import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { Fact, OrderSection } from '../components/orders/order-section.tsx';
+import { Fact, OrderSection } from '~/admin/components/orders/order-section';
 
 const BETWEEN = ' · ';
 

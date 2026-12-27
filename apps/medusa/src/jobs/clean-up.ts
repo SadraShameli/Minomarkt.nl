@@ -1,5 +1,5 @@
-import { defineJob } from '../lib/jobs/run-job.ts';
-import { CLEAN_UP, cleanUp } from '../workflows/running/clean-up/index.ts';
+import { defineJob } from '~/lib/jobs/run-job';
+import { CLEAN_UP, cleanUp } from '~/workflows/running/clean-up/index';
 
 const cleanUpJob = defineJob({
     name: CLEAN_UP,

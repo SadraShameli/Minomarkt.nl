@@ -4,10 +4,10 @@ import { Modules } from '@medusajs/framework/utils';
 
 import { emailOf } from '~/lib/email-of';
 import { isIssuedAfter, throwUnauthorized } from '~/lib/session';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 
-import { PEOPLE_MODULE } from '../index.ts';
-import type { PeopleService } from '../service.ts';
-import { isEnded } from './ended-session.ts';
+import { isEnded } from './ended-session';
 
 const CUSTOMER = 'customer';
 

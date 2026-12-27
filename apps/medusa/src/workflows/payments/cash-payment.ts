@@ -19,10 +19,10 @@ import type { Actor } from '@minomarkt/shared/shapes/staff';
 
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+import { idOfActor } from '~/workflows/place/change-state';
+import { CASH_PROVIDER_ID } from '~/workflows/place/payment-session';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
 
-import { idOfActor } from '../place/change-state.ts';
-import { CASH_PROVIDER_ID } from '../place/payment-session.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
 import {
     cancelWaitingSessions,
     findOpenCollection,
@@ -30,7 +30,7 @@ import {
     type PaymentAtMedusa,
     type PaymentCollection,
     readCollections,
-} from './medusa-payments.ts';
+} from './medusa-payments';
 
 interface OrderOfCash {
     readonly orderId: string;

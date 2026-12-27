@@ -11,11 +11,11 @@ import { FileKind, PRINT_ADDRESSES } from '~/admin/lib/printing/api';
 import { JobFilter, showJobs } from '~/admin/lib/printing/show-jobs';
 import { usePrintBoard } from '~/admin/lib/printing/use-print-board';
 
-import { JobList } from './job-list.tsx';
-import { PrintSettings } from './print-settings.tsx';
-import { ReceiptPreview } from './receipt-preview.tsx';
-import { SoundSwitch } from './sound-switch.tsx';
-import { Stations } from './stations.tsx';
+import { JobList } from './job-list';
+import { PrintSettings } from './print-settings';
+import { ReceiptPreview } from './receipt-preview';
+import { SoundSwitch } from './sound-switch';
+import { Stations } from './stations';
 
 const FINISHED_SHOWN = 100;
 

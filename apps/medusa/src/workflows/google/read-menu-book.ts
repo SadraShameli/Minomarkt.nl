@@ -2,7 +2,7 @@ import { MenuBookAnswer } from '@minomarkt/shared/shapes/menu-book';
 
 import { askSite } from '~/lib/ask-site';
 
-import { MenuFault, throwMenuFault } from './menu-fault.ts';
+import { MenuFault, throwMenuFault } from './menu-fault';
 
 async function askMenuBook(): Promise<unknown> {
     try {

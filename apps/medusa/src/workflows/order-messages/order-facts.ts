@@ -1,18 +1,18 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 
 import { isSmsOn } from '~/modules/system/settings/services-on';
-
-import type { Usable } from '../messages/channels.ts';
-import { readUsable } from '../messages/person-message.ts';
-import { orderAddresses } from '../orders/order-addresses.ts';
+import type { Usable } from '~/workflows/messages/channels';
+import { readUsable } from '~/workflows/messages/person-message';
+import { orderAddresses } from '~/workflows/orders/order-addresses';
 import {
     type CustomerOrder,
     readCustomerOrder,
-} from '../orders/read/customer-order.ts';
-import { readOrderRecord } from '../place/change-state.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import { readRefundsOfSale } from './queue-refund-message.ts';
-import { type RefundMessage, refundMessage } from './refund-message.ts';
+} from '~/workflows/orders/read/customer-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+
+import { readRefundsOfSale } from './queue-refund-message';
+import { type RefundMessage, refundMessage } from './refund-message';
 
 export interface OrderFacts {
     readonly order: CustomerOrder;

@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 
 import type { PointsLine } from '~/admin/lib/customers/api';
 
-import { signedPoints } from './texts.ts';
+import { signedPoints } from './texts';
 
 export function PointsTable({
     entries,

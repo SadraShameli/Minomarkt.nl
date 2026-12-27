@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { Pages } from '../pages.tsx';
+import { Pages } from '~/admin/components/pages';
 
 const PER_PAGE = 50;
 const ORDER_COLUMN = 'Bestelling';

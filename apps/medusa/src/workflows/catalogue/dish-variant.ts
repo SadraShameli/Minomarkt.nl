@@ -7,7 +7,7 @@ import { throwProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 
-import { readSubjects } from './subjects.ts';
+import { readSubjects } from './subjects';
 
 export async function requireSubject(
     scope: MedusaContainer,

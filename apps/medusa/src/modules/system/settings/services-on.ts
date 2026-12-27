@@ -3,8 +3,8 @@ import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readKey, readSettings } from './read.ts';
-import { KeyFault } from './row.ts';
+import { readKey, readSettings } from './read';
+import { KeyFault } from './row';
 
 interface Freshness {
     readonly fresh?: boolean;

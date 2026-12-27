@@ -1,10 +1,9 @@
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 import { readBody } from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { VersionList } from '~/admin/components/catalogue/version-list';
-
-import { showWithShop } from '../coupons/show.tsx';
 
 const versions = Array.from({ length: 7 }, (_, index) => ({
     fields: index === 0 ? ['price_cents'] : [],

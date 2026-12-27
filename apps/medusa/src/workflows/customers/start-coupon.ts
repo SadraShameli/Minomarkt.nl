@@ -15,11 +15,11 @@ import {
     type CouponChange,
     readCouponNames,
     requirePossible,
-} from './check-coupon-change.ts';
-import { CouponInput, CouponWork } from './coupon-input.ts';
-import { couponLines } from './coupon-lines.ts';
-import type { CouponRow } from './read/coupon-rows.ts';
-import { runSaveCoupon, type SavedCoupon } from './save-coupon.ts';
+} from './check-coupon-change';
+import { CouponInput, CouponWork } from './coupon-input';
+import { couponLines } from './coupon-lines';
+import type { CouponRow } from './read/coupon-rows';
+import { runSaveCoupon, type SavedCoupon } from './save-coupon';
 
 export const ChangeCouponInput = z.discriminatedUnion('work', [
     z.strictObject({

@@ -18,7 +18,7 @@ import {
     type OrderRefusal,
 } from '~/admin/lib/orders/api';
 
-import { type Choice, targetOf } from './target.ts';
+import { type Choice, targetOf } from './target';
 
 export const RefundStep = {
     Choose: 'choose',

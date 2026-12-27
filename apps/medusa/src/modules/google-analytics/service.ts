@@ -6,9 +6,10 @@ import { AbstractAnalyticsProviderService } from '@medusajs/framework/utils';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readKey, readSettings } from '../system/settings/read.ts';
-import { KeyFault } from '../system/settings/row.ts';
-import { GoogleFault, OrderEvent, throwFault } from './schemas.ts';
+import { readKey, readSettings } from '~/modules/system/settings/read';
+import { KeyFault } from '~/modules/system/settings/row';
+
+import { GoogleFault, OrderEvent, throwFault } from './schemas';
 
 const COLLECT_ADDRESS = 'https://www.google-analytics.com/mp/collect';
 const LONGEST_WAIT_MS = 5000;

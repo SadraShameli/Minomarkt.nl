@@ -13,7 +13,7 @@ import {
     readFreePieces,
     readStockItems,
     type StockItem,
-} from './stock-levels.ts';
+} from './stock-levels';
 
 const SHORT_AT_MEDUSA =
     /^Not enough stock available for item (\S+) at location \S+$/;

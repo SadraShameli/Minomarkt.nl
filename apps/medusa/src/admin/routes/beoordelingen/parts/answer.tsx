@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 
-import { type ReviewForStaff, REVIEWS } from './read.ts';
+import { type ReviewForStaff, REVIEWS } from './read';
 
 interface AnswerProps {
     readonly onDone: () => Promise<unknown>;

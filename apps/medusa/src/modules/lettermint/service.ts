@@ -28,7 +28,7 @@ import {
     throwSendFault,
 } from '~/lib/sending';
 
-import { KeyConflict, mailFault, readKeyConflict } from './errors.ts';
+import { KeyConflict, mailFault, readKeyConflict } from './errors';
 
 const LONGEST_ANSWER_MS = 10_000;
 const MESSAGE_TAG = 'message';

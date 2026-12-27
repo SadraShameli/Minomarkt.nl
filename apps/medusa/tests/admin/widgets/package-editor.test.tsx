@@ -1,10 +1,9 @@
 import type { AdminProduct } from '@medusajs/framework/types';
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 import { screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
 import PackageEditor from '~/admin/widgets/package-editor';
-
-import { showWithShop } from '../components/coupons/show.tsx';
 
 function show(type: string | null, role: 'owner' | 'staff' = 'owner'): void {
     showWithShop(

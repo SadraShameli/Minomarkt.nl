@@ -10,17 +10,17 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 
+import { findInShop } from '~/admin/components/access/read-shop';
 import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { saveFile } from '~/admin/lib/save-file';
 
-import { findInShop } from '../access/read-shop.ts';
 import {
     addressOf,
     type ReportAddress,
     type ReportQuery,
     REPORTS_KEY,
-} from './read-report.ts';
-import { FILE } from './use-question.ts';
+} from './read-report';
+import { FILE } from './use-question';
 
 const STORED_FILE = '/admin/shop/figures/file';
 const ASK_EVERY_MS = 3000;

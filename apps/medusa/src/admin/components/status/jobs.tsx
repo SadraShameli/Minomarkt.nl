@@ -1,8 +1,8 @@
 import { StatusBadge, Table, Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
-import { useMomentText } from './parts.tsx';
-import type { Job } from './read-status.ts';
+import { useMomentText } from './parts';
+import type { Job } from './read-status';
 
 const COLUMNS = ['name', 'times', 'health', 'lastGood', 'length', 'result'];
 const DAILY = /^\d{2}:\d{2}$/;

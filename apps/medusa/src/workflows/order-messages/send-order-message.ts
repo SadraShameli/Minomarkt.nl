@@ -27,24 +27,24 @@ import type { DocumentsService } from '~/modules/documents/service';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { type StaffActor, writeRefused } from '~/modules/staff/access/log';
-
-import { logAction } from '../access/log-action.ts';
-import { SubjectType } from '../messages/person-message.ts';
+import { logAction } from '~/workflows/access/log-action';
+import { SubjectType } from '~/workflows/messages/person-message';
 import {
     type QueueAnswer,
     queueMessage,
     type QueueMessageInput,
-} from '../messages/queue-message.ts';
-import { smsValuesOf } from '../orders/order-messages.ts';
-import type { CustomerOrder } from '../orders/read/customer-order.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
-import { refuseOrder } from '../place/change-state.ts';
-import { noteIdOf } from '../staff-orders/add-note.ts';
-import { findRecord } from '../staff-orders/read/find-record.ts';
-import { type OrderFacts, readOrderFacts } from './order-facts.ts';
-import { receiptAddress } from './refund-message.ts';
-import { sendableKinds, wayOf } from './sendable.ts';
-import type { SendableKind, SendOrderMessageBody } from './shapes.ts';
+} from '~/workflows/messages/queue-message';
+import { smsValuesOf } from '~/workflows/orders/order-messages';
+import type { CustomerOrder } from '~/workflows/orders/read/customer-order';
+import { withWholeOrder } from '~/workflows/orders/whole-order';
+import { refuseOrder } from '~/workflows/place/change-state';
+import { noteIdOf } from '~/workflows/staff-orders/add-note';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
+
+import { type OrderFacts, readOrderFacts } from './order-facts';
+import { receiptAddress } from './refund-message';
+import { sendableKinds, wayOf } from './sendable';
+import type { SendableKind, SendOrderMessageBody } from './shapes';
 
 export type SendOrderMessageInput = SendOrderMessageBody & {
     readonly actor: StaffActor;

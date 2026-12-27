@@ -16,7 +16,7 @@ import {
     readStopCode,
     requireStockAlerts,
     underAddressLock,
-} from './open-alert.ts';
+} from './open-alert';
 
 const stopStep = createStep(
     'stop-stock-alert-of-link',

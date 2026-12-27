@@ -1,3 +1,7 @@
+import {
+    cartWith,
+    rowOf,
+} from '@minomarkt/medusa/tests/workflows/cart/shop-cart';
 import { readPointsRules } from '@minomarkt/money';
 import { PointsSettings } from '@minomarkt/shared/settings/points';
 import { DepositMode } from '@minomarkt/shared/values/order';
@@ -6,8 +10,6 @@ import { describe, expect, it } from 'vitest';
 import { pointsOf } from '~/workflows/cart-reading/cart-points';
 import { amountsOf } from '~/workflows/cart/apply-amounts';
 import { NEW_NOTES, type ShopCart } from '~/workflows/cart/read-cart';
-
-import { cartWith, rowOf } from '../cart/shop-cart.ts';
 
 const member = {
     customer: { email: 'klant@example.test', id: 'cus_1' },

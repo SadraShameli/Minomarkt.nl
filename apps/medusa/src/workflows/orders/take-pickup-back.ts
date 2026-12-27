@@ -20,7 +20,7 @@ import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { PointsCause } from '~/modules/points/service';
 
-import { settlePointsOf } from './read-order-points.ts';
+import { settlePointsOf } from './read-order-points';
 
 const Fulfillments = z.array(
     z

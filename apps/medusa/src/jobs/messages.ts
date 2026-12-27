@@ -2,12 +2,12 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { subMinutes } from 'date-fns';
 
-import { takeTurns } from '../lib/do-each.ts';
-import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
-import { SYSTEM_MODULE } from '../modules/system/index.ts';
-import type { SystemService } from '../modules/system/service.ts';
-import { followSms } from '../workflows/messages/follow-sms.ts';
-import { sendOneMessage } from '../workflows/messages/send-message.ts';
+import { takeTurns } from '~/lib/do-each';
+import { defineJob, type JobResult } from '~/lib/jobs/run-job';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { followSms } from '~/workflows/messages/follow-sms';
+import { sendOneMessage } from '~/workflows/messages/send-message';
 
 const MESSAGES_PER_TURN = 200;
 const MESSAGES_AT_ONCE = 5;

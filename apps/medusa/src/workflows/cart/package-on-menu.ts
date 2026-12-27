@@ -15,8 +15,7 @@ import { z } from 'zod';
 import { takeTurns, type Turn } from '~/lib/do-each';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
-
-import { toPackagePrice } from '../menu/read-catalogue.ts';
+import { toPackagePrice } from '~/workflows/menu/read-catalogue';
 
 const NamedPackages = z.array(z.object({ id: z.string(), title: z.string() }));
 

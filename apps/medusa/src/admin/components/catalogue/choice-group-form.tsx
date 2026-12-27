@@ -11,25 +11,25 @@ import {
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
-
 import {
     ChoiceField,
     CustomField,
     NumberField,
     SwitchField,
     TextField,
-} from '../fields.tsx';
-import type { ControlProps } from '../settings/field-frame.tsx';
-import { type SaveOutcome, useCatalogueSave } from './catalogue-client.ts';
-import { ChoiceForm, ChoiceLine } from './choice-form.tsx';
+} from '~/admin/components/fields';
+import type { ControlProps } from '~/admin/components/settings/field-frame';
+import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
+
+import { type SaveOutcome, useCatalogueSave } from './catalogue-client';
+import { ChoiceForm, ChoiceLine } from './choice-form';
 import {
     CHOICE_GROUPS,
     groupAddress,
     SavedGroup,
     useChoiceGroup,
     useChoiceGroups,
-} from './choice-group-client.ts';
+} from './choice-group-client';
 import {
     type ChoiceGroupValues,
     EMPTY_GROUP,
@@ -37,9 +37,9 @@ import {
     newChoice,
     toInput,
     toValues,
-} from './choice-group-values.ts';
-import { FormSection } from './form-section.tsx';
-import { OrderList } from './order-list.tsx';
+} from './choice-group-values';
+import { FormSection } from './form-section';
+import { OrderList } from './order-list';
 
 const ALWAYS = 'always';
 

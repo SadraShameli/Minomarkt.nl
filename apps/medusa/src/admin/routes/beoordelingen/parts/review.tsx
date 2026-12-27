@@ -7,8 +7,8 @@ import { Link } from 'react-router-dom';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 
-import { Answer } from './answer.tsx';
-import { type ReviewForStaff, REVIEWS } from './read.ts';
+import { Answer } from './answer';
+import { type ReviewForStaff, REVIEWS } from './read';
 
 const NEXT_STATES: Readonly<Record<ReviewState, readonly ReviewState[]>> = {
     [ReviewState.Approved]: [ReviewState.Refused, ReviewState.Waiting],

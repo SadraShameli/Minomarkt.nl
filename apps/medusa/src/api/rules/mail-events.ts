@@ -1,5 +1,5 @@
-import { Access, Method, ProofPlace } from './types.ts';
-import type { PartRules } from './types.ts';
+import { Access, Method, ProofPlace } from './types';
+import type { PartRules } from './types';
 
 export const mailEvents: PartRules = {
     rules: [

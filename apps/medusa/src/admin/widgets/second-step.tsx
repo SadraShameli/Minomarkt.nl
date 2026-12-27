@@ -2,7 +2,7 @@ import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { useStaff } from '../components/access/use-staff.ts';
+import { useStaff } from '~/admin/components/access/use-staff';
 
 const PROFILE = '/settings/profile';
 

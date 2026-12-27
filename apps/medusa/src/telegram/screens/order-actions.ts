@@ -11,6 +11,12 @@ import { z } from 'zod';
 
 import { readProblem, throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
+import type { ShopContext } from '~/telegram/context';
+import { answerShort, isOnScreen } from '~/telegram/deliver';
+import { reportFault } from '~/telegram/faults';
+import { listButtonOn } from '~/telegram/list-place';
+import type { TelegramPart } from '~/telegram/part';
+import type { Screen } from '~/telegram/screen';
 import { delayOrder } from '~/workflows/orders/delay-order';
 import { handOver } from '~/workflows/orders/hand-over';
 import { notPickedUp } from '~/workflows/orders/not-picked-up';
@@ -18,13 +24,7 @@ import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import { takeStep } from '~/workflows/staff-orders/staff-steps';
 import { syncCard } from '~/workflows/telegram/sync-card';
 
-import type { ShopContext } from '../context.ts';
-import { answerShort, isOnScreen } from '../deliver.ts';
-import { reportFault } from '../faults.ts';
-import { listButtonOn } from '../list-place.ts';
-import type { TelegramPart } from '../part.ts';
-import type { Screen } from '../screen.ts';
-import { showOrder } from './order.ts';
+import { showOrder } from './order';
 
 const CALL_CUSTOMER =
     'De klant krijgt geen bericht. Bel de klant om de nieuwe tijd door te geven.';

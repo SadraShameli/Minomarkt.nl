@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 
-import type { PersonQuestion } from './read/person-data.ts';
+import type { PersonQuestion } from './read/person-data';
 
 export const AskedPerson = z.object({
     contact: z.string().trim().min(1).max(200),

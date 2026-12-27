@@ -3,11 +3,11 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { type AccountDetails, readAccountDetails } from './account-details.ts';
-import { findPeople, type FoundPerson } from './find-people.ts';
-import { type PersonOrders, readPersonOrders } from './person-orders.ts';
-import { type OpenedPerson, readPerson } from './person.ts';
-import { type PointsHistory, readPointsHistory } from './points-history.ts';
+import { type AccountDetails, readAccountDetails } from './account-details';
+import { findPeople, type FoundPerson } from './find-people';
+import { type OpenedPerson, readPerson } from './person';
+import { type PersonOrders, readPersonOrders } from './person-orders';
+import { type PointsHistory, readPointsHistory } from './points-history';
 
 const FEWEST_LETTERS = 2;
 const LONGEST_WORDS = 200;

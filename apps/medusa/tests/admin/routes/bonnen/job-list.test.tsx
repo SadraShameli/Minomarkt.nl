@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { JobList } from '~/admin/routes/bonnen/job-list';
 import type { PrintJobView } from '~/workflows/printing/read/board-shape';
 
-import { inventBoard, inventJob } from './invent-job.ts';
+import { inventBoard, inventJob } from './invent-job';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 

@@ -6,8 +6,8 @@ import { SmallLock, underSmallLock } from '~/lib/locks';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
 
-import { forEachRow, inBatches, ONE_BATCH, ROWS_AT_ONCE } from './batches.ts';
-import { KEEP_YEARS } from './periods.ts';
+import { forEachRow, inBatches, ONE_BATCH, ROWS_AT_ONCE } from './batches';
+import { KEEP_YEARS } from './periods';
 
 function requestsOf(scope: MedusaContainer): RequestsService {
     return scope.resolve<RequestsService>(REQUESTS_MODULE);

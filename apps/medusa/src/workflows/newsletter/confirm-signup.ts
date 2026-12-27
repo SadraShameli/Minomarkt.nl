@@ -18,7 +18,7 @@ import { peopleOf } from '~/modules/people/people-of';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
 
-import { ConsentText, switchAccountsOn } from './account-consent.ts';
+import { ConsentText, switchAccountsOn } from './account-consent';
 
 async function findSignup(scope: MedusaContainer, id: string) {
     const [signup] = await peopleOf(scope).listNewsletterSignups(

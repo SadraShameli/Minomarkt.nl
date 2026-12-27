@@ -10,13 +10,12 @@ import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
+import { DishForm, DishWidget } from '~/admin/components/catalogue/dish-widget';
+import { TermChoice } from '~/admin/components/catalogue/term-choice';
+import { useField } from '~/admin/components/field-place';
+import { ChoiceField, SwitchField } from '~/admin/components/fields';
+import { FieldFrame } from '~/admin/components/settings/field-frame';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
-
-import { DishForm, DishWidget } from '../components/catalogue/dish-widget.tsx';
-import { TermChoice } from '../components/catalogue/term-choice.tsx';
-import { useField } from '../components/field-place.ts';
-import { ChoiceField, SwitchField } from '../components/fields.tsx';
-import { FieldFrame } from '../components/settings/field-frame.tsx';
 
 const Ids = z.array(Id);
 

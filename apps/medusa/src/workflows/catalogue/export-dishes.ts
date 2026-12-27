@@ -7,8 +7,8 @@ import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
+import { toTable } from '~/workflows/reports/table-file';
 
-import { toTable } from '../reports/table-file.ts';
 import {
     DISH_COLUMNS,
     type DishSheet,
@@ -18,11 +18,11 @@ import {
     NameKind,
     SEEN_STOCK_TITLE,
     STOCK_FIELD,
-} from './dish-columns.ts';
-import { readDishVariantId } from './dish-variant.ts';
-import { readDishList } from './read/read-dishes.ts';
-import { readDishStock } from './set-dish-stock.ts';
-import { readDishContent } from './write-version.ts';
+} from './dish-columns';
+import { readDishVariantId } from './dish-variant';
+import { readDishList } from './read/read-dishes';
+import { readDishStock } from './set-dish-stock';
+import { readDishContent } from './write-version';
 
 const DISHES_AT_ONCE = 10;
 const EVERYTHING = { take: null } as const;

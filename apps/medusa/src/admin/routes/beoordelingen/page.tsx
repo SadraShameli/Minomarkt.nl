@@ -14,8 +14,8 @@ import { Pages } from '~/admin/components/pages';
 import { useQuestion } from '~/admin/components/reports/use-question';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 
-import { FoundReviews, REVIEWS, REVIEWS_KEY } from './parts/read.ts';
-import { Review } from './parts/review.tsx';
+import { FoundReviews, REVIEWS, REVIEWS_KEY } from './parts/read';
+import { Review } from './parts/review';
 
 const PER_PAGE = 20;
 const STARS = ['5', '4', '3', '2', '1'] as const;

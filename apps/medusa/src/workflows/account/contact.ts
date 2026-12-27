@@ -4,7 +4,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 
 import { throwProblem } from '~/lib/problem';
 
-import { cleanAddress } from './email-address.ts';
+import { cleanAddress } from './email-address';
 
 export interface AccountContact {
     readonly customerId: string;

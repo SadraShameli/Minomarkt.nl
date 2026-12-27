@@ -2,10 +2,10 @@ import type { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import type { Role } from '@minomarkt/shared/values/people';
 import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import type { CommandName } from './command-list.ts';
-import type { ShopContext } from './context.ts';
-import type { Form } from './forms/base.ts';
-import type { Screen } from './screen.ts';
+import type { CommandName } from './command-list';
+import type { ShopContext } from './context';
+import type { Form } from './forms/base';
+import type { Screen } from './screen';
 
 export interface Pressed {
     readonly page: number;

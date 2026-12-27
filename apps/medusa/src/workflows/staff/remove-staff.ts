@@ -20,8 +20,8 @@ import {
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
 import { actorOf } from '~/modules/staff/access/log';
+import { logAction } from '~/workflows/access/log-action';
 
-import { logAction } from '../access/log-action.ts';
 import {
     refuseLosingLastOwner,
     refuseOneself,
@@ -29,7 +29,7 @@ import {
     type StaffAct,
     staffOf,
     withStaffLock,
-} from './staff-rules.ts';
+} from './staff-rules';
 
 export interface RemoveStaffInput extends StaffAct {
     readonly staffId: string;

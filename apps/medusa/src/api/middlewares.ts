@@ -21,31 +21,32 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { asError } from '../lib/as-error.ts';
-import { readProblem, throwProblem } from '../lib/problem.ts';
-import { throwUnauthorized } from '../lib/session.ts';
+import { asError } from '~/lib/as-error';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { throwUnauthorized } from '~/lib/session';
 import {
     readCustomer,
     requireCustomer,
     type SignedInCustomer,
-} from '../modules/people/access/require-customer.ts';
+} from '~/modules/people/access/require-customer';
+import { actorOf, logView, writeRefused } from '~/modules/staff/access/log';
 import {
     LOG_DETAILS,
     LoggedAction,
     LogSubject,
-} from '../modules/staff/access/log-details.ts';
-import { actorOf, logView, writeRefused } from '../modules/staff/access/log.ts';
+} from '~/modules/staff/access/log-details';
 import {
     hasRole,
     noteAdmitted,
     requireStaff,
     requireStaffSettingUp,
-} from '../modules/staff/access/require-staff.ts';
-import { applyLimits } from './limits/apply.ts';
-import { hasSiteKey } from './limits/visitor.ts';
-import { findRule, RULES } from './rules/index.ts';
-import { Access, Method } from './rules/types.ts';
-import type { Rule, StaffRule } from './rules/types.ts';
+} from '~/modules/staff/access/require-staff';
+
+import { applyLimits } from './limits/apply';
+import { hasSiteKey } from './limits/visitor';
+import { findRule, RULES } from './rules/index';
+import { Access, Method } from './rules/types';
+import type { Rule, StaffRule } from './rules/types';
 
 const DASHBOARD = '/app';
 const STAFF = '/admin';

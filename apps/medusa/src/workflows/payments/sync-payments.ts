@@ -23,11 +23,11 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+import { stoppedChange } from '~/workflows/orders/settle-difference';
+import { withMoneyFirst } from '~/workflows/orders/whole-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
+import { stoppedCancel } from '~/workflows/refunds/stopped-cancel';
 
-import { stoppedChange } from '../orders/settle-difference.ts';
-import { withMoneyFirst } from '../orders/whole-order.ts';
-import { readOrderRecord } from '../place/change-state.ts';
-import { stoppedCancel } from '../refunds/stopped-cancel.ts';
 import {
     isOpenAttempt,
     lookUpAttempt,
@@ -35,14 +35,14 @@ import {
     OPEN_ATTEMPTS,
     readAttempts,
     repeatAttempt,
-} from './attempts.ts';
-import { handleMessage } from './handle-message.ts';
-import { askMollie } from './settle-payment.ts';
+} from './attempts';
+import { handleMessage } from './handle-message';
+import { askMollie } from './settle-payment';
 import {
     planChargebacks,
     planOpenChargebacks,
     planOutsideRefunds,
-} from './sync-outside.ts';
+} from './sync-outside';
 import {
     planDifferences,
     planFailedRefunds,
@@ -51,7 +51,7 @@ import {
     planReturns,
     planUntoldRefunds,
     type SyncWork,
-} from './sync-refunds.ts';
+} from './sync-refunds';
 
 export const SYNC_PAYMENTS = 'sync-payments';
 

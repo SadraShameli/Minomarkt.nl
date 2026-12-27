@@ -2,10 +2,10 @@ import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import { Button, Container } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
-import { OwnerOnly } from '../components/access/owner-only.tsx';
-import { DishImport } from '../components/catalogue/dish-import.tsx';
-import { DishOrder } from '../components/catalogue/dish-order.tsx';
-import { NewDish } from '../components/catalogue/new-dish.tsx';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { DishImport } from '~/admin/components/catalogue/dish-import';
+import { DishOrder } from '~/admin/components/catalogue/dish-order';
+import { NewDish } from '~/admin/components/catalogue/new-dish';
 
 export default function DishListActions() {
     const { t } = useTranslation('catalogue');

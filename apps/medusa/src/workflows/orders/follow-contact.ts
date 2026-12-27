@@ -28,9 +28,11 @@ import type { CouponsService } from '~/modules/coupons/service';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { findUnlogged } from '~/modules/staff/access/log';
-
-import { logAction, type LogActionInput } from '../access/log-action.ts';
-import { readActorOfChange, readOrderRecord } from '../place/change-state.ts';
+import { logAction, type LogActionInput } from '~/workflows/access/log-action';
+import {
+    readActorOfChange,
+    readOrderRecord,
+} from '~/workflows/place/change-state';
 
 interface OwnOrder {
     readonly orderId: string;

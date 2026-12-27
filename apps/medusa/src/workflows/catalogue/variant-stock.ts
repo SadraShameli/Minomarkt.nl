@@ -5,8 +5,10 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
-
-import { type StockPlace, underStockLock } from '../stock/stock-levels.ts';
+import {
+    type StockPlace,
+    underStockLock,
+} from '~/workflows/stock/stock-levels';
 
 export interface StockWish {
     readonly name: string;

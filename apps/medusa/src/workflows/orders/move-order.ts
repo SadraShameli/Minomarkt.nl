@@ -18,17 +18,17 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { MoveKind } from '~/modules/pickup/stored-move';
 import { chosenTimeOf, TimeRule } from '~/modules/pickup/times';
+import { idOfActor } from '~/workflows/place/change-state';
 
-import { idOfActor } from '../place/change-state.ts';
-import { followMove } from './follow-move.ts';
+import { followMove } from './follow-move';
 import {
     type MovableOrder,
     moveBooking,
     putBookingBack,
     readMovableOrder,
-} from './move-booking.ts';
-import { checkedOrderId, orRefuse } from './staff-step.ts';
-import { withWholeOrder } from './whole-order.ts';
+} from './move-booking';
+import { checkedOrderId, orRefuse } from './staff-step';
+import { withWholeOrder } from './whole-order';
 
 const OrderedDishes = z
     .array(

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { PersonPage } from '~/admin/lib/customers/api';
 
-import { Line, PersonBlock, Row } from './block.tsx';
+import { Line, PersonBlock, Row } from './block';
 
 interface PersonContactProps {
     readonly children?: (person: PersonPage['person']) => ReactNode;

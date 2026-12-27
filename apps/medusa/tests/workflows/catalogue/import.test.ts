@@ -20,7 +20,7 @@ import {
 } from '~/workflows/catalogue/look-at-import';
 import { toTable } from '~/workflows/reports/table-file';
 
-import { dish } from './examples.ts';
+import { dish } from './examples';
 
 const EMPTY = makeNameBook([]);
 

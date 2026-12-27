@@ -20,14 +20,14 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { addBlock, endBlocks } from './blocked-addresses.ts';
-import { hasSmsKind } from './channels.ts';
-import { raiseMessageFailed } from './message-alerts.ts';
-import { isAlert, type MessageRow } from './message-row.ts';
-import { raiseAlertAlone } from './raise-alert.ts';
-import { openContent } from './saved-content.ts';
-import { sendOneMessage } from './send-message.ts';
-import { switchToSms } from './switch-to-sms.ts';
+import { addBlock, endBlocks } from './blocked-addresses';
+import { hasSmsKind } from './channels';
+import { raiseMessageFailed } from './message-alerts';
+import { isAlert, type MessageRow } from './message-row';
+import { raiseAlertAlone } from './raise-alert';
+import { openContent } from './saved-content';
+import { sendOneMessage } from './send-message';
+import { switchToSms } from './switch-to-sms';
 
 const MESSAGE_TAG = 'message';
 const REPORTS = 'mail-events';

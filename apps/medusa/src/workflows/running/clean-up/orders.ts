@@ -43,10 +43,10 @@ import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
 import { subjectText, SubjectType } from '~/workflows/messages/person-message';
 
-import { forEachRow, ROWS_AT_ONCE } from './batches.ts';
-import { removeCarts } from './carts.ts';
-import { linksOf, SideOf } from './module-links.ts';
-import { firstDayOfBooks, startOfBooks } from './periods.ts';
+import { forEachRow, ROWS_AT_ONCE } from './batches';
+import { removeCarts } from './carts';
+import { linksOf, SideOf } from './module-links';
+import { firstDayOfBooks, startOfBooks } from './periods';
 
 const WAITING_REFUNDS: readonly RefundState[] = [
     RefundState.Requested,

@@ -7,8 +7,9 @@ import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Context } from 'grammy';
 
-import { readProblem } from '../lib/problem.ts';
-import type { Screen, ScreenButton } from './screen.ts';
+import { readProblem } from '~/lib/problem';
+
+import type { Screen, ScreenButton } from './screen';
 
 export const HOME_BUTTON: ScreenButton = {
     data: writeButton({ code: ScreenCode.Home, kind: ButtonKind.Screen }),

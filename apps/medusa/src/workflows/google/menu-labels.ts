@@ -1,4 +1,4 @@
-import { type FaultyDish, MenuFault, throwMenuFault } from './menu-fault.ts';
+import { type FaultyDish, MenuFault, throwMenuFault } from './menu-fault';
 
 const LANGUAGE = 'nl';
 const LONGEST_NAME = 140;

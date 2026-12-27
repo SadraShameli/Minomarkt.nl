@@ -37,27 +37,29 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
-
 import {
     NEVER_RECEIVED,
     type OrderAlert,
     orderCancelledAlert,
     raiseOrderAlerts,
-} from '../orders/alerts.ts';
+} from '~/workflows/orders/alerts';
 import {
     queueCancelled,
     queueUnpaid,
     readMessageOrderStep,
-} from '../orders/order-messages.ts';
-import { withMoneyFirst } from '../orders/whole-order.ts';
-import { changeState } from '../place/change-state.ts';
-import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
+} from '~/workflows/orders/order-messages';
+import { withMoneyFirst } from '~/workflows/orders/whole-order';
+import { changeState } from '~/workflows/place/change-state';
+import {
+    type OrderMoney,
+    readOrderMoney,
+} from '~/workflows/place/read-order-money';
 import {
     type NewAmountRows,
     readLedger,
     writeAmountRows,
-} from '../place/write-amount-rows.ts';
-import { freeDishStock } from '../stock/dish-stock.ts';
+} from '~/workflows/place/write-amount-rows';
+import { freeDishStock } from '~/workflows/stock/dish-stock';
 
 const OrdersToCheck = z.array(z.object({ canceled_at: z.unknown() }));
 

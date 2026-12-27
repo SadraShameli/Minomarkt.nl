@@ -5,9 +5,8 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
+import { readFromShop } from '~/admin/components/access/read-shop';
 import { LIVE_QUERY } from '~/admin/lib/fresh';
-
-import { readFromShop } from '../access/read-shop.ts';
 
 const STATUS = '/admin/shop/status';
 export const STATUS_KEY = ['shop', 'status'] as const;

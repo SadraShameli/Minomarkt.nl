@@ -1,3 +1,12 @@
+import {
+    cartWith,
+    rowOf,
+} from '@minomarkt/medusa/tests/workflows/cart/shop-cart';
+import {
+    makeChoice,
+    makeDish,
+    makeGroup,
+} from '@minomarkt/medusa/tests/workflows/menu/examples';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
 import type {
@@ -25,9 +34,6 @@ import {
 import { limitProblems } from '~/workflows/cart-reading/cart-problems';
 import { amountsOf } from '~/workflows/cart/apply-amounts';
 import type { CartRow } from '~/workflows/cart/read-cart';
-
-import { cartWith, rowOf } from '../cart/shop-cart.ts';
-import { makeChoice, makeDish, makeGroup } from '../menu/examples.ts';
 
 const ITEMS = [
     { dishId: 'toast', pieces: 1 },

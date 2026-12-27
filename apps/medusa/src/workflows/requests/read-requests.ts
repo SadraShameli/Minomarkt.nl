@@ -27,8 +27,8 @@ import {
     RequestNote,
     RequestView,
     VIEW_CONTENT,
-} from './request-views.ts';
-import { type RequestRow, showRequest } from './show-request.ts';
+} from './request-views';
+import { type RequestRow, showRequest } from './show-request';
 
 export const REQUESTS_PER_PAGE = 20;
 

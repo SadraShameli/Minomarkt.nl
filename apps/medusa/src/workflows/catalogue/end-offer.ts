@@ -19,7 +19,7 @@ import type { Cents } from '@minomarkt/shared/shapes/basics';
 import { withCatalogueLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 
-import { readDishVariantId } from './dish-variant.ts';
+import { readDishVariantId } from './dish-variant';
 import {
     isOver,
     readOffer,
@@ -27,14 +27,10 @@ import {
     readOffersInLists,
     readOffersOfVariants,
     type StoredOffer,
-} from './offer-rows.ts';
-import { readDishesOfVariants } from './offer-rules.ts';
-import {
-    type CatalogueAct,
-    CatalogueWork,
-    logCatalogue,
-} from './staff-work.ts';
-import { writePriceChange } from './write-price-change.ts';
+} from './offer-rows';
+import { readDishesOfVariants } from './offer-rules';
+import { type CatalogueAct, CatalogueWork, logCatalogue } from './staff-work';
+import { writePriceChange } from './write-price-change';
 
 export type EndOfferInput = CatalogueAct &
     ({ readonly listId: string } | { readonly priceId: string });

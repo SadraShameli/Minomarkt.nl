@@ -10,7 +10,7 @@ import { asError } from '~/lib/as-error';
 import { isSameSecret } from '~/lib/same-secret';
 import { throwUnauthorized } from '~/lib/session';
 
-import { requireStaff } from './require-staff.ts';
+import { requireStaff } from './require-staff';
 
 const SECRET_BYTES = 32;
 const CODE_WORKS_FOR = 60;

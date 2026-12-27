@@ -25,10 +25,10 @@ import { withCartLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { laterEndOfCart, readCartStay } from './cart-end.ts';
-import { type AcceptedLine, isSameDish } from './check-line.ts';
-import { LineNotes, NEW_NOTES, type ShopCart } from './read-cart.ts';
-import { changeNotes, readNotes, writeNotes } from './write-notes.ts';
+import { laterEndOfCart, readCartStay } from './cart-end';
+import { type AcceptedLine, isSameDish } from './check-line';
+import { LineNotes, NEW_NOTES, type ShopCart } from './read-cart';
+import { changeNotes, readNotes, writeNotes } from './write-notes';
 
 const MOST_REMEMBERED = 50;
 const { keptUntil: _, ...EMPTIED_NOTES } = NEW_NOTES;

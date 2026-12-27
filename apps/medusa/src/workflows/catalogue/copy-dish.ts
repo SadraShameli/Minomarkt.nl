@@ -12,27 +12,27 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
 import { withCatalogueLock } from '~/lib/locks';
 
-import { requireSubject } from './dish-variant.ts';
-import { makeProduct } from './make-product.ts';
+import { requireSubject } from './dish-variant';
+import { makeProduct } from './make-product';
 import {
     type CatalogueAct,
     CatalogueWork,
     logCatalogue,
     runAsStaff,
     staffIdOf,
-} from './staff-work.ts';
+} from './staff-work';
+import { type DishPlan, planDish, writeDish } from './write-dish';
 import {
     type DishChoiceRows,
     onlyOwnValues,
     readDishChoiceRows,
     writeDishChoices,
-} from './write-dish-choices.ts';
-import { type DishPlan, planDish, writeDish } from './write-dish.ts';
+} from './write-dish-choices';
 import {
     type DishContent,
     readDishContent,
     writeVersion,
-} from './write-version.ts';
+} from './write-version';
 
 const COPY = 'kopie';
 

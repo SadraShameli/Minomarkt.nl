@@ -2,9 +2,9 @@ import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 
-import { STAFF_MODULE } from '../index.ts';
-import type { StaffMember } from '../models/staff-member.ts';
-import type { StaffService } from '../service.ts';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffMember } from '~/modules/staff/models/staff-member';
+import type { StaffService } from '~/modules/staff/service';
 
 export type Member = Pick<
     InferTypeOf<typeof StaffMember>,

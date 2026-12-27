@@ -1,7 +1,13 @@
+import {
+    OWNER_CONFIRMS,
+    registerStaff,
+} from '@minomarkt/medusa/tests/cli/register-staff';
+import {
+    type CliResult,
+    runCli,
+    runForRows,
+} from '@minomarkt/medusa/tests/cli/run-cli';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
-import { type CliResult, runCli, runForRows } from '../run-cli.ts';
 
 const { carryOut, readCoupons, requirePossible } = vi.hoisted(() => ({
     carryOut: vi.fn(),

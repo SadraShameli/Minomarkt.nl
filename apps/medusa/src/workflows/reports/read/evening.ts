@@ -3,8 +3,8 @@ import { dayOf } from '@minomarkt/shared/dates';
 import { shortDayText } from '@minomarkt/shared/format';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 
-import { wholeDaysBefore } from './compare.ts';
-import type { Period } from './period.ts';
+import { wholeDaysBefore } from './compare';
+import type { Period } from './period';
 import {
     cashFigures,
     dishesBlock,
@@ -17,7 +17,7 @@ import {
     salesBlock,
     type StaffFigures,
     waysBlock,
-} from './staff-figures.ts';
+} from './staff-figures';
 import {
     buildReport,
     count,
@@ -26,7 +26,7 @@ import {
     figuresBlock,
     ORDER_CONTENTS,
     textBlock,
-} from './view.ts';
+} from './view';
 
 const MOST_HOURS = 3;
 const MOST_DISHES = 3;

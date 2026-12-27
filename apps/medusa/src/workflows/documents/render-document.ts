@@ -31,12 +31,12 @@ import { DOCUMENTS_MODULE } from '~/modules/documents/index';
 import type { DocumentsService } from '~/modules/documents/service';
 import { PrintRefusal } from '~/modules/printing/refusals';
 import { writeLog } from '~/modules/staff/access/log';
+import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
+import { type AskedAction, orRefuse } from '~/workflows/orders/staff-step';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
 
-import { readCustomerOrder } from '../orders/read/customer-order.ts';
-import { type AskedAction, orRefuse } from '../orders/staff-step.ts';
-import { findRecord } from '../staff-orders/read/find-record.ts';
-import { documentFor } from './make-document.ts';
-import { readSeller, refusePrint } from './receipt-source.ts';
+import { documentFor } from './make-document';
+import { readSeller, refusePrint } from './receipt-source';
 
 export const FileKind = {
     Html: 'html',

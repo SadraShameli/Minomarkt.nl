@@ -24,18 +24,18 @@ import type { DishService } from '~/modules/dish/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 
-import { refuseField } from './product-fields.ts';
-import { readStoredTerm, readTermUse } from './read/read-terms.ts';
-import { dishesWithTerms } from './save-term.ts';
+import { refuseField } from './product-fields';
+import { readStoredTerm, readTermUse } from './read/read-terms';
+import { dishesWithTerms } from './save-term';
 import {
     type CatalogueAct,
     CatalogueWork,
     logCatalogue,
     runAsStaff,
     staffIdOf,
-} from './staff-work.ts';
-import { tellDishesChanged } from './subjects.ts';
-import { writeVersion } from './write-version.ts';
+} from './staff-work';
+import { tellDishesChanged } from './subjects';
+import { writeVersion } from './write-version';
 
 export const JoinTermsBody = z.strictObject({ other: Id });
 

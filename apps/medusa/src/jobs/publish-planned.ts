@@ -1,5 +1,5 @@
-import { defineJob } from '../lib/jobs/run-job.ts';
-import { publishPlanned } from '../workflows/catalogue/publish-planned.ts';
+import { defineJob } from '~/lib/jobs/run-job';
+import { publishPlanned } from '~/workflows/catalogue/publish-planned';
 
 const publishPlannedJob = defineJob({
     name: 'publish-planned',

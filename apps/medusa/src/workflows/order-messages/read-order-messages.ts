@@ -5,10 +5,11 @@ import {
     MessageResult,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { readMessagesOfOrder } from '../messages/message-overview.ts';
-import { readOrderFacts } from './order-facts.ts';
-import { sendableKinds, wayOf } from './sendable.ts';
-import type { OrderMessagesView } from './shapes.ts';
+import { readMessagesOfOrder } from '~/workflows/messages/message-overview';
+
+import { readOrderFacts } from './order-facts';
+import { sendableKinds, wayOf } from './sendable';
+import type { OrderMessagesView } from './shapes';
 
 export async function readOrderMessages(
     scope: MedusaContainer,

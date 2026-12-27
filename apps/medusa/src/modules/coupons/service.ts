@@ -14,8 +14,8 @@ import { SmallLock } from '~/lib/locks';
 import type { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
 
-import { CouponRule } from './models/coupon-rule.ts';
-import { CouponUse } from './models/coupon-use.ts';
+import { CouponRule } from './models/coupon-rule';
+import { CouponUse } from './models/coupon-use';
 
 type Use = InferTypeOf<typeof CouponUse>;
 

@@ -9,7 +9,7 @@ import type { CouponsService } from '~/modules/coupons/service';
 import { encryptText } from '~/modules/system/settings/cipher';
 import { readAllowedEmails } from '~/workflows/cart/stored-coupons';
 
-import { keysOf } from './people.ts';
+import { keysOf } from './people';
 import {
     done,
     lines,
@@ -18,7 +18,7 @@ import {
     type PersonData,
     type PersonSource,
     PersonSourceName,
-} from './source.ts';
+} from './source';
 
 const ERASED_ADDRESS = 'gewist adres';
 

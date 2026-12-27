@@ -1,7 +1,7 @@
 import { LimitName } from '@minomarkt/shared/limits';
 
-import { Access, Method } from './types.ts';
-import type { Address, EntryRule, PartRules } from './types.ts';
+import { Access, Method } from './types';
+import type { Address, EntryRule, PartRules } from './types';
 
 const CART: Address = '/store/shop/cart';
 

@@ -22,11 +22,11 @@ import {
     changeCartOnce,
     changeOf,
     REFRESH,
-} from './change-cart.ts';
-import { requireLooseLine } from './change-line.ts';
-import { answersFrom, requireLines } from './check-line.ts';
-import { equalCopies } from './package-lines.ts';
-import { type CartRow, readOpenCart, type ShopCart } from './read-cart.ts';
+} from './change-cart';
+import { requireLooseLine } from './change-line';
+import { answersFrom, requireLines } from './check-line';
+import { equalCopies } from './package-lines';
+import { type CartRow, readOpenCart, type ShopCart } from './read-cart';
 
 const MOST_REMOVED = 50;
 

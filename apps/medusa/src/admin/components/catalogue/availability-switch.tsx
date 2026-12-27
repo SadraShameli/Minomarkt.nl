@@ -13,7 +13,7 @@ import {
     AvailabilityState,
 } from '~/workflows/catalogue/availability';
 
-import { CATALOGUE_KEY, useCatalogueSave } from './catalogue-client.ts';
+import { CATALOGUE_KEY, useCatalogueSave } from './catalogue-client';
 
 const ADDRESS = '/admin/shop/availability';
 

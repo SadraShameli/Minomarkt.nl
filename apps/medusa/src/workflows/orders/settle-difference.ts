@@ -12,25 +12,28 @@ import { OrderState, RefundState } from '@minomarkt/shared/values/order';
 
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+import { SubjectType } from '~/workflows/messages/person-message';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { readAttempts } from '~/workflows/payments/attempts';
+import type { StoppedWork } from '~/workflows/payments/sync-payments';
+import { readOrderRecord } from '~/workflows/place/change-state';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+import {
+    sendSavedRefunds,
+    type SentRefund,
+} from '~/workflows/refunds/send-refund';
 
-import { SubjectType } from '../messages/person-message.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { readAttempts } from '../payments/attempts.ts';
-import type { StoppedWork } from '../payments/sync-payments.ts';
-import { readOrderRecord } from '../place/change-state.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import { sendSavedRefunds, type SentRefund } from '../refunds/send-refund.ts';
-import { decideSettlement, Settlement } from './book-difference.ts';
+import { decideSettlement, Settlement } from './book-difference';
 import {
     closeChange,
     findChange,
     findOrdersWithStoppedChange,
     type OpenChange,
     readStoppedChanges,
-} from './open-change.ts';
-import { readMessageOrder } from './order-messages.ts';
-import { queuePaymentLink, startByLink } from './queue-payment-link.ts';
-import { finishStoppedWork } from './whole-order.ts';
+} from './open-change';
+import { readMessageOrder } from './order-messages';
+import { queuePaymentLink, startByLink } from './queue-payment-link';
+import { finishStoppedWork } from './whole-order';
 
 interface OfOrder {
     readonly orderId: string;

@@ -14,6 +14,10 @@ import {
 import { readEnvironment } from '~/environment';
 import { connectionState } from '~/lib/google/connection';
 import type { GoogleConnectionState } from '~/lib/google/permissions';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { readKey, readSettings } from '~/modules/system/settings/read';
+import { KeyFault, type KeyGroup } from '~/modules/system/settings/row';
 import {
     askAlgoliaSearchKey,
     askBird,
@@ -23,11 +27,7 @@ import {
     ServiceAnswer,
 } from '~/workflows/settings/ask-service';
 
-import { SYSTEM_MODULE } from '../index.ts';
-import type { SystemService } from '../service.ts';
-import { readKey, readSettings } from '../settings/read.ts';
-import { KeyFault, type KeyGroup } from '../settings/row.ts';
-import { inTime } from './part.ts';
+import { inTime } from './part';
 
 export const Service = {
     Algolia: 'algolia',

@@ -11,8 +11,8 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { StockBack } from '~/modules/payments/stock-back';
 
-import { giveBackChoiceStock } from './choice-stock.ts';
-import { reportStock } from './report-stock.ts';
+import { giveBackChoiceStock } from './choice-stock';
+import { reportStock } from './report-stock';
 import {
     freePiecesAt,
     readFreePieces,
@@ -23,7 +23,7 @@ import {
     takePieces,
     underStockLock,
     withAdjustedStock,
-} from './stock-levels.ts';
+} from './stock-levels';
 
 export interface DishStockOfOrder {
     readonly orderId: string;

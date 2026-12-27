@@ -23,8 +23,8 @@ import {
     readPreview,
 } from '~/admin/lib/customers/data-api';
 
-import { ErasePerson } from './erase.tsx';
-import { PrivacyRequests } from './requests.tsx';
+import { ErasePerson } from './erase';
+import { PrivacyRequests } from './requests';
 
 interface FoundDataProps {
     readonly contact: string;

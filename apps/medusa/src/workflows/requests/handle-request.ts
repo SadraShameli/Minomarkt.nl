@@ -39,17 +39,20 @@ import { logFault } from '~/modules/staff/access/log-fault';
 import { findMember } from '~/modules/staff/access/staff-person';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
+import { logAction } from '~/workflows/access/log-action';
+import {
+    cancelSignups,
+    eraseSignups,
+} from '~/workflows/newsletter/end-signups';
+import { startSignup } from '~/workflows/newsletter/signup';
 
-import { logAction } from '../access/log-action.ts';
-import { cancelSignups, eraseSignups } from '../newsletter/end-signups.ts';
-import { startSignup } from '../newsletter/signup.ts';
 import {
     ACTION_LABELS,
     isPossible,
     MANY_ACTIONS,
     type RequestPosition,
-} from './request-views.ts';
-import type { RequestRow } from './show-request.ts';
+} from './request-views';
+import type { RequestRow } from './show-request';
 
 const MOST_AT_ONCE = 50;
 

@@ -1,7 +1,7 @@
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { Access, Method } from './types.ts';
-import type { Address, PartRules, StaffRule } from './types.ts';
+import { Access, Method } from './types';
+import type { Address, PartRules, StaffRule } from './types';
 
 function ownerSees(address: Address, action: StaffAction): StaffRule {
     return { action, address, method: Method.Get, role: Access.Owner };

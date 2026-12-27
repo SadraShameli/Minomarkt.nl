@@ -17,7 +17,7 @@ import type {
     LookedRow,
 } from '~/workflows/catalogue/look-at-import';
 
-import { useCatalogueSave, type WrongField } from './catalogue-client.ts';
+import { useCatalogueSave, type WrongField } from './catalogue-client';
 
 const IMPORT = '/admin/shop/dishes/import';
 const ROWS_AT_ONCE = 50;

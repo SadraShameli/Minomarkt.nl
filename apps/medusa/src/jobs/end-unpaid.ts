@@ -4,17 +4,17 @@ import { CancelCause } from '@minomarkt/shared/values/order';
 import { UNPAID_STATES } from '@minomarkt/shared/values/order-steps';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { doEach } from '../lib/do-each.ts';
-import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
-import { readProblem } from '../lib/problem.ts';
-import { ORDERS_MODULE } from '../modules/orders/index.ts';
-import type { OrdersService } from '../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../modules/pickup/index.ts';
-import type { PickupService } from '../modules/pickup/service.ts';
-import { askMollie } from '../workflows/payments/settle-payment.ts';
-import { isUnpaid } from '../workflows/payments/unpaid-order.ts';
-import { readOrderRecord } from '../workflows/place/change-state.ts';
-import { startCancel } from '../workflows/refunds/cancel-order.ts';
+import { doEach } from '~/lib/do-each';
+import { defineJob, type JobResult } from '~/lib/jobs/run-job';
+import { readProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { askMollie } from '~/workflows/payments/settle-payment';
+import { isUnpaid } from '~/workflows/payments/unpaid-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
+import { startCancel } from '~/workflows/refunds/cancel-order';
 
 async function readPassed(scope: MedusaContainer): Promise<string[]> {
     const records = await scope

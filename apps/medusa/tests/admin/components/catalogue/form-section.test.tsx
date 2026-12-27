@@ -1,3 +1,4 @@
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 import { readBody } from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
@@ -12,8 +13,6 @@ import {
 } from '~/admin/components/catalogue/catalogue-client';
 import { FormSection } from '~/admin/components/catalogue/form-section';
 import { ChoiceField, NumberField, TextField } from '~/admin/components/fields';
-
-import { showWithShop } from '../coupons/show.tsx';
 
 const { success, warning } = vi.hoisted(() => ({
     success: vi.fn(),

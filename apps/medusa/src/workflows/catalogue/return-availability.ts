@@ -6,8 +6,8 @@ import type { ChoicesService } from '~/modules/choices/service';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 
-import { dishesWithGroups } from './affected-dishes.ts';
-import { readSubjects, sendDishChanged } from './subjects.ts';
+import { dishesWithGroups } from './affected-dishes';
+import { readSubjects, sendDishChanged } from './subjects';
 
 const NOT_OFF = { off_by: null, off_until: null } as const;
 

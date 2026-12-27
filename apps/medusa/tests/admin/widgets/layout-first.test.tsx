@@ -2,13 +2,12 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 import { waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import LayoutFirst, { PAGE_OF_ZONE } from '~/admin/widgets/layout-first';
 import { LAYOUTS } from '~/api/rules/index';
-
-import { showInDashboard } from '../components/orders/pretend-dashboard.tsx';
 
 const hooks = path.join(
     path.dirname(

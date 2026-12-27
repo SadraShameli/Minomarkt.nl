@@ -10,13 +10,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { OwnerOnly } from '../components/access/owner-only.tsx';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
 import {
     type OpenedCoupon,
     useCoupon,
-} from '../components/coupons/read-coupons.ts';
-import { NotRead } from '../components/not-read.tsx';
-import { Pages } from '../components/pages.tsx';
+} from '~/admin/components/coupons/read-coupons';
+import { NotRead } from '~/admin/components/not-read';
+import { Pages } from '~/admin/components/pages';
 
 const PER_PAGE = 20;
 

@@ -1,17 +1,17 @@
-import '../calm-colours.css';
+import '~/admin/calm-colours.css';
 
-import { access, signInTexts } from './access.ts';
-import { catalogue, dishPageTexts, offerTexts } from './catalogue.ts';
-import { couponPageTexts, coupons } from './coupons.ts';
-import { customers } from './customers.ts';
-import { google } from './google.ts';
-import { medusaTexts } from './medusa.ts';
-import { messages } from './messages.ts';
-import { orders } from './orders.ts';
-import { printing } from './printing.ts';
-import { reports } from './reports.ts';
-import { requests } from './requests.ts';
-import { settings } from './settings.ts';
+import { access, signInTexts } from './access';
+import { catalogue, dishPageTexts, offerTexts } from './catalogue';
+import { couponPageTexts, coupons } from './coupons';
+import { customers } from './customers';
+import { google } from './google';
+import { medusaTexts } from './medusa';
+import { messages } from './messages';
+import { orders } from './orders';
+import { printing } from './printing';
+import { reports } from './reports';
+import { requests } from './requests';
+import { settings } from './settings';
 
 const LANGUAGE_CHOICE = 'lng';
 

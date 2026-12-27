@@ -15,8 +15,7 @@ import { type LogEntry, writeLog } from '~/modules/staff/access/log';
 import { LoggedAction } from '~/modules/staff/access/log-details';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
-
-import { queueMessage } from '../messages/queue-message.ts';
+import { queueMessage } from '~/workflows/messages/queue-message';
 
 const GROUP_CHAT_PREFIX = '-';
 

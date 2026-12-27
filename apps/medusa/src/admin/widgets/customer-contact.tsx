@@ -4,7 +4,7 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 
-import { PersonContact } from '../components/customers/person-contact.tsx';
+import { PersonContact } from '~/admin/components/customers/person-contact';
 
 export default function CustomerContact({
     data: { id },

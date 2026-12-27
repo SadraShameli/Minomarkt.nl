@@ -7,7 +7,7 @@ import { Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { Line, PersonBlock } from '../components/customers/block.tsx';
+import { Line, PersonBlock } from '~/admin/components/customers/block';
 
 export default function CustomerDishes({
     data: { id },

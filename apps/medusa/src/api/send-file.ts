@@ -4,7 +4,7 @@ import { ReportFileType } from '@minomarkt/shared/values/staff-actions';
 import {
     FileKind,
     type PrintedFile,
-} from '../workflows/documents/render-document.ts';
+} from '~/workflows/documents/render-document';
 
 const CONTENT_TYPES = {
     [FileKind.Html]: 'text/html; charset=utf-8',

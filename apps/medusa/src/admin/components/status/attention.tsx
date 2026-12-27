@@ -4,7 +4,7 @@ import { SERVICE_NAMES } from '@minomarkt/emails/lib/names';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import type { Attention as Concern } from './read-status.ts';
+import type { Attention as Concern } from './read-status';
 
 const SETTINGS = '/settings/winkel';
 

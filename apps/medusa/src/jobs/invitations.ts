@@ -1,10 +1,10 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 
-import { doEach } from '../lib/do-each.ts';
-import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
-import { linkInvitedStaff } from '../workflows/staff/link-invited-staff.ts';
-import { staffOf } from '../workflows/staff/staff-rules.ts';
+import { doEach } from '~/lib/do-each';
+import { defineJob, type JobResult } from '~/lib/jobs/run-job';
+import { linkInvitedStaff } from '~/workflows/staff/link-invited-staff';
+import { staffOf } from '~/workflows/staff/staff-rules';
 
 export async function linkLostInvitations(
     scope: MedusaContainer,

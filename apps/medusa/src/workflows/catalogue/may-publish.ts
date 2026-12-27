@@ -5,7 +5,7 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
 import { throwProblem } from '~/lib/problem';
 
-import type { DishVersion, VersionContent } from './write-version.ts';
+import type { DishVersion, VersionContent } from './write-version';
 
 export const ONLINE: ProductDTO['status'] = ProductStatus.PUBLISHED;
 

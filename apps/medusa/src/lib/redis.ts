@@ -1,6 +1,6 @@
 import { withRedis as withRedisAt } from '@minomarkt/observability/redis';
 
-import { readEnvironment } from '../environment';
+import { readEnvironment } from '~/environment';
 
 export function withRedis<T>(
     work: (redis: Bun.RedisClient) => Promise<T>,

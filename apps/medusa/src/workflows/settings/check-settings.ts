@@ -40,9 +40,9 @@ import {
     askPostcode,
     askTelegram,
     ServiceAnswer,
-} from './ask-service.ts';
-import { fitsHours } from './fits-hours.ts';
-import { readSettingRow } from './read/owner-settings.ts';
+} from './ask-service';
+import { fitsHours } from './fits-hours';
+import { readSettingRow } from './read/owner-settings';
 
 const LIVE_KEY_PREFIX = 'live_';
 const MOST_NAMED_ORDERS = 10;

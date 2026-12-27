@@ -15,25 +15,29 @@ import type {
 import { HistoryKind } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 
-import { readOrder } from '~/workflows/staff-orders/read/read-order';
-
-import { openPersonal } from '../access.ts';
-import { HOME_BUTTON, orMissing } from '../answer.ts';
-import { customerNoteLines, historyText, timingLines } from '../card-lines.ts';
-import { isFinished } from '../card.ts';
-import type { ShopContext } from '../context.ts';
-import { type ListPlace, listPlaceOn, toOrder } from '../list-place.ts';
+import { openPersonal } from '~/telegram/access';
+import { HOME_BUTTON, orMissing } from '~/telegram/answer';
+import { isFinished } from '~/telegram/card';
+import {
+    customerNoteLines,
+    historyText,
+    timingLines,
+} from '~/telegram/card-lines';
+import type { ShopContext } from '~/telegram/context';
+import { type ListPlace, listPlaceOn, toOrder } from '~/telegram/list-place';
 import {
     orderListLine,
     readNumbered,
     toAction,
     toScreen,
     wordsOf,
-} from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import type { Screen } from '../screen.ts';
-import { orderNotFound } from '../screens/order.ts';
-import { type FoundPage, readFound } from './zoek.ts';
+} from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import type { Screen } from '~/telegram/screen';
+import { orderNotFound } from '~/telegram/screens/order';
+import { readOrder } from '~/workflows/staff-orders/read/read-order';
+
+import { type FoundPage, readFound } from './zoek';
 
 const SHOWN_LINES = 5;
 

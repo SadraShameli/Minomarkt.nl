@@ -4,7 +4,7 @@ import { captureError } from '@minomarkt/observability/logger';
 import { ActionKey } from '@minomarkt/shared/shapes/basics';
 import { z } from 'zod';
 
-import { SmallLock, underSmallLock } from './locks.ts';
+import { SmallLock, underSmallLock } from './locks';
 
 const HOUR_IN_SECONDS = 60 * 60;
 const TAG = 'made-once';

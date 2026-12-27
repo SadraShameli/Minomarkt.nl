@@ -25,19 +25,19 @@ import type { OrdersService } from '~/modules/orders/service';
 import { putOrderPassBack, useOrderPass } from '~/modules/system/order-pass';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
 import { readSettings } from '~/modules/system/settings/read';
+import { StoredNotes } from '~/workflows/cart/read-cart';
+import { raiseAlert } from '~/workflows/messages/raise-alert';
+import { takeAgain } from '~/workflows/payments/take-again';
+import { reportDishStock } from '~/workflows/stock/dish-stock';
 
-import { StoredNotes } from '../cart/read-cart.ts';
-import { raiseAlert } from '../messages/raise-alert.ts';
-import { takeAgain } from '../payments/take-again.ts';
-import { reportDishStock } from '../stock/dish-stock.ts';
 import {
     orderReceived,
     type OrderReceivedInput,
     orderWaiting,
-} from './order-received.ts';
-import { Placing } from './placing.ts';
-import { type NewLineAmounts, saveLineAmounts } from './save-line-amounts.ts';
-import { type NewOrderRecord, saveOrderRecord } from './save-order-record.ts';
+} from './order-received';
+import { Placing } from './placing';
+import { type NewLineAmounts, saveLineAmounts } from './save-line-amounts';
+import { type NewOrderRecord, saveOrderRecord } from './save-order-record';
 
 const NOTHING = '';
 

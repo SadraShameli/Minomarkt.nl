@@ -25,14 +25,14 @@ import { readProblem } from '~/lib/problem';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsEntry } from '~/modules/points/models/points-entry';
 import { PointsCause, type PointsService } from '~/modules/points/service';
+import { SubjectType } from '~/workflows/messages/person-message';
 
-import { SubjectType } from '../messages/person-message.ts';
 import {
     type OrderAlert,
     sendAlerts,
     type SentAlert,
     takeAlertsBack,
-} from './alerts.ts';
+} from './alerts';
 
 const NamedCustomers = z.array(
     z.object({

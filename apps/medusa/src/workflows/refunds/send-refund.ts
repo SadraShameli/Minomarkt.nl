@@ -37,20 +37,20 @@ import { SessionData } from '~/modules/mollie/schemas';
 import type { OrderRow } from '~/modules/orders/history';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+import { SubjectType } from '~/workflows/messages/person-message';
+import { type OrderAlert, raiseOrderAlerts } from '~/workflows/orders/alerts';
+import { withMoneyFirst } from '~/workflows/orders/whole-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
 
-import { SubjectType } from '../messages/person-message.ts';
-import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
-import { withMoneyFirst } from '../orders/whole-order.ts';
-import { readOrderRecord } from '../place/change-state.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import { bookRefund } from './book-refund.ts';
-import { readRefundRecord, type RefundRow } from './refund-shares.ts';
+import { bookRefund } from './book-refund';
+import { readRefundRecord, type RefundRow } from './refund-shares';
 import {
     type PaymentToReturn,
     type RefundToSave,
     saveRefundRecords,
     saveReturnRecord,
-} from './save-refund-records.ts';
+} from './save-refund-records';
 
 const ALL_DONE: string = TransactionState.DONE;
 

@@ -8,7 +8,7 @@ import { useStaff } from '~/admin/components/access/use-staff';
 import { StoredFile } from '~/admin/components/reports/downloads';
 import { useQuestion } from '~/admin/components/reports/use-question';
 
-import { OrderExport } from './parts/order-export.tsx';
+import { OrderExport } from './parts/order-export';
 import {
     ChosenPeriod,
     Deposits,
@@ -18,8 +18,8 @@ import {
     Reviews,
     SearchWords,
     Today,
-} from './parts/requests.tsx';
-import { StandardReports } from './parts/standard.tsx';
+} from './parts/requests';
+import { StandardReports } from './parts/standard';
 
 const TODAY = 'today';
 

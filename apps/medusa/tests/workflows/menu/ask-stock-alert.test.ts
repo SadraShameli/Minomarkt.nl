@@ -7,7 +7,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import { askStockAlert } from '~/workflows/menu/ask-stock-alert';
 
-import { makeDish } from './examples.ts';
+import { makeDish } from './examples';
 
 const calls = vi.hoisted(() => ({
     countAttempt: vi.fn(),

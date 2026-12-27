@@ -8,7 +8,7 @@ import {
 import { VatClass } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { PRODUCT_STATUS } from './schemas.ts';
+import { PRODUCT_STATUS } from './schemas';
 
 export const SHAPE = 1;
 

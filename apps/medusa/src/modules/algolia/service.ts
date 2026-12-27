@@ -14,8 +14,8 @@ import {
 import type { Algoliasearch, BatchResponse } from 'algoliasearch';
 import { z } from 'zod';
 
-import { openAlgolia } from './client.ts';
-import { putSettings } from './put-settings.ts';
+import { openAlgolia } from './client';
+import { putSettings } from './put-settings';
 
 const NOT_FOUND = 404;
 const DEFAULT_TAKE = 20;

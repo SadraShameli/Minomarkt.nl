@@ -1,7 +1,7 @@
 import { model } from '@medusajs/framework/utils';
 
-import { ChoiceGroup } from './choice-group.ts';
-import { DishChoice } from './dish-choice.ts';
+import { ChoiceGroup } from './choice-group';
+import { DishChoice } from './dish-choice';
 
 export const Choice = model
     .define('choice', {

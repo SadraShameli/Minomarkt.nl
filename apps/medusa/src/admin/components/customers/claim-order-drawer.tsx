@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { CUSTOMER_ADDRESSES } from '~/admin/lib/customers/api';
 
-import { CorrectionDrawer } from './correction-drawer.tsx';
+import { CorrectionDrawer } from './correction-drawer';
 
 export function ClaimOrderDrawer({
     customerId,

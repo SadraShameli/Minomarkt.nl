@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import { followSms } from '~/workflows/messages/follow-sms';
 
-import { makeRow } from './pretend-road.ts';
+import { makeRow } from './pretend-road';
 
 const { raiseSmsFailed, readSmsState } = vi.hoisted(() => ({
     raiseSmsFailed: vi.fn(),

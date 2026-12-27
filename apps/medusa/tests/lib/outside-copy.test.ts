@@ -14,7 +14,7 @@ import {
 } from '~/lib/outside-copy';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 
-import { pretendClaims } from './pretend-claims.ts';
+import { pretendClaims } from './pretend-claims';
 
 type Row = Record<string, unknown>;
 
@@ -407,9 +407,7 @@ describe('a copy that is late', () => {
 
     it('is told again when the telling failed', async () => {
         const scope = makeScope();
-        const tell = vi
-            .fn()
-            .mockRejectedValueOnce(new Error('invented fault'));
+        const tell = vi.fn().mockRejectedValueOnce(new Error('invented fault'));
         const sender = failingSender(tell);
         const send = () => sendOutsideCopy(scope, sender, copy.subject);
         await send();

@@ -8,15 +8,17 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
 import type { StoredRow } from '~/workflows/place/write-amount-rows';
-
 import {
     addMoney,
     netOf,
     type OrderWithMoney,
     type SplitRows,
     splitRows,
-} from '../money-facts.ts';
-import { readReportOrders, ReportDate } from '../order-facts.ts';
+} from '~/workflows/reports/read/money-facts';
+import {
+    readReportOrders,
+    ReportDate,
+} from '~/workflows/reports/read/order-facts';
 import {
     CalendarUnit,
     daysOf,
@@ -27,9 +29,15 @@ import {
     periodAround,
     periodBefore,
     yearBefore,
-} from '../period.ts';
-import { barsBlock, DateName, tableBlock, text } from '../view.ts';
-import { Comparison, StandardPeriod, StockFilter } from './choices.ts';
+} from '~/workflows/reports/read/period';
+import {
+    barsBlock,
+    DateName,
+    tableBlock,
+    text,
+} from '~/workflows/reports/read/view';
+
+import { Comparison, StandardPeriod, StockFilter } from './choices';
 
 const HOURS_IN_DAY = 24;
 const LETTERS_OF_MONTH = 7;
@@ -41,7 +49,7 @@ export {
     StandardPeriod,
     StandardReport,
     StockFilter,
-} from './choices.ts';
+} from './choices';
 
 export const StandardQuestion = z.object({
     compare: z.enum(Comparison).nullable().default(null),

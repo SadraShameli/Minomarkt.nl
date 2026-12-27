@@ -12,14 +12,19 @@ import { z } from 'zod';
 
 import { PACKAGE_TYPE } from '~/lib/hidden-products';
 import { throwProblem } from '~/lib/problem';
+import {
+    readDishVariantIds,
+    requireSubject,
+} from '~/workflows/catalogue/dish-variant';
+import { readLastVersionId } from '~/workflows/catalogue/read-version';
+import { PackageInput } from '~/workflows/catalogue/schemas';
+import { readMedusaPrices } from '~/workflows/catalogue/write-price-change';
+import {
+    type PackageVersion,
+    readPackageContent,
+} from '~/workflows/catalogue/write-version';
 import { offerNow } from '~/workflows/menu/dish-price';
 import { toPackagePrice } from '~/workflows/menu/read-catalogue';
-
-import { readDishVariantIds, requireSubject } from '../dish-variant.ts';
-import { readLastVersionId } from '../read-version.ts';
-import { PackageInput } from '../schemas.ts';
-import { readMedusaPrices } from '../write-price-change.ts';
-import { type PackageVersion, readPackageContent } from '../write-version.ts';
 
 const ListedProduct = z.object({
     handle: z.string(),

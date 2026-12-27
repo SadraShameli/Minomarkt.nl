@@ -14,24 +14,25 @@ import { ActorKind, Channel, type Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import type { Context, MiddlewareFn } from 'grammy';
 
-import { countAttempt } from '../api/limits/count.ts';
-import { throwProblem } from '../lib/problem.ts';
-import {
-    LoggedAction,
-    TelegramRefusal,
-} from '../modules/staff/access/log-details.ts';
+import { countAttempt } from '~/api/limits/count';
+import { throwProblem } from '~/lib/problem';
 import {
     actorOf,
     logView,
     writeLog,
     writeRefused,
-} from '../modules/staff/access/log.ts';
-import { hasRole } from '../modules/staff/access/require-staff.ts';
-import { readTelegramPerson } from '../modules/staff/access/telegram-person.ts';
-import { isOwnChat } from './answer.ts';
-import type { ShopContext } from './context.ts';
-import { deliver } from './deliver.ts';
-import type { Screen } from './screen.ts';
+} from '~/modules/staff/access/log';
+import {
+    LoggedAction,
+    TelegramRefusal,
+} from '~/modules/staff/access/log-details';
+import { hasRole } from '~/modules/staff/access/require-staff';
+import { readTelegramPerson } from '~/modules/staff/access/telegram-person';
+
+import { isOwnChat } from './answer';
+import type { ShopContext } from './context';
+import { deliver } from './deliver';
+import type { Screen } from './screen';
 
 const COMMAND = /^\/(\w{1,32})(?:@(\w+))?(?:\s+([\s\S]*))?$/;
 

@@ -1,10 +1,10 @@
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 
 import { textOrNull } from '~/lib/text-or-null';
+import { readPhotoOfNow } from '~/workflows/content/ask-photos';
 
-import { readPhotoOfNow } from '../content/ask-photos.ts';
-import { GoneKind, type GonePart } from './gone-parts.ts';
-import type { DishVersion, PackageVersion } from './write-version.ts';
+import { GoneKind, type GonePart } from './gone-parts';
+import type { DishVersion, PackageVersion } from './write-version';
 
 type StoredPhoto = DishVersion['photos'][number];
 

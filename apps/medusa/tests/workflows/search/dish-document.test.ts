@@ -1,11 +1,11 @@
+import { makeDish } from '@minomarkt/medusa/tests/workflows/menu/examples';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import { DishAvailability, TermKind } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
 
 import { menuDocuments } from '~/workflows/search/dish-document';
 
-import { makeDish } from '../menu/examples.ts';
-import { makeCategory, makeMenu, makePackage } from './examples.ts';
+import { makeCategory, makeMenu, makePackage } from './examples';
 
 function makeTerm(kind: TermKind, name: string): Term {
     return {

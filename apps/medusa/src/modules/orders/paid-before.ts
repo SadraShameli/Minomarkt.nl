@@ -3,11 +3,12 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { PaymentOutcome } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { PAYMENTS_MODULE } from '../payments/index.ts';
-import { readRefundedInFull } from '../payments/refunded-in-full.ts';
-import type { PaymentsService } from '../payments/service.ts';
-import { ORDERS_MODULE } from './index.ts';
-import type { OrdersService } from './service.ts';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import { readRefundedInFull } from '~/modules/payments/refunded-in-full';
+import type { PaymentsService } from '~/modules/payments/service';
+
+import { ORDERS_MODULE } from './index';
+import type { OrdersService } from './service';
 
 const OrdersFound = z.array(z.object({ id: z.string() }));
 

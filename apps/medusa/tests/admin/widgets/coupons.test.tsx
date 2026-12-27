@@ -1,4 +1,6 @@
 import type { AdminPromotion } from '@medusajs/framework/types';
+import { inventCoupon } from '@minomarkt/medusa/tests/admin/components/coupons/invent-coupon';
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,13 +9,10 @@ import CouponDetails from '~/admin/widgets/coupon-details';
 import CouponList from '~/admin/widgets/coupon-list';
 import CouponUse from '~/admin/widgets/coupon-use';
 
-import { inventCoupon } from '../components/coupons/invent-coupon.ts';
-import { showWithShop } from '../components/coupons/show.tsx';
-
 const { prompt } = vi.hoisted(() => ({ prompt: vi.fn() }));
 
 vi.mock('@medusajs/dashboard/components', async () => ({
-    ...(await import('../pretend-data-table.tsx')),
+    ...(await import('@minomarkt/medusa/tests/admin/pretend-data-table')),
     Combobox: () => null,
     SectionRow: ({ title, value }: { title: string; value: string }) => (
         <p>{`${title}: ${value}`}</p>

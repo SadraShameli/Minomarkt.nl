@@ -17,25 +17,25 @@ import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
-
 import {
     moveNewsletter,
     sendMovedNewsletter,
-} from '../newsletter/move-newsletter.ts';
-import { allowAccountMail } from './allow-mail.ts';
-import { codeForNewPassword, confirmAddress } from './confirmed-address.ts';
-import { readContact } from './contact.ts';
-import { cleanAddress, underAddressLocks } from './email-address.ts';
-import { findCustomerId } from './finish-sign-in.ts';
-import { mailLink } from './mail-link.ts';
-import { moveIdentities } from './move-identities.ts';
-import { endOpenLinks, useOneTimeLink } from './one-time-links.ts';
+} from '~/workflows/newsletter/move-newsletter';
+
+import { allowAccountMail } from './allow-mail';
+import { codeForNewPassword, confirmAddress } from './confirmed-address';
+import { readContact } from './contact';
+import { cleanAddress, underAddressLocks } from './email-address';
+import { findCustomerId } from './finish-sign-in';
+import { mailLink } from './mail-link';
+import { moveIdentities } from './move-identities';
+import { endOpenLinks, useOneTimeLink } from './one-time-links';
 import {
     isOfProvider,
     PASSWORD_PROVIDER,
     readIdentitiesOf,
-} from './password-identity.ts';
-import { requireOwnPassword } from './passwords.ts';
+} from './password-identity';
+import { requireOwnPassword } from './passwords';
 
 interface AskedEmail {
     readonly currentPassword: string | null;

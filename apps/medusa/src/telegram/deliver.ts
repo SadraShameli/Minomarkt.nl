@@ -1,15 +1,16 @@
 import { Notice } from '@minomarkt/emails/chat/texts';
 import { InputFile } from 'grammy';
 
-import { SYSTEM_MODULE } from '../modules/system/index.ts';
-import type { SystemService } from '../modules/system/service.ts';
-import { TELEGRAM_MODULE } from '../modules/telegram/index.ts';
-import type { TelegramService } from '../modules/telegram/service.ts';
-import { isOwnChat, textScreen } from './answer.ts';
-import type { ShopContext } from './context.ts';
-import { isRefused } from './faults.ts';
-import { type Screen, toMessage } from './screen.ts';
-import { rememberShown } from './session-store.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
+
+import { isOwnChat, textScreen } from './answer';
+import type { ShopContext } from './context';
+import { isRefused } from './faults';
+import { type Screen, toMessage } from './screen';
+import { rememberShown } from './session-store';
 
 const LONGEST_ALERT = 200;
 const NOT_CHANGED = /message is not modified/i;

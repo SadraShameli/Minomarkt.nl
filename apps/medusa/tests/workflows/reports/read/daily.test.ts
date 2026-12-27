@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readEveningReport } from '~/workflows/reports/read/evening';
 import { readMorningReport } from '~/workflows/reports/read/morning';
 
-import { barsOf, figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
+import { barsOf, figuresOf, rowsOf, textOf, titlesOf } from './blocks';
 import {
     DAY,
     joinTables,
@@ -18,7 +18,7 @@ import {
     saleOf,
     type Tables,
     tablesOf,
-} from './pretend-shop.ts';
+} from './pretend-shop';
 
 const { readAvailability, readSettings } = vi.hoisted(() => ({
     readAvailability: vi.fn(),

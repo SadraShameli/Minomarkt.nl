@@ -16,7 +16,7 @@ import { takeTurns } from '~/lib/do-each';
 import { withCartLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 
-import { codesOf } from './apply-amounts.ts';
+import { codesOf } from './apply-amounts';
 import {
     answerOnce,
     type CartChange,
@@ -25,10 +25,10 @@ import {
     nextPosition,
     REFRESH,
     type RewrittenLine,
-} from './change-cart.ts';
-import { codeThatStandsAlone } from './check-coupon.ts';
-import { isSameDish } from './check-line.ts';
-import { readCart, readOpenCart, type ShopCart } from './read-cart.ts';
+} from './change-cart';
+import { codeThatStandsAlone } from './check-coupon';
+import { isSameDish } from './check-line';
+import { readCart, readOpenCart, type ShopCart } from './read-cart';
 
 interface FoundCarts {
     readonly cartId: string;

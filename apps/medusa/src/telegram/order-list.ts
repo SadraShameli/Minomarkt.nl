@@ -11,10 +11,10 @@ import { shortDayText, shortMomentText } from '@minomarkt/shared/format';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
-import { AskedKind } from './access.ts';
-import type { ShopContext } from './context.ts';
-import { type ListPlace, subjectIn } from './list-place.ts';
-import type { ScreenButton } from './screen.ts';
+import { AskedKind } from './access';
+import type { ShopContext } from './context';
+import { type ListPlace, subjectIn } from './list-place';
+import type { ScreenButton } from './screen';
 
 const BETWEEN = ' · ';
 const NUMBERED = /^#?(\d{1,9})(?:\s+([\s\S]+))?$/;

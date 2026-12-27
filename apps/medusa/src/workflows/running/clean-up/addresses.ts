@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { subDays } from 'date-fns';
 
-import { inBatches, ROWS_AT_ONCE } from './batches.ts';
+import { inBatches, ROWS_AT_ONCE } from './batches';
 
 const DAYS_TO_GET_AN_OWNER = 1;
 

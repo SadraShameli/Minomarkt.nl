@@ -2,18 +2,18 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { z } from 'zod';
 
+import { phoneDigitsOf } from '~/workflows/customers/read/find-people';
+import { DIGITS_OF_PHONE } from '~/workflows/customers/read/person-rows';
 import { removeLooseAddresses } from '~/workflows/running/clean-up/addresses';
 import { removeCarts } from '~/workflows/running/clean-up/carts';
 
-import { phoneDigitsOf } from '../read/find-people.ts';
-import { DIGITS_OF_PHONE } from '../read/person-rows.ts';
 import {
     done,
     nothingToExport,
     type PersonData,
     type PersonSource,
     PersonSourceName,
-} from './source.ts';
+} from './source';
 
 const LOCK_TIMES = { expire: 120, timeout: 30 };
 

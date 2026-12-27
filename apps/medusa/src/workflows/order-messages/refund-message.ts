@@ -2,7 +2,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { RefundPurpose, RefundState } from '@minomarkt/shared/values/order';
 import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 
-import type { RefundRow } from '../refunds/refund-shares.ts';
+import type { RefundRow } from '~/workflows/refunds/refund-shares';
 
 export type SavedRefund = Pick<
     RefundRow,

@@ -1,5 +1,5 @@
-import { defineJob } from '../lib/jobs/run-job.ts';
-import { countSalesRank } from '../workflows/search/count-sales-rank.ts';
+import { defineJob } from '~/lib/jobs/run-job';
+import { countSalesRank } from '~/workflows/search/count-sales-rank';
 
 const bestSellers = defineJob({
     name: 'best-sellers',

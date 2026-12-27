@@ -10,15 +10,15 @@ import { Notice, Sign } from '@minomarkt/emails/chat/texts';
 import type { Context, MiddlewareFn } from 'grammy';
 
 import { readProblem } from '~/lib/problem';
+import { AskedKind } from '~/telegram/access';
+import { isOwnChat } from '~/telegram/answer';
+import { resultScreen } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import { answerShort, deliver } from '~/telegram/deliver';
+import { isRefused, reportFault } from '~/telegram/faults';
+import type { Screen } from '~/telegram/screen';
+import { FORM_WORKS_FOR_IN_MS, removeOldForm } from '~/telegram/session-store';
 
-import { AskedKind } from '../access.ts';
-import { isOwnChat } from '../answer.ts';
-import { resultScreen } from '../confirm.ts';
-import type { ShopContext } from '../context.ts';
-import { answerShort, deliver } from '../deliver.ts';
-import { isRefused, reportFault } from '../faults.ts';
-import type { Screen } from '../screen.ts';
-import { FORM_WORKS_FOR_IN_MS, removeOldForm } from '../session-store.ts';
 import {
     type AskedField,
     type FieldKind,
@@ -27,7 +27,7 @@ import {
     hintOf,
     isStopWord,
     readAnswer,
-} from './values.ts';
+} from './values';
 
 const FORM = 'form';
 const MOST_FIELDS = 5;

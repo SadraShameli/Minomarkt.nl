@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 
 import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
 
-import { useCatalogueSave } from './catalogue-client.ts';
-import { PACKAGES, SavedPackage } from './package-client.ts';
-import { valuesOf } from './package-form.tsx';
+import { useCatalogueSave } from './catalogue-client';
+import { PACKAGES, SavedPackage } from './package-client';
+import { valuesOf } from './package-form';
 
 const COPY = 'kopie';
 

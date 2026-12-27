@@ -1,10 +1,9 @@
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { decodeSheet } from '~/admin/components/catalogue/dish-import';
 import DishListActions from '~/admin/widgets/dish-list-actions';
-
-import { showWithShop } from '../components/coupons/show.tsx';
 
 vi.mock('@medusajs/dashboard/components', () => ({ Combobox: () => null }));
 

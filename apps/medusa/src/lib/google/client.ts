@@ -14,15 +14,15 @@ import {
     type OpenedConnection,
     reportConnection,
     returnAddress,
-} from './connection.ts';
+} from './connection';
 import {
     asGoogleFault,
     GoogleAction,
     GoogleFault,
     readGoogleFault,
     throwGoogleFault,
-} from './errors.ts';
-import { serviceOf } from './permissions.ts';
+} from './errors';
+import { serviceOf } from './permissions';
 
 const LONGEST_WAIT_MS = 30_000;
 

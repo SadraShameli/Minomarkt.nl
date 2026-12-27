@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Dashboard, readEnvironment, WorkerMode } from '../src/environment.ts';
+import { Dashboard, readEnvironment, WorkerMode } from '~/environment';
 
 const KEY = 'invented-key-with-enough-characters';
 

@@ -17,6 +17,32 @@ import { dayOf } from '@minomarkt/shared/dates';
 import { shortDayText, shortMomentText } from '@minomarkt/shared/format';
 import { ActorKind, Role } from '@minomarkt/shared/values/people';
 
+import { openPersonal } from '~/telegram/access';
+import { HOME_BUTTON, orMissing, textScreen } from '~/telegram/answer';
+import type { ShopContext } from '~/telegram/context';
+import {
+    type ListPlace,
+    readPlace,
+    subjectIn,
+    toList,
+} from '~/telegram/list-place';
+import {
+    countText,
+    refreshButton,
+    toAction,
+    toScreen,
+    wordsOf,
+} from '~/telegram/order-list';
+import { readPage } from '~/telegram/pages';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import {
+    type PageOf,
+    pageOf,
+    type Screen,
+    type ScreenButton,
+    shorten,
+} from '~/telegram/screen';
+import { readArgument, saveArgument } from '~/telegram/session-store';
 import {
     findPeople,
     type FoundPerson,
@@ -35,28 +61,6 @@ import {
     type PointsLine,
     readPointsHistory,
 } from '~/workflows/customers/read/points-history';
-
-import { openPersonal } from '../access.ts';
-import { HOME_BUTTON, orMissing, textScreen } from '../answer.ts';
-import type { ShopContext } from '../context.ts';
-import { type ListPlace, readPlace, subjectIn, toList } from '../list-place.ts';
-import {
-    countText,
-    refreshButton,
-    toAction,
-    toScreen,
-    wordsOf,
-} from '../order-list.ts';
-import { readPage } from '../pages.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import {
-    type PageOf,
-    pageOf,
-    type Screen,
-    type ScreenButton,
-    shorten,
-} from '../screen.ts';
-import { readArgument, saveArgument } from '../session-store.ts';
 
 const BETWEEN = ' · ';
 const RECENT_POINTS = 3;

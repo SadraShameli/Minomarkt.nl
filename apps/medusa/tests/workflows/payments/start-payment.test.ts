@@ -22,7 +22,7 @@ import {
 } from '~/workflows/payments/attempts';
 import { isWanted, openAttempt } from '~/workflows/payments/start-payment';
 
-import { ORDER, pretendPayments, WANTED } from './pretend-payments.ts';
+import { ORDER, pretendPayments, WANTED } from './pretend-payments';
 
 const MINUTE = 60_000;
 const SHOP = 'http://127.0.0.1:1';

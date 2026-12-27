@@ -1,6 +1,6 @@
 import { Module } from '@medusajs/framework/utils';
 
-import { PickupService } from './service.ts';
+import { PickupService } from './service';
 
 export const PICKUP_MODULE = 'pickup';
 

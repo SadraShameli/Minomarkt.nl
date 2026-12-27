@@ -11,13 +11,14 @@ import { Moment } from '@minomarkt/shared/shapes/basics';
 import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { fromLocal, toLocal } from '../lib/local-moment.ts';
-import { type OwnTexts, useField } from './field-place.ts';
+import { fromLocal, toLocal } from '~/admin/lib/local-moment';
+
+import { type OwnTexts, useField } from './field-place';
 import {
     CALM_WHEN_WRONG,
     type ControlProps,
     FieldFrame,
-} from './settings/field-frame.tsx';
+} from './settings/field-frame';
 
 const CENTS_IN_EURO = 100;
 const CENT = 0.01;

@@ -25,13 +25,13 @@ import { throwProblem } from '~/lib/problem';
 import { orderPassWorks } from '~/modules/system/order-pass';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
 import { readSettings } from '~/modules/system/settings/read';
+import { calculateCart } from '~/workflows/cart/apply-amounts';
+import { requireLinesToOrder } from '~/workflows/cart/check-line';
+import { readCart, type ShopCart } from '~/workflows/cart/read-cart';
+import { requireWayThatIsOn } from '~/workflows/cart/set-details';
+import { readPreorderDay } from '~/workflows/hooks/complete-cart';
 
-import { calculateCart } from '../cart/apply-amounts.ts';
-import { requireLinesToOrder } from '../cart/check-line.ts';
-import { readCart, type ShopCart } from '../cart/read-cart.ts';
-import { requireWayThatIsOn } from '../cart/set-details.ts';
-import { readPreorderDay } from '../hooks/complete-cart.ts';
-import type { Placing } from './placing.ts';
+import type { Placing } from './placing';
 
 export type OrderCartInput = Omit<PlaceOrderInput, 'cardToken'>;
 

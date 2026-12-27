@@ -8,13 +8,12 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
+import { useOffers } from '~/admin/components/catalogue/offers';
+import { NotRead } from '~/admin/components/not-read';
 import {
     type OfferForOwner,
     OfferState,
 } from '~/workflows/catalogue/offer-shapes';
-
-import { useOffers } from '../components/catalogue/offers.ts';
-import { NotRead } from '../components/not-read.tsx';
 
 const COLUMNS = ['dish', 'price', 'offer', 'saving', 'was'] as const;
 

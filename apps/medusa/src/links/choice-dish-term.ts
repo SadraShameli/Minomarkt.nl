@@ -1,7 +1,7 @@
 import { defineLink } from '@medusajs/framework/utils';
 
-import ChoicesModule from '../modules/choices/index.ts';
-import DishModule from '../modules/dish/index.ts';
+import ChoicesModule from '~/modules/choices/index';
+import DishModule from '~/modules/dish/index';
 
 export default defineLink(
     { linkable: ChoicesModule.linkable.choice, isList: true },

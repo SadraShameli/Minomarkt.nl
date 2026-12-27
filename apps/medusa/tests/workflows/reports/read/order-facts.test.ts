@@ -28,7 +28,7 @@ import {
     saleOf,
     type Tables,
     tablesOf,
-} from './pretend-shop.ts';
+} from './pretend-shop';
 
 const TODAY = { from: DAY, to: DAY };
 

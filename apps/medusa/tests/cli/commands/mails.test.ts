@@ -1,13 +1,15 @@
 import { MESSAGES } from '@minomarkt/emails';
 import {
+    OWNER_CONFIRMS,
+    registerStaff,
+} from '@minomarkt/medusa/tests/cli/register-staff';
+import { runCli, runForRows } from '@minomarkt/medusa/tests/cli/run-cli';
+import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-
-import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
-import { runCli, runForRows } from '../run-cli.ts';
 
 interface SentMail {
     readonly content: { readonly html: string; readonly subject: string };

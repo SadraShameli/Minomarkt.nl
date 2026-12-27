@@ -5,14 +5,13 @@ import type {
 } from '@medusajs/framework/types';
 import { useTranslation } from 'react-i18next';
 
-import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
-
-import { DishForm, DishWidget } from '../components/catalogue/dish-widget.tsx';
+import { DishForm, DishWidget } from '~/admin/components/catalogue/dish-widget';
 import {
     LongTextField,
     SwitchField,
     TextField,
-} from '../components/fields.tsx';
+} from '~/admin/components/fields';
+import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 
 const LONGEST_LINE = 255;
 

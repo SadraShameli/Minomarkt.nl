@@ -1,10 +1,12 @@
+import {
+    OWNER_CONFIRMS,
+    registerStaff,
+} from '@minomarkt/medusa/tests/cli/register-staff';
+import { runCli, runForRows } from '@minomarkt/medusa/tests/cli/run-cli';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readDeposits } from '~/workflows/reports/read/deposits';
-
-import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
-import { runCli, runForRows } from '../run-cli.ts';
 
 const calls = vi.hoisted(() => ({
     readView: vi.fn(),

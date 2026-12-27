@@ -6,7 +6,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import type { KeepCartInput } from '@minomarkt/shared/shapes/cart';
 
-import { changeCartOnce, changeOf } from './change-cart.ts';
+import { changeCartOnce, changeOf } from './change-cart';
 
 export const keepCart = createWorkflow(
     'keep-cart',

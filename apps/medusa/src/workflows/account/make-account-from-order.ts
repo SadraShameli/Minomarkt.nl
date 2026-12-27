@@ -25,16 +25,16 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PointsCause } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
+import { settlePointsOf } from '~/workflows/orders/read-order-points';
+import { withWholeOrder } from '~/workflows/orders/whole-order';
 
-import { settlePointsOf } from '../orders/read-order-points.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
-import { allowAccountMail } from './allow-mail.ts';
-import { writeTarget } from './ask-sign-in-link.ts';
-import { changeProfile } from './change-profile.ts';
-import { cleanAddress, isUsable, underAddressLocks } from './email-address.ts';
-import { findCustomerId, makeAccount } from './finish-sign-in.ts';
-import { mailLink } from './mail-link.ts';
-import { findLinkIdentity } from './use-sign-in-link.ts';
+import { allowAccountMail } from './allow-mail';
+import { writeTarget } from './ask-sign-in-link';
+import { changeProfile } from './change-profile';
+import { cleanAddress, isUsable, underAddressLocks } from './email-address';
+import { findCustomerId, makeAccount } from './finish-sign-in';
+import { mailLink } from './mail-link';
+import { findLinkIdentity } from './use-sign-in-link';
 
 const OrderWithContact = z.object({
     customer: z.object({ has_account: z.boolean() }).nullish(),

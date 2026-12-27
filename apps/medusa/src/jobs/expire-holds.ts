@@ -9,21 +9,18 @@ import {
 import { subMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { doEach } from '../lib/do-each.ts';
-import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
-import { COUPONS_MODULE } from '../modules/coupons/index.ts';
-import type { CouponsService } from '../modules/coupons/service.ts';
-import { ORDERS_MODULE } from '../modules/orders/index.ts';
-import type { OrdersService } from '../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../modules/pickup/index.ts';
-import type { PickupService } from '../modules/pickup/service.ts';
-import { POINTS_MODULE } from '../modules/points/index.ts';
-import type { PointsService } from '../modules/points/service.ts';
-import {
-    expireHold,
-    freeLostOrder,
-} from '../workflows/payments/expire-hold.ts';
-import { readUnfinishedOrders } from '../workflows/place/unfinished-orders.ts';
+import { doEach } from '~/lib/do-each';
+import { defineJob, type JobResult } from '~/lib/jobs/run-job';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { PointsService } from '~/modules/points/service';
+import { expireHold, freeLostOrder } from '~/workflows/payments/expire-hold';
+import { readUnfinishedOrders } from '~/workflows/place/unfinished-orders';
 
 const CHECKOUT_MINUTES = 5;
 

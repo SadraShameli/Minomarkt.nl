@@ -1,3 +1,8 @@
+import { NAMES_WHAT_COUNTS } from '@minomarkt/medusa/tests/workflows/reports/read/blocks';
+import {
+    DAY,
+    pretendShop,
+} from '@minomarkt/medusa/tests/workflows/reports/read/pretend-shop';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -5,9 +10,6 @@ import {
     StandardReport,
 } from '~/workflows/reports/read/standard/question';
 import { readStandardReport } from '~/workflows/reports/read/standard/read';
-
-import { NAMES_WHAT_COUNTS } from '../blocks.ts';
-import { DAY, pretendShop } from '../pretend-shop.ts';
 
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),

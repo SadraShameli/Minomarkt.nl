@@ -1,8 +1,10 @@
+import {
+    BY_COOK,
+    registerStaff,
+} from '@minomarkt/medusa/tests/cli/register-staff';
+import { runCli, runForRows } from '@minomarkt/medusa/tests/cli/run-cli';
 import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { BY_COOK, registerStaff } from '../register-staff.ts';
-import { runCli, runForRows } from '../run-cli.ts';
 
 const { logView, readBoard } = vi.hoisted(() => ({
     logView: vi.fn(),

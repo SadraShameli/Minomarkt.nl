@@ -9,7 +9,7 @@ import { personKeys } from '~/lib/person-key';
 import { peopleOf } from '~/modules/people/people-of';
 import type { PeopleService } from '~/modules/people/service';
 
-import { cancelled, OPEN_STATES } from './states.ts';
+import { cancelled, OPEN_STATES } from './states';
 
 export type WhoseSignups =
     | { readonly email_key: string }

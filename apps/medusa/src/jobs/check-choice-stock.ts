@@ -1,5 +1,5 @@
-import { defineJob } from '../lib/jobs/run-job.ts';
-import { checkChoiceStock } from '../workflows/catalogue/check-choice-stock.ts';
+import { defineJob } from '~/lib/jobs/run-job';
+import { checkChoiceStock } from '~/workflows/catalogue/check-choice-stock';
 
 const job = defineJob({
     name: 'check-choice-stock',

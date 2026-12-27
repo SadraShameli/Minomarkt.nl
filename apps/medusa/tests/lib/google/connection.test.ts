@@ -13,7 +13,7 @@ import {
     keysOf,
     pretendEnvironment,
     settingsOf,
-} from './pretend-connection.ts';
+} from './pretend-connection';
 
 const calls = vi.hoisted(() => ({
     readKey: vi.fn(),

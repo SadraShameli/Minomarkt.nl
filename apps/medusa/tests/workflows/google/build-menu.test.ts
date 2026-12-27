@@ -1,3 +1,9 @@
+import {
+    makeChoice,
+    makeDish,
+    makeGroup,
+} from '@minomarkt/medusa/tests/workflows/menu/examples';
+import { makeCategory } from '@minomarkt/medusa/tests/workflows/search/examples';
 import type { Category, Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { MenuBookAnswer } from '@minomarkt/shared/shapes/menu-book';
 import {
@@ -14,9 +20,6 @@ import {
     type GoogleMenu,
 } from '~/workflows/google/build-menu';
 import { readMenuFault } from '~/workflows/google/menu-fault';
-
-import { makeChoice, makeDish, makeGroup } from '../menu/examples.ts';
-import { makeCategory } from '../search/examples.ts';
 
 type Chosen = Extract<MenuBookAnswer, { state: 'ready' }>['categories'];
 

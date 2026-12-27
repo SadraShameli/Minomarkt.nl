@@ -28,9 +28,8 @@ import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
+import { logAction } from '~/workflows/access/log-action';
 import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
-
-import { logAction } from '../access/log-action.ts';
 
 const LONGEST_LABEL = 200;
 const FIELDS = ['chats'];

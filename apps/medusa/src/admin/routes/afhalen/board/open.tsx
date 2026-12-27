@@ -4,15 +4,19 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SeveralOrders } from '~/admin/components/orders/several-orders';
+import {
+    ChooseReady,
+    Tick,
+    useSelection,
+} from '~/admin/routes/afhalen/hand-over/selection';
 
-import { ChooseReady, Tick, useSelection } from '../hand-over/selection.tsx';
 import {
     BoardFrame,
     type BoardTabProps,
     Cards,
     NewOrders,
-} from './board-frame.tsx';
-import { useBoard } from './use-board.ts';
+} from './board-frame';
+import { useBoard } from './use-board';
 
 const FILTERS = [
     'all',

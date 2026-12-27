@@ -34,23 +34,26 @@ import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 import { isSmsOn } from '~/modules/system/settings/services-on';
+import { finishStoppedChange } from '~/workflows/orders/settle-difference';
+import { orRefuse } from '~/workflows/orders/staff-step';
+import { refuseOrder } from '~/workflows/place/change-state';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+import { continueCancel, startCancel } from '~/workflows/refunds/cancel-order';
+import {
+    previewRefund,
+    readPointsChange,
+} from '~/workflows/refunds/preview-refund';
 
-import { finishStoppedChange } from '../orders/settle-difference.ts';
-import { orRefuse } from '../orders/staff-step.ts';
-import { refuseOrder } from '../place/change-state.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import { continueCancel, startCancel } from '../refunds/cancel-order.ts';
-import { previewRefund, readPointsChange } from '../refunds/preview-refund.ts';
-import { type MoneyBack, moneyBackText } from './change-text.ts';
+import { type MoneyBack, moneyBackText } from './change-text';
 import {
     type Asker,
     askThenDo,
     Confirmed,
     orderLine,
     readConfirmed,
-} from './confirmation.ts';
-import { findRecord } from './read/find-record.ts';
-import { readOrder } from './read/read-order.ts';
+} from './confirmation';
+import { findRecord } from './read/find-record';
+import { readOrder } from './read/read-order';
 
 const MOST_ORDERS = 50;
 

@@ -2,7 +2,7 @@ import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 
-import { useStaff } from '../components/access/use-staff.ts';
+import { useStaff } from '~/admin/components/access/use-staff';
 
 export const CLOSED_PAGES = [
     '/campaigns/create',

@@ -1,12 +1,11 @@
 import type { AdminOrder } from '@medusajs/framework/types';
+import { inventBoard } from '@minomarkt/medusa/tests/admin/routes/bonnen/invent-job';
 import { DocumentKind, OrderState } from '@minomarkt/shared/values/order';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import OrderPrints from '~/admin/widgets/order-prints';
-
-import { inventBoard } from '../routes/bonnen/invent-job.ts';
 
 const known = vi.hoisted(() => ({
     downloadFile: vi.fn(),

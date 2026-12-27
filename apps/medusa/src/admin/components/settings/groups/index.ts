@@ -1,23 +1,23 @@
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import type { ComponentType } from 'react';
 
-import { CompanyGroup } from './company.tsx';
-import { GoogleGroup } from './google.tsx';
-import { HoursGroup } from './hours.tsx';
-import { KeysGroup } from './keys.tsx';
-import { MessagesGroup } from './messages.tsx';
-import { NewsletterGroup } from './newsletter.tsx';
-import { OrderingGroup } from './ordering.tsx';
-import { PointsGroup } from './points.tsx';
-import { RestaurantGroup } from './restaurant.tsx';
+import { CompanyGroup } from './company';
+import { GoogleGroup } from './google';
+import { HoursGroup } from './hours';
+import { KeysGroup } from './keys';
+import { MessagesGroup } from './messages';
+import { NewsletterGroup } from './newsletter';
+import { OrderingGroup } from './ordering';
+import { PointsGroup } from './points';
+import { RestaurantGroup } from './restaurant';
 import {
     PickupGroup,
     ReviewsGroup,
     RunningGroup,
     SearchGroup,
     WelcomeGroup,
-} from './small.tsx';
-import { TelegramGroup } from './telegram.tsx';
+} from './small';
+import { TelegramGroup } from './telegram';
 
 export const GROUP_PAGES: Readonly<
     Partial<Record<SettingGroup, ComponentType>>

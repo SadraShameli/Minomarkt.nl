@@ -22,8 +22,8 @@ import type { PeopleService } from '~/modules/people/service';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
 
-import { sendSignup } from './send-signup.ts';
-import { started } from './states.ts';
+import { sendSignup } from './send-signup';
+import { started } from './states';
 
 const LONGEST_WAIT_MS = 5000;
 

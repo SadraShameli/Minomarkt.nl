@@ -9,16 +9,17 @@ import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { askToMove } from '../workflows/staff-orders/move-with-question.ts';
-import { findRecord } from '../workflows/staff-orders/read/find-record.ts';
-import { readInShort } from '../workflows/staff-orders/read/order-in-short.ts';
-import { readPickupDay } from '../workflows/staff-orders/read/pickup-days.ts';
-import { requireLowestRole } from './access.ts';
-import { HOME_BUTTON } from './answer.ts';
-import { orQuestion, resultScreen } from './confirm.ts';
-import type { ShopContext } from './context.ts';
-import { toScreen } from './order-list.ts';
-import type { Screen, ScreenButton } from './screen.ts';
+import { askToMove } from '~/workflows/staff-orders/move-with-question';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
+import { readInShort } from '~/workflows/staff-orders/read/order-in-short';
+import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
+
+import { requireLowestRole } from './access';
+import { HOME_BUTTON } from './answer';
+import { orQuestion, resultScreen } from './confirm';
+import type { ShopContext } from './context';
+import { toScreen } from './order-list';
+import type { Screen, ScreenButton } from './screen';
 
 const PICK_OTHER = 'Kies een andere tijd';
 

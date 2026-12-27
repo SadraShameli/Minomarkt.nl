@@ -16,16 +16,22 @@ import type { CouponUse } from '~/modules/coupons/models/coupon-use';
 import type { CouponsService } from '~/modules/coupons/service';
 import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import { readSettings } from '~/modules/system/settings/read';
+import {
+    readCouponNames,
+    savedStateOf,
+} from '~/workflows/customers/check-coupon-change';
+import type { CouponInput } from '~/workflows/customers/coupon-input';
+import {
+    conditionLines,
+    discountText,
+} from '~/workflows/customers/coupon-lines';
 
-import { readCouponNames, savedStateOf } from '../check-coupon-change.ts';
-import type { CouponInput } from '../coupon-input.ts';
-import { conditionLines, discountText } from '../coupon-lines.ts';
 import {
     type CouponRow,
     findCouponRow,
     readCouponRows,
     wasCouponUsed,
-} from './coupon-rows.ts';
+} from './coupon-rows';
 
 export const COUPONS_PER_PAGE = 20;
 const COUPON_USES_PER_PAGE = 20;

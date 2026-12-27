@@ -11,14 +11,14 @@ import { batchLinkProductsToCategoryWorkflow } from '@medusajs/medusa/core-flows
 
 import { withCatalogueLock } from '~/lib/locks';
 
-import { requireChangeableProduct } from './product-guard.ts';
+import { requireChangeableProduct } from './product-guard';
 import {
     type CatalogueAct,
     CatalogueWork,
     logCatalogue,
     staffIdOf,
-} from './staff-work.ts';
-import { writeVersion } from './write-version.ts';
+} from './staff-work';
+import { writeVersion } from './write-version';
 
 const MOST_IN_LOG = 200;
 

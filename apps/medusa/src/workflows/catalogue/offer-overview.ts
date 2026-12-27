@@ -10,10 +10,10 @@ import { z } from 'zod';
 import { throwProblem } from '~/lib/problem';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
+import { knownSince, wasPriceCents } from '~/workflows/menu/dish-price';
 
-import { knownSince, wasPriceCents } from '../menu/dish-price.ts';
-import { readDishVariantId } from './dish-variant.ts';
-import { endOffer } from './end-offer.ts';
+import { readDishVariantId } from './dish-variant';
+import { endOffer } from './end-offer';
 import {
     isOver,
     readOffer,
@@ -22,22 +22,22 @@ import {
     readOffersOfVariants,
     savedStateOfOffer,
     type StoredOffer,
-} from './offer-rows.ts';
-import { readDishesOfVariants } from './offer-rules.ts';
+} from './offer-rows';
+import { readDishesOfVariants } from './offer-rules';
 import {
     type DishPriceHistory,
     NoWasPrice,
     type OfferForOwner,
     OfferState,
-} from './offer-shapes.ts';
-import { NO_PRICES, setOffer } from './set-offer.ts';
-import { asStaff, runAsStaff } from './staff-work.ts';
+} from './offer-shapes';
+import { NO_PRICES, setOffer } from './set-offer';
+import { asStaff, runAsStaff } from './staff-work';
 import {
     inWrittenOrder,
     priceAt,
     type PriceRow,
     readMedusaPrices,
-} from './write-price-change.ts';
+} from './write-price-change';
 
 const CURRENCY = 'eur';
 

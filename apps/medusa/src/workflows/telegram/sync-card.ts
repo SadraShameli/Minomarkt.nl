@@ -20,14 +20,14 @@ import {
 import { connectBot } from '~/telegram/connection';
 import { isRefused, reportFault } from '~/telegram/faults';
 import type { ScreenMessage } from '~/telegram/screen';
-
 import {
     clearBlockedChat,
     reportBlockedChat,
-} from '../messages/blocked-chat.ts';
-import { type OpenChat, readOpenChats } from '../messages/open-chats.ts';
-import { readOrder } from '../staff-orders/read/read-order.ts';
-import { moveChat } from './move-chat.ts';
+} from '~/workflows/messages/blocked-chat';
+import { type OpenChat, readOpenChats } from '~/workflows/messages/open-chats';
+import { readOrder } from '~/workflows/staff-orders/read/read-order';
+
+import { moveChat } from './move-chat';
 
 const FORBIDDEN = 403;
 const TOPIC_IS_GONE = /thread not found/i;

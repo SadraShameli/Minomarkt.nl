@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { throwUnauthorized } from '../session.ts';
+import { throwUnauthorized } from '~/lib/session';
 
 const WithId = z.object({ id: z.string().min(1) });
 

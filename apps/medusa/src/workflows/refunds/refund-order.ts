@@ -25,15 +25,15 @@ import {
 import { readProblem, throwProblem } from '~/lib/problem';
 import type { StockBack } from '~/modules/payments/stock-back';
 import { writeRefused } from '~/modules/staff/access/log';
+import { logAction } from '~/workflows/access/log-action';
+import { withMoneyFirst } from '~/workflows/orders/whole-order';
+import { personOfActor, refuseOrder } from '~/workflows/place/change-state';
+import { giveBackStock } from '~/workflows/stock/dish-stock';
 
-import { logAction } from '../access/log-action.ts';
-import { withMoneyFirst } from '../orders/whole-order.ts';
-import { personOfActor, refuseOrder } from '../place/change-state.ts';
-import { giveBackStock } from '../stock/dish-stock.ts';
-import { startCancel } from './cancel-order.ts';
-import { previewRefund } from './preview-refund.ts';
-import { saveRefundRecords } from './save-refund-records.ts';
-import { sendSavedRefunds, type SentRefund } from './send-refund.ts';
+import { startCancel } from './cancel-order';
+import { previewRefund } from './preview-refund';
+import { saveRefundRecords } from './save-refund-records';
+import { sendSavedRefunds, type SentRefund } from './send-refund';
 
 const DONE_BEFORE: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.AlreadyDone,

@@ -15,7 +15,7 @@ import type { ChosenTime, OtherDay } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
 import { format, startOfSecond } from 'date-fns';
 
-import { countBusiest, type TimeSpan } from './count.ts';
+import { countBusiest, type TimeSpan } from './count';
 
 const MINUTE_MS = 60_000;
 

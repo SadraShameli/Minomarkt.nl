@@ -22,16 +22,16 @@ import { z } from 'zod';
 import { HiddenProduct } from '~/lib/hidden-products';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { checkWithRemembered, wantsPoints } from './apply-remembered.ts';
-import { type CheckedCoupon, staysOnCart } from './check-coupon.ts';
+import { checkWithRemembered, wantsPoints } from './apply-remembered';
+import { type CheckedCoupon, staysOnCart } from './check-coupon';
 import {
     type CartRow,
     LineKind,
     readCart,
     type SavedPrice,
     type ShopCart,
-} from './read-cart.ts';
-import { changeNotes, readNotes } from './write-notes.ts';
+} from './read-cart';
+import { changeNotes, readNotes } from './write-notes';
 
 const DiscountText = {
     Points: 'Punten',

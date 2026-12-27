@@ -13,8 +13,8 @@ import { personKeys } from '~/lib/person-key';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 
-import { findCustomers, saveConsent } from './account-consent.ts';
-import { cancelSignups } from './end-signups.ts';
+import { findCustomers, saveConsent } from './account-consent';
+import { cancelSignups } from './end-signups';
 
 export interface OptOutInput {
     readonly emails: readonly string[];

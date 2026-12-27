@@ -13,7 +13,7 @@ import {
 } from '~/workflows/reports/read/owner-figures';
 import { ClosedKind, type Period } from '~/workflows/reports/read/period';
 
-import { blockOf, figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
+import { blockOf, figuresOf, rowsOf, textOf, titlesOf } from './blocks';
 
 const calls = vi.hoisted(() => {
     const makeSource = (title: string) => ({

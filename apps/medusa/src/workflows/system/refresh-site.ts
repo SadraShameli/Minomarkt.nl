@@ -17,8 +17,7 @@ import {
 
 import { tellSite } from '~/lib/ask-site';
 import { describeError } from '~/lib/describe-error';
-
-import { logAction } from '../access/log-action.ts';
+import { logAction } from '~/workflows/access/log-action';
 
 const SITE = ['site'] as const;
 

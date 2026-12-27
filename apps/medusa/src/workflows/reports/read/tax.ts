@@ -30,12 +30,12 @@ import {
     netOf,
     REFUND_KINDS,
     SALE_KINDS,
-} from './money-facts.ts';
-import { OtherWay, type WayPaid } from './order-facts.ts';
-import { momentsOf, type Period } from './period.ts';
-import { WAY_NAMES } from './staff-figures.ts';
-import { partName, perRate, rateCell, readTaxRows } from './standard/vat.ts';
-import { checkSources, isDifferent, type TaxDifference } from './tax-check.ts';
+} from './money-facts';
+import { OtherWay, type WayPaid } from './order-facts';
+import { momentsOf, type Period } from './period';
+import { WAY_NAMES } from './staff-figures';
+import { partName, perRate, rateCell, readTaxRows } from './standard/vat';
+import { checkSources, isDifferent, type TaxDifference } from './tax-check';
 import {
     buildReport,
     cents,
@@ -47,7 +47,7 @@ import {
     tableBlock,
     text,
     textBlock,
-} from './view.ts';
+} from './view';
 
 const ORDERS_AT_ONCE = 500;
 const STILL_OPEN = 'Nog open';

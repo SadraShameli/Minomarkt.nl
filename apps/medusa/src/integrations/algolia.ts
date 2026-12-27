@@ -15,10 +15,10 @@ import {
     defineOutsideCopy,
     readOutsideCopy,
     type SentCopy,
-} from '../lib/outside-copy.ts';
-import { raiseAlertAlone } from '../workflows/messages/raise-alert.ts';
-import { SearchList } from '../workflows/search/fill-list.ts';
-import { refreshSearch, statusOf } from '../workflows/search/refresh-search.ts';
+} from '~/lib/outside-copy';
+import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
+import { SearchList } from '~/workflows/search/fill-list';
+import { refreshSearch, statusOf } from '~/workflows/search/refresh-search';
 
 const service = OutsideCopyService.Algolia;
 

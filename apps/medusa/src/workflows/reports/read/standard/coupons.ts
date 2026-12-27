@@ -7,13 +7,14 @@ import { roundToCents, sumOf } from '@minomarkt/money';
 import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { z } from 'zod';
 
-import type { Period } from '../period.ts';
-import { cents, count, dayOfMoment, text } from '../view.ts';
+import type { Period } from '~/workflows/reports/read/period';
+import { cents, count, dayOfMoment, text } from '~/workflows/reports/read/view';
+
 import {
     type CouponOfOrder,
     type Promotion,
     readCouponsOfOrders,
-} from './coupon-codes.ts';
+} from './coupon-codes';
 import {
     comparisonBlocks,
     courseBlock,
@@ -23,7 +24,7 @@ import {
     soldIn,
     sortedTable,
     type StandardQuestion,
-} from './question.ts';
+} from './question';
 
 const AMOUNT_COLUMNS = ['Bestellingen', 'Korting'];
 const REMOVED = 'Verwijderde code';

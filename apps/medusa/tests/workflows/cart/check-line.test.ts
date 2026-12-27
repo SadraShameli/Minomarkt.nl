@@ -29,7 +29,7 @@ import {
     rememberRemoved,
 } from '~/workflows/cart/remove-line';
 
-import { cartWith, rowOf } from './shop-cart.ts';
+import { cartWith, rowOf } from './shop-cart';
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 

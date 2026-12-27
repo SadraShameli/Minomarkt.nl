@@ -12,7 +12,7 @@ import {
 } from '~/workflows/cart/check-coupon';
 import type { CartRow } from '~/workflows/cart/read-cart';
 
-import { cartWith, rowOf } from './shop-cart.ts';
+import { cartWith, rowOf } from './shop-cart';
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 const BEFORE = new Date('2027-01-08T12:00:00.000Z');

@@ -1,7 +1,7 @@
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { z } from 'zod';
 
-import { throwProblem } from '../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 
 function faultOf(issue: z.core.$ZodIssue) {
     const field = issue.path.join('.');

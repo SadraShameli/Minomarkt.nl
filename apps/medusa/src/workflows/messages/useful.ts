@@ -10,7 +10,7 @@ import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { chosenTimeOf } from '~/modules/pickup/times';
 
-import { type Subject, SubjectType } from './person-message.ts';
+import { type Subject, SubjectType } from './person-message';
 
 const WithPickup = z.looseObject({ pickup: ChosenTime.nullable() });
 const WithOrder = z.looseObject({ order: WithPickup });

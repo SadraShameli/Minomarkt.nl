@@ -4,18 +4,19 @@ import { problemText } from '@minomarkt/emails/chat/problems';
 import { Notice } from '@minomarkt/emails/chat/texts';
 import { Bot, type Middleware, type MiddlewareFn } from 'grammy';
 
-import { readProblem } from '../lib/problem.ts';
-import { admit, limitWork } from './access.ts';
-import { textScreen } from './answer.ts';
-import { connectBot, type Connection } from './connection.ts';
-import type { ShopContext } from './context.ts';
-import { answerShort, deliver } from './deliver.ts';
-import { isRefused, reportFault } from './faults.ts';
-import { endOldForm } from './forms/base.ts';
-import { makeWork } from './handlers.ts';
-import { refuseLate } from './late.ts';
-import { followChats } from './membership.ts';
-import { formStorage } from './session-store.ts';
+import { readProblem } from '~/lib/problem';
+
+import { admit, limitWork } from './access';
+import { textScreen } from './answer';
+import { connectBot, type Connection } from './connection';
+import type { ShopContext } from './context';
+import { answerShort, deliver } from './deliver';
+import { isRefused, reportFault } from './faults';
+import { endOldForm } from './forms/base';
+import { makeWork } from './handlers';
+import { refuseLate } from './late';
+import { followChats } from './membership';
+import { formStorage } from './session-store';
 
 interface OpenBot {
     readonly bot: Bot<ShopContext>;

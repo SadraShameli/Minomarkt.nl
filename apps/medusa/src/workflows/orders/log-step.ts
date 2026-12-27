@@ -13,9 +13,8 @@ import {
 import { readLastChange, type StateChangeRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-
-import type { LogActionInput } from '../access/log-action.ts';
-import { readActorOfChange } from '../place/change-state.ts';
+import type { LogActionInput } from '~/workflows/access/log-action';
+import { readActorOfChange } from '~/workflows/place/change-state';
 
 async function requireLastChange(
     scope: MedusaContainer,

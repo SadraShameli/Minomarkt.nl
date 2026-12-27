@@ -17,23 +17,23 @@ import { Role } from '@minomarkt/shared/values/people';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { OwnerOnly } from '../components/access/owner-only.tsx';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
 import {
     hasFailedRefund,
     hasMoneyBack,
     type WindowAction,
-} from '../components/orders/order-actions.tsx';
-import { OrderSection } from '../components/orders/order-section.tsx';
+} from '~/admin/components/orders/order-actions';
+import { OrderSection } from '~/admin/components/orders/order-section';
 import {
     type OpenWindow,
     OrderWindows,
-} from '../components/orders/order-windows.tsx';
+} from '~/admin/components/orders/order-windows';
 import {
     actionsFor,
     OrderAction,
     whyNotNow,
-} from '../lib/orders/actions-per-state.ts';
-import { useNow } from '../lib/orders/use-order.ts';
+} from '~/admin/lib/orders/actions-per-state';
+import { useNow } from '~/admin/lib/orders/use-order';
 
 const NO_ANSWER_AFTER_MS = 20 * 60_000;
 const BETWEEN = ' · ';

@@ -4,15 +4,15 @@ import { ReportFileState } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { escapeLike } from '~/lib/typed-words';
+import { phoneDigitsOf } from '~/workflows/customers/read/find-people';
 
-import { phoneDigitsOf } from '../read/find-people.ts';
 import {
     done,
     nothingToExport,
     type PersonData,
     type PersonSource,
     PersonSourceName,
-} from './source.ts';
+} from './source';
 
 const STILL_RUNNING = [
     'compensating',

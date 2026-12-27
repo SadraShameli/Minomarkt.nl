@@ -6,8 +6,9 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { type Messages, type ShopMessage, STATUS_KEY } from './read-status.ts';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+
+import { type Messages, type ShopMessage, STATUS_KEY } from './read-status';
 
 const ORDER = 'order';
 const SHOWN_STATES: ReadonlySet<MessageState> = new Set([

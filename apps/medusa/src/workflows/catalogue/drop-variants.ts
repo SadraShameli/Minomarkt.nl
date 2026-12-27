@@ -11,7 +11,7 @@ import {
     removeRemoteLinkStep,
 } from '@medusajs/medusa/core-flows';
 
-import { readVariantStock } from './variant-stock.ts';
+import { readVariantStock } from './variant-stock';
 
 const sortVariantsByHeld = createStep(
     'sort-variants-by-held',

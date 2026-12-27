@@ -1,12 +1,6 @@
 import { JobState } from '@minomarkt/shared/values/order';
 
-import {
-    claim,
-    IN_HAND,
-    type Job,
-    type JobStep,
-    reject,
-} from './job-machine.ts';
+import { claim, IN_HAND, type Job, type JobStep, reject } from './job-machine';
 
 export type StoredJob = Omit<Job, 'message' | 'printer_number'> & {
     readonly message: string | null;

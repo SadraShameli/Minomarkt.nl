@@ -20,24 +20,24 @@ import { type ReactNode, type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { OwnerOnly } from '../components/access/owner-only.tsx';
-import { readFromShop, repeatOf } from '../components/access/read-shop.ts';
-import { Choice, FilterField } from '../components/filters.tsx';
-import { NotRead } from '../components/not-read.tsx';
-import { OldContent } from '../components/old-content.tsx';
-import { SeveralOrders } from '../components/orders/several-orders.tsx';
-import { StateBadge } from '../components/orders/state-badge.tsx';
-import { usePageWords } from '../components/pages.tsx';
-import { useQuestion } from '../components/reports/use-question.ts';
-import { ASKS_AGAIN, LIVE_MS, LIVE_QUERY } from '../lib/fresh.ts';
-import { FoundAnswer } from '../lib/orders/answers.ts';
-import { ORDER_ADDRESSES } from '../lib/orders/api.ts';
-import { ORDER_KEYS } from '../lib/orders/use-order.ts';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
+import { Choice, FilterField } from '~/admin/components/filters';
+import { NotRead } from '~/admin/components/not-read';
+import { OldContent } from '~/admin/components/old-content';
+import { SeveralOrders } from '~/admin/components/orders/several-orders';
+import { StateBadge } from '~/admin/components/orders/state-badge';
+import { usePageWords } from '~/admin/components/pages';
+import { useQuestion } from '~/admin/components/reports/use-question';
+import { ASKS_AGAIN, LIVE_MS, LIVE_QUERY } from '~/admin/lib/fresh';
+import { FoundAnswer } from '~/admin/lib/orders/answers';
+import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 import {
     type Selection,
     Tick,
     useSelection,
-} from '../routes/afhalen/hand-over/selection.tsx';
+} from '~/admin/routes/afhalen/hand-over/selection';
 
 const PAGE = 'page';
 const PER_PAGE = 20;

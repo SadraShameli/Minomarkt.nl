@@ -24,7 +24,7 @@ import { NotRead } from '~/admin/components/not-read';
 import { Pages } from '~/admin/components/pages';
 import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
 
-import { CorrectPoints } from './parts/correct.tsx';
+import { CorrectPoints } from './parts/correct';
 
 const PER_PAGE = 20;
 

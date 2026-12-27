@@ -28,14 +28,14 @@ import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { findMember } from '~/modules/staff/access/staff-person';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { raiseAlert } from '~/workflows/messages/raise-alert';
 
-import { queueMessage } from '../messages/queue-message.ts';
-import { raiseAlert } from '../messages/raise-alert.ts';
-import { changeProfile } from './change-profile.ts';
-import { codeForNewPassword, confirmAddress } from './confirmed-address.ts';
-import { startSession } from './customer-token.ts';
-import { cleanAddress, isConfirmed, isUsable } from './email-address.ts';
-import { customerIdOf } from './password-identity.ts';
+import { changeProfile } from './change-profile';
+import { codeForNewPassword, confirmAddress } from './confirmed-address';
+import { startSession } from './customer-token';
+import { cleanAddress, isConfirmed, isUsable } from './email-address';
+import { customerIdOf } from './password-identity';
 
 const OfStaff = z.object({ user_id: z.string().min(1) });
 

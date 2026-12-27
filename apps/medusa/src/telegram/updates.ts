@@ -3,12 +3,13 @@ import { subMinutes } from 'date-fns';
 import type { Update } from 'grammy/types';
 import { z } from 'zod';
 
-import { SmallLock, underSmallLock } from '../lib/locks.ts';
-import { TELEGRAM_MODULE } from '../modules/telegram/index.ts';
-import type { TelegramService } from '../modules/telegram/service.ts';
-import { openBot } from './bot.ts';
-import { reportFault } from './faults.ts';
-import { isLate, noteArrival } from './late.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
+
+import { openBot } from './bot';
+import { reportFault } from './faults';
+import { isLate, noteArrival } from './late';
 
 const MINUTES_FOR_THE_EVENT = 1;
 const UPDATES_PER_TURN = 200;

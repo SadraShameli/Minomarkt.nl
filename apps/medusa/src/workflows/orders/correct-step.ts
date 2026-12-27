@@ -19,18 +19,18 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { StepKind } from '~/modules/orders/history';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
-
-import { logAction } from '../access/log-action.ts';
+import { logAction } from '~/workflows/access/log-action';
 import {
     changeState,
     readAllowedStep,
     refuseOrder,
-} from '../place/change-state.ts';
-import { readLineOfStep } from './log-step.ts';
-import { checkedOrderId, orRefuse } from './staff-step.ts';
-import { takePickupBack } from './take-pickup-back.ts';
-import { undoReady } from './undo-ready.ts';
-import { withWholeOrder } from './whole-order.ts';
+} from '~/workflows/place/change-state';
+
+import { readLineOfStep } from './log-step';
+import { checkedOrderId, orRefuse } from './staff-step';
+import { takePickupBack } from './take-pickup-back';
+import { undoReady } from './undo-ready';
+import { withWholeOrder } from './whole-order';
 
 export async function readStepBack(
     scope: MedusaContainer,

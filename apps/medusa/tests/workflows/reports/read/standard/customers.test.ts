@@ -1,3 +1,13 @@
+import { rowsOf } from '@minomarkt/medusa/tests/workflows/reports/read/blocks';
+import {
+    DAY,
+    idOf,
+    joinTables,
+    type PretendOrder,
+    pretendShop,
+    saleOf,
+    tablesOf,
+} from '@minomarkt/medusa/tests/workflows/reports/read/pretend-shop';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import {
     AmountRowKind,
@@ -9,17 +19,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { couponsReport } from '~/workflows/reports/read/standard/coupons';
 import { customersReport } from '~/workflows/reports/read/standard/customers';
 import { StandardQuestion } from '~/workflows/reports/read/standard/question';
-
-import { rowsOf } from '../blocks.ts';
-import {
-    DAY,
-    idOf,
-    joinTables,
-    type PretendOrder,
-    pretendShop,
-    saleOf,
-    tablesOf,
-} from '../pretend-shop.ts';
 
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),

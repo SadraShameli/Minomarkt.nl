@@ -20,25 +20,21 @@ import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
 import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { raiseAlert } from '~/workflows/messages/raise-alert';
 
-import { queueMessage } from '../messages/queue-message.ts';
-import { raiseAlert } from '../messages/raise-alert.ts';
-import { countAccountMail } from './allow-mail.ts';
-import { confirmAddress } from './confirmed-address.ts';
-import {
-    type AccountContact,
-    readContact,
-    readContactOfLink,
-} from './contact.ts';
-import { endSessions, startSession } from './customer-token.ts';
-import { cleanAddress, underAddressLocks } from './email-address.ts';
-import { mailLink } from './mail-link.ts';
-import { endOpenLinks, useOneTimeLink } from './one-time-links.ts';
+import { countAccountMail } from './allow-mail';
+import { confirmAddress } from './confirmed-address';
+import { type AccountContact, readContact, readContactOfLink } from './contact';
+import { endSessions, startSession } from './customer-token';
+import { cleanAddress, underAddressLocks } from './email-address';
+import { mailLink } from './mail-link';
+import { endOpenLinks, useOneTimeLink } from './one-time-links';
 import {
     findPassword,
     requireNewPassword,
     savePassword,
-} from './password-identity.ts';
+} from './password-identity';
 
 interface NewPassword {
     readonly account: AccountContact;

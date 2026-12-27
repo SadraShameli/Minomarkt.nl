@@ -12,10 +12,9 @@ import { LinkKind } from '@minomarkt/shared/values/people';
 import { countAttempt, giveBackAttempt, isReached } from '~/api/limits/count';
 import type { LimitAnswer } from '~/api/limits/count';
 import { throwProblem } from '~/lib/problem';
-
-import { allowAccountMail } from '../account/allow-mail.ts';
-import type { AccountContact } from '../account/contact.ts';
-import { mailLink } from '../account/mail-link.ts';
+import { allowAccountMail } from '~/workflows/account/allow-mail';
+import type { AccountContact } from '~/workflows/account/contact';
+import { mailLink } from '~/workflows/account/mail-link';
 
 type PasswordLinkKind =
     | typeof MessageKind.AccountCreatedSetPassword

@@ -15,30 +15,26 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { isSmsOn } from '~/modules/system/settings/services-on';
 
-import { LAST_ATTEMPT, mayComeTwice, nextAttemptAt } from './backoff.ts';
-import { makeChatMessage, makeMail, makeSms } from './make-sending.ts';
+import { LAST_ATTEMPT, mayComeTwice, nextAttemptAt } from './backoff';
+import { makeChatMessage, makeMail, makeSms } from './make-sending';
 import {
     raiseKeyProblem,
     raiseMessageFailed,
     raiseNoSender,
     raiseSmsFailed,
-} from './message-alerts.ts';
-import { isAlert, isSms, messageOf, type MessageRow } from './message-row.ts';
+} from './message-alerts';
+import { isAlert, isSms, messageOf, type MessageRow } from './message-row';
 import {
     type EarlierSending,
     readSending,
     type Sending,
     sendNow,
-} from './notification.ts';
-import { readOpenChats } from './open-chats.ts';
-import { readUsable, subjectOf } from './person-message.ts';
-import {
-    openContent,
-    type SavedContent,
-    sealContent,
-} from './saved-content.ts';
-import { switchToSms } from './switch-to-sms.ts';
-import { readPresent, withPresentPickup } from './useful.ts';
+} from './notification';
+import { readOpenChats } from './open-chats';
+import { readUsable, subjectOf } from './person-message';
+import { openContent, type SavedContent, sealContent } from './saved-content';
+import { switchToSms } from './switch-to-sms';
+import { readPresent, withPresentPickup } from './useful';
 
 const UNKNOWN_FAULT = 'unknown';
 const NO_SENDER = 'no_sender';

@@ -1,11 +1,6 @@
 import { writePlain } from '@minomarkt/emails/chat/markup';
 
-import {
-    rowsOf,
-    type Screen,
-    type ScreenButton,
-    sectionsOf,
-} from './screen.ts';
+import { rowsOf, type Screen, type ScreenButton, sectionsOf } from './screen';
 
 function describe(button: ScreenButton): string {
     if ('url' in button) {

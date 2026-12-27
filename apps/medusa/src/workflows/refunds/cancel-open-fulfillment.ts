@@ -12,7 +12,7 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { z } from 'zod';
 
-import { returnDishStock } from '../stock/dish-stock.ts';
+import { returnDishStock } from '~/workflows/stock/dish-stock';
 
 const OrderToUndo = z.object({
     fulfillments: z

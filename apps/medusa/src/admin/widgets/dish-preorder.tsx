@@ -6,14 +6,13 @@ import type {
 import { InlineTip } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
-import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
-
 import {
     detailsOf,
     DishForm,
     DishWidget,
-} from '../components/catalogue/dish-widget.tsx';
-import { MomentField, TextField } from '../components/fields.tsx';
+} from '~/admin/components/catalogue/dish-widget';
+import { MomentField, TextField } from '~/admin/components/fields';
+import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 
 function PreorderForm({ dish }: { readonly dish: DishForStaff }) {
     const { t } = useTranslation('catalogue');

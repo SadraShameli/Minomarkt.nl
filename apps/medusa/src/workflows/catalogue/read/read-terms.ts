@@ -9,8 +9,7 @@ import { throwProblem } from '~/lib/problem';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishTerm } from '~/modules/dish/models/dish-term';
 import type { DishService } from '~/modules/dish/service';
-
-import { stateOf } from '../state-of.ts';
+import { stateOf } from '~/workflows/catalogue/state-of';
 
 export interface StoredTerm {
     readonly address: string;

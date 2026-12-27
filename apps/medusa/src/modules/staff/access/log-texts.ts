@@ -3,7 +3,7 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import type { LoggedAction } from './log-details.ts';
+import type { LoggedAction } from './log-details';
 
 export const ACTION_NAMES = {
     [StaffAction.AvailabilitySet]: 'Gerecht of keuze aan- of uitgezet',

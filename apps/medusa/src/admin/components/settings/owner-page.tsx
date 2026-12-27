@@ -2,8 +2,8 @@ import { Container, Text } from '@medusajs/ui';
 import { type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { askShop } from '../access/ask-shop.ts';
-import { OwnerOnly } from '../access/owner-only.tsx';
+import { askShop } from '~/admin/components/access/ask-shop';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
 
 interface OwnerPageProps {
     readonly address: `/admin/shop/${string}`;

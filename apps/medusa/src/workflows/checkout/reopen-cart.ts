@@ -35,16 +35,15 @@ import { makeOnce } from '~/lib/make-once';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { readFreePoints } from '../cart-reading/cart-points.ts';
-import { givesCartBack } from '../cart-reading/open-order.ts';
-import { readCartView } from '../cart-reading/read-cart-view.ts';
-import { startCart } from '../cart-reading/start-cart.ts';
-import { codesOf } from '../cart/apply-amounts.ts';
+import { readFreePoints } from '~/workflows/cart-reading/cart-points';
+import { givesCartBack } from '~/workflows/cart-reading/open-order';
+import { readCartView } from '~/workflows/cart-reading/read-cart-view';
+import { startCart } from '~/workflows/cart-reading/start-cart';
+import { codesOf } from '~/workflows/cart/apply-amounts';
 import {
     checkWithRemembered,
     readRememberedCode,
-} from '../cart/apply-remembered.ts';
+} from '~/workflows/cart/apply-remembered';
 import {
     answerOnce,
     type CartChange,
@@ -52,30 +51,34 @@ import {
     changeOf,
     nextPosition,
     REFRESH,
-} from '../cart/change-cart.ts';
-import { codeThatStandsAlone, staysOnCart } from '../cart/check-coupon.ts';
-import { isSameDish } from '../cart/check-line.ts';
-import { copyLinesStep, type LineToCopy } from '../cart/copy-lines.ts';
-import { joinNotes } from '../cart/join-carts.ts';
+} from '~/workflows/cart/change-cart';
+import {
+    codeThatStandsAlone,
+    staysOnCart,
+} from '~/workflows/cart/check-coupon';
+import { isSameDish } from '~/workflows/cart/check-line';
+import { copyLinesStep, type LineToCopy } from '~/workflows/cart/copy-lines';
+import { joinNotes } from '~/workflows/cart/join-carts';
 import {
     type CartRow,
     findOrderOfCart,
     readCart,
     readOpenCart,
     type ShopCart,
-} from '../cart/read-cart.ts';
-import { changeNotes, readNotes } from '../cart/write-notes.ts';
-import { orderAddresses } from '../orders/order-addresses.ts';
-import { askMollie } from '../payments/settle-payment.ts';
-import { isUnpaid } from '../payments/unpaid-order.ts';
-import { readOrderRecord } from '../place/change-state.ts';
-import { startCancel } from '../refunds/cancel-order.ts';
-import { requireOwnCart } from './own-cart.ts';
+} from '~/workflows/cart/read-cart';
+import { changeNotes, readNotes } from '~/workflows/cart/write-notes';
+import { orderAddresses } from '~/workflows/orders/order-addresses';
+import { askMollie } from '~/workflows/payments/settle-payment';
+import { isUnpaid } from '~/workflows/payments/unpaid-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
+import { startCancel } from '~/workflows/refunds/cancel-order';
+
+import { requireOwnCart } from './own-cart';
 import {
     type AskedOrder,
     findAskedOrder,
     viewOfOrder,
-} from './read-order-view.ts';
+} from './read-order-view';
 
 const CartLinks = z.array(z.object({ cart_id: z.string() }));
 

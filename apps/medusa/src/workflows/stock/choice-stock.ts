@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 
-import { reportStock } from './report-stock.ts';
+import { reportStock } from './report-stock';
 import {
     addFreePieces,
     freePiecesAt,
@@ -23,7 +23,7 @@ import {
     takePieces,
     underStockLock,
     withAdjustedStock,
-} from './stock-levels.ts';
+} from './stock-levels';
 
 export interface StockLine {
     readonly choiceIds: readonly string[];

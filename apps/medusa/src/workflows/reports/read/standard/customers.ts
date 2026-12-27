@@ -5,10 +5,10 @@ import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { z } from 'zod';
 
 import { textOrNull } from '~/lib/text-or-null';
+import { netOf } from '~/workflows/reports/read/money-facts';
+import { momentsOf, type Period } from '~/workflows/reports/read/period';
+import { cents, count, dayOfMoment, text } from '~/workflows/reports/read/view';
 
-import { netOf } from '../money-facts.ts';
-import { momentsOf, type Period } from '../period.ts';
-import { cents, count, dayOfMoment, text } from '../view.ts';
 import {
     ERASED_CUSTOMER,
     fullName,
@@ -16,7 +16,7 @@ import {
     type PersonOfOrder,
     readContacts,
     readPeopleOfOrders,
-} from './people.ts';
+} from './people';
 import {
     comparisonBlocks,
     courseBlock,
@@ -26,7 +26,7 @@ import {
     soldIn,
     sortedTable,
     type StandardQuestion,
-} from './question.ts';
+} from './question';
 
 const COLUMNS = [
     'Naam',

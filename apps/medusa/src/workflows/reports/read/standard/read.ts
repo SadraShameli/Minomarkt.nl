@@ -1,22 +1,23 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 
-import type { Period } from '../period.ts';
-import { buildReport, DateName } from '../view.ts';
-import { categoriesReport } from './categories.ts';
-import { couponsReport } from './coupons.ts';
-import { customersReport } from './customers.ts';
-import { dishesReport } from './dishes.ts';
-import { ordersReport } from './orders.ts';
+import type { Period } from '~/workflows/reports/read/period';
+import { buildReport, DateName } from '~/workflows/reports/read/view';
+
+import { categoriesReport } from './categories';
+import { couponsReport } from './coupons';
+import { customersReport } from './customers';
+import { dishesReport } from './dishes';
+import { ordersReport } from './orders';
 import {
     DATE_NAMES,
     standardPeriodOf,
     type StandardQuestion,
     StandardReport,
-} from './question.ts';
-import { salesReport } from './sales.ts';
-import { stockReport } from './stock.ts';
-import { vatReport } from './vat.ts';
+} from './question';
+import { salesReport } from './sales';
+import { stockReport } from './stock';
+import { vatReport } from './vat';
 
 type PeriodReport = Exclude<StandardReport, typeof StandardReport.Stock>;
 

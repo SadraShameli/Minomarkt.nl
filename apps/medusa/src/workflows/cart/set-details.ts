@@ -25,8 +25,8 @@ import {
     changeCartOnce,
     changeOf,
     REFRESH,
-} from './change-cart.ts';
-import { readOpenCart, type ShopCart } from './read-cart.ts';
+} from './change-cart';
+import { readOpenCart, type ShopCart } from './read-cart';
 
 type WaysToPay = Pick<OrderingSettings, 'payMethods' | 'vatDay' | 'waysToPay'>;
 

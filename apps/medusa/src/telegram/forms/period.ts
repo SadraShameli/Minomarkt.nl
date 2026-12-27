@@ -1,10 +1,10 @@
+import type { ShopContext } from '~/telegram/context';
+import { showFigures } from '~/telegram/screens/figures';
 import { OwnPeriod, PeriodChoice } from '~/workflows/reports/read/period';
 import { readBody } from '~/workflows/settings/input';
 
-import type { ShopContext } from '../context.ts';
-import { showFigures } from '../screens/figures.ts';
-import { answerOf, type Answers, type Form } from './base.ts';
-import { FieldKind } from './values.ts';
+import { answerOf, type Answers, type Form } from './base';
+import { FieldKind } from './values';
 
 const FROM = {
     example: 'Stuur een datum met het jaar, bijvoorbeeld 01-01-2027.',

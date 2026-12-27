@@ -1,12 +1,11 @@
 import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { ComponentType } from 'react';
 import { vi } from 'vitest';
 
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
-
-import { showInDashboard } from '../components/orders/pretend-dashboard.tsx';
 
 type Widget = ComponentType<DetailWidgetProps<AdminOrder>>;
 

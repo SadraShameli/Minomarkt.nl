@@ -1,11 +1,13 @@
+import {
+    OWNER_CONFIRMS,
+    registerStaff,
+} from '@minomarkt/medusa/tests/cli/register-staff';
+import { runCli, runForRows } from '@minomarkt/medusa/tests/cli/run-cli';
 import { Channel } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readTelegramStatus } from '~/modules/system/status/chats';
 import { readSetupPlan } from '~/telegram/setup';
-
-import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
-import { runCli, runForRows } from '../run-cli.ts';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 

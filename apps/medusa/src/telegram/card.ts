@@ -29,7 +29,7 @@ import {
     UNPAID_STATES,
 } from '@minomarkt/shared/values/order-steps';
 
-import { HOME_BUTTON } from './answer.ts';
+import { HOME_BUTTON } from './answer';
 import {
     activityLines,
     allergenLines,
@@ -42,13 +42,13 @@ import {
     noMessagesLines,
     shopNoteLines,
     timingLines,
-} from './card-lines.ts';
+} from './card-lines';
 import {
     type Screen,
     type ScreenButton,
     type ScreenMessage,
     toMessage,
-} from './screen.ts';
+} from './screen';
 
 export const TRY_CANCEL_AGAIN = 'again';
 

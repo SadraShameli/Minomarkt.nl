@@ -10,6 +10,14 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { readProblem, throwProblem } from '~/lib/problem';
+import { TRY_CANCEL_AGAIN } from '~/telegram/card';
+import { questionScreen, resultScreen } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import { answerFirst, answerShort, isOnScreen } from '~/telegram/deliver';
+import { listButtonOn } from '~/telegram/list-place';
+import { toScreen } from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import type { Screen } from '~/telegram/screen';
 import {
     startCancelling,
     tryCancellingAgain,
@@ -17,16 +25,8 @@ import {
 import type { Asker } from '~/workflows/staff-orders/confirmation';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
 
-import { TRY_CANCEL_AGAIN } from '../card.ts';
-import { questionScreen, resultScreen } from '../confirm.ts';
-import type { ShopContext } from '../context.ts';
-import { answerFirst, answerShort, isOnScreen } from '../deliver.ts';
-import { listButtonOn } from '../list-place.ts';
-import { toScreen } from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import type { Screen } from '../screen.ts';
-import { keyOfUpdate } from './order-actions.ts';
-import { showOrder } from './order.ts';
+import { showOrder } from './order';
+import { keyOfUpdate } from './order-actions';
 
 const RUNNING = 'Annuleren loopt…';
 

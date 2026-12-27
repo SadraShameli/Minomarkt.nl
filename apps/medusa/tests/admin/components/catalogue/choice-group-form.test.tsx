@@ -1,3 +1,4 @@
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 import {
     readBody,
     type SentRequest,
@@ -10,8 +11,7 @@ import { useChoiceGroup } from '~/admin/components/catalogue/choice-group-client
 import { ChoiceGroupForm } from '~/admin/components/catalogue/choice-group-form';
 import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
 
-import { showWithShop } from '../coupons/show.tsx';
-import { group } from './invent-group.ts';
+import { group } from './invent-group';
 
 vi.mock('@medusajs/dashboard/components', () => ({ Combobox: () => null }));
 
@@ -124,9 +124,10 @@ describe('the form of a choice group', () => {
         expect(field(`${EACH}.label`).value).toBe('Zwarte olijven');
         press('form.save');
         await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
-        expect(
-            sentChange(0).group.choices.map(({ label }) => label),
-        ).toEqual(['Zwarte olijven', 'Kaas']);
+        expect(sentChange(0).group.choices.map(({ label }) => label)).toEqual([
+            'Zwarte olijven',
+            'Kaas',
+        ]);
     });
 
     it('knows a new choice by its own id after the first save', async () => {

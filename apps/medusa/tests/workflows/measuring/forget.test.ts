@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { forgetMeasuring } from '~/workflows/measuring/forget';
 
-import { NOT_CHOSEN, YES } from './pretend-order.ts';
-import { pretendRecords, type Row } from './pretend-records.ts';
+import { NOT_CHOSEN, YES } from './pretend-order';
+import { pretendRecords, type Row } from './pretend-records';
 
 const { deleteUserToken, insightsClient, readKey, readSettings } = vi.hoisted(
     () => ({

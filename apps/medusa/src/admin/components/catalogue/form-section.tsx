@@ -9,9 +9,13 @@ import {
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { type FieldPlace, FieldPlaceContext } from '../field-place.ts';
-import { fieldKeyOf, type SaveOutcome } from './catalogue-client.ts';
-import { type ChangedValues, changedValues } from './changed-values.ts';
+import {
+    type FieldPlace,
+    FieldPlaceContext,
+} from '~/admin/components/field-place';
+
+import { fieldKeyOf, type SaveOutcome } from './catalogue-client';
+import { type ChangedValues, changedValues } from './changed-values';
 
 const CATALOGUE_FIELDS: FieldPlace = {
     emptyText: null,

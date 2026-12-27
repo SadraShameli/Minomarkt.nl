@@ -6,6 +6,7 @@ export const group = defineCommand({
         name: 'reviews',
     },
     subCommands: {
-        request: async () => (await import('./request/command.ts')).command,
+        request: async () =>
+            (await import('~/cli/commands/reviews/request/command')).command,
     },
 });

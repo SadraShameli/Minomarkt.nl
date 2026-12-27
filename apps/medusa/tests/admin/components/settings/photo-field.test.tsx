@@ -2,7 +2,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, assert, describe, expect, it } from 'vitest';
 
-import { ask, savedBody, showGroup } from './groups/show-group.tsx';
+import { ask, savedBody, showGroup } from './groups/show-group';
 
 const LOGO = {
     address: '/api/media/file/logo.png',

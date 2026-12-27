@@ -20,19 +20,19 @@ import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
+import { logAction } from '~/workflows/access/log-action';
 
-import { logAction } from '../access/log-action.ts';
-import { dishesWithGroups } from './affected-dishes.ts';
+import { dishesWithGroups } from './affected-dishes';
 import {
     type AvailabilityItem,
     AvailabilityKind,
     AvailabilityState,
     readPairId,
     type SetAvailabilityBody,
-} from './availability.ts';
-import { readAvailability } from './read/read-availability.ts';
-import { asStaff, type CatalogueAct, staffIdOf } from './staff-work.ts';
-import { readSubjects, sendDishChanged } from './subjects.ts';
+} from './availability';
+import { readAvailability } from './read/read-availability';
+import { asStaff, type CatalogueAct, staffIdOf } from './staff-work';
+import { readSubjects, sendDishChanged } from './subjects';
 
 const MIDNIGHT = '00:00';
 

@@ -14,14 +14,10 @@ import {
     changeCartOnce,
     changeOf,
     nextPosition,
-} from './change-cart.ts';
-import { requireLines } from './check-line.ts';
-import {
-    linesOfCopy,
-    newCopyKey,
-    readPackageForSale,
-} from './package-lines.ts';
-import { readOpenCart } from './read-cart.ts';
+} from './change-cart';
+import { requireLines } from './check-line';
+import { linesOfCopy, newCopyKey, readPackageForSale } from './package-lines';
+import { readOpenCart } from './read-cart';
 
 const planAddedPackage = createStep(
     'plan-added-package',

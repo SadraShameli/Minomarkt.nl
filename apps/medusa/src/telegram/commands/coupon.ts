@@ -2,14 +2,13 @@ import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { resultScreen } from '~/telegram/confirm';
+import { openForm } from '~/telegram/forms/base';
+import { couponForm } from '~/telegram/forms/coupon';
+import { wordsOf } from '~/telegram/order-list';
+import type { TelegramPart } from '~/telegram/part';
+import { COUPONS_BUTTON, showCoupons } from '~/telegram/screens/coupon';
 import { startMakingCoupon } from '~/workflows/customers/start-coupon';
-
-import { resultScreen } from '../confirm.ts';
-import { openForm } from '../forms/base.ts';
-import { couponForm } from '../forms/coupon.ts';
-import { wordsOf } from '../order-list.ts';
-import type { TelegramPart } from '../part.ts';
-import { COUPONS_BUTTON, showCoupons } from '../screens/coupon.ts';
 
 const NEW = 'nieuw';
 

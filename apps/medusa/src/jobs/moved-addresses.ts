@@ -1,5 +1,5 @@
-import { defineJob } from '../lib/jobs/run-job.ts';
-import { reportEveryMove } from '../workflows/addresses/report-moved.ts';
+import { defineJob } from '~/lib/jobs/run-job';
+import { reportEveryMove } from '~/workflows/addresses/report-moved';
 
 const movedAddresses = defineJob({
     name: 'moved-addresses',

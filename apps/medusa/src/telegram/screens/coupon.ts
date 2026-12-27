@@ -8,6 +8,19 @@ import { CouponState } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { HOME_BUTTON, orMissing } from '~/telegram/answer';
+import { resultScreen, showQuestion } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import {
+    type ListPlace,
+    readPlace,
+    subjectIn,
+    toList,
+} from '~/telegram/list-place';
+import { refreshButton, toAction, toScreen } from '~/telegram/order-list';
+import { readPage } from '~/telegram/pages';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import type { PageOf, Screen, ScreenButton } from '~/telegram/screen';
 import { CouponWork } from '~/workflows/customers/coupon-input';
 import {
     type CouponForStaff,
@@ -17,15 +30,6 @@ import {
     readCoupons,
 } from '~/workflows/customers/read/coupons';
 import { startChangingCoupon } from '~/workflows/customers/start-coupon';
-
-import { HOME_BUTTON, orMissing } from '../answer.ts';
-import { resultScreen, showQuestion } from '../confirm.ts';
-import type { ShopContext } from '../context.ts';
-import { type ListPlace, readPlace, subjectIn, toList } from '../list-place.ts';
-import { refreshButton, toAction, toScreen } from '../order-list.ts';
-import { readPage } from '../pages.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import type { PageOf, Screen, ScreenButton } from '../screen.ts';
 
 const ONLY_ACTIVE = 'active';
 const BETWEEN = ' · ';

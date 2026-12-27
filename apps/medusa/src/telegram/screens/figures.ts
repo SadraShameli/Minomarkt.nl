@@ -7,6 +7,12 @@ import { ReportFileType } from '@minomarkt/shared/values/staff-actions';
 import { readProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
 import { requireRole } from '~/modules/staff/access/require-staff';
+import { withNotice } from '~/telegram/answer';
+import type { ShopContext } from '~/telegram/context';
+import { answerFirst, answerShort, deliverFile } from '~/telegram/deliver';
+import { toAction, toScreen } from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import type { Screen, ScreenButton } from '~/telegram/screen';
 import {
     actionFor,
     type AskedView,
@@ -25,13 +31,7 @@ import {
 } from '~/workflows/reports/read/period';
 import { FiguresBlock } from '~/workflows/reports/read/staff-figures';
 
-import { withNotice } from '../answer.ts';
-import type { ShopContext } from '../context.ts';
-import { answerFirst, answerShort, deliverFile } from '../deliver.ts';
-import { toAction, toScreen } from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import type { Screen, ScreenButton } from '../screen.ts';
-import { showReport } from './report.ts';
+import { showReport } from './report';
 
 export const ONLY_TODAY =
     'Alleen de eigenaar kan een andere periode bekijken. Je ziet de cijfers van vandaag.';

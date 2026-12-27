@@ -1,7 +1,7 @@
 import { dayOf, timeOf } from '@minomarkt/shared/dates';
 
-import { ACTION_NAMES, RESULT_NAMES } from './access/log-texts.ts';
-import type { LogLine } from './log-overview.ts';
+import { ACTION_NAMES, RESULT_NAMES } from './access/log-texts';
+import type { LogLine } from './log-overview';
 
 export function logRow({
     action,

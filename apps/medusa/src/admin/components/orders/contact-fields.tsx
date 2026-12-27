@@ -4,7 +4,7 @@ import { ContactInput } from '@minomarkt/shared/shapes/people';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { CALM_WHEN_WRONG } from '../settings/field-frame.tsx';
+import { CALM_WHEN_WRONG } from '~/admin/components/settings/field-frame';
 
 const FIELDS = [
     { field: 'firstName', type: 'text' },

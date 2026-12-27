@@ -4,9 +4,9 @@ import { ReviewState } from '@minomarkt/shared/values/people';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
 import { readSubjects, sendDishChanged } from '~/workflows/catalogue/subjects';
+import { readDishNames } from '~/workflows/customers/read/dish-names';
 
-import { readDishNames } from '../read/dish-names.ts';
-import { keysOf } from './people.ts';
+import { keysOf } from './people';
 import {
     done,
     lines,
@@ -15,7 +15,7 @@ import {
     type PersonData,
     type PersonSource,
     PersonSourceName,
-} from './source.ts';
+} from './source';
 
 function findReviews(scope: MedusaContainer, person: PersonData) {
     return scope.resolve<ReviewsService>(REVIEWS_MODULE).listReviews(

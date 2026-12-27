@@ -34,15 +34,11 @@ import {
     readOffersInLists,
     savedStateOfOffer,
     type StoredOffer,
-} from './offer-rows.ts';
-import { readDishesOfVariants, requireOffer } from './offer-rules.ts';
-import {
-    type CatalogueAct,
-    CatalogueWork,
-    logCatalogue,
-} from './staff-work.ts';
-import { refuseOtherState } from './state-of.ts';
-import { writePriceChange } from './write-price-change.ts';
+} from './offer-rows';
+import { readDishesOfVariants, requireOffer } from './offer-rules';
+import { type CatalogueAct, CatalogueWork, logCatalogue } from './staff-work';
+import { refuseOtherState } from './state-of';
+import { writePriceChange } from './write-price-change';
 
 export interface OfferPriceChanges {
     readonly create: readonly AdminCreatePriceListPriceType[];

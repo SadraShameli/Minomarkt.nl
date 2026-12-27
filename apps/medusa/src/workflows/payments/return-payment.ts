@@ -11,17 +11,17 @@ import { SentBackCause } from '@minomarkt/emails/lib/alerts';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 
-import { SubjectType } from '../messages/person-message.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
-import { readMessageOrder } from '../orders/order-messages.ts';
-import { readRefundRecord } from '../refunds/refund-shares.ts';
-import type { PaymentToReturn } from '../refunds/save-refund-records.ts';
+import { SubjectType } from '~/workflows/messages/person-message';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { type OrderAlert, raiseOrderAlerts } from '~/workflows/orders/alerts';
+import { readMessageOrder } from '~/workflows/orders/order-messages';
+import { readRefundRecord } from '~/workflows/refunds/refund-shares';
+import type { PaymentToReturn } from '~/workflows/refunds/save-refund-records';
 import {
     RefundAnswer,
     sendPaymentBack,
     type SentRefund,
-} from '../refunds/send-refund.ts';
+} from '~/workflows/refunds/send-refund';
 
 const readReturn = createStep(
     'read-returned-payment',

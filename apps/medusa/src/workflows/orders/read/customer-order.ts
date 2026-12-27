@@ -65,6 +65,7 @@ import {
     refusalOfWelcome,
 } from '~/workflows/checkout/order-possibilities';
 import { lineAllergens } from '~/workflows/menu/line-allergens';
+import { orderAddresses } from '~/workflows/orders/order-addresses';
 import { readOrderMoney } from '~/workflows/place/read-order-money';
 import { depositOf } from '~/workflows/place/save-line-amounts';
 import {
@@ -78,8 +79,7 @@ import {
     pointsToShow,
 } from '~/workflows/staff-orders/read/order-lines';
 
-import { orderAddresses } from '../order-addresses.ts';
-import { AddressNotes, collectorOf } from './collector.ts';
+import { AddressNotes, collectorOf } from './collector';
 
 export type CustomerOrder = OrderView &
     Pick<MailOrder, 'address' | 'againAddress' | 'paidAt'>;

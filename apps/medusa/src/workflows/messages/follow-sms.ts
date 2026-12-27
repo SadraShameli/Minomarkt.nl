@@ -13,8 +13,8 @@ import { readSmsState, SmsState } from '~/modules/bird/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 
-import { raiseSmsFailed } from './message-alerts.ts';
-import type { MessageRow } from './message-row.ts';
+import { raiseSmsFailed } from './message-alerts';
+import type { MessageRow } from './message-row';
 
 const FOLLOWED_MINUTES = 30;
 const SMS_AT_ONCE = 100;

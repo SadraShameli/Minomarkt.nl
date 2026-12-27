@@ -15,8 +15,7 @@ import { type ActorKind, RefusalKind } from '@minomarkt/shared/values/people';
 import { personKeys } from '~/lib/person-key';
 import type { MessageRefusal } from '~/modules/people/models/message-refusal';
 import { peopleOf } from '~/modules/people/people-of';
-
-import { setNewsletter } from '../newsletter/set-newsletter.ts';
+import { setNewsletter } from '~/workflows/newsletter/set-newsletter';
 
 type Refusal = InferTypeOf<typeof MessageRefusal>;
 

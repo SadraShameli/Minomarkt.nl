@@ -9,13 +9,13 @@ import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 import { isIssuedAfter, throwUnauthorized } from '~/lib/session';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
 
-import { STAFF_MODULE } from '../index.ts';
-import type { StaffService } from '../service.ts';
-import { roleFor } from './actions.ts';
-import { actorOf, writeRefused } from './log.ts';
-import { hasSecondStep } from './second-step.ts';
-import { findMember, type Member, toStaffPerson } from './staff-person.ts';
+import { roleFor } from './actions';
+import { actorOf, writeRefused } from './log';
+import { hasSecondStep } from './second-step';
+import { findMember, type Member, toStaffPerson } from './staff-person';
 
 const STAFF_ACTOR = 'user';
 

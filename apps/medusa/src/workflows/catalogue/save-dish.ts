@@ -25,36 +25,32 @@ import {
     useConfirmation,
 } from '~/modules/staff/access/confirm';
 
-import { readDishVariantId, requireSubject } from './dish-variant.ts';
-import {
-    findEndingOffers,
-    planEndingOffers,
-    removeOffers,
-} from './end-offer.ts';
-import { makeProduct } from './make-product.ts';
-import { asksAboutAllergens, UNCHECKED_ALLERGENS } from './may-publish.ts';
-import { refuseField } from './product-fields.ts';
-import { requireSameVersion } from './read-version.ts';
+import { readDishVariantId, requireSubject } from './dish-variant';
+import { findEndingOffers, planEndingOffers, removeOffers } from './end-offer';
+import { makeProduct } from './make-product';
+import { asksAboutAllergens, UNCHECKED_ALLERGENS } from './may-publish';
+import { refuseField } from './product-fields';
+import { requireSameVersion } from './read-version';
 import {
     type Confirmed,
     DishChange,
     type NewDish,
     ReadVersion,
-} from './schemas.ts';
+} from './schemas';
 import {
     type CatalogueAct,
     CatalogueWork,
     logCatalogue,
     runAsStaff,
     staffIdOf,
-} from './staff-work.ts';
-import { readSubjects } from './subjects.ts';
-import { type DishPlan, planDish, writeDish } from './write-dish.ts';
+} from './staff-work';
+import { readSubjects } from './subjects';
+import { type DishPlan, planDish, writeDish } from './write-dish';
 import {
     type DishContent,
     readDishContent,
     writeVersion,
-} from './write-version.ts';
+} from './write-version';
 
 export interface SaveDishInput extends CatalogueAct {
     readonly change: DishChange;

@@ -34,33 +34,36 @@ import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
-
-import { findOrderOfCart } from '../cart/read-cart.ts';
-import { SubjectType } from '../messages/person-message.ts';
+import { findOrderOfCart } from '~/workflows/cart/read-cart';
+import { SubjectType } from '~/workflows/messages/person-message';
 import {
     NEVER_RECEIVED,
     type OrderAlert,
     orderCancelledAlert,
     raiseOrderAlerts,
     sendAlerts,
-} from '../orders/alerts.ts';
-import { queueUnpaid, readMessageOrderStep } from '../orders/order-messages.ts';
-import { settlePointsOf } from '../orders/read-order-points.ts';
-import { withMoneyFirst } from '../orders/whole-order.ts';
-import { changeState, readOrderRecord } from '../place/change-state.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import { freePlaceAndCoupons } from '../refunds/free-holds.ts';
-import { freeChoiceStock } from '../stock/choice-stock.ts';
-import { freeDishStock } from '../stock/dish-stock.ts';
+} from '~/workflows/orders/alerts';
+import {
+    queueUnpaid,
+    readMessageOrderStep,
+} from '~/workflows/orders/order-messages';
+import { settlePointsOf } from '~/workflows/orders/read-order-points';
+import { withMoneyFirst } from '~/workflows/orders/whole-order';
+import { changeState, readOrderRecord } from '~/workflows/place/change-state';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+import { freePlaceAndCoupons } from '~/workflows/refunds/free-holds';
+import { freeChoiceStock } from '~/workflows/stock/choice-stock';
+import { freeDishStock } from '~/workflows/stock/dish-stock';
+
 import {
     type AttemptRow,
     closeOneAttempt,
     isOpenAttempt,
     lookUpAttempt,
     readAttempts,
-} from './attempts.ts';
-import { askMollie } from './settle-payment.ts';
-import { readHolds } from './take-again.ts';
+} from './attempts';
+import { askMollie } from './settle-payment';
+import { readHolds } from './take-again';
 
 const MINUTES_WITHOUT_ANSWER = 15;
 

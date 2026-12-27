@@ -11,8 +11,7 @@ import { z } from 'zod';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-
-import { readCustomerOrder } from '../orders/read/customer-order.ts';
+import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 
 const OrdersWithDishes = z.array(
     z.object({

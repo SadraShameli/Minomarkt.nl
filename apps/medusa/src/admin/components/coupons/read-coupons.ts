@@ -4,9 +4,8 @@ import { CouponState, CouponUseState } from '@minomarkt/shared/values/order';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
+import { readFromShop } from '~/admin/components/access/read-shop';
 import { CouponDiscount } from '~/workflows/customers/coupon-input';
-
-import { readFromShop } from '../access/read-shop.ts';
 
 export const COUPONS = '/admin/shop/coupons';
 export const COUPONS_KEY = ['shop', 'coupons'] as const;

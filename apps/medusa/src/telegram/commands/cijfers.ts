@@ -5,20 +5,23 @@ import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { withNotice } from '~/telegram/answer';
+import { openForm } from '~/telegram/forms/base';
+import { periodForm } from '~/telegram/forms/period';
+import { readDay } from '~/telegram/forms/values';
+import { toScreen, wordsOf } from '~/telegram/order-list';
+import type { TelegramPart } from '~/telegram/part';
+import type { Screen } from '~/telegram/screen';
+import {
+    FILL_IN_DAYS,
+    ONLY_TODAY,
+    showFigures,
+} from '~/telegram/screens/figures';
 import {
     OwnPeriod,
     PeriodChoice,
     type PeriodQuestion,
 } from '~/workflows/reports/read/period';
-
-import { withNotice } from '../answer.ts';
-import { openForm } from '../forms/base.ts';
-import { periodForm } from '../forms/period.ts';
-import { readDay } from '../forms/values.ts';
-import { toScreen, wordsOf } from '../order-list.ts';
-import type { TelegramPart } from '../part.ts';
-import type { Screen } from '../screen.ts';
-import { FILL_IN_DAYS, ONLY_TODAY, showFigures } from '../screens/figures.ts';
 
 const BETWEEN_DAYS = /\s+(?:(?:t\/m|tot)\s+)?/i;
 

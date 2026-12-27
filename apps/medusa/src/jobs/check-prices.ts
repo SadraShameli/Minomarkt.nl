@@ -1,8 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 
-import { defineJob } from '../lib/jobs/run-job.ts';
-import { keepPrices } from '../workflows/catalogue/write-price-change.ts';
+import { defineJob } from '~/lib/jobs/run-job';
+import { keepPrices } from '~/workflows/catalogue/write-price-change';
 
 export async function comparePrices(scope: MedusaContainer): Promise<void> {
     const variants = await scope

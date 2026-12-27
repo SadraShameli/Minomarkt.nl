@@ -1,5 +1,6 @@
 import { asValue } from '@medusajs/framework/awilix';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
+import { ORDER } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { Api } from 'grammy';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,8 +12,6 @@ import { connectBot } from '~/telegram/connection';
 import { forgetCard } from '~/workflows/telegram/forget-card';
 import { forgetMessages } from '~/workflows/telegram/forget-messages';
 import { moveChat } from '~/workflows/telegram/move-chat';
-
-import { ORDER } from '../staff-orders/invent-facts.ts';
 
 const { raise } = vi.hoisted(() => ({ raise: vi.fn() }));
 

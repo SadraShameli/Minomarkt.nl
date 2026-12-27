@@ -5,18 +5,18 @@ import { Api, Context } from 'grammy';
 import type { BotFullInfo } from 'grammy/types';
 import { z } from 'zod';
 
-import { AskedKind, requireLowestRole } from './access.ts';
-import type { CommandName } from './command-list.ts';
+import { AskedKind, requireLowestRole } from './access';
+import type { CommandName } from './command-list';
 import {
     type CommandAbout,
     findCommand,
     type Parts,
     readParts,
-} from './commands/index.ts';
-import type { ShopContext } from './context.ts';
-import { type Form, questionSections } from './forms/base.ts';
-import { toText } from './screen-text.ts';
-import type { Screen } from './screen.ts';
+} from './commands/index';
+import type { ShopContext } from './context';
+import { type Form, questionSections } from './forms/base';
+import type { Screen } from './screen';
+import { toText } from './screen-text';
 
 const NOBODY = 'server';
 const NO_TOKEN = '0:nothing-goes-out';

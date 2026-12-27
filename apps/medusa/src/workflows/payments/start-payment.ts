@@ -22,10 +22,10 @@ import { throwProblem } from '~/lib/problem';
 import { type OrderRow, readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+import { withWholeOrder } from '~/workflows/orders/whole-order';
+import { refuseOrder } from '~/workflows/place/change-state';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
 
-import { withWholeOrder } from '../orders/whole-order.ts';
-import { refuseOrder } from '../place/change-state.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
 import {
     type AttemptRow,
     closeOneAttempt,
@@ -34,8 +34,8 @@ import {
     readAttempts,
     repeatAttempt,
     sendNewAttempt,
-} from './attempts.ts';
-import { attemptOnSession } from './medusa-payments.ts';
+} from './attempts';
+import { attemptOnSession } from './medusa-payments';
 
 export interface StartedPayment {
     readonly attemptId: string;

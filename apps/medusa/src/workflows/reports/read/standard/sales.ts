@@ -3,9 +3,14 @@ import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { AmountPart } from '@minomarkt/shared/values/order';
 
 import type { StoredRow } from '~/workflows/place/write-amount-rows';
+import { daysOf, isIn, type Period } from '~/workflows/reports/read/period';
+import {
+    cents,
+    count,
+    day as dayValue,
+    text,
+} from '~/workflows/reports/read/view';
 
-import { daysOf, isIn, type Period } from '../period.ts';
-import { cents, count, day as dayValue, text } from '../view.ts';
 import {
     comparisonBlocks,
     courseBlock,
@@ -19,7 +24,7 @@ import {
     stepOf,
     stepsOf,
     stepText,
-} from './question.ts';
+} from './question';
 
 const AMOUNT_COLUMNS = [
     'Bestellingen',

@@ -19,13 +19,13 @@ import {
     useConfirmation,
 } from '~/modules/staff/access/confirm';
 
-import { requireSubject } from './dish-variant.ts';
-import { findGoneOfDish, withoutGone } from './gone-parts.ts';
-import { asksAboutAllergens, UNCHECKED_ALLERGENS } from './may-publish.ts';
-import { readEarlierVersion } from './read-version.ts';
-import { restoreDish } from './restore-dish.ts';
-import { restorePackage } from './restore-package.ts';
-import { type Confirmed, ReadVersion } from './schemas.ts';
+import { requireSubject } from './dish-variant';
+import { findGoneOfDish, withoutGone } from './gone-parts';
+import { asksAboutAllergens, UNCHECKED_ALLERGENS } from './may-publish';
+import { readEarlierVersion } from './read-version';
+import { restoreDish } from './restore-dish';
+import { restorePackage } from './restore-package';
+import { type Confirmed, ReadVersion } from './schemas';
 import {
     asStaff,
     type CatalogueAct,
@@ -34,8 +34,8 @@ import {
     type RestoredParts,
     type RestorePart,
     staffIdOf,
-} from './staff-work.ts';
-import { readDishContent, writeVersion } from './write-version.ts';
+} from './staff-work';
+import { readDishContent, writeVersion } from './write-version';
 
 export interface RestoreVersionInput extends CatalogueAct, RestorePart {
     readonly subject: VersionSubject;

@@ -1,6 +1,6 @@
 import { Module } from '@medusajs/framework/utils';
 
-import { DishService } from './service.ts';
+import { DishService } from './service';
 
 export const DISH_MODULE = 'dish';
 

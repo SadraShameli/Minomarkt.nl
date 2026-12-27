@@ -15,16 +15,16 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { fromLocal } from '~/admin/lib/local-moment';
 
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import {
     lastChangeOf,
     readSettings,
     readVersions,
     settingsKey,
     type SettingVersion,
-} from './read-settings.ts';
+} from './read-settings';
 
 const STATE_KEY = ['shop', 'ordering-state'] as const;
 const { shape } = OrderingSettings;

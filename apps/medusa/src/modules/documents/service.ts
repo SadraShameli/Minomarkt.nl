@@ -17,7 +17,7 @@ import { lockedTransaction } from '~/lib/locked-transaction';
 import { SmallLock } from '~/lib/locks';
 
 import { Document } from './models/document';
-import { nextNumber, skipNumbers } from './numbering.ts';
+import { nextNumber, skipNumbers } from './numbering';
 
 type DocumentRow = InferTypeOf<typeof Document>;
 

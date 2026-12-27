@@ -2,11 +2,11 @@ import type { MedusaResponse } from '@medusajs/framework/http';
 import { type CartAnswer, MakeCartInput } from '@minomarkt/shared/shapes/cart';
 
 import { readInput } from '~/api/read-input';
+import { fieldsOf, type VisitorRequest } from '~/api/store/shop/visitor';
 import { readCartView } from '~/workflows/cart-reading/read-cart-view';
 import { startCart } from '~/workflows/cart-reading/start-cart';
 
-import { fieldsOf, type VisitorRequest } from '../visitor.ts';
-import { fromVisitor } from './answer-with-cart.ts';
+import { fromVisitor } from './answer-with-cart';
 
 export async function POST(
     request: VisitorRequest,

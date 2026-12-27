@@ -4,11 +4,17 @@ import { sumOf } from '@minomarkt/money';
 import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { AmountPart } from '@minomarkt/shared/values/order';
 
-import type { Period } from '../period.ts';
-import { WAY_NAMES } from '../staff-figures.ts';
-import { cents, count, day as dayValue, text } from '../view.ts';
-import { readCouponsOfOrders } from './coupon-codes.ts';
-import { ERASED_CUSTOMER, readContacts, readPeopleOfOrders } from './people.ts';
+import type { Period } from '~/workflows/reports/read/period';
+import { WAY_NAMES } from '~/workflows/reports/read/staff-figures';
+import {
+    cents,
+    count,
+    day as dayValue,
+    text,
+} from '~/workflows/reports/read/view';
+
+import { readCouponsOfOrders } from './coupon-codes';
+import { ERASED_CUSTOMER, readContacts, readPeopleOfOrders } from './people';
 import {
     comparisonBlocks,
     courseBlock,
@@ -17,7 +23,7 @@ import {
     readWithCompared,
     sortedTable,
     type StandardQuestion,
-} from './question.ts';
+} from './question';
 
 const COLUMNS = [
     'Datum',

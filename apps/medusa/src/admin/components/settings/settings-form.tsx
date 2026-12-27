@@ -10,21 +10,25 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { changedValues } from '../catalogue/changed-values.ts';
-import { type FieldPlace, FieldPlaceContext } from '../field-place.ts';
-import { NotRead } from '../not-read.tsx';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { changedValues } from '~/admin/components/catalogue/changed-values';
+import {
+    type FieldPlace,
+    FieldPlaceContext,
+} from '~/admin/components/field-place';
+import { NotRead } from '~/admin/components/not-read';
+
 import {
     addressOf,
     type LoadedSettings,
     readSettings,
     settingsKey,
-} from './read-settings.ts';
+} from './read-settings';
 import {
     SettingsContext,
     type SettingsFormValues,
     textKeyOf,
-} from './settings-context.ts';
+} from './settings-context';
 
 type Clash = ProblemValues<typeof ProblemCode.ChangedMeanwhile>;
 

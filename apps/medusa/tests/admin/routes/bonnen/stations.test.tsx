@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Stations } from '~/admin/routes/bonnen/stations';
 import type { PrintBoard } from '~/workflows/printing/read/board-shape';
 
-import { inventBoard } from './invent-job.ts';
+import { inventBoard } from './invent-job';
 
 const { staff } = vi.hoisted(() => ({
     staff: { isOwner: true, isPending: false },

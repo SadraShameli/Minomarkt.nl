@@ -15,13 +15,13 @@ import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { readOrdersToClaim } from './claim-orders.ts';
-import { isConfirmed } from './email-address.ts';
-import { GOOGLE_PROVIDER } from './move-identities.ts';
-import { PASSWORD_PROVIDER, readIdentitiesOf } from './password-identity.ts';
-import { type OwnOrder, readOwnOrders, readViews } from './read-orders.ts';
-import { readMessages } from './save-messages.ts';
-import { keepOffered, readOfferedTimes } from './save-pickup-time.ts';
+import { readOrdersToClaim } from './claim-orders';
+import { isConfirmed } from './email-address';
+import { GOOGLE_PROVIDER } from './move-identities';
+import { PASSWORD_PROVIDER, readIdentitiesOf } from './password-identity';
+import { type OwnOrder, readOwnOrders, readViews } from './read-orders';
+import { readMessages } from './save-messages';
+import { keepOffered, readOfferedTimes } from './save-pickup-time';
 
 const LAST_ORDERS = 3;
 const MINUTES_OF_PATIENCE = 4 * 60;

@@ -10,8 +10,10 @@ import {
     readStoredCoupons,
     type StoredCoupon,
 } from '~/workflows/cart/stored-coupons';
-
-import type { CouponDiscount, CouponInput } from '../coupon-input.ts';
+import type {
+    CouponDiscount,
+    CouponInput,
+} from '~/workflows/customers/coupon-input';
 
 export interface CouponRow extends CouponInput {
     readonly campaignId: string | null;

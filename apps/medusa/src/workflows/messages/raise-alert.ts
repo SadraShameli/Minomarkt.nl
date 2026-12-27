@@ -27,18 +27,18 @@ import type { StaffService } from '~/modules/staff/service';
 import type { NewMessage } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { isChatAlertOn, isMessageOn } from './message-switches.ts';
-import { type OpenChat, readOpenChats } from './open-chats.ts';
-import { peopleIn } from './people-in-content.ts';
+import { isChatAlertOn, isMessageOn } from './message-switches';
+import { type OpenChat, readOpenChats } from './open-chats';
+import { peopleIn } from './people-in-content';
 import {
     personMessage,
     readUsable,
     type Subject,
     subjectText,
-} from './person-message.ts';
-import { saveMessages, undoMessages } from './save-messages.ts';
-import { sealContent } from './saved-content.ts';
-import { readShopDetails } from './shop-details.ts';
+} from './person-message';
+import { saveMessages, undoMessages } from './save-messages';
+import { sealContent } from './saved-content';
+import { readShopDetails } from './shop-details';
 
 const GROUP_CHAT_PREFIX = '-';
 

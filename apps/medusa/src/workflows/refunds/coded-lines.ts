@@ -7,9 +7,9 @@ import { z } from 'zod';
 
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+import { readLines } from '~/workflows/place/save-line-amounts';
 
-import { readLines } from '../place/save-line-amounts.ts';
-import { type RefundRow, sharesOf } from './refund-shares.ts';
+import { type RefundRow, sharesOf } from './refund-shares';
 
 export type LineCoupons = LineAmounts['coupons'];
 

@@ -7,14 +7,15 @@ import type { Actor, StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { ActorKind, Channel, type Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 
-import { STAFF_MODULE } from '../index.ts';
-import type { StaffService } from '../service.ts';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
+
 import {
     LOG_DETAILS,
     type LogDetails,
     LoggedAction,
     LogSubject,
-} from './log-details.ts';
+} from './log-details';
 
 const VIEW_COUNTS_FOR_IN_MS = 10 * 60_000;
 

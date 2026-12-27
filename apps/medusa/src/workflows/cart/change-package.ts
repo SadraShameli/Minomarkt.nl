@@ -13,8 +13,8 @@ import {
     changeOf,
     nextPosition,
     REFRESH,
-} from './change-cart.ts';
-import { requireLines } from './check-line.ts';
+} from './change-cart';
+import { requireLines } from './check-line';
 import {
     answersOfCopy,
     equalCopies,
@@ -22,8 +22,8 @@ import {
     newCopyKey,
     type PackageCopy,
     readPackageForSale,
-} from './package-lines.ts';
-import { readOpenCart } from './read-cart.ts';
+} from './package-lines';
+import { readOpenCart } from './read-cart';
 
 function lineIdsOf(copies: readonly PackageCopy[]): string[] {
     return copies.flatMap(({ lines }) => lines.map(({ id }) => id));

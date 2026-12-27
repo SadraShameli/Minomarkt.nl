@@ -8,7 +8,7 @@ import {
 } from '@minomarkt/shared/shapes/cart';
 import { CartSubject } from '@minomarkt/shared/values/order';
 
-import { type CheckedCoupon, staysOnCart } from '../cart/check-coupon.ts';
+import { type CheckedCoupon, staysOnCart } from '~/workflows/cart/check-coupon';
 
 type ChangedLine = Pick<CartLine, 'name' | 'problems'>;
 

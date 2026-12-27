@@ -9,7 +9,7 @@ import {
     forgetShownRequests,
     PRINT_KEYS,
     readPrintBoard,
-} from './api.ts';
+} from './api';
 
 const ASK_EVERY_MS = 5000;
 

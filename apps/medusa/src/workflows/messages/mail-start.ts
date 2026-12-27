@@ -8,7 +8,7 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { isMessageOn } from './message-switches.ts';
+import { isMessageOn } from './message-switches';
 
 const MOVED_WITHIN_MINUTES = 1;
 const NEWEST_FIRST = { time: 'DESC', id: 'DESC' } as const;

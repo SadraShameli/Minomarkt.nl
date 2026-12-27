@@ -19,7 +19,7 @@ import {
 import type { CheckedCoupon } from '~/workflows/cart/check-coupon';
 import { NEW_NOTES } from '~/workflows/cart/read-cart';
 
-import { cartWith, rowOf } from './shop-cart.ts';
+import { cartWith, rowOf } from './shop-cart';
 
 const SETTINGS: AmountSettings = {
     depositMode: DepositMode.Off,

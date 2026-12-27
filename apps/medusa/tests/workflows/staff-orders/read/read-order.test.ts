@@ -1,3 +1,17 @@
+import {
+    at,
+    inventBooking,
+    inventCash,
+    inventFacts,
+    inventLine,
+    inventPayment,
+    inventPoints,
+    inventRecord,
+    inventRefund,
+    inventTerm,
+    ORDER,
+    SAM,
+} from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
@@ -19,21 +33,6 @@ import { describe, expect, it } from 'vitest';
 import { PointsCause } from '~/modules/points/service';
 import type { OrderFacts } from '~/workflows/staff-orders/read/order-facts';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
-
-import {
-    at,
-    inventBooking,
-    inventCash,
-    inventFacts,
-    inventLine,
-    inventPayment,
-    inventPoints,
-    inventRecord,
-    inventRefund,
-    inventTerm,
-    ORDER,
-    SAM,
-} from '../invent-facts.ts';
 
 type Ledger = OrderFacts['money']['ledger'][number];
 

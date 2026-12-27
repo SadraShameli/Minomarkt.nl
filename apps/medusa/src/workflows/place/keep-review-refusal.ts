@@ -5,9 +5,9 @@ import { RefusalKind } from '@minomarkt/shared/values/people';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+import { refusesReviews } from '~/workflows/review-requests/refuses-reviews';
 
-import { refusesReviews } from '../review-requests/refuses-reviews.ts';
-import { readOrderRecord } from './change-state.ts';
+import { readOrderRecord } from './change-state';
 
 async function saveRefusal(
     scope: MedusaContainer,

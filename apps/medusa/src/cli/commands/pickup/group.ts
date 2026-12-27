@@ -6,8 +6,11 @@ export const group = defineCommand({
         name: 'pickup',
     },
     subCommands: {
-        close: async () => (await import('./close/command.ts')).command,
-        move: async () => (await import('./move/command.ts')).command,
-        reopen: async () => (await import('./reopen/command.ts')).command,
+        close: async () =>
+            (await import('~/cli/commands/pickup/close/command')).command,
+        move: async () =>
+            (await import('~/cli/commands/pickup/move/command')).command,
+        reopen: async () =>
+            (await import('~/cli/commands/pickup/reopen/command')).command,
     },
 });

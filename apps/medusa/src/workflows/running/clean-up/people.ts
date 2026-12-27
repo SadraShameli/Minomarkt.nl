@@ -14,8 +14,8 @@ import {
     ONE_BATCH,
     ROWS_AT_ONCE,
     StoredRows,
-} from './batches.ts';
-import { KEEP_DAYS, KEEP_YEARS } from './periods.ts';
+} from './batches';
+import { KEEP_DAYS, KEEP_YEARS } from './periods';
 
 export function removeUnconfirmedSignups(
     scope: MedusaContainer,

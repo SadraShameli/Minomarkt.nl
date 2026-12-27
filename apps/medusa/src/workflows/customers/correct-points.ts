@@ -36,11 +36,11 @@ import { askOrRun, type Confirmed } from '~/modules/staff/access/ask-or-run';
 import { actorOf } from '~/modules/staff/access/log';
 import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 import { readSettings } from '~/modules/system/settings/read';
+import { logAction } from '~/workflows/access/log-action';
 
-import { logAction } from '../access/log-action.ts';
-import { findOwnOrder } from './find-own-order.ts';
-import { toFoundPerson } from './read/find-people.ts';
-import { readPersonRow } from './read/person-rows.ts';
+import { findOwnOrder } from './find-own-order';
+import { toFoundPerson } from './read/find-people';
+import { readPersonRow } from './read/person-rows';
 
 const MOST_POINTS = 100_000;
 

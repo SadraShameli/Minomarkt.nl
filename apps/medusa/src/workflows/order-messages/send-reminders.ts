@@ -19,15 +19,14 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
-
-import { SubjectType } from '../messages/person-message.ts';
-import { queueMessage } from '../messages/queue-message.ts';
+import { SubjectType } from '~/workflows/messages/person-message';
+import { queueMessage } from '~/workflows/messages/queue-message';
 import {
     type BookedOrder,
     readBookedOrders,
     readMovesAhead,
-} from '../orders/read/booked-orders.ts';
-import { readCustomerOrder } from '../orders/read/customer-order.ts';
+} from '~/workflows/orders/read/booked-orders';
+import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 
 const MINUTES_PER_HOUR = 60;
 const HOURS_BEFORE_PICKUP = 4;

@@ -5,14 +5,13 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { actorOf } from '~/modules/staff/access/log';
 import { requireRole } from '~/modules/staff/access/require-staff';
+import { askFirst, resultScreen } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import { toScreen } from '~/telegram/order-list';
+import type { TelegramPart } from '~/telegram/part';
+import type { Screen } from '~/telegram/screen';
+import { keyOfUpdate } from '~/telegram/screens/order-actions';
 import { refreshSite } from '~/workflows/system/refresh-site';
-
-import { askFirst, resultScreen } from '../confirm.ts';
-import type { ShopContext } from '../context.ts';
-import { toScreen } from '../order-list.ts';
-import type { TelegramPart } from '../part.ts';
-import type { Screen } from '../screen.ts';
-import { keyOfUpdate } from '../screens/order-actions.ts';
 
 function ask(context: ShopContext): Promise<Screen> {
     return askFirst(context, {

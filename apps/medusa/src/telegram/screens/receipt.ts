@@ -19,6 +19,18 @@ import { readProblem, throwProblem } from '~/lib/problem';
 import { mayPrint } from '~/modules/printing/job-machine';
 import { PrintRefusal } from '~/modules/printing/refusals';
 import { actorOf } from '~/modules/staff/access/log';
+import { openPersonal } from '~/telegram/access';
+import { HOME_BUTTON, orMissing } from '~/telegram/answer';
+import type { ShopContext } from '~/telegram/context';
+import {
+    answerFirst,
+    answerShort,
+    deliverFile,
+    isOnScreen,
+} from '~/telegram/deliver';
+import { orderListLine, toAction, toScreen } from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import type { Screen, ScreenButton } from '~/telegram/screen';
 import {
     downloadReceipt,
     FileKind,
@@ -32,20 +44,8 @@ import { readPrinting } from '~/workflows/printing/read/printing';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import { readInShort } from '~/workflows/staff-orders/read/order-in-short';
 
-import { openPersonal } from '../access.ts';
-import { HOME_BUTTON, orMissing } from '../answer.ts';
-import type { ShopContext } from '../context.ts';
-import {
-    answerFirst,
-    answerShort,
-    deliverFile,
-    isOnScreen,
-} from '../deliver.ts';
-import { orderListLine, toAction, toScreen } from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import type { Screen, ScreenButton } from '../screen.ts';
-import { keyOfUpdate } from './order-actions.ts';
-import { orderNotFound } from './order.ts';
+import { orderNotFound } from './order';
+import { keyOfUpdate } from './order-actions';
 
 const SHOWN_JOBS = 4;
 const BETWEEN = ' · ';

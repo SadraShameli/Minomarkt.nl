@@ -1,12 +1,12 @@
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DishChoicesForm } from '~/admin/components/catalogue/dish-choices-form';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 
-import { showWithShop } from '../coupons/show.tsx';
-import { group } from './invent-group.ts';
-import { CHOICES } from './sample-choices.ts';
+import { group } from './invent-group';
+import { CHOICES } from './sample-choices';
 
 interface ComboboxDouble {
     readonly onChange: (value: string) => void;

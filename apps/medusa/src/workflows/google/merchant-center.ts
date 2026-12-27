@@ -16,7 +16,7 @@ import {
     CONTENT_LANGUAGE,
     FEED_LABEL,
     type GoogleProduct,
-} from './build-product.ts';
+} from './build-product';
 
 const MERCHANT_API = 'https://merchantapi.googleapis.com';
 const SOURCE_NAME = 'Webwinkel';

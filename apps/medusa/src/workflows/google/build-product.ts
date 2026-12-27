@@ -3,9 +3,10 @@ import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { Category, Dish } from '@minomarkt/shared/shapes/catalogue';
 import { CoolingOff } from '@minomarkt/shared/values/order';
 
-import type { Offer } from '../catalogue/write-price-change.ts';
-import { isOrderable } from '../menu/dish-state.ts';
-import { cutText } from './menu-labels.ts';
+import type { Offer } from '~/workflows/catalogue/write-price-change';
+import { isOrderable } from '~/workflows/menu/dish-state';
+
+import { cutText } from './menu-labels';
 
 export const CONTENT_LANGUAGE = 'nl';
 export const FEED_LABEL = 'NL';

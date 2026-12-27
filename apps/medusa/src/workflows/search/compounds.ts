@@ -5,8 +5,8 @@ import type {
 } from 'algoliasearch';
 import { z } from 'zod';
 
-import { isShortPart, MEATS, PARTS, splitWord } from './dish-words.ts';
-import { SYNONYMS } from './synonyms.ts';
+import { isShortPart, MEATS, PARTS, splitWord } from './dish-words';
+import { SYNONYMS } from './synonyms';
 
 const DICTIONARY = 'compounds';
 const LANGUAGE = 'nl';

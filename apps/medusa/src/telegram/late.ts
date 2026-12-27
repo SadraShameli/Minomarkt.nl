@@ -2,9 +2,9 @@ import { Notice } from '@minomarkt/emails/chat/texts';
 import type { MiddlewareFn } from 'grammy';
 import type { Update } from 'grammy/types';
 
-import { textScreen } from './answer.ts';
-import type { ShopContext } from './context.ts';
-import { deliver } from './deliver.ts';
+import { textScreen } from './answer';
+import type { ShopContext } from './context';
+import { deliver } from './deliver';
 
 const LONGEST_WAIT_IN_MS = 10 * 60_000;
 

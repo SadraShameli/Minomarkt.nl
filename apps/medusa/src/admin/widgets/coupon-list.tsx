@@ -9,18 +9,18 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import { OwnerOnly } from '../components/access/owner-only.tsx';
-import { CouponDrawer } from '../components/coupons/form.tsx';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { CouponDrawer } from '~/admin/components/coupons/form';
 import {
     type CouponForStaff,
     COUPONS_KEY,
     readCoupons,
-} from '../components/coupons/read-coupons.ts';
-import { CouponStateBadge } from '../components/coupons/state-badge.tsx';
-import { Choice } from '../components/filters.tsx';
-import { NotRead } from '../components/not-read.tsx';
-import { useQuestion } from '../components/reports/use-question.ts';
-import { askedOf, FIRST_PAGE, PER_PAGE } from '../lib/list-question.ts';
+} from '~/admin/components/coupons/read-coupons';
+import { CouponStateBadge } from '~/admin/components/coupons/state-badge';
+import { Choice } from '~/admin/components/filters';
+import { NotRead } from '~/admin/components/not-read';
+import { useQuestion } from '~/admin/components/reports/use-question';
+import { askedOf, FIRST_PAGE, PER_PAGE } from '~/admin/lib/list-question';
 
 const column = createDataTableColumnHelper<CouponForStaff>();
 

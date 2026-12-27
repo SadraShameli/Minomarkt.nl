@@ -3,10 +3,9 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useTranslation } from 'react-i18next';
 
 import { SwitchField, TextField } from '~/admin/components/fields';
-
-import { KeyField, KeyStateBadge } from '../key-field.tsx';
-import { useSettingsPlace } from '../settings-context.ts';
-import { Block, SettingsForm } from '../settings-form.tsx';
+import { KeyField, KeyStateBadge } from '~/admin/components/settings/key-field';
+import { useSettingsPlace } from '~/admin/components/settings/settings-context';
+import { Block, SettingsForm } from '~/admin/components/settings/settings-form';
 
 const SECRET = 'webhookSecret';
 

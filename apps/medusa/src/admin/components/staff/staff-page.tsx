@@ -14,20 +14,20 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useStaff } from '~/admin/components/access/use-staff';
+import { NotRead } from '~/admin/components/not-read';
 import { StaffWork } from '~/workflows/staff/staff-input';
 
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { useStaff } from '../access/use-staff.ts';
-import { NotRead } from '../not-read.tsx';
 import {
     STAFF_LIST,
     STAFF_LIST_KEY,
     StaffAnswer,
     type StaffMember,
     useStaffList,
-} from './read-staff.ts';
-import { StaffForm } from './staff-form.tsx';
-import { StaffTable } from './staff-table.tsx';
+} from './read-staff';
+import { StaffForm } from './staff-form';
+import { StaffTable } from './staff-table';
 
 type Answer = z.infer<typeof StaffAnswer>;
 type Opened = { readonly member: StaffMember | null };

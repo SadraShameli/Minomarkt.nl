@@ -10,15 +10,14 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { AddressBook } from '~/admin/components/customers/address-book';
+import { Line, PersonBlock, Row } from '~/admin/components/customers/block';
+import { ClaimOrderDrawer } from '~/admin/components/customers/claim-order-drawer';
+import { CorrectionDrawer } from '~/admin/components/customers/correction-drawer';
+import { useCorrection } from '~/admin/components/customers/use-correction';
+import { CUSTOMER_ADDRESSES, type PersonPage } from '~/admin/lib/customers/api';
 import { CorrectionWork } from '~/workflows/customers/correction-input';
-
-import { OwnerOnly } from '../components/access/owner-only.tsx';
-import { AddressBook } from '../components/customers/address-book.tsx';
-import { Line, PersonBlock, Row } from '../components/customers/block.tsx';
-import { ClaimOrderDrawer } from '../components/customers/claim-order-drawer.tsx';
-import { CorrectionDrawer } from '../components/customers/correction-drawer.tsx';
-import { useCorrection } from '../components/customers/use-correction.ts';
-import { CUSTOMER_ADDRESSES, type PersonPage } from '../lib/customers/api.ts';
 
 const Corrected = z.object({ customerId: z.string() });
 

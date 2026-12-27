@@ -6,10 +6,11 @@ import type { ChatMember } from 'grammy/types';
 import {
     followMembership,
     Membership,
-} from '../workflows/telegram/follow-membership.ts';
-import { moveChat } from '../workflows/telegram/move-chat.ts';
-import { telegramSetup } from '../workflows/telegram/telegram-setup.ts';
-import type { ShopContext } from './context.ts';
+} from '~/workflows/telegram/follow-membership';
+import { moveChat } from '~/workflows/telegram/move-chat';
+import { telegramSetup } from '~/workflows/telegram/telegram-setup';
+
+import type { ShopContext } from './context';
 
 function isOutside(member: ChatMember): boolean {
     return (

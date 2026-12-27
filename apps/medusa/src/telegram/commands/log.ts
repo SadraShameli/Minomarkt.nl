@@ -18,14 +18,13 @@ import {
     readLog,
 } from '~/modules/staff/log-overview';
 import type { StaffService } from '~/modules/staff/service';
+import { withNotice } from '~/telegram/answer';
+import type { ShopContext } from '~/telegram/context';
+import { refreshButton, toScreen, wordsOf } from '~/telegram/order-list';
+import type { TelegramPart } from '~/telegram/part';
+import { PAGE_SIZE, type Screen } from '~/telegram/screen';
+import { shortenName } from '~/telegram/screens/availability-item';
 import { readShopDetails } from '~/workflows/messages/shop-details';
-
-import { withNotice } from '../answer.ts';
-import type { ShopContext } from '../context.ts';
-import { refreshButton, toScreen, wordsOf } from '../order-list.ts';
-import type { TelegramPart } from '../part.ts';
-import { PAGE_SIZE, type Screen } from '../screen.ts';
-import { shortenName } from '../screens/availability-item.ts';
 
 const BETWEEN = ' · ';
 const PIECE = '.';

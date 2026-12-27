@@ -8,8 +8,8 @@ import { escapeLike } from '~/lib/typed-words';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { peopleOf } from '~/modules/people/people-of';
+import { readDishNames } from '~/workflows/customers/read/dish-names';
 
-import { readDishNames } from '../read/dish-names.ts';
 import {
     done,
     lines,
@@ -18,7 +18,7 @@ import {
     type PersonData,
     type PersonSource,
     PersonSourceName,
-} from './source.ts';
+} from './source';
 
 const REFUSALS = {
     newsletter: 'Nieuwsbrief',

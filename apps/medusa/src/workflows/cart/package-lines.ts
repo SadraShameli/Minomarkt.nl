@@ -7,18 +7,18 @@ import type { Package } from '@minomarkt/shared/shapes/catalogue';
 
 import { takeTurns, type Turn } from '~/lib/do-each';
 import { throwProblem } from '~/lib/problem';
-
 import {
     assemblePackages,
     assembleSale,
     type SalePackage,
-} from '../menu/read-catalogue.ts';
+} from '~/workflows/menu/read-catalogue';
 import {
     readStoredPackages,
     readStoredSale,
-} from '../menu/stored-catalogue.ts';
-import { answersFrom, type WantedLine } from './check-line.ts';
-import type { CartRow, ShopCart } from './read-cart.ts';
+} from '~/workflows/menu/stored-catalogue';
+
+import { answersFrom, type WantedLine } from './check-line';
+import type { CartRow, ShopCart } from './read-cart';
 
 type PackageAnswers = PackageOrder['items'];
 

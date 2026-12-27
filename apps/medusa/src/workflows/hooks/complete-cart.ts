@@ -19,15 +19,21 @@ import { TimeRule } from '~/modules/pickup/times';
 import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { calculateCart, type CalculatedCart } from '../cart/apply-amounts.ts';
-import { findOrderOfCart, readCart, type ShopCart } from '../cart/read-cart.ts';
+import {
+    calculateCart,
+    type CalculatedCart,
+} from '~/workflows/cart/apply-amounts';
+import {
+    findOrderOfCart,
+    readCart,
+    type ShopCart,
+} from '~/workflows/cart/read-cart';
 import {
     type HoldOwner,
     type Holds,
     putHoldsBack,
     readHolds,
-} from '../payments/take-again.ts';
+} from '~/workflows/payments/take-again';
 
 const CHECKOUT_MINUTES = 5;
 

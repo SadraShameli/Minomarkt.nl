@@ -3,10 +3,10 @@ import type { ProblemValues } from '@minomarkt/shared/problems';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { askQuestion } from './ask-question.tsx';
-import { askShop } from './ask-shop.ts';
-import type { ShopAnswer } from './ask-shop.ts';
-import { type Refuse, useWarning } from './use-warning.ts';
+import { askQuestion } from './ask-question';
+import { askShop } from './ask-shop';
+import type { ShopAnswer } from './ask-shop';
+import { type Refuse, useWarning } from './use-warning';
 
 type Question = ProblemValues<typeof ProblemCode.NeedsConfirmation>;
 

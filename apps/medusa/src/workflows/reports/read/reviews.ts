@@ -13,7 +13,7 @@ import {
     ReviewSkip,
 } from '~/workflows/review-requests/send-review-requests';
 
-import { momentsOf, type Period } from './period.ts';
+import { momentsOf, type Period } from './period';
 import {
     buildReport,
     count,
@@ -22,7 +22,7 @@ import {
     figuresBlock,
     tableBlock,
     text,
-} from './view.ts';
+} from './view';
 
 const DAYS_OF_REQUESTS = 7;
 const STARS_DECIMALS = 10;

@@ -16,22 +16,22 @@ import { DocumentKind } from '@minomarkt/shared/values/order';
 import type { StoredDocument } from '~/modules/documents/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
-
 import {
     subjectOf,
     subjectText,
     SubjectType,
-} from '../messages/person-message.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { readRefundsOfSale } from '../order-messages/queue-refund-message.ts';
+} from '~/workflows/messages/person-message';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { readRefundsOfSale } from '~/workflows/order-messages/queue-refund-message';
 import {
     receiptAddress,
     refundMessage,
-} from '../order-messages/refund-message.ts';
-import { readCustomerOrder } from '../orders/read/customer-order.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import { documentFor } from './make-document.ts';
+} from '~/workflows/order-messages/refund-message';
+import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
+import { withWholeOrder } from '~/workflows/orders/whole-order';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+
+import { documentFor } from './make-document';
 
 const RECEIPT_KINDS = [
     MessageKind.Receipt,

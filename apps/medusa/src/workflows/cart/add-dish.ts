@@ -12,9 +12,9 @@ import {
     changeCartOnce,
     changeOf,
     nextPosition,
-} from './change-cart.ts';
-import { requireLines } from './check-line.ts';
-import { readOpenCart } from './read-cart.ts';
+} from './change-cart';
+import { requireLines } from './check-line';
+import { readOpenCart } from './read-cart';
 
 const planAddedDish = createStep(
     'plan-added-dish',

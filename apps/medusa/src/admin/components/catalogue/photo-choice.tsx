@@ -5,13 +5,13 @@ import { useDeferredValue, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
+import { readFromShop } from '~/admin/components/access/read-shop';
+import { NotRead } from '~/admin/components/not-read';
+import { labelIdOf } from '~/admin/components/settings/field-frame';
 import type { ChosenPhoto } from '~/workflows/catalogue/schemas';
 
-import { readFromShop } from '../access/read-shop.ts';
-import { NotRead } from '../not-read.tsx';
-import { labelIdOf } from '../settings/field-frame.tsx';
-import { useSiteAddress } from './catalogue-client.ts';
-import { OrderList } from './order-list.tsx';
+import { useSiteAddress } from './catalogue-client';
+import { OrderList } from './order-list';
 
 const ALL_FOLDERS = 'all';
 

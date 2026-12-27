@@ -19,7 +19,7 @@ import {
     type ReportOrder,
     type WayPaid,
     wayPaid,
-} from './order-facts.ts';
+} from './order-facts';
 
 export const SALE_KINDS: readonly AmountRowKind[] = [
     AmountRowKind.Sale,

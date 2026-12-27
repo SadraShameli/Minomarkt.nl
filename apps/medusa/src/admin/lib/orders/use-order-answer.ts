@@ -4,8 +4,8 @@ import { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import { type OrderRefusal, refusalOf } from './api.ts';
-import { ORDER_KEYS } from './use-order.ts';
+import { type OrderRefusal, refusalOf } from './api';
+import { ORDER_KEYS } from './use-order';
 
 export function useOrderAnswer() {
     const client = useQueryClient();

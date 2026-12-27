@@ -1,7 +1,7 @@
 import type { SqlEntityManager } from '@medusajs/framework/mikro-orm/knex';
 import type { Context, DAL, MedusaContainer } from '@medusajs/framework/types';
 
-import { type SmallLock, underSmallLock } from './locks.ts';
+import { type SmallLock, underSmallLock } from './locks';
 
 const WAIT_FOR_LOCK = 'select pg_advisory_xact_lock(hashtextextended(?, 0))';
 

@@ -6,8 +6,7 @@ import { z } from 'zod';
 
 import { askShop } from '~/admin/components/access/ask-shop';
 import { readFromShop } from '~/admin/components/access/read-shop';
-
-import { saveFile } from '../save-file.ts';
+import { saveFile } from '~/admin/lib/save-file';
 
 const PEOPLE = '/admin/shop/people';
 

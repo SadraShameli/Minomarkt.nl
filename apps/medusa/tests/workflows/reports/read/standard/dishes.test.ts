@@ -1,3 +1,14 @@
+import {
+    barsOf,
+    rowsOf,
+} from '@minomarkt/medusa/tests/workflows/reports/read/blocks';
+import {
+    DAY,
+    type PretendOrder,
+    pretendShop,
+    saleOf,
+    tablesOf,
+} from '@minomarkt/medusa/tests/workflows/reports/read/pretend-shop';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import { AmountRowKind, OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
@@ -8,15 +19,6 @@ import {
     Comparison,
     StandardQuestion,
 } from '~/workflows/reports/read/standard/question';
-
-import { barsOf, rowsOf } from '../blocks.ts';
-import {
-    DAY,
-    type PretendOrder,
-    pretendShop,
-    saleOf,
-    tablesOf,
-} from '../pretend-shop.ts';
 
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),

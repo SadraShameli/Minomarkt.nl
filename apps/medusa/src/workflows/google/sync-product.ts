@@ -15,8 +15,8 @@ import {
     insertProduct,
     InsertResult,
     type Merchant,
-} from './merchant-center.ts';
-import { type DishesForGoogle, readOfferId } from './read-products.ts';
+} from './merchant-center';
+import { type DishesForGoogle, readOfferId } from './read-products';
 
 const DAYS_AT_GOOGLE = 25;
 

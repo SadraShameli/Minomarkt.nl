@@ -22,23 +22,23 @@ import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { raiseAlert } from '~/workflows/messages/raise-alert';
+import { sendMovedNewsletter } from '~/workflows/newsletter/move-newsletter';
 
-import { queueMessage } from '../messages/queue-message.ts';
-import { raiseAlert } from '../messages/raise-alert.ts';
-import { sendMovedNewsletter } from '../newsletter/move-newsletter.ts';
-import { confirmAddress } from './confirmed-address.ts';
-import { type AccountContact, readContact } from './contact.ts';
-import { endSessions } from './customer-token.ts';
-import { cleanAddress, underAddressLocks } from './email-address.ts';
-import { putOnAddress } from './email-change.ts';
-import { findCustomerId } from './finish-sign-in.ts';
-import { keepOnlyLinks } from './move-identities.ts';
+import { confirmAddress } from './confirmed-address';
+import { type AccountContact, readContact } from './contact';
+import { endSessions } from './customer-token';
+import { cleanAddress, underAddressLocks } from './email-address';
+import { putOnAddress } from './email-change';
+import { findCustomerId } from './finish-sign-in';
+import { keepOnlyLinks } from './move-identities';
 import {
     ACCOUNT_LINK_KINDS,
     endOpenLinks,
     makeOneTimeLink,
     useOneTimeLink,
-} from './one-time-links.ts';
+} from './one-time-links';
 
 interface UndoneChange {
     readonly account: AccountContact;

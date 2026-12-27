@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 
 import { cleanPhone } from '@minomarkt/shared/phone';
 
-import { readEnvironment } from '../environment.ts';
+import { readEnvironment } from '~/environment';
 
 interface Person {
     email?: string | null;

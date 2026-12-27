@@ -1,6 +1,6 @@
 import { Module } from '@medusajs/framework/utils';
 
-import { PointsService } from './service.ts';
+import { PointsService } from './service';
 
 export const POINTS_MODULE = 'points';
 

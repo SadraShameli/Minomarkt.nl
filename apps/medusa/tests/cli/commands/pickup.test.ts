@@ -1,8 +1,10 @@
+import {
+    OWNER_CONFIRMS,
+    registerStaff,
+} from '@minomarkt/medusa/tests/cli/register-staff';
+import { runCli } from '@minomarkt/medusa/tests/cli/run-cli';
 import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
-import { runCli } from '../run-cli.ts';
 
 const calls = vi.hoisted(() => ({
     carryOutClosing: vi.fn(),
@@ -162,11 +164,7 @@ describe('pickup move', () => {
     });
 
     it('moves nothing with --dry-run', async () => {
-        const { exitCode } = await runCli(
-            ...MOVE,
-            'morgen 17:30',
-            '--dry-run',
-        );
+        const { exitCode } = await runCli(...MOVE, 'morgen 17:30', '--dry-run');
         expect(exitCode).toBe(0);
         expect(calls.move).not.toHaveBeenCalled();
     });

@@ -1,3 +1,4 @@
+import { makeDish } from '@minomarkt/medusa/tests/workflows/menu/examples';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import {
     CategoryKind,
@@ -9,8 +10,6 @@ import {
     buildProduct,
     type ProductSource,
 } from '~/workflows/google/build-product';
-
-import { makeDish } from '../menu/examples.ts';
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 const START = new Date('2027-01-10T00:00:00.000Z');

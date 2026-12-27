@@ -12,7 +12,7 @@ import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 
-import { stateOf } from './state-of.ts';
+import { stateOf } from './state-of';
 
 const StoredList = z.object({
     ends_at: z.coerce.date().nullable(),

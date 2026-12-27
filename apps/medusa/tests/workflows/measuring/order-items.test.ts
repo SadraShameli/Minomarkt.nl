@@ -9,7 +9,7 @@ import {
     readPaidOrder,
 } from '~/workflows/measuring/order-items';
 
-import { amountRow, ORDER, PretendOrder } from './pretend-order.ts';
+import { amountRow, ORDER, PretendOrder } from './pretend-order';
 
 const IDS = new Map([
     ['prod_1', '17'],

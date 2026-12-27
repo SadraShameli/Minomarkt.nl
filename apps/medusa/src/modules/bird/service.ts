@@ -16,10 +16,10 @@ import {
     SendFaultName,
     throwSendFault,
 } from '~/lib/sending';
+import { readSettings } from '~/modules/system/settings/read';
 
-import { readSettings } from '../system/settings/read.ts';
-import { getSmsStatus, postSms } from './client.ts';
-import { SmsNotification, SmsStatus } from './schemas.ts';
+import { getSmsStatus, postSms } from './client';
+import { SmsNotification, SmsStatus } from './schemas';
 
 export const SmsState = {
     Delivered: 'delivered',

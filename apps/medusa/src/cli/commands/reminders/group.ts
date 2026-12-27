@@ -6,7 +6,10 @@ export const group = defineCommand({
         name: 'reminders',
     },
     subCommands: {
-        customers: async () => (await import('./customers/command.ts')).command,
-        staff: async () => (await import('./staff/command.ts')).command,
+        customers: async () =>
+            (await import('~/cli/commands/reminders/customers/command'))
+                .command,
+        staff: async () =>
+            (await import('~/cli/commands/reminders/staff/command')).command,
     },
 });

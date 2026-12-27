@@ -1,16 +1,16 @@
 import { Badge, Button, Heading, Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
+import { OwnerOnly } from '~/admin/components/access/owner-only';
 import {
     type BookedAddress,
     CUSTOMER_ADDRESSES,
 } from '~/admin/lib/customers/api';
 import { CorrectionWork } from '~/workflows/customers/correction-input';
 
-import { OwnerOnly } from '../access/owner-only.tsx';
-import { Line } from './block.tsx';
-import { CorrectionDrawer } from './correction-drawer.tsx';
-import { useCorrection } from './use-correction.ts';
+import { Line } from './block';
+import { CorrectionDrawer } from './correction-drawer';
+import { useCorrection } from './use-correction';
 
 const EMPTY = {
     address_name: '',

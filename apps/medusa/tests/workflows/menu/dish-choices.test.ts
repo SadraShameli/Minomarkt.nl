@@ -8,7 +8,7 @@ import {
     withStartAnswer,
 } from '~/workflows/menu/dish-choices';
 
-import { makeChoice, makeGroup } from './examples.ts';
+import { makeChoice, makeGroup } from './examples';
 
 function startOf(group: ReturnType<typeof makeGroup>, ...own: string[]) {
     return withStartAnswer(group, new Set(own))

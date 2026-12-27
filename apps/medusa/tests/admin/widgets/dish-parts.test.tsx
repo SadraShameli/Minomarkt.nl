@@ -1,4 +1,5 @@
 import type { AdminProduct } from '@medusajs/framework/types';
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { ComponentType } from 'react';
@@ -10,8 +11,6 @@ import DishPhotos from '~/admin/widgets/dish-photos';
 import DishTerms from '~/admin/widgets/dish-terms';
 import DishTexts from '~/admin/widgets/dish-texts';
 import DishVersions from '~/admin/widgets/dish-versions';
-
-import { showWithShop } from '../components/coupons/show.tsx';
 
 interface ComboboxDouble {
     readonly onChange: (value: unknown) => void;

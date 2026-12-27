@@ -9,10 +9,10 @@ import type { OrderStepInput } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { completeReady } from '../orders/complete-ready.ts';
-import { handOver } from '../orders/hand-over.ts';
-import { notPickedUp } from '../orders/not-picked-up.ts';
-import { takeStaffStep } from '../orders/staff-step.ts';
+import { completeReady } from '~/workflows/orders/complete-ready';
+import { handOver } from '~/workflows/orders/hand-over';
+import { notPickedUp } from '~/workflows/orders/not-picked-up';
+import { takeStaffStep } from '~/workflows/orders/staff-step';
 
 const StaffStep = z.enum([
     OrderState.Preparing,

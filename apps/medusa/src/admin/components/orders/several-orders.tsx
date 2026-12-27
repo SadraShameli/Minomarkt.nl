@@ -5,11 +5,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as z from 'zod';
 
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { ORDER_ADDRESSES, refusalOf } from '~/admin/lib/orders/api';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 import { SeveralAnswer, SkippedOrder } from '~/workflows/staff-orders/shapes';
-
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 
 type Chosen = Pick<OrderInShort, 'id' | 'number' | 'state'>;
 

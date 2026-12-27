@@ -6,21 +6,23 @@ import type {
 import { Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
-import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
-
 import {
     AvailabilitySwitch,
     DeliveryReminder,
     useAvailability,
-} from '../components/catalogue/availability-switch.tsx';
+} from '~/admin/components/catalogue/availability-switch';
 import {
     dishAddress,
     useCatalogueSave,
-} from '../components/catalogue/catalogue-client.ts';
-import { detailsOf, DishWidget } from '../components/catalogue/dish-widget.tsx';
-import { FormSection } from '../components/catalogue/form-section.tsx';
-import { NumberField, SwitchField } from '../components/fields.tsx';
-import { NotRead } from '../components/not-read.tsx';
+} from '~/admin/components/catalogue/catalogue-client';
+import {
+    detailsOf,
+    DishWidget,
+} from '~/admin/components/catalogue/dish-widget';
+import { FormSection } from '~/admin/components/catalogue/form-section';
+import { NumberField, SwitchField } from '~/admin/components/fields';
+import { NotRead } from '~/admin/components/not-read';
+import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 
 function OnOrOff({ dishId }: { readonly dishId: string }) {
     const query = useAvailability({ id: dishId });

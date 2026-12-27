@@ -15,9 +15,9 @@ import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { askedOf, FIRST_PAGE } from '~/admin/lib/list-question';
 import { RequestView } from '~/workflows/requests/request-views';
 
-import { useHandleMany } from './parts/actions.tsx';
-import { FoundRequests, REQUESTS, REQUESTS_KEY } from './parts/read.ts';
-import { RequestsTable } from './parts/table.tsx';
+import { useHandleMany } from './parts/actions';
+import { FoundRequests, REQUESTS, REQUESTS_KEY } from './parts/read';
+import { RequestsTable } from './parts/table';
 
 const PERIODS = ['7', '30', '90'] as const;
 

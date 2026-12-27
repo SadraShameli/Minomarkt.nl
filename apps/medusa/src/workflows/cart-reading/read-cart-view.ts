@@ -11,45 +11,51 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { takeTurns, type Turn } from '~/lib/do-each';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { calculateCart, type CalculatedCart } from '../cart/apply-amounts.ts';
-import { readWelcomeCode, wantsPoints } from '../cart/apply-remembered.ts';
+import {
+    calculateCart,
+    type CalculatedCart,
+} from '~/workflows/cart/apply-amounts';
+import {
+    readWelcomeCode,
+    wantsPoints,
+} from '~/workflows/cart/apply-remembered';
 import {
     checkCoupons,
     type CheckedCoupon,
     codeThatStandsAlone,
     staysOnCart,
-} from '../cart/check-coupon.ts';
+} from '~/workflows/cart/check-coupon';
 import {
     readAllergensToAvoid,
     type SaleNow,
     saleOf,
-} from '../cart/check-line.ts';
-import { readCart, type ShopCart } from '../cart/read-cart.ts';
-import { offerPickup } from '../checkout/read-pickup-for-cart.ts';
-import { readRatings } from '../menu/menu-history.ts';
+} from '~/workflows/cart/check-line';
+import { readCart, type ShopCart } from '~/workflows/cart/read-cart';
+import { offerPickup } from '~/workflows/checkout/read-pickup-for-cart';
+import { readRatings } from '~/workflows/menu/menu-history';
 import {
     assembleCards,
     assemblePackages,
     assembleSale,
-} from '../menu/read-catalogue.ts';
+} from '~/workflows/menu/read-catalogue';
 import {
     readCategories,
     readStoredPackages,
     readStoredSale,
-} from '../menu/stored-catalogue.ts';
-import { changesOf, lostCodes, missingPoints } from './cart-changes.ts';
+} from '~/workflows/menu/stored-catalogue';
+
+import { changesOf, lostCodes, missingPoints } from './cart-changes';
 import {
     type LineFacts,
     packagesIn,
     toCartLines,
     toCartPackages,
-} from './cart-lines.ts';
-import { pointsOf, readFreePoints } from './cart-points.ts';
-import { limitProblems } from './cart-problems.ts';
-import { mayAskReview } from './may-ask-review.ts';
-import { type OpenOrder, readOpenOrder } from './open-order.ts';
-import { type MenuForExtras, readExtras } from './read-extras.ts';
+} from './cart-lines';
+import { pointsOf, readFreePoints } from './cart-points';
+import { limitProblems } from './cart-problems';
+import { mayAskReview } from './may-ask-review';
+import { type OpenOrder, readOpenOrder } from './open-order';
+import { type MenuForExtras, readExtras } from './read-extras';
 
 interface CartNow {
     readonly allergenIdsToAvoid: readonly string[];

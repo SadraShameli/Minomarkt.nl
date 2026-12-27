@@ -6,8 +6,8 @@ import { personKeys } from '~/lib/person-key';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 
-import { forgetOldSendings, forgetSendings } from './notification.ts';
-import { subjectText, SubjectType } from './person-message.ts';
+import { forgetOldSendings, forgetSendings } from './notification';
+import { subjectText, SubjectType } from './person-message';
 
 const MESSAGES_AT_ONCE = 500;
 

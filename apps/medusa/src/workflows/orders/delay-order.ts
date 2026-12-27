@@ -13,14 +13,10 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { MoveKind } from '~/modules/pickup/stored-move';
 import { TimeRule } from '~/modules/pickup/times';
 
-import { DELAY_MINUTES, followMove } from './follow-move.ts';
-import {
-    moveBooking,
-    putBookingBack,
-    readMovableOrder,
-} from './move-booking.ts';
-import { checkedOrderId, orRefuse } from './staff-step.ts';
-import { withWholeOrder } from './whole-order.ts';
+import { DELAY_MINUTES, followMove } from './follow-move';
+import { moveBooking, putBookingBack, readMovableOrder } from './move-booking';
+import { checkedOrderId, orRefuse } from './staff-step';
+import { withWholeOrder } from './whole-order';
 
 const IN_THE_KITCHEN: readonly OrderState[] = [
     OrderState.Received,

@@ -11,14 +11,14 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+import { subjectOf, subjectText } from '~/workflows/messages/person-message';
+import { AlertPlace, raiseAlertAlone } from '~/workflows/messages/raise-alert';
 
-import { subjectOf, subjectText } from '../messages/person-message.ts';
-import { AlertPlace, raiseAlertAlone } from '../messages/raise-alert.ts';
-import { readDishVariantIds } from './dish-variant.ts';
-import { ONLINE } from './may-publish.ts';
-import { readVatClasses } from './read-vat-classes.ts';
-import { readSubjects } from './subjects.ts';
-import { countedStock, readVariantStock } from './variant-stock.ts';
+import { readDishVariantIds } from './dish-variant';
+import { ONLINE } from './may-publish';
+import { readVatClasses } from './read-vat-classes';
+import { readSubjects } from './subjects';
+import { countedStock, readVariantStock } from './variant-stock';
 
 type DishAlert = typeof AlertKind.DishNoVat | typeof AlertKind.PreorderNoLimit;
 

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { personKeys } from '~/lib/person-key';
 import { peopleIn } from '~/workflows/messages/people-in-content';
 
-import { pretendEnvironment } from './pretend-settings.ts';
+import { pretendEnvironment } from './pretend-settings';
 
 vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,

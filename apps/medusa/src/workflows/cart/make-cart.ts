@@ -18,8 +18,8 @@ import { z } from 'zod';
 
 import { readSettings } from '~/modules/system/settings/read';
 
-import { firstEndOfCart } from './cart-end.ts';
-import { NEW_NOTES } from './read-cart.ts';
+import { firstEndOfCart } from './cart-end';
+import { NEW_NOTES } from './read-cart';
 
 const COUNTRY = 'nl';
 const PICKUP_TYPE = 'pickup';

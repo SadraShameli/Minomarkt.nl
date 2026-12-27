@@ -19,8 +19,8 @@ import {
     type NextExpiry,
     nextExpiryOf,
     pointsExpiringBy,
-} from './lots.ts';
-import { PointsEntry } from './models/points-entry.ts';
+} from './lots';
+import { PointsEntry } from './models/points-entry';
 
 type Entry = InferTypeOf<typeof PointsEntry>;
 

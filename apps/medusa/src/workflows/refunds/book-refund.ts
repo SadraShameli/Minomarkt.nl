@@ -27,14 +27,16 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { PointsCause } from '~/modules/points/service';
-
-import { settleCouponUse } from '../customers/settle-coupon-use.ts';
+import { settleCouponUse } from '~/workflows/customers/settle-coupon-use';
 import {
     type OrderPointsInput,
     settleOrderPoints,
-} from '../orders/order-points.ts';
-import { readOrderPoints } from '../orders/read-order-points.ts';
-import { type LineRow, orderedLineOf } from '../place/save-line-amounts.ts';
+} from '~/workflows/orders/order-points';
+import { readOrderPoints } from '~/workflows/orders/read-order-points';
+import {
+    type LineRow,
+    orderedLineOf,
+} from '~/workflows/place/save-line-amounts';
 import {
     ledgerRowOf,
     type NewAmountRows,
@@ -43,7 +45,8 @@ import {
     standingRows,
     type StoredRow,
     writeAmountRows,
-} from '../place/write-amount-rows.ts';
+} from '~/workflows/place/write-amount-rows';
+
 import {
     areSharesRight,
     type CorrectedVat,
@@ -52,7 +55,7 @@ import {
     type RefundRow,
     saveRefundedSharesStep,
     sharesOf,
-} from './refund-shares.ts';
+} from './refund-shares';
 
 interface PlannedBooking {
     readonly orderId: string;

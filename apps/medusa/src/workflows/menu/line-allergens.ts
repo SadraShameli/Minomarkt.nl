@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 
-import { toTerm } from './read-catalogue.ts';
+import { toTerm } from './read-catalogue';
 
 const WithTerms = z.array(
     z.object({

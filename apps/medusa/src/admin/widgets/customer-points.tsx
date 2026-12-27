@@ -7,12 +7,12 @@ import { dateText } from '@minomarkt/shared/format';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Line, PersonBlock, Row } from '../components/customers/block.tsx';
-import { PointsTable } from '../components/customers/points-table.tsx';
-import { signedPoints } from '../components/customers/texts.ts';
-import { Pages } from '../components/pages.tsx';
-import type { PersonPage } from '../lib/customers/api.ts';
-import { CorrectPoints } from '../routes/punten/parts/correct.tsx';
+import { Line, PersonBlock, Row } from '~/admin/components/customers/block';
+import { PointsTable } from '~/admin/components/customers/points-table';
+import { signedPoints } from '~/admin/components/customers/texts';
+import { Pages } from '~/admin/components/pages';
+import type { PersonPage } from '~/admin/lib/customers/api';
+import { CorrectPoints } from '~/admin/routes/punten/parts/correct';
 
 const PER_PAGE = 20;
 

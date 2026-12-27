@@ -12,25 +12,24 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';
-import { carryOutMove } from '~/workflows/staff-orders/move-with-question';
-import { findRecord } from '~/workflows/staff-orders/read/find-record';
-import { readFreeTimes } from '~/workflows/staff-orders/read/pickup-days';
-
-import { openPersonal, requireLowestRole } from '../access.ts';
-import { withNotice } from '../answer.ts';
+import { openPersonal, requireLowestRole } from '~/telegram/access';
+import { withNotice } from '~/telegram/answer';
 import {
     askNewTime,
     cannotMove,
     readMovable,
     toTimes,
-} from '../ask-new-time.ts';
-import { orQuestion, resultScreen } from '../confirm.ts';
-import type { ShopContext } from '../context.ts';
-import { openForm } from '../forms/base.ts';
-import { moveForm } from '../forms/move.ts';
-import { refreshButton, toAction, toScreen } from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import { pageOf, type Screen, type ScreenButton } from '../screen.ts';
+} from '~/telegram/ask-new-time';
+import { orQuestion, resultScreen } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import { openForm } from '~/telegram/forms/base';
+import { moveForm } from '~/telegram/forms/move';
+import { refreshButton, toAction, toScreen } from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import { pageOf, type Screen, type ScreenButton } from '~/telegram/screen';
+import { carryOutMove } from '~/workflows/staff-orders/move-with-question';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
+import { readFreeTimes } from '~/workflows/staff-orders/read/pickup-days';
 
 const PER_ROW = 3;
 const PER_PAGE = 2 * PER_ROW;

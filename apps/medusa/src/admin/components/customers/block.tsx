@@ -2,13 +2,12 @@ import { Container, Heading, Text } from '@medusajs/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { NotRead } from '~/admin/components/not-read';
 import {
     type PersonPage,
     type PersonPages,
     usePerson,
 } from '~/admin/lib/customers/api';
-
-import { NotRead } from '../not-read.tsx';
 
 interface BlockProps {
     readonly children: ReactNode;

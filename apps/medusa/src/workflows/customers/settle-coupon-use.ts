@@ -11,9 +11,8 @@ import type { CouponsService } from '~/modules/coupons/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import { readRefundedInFull } from '~/modules/payments/refunded-in-full';
 import type { PaymentsService } from '~/modules/payments/service';
-
-import { readOrderRecord } from '../place/change-state.ts';
-import { readRefundRecord } from '../refunds/refund-shares.ts';
+import { readOrderRecord } from '~/workflows/place/change-state';
+import { readRefundRecord } from '~/workflows/refunds/refund-shares';
 
 const FREED_ALREADY: ReadonlySet<OrderState> = new Set([
     OrderState.CancelRequested,

@@ -1,10 +1,12 @@
+import {
+    OWNER_CONFIRMS,
+    registerStaff,
+} from '@minomarkt/medusa/tests/cli/register-staff';
+import { runCli } from '@minomarkt/medusa/tests/cli/run-cli';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throwProblem } from '~/lib/problem';
-
-import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
-import { runCli } from '../run-cli.ts';
 
 const { findRecord, printAgain, readPrinting } = vi.hoisted(() => ({
     findRecord: vi.fn(),

@@ -10,8 +10,8 @@ import type { MessageRow } from '~/workflows/messages/message-row';
 import { peopleIn } from '~/workflows/messages/people-in-content';
 import { sealContent } from '~/workflows/messages/saved-content';
 
-import { makeRow } from './pretend-road.ts';
-import { KEY, pretendEnvironment } from './pretend-settings.ts';
+import { makeRow } from './pretend-road';
+import { KEY, pretendEnvironment } from './pretend-settings';
 
 vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,

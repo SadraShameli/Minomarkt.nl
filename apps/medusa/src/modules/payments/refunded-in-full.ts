@@ -1,10 +1,10 @@
 import type { InferTypeOf } from '@medusajs/framework/types';
 import { PaymentOutcome, RefundState } from '@minomarkt/shared/values/order';
 
-import type { CashPayment } from './models/cash-payment.ts';
-import type { MolliePayment } from './models/mollie-payment.ts';
-import type { RefundRecord } from './models/refund-record.ts';
-import type { PaymentsService } from './service.ts';
+import type { CashPayment } from './models/cash-payment';
+import type { MolliePayment } from './models/mollie-payment';
+import type { RefundRecord } from './models/refund-record';
+import type { PaymentsService } from './service';
 
 const MONEY_IS_BACK: ReadonlySet<RefundState> = new Set([
     RefundState.AtMollie,

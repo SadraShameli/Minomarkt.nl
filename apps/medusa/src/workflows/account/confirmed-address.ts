@@ -12,20 +12,20 @@ import { LinkKind } from '@minomarkt/shared/values/people';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 
-import { cleanAddress, isConfirmed } from './email-address.ts';
+import { cleanAddress, isConfirmed } from './email-address';
 import {
     GOOGLE_PROVIDER,
     type IdentityUndo,
     takeBack,
     takeIdentities,
-} from './move-identities.ts';
-import { makeOneTimeLink } from './one-time-links.ts';
+} from './move-identities';
+import { makeOneTimeLink } from './one-time-links';
 import {
     dropLoosePasswords,
     isOfProvider,
     PASSWORD_PROVIDER,
     readIdentitiesOf,
-} from './password-identity.ts';
+} from './password-identity';
 
 interface ProvenAddress {
     readonly customerId: string;

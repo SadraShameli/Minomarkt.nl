@@ -13,8 +13,9 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { logAction } from '../access/log-action.ts';
-import { sendMessageAgain } from './send-message.ts';
+import { logAction } from '~/workflows/access/log-action';
+
+import { sendMessageAgain } from './send-message';
 
 export interface RetryMessageInput {
     readonly actor: Actor;

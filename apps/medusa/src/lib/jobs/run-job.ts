@@ -7,21 +7,21 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { describeError } from '~/lib/describe-error';
+import { loadFolder } from '~/lib/load-folder';
+import { readProblem } from '~/lib/problem';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
 import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
 
-import { describeError } from '../describe-error.ts';
-import { loadFolder } from '../load-folder.ts';
-import { readProblem } from '../problem.ts';
 import {
     dueTurn,
     isDaily,
     isTriedAgain,
     scheduleOf,
     turnByHand,
-} from './dutch-clock.ts';
+} from './dutch-clock';
 
 const JOBS_FOLDER = path.join(__dirname, '../../jobs');
 const FAILURES_BEFORE_ALERT = 3;

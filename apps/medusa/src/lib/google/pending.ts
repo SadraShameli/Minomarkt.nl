@@ -2,10 +2,9 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import * as z from 'zod';
 
+import { withRedis } from '~/lib/redis';
+import { isSameSecret } from '~/lib/same-secret';
 import { decryptText, encryptText } from '~/modules/system/settings/cipher';
-
-import { withRedis } from '../redis.ts';
-import { isSameSecret } from '../same-secret.ts';
 
 const PLACE = 'google-connection';
 const COUNTS_FOR_SECONDS = 10 * 60;

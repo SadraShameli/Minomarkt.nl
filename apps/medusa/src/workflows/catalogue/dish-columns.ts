@@ -6,8 +6,9 @@ import { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import { DishUnit, TermKind } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
 
-import { safeText } from '../reports/table-file.ts';
-import type { DishVersion } from './write-version.ts';
+import { safeText } from '~/workflows/reports/table-file';
+
+import type { DishVersion } from './write-version';
 
 export const ImportFault = {
     ...DetailFault,

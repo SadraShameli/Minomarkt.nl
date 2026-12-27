@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 
+import { FilterField } from '~/admin/components/filters';
 import { OwnPeriod } from '~/workflows/reports/read/period';
 
-import { FilterField } from '../filters.tsx';
-import type { Question } from './use-question.ts';
+import type { Question } from './use-question';
 
 export function OwnPeriodFields({
     question: { change, valueOf },

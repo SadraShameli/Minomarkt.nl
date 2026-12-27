@@ -10,7 +10,7 @@ import type { CheckedCoupon } from '~/workflows/cart/check-coupon';
 import { NEW_NOTES } from '~/workflows/cart/read-cart';
 import { notesWithout } from '~/workflows/cart/remove-coupon';
 
-import { cartWith, rowOf } from './shop-cart.ts';
+import { cartWith, rowOf } from './shop-cart';
 
 const { refusedCodes, welcome } = vi.hoisted(() => ({
     refusedCodes: new Set<string>(),

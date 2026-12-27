@@ -22,10 +22,9 @@ import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { queueMessage } from '../messages/queue-message.ts';
-import { raiseAlert } from '../messages/raise-alert.ts';
-import { readCustomerOrder } from '../orders/read/customer-order.ts';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { raiseAlert } from '~/workflows/messages/raise-alert';
+import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 
 const WITHDRAWAL_NOTE =
     'De klant heeft gevraagd om deze bestelling te herroepen. De bestelling zelf is niet veranderd.';

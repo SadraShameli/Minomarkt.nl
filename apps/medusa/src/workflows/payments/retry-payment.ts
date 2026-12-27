@@ -17,20 +17,20 @@ import { OrderState } from '@minomarkt/shared/values/order';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+import { withWholeOrder } from '~/workflows/orders/whole-order';
+import { readOrderRecord, refuseOrder } from '~/workflows/place/change-state';
+import { orderWaiting } from '~/workflows/place/order-received';
 
-import { withWholeOrder } from '../orders/whole-order.ts';
-import { readOrderRecord, refuseOrder } from '../place/change-state.ts';
-import { orderWaiting } from '../place/order-received.ts';
-import { askMollie } from './settle-payment.ts';
-import { startPayment } from './start-payment.ts';
-import { takeAgain } from './take-again.ts';
+import { askMollie } from './settle-payment';
+import { startPayment } from './start-payment';
+import { takeAgain } from './take-again';
 import {
     answerFor,
     hasLostHold,
     isUnpaid,
     readNewHoldEnd,
     requireWelcomeOffer,
-} from './unpaid-order.ts';
+} from './unpaid-order';
 
 type RetryInput = Pick<RetryPaymentInput, 'actor' | 'channel' | 'orderId'>;
 

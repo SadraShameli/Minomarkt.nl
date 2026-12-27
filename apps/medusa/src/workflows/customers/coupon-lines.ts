@@ -7,7 +7,7 @@ import {
     type CouponDiscount,
     type CouponInput,
     isErasedAddress,
-} from './coupon-input.ts';
+} from './coupon-input';
 
 export type NamesById = ReadonlyMap<string, string>;
 

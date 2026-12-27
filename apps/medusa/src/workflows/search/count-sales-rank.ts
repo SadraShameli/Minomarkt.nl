@@ -11,7 +11,7 @@ import type { DishService } from '~/modules/dish/service';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
 
-import { readSalesRanks } from './sales-rank.ts';
+import { readSalesRanks } from './sales-rank';
 
 interface RankRow {
     readonly id: string;

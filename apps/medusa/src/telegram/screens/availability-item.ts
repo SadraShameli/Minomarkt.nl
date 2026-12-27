@@ -14,6 +14,12 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { readProblem, throwProblem } from '~/lib/problem';
+import { HOME_BUTTON } from '~/telegram/answer';
+import type { ShopContext } from '~/telegram/context';
+import { answerShort, isOnScreen } from '~/telegram/deliver';
+import { refreshButton, toScreen } from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import { type Screen, type ScreenButton, shorten } from '~/telegram/screen';
 import {
     type AvailabilityItem,
     AvailabilityKind,
@@ -22,13 +28,7 @@ import {
 import { readAvailability } from '~/workflows/catalogue/read/read-availability';
 import { startSettingAvailability } from '~/workflows/catalogue/set-availability';
 
-import { HOME_BUTTON } from '../answer.ts';
-import type { ShopContext } from '../context.ts';
-import { answerShort, isOnScreen } from '../deliver.ts';
-import { refreshButton, toScreen } from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import { type Screen, type ScreenButton, shorten } from '../screen.ts';
-import { keyOfUpdate } from './order-actions.ts';
+import { keyOfUpdate } from './order-actions';
 
 const BETWEEN = '.';
 const LONGEST_NAME = 60;

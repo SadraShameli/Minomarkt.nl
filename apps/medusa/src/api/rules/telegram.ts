@@ -1,8 +1,8 @@
 import { LimitName } from '@minomarkt/shared/limits';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { Access, Method, ProofPlace } from './types.ts';
-import type { PartRules } from './types.ts';
+import { Access, Method, ProofPlace } from './types';
+import type { PartRules } from './types';
 
 export const TELEGRAM_SECRET_HEADER = 'x-telegram-bot-api-secret-token';
 

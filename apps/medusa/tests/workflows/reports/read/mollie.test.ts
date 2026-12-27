@@ -2,9 +2,6 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { PageAction } from '@minomarkt/tests/fakes/mollie/page';
-import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import {
     AmountRowKind,
     PaymentOutcome,
@@ -12,6 +9,9 @@ import {
     RefundState,
     RefundWay,
 } from '@minomarkt/shared/values/order';
+import { PageAction } from '@minomarkt/tests/fakes/mollie/page';
+import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -26,14 +26,14 @@ import {
     ItemState,
 } from '~/workflows/reports/read/mollie';
 
-import { figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
+import { figuresOf, rowsOf, textOf, titlesOf } from './blocks';
 import {
     type PretendOrder,
     pretendShop,
     saleOf,
     type Tables,
     tablesOf,
-} from './pretend-shop.ts';
+} from './pretend-shop';
 
 const NOON = new Date('2027-01-09T12:00:00Z');
 const SHOP = 'http://127.0.0.1:1';

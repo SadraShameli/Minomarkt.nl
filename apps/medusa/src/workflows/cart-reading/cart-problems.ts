@@ -1,19 +1,18 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 
 import { textOrNull } from '~/lib/text-or-null';
-
-import { checkLimits, type OrderLimits } from '../cart/check-limits.ts';
+import { checkLimits, type OrderLimits } from '~/workflows/cart/check-limits';
 import {
     answersFrom,
     checkLines,
     type LinesCheck,
     type SaleNow,
     type WantedLine,
-} from '../cart/check-line.ts';
-import type { PackageCopy } from '../cart/package-lines.ts';
-import { problemOfCopy } from '../cart/package-on-menu.ts';
-import type { CartRow } from '../cart/read-cart.ts';
-import type { SalePackage } from '../menu/read-catalogue.ts';
+} from '~/workflows/cart/check-line';
+import type { PackageCopy } from '~/workflows/cart/package-lines';
+import { problemOfCopy } from '~/workflows/cart/package-on-menu';
+import type { CartRow } from '~/workflows/cart/read-cart';
+import type { SalePackage } from '~/workflows/menu/read-catalogue';
 
 const MOST_PIECES = 99;
 

@@ -19,18 +19,15 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { mayPrint } from '~/modules/printing/job-machine';
-import type { PrintBoard } from '~/workflows/printing/read/board-shape';
-
-import { NotRead } from '../components/not-read.tsx';
-import { OldContent } from '../components/old-content.tsx';
-import { JobBadge } from '../components/printing/job-badge.tsx';
+import { NotRead } from '~/admin/components/not-read';
+import { OldContent } from '~/admin/components/old-content';
+import { JobBadge } from '~/admin/components/printing/job-badge';
 import {
     JobButtons,
     usePrintWork,
-} from '../components/printing/job-buttons.tsx';
-import { LIVE_QUERY } from '../lib/fresh.ts';
-import { useOrder } from '../lib/orders/use-order.ts';
+} from '~/admin/components/printing/job-buttons';
+import { LIVE_QUERY } from '~/admin/lib/fresh';
+import { useOrder } from '~/admin/lib/orders/use-order';
 import {
     downloadFile,
     FileKind,
@@ -38,10 +35,12 @@ import {
     PRINT_ADDRESSES,
     PRINT_KEYS,
     readPrintBoard,
-} from '../lib/printing/api.ts';
-import { InvoiceDrawer } from '../lib/printing/invoice-drawer.tsx';
-import { WhyNot } from '../lib/printing/job-actions.ts';
-import { PaperSelect } from '../routes/bonnen/receipt-preview.tsx';
+} from '~/admin/lib/printing/api';
+import { InvoiceDrawer } from '~/admin/lib/printing/invoice-drawer';
+import { WhyNot } from '~/admin/lib/printing/job-actions';
+import { PaperSelect } from '~/admin/routes/bonnen/receipt-preview';
+import { mayPrint } from '~/modules/printing/job-machine';
+import type { PrintBoard } from '~/workflows/printing/read/board-shape';
 
 const ASK_EVERY_MS = 10_000;
 

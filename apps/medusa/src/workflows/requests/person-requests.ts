@@ -6,9 +6,12 @@ import { FormKind } from '@minomarkt/shared/values/requests';
 import { SmallLock } from '~/lib/locks';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
+import {
+    eraseSignups,
+    forgetSignups,
+} from '~/workflows/newsletter/end-signups';
 
-import { eraseSignups, forgetSignups } from '../newsletter/end-signups.ts';
-import { showRequest } from './show-request.ts';
+import { showRequest } from './show-request';
 
 export interface RequestPerson {
     readonly email?: string | null;

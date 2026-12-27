@@ -19,10 +19,9 @@ import {
 import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { logAction } from '../access/log-action.ts';
-import { makeOneTimeLink } from '../account/one-time-links.ts';
-import { raiseAlert } from '../messages/raise-alert.ts';
+import { logAction } from '~/workflows/access/log-action';
+import { makeOneTimeLink } from '~/workflows/account/one-time-links';
+import { raiseAlert } from '~/workflows/messages/raise-alert';
 
 export interface ChangeMailboxInput {
     readonly address: string;

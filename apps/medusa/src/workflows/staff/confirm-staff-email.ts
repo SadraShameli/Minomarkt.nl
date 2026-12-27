@@ -16,16 +16,16 @@ import {
 
 import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
+import { logAction } from '~/workflows/access/log-action';
+import { PASSWORD_PROVIDER } from '~/workflows/account/password-identity';
 
-import { logAction } from '../access/log-action.ts';
-import { PASSWORD_PROVIDER } from '../account/password-identity.ts';
 import {
     refuseUsedEmail,
     requireMember,
     type StaffAct,
     staffOf,
     withStaffLock,
-} from './staff-rules.ts';
+} from './staff-rules';
 
 export interface StaffEmail {
     readonly email: string;

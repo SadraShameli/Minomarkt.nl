@@ -24,7 +24,7 @@ import type { PointsEntry } from '~/modules/points/models/points-entry';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { lastDays, momentsOf, type Period } from './period.ts';
+import { lastDays, momentsOf, type Period } from './period';
 import {
     buildReport,
     cents,
@@ -36,7 +36,7 @@ import {
     tableBlock,
     text,
     textBlock,
-} from './view.ts';
+} from './view';
 
 export const EXPIRY_DAYS = 30;
 const LONGEST_DAYS = 365;

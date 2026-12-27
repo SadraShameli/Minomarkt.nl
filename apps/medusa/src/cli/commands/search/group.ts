@@ -6,9 +6,13 @@ export const group = defineCommand({
         name: 'search',
     },
     subCommands: {
-        ranking: async () => (await import('./ranking/command.ts')).command,
-        rebuild: async () => (await import('./rebuild/command.ts')).command,
-        settings: async () => (await import('./settings/command.ts')).command,
-        sync: async () => (await import('./sync/command.ts')).command,
+        ranking: async () =>
+            (await import('~/cli/commands/search/ranking/command')).command,
+        rebuild: async () =>
+            (await import('~/cli/commands/search/rebuild/command')).command,
+        settings: async () =>
+            (await import('~/cli/commands/search/settings/command')).command,
+        sync: async () =>
+            (await import('~/cli/commands/search/sync/command')).command,
     },
 });

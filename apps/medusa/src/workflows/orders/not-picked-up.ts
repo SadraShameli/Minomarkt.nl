@@ -13,22 +13,22 @@ import { AmountRowKind, OrderState } from '@minomarkt/shared/values/order';
 
 import { throwProblem } from '~/lib/problem';
 import { PointsCause } from '~/modules/points/service';
-
-import { readOrderMoney } from '../place/read-order-money.ts';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
 import {
     type NewAmountRows,
     readLedger,
     writeAmountRows,
-} from '../place/write-amount-rows.ts';
-import { rowsToReverse } from '../refunds/finish-cancel.ts';
+} from '~/workflows/place/write-amount-rows';
+import { rowsToReverse } from '~/workflows/refunds/finish-cancel';
+
 import {
     afterOpenPayment,
     bookAndRepeat,
     freePlace,
     readActiveBooking,
-} from './last-step.ts';
-import { settlePointsOf } from './read-order-points.ts';
-import { finishStaffStep, requireStaffStep } from './staff-step.ts';
+} from './last-step';
+import { settlePointsOf } from './read-order-points';
+import { finishStaffStep, requireStaffStep } from './staff-step';
 
 export async function requireTimePassed(
     scope: MedusaContainer,

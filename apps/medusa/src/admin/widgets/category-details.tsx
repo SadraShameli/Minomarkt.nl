@@ -12,24 +12,23 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import type { CategoryForOwner } from '~/workflows/catalogue/read/read-category';
-
-import { OwnerOnly } from '../components/access/owner-only.tsx';
-import { readFromShop } from '../components/access/read-shop.ts';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { readFromShop } from '~/admin/components/access/read-shop';
 import {
     CATALOGUE_KEY,
     useCatalogueSave,
-} from '../components/catalogue/catalogue-client.ts';
-import { FormSection } from '../components/catalogue/form-section.tsx';
+} from '~/admin/components/catalogue/catalogue-client';
+import { FormSection } from '~/admin/components/catalogue/form-section';
 import {
     ChoiceField,
     ChoicesField,
     CountedTextField,
     NumberField,
     TextField,
-} from '../components/fields.tsx';
-import { NotRead } from '../components/not-read.tsx';
-import { PhotoField, toLinkedPhoto } from '../components/photo-field.tsx';
+} from '~/admin/components/fields';
+import { NotRead } from '~/admin/components/not-read';
+import { PhotoField, toLinkedPhoto } from '~/admin/components/photo-field';
+import type { CategoryForOwner } from '~/workflows/catalogue/read/read-category';
 
 const LONGEST_LINE = 255;
 

@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 
-import { NEW_NOTES, StoredNotes } from './read-cart.ts';
+import { NEW_NOTES, StoredNotes } from './read-cart';
 
 export interface NotesChange {
     readonly cartId: string;

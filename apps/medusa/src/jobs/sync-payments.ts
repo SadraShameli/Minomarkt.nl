@@ -1,8 +1,8 @@
-import { defineJob } from '../lib/jobs/run-job.ts';
+import { defineJob } from '~/lib/jobs/run-job';
 import {
     SYNC_PAYMENTS,
     syncPayments,
-} from '../workflows/payments/sync-payments.ts';
+} from '~/workflows/payments/sync-payments';
 
 const job = defineJob({
     name: SYNC_PAYMENTS,

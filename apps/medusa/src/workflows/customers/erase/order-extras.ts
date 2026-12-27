@@ -14,7 +14,7 @@ import {
     part,
     type PersonSource,
     PersonSourceName,
-} from './source.ts';
+} from './source';
 
 export const orderExtras: PersonSource = {
     erase: async (scope, { orderIds }) => {

@@ -18,16 +18,15 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem, throwProblem } from '~/lib/problem';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { requireWayThatIsOn } from '../cart/set-details.ts';
-import { readCustomerOrder } from '../orders/read/customer-order.ts';
-import { changeWayOfPaying } from '../payments/change-way-of-paying.ts';
-import { retryPayment } from '../payments/retry-payment.ts';
-import { askMollie } from '../payments/settle-payment.ts';
-import { startPayment } from '../payments/start-payment.ts';
-import { answerFor, isUnpaid } from '../payments/unpaid-order.ts';
-import { readOrderRecord } from '../place/change-state.ts';
-import { startCancel } from '../refunds/cancel-order.ts';
+import { requireWayThatIsOn } from '~/workflows/cart/set-details';
+import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
+import { changeWayOfPaying } from '~/workflows/payments/change-way-of-paying';
+import { retryPayment } from '~/workflows/payments/retry-payment';
+import { askMollie } from '~/workflows/payments/settle-payment';
+import { startPayment } from '~/workflows/payments/start-payment';
+import { answerFor, isUnpaid } from '~/workflows/payments/unpaid-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
+import { startCancel } from '~/workflows/refunds/cancel-order';
 
 type WayBack = keyof Pick<OrderView['possible'], 'otherWay' | 'pay'>;
 

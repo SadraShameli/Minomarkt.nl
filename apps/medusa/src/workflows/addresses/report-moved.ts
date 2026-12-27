@@ -9,13 +9,13 @@ import {
 import { tellSite } from '~/lib/ask-site';
 import { describeError } from '~/lib/describe-error';
 
-import { markReported } from './mark-reported.ts';
+import { markReported } from './mark-reported';
 import {
     READ_THINGS,
     termFolder,
     type Thing,
     ThingSource,
-} from './read-things.ts';
+} from './read-things';
 
 export interface ReportedAddresses {
     readonly [count: string]: number;

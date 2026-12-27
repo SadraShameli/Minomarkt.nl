@@ -7,7 +7,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { countAttempt, giveBackAttempt } from '~/api/limits/count';
 import { readSettings } from '~/modules/system/settings/read';
 
-import type { RequestMailKind } from './request-views.ts';
+import type { RequestMailKind } from './request-views';
 
 type MailedRequest = Pick<MailRequest, 'box' | 'email' | 'form'>;
 

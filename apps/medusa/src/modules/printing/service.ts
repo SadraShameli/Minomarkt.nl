@@ -13,7 +13,7 @@ import { forgetPersonOf } from '@minomarkt/print/receipt/build-receipt';
 import { Receipt } from '@minomarkt/shared/shapes/receipt';
 import { JobState } from '@minomarkt/shared/values/order';
 
-import { claimFor, type ClaimRequest, jobOf } from './claim.ts';
+import { claimFor, type ClaimRequest, jobOf } from './claim';
 import {
     ACTIVE_STATES,
     DONE_STATES,
@@ -25,12 +25,12 @@ import {
     type JobEvent,
     type JobStep,
     NEEDS_ATTENTION,
-} from './job-machine.ts';
+} from './job-machine';
 import { PrintJob } from './models/print-job';
 import { PrintJobEvent } from './models/print-job-event';
 import { PrintStation } from './models/print-station';
-import { PrintRefusal } from './refusals.ts';
-import { WITHDRAWN } from './stations.ts';
+import { PrintRefusal } from './refusals';
+import { WITHDRAWN } from './stations';
 
 export type JobRow = InferTypeOf<typeof PrintJob>;
 export type StationRow = InferTypeOf<typeof PrintStation>;

@@ -9,7 +9,7 @@ import type {
     Printer,
     ServiceStatus,
     Telegram as TelegramStatus,
-} from './read-status.ts';
+} from './read-status';
 
 const COLORS = {
     good: 'green',

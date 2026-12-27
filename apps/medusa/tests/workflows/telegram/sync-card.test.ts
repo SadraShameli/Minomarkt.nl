@@ -1,5 +1,12 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import {
+    at,
+    inventChange,
+    inventFacts,
+    inventRecord,
+    ORDER,
+} from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
@@ -14,14 +21,6 @@ import {
     readOrder,
 } from '~/workflows/staff-orders/read/read-order';
 import { syncCards } from '~/workflows/telegram/sync-card';
-
-import {
-    at,
-    inventChange,
-    inventFacts,
-    inventRecord,
-    ORDER,
-} from '../staff-orders/invent-facts.ts';
 
 const { clear, move, report } = vi.hoisted(() => ({
     clear: vi.fn(),

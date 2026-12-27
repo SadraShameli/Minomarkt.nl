@@ -12,7 +12,7 @@ import {
 } from '~/workflows/place/save-line-amounts';
 import { withCodes } from '~/workflows/refunds/coded-lines';
 
-import type { MedusaOrder, OrderFacts, ProductOfLine } from './order-facts.ts';
+import type { MedusaOrder, OrderFacts, ProductOfLine } from './order-facts';
 
 type LineFacts = Pick<OrderFacts, 'allergens' | 'money' | 'order' | 'products'>;
 

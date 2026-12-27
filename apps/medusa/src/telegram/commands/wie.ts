@@ -5,11 +5,10 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 
 import { actorOf } from '~/modules/staff/access/log';
 import { readStaff, type StaffOverview } from '~/modules/staff/overview';
-
-import type { ShopContext } from '../context.ts';
-import { refreshButton, toScreen } from '../order-list.ts';
-import type { TelegramPart } from '../part.ts';
-import type { Screen } from '../screen.ts';
+import type { ShopContext } from '~/telegram/context';
+import { refreshButton, toScreen } from '~/telegram/order-list';
+import type { TelegramPart } from '~/telegram/part';
+import type { Screen } from '~/telegram/screen';
 
 const ROLES = [
     { name: 'Eigenaren', role: Role.Owner, sign: Sign.Settings },

@@ -3,8 +3,9 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { askShop } from '../access/ask-shop.ts';
-import { dishAddress } from './catalogue-client.ts';
+import { askShop } from '~/admin/components/access/ask-shop';
+
+import { dishAddress } from './catalogue-client';
 
 const Preview = z.object({ address: z.url({ protocol: /^https?$/ }) });
 

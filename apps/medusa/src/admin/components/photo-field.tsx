@@ -3,9 +3,9 @@ import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { useSiteAddress } from './catalogue/catalogue-client.ts';
-import { PhotoButton } from './catalogue/photo-choice.tsx';
-import { CustomField } from './fields.tsx';
+import { useSiteAddress } from './catalogue/catalogue-client';
+import { PhotoButton } from './catalogue/photo-choice';
+import { CustomField } from './fields';
 
 const ShownPhoto = z.object({
     address: z.string(),

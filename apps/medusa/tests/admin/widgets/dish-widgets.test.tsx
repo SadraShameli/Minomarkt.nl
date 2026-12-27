@@ -1,4 +1,11 @@
 import type { AdminProduct } from '@medusajs/framework/types';
+import {
+    DISH_ID,
+    inventDish,
+    inventOffer,
+    PRODUCT,
+} from '@minomarkt/medusa/tests/admin/components/catalogue/invent-dish';
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,14 +16,6 @@ import DishPriceVat from '~/admin/widgets/dish-price-vat';
 import DishStockAvailability from '~/admin/widgets/dish-stock-availability';
 import DishVisibility from '~/admin/widgets/dish-visibility';
 import { PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
-
-import {
-    DISH_ID,
-    inventDish,
-    inventOffer,
-    PRODUCT,
-} from '../components/catalogue/invent-dish.ts';
-import { showWithShop } from '../components/coupons/show.tsx';
 
 const { prompt } = vi.hoisted(() => ({ prompt: vi.fn() }));
 

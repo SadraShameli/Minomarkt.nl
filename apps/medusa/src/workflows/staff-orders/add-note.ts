@@ -31,9 +31,9 @@ import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { type StaffActor, writeRefused } from '~/modules/staff/access/log';
+import { logAction } from '~/workflows/access/log-action';
 
-import { logAction } from '../access/log-action.ts';
-import { findRecord } from './read/find-record.ts';
+import { findRecord } from './read/find-record';
 
 const NOTE_PREFIX = 'ordnote_';
 const ID_LENGTH = 32;

@@ -22,23 +22,23 @@ import type { Choice } from '~/modules/choices/models/choice';
 import type { ChoiceGroup } from '~/modules/choices/models/choice-group';
 import type { ChoicesService } from '~/modules/choices/service';
 
-import { dishesWithGroups } from './affected-dishes.ts';
-import { dropVariants } from './drop-variants.ts';
+import { dishesWithGroups } from './affected-dishes';
+import { dropVariants } from './drop-variants';
 import {
     type ChoiceGroupPlan,
     type ChoiceRowPlan,
     planChoiceGroup,
-} from './plan-choice-group.ts';
-import { ChoiceGroupInput } from './schemas.ts';
+} from './plan-choice-group';
+import { ChoiceGroupInput } from './schemas';
 import {
     type CatalogueAct,
     CatalogueWork,
     logCatalogue,
     runAsStaff,
     staffIdOf,
-} from './staff-work.ts';
-import { tellDishesChanged } from './subjects.ts';
-import { writeVariantStock } from './variant-stock.ts';
+} from './staff-work';
+import { tellDishesChanged } from './subjects';
+import { writeVariantStock } from './variant-stock';
 
 export const SaveChoiceGroupBody = z.strictObject({
     group: ChoiceGroupInput,

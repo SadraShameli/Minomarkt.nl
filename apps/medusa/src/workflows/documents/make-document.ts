@@ -26,10 +26,10 @@ import type {
 } from '~/modules/documents/service';
 import { PrintRefusal } from '~/modules/printing/refusals';
 import { writeLog } from '~/modules/staff/access/log';
+import { type AskedAction, orRefuse } from '~/workflows/orders/staff-step';
+import { withWholeOrder } from '~/workflows/orders/whole-order';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
 
-import { type AskedAction, orRefuse } from '../orders/staff-step.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
-import { findRecord } from '../staff-orders/read/find-record.ts';
 import {
     readReceivedOrder,
     readSeller,
@@ -37,7 +37,7 @@ import {
     type WriteReceipt,
     writerOfOrder,
     writerOfRefund,
-} from './receipt-source.ts';
+} from './receipt-source';
 
 const MakeDocumentInput = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal(DocumentKind.Receipt), orderId: Id }),

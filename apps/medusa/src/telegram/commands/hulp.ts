@@ -4,12 +4,11 @@ import { Sign } from '@minomarkt/emails/chat/texts';
 import { Role } from '@minomarkt/shared/values/people';
 
 import { hasRole } from '~/modules/staff/access/require-staff';
-
-import { HOME_BUTTON } from '../answer.ts';
-import { CommandGroup, COMMANDS } from '../command-list.ts';
-import type { ShopContext } from '../context.ts';
-import type { TelegramPart } from '../part.ts';
-import type { Screen } from '../screen.ts';
+import { HOME_BUTTON } from '~/telegram/answer';
+import { CommandGroup, COMMANDS } from '~/telegram/command-list';
+import type { ShopContext } from '~/telegram/context';
+import type { TelegramPart } from '~/telegram/part';
+import type { Screen } from '~/telegram/screen';
 
 function sectionOf(group: CommandGroup, role: Role): Section[] {
     const lines = COMMANDS.filter(

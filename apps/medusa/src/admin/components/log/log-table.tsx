@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 
 import { ACTION_NAMES, RESULT_NAMES } from '~/modules/staff/access/log-texts';
 
-import type { LogLine } from './read-log.ts';
+import type { LogLine } from './read-log';
 
 const COLUMNS = [
     'time',

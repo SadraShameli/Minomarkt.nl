@@ -21,13 +21,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { readFromShop } from '~/admin/components/access/read-shop';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { NotRead } from '~/admin/components/not-read';
+import { OldContent } from '~/admin/components/old-content';
+import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { OrderMessagesView } from '~/workflows/order-messages/shapes';
-
-import { readFromShop } from '../components/access/read-shop.ts';
-import { useConfirmedAction } from '../components/access/use-confirmed-action.tsx';
-import { NotRead } from '../components/not-read.tsx';
-import { OldContent } from '../components/old-content.tsx';
-import { ASKS_AGAIN, LIVE_QUERY } from '../lib/fresh.ts';
 
 type Address = `/admin/shop/orders/${string}/messages`;
 

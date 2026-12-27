@@ -24,12 +24,12 @@ import type { OrdersService } from '~/modules/orders/service';
 import { cancel, mayPrint, release } from '~/modules/printing/job-machine';
 import { PrintRefusal } from '~/modules/printing/refusals';
 import type { NewJob } from '~/modules/printing/service';
+import { logAction } from '~/workflows/access/log-action';
+import { refusePrint } from '~/workflows/documents/receipt-source';
+import { orRefuse } from '~/workflows/orders/staff-step';
 
-import { logAction } from '../access/log-action.ts';
-import { refusePrint } from '../documents/receipt-source.ts';
-import { orRefuse } from '../orders/staff-step.ts';
-import { readPrintContent } from './print-content.ts';
-import { printingOf, readPrintSettings } from './print-settings.ts';
+import { readPrintContent } from './print-content';
+import { printingOf, readPrintSettings } from './print-settings';
 
 const FIRST = 'initial:';
 const HOURS_BACK = 24;

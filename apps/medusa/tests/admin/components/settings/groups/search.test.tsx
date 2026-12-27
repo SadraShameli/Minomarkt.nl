@@ -3,7 +3,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ask, fill, press, showGroup } from './show-group.tsx';
+import { ask, fill, press, showGroup } from './show-group';
 
 const SEARCH_KEY = 'fields.search.searchKey.label';
 

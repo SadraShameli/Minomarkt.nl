@@ -25,11 +25,14 @@ import {
 import {
     findOpenCollection,
     readCollections,
-} from '../payments/medusa-payments.ts';
-import { personOfActor, readOrderRecord } from '../place/change-state.ts';
-import { receiveOrder } from '../place/finish-order.ts';
-import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
-import { saveRefundRecords } from '../refunds/save-refund-records.ts';
+} from '~/workflows/payments/medusa-payments';
+import { personOfActor, readOrderRecord } from '~/workflows/place/change-state';
+import { receiveOrder } from '~/workflows/place/finish-order';
+import {
+    type OrderMoney,
+    readOrderMoney,
+} from '~/workflows/place/read-order-money';
+import { saveRefundRecords } from '~/workflows/refunds/save-refund-records';
 
 export const Settlement = {
     Nothing: 'nothing',

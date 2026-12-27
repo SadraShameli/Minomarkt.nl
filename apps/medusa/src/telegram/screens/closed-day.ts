@@ -10,6 +10,18 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';
 import { hasRole } from '~/modules/staff/access/require-staff';
+import { openPersonal, requireLowestRole } from '~/telegram/access';
+import { orQuestion, resultScreen } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import { type ListPlace, subjectIn } from '~/telegram/list-place';
+import {
+    orderListLine,
+    refreshButton,
+    toAction,
+    toScreen,
+} from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import { pageOf, type Screen, type ScreenButton } from '~/telegram/screen';
 import {
     askToReopen,
     carryOutReopening,
@@ -18,19 +30,6 @@ import {
 } from '~/workflows/staff-orders/confirm-day';
 import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
 import type { OrderToTell } from '~/workflows/staff-orders/read/to-tell';
-
-import { openPersonal, requireLowestRole } from '../access.ts';
-import { orQuestion, resultScreen } from '../confirm.ts';
-import type { ShopContext } from '../context.ts';
-import { type ListPlace, subjectIn } from '../list-place.ts';
-import {
-    orderListLine,
-    refreshButton,
-    toAction,
-    toScreen,
-} from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import { pageOf, type Screen, type ScreenButton } from '../screen.ts';
 
 const PER_PAGE = 3;
 const BETWEEN = ' · ';

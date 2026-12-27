@@ -6,7 +6,7 @@ import type { ChoicesService } from '~/modules/choices/service';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 
-import type { DishVersion } from './write-version.ts';
+import type { DishVersion } from './write-version';
 
 export const GoneKind = {
     Category: 'category',

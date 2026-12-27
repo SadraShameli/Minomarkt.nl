@@ -16,25 +16,28 @@ import { askOrRun, type Confirmed } from '~/modules/staff/access/ask-or-run';
 import { actorOf } from '~/modules/staff/access/log';
 import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { readSettings } from '~/modules/system/settings/read';
-import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
-
-import { type AccountContact, readContact } from '../account/contact.ts';
-import { cleanAddress, underAddressLocks } from '../account/email-address.ts';
-import { readLinkSubjects } from '../account/email-undo.ts';
-import { findCustomerId } from '../account/finish-sign-in.ts';
-import { GOOGLE_PROVIDER } from '../account/move-identities.ts';
+import { type AccountContact, readContact } from '~/workflows/account/contact';
+import {
+    cleanAddress,
+    underAddressLocks,
+} from '~/workflows/account/email-address';
+import { readLinkSubjects } from '~/workflows/account/email-undo';
+import { findCustomerId } from '~/workflows/account/finish-sign-in';
+import { GOOGLE_PROVIDER } from '~/workflows/account/move-identities';
 import {
     isOfProvider,
     readIdentitiesOf,
-} from '../account/password-identity.ts';
-import { releaseAddress } from '../messages/release-address.ts';
-import { sendMovedNewsletter } from '../newsletter/move-newsletter.ts';
+} from '~/workflows/account/password-identity';
+import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
+import { releaseAddress } from '~/workflows/messages/release-address';
+import { sendMovedNewsletter } from '~/workflows/newsletter/move-newsletter';
+
 import {
     correctAddress,
     readAddresses,
     removeAddress,
     requireSeenAddress,
-} from './correct-address.ts';
+} from './correct-address';
 import {
     correctCustomer,
     correctEmail,
@@ -42,14 +45,14 @@ import {
     makeGuestAccount,
     sendPasswordLink,
     signOutEverywhere,
-} from './correct-customer.ts';
+} from './correct-customer';
 import {
     Correction,
     CorrectionWork,
     type CustomerAddressInput,
-} from './correction-input.ts';
-import { type OpenedPerson, readPerson } from './read/person.ts';
-import { requirePasswordMail } from './send-password-link.ts';
+} from './correction-input';
+import { type OpenedPerson, readPerson } from './read/person';
+import { requirePasswordMail } from './send-password-link';
 
 const NOTHING = 'leeg';
 

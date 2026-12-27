@@ -32,9 +32,9 @@ import {
     ownFields,
 } from '~/modules/system/settings/change';
 import { forgetSettings } from '~/modules/system/settings/read';
+import { logAction } from '~/workflows/access/log-action';
 
-import { logAction } from '../access/log-action.ts';
-import { readPeople } from './read/owner-settings.ts';
+import { readPeople } from './read/owner-settings';
 
 const BOT_BORDER = ':';
 

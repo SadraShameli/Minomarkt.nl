@@ -16,21 +16,21 @@ import {
 import { Role } from '@minomarkt/shared/values/people';
 
 import { mayPrint } from '~/modules/printing/job-machine';
+import { openPersonal } from '~/telegram/access';
+import { orMissing } from '~/telegram/answer';
+import { toTimes } from '~/telegram/ask-new-time';
+import { isFinished } from '~/telegram/card';
+import { timingLines } from '~/telegram/card-lines';
+import type { ShopContext } from '~/telegram/context';
+import { type ListPlace, listPlaceOn, toOrder } from '~/telegram/list-place';
+import { toAction, toScreen } from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import type { Screen, ScreenButton } from '~/telegram/screen';
 import { readShopDetails } from '~/workflows/messages/shop-details';
 import { readOrder } from '~/workflows/staff-orders/read/read-order';
 
-import { openPersonal } from '../access.ts';
-import { orMissing } from '../answer.ts';
-import { toTimes } from '../ask-new-time.ts';
-import { timingLines } from '../card-lines.ts';
-import { isFinished } from '../card.ts';
-import type { ShopContext } from '../context.ts';
-import { type ListPlace, listPlaceOn, toOrder } from '../list-place.ts';
-import { toAction, toScreen } from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import type { Screen, ScreenButton } from '../screen.ts';
-import { orderNotFound } from './order.ts';
-import { printButton, receiptButton } from './receipt.ts';
+import { orderNotFound } from './order';
+import { printButton, receiptButton } from './receipt';
 
 const ONLY_FOR_YOU = 'Dit scherm is alleen voor jou zichtbaar.';
 

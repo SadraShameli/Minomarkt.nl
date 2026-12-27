@@ -5,16 +5,16 @@ import { AmountPart } from '@minomarkt/shared/values/order';
 import { LEDGER_MODULE } from '~/modules/ledger/index';
 import type { LedgerService } from '~/modules/ledger/service';
 import type { StoredRow } from '~/workflows/place/write-amount-rows';
+import type { Period } from '~/workflows/reports/read/period';
+import { cents, count, percent, text } from '~/workflows/reports/read/view';
 
-import type { Period } from '../period.ts';
-import { cents, count, percent, text } from '../view.ts';
 import {
     comparisonBlocks,
     courseBlock,
     readWithCompared,
     sortedTable,
     type StandardQuestion,
-} from './question.ts';
+} from './question';
 
 const RATE_PARTS = 100;
 const AMOUNT_COLUMNS = ['Grondslag', 'Btw', 'Bestellingen'];

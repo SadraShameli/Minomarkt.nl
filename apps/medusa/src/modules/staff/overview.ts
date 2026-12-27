@@ -6,14 +6,14 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { type Channel, Role } from '@minomarkt/shared/values/people';
 
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import { stateOf } from '~/workflows/catalogue/state-of';
 
-import { SYSTEM_MODULE } from '../system/index.ts';
-import type { SystemService } from '../system/service.ts';
-import { logView, type StaffActor } from './access/log.ts';
-import { hasSecondStep } from './access/second-step.ts';
-import { STAFF_MODULE } from './index.ts';
-import type { StaffService } from './service.ts';
+import { logView, type StaffActor } from './access/log';
+import { hasSecondStep } from './access/second-step';
+import { STAFF_MODULE } from './index';
+import type { StaffService } from './service';
 
 const SCREEN = 'staff';
 

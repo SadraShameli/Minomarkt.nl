@@ -16,7 +16,7 @@ import {
     ContactStanding,
     isSuccess,
     unreadable,
-} from './answers.ts';
+} from './answers';
 
 const LONGEST_WAIT_SECONDS = 5;
 const MOST_TEMPLATES = 1000;

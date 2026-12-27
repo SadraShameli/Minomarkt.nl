@@ -16,9 +16,8 @@ import {
 } from '~/modules/printing/job-machine';
 import { hashSecret } from '~/modules/printing/stations';
 import { requireOwnJob } from '~/modules/staff/access/print-station';
-
-import { readPrintContent } from '../print-content.ts';
-import { printingOf } from '../print-settings.ts';
+import { readPrintContent } from '~/workflows/printing/print-content';
+import { printingOf } from '~/workflows/printing/print-settings';
 
 const LONGEST_TEXT = 191;
 const LONGEST_CODE = 64;

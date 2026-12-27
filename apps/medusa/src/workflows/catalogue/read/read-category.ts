@@ -9,9 +9,8 @@ import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 import { textOrNull } from '~/lib/text-or-null';
-
-import type { CategoryInput } from '../schemas.ts';
-import { stateOf } from '../state-of.ts';
+import type { CategoryInput } from '~/workflows/catalogue/schemas';
+import { stateOf } from '~/workflows/catalogue/state-of';
 
 const text = z
     .string()

@@ -4,11 +4,10 @@ import { useFormContext, useFormState } from 'react-hook-form';
 import { SwitchField, TextField } from '~/admin/components/fields';
 import { GoogleConnection } from '~/admin/components/google/connection';
 import { GoogleMenuPreview } from '~/admin/components/google/menu-preview';
-
-import { KeyField } from '../key-field.tsx';
-import { Notice } from '../notice.tsx';
-import type { SettingsFormValues } from '../settings-context.ts';
-import { Block, SettingsForm } from '../settings-form.tsx';
+import { KeyField } from '~/admin/components/settings/key-field';
+import { Notice } from '~/admin/components/settings/notice';
+import type { SettingsFormValues } from '~/admin/components/settings/settings-context';
+import { Block, SettingsForm } from '~/admin/components/settings/settings-form';
 
 const CONNECTION_KEY = ['shop', 'google', 'connection'] as const;
 

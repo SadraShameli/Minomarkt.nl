@@ -7,13 +7,14 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { captureError } from '@minomarkt/observability/logger';
 
-import type { OpenChat } from '../messages/open-chats.ts';
+import type { OpenChat } from '~/workflows/messages/open-chats';
+
 import {
     type CardTurn,
     nameOfChat,
     readCardsToRepair,
-} from './read/cards-to-repair.ts';
-import { syncCards } from './sync-card.ts';
+} from './read/cards-to-repair';
+import { syncCards } from './sync-card';
 
 const LONGEST_TURN_MS = 90_000;
 

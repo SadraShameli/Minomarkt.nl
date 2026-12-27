@@ -17,18 +17,18 @@ import {
 import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
+import { logAction } from '~/workflows/access/log-action';
 
-import { logAction } from '../access/log-action.ts';
-import { requireSubject } from './dish-variant.ts';
-import { dropVariants } from './drop-variants.ts';
-import { planDishChoices, withNewVariants } from './plan-dish-choices.ts';
-import { stateOfChoices } from './read/read-dish-choices.ts';
-import { DishChoicesInput } from './schemas.ts';
-import { type CatalogueAct, runAsStaff, staffIdOf } from './staff-work.ts';
-import { refuseOtherState } from './state-of.ts';
-import { writeVariantStock } from './variant-stock.ts';
-import { readDishChoiceRows, writeDishChoices } from './write-dish-choices.ts';
-import { writeVersion } from './write-version.ts';
+import { requireSubject } from './dish-variant';
+import { dropVariants } from './drop-variants';
+import { planDishChoices, withNewVariants } from './plan-dish-choices';
+import { stateOfChoices } from './read/read-dish-choices';
+import { DishChoicesInput } from './schemas';
+import { type CatalogueAct, runAsStaff, staffIdOf } from './staff-work';
+import { refuseOtherState } from './state-of';
+import { writeVariantStock } from './variant-stock';
+import { readDishChoiceRows, writeDishChoices } from './write-dish-choices';
+import { writeVersion } from './write-version';
 
 export const SaveDishChoicesBody = DishChoicesInput.extend({
     state: z.string().min(1),

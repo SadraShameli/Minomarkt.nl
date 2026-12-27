@@ -18,11 +18,11 @@ import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { calculateCart } from './apply-amounts.ts';
-import { changeCartOnce, changeOf, REFRESH } from './change-cart.ts';
-import { codeThatStandsAlone, staysOnCart } from './check-coupon.ts';
-import { readOpenCart, type ShopCart } from './read-cart.ts';
-import { notesWithout } from './remove-coupon.ts';
+import { calculateCart } from './apply-amounts';
+import { changeCartOnce, changeOf, REFRESH } from './change-cart';
+import { codeThatStandsAlone, staysOnCart } from './check-coupon';
+import { readOpenCart, type ShopCart } from './read-cart';
+import { notesWithout } from './remove-coupon';
 
 async function requirePoints(
     scope: MedusaContainer,

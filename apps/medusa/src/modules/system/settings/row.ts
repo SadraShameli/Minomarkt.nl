@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 import { readEnvironment } from '~/environment';
 
-import { decryptText } from './cipher.ts';
+import { decryptText } from './cipher';
 
 const LONGEST_WAIT_MS = 5000;
 const IDLE_MS = 10_000;

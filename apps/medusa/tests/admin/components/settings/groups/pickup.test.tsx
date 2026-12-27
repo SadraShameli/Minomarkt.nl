@@ -3,13 +3,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import {
-    ask,
-    expectRefused,
-    fill,
-    savedBody,
-    showGroup,
-} from './show-group.tsx';
+import { ask, expectRefused, fill, savedBody, showGroup } from './show-group';
 
 const NO_DAYS = {
     answers: {

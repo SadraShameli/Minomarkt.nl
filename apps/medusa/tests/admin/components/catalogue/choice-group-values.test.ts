@@ -8,7 +8,7 @@ import {
 } from '~/admin/components/catalogue/choice-group-values';
 import { ChoiceGroupInput } from '~/workflows/catalogue/schemas';
 
-import { group } from './invent-group.ts';
+import { group } from './invent-group';
 
 describe('what the form of a choice group sends', () => {
     it('is what the shop accepts', () => {

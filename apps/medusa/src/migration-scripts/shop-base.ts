@@ -25,10 +25,10 @@ import { VatClass } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readEnvironment } from '../environment.ts';
-import { HiddenProduct, PACKAGE_TYPE } from '../lib/hidden-products.ts';
-import { MOLLIE_PROVIDER_ID } from '../modules/mollie/index.ts';
-import { readSettings } from '../modules/system/settings/read.ts';
+import { readEnvironment } from '~/environment';
+import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
+import { MOLLIE_PROVIDER_ID } from '~/modules/mollie/index';
+import { readSettings } from '~/modules/system/settings/read';
 
 const COUNTRY = 'nl';
 const CURRENCY = 'eur';

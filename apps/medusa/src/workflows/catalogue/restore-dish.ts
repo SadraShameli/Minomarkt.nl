@@ -10,19 +10,19 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
 import { throwProblem } from '~/lib/problem';
 
-import { findGoneOfDish, withoutGone } from './gone-parts.ts';
-import { photosOfNow } from './photos-of-now.ts';
-import { onlyLater } from './product-fields.ts';
-import { readEarlierVersion, requireSameVersion } from './read-version.ts';
-import type { RestoredParts, RestorePart } from './staff-work.ts';
+import { findGoneOfDish, withoutGone } from './gone-parts';
+import { photosOfNow } from './photos-of-now';
+import { onlyLater } from './product-fields';
+import { readEarlierVersion, requireSameVersion } from './read-version';
+import type { RestoredParts, RestorePart } from './staff-work';
+import { type DishPlan, planDish, writeDish } from './write-dish';
 import {
     type DishChoiceRows,
     putChoicesBack,
     readDishChoiceRows,
     writeDishChoices,
-} from './write-dish-choices.ts';
-import { type DishPlan, planDish, writeDish } from './write-dish.ts';
-import { type DishVersion, readDishContent } from './write-version.ts';
+} from './write-dish-choices';
+import { type DishVersion, readDishContent } from './write-version';
 
 function byChoice(
     one: DishVersion['choices'][number],

@@ -4,32 +4,32 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { addMinutes, differenceInMilliseconds, subHours } from 'date-fns';
 
-import { doEach, doTogether } from '../lib/do-each.ts';
-import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
-import { chosenTimeOf } from '../modules/pickup/times.ts';
-import { SYSTEM_MODULE } from '../modules/system/index.ts';
-import type { SystemService } from '../modules/system/service.ts';
-import { handleSaved, readLeftOpen } from '../telegram/updates.ts';
-import { SubjectType } from '../workflows/messages/person-message.ts';
+import { doEach, doTogether } from '~/lib/do-each';
+import { defineJob, type JobResult } from '~/lib/jobs/run-job';
+import { chosenTimeOf } from '~/modules/pickup/times';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { handleSaved, readLeftOpen } from '~/telegram/updates';
+import { SubjectType } from '~/workflows/messages/person-message';
 import {
     type AlertInput,
     alertKey,
     AlertPlace,
     raiseAlertAlone,
-} from '../workflows/messages/raise-alert.ts';
+} from '~/workflows/messages/raise-alert';
 import {
     type BookedOrder,
     readBookedOrders,
     readMovesAhead,
-} from '../workflows/orders/read/booked-orders.ts';
+} from '~/workflows/orders/read/booked-orders';
 import {
     moneyForStaff,
     readMoneyRows,
-} from '../workflows/staff-orders/read/order-money.ts';
+} from '~/workflows/staff-orders/read/order-money';
 import {
     repairCards,
     type RepairedCards,
-} from '../workflows/telegram/repair-cards.ts';
+} from '~/workflows/telegram/repair-cards';
 
 const MINUTE = 60_000;
 const MINUTES_BEFORE_PICKUP = 60;

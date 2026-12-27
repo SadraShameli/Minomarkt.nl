@@ -4,7 +4,7 @@ import { Modules } from '@medusajs/framework/utils';
 import {
     isOfProvider,
     PASSWORD_PROVIDER,
-} from '../account/password-identity.ts';
+} from '~/workflows/account/password-identity';
 
 export async function isInvited(
     scope: MedusaContainer,

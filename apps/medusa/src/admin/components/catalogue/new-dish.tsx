@@ -12,12 +12,9 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
-import { CALM_WHEN_WRONG } from '../settings/field-frame.tsx';
-import {
-    dishAddress,
-    useCatalogueSave,
-    useDishes,
-} from './catalogue-client.ts';
+import { CALM_WHEN_WRONG } from '~/admin/components/settings/field-frame';
+
+import { dishAddress, useCatalogueSave, useDishes } from './catalogue-client';
 
 const Start = {
     Copy: 'copy',

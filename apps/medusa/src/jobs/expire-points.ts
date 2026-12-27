@@ -1,5 +1,5 @@
-import { defineJob } from '../lib/jobs/run-job.ts';
-import { expireAllPoints } from '../workflows/customers/expire-points.ts';
+import { defineJob } from '~/lib/jobs/run-job';
+import { expireAllPoints } from '~/workflows/customers/expire-points';
 
 const expirePointsJob = defineJob({
     name: 'expire-points',

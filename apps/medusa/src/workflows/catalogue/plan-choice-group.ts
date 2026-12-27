@@ -16,16 +16,16 @@ import {
     checkCondition,
     checkRemovedChoices,
     withFixedMaximum,
-} from './choice-group-rules.ts';
-import { refuseField } from './product-fields.ts';
+} from './choice-group-rules';
+import { refuseField } from './product-fields';
 import {
     readKnownGroups,
     readStoredGroup,
     type StoredChoice,
     type StoredGroup,
-} from './read/read-choice-groups.ts';
-import type { ChoiceGroupInput, ChoiceInput } from './schemas.ts';
-import { requireSameState } from './state-of.ts';
+} from './read/read-choice-groups';
+import type { ChoiceGroupInput, ChoiceInput } from './schemas';
+import { requireSameState } from './state-of';
 
 const CURRENCY = 'eur';
 

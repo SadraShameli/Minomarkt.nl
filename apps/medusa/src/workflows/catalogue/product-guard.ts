@@ -16,10 +16,10 @@ import {
     requireDetails,
     requirePublishableDish,
     requirePublishablePackage,
-} from './may-publish.ts';
-import { refuseField } from './product-fields.ts';
-import { readSubjects } from './subjects.ts';
-import { readDishContent, readPackageContent } from './write-version.ts';
+} from './may-publish';
+import { refuseField } from './product-fields';
+import { readSubjects } from './subjects';
+import { readDishContent, readPackageContent } from './write-version';
 
 const OWN_FIELDS = [
     'images',

@@ -3,7 +3,7 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { z } from 'zod';
 
-import { SearchList } from './fill-list.ts';
+import { SearchList } from './fill-list';
 
 const NAME_IN_USE = `
     select version."physical_name" from "search_index_version" version

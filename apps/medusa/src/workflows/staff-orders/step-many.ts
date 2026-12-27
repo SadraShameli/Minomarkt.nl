@@ -23,20 +23,23 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
+import {
+    handOverOne,
+    requireReadyForToday,
+} from '~/workflows/orders/hand-over';
+import { requireTimePassed } from '~/workflows/orders/not-picked-up';
+import { orRefuse } from '~/workflows/orders/staff-step';
+import { readAllowedStep } from '~/workflows/place/change-state';
 
-import { handOverOne, requireReadyForToday } from '../orders/hand-over.ts';
-import { requireTimePassed } from '../orders/not-picked-up.ts';
-import { orRefuse } from '../orders/staff-step.ts';
-import { readAllowedStep } from '../place/change-state.ts';
 import {
     type Asker,
     Confirmed,
     orderLine,
     readConfirmed,
-} from './confirmation.ts';
-import { readInShort } from './read/order-in-short.ts';
-import { type SeveralAnswer, SkippedOrder } from './shapes.ts';
-import { SeenOrder, takeStep } from './staff-steps.ts';
+} from './confirmation';
+import { readInShort } from './read/order-in-short';
+import { type SeveralAnswer, SkippedOrder } from './shapes';
+import { SeenOrder, takeStep } from './staff-steps';
 
 export const MOST_ORDERS = 50;
 

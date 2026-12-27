@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { momentOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { PickupSettings } from '@minomarkt/shared/settings/pickup';
@@ -19,8 +20,6 @@ import {
     carryOutReopening,
 } from '~/workflows/staff-orders/confirm-day';
 import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
-
-import { inventShort } from '../invent-short.ts';
 
 vi.mock('~/telegram/access', () => ({
     AskedKind: { Command: 'command' },

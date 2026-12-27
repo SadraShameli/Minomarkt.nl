@@ -8,15 +8,18 @@ import { textOrNull } from '~/lib/text-or-null';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { readOpenOrderIds } from '~/workflows/account/privacy-request';
+import { exportPersonData } from '~/workflows/customers/erase/index';
+import type { PersonData } from '~/workflows/customers/erase/source';
+import {
+    type AskedPerson,
+    questionOf,
+} from '~/workflows/customers/privacy-question';
 
-import { exportPersonData } from '../erase/index.ts';
-import type { PersonData } from '../erase/source.ts';
-import { type AskedPerson, questionOf } from '../privacy-question.ts';
 import {
     findPersonData,
     type FoundPersonData,
     type OrderToChoose,
-} from './person-data.ts';
+} from './person-data';
 
 const Contacts = z.array(
     z.object({

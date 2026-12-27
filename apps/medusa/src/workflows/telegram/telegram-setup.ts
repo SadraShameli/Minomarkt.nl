@@ -18,8 +18,7 @@ import {
 import { actorOf } from '~/modules/staff/access/log';
 import { readBots } from '~/telegram/connection';
 import { type BotReport, setUpBot, SetupWork } from '~/telegram/setup';
-
-import { logAction, type LogActionInput } from '../access/log-action.ts';
+import { logAction, type LogActionInput } from '~/workflows/access/log-action';
 
 export interface TelegramSetupInput {
     readonly bot?: string;

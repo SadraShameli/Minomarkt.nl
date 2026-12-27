@@ -2,19 +2,19 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { defineOutsideCopy } from '../lib/outside-copy.ts';
-import { OrderEventName } from '../modules/google-analytics/schemas.ts';
+import { defineOutsideCopy } from '~/lib/outside-copy';
+import { OrderEventName } from '~/modules/google-analytics/schemas';
 import {
     findUnsentOrders,
     MEASURING_AGE,
     MEASURING_WAITS,
     toSentCopy,
-} from '../workflows/measuring/measured-orders.ts';
+} from '~/workflows/measuring/measured-orders';
 import {
     canBeCounted,
     orderEventSubject,
     sendOrderEvent,
-} from '../workflows/measuring/send-order-event.ts';
+} from '~/workflows/measuring/send-order-event';
 
 const service = OutsideCopyService.GoogleAnalytics;
 

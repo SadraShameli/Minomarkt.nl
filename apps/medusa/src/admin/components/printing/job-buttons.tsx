@@ -6,6 +6,10 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
+    type ConfirmedAction,
+    useConfirmedAction,
+} from '~/admin/components/access/use-confirmed-action';
+import {
     explainPrintProblem,
     forgetRequest,
     PRINT_ADDRESSES,
@@ -14,11 +18,6 @@ import {
 } from '~/admin/lib/printing/api';
 import { buttonsOf, JobAction } from '~/admin/lib/printing/job-actions';
 import type { PrintJobView } from '~/workflows/printing/read/board-shape';
-
-import {
-    type ConfirmedAction,
-    useConfirmedAction,
-} from '../access/use-confirmed-action.tsx';
 
 interface JobButtonsProps {
     readonly job: PrintJobView;

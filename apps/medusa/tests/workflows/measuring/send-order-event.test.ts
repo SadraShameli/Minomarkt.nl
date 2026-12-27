@@ -30,7 +30,7 @@ import {
     ORDER,
     PretendOrder,
     YES,
-} from './pretend-order.ts';
+} from './pretend-order';
 
 vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 

@@ -16,18 +16,18 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+import { SubjectType } from '~/workflows/messages/person-message';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
+import { withWholeOrder } from '~/workflows/orders/whole-order';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+import type { RefundRow } from '~/workflows/refunds/refund-shares';
 
-import { SubjectType } from '../messages/person-message.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { readCustomerOrder } from '../orders/read/customer-order.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import type { RefundRow } from '../refunds/refund-shares.ts';
 import {
     type RefundMessage,
     refundMessage,
     refundMessageKey,
-} from './refund-message.ts';
+} from './refund-message';
 
 export type RefundOfOrder = ShopEventContent<typeof ShopEvent.RefundChanged>;
 

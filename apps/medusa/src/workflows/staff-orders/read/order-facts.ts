@@ -55,8 +55,8 @@ import { AlertPlace } from '~/workflows/messages/raise-alert';
 import { readCustomerOf } from '~/workflows/orders/read-order-points';
 import { AddressNotes } from '~/workflows/orders/read/collector';
 
-import { choicesOf } from './order-lines.ts';
-import { type MoneyRows, readMoneyRows } from './order-money.ts';
+import { choicesOf } from './order-lines';
+import { type MoneyRows, readMoneyRows } from './order-money';
 
 export type BookingRow = InferTypeOf<typeof PickupBooking>;
 export type NoteRow = InferTypeOf<typeof OrderNote>;

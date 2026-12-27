@@ -1,4 +1,4 @@
-import { JobRefusal } from './job-machine.ts';
+import { JobRefusal } from './job-machine';
 
 export const PrintRefusal = {
     ...JobRefusal,

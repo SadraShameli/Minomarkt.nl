@@ -2,7 +2,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { ACTION_NAMES, RESULT_NAMES } from '~/modules/staff/access/log-texts';
 
-import { blocks, fields, notices } from './fields.ts';
+import { blocks, fields, notices } from './fields';
 
 interface GroupText {
     readonly explanation: string;

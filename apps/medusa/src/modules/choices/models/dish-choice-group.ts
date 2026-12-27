@@ -1,6 +1,6 @@
 import { model } from '@medusajs/framework/utils';
 
-import { ChoiceGroup } from './choice-group.ts';
+import { ChoiceGroup } from './choice-group';
 
 export const DishChoiceGroup = model
     .define('dish_choice_group', {

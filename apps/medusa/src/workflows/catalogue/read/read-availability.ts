@@ -9,13 +9,6 @@ import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 import { readSettings } from '~/modules/system/settings/read';
 import {
-    readStoredSale,
-    type StoredSale,
-    variantOf,
-} from '~/workflows/menu/stored-catalogue';
-import { readPeople } from '~/workflows/settings/read/owner-settings';
-
-import {
     type Availability,
     type AvailabilityItem,
     AvailabilityKind,
@@ -24,7 +17,13 @@ import {
     readPairId,
     stateOfSwitch,
     type Switch,
-} from '../availability.ts';
+} from '~/workflows/catalogue/availability';
+import {
+    readStoredSale,
+    type StoredSale,
+    variantOf,
+} from '~/workflows/menu/stored-catalogue';
+import { readPeople } from '~/workflows/settings/read/owner-settings';
 
 const ACCENTS = /\p{Mark}+/gu;
 const SPACES = /\s+/gu;

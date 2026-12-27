@@ -6,10 +6,10 @@ import type { MailOrSmsKind } from '@minomarkt/emails';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
 import type { NewLink } from '~/modules/people/service';
+import type { KindWithSms } from '~/workflows/messages/channels';
+import { queueMessage } from '~/workflows/messages/queue-message';
 
-import type { KindWithSms } from '../messages/channels.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { type AccountLinkKind, makeOneTimeLink } from './one-time-links.ts';
+import { type AccountLinkKind, makeOneTimeLink } from './one-time-links';
 
 interface LinkMail {
     readonly customerId: string | null;

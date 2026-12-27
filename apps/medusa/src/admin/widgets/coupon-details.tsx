@@ -12,22 +12,21 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { CouponWork } from '~/workflows/customers/coupon-input';
-
-import { OwnerOnly } from '../components/access/owner-only.tsx';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
 import {
     type ConfirmedAction,
     useConfirmedAction,
-} from '../components/access/use-confirmed-action.tsx';
-import { CouponDrawer } from '../components/coupons/form.tsx';
+} from '~/admin/components/access/use-confirmed-action';
+import { CouponDrawer } from '~/admin/components/coupons/form';
 import {
     addressOf,
     COUPONS_KEY,
     type OpenedCoupon,
     useCoupon,
-} from '../components/coupons/read-coupons.ts';
-import { CouponStateBadge } from '../components/coupons/state-badge.tsx';
-import { NotRead } from '../components/not-read.tsx';
+} from '~/admin/components/coupons/read-coupons';
+import { CouponStateBadge } from '~/admin/components/coupons/state-badge';
+import { NotRead } from '~/admin/components/not-read';
+import { CouponWork } from '~/workflows/customers/coupon-input';
 
 const WELCOME_SETTINGS = '/settings/winkel/welcome';
 

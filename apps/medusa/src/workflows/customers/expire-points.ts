@@ -27,10 +27,10 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
+import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
 
-import { raiseAlertAlone } from '../messages/raise-alert.ts';
-import { checkOrderPoints } from './check-order-points.ts';
-import { readCustomersWithPoints } from './read/points-list.ts';
+import { checkOrderPoints } from './check-order-points';
+import { readCustomersWithPoints } from './read/points-list';
 
 const DAYS_TO_CHECK = 7;
 

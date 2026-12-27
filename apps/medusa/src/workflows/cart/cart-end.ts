@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 import { readSettings } from '~/modules/system/settings/read';
 
-import { StoredNotes } from './read-cart.ts';
+import { StoredNotes } from './read-cart';
 
 const StoredStay = z.object({
     customer_id: z.string().nullish(),

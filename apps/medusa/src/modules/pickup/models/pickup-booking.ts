@@ -1,7 +1,7 @@
 import { model } from '@medusajs/framework/utils';
 import { BookingState } from '@minomarkt/shared/values/order';
 
-import type { StoredMove } from '../stored-move.ts';
+import type { StoredMove } from '~/modules/pickup/stored-move';
 
 export const PickupBooking = model
     .define('pickup_booking', {

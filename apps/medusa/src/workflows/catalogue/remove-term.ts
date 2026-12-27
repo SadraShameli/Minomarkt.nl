@@ -11,14 +11,14 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { withCatalogueLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 
-import { softDeleteTerm } from './join-terms.ts';
-import { readTerm } from './read/read-terms.ts';
+import { softDeleteTerm } from './join-terms';
+import { readTerm } from './read/read-terms';
 import {
     type CatalogueAct,
     CatalogueWork,
     logCatalogue,
     runAsStaff,
-} from './staff-work.ts';
+} from './staff-work';
 
 export interface RemoveTermInput extends CatalogueAct {
     readonly termId: string;

@@ -1,10 +1,6 @@
 import { forgetCard } from '~/workflows/telegram/forget-card';
 
-import {
-    nothingToExport,
-    type PersonSource,
-    PersonSourceName,
-} from './source.ts';
+import { nothingToExport, type PersonSource, PersonSourceName } from './source';
 
 const ORDERS_AT_ONCE = 100;
 

@@ -1,6 +1,6 @@
 import { Module } from '@medusajs/framework/utils';
 
-import { CouponsService } from './service.ts';
+import { CouponsService } from './service';
 
 export const COUPONS_MODULE = 'coupons';
 

@@ -1,4 +1,18 @@
 import {
+    barsOf,
+    rowsOf,
+} from '@minomarkt/medusa/tests/workflows/reports/read/blocks';
+import {
+    DAY,
+    idOf,
+    joinTables,
+    type PretendOrder,
+    pretendShop,
+    saleOf,
+    type Tables,
+    tablesOf,
+} from '@minomarkt/medusa/tests/workflows/reports/read/pretend-shop';
+import {
     AmountPart,
     AmountRowKind,
     CouponUseState,
@@ -20,18 +34,6 @@ import {
     stepText,
 } from '~/workflows/reports/read/standard/question';
 import { salesReport } from '~/workflows/reports/read/standard/sales';
-
-import { barsOf, rowsOf } from '../blocks.ts';
-import {
-    DAY,
-    idOf,
-    joinTables,
-    type PretendOrder,
-    pretendShop,
-    saleOf,
-    type Tables,
-    tablesOf,
-} from '../pretend-shop.ts';
 
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),

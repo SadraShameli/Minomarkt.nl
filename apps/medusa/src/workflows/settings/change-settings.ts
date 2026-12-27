@@ -25,12 +25,12 @@ import {
     filledContent,
     KeyTexts,
 } from '~/modules/system/settings/change';
+import { changeMailbox } from '~/workflows/shop-mailbox/change-mailbox';
 
-import { changeMailbox } from '../shop-mailbox/change-mailbox.ts';
-import { afterSettings } from './after-settings.ts';
-import { checkSettings } from './check-settings.ts';
-import { readSettingRow } from './read/owner-settings.ts';
-import { saveSettings } from './save-settings.ts';
+import { afterSettings } from './after-settings';
+import { checkSettings } from './check-settings';
+import { readSettingRow } from './read/owner-settings';
+import { saveSettings } from './save-settings';
 
 const Confirmed = z.strictObject({ confirmation: z.string().min(1) });
 

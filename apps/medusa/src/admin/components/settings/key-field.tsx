@@ -2,13 +2,13 @@ import { Input, StatusBadge } from '@medusajs/ui';
 import { useController, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { CALM_WHEN_WRONG, FieldFrame } from './field-frame.tsx';
+import { CALM_WHEN_WRONG, FieldFrame } from './field-frame';
 import {
     KeyState,
     type SettingsFormValues,
     textKeyOf,
     useSettingsPlace,
-} from './settings-context.ts';
+} from './settings-context';
 
 interface KeyFieldProps {
     readonly name: string;

@@ -19,7 +19,7 @@ import type { PickupService } from '~/modules/pickup/service';
 import { chosenTimeOf, type OfferedDay } from '~/modules/pickup/times';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { type AskedCart, requireOwnCart } from './own-cart.ts';
+import { type AskedCart, requireOwnCart } from './own-cart';
 
 const CART_FIELDS = [
     'metadata',

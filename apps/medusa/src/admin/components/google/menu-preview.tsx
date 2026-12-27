@@ -5,9 +5,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
+import { readFromShop } from '~/admin/components/access/read-shop';
 import { GoogleDiet, SPICY } from '~/workflows/google/menu-labels';
-
-import { readFromShop } from '../access/read-shop.ts';
 
 const MENU = '/admin/shop/google/menu';
 const MENU_KEY = ['shop', 'google', 'menu'] as const;

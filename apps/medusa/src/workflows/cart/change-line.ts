@@ -11,9 +11,9 @@ import type { ChangeLineInput } from '@minomarkt/shared/shapes/cart';
 
 import { throwProblem } from '~/lib/problem';
 
-import { changeCartOnce, changeOf, REFRESH } from './change-cart.ts';
-import { answersFrom, isSameDish, requireLines } from './check-line.ts';
-import { type CartRow, readOpenCart, type ShopCart } from './read-cart.ts';
+import { changeCartOnce, changeOf, REFRESH } from './change-cart';
+import { answersFrom, isSameDish, requireLines } from './check-line';
+import { type CartRow, readOpenCart, type ShopCart } from './read-cart';
 
 export function requireLooseLine(
     { lines }: Pick<ShopCart, 'lines'>,

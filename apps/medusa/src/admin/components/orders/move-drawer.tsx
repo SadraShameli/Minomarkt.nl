@@ -6,6 +6,8 @@ import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { Refusal } from '~/admin/components/problem-text/orders';
 import {
     ORDER_ADDRESSES,
     type OrderRefusal,
@@ -13,10 +15,8 @@ import {
 } from '~/admin/lib/orders/api';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { Refusal } from '../problem-text/orders.tsx';
-import { FormDrawer } from './form-drawer.tsx';
-import { Pickup } from './order-form/pickup.tsx';
+import { FormDrawer } from './form-drawer';
+import { Pickup } from './order-form/pickup';
 
 interface MoveDrawerProps {
     readonly onClose: () => void;

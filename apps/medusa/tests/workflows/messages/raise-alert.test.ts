@@ -9,8 +9,8 @@ import {
 } from '~/workflows/messages/raise-alert';
 import { openContent } from '~/workflows/messages/saved-content';
 
-import { CHATS, makePretend, type Pretend } from './pretend-scope.ts';
-import { pretendEnvironment, pretendSettings } from './pretend-settings.ts';
+import { CHATS, makePretend, type Pretend } from './pretend-scope';
+import { pretendEnvironment, pretendSettings } from './pretend-settings';
 
 const { state } = vi.hoisted(() => {
     const state: { settings: Record<string, unknown> } = { settings: {} };

@@ -4,9 +4,9 @@ import {
     changeOf,
     nextPosition,
     REFRESH,
-} from '../cart/change-cart.ts';
-import { type AcceptedLine, isSameDish } from '../cart/check-line.ts';
-import type { CartRow, ShopCart } from '../cart/read-cart.ts';
+} from '~/workflows/cart/change-cart';
+import { type AcceptedLine, isSameDish } from '~/workflows/cart/check-line';
+import type { CartRow, ShopCart } from '~/workflows/cart/read-cart';
 
 const NEW_LINE = 'new:';
 

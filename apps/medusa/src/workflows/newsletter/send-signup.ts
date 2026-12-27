@@ -26,7 +26,7 @@ import { peopleOf } from '~/modules/people/people-of';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
 
-import { ConsentText, switchAccountsOn } from './account-consent.ts';
+import { ConsentText, switchAccountsOn } from './account-consent';
 import {
     answered,
     cancelled,
@@ -38,7 +38,7 @@ import {
     type SignupProgress,
     started,
     unclaimed,
-} from './states.ts';
+} from './states';
 
 const EVERYBODY = 'everybody';
 const CONFIRMED_PAGE = '/nieuwsbrief/bevestigd/';

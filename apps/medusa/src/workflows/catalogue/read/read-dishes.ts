@@ -9,16 +9,19 @@ import { z } from 'zod';
 import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
+import { readDishVariantId } from '~/workflows/catalogue/dish-variant';
+import { readLastVersionId } from '~/workflows/catalogue/read-version';
+import {
+    type DishStock,
+    readDishStock,
+} from '~/workflows/catalogue/set-dish-stock';
+import {
+    type DishVersion,
+    readDishContent,
+} from '~/workflows/catalogue/write-version';
 import { readPeople } from '~/workflows/settings/read/owner-settings';
 
-import { readDishVariantId } from '../dish-variant.ts';
-import { readLastVersionId } from '../read-version.ts';
-import { type DishStock, readDishStock } from '../set-dish-stock.ts';
-import { type DishVersion, readDishContent } from '../write-version.ts';
-import {
-    type DishChoicesForOwner,
-    readDishChoices,
-} from './read-dish-choices.ts';
+import { type DishChoicesForOwner, readDishChoices } from './read-dish-choices';
 
 const HIDDEN: readonly string[] = Object.values(HiddenProduct);
 

@@ -18,18 +18,21 @@ import {
 
 import { actorOf } from '~/modules/staff/access/log';
 import type { StaffAct } from '~/modules/staff/access/log-fault';
+import { logAction } from '~/workflows/access/log-action';
+import { changeProfile } from '~/workflows/account/change-profile';
+import type { AccountContact } from '~/workflows/account/contact';
+import { endSessions } from '~/workflows/account/customer-token';
+import { putOnAddress } from '~/workflows/account/email-change';
+import { makeAccount } from '~/workflows/account/finish-sign-in';
+import {
+    ACCOUNT_LINK_KINDS,
+    endOpenLinks,
+} from '~/workflows/account/one-time-links';
+import { findLinkIdentity } from '~/workflows/account/use-sign-in-link';
+import { queueMessage } from '~/workflows/messages/queue-message';
 
-import { logAction } from '../access/log-action.ts';
-import { changeProfile } from '../account/change-profile.ts';
-import type { AccountContact } from '../account/contact.ts';
-import { endSessions } from '../account/customer-token.ts';
-import { putOnAddress } from '../account/email-change.ts';
-import { makeAccount } from '../account/finish-sign-in.ts';
-import { ACCOUNT_LINK_KINDS, endOpenLinks } from '../account/one-time-links.ts';
-import { findLinkIdentity } from '../account/use-sign-in-link.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { CorrectionWork } from './correction-input.ts';
-import { mailPasswordLink } from './send-password-link.ts';
+import { CorrectionWork } from './correction-input';
+import { mailPasswordLink } from './send-password-link';
 
 export interface CorrectionBase extends StaffAct {
     readonly customerId: string;

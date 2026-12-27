@@ -26,8 +26,8 @@ import { chosenTimeOf } from '~/modules/pickup/times';
 import { PointsCause } from '~/modules/points/service';
 import { LOG_DETAILS } from '~/modules/staff/access/log-details';
 
-import type { LogRow, OrderFacts } from './order-facts.ts';
-import { refundChangedAt } from './order-money.ts';
+import type { LogRow, OrderFacts } from './order-facts';
+import { refundChangedAt } from './order-money';
 
 const START_OF_DAY = '00:00';
 

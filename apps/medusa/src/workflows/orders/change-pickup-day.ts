@@ -26,11 +26,11 @@ import type {
     PickupService,
     StoredDay,
 } from '~/modules/pickup/service';
+import { logAction, type LogActionInput } from '~/workflows/access/log-action';
+import { idOfActor } from '~/workflows/place/change-state';
+import { readPeople } from '~/workflows/settings/read/owner-settings';
 
-import { logAction, type LogActionInput } from '../access/log-action.ts';
-import { idOfActor } from '../place/change-state.ts';
-import { readPeople } from '../settings/read/owner-settings.ts';
-import { type AskedAction, orRefuse } from './staff-step.ts';
+import { type AskedAction, orRefuse } from './staff-step';
 
 const LAST_DAY_AHEAD = 365;
 

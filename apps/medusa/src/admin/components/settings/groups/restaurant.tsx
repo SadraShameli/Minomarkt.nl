@@ -11,9 +11,8 @@ import {
     TextField,
 } from '~/admin/components/fields';
 import { PhotoField } from '~/admin/components/photo-field';
-
-import { ListField } from '../list-field.tsx';
-import { Block, SettingsForm } from '../settings-form.tsx';
+import { ListField } from '~/admin/components/settings/list-field';
+import { Block, SettingsForm } from '~/admin/components/settings/settings-form';
 
 export function RestaurantGroup() {
     return (

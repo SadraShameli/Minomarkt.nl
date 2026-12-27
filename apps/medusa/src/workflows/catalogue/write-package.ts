@@ -6,15 +6,15 @@ import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
 
-import { requirePublishablePackage } from './may-publish.ts';
+import { requirePublishablePackage } from './may-publish';
 import {
     planProduct,
     type ProductPlan,
     publishMoment,
     writeProduct,
-} from './product-fields.ts';
-import { changedFields } from './read-version.ts';
-import type { PackageContent } from './write-version.ts';
+} from './product-fields';
+import { changedFields } from './read-version';
+import type { PackageContent } from './write-version';
 
 type PackageDetailsContent = PackageContent['details'];
 

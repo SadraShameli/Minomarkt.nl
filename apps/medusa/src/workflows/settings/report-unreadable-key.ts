@@ -4,7 +4,7 @@ import { OutsideService } from '@minomarkt/shared/mode';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
-import { raiseAlertAlone } from '../messages/raise-alert.ts';
+import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
 
 export interface UnreadableKey {
     readonly day: Day;

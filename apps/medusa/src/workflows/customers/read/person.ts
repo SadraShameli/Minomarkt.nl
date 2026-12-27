@@ -16,8 +16,8 @@ import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 import { SIGN_IN_LINK_PROVIDER } from '~/workflows/account/move-identities';
 
-import { toFoundPerson } from './find-people.ts';
-import { readPersonRow } from './person-rows.ts';
+import { toFoundPerson } from './find-people';
+import { readPersonRow } from './person-rows';
 
 const WAY_OF_PROVIDER: ReadonlyMap<string, SignInWay> = new Map([
     ['emailpass', SignInWay.Password],

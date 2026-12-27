@@ -17,8 +17,7 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { RefundRecord } from '~/modules/payments/models/refund-record';
 import type { PaymentsService } from '~/modules/payments/service';
-
-import type { LineRow } from '../place/save-line-amounts.ts';
+import type { LineRow } from '~/workflows/place/save-line-amounts';
 
 export type RefundRow = InferTypeOf<typeof RefundRecord>;
 

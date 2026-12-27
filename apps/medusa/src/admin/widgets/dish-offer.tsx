@@ -18,26 +18,25 @@ import { type ComponentProps, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
+import { type Refuse, useWarning } from '~/admin/components/access/use-warning';
+import {
+    type SaveOutcome,
+    useCatalogueSave,
+} from '~/admin/components/catalogue/catalogue-client';
+import { DishWidget } from '~/admin/components/catalogue/dish-widget';
+import { FormSection } from '~/admin/components/catalogue/form-section';
+import {
+    refusalOfOffer,
+    useOffers,
+    wrongOfferFields,
+} from '~/admin/components/catalogue/offers';
+import { MomentField, NumberField } from '~/admin/components/fields';
+import { NotRead } from '~/admin/components/not-read';
 import {
     type OfferForOwner,
     OfferState,
 } from '~/workflows/catalogue/offer-shapes';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
-
-import { type Refuse, useWarning } from '../components/access/use-warning.ts';
-import {
-    type SaveOutcome,
-    useCatalogueSave,
-} from '../components/catalogue/catalogue-client.ts';
-import { DishWidget } from '../components/catalogue/dish-widget.tsx';
-import { FormSection } from '../components/catalogue/form-section.tsx';
-import {
-    refusalOfOffer,
-    useOffers,
-    wrongOfferFields,
-} from '../components/catalogue/offers.ts';
-import { MomentField, NumberField } from '../components/fields.tsx';
-import { NotRead } from '../components/not-read.tsx';
 
 const OFFERS = '/admin/shop/offers';
 

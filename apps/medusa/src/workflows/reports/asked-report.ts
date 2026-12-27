@@ -12,12 +12,13 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { type AlertInput, raiseAlert } from '../messages/raise-alert.ts';
-import { readDeposits } from './read/deposits.ts';
-import { readEveningReport } from './read/evening.ts';
-import { readMorningReport } from './read/morning.ts';
-import { OrderExportQuestion } from './read/order-export.ts';
-import { readOwnerFigures } from './read/owner-figures.ts';
+import { type AlertInput, raiseAlert } from '~/workflows/messages/raise-alert';
+
+import { readDeposits } from './read/deposits';
+import { readEveningReport } from './read/evening';
+import { readMorningReport } from './read/morning';
+import { OrderExportQuestion } from './read/order-export';
+import { readOwnerFigures } from './read/owner-figures';
 import {
     ClosedKind,
     closedPeriod,
@@ -27,20 +28,20 @@ import {
     periodAllowed,
     periodOf,
     PeriodQuestion,
-} from './read/period.ts';
-import { PointsQuestion, readPointsFigures } from './read/points.ts';
-import { readPreorders } from './read/preorders.ts';
-import { readReviewFigures } from './read/reviews.ts';
-import { readSearchWords, SearchWordsQuestion } from './read/search-words.ts';
-import { readStaffFigures } from './read/staff-figures.ts';
+} from './read/period';
+import { PointsQuestion, readPointsFigures } from './read/points';
+import { readPreorders } from './read/preorders';
+import { readReviewFigures } from './read/reviews';
+import { readSearchWords, SearchWordsQuestion } from './read/search-words';
+import { readStaffFigures } from './read/staff-figures';
 import {
     standardPeriodOf,
     StandardQuestion,
     StandardReport,
-} from './read/standard/question.ts';
-import { readStandardReport } from './read/standard/read.ts';
-import { readTaxLinesReport } from './read/tax-lines.ts';
-import { readTax, type TaxReport } from './read/tax.ts';
+} from './read/standard/question';
+import { readStandardReport } from './read/standard/read';
+import { readTax, type TaxReport } from './read/tax';
+import { readTaxLinesReport } from './read/tax-lines';
 
 const REVIEW_DAYS = 30;
 

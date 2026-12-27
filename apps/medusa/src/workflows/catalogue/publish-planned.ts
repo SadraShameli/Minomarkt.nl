@@ -12,19 +12,19 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
+import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
 
-import { raiseAlertAlone } from '../messages/raise-alert.ts';
-import { sentenceOf } from './product-guard.ts';
-import { readLastVersionId } from './read-version.ts';
-import { saveDish } from './save-dish.ts';
-import { savePackage } from './save-package.ts';
-import type { CatalogueAct } from './staff-work.ts';
-import { readSubjects, type Subject } from './subjects.ts';
+import { sentenceOf } from './product-guard';
+import { readLastVersionId } from './read-version';
+import { saveDish } from './save-dish';
+import { savePackage } from './save-package';
+import type { CatalogueAct } from './staff-work';
+import { readSubjects, type Subject } from './subjects';
 import {
     readDishContent,
     readPackageContent,
     type VersionContent,
-} from './write-version.ts';
+} from './write-version';
 
 const TRIES_LATER: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.Busy,

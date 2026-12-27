@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { makeDish } from '@minomarkt/medusa/tests/workflows/menu/examples';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,8 +11,7 @@ import {
 } from '~/workflows/stock-alerts/open-alert';
 import { stopStockAlert } from '~/workflows/stock-alerts/stop-stock-alert';
 
-import { makeDish } from '../menu/examples.ts';
-import { alertRow, CONFIRMED_AT, InventedPeople, scopeWith } from './people.ts';
+import { alertRow, CONFIRMED_AT, InventedPeople, scopeWith } from './people';
 
 const KEY = 'invented-person-key';
 

@@ -2,7 +2,7 @@ import { OutsideService } from '@minomarkt/shared/mode';
 import type { SettingKey } from '@minomarkt/shared/settings/groups';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import type { KeyGroup } from './row.ts';
+import type { KeyGroup } from './row';
 
 const GOOGLE: Readonly<
     Record<SettingKey<typeof SettingGroup.Google>, OutsideService>

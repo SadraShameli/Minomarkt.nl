@@ -21,8 +21,8 @@ import {
 } from '~/workflows/catalogue/write-price-change';
 import { offerNow } from '~/workflows/menu/dish-price';
 
-import { BACK_KINDS } from './money-facts.ts';
-import type { Period } from './period.ts';
+import { BACK_KINDS } from './money-facts';
+import type { Period } from './period';
 import {
     buildReport,
     cents,
@@ -33,7 +33,7 @@ import {
     periodText,
     tableBlock,
     text,
-} from './view.ts';
+} from './view';
 
 const HIDDEN: readonly string[] = Object.values(HiddenProduct);
 

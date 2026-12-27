@@ -6,18 +6,21 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
+import {
+    readFromShop,
+    RefusedReading,
+} from '~/admin/components/access/read-shop';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { OrderAction } from '~/admin/lib/orders/actions-per-state';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
-import { readFromShop, RefusedReading } from '../access/read-shop.ts';
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { ContactDrawer } from './contact-drawer.tsx';
-import { MoveDrawer } from './move-drawer.tsx';
-import type { WindowAction } from './order-actions.tsx';
-import { ByHand } from './refund-modal/by-hand.tsx';
-import { RefundModal } from './refund-modal/refund-modal.tsx';
+import { ContactDrawer } from './contact-drawer';
+import { MoveDrawer } from './move-drawer';
+import type { WindowAction } from './order-actions';
+import { ByHand } from './refund-modal/by-hand';
+import { RefundModal } from './refund-modal/refund-modal';
 
 export interface OpenWindow {
     readonly action: WindowAction;

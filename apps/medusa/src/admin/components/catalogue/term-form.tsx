@@ -17,17 +17,13 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
 
+import { readFromShop } from '~/admin/components/access/read-shop';
+import { LongTextField, TextField } from '~/admin/components/fields';
+import { NotRead } from '~/admin/components/not-read';
 import type { TermForOwner } from '~/workflows/catalogue/read/read-terms';
 
-import { readFromShop } from '../access/read-shop.ts';
-import { LongTextField, TextField } from '../fields.tsx';
-import { NotRead } from '../not-read.tsx';
-import {
-    CATALOGUE_KEY,
-    useCatalogueSave,
-    useTerms,
-} from './catalogue-client.ts';
-import { FormSection } from './form-section.tsx';
+import { CATALOGUE_KEY, useCatalogueSave, useTerms } from './catalogue-client';
+import { FormSection } from './form-section';
 
 const TERMS_ADDRESS = '/admin/shop/terms';
 

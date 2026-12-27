@@ -12,7 +12,7 @@ import {
     type ListDocument,
     shortened,
     sortedNames,
-} from './dish-document.ts';
+} from './dish-document';
 
 export const PAGE_PREFIX = 'page:';
 

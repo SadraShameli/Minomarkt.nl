@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { StateBadge } from './state-badge.tsx';
+import { StateBadge } from './state-badge';
 
 interface OrderCardProps {
     readonly actions: ReactNode;

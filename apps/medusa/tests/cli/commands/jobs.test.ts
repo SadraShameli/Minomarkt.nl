@@ -1,7 +1,9 @@
+import {
+    OWNER_CONFIRMS,
+    registerStaff,
+} from '@minomarkt/medusa/tests/cli/register-staff';
+import { runCli, runForRows } from '@minomarkt/medusa/tests/cli/run-cli';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
-import { runCli, runForRows } from '../run-cli.ts';
 
 const { loadJobs, readJobs, runJobOnce, settings, writeLog } = vi.hoisted(
     () => ({

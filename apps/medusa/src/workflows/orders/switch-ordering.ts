@@ -32,11 +32,11 @@ import {
 } from '~/modules/system/service';
 import { type Fields, filledContent } from '~/modules/system/settings/change';
 import { forgetSettings } from '~/modules/system/settings/read';
+import { logAction } from '~/workflows/access/log-action';
+import { idOfActor } from '~/workflows/place/change-state';
+import { readPeople } from '~/workflows/settings/read/owner-settings';
 
-import { logAction } from '../access/log-action.ts';
-import { idOfActor } from '../place/change-state.ts';
-import { readPeople } from '../settings/read/owner-settings.ts';
-import { orRefuse } from './staff-step.ts';
+import { orRefuse } from './staff-step';
 
 type Switched = Pick<OrderingSettings, 'enabled' | 'reopensAt'>;
 

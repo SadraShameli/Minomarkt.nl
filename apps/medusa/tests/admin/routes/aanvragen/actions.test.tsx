@@ -7,7 +7,7 @@ import {
     useHandleMany,
 } from '~/admin/routes/aanvragen/parts/actions';
 
-import { inventRequest } from './invent-request.ts';
+import { inventRequest } from './invent-request';
 
 const { run, staff, toast } = vi.hoisted(() => ({
     run: vi.fn(),

@@ -7,7 +7,7 @@ import {
     roleFor,
 } from '~/modules/staff/access/actions';
 
-import { STAFF_TABLE } from './staff-table.ts';
+import { STAFF_TABLE } from './staff-table';
 
 describe('what staff may do', () => {
     it.each(Object.values(StaffAction))('%s', (action) => {

@@ -1,3 +1,4 @@
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 import type { NamedPhoto } from '@minomarkt/shared/shapes/photos';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
@@ -9,8 +10,6 @@ import {
     toChosenPhoto,
 } from '~/admin/components/catalogue/photo-choice';
 import { TermChoice } from '~/admin/components/catalogue/term-choice';
-
-import { showWithShop } from '../coupons/show.tsx';
 
 interface ComboboxDouble {
     readonly onChange: (value: unknown) => void;

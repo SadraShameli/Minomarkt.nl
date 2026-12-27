@@ -18,8 +18,7 @@ import {
 import { throwProblem } from '~/lib/problem';
 import { LEDGER_MODULE } from '~/modules/ledger/index';
 import type { LedgerService } from '~/modules/ledger/service';
-
-import { logAction } from '../access/log-action.ts';
+import { logAction } from '~/workflows/access/log-action';
 
 type PlannedRate = Pick<SetVatRateInput, 'rate' | 'validFrom' | 'vatClass'>;
 

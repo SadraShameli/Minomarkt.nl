@@ -36,7 +36,7 @@ Every decision of the owner stands in [owner-constraints.md](specs/001-nextjs-sh
 | Functions | `read...` only reads, `use...` is a hook |
 | Tables, columns | snake_case, exactly as in [data-model.md](specs/001-nextjs-shop/data-model.md) |
 
-**Imports.** A package by name: `@minomarkt/money`; `packages/shared` has no `index.ts`, so open the file: `@minomarkt/shared/values/order`. In an app `~/` is `src/`, also in its tests; a package calls its own files by its name. Never `../../`, also not in `vi.mock`. The names stand in `paths` of the nearest `tsconfig.json`. A version that two packages use stands once, in the `catalog` of the root `package.json`. A file of the site that may never reach the browser starts with `import 'server-only'`.
+**Imports.** A package by name: `@minomarkt/money`; `packages/shared` has no `index.ts`, so open the file: `@minomarkt/shared/values/order`. In an app `~/` is `src/`, also in its tests; a package calls its own files by its name. Never `../` in an app and never `../../` in a package, also not in `vi.mock`. An app writes no `.ts` behind a name, a package does. The names stand in `paths` of the nearest `tsconfig.json`. A version that two packages use stands once, in the `catalog` of the root `package.json`. A file of the site that may never reach the browser starts with `import 'server-only'`.
 
 ## 3. Borders
 

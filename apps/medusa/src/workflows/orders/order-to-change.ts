@@ -45,14 +45,17 @@ import type { PickupService } from '~/modules/pickup/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
+import type { Coupon } from '~/workflows/cart/check-coupon';
+import { LineKind } from '~/workflows/cart/read-cart';
+import { readCouponRows } from '~/workflows/customers/read/coupon-rows';
+import {
+    type OrderMoney,
+    readOrderMoney,
+} from '~/workflows/place/read-order-money';
+import { depositOf, type LineRow } from '~/workflows/place/save-line-amounts';
+import { readCodedLines } from '~/workflows/refunds/coded-lines';
 
-import type { Coupon } from '../cart/check-coupon.ts';
-import { LineKind } from '../cart/read-cart.ts';
-import { readCouponRows } from '../customers/read/coupon-rows.ts';
-import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
-import { depositOf, type LineRow } from '../place/save-line-amounts.ts';
-import { readCodedLines } from '../refunds/coded-lines.ts';
-import { readPosition } from './order-points.ts';
+import { readPosition } from './order-points';
 
 export interface LineOnOrder {
     readonly choices: LineChoices;

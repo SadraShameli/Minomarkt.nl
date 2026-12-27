@@ -11,13 +11,8 @@ import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 import { OrderMenu } from '~/workflows/staff-orders/shapes';
 
-import { Choices } from './choices.tsx';
-import {
-    canBeOrdered,
-    draftDish,
-    type DraftLine,
-    draftPackage,
-} from './draft.ts';
+import { Choices } from './choices';
+import { canBeOrdered, draftDish, type DraftLine, draftPackage } from './draft';
 
 export function useMenu() {
     return useQuery({

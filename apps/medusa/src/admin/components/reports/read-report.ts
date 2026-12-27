@@ -2,9 +2,11 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { ReportView } from '@minomarkt/shared/shapes/report';
 import { useQuery } from '@tanstack/react-query';
 
+import {
+    readFromShop,
+    RefusedReading,
+} from '~/admin/components/access/read-shop';
 import { LIVE_QUERY } from '~/admin/lib/fresh';
-
-import { readFromShop, RefusedReading } from '../access/read-shop.ts';
 
 export const REPORTS_KEY = ['shop', 'reports'] as const;
 

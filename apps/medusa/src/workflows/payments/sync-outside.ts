@@ -38,17 +38,17 @@ import {
 } from '~/modules/mollie/schemas';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+import { SubjectType } from '~/workflows/messages/person-message';
+import { type OrderAlert, raiseOrderAlerts } from '~/workflows/orders/alerts';
+import { withMoneyFirst } from '~/workflows/orders/whole-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+import { bookChargeback } from '~/workflows/refunds/book-chargeback';
+import { bookRefund } from '~/workflows/refunds/book-refund';
+import { readCodedLines } from '~/workflows/refunds/coded-lines';
 
-import { SubjectType } from '../messages/person-message.ts';
-import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
-import { withMoneyFirst } from '../orders/whole-order.ts';
-import { readOrderRecord } from '../place/change-state.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import { bookChargeback } from '../refunds/book-chargeback.ts';
-import { bookRefund } from '../refunds/book-refund.ts';
-import { readCodedLines } from '../refunds/coded-lines.ts';
-import type { AttemptRow } from './attempts.ts';
-import { endOfRefund, type SyncWork } from './sync-refunds.ts';
+import type { AttemptRow } from './attempts';
+import { endOfRefund, type SyncWork } from './sync-refunds';
 
 const OUTSIDE_KEY = 'outside';
 

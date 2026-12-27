@@ -1,10 +1,10 @@
 import type { Context, DAL, InferTypeOf } from '@medusajs/framework/types';
 import { MedusaService } from '@medusajs/framework/utils';
 
-import { OrderLineAmount } from './models/order-line-amount.ts';
-import { OrderNote } from './models/order-note.ts';
-import { OrderRecord } from './models/order-record.ts';
-import { OrderStateChange } from './models/order-state-change.ts';
+import { OrderLineAmount } from './models/order-line-amount';
+import { OrderNote } from './models/order-note';
+import { OrderRecord } from './models/order-record';
+import { OrderStateChange } from './models/order-state-change';
 
 type StateChange = Omit<
     InferTypeOf<typeof OrderStateChange>,

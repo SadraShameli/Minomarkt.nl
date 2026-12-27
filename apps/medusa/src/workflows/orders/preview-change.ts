@@ -10,21 +10,25 @@ import { readProblem, throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { nameMissingDish, type SaleNow, saleOf } from '../cart/check-line.ts';
+import {
+    nameMissingDish,
+    type SaleNow,
+    saleOf,
+} from '~/workflows/cart/check-line';
 import {
     type PackageForSale,
     readPackageForSale,
-} from '../cart/package-lines.ts';
-import { categoryIdsOf, readDishRows } from '../cart/read-cart.ts';
-import { readVatOfOrder } from '../hooks/tax-day.ts';
-import { assembleCatalogue } from '../menu/read-catalogue.ts';
+} from '~/workflows/cart/package-lines';
+import { categoryIdsOf, readDishRows } from '~/workflows/cart/read-cart';
+import { readVatOfOrder } from '~/workflows/hooks/tax-day';
+import { assembleCatalogue } from '~/workflows/menu/read-catalogue';
 import {
     readStoredCatalogue,
     type StoredCatalogue,
-} from '../menu/stored-catalogue.ts';
-import { readOrderRecord, refuseOrder } from '../place/change-state.ts';
-import { type OrderToChange, readOrderToChange } from './order-to-change.ts';
+} from '~/workflows/menu/stored-catalogue';
+import { readOrderRecord, refuseOrder } from '~/workflows/place/change-state';
+
+import { type OrderToChange, readOrderToChange } from './order-to-change';
 import {
     keyOfOrder,
     type OrderChange,
@@ -32,7 +36,7 @@ import {
     planChange,
     type SaleForChange,
     withOwnStock,
-} from './plan-change.ts';
+} from './plan-change';
 
 type PreviewChangeInput = OrderChange &
     Partial<Pick<ChangeOrderInput, 'previewKey'>>;

@@ -1,16 +1,16 @@
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 
-import { defineOutsideCopy } from '../lib/outside-copy.ts';
+import { defineOutsideCopy } from '~/lib/outside-copy';
 import {
     findUnsentOrders,
     MEASURING_AGE,
     MEASURING_WAITS,
     toSentCopy,
-} from '../workflows/measuring/measured-orders.ts';
+} from '~/workflows/measuring/measured-orders';
 import {
     mayBeSentToAlgolia,
     sendAlgoliaOrder,
-} from '../workflows/measuring/send-algolia-order.ts';
+} from '~/workflows/measuring/send-algolia-order';
 
 const service = OutsideCopyService.AlgoliaOrders;
 

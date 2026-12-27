@@ -12,7 +12,7 @@ import {
     openMerchant,
 } from '~/workflows/google/merchant-center';
 
-import { dishesFor, MERCHANT_SETTINGS } from './pretend-merchant.ts';
+import { dishesFor, MERCHANT_SETTINGS } from './pretend-merchant';
 
 const calls = vi.hoisted(() => ({
     changeSetting: vi.fn<(change: SettingChange) => unknown>(),

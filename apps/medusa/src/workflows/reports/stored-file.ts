@@ -14,7 +14,7 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { decryptText, encryptText } from '~/modules/system/settings/cipher';
 
-import { actionFor } from './asked-report.ts';
+import { actionFor } from './asked-report';
 
 const HOURS_KEPT = 24;
 const MINUTES_TO_WORK = 30;

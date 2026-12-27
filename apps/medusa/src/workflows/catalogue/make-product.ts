@@ -9,8 +9,7 @@ import {
 import { createProductsWorkflow } from '@medusajs/medusa/core-flows';
 
 import type { PACKAGE_TYPE } from '~/lib/hidden-products';
-
-import { VERSION_FOLLOWS } from '../hooks/products.ts';
+import { VERSION_FOLLOWS } from '~/workflows/hooks/products';
 
 const ONLY_OPTION = 'Uitvoering';
 const ONLY_VALUE = 'Standaard';

@@ -1,7 +1,7 @@
 import { defineLink } from '@medusajs/framework/utils';
 import ProductModule from '@medusajs/medusa/product';
 
-import PackagesModule from '../modules/packages/index.ts';
+import PackagesModule from '~/modules/packages/index';
 
 defineLink(
     {

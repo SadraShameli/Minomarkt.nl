@@ -1,6 +1,6 @@
 import { Module } from '@medusajs/framework/utils';
 
-import { PaymentsService } from './service.ts';
+import { PaymentsService } from './service';
 
 export const PAYMENTS_MODULE = 'payments';
 

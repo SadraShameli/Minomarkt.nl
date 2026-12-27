@@ -1,15 +1,15 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 
-import { orMissing } from '../answer.ts';
-import { askNewTime } from '../ask-new-time.ts';
-import type { ShopContext } from '../context.ts';
-import { readDay, readTime } from '../forms/values.ts';
-import { readNumbered, toScreen, wordsOf } from '../order-list.ts';
-import type { TelegramPart } from '../part.ts';
-import type { Screen } from '../screen.ts';
-import { showFreeTimes } from '../screens/free-times.ts';
-import { orderNotFound } from '../screens/order.ts';
-import { usageScreen } from '../usage.ts';
+import { orMissing } from '~/telegram/answer';
+import { askNewTime } from '~/telegram/ask-new-time';
+import type { ShopContext } from '~/telegram/context';
+import { readDay, readTime } from '~/telegram/forms/values';
+import { readNumbered, toScreen, wordsOf } from '~/telegram/order-list';
+import type { TelegramPart } from '~/telegram/part';
+import type { Screen } from '~/telegram/screen';
+import { showFreeTimes } from '~/telegram/screens/free-times';
+import { orderNotFound } from '~/telegram/screens/order';
+import { usageScreen } from '~/telegram/usage';
 
 const EXAMPLE = '/verzet 1652 morgen 17:30';
 

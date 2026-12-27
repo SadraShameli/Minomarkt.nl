@@ -7,7 +7,7 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SearchWord } from '~/modules/system/models/search-word';
 import type { SystemService } from '~/modules/system/service';
 
-import { lastDays } from './period.ts';
+import { lastDays } from './period';
 import {
     buildReport,
     count,
@@ -16,7 +16,7 @@ import {
     tableBlock,
     text,
     textBlock,
-} from './view.ts';
+} from './view';
 
 const LONGEST_DAYS = 90;
 const START_DAYS = 30;

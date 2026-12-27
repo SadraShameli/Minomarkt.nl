@@ -19,26 +19,35 @@ import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readSettings } from '~/modules/system/settings/read';
+import { HOME_BUTTON, withNotice } from '~/telegram/answer';
+import type { ShopContext } from '~/telegram/context';
+import { readDay } from '~/telegram/forms/values';
+import {
+    refreshButton,
+    toAction,
+    toScreen,
+    wordsOf,
+} from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import {
+    PAGE_SIZE,
+    pageOf,
+    type Screen,
+    type ScreenButton,
+} from '~/telegram/screen';
+import { shortenName } from '~/telegram/screens/availability-item';
+import {
+    closingText,
+    type Viewer,
+    viewerOf,
+} from '~/telegram/screens/closed-day';
 import {
     type PlannedDay,
     readClosings,
     readPickupDay,
 } from '~/workflows/staff-orders/read/pickup-days';
 
-import { HOME_BUTTON, withNotice } from '../answer.ts';
-import type { ShopContext } from '../context.ts';
-import { readDay } from '../forms/values.ts';
-import { refreshButton, toAction, toScreen, wordsOf } from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import {
-    PAGE_SIZE,
-    pageOf,
-    type Screen,
-    type ScreenButton,
-} from '../screen.ts';
-import { shortenName } from '../screens/availability-item.ts';
-import { closingText, type Viewer, viewerOf } from '../screens/closed-day.ts';
-import { CLOSE_EXAMPLE } from './sluiten.ts';
+import { CLOSE_EXAMPLE } from './sluiten';
 
 export interface PickupFacts {
     readonly day: PickupDay;

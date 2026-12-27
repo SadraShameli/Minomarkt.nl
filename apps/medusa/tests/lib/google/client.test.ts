@@ -10,7 +10,7 @@ import {
     keysOf,
     pretendEnvironment,
     settingsOf,
-} from './pretend-connection.ts';
+} from './pretend-connection';
 
 const place: { GOOGLE_API_ROOT?: string } = vi.hoisted(() => ({}));
 const calls = vi.hoisted(() => ({

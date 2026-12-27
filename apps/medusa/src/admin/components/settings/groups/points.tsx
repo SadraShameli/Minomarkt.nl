@@ -10,9 +10,8 @@ import {
     NumberField,
     SwitchField,
 } from '~/admin/components/fields';
-
-import { Notice, useSettingValue } from '../notice.tsx';
-import { Block, SettingsForm } from '../settings-form.tsx';
+import { Notice, useSettingValue } from '~/admin/components/settings/notice';
+import { Block, SettingsForm } from '~/admin/components/settings/settings-form';
 
 const HUNDREDTHS_PER_EURO = 10_000;
 const CENTS_PER_EURO = 100;

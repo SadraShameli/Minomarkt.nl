@@ -9,11 +9,12 @@ import {
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { NotRead } from '../not-read.tsx';
-import { OldContent } from '../old-content.tsx';
-import { Chart } from './chart.tsx';
-import { type AskedPart, isNotAllowed, useReport } from './read-report.ts';
-import { ReportTable, type Sorting } from './report-table.tsx';
+import { NotRead } from '~/admin/components/not-read';
+import { OldContent } from '~/admin/components/old-content';
+
+import { Chart } from './chart';
+import { type AskedPart, isNotAllowed, useReport } from './read-report';
+import { ReportTable, type Sorting } from './report-table';
 
 interface TableChoices {
     readonly hidden?: ReadonlySet<string>;

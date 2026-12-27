@@ -23,21 +23,21 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { PointsCause } from '~/modules/points/service';
-
-import { logAction, type LogActionInput } from '../access/log-action.ts';
-import { settleOrderPoints } from '../orders/order-points.ts';
-import { readOrderPoints } from '../orders/read-order-points.ts';
-import { withMoneyFirst } from '../orders/whole-order.ts';
-import { closeAttempt } from '../payments/attempts.ts';
+import { logAction, type LogActionInput } from '~/workflows/access/log-action';
+import { settleOrderPoints } from '~/workflows/orders/order-points';
+import { readOrderPoints } from '~/workflows/orders/read-order-points';
+import { withMoneyFirst } from '~/workflows/orders/whole-order';
+import { closeAttempt } from '~/workflows/payments/attempts';
 import {
     readActorOfChange,
     readOrderRecord,
     refuseOrder,
-} from '../place/change-state.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import { freeChoiceStock } from '../stock/choice-stock.ts';
-import { cancelOpenFulfillment } from './cancel-open-fulfillment.ts';
-import { freePlaceAndCoupons } from './free-holds.ts';
+} from '~/workflows/place/change-state';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+import { freeChoiceStock } from '~/workflows/stock/choice-stock';
+
+import { cancelOpenFulfillment } from './cancel-open-fulfillment';
+import { freePlaceAndCoupons } from './free-holds';
 
 async function holdsPlace(
     scope: MedusaContainer,

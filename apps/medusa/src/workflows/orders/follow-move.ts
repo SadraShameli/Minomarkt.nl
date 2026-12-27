@@ -21,13 +21,16 @@ import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { MoveKind, StoredMove } from '~/modules/pickup/stored-move';
 import { findUnlogged } from '~/modules/staff/access/log';
+import { logAction, type LogActionInput } from '~/workflows/access/log-action';
+import { SubjectType } from '~/workflows/messages/person-message';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import {
+    readActorOfChange,
+    readOrderRecord,
+} from '~/workflows/place/change-state';
 
-import { logAction, type LogActionInput } from '../access/log-action.ts';
-import { SubjectType } from '../messages/person-message.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { readActorOfChange, readOrderRecord } from '../place/change-state.ts';
-import { followTaxDay } from './move-tax-day.ts';
-import { readMessageOrderStep, smsValuesOf } from './order-messages.ts';
+import { followTaxDay } from './move-tax-day';
+import { readMessageOrderStep, smsValuesOf } from './order-messages';
 
 export const DELAY_MINUTES = 15;
 

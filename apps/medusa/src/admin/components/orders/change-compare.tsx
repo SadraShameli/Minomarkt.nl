@@ -10,8 +10,8 @@ import {
     lostPackageTexts,
 } from '~/workflows/staff-orders/change-text';
 
-import { AmountFacts } from './order-form/amounts.tsx';
-import { Fact } from './order-section.tsx';
+import { AmountFacts } from './order-form/amounts';
+import { Fact } from './order-section';
 
 type ChangedLine = ChangePreview['lines'][number];
 

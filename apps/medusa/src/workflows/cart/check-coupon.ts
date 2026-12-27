@@ -24,8 +24,8 @@ import {
 } from '~/modules/coupons/service';
 import { paidBefore } from '~/modules/orders/paid-before';
 
-import type { CartRow, ShopCart } from './read-cart.ts';
-import { readStoredCoupons, type StoredCoupon } from './stored-coupons.ts';
+import type { CartRow, ShopCart } from './read-cart';
+import { readStoredCoupons, type StoredCoupon } from './stored-coupons';
 
 export const SHOP_COUPONS = 'shop_coupons';
 

@@ -20,21 +20,21 @@ import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 import { readConfirmationWays } from '~/modules/system/settings/services-on';
-
-import { findOrderOfCart } from '../cart/read-cart.ts';
+import { findOrderOfCart } from '~/workflows/cart/read-cart';
 import {
     enterOrder,
     findEnteredCart,
     previewEnteredOrder,
-} from '../orders/enter-order.ts';
-import { readBody } from '../settings/input.ts';
+} from '~/workflows/orders/enter-order';
+import { readBody } from '~/workflows/settings/input';
+
 import {
     type Asker,
     Confirmed,
     readConfirmed,
     requireEmail,
-} from './confirmation.ts';
-import type { EnteredPreview } from './shapes.ts';
+} from './confirmation';
+import type { EnteredPreview } from './shapes';
 
 const { shape } = EnterOrderInput;
 

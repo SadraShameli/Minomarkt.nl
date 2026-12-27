@@ -12,10 +12,9 @@ import type { ReportKind } from '@minomarkt/shared/values/message-kinds';
 import { doEach } from '~/lib/do-each';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
-
-import { readOpenChats } from '../messages/open-chats.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { chatsForAudience } from '../messages/raise-alert.ts';
+import { readOpenChats } from '~/workflows/messages/open-chats';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { chatsForAudience } from '~/workflows/messages/raise-alert';
 
 export interface ReportToSend {
     readonly day: Day;

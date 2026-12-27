@@ -14,7 +14,7 @@ import {
     StaffWork,
 } from '~/workflows/staff/staff-input';
 
-import { memberRow, OWNER, pretendStaff } from './pretend-staff.ts';
+import { memberRow, OWNER, pretendStaff } from './pretend-staff';
 
 const calls = vi.hoisted(() => ({
     askConfirmation: vi.fn(),
@@ -31,7 +31,9 @@ const calls = vi.hoisted(() => ({
 
 vi.mock(
     '@medusajs/medusa/core-flows',
-    async () => (await import('./pretend-flows.ts')).coreFlows,
+    async () =>
+        (await import('@minomarkt/medusa/tests/workflows/staff/pretend-flows'))
+            .coreFlows,
 );
 vi.mock('~/environment', () => ({
     readEnvironment: () => ({

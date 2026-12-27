@@ -18,9 +18,9 @@ import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+import { orderAddresses } from '~/workflows/orders/order-addresses';
 
-import { orderAddresses } from '../orders/order-addresses.ts';
-import { type PackagesNow, readPackagesNow } from './package-on-menu.ts';
+import { type PackagesNow, readPackagesNow } from './package-on-menu';
 
 const HUNDREDTHS = 100;
 

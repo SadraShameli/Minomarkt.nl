@@ -15,10 +15,10 @@ import { lockedTransaction } from '~/lib/locked-transaction';
 import { SmallLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 
-import { isHeld, laterEnd, type TimeSpan } from './count.ts';
-import { PickupBooking } from './models/pickup-booking.ts';
-import { PickupDay } from './models/pickup-day.ts';
-import type { MoveNote, StoredMove } from './stored-move.ts';
+import { isHeld, laterEnd, type TimeSpan } from './count';
+import { PickupBooking } from './models/pickup-booking';
+import { PickupDay } from './models/pickup-day';
+import type { MoveNote, StoredMove } from './stored-move';
 import {
     chosenTimeOf,
     dayOfWanted,
@@ -31,7 +31,7 @@ import {
     type Situation,
     TimeRule,
     type WantedTime,
-} from './times.ts';
+} from './times';
 
 type BookingRow = InferTypeOf<typeof PickupBooking>;
 

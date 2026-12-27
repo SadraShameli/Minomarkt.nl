@@ -8,7 +8,7 @@ import { useField } from '~/admin/components/field-place';
 import { SettingsForm } from '~/admin/components/settings/settings-form';
 import type { PrintStationView } from '~/workflows/printing/read/board-shape';
 
-import { PaperSelect } from './receipt-preview.tsx';
+import { PaperSelect } from './receipt-preview';
 
 const NO_STATION = 'none';
 

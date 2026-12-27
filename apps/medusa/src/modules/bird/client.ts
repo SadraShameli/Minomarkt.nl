@@ -15,7 +15,7 @@ import {
     SmsAnswer,
     type SmsDetails,
     type SmsStatus,
-} from './schemas.ts';
+} from './schemas';
 
 const LONGEST_ANSWER_MS = 10_000;
 const CATEGORY = 'transactional';

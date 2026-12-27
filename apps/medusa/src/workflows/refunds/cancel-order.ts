@@ -19,19 +19,19 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { readProblem } from '~/lib/problem';
 import { StepKind } from '~/modules/orders/history';
 import { writeRefused } from '~/modules/staff/access/log';
-
-import { withMoneyFirst } from '../orders/whole-order.ts';
-import { askMollie } from '../payments/settle-payment.ts';
+import { withMoneyFirst } from '~/workflows/orders/whole-order';
+import { askMollie } from '~/workflows/payments/settle-payment';
 import {
     changeState,
     checkState,
     readOrderRecord,
     refuseOrder,
-} from '../place/change-state.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import { finishCancel } from './finish-cancel.ts';
-import { freeCancelled } from './free-cancelled.ts';
-import { RefundAnswer, sendRefund, type SentRefund } from './send-refund.ts';
+} from '~/workflows/place/change-state';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+
+import { finishCancel } from './finish-cancel';
+import { freeCancelled } from './free-cancelled';
+import { RefundAnswer, sendRefund, type SentRefund } from './send-refund';
 
 type RefundReason = Pick<
     Parameters<typeof sendRefund>[1],

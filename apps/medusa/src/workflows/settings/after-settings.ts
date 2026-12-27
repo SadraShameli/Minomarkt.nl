@@ -30,11 +30,11 @@ import {
     type SettingRow,
 } from '~/modules/system/settings/row';
 import { SetupFault } from '~/telegram/setup';
+import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
+import { telegramSetup } from '~/workflows/telegram/telegram-setup';
 
-import { raiseAlertAlone } from '../messages/raise-alert.ts';
-import { telegramSetup } from '../telegram/telegram-setup.ts';
-import { readSettingRow } from './read/owner-settings.ts';
-import { saveSettings } from './save-settings.ts';
+import { readSettingRow } from './read/owner-settings';
+import { saveSettings } from './save-settings';
 
 const COUNTRY = 'nl';
 const SECRET_BYTES = 32;

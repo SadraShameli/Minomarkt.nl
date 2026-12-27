@@ -21,10 +21,9 @@ import {
 import type { JobRow } from '~/modules/printing/service';
 import { hashSecret, makeSecret } from '~/modules/printing/stations';
 import type { KnownStation } from '~/modules/staff/access/print-station';
-
-import { readPrintContent } from '../print-content.ts';
-import { catchUpPrinting } from '../print-receipt.ts';
-import { printingOf } from '../print-settings.ts';
+import { readPrintContent } from '~/workflows/printing/print-content';
+import { catchUpPrinting } from '~/workflows/printing/print-receipt';
+import { printingOf } from '~/workflows/printing/print-settings';
 
 const LOOKS_AT_MOST = 5;
 const MINUTES_TO_KEEP_TRYING = 10;

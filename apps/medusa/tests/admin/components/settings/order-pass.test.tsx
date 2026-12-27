@@ -1,9 +1,8 @@
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OrderPass } from '~/admin/components/settings/order-pass';
-
-import { showInDashboard } from '../orders/pretend-dashboard.tsx';
 
 const { run, useOrderingState } = vi.hoisted(() => ({
     run: vi.fn(),

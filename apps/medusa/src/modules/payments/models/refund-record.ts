@@ -7,7 +7,7 @@ import {
     RefundWay,
 } from '@minomarkt/shared/values/order';
 
-import type { StockBack } from '../stock-back.ts';
+import type { StockBack } from '~/modules/payments/stock-back';
 
 export const RefundRecord = model
     .define('refund_record', {

@@ -13,7 +13,7 @@ import type { ActorKind } from '@minomarkt/shared/values/people';
 
 import { throwProblem } from '~/lib/problem';
 
-import { changeProfile } from './change-profile.ts';
+import { changeProfile } from './change-profile';
 
 export interface SaveDetailsInput {
     readonly actor: {

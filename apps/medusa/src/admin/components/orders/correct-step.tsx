@@ -5,11 +5,11 @@ import { CORRECT_STEPS } from '@minomarkt/shared/values/order-steps';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { FormDrawer } from './form-drawer.tsx';
+import { FormDrawer } from './form-drawer';
 
 interface CorrectStepProps {
     readonly onClose: () => void;

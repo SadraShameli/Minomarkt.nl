@@ -22,7 +22,7 @@ import {
     type RequestView,
 } from '~/workflows/requests/request-views';
 
-import { previewOf, senderOf, statusOf } from './read.ts';
+import { previewOf, senderOf, statusOf } from './read';
 
 const SHORTCUTS: Readonly<Partial<Record<RequestAction, string>>> = {
     delete: 'd',

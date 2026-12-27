@@ -7,7 +7,7 @@ import {
     type RequestPerson,
 } from '~/workflows/requests/person-requests';
 
-import { keysOf } from './people.ts';
+import { keysOf } from './people';
 import {
     done,
     lines,
@@ -16,7 +16,7 @@ import {
     type PersonData,
     type PersonSource,
     PersonSourceName,
-} from './source.ts';
+} from './source';
 
 const FORM_NAMES = {
     catering: 'Catering',

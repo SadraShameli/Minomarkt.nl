@@ -20,11 +20,11 @@ import { StepKind } from '~/modules/orders/history';
 import { roleFor } from '~/modules/staff/access/actions';
 import { writeRefused } from '~/modules/staff/access/log';
 import { hasRole } from '~/modules/staff/access/require-staff';
+import { logAction } from '~/workflows/access/log-action';
+import { changeState, readAllowedStep } from '~/workflows/place/change-state';
 
-import { logAction } from '../access/log-action.ts';
-import { changeState, readAllowedStep } from '../place/change-state.ts';
-import { readLineOfStep } from './log-step.ts';
-import { withWholeOrder } from './whole-order.ts';
+import { readLineOfStep } from './log-step';
+import { withWholeOrder } from './whole-order';
 
 export interface AskedAction {
     readonly action: StaffAction;

@@ -15,13 +15,13 @@ import {
 import type { MessageRow } from '~/workflows/messages/message-row';
 import { sealContent } from '~/workflows/messages/saved-content';
 
-import { makeRow } from './pretend-road.ts';
+import { makeRow } from './pretend-road';
 import {
     KEY,
     pretendEnvironment,
     pretendKey,
     pretendSettings,
-} from './pretend-settings.ts';
+} from './pretend-settings';
 
 interface Block {
     email_key: string;

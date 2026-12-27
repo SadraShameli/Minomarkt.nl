@@ -15,29 +15,25 @@ import { z } from 'zod';
 import { PACKAGE_TYPE } from '~/lib/hidden-products';
 import { withCatalogueLock } from '~/lib/locks';
 
-import { requireSubject } from './dish-variant.ts';
-import { makeProduct } from './make-product.ts';
-import { refuseField } from './product-fields.ts';
-import { requireSameVersion } from './read-version.ts';
-import { PackageChange, ReadVersion } from './schemas.ts';
+import { requireSubject } from './dish-variant';
+import { makeProduct } from './make-product';
+import { refuseField } from './product-fields';
+import { requireSameVersion } from './read-version';
+import { PackageChange, ReadVersion } from './schemas';
 import {
     type CatalogueAct,
     CatalogueWork,
     logCatalogue,
     runAsStaff,
     staffIdOf,
-} from './staff-work.ts';
-import { readSubjects } from './subjects.ts';
-import {
-    type PackagePlan,
-    planPackage,
-    writePackage,
-} from './write-package.ts';
+} from './staff-work';
+import { readSubjects } from './subjects';
+import { type PackagePlan, planPackage, writePackage } from './write-package';
 import {
     type PackageContent,
     readPackageContent,
     writeVersion,
-} from './write-version.ts';
+} from './write-version';
 
 export const NewPackage = PackageChange.omit({ status: true }).required({
     items: true,

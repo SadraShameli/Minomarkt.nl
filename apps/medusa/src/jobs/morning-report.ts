@@ -1,9 +1,9 @@
 import { dayOf } from '@minomarkt/shared/dates';
 import { ReportKind } from '@minomarkt/shared/values/message-kinds';
 
-import { defineJob } from '../lib/jobs/run-job.ts';
-import { readMorningReport } from '../workflows/reports/read/morning.ts';
-import { sendReport } from '../workflows/reports/send-report.ts';
+import { defineJob } from '~/lib/jobs/run-job';
+import { readMorningReport } from '~/workflows/reports/read/morning';
+import { sendReport } from '~/workflows/reports/send-report';
 
 const morningReport = defineJob({
     name: 'morning-report',

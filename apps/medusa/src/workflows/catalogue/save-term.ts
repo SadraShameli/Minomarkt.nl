@@ -17,22 +17,22 @@ import { withCatalogueLock } from '~/lib/locks';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 
-import { dishesWithGroups } from './affected-dishes.ts';
-import { refuseField } from './product-fields.ts';
+import { dishesWithGroups } from './affected-dishes';
+import { refuseField } from './product-fields';
 import {
     readStoredTerm,
     readTermUse,
     type StoredTerm,
-} from './read/read-terms.ts';
-import { TermInput } from './schemas.ts';
+} from './read/read-terms';
+import { TermInput } from './schemas';
 import {
     type CatalogueAct,
     CatalogueWork,
     logCatalogue,
     runAsStaff,
-} from './staff-work.ts';
-import { requireSameState } from './state-of.ts';
-import { tellDishesChanged } from './subjects.ts';
+} from './staff-work';
+import { requireSameState } from './state-of';
+import { tellDishesChanged } from './subjects';
 
 export const NewTermBody = TermInput.extend({ kind: z.enum(TermKind) });
 export type NewTermBody = z.infer<typeof NewTermBody>;

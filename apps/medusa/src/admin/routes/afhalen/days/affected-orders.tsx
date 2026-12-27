@@ -18,8 +18,7 @@ import { DayAnswer } from '~/admin/lib/orders/answers';
 import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
-
-import type { BoardTabProps } from '../board/board-frame.tsx';
+import type { BoardTabProps } from '~/admin/routes/afhalen/board/board-frame';
 
 type OrderToTell = DayAnswer['toTell'][number];
 

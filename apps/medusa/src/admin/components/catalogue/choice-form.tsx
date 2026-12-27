@@ -8,9 +8,10 @@ import {
     NumberField,
     SwitchField,
     TextField,
-} from '../fields.tsx';
-import { type ChoiceValues, LONGEST_LINE } from './choice-group-values.ts';
-import { TermChoice } from './term-choice.tsx';
+} from '~/admin/components/fields';
+
+import { type ChoiceValues, LONGEST_LINE } from './choice-group-values';
+import { TermChoice } from './term-choice';
 
 interface ChoiceLineProps {
     readonly choice: ChoiceValues;

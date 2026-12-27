@@ -18,13 +18,16 @@ import type { StaffService } from '~/modules/staff/service';
 import { readSettings } from '~/modules/system/settings/read';
 import { orderedLineOf } from '~/workflows/place/save-line-amounts';
 import {
+    printingOf,
+    settingsThatWork,
+} from '~/workflows/printing/print-settings';
+import {
     moneyForStaff,
     type MoneyRows,
     readMoneyRows,
 } from '~/workflows/staff-orders/read/order-money';
 
-import { printingOf, settingsThatWork } from '../print-settings.ts';
-import type { PrintBoard, PrintedOrder, PrintJobView } from './board-shape.ts';
+import type { PrintBoard, PrintedOrder, PrintJobView } from './board-shape';
 
 const text = z.string().nullish();
 

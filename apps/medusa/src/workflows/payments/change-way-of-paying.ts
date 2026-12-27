@@ -23,27 +23,27 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { readSettings } from '~/modules/system/settings/read';
+import { requireWayThatIsOn } from '~/workflows/cart/set-details';
+import { withWholeOrder } from '~/workflows/orders/whole-order';
+import { readOrderRecord, refuseOrder } from '~/workflows/place/change-state';
+import { receiveOrder } from '~/workflows/place/finish-order';
+import { CASH_PROVIDER_ID } from '~/workflows/place/payment-session';
 
-import { requireWayThatIsOn } from '../cart/set-details.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
-import { readOrderRecord, refuseOrder } from '../place/change-state.ts';
-import { receiveOrder } from '../place/finish-order.ts';
-import { CASH_PROVIDER_ID } from '../place/payment-session.ts';
-import { closeAttempt } from './attempts.ts';
+import { closeAttempt } from './attempts';
 import {
     cancelWaitingSessions,
     findOpenCollection,
     readCollections,
-} from './medusa-payments.ts';
-import { askMollie } from './settle-payment.ts';
-import { startPayment } from './start-payment.ts';
-import { takeAgain } from './take-again.ts';
+} from './medusa-payments';
+import { askMollie } from './settle-payment';
+import { startPayment } from './start-payment';
+import { takeAgain } from './take-again';
 import {
     answerFor,
     hasLostHold,
     isUnpaid,
     requireWelcomeOffer,
-} from './unpaid-order.ts';
+} from './unpaid-order';
 
 type ToCashInput = Pick<
     ChangeWayOfPayingInput,

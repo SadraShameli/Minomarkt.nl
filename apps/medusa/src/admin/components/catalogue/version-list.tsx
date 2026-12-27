@@ -3,8 +3,9 @@ import { momentText } from '@minomarkt/shared/format';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { NotRead } from '../not-read.tsx';
-import { Restored, useCatalogueSave, useVersions } from './catalogue-client.ts';
+import { NotRead } from '~/admin/components/not-read';
+
+import { Restored, useCatalogueSave, useVersions } from './catalogue-client';
 
 const FIRST_SHOWN = 5;
 

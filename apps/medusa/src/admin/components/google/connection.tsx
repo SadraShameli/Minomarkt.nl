@@ -15,16 +15,15 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 
+import { askShop } from '~/admin/components/access/ask-shop';
+import { readFromShop } from '~/admin/components/access/read-shop';
+import { NotRead } from '~/admin/components/not-read';
 import {
     CONNECTION_PARAMETER,
     ConnectionOutcome,
     GoogleConnectionState,
     PermissionState,
 } from '~/lib/google/permissions';
-
-import { askShop } from '../access/ask-shop.ts';
-import { readFromShop } from '../access/read-shop.ts';
-import { NotRead } from '../not-read.tsx';
 
 const CONNECT = '/admin/shop/google/connect';
 const CONNECTION_KEY = ['shop', 'google', 'connection'] as const;

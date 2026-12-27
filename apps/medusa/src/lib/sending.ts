@@ -2,8 +2,8 @@ import { mayLeave, type OutsideService } from '@minomarkt/shared/mode';
 import type { SettingKey } from '@minomarkt/shared/settings/groups';
 import { z } from 'zod';
 
-import { readKey } from '../modules/system/settings/read.ts';
-import type { KeyGroup } from '../modules/system/settings/row.ts';
+import { readKey } from '~/modules/system/settings/read';
+import type { KeyGroup } from '~/modules/system/settings/row';
 
 const PREFIX = 'send-fault:';
 const WRITTEN_FAULT = /send-fault:(\{[^{}]*\})/;

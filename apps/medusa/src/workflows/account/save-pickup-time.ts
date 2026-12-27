@@ -15,7 +15,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readSettings } from '~/modules/system/settings/read';
 
-import { changeProfile } from './change-profile.ts';
+import { changeProfile } from './change-profile';
 
 export interface SavePickupTimeInput {
     readonly actor: {

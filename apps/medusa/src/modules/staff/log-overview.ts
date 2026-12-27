@@ -9,13 +9,13 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
+import { ORDERS_MODULE } from '~/modules/orders/index';
 import { readOrderNumbers } from '~/modules/orders/order-numbers';
+import type { OrdersService } from '~/modules/orders/service';
 
-import { ORDERS_MODULE } from '../orders/index.ts';
-import type { OrdersService } from '../orders/service.ts';
-import { LoggedAction } from './access/log-details.ts';
-import { writeLog } from './access/log.ts';
-import type { StaffReader } from './overview.ts';
+import { writeLog } from './access/log';
+import { LoggedAction } from './access/log-details';
+import type { StaffReader } from './overview';
 
 const START_OF_DAY = '00:00';
 const VIEW_COUNTS_FOR_IN_MS = 10 * 60_000;

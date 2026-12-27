@@ -31,7 +31,7 @@ import {
     ORDER,
     PLACE,
     PretendStock,
-} from './pretend-stock.ts';
+} from './pretend-stock';
 
 const PHOTO = vi.hoisted(() => ({
     address: '/fotos/verzonnen.webp',

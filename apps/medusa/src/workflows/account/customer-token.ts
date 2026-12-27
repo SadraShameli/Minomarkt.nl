@@ -18,7 +18,7 @@ import { z } from 'zod';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 
-import { changeProfile } from './change-profile.ts';
+import { changeProfile } from './change-profile';
 
 const SECONDS_PER_DAY = 24 * 60 * 60;
 const SHORT_SECONDS = 2 * SECONDS_PER_DAY;

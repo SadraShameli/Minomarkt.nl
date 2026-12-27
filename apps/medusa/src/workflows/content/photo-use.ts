@@ -8,8 +8,7 @@ import { z } from 'zod';
 
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
-
-import { readOwnerSettings } from '../settings/read/owner-settings.ts';
+import { readOwnerSettings } from '~/workflows/settings/read/owner-settings';
 
 const Metadata = z
     .looseObject({ photo_id: z.coerce.string().nullish() })

@@ -6,27 +6,33 @@ import { inviteStaff } from '~/workflows/staff/invite-staff';
 import { inviteStaffAgain } from '~/workflows/staff/invite-staff-again';
 import { linkInvitedStaff } from '~/workflows/staff/link-invited-staff';
 
-import { flows } from './pretend-flows.ts';
+import { flows } from './pretend-flows';
 import {
     ACT,
     memberRow,
     OWNER,
     type PretendStaff,
     pretendStaff,
-} from './pretend-staff.ts';
+} from './pretend-staff';
 
 vi.mock(
     '@medusajs/medusa/core-flows',
-    async () => (await import('./pretend-flows.ts')).coreFlows,
+    async () =>
+        (await import('@minomarkt/medusa/tests/workflows/staff/pretend-flows'))
+            .coreFlows,
 );
 vi.mock('~/lib/jobs/run-job', () => ({
     defineJob: () => ({ config: {} }),
 }));
 vi.mock('~/workflows/access/log-action', async () => ({
-    logAction: (await import('./pretend-flows.ts')).logAction,
+    logAction: (
+        await import('@minomarkt/medusa/tests/workflows/staff/pretend-flows')
+    ).logAction,
 }));
 vi.mock('~/workflows/messages/queue-message', async () => ({
-    queueMessage: (await import('./pretend-flows.ts')).queueMessage,
+    queueMessage: (
+        await import('@minomarkt/medusa/tests/workflows/staff/pretend-flows')
+    ).queueMessage,
 }));
 
 const NEW = 'new@example.test';

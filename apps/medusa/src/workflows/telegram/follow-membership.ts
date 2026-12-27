@@ -11,8 +11,7 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
-
-import { raiseAlert } from '../messages/raise-alert.ts';
+import { raiseAlert } from '~/workflows/messages/raise-alert';
 
 export const Membership = {
     Changed: 'changed',

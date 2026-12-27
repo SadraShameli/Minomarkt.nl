@@ -23,6 +23,21 @@ import { z } from 'zod';
 import { throwProblem } from '~/lib/problem';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
+import { openPersonal } from '~/telegram/access';
+import { HOME_BUTTON, orMissing, textScreen } from '~/telegram/answer';
+import { resultScreen, showQuestion } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import { refreshButton, toAction, toScreen } from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import {
+    PAGE_SIZE,
+    type PageOf,
+    pageOf,
+    type Screen,
+    type ScreenButton,
+    shorten,
+} from '~/telegram/screen';
+import { readArgument, saveArguments } from '~/telegram/session-store';
 import { readShopDetails } from '~/workflows/messages/shop-details';
 import {
     askToHandle,
@@ -36,22 +51,6 @@ import {
     REQUESTS_PER_PAGE,
 } from '~/workflows/requests/read-requests';
 import { ACTION_LABELS, RequestView } from '~/workflows/requests/request-views';
-
-import { openPersonal } from '../access.ts';
-import { HOME_BUTTON, orMissing, textScreen } from '../answer.ts';
-import { resultScreen, showQuestion } from '../confirm.ts';
-import type { ShopContext } from '../context.ts';
-import { refreshButton, toAction, toScreen } from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import {
-    PAGE_SIZE,
-    type PageOf,
-    pageOf,
-    type Screen,
-    type ScreenButton,
-    shorten,
-} from '../screen.ts';
-import { readArgument, saveArguments } from '../session-store.ts';
 
 const BETWEEN = ' · ';
 const PIECE = '.';

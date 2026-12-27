@@ -17,8 +17,8 @@ import { z } from 'zod';
 
 import { fingerprintOf } from '~/lib/outside-copy';
 import { readSettings } from '~/modules/system/settings/read';
+import { readSearchList } from '~/workflows/search/read-search-list';
 
-import { readSearchList } from '../search/read-search-list.ts';
 import {
     EventAnswer,
     type EventResult,
@@ -27,8 +27,8 @@ import {
     readKeptMeasuring,
     readRecord,
     wasSent,
-} from './measured-orders.ts';
-import { centsPerPiece, type PaidLine, readPaidOrder } from './order-items.ts';
+} from './measured-orders';
+import { centsPerPiece, type PaidLine, readPaidOrder } from './order-items';
 
 const PURCHASE = {
     eventName: 'Order Completed',

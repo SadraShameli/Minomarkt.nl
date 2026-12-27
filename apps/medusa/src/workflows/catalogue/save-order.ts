@@ -18,17 +18,17 @@ import type { DishService } from '~/modules/dish/service';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
 
-import { readDishList } from './read/read-dishes.ts';
-import { readPackageList } from './read/read-packages.ts';
-import { dishesWithTerms } from './save-term.ts';
+import { readDishList } from './read/read-dishes';
+import { readPackageList } from './read/read-packages';
+import { dishesWithTerms } from './save-term';
 import {
     type CatalogueAct,
     CatalogueWork,
     logCatalogue,
     runAsStaff,
-} from './staff-work.ts';
-import { refuseOtherState } from './state-of.ts';
-import { tellDishesChanged } from './subjects.ts';
+} from './staff-work';
+import { refuseOtherState } from './state-of';
+import { tellDishesChanged } from './subjects';
 
 const MOST_IN_LIST = 2000;
 const MOST_IN_LOG = 200;

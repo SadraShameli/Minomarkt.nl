@@ -14,8 +14,9 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { logAction } from '../access/log-action.ts';
-import { staffOf, withStaffLock } from './staff-rules.ts';
+import { logAction } from '~/workflows/access/log-action';
+
+import { staffOf, withStaffLock } from './staff-rules';
 
 export interface LinkInvitedStaffInput {
     readonly userId: string;

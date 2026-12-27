@@ -13,7 +13,7 @@ import {
     readMoneyRows,
 } from '~/workflows/staff-orders/read/order-money';
 
-import { readOrderIdsOfPerson } from './person-rows.ts';
+import { readOrderIdsOfPerson } from './person-rows';
 
 export const PERSON_ORDERS_PER_PAGE = 20;
 

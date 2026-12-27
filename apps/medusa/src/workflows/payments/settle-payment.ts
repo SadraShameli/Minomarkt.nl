@@ -31,23 +31,23 @@ import type { PaymentAtMollie } from '~/modules/mollie/schemas';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { PointsCause } from '~/modules/points/service';
-
-import { SubjectType } from '../messages/person-message.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
-import { readMessageOrder } from '../orders/order-messages.ts';
-import { settlePointsOf } from '../orders/read-order-points.ts';
-import { withMoneyFirst } from '../orders/whole-order.ts';
-import { readOrderRecord } from '../place/change-state.ts';
-import { receiveOrder } from '../place/finish-order.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import { readLines } from '../place/save-line-amounts.ts';
+import { SubjectType } from '~/workflows/messages/person-message';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { type OrderAlert, raiseOrderAlerts } from '~/workflows/orders/alerts';
+import { readMessageOrder } from '~/workflows/orders/order-messages';
+import { settlePointsOf } from '~/workflows/orders/read-order-points';
+import { withMoneyFirst } from '~/workflows/orders/whole-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
+import { receiveOrder } from '~/workflows/place/finish-order';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+import { readLines } from '~/workflows/place/save-line-amounts';
 import {
     type NewAmountRows,
     readLedger,
     rowsToSellAgain,
     writeAmountRows,
-} from '../place/write-amount-rows.ts';
+} from '~/workflows/place/write-amount-rows';
+
 import {
     type AttemptRow,
     closeOneAttempt,
@@ -55,22 +55,22 @@ import {
     mayStillBePaid,
     readAttempts,
     saveAnswerOfMollie,
-} from './attempts.ts';
-import { closeCashPayment, isOpenCash } from './cash-payment.ts';
+} from './attempts';
+import { closeCashPayment, isOpenCash } from './cash-payment';
 import {
     BOOKED_DECISIONS,
     decidePayment,
     PaymentDecision,
-} from './decide-payment.ts';
+} from './decide-payment';
 import {
     type AttemptOnSession,
     attemptOnSession,
     canTakePayment,
     readCollections,
-} from './medusa-payments.ts';
-import { returnPayment } from './return-payment.ts';
-import { takeAgain } from './take-again.ts';
-import { isUnpaid } from './unpaid-order.ts';
+} from './medusa-payments';
+import { returnPayment } from './return-payment';
+import { takeAgain } from './take-again';
+import { isUnpaid } from './unpaid-order';
 
 const BY_THE_SYSTEM = {
     actor: { kind: ActorKind.System },

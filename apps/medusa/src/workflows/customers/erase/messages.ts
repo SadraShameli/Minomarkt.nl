@@ -5,7 +5,7 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { forgetReceiver } from '~/workflows/messages/forget-receiver';
 
-import { keysOf } from './people.ts';
+import { keysOf } from './people';
 import {
     done,
     lines,
@@ -13,7 +13,7 @@ import {
     part,
     type PersonSource,
     PersonSourceName,
-} from './source.ts';
+} from './source';
 
 const LABELS: ReadonlyMap<string, string> = new Map(
     MESSAGES.entries.map(({ kind, label }) => [kind, label]),

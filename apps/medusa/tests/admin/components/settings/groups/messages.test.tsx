@@ -2,7 +2,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ask, savedBody, showGroup } from './show-group.tsx';
+import { ask, savedBody, showGroup } from './show-group';
 
 const facts = {
     alertSwitches: [{ group: null, kind: 'stock_out', label: 'Uitverkocht' }],

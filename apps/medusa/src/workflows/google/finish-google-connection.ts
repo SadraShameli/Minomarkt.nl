@@ -46,8 +46,7 @@ import {
     type SystemService,
 } from '~/modules/system/service';
 import { forgetSettings } from '~/modules/system/settings/read';
-
-import { logAction, type LogActionInput } from '../access/log-action.ts';
+import { logAction, type LogActionInput } from '~/workflows/access/log-action';
 
 interface Returned {
     readonly person: StaffPerson;

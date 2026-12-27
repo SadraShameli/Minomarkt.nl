@@ -22,8 +22,7 @@ import type { OrderRow } from '~/modules/orders/history';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
 import type { PaymentsService } from '~/modules/payments/service';
-
-import { orderAddresses } from '../orders/order-addresses.ts';
+import { orderAddresses } from '~/workflows/orders/order-addresses';
 
 const ATTEMPT_ID = 'molpay';
 const KEY_WORKS_MINUTES = 50;

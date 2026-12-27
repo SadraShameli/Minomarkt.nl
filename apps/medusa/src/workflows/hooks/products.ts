@@ -12,12 +12,17 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
-
-import { readSubjects } from '../catalogue/subjects.ts';
-import { keepPrices, takeBackPrices } from '../catalogue/write-price-change.ts';
-import type { WrittenPrices } from '../catalogue/write-price-change.ts';
-import { keepVersions, takeBackVersions } from '../catalogue/write-version.ts';
-import type { WrittenVersions } from '../catalogue/write-version.ts';
+import { readSubjects } from '~/workflows/catalogue/subjects';
+import {
+    keepPrices,
+    takeBackPrices,
+} from '~/workflows/catalogue/write-price-change';
+import type { WrittenPrices } from '~/workflows/catalogue/write-price-change';
+import {
+    keepVersions,
+    takeBackVersions,
+} from '~/workflows/catalogue/write-version';
+import type { WrittenVersions } from '~/workflows/catalogue/write-version';
 
 export const VERSION_FOLLOWS = { shop_version_follows: true } as const;
 

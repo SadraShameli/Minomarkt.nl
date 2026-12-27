@@ -16,8 +16,8 @@ import {
     ORDER,
     PretendOrder,
     YES,
-} from './pretend-order.ts';
-import { pretendRecords, type Row } from './pretend-records.ts';
+} from './pretend-order';
+import { pretendRecords, type Row } from './pretend-records';
 
 const OTHER = { ...YES, clientId: '9876543210.1700000000' };
 

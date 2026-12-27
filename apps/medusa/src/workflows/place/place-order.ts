@@ -24,20 +24,20 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+import { findOrderOfCart } from '~/workflows/cart/read-cart';
+import { writeNotes } from '~/workflows/cart/write-notes';
+import type { StartOfOrder } from '~/workflows/hooks/complete-cart';
+import { orderAddresses } from '~/workflows/orders/order-addresses';
+import { nameShortStock } from '~/workflows/stock/name-short-stock';
 
-import { findOrderOfCart } from '../cart/read-cart.ts';
-import { writeNotes } from '../cart/write-notes.ts';
-import type { StartOfOrder } from '../hooks/complete-cart.ts';
-import { orderAddresses } from '../orders/order-addresses.ts';
-import { nameShortStock } from '../stock/name-short-stock.ts';
 import {
     checkBeforeOrder,
     checkTotal,
     type OrderCartInput,
-} from './check-before-order.ts';
-import { finishOrder } from './finish-order.ts';
-import { openPaymentSession } from './payment-session.ts';
-import { savePlacing } from './placing.ts';
+} from './check-before-order';
+import { finishOrder } from './finish-order';
+import { openPaymentSession } from './payment-session';
+import { savePlacing } from './placing';
 
 export interface OrderOfCart extends PlacedOrder {
     readonly mustStartPayment: boolean;

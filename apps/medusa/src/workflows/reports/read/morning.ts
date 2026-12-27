@@ -12,17 +12,17 @@ import { openHoursOf } from '~/modules/pickup/times';
 import { readSettings } from '~/modules/system/settings/read';
 import { readAvailability } from '~/workflows/catalogue/read/read-availability';
 
-import { atSameTime, sameTimeTitle, wholeDaysBefore } from './compare.ts';
-import type { CountedOrder } from './money-facts.ts';
-import { ReportDate } from './order-facts.ts';
-import type { Period } from './period.ts';
+import { atSameTime, sameTimeTitle, wholeDaysBefore } from './compare';
+import type { CountedOrder } from './money-facts';
+import { ReportDate } from './order-facts';
+import type { Period } from './period';
 import {
     addUpFigures,
     hoursBlock,
     notesFigure,
     readComparison,
     readCountedOrders,
-} from './staff-figures.ts';
+} from './staff-figures';
 import {
     buildReport,
     cents,
@@ -33,7 +33,7 @@ import {
     ORDER_CONTENTS,
     text,
     textBlock,
-} from './view.ts';
+} from './view';
 
 const COMING_MINUTES = 120;
 const MOST_COMING = 3;

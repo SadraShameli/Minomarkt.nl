@@ -18,12 +18,11 @@ import type {
 } from '~/modules/pickup/service';
 import type { MoveKind } from '~/modules/pickup/stored-move';
 import { readSettings } from '~/modules/system/settings/read';
-
 import {
     idOfActor,
     readOrderRecord,
     refuseOrder,
-} from '../place/change-state.ts';
+} from '~/workflows/place/change-state';
 
 export interface MovableOrder {
     readonly booking: MovedBooking;

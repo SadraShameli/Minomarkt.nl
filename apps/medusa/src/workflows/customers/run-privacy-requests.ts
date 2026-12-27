@@ -7,8 +7,8 @@ import { describeError } from '~/lib/describe-error';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 
-import { runErasing } from './erase-person.ts';
-import { exportPerson } from './export-person.ts';
+import { runErasing } from './erase-person';
+import { exportPerson } from './export-person';
 
 const MINUTES_FOR_THE_EVENT = 5;
 

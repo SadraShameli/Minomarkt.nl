@@ -7,9 +7,9 @@ import { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { type SubmitEvent, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { OrderSection } from '../components/orders/order-section.tsx';
-import { askOrders, ORDER_ADDRESSES } from '../lib/orders/api.ts';
-import { useOrderAnswer } from '../lib/orders/use-order-answer.ts';
+import { OrderSection } from '~/admin/components/orders/order-section';
+import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
 function AddNote({ orderId }: { readonly orderId: string }) {
     const id = useId();

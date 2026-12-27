@@ -4,10 +4,9 @@ import type {
 } from '@medusajs/framework/http';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 
+import { answerReport } from '~/api/admin/shop/figures/answer';
 import { ReportName } from '~/workflows/reports/asked-report';
 import { readAsked } from '~/workflows/reports/report-query';
-
-import { answerReport } from '../answer.ts';
 
 export async function GET(
     request: AuthenticatedMedusaRequest,

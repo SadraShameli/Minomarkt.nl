@@ -9,15 +9,15 @@ import { throwProblem } from '~/lib/problem';
 import { askOrRun, type Confirmed } from '~/modules/staff/access/ask-or-run';
 import { actorOf } from '~/modules/staff/access/log';
 import type { StaffAct } from '~/modules/staff/access/log-fault';
-
 import {
     claimOrder,
     type PointsOfClaim,
     readPointsOfClaim,
-} from '../account/claim-orders.ts';
-import { readContact } from '../account/contact.ts';
-import { readCustomerOf } from '../orders/read-order-points.ts';
-import { findKnown } from './find-own-order.ts';
+} from '~/workflows/account/claim-orders';
+import { readContact } from '~/workflows/account/contact';
+import { readCustomerOf } from '~/workflows/orders/read-order-points';
+
+import { findKnown } from './find-own-order';
 
 export const ClaimOrderInput = z.strictObject({
     order: z.string().trim().min(1).max(200),

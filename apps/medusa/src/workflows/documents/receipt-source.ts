@@ -46,20 +46,19 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { PrintRefusal } from '~/modules/printing/refusals';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { readShopDetails } from '../messages/shop-details.ts';
+import { readShopDetails } from '~/workflows/messages/shop-details';
 import {
     type CustomerOrder,
     readCustomerOrder,
-} from '../orders/read/customer-order.ts';
+} from '~/workflows/orders/read/customer-order';
 import {
     ledgerRowOf,
     readRows,
     rowsOfSource,
     standingRows,
     type StoredRow,
-} from '../place/write-amount-rows.ts';
-import { type RefundRow, sharesOf } from '../refunds/refund-shares.ts';
+} from '~/workflows/place/write-amount-rows';
+import { type RefundRow, sharesOf } from '~/workflows/refunds/refund-shares';
 
 type PaperOfDocument = Pick<ReceiptPaper, 'madeOn' | 'number' | 'replaces'>;
 

@@ -3,20 +3,19 @@ import type { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
-import { readCatalogue } from '~/workflows/menu/read-catalogue';
-
-import { stateOf } from '../state-of.ts';
+import { stateOf } from '~/workflows/catalogue/state-of';
 import {
     countedStock,
     readVariantStock,
     type VariantStock,
-} from '../variant-stock.ts';
+} from '~/workflows/catalogue/variant-stock';
 import {
     type DishChoiceRow,
     type DishChoiceRows,
     readDishChoiceRows,
-} from '../write-dish-choices.ts';
-import { readMedusaPrices } from '../write-price-change.ts';
+} from '~/workflows/catalogue/write-dish-choices';
+import { readMedusaPrices } from '~/workflows/catalogue/write-price-change';
+import { readCatalogue } from '~/workflows/menu/read-catalogue';
 
 export interface OwnChoice {
     readonly available: boolean | null;

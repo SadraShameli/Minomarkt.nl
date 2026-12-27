@@ -1,7 +1,7 @@
-import { defineOutsideCopy } from '../lib/outside-copy.ts';
-import { openMerchant } from '../workflows/google/merchant-center.ts';
-import { readDishesForGoogle } from '../workflows/google/read-products.ts';
-import { MERCHANT, syncProduct } from '../workflows/google/sync-product.ts';
+import { defineOutsideCopy } from '~/lib/outside-copy';
+import { openMerchant } from '~/workflows/google/merchant-center';
+import { readDishesForGoogle } from '~/workflows/google/read-products';
+import { MERCHANT, syncProduct } from '~/workflows/google/sync-product';
 
 export default defineOutsideCopy({
     service: MERCHANT,

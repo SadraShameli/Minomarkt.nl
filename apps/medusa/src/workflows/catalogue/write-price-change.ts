@@ -12,8 +12,8 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { PriceChange } from '~/modules/dish/models/price-change';
 import type { DishService } from '~/modules/dish/service';
 
-import { isOver, readPrices, type StoredPrice } from './offer-rows.ts';
-import { readSubjects, sendDishChanged } from './subjects.ts';
+import { isOver, readPrices, type StoredPrice } from './offer-rows';
+import { readSubjects, sendDishChanged } from './subjects';
 
 const CURRENCY = 'eur';
 

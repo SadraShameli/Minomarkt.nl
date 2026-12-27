@@ -2,10 +2,10 @@ import { MedusaService } from '@medusajs/framework/utils';
 
 import { removeFunctions } from '~/lib/remove-functions';
 
-import { CatalogueVersion } from './models/catalogue-version.ts';
-import { DishDetails } from './models/dish-details.ts';
-import { DishTerm } from './models/dish-term.ts';
-import { PriceChange } from './models/price-change.ts';
+import { CatalogueVersion } from './models/catalogue-version';
+import { DishDetails } from './models/dish-details';
+import { DishTerm } from './models/dish-term';
+import { PriceChange } from './models/price-change';
 
 const GeneratedService = MedusaService({
     CatalogueVersion,

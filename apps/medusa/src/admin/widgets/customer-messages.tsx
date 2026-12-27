@@ -10,16 +10,15 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { CorrectionWork } from '~/workflows/customers/correction-input';
-
-import { OwnerOnly } from '../components/access/owner-only.tsx';
-import { useConfirmedAction } from '../components/access/use-confirmed-action.tsx';
-import { Line, PersonBlock, Row } from '../components/customers/block.tsx';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { Line, PersonBlock, Row } from '~/admin/components/customers/block';
 import {
     CUSTOMER_ADDRESSES,
     CUSTOMERS_KEY,
     type MessageChoice,
-} from '../lib/customers/api.ts';
+} from '~/admin/lib/customers/api';
+import { CorrectionWork } from '~/workflows/customers/correction-input';
 
 const KINDS = ['newsletter', 'reviewRequest', 'reminder'] as const;
 

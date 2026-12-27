@@ -20,11 +20,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { readFromShop } from '../access/read-shop.ts';
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { Ticks } from '../fields.tsx';
-import { FieldFrame } from './field-frame.tsx';
-import { readSettings } from './read-settings.ts';
+import { readFromShop } from '~/admin/components/access/read-shop';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { Ticks } from '~/admin/components/fields';
+
+import { FieldFrame } from './field-frame';
+import { readSettings } from './read-settings';
 
 export const BOT_IDS_KEY = ['shop', 'bot-ids'] as const;
 

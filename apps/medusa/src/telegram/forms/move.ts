@@ -1,8 +1,9 @@
 import { dayOf } from '@minomarkt/shared/dates';
 
-import { askNewTime } from '../ask-new-time.ts';
-import { answerOf, type Form } from './base.ts';
-import { FieldKind } from './values.ts';
+import { askNewTime } from '~/telegram/ask-new-time';
+
+import { answerOf, type Form } from './base';
+import { FieldKind } from './values';
 
 const DAY = {
     check: async (_context: unknown, value: unknown) =>

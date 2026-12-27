@@ -25,29 +25,29 @@ import { makeOnce } from '~/lib/make-once';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { readCartView } from '../cart-reading/read-cart-view.ts';
-import { startCart } from '../cart-reading/start-cart.ts';
-import { againWhenShort } from '../cart/again-when-short.ts';
-import { answerOnce } from '../cart/change-cart.ts';
+import { readCartView } from '~/workflows/cart-reading/read-cart-view';
+import { startCart } from '~/workflows/cart-reading/start-cart';
+import { againWhenShort } from '~/workflows/cart/again-when-short';
+import { answerOnce } from '~/workflows/cart/change-cart';
 import {
     type AcceptedLine,
     answersFrom,
     readShopNow,
     requireLinesNow,
     type WantedLine,
-} from '../cart/check-line.ts';
-import { linesOfCopy, newCopyKey } from '../cart/package-lines.ts';
-import { readOpenCart, type ShopCart } from '../cart/read-cart.ts';
-import { requireOwnCart } from '../checkout/own-cart.ts';
+} from '~/workflows/cart/check-line';
+import { linesOfCopy, newCopyKey } from '~/workflows/cart/package-lines';
+import { readOpenCart, type ShopCart } from '~/workflows/cart/read-cart';
+import { requireOwnCart } from '~/workflows/checkout/own-cart';
 import {
     type AskedOrder,
     findAskedOrder,
-} from '../checkout/read-order-view.ts';
-import type { SalePackage } from '../menu/read-catalogue.ts';
-import { readCustomerOrder } from '../orders/read/customer-order.ts';
-import { AgainBasket } from './again-basket.ts';
-import { rememberLink } from './order-origin.ts';
+} from '~/workflows/checkout/read-order-view';
+import type { SalePackage } from '~/workflows/menu/read-catalogue';
+import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
+
+import { AgainBasket } from './again-basket';
+import { rememberLink } from './order-origin';
 
 const PACKAGE_START = 'bundle_';
 

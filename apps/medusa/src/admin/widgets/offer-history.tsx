@@ -9,10 +9,9 @@ import { momentText } from '@minomarkt/shared/format';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { usePriceHistory } from '~/admin/components/catalogue/offers';
+import { NotRead } from '~/admin/components/not-read';
 import type { DishPriceHistory } from '~/workflows/catalogue/offer-shapes';
-
-import { usePriceHistory } from '../components/catalogue/offers.ts';
-import { NotRead } from '../components/not-read.tsx';
 
 const FIRST_SHOWN = 5;
 

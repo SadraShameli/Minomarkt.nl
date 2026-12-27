@@ -3,9 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 
 import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
+import { type ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 
-import { type ASKS_AGAIN, LIVE_QUERY } from '../fresh.ts';
-import { ORDER_ADDRESSES } from './api.ts';
+import { ORDER_ADDRESSES } from './api';
 
 const LOOK_EVERY_MS = 30_000;
 

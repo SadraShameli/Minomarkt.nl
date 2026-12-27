@@ -12,7 +12,7 @@ import { PersonOrders } from '~/admin/components/customers/person-orders';
 import { PersonSearch } from '~/admin/components/customers/person-search';
 import type { FoundPerson } from '~/admin/lib/customers/api';
 
-import { GuestData, PersonDataTab } from './parts/data.tsx';
+import { GuestData, PersonDataTab } from './parts/data';
 
 const DATA = 'gegevens';
 

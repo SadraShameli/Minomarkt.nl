@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { lastChangeOf } from '~/admin/components/settings/read-settings';
 
-import { ask, savedBody, showGroup } from './show-group.tsx';
+import { ask, savedBody, showGroup } from './show-group';
 
 afterEach(() => {
     cleanup();

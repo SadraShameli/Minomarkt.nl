@@ -8,7 +8,7 @@ import {
 } from '~/admin/components/coupons/form-values';
 import { coupons } from '~/admin/i18n/coupons';
 
-import { ERASED, inventStored } from './invent-coupon.ts';
+import { ERASED, inventStored } from './invent-coupon';
 
 function faultsOf(changes: Partial<CouponFormValues>) {
     const read = readForm({ ...valuesOf(inventStored()), ...changes }, []);

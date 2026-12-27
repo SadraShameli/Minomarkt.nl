@@ -29,8 +29,8 @@ import {
     readMoneyRows,
 } from '~/workflows/staff-orders/read/order-money';
 
-import { netOf } from './money-facts.ts';
-import { isIn, momentsOf, type Period } from './period.ts';
+import { netOf } from './money-facts';
+import { isIn, momentsOf, type Period } from './period';
 import {
     buildReport,
     cents,
@@ -42,7 +42,7 @@ import {
     tableBlock,
     text,
     textBlock,
-} from './view.ts';
+} from './view';
 
 const DAYS_FROM_MAKING_TO_PAYING = 31;
 const TITLE = 'Vergelijking met Mollie';

@@ -1,7 +1,7 @@
 import { readMode } from '@minomarkt/shared/mode';
 
-import { readCommit } from '../environment';
-import { withRedis } from '../lib/redis';
+import { readCommit } from '~/environment';
+import { withRedis } from '~/lib/redis';
 
 export const WORKER_STATE = 'state:worker';
 

@@ -1,11 +1,10 @@
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 import { GooglePermission } from '@minomarkt/shared/settings/google';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GoogleConnection } from '~/admin/components/google/connection';
 import { PermissionState } from '~/lib/google/permissions';
-
-import { showInDashboard } from '../orders/pretend-dashboard.tsx';
 
 const RETURN_ADDRESS =
     'https://dashboard.example.test/admin/shop/google/callback';

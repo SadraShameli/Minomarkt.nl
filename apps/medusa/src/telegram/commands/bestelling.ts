@@ -3,6 +3,19 @@ import { code } from '@minomarkt/emails/chat/markup';
 import { Sign } from '@minomarkt/emails/chat/texts';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 
+import { openPersonal } from '~/telegram/access';
+import { HOME_BUTTON } from '~/telegram/answer';
+import type { ShopContext } from '~/telegram/context';
+import {
+    orderButton,
+    orderListLine,
+    readNumbered,
+    toScreen,
+    wordsOf,
+} from '~/telegram/order-list';
+import type { TelegramPart } from '~/telegram/part';
+import { PAGE_SIZE, type Screen } from '~/telegram/screen';
+import { orderNotFound, showOrder } from '~/telegram/screens/order';
 import {
     BoardFilter,
     BoardShown,
@@ -12,20 +25,6 @@ import {
     findOrders,
     OrderQuestion,
 } from '~/workflows/staff-orders/read/find-orders';
-
-import { openPersonal } from '../access.ts';
-import { HOME_BUTTON } from '../answer.ts';
-import type { ShopContext } from '../context.ts';
-import {
-    orderButton,
-    orderListLine,
-    readNumbered,
-    toScreen,
-    wordsOf,
-} from '../order-list.ts';
-import type { TelegramPart } from '../part.ts';
-import { PAGE_SIZE, type Screen } from '../screen.ts';
-import { orderNotFound, showOrder } from '../screens/order.ts';
 
 export function chooseScreen(
     orders: readonly OrderInShort[],

@@ -13,11 +13,10 @@ import {
     NumberField,
     SwitchField,
 } from '~/admin/components/fields';
-
-import { useSettingValue } from '../notice.tsx';
-import { OrderPass } from '../order-pass.tsx';
-import { OrderingSwitch } from '../ordering-switch.tsx';
-import { Block, SettingsForm } from '../settings-form.tsx';
+import { useSettingValue } from '~/admin/components/settings/notice';
+import { OrderPass } from '~/admin/components/settings/order-pass';
+import { OrderingSwitch } from '~/admin/components/settings/ordering-switch';
+import { Block, SettingsForm } from '~/admin/components/settings/settings-form';
 
 function PayingBlock() {
     const ways = useSettingValue('waysToPay');

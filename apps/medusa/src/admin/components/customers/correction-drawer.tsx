@@ -5,13 +5,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
-
 import {
     type ConfirmedAction,
     useConfirmedAction,
-} from '../access/use-confirmed-action.tsx';
-import { CALM_WHEN_WRONG } from '../settings/field-frame.tsx';
+} from '~/admin/components/access/use-confirmed-action';
+import { CALM_WHEN_WRONG } from '~/admin/components/settings/field-frame';
+import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
 
 type Values = Readonly<Record<string, string>>;
 

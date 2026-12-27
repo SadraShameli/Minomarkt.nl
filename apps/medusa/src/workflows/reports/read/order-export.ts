@@ -19,17 +19,17 @@ import type { OrdersService } from '~/modules/orders/service';
 import type { StoredRow } from '~/workflows/place/write-amount-rows';
 import { choicesOf } from '~/workflows/staff-orders/read/order-lines';
 
-import { addMoney, type OrderWithMoney, splitRows } from './money-facts.ts';
-import { readReportOrders, ReportDate } from './order-facts.ts';
-import { OwnPeriod } from './period.ts';
-import { WAY_NAMES } from './staff-figures.ts';
-import { readCouponsOfOrders } from './standard/coupon-codes.ts';
+import { addMoney, type OrderWithMoney, splitRows } from './money-facts';
+import { readReportOrders, ReportDate } from './order-facts';
+import { OwnPeriod } from './period';
+import { WAY_NAMES } from './staff-figures';
+import { readCouponsOfOrders } from './standard/coupon-codes';
 import {
     ERASED_CUSTOMER,
     type OrderContact,
     readContacts,
-} from './standard/people.ts';
-import { cents, count, day, text } from './view.ts';
+} from './standard/people';
+import { cents, count, day, text } from './view';
 
 const RATE_PARTS = 100;
 

@@ -7,8 +7,8 @@ import {
     followDishes,
     LIST_FIELDS,
     SearchList,
-} from '../workflows/search/fill-list.ts';
-import { ALGOLIA_OPTIONS } from '../workflows/search/index-settings.ts';
+} from '~/workflows/search/fill-list';
+import { ALGOLIA_OPTIONS } from '~/workflows/search/index-settings';
 
 export default defineSearchIndex({
     name: SearchList.Site,

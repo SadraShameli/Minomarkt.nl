@@ -1,9 +1,10 @@
 import { Combobox } from '@medusajs/dashboard/components';
 import type { TermKind } from '@minomarkt/shared/values/catalogue';
 
-import { NotRead } from '../not-read.tsx';
-import type { ControlProps } from '../settings/field-frame.tsx';
-import { useTerms } from './catalogue-client.ts';
+import { NotRead } from '~/admin/components/not-read';
+import type { ControlProps } from '~/admin/components/settings/field-frame';
+
+import { useTerms } from './catalogue-client';
 
 interface TermChoiceProps {
     readonly control: ControlProps;

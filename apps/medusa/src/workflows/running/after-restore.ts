@@ -17,9 +17,9 @@ import type { DocumentsService } from '~/modules/documents/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { forgetSettings } from '~/modules/system/settings/read';
+import { SYNC_PAYMENTS } from '~/workflows/payments/sync-payments';
 
-import { SYNC_PAYMENTS } from '../payments/sync-payments.ts';
-import { readMissingPayments } from './missing-payments.ts';
+import { readMissingPayments } from './missing-payments';
 
 export const NUMBERS_SKIPPED = 100;
 

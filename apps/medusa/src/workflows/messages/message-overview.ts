@@ -13,8 +13,8 @@ import type {
     SystemService,
 } from '~/modules/system/service';
 
-import { findMessage, type MessageRow } from './message-row.ts';
-import { subjectOf, subjectText, SubjectType } from './person-message.ts';
+import { findMessage, type MessageRow } from './message-row';
+import { subjectOf, subjectText, SubjectType } from './person-message';
 
 const MESSAGES_AT_ONCE = 200;
 

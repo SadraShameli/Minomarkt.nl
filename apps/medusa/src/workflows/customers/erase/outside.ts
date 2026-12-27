@@ -5,11 +5,7 @@ import type { SystemService } from '~/modules/system/service';
 import { forgetMeasuring } from '~/workflows/measuring/forget';
 import { forgetContact } from '~/workflows/newsletter/end-signups';
 
-import {
-    nothingToExport,
-    type PersonSource,
-    PersonSourceName,
-} from './source.ts';
+import { nothingToExport, type PersonSource, PersonSourceName } from './source';
 
 export const brevo: PersonSource = {
     erase: async (scope, { customerIds, emails }) => {

@@ -13,11 +13,11 @@ import { peopleOf } from '~/modules/people/people-of';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 
-import { saveConsent } from './account-consent.ts';
-import { cancelSignups } from './end-signups.ts';
-import { keepOptOutAddress } from './send-opt-out.ts';
-import { sendSignup } from './send-signup.ts';
-import { saveSignup } from './set-newsletter.ts';
+import { saveConsent } from './account-consent';
+import { cancelSignups } from './end-signups';
+import { keepOptOutAddress } from './send-opt-out';
+import { sendSignup } from './send-signup';
+import { saveSignup } from './set-newsletter';
 
 const MINUTES_FOR_THE_CHANGE = 5;
 

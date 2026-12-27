@@ -3,6 +3,7 @@ import {
     ContainerRegistrationKeys,
     MedusaError,
 } from '@medusajs/framework/utils';
+import { makeDish } from '@minomarkt/medusa/tests/workflows/menu/examples';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -18,8 +19,7 @@ import {
     SearchList,
 } from '~/workflows/search/fill-list';
 
-import { makeDish } from '../menu/examples.ts';
-import { makeCategory, makeMenu, makePackage } from './examples.ts';
+import { makeCategory, makeMenu, makePackage } from './examples';
 
 const { readCatalogue, readPageDocuments } = vi.hoisted(() => ({
     readCatalogue: vi.fn(),

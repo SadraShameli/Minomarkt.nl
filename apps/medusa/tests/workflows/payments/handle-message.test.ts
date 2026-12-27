@@ -6,7 +6,7 @@ import { MollieResult } from '~/modules/mollie/client';
 import type { AttemptRow } from '~/workflows/payments/attempts';
 import { handleMessage } from '~/workflows/payments/handle-message';
 
-import { ORDER, pretendPayments } from './pretend-payments.ts';
+import { ORDER, pretendPayments } from './pretend-payments';
 
 const { readPayment, settlePayment } = vi.hoisted(() => ({
     readPayment: vi.fn(),

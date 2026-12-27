@@ -22,7 +22,7 @@ import {
     part,
     type PersonSource,
     PersonSourceName,
-} from './source.ts';
+} from './source';
 
 const ORDERS_AT_ONCE = 100;
 const EXPORTS_AT_ONCE = 3;

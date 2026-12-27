@@ -15,10 +15,10 @@ import {
 import { useQuestion } from '~/admin/components/reports/use-question';
 import { periodAround } from '~/workflows/reports/read/period';
 
-import { Mollie } from './parts/mollie.tsx';
-import { Rates } from './parts/rates.tsx';
-import { TaxReport } from './parts/report.tsx';
-import { TaxPeriod } from './parts/tax-period.ts';
+import { Mollie } from './parts/mollie';
+import { Rates } from './parts/rates';
+import { TaxReport } from './parts/report';
+import { TaxPeriod } from './parts/tax-period';
 
 function Tax() {
     const { t } = useTranslation('reports');

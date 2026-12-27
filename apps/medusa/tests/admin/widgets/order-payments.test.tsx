@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import OrderPayments from '~/admin/widgets/order-payments';
 
-import { showOrder } from './show-order.tsx';
+import { showOrder } from './show-order';
 
 const { staff } = vi.hoisted(() => ({
     staff: { isOwner: true, isPending: false },

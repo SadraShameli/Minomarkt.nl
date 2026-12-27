@@ -1,3 +1,9 @@
+import { rowsOf } from '@minomarkt/medusa/tests/workflows/reports/read/blocks';
+import {
+    DAY,
+    pretendShop,
+    tablesOf,
+} from '@minomarkt/medusa/tests/workflows/reports/read/pretend-shop';
 import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import { AmountPart, AmountRowKind } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,9 +14,6 @@ import {
     StockFilter,
 } from '~/workflows/reports/read/standard/question';
 import { readStandardReport } from '~/workflows/reports/read/standard/read';
-
-import { rowsOf } from '../blocks.ts';
-import { DAY, pretendShop, tablesOf } from '../pretend-shop.ts';
 
 const { readSettings, readStoredSale } = vi.hoisted(() => ({
     readSettings: vi.fn(),

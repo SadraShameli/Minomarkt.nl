@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 
 import { StaffWork } from '~/workflows/staff/staff-input';
 
-import type { StaffMember } from './read-staff.ts';
+import type { StaffMember } from './read-staff';
 
 const COLUMNS = [
     'name',

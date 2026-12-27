@@ -2,7 +2,7 @@ import { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
 import { useQuery } from '@tanstack/react-query';
 
-import { askShop } from './ask-shop.ts';
+import { askShop } from './ask-shop';
 
 const STAFF_KEY = ['shop', 'me'] as const;
 

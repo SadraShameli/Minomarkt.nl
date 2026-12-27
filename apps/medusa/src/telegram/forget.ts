@@ -1,9 +1,9 @@
 import { Notice } from '@minomarkt/emails/chat/texts';
 import { type Api, InputFile } from 'grammy';
 
-import { connectBot, type Connection } from './connection.ts';
-import { isRefused, reportFault } from './faults.ts';
-import { type ScreenMessage, toMessage } from './screen.ts';
+import { connectBot, type Connection } from './connection';
+import { isRefused, reportFault } from './faults';
+import { type ScreenMessage, toMessage } from './screen';
 
 const EMPTY_FILE = 'verwijderd.txt';
 

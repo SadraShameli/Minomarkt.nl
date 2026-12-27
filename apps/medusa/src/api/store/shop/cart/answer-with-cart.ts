@@ -7,18 +7,17 @@ import { Channel } from '@minomarkt/shared/values/people';
 import type { z } from 'zod';
 
 import { readInput } from '~/api/read-input';
-import { readProblem } from '~/lib/problem';
-import { readCartView } from '~/workflows/cart-reading/read-cart-view';
-import { againWhenShort } from '~/workflows/cart/again-when-short';
-import { readNotes } from '~/workflows/cart/write-notes';
-import { requireOwnCart } from '~/workflows/checkout/own-cart';
-
 import {
     actorOf,
     customerIdOf,
     fieldsOf,
     type VisitorRequest,
-} from '../visitor.ts';
+} from '~/api/store/shop/visitor';
+import { readProblem } from '~/lib/problem';
+import { readCartView } from '~/workflows/cart-reading/read-cart-view';
+import { againWhenShort } from '~/workflows/cart/again-when-short';
+import { readNotes } from '~/workflows/cart/write-notes';
+import { requireOwnCart } from '~/workflows/checkout/own-cart';
 
 const REFUSED = 409;
 

@@ -19,11 +19,11 @@ import { personKeys } from '~/lib/person-key';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 
-import { saveConsent } from './account-consent.ts';
-import { cancelSignups } from './end-signups.ts';
-import { keepOptOutAddress } from './send-opt-out.ts';
-import { sendSignup } from './send-signup.ts';
-import { started } from './states.ts';
+import { saveConsent } from './account-consent';
+import { cancelSignups } from './end-signups';
+import { keepOptOutAddress } from './send-opt-out';
+import { sendSignup } from './send-signup';
+import { started } from './states';
 
 const EVERYBODY = 'everybody';
 

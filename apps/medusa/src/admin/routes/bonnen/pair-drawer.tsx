@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { PairedStation, PRINT_ADDRESSES } from '~/admin/lib/printing/api';
 
-import { PaperSelect } from './receipt-preview.tsx';
+import { PaperSelect } from './receipt-preview';
 
 const LONGEST_NAME = 80;
 

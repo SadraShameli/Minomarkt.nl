@@ -7,16 +7,15 @@ import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import { Role } from '@minomarkt/shared/values/people';
 
+import type { CommandName } from '~/telegram/command-list';
+import { toScreen } from '~/telegram/order-list';
+import type { ScreenHandler, TelegramPart } from '~/telegram/part';
+import type { ScreenButton } from '~/telegram/screen';
+import { reportScreen, showReport } from '~/telegram/screens/report';
 import { readShopDetails } from '~/workflows/messages/shop-details';
 import { ReportName } from '~/workflows/reports/asked-report';
 import { ClosedKind } from '~/workflows/reports/read/period';
 import { readPreorders } from '~/workflows/reports/read/preorders';
-
-import type { CommandName } from '../command-list.ts';
-import { toScreen } from '../order-list.ts';
-import type { ScreenHandler, TelegramPart } from '../part.ts';
-import type { ScreenButton } from '../screen.ts';
-import { reportScreen, showReport } from '../screens/report.ts';
 
 const TAB_TEXTS = {
     [ClosedKind.Day]: 'Dag',

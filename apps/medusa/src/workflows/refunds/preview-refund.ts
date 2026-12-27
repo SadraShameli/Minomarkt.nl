@@ -26,19 +26,22 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { readPosition, readTarget } from '../orders/order-points.ts';
-import { readOrderPoints } from '../orders/read-order-points.ts';
-import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
-import type { LineRow } from '../place/save-line-amounts.ts';
+import { readPosition, readTarget } from '~/workflows/orders/order-points';
+import { readOrderPoints } from '~/workflows/orders/read-order-points';
+import {
+    type OrderMoney,
+    readOrderMoney,
+} from '~/workflows/place/read-order-money';
+import type { LineRow } from '~/workflows/place/save-line-amounts';
 import {
     choiceReservationId,
     readHoldsOfOrder,
-} from '../stock/choice-stock.ts';
-import { readGivenBack, readUsedPieces } from '../stock/dish-stock.ts';
-import { readCodedLines } from './coded-lines.ts';
-import { divideRefund } from './save-refund-records.ts';
-import { equalRefundWaitsUntil } from './send-refund.ts';
+} from '~/workflows/stock/choice-stock';
+import { readGivenBack, readUsedPieces } from '~/workflows/stock/dish-stock';
+
+import { readCodedLines } from './coded-lines';
+import { divideRefund } from './save-refund-records';
+import { equalRefundWaitsUntil } from './send-refund';
 
 const OrdersWithEmail = z.array(z.object({ email: z.string().nullish() }));
 

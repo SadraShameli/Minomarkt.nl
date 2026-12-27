@@ -1,15 +1,16 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 
-import type { Period } from '../period.ts';
-import { cents, count, text } from '../view.ts';
+import type { Period } from '~/workflows/reports/read/period';
+import { cents, count, text } from '~/workflows/reports/read/view';
+
 import {
     comparisonBlocks,
     courseBlock,
     readWithCompared,
     sortedTable,
     type StandardQuestion,
-} from './question.ts';
+} from './question';
 import {
     netSalesOf,
     NO_CATEGORY,
@@ -18,7 +19,7 @@ import {
     readSoldLines,
     type SoldCategory,
     type SoldLine,
-} from './sold-lines.ts';
+} from './sold-lines';
 
 const AMOUNT_COLUMNS = ['Stuks', 'Netto omzet', 'Gerechten', 'Bestellingen'];
 const WITHOUT: SoldCategory = { id: '', name: NO_CATEGORY };

@@ -13,8 +13,8 @@ import { ReviewState } from '@minomarkt/shared/values/people';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
 
-import { isOrderable } from './dish-state.ts';
-import { readCatalogue } from './read-catalogue.ts';
+import { isOrderable } from './dish-state';
+import { readCatalogue } from './read-catalogue';
 
 const MOST_REVIEWS = 20;
 const LONGEST_ROW = 6;

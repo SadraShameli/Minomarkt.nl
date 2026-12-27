@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 
-import { ORDERS_MODULE } from './index.ts';
-import type { OrdersService } from './service.ts';
+import { ORDERS_MODULE } from './index';
+import type { OrdersService } from './service';
 
 export async function readOrderNumbers(
     scope: MedusaContainer,

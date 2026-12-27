@@ -14,11 +14,13 @@ import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
-
-import { readPosition, settleOrderPoints } from '../orders/order-points.ts';
-import { readOrderPoints } from '../orders/read-order-points.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
-import { readOrderRecord } from '../place/change-state.ts';
+import {
+    readPosition,
+    settleOrderPoints,
+} from '~/workflows/orders/order-points';
+import { readOrderPoints } from '~/workflows/orders/read-order-points';
+import { withWholeOrder } from '~/workflows/orders/whole-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
 
 const CAUSE_OF_STATE: Readonly<Record<OrderState, PointsCause>> = {
     [OrderState.WaitingForPayment]: PointsCause.Checkout,

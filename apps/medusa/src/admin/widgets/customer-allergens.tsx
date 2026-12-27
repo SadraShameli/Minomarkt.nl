@@ -6,7 +6,7 @@ import type {
 import { dateText } from '@minomarkt/shared/format';
 import { useTranslation } from 'react-i18next';
 
-import { Line, PersonBlock, Row } from '../components/customers/block.tsx';
+import { Line, PersonBlock, Row } from '~/admin/components/customers/block';
 
 export default function CustomerAllergens({
     data: { id },

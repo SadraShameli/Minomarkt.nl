@@ -9,8 +9,8 @@ import {
     BY_OWNER,
     OWNER_CONFIRMS,
     registerStaff,
-} from './register-staff.ts';
-import { runCli } from './run-cli.ts';
+} from './register-staff';
+import { runCli } from './run-cli';
 
 const calls = vi.hoisted(() => ({
     correctPointsNow: vi.fn(),

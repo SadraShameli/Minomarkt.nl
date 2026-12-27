@@ -7,6 +7,18 @@ import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { shortDayText } from '@minomarkt/shared/format';
 import { Role } from '@minomarkt/shared/values/people';
 
+import { openPersonal } from '~/telegram/access';
+import { HOME_BUTTON } from '~/telegram/answer';
+import type { ShopContext } from '~/telegram/context';
+import { refreshButton, toScreen, wordsOf } from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import {
+    pageOf,
+    type Screen,
+    type ScreenButton,
+    shorten,
+} from '~/telegram/screen';
+import { usageScreen } from '~/telegram/usage';
 import {
     type CustomerExpiry,
     type CustomerPoints,
@@ -19,14 +31,6 @@ import {
     readPointsFacts,
 } from '~/workflows/reports/read/points';
 import { count, periodText } from '~/workflows/reports/read/view';
-
-import { openPersonal } from '../access.ts';
-import { HOME_BUTTON } from '../answer.ts';
-import type { ShopContext } from '../context.ts';
-import { refreshButton, toScreen, wordsOf } from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import { pageOf, type Screen, type ScreenButton, shorten } from '../screen.ts';
-import { usageScreen } from '../usage.ts';
 
 const BETWEEN = ' · ';
 const DAY_CHOICES = [7, 30, 90] as const;

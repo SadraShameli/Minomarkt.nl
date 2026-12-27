@@ -17,18 +17,14 @@ import { z } from 'zod';
 import type { StateChangeRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+import { isFromThisShop } from '~/workflows/messages/mail-start';
+import { readReservations } from '~/workflows/stock/dish-stock';
 
-import { isFromThisShop } from '../messages/mail-start.ts';
-import { readReservations } from '../stock/dish-stock.ts';
-import {
-    completeReady,
-    linesToFulfil,
-    OrderedPieces,
-} from './complete-ready.ts';
-import { finishContact } from './follow-contact.ts';
-import { finishLastMove } from './follow-move.ts';
-import { takePickupBack } from './take-pickup-back.ts';
-import { undoReady } from './undo-ready.ts';
+import { completeReady, linesToFulfil, OrderedPieces } from './complete-ready';
+import { finishContact } from './follow-contact';
+import { finishLastMove } from './follow-move';
+import { takePickupBack } from './take-pickup-back';
+import { undoReady } from './undo-ready';
 
 const HalfStep = {
     PickupBack: 'pickup_back',

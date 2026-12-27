@@ -3,10 +3,11 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { NotRead } from '../not-read.tsx';
-import { useCatalogueSave, useDishes } from './catalogue-client.ts';
-import { OrderList } from './order-list.tsx';
-import { usePackages } from './package-client.ts';
+import { NotRead } from '~/admin/components/not-read';
+
+import { useCatalogueSave, useDishes } from './catalogue-client';
+import { OrderList } from './order-list';
+import { usePackages } from './package-client';
 
 interface Listed {
     readonly id: string;

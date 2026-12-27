@@ -15,9 +15,9 @@ import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { throwProblem } from '~/lib/problem';
 import { hashLinkCode } from '~/modules/people/link-code';
+import { readCatalogue } from '~/workflows/menu/read-catalogue';
+import { queueMessage } from '~/workflows/messages/queue-message';
 
-import { readCatalogue } from '../menu/read-catalogue.ts';
-import { queueMessage } from '../messages/queue-message.ts';
 import {
     findAlert,
     mailDishOf,
@@ -27,7 +27,7 @@ import {
     type StockAlertRow,
     stopAddressOf,
     underAddressLock,
-} from './open-alert.ts';
+} from './open-alert';
 
 interface Confirmed {
     readonly alertId: string;

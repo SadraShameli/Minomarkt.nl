@@ -5,6 +5,25 @@ import { fullName } from '@minomarkt/emails/lib/values';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { Role } from '@minomarkt/shared/values/people';
 
+import { openPersonal } from '~/telegram/access';
+import { HOME_BUTTON, textScreen } from '~/telegram/answer';
+import type { ShopContext } from '~/telegram/context';
+import {
+    countText,
+    orderButton,
+    orderListLine,
+    toScreen,
+    wordsOf,
+} from '~/telegram/order-list';
+import { readPage } from '~/telegram/pages';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import {
+    PAGE_SIZE,
+    type PageOf,
+    type Screen,
+    shorten,
+} from '~/telegram/screen';
+import { readArgument, saveArgument } from '~/telegram/session-store';
 import {
     type AvailabilityItem,
     AvailabilityState,
@@ -19,21 +38,7 @@ import {
     OrderQuestion,
 } from '~/workflows/staff-orders/read/find-orders';
 
-import { openPersonal } from '../access.ts';
-import { HOME_BUTTON, textScreen } from '../answer.ts';
-import type { ShopContext } from '../context.ts';
-import {
-    countText,
-    orderButton,
-    orderListLine,
-    toScreen,
-    wordsOf,
-} from '../order-list.ts';
-import { readPage } from '../pages.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import { PAGE_SIZE, type PageOf, type Screen, shorten } from '../screen.ts';
-import { readArgument, saveArgument } from '../session-store.ts';
-import { EVERYTHING } from './voorraad.ts';
+import { EVERYTHING } from './voorraad';
 
 const MOST_ORDERS = 24;
 const MOST_CUSTOMERS = 3;

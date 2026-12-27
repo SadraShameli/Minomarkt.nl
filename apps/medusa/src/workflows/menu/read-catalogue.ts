@@ -23,15 +23,16 @@ import {
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
 
-import { fieldsOfCategory } from '../catalogue/read/read-category.ts';
+import { fieldsOfCategory } from '~/workflows/catalogue/read/read-category';
+
 import {
     lacksRequiredAnswer,
     orderGroups,
     priceDependsOnChoice,
     withStartAnswer,
-} from './dish-choices.ts';
-import { offerNow } from './dish-price.ts';
-import { availabilityOf, isOrderable, preorderOf } from './dish-state.ts';
+} from './dish-choices';
+import { offerNow } from './dish-price';
+import { availabilityOf, isOrderable, preorderOf } from './dish-state';
 import {
     type PhotoFacts,
     readStoredCatalogue,
@@ -41,7 +42,7 @@ import {
     type StoredProduct,
     type StoredSale,
     variantOf,
-} from './stored-catalogue.ts';
+} from './stored-catalogue';
 
 const VEGETARIAN_DIET = 'vegetarisch';
 const SPICY_TAG = 'pittig';

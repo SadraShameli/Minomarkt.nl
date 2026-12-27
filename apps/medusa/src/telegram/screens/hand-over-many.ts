@@ -7,6 +7,20 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { openPersonal } from '~/telegram/access';
+import { HOME_BUTTON } from '~/telegram/answer';
+import { orQuestion } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import {
+    countText,
+    orderListLine,
+    refreshButton,
+    toAction,
+    toScreen,
+} from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import { pageOf, type Screen } from '~/telegram/screen';
+import { readArgument, saveArgument } from '~/telegram/session-store';
 import {
     BoardFilter,
     BoardShown,
@@ -18,21 +32,6 @@ import {
     carryOutHandOver,
     MOST_ORDERS,
 } from '~/workflows/staff-orders/step-many';
-
-import { openPersonal } from '../access.ts';
-import { HOME_BUTTON } from '../answer.ts';
-import { orQuestion } from '../confirm.ts';
-import type { ShopContext } from '../context.ts';
-import {
-    countText,
-    orderListLine,
-    refreshButton,
-    toAction,
-    toScreen,
-} from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import { pageOf, type Screen } from '../screen.ts';
-import { readArgument, saveArgument } from '../session-store.ts';
 
 const BETWEEN = ',';
 const TAPPED = '.';

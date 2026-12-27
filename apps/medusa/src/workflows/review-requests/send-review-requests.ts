@@ -24,26 +24,26 @@ import type { OrdersService } from '~/modules/orders/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { SubjectType } from '../messages/person-message.ts';
+import { SubjectType } from '~/workflows/messages/person-message';
 import {
     MESSAGE_OFF,
     type QueueAnswer,
     queueMessage,
     type QueueMessageInput,
-} from '../messages/queue-message.ts';
-import { readCustomerOrder } from '../orders/read/customer-order.ts';
-import { readOrderRecord } from '../place/change-state.ts';
+} from '~/workflows/messages/queue-message';
+import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
+
 import {
     dishesToReview,
     FINAL_STATES,
     judgeOrder,
     ReviewSkip,
     stopAddresses,
-} from './judge.ts';
-import { planReviewRequest } from './plan-review-request.ts';
+} from './judge';
+import { planReviewRequest } from './plan-review-request';
 
-export { ReviewSkip } from './judge.ts';
+export { ReviewSkip } from './judge';
 
 const DAYS_AFTER_DUE = 7;
 

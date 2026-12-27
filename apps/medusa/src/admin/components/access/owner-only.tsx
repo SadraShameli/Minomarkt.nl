@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { useStaff } from './use-staff.ts';
+import { useStaff } from './use-staff';
 
 interface OwnerOnlyProps {
     readonly children: ReactNode;

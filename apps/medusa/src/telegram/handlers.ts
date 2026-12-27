@@ -8,22 +8,23 @@ import { Notice, Sign } from '@minomarkt/emails/chat/texts';
 import { Channel } from '@minomarkt/shared/values/people';
 import type { Middleware, MiddlewareFn } from 'grammy';
 
-import { readProblem } from '../lib/problem.ts';
-import { requireRole } from '../modules/staff/access/require-staff.ts';
-import { AskedKind, requireLowestRole } from './access.ts';
-import { HOME_BUTTON, textScreen } from './answer.ts';
+import { readProblem } from '~/lib/problem';
+import { requireRole } from '~/modules/staff/access/require-staff';
+
+import { AskedKind, requireLowestRole } from './access';
+import { HOME_BUTTON, textScreen } from './answer';
 import {
     findCommand,
     nearestCommand,
     type Parts,
     readParts,
-} from './commands/index.ts';
-import { cancelWork, confirmWork } from './confirm.ts';
-import type { ShopContext } from './context.ts';
-import { answerShort, closeMessage, deliver } from './deliver.ts';
-import { reportFault } from './faults.ts';
-import { formsMiddleware } from './forms/base.ts';
-import type { Screen } from './screen.ts';
+} from './commands/index';
+import { cancelWork, confirmWork } from './confirm';
+import type { ShopContext } from './context';
+import { answerShort, closeMessage, deliver } from './deliver';
+import { reportFault } from './faults';
+import { formsMiddleware } from './forms/base';
+import type { Screen } from './screen';
 
 function unknownCommand(
     typed: string,

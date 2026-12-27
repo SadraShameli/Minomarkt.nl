@@ -4,10 +4,9 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import { z } from 'zod';
 
+import { customerIdOf, type VisitorRequest } from '~/api/store/shop/visitor';
 import { throwProblem } from '~/lib/problem';
 import { readPickupForCart } from '~/workflows/checkout/read-pickup-for-cart';
-
-import { customerIdOf, type VisitorRequest } from '../visitor.ts';
 
 const Question = z.object({ cart: Id });
 

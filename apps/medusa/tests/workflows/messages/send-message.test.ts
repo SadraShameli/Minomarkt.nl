@@ -12,13 +12,13 @@ import {
     sendOneMessage,
 } from '~/workflows/messages/send-message';
 
-import { makeRoad, makeRow, type Road } from './pretend-road.ts';
+import { makeRoad, makeRow, type Road } from './pretend-road';
 import {
     KEY,
     pretendEnvironment,
     pretendKey,
     pretendSettings,
-} from './pretend-settings.ts';
+} from './pretend-settings';
 
 interface Raised {
     readonly kind: string;

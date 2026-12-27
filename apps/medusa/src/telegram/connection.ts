@@ -9,9 +9,9 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { Api, type ApiClientOptions, type Transformer } from 'grammy';
 import { z } from 'zod';
 
-import { readEnvironment } from '../environment.ts';
-import { faultNamed, SendFaultName, throwSendFault } from '../lib/sending.ts';
-import { readKey, readSettings } from '../modules/system/settings/read.ts';
+import { readEnvironment } from '~/environment';
+import { faultNamed, SendFaultName, throwSendFault } from '~/lib/sending';
+import { readKey, readSettings } from '~/modules/system/settings/read';
 
 const LONGEST_ANSWER_SECONDS = 10;
 const LONGEST_WAIT_SECONDS = 20;

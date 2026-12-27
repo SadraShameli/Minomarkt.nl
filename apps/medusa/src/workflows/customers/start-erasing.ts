@@ -25,12 +25,12 @@ import type { PeopleService } from '~/modules/people/service';
 import { askOrRun, type Confirmed } from '~/modules/staff/access/ask-or-run';
 import { actorOf } from '~/modules/staff/access/log';
 import type { StaffAct } from '~/modules/staff/access/log-fault';
+import { logAction } from '~/workflows/access/log-action';
+import { readOpenOrderIds } from '~/workflows/account/privacy-request';
 
-import { logAction } from '../access/log-action.ts';
-import { readOpenOrderIds } from '../account/privacy-request.ts';
-import { sealPlan } from './erase-person.ts';
-import { AskedPerson, questionOf } from './privacy-question.ts';
-import { findCheckedPerson, previewPersonData } from './read/data-preview.ts';
+import { sealPlan } from './erase-person';
+import { AskedPerson, questionOf } from './privacy-question';
+import { findCheckedPerson, previewPersonData } from './read/data-preview';
 
 export const ErasePersonInput = AskedPerson.strict();
 

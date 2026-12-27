@@ -11,9 +11,9 @@ import {
     OrderWindows,
 } from '~/admin/components/orders/order-windows';
 
-import { Open } from './board/open.tsx';
-import { Today } from './board/today.tsx';
-import { Days } from './days/days.tsx';
+import { Open } from './board/open';
+import { Today } from './board/today';
+import { Days } from './days/days';
 
 const TABS = ['today', 'open', 'days'] as const;
 

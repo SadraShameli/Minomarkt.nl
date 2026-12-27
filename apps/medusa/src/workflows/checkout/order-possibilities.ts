@@ -29,15 +29,14 @@ import { chosenTimeOf, TimeRule } from '~/modules/pickup/times';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { readPosition } from '../orders/order-points.ts';
-import { requireWelcomeOffer } from '../payments/unpaid-order.ts';
-import { readOrderRecord } from '../place/change-state.ts';
+import { readPosition } from '~/workflows/orders/order-points';
+import { requireWelcomeOffer } from '~/workflows/payments/unpaid-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
 import {
     freePiecesAt,
     readFreePieces,
     readStockItems,
-} from '../stock/stock-levels.ts';
+} from '~/workflows/stock/stock-levels';
 
 type Possibilities = OrderView['possible'];
 type Possibility = Possibilities['pay'];

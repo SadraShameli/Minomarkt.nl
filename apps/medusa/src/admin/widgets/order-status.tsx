@@ -10,16 +10,16 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { OldContent } from '../components/old-content.tsx';
-import { OrderActions } from '../components/orders/order-actions.tsx';
-import { OrderSection } from '../components/orders/order-section.tsx';
+import { OldContent } from '~/admin/components/old-content';
+import { OrderActions } from '~/admin/components/orders/order-actions';
+import { OrderSection } from '~/admin/components/orders/order-section';
 import {
     type OpenWindow,
     OrderWindows,
-} from '../components/orders/order-windows.tsx';
-import { StateBadge } from '../components/orders/state-badge.tsx';
-import { ASKS_AGAIN } from '../lib/fresh.ts';
-import { useOrder } from '../lib/orders/use-order.ts';
+} from '~/admin/components/orders/order-windows';
+import { StateBadge } from '~/admin/components/orders/state-badge';
+import { ASKS_AGAIN } from '~/admin/lib/fresh';
+import { useOrder } from '~/admin/lib/orders/use-order';
 
 function Status({ order }: { readonly order: OrderForStaff }) {
     const [opened, setOpened] = useState<OpenWindow | null>(null);

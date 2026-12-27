@@ -16,9 +16,8 @@ import { withOrderLock } from '~/lib/locks';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { readCustomerOrder } from '../orders/read/customer-order.ts';
-import { readOrderRecord } from '../place/change-state.ts';
+import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
 
 const MINUTES_PER_HOUR = 60;
 

@@ -5,7 +5,7 @@ import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { DishChoice } from '~/modules/choices/models/dish-choice';
 import type { ChoicesService } from '~/modules/choices/service';
 
-import type { DishVersion } from './write-version.ts';
+import type { DishVersion } from './write-version';
 
 export type DishChoiceRow = Pick<
     InferTypeOf<typeof DishChoice>,

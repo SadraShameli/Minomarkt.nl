@@ -33,8 +33,7 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
-
-import { tellNewReview } from '../customers/tell-new-review.ts';
+import { tellNewReview } from '~/workflows/customers/tell-new-review';
 
 const NamedCustomers = z.array(z.object({ first_name: z.string().nullish() }));
 

@@ -5,17 +5,9 @@ import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { Role } from '@minomarkt/shared/values/people';
 
-import {
-    type Board,
-    BoardFilter,
-    BoardGroup,
-    BoardShown,
-    readBoard,
-} from '~/workflows/staff-orders/read/board';
-
-import { openPersonal } from '../access.ts';
-import { HOME_BUTTON } from '../answer.ts';
-import type { ShopContext } from '../context.ts';
+import { openPersonal } from '~/telegram/access';
+import { HOME_BUTTON } from '~/telegram/answer';
+import type { ShopContext } from '~/telegram/context';
 import {
     brokenLines,
     countText,
@@ -23,9 +15,16 @@ import {
     orderListLine,
     refreshButton,
     toScreen,
-} from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import { pageOf, type Screen, type ScreenButton } from '../screen.ts';
+} from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import { pageOf, type Screen, type ScreenButton } from '~/telegram/screen';
+import {
+    type Board,
+    BoardFilter,
+    BoardGroup,
+    BoardShown,
+    readBoard,
+} from '~/workflows/staff-orders/read/board';
 
 const FILTER_TEXTS = {
     [BoardFilter.All]: 'Alles',

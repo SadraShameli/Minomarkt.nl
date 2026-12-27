@@ -1,12 +1,11 @@
 import { Modules } from '@medusajs/framework/utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
 import {
     OWNER_CONFIRMS,
     registerServices,
     registerStaff,
-} from '../register-staff.ts';
-import { runCli } from '../run-cli.ts';
+} from '@minomarkt/medusa/tests/cli/register-staff';
+import { runCli } from '@minomarkt/medusa/tests/cli/run-cli';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const calls = vi.hoisted(() => ({
     fillList: vi.fn(),

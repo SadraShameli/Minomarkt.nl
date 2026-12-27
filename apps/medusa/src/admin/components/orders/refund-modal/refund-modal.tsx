@@ -11,10 +11,10 @@ import { ASKS_AGAIN } from '~/admin/lib/fresh';
 import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 
-import { Check } from './check.tsx';
-import { Choose } from './choose.tsx';
-import { ReasonAndStock } from './reason-and-stock.tsx';
-import { type Refund, RefundStep, useRefund } from './use-refund.ts';
+import { Check } from './check';
+import { Choose } from './choose';
+import { ReasonAndStock } from './reason-and-stock';
+import { type Refund, RefundStep, useRefund } from './use-refund';
 
 interface RefundModalProps {
     readonly onClose: () => void;

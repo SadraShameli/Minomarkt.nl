@@ -10,18 +10,17 @@ import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { Choice } from '~/modules/choices/models/choice';
 import type { ChoiceGroup } from '~/modules/choices/models/choice-group';
 import type { ChoicesService } from '~/modules/choices/service';
-
-import type { KnownGroup } from '../choice-group-rules.ts';
-import { stateOf } from '../state-of.ts';
+import type { KnownGroup } from '~/workflows/catalogue/choice-group-rules';
+import { stateOf } from '~/workflows/catalogue/state-of';
 import {
     countedStock,
     readVariantStock,
     type VariantStock,
-} from '../variant-stock.ts';
+} from '~/workflows/catalogue/variant-stock';
 import {
     type PriceOfVariant,
     readMedusaPrices,
-} from '../write-price-change.ts';
+} from '~/workflows/catalogue/write-price-change';
 
 type GroupRow = InferTypeOf<typeof ChoiceGroup>;
 type ChoiceRow = InferTypeOf<typeof Choice>;

@@ -10,9 +10,9 @@ import type { RememberWelcomeInput } from '@minomarkt/shared/shapes/cart';
 
 import { throwProblem } from '~/lib/problem';
 
-import { readWelcomeCode } from './apply-remembered.ts';
-import { changeCartOnce, changeOf, REFRESH } from './change-cart.ts';
-import { readOpenCart } from './read-cart.ts';
+import { readWelcomeCode } from './apply-remembered';
+import { changeCartOnce, changeOf, REFRESH } from './change-cart';
+import { readOpenCart } from './read-cart';
 
 const planRememberedWelcome = createStep(
     'plan-remembered-welcome',

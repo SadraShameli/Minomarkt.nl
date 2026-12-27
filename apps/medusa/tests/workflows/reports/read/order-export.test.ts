@@ -19,7 +19,7 @@ import {
     pretendShop,
     saleOf,
     tablesOf,
-} from './pretend-shop.ts';
+} from './pretend-shop';
 
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),

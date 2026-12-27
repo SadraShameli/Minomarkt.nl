@@ -12,11 +12,10 @@ import {
     useConfirmedAction,
 } from '~/admin/components/access/use-confirmed-action';
 import { NotRead } from '~/admin/components/not-read';
+import { FieldFrame } from '~/admin/components/settings/field-frame';
 import { DaysAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
-
-import { FieldFrame } from '../field-frame.tsx';
 
 const TEXTS = 'fields.pickup.days';
 

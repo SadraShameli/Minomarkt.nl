@@ -7,9 +7,10 @@ import { useEffect, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { ChoiceField, NumberField } from '../fields.tsx';
-import { NotRead } from '../not-read.tsx';
-import { PackageItems, useDishesPrice } from './package-client.ts';
+import { ChoiceField, NumberField } from '~/admin/components/fields';
+import { NotRead } from '~/admin/components/not-read';
+
+import { PackageItems, useDishesPrice } from './package-client';
 
 const WAIT_MS = 600;
 

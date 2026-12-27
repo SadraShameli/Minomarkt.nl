@@ -3,25 +3,19 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { RefundState } from '@minomarkt/shared/values/order';
 import { max, min, subDays, subMinutes } from 'date-fns';
 
-import { doEach, doTogether } from '../lib/do-each.ts';
-import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
-import { PAYMENTS_MODULE } from '../modules/payments/index.ts';
-import type { PaymentsService } from '../modules/payments/service.ts';
-import { SYSTEM_MODULE } from '../modules/system/index.ts';
-import type { SystemService } from '../modules/system/service.ts';
-import {
-    isFromThisShop,
-    readMailStart,
-} from '../workflows/messages/mail-start.ts';
-import {
-    subjectText,
-    SubjectType,
-} from '../workflows/messages/person-message.ts';
-import { queueRefundMessage } from '../workflows/order-messages/queue-refund-message.ts';
-import { refundMessageKey } from '../workflows/order-messages/refund-message.ts';
-import { sendReminders } from '../workflows/order-messages/send-reminders.ts';
-import type { RefundRow } from '../workflows/refunds/refund-shares.ts';
-import { sendStockAlerts } from '../workflows/stock-alerts/send-stock-alerts.ts';
+import { doEach, doTogether } from '~/lib/do-each';
+import { defineJob, type JobResult } from '~/lib/jobs/run-job';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { isFromThisShop, readMailStart } from '~/workflows/messages/mail-start';
+import { subjectText, SubjectType } from '~/workflows/messages/person-message';
+import { queueRefundMessage } from '~/workflows/order-messages/queue-refund-message';
+import { refundMessageKey } from '~/workflows/order-messages/refund-message';
+import { sendReminders } from '~/workflows/order-messages/send-reminders';
+import type { RefundRow } from '~/workflows/refunds/refund-shares';
+import { sendStockAlerts } from '~/workflows/stock-alerts/send-stock-alerts';
 
 const DAYS_BACK = 7;
 const MINUTES_FOR_THE_LISTENER = 2;

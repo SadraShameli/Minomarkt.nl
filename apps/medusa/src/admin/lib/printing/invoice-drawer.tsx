@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 
-import { explainPrintProblem, PRINT_ADDRESSES } from './api.ts';
+import { explainPrintProblem, PRINT_ADDRESSES } from './api';
 
 const MadeInvoice = z.object({ number: z.string() });
 

@@ -1,3 +1,4 @@
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,8 +9,6 @@ import {
 } from '~/admin/components/catalogue/package-form';
 import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
 import { PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
-
-import { showWithShop } from '../coupons/show.tsx';
 
 const { warning } = vi.hoisted(() => ({ warning: vi.fn() }));
 

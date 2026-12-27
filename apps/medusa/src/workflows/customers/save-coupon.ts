@@ -50,20 +50,20 @@ import type { CouponsService } from '~/modules/coupons/service';
 import { actorOf } from '~/modules/staff/access/log';
 import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { encryptText } from '~/modules/system/settings/cipher';
+import { logAction, type LogActionInput } from '~/workflows/access/log-action';
+import { SHOP_COUPONS } from '~/workflows/cart/check-coupon';
 
-import { logAction, type LogActionInput } from '../access/log-action.ts';
-import { SHOP_COUPONS } from '../cart/check-coupon.ts';
 import {
     changedCouponFields,
     type CouponChange,
     requirePossible,
-} from './check-coupon-change.ts';
+} from './check-coupon-change';
 import {
     type CouponDiscount,
     type CouponInput,
     CouponWork,
-} from './coupon-input.ts';
-import type { CouponRow } from './read/coupon-rows.ts';
+} from './coupon-input';
+import type { CouponRow } from './read/coupon-rows';
 
 const CURRENCY = 'eur';
 const EVERY_PIECE = 1_000_000;

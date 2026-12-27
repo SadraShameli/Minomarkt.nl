@@ -13,45 +13,45 @@ export const main = defineCommand({
     },
     subCommands: {
         'after-restore': async () =>
-            (await import('./commands/after-restore/command.ts')).command,
+            (await import('~/cli/commands/after-restore/command')).command,
         availability: async () =>
-            (await import('./commands/availability/group.ts')).group,
+            (await import('~/cli/commands/availability/group')).group,
         choices: async () =>
-            (await import('./commands/choices/group.ts')).group,
+            (await import('~/cli/commands/choices/group')).group,
         coupons: async () =>
-            (await import('./commands/coupons/group.ts')).group,
+            (await import('~/cli/commands/coupons/group')).group,
         customers: async () =>
-            (await import('./commands/customers/command.ts')).command,
+            (await import('~/cli/commands/customers/command')).command,
         deposits: async () =>
-            (await import('./commands/deposits/command.ts')).command,
+            (await import('~/cli/commands/deposits/command')).command,
         'google-menu': async () =>
-            (await import('./commands/google-menu/command.ts')).command,
-        jobs: async () => (await import('./commands/jobs/group.ts')).group,
-        log: async () => (await import('./commands/log/command.ts')).command,
-        mails: async () => (await import('./commands/mails/group.ts')).group,
+            (await import('~/cli/commands/google-menu/command')).command,
+        jobs: async () => (await import('~/cli/commands/jobs/group')).group,
+        log: async () => (await import('~/cli/commands/log/command')).command,
+        mails: async () => (await import('~/cli/commands/mails/group')).group,
         newsletter: async () =>
-            (await import('./commands/newsletter/group.ts')).group,
-        orders: async () => (await import('./commands/orders/group.ts')).group,
-        pickup: async () => (await import('./commands/pickup/group.ts')).group,
-        points: async () => (await import('./commands/points/group.ts')).group,
+            (await import('~/cli/commands/newsletter/group')).group,
+        orders: async () => (await import('~/cli/commands/orders/group')).group,
+        pickup: async () => (await import('~/cli/commands/pickup/group')).group,
+        points: async () => (await import('~/cli/commands/points/group')).group,
         preorders: async () =>
-            (await import('./commands/preorders/command.ts')).command,
-        print: async () => (await import('./commands/print/group.ts')).group,
+            (await import('~/cli/commands/preorders/command')).command,
+        print: async () => (await import('~/cli/commands/print/group')).group,
         refresh: async () =>
-            (await import('./commands/refresh/command.ts')).command,
+            (await import('~/cli/commands/refresh/command')).command,
         reminders: async () =>
-            (await import('./commands/reminders/group.ts')).group,
-        report: async () => (await import('./commands/report/group.ts')).group,
+            (await import('~/cli/commands/reminders/group')).group,
+        report: async () => (await import('~/cli/commands/report/group')).group,
         requests: async () =>
-            (await import('./commands/requests/group.ts')).group,
+            (await import('~/cli/commands/requests/group')).group,
         reviews: async () =>
-            (await import('./commands/reviews/group.ts')).group,
+            (await import('~/cli/commands/reviews/group')).group,
         screen: async () =>
-            (await import('./commands/screen/command.ts')).command,
-        search: async () => (await import('./commands/search/group.ts')).group,
-        staff: async () => (await import('./commands/staff/group.ts')).group,
+            (await import('~/cli/commands/screen/command')).command,
+        search: async () => (await import('~/cli/commands/search/group')).group,
+        staff: async () => (await import('~/cli/commands/staff/group')).group,
         telegram: async () =>
-            (await import('./commands/telegram/group.ts')).group,
+            (await import('~/cli/commands/telegram/group')).group,
     },
 });
 

@@ -3,6 +3,7 @@ import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
+import { readFromShop } from '~/admin/components/access/read-shop';
 import type {
     CalculatedPackage,
     ListedPackage,
@@ -11,8 +12,7 @@ import type {
 import { PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
 import { PackageVersion } from '~/workflows/catalogue/version-shapes';
 
-import { readFromShop } from '../access/read-shop.ts';
-import { CATALOGUE_KEY } from './catalogue-client.ts';
+import { CATALOGUE_KEY } from './catalogue-client';
 
 export const PACKAGES = '/admin/shop/packages';
 

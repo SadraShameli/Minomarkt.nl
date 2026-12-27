@@ -3,18 +3,17 @@ import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { Role } from '@minomarkt/shared/values/people';
 
+import { HOME_BUTTON, orMissing } from '~/telegram/answer';
+import type { ShopContext } from '~/telegram/context';
+import { refreshButton, toScreen, wordsOf } from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import { pageOf, type Screen } from '~/telegram/screen';
+import { reportScreen } from '~/telegram/screens/report';
 import {
     type Category,
     readCategories,
     readDeposits,
 } from '~/workflows/reports/read/deposits';
-
-import { HOME_BUTTON, orMissing } from '../answer.ts';
-import type { ShopContext } from '../context.ts';
-import { refreshButton, toScreen, wordsOf } from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import { pageOf, type Screen } from '../screen.ts';
-import { reportScreen } from '../screens/report.ts';
 
 const CATEGORIES = 'categories.';
 

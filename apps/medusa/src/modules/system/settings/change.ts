@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 
-import { encryptText } from './cipher.ts';
+import { encryptText } from './cipher';
 
 export const Fields = z.record(z.string(), z.unknown());
 export type Fields = z.infer<typeof Fields>;

@@ -19,9 +19,9 @@ import {
     releaseAtLettermint,
     ReleaseResult,
 } from '~/modules/lettermint/service';
+import { logAction } from '~/workflows/access/log-action';
 
-import { logAction } from '../access/log-action.ts';
-import { endBlocks, putBlocksBack } from './blocked-addresses.ts';
+import { endBlocks, putBlocksBack } from './blocked-addresses';
 
 const WORK = 'release-address';
 

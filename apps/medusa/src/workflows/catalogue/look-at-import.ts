@@ -7,8 +7,8 @@ import { z } from 'zod';
 
 import { mapInGroups } from '~/lib/do-each';
 import { readProblem, throwProblem } from '~/lib/problem';
+import { readPhotoOfNow } from '~/workflows/content/ask-photos';
 
-import { readPhotoOfNow } from '../content/ask-photos.ts';
 import {
     cleanCell,
     DISH_COLUMNS,
@@ -21,20 +21,15 @@ import {
     STOCK_FIELD,
     TERMS_FIELD,
     titleOfField,
-} from './dish-columns.ts';
-import { readSheets } from './export-dishes.ts';
-import { requireFreeHandle } from './product-fields.ts';
-import { readLastVersionId } from './read-version.ts';
-import { linesBeforeSaving, requireLinks, withChange } from './save-dish.ts';
-import {
-    ChosenPhoto,
-    DishChange,
-    DishChoicesInput,
-    NewDish,
-} from './schemas.ts';
-import { DishStockBody } from './set-dish-stock.ts';
-import { stateOf } from './state-of.ts';
-import { checkPreorder, planDish, requireFreeNumber } from './write-dish.ts';
+} from './dish-columns';
+import { readSheets } from './export-dishes';
+import { requireFreeHandle } from './product-fields';
+import { readLastVersionId } from './read-version';
+import { linesBeforeSaving, requireLinks, withChange } from './save-dish';
+import { ChosenPhoto, DishChange, DishChoicesInput, NewDish } from './schemas';
+import { DishStockBody } from './set-dish-stock';
+import { stateOf } from './state-of';
+import { checkPreorder, planDish, requireFreeNumber } from './write-dish';
 
 const LARGEST_FILE = 2 * 1024 * 1024;
 const MOST_ROWS = 1000;

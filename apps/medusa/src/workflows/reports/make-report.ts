@@ -32,9 +32,9 @@ import { type StaffActor, writeLog } from '~/modules/staff/access/log';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
+import { logAction, type LogActionInput } from '~/workflows/access/log-action';
+import { renderFile } from '~/workflows/documents/render-document';
 
-import { logAction, type LogActionInput } from '../access/log-action.ts';
-import { renderFile } from '../documents/render-document.ts';
 import {
     actionFor,
     type AskedReport,
@@ -44,13 +44,10 @@ import {
     type ReadReport,
     ReportName,
     TAX_KINDS,
-} from './asked-report.ts';
-import {
-    type OrderExportQuestion,
-    readOrderExport,
-} from './read/order-export.ts';
-import { keepFile, type MadeFile, markFileFailed } from './stored-file.ts';
-import { cellText, reportTable, rowsOf, toTable } from './table-file.ts';
+} from './asked-report';
+import { type OrderExportQuestion, readOrderExport } from './read/order-export';
+import { keepFile, type MadeFile, markFileFailed } from './stored-file';
+import { cellText, reportTable, rowsOf, toTable } from './table-file';
 
 const FILE_ID = 'repfile';
 const MOST_ROWS_AT_ONCE = 10_000;

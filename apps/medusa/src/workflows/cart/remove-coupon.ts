@@ -10,10 +10,10 @@ import type {
     RemoveCouponInput,
 } from '@minomarkt/shared/shapes/cart';
 
-import { codesOf } from './apply-amounts.ts';
-import { readRememberedCode } from './apply-remembered.ts';
-import { changeCartOnce, changeOf, REFRESH } from './change-cart.ts';
-import { readOpenCart } from './read-cart.ts';
+import { codesOf } from './apply-amounts';
+import { readRememberedCode } from './apply-remembered';
+import { changeCartOnce, changeOf, REFRESH } from './change-cart';
+import { readOpenCart } from './read-cart';
 
 export function notesWithout(
     { discountOrder, removedLines }: CartNotes,

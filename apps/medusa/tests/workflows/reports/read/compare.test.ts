@@ -12,13 +12,13 @@ import {
 import { readStaffFigures } from '~/workflows/reports/read/staff-figures';
 import { cents, count } from '~/workflows/reports/read/view';
 
-import { rowsOf, titlesOf } from './blocks.ts';
+import { rowsOf, titlesOf } from './blocks';
 import {
     type PretendOrder,
     pretendShop,
     saleOf,
     tablesOf,
-} from './pretend-shop.ts';
+} from './pretend-shop';
 
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),

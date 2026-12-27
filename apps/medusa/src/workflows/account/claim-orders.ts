@@ -37,18 +37,18 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
-
-import { logAction } from '../access/log-action.ts';
-import { readPosition, readTarget } from '../orders/order-points.ts';
+import { logAction } from '~/workflows/access/log-action';
+import { readPosition, readTarget } from '~/workflows/orders/order-points';
 import {
     readOrderPoints,
     settlePointsOf,
-} from '../orders/read-order-points.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
-import { readOrderRecord } from '../place/change-state.ts';
-import { allowAccountMail } from './allow-mail.ts';
-import { isConfirmed } from './email-address.ts';
-import { mailLink } from './mail-link.ts';
+} from '~/workflows/orders/read-order-points';
+import { withWholeOrder } from '~/workflows/orders/whole-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
+
+import { allowAccountMail } from './allow-mail';
+import { isConfirmed } from './email-address';
+import { mailLink } from './mail-link';
 
 const OrdersWithCustomer = z.array(
     z.object({

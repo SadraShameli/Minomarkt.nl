@@ -7,8 +7,8 @@ import { sendOutsideCopy } from '~/lib/outside-copy';
 import { compareProducts } from '~/workflows/google/compare-products';
 import type { insertProduct } from '~/workflows/google/merchant-center';
 
-import { type CopyRow, scopeWithCopies } from './pretend-copies.ts';
-import { dishesFor } from './pretend-merchant.ts';
+import { type CopyRow, scopeWithCopies } from './pretend-copies';
+import { dishesFor } from './pretend-merchant';
 
 const calls = vi.hoisted(() => ({
     deleteProduct: vi.fn(),

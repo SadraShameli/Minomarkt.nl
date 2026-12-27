@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 
 const Refreshed = z.object({ unanswered: z.array(z.string()) });
 

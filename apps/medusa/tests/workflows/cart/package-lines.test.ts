@@ -10,7 +10,7 @@ import {
 } from '~/workflows/cart/package-lines';
 import type { CartRow } from '~/workflows/cart/read-cart';
 
-import { rowOf } from './shop-cart.ts';
+import { rowOf } from './shop-cart';
 
 const PACK: PackageForSale = {
     id: 'pack',

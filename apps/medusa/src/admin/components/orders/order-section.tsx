@@ -3,9 +3,8 @@ import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { NotRead } from '~/admin/components/not-read';
 import { useOrder } from '~/admin/lib/orders/use-order';
-
-import { NotRead } from '../not-read.tsx';
 
 interface OrderSectionProps {
     readonly children: (order: OrderForStaff) => ReactNode;

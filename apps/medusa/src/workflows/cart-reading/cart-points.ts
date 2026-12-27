@@ -6,9 +6,8 @@ import type { DepositMode } from '@minomarkt/shared/values/order';
 
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
-
-import { amountsOf, type CalculatedCart } from '../cart/apply-amounts.ts';
-import type { ShopCart } from '../cart/read-cart.ts';
+import { amountsOf, type CalculatedCart } from '~/workflows/cart/apply-amounts';
+import type { ShopCart } from '~/workflows/cart/read-cart';
 
 export interface PointsFacts extends CalculatedCart {
     readonly depositMode: DepositMode;

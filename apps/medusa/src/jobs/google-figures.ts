@@ -4,15 +4,16 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import { ReportKind } from '@minomarkt/shared/values/message-kinds';
 import { addHours } from 'date-fns';
 
-import { doEach } from '../lib/do-each.ts';
-import { isTriedAgain } from '../lib/jobs/dutch-clock.ts';
-import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
-import { SYSTEM_MODULE } from '../modules/system/index.ts';
-import type { SystemService } from '../modules/system/service.ts';
-import { readOwnerFiguresWithFaults } from '../workflows/reports/read/owner-figures.ts';
-import { ClosedKind } from '../workflows/reports/read/period.ts';
-import { sendReport } from '../workflows/reports/send-report.ts';
-import morningReport from './morning-report.ts';
+import { doEach } from '~/lib/do-each';
+import { isTriedAgain } from '~/lib/jobs/dutch-clock';
+import { defineJob, type JobResult } from '~/lib/jobs/run-job';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { readOwnerFiguresWithFaults } from '~/workflows/reports/read/owner-figures';
+import { ClosedKind } from '~/workflows/reports/read/period';
+import { sendReport } from '~/workflows/reports/send-report';
+
+import morningReport from './morning-report';
 
 const THURSDAY = 4;
 const DAY_OF_MONTH = '04';

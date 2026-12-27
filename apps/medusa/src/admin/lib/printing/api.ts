@@ -3,9 +3,8 @@ import type { PaperLayout } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
 import { printing } from '~/admin/i18n/printing';
+import { saveFile } from '~/admin/lib/save-file';
 import { PrintBoard } from '~/workflows/printing/read/board-shape';
-
-import { saveFile } from '../save-file.ts';
 
 const PRINTING = '/admin/shop/printing';
 const ORDERS = '/admin/shop/orders';

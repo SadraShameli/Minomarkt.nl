@@ -10,6 +10,13 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
+import { readFromShop } from '~/admin/components/access/read-shop';
+import {
+    type ConfirmedAction,
+    useConfirmedAction,
+} from '~/admin/components/access/use-confirmed-action';
+import { namesOf, useWarning } from '~/admin/components/access/use-warning';
+import { readSettings } from '~/admin/components/settings/read-settings';
 import type { CatalogueVersionForOwner } from '~/workflows/catalogue/read-version';
 import type {
     DishForStaff,
@@ -19,14 +26,6 @@ import type { ListedTerm } from '~/workflows/catalogue/read/read-terms';
 import type { RestoredVersion } from '~/workflows/catalogue/restore-version';
 import { PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
 import { DishVersion } from '~/workflows/catalogue/version-shapes';
-
-import { readFromShop } from '../access/read-shop.ts';
-import {
-    type ConfirmedAction,
-    useConfirmedAction,
-} from '../access/use-confirmed-action.tsx';
-import { namesOf, useWarning } from '../access/use-warning.ts';
-import { readSettings } from '../settings/read-settings.ts';
 
 export const CATALOGUE_KEY = ['shop', 'catalogue'] as const;
 

@@ -13,7 +13,7 @@ import {
 import { RequestsTable } from '~/admin/routes/aanvragen/parts/table';
 import { MANY_ACTIONS, RequestView } from '~/workflows/requests/request-views';
 
-import { inventRequest } from './invent-request.ts';
+import { inventRequest } from './invent-request';
 
 vi.mock(
     '@medusajs/dashboard/components',

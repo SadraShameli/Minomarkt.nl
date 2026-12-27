@@ -6,13 +6,13 @@ import { type StateChangeRow, StateReason } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { findUnlogged, writeLog } from '~/modules/staff/access/log';
+import { isFromThisShop } from '~/workflows/messages/mail-start';
 
-import { isFromThisShop } from '../messages/mail-start.ts';
-import { findHalfSteps, readChanges } from './finish-stopped.ts';
-import { findUnfollowedContacts } from './follow-contact.ts';
-import { findUnfollowedMoves } from './follow-move.ts';
-import { entryOfStep, lineOfStep } from './log-step.ts';
-import { finishStoppedWork } from './whole-order.ts';
+import { findHalfSteps, readChanges } from './finish-stopped';
+import { findUnfollowedContacts } from './follow-contact';
+import { findUnfollowedMoves } from './follow-move';
+import { entryOfStep, lineOfStep } from './log-step';
+import { finishStoppedWork } from './whole-order';
 
 const DAYS_TO_LOOK_BACK = 3;
 

@@ -1,9 +1,9 @@
 import { MedusaService } from '@medusajs/framework/utils';
 
-import { ChoiceGroup } from './models/choice-group.ts';
-import { Choice } from './models/choice.ts';
-import { DishChoiceGroup } from './models/dish-choice-group.ts';
-import { DishChoice } from './models/dish-choice.ts';
+import { Choice } from './models/choice';
+import { ChoiceGroup } from './models/choice-group';
+import { DishChoice } from './models/dish-choice';
+import { DishChoiceGroup } from './models/dish-choice-group';
 
 export class ChoicesService extends MedusaService({
     Choice,

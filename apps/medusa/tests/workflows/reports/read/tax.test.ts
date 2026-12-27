@@ -19,14 +19,14 @@ import {
     rowsOf,
     textOf,
     titlesOf,
-} from './blocks.ts';
+} from './blocks';
 import {
     idOf,
     type PretendOrder,
     type PretendRow,
     pretendShop,
     tablesOf,
-} from './pretend-shop.ts';
+} from './pretend-shop';
 
 const { readSettings } = vi.hoisted(() => ({ readSettings: vi.fn() }));
 

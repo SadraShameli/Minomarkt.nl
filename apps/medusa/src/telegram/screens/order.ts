@@ -2,18 +2,17 @@ import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { Sign } from '@minomarkt/emails/chat/texts';
 import { Role } from '@minomarkt/shared/values/people';
 
+import { openPersonal } from '~/telegram/access';
+import { HOME_BUTTON, orMissing } from '~/telegram/answer';
+import { orderScreen } from '~/telegram/card';
+import type { ShopContext } from '~/telegram/context';
+import { readPlace, toList } from '~/telegram/list-place';
+import { toScreen } from '~/telegram/order-list';
+import type { TelegramPart } from '~/telegram/part';
+import type { Screen, ScreenButton } from '~/telegram/screen';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import { readOrderFacts } from '~/workflows/staff-orders/read/order-facts';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
-
-import { openPersonal } from '../access.ts';
-import { HOME_BUTTON, orMissing } from '../answer.ts';
-import { orderScreen } from '../card.ts';
-import type { ShopContext } from '../context.ts';
-import { readPlace, toList } from '../list-place.ts';
-import { toScreen } from '../order-list.ts';
-import type { TelegramPart } from '../part.ts';
-import type { Screen, ScreenButton } from '../screen.ts';
 
 export function orderNotFound(number: string): Screen {
     return {

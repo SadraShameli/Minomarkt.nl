@@ -4,14 +4,14 @@ import { momentText } from '@minomarkt/shared/format';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useField } from '~/admin/components/field-place';
+import { ChoiceField, NumberField, TextField } from '~/admin/components/fields';
 import type {
     DishChoiceForOwner,
     DishGroupForOwner,
 } from '~/workflows/catalogue/read/read-dish-choices';
 
-import { useField } from '../field-place.ts';
-import { ChoiceField, NumberField, TextField } from '../fields.tsx';
-import { ownName } from './own-choices.ts';
+import { ownName } from './own-choices';
 
 const LONGEST_NAME = 255;
 

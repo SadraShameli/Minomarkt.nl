@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { readFromShop } from '../access/read-shop.ts';
+import { readFromShop } from '~/admin/components/access/read-shop';
 
 const PAGE_LINKS = '/globals/page-links';
 

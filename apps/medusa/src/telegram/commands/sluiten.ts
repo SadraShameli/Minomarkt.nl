@@ -10,22 +10,21 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem } from '~/lib/problem';
+import { requireLowestRole } from '~/telegram/access';
+import { orQuestion, resultScreen } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import { readDay } from '~/telegram/forms/values';
+import { toScreen, wordsOf } from '~/telegram/order-list';
+import type { TelegramPart } from '~/telegram/part';
+import type { Screen, ScreenButton } from '~/telegram/screen';
+import { closingText, pressedDay } from '~/telegram/screens/closed-day';
+import { usageScreen } from '~/telegram/usage';
 import {
     askToClose,
     carryOutClosing,
     ClosingReason,
 } from '~/workflows/staff-orders/confirm-day';
 import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
-
-import { requireLowestRole } from '../access.ts';
-import { orQuestion, resultScreen } from '../confirm.ts';
-import type { ShopContext } from '../context.ts';
-import { readDay } from '../forms/values.ts';
-import { toScreen, wordsOf } from '../order-list.ts';
-import type { TelegramPart } from '../part.ts';
-import type { Screen, ScreenButton } from '../screen.ts';
-import { closingText, pressedDay } from '../screens/closed-day.ts';
-import { usageScreen } from '../usage.ts';
 
 export const CLOSE_EXAMPLE = '/sluiten 24-12 reden';
 

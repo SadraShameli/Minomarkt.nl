@@ -6,9 +6,9 @@ import {
 } from '@minomarkt/emails/chat/buttons';
 import { z } from 'zod';
 
-import type { ShopContext } from './context.ts';
-import type { Pressed } from './part.ts';
-import type { ScreenButton } from './screen.ts';
+import type { ShopContext } from './context';
+import type { Pressed } from './part';
+import type { ScreenButton } from './screen';
 
 const PIECE = '.';
 const BACK_TO_LIST = '‹ Terug naar lijst';

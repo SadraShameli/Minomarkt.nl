@@ -3,7 +3,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import type { Context } from 'grammy';
 
-import type { Asked } from './access.ts';
+import type { Asked } from './access';
 
 export type ShopContext = ConversationFlavor<Context> & {
     shop: {

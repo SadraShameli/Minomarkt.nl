@@ -26,17 +26,20 @@ import { refundKey, returnKey } from '~/modules/mollie/schemas';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import type { StockBack } from '~/modules/payments/stock-back';
+import { refuseOrder } from '~/workflows/place/change-state';
+import {
+    type OrderMoney,
+    readOrderMoney,
+} from '~/workflows/place/read-order-money';
 
-import { refuseOrder } from '../place/change-state.ts';
-import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
-import { readCodedLines } from './coded-lines.ts';
+import { readCodedLines } from './coded-lines';
 import {
     type RefundRow,
     restoreLines,
     saveRefundedShares,
     type SharedColumns,
     sharesOf,
-} from './refund-shares.ts';
+} from './refund-shares';
 
 const REFUND_ID = 'refrec';
 const MIDDLE_OF_THE_DAY = '12:00';

@@ -21,15 +21,15 @@ import { throwProblem } from '~/lib/problem';
 import { peopleOf } from '~/modules/people/people-of';
 import type { OpenLink } from '~/modules/people/service';
 
-import { readTarget } from './ask-sign-in-link.ts';
-import { claimOrders } from './claim-orders.ts';
-import { codeForNewPassword, confirmAddress } from './confirmed-address.ts';
-import { readContactOfLink } from './contact.ts';
-import { startSession } from './customer-token.ts';
-import { cleanAddress, underAddressLocks } from './email-address.ts';
-import { findCustomerId, finishSignIn } from './finish-sign-in.ts';
-import { SIGN_IN_LINK_PROVIDER } from './move-identities.ts';
-import { useOneTimeLink } from './one-time-links.ts';
+import { readTarget } from './ask-sign-in-link';
+import { claimOrders } from './claim-orders';
+import { codeForNewPassword, confirmAddress } from './confirmed-address';
+import { readContactOfLink } from './contact';
+import { startSession } from './customer-token';
+import { cleanAddress, underAddressLocks } from './email-address';
+import { findCustomerId, finishSignIn } from './finish-sign-in';
+import { SIGN_IN_LINK_PROVIDER } from './move-identities';
+import { useOneTimeLink } from './one-time-links';
 
 interface LinkToUse {
     readonly code: string;

@@ -5,15 +5,14 @@ import { REPORT_ROWS } from '@minomarkt/emails/chat/report-message';
 import type { Sign } from '@minomarkt/emails/chat/texts';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 
+import { HOME_BUTTON } from '~/telegram/answer';
+import type { ShopContext } from '~/telegram/context';
+import { refreshButton } from '~/telegram/order-list';
+import type { Screen, ScreenButton } from '~/telegram/screen';
 import {
     type AskedView,
     readAskedReport,
 } from '~/workflows/reports/asked-report';
-
-import { HOME_BUTTON } from '../answer.ts';
-import type { ShopContext } from '../context.ts';
-import { refreshButton } from '../order-list.ts';
-import type { Screen, ScreenButton } from '../screen.ts';
 
 export interface ReportLook {
     readonly back?: ScreenButton;

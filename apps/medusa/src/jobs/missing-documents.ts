@@ -8,33 +8,30 @@ import {
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { subDays, subMinutes } from 'date-fns';
 
-import { doEach } from '../lib/do-each.ts';
-import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
-import { DOCUMENTS_MODULE } from '../modules/documents/index.ts';
-import type { DocumentsService } from '../modules/documents/service.ts';
-import { ORDERS_MODULE } from '../modules/orders/index.ts';
-import type { OrdersService } from '../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../modules/payments/index.ts';
-import type { PaymentsService } from '../modules/payments/service.ts';
+import { doEach } from '~/lib/do-each';
+import { defineJob, type JobResult } from '~/lib/jobs/run-job';
+import { DOCUMENTS_MODULE } from '~/modules/documents/index';
+import type { DocumentsService } from '~/modules/documents/service';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
 import {
     hasReceiptMail,
     mailReceipt,
     makeRefundReceipt,
     readOrdersWithReceiptMail,
-} from '../workflows/documents/receipt-mail.ts';
-import {
-    isFromThisShop,
-    readMailStart,
-} from '../workflows/messages/mail-start.ts';
+} from '~/workflows/documents/receipt-mail';
+import { isFromThisShop, readMailStart } from '~/workflows/messages/mail-start';
 import {
     stopChangedJobs,
     stopJobsOfStation,
-} from '../workflows/printing/handle-print-job.ts';
+} from '~/workflows/printing/handle-print-job';
 import {
     findOrdersWithoutPrint,
     printFirst,
-} from '../workflows/printing/print-receipt.ts';
-import { printingOf } from '../workflows/printing/print-settings.ts';
+} from '~/workflows/printing/print-receipt';
+import { printingOf } from '~/workflows/printing/print-settings';
 
 const DAYS_BACK = 7;
 const MINUTES_FOR_THE_LISTENER = 2;

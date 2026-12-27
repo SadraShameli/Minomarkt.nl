@@ -4,7 +4,7 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 
-import { PersonOrders } from '../components/customers/person-orders.tsx';
+import { PersonOrders } from '~/admin/components/customers/person-orders';
 
 export default function CustomerOrders({
     data: { id },

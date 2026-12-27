@@ -1,13 +1,13 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
 
-import { STAFF_MODULE } from '../index.ts';
-import type { StaffService } from '../service.ts';
-import { TelegramRefusal } from './log-details.ts';
-import { findMember, toStaffPerson } from './staff-person.ts';
+import { TelegramRefusal } from './log-details';
+import { findMember, toStaffPerson } from './staff-person';
 
 export type TelegramAnswer =
     | { readonly person: StaffPerson; readonly refusal: null }

@@ -15,13 +15,13 @@ import {
 } from '~/workflows/messages/queue-message';
 import { openContent } from '~/workflows/messages/saved-content';
 
-import { CHATS, makePretend, type Pretend } from './pretend-scope.ts';
+import { CHATS, makePretend, type Pretend } from './pretend-scope';
 import {
     KEY,
     pretendEnvironment,
     pretendKey,
     pretendSettings,
-} from './pretend-settings.ts';
+} from './pretend-settings';
 
 const { state } = vi.hoisted(() => {
     const state: { hasKey: boolean; settings: Record<string, unknown> } = {

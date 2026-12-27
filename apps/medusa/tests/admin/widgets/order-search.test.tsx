@@ -1,3 +1,4 @@
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { OrderState, PayState } from '@minomarkt/shared/values/order';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
@@ -6,8 +7,6 @@ import { useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import OrderSearch from '~/admin/widgets/order-search';
-
-import { showInDashboard } from '../components/orders/pretend-dashboard.tsx';
 
 const { staff } = vi.hoisted(() => ({
     staff: { isOwner: true, isPending: false },

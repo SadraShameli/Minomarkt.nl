@@ -17,15 +17,15 @@ import {
 
 import { throwProblem } from '~/lib/problem';
 
-import { hashLinkCode, makeLinkCode } from './link-code.ts';
-import { BlockedAddress } from './models/blocked-address.ts';
-import { CustomerProfile } from './models/customer-profile.ts';
-import { MessageRefusal } from './models/message-refusal.ts';
-import { NewsletterSignup } from './models/newsletter-signup.ts';
-import { OneTimeLink } from './models/one-time-link.ts';
-import { PrivacyRequest } from './models/privacy-request.ts';
-import { SavedDish } from './models/saved-dish.ts';
-import { StockAlert } from './models/stock-alert.ts';
+import { hashLinkCode, makeLinkCode } from './link-code';
+import { BlockedAddress } from './models/blocked-address';
+import { CustomerProfile } from './models/customer-profile';
+import { MessageRefusal } from './models/message-refusal';
+import { NewsletterSignup } from './models/newsletter-signup';
+import { OneTimeLink } from './models/one-time-link';
+import { PrivacyRequest } from './models/privacy-request';
+import { SavedDish } from './models/saved-dish';
+import { StockAlert } from './models/stock-alert';
 
 export interface NewLink<Kind extends LinkKind = LinkKind> {
     readonly kind: Kind;

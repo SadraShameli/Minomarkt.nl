@@ -32,18 +32,18 @@ import {
     keyForKind,
     type KindWithSms,
     SMS_WITHOUT_ADDRESS,
-} from './channels.ts';
-import { isMessageOn } from './message-switches.ts';
-import { readOpenChats } from './open-chats.ts';
+} from './channels';
+import { isMessageOn } from './message-switches';
+import { readOpenChats } from './open-chats';
 import {
     personMessage,
     readUsable,
     type Subject,
     SubjectType,
-} from './person-message.ts';
-import { chatMessage, prepareAlert } from './raise-alert.ts';
-import { saveMessages, undoMessages } from './save-messages.ts';
-import { readShopDetails } from './shop-details.ts';
+} from './person-message';
+import { chatMessage, prepareAlert } from './raise-alert';
+import { saveMessages, undoMessages } from './save-messages';
+import { readShopDetails } from './shop-details';
 
 export const MESSAGE_OFF = 'off';
 

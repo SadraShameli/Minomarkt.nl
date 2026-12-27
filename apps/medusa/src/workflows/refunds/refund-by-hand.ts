@@ -29,27 +29,27 @@ import {
 
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
-
-import { logAction } from '../access/log-action.ts';
-import { orRefuse } from '../orders/staff-step.ts';
-import { withMoneyFirst } from '../orders/whole-order.ts';
+import { logAction } from '~/workflows/access/log-action';
+import { orRefuse } from '~/workflows/orders/staff-step';
+import { withMoneyFirst } from '~/workflows/orders/whole-order';
 import {
     personOfActor,
     readOrderRecord,
     refuseOrder,
-} from '../place/change-state.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import { bookRefund, takeBookingsBack } from './book-refund.ts';
-import { continueCancel } from './cancel-order.ts';
-import { readRefundRecord } from './refund-shares.ts';
-import { type RefundToSave, saveRefundRecords } from './save-refund-records.ts';
+} from '~/workflows/place/change-state';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+
+import { bookRefund, takeBookingsBack } from './book-refund';
+import { continueCancel } from './cancel-order';
+import { readRefundRecord } from './refund-shares';
+import { type RefundToSave, saveRefundRecords } from './save-refund-records';
 import {
     leftAtMedusa,
     type MedusaRefund,
     readAtMedusa,
     readRefundAtMedusa,
     writeRefundTransaction,
-} from './send-refund.ts';
+} from './send-refund';
 
 interface OwnRefund {
     readonly orderId: string;

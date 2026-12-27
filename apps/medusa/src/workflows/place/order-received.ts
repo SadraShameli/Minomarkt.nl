@@ -22,17 +22,20 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { PointsCause } from '~/modules/points/service';
-
-import { SubjectType } from '../messages/person-message.ts';
-import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
+import { SubjectType } from '~/workflows/messages/person-message';
+import { type OrderAlert, raiseOrderAlerts } from '~/workflows/orders/alerts';
 import {
     queueConfirmation,
     readMessageOrderStep,
-} from '../orders/order-messages.ts';
-import { readCustomerOf, settlePointsOf } from '../orders/read-order-points.ts';
-import { changeState, checkState } from './change-state.ts';
-import { keepReviewRefusal } from './keep-review-refusal.ts';
-import { readFirstSale, writeAmountRows } from './write-amount-rows.ts';
+} from '~/workflows/orders/order-messages';
+import {
+    readCustomerOf,
+    settlePointsOf,
+} from '~/workflows/orders/read-order-points';
+
+import { changeState, checkState } from './change-state';
+import { keepReviewRefusal } from './keep-review-refusal';
+import { readFirstSale, writeAmountRows } from './write-amount-rows';
 
 export interface OrderReceivedInput {
     readonly orderId: string;

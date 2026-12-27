@@ -8,9 +8,9 @@ import { updateProductsWorkflow } from '@medusajs/medusa/core-flows';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 
 import { throwProblem } from '~/lib/problem';
+import { VERSION_FOLLOWS } from '~/workflows/hooks/products';
 
-import { VERSION_FOLLOWS } from '../hooks/products.ts';
-import type { DishVersion } from './write-version.ts';
+import type { DishVersion } from './write-version';
 
 type Shown = Pick<
     DishVersion,

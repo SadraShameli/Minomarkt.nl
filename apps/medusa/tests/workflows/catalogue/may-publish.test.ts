@@ -10,7 +10,7 @@ import {
 } from '~/workflows/catalogue/may-publish';
 import type { DishVersion } from '~/workflows/catalogue/write-version';
 
-import { dish } from './examples.ts';
+import { dish } from './examples';
 
 const published = { ...dish, status: ProductStatus.PUBLISHED };
 

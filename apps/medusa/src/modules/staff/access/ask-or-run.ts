@@ -7,8 +7,8 @@ import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 
-import { askConfirmation, useConfirmation } from './confirm.ts';
-import { logFault, type StaffAct } from './log-fault.ts';
+import { askConfirmation, useConfirmation } from './confirm';
+import { logFault, type StaffAct } from './log-fault';
 
 export const Confirmed = z.strictObject({
     confirmation: z.string().min(1).max(200),

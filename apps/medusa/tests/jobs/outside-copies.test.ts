@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import { pretendClaims } from '@minomarkt/medusa/tests/lib/pretend-claims';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,8 +12,6 @@ import {
 } from '~/lib/outside-copy';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { JobTurn, WaitingCopies } from '~/modules/system/service';
-
-import { pretendClaims } from '../lib/pretend-claims.ts';
 
 interface Row {
     attempts: number;

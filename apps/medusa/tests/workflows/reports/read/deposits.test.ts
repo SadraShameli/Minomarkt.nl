@@ -13,8 +13,8 @@ import {
     readDeposits,
 } from '~/workflows/reports/read/deposits';
 
-import { figuresOf, NAMES_WHAT_COUNTS, rowsOf } from './blocks.ts';
-import { DAY, pretendShop, tablesOf } from './pretend-shop.ts';
+import { figuresOf, NAMES_WHAT_COUNTS, rowsOf } from './blocks';
+import { DAY, pretendShop, tablesOf } from './pretend-shop';
 
 const { readMedusaPrices, readSettings } = vi.hoisted(() => ({
     readMedusaPrices: vi.fn(),

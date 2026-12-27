@@ -1,8 +1,8 @@
 import { code } from '@minomarkt/emails/chat/markup';
 import { Sign } from '@minomarkt/emails/chat/texts';
 
-import { HOME_BUTTON } from './answer.ts';
-import type { Screen } from './screen.ts';
+import { HOME_BUTTON } from './answer';
+import type { Screen } from './screen';
 
 export function usageScreen(text: string, example: string): Screen {
     return {

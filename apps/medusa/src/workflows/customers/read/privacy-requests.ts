@@ -8,11 +8,11 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
 import type { PeopleService } from '~/modules/people/service';
 import { readOpenOrderIds } from '~/workflows/account/privacy-request';
+import { SourceStates } from '~/workflows/customers/erase-person';
+import { questionOf } from '~/workflows/customers/privacy-question';
 
-import { SourceStates } from '../erase-person.ts';
-import { questionOf } from '../privacy-question.ts';
-import { findPersonData } from './person-data.ts';
-import { readStaffNames } from './staff-names.ts';
+import { findPersonData } from './person-data';
+import { readStaffNames } from './staff-names';
 
 const PRIVACY_REQUESTS_PER_PAGE = 20;
 

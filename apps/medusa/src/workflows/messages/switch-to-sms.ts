@@ -12,11 +12,11 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { isSmsOn } from '~/modules/system/settings/services-on';
 
-import { hasSmsKind, keyForKind, SMS_WITHOUT_ADDRESS } from './channels.ts';
-import { raiseSmsFailed } from './message-alerts.ts';
-import type { MessageRow } from './message-row.ts';
-import { peopleIn } from './people-in-content.ts';
-import { type SavedContent, sealContent } from './saved-content.ts';
+import { hasSmsKind, keyForKind, SMS_WITHOUT_ADDRESS } from './channels';
+import { raiseSmsFailed } from './message-alerts';
+import type { MessageRow } from './message-row';
+import { peopleIn } from './people-in-content';
+import { type SavedContent, sealContent } from './saved-content';
 
 async function smsFor(
     scope: MedusaContainer,

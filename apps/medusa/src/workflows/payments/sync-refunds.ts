@@ -28,37 +28,37 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
-
 import {
     type OrderAlert,
     raiseOrderAlerts,
     sendAlerts,
-} from '../orders/alerts.ts';
-import { withMoneyFirst } from '../orders/whole-order.ts';
-import { readOrderRecord } from '../place/change-state.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import type { LineRow } from '../place/save-line-amounts.ts';
+} from '~/workflows/orders/alerts';
+import { withMoneyFirst } from '~/workflows/orders/whole-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+import type { LineRow } from '~/workflows/place/save-line-amounts';
 import {
     rowsOfSource,
     standingRows,
     type StoredRow,
-} from '../place/write-amount-rows.ts';
-import { bookRefund } from '../refunds/book-refund.ts';
-import { tellMedusa } from '../refunds/refund-by-hand.ts';
+} from '~/workflows/place/write-amount-rows';
+import { bookRefund } from '~/workflows/refunds/book-refund';
+import { tellMedusa } from '~/workflows/refunds/refund-by-hand';
 import {
     areSharesRight,
     readRefundRecord,
     type RefundRow,
     sharesOf,
-} from '../refunds/refund-shares.ts';
+} from '~/workflows/refunds/refund-shares';
 import {
     reasonOfFailure,
     refundFailedAlert,
     sendRefund,
     sendSavedRefunds,
-} from '../refunds/send-refund.ts';
-import type { AttemptRow } from './attempts.ts';
-import { returnPayment } from './return-payment.ts';
+} from '~/workflows/refunds/send-refund';
+
+import type { AttemptRow } from './attempts';
+import { returnPayment } from './return-payment';
 
 const AGAIN_AFTER_NO_ANSWER_MINUTES = 15;
 const AGAIN_AFTER_WAITING_MINUTES = 60;

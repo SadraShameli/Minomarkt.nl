@@ -2,8 +2,8 @@ import { MedusaService } from '@medusajs/framework/utils';
 import type { Day, VatRate as Rate } from '@minomarkt/shared/shapes/basics';
 import { VatClass } from '@minomarkt/shared/values/order';
 
-import { AmountRow } from './models/amount-row.ts';
-import { VatRate } from './models/vat-rate.ts';
+import { AmountRow } from './models/amount-row';
+import { VatRate } from './models/vat-rate';
 
 export type VatRates = Readonly<Record<VatClass, Rate>>;
 

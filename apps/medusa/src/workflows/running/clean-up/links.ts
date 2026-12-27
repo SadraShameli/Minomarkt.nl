@@ -10,8 +10,8 @@ import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
 import { KeyStart } from '~/telegram/session-store';
 
-import { inBatches, ONE_BATCH } from './batches.ts';
-import { KEEP_DAYS } from './periods.ts';
+import { inBatches, ONE_BATCH } from './batches';
+import { KEEP_DAYS } from './periods';
 
 function usedOrExpired() {
     const oldest = { $lt: subDays(new Date(), KEEP_DAYS.links) };

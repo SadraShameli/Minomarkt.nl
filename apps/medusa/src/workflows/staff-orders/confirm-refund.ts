@@ -31,23 +31,23 @@ import type { RefundRecord } from '~/modules/payments/models/refund-record';
 import type { PaymentsService } from '~/modules/payments/service';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
-
-import { finishStoppedChange } from '../orders/settle-difference.ts';
-import { orRefuse } from '../orders/staff-step.ts';
-import { refuseOrder } from '../place/change-state.ts';
-import { readOrderMoney } from '../place/read-order-money.ts';
-import { previewRefund } from '../refunds/preview-refund.ts';
-import { refundByHand } from '../refunds/refund-by-hand.ts';
-import { refundOrder } from '../refunds/refund-order.ts';
+import { finishStoppedChange } from '~/workflows/orders/settle-difference';
+import { orRefuse } from '~/workflows/orders/staff-step';
+import { refuseOrder } from '~/workflows/place/change-state';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+import { previewRefund } from '~/workflows/refunds/preview-refund';
+import { refundByHand } from '~/workflows/refunds/refund-by-hand';
+import { refundOrder } from '~/workflows/refunds/refund-order';
 import {
     sendPaymentBack,
     sendRefund,
     sendSavedRefunds,
-} from '../refunds/send-refund.ts';
-import { moneyBackText } from './change-text.ts';
-import { type Asker, askThenDo, Confirmed } from './confirmation.ts';
-import { findRecord } from './read/find-record.ts';
-import { readOrder } from './read/read-order.ts';
+} from '~/workflows/refunds/send-refund';
+
+import { moneyBackText } from './change-text';
+import { type Asker, askThenDo, Confirmed } from './confirmation';
+import { findRecord } from './read/find-record';
+import { readOrder } from './read/read-order';
 
 export const RefundWork = {
     Again: 'again',

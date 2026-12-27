@@ -6,9 +6,9 @@ import {
     ORDER_STEPS,
 } from '@minomarkt/shared/values/order-steps';
 
-import type { OrderRecord } from './models/order-record.ts';
-import type { OrderStateChange } from './models/order-state-change.ts';
-import type { OrdersService, StateColumns } from './service.ts';
+import type { OrderRecord } from './models/order-record';
+import type { OrderStateChange } from './models/order-state-change';
+import type { OrdersService, StateColumns } from './service';
 
 export type OrderRow = InferTypeOf<typeof OrderRecord>;
 export type StateChangeRow = InferTypeOf<typeof OrderStateChange>;

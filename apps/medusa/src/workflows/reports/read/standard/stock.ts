@@ -8,9 +8,9 @@ import {
     type StoredSale,
     variantOf,
 } from '~/workflows/menu/stored-catalogue';
+import { count, text } from '~/workflows/reports/read/view';
 
-import { count, text } from '../view.ts';
-import { sortedTable, type StandardQuestion, StockFilter } from './question.ts';
+import { sortedTable, type StandardQuestion, StockFilter } from './question';
 
 const COLUMNS = ['Naam', 'Soort', 'Productnummer', 'Stand', 'Aantal'];
 

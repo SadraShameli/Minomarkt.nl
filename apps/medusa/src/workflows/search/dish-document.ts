@@ -6,7 +6,7 @@ import type {
 } from '@minomarkt/shared/shapes/catalogue';
 import { GROUP_TITLES, ListGroup } from '@minomarkt/shared/shapes/search';
 
-import { wordsOfName, wordsOfText } from './dish-words.ts';
+import { wordsOfName, wordsOfText } from './dish-words';
 
 const LONGEST_CONTENT = 4000;
 const EXCERPT_WORDS = 24;

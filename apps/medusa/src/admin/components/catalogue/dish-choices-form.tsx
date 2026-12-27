@@ -5,28 +5,28 @@ import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
+import { useField } from '~/admin/components/field-place';
+import { NotRead } from '~/admin/components/not-read';
 import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
 import type { DishGroupForOwner } from '~/workflows/catalogue/read/read-dish-choices';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 
-import { useField } from '../field-place.ts';
-import { NotRead } from '../not-read.tsx';
 import {
     dishAddress,
     type SaveOutcome,
     useCatalogueSave,
-} from './catalogue-client.ts';
-import { ChoiceAnswers } from './choice-answers.tsx';
-import { readChoiceGroup, useChoiceGroups } from './choice-group-client.ts';
-import { FormSection } from './form-section.tsx';
-import { OrderList } from './order-list.tsx';
+} from './catalogue-client';
+import { ChoiceAnswers } from './choice-answers';
+import { readChoiceGroup, useChoiceGroups } from './choice-group-client';
+import { FormSection } from './form-section';
+import { OrderList } from './order-list';
 import {
     AS_IN_GROUP,
     type DishChoiceValues,
     toBody,
     toFormField,
     valuesOf,
-} from './own-choices.ts';
+} from './own-choices';
 
 const GroupIds = z.array(z.string());
 

@@ -9,8 +9,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import type { Context } from 'grammy';
 import { z } from 'zod';
 
-import { TELEGRAM_MODULE } from '../modules/telegram/index.ts';
-import type { TelegramService } from '../modules/telegram/service.ts';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
 
 const MINUTE_IN_MS = 60_000;
 const DAY_IN_MS = 24 * 60 * MINUTE_IN_MS;

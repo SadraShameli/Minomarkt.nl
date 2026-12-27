@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 
-import { REQUESTS, senderOf } from './read.ts';
+import { REQUESTS, senderOf } from './read';
 
 const Handled = z.object({
     changed: z.array(z.string()),

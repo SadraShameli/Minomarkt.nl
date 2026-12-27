@@ -15,8 +15,8 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { KEPT_VERSIONS } from '~/workflows/catalogue/read-version';
 
-import { inBatches, ONE_BATCH, ROWS_AT_ONCE, StoredRows } from './batches.ts';
-import { KEEP_DAYS, KEEP_YEARS } from './periods.ts';
+import { inBatches, ONE_BATCH, ROWS_AT_ONCE, StoredRows } from './batches';
+import { KEEP_DAYS, KEEP_YEARS } from './periods';
 
 const OLD_VERSIONS = `
     select "id" from (

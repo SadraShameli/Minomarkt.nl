@@ -9,20 +9,20 @@ import {
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
 
-import { MenuFault, throwMenuFault } from './menu-fault.ts';
+import { MenuFault, throwMenuFault } from './menu-fault';
 import {
     dishLabelOf,
     GoogleDiet,
     labelOf,
     type MenuLabel,
     SPICY,
-} from './menu-labels.ts';
+} from './menu-labels';
 import {
     type GoogleMoney,
     type MenuPrice,
     menuPricesOf,
     moneyOf,
-} from './menu-price.ts';
+} from './menu-price';
 
 const PARENT_BORDER = ': ';
 

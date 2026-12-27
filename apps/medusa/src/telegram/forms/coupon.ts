@@ -5,6 +5,9 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { showQuestion } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import type { Screen } from '~/telegram/screen';
 import { isCodeTaken } from '~/workflows/customers/check-coupon-change';
 import {
     CouponCode,
@@ -14,11 +17,8 @@ import {
 import { startMakingCoupon } from '~/workflows/customers/start-coupon';
 import { readBody } from '~/workflows/settings/input';
 
-import { showQuestion } from '../confirm.ts';
-import type { ShopContext } from '../context.ts';
-import type { Screen } from '../screen.ts';
-import { answerOf, type Answers, type Form } from './base.ts';
-import { type DiscountValue, FieldKind } from './values.ts';
+import { answerOf, type Answers, type Form } from './base';
+import { type DiscountValue, FieldKind } from './values';
 
 const LONGEST_CODE = 32;
 const HUNDREDTHS = 100;

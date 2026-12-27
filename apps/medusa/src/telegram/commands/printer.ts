@@ -6,6 +6,20 @@ import { shortMomentText } from '@minomarkt/shared/format';
 import { Role } from '@minomarkt/shared/values/people';
 
 import { isActive } from '~/modules/printing/job-machine';
+import { HOME_BUTTON, orMissing } from '~/telegram/answer';
+import { resultScreen } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import { readNumbered, refreshButton, wordsOf } from '~/telegram/order-list';
+import type { Pressed, TelegramPart } from '~/telegram/part';
+import { pageOf, type Screen } from '~/telegram/screen';
+import { orderNotFound } from '~/telegram/screens/order';
+import {
+    askPrint,
+    jobText,
+    receiptButton,
+    showReceipt,
+} from '~/telegram/screens/receipt';
+import { usageScreen } from '~/telegram/usage';
 import { printingOf } from '~/workflows/printing/print-settings';
 import type {
     PrintBoard,
@@ -13,21 +27,6 @@ import type {
     PrintStationView,
 } from '~/workflows/printing/read/board-shape';
 import { readBoard } from '~/workflows/printing/read/printing';
-
-import { HOME_BUTTON, orMissing } from '../answer.ts';
-import { resultScreen } from '../confirm.ts';
-import type { ShopContext } from '../context.ts';
-import { readNumbered, refreshButton, wordsOf } from '../order-list.ts';
-import type { Pressed, TelegramPart } from '../part.ts';
-import { pageOf, type Screen } from '../screen.ts';
-import { orderNotFound } from '../screens/order.ts';
-import {
-    askPrint,
-    jobText,
-    receiptButton,
-    showReceipt,
-} from '../screens/receipt.ts';
-import { usageScreen } from '../usage.ts';
 
 const BETWEEN = ' · ';
 const ASKED = /^(?:(status|opnieuw)\b\s*)?(.*)$/i;

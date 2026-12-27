@@ -20,24 +20,24 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 
 import { PointsCause } from '~/modules/points/service';
-
-import { logAction } from '../access/log-action.ts';
+import { logAction } from '~/workflows/access/log-action';
 import {
     type NewAmountRows,
     writeAmountRows,
-} from '../place/write-amount-rows.ts';
-import { holdChoiceStock } from '../stock/choice-stock.ts';
-import { moveDishStock } from '../stock/dish-stock.ts';
-import { bookDifference } from './book-difference.ts';
+} from '~/workflows/place/write-amount-rows';
+import { holdChoiceStock } from '~/workflows/stock/choice-stock';
+import { moveDishStock } from '~/workflows/stock/dish-stock';
+
+import { bookDifference } from './book-difference';
 import {
     findChange,
     type OpenChange,
     readStoppedChanges,
     removeUnfinishedCredit,
     saveChange,
-} from './open-change.ts';
-import { settlePointsOf } from './read-order-points.ts';
-import { saveChangedLines } from './save-changed-lines.ts';
+} from './open-change';
+import { settlePointsOf } from './read-order-points';
+import { saveChangedLines } from './save-changed-lines';
 
 interface ChangeToComplete {
     readonly changeId: string;

@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ActionCode } from '@minomarkt/emails/chat/buttons';
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     JobState,
@@ -28,8 +29,6 @@ import { downloadReceipt } from '~/workflows/documents/render-document';
 import { printAgain } from '~/workflows/printing/print-receipt';
 import type { PrintJobView } from '~/workflows/printing/read/board-shape';
 import { readPrinting } from '~/workflows/printing/read/printing';
-
-import { inventShort } from '../invent-short.ts';
 
 vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/access', () => ({

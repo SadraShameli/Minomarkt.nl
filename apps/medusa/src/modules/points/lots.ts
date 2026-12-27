@@ -3,7 +3,7 @@ import { addMinutes } from '@minomarkt/shared/dates';
 import type { PointsSettings } from '@minomarkt/shared/settings/points';
 import { PointsExpiry, PointsKind } from '@minomarkt/shared/values/order';
 
-import type { PointsEntry } from './models/points-entry.ts';
+import type { PointsEntry } from './models/points-entry';
 
 const MINUTES_PER_DAY = 1440;
 

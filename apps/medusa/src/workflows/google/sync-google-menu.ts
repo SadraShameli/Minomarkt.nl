@@ -27,13 +27,13 @@ import {
 } from '~/lib/outside-copy';
 import { readProblem } from '~/lib/problem';
 import { readSettings } from '~/modules/system/settings/read';
+import { readCatalogue } from '~/workflows/menu/read-catalogue';
+import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
 
-import { readCatalogue } from '../menu/read-catalogue.ts';
-import { raiseAlertAlone } from '../messages/raise-alert.ts';
-import { buildMenu, countItems, type GoogleMenu } from './build-menu.ts';
-import { MenuFault, readMenuFault, throwMenuFault } from './menu-fault.ts';
-import { type MenuFailure, type MenuRun, MenuRunState } from './menu-run.ts';
-import { readMenuBook } from './read-menu-book.ts';
+import { buildMenu, countItems, type GoogleMenu } from './build-menu';
+import { MenuFault, readMenuFault, throwMenuFault } from './menu-fault';
+import { type MenuFailure, type MenuRun, MenuRunState } from './menu-run';
+import { readMenuBook } from './read-menu-book';
 
 const LOCATIONS =
     'https://mybusinessbusinessinformation.googleapis.com/v1/locations';

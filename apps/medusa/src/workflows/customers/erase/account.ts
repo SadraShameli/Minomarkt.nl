@@ -15,7 +15,7 @@ import {
     type PersonData,
     type PersonSource,
     PersonSourceName,
-} from './source.ts';
+} from './source';
 
 const CUSTOMER_KEY = 'customer_id';
 const RELATIONS = { relations: ['provider_identities'] };

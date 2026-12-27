@@ -4,9 +4,9 @@ import { StepResponse } from '@medusajs/framework/workflows-sdk';
 import { updateCartPromotionsWorkflow } from '@medusajs/medusa/core-flows';
 import { z } from 'zod';
 
-import { checkWithRemembered } from '../cart/apply-remembered.ts';
-import { SHOP_COUPONS } from '../cart/check-coupon.ts';
-import { readCart } from '../cart/read-cart.ts';
+import { checkWithRemembered } from '~/workflows/cart/apply-remembered';
+import { SHOP_COUPONS } from '~/workflows/cart/check-coupon';
+import { readCart } from '~/workflows/cart/read-cart';
 
 const NO_COUPON = 'none';
 

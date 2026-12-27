@@ -16,7 +16,7 @@ import type {
 } from '@minomarkt/shared/shapes/order';
 import { HistoryKind, WayToPay } from '@minomarkt/shared/values/order';
 
-import { shorten } from './screen.ts';
+import { shorten } from './screen';
 
 const MOST_DISHES = 25;
 const LONGEST_NOTE = 300;

@@ -1,4 +1,4 @@
-import { readEnvironment } from '../environment.ts';
+import { readEnvironment } from '~/environment';
 
 const LONGEST_ANSWER_MS = 10_000;
 

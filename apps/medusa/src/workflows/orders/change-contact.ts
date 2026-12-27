@@ -21,22 +21,22 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';
-
-import { logAction } from '../access/log-action.ts';
+import { logAction } from '~/workflows/access/log-action';
 import {
     idOfActor,
     readOrderRecord,
     refuseOrder,
-} from '../place/change-state.ts';
+} from '~/workflows/place/change-state';
+
 import {
     followContact,
     notesWithChange,
     readContact,
     readContactChange,
     type StoredContactChange,
-} from './follow-contact.ts';
-import { orRefuse } from './staff-step.ts';
-import { withWholeOrder } from './whole-order.ts';
+} from './follow-contact';
+import { orRefuse } from './staff-step';
+import { withWholeOrder } from './whole-order';
 
 function changedFields(before: ContactInput, after: ContactInput): string[] {
     const fields = ['firstName', 'lastName', 'phone', 'email'] as const;

@@ -1,7 +1,7 @@
 import { GoogleAction, type GoogleFault } from '~/lib/google/errors';
 
-import type { GoogleMenu } from './build-menu.ts';
-import { type FaultyDish, MenuFault } from './menu-fault.ts';
+import type { GoogleMenu } from './build-menu';
+import { type FaultyDish, MenuFault } from './menu-fault';
 
 export const MenuRunState = {
     Busy: 'busy',

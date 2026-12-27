@@ -3,8 +3,8 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { hide } from '~/modules/staff/access/layouts';
 
-import { Access, Method } from './types.ts';
-import type { PartRules } from './types.ts';
+import { Access, Method } from './types';
+import type { PartRules } from './types';
 
 const EVERYONE = Object.values(Role);
 

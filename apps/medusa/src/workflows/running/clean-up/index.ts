@@ -6,30 +6,30 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { describeError } from '~/lib/describe-error';
 import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
 
-import { removeLooseAddresses } from './addresses.ts';
-import { removeOldCarts } from './carts.ts';
+import { removeLooseAddresses } from './addresses';
+import { removeOldCarts } from './carts';
 import {
     cleanUpSite,
     clearPrintContent,
     forgetCards,
     forgetReceivers,
     forgetTelegramMessages,
-} from './elsewhere.ts';
+} from './elsewhere';
 import {
     removeConfirmations,
     removeOneTimeLinks,
     removeTelegramSessions,
     removeTelegramUpdates,
-} from './links.ts';
-import { removeOldOrders } from './orders.ts';
+} from './links';
+import { removeOldOrders } from './orders';
 import {
     forgetPrivacyContacts,
     forgetPrivacyFiles,
     removeGuestsWithoutOrder,
     removeStockAlerts,
     removeUnconfirmedSignups,
-} from './people.ts';
-import { closeUntouchedRequests, removeClosedRequests } from './requests.ts';
+} from './people';
+import { closeUntouchedRequests, removeClosedRequests } from './requests';
 import {
     forgetCopyErrors,
     forgetMeasuring,
@@ -40,7 +40,7 @@ import {
     removeOldVersions,
     removeReportFiles,
     removeSearchWords,
-} from './technical.ts';
+} from './technical';
 
 export const CLEAN_UP = 'clean-up';
 

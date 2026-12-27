@@ -1,4 +1,4 @@
-import { PAGE_SIZE, type PageOf } from './screen.ts';
+import { PAGE_SIZE, type PageOf } from './screen';
 
 interface Stored<Item> {
     readonly items: readonly Item[];

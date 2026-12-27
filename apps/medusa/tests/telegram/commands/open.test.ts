@@ -1,3 +1,4 @@
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -10,8 +11,6 @@ import {
     boardOfOpen,
     BoardShown,
 } from '~/workflows/staff-orders/read/board';
-
-import { inventShort } from '../invent-short.ts';
 
 vi.mock('~/telegram/access', () => ({
     AskedKind: { Command: 'command' },

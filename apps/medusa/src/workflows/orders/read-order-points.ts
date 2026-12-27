@@ -13,11 +13,11 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import type { PointsCause } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
+import { readOrderRecord } from '~/workflows/place/change-state';
+import { depositOf, readLineRows } from '~/workflows/place/save-line-amounts';
+import { readRows, standingRows } from '~/workflows/place/write-amount-rows';
 
-import { readOrderRecord } from '../place/change-state.ts';
-import { depositOf, readLineRows } from '../place/save-line-amounts.ts';
-import { readRows, standingRows } from '../place/write-amount-rows.ts';
-import { type OrderPointsInput, settle, undoSettled } from './order-points.ts';
+import { type OrderPointsInput, settle, undoSettled } from './order-points';
 
 const OrdersWithCustomer = z.array(
     z.object({

@@ -14,18 +14,18 @@ import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
 
-import { dishesLinkedTo } from './affected-dishes.ts';
-import { mergedMetadata } from './category-metadata.ts';
-import { readStoredCategory } from './read/read-category.ts';
-import { CategoryInput } from './schemas.ts';
+import { dishesLinkedTo } from './affected-dishes';
+import { mergedMetadata } from './category-metadata';
+import { readStoredCategory } from './read/read-category';
+import { CategoryInput } from './schemas';
 import {
     type CatalogueAct,
     CatalogueWork,
     logCatalogue,
     runAsStaff,
-} from './staff-work.ts';
-import { requireSameState } from './state-of.ts';
-import { readSubjects, sendDishChanged } from './subjects.ts';
+} from './staff-work';
+import { requireSameState } from './state-of';
+import { readSubjects, sendDishChanged } from './subjects';
 
 export const SaveCategoryBody = z.strictObject({
     category: CategoryInput,

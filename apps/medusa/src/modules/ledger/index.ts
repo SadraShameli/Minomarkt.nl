@@ -1,6 +1,6 @@
 import { Module } from '@medusajs/framework/utils';
 
-import { LedgerService } from './service.ts';
+import { LedgerService } from './service';
 
 export const LEDGER_MODULE = 'ledger';
 

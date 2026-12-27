@@ -1,6 +1,6 @@
 import { Module } from '@medusajs/framework/utils';
 
-import { PackagesService } from './service.ts';
+import { PackagesService } from './service';
 
 export const PACKAGES_MODULE = 'packages';
 

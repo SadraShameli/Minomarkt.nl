@@ -10,8 +10,8 @@ import {
 } from '@minomarkt/shared/values/order';
 import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 
-import type { AlertRow, OrderFacts } from './order-facts.ts';
-import { moneyForStaff } from './order-money.ts';
+import type { AlertRow, OrderFacts } from './order-facts';
+import { moneyForStaff } from './order-money';
 
 type Attention = OrderForStaff['attention'][number];
 

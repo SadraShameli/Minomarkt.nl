@@ -9,7 +9,7 @@ import {
     ReportView,
 } from '@minomarkt/shared/shapes/report';
 
-import type { Period } from './period.ts';
+import type { Period } from './period';
 
 const WHOLE = 100;
 

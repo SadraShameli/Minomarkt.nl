@@ -19,15 +19,15 @@ import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { StockAlert } from '~/modules/people/models/stock-alert';
 import type { PeopleService } from '~/modules/people/service';
-
-import { queueMessage } from '../messages/queue-message.ts';
+import { queueMessage } from '~/workflows/messages/queue-message';
 import {
     mailDishOf,
     requireStockAlerts,
     STOCK_ALERT,
     underAddressLock,
-} from '../stock-alerts/open-alert.ts';
-import { readCatalogue } from './read-catalogue.ts';
+} from '~/workflows/stock-alerts/open-alert';
+
+import { readCatalogue } from './read-catalogue';
 
 const CONFIRM_PAGE = '/voorraadmelding/';
 const COUNTED_APART = 'stock_alert|';

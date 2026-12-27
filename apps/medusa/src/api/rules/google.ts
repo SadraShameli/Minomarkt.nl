@@ -1,7 +1,7 @@
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { Access, Method } from './types.ts';
-import type { PartRules } from './types.ts';
+import { Access, Method } from './types';
+import type { PartRules } from './types';
 
 export const google: PartRules = {
     rules: [

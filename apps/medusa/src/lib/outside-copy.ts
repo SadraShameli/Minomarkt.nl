@@ -5,10 +5,11 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import type { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { add, type Duration, sub } from 'date-fns';
 
-import { SYSTEM_MODULE } from '../modules/system/index.ts';
-import type { OutsideCopy } from '../modules/system/models/outside-copy.ts';
-import { CopyClaim, type SystemService } from '../modules/system/service.ts';
-import { describeError } from './describe-error.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { OutsideCopy } from '~/modules/system/models/outside-copy';
+import { CopyClaim, type SystemService } from '~/modules/system/service';
+
+import { describeError } from './describe-error';
 
 export type OutsideCopyRow = InferTypeOf<typeof OutsideCopy>;
 

@@ -1,8 +1,8 @@
 import { model } from '@medusajs/framework/utils';
 import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 
-import { Choice } from './choice.ts';
-import { DishChoiceGroup } from './dish-choice-group.ts';
+import { Choice } from './choice';
+import { DishChoiceGroup } from './dish-choice-group';
 
 export const ChoiceGroup = model
     .define('choice_group', {

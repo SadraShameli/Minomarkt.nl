@@ -5,8 +5,8 @@ import type {
 } from '@medusajs/framework/types';
 import { useTranslation } from 'react-i18next';
 
-import { DishWidget } from '../components/catalogue/dish-widget.tsx';
-import { VersionList } from '../components/catalogue/version-list.tsx';
+import { DishWidget } from '~/admin/components/catalogue/dish-widget';
+import { VersionList } from '~/admin/components/catalogue/version-list';
 
 export default function DishVersions({
     data,

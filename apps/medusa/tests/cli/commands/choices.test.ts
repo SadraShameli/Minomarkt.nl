@@ -1,13 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { ORDERS_MODULE } from '~/modules/orders/index';
-
 import {
     OWNER_CONFIRMS,
     registerServices,
     registerStaff,
-} from '../register-staff.ts';
-import { runCli } from '../run-cli.ts';
+} from '@minomarkt/medusa/tests/cli/register-staff';
+import { runCli } from '@minomarkt/medusa/tests/cli/run-cli';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ORDERS_MODULE } from '~/modules/orders/index';
 
 const { checkChoiceStock, findWrongChoices, writeLog } = vi.hoisted(() => ({
     checkChoiceStock: vi.fn(),

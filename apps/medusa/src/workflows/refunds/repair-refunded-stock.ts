@@ -8,9 +8,11 @@ import {
 import { doEach } from '~/lib/do-each';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
-
-import { withWholeOrder } from '../orders/whole-order.ts';
-import { giveBackStock, type RefundedStock } from '../stock/dish-stock.ts';
+import { withWholeOrder } from '~/workflows/orders/whole-order';
+import {
+    giveBackStock,
+    type RefundedStock,
+} from '~/workflows/stock/dish-stock';
 
 const returnRefundedStock = createWorkflow(
     'return-refunded-stock',

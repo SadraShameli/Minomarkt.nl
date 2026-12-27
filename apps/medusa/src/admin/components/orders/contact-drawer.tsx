@@ -3,6 +3,8 @@ import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { Refusal } from '~/admin/components/problem-text/orders';
 import {
     ORDER_ADDRESSES,
     type OrderRefusal,
@@ -10,14 +12,12 @@ import {
 } from '~/admin/lib/orders/api';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { Refusal } from '../problem-text/orders.tsx';
 import {
     ContactFields,
     type ContactTexts,
     readContact,
-} from './contact-fields.tsx';
-import { FormDrawer } from './form-drawer.tsx';
+} from './contact-fields';
+import { FormDrawer } from './form-drawer';
 
 interface ContactDrawerProps {
     readonly onClose: () => void;

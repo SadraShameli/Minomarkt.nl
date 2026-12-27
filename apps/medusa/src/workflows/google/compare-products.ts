@@ -15,15 +15,15 @@ import {
 } from '~/lib/outside-copy';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
 
-import { raiseAlertAlone } from '../messages/raise-alert.ts';
-import { type Merchant, openMerchant, readJudged } from './merchant-center.ts';
+import { type Merchant, openMerchant, readJudged } from './merchant-center';
 import {
     type DishesForGoogle,
     type DishForGoogle,
     readDishesForGoogle,
-} from './read-products.ts';
-import { isRemoved, MERCHANT, syncProduct } from './sync-product.ts';
+} from './read-products';
+import { isRemoved, MERCHANT, syncProduct } from './sync-product';
 
 const CALLS_AT_ONCE = 10;
 const MOST_REFUSED_SHOWN = 50;

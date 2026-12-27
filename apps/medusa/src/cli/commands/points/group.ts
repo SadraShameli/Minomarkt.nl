@@ -6,8 +6,11 @@ export const group = defineCommand({
         name: 'points',
     },
     subCommands: {
-        correct: async () => (await import('./correct/command.ts')).command,
-        expire: async () => (await import('./expire/command.ts')).command,
-        figures: async () => (await import('./figures/command.ts')).command,
+        correct: async () =>
+            (await import('~/cli/commands/points/correct/command')).command,
+        expire: async () =>
+            (await import('~/cli/commands/points/expire/command')).command,
+        figures: async () =>
+            (await import('~/cli/commands/points/figures/command')).command,
     },
 });

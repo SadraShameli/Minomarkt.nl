@@ -3,9 +3,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { BotState } from '../status/parts.tsx';
-import { STATUS_KEY, useShopStatus } from '../status/read-status.ts';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { BotState } from '~/admin/components/status/parts';
+import {
+    STATUS_KEY,
+    useShopStatus,
+} from '~/admin/components/status/read-status';
 
 const Refreshed = z.object({
     bots: z.array(z.object({ fault: z.string().nullable() })),

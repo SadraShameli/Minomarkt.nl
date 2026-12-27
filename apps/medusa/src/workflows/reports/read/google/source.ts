@@ -3,9 +3,8 @@ import type { ReportBlock } from '@minomarkt/shared/shapes/report';
 import * as z from 'zod';
 
 import { GoogleFault, readGoogleFault } from '~/lib/google/errors';
-
-import type { Period } from '../period.ts';
-import { textBlock } from '../view.ts';
+import type { Period } from '~/workflows/reports/read/period';
+import { textBlock } from '~/workflows/reports/read/view';
 
 const FAULT_NAME = 'GoogleSourceFault';
 const CONNECT_AGAIN = 'Verbind Google opnieuw.';

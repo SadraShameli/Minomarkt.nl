@@ -5,12 +5,8 @@ import { z } from 'zod';
 
 import { readSettings } from '~/modules/system/settings/read';
 
-import {
-    checkCoupons,
-    type CheckedCoupon,
-    staysOnCart,
-} from './check-coupon.ts';
-import type { ShopCart } from './read-cart.ts';
+import { checkCoupons, type CheckedCoupon, staysOnCart } from './check-coupon';
+import type { ShopCart } from './read-cart';
 
 const WithCode = z.object({ code: z.string() });
 

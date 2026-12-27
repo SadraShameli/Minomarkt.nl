@@ -12,14 +12,14 @@ import {
     throwGoogleFault,
 } from '~/lib/google/errors';
 import { readSettings } from '~/modules/system/settings/read';
+import type { Period } from '~/workflows/reports/read/period';
 
-import type { Period } from '../period.ts';
 import {
     type GoogleSource,
     LONGEST_ANSWER_MS,
     SourceFault,
     throwSourceFault,
-} from './source.ts';
+} from './source';
 
 const ACTION = 'read_search';
 const DAYS_BACK = 10;

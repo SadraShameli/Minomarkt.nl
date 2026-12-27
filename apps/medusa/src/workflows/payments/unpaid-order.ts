@@ -15,10 +15,9 @@ import type { CouponsService } from '~/modules/coupons/service';
 import type { OrderRow } from '~/modules/orders/history';
 import { paidBefore } from '~/modules/orders/paid-before';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { orderAddresses } from '../orders/order-addresses.ts';
-import { readCustomerOf } from '../orders/read-order-points.ts';
-import { readOrderRecord } from '../place/change-state.ts';
+import { orderAddresses } from '~/workflows/orders/order-addresses';
+import { readCustomerOf } from '~/workflows/orders/read-order-points';
+import { readOrderRecord } from '~/workflows/place/change-state';
 
 const OrderWithCoupons = z.object({
     promotions: z

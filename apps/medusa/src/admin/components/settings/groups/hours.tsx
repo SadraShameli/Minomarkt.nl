@@ -2,10 +2,9 @@ import { Weekday } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { ChoiceField, SwitchField, TextField } from '~/admin/components/fields';
-
-import { ListField } from '../list-field.tsx';
-import { Notice, useSettingValue } from '../notice.tsx';
-import { Block, SettingsForm } from '../settings-form.tsx';
+import { ListField } from '~/admin/components/settings/list-field';
+import { Notice, useSettingValue } from '~/admin/components/settings/notice';
+import { Block, SettingsForm } from '~/admin/components/settings/settings-form';
 
 const WEEKDAYS = Object.values(Weekday);
 

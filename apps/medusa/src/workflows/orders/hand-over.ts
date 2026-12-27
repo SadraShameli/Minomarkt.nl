@@ -27,26 +27,26 @@ import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PointsCause } from '~/modules/points/service';
-
-import { SubjectType } from '../messages/person-message.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { recordCash } from '../payments/cash-payment.ts';
-import { readOrderRecord, refuseOrder } from '../place/change-state.ts';
+import { SubjectType } from '~/workflows/messages/person-message';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { recordCash } from '~/workflows/payments/cash-payment';
+import { readOrderRecord, refuseOrder } from '~/workflows/place/change-state';
 import {
     type NewAmountRows,
     readLedger,
     rowsToSellAgain,
     writeAmountRows,
-} from '../place/write-amount-rows.ts';
+} from '~/workflows/place/write-amount-rows';
+
 import {
     afterOpenPayment,
     bookAndRepeat,
     freePlace,
     readActiveBooking,
-} from './last-step.ts';
-import { readMessageOrderStep } from './order-messages.ts';
-import { settlePointsOf } from './read-order-points.ts';
-import { finishStaffStep, requireStaffStep } from './staff-step.ts';
+} from './last-step';
+import { readMessageOrderStep } from './order-messages';
+import { settlePointsOf } from './read-order-points';
+import { finishStaffStep, requireStaffStep } from './staff-step';
 
 interface HandOverOne extends OrderStepInput {
     readonly together: boolean;

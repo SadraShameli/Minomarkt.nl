@@ -11,8 +11,8 @@ import {
 
 import { readProblem } from '~/lib/problem';
 
-import type { LogDetails } from './log-details.ts';
-import { actorOf, writeLog, writeRefused } from './log.ts';
+import { actorOf, writeLog, writeRefused } from './log';
+import type { LogDetails } from './log-details';
 
 export interface StaffAct {
     readonly channel: Channel;

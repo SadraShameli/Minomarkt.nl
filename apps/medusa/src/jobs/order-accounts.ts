@@ -2,10 +2,10 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { CANCELLED_STATES } from '@minomarkt/shared/values/order-steps';
 import { subMinutes } from 'date-fns';
 
-import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
-import { ORDERS_MODULE } from '../modules/orders/index.ts';
-import type { OrdersService } from '../modules/orders/service.ts';
-import { giveAskedAccount } from '../workflows/account/make-account-from-order.ts';
+import { defineJob, type JobResult } from '~/lib/jobs/run-job';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { giveAskedAccount } from '~/workflows/account/make-account-from-order';
 
 const MINUTES_FOR_THE_EVENT = 10;
 

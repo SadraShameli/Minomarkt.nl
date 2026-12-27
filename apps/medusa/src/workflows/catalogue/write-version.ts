@@ -16,9 +16,9 @@ import type { DishService } from '~/modules/dish/service';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
 
-import { readVatClasses } from './read-vat-classes.ts';
-import { readSubjects, sendDishChanged } from './subjects.ts';
-import type { Subject } from './subjects.ts';
+import { readVatClasses } from './read-vat-classes';
+import { readSubjects, sendDishChanged } from './subjects';
+import type { Subject } from './subjects';
 import {
     DishContent,
     PackageContent,
@@ -26,8 +26,8 @@ import {
     type ProductContent,
     SHAPE,
     text,
-} from './version-shapes.ts';
-import { readMedusaPrices } from './write-price-change.ts';
+} from './version-shapes';
+import { readMedusaPrices } from './write-price-change';
 
 export {
     DishContent,
@@ -35,7 +35,7 @@ export {
     PackageContent,
     PackageVersion,
     VersionContent,
-} from './version-shapes.ts';
+} from './version-shapes';
 
 const Ids = z
     .array(z.object({ id: z.string() }).nullable())

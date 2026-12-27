@@ -4,7 +4,7 @@ import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { Choice, ChoiceGroup } from '@minomarkt/shared/shapes/choices';
 import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 
-import { MenuFault, throwMenuFault } from './menu-fault.ts';
+import { MenuFault, throwMenuFault } from './menu-fault';
 
 const CURRENCY = 'EUR';
 export const NANOS_PER_CENT = 10_000_000;

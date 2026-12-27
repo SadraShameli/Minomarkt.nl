@@ -5,8 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readReviewFigures } from '~/workflows/reports/read/reviews';
 
-import { figuresOf, rowsOf } from './blocks.ts';
-import { pretendShop, type Tables } from './pretend-shop.ts';
+import { figuresOf, rowsOf } from './blocks';
+import { pretendShop, type Tables } from './pretend-shop';
 
 const { judgeReviewRequests, ReviewSkip, readSettings } = vi.hoisted(() => ({
     judgeReviewRequests: vi.fn(),

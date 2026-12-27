@@ -5,7 +5,7 @@ import { vi } from 'vitest';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 
-import { makeRecord } from './pretend-order.ts';
+import { makeRecord } from './pretend-order';
 
 export type Row = Record<string, unknown>;
 

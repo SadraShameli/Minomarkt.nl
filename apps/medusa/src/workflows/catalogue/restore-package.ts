@@ -10,17 +10,13 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
 import { throwProblem } from '~/lib/problem';
 
-import { findGoneDishes } from './gone-parts.ts';
-import { photosOfNow, squarePhotoOfNow } from './photos-of-now.ts';
-import { onlyLater } from './product-fields.ts';
-import { readEarlierVersion, requireSameVersion } from './read-version.ts';
-import type { RestoredParts, RestorePart } from './staff-work.ts';
-import {
-    type PackagePlan,
-    planPackage,
-    writePackage,
-} from './write-package.ts';
-import { readPackageContent } from './write-version.ts';
+import { findGoneDishes } from './gone-parts';
+import { photosOfNow, squarePhotoOfNow } from './photos-of-now';
+import { onlyLater } from './product-fields';
+import { readEarlierVersion, requireSameVersion } from './read-version';
+import type { RestoredParts, RestorePart } from './staff-work';
+import { type PackagePlan, planPackage, writePackage } from './write-package';
+import { readPackageContent } from './write-version';
 
 const planPackageRestore = createStep(
     'plan-package-restore',

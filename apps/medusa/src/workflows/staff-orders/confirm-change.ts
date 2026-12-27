@@ -18,27 +18,18 @@ import { z } from 'zod';
 import { throwProblem } from '~/lib/problem';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
+import { changeContact } from '~/workflows/orders/change-contact';
+import { changeOrder } from '~/workflows/orders/change-order';
+import { previewChange } from '~/workflows/orders/preview-change';
+import { finishStoppedChange } from '~/workflows/orders/settle-difference';
+import { orRefuse } from '~/workflows/orders/staff-step';
+import { refuseOrder } from '~/workflows/place/change-state';
 
-import { changeContact } from '../orders/change-contact.ts';
-import { changeOrder } from '../orders/change-order.ts';
-import { previewChange } from '../orders/preview-change.ts';
-import { finishStoppedChange } from '../orders/settle-difference.ts';
-import { orRefuse } from '../orders/staff-step.ts';
-import { refuseOrder } from '../place/change-state.ts';
-import {
-    changeMoneyText,
-    lostPackageTexts,
-    needsNewLink,
-} from './change-text.ts';
-import {
-    type Asker,
-    askThenDo,
-    Confirmed,
-    requireEmail,
-} from './confirmation.ts';
-import { findRecord } from './read/find-record.ts';
-import { readOrder } from './read/read-order.ts';
-import { ChangeWork } from './shapes.ts';
+import { changeMoneyText, lostPackageTexts, needsNewLink } from './change-text';
+import { type Asker, askThenDo, Confirmed, requireEmail } from './confirmation';
+import { findRecord } from './read/find-record';
+import { readOrder } from './read/read-order';
+import { ChangeWork } from './shapes';
 
 const { shape } = ChangeOrderInput;
 

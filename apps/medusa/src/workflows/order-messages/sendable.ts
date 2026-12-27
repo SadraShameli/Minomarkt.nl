@@ -8,10 +8,11 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 
-import { hasSmsKind, type Usable } from '../messages/channels.ts';
-import type { CustomerOrder } from '../orders/read/customer-order.ts';
-import type { RefundKind } from './refund-message.ts';
-import type { SendableKind, Way } from './shapes.ts';
+import { hasSmsKind, type Usable } from '~/workflows/messages/channels';
+import type { CustomerOrder } from '~/workflows/orders/read/customer-order';
+
+import type { RefundKind } from './refund-message';
+import type { SendableKind, Way } from './shapes';
 
 export type OrderToTellAbout = Pick<
     CustomerOrder,

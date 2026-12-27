@@ -28,22 +28,22 @@ import type { PickupService } from '~/modules/pickup/service';
 import { TimeRule } from '~/modules/pickup/times';
 import { writeLog } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
+import { addCoupon } from '~/workflows/cart/add-coupon';
+import { addDish } from '~/workflows/cart/add-dish';
+import { addPackage } from '~/workflows/cart/add-package';
+import { againWhenShort } from '~/workflows/cart/again-when-short';
+import { calculateCart } from '~/workflows/cart/apply-amounts';
+import { makeCart } from '~/workflows/cart/make-cart';
+import { findOrderOfCart, readCart } from '~/workflows/cart/read-cart';
+import { setDetails } from '~/workflows/cart/set-details';
+import { setPoints } from '~/workflows/cart/set-points';
+import { readPreorderDay } from '~/workflows/hooks/complete-cart';
+import { readAttempts } from '~/workflows/payments/attempts';
+import { placeOrder } from '~/workflows/place/place-order';
+import { removeCarts } from '~/workflows/running/clean-up/carts';
 
-import { addCoupon } from '../cart/add-coupon.ts';
-import { addDish } from '../cart/add-dish.ts';
-import { addPackage } from '../cart/add-package.ts';
-import { againWhenShort } from '../cart/again-when-short.ts';
-import { calculateCart } from '../cart/apply-amounts.ts';
-import { makeCart } from '../cart/make-cart.ts';
-import { findOrderOfCart, readCart } from '../cart/read-cart.ts';
-import { setDetails } from '../cart/set-details.ts';
-import { setPoints } from '../cart/set-points.ts';
-import { readPreorderDay } from '../hooks/complete-cart.ts';
-import { readAttempts } from '../payments/attempts.ts';
-import { placeOrder } from '../place/place-order.ts';
-import { removeCarts } from '../running/clean-up/carts.ts';
-import { queuePaymentLink, startByLink } from './queue-payment-link.ts';
-import { orRefuse } from './staff-step.ts';
+import { queuePaymentLink, startByLink } from './queue-payment-link';
+import { orRefuse } from './staff-step';
 
 export type OrderToPreview = Omit<EnterOrderInput, 'expectedTotalCents'>;
 

@@ -3,8 +3,8 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { hide, inOrder } from '~/modules/staff/access/layouts';
 
-import { Access, Method } from './types.ts';
-import type { Address, PartRules, StaffRule } from './types.ts';
+import { Access, Method } from './types';
+import type { Address, PartRules, StaffRule } from './types';
 
 const PAGES_WITH_DATA = [
     'price_list.details',

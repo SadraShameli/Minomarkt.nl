@@ -7,9 +7,8 @@ import { isSameSecret } from '~/lib/same-secret';
 import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-
-import { readCustomerOf } from '../orders/read-order-points.ts';
-import { readCustomerOrder } from '../orders/read/customer-order.ts';
+import { readCustomerOf } from '~/workflows/orders/read-order-points';
+import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 
 const VISIBLE_NUMBER = /^[1-9]\d{0,8}$/;
 

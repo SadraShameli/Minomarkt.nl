@@ -5,7 +5,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import type { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
-import { queueMessage } from '../messages/queue-message.ts';
+import { queueMessage } from '~/workflows/messages/queue-message';
 
 export interface StaffMessage {
     readonly key: string;

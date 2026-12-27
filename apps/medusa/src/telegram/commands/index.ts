@@ -6,15 +6,14 @@ import { z } from 'zod';
 
 import { loadFolder } from '~/lib/load-folder';
 import { hasRole } from '~/modules/staff/access/require-staff';
-
-import { type CommandName, COMMANDS } from '../command-list.ts';
-import type { Form } from '../forms/base.ts';
+import { type CommandName, COMMANDS } from '~/telegram/command-list';
+import type { Form } from '~/telegram/forms/base';
 import type {
     ActionHandler,
     Command,
     ScreenHandler,
     TelegramPart,
-} from '../part.ts';
+} from '~/telegram/part';
 
 const FOLDERS = [__dirname, path.join(__dirname, '../screens')];
 const OPENS_THE_MENU = 'start';

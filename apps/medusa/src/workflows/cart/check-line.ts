@@ -20,22 +20,22 @@ import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { isOrderable } from '../menu/dish-state.ts';
+import { isOrderable } from '~/workflows/menu/dish-state';
 import {
     assemblePackages,
     assembleSale,
     type SaleDish,
     type SalePackage,
-} from '../menu/read-catalogue.ts';
+} from '~/workflows/menu/read-catalogue';
 import {
     readStoredPackages,
     readStoredSale,
     type StoredSale,
     variantOf,
-} from '../menu/stored-catalogue.ts';
-import { checkLimits, type OrderLimits } from './check-limits.ts';
-import type { CartRow, ShopCart } from './read-cart.ts';
+} from '~/workflows/menu/stored-catalogue';
+
+import { checkLimits, type OrderLimits } from './check-limits';
+import type { CartRow, ShopCart } from './read-cart';
 
 export interface DishForSale<SoldDish extends SaleDish = SaleDish> {
     readonly choiceVariantIds: ReadonlyMap<string, string>;

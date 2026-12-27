@@ -16,14 +16,14 @@ import {
     type BookingRow,
     MedusaOrder,
     type NoteRow,
-} from './order-facts.ts';
-import { choicesOf } from './order-lines.ts';
+} from './order-facts';
+import { choicesOf } from './order-lines';
 import {
     methodOf,
     moneyForStaff,
     type MoneyRows,
     readMoneyRows,
-} from './order-money.ts';
+} from './order-money';
 
 const OrderWithAddress = z.object({
     id: z.string(),

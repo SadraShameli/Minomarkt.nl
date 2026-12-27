@@ -6,13 +6,13 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
+import { readFromShop } from '~/admin/components/access/read-shop';
 import {
     DishPriceHistory,
     OfferForOwner,
 } from '~/workflows/catalogue/offer-shapes';
 
-import { readFromShop } from '../access/read-shop.ts';
-import { CATALOGUE_KEY, type WrongField } from './catalogue-client.ts';
+import { CATALOGUE_KEY, type WrongField } from './catalogue-client';
 
 const NAME_BORDER = ':';
 

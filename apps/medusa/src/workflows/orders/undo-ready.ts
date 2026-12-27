@@ -5,8 +5,11 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 
-import { cancelOpenFulfillment } from '../refunds/cancel-open-fulfillment.ts';
-import { freeChoiceStock, holdChoiceStock } from '../stock/choice-stock.ts';
+import { cancelOpenFulfillment } from '~/workflows/refunds/cancel-open-fulfillment';
+import {
+    freeChoiceStock,
+    holdChoiceStock,
+} from '~/workflows/stock/choice-stock';
 
 export const undoReady = createWorkflow(
     'undo-ready',

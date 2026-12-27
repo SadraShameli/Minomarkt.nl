@@ -21,15 +21,15 @@ import {
     earlierPeriods,
     type EarlierSold,
     sameTimeTitle,
-} from './compare.ts';
-import { addMoneyToCount, type CountedOrder } from './money-facts.ts';
+} from './compare';
+import { addMoneyToCount, type CountedOrder } from './money-facts';
 import {
     type OrderQuestion,
     OtherWay,
     readOrdersToCount,
     ReportDate,
     type WayPaid,
-} from './order-facts.ts';
+} from './order-facts';
 import {
     daysOf,
     lengthOf,
@@ -37,7 +37,7 @@ import {
     PeriodChoice,
     periodOf,
     type PeriodQuestion,
-} from './period.ts';
+} from './period';
 import {
     barsBlock,
     buildReport,
@@ -52,7 +52,7 @@ import {
     tableBlock,
     text,
     textBlock,
-} from './view.ts';
+} from './view';
 
 export const FiguresBlock = {
     Origins: 'Herkomst',

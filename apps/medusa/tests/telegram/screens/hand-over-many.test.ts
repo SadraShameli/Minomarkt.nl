@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,8 +11,6 @@ import {
     handOverScreen,
     readTicked,
 } from '~/telegram/screens/hand-over-many';
-
-import { inventShort } from '../invent-short.ts';
 
 const { stored } = vi.hoisted(() => ({ stored: new Map<string, string>() }));
 

@@ -17,16 +17,16 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 
-import { readDishVariantIds } from './dish-variant.ts';
+import { readDishVariantIds } from './dish-variant';
 import {
     isOver,
     type OfferDays,
     type OfferList,
     type OfferPrice,
     readOffersOfVariants,
-} from './offer-rows.ts';
-import { asStaff, type CatalogueAct } from './staff-work.ts';
-import { readMedusaPrices } from './write-price-change.ts';
+} from './offer-rows';
+import { asStaff, type CatalogueAct } from './staff-work';
+import { readMedusaPrices } from './write-price-change';
 
 const CURRENCY = 'eur';
 const NAME_BORDER = ':';

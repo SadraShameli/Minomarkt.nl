@@ -12,19 +12,20 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { type Api, GrammyError, HttpError } from 'grammy';
 import type { BotCommand, BotCommandScope } from 'grammy/types';
 
-import { readEnvironment } from '../environment.ts';
-import { SmallLock, underSmallLock } from '../lib/locks.ts';
-import { readSendFault, SendFaultName } from '../lib/sending.ts';
-import { hasRole } from '../modules/staff/access/require-staff.ts';
-import { STAFF_MODULE } from '../modules/staff/index.ts';
-import type { StaffService } from '../modules/staff/service.ts';
-import { readKey } from '../modules/system/settings/read.ts';
-import { TELEGRAM_MODULE } from '../modules/telegram/index.ts';
-import type { TelegramService } from '../modules/telegram/service.ts';
-import { topicsOf } from '../modules/telegram/topics.ts';
-import { COMMANDS } from './command-list.ts';
-import { connectBot, readBots } from './connection.ts';
-import { isRefused } from './faults.ts';
+import { readEnvironment } from '~/environment';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { readSendFault, SendFaultName } from '~/lib/sending';
+import { hasRole } from '~/modules/staff/access/require-staff';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
+import { readKey } from '~/modules/system/settings/read';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
+import { topicsOf } from '~/modules/telegram/topics';
+
+import { COMMANDS } from './command-list';
+import { connectBot, readBots } from './connection';
+import { isRefused } from './faults';
 
 const GROUP_CHAT_PREFIX = '-';
 const WEBHOOK_PATH = '/api/webhooks/telegram/';

@@ -1,4 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    cartWith,
+    rowOf,
+} from '@minomarkt/medusa/tests/workflows/cart/shop-cart';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
@@ -9,8 +13,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { throwProblem } from '~/lib/problem';
 import { type AgainTools, planAgain } from '~/workflows/account/order-again';
 import { originOf, rememberLink } from '~/workflows/account/order-origin';
-
-import { cartWith, rowOf } from '../cart/shop-cart.ts';
 
 const MENU: Package = {
     ...({} as Package),

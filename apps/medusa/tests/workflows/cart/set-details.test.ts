@@ -4,7 +4,7 @@ import { readProblem } from '~/lib/problem';
 import { NEW_NOTES } from '~/workflows/cart/read-cart';
 import { planDetails } from '~/workflows/cart/set-details';
 
-import { cartWith, rowOf } from './shop-cart.ts';
+import { cartWith, rowOf } from './shop-cart';
 
 const NOW = new Date('2026-12-30T12:00:00.000Z');
 const SATURDAY = { day: '2027-01-02', start: '17:00', end: '17:15' };

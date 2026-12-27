@@ -5,6 +5,7 @@ import type {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Channel } from '@minomarkt/shared/values/people';
 
+import { answerFile } from '~/api/admin/shop/figures/answer';
 import { sendFile } from '~/api/send-file';
 import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
@@ -17,8 +18,6 @@ import {
 } from '~/workflows/reports/report-query';
 import { openStoredFile, readFileState } from '~/workflows/reports/stored-file';
 import { readBody } from '~/workflows/settings/input';
-
-import { answerFile } from '../answer.ts';
 
 async function answerStored(
     { auth_context: auth, query, scope }: AuthenticatedMedusaRequest,

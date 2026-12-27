@@ -19,10 +19,10 @@ import {
 import { filled } from '~/lib/filled';
 import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
+import { logAction } from '~/workflows/access/log-action';
 
-import { logAction } from '../access/log-action.ts';
-import { readIdentity, writeStaffEmail } from './confirm-staff-email.ts';
-import type { StaffChanges } from './staff-input.ts';
+import { readIdentity, writeStaffEmail } from './confirm-staff-email';
+import type { StaffChanges } from './staff-input';
 import {
     refuseLosingLastOwner,
     refuseOneself,
@@ -33,7 +33,7 @@ import {
     type StaffAct,
     staffOf,
     withStaffLock,
-} from './staff-rules.ts';
+} from './staff-rules';
 
 export interface SaveNumbersInput {
     readonly staffId: string;

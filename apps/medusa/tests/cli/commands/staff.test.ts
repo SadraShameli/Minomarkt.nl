@@ -1,8 +1,11 @@
+import {
+    BY_COOK,
+    BY_OWNER,
+    registerStaff,
+} from '@minomarkt/medusa/tests/cli/register-staff';
+import { runCli, runForRows } from '@minomarkt/medusa/tests/cli/run-cli';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { BY_COOK, BY_OWNER, registerStaff } from '../register-staff.ts';
-import { runCli, runForRows } from '../run-cli.ts';
 
 const { makeOwner, planOwner, readStaff } = vi.hoisted(() => ({
     makeOwner: vi.fn(),

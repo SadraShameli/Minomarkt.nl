@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { readTaxLinesReport } from '~/workflows/reports/read/tax-lines';
 
-import { NAMES_WHAT_COUNTS, rowsOf } from './blocks.ts';
-import { DAY, pretendShop, tablesOf } from './pretend-shop.ts';
+import { NAMES_WHAT_COUNTS, rowsOf } from './blocks';
+import { DAY, pretendShop, tablesOf } from './pretend-shop';
 
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),

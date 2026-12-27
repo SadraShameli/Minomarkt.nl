@@ -14,13 +14,13 @@ import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { isReached } from '~/api/limits/count';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { findStaff } from '~/workflows/staff-messages/find-staff';
 
-import { queueMessage } from '../messages/queue-message.ts';
-import { findStaff } from '../staff-messages/find-staff.ts';
-import { countAccountMail } from './allow-mail.ts';
-import { cleanAddress } from './email-address.ts';
-import { findCustomerId } from './finish-sign-in.ts';
-import { mailLink } from './mail-link.ts';
+import { countAccountMail } from './allow-mail';
+import { cleanAddress } from './email-address';
+import { findCustomerId } from './finish-sign-in';
+import { mailLink } from './mail-link';
 
 const BETWEEN = ':';
 

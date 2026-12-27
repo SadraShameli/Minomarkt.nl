@@ -2,14 +2,14 @@ import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
+import { readFromShop } from '~/admin/components/access/read-shop';
 import type {
     ChoiceGroupForOwner,
     ListedGroup,
 } from '~/workflows/catalogue/read/read-choice-groups';
 import type { SavedChoiceGroup } from '~/workflows/catalogue/save-choice-group';
 
-import { readFromShop } from '../access/read-shop.ts';
-import { CATALOGUE_KEY } from './catalogue-client.ts';
+import { CATALOGUE_KEY } from './catalogue-client';
 
 export const CHOICE_GROUPS = '/admin/shop/choice-groups';
 

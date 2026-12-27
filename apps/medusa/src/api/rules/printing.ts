@@ -1,7 +1,7 @@
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { Access, Method, ProofPlace } from './types.ts';
-import type { MachineRule, PartRules } from './types.ts';
+import { Access, Method, ProofPlace } from './types';
+import type { MachineRule, PartRules } from './types';
 
 export const STATION_HEADER = 'x-mino-print-station';
 export const STATION_KEY_HEADER = 'x-mino-print-key';

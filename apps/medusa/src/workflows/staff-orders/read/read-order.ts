@@ -15,26 +15,22 @@ import { PointsCause } from '~/modules/points/service';
 import { collectorOf } from '~/workflows/orders/read/collector';
 import { depositOf } from '~/workflows/place/save-line-amounts';
 
-import { attentionOf, lateOf } from './attention.ts';
-import { findRecord } from './find-record.ts';
-import { historyOf } from './history.ts';
-import {
-    type OrderFacts,
-    type PointsRow,
-    readOrderFacts,
-} from './order-facts.ts';
+import { attentionOf, lateOf } from './attention';
+import { findRecord } from './find-record';
+import { historyOf } from './history';
+import { type OrderFacts, type PointsRow, readOrderFacts } from './order-facts';
 import {
     amountsOfRemovedLines,
     orderAmounts,
     orderLines,
     pointsToShow,
-} from './order-lines.ts';
+} from './order-lines';
 import {
     methodOf,
     moneyForStaff,
     refundChangedAt,
     refundTriedAgainAt,
-} from './order-money.ts';
+} from './order-money';
 
 type PointsOfOrder = NonNullable<OrderForStaff['points']>;
 

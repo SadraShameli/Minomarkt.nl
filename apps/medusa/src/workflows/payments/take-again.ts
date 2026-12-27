@@ -30,12 +30,11 @@ import { type PickupRules, TimeRule } from '~/modules/pickup/times';
 import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { raiseOrderAlerts } from '../orders/alerts.ts';
-import { alertsOfShortage } from '../orders/order-points.ts';
-import { readLines } from '../place/save-line-amounts.ts';
-import { holdChoiceStock } from '../stock/choice-stock.ts';
-import { holdDishStock } from '../stock/dish-stock.ts';
+import { raiseOrderAlerts } from '~/workflows/orders/alerts';
+import { alertsOfShortage } from '~/workflows/orders/order-points';
+import { readLines } from '~/workflows/place/save-line-amounts';
+import { holdChoiceStock } from '~/workflows/stock/choice-stock';
+import { holdDishStock } from '~/workflows/stock/dish-stock';
 
 export interface TakeAgainInput {
     readonly orderId: string;

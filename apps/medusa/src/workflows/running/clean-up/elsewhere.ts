@@ -10,8 +10,8 @@ import { forgetReceiver } from '~/workflows/messages/forget-receiver';
 import { forgetCard } from '~/workflows/telegram/forget-card';
 import { forgetMessages } from '~/workflows/telegram/forget-messages';
 
-import { ROWS_AT_ONCE } from './batches.ts';
-import { KEEP_DAYS } from './periods.ts';
+import { ROWS_AT_ONCE } from './batches';
+import { KEEP_DAYS } from './periods';
 
 const LONGEST_ANSWER_MS = 60_000;
 

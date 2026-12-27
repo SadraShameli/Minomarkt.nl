@@ -1,8 +1,8 @@
 import { type Category, DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 
-import { isOrderable } from '../menu/dish-state.ts';
-import type { CardDish } from '../menu/read-catalogue.ts';
+import { isOrderable } from '~/workflows/menu/dish-state';
+import type { CardDish } from '~/workflows/menu/read-catalogue';
 
 const MOST_EXTRAS = 6;
 

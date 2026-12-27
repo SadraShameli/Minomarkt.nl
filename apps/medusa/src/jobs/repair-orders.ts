@@ -3,15 +3,15 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { subMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { doEach } from '../lib/do-each.ts';
-import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
+import { doEach } from '~/lib/do-each';
+import { defineJob, type JobResult } from '~/lib/jobs/run-job';
 import {
     repairStopped,
     writeMissingLines,
-} from '../workflows/orders/repair-stopped.ts';
-import { repairOrder } from '../workflows/place/finish-order.ts';
-import { readUnfinishedOrders } from '../workflows/place/unfinished-orders.ts';
-import { repairRefundedStock } from '../workflows/refunds/repair-refunded-stock.ts';
+} from '~/workflows/orders/repair-stopped';
+import { repairOrder } from '~/workflows/place/finish-order';
+import { readUnfinishedOrders } from '~/workflows/place/unfinished-orders';
+import { repairRefundedStock } from '~/workflows/refunds/repair-refunded-stock';
 
 const MINUTES_TO_FINISH = 3;
 

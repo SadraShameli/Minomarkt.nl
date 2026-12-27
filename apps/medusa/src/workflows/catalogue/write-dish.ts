@@ -20,17 +20,17 @@ import type { VatClass } from '@minomarkt/shared/values/order';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 
-import { readDishVariantId } from './dish-variant.ts';
-import { requireDetails, requirePublishableDish } from './may-publish.ts';
+import { readDishVariantId } from './dish-variant';
+import { requireDetails, requirePublishableDish } from './may-publish';
 import {
     planProduct,
     type ProductPlan,
     publishMoment,
     refuseField,
     writeProduct,
-} from './product-fields.ts';
-import { changedFields } from './read-version.ts';
-import type { DishContent } from './write-version.ts';
+} from './product-fields';
+import { changedFields } from './read-version';
+import type { DishContent } from './write-version';
 
 const CURRENCY = 'eur';
 

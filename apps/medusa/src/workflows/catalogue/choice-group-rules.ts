@@ -3,8 +3,8 @@ import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 
 import { throwProblem } from '~/lib/problem';
 
-import { refuseField } from './product-fields.ts';
-import type { ChoiceGroupInput } from './schemas.ts';
+import { refuseField } from './product-fields';
+import type { ChoiceGroupInput } from './schemas';
 
 export interface KnownGroup {
     readonly choiceIds: readonly string[];

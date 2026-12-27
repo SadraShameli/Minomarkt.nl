@@ -2,7 +2,7 @@ import { Badge, StatusBadge } from '@medusajs/ui';
 import { CouponState } from '@minomarkt/shared/values/order';
 import { useTranslation } from 'react-i18next';
 
-import type { CouponForStaff } from './read-coupons.ts';
+import type { CouponForStaff } from './read-coupons';
 
 const COLORS = {
     [CouponState.Active]: 'green',

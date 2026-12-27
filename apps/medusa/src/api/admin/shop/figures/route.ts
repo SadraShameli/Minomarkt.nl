@@ -9,7 +9,7 @@ import { throwProblem } from '~/lib/problem';
 import { ReportName } from '~/workflows/reports/asked-report';
 import { readAsked } from '~/workflows/reports/report-query';
 
-import { answerReport } from './answer.ts';
+import { answerReport } from './answer';
 
 const SHOWN_HERE: ReadonlySet<string> = new Set([
     ReportName.Figures,

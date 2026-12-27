@@ -7,25 +7,25 @@ import * as z from 'zod';
 import { readEnvironment } from '~/environment';
 import { askOrRun, type Confirmed } from '~/modules/staff/access/ask-or-run';
 import { actorOf } from '~/modules/staff/access/log';
+import { resetSecondStep } from '~/workflows/access/reset-second-step';
 
-import { resetSecondStep } from '../access/reset-second-step.ts';
-import { inviteStaffAgain } from './invite-staff-again.ts';
-import { inviteStaff } from './invite-staff.ts';
-import { removeStaff } from './remove-staff.ts';
-import { saveStaff } from './save-staff.ts';
-import { sendPasswordLink } from './send-password-link.ts';
+import { inviteStaff } from './invite-staff';
+import { inviteStaffAgain } from './invite-staff-again';
+import { removeStaff } from './remove-staff';
+import { saveStaff } from './save-staff';
+import { sendPasswordLink } from './send-password-link';
 import {
     NewStaff,
     type StaffChanges,
     StaffRequest,
     StaffWork,
-} from './staff-input.ts';
+} from './staff-input';
 import {
     type Member,
     requireMember,
     requireSeenMember,
     type StaffAct,
-} from './staff-rules.ts';
+} from './staff-rules';
 
 export const ROLE_NAMES = {
     [Role.Owner]: 'eigenaar',

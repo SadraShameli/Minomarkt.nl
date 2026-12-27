@@ -6,11 +6,10 @@ import type {
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
+import { DishForm, DishWidget } from '~/admin/components/catalogue/dish-widget';
+import { PhotoChoice } from '~/admin/components/catalogue/photo-choice';
+import { useField } from '~/admin/components/field-place';
 import { ChosenPhoto } from '~/workflows/catalogue/schemas';
-
-import { DishForm, DishWidget } from '../components/catalogue/dish-widget.tsx';
-import { PhotoChoice } from '../components/catalogue/photo-choice.tsx';
-import { useField } from '../components/field-place.ts';
 
 const FIELD = 'photos';
 

@@ -2,11 +2,11 @@ import { Button } from '@medusajs/ui';
 import { Channel } from '@minomarkt/shared/values/people';
 import { useTranslation } from 'react-i18next';
 
+import { Choice, FilterField } from '~/admin/components/filters';
+import { useStaffList } from '~/admin/components/staff/read-staff';
 import { ACTION_NAMES, RESULT_NAMES } from '~/modules/staff/access/log-texts';
 
-import { Choice, FilterField } from '../filters.tsx';
-import { useStaffList } from '../staff/read-staff.ts';
-import type { LogFilter } from './read-log.ts';
+import type { LogFilter } from './read-log';
 
 interface LogFiltersProps {
     readonly onChange: (filter: LogFilter, value: string) => void;

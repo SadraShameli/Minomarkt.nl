@@ -10,9 +10,9 @@ import {
     PeriodChoice,
     sameTimeOn,
     yearBefore,
-} from './period.ts';
-import type { Sold } from './staff-figures.ts';
-import { cents, changeInPercent, count, tableBlock, text } from './view.ts';
+} from './period';
+import type { Sold } from './staff-figures';
+import { cents, changeInPercent, count, tableBlock, text } from './view';
 
 const DAYS_IN_WEEK = 7;
 const COLUMNS = [

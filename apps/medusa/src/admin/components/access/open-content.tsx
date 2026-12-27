@@ -3,8 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { askShop } from './ask-shop.ts';
-import { OwnerOnly } from './owner-only.tsx';
+import { askShop } from './ask-shop';
+import { OwnerOnly } from './owner-only';
 
 const LINK = '/admin/shop/content-link';
 

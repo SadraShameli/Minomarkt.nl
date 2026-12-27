@@ -31,28 +31,28 @@ import { chosenTimeOf } from '~/modules/pickup/times';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
+import { logAction } from '~/workflows/access/log-action';
 import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
-
-import { logAction } from '../access/log-action.ts';
 import {
     CHANGED_SETTING,
     refuseSameDay,
     requireDayAhead,
-} from '../orders/change-pickup-day.ts';
-import { orRefuse } from '../orders/staff-step.ts';
-import { idOfActor } from '../place/change-state.ts';
+} from '~/workflows/orders/change-pickup-day';
+import { orRefuse } from '~/workflows/orders/staff-step';
+import { idOfActor } from '~/workflows/place/change-state';
 import {
     type DayForStaff,
     readDayForStaff,
-} from '../staff-orders/confirm-day.ts';
+} from '~/workflows/staff-orders/confirm-day';
 import {
     type Asker,
     Confirmed,
     orderLine,
     readConfirmed,
-} from '../staff-orders/confirmation.ts';
-import { readShortToCollect } from '../staff-orders/read/to-tell.ts';
-import { fitsHours } from './fits-hours.ts';
+} from '~/workflows/staff-orders/confirmation';
+import { readShortToCollect } from '~/workflows/staff-orders/read/to-tell';
+
+import { fitsHours } from './fits-hours';
 
 const OwnHours = z
     .strictObject({ closes: ClockTime, opens: ClockTime })

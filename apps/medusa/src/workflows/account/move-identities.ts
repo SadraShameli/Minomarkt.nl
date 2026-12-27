@@ -13,7 +13,7 @@ import {
     isOfProvider,
     PASSWORD_PROVIDER,
     readIdentitiesOf,
-} from './password-identity.ts';
+} from './password-identity';
 
 export const GOOGLE_PROVIDER = 'google';
 export const SIGN_IN_LINK_PROVIDER = 'sign-in-link';

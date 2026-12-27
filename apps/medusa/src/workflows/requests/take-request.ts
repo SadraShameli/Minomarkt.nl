@@ -23,22 +23,22 @@ import { SmallLock } from '~/lib/locks';
 import { textOrNull } from '~/lib/text-or-null';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
-
 import {
     queueMessage,
     type QueueMessageInput,
-} from '../messages/queue-message.ts';
-import { raiseAlert } from '../messages/raise-alert.ts';
+} from '~/workflows/messages/queue-message';
+import { raiseAlert } from '~/workflows/messages/raise-alert';
+
 import {
     giveBackProof,
     type JudgedRequest,
     judgeRequest,
     type Verdict,
-} from './judge.ts';
-import { type CountedLimit, giveBackMails, planMails } from './mails.ts';
-import { findRepeat, senderKeyOf, type SentRequest } from './repeat.ts';
-import { RequestNote, skippedNote } from './request-views.ts';
-import { showRequest } from './show-request.ts';
+} from './judge';
+import { type CountedLimit, giveBackMails, planMails } from './mails';
+import { findRepeat, senderKeyOf, type SentRequest } from './repeat';
+import { RequestNote, skippedNote } from './request-views';
+import { showRequest } from './show-request';
 
 export const TakenAs = {
     Dropped: 'dropped',

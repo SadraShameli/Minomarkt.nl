@@ -3,8 +3,8 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import type { SettingKey, Settings } from '@minomarkt/shared/settings/groups';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { serviceOf } from './key-service.ts';
-import { reportUnreadable } from './report-unreadable.ts';
+import { serviceOf } from './key-service';
+import { reportUnreadable } from './report-unreadable';
 import {
     type Connection,
     contentOf,
@@ -15,7 +15,7 @@ import {
     openConnection,
     readRow,
     type SettingRow,
-} from './row.ts';
+} from './row';
 
 const KEEP_MS = 5000;
 

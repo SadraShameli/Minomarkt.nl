@@ -24,8 +24,8 @@ import {
 } from '~/modules/google-analytics/schemas';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+import { OtherWay, wayPaid } from '~/workflows/reports/read/order-facts';
 
-import { OtherWay, wayPaid } from '../reports/read/order-facts.ts';
 import {
     EventAnswer,
     type EventResult,
@@ -35,8 +35,8 @@ import {
     readKeptMeasuring,
     readRecord,
     wasSent,
-} from './measured-orders.ts';
-import { orderItems, readGoogleIds, readPaidOrder } from './order-items.ts';
+} from './measured-orders';
+import { orderItems, readGoogleIds, readPaidOrder } from './order-items';
 
 const PAYMENT_START_MINUTES = 5;
 const MICROS_PER_MS = 1000;

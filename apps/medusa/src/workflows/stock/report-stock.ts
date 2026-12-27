@@ -7,14 +7,14 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { readSettings } from '~/modules/system/settings/read';
-
-import { readDishPhotos } from '../messages/dish-photos.ts';
+import { readDishPhotos } from '~/workflows/messages/dish-photos';
 import {
     type OrderAlert,
     sendAlerts,
     takeAlertsBack,
-} from '../orders/alerts.ts';
-import type { StockChange } from './stock-levels.ts';
+} from '~/workflows/orders/alerts';
+
+import type { StockChange } from './stock-levels';
 
 const NumberedOrders = z.array(
     z.object({

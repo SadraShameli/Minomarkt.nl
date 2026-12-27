@@ -17,8 +17,8 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 
-import { bookingOfNow } from './order-facts.ts';
-import { readInShort } from './order-in-short.ts';
+import { bookingOfNow } from './order-facts';
+import { readInShort } from './order-in-short';
 
 export const BoardGroup = {
     Late: 'late',

@@ -1,7 +1,7 @@
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { createContext, useContext } from 'react';
 
-import type { Facts } from './read-settings.ts';
+import type { Facts } from './read-settings';
 
 export const KeyState = {
     Missing: 'missing',

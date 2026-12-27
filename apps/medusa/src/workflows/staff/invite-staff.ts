@@ -15,18 +15,18 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 
 import { actorOf } from '~/modules/staff/access/log';
+import { logAction } from '~/workflows/access/log-action';
+import { queueMessage } from '~/workflows/messages/queue-message';
 
-import { logAction } from '../access/log-action.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { saveNumbersStep } from './save-staff.ts';
-import type { NewStaff } from './staff-input.ts';
+import { saveNumbersStep } from './save-staff';
+import type { NewStaff } from './staff-input';
 import {
     firstNameOf,
     refuseUsedEmail,
     type StaffAct,
     staffOf,
     withStaffLock,
-} from './staff-rules.ts';
+} from './staff-rules';
 
 export interface InviteStaffInput extends StaffAct {
     readonly wanted: NewStaff;

@@ -14,9 +14,9 @@ import {
     refusalOf,
 } from '~/admin/lib/orders/api';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
+import type { BoardTabProps } from '~/admin/routes/afhalen/board/board-frame';
 
-import type { BoardTabProps } from '../board/board-frame.tsx';
-import { AffectedOrders } from './affected-orders.tsx';
+import { AffectedOrders } from './affected-orders';
 
 interface CloseDayProps extends BoardTabProps {
     readonly day: string;

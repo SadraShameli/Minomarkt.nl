@@ -7,7 +7,7 @@ import {
     followDishes,
     LIST_FIELDS,
     SearchList,
-} from '../workflows/search/fill-list.ts';
+} from '~/workflows/search/fill-list';
 
 export default defineSearchIndex({
     name: SearchList.Dishes,

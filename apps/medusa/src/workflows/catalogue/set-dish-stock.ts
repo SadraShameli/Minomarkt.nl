@@ -16,20 +16,20 @@ import {
 import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
+import { logAction } from '~/workflows/access/log-action';
 
-import { logAction } from '../access/log-action.ts';
-import { readDishVariantId, requireSubject } from './dish-variant.ts';
-import { requireSameVersion } from './read-version.ts';
-import { withChange } from './save-dish.ts';
-import { ReadVersion } from './schemas.ts';
-import { type CatalogueAct, runAsStaff, staffIdOf } from './staff-work.ts';
+import { readDishVariantId, requireSubject } from './dish-variant';
+import { requireSameVersion } from './read-version';
+import { withChange } from './save-dish';
+import { ReadVersion } from './schemas';
+import { type CatalogueAct, runAsStaff, staffIdOf } from './staff-work';
 import {
     countedStock,
     readVariantStock,
     writeVariantStock,
-} from './variant-stock.ts';
-import { type DishPlan, planDish, writeDish } from './write-dish.ts';
-import { readDishContent, writeVersion } from './write-version.ts';
+} from './variant-stock';
+import { type DishPlan, planDish, writeDish } from './write-dish';
+import { readDishContent, writeVersion } from './write-version';
 
 const HIGHEST_NUMBER = 1_000_000;
 

@@ -11,7 +11,7 @@ import { phoneDigitsIn } from '~/lib/typed-words';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 
-import { readInShort } from './order-in-short.ts';
+import { readInShort } from './order-in-short';
 import {
     byContact,
     byDish,
@@ -20,7 +20,7 @@ import {
     findOrderIds,
     type OrderFilter,
     PAY_STATE,
-} from './order-search.ts';
+} from './order-search';
 
 const ORDERS_PER_PAGE = 20;
 

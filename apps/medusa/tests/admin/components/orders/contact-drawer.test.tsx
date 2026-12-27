@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ContactDrawer } from '~/admin/components/orders/contact-drawer';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
 
-import { showInDashboard } from './pretend-dashboard.tsx';
+import { showInDashboard } from './pretend-dashboard';
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key: string) => key }),

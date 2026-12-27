@@ -33,8 +33,8 @@ import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 
-import { MollieResult, readPayment, refundPayment } from './client.ts';
-import { type PaymentAtMollie, SessionData } from './schemas.ts';
+import { MollieResult, readPayment, refundPayment } from './client';
+import { type PaymentAtMollie, SessionData } from './schemas';
 
 type Container = { readonly logger: Logger };
 

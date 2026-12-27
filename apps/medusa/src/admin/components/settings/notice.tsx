@@ -6,7 +6,7 @@ import {
     KeyState,
     type SettingsFormValues,
     useSettingsPlace,
-} from './settings-context.ts';
+} from './settings-context';
 
 export function useSettingValue(name: string): unknown {
     const { control } = useFormContext<SettingsFormValues>();

@@ -1,8 +1,10 @@
+import {
+    OWNER_CONFIRMS,
+    registerStaff,
+} from '@minomarkt/medusa/tests/cli/register-staff';
+import { runCli } from '@minomarkt/medusa/tests/cli/run-cli';
 import { Channel } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
-import { runCli } from '../run-cli.ts';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 

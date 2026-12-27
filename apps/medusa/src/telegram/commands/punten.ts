@@ -3,23 +3,22 @@ import { code } from '@minomarkt/emails/chat/markup';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { startCorrectingPoints } from '~/workflows/customers/correct-points';
-import { findAccountId } from '~/workflows/customers/read/find-people';
-
-import { HOME_BUTTON } from '../answer.ts';
-import { resultScreen } from '../confirm.ts';
-import type { ShopContext } from '../context.ts';
-import { openForm } from '../forms/base.ts';
-import { askToCorrect, pointsForm } from '../forms/points.ts';
-import { readWhole } from '../forms/values.ts';
-import { wordsOf } from '../order-list.ts';
-import type { TelegramPart } from '../part.ts';
-import type { Screen } from '../screen.ts';
+import { HOME_BUTTON } from '~/telegram/answer';
+import { resultScreen } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import { openForm } from '~/telegram/forms/base';
+import { askToCorrect, pointsForm } from '~/telegram/forms/points';
+import { readWhole } from '~/telegram/forms/values';
+import { wordsOf } from '~/telegram/order-list';
+import type { TelegramPart } from '~/telegram/part';
+import type { Screen } from '~/telegram/screen';
 import {
     customerButton,
     customerNotFound,
     showNewSearch,
-} from '../screens/customer.ts';
+} from '~/telegram/screens/customer';
+import { startCorrectingPoints } from '~/workflows/customers/correct-points';
+import { findAccountId } from '~/workflows/customers/read/find-people';
 
 const USAGE: Screen = {
     back: [HOME_BUTTON],

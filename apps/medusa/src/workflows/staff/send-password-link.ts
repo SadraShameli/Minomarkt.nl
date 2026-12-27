@@ -11,9 +11,9 @@ import {
 import { isReached } from '~/api/limits/count';
 import { throwProblem } from '~/lib/problem';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
+import { PASSWORD_PROVIDER } from '~/workflows/account/password-identity';
 
-import { PASSWORD_PROVIDER } from '../account/password-identity.ts';
-import { requireMember, type StaffAct } from './staff-rules.ts';
+import { requireMember, type StaffAct } from './staff-rules';
 
 const STAFF_ACTOR = 'user';
 

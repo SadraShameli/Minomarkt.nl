@@ -16,9 +16,9 @@ import { SignInWay } from '@minomarkt/shared/values/people';
 
 import { throwProblem } from '~/lib/problem';
 
-import { cleanAddress, underAddressLocks } from './email-address.ts';
-import { finishSignIn } from './finish-sign-in.ts';
-import { findPassword } from './password-identity.ts';
+import { cleanAddress, underAddressLocks } from './email-address';
+import { finishSignIn } from './finish-sign-in';
+import { findPassword } from './password-identity';
 
 const checkPasswordStep = createStep(
     'check-password-of-sign-in',

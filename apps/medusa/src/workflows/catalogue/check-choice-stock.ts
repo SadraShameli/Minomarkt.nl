@@ -24,9 +24,8 @@ import type { ChoicesService } from '~/modules/choices/service';
 import { readLastChange, readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-
-import { raiseAlertAlone } from '../messages/raise-alert.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
+import { withWholeOrder } from '~/workflows/orders/whole-order';
 import {
     type ChoiceHold,
     freeChoiceStock,
@@ -38,7 +37,7 @@ import {
     type StockLine,
     useChoiceStock,
     wantedChoices,
-} from '../stock/choice-stock.ts';
+} from '~/workflows/stock/choice-stock';
 
 const MOST_ORDERS = 50;
 const MINUTES_TO_SETTLE = 10;

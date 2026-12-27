@@ -8,10 +8,10 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
+import { readDishPhotos } from '~/workflows/messages/dish-photos';
+import { raiseAlert } from '~/workflows/messages/raise-alert';
 
-import { readDishPhotos } from '../messages/dish-photos.ts';
-import { raiseAlert } from '../messages/raise-alert.ts';
-import { showReviews } from './read/reviews.ts';
+import { showReviews } from './read/reviews';
 
 const REVIEW_SUBJECT = 'review';
 

@@ -1,7 +1,7 @@
 import { StepResponse } from '@medusajs/framework/workflows-sdk';
 import { refreshCartItemsWorkflow } from '@medusajs/medusa/core-flows';
 
-import { applyAmounts, undoAmounts } from '../cart/apply-amounts.ts';
+import { applyAmounts, undoAmounts } from '~/workflows/cart/apply-amounts';
 
 refreshCartItemsWorkflow.hooks.afterPromotionsApplied(
     async ({ cart_id }, { container }) =>

@@ -2,7 +2,7 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readFromShop } from '../access/read-shop.ts';
+import { readFromShop } from '~/admin/components/access/read-shop';
 
 export const LOG = '/admin/shop/log';
 

@@ -9,7 +9,7 @@ import { readEnvironment } from '~/environment';
 import { throwProblem } from '~/lib/problem';
 import { decryptText, encryptText } from '~/modules/system/settings/cipher';
 
-import { readSubjects } from './subjects.ts';
+import { readSubjects } from './subjects';
 
 const MINUTES_VALID = 60;
 const PREVIEW_PATH = '/voorbeeld/';

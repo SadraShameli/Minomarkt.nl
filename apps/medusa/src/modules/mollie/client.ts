@@ -14,9 +14,9 @@ import {
 import type { z } from 'zod';
 
 import { readEnvironment } from '~/environment';
+import { readKey } from '~/modules/system/settings/read';
+import { KeyFault } from '~/modules/system/settings/row';
 
-import { readKey } from '../system/settings/read.ts';
-import { KeyFault } from '../system/settings/row.ts';
 import {
     ChargebackAtMollie,
     ListAtMollie,
@@ -28,7 +28,7 @@ import {
     RefundAtMollie,
     RefundStatus,
     toNameOfClient,
-} from './schemas.ts';
+} from './schemas';
 
 const ANSWER_TIME = 10_000;
 const ROWS_PER_PAGE = 250;

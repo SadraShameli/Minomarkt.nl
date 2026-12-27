@@ -2,7 +2,7 @@ import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import { Alert } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
-import { useStaff } from '../components/access/use-staff.ts';
+import { useStaff } from '~/admin/components/access/use-staff';
 
 const NO_SWITCHING_OFF = 'button.bg-ui-button-danger{display:none}';
 

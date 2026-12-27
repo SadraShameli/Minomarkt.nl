@@ -6,7 +6,7 @@ import {
     putChoicesBack,
 } from '~/workflows/catalogue/write-dish-choices';
 
-import { dish } from './examples.ts';
+import { dish } from './examples';
 
 const row: DishChoiceRow = {
     available: null,

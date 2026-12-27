@@ -31,29 +31,26 @@ import { z } from 'zod';
 
 import { HiddenProduct } from '~/lib/hidden-products';
 import { readProblem } from '~/lib/problem';
+import { adjustmentsOf } from '~/workflows/cart/apply-amounts';
+import { newCopyKey } from '~/workflows/cart/package-lines';
+import { LineKind } from '~/workflows/cart/read-cart';
+import { closeAttempt } from '~/workflows/payments/attempts';
+import { closeCashPayment } from '~/workflows/payments/cash-payment';
+import { cancelWaitingSessions } from '~/workflows/payments/medusa-payments';
+import { askMollie } from '~/workflows/payments/settle-payment';
+import { idOfActor, refuseOrder } from '~/workflows/place/change-state';
+import type { StockLine } from '~/workflows/stock/choice-stock';
+import type { DishPieces } from '~/workflows/stock/dish-stock';
 
-import { adjustmentsOf } from '../cart/apply-amounts.ts';
-import { newCopyKey } from '../cart/package-lines.ts';
-import { LineKind } from '../cart/read-cart.ts';
-import { closeAttempt } from '../payments/attempts.ts';
-import { closeCashPayment } from '../payments/cash-payment.ts';
-import { cancelWaitingSessions } from '../payments/medusa-payments.ts';
-import { askMollie } from '../payments/settle-payment.ts';
-import { idOfActor, refuseOrder } from '../place/change-state.ts';
-import type { StockLine } from '../stock/choice-stock.ts';
-import type { DishPieces } from '../stock/dish-stock.ts';
-import { rememberCollections } from './book-difference.ts';
-import { completeChange } from './complete-change.ts';
-import { closeChange, OpenChange, saveChange } from './open-change.ts';
-import type { LineOnOrder, OrderToChange } from './order-to-change.ts';
-import type { OrderPlan, PlannedLine } from './plan-change.ts';
-import { readChange } from './preview-change.ts';
-import {
-    type SettledDifference,
-    settleDifference,
-} from './settle-difference.ts';
-import { orRefuse } from './staff-step.ts';
-import { withWholeOrder } from './whole-order.ts';
+import { rememberCollections } from './book-difference';
+import { completeChange } from './complete-change';
+import { closeChange, OpenChange, saveChange } from './open-change';
+import type { LineOnOrder, OrderToChange } from './order-to-change';
+import type { OrderPlan, PlannedLine } from './plan-change';
+import { readChange } from './preview-change';
+import { type SettledDifference, settleDifference } from './settle-difference';
+import { orRefuse } from './staff-step';
+import { withWholeOrder } from './whole-order';
 
 export interface ItemToAdd {
     readonly allow_backorder: true;

@@ -9,13 +9,12 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
+import { readLogQuestion } from '~/api/admin/shop/log/read-filters';
 import { BYTE_ORDER_MARK, csvOf } from '~/lib/csv';
 import { actorOf } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import { noteLogRead, readLog } from '~/modules/staff/log-overview';
 import { logRow } from '~/modules/staff/log-row';
-
-import { readLogQuestion } from '../read-filters.ts';
 
 const MOST_LINES = 50_000;
 

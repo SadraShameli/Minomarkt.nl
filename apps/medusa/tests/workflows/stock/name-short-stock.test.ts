@@ -11,7 +11,7 @@ import {
     itemOf,
     PLACE,
     PretendStock,
-} from './pretend-stock.ts';
+} from './pretend-stock';
 
 function shortAt(itemId: string): MedusaError {
     return new MedusaError(

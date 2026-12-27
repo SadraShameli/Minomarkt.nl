@@ -14,13 +14,14 @@ import {
     MessageResult,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { isOrderable } from '../menu/dish-state.ts';
-import { readCatalogue } from '../menu/read-catalogue.ts';
+import { isOrderable } from '~/workflows/menu/dish-state';
+import { readCatalogue } from '~/workflows/menu/read-catalogue';
 import {
     MESSAGE_OFF,
     type QueueAnswer,
     queueMessage,
-} from '../messages/queue-message.ts';
+} from '~/workflows/messages/queue-message';
+
 import {
     areStockAlertsOn,
     findAlert,
@@ -30,7 +31,7 @@ import {
     type StockAlertRow,
     stopAddressOf,
     underAddressLock,
-} from './open-alert.ts';
+} from './open-alert';
 
 interface AlertToSend {
     readonly alertId: string;

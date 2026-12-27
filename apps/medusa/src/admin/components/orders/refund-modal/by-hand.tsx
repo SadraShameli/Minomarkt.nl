@@ -7,10 +7,10 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { FormDrawer } from '~/admin/components/orders/form-drawer';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 
-import { FormDrawer } from '../form-drawer.tsx';
-import { readCents } from './target.ts';
+import { readCents } from './target';
 
 interface ByHandProps {
     readonly onClose: () => void;

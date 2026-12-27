@@ -23,16 +23,16 @@ import { z } from 'zod';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-
-import { SubjectType } from '../messages/person-message.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { useChoiceStock } from '../stock/choice-stock.ts';
+import { SubjectType } from '~/workflows/messages/person-message';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { useChoiceStock } from '~/workflows/stock/choice-stock';
 import {
     holdDishStock,
     readReservations,
     useDishStock,
-} from '../stock/dish-stock.ts';
-import { readMessageOrderStep, smsValuesOf } from './order-messages.ts';
+} from '~/workflows/stock/dish-stock';
+
+import { readMessageOrderStep, smsValuesOf } from './order-messages';
 
 export const OrderedPieces = z.array(
     z.object({

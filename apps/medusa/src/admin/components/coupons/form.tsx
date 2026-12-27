@@ -14,34 +14,34 @@ import {
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useDishes } from '~/admin/components/catalogue/catalogue-client';
+import {
+    type FieldPlace,
+    FieldPlaceContext,
+    useField,
+} from '~/admin/components/field-place';
+import {
+    ChoiceField,
+    LongTextField,
+    SwitchField,
+    TextField,
+} from '~/admin/components/fields';
+import { NotRead } from '~/admin/components/not-read';
+import { FieldFrame } from '~/admin/components/settings/field-frame';
 import {
     CouponWork,
     isErasedAddress,
 } from '~/workflows/customers/coupon-input';
 import { erasedText } from '~/workflows/customers/coupon-lines';
 
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { useDishes } from '../catalogue/catalogue-client.ts';
-import {
-    type FieldPlace,
-    FieldPlaceContext,
-    useField,
-} from '../field-place.ts';
-import {
-    ChoiceField,
-    LongTextField,
-    SwitchField,
-    TextField,
-} from '../fields.tsx';
-import { NotRead } from '../not-read.tsx';
-import { FieldFrame } from '../settings/field-frame.tsx';
 import {
     type CouponField,
     type CouponFormValues,
     fieldOf,
     readForm,
     valuesOf,
-} from './form-values.ts';
+} from './form-values';
 import {
     addressOf,
     type CouponChoice,
@@ -50,7 +50,7 @@ import {
     type OpenedCoupon,
     readCategories,
     SavedCoupon,
-} from './read-coupons.ts';
+} from './read-coupons';
 
 const Ids = z.array(z.string());
 

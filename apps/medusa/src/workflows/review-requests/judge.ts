@@ -10,10 +10,10 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
+import { readUsable } from '~/workflows/messages/person-message';
+import type { CustomerOrder } from '~/workflows/orders/read/customer-order';
 
-import { readUsable } from '../messages/person-message.ts';
-import type { CustomerOrder } from '../orders/read/customer-order.ts';
-import { refusesReviews } from './refuses-reviews.ts';
+import { refusesReviews } from './refuses-reviews';
 
 const MOST_DISHES = 5;
 

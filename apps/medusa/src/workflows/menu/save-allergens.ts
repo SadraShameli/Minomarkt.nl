@@ -19,7 +19,7 @@ import type { DishService } from '~/modules/dish/service';
 import { peopleOf } from '~/modules/people/people-of';
 import type { ProfileRow } from '~/modules/people/service';
 
-import { toTerm } from './read-catalogue.ts';
+import { toTerm } from './read-catalogue';
 
 type KeptAllergens = Pick<
     ProfileRow,

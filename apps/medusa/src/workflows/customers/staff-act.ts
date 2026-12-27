@@ -1,8 +1,7 @@
 import { z } from 'zod';
 
 import { Confirmed } from '~/modules/staff/access/ask-or-run';
-
-import { readBody } from '../settings/input.ts';
+import { readBody } from '~/workflows/settings/input';
 
 export const PageQuestion = z.object({
     page: z.coerce.number().int().positive().default(1),

@@ -6,8 +6,11 @@ export const group = defineCommand({
         name: 'telegram',
     },
     subCommands: {
-        commands: async () => (await import('./commands/command.ts')).command,
-        connect: async () => (await import('./connect/command.ts')).command,
-        status: async () => (await import('./status/command.ts')).command,
+        commands: async () =>
+            (await import('~/cli/commands/telegram/commands/command')).command,
+        connect: async () =>
+            (await import('~/cli/commands/telegram/connect/command')).command,
+        status: async () =>
+            (await import('~/cli/commands/telegram/status/command')).command,
     },
 });

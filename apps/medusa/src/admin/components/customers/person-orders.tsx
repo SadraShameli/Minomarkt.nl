@@ -5,11 +5,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
+import { StateBadge } from '~/admin/components/orders/state-badge';
+import { Pages } from '~/admin/components/pages';
 import type { PersonOrder } from '~/admin/lib/customers/api';
 
-import { StateBadge } from '../orders/state-badge.tsx';
-import { Pages } from '../pages.tsx';
-import { Line, PersonBlock } from './block.tsx';
+import { Line, PersonBlock } from './block';
 
 const PER_PAGE = 20;
 

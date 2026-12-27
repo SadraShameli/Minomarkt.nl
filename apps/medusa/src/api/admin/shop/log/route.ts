@@ -13,7 +13,7 @@ import {
     readLog,
 } from '~/modules/staff/log-overview';
 
-import { readLogQuestion } from './read-filters.ts';
+import { readLogQuestion } from './read-filters';
 
 const LINES_PER_PAGE = 50;
 

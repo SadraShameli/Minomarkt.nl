@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { CodeInput } from '@minomarkt/shared/shapes/answers';
 
-import { checkPreviewCode } from '../workflows/catalogue/preview-code.ts';
+import { checkPreviewCode } from '~/workflows/catalogue/preview-code';
 
 export function readDraftId(
     { query }: MedusaRequest,

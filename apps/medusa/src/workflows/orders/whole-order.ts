@@ -6,8 +6,8 @@ import {
 
 import { withOrderLock } from '~/lib/locks';
 
-import { finishOpenChangeStep } from './complete-change.ts';
-import { finishStoppedStep } from './finish-stopped.ts';
+import { finishOpenChangeStep } from './complete-change';
+import { finishStoppedStep } from './finish-stopped';
 
 function finishFirst<Result>(
     orderId: string,

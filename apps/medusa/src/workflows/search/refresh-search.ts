@@ -13,9 +13,9 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { z } from 'zod';
 
 import { describeError } from '~/lib/describe-error';
+import { raiseAlert } from '~/workflows/messages/raise-alert';
 
-import { raiseAlert } from '../messages/raise-alert.ts';
-import { SearchList, TooFewDocuments } from './fill-list.ts';
+import { SearchList, TooFewDocuments } from './fill-list';
 
 const WithStatus = z.object({ status: z.int() });
 const WithCause = z.object({ cause: WithStatus });

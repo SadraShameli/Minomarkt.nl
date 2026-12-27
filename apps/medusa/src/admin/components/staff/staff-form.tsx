@@ -12,20 +12,20 @@ import {
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { NewStaff, StaffWork } from '~/workflows/staff/staff-input';
-
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import {
     CALM_WHEN_WRONG,
     type ControlProps,
     FieldFrame,
-} from '../settings/field-frame.tsx';
+} from '~/admin/components/settings/field-frame';
+import { NewStaff, StaffWork } from '~/workflows/staff/staff-input';
+
 import {
     STAFF_LIST,
     STAFF_LIST_KEY,
     StaffAnswer,
     type StaffMember,
-} from './read-staff.ts';
+} from './read-staff';
 
 const BETWEEN_NUMBERS = /[\s,]+/;
 

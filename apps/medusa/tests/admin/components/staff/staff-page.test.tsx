@@ -1,3 +1,4 @@
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 import {
     type PretendFetch,
     readBody,
@@ -10,8 +11,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StaffMember } from '~/admin/components/staff/read-staff';
 import { StaffPage } from '~/admin/components/staff/staff-page';
 import { worksOf } from '~/admin/components/staff/staff-table';
-
-import { showInDashboard } from '../orders/pretend-dashboard.tsx';
 
 const ask = vi.fn<PretendFetch>();
 const COOK: StaffMember = {

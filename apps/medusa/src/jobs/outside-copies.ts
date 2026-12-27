@@ -4,17 +4,17 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { add, subDays } from 'date-fns';
 
-import { describeError } from '../lib/describe-error.ts';
-import { doEach, doTogether } from '../lib/do-each.ts';
-import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
-import { loadFolder } from '../lib/load-folder.ts';
+import { describeError } from '~/lib/describe-error';
+import { doEach, doTogether } from '~/lib/do-each';
+import { defineJob, type JobResult } from '~/lib/jobs/run-job';
+import { loadFolder } from '~/lib/load-folder';
 import {
     type OutsideSender,
     sendOutsideCopy,
     SendResult,
-} from '../lib/outside-copy.ts';
-import { SYSTEM_MODULE } from '../modules/system/index.ts';
-import type { SystemService } from '../modules/system/service.ts';
+} from '~/lib/outside-copy';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 
 const SENDERS_FOLDER = path.join(__dirname, '../integrations');
 const DAYS_BACK = 3;

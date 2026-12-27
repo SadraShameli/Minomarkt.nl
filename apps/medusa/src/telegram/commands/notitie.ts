@@ -2,16 +2,15 @@ import { ActionCode } from '@minomarkt/emails/chat/buttons';
 import { ProblemCode } from '@minomarkt/shared/problems';
 
 import { readProblem } from '~/lib/problem';
+import type { ShopContext } from '~/telegram/context';
+import { openForm } from '~/telegram/forms/base';
+import { noteForm, saveNote } from '~/telegram/forms/note';
+import { readNumbered, wordsOf } from '~/telegram/order-list';
+import type { TelegramPart } from '~/telegram/part';
+import type { Screen } from '~/telegram/screen';
+import { orderNotFound } from '~/telegram/screens/order';
+import { usageScreen } from '~/telegram/usage';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
-
-import type { ShopContext } from '../context.ts';
-import { openForm } from '../forms/base.ts';
-import { noteForm, saveNote } from '../forms/note.ts';
-import { readNumbered, wordsOf } from '../order-list.ts';
-import type { TelegramPart } from '../part.ts';
-import type { Screen } from '../screen.ts';
-import { orderNotFound } from '../screens/order.ts';
-import { usageScreen } from '../usage.ts';
 
 async function addNote(
     context: ShopContext,

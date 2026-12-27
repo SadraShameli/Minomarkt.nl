@@ -3,7 +3,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
-import { readFromShop } from '../access/read-shop.ts';
+import { readFromShop } from '~/admin/components/access/read-shop';
 
 export const STAFF_LIST = '/admin/shop/staff';
 export const STAFF_LIST_KEY = ['shop', 'staff'] as const;

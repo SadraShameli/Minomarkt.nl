@@ -19,9 +19,12 @@ import {
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { z } from 'zod';
 
-import { readTaxDayOfOrder, readVatOfOrder } from '../hooks/tax-day.ts';
-import { readOrderRecord } from '../place/change-state.ts';
-import { orderedLineOf, readLineRows } from '../place/save-line-amounts.ts';
+import { readTaxDayOfOrder, readVatOfOrder } from '~/workflows/hooks/tax-day';
+import { readOrderRecord } from '~/workflows/place/change-state';
+import {
+    orderedLineOf,
+    readLineRows,
+} from '~/workflows/place/save-line-amounts';
 import {
     columnsOfRows,
     lastSaleOf,
@@ -31,7 +34,7 @@ import {
     type StoredRow,
     undoneRows,
     type WrittenRows,
-} from '../place/write-amount-rows.ts';
+} from '~/workflows/place/write-amount-rows';
 
 const SOLD: ReadonlySet<OrderState> = new Set([
     ...TO_BE_PICKED_UP,

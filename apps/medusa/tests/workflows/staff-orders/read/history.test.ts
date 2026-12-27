@@ -1,4 +1,15 @@
 import {
+    at,
+    inventCash,
+    inventChange,
+    inventFacts,
+    inventLog,
+    inventPoints,
+    inventRefund,
+    ORDER,
+    SAM,
+} from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
+import {
     MessageChannel,
     MessageKind,
     MessageState,
@@ -20,18 +31,6 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { historyOf } from '~/workflows/staff-orders/read/history';
-
-import {
-    at,
-    inventCash,
-    inventChange,
-    inventFacts,
-    inventLog,
-    inventPoints,
-    inventRefund,
-    ORDER,
-    SAM,
-} from '../invent-facts.ts';
 
 const NO_PAYMENTS = { online: [] };
 

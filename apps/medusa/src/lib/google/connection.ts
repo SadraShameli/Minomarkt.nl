@@ -11,6 +11,7 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readEnvironment } from '~/environment';
+import { describeError } from '~/lib/describe-error';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SettingResult, SystemService } from '~/modules/system/service';
 import { encryptKeys } from '~/modules/system/settings/change';
@@ -24,9 +25,8 @@ import {
     KeyFault as StoredKeyFault,
 } from '~/modules/system/settings/row';
 
-import { describeError } from '../describe-error.ts';
-import { GoogleAction, GoogleFault, throwGoogleFault } from './errors.ts';
-import { type GoogleConnectionState, PermissionState } from './permissions.ts';
+import { GoogleAction, GoogleFault, throwGoogleFault } from './errors';
+import { type GoogleConnectionState, PermissionState } from './permissions';
 
 const RETURN_PATH = '/admin/shop/google/callback';
 

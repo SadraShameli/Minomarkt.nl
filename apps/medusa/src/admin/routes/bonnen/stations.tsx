@@ -17,7 +17,7 @@ import type {
     PrintStationView,
 } from '~/workflows/printing/read/board-shape';
 
-import { PairDrawer } from './pair-drawer.tsx';
+import { PairDrawer } from './pair-drawer';
 
 interface StationsProps {
     readonly board: PrintBoard;

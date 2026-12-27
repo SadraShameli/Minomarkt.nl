@@ -7,9 +7,8 @@ import type {
 
 import { describeError } from '~/lib/describe-error';
 import { readProblem } from '~/lib/problem';
-
-import { startPayment } from '../payments/start-payment.ts';
-import { placeOrder } from '../place/place-order.ts';
+import { startPayment } from '~/workflows/payments/start-payment';
+import { placeOrder } from '~/workflows/place/place-order';
 
 export async function orderAndPay(
     scope: MedusaContainer,

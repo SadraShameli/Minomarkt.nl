@@ -31,15 +31,15 @@ import { z } from 'zod';
 import { throwProblem } from '~/lib/problem';
 import { throwUnauthorized } from '~/lib/session';
 
-import { readContact } from './contact.ts';
-import { cleanAddress, underAddressLocks } from './email-address.ts';
-import { finishSignIn, type FinishSignInInput } from './finish-sign-in.ts';
-import { GOOGLE_PROVIDER } from './move-identities.ts';
+import { readContact } from './contact';
+import { cleanAddress, underAddressLocks } from './email-address';
+import { finishSignIn, type FinishSignInInput } from './finish-sign-in';
+import { GOOGLE_PROVIDER } from './move-identities';
 import {
     customerIdOf,
     isOfProvider,
     readIdentitiesOf,
-} from './password-identity.ts';
+} from './password-identity';
 
 const STATE_COUNTS_SECONDS = 20 * 60;
 const NOT_VERIFIED = 'Email not verified';

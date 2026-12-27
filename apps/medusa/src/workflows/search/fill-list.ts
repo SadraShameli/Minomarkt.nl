@@ -15,9 +15,10 @@ import { SHOP_EVENT_CONTENT, ShopEvent } from '@minomarkt/shared/events';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { z } from 'zod';
 
-import { readCatalogue } from '../menu/read-catalogue.ts';
-import { type ListDocument, menuDocuments } from './dish-document.ts';
-import { PAGE_PREFIX, readPageDocuments } from './page-documents.ts';
+import { readCatalogue } from '~/workflows/menu/read-catalogue';
+
+import { type ListDocument, menuDocuments } from './dish-document';
+import { PAGE_PREFIX, readPageDocuments } from './page-documents';
 
 export const SearchList = { Site: 'site', Dishes: 'dishes' } as const;
 

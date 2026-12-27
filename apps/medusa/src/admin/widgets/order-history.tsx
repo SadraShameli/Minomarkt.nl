@@ -9,7 +9,7 @@ import { HistoryKind } from '@minomarkt/shared/values/order';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { OrderSection } from '../components/orders/order-section.tsx';
+import { OrderSection } from '~/admin/components/orders/order-section';
 
 const FIRST_SHOWN = 15;
 

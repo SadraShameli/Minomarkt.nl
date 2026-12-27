@@ -11,9 +11,9 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import type { NewMessage } from '~/modules/system/service';
 
-import { type Contact, type Usable, usableOf } from './channels.ts';
-import { peopleIn } from './people-in-content.ts';
-import { sealContent } from './saved-content.ts';
+import { type Contact, type Usable, usableOf } from './channels';
+import { peopleIn } from './people-in-content';
+import { sealContent } from './saved-content';
 
 export const SubjectType = {
     Customer: 'customer',

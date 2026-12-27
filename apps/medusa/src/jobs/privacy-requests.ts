@@ -1,5 +1,5 @@
-import { defineJob } from '../lib/jobs/run-job.ts';
-import { runForgottenRequests } from '../workflows/customers/run-privacy-requests.ts';
+import { defineJob } from '~/lib/jobs/run-job';
+import { runForgottenRequests } from '~/workflows/customers/run-privacy-requests';
 
 const privacyRequests = defineJob({
     name: 'privacy-requests',

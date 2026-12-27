@@ -6,14 +6,14 @@ import * as z from 'zod';
 
 import { askGoogle, googleClient } from '~/lib/google/client';
 import { readSettings } from '~/modules/system/settings/read';
+import { daysOf, type Period } from '~/workflows/reports/read/period';
 
-import { daysOf, type Period } from '../period.ts';
 import {
     type GoogleSource,
     LONGEST_ANSWER_MS,
     SourceFault,
     throwSourceFault,
-} from './source.ts';
+} from './source';
 
 const ACTION = 'read_profile';
 const PROFILE_ADDRESS = 'https://businessprofileperformance.googleapis.com/v1';

@@ -12,9 +12,11 @@ import type { DishService } from '~/modules/dish/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { readMessages } from '~/workflows/account/save-messages';
-
-import { readAddresses, savedStateOfAddress } from '../correct-address.ts';
-import type { CustomerAddressInput } from '../correction-input.ts';
+import {
+    readAddresses,
+    savedStateOfAddress,
+} from '~/workflows/customers/correct-address';
+import type { CustomerAddressInput } from '~/workflows/customers/correction-input';
 
 export interface MessageChoice {
     readonly isOn: boolean;

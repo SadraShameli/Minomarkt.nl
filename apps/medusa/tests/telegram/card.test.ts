@@ -1,3 +1,13 @@
+import {
+    at,
+    inventBooking,
+    inventChange,
+    inventFacts,
+    inventRecord,
+    inventRefund,
+    inventTerm,
+    ORDER,
+} from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
@@ -13,17 +23,6 @@ import {
 } from '~/telegram/card';
 import { toText } from '~/telegram/screen-text';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
-
-import {
-    at,
-    inventBooking,
-    inventChange,
-    inventFacts,
-    inventRecord,
-    inventRefund,
-    inventTerm,
-    ORDER,
-} from '../workflows/staff-orders/invent-facts.ts';
 
 const BEFORE = at('16:30');
 const AFTER = at('18:00');

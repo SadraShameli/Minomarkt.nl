@@ -4,12 +4,6 @@ import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
-import {
-    type ChosenPhoto,
-    PRODUCT_STATUS,
-} from '~/workflows/catalogue/schemas';
-
 import {
     ChoiceField,
     CountedTextField,
@@ -17,20 +11,26 @@ import {
     LongTextField,
     MomentField,
     TextField,
-} from '../fields.tsx';
-import { PhotoField, toLinkedPhoto } from '../photo-field.tsx';
-import { useCatalogueSave, useDishes } from './catalogue-client.ts';
-import type { ChangedValues } from './changed-values.ts';
-import { DishChoice } from './dish-choice.tsx';
-import { FormSection } from './form-section.tsx';
+} from '~/admin/components/fields';
+import { PhotoField, toLinkedPhoto } from '~/admin/components/photo-field';
+import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
+import {
+    type ChosenPhoto,
+    PRODUCT_STATUS,
+} from '~/workflows/catalogue/schemas';
+
+import { useCatalogueSave, useDishes } from './catalogue-client';
+import type { ChangedValues } from './changed-values';
+import { DishChoice } from './dish-choice';
+import { FormSection } from './form-section';
 import {
     packageAddress,
     PackageItems,
     PACKAGES,
     SavedPackage,
-} from './package-client.ts';
-import { PackagePriceFields, type PriceValues } from './package-price.tsx';
-import { PhotoChoice } from './photo-choice.tsx';
+} from './package-client';
+import { PackagePriceFields, type PriceValues } from './package-price';
+import { PhotoChoice } from './photo-choice';
 
 const LONGEST_TITLE = 60;
 const LONGEST_DESCRIPTION = 160;

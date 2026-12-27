@@ -6,8 +6,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readPreorders } from '~/workflows/reports/read/preorders';
 
-import { rowsOf, textOf, titlesOf } from './blocks.ts';
-import { type PretendOrder, pretendShop, tablesOf } from './pretend-shop.ts';
+import { rowsOf, textOf, titlesOf } from './blocks';
+import { type PretendOrder, pretendShop, tablesOf } from './pretend-shop';
 
 const { readCatalogue } = vi.hoisted(() => ({ readCatalogue: vi.fn() }));
 

@@ -17,20 +17,20 @@ import { openHoursOf } from '~/modules/pickup/times';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
-
 import {
     changePickupDay,
     checkDayChange,
     reopenedDay,
-} from '../orders/change-pickup-day.ts';
-import { type Asker, askThenDo, Confirmed, orderLine } from './confirmation.ts';
-import { readPickupDay } from './read/pickup-days.ts';
+} from '~/workflows/orders/change-pickup-day';
+
+import { type Asker, askThenDo, Confirmed, orderLine } from './confirmation';
+import { readPickupDay } from './read/pickup-days';
 import {
     type OrderToTell,
     readBookedOn,
     readShortToCollect,
     readToTell,
-} from './read/to-tell.ts';
+} from './read/to-tell';
 
 const MOST_IN_A_MESSAGE = 8;
 

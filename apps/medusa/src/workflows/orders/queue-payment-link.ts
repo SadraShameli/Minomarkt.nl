@@ -12,11 +12,11 @@ import type { StartPaymentInput } from '@minomarkt/shared/shapes/order';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
 import { readProblem } from '~/lib/problem';
+import { SubjectType } from '~/workflows/messages/person-message';
+import { queueMessage } from '~/workflows/messages/queue-message';
+import { startPayment } from '~/workflows/payments/start-payment';
 
-import { SubjectType } from '../messages/person-message.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { startPayment } from '../payments/start-payment.ts';
-import { readMessageOrder } from './order-messages.ts';
+import { readMessageOrder } from './order-messages';
 
 const PAYMENT_CAN_FOLLOW: ReadonlySet<ProblemCode | undefined> = new Set([
     ProblemCode.PaymentNotPossible,
