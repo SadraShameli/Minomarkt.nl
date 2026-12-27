@@ -24,6 +24,7 @@ import {
     MAIL_LETTERS,
     MAIL_LETTERS_EXTENDED,
     onSite,
+    pageOnSite,
 } from '../lib/addresses.ts';
 import { LeftToRight } from './blocks.tsx';
 import { MailTailwind } from './tailwind.tsx';
@@ -68,11 +69,16 @@ function ExtendedLetters({ shop }: { shop: ShopDetails }) {
     return <style dangerouslySetInnerHTML={{ __html: face }} />;
 }
 
-function Brand({ shop }: { shop: ShopDetails }) {
+interface FrameProps {
+    locale: Locale;
+    shop: ShopDetails;
+}
+
+function Brand({ locale, shop }: FrameProps) {
     return (
         <Link
             className="font-mail inline-block text-[24px] font-extrabold text-white no-underline"
-            href={shop.siteUrl}
+            href={pageOnSite('/', shop, locale)}
         >
             {shop.logoUrl ? (
                 <Img
@@ -88,7 +94,7 @@ function Brand({ shop }: { shop: ShopDetails }) {
     );
 }
 
-function Foot({ locale, shop }: { locale: Locale; shop: ShopDetails }) {
+function Foot({ locale, shop }: FrameProps) {
     const { address, email, kvk, name, phone } = shop;
     const where = [address.street, address.city].filter(Boolean).join(', ');
 
@@ -187,7 +193,7 @@ export function Mail({
                                     className="phone:rounded-t-none phone:rounded-b-[32px] phone:px-[22px] phone:pb-8 phone:pt-7 rounded-[36px] bg-primary-950 px-10 pt-9 pb-10 dark:bg-primary-700"
                                     dir={direction}
                                 >
-                                    <Brand shop={shop} />
+                                    <Brand locale={locale} shop={shop} />
                                     <Heading
                                         className={`font-mail phone:text-[38px] m-0 mt-[38px] text-[46px] font-extrabold break-words text-white ${isRightToLeft ? 'leading-[1.3]' : 'leading-[1.02] tracking-[-1.2px]'}`}
                                     >
