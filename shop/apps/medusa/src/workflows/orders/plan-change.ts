@@ -15,10 +15,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Amounts, RateAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
-import type {
-    Package,
-    PackageLine,
-} from '@minomarkt/shared/shapes/catalogue';
+import type { Dish, PackageLine } from '@minomarkt/shared/shapes/catalogue';
 import type {
     ChoiceAnswers,
     LineChoices,
@@ -49,7 +46,7 @@ import {
     type WantedLine,
 } from '../cart/check-line.ts';
 import type { OrderLimits } from '../cart/check-limits.ts';
-import { linesOfCopy } from '../cart/package-lines.ts';
+import { linesOfCopy, type PackageForSale } from '../cart/package-lines.ts';
 import type { CartRow } from '../cart/read-cart.ts';
 import { totalPerCode } from '../refunds/coded-lines.ts';
 import { addColumns } from '../staff-orders/read/order-lines.ts';
@@ -90,9 +87,9 @@ export interface SaleForChange {
     readonly allergenIdsToAvoid: readonly string[];
     readonly categoryIds: ReadonlyMap<string, readonly string[]>;
     readonly limits: OrderLimits;
-    readonly packages: ReadonlyMap<string, Package>;
+    readonly packages: ReadonlyMap<string, PackageForSale>;
     readonly rates: Readonly<Record<VatClass, number>>;
-    readonly sale: SaleNow;
+    readonly sale: SaleNow<Dish>;
 }
 
 interface WishedLine {

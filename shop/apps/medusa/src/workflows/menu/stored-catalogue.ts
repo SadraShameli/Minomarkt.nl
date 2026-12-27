@@ -160,6 +160,23 @@ export interface StoredCatalogue {
     readonly versionMoments: ReadonlyMap<string, Date>;
 }
 
+export type StoredPackages = Pick<
+    StoredCatalogue,
+    'packageDetails' | 'packageItems'
+>;
+
+export type StoredSale = Omit<
+    StoredCatalogue,
+    | keyof StoredPackages
+    | 'categories'
+    | 'priceMoments'
+    | 'ratings'
+    | 'vatClasses'
+    | 'versionMoments'
+>;
+
+type SaleRows = Omit<StoredSale, 'priceRows' | 'prices' | 'stock'>;
+
 function queryOf(scope: MedusaContainer) {
     return scope.resolve(ContainerRegistrationKeys.QUERY);
 }
@@ -210,7 +227,7 @@ async function readProducts(
         .filter(({ handle }) => !HIDDEN.includes(handle));
 }
 
-async function readCategories(
+export async function readCategories(
     scope: MedusaContainer,
 ): Promise<StoredCategory[]> {
     const { data } = await queryOf(scope).graph({
@@ -320,35 +337,33 @@ export function variantOf(
     return product.variants.find(({ id }) => !ofChoices.has(id));
 }
 
-export async function readStoredCatalogue(
+function dishVariantIdsOf({
+    dishChoices,
+    dishes,
+}: Pick<SaleRows, 'dishChoices' | 'dishes'>): string[] {
+    return dishes.flatMap((dish) => variantOf(dish, dishChoices)?.id ?? []);
+}
+
+async function readSaleRows(
     scope: MedusaContainer,
     draftId: string | null,
-    now: Date,
-    onlyIds: readonly string[] | null = null,
-    turn: Turn = takeTurns(),
-): Promise<StoredCatalogue> {
+    onlyIds: readonly string[] | null,
+    turn: Turn,
+): Promise<SaleRows> {
     const dishService = scope.resolve<DishService>(DISH_MODULE);
     const choiceService = scope.resolve<ChoicesService>(CHOICES_MODULE);
-    const packageService = scope.resolve<PackagesService>(PACKAGES_MODULE);
     const ofProducts = onlyIds === null ? {} : { product_id: [...onlyIds] };
     const [
         products,
-        categories,
         allChoices,
         choiceTermIds,
         allDetails,
         allDishChoices,
         allDishGroups,
         allGroups,
-        allPackageDetails,
-        allPackageItems,
-        ratings,
         terms,
-        vatClasses,
-        versionMoments,
     ] = await Promise.all([
         turn(() => readProducts(scope, draftId, onlyIds)),
-        turn(() => readCategories(scope)),
         turn(() =>
             choiceService.listChoices({}, { order: { position: 'ASC' } }),
         ),
@@ -357,42 +372,45 @@ export async function readStoredCatalogue(
         turn(() => choiceService.listDishChoices(ofProducts)),
         turn(() => choiceService.listDishChoiceGroups(ofProducts)),
         turn(() => choiceService.listChoiceGroups({})),
-        turn(() => packageService.listPackageDetails(ofProducts)),
-        turn(() =>
-            packageService.listPackageItems(
-                onlyIds === null ? {} : { package_id: [...onlyIds] },
-                { order: { position: 'ASC' } },
-            ),
-        ),
-        turn(() => readRatings(scope, onlyIds)),
         turn(() =>
             dishService.listDishTerms(
                 {},
                 { order: { position: 'ASC', name: 'ASC' } },
             ),
         ),
-        turn(() => readVatClasses(scope, onlyIds)),
-        turn(() => readLastVersions(scope, onlyIds)),
     ]);
     const isPackage = ({ type }: StoredProduct): boolean =>
         type?.value === PACKAGE_TYPE;
-    const packages = products.filter(isPackage);
     const dishes = products.filter((product) => !isPackage(product));
     const dishIds = new Set(dishes.map(({ id }) => id));
-    const packageIds = new Set(packages.map(({ id }) => id));
     const ofDish = ({ product_id }: { readonly product_id: string }) =>
         dishIds.has(product_id);
-    const dishChoices = allDishChoices.filter(ofDish);
     const dishGroups = allDishGroups.filter(ofDish);
     const groupIds = new Set(dishGroups.map(({ group_id }) => group_id));
-    const choices =
-        onlyIds === null
-            ? allChoices
-            : allChoices.filter(({ group_id }) => groupIds.has(group_id));
+    return {
+        choices:
+            onlyIds === null
+                ? allChoices
+                : allChoices.filter(({ group_id }) => groupIds.has(group_id)),
+        choiceTermIds,
+        details: allDetails.filter(ofDish),
+        dishChoices: allDishChoices.filter(ofDish),
+        dishes,
+        dishGroups,
+        groups: allGroups.filter(({ id }) => groupIds.has(id)),
+        packages: products.filter(isPackage),
+        terms,
+    };
+}
 
-    const dishVariantIds = dishes.flatMap(
-        (dish) => variantOf(dish, dishChoices)?.id ?? [],
-    );
+async function withPricesAndStock(
+    scope: MedusaContainer,
+    rows: SaleRows,
+    now: Date,
+    turn: Turn,
+): Promise<StoredSale> {
+    const { choices, dishChoices } = rows;
+    const dishVariantIds = dishVariantIdsOf(rows);
     const pricedIds = [
         ...new Set([
             ...dishVariantIds,
@@ -405,37 +423,95 @@ export async function readStoredCatalogue(
             ...dishChoices.flatMap(({ variant_id }) => variant_id ?? []),
         ]),
     ];
-    const [priceMoments, prices, stock] = await Promise.all([
-        turn(() => readLastPrices(scope, dishVariantIds, now)),
+    const [prices, stock] = await Promise.all([
         turn(() => readMedusaPrices(scope, pricedIds, now)),
         turn(() => readStock(scope, countedIds)),
     ]);
     const priceRows = await turn(() =>
-        readRowsOfOffers(dishService, dishVariantIds, prices, now),
+        readRowsOfOffers(
+            scope.resolve<DishService>(DISH_MODULE),
+            dishVariantIds,
+            prices,
+            now,
+        ),
     );
+    return { ...rows, priceRows, prices, stock };
+}
 
-    return {
+export async function readStoredSale(
+    scope: MedusaContainer,
+    now: Date,
+    onlyIds: readonly string[] | null = null,
+    turn: Turn = takeTurns(),
+): Promise<StoredSale> {
+    return withPricesAndStock(
+        scope,
+        await readSaleRows(scope, null, onlyIds, turn),
+        now,
+        turn,
+    );
+}
+
+export async function readStoredPackages(
+    scope: MedusaContainer,
+    onlyIds: readonly string[] | null = null,
+    turn: Turn = takeTurns(),
+): Promise<StoredPackages> {
+    const service = scope.resolve<PackagesService>(PACKAGES_MODULE);
+    const [packageDetails, packageItems] = await Promise.all([
+        turn(() =>
+            service.listPackageDetails(
+                onlyIds === null ? {} : { product_id: [...onlyIds] },
+            ),
+        ),
+        turn(() =>
+            service.listPackageItems(
+                onlyIds === null ? {} : { package_id: [...onlyIds] },
+                { order: { position: 'ASC' } },
+            ),
+        ),
+    ]);
+    return { packageDetails, packageItems };
+}
+
+export async function readStoredCatalogue(
+    scope: MedusaContainer,
+    draftId: string | null,
+    now: Date,
+    onlyIds: readonly string[] | null = null,
+    turn: Turn = takeTurns(),
+): Promise<StoredCatalogue> {
+    const [
+        rows,
+        stored,
         categories,
-        choices,
-        choiceTermIds,
-        details: allDetails.filter(ofDish),
-        dishChoices,
-        dishes,
-        dishGroups,
-        groups: allGroups.filter(({ id }) => groupIds.has(id)),
-        packageDetails: allPackageDetails.filter(({ product_id }) =>
+        ratings,
+        vatClasses,
+        versionMoments,
+    ] = await Promise.all([
+        readSaleRows(scope, draftId, onlyIds, turn),
+        readStoredPackages(scope, onlyIds, turn),
+        turn(() => readCategories(scope)),
+        turn(() => readRatings(scope, onlyIds)),
+        turn(() => readVatClasses(scope, onlyIds)),
+        turn(() => readLastVersions(scope, onlyIds)),
+    ]);
+    const [sale, priceMoments] = await Promise.all([
+        withPricesAndStock(scope, rows, now, turn),
+        turn(() => readLastPrices(scope, dishVariantIdsOf(rows), now)),
+    ]);
+    const packageIds = new Set(rows.packages.map(({ id }) => id));
+    return {
+        ...sale,
+        categories,
+        packageDetails: stored.packageDetails.filter(({ product_id }) =>
             packageIds.has(product_id),
         ),
-        packageItems: allPackageItems.filter(({ package_id }) =>
+        packageItems: stored.packageItems.filter(({ package_id }) =>
             packageIds.has(package_id),
         ),
-        packages,
         priceMoments,
-        priceRows,
-        prices,
         ratings,
-        stock,
-        terms,
         vatClasses,
         versionMoments,
     };

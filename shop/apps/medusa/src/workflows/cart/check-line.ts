@@ -7,11 +7,7 @@ import {
     type ProblemValues,
     type ShopProblem,
 } from '@minomarkt/shared/problems';
-import type {
-    Dish,
-    Package,
-    PackageLine,
-} from '@minomarkt/shared/shapes/catalogue';
+import type { PackageLine } from '@minomarkt/shared/shapes/catalogue';
 import type {
     ChoiceAnswers,
     LineChoices,
@@ -22,28 +18,35 @@ import {
 } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { takeTurns } from '~/lib/do-each';
 import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { readSettings } from '~/modules/system/settings/read';
-import { assembleCatalogue } from '../menu/read-catalogue.ts';
+import {
+    assemblePackages,
+    assembleSale,
+    type SaleDish,
+    type SalePackage,
+} from '../menu/read-catalogue.ts';
 import { isOrderable } from '../menu/dish-state.ts';
 import {
-    readStoredCatalogue,
-    type StoredCatalogue,
+    readStoredPackages,
+    readStoredSale,
+    type StoredSale,
     variantOf,
 } from '../menu/stored-catalogue.ts';
 import { checkLimits, type OrderLimits } from './check-limits.ts';
 import type { CartRow, ShopCart } from './read-cart.ts';
 
-export interface DishForSale {
+export interface DishForSale<SoldDish extends SaleDish = SaleDish> {
     readonly choiceVariantIds: ReadonlyMap<string, string>;
-    readonly dish: Dish;
+    readonly dish: SoldDish;
     readonly variantId: string;
 }
 
-export interface SaleNow {
-    readonly dishes: ReadonlyMap<string, DishForSale>;
+export interface SaleNow<SoldDish extends SaleDish = SaleDish> {
+    readonly dishes: ReadonlyMap<string, DishForSale<SoldDish>>;
     readonly stock: ReadonlyMap<string, number>;
 }
 
@@ -74,7 +77,7 @@ export interface LineChange {
 
 export interface ShopNow
     extends Pick<LineChange, 'allergenIdsToAvoid' | 'limits' | 'sale'> {
-    readonly packages: readonly Package[];
+    readonly packages: readonly SalePackage[];
 }
 
 type PlacedLine = Pick<CartRow, 'choices' | 'dishId' | 'name' | 'pieces'>;
@@ -111,11 +114,11 @@ export function isSameDish(
     );
 }
 
-function namedOf({ id, name }: Dish) {
+function namedOf({ id, name }: SaleDish) {
     return { id, name };
 }
 
-function whyNotOrderable(dish: Dish): ShopProblem | null {
+function whyNotOrderable(dish: SaleDish): ShopProblem | null {
     if (isOrderable(dish)) {
         return null;
     }
@@ -138,7 +141,7 @@ function whyNotOrderable(dish: Dish): ShopProblem | null {
 }
 
 function checkAllergens(
-    dish: Dish,
+    dish: SaleDish,
     allergenIdsToAvoid: readonly string[],
 ): ShopProblem | null {
     const allergens = dish.terms
@@ -330,10 +333,10 @@ export function checkLines({
     return problem ? { problem } : { lines };
 }
 
-export function saleOf(
-    stored: StoredCatalogue,
-    dishes: readonly Dish[],
-): SaleNow {
+export function saleOf<SoldDish extends SaleDish>(
+    stored: StoredSale,
+    dishes: readonly SoldDish[],
+): SaleNow<SoldDish> {
     const variantIds = new Map(
         stored.dishes.map((product) => [
             product.id,
@@ -388,8 +391,8 @@ async function readSaleNow(
     dishIds: readonly string[],
 ): Promise<SaleNow> {
     const now = new Date();
-    const stored = await readStoredCatalogue(scope, null, now, dishIds);
-    return saleOf(stored, assembleCatalogue(stored, now).dishes);
+    const stored = await readStoredSale(scope, now, dishIds);
+    return saleOf(stored, assembleSale(stored, now));
 }
 
 export async function readAllergensToAvoid(
@@ -434,16 +437,18 @@ export async function readShopNow(
     cart: ShopCart,
 ): Promise<ShopNow> {
     const now = new Date();
-    const [stored, limits, allergenIdsToAvoid] = await Promise.all([
-        readStoredCatalogue(scope, null, now),
+    const turn = takeTurns();
+    const [stored, contents, limits, allergenIdsToAvoid] = await Promise.all([
+        readStoredSale(scope, now, null, turn),
+        readStoredPackages(scope, null, turn),
         readSettings(SettingGroup.Ordering),
-        readAllergensToAvoid(scope, cart),
+        turn(() => readAllergensToAvoid(scope, cart)),
     ]);
-    const { dishes, packages } = assembleCatalogue(stored, now);
+    const dishes = assembleSale(stored, now);
     return {
         allergenIdsToAvoid,
         limits,
-        packages,
+        packages: assemblePackages(dishes, { ...stored, ...contents }),
         sale: saleOf(stored, dishes),
     };
 }

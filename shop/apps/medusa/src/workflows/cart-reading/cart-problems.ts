@@ -1,5 +1,4 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import type { Package } from '@minomarkt/shared/shapes/catalogue';
 
 import { checkLimits, type OrderLimits } from '../cart/check-limits.ts';
 import {
@@ -12,6 +11,7 @@ import {
 import type { PackageCopy } from '../cart/package-lines.ts';
 import { problemOfCopy } from '../cart/package-on-menu.ts';
 import type { CartRow } from '../cart/read-cart.ts';
+import type { SalePackage } from '../menu/read-catalogue.ts';
 
 const MOST_PIECES = 99;
 
@@ -24,7 +24,7 @@ const NO_LIMITS: OrderLimits = {
 export interface SaleFacts {
     readonly allergenIdsToAvoid: readonly string[];
     readonly limits: OrderLimits;
-    readonly packages: readonly Package[];
+    readonly packages: readonly SalePackage[];
     readonly sale: SaleNow;
 }
 

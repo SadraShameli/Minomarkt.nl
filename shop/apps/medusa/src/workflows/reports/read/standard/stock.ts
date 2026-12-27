@@ -4,8 +4,8 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readSettings } from '~/modules/system/settings/read';
 import {
-    readStoredCatalogue,
-    type StoredCatalogue,
+    readStoredSale,
+    type StoredSale,
     variantOf,
 } from '~/workflows/menu/stored-catalogue';
 import { count, text } from '../view.ts';
@@ -26,7 +26,7 @@ interface StockRow {
     readonly stock: number | null;
 }
 
-function dishRows(stored: StoredCatalogue, lowStockAt: number): StockRow[] {
+function dishRows(stored: StoredSale, lowStockAt: number): StockRow[] {
     return stored.dishes.map((dish) => {
         const variant = variantOf(dish, stored.dishChoices);
         const details = stored.details.find(
@@ -43,7 +43,7 @@ function dishRows(stored: StoredCatalogue, lowStockAt: number): StockRow[] {
     });
 }
 
-function choiceRows(stored: StoredCatalogue, lowStockAt: number): StockRow[] {
+function choiceRows(stored: StoredSale, lowStockAt: number): StockRow[] {
     const ofChoice = { kind: 'Keuze', lowAt: lowStockAt, productNumber: null };
     const dishNames = new Map(stored.dishes.map(({ id, title }) => [id, title]));
     const own = stored.dishChoices.flatMap((dishChoice): StockRow[] => {
@@ -100,7 +100,7 @@ export async function stockReport(
     now: Date,
 ): Promise<ReportBlock[]> {
     const [stored, { lowStockAt }] = await Promise.all([
-        readStoredCatalogue(scope, null, now),
+        readStoredSale(scope, now),
         readSettings(SettingGroup.Ordering),
     ]);
     const rows = [

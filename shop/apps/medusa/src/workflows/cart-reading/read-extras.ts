@@ -1,11 +1,11 @@
 import {
-    type Dish,
+    type Category,
     DishCard,
-    type Menu,
 } from '@minomarkt/shared/shapes/catalogue';
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 
 import { isOrderable } from '../menu/dish-state.ts';
+import type { CardDish } from '../menu/read-catalogue.ts';
 
 const MOST_EXTRAS = 6;
 
@@ -19,6 +19,11 @@ const ExtraKind = {
 
 type ExtraKind = (typeof ExtraKind)[keyof typeof ExtraKind];
 
+export interface MenuForExtras {
+    readonly categories: readonly Pick<Category, 'id' | 'kind'>[];
+    readonly dishes: readonly CardDish[];
+}
+
 function drinkKind(address: string): ExtraKind {
     if (address.includes(ExtraKind.Ayran)) {
         return ExtraKind.Ayran;
@@ -27,7 +32,7 @@ function drinkKind(address: string): ExtraKind {
 }
 
 function extraKindOf(
-    { address, categoryIds }: Dish,
+    { address, categoryIds }: CardDish,
     kinds: ReadonlyMap<string, CategoryKind | null>,
 ): ExtraKind | null {
     const own = categoryIds.map((id) => kinds.get(id));
@@ -45,7 +50,7 @@ function extraKindOf(
 function drinksAndDesserts({
     categories,
     dishes,
-}: Pick<Menu, 'categories' | 'dishes'>): Dish[] {
+}: MenuForExtras): CardDish[] {
     const kinds = new Map(categories.map(({ id, kind }) => [id, kind]));
     const perKind = Map.groupBy(dishes, (dish) => extraKindOf(dish, kinds));
     perKind.delete(null);
@@ -58,7 +63,7 @@ function drinksAndDesserts({
 
 export function readExtras(
     dishIdsInCart: readonly string[],
-    { categories, dishes }: Pick<Menu, 'categories' | 'dishes'>,
+    { categories, dishes }: MenuForExtras,
 ): DishCard[] {
     if (dishIdsInCart.length === 0) {
         return [];

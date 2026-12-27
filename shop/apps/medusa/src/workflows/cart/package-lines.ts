@@ -7,10 +7,15 @@ import type { Package } from '@minomarkt/shared/shapes/catalogue';
 
 import { takeTurns, type Turn } from '~/lib/do-each';
 import { throwProblem } from '~/lib/problem';
-import { PACKAGES_MODULE } from '~/modules/packages/index';
-import type { PackagesService } from '~/modules/packages/service';
-import { assembleCatalogue } from '../menu/read-catalogue.ts';
-import { readStoredCatalogue } from '../menu/stored-catalogue.ts';
+import {
+    assemblePackages,
+    assembleSale,
+    type SalePackage,
+} from '../menu/read-catalogue.ts';
+import {
+    readStoredPackages,
+    readStoredSale,
+} from '../menu/stored-catalogue.ts';
 import { answersFrom, type WantedLine } from './check-line.ts';
 import type { CartRow, ShopCart } from './read-cart.ts';
 
@@ -120,25 +125,23 @@ export async function readPackageForSale(
     scope: MedusaContainer,
     packageId: string,
     turn: Turn = takeTurns(),
-): Promise<Package> {
-    const items = await turn(() =>
-        scope
-            .resolve<PackagesService>(PACKAGES_MODULE)
-            .listPackageItems({ package_id: packageId }),
-    );
+): Promise<SalePackage> {
+    const contents = await readStoredPackages(scope, [packageId], turn);
     const now = new Date();
-    const { packages } = assembleCatalogue(
-        await readStoredCatalogue(
-            scope,
-            null,
-            now,
-            [packageId, ...items.map(({ product_id }) => product_id)],
-            turn,
-        ),
+    const stored = await readStoredSale(
+        scope,
         now,
+        [
+            packageId,
+            ...contents.packageItems.map(({ product_id }) => product_id),
+        ],
+        turn,
     );
     return (
-        packages.find(({ id }) => id === packageId) ??
+        assemblePackages(assembleSale(stored, now), {
+            ...stored,
+            ...contents,
+        }).find(({ id }) => id === packageId) ??
         throwProblem(ProblemCode.PackageGone, {})
     );
 }

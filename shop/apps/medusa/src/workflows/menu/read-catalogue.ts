@@ -37,7 +37,9 @@ import {
     readStoredCatalogue,
     type StoredCatalogue,
     type StoredCategory,
+    type StoredPackages,
     type StoredProduct,
+    type StoredSale,
     variantOf,
 } from './stored-catalogue.ts';
 
@@ -45,8 +47,17 @@ const VEGETARIAN_DIET = 'vegetarisch';
 const SPICY_TAG = 'pittig';
 const MOST_BEST_SOLD = 4;
 
-type StoredGroup = StoredCatalogue['groups'][number];
-type StoredItem = StoredCatalogue['packageItems'][number];
+type StoredGroup = StoredSale['groups'][number];
+type StoredItem = StoredPackages['packageItems'][number];
+
+export type SaleDish = Omit<
+    Dish,
+    'categoryIds' | 'rating' | 'updatedAt' | 'vatClass'
+>;
+
+export type CardDish = SaleDish & Pick<Dish, 'categoryIds' | 'rating'>;
+
+export type SalePackage = Omit<Package, 'updatedAt'>;
 
 interface Placed {
     readonly googleId: string;
@@ -62,7 +73,7 @@ function inOrder(one: Placed, other: Placed): number {
     );
 }
 
-export function toTerm(term: StoredCatalogue['terms'][number]): Term {
+export function toTerm(term: StoredSale['terms'][number]): Term {
     return {
         id: term.id,
         kind: term.kind,
@@ -99,7 +110,7 @@ function photosOf({ images }: StoredProduct): Photo[] {
 function toChoices(
     dishId: string,
     group: StoredGroup,
-    stored: StoredCatalogue,
+    stored: StoredSale,
     terms: readonly Term[],
 ): Choice[] {
     return stored.choices
@@ -152,7 +163,7 @@ function shownWhenOf(group: StoredGroup): ChoiceGroup['shownWhen'] {
 
 function groupsOf(
     dishId: string,
-    stored: StoredCatalogue,
+    stored: StoredSale,
     terms: readonly Term[],
     ingredientIds: ReadonlySet<string>,
 ): ChoiceGroup[] {
@@ -185,7 +196,7 @@ function groupsOf(
     );
 }
 
-function choiceMoments(dishId: string, stored: StoredCatalogue): Date[] {
+function choiceMoments(dishId: string, stored: StoredSale): Date[] {
     const links = stored.dishGroups.filter(
         ({ product_id }) => product_id === dishId,
     );
@@ -205,7 +216,7 @@ function knownMoments(...moments: readonly (Date | undefined)[]): Date[] {
 }
 
 function relatedButtonOf(
-    details: StoredCatalogue['details'][number] | undefined,
+    details: StoredSale['details'][number] | undefined,
 ): Dish['relatedButton'] {
     return details?.related_button && details.related_address
         ? {
@@ -216,12 +227,12 @@ function relatedButtonOf(
         : null;
 }
 
-function toDish(
+function toSaleDish(
     product: StoredProduct,
-    stored: StoredCatalogue,
+    stored: StoredSale,
     allTerms: readonly Term[],
     now: Date,
-): Dish {
+): SaleDish {
     const details = stored.details.find(
         ({ product_id }) => product_id === product.id,
     );
@@ -266,11 +277,6 @@ function toDish(
             shortText: product.subtitle ?? '',
         }),
         photo: photos[0] ?? null,
-        categoryIds: stored.categories
-            .filter(({ id }) =>
-                product.categories.some((category) => category.id === id),
-            )
-            .map(({ id }) => id),
         priceCents,
         priceFrom: priceDependsOnChoice(choiceGroups),
         offer: price
@@ -303,7 +309,6 @@ function toDish(
         hasChoices: choiceGroups.length > 0,
         onePerOrder: details?.one_per_order ?? false,
         hiddenFromList: details?.hidden ?? false,
-        rating: stored.ratings.get(product.id) ?? null,
         position: details?.position ?? 0,
         description: product.description ?? '',
         usage: details?.usage_text ?? '',
@@ -315,7 +320,6 @@ function toDish(
             product.weight === null ? null : Math.round(product.weight),
         stock,
         packaged: details?.packaged ?? null,
-        vatClass: stored.vatClasses.get(product.id) ?? null,
         relatedTitle: details?.related_title ?? '',
         relatedText: details?.related_text ?? '',
         relatedButton: relatedButtonOf(details),
@@ -323,6 +327,31 @@ function toDish(
         salesRank: details?.sales_rank ?? null,
         searchTitle: details?.search_title ?? '',
         searchDescription: details?.search_description ?? '',
+    };
+}
+
+function categoryIdsOf(
+    { categories: own }: StoredProduct,
+    categories: StoredCatalogue['categories'],
+): string[] {
+    return categories
+        .filter(({ id }) => own.some((category) => category.id === id))
+        .map(({ id }) => id);
+}
+
+function toDish(
+    product: StoredProduct,
+    stored: StoredCatalogue,
+    allTerms: readonly Term[],
+    now: Date,
+): Dish {
+    const termIds = new Set(product.dish_terms.map(({ id }) => id));
+    const variant = variantOf(product, stored.dishChoices);
+    return {
+        ...toSaleDish(product, stored, allTerms, now),
+        categoryIds: categoryIdsOf(product, stored.categories),
+        rating: stored.ratings.get(product.id) ?? null,
+        vatClass: stored.vatClasses.get(product.id) ?? null,
         updatedAt: lastOf(product.updated_at, [
             ...knownMoments(
                 stored.versionMoments.get(product.id),
@@ -349,7 +378,7 @@ export function toPackagePrice(rule: PriceRule, value: number): PackagePrice {
 
 function dishesCentsOf(
     items: readonly StoredItem[],
-    dishes: ReadonlyMap<string, Dish>,
+    dishes: ReadonlyMap<string, SaleDish>,
 ): number | null {
     const prices = items.map(({ amount, product_id }) => {
         const dish = dishes.get(product_id);
@@ -369,7 +398,7 @@ function dishesCentsOf(
 
 function unavailableDishes(
     items: readonly StoredItem[],
-    dishes: ReadonlyMap<string, Dish>,
+    dishes: ReadonlyMap<string, SaleDish>,
 ): string[] {
     const pieces = new Map<string, number>();
     for (const { amount, product_id } of items) {
@@ -387,17 +416,22 @@ function unavailableDishes(
         .map(([dishId]) => dishId);
 }
 
-function toPackage(
+function itemsOf(
     product: StoredProduct,
-    stored: StoredCatalogue,
-    dishes: ReadonlyMap<string, Dish>,
-): Package {
+    { packageItems }: StoredPackages,
+): StoredItem[] {
+    return packageItems.filter(({ package_id }) => package_id === product.id);
+}
+
+function toSalePackage(
+    product: StoredProduct,
+    stored: StoredPackages,
+    dishes: ReadonlyMap<string, SaleDish>,
+): SalePackage {
     const details = stored.packageDetails.find(
         ({ product_id }) => product_id === product.id,
     );
-    const items = stored.packageItems.filter(
-        ({ package_id }) => package_id === product.id,
-    );
+    const items = itemsOf(product, stored);
     const price = toPackagePrice(
         details?.price_rule ?? PriceRule.Sum,
         details?.value ?? 0,
@@ -432,6 +466,17 @@ function toPackage(
         salesRank: details?.sales_rank ?? null,
         searchTitle: details?.search_title ?? '',
         searchDescription: details?.search_description ?? '',
+    };
+}
+
+function toPackage(
+    product: StoredProduct,
+    stored: StoredCatalogue,
+    dishes: ReadonlyMap<string, Dish>,
+): Package {
+    const items = itemsOf(product, stored);
+    return {
+        ...toSalePackage(product, stored, dishes),
         updatedAt: lastOf(product.updated_at, [
             ...knownMoments(stored.versionMoments.get(product.id)),
             ...momentsOf(items),
@@ -495,6 +540,42 @@ function toCategory(
                 .map(({ updatedAt }) => updatedAt),
         ),
     };
+}
+
+export function assembleSale(stored: StoredSale, now: Date): SaleDish[] {
+    const terms = stored.terms.map(toTerm);
+    return stored.dishes
+        .map((product) => toSaleDish(product, stored, terms, now))
+        .toSorted(inOrder);
+}
+
+export function assembleCards(
+    dishes: readonly SaleDish[],
+    stored: Pick<StoredCatalogue, 'categories' | 'dishes' | 'ratings'>,
+): CardDish[] {
+    const products = new Map(
+        stored.dishes.map((product) => [product.id, product]),
+    );
+    return dishes.map((dish) => {
+        const product = products.get(dish.id);
+        return {
+            ...dish,
+            categoryIds: product
+                ? categoryIdsOf(product, stored.categories)
+                : [],
+            rating: stored.ratings.get(dish.id) ?? null,
+        };
+    });
+}
+
+export function assemblePackages(
+    dishes: readonly SaleDish[],
+    stored: StoredPackages & Pick<StoredSale, 'packages'>,
+): SalePackage[] {
+    const dishesById = new Map(dishes.map((dish) => [dish.id, dish]));
+    return stored.packages
+        .map((product) => toSalePackage(product, stored, dishesById))
+        .toSorted(inOrder);
 }
 
 export function assembleCatalogue(stored: StoredCatalogue, now: Date): Menu {

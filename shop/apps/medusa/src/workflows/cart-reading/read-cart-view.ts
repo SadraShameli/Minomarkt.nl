@@ -4,7 +4,6 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { coolingOff } from '@minomarkt/shared/cooling-off';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { CartView, POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
-import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
@@ -28,8 +27,17 @@ import {
 import { endOfCart } from '../cart/cart-end.ts';
 import { readCart, type ShopCart } from '../cart/read-cart.ts';
 import { offerPickup } from '../checkout/read-pickup-for-cart.ts';
-import { assembleCatalogue } from '../menu/read-catalogue.ts';
-import { readStoredCatalogue } from '../menu/stored-catalogue.ts';
+import { readRatings } from '../menu/menu-history.ts';
+import {
+    assembleCards,
+    assemblePackages,
+    assembleSale,
+} from '../menu/read-catalogue.ts';
+import {
+    readCategories,
+    readStoredPackages,
+    readStoredSale,
+} from '../menu/stored-catalogue.ts';
 import { changesOf, lostCodes, missingPoints } from './cart-changes.ts';
 import {
     type LineFacts,
@@ -41,7 +49,7 @@ import { pointsOf, readFreePoints } from './cart-points.ts';
 import { limitProblems } from './cart-problems.ts';
 import { mayAskReview } from './may-ask-review.ts';
 import { type OpenOrder, readOpenOrder } from './open-order.ts';
-import { readExtras } from './read-extras.ts';
+import { type MenuForExtras, readExtras } from './read-extras.ts';
 
 interface CartNow {
     readonly allergenIdsToAvoid: readonly string[];
@@ -181,13 +189,13 @@ function firstFreeTime(pickup: PickupForCart | null): ChosenTime | null {
 
 function coolingOffOf(
     { lines }: ShopCart,
-    { dishes }: SaleNow,
-    { categories }: Menu,
+    { categories, dishes }: MenuForExtras,
 ): CartView['coolingOff'] {
     const kinds = new Map(categories.map(({ id, kind }) => [id, kind]));
+    const dishesById = new Map(dishes.map((dish) => [dish.id, dish]));
     return coolingOff(
         lines.map(({ dishId, name }) => {
-            const dish = dishes.get(dishId)?.dish;
+            const dish = dishesById.get(dishId);
             return {
                 name,
                 packaged: dish?.packaged ?? null,
@@ -243,21 +251,34 @@ export async function readCartView(
         { allergenIdsToAvoid, calculated, cart, free, mayAsk, pickup },
         order,
         stored,
+        contents,
+        categories,
+        ratings,
         ordering,
         pointsSettings,
         welcomeCode,
     ] = await Promise.all([
         readCartNow(scope, cartId, turn),
         turn(() => readOpenOrder(scope, cartId)),
-        readStoredCatalogue(scope, null, now, null, turn),
+        readStoredSale(scope, now, null, turn),
+        readStoredPackages(scope, null, turn),
+        turn(() => readCategories(scope)),
+        turn(() => readRatings(scope, null)),
         readSettings(SettingGroup.Ordering),
         readSettings(SettingGroup.Points),
         turn(() => readWelcomeCode(scope)),
     ]);
     const { amounts, coupons } = calculated;
     const { depositMode } = ordering;
-    const menu = assembleCatalogue(stored, now);
-    const sale = saleOf(stored, menu.dishes);
+    const dishes = assembleSale(stored, now);
+    const sale = saleOf(stored, dishes);
+    const menu: MenuForExtras = {
+        categories: categories.map(({ id, metadata }) => ({
+            id,
+            kind: metadata?.kind ?? null,
+        })),
+        dishes: assembleCards(dishes, { ...stored, categories, ratings }),
+    };
     const isHeld = order?.isHeld ?? false;
     const facts: LineFacts = {
         allergenIdsToAvoid,
@@ -265,7 +286,7 @@ export async function readCartView(
         depositMode,
         isHeld,
         limits: ordering,
-        packages: menu.packages,
+        packages: assemblePackages(dishes, { ...stored, ...contents }),
         rows: cart.lines,
         sale,
     };
@@ -317,7 +338,7 @@ export async function readCartView(
             free: isHeld ? free + amounts.pointsSpent : free,
             settings: pointsSettings,
         }),
-        coolingOff: coolingOffOf(cart, sale, menu),
+        coolingOff: coolingOffOf(cart, menu),
         changes: [
             ...changesOf({ lines, packages }, lost),
             ...(lost.some(({ code }) => code === POINTS_DISCOUNT)

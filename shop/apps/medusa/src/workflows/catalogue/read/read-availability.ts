@@ -9,8 +9,8 @@ import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 import { readSettings } from '~/modules/system/settings/read';
 import {
-    readStoredCatalogue,
-    type StoredCatalogue,
+    readStoredSale,
+    type StoredSale,
     variantOf,
 } from '~/workflows/menu/stored-catalogue';
 import { readPeople } from '~/workflows/settings/read/owner-settings';
@@ -56,7 +56,7 @@ function plain(text: string): string {
         .toLowerCase();
 }
 
-function dishItems(stored: StoredCatalogue): FoundItem[] {
+function dishItems(stored: StoredSale): FoundItem[] {
     return stored.dishes.map((dish) => ({
         item: {
             id: dish.id,
@@ -74,7 +74,7 @@ function dishItems(stored: StoredCatalogue): FoundItem[] {
     }));
 }
 
-function choiceItems({ choices, groups, stock }: StoredCatalogue): FoundItem[] {
+function choiceItems({ choices, groups, stock }: StoredSale): FoundItem[] {
     return choices.map((choice) => ({
         item: {
             id: choice.id,
@@ -94,7 +94,7 @@ function ownChoiceItems({
     dishChoices,
     dishes,
     stock,
-}: StoredCatalogue): FoundItem[] {
+}: StoredSale): FoundItem[] {
     return dishChoices.flatMap((row) => {
         const choice = choices.find(({ id }) => id === row.choice_id);
         const dish = dishes.find(({ id }) => id === row.product_id);
@@ -116,7 +116,7 @@ function ownChoiceItems({
 }
 
 function findById(
-    { choices, dishChoices, dishes, dishGroups }: StoredCatalogue,
+    { choices, dishChoices, dishes, dishGroups }: StoredSale,
     items: readonly FoundItem[],
     asked: string,
 ): FoundItem[] {
@@ -242,7 +242,7 @@ async function describe(
     );
 }
 
-function itemsByName(stored: StoredCatalogue): FoundItem[] {
+function itemsByName(stored: StoredSale): FoundItem[] {
     return [
         ...dishItems(stored),
         ...choiceItems(stored),
@@ -256,7 +256,7 @@ export async function readAllAvailability(
     scope: MedusaContainer,
 ): Promise<AvailabilityItem[]> {
     const items = itemsByName(
-        await readStoredCatalogue(scope, null, new Date()),
+        await readStoredSale(scope, new Date()),
     );
     return [...(await describe(scope, items)).values()];
 }
@@ -266,7 +266,7 @@ export async function readAvailability(
     { id, words = '' }: AvailabilityQuestion = {},
 ): Promise<Availability> {
     const [stored, { deliveryUrl }] = await Promise.all([
-        readStoredCatalogue(scope, null, new Date()),
+        readStoredSale(scope, new Date()),
         readSettings(SettingGroup.Restaurant),
     ]);
     const all = itemsByName(stored);

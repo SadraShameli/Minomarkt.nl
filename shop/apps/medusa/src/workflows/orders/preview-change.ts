@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { Package } from '@minomarkt/shared/shapes/catalogue';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
 import type { ChangePreview } from '@minomarkt/shared/shapes/refund';
 import { OrderState } from '@minomarkt/shared/values/order';
@@ -18,7 +18,10 @@ import {
     saleOf,
     type SaleNow,
 } from '../cart/check-line.ts';
-import { readPackageForSale } from '../cart/package-lines.ts';
+import {
+    type PackageForSale,
+    readPackageForSale,
+} from '../cart/package-lines.ts';
 import { readVatOfOrder } from '../hooks/tax-day.ts';
 import { assembleCatalogue } from '../menu/read-catalogue.ts';
 import {
@@ -83,7 +86,7 @@ async function readCategoryIds(
     );
 }
 
-function assembleSale(stored: StoredCatalogue, now: Date): SaleNow {
+function assembleSale(stored: StoredCatalogue, now: Date): SaleNow<Dish> {
     return saleOf(stored, assembleCatalogue(stored, now).dishes);
 }
 
@@ -92,7 +95,7 @@ async function readSaleForChange(
     order: OrderToChange,
     { newDishes, newPackages, orderId }: OrderChange,
 ): Promise<SaleForChange> {
-    const packages = new Map<string, Package>();
+    const packages = new Map<string, PackageForSale>();
     for (const { packageId } of newPackages) {
         if (!packages.has(packageId)) {
             packages.set(packageId, await readPackageForSale(scope, packageId));

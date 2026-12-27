@@ -9,7 +9,12 @@ import {
 } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
 
-import { assembleCatalogue } from '~/workflows/menu/read-catalogue';
+import {
+    assembleCards,
+    assembleCatalogue,
+    assemblePackages,
+    assembleSale,
+} from '~/workflows/menu/read-catalogue';
 import type {
     StoredCatalogue,
     StoredProduct,
@@ -545,5 +550,39 @@ describe('the last change', () => {
             YESTERDAY.toISOString(),
             LONG_AGO.toISOString(),
         ]);
+    });
+});
+
+describe('the menu of a cart', () => {
+    it('has the same dish and package as the whole menu', () => {
+        const stored: StoredCatalogue = {
+            ...ONE_DISH,
+            packageItems: [
+                {
+                    amount: 2,
+                    id: 'item_1',
+                    package_id: 'box',
+                    position: 0,
+                    product_id: 'pizza',
+                    updated_at: NOW,
+                },
+            ] as unknown as StoredCatalogue['packageItems'],
+            packages: [makeProduct('box')],
+            ratings: new Map([['pizza', { average: 4, count: 3 }]]),
+            vatClasses: new Map([['pizza', 'low']]),
+        };
+        const menu = assembleCatalogue(stored, NOW);
+        const dishes = assembleSale(stored, NOW);
+        const [dish] = menu.dishes;
+        const [offered] = menu.packages;
+        expect({
+            ...assembleCards(dishes, stored)[0],
+            updatedAt: dish?.updatedAt,
+            vatClass: dish?.vatClass,
+        }).toEqual(dish);
+        expect({
+            ...assemblePackages(dishes, stored)[0],
+            updatedAt: offered?.updatedAt,
+        }).toEqual(offered);
     });
 });
