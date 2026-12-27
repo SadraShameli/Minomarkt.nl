@@ -180,7 +180,7 @@ export function usePlace(
                 change({ isBesideOrder: false });
             }
             if (current.isShown) {
-                const isAside = isOnMainAction(element);
+                const isAside = isWindowOpen() || isOnMainAction(element);
                 if (isAside !== current.isAside) {
                     change({ isAside });
                 }
