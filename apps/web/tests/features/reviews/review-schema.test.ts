@@ -1,7 +1,7 @@
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import {
     CustomerEntry,
     fieldTextsOf,
@@ -11,6 +11,12 @@ import {
     textOfIssue,
     textOfProblem,
 } from '~/features/reviews/review-schema';
+
+const TEXTS = {
+    fault: translatorIn('nl', 'faults')('general'),
+    invalidEmail: translatorIn('nl', 'common')('invalidEmail'),
+    t: translatorIn('nl', 'dish.reviews'),
+};
 
 const ENTRY = {
     email: 'gast@example.test',
@@ -22,7 +28,7 @@ const ENTRY = {
 function textsFor(changed: object): Record<string, string> {
     const entry = GuestEntry.safeParse(
         { ...ENTRY, ...changed },
-        { error: textOfIssue },
+        { error: (issue) => textOfIssue(issue, TEXTS) },
     );
     return Object.fromEntries(
         (entry.error?.issues ?? []).map(({ message, path }) => [
@@ -87,11 +93,14 @@ describe('a signed-in customer', () => {
 describe('a refusal of the shop', () => {
     it('becomes a text per known field', () => {
         expect(
-            fieldTextsOf([
-                { fault: DetailFault.Required, field: 'name' },
-                { fault: DetailFault.Invalid, field: 'email' },
-                { fault: DetailFault.Required, field: 'dishId' },
-            ]),
+            fieldTextsOf(
+                [
+                    { fault: DetailFault.Required, field: 'name' },
+                    { fault: DetailFault.Invalid, field: 'email' },
+                    { fault: DetailFault.Required, field: 'dishId' },
+                ],
+                TEXTS,
+            ),
         ).toEqual([
             { field: 'name', text: 'Vul je naam in.' },
             { field: 'email', text: 'Vul een geldig e-mailadres in.' },
@@ -104,15 +113,17 @@ describe('a refusal of the shop', () => {
             fault: DetailFault.Required,
             field: 'dishId',
         });
-        expect(textOfIssue(issue)).toBe(GENERAL_FAULT);
+        expect(textOfIssue(issue, TEXTS)).toBe(TEXTS.fault);
     });
 
     it('explains too many reviews and nothing else', () => {
-        expect(textOfProblem({ code: ProblemCode.TooManyAttempts })).toBe(
+        expect(
+            textOfProblem({ code: ProblemCode.TooManyAttempts }, TEXTS),
+        ).toBe(
             'Je hebt het afgelopen uur al een paar beoordelingen geplaatst. Probeer het later opnieuw.',
         );
-        expect(textOfProblem({ code: ProblemCode.NotFound })).toBe(
-            GENERAL_FAULT,
+        expect(textOfProblem({ code: ProblemCode.NotFound }, TEXTS)).toBe(
+            TEXTS.fault,
         );
     });
 });

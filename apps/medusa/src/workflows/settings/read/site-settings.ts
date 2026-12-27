@@ -14,6 +14,7 @@ import { TEST_KEY_PREFIX } from '@minomarkt/shared/mode';
 import type { SearchSettings } from '@minomarkt/shared/settings/search';
 import type { WelcomeSettings } from '@minomarkt/shared/settings/welcome';
 import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
@@ -26,7 +27,7 @@ import {
     isSmsOn,
     readConfirmationWays,
 } from '~/modules/system/settings/services-on';
-import { readSearchList } from '~/workflows/search/read-search-list';
+import { readSearchLists } from '~/workflows/search/read-search-lists';
 
 interface StoredMethod extends Pick<ApplicationMethodDTO, 'type'> {
     readonly value?: number | null;
@@ -91,17 +92,19 @@ async function readWelcome(
 async function readListName(
     scope: MedusaContainer,
     { enabled }: SearchSettings,
+    language: Locale,
 ): Promise<string | null> {
     if (!enabled) {
         return null;
     }
     try {
-        return (await readSearchList(scope)) ?? null;
+        const names = await readSearchLists(scope);
+        return names[language] ?? names[DEFAULT_LOCALE] ?? null;
     } catch (error) {
         scope
             .resolve(ContainerRegistrationKeys.LOGGER)
             .error(
-                'The name of the search list cannot be read.',
+                'The names of the search lists cannot be read.',
                 error instanceof Error ? error : undefined,
             );
         return null;
@@ -110,6 +113,7 @@ async function readListName(
 
 export async function readSiteSettings(
     scope: MedusaContainer,
+    language: Locale = DEFAULT_LOCALE,
 ): Promise<SiteSettings> {
     const now = { fresh: true };
     const [
@@ -153,7 +157,7 @@ export async function readSiteSettings(
     ]);
     const [offer, listName] = await Promise.all([
         readWelcome(scope, welcome),
-        readListName(scope, search),
+        readListName(scope, search, language),
     ]);
     return SiteSettings.parse({
         company,

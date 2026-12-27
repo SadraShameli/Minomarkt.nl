@@ -42,7 +42,7 @@ const SPACES_THAT_HOLD: readonly RegExp[] = [
         'gu',
     ),
     new RegExp(`(?<=\\d\u00A0min\\.?) (?=(?:${READING})${WORD_END})`, 'giu'),
-    new RegExp(`(?<=(?<!\\d)\\d{1,2}\\.) (?=(?:${MONTHS})${WORD_END})`, 'gu'),
+    new RegExp(`(?<=(?<!\\d)\\d{1,2}\\.) (?=(?:${MONTHS})${WORD_END})`, 'giu'),
     /(?<=\S) (?=· )/gu,
     /(?<=[a-z]\u00A0·) (?=\d{1,2}:\d\d)/gu,
     new RegExp(`(?<=${WORD_START}(?:${DAYS}),?) (?=\\d{1,2}\\b)`, 'giu'),

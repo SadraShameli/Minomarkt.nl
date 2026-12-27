@@ -1,5 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { PointsPizza } from '~/components/drawings/points-pizza';
 import { CountUp } from '~/components/motion/count-up';
@@ -12,18 +13,18 @@ import { Unknown } from '~/features/account/frame/unknown';
 import { pointsGoal, worthCents } from './goal';
 import { earningText, goalText } from './rules';
 
-const NEGATIVE = 'Dit verrekenen we met je volgende punten.';
-
 interface PointsOpeningProps {
     readonly balance: number | null;
     readonly settings: PointsForSite;
 }
 
 export function PointsOpening({ balance, settings }: PointsOpeningProps) {
+    const locale = useLocale();
+    const t = useTranslations('account');
     const known = balance ?? 0;
-    const unit = balance === 1 ? 'punt' : 'punten';
+    const unit = t('points.unit', { count: known });
     const worth = worthCents(known, settings);
-    const goal = goalText(known, settings);
+    const goal = goalText(t, known, settings, locale);
     const { reached, slices, target } = pointsGoal(known, settings);
 
     return (
@@ -48,7 +49,11 @@ export function PointsOpening({ balance, settings }: PointsOpeningProps) {
                         effect={EntranceEffect.Rise}
                         render={<p />}
                     >
-                        {known < 0 ? NEGATIVE : `Waarde ${amountText(worth)}`}
+                        {known < 0
+                            ? t('points.negative')
+                            : t('points.worth', {
+                                  worth: amountText(worth, { locale }),
+                              })}
                     </Enter>
                 )}
             </div>
@@ -59,14 +64,16 @@ export function PointsOpening({ balance, settings }: PointsOpeningProps) {
                         effect={EntranceEffect.Rise}
                         render={<p />}
                     >
-                        {balance === null ? (
-                            <>
-                                Nog <Unknown className="w-[1.4em]" /> punten tot{' '}
-                                <Unknown className="w-[2.4em]" /> korting.
-                            </>
-                        ) : (
-                            goal
-                        )}
+                        {balance === null
+                            ? t.rich('points.toGoWaiting', {
+                                  points: () => (
+                                      <Unknown className="w-[1.4em]" />
+                                  ),
+                                  reward: () => (
+                                      <Unknown className="w-[2.4em]" />
+                                  ),
+                              })
+                            : goal}
                     </Enter>
                 )}
                 <Enter
@@ -74,7 +81,7 @@ export function PointsOpening({ balance, settings }: PointsOpeningProps) {
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    {earningText(settings)}
+                    {earningText(t, settings, locale)}
                 </Enter>
                 <Enter
                     effect={EntranceEffect.Rise}
@@ -82,7 +89,7 @@ export function PointsOpening({ balance, settings }: PointsOpeningProps) {
                         <OrderPageLink className="mt-4 w-full desktop:mt-[calc(14px+var(--account-room)*0.06)] desktop:w-auto [@media(max-width:800px)_and_(max-height:700px)]:mt-[11px] [@media(max-width:800px)_and_(max-height:700px)]:h-11" />
                     }
                 >
-                    Eten bestellen
+                    {t('frame.order')}
                 </Enter>
             </div>
             <Enter
@@ -90,11 +97,14 @@ export function PointsOpening({ balance, settings }: PointsOpeningProps) {
                 effect={EntranceEffect.Rise}
                 {...(balance !== null && target > 0
                     ? {
-                          'aria-label': 'Voortgang naar je Mino Punten-korting',
+                          'aria-label': t('points.progress'),
                           'aria-valuemax': target,
                           'aria-valuemin': 0,
                           'aria-valuenow': reached,
-                          'aria-valuetext': `${balance} van ${target} punten`,
+                          'aria-valuetext': t('points.progressValue', {
+                              balance,
+                              target,
+                          }),
                           role: 'progressbar',
                       }
                     : {})}

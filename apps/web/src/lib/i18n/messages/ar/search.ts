@@ -9,12 +9,10 @@ export const search: Translated<typeof source> = {
     categories: 'الفئات',
     chooseDish: 'اختر طبقًا أو فئة',
     clear: 'مسح',
-    count:
-        '{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {{count} نتائج} many {{count} نتيجة} other {{count} نتيجة}}',
+    count: '{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {{count} نتائج} many {{count} نتيجة} other {{count} نتيجة}}',
     countFor:
         '{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {{count} نتائج} many {{count} نتيجة} other {{count} نتيجة}} عن «{word}»',
-    failed:
-        'البحث لا يعمل الآن. حاول مرة أخرى بعد قليل أو اختر طبقًا من القائمة.',
+    failed: 'البحث لا يعمل الآن. حاول مرة أخرى بعد قليل أو اختر طبقًا من القائمة.',
     favourites: 'المفضلة',
     findDish: 'ابحث عن طبق',
     groups: {

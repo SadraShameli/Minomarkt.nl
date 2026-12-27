@@ -1,6 +1,7 @@
 import type { OwnOrdersQuestion } from '@minomarkt/shared/shapes/account';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import {
     type KnownCustomer,
@@ -14,7 +15,10 @@ import {
 import { aroundCustomer } from '~/features/account/orders/order-summary';
 import { readShownOrders, whenSignedIn } from '~/features/account/server/own';
 
-export const metadata: Metadata = { title: 'Mijn bestellingen' };
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('account.frame');
+    return { title: t('titles.orders') };
+}
 
 async function OwnOrders({
     account,
@@ -30,7 +34,7 @@ async function OwnOrders({
     return (
         <OrderList
             {...(isProblem(shown) ? { own: null, question } : shown)}
-            around={aroundCustomer(settings)}
+            around={await aroundCustomer(settings)}
             showsPoints={account.points !== null}
         />
     );

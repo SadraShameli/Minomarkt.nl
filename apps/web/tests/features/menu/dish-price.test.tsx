@@ -1,5 +1,6 @@
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -8,6 +9,8 @@ import {
     DishPrice,
     type PricedDish,
 } from '~/features/menu/dish-price';
+
+const t = translatorIn('nl', 'common.price');
 
 const DISH: PricedDish = {
     depositCents: 0,
@@ -70,13 +73,13 @@ describe('DishPrice', () => {
     });
 
     it('names the deposit as the setting says', () => {
-        expect(depositText(15, DepositMode.Separate)).toMatch(
+        expect(depositText(15, DepositMode.Separate, t, 'nl')).toMatch(
             /^\+ €0,15 statiegeld$/,
         );
-        expect(depositText(15, DepositMode.Included)).toMatch(
+        expect(depositText(15, DepositMode.Included, t, 'nl')).toMatch(
             /^incl\. €0,15 statiegeld$/,
         );
-        expect(depositText(15, DepositMode.Off)).toBeNull();
-        expect(depositText(0, DepositMode.Separate)).toBeNull();
+        expect(depositText(15, DepositMode.Off, t, 'nl')).toBeNull();
+        expect(depositText(0, DepositMode.Separate, t, 'nl')).toBeNull();
     });
 });

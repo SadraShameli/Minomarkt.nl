@@ -7,7 +7,10 @@ import { isSameSecret } from '~/lib/same-secret';
 import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+import { problemInLanguage } from '~/workflows/menu/problem-in-language';
+import { languageOfOrder } from '~/workflows/messages/language-of';
 import { readCustomerOf } from '~/workflows/orders/read-order-points';
+import { asCustomerRead } from '~/workflows/orders/read/as-customer-read';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 
 const VISIBLE_NUMBER = /^[1-9]\d{0,8}$/;
@@ -58,7 +61,30 @@ export async function viewOfOrder(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<OrderView> {
-    return OrderView.parse(await readCustomerOrder(scope, orderId));
+    const [language, dutch] = await Promise.all([
+        languageOfOrder(scope, orderId),
+        readCustomerOrder(scope, orderId),
+    ]);
+    const order = await asCustomerRead(scope, orderId, dutch);
+    const possible = await Promise.all(
+        Object.entries(order.possible).map(async ([action, answer]) => [
+            action,
+            answer.possible
+                ? answer
+                : {
+                      ...answer,
+                      reason: await problemInLanguage(
+                          scope,
+                          language,
+                          answer.reason,
+                      ),
+                  },
+        ]),
+    );
+    return OrderView.parse({
+        ...order,
+        possible: Object.fromEntries(possible),
+    });
 }
 
 export async function readOrderView(

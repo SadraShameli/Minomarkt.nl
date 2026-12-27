@@ -36,7 +36,8 @@ function oneLine(text: string): string {
 }
 
 export function aiText(facts: AiTextFacts): string {
-    const { articles, articlesPage, menu, menuAddress, settings } = facts;
+    const { articles, articlesPage, language, menu, menuAddress, settings } =
+        facts;
     const { city, locality } = settings.company.address;
     const link = (title: string, address: string, note = ''): string => {
         const line = `- [${oneLine(title)}](${new URL(address, facts.siteAddress).href})`;
@@ -65,7 +66,7 @@ export function aiText(facts: AiTextFacts): string {
         '',
         '## Praktisch',
         '',
-        ...orderingFacts(settings, facts.language).map(
+        ...orderingFacts(settings, language).map(
             ({ label, text }) => `- ${label}: ${oneLine(text)}`,
         ),
         '',

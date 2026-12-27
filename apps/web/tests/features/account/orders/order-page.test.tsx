@@ -1,4 +1,6 @@
+import { Locale } from '@minomarkt/shared/values/locale';
 import { ORDER_EXAMPLES } from '@minomarkt/web/tests/features/order/order-examples';
+import { orderWordsIn } from '@minomarkt/web/tests/features/order/order-words-in';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -17,6 +19,7 @@ vi.mock('~/features/receipt', () => ({ ReceiptLinks: () => 'Bon' }));
 vi.mock('~/features/account/server/actions', () => ({ endSession: vi.fn() }));
 
 const around = {
+    ...orderWordsIn(Locale.Dutch),
     isSignedIn: true,
     phone: '020 000 1042',
     pointsAreOn: true,

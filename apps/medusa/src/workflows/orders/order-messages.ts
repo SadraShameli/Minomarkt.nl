@@ -23,6 +23,7 @@ import { MESSAGE_OFF, queueMessage } from '~/workflows/messages/queue-message';
 import { readOrder } from '~/workflows/staff-orders/read/read-order';
 
 import { type OrderAddresses, orderAddresses } from './order-addresses';
+import { asCustomerRead } from './read/as-customer-read';
 
 export interface MessageOrder {
     readonly orderId: string;
@@ -87,7 +88,11 @@ export async function readMessageOrder(
     const addresses = orderAddresses(order.number, accessKey);
     return {
         orderId,
-        customer: customerOrderOf(order, addresses),
+        customer: await asCustomerRead(
+            scope,
+            orderId,
+            customerOrderOf(order, addresses),
+        ),
         shop: order,
         payAddress: addresses.payAddress,
     };

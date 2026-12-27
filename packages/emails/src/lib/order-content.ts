@@ -1,31 +1,28 @@
-import { amountText } from '@minomarkt/shared/amounts';
-import { dateText, momentText } from '@minomarkt/shared/format';
+import { amountText, keptTogether } from '@minomarkt/shared/amounts';
+import { dateText, momentText, percentText } from '@minomarkt/shared/format';
 import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import {
     AmountPart,
     OrderState,
+    PayMethod,
     PayState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 
 import type { ShopDetails } from '../define.ts';
-import { DashboardPage, inDashboard, onSite } from './addresses.ts';
+import { DashboardPage, inDashboard, pageOnSite } from './addresses.ts';
 import { pickupText } from './dutch.ts';
-import {
-    CUSTOMER_STATE_NAMES,
-    ORDER_STATE_NAMES,
-    PAY_METHOD_NAMES,
-    SOURCE_NAMES,
-} from './names.ts';
+import { ORDER_STATE_NAMES, PAY_METHOD_NAMES, SOURCE_NAMES } from './names.ts';
+import { textIn } from './text-in.ts';
 import { type CustomerOrder, fullName, type ShopOrder } from './values.ts';
-
-const HUNDREDTHS = 100;
 
 export type MailOrder = CustomerOrder | ShopOrder;
 
 export interface Row {
+    isLatin?: boolean;
     label: string;
     value: string;
 }
@@ -73,6 +70,20 @@ export interface OrderContent {
     totals: readonly TotalRow[];
 }
 
+interface Wording {
+    amount: (cents: number) => string;
+    locale: Locale;
+    t: ReturnType<typeof textIn<'order'>>;
+}
+
+function wordingIn(locale: Locale): Wording {
+    return {
+        amount: (cents) => amountText(cents, { locale }),
+        locale,
+        t: textIn(locale, 'order'),
+    };
+}
+
 function isForShop(order: MailOrder): order is ShopOrder {
     return 'origin' in order;
 }
@@ -89,15 +100,15 @@ function changed(was: string, now: string): Changed {
     return { now, was: was === now ? null : was };
 }
 
-function choiceLines({ choices }: OrderLine): string[] {
+function choiceLines({ choices }: OrderLine, { t }: Wording): string[] {
     const groups = Map.groupBy(choices, ({ groupTitle }) => groupTitle);
     return [...groups].map(
         ([title, chosen]) =>
-            `${title}: ${chosen.map(({ label }) => label).join(', ')}`,
+            `${title}: ${chosen.map(({ label }) => label).join(t('comma'))}`,
     );
 }
 
-function dishRow(line: OrderLine, order: MailOrder): DishRow {
+function dishRow(line: OrderLine, order: MailOrder, wording: Wording): DishRow {
     const gross = sum(goodsOf(line).map(({ grossCents }) => grossCents));
     const number =
         isForShop(order) && line.productNumber
@@ -106,8 +117,8 @@ function dishRow(line: OrderLine, order: MailOrder): DishRow {
 
     return {
         key: line.id,
-        amount: amountText(gross),
-        choices: choiceLines(line),
+        amount: wording.amount(gross),
+        choices: choiceLines(line, wording),
         inPackage: line.package !== null,
         mailNote: order.payState === PayState.ToPay ? '' : line.mailNote,
         name: `${line.name}${number}`,
@@ -119,14 +130,15 @@ function dishRow(line: OrderLine, order: MailOrder): DishRow {
     };
 }
 
-function contentRows(order: MailOrder): ContentRow[] {
+function contentRows(order: MailOrder, wording: Wording): ContentRow[] {
+    const { amount } = wording;
     const { amounts, lines } = order;
     const shown = new Set<string>();
 
     return lines.flatMap((line): ContentRow[] => {
         const part = line.package;
         if (part === null) {
-            return [dishRow(line, order)];
+            return [dishRow(line, order, wording)];
         }
         if (shown.has(part.key)) {
             return [];
@@ -144,29 +156,26 @@ function contentRows(order: MailOrder): ContentRow[] {
         return [
             {
                 key: part.key,
-                amount: amountText(gross - saving),
-                dishes: inPackage.map((one) => dishRow(one, order)),
+                amount: amount(gross - saving),
+                dishes: inPackage.map((one) => dishRow(one, order, wording)),
                 name: part.name,
-                saving: saving > 0 ? amountText(saving) : null,
+                saving: saving > 0 ? amount(saving) : null,
             },
         ];
     });
 }
 
-function discountRows({ amounts }: MailOrder): Row[] {
+function discountRows({ amounts }: MailOrder, { amount, t }: Wording): Row[] {
     const coupons = amounts.coupons
         .filter(({ code }) => code !== POINTS_DISCOUNT)
         .map(({ cents, code }) => ({
-            label: `Kortingscode ${code.toUpperCase()}`,
-            value: amountText(-cents),
+            label: t('coupon', { code: code.toUpperCase() }),
+            value: amount(-cents),
         }));
     const { pointsCents } = amounts.total;
 
     return pointsCents > 0
-        ? [
-              ...coupons,
-              { label: 'Mino Punten', value: amountText(-pointsCents) },
-          ]
+        ? [...coupons, { label: t('points'), value: amount(-pointsCents) }]
         : coupons;
 }
 
@@ -197,7 +206,7 @@ function noteOf(order: MailOrder): string {
         : order.note;
 }
 
-function pointsRows(order: MailOrder): Row[] {
+function pointsRows(order: MailOrder, { t }: Wording): Row[] {
     const { points, state } = order;
     if (points === null) {
         return [];
@@ -206,14 +215,14 @@ function pointsRows(order: MailOrder): Row[] {
     const showsEarned = isForShop(order) || state === OrderState.PickedUp;
     const rows = [
         {
-            label: 'Verwachte Mino Punten na afhalen',
+            label: t('facts.pointsExpected'),
             points: points.expected,
         },
         {
-            label: 'Bijgeschreven Mino Punten',
+            label: t('facts.pointsEarned'),
             points: showsEarned ? points.earned : 0,
         },
-        { label: 'Punten ingezet bij bestelling', points: points.spent },
+        { label: t('facts.pointsSpent'), points: points.spent },
     ];
 
     return rows
@@ -240,50 +249,61 @@ function shopRows(order: MailOrder): Row[] {
     ];
 }
 
-function factRows(order: MailOrder): Row[] {
+function factRows(order: MailOrder, wording: Wording): Row[] {
+    const { amount, locale, t } = wording;
     const { amounts, collector, contact, state } = order;
     const paid = paidOn(order);
     const refunded = refundedOf(order);
     const included = separateDeposit(order) === 0 ? amounts.depositCents : 0;
 
     return [
-        { label: 'Ontvangst', value: 'Afhalen in winkel' },
+        { label: t('facts.pickup'), value: t('facts.pickupInShop') },
         {
-            label: 'Naam afhaler',
+            label: t('facts.collector'),
             value: (collector?.name ?? '') || fullName(contact),
         },
         {
-            label: 'Contacttelefoon',
+            isLatin: true,
+            label: t('facts.phone'),
             value: (collector?.phone ?? '') || contact.phone,
         },
-        { label: 'Geplaatst op', value: momentText(order.placedAt) },
         {
-            label: 'Bestelstatus',
-            value: (isForShop(order)
-                ? ORDER_STATE_NAMES
-                : CUSTOMER_STATE_NAMES)[state],
+            label: t('facts.placedOn'),
+            value: momentText(order.placedAt, locale),
         },
-        { label: 'Betaald op', value: paid ? momentText(paid) : '' },
         {
-            label: 'Toegepaste kortingen',
-            value: discountRows(order)
+            label: t('facts.state'),
+            value: isForShop(order)
+                ? ORDER_STATE_NAMES[state]
+                : t(`states.${state}`),
+        },
+        {
+            label: t('facts.paidOn'),
+            value: paid ? momentText(paid, locale) : '',
+        },
+        {
+            label: t('facts.discounts'),
+            value: discountRows(order, wording)
                 .map(({ label, value }) => `${label}: ${value}`)
                 .join('\n'),
         },
         {
-            label: 'Inbegrepen statiegeld',
-            value: included > 0 ? amountText(included) : '',
+            label: t('facts.deposit'),
+            value: included > 0 ? amount(included) : '',
         },
         {
-            label: 'Terugbetaald bedrag',
-            value: refunded > 0 ? amountText(refunded) : '',
+            label: t('facts.refunded'),
+            value: refunded > 0 ? amount(refunded) : '',
         },
-        ...pointsRows(order),
+        ...pointsRows(order, wording),
         ...shopRows(order),
     ].filter(({ value }) => value !== '');
 }
 
-function vatText({ amounts, lines }: MailOrder): string {
+function vatText(
+    { amounts, lines }: MailOrder,
+    { amount, locale, t }: Wording,
+): string {
     const parts = amounts.rates
         .filter(({ vatCents }) => vatCents > 0)
         .map(({ vatCents, vatRate }) => {
@@ -296,12 +316,33 @@ function vatText({ amounts, lines }: MailOrder): string {
                     )
                     .map((line) => line.refunded.vatCents),
             );
-            return `${amountText(vatCents - refunded)} BTW ${vatRate / HUNDREDTHS}%`;
+            return t('vatPart', {
+                amount: amount(vatCents - refunded),
+                rate: keptTogether(percentText(vatRate, locale), locale),
+            });
         });
-    return parts.length > 0 ? `(inclusief ${parts.join(', ')})` : '';
+    return parts.length > 0 ? t('vat', { parts: parts.join(t('comma')) }) : '';
 }
 
-function totalRows(order: MailOrder): TotalRow[] {
+function payMethodText(
+    way: PayMethod | typeof WayToPay.Cash,
+    { t }: Wording,
+): string {
+    switch (way) {
+        case PayMethod.CreditCard: {
+            return t('creditCard');
+        }
+        case WayToPay.Cash: {
+            return t('cash');
+        }
+        default: {
+            return PAY_METHOD_NAMES[way];
+        }
+    }
+}
+
+function totalRows(order: MailOrder, wording: Wording): TotalRow[] {
+    const { amount, t } = wording;
     const { amounts, method, openCents, way } = order;
     const { couponCents, grossCents, netCents, packageCents, pointsCents } =
         amounts.total;
@@ -318,21 +359,24 @@ function totalRows(order: MailOrder): TotalRow[] {
     });
 
     return [
-        plain('Subtotaal', amountText(grossCents - deposit - packageCents)),
-        plain('Korting', discount > 0 ? amountText(-discount) : ''),
-        plain('Statiegeld', deposit > 0 ? amountText(deposit) : ''),
-        plain('Terugbetalen', refunded > 0 ? amountText(-refunded) : ''),
+        plain(t('totals.goods'), amount(grossCents - deposit - packageCents)),
+        plain(t('totals.discount'), discount > 0 ? amount(-discount) : ''),
+        plain(t('totals.deposit'), deposit > 0 ? amount(deposit) : ''),
+        plain(t('totals.refund'), refunded > 0 ? amount(-refunded) : ''),
         {
-            details: vatText(order),
+            details: vatText(order, wording),
             isTotal: true,
-            label: 'Totaal',
-            value: amountText(netCents - refunded),
-            was: refunded > 0 ? amountText(netCents) : null,
+            label: t('totals.total'),
+            value: amount(netCents - refunded),
+            was: refunded > 0 ? amount(netCents) : null,
         },
-        plain('Betaalmethode', wayName ? PAY_METHOD_NAMES[wayName] : ''),
         plain(
-            way === WayToPay.Cash ? 'Te betalen bij afhalen' : 'Nog te betalen',
-            openCents > 0 ? amountText(openCents) : '',
+            t('totals.method'),
+            wayName ? payMethodText(wayName, wording) : '',
+        ),
+        plain(
+            way === WayToPay.Cash ? t('totals.openCash') : t('totals.open'),
+            openCents > 0 ? amount(openCents) : '',
         ),
     ].filter(({ value }) => value !== '');
 }
@@ -340,32 +384,36 @@ function totalRows(order: MailOrder): TotalRow[] {
 export function orderContent(
     order: MailOrder,
     shop: ShopDetails,
+    locale: Locale = DEFAULT_LOCALE,
 ): OrderContent {
+    const wording = wordingIn(locale);
+    const { t } = wording;
     const { city, postcode, street } = shop.address;
 
     return {
         address: isForShop(order)
             ? inDashboard(DashboardPage.Orders, shop, order.id)
-            : onSite(order.address, shop),
+            : pageOnSite(order.address, shop, locale),
         card: [
             {
-                label: 'Gekozen afhaalmoment',
+                label: t('card.moment'),
                 value: order.pickup
-                    ? pickupText(order.pickup)
-                    : 'Niet vastgelegd',
+                    ? pickupText(order.pickup, locale)
+                    : t('card.noMoment'),
             },
             {
-                label: 'Afhaaladres',
+                isLatin: true,
+                label: t('card.address'),
                 value: [street, `${postcode} ${city}`.trim()]
                     .filter(Boolean)
                     .join('\n'),
             },
         ].filter(({ value }) => value !== ''),
-        facts: factRows(order),
+        facts: factRows(order, wording),
         note: noteOf(order),
         number: order.number,
-        placedOn: dateText(order.placedAt),
-        rows: contentRows(order),
-        totals: totalRows(order),
+        placedOn: dateText(order.placedAt, locale),
+        rows: contentRows(order, wording),
+        totals: totalRows(order, wording),
     };
 }

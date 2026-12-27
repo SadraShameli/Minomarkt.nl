@@ -3,6 +3,7 @@ import { DishLabel } from '@minomarkt/shared/values/catalogue';
 import { createMultiParser, parseAsString } from 'nuqs/server';
 
 import { isSameList, splitValues } from '~/features/menu/catalogue/selection';
+import type { Translator } from '~/lib/i18n/translator';
 
 import type { CardCategory } from './card-data';
 
@@ -74,13 +75,14 @@ export function filterCard(
 export function cardResult(
     shown: readonly CardCategory[],
     { labels }: Pick<CardFilter, 'labels'>,
+    t: Translator<'common'>,
 ): CardResult {
     const count = new Set(
         shown.flatMap(({ dishes }) => dishes.map(({ id }) => id)),
     ).size;
     return {
-        clearLabel: labels.length > 0 ? 'Wis filters' : 'Wis zoekwoord',
+        clearLabel: t(labels.length > 0 ? 'clearFilters' : 'clearWord'),
         count,
-        text: count === 1 ? '1 gerecht' : `${count} gerechten`,
+        text: t('count.dishes', { count }),
     };
 }

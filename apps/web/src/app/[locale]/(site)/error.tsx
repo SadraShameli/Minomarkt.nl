@@ -51,7 +51,7 @@ export default function SiteFault({ error, retry }: ErrorInfo) {
 
     return (
         <main>
-            <NoticePage 
+            <NoticePage
                 trail={[
                     { title: common('home'), url: routes.home },
                     { title: t('title') },
@@ -61,13 +61,13 @@ export default function SiteFault({ error, retry }: ErrorInfo) {
                     face={{
                         action: (
                             <NoticeActions>
-                                <Button onClick={retry}>
-                                    {t('retry')}
-                                </Button>
+                                <Button onClick={retry}>{t('retry')}</Button>
                                 {phone && (
                                     <ArrowLink
                                         link={{
-                                            title: t('call', { phone: phone.shown }),
+                                            title: t('call', {
+                                                phone: phone.shown,
+                                            }),
                                             url: phone.address,
                                         }}
                                     />

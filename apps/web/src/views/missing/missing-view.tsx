@@ -1,3 +1,5 @@
+import './missing.css';
+
 import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
@@ -12,7 +14,7 @@ import { readGlobal } from '~/server/content/site';
 import { Words } from '~/views/parts/block-values';
 
 import { MissingCategories } from './missing-categories';
-import { SlicedDish } from './sliced-dish';
+import { SlicedDish } from './on-demand';
 
 const Texts = z.object({ notFoundText: Words, notFoundTitle: Words });
 

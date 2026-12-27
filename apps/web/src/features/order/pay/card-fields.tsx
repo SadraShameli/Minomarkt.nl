@@ -1,6 +1,8 @@
 'use client';
 
+import { speaksAtMollie } from '@minomarkt/shared/mollie-locale';
 import { PayMethod } from '@minomarkt/shared/values/order';
+import { useLocale, useTranslations } from 'next-intl';
 import {
     type Ref,
     useEffect,
@@ -14,6 +16,7 @@ import {
 import { Lock } from '~/components/drawings/lock';
 import { Collapsible, CollapsibleContent } from '~/components/ui/collapsible';
 import { Field, FieldError, FieldGroup } from '~/components/ui/field';
+import type { Translator } from '~/lib/i18n/translator';
 
 import {
     CardField,
@@ -38,10 +41,8 @@ interface CardFieldsProps {
 
 type Faults = Partial<Record<CardField, CardFieldChange>>;
 
-export const CARD_NOT_POSSIBLE =
-    'Betalen met kaart lukt nu niet. Kies een andere manier.';
-
 export async function readCardToken(
+    t: Translator<'order'>,
     chosen: ChosenWay | null,
     fields: CardFieldsHandle | null,
     showFault: (text: string) => void,
@@ -53,19 +54,19 @@ export async function readCardToken(
     if (answer?.token) {
         return answer.token;
     }
-    showFault(answer?.fault ?? CARD_NOT_POSSIBLE);
+    showFault(answer?.fault ?? t('pay.card.notPossible'));
     return undefined;
 }
 
 const FIELDS = [
-    { field: CardField.Holder, label: 'Naam op de kaart', width: 'wide' },
-    { field: CardField.Number, label: 'Kaartnummer', width: 'wide' },
+    { field: CardField.Holder, name: 'holder', width: 'wide' },
+    { field: CardField.Number, name: 'number', width: 'wide' },
     {
         field: CardField.ExpiryDate,
-        label: 'Vervaldatum (MM / JJ)',
+        name: 'expiry',
         width: 'paired',
     },
-    { field: CardField.Code, label: 'CVC/CVV', width: 'paired' },
+    { field: CardField.Code, name: 'code', width: 'paired' },
 ] as const;
 
 const FIRST_MISTAKE = '.mollie-component.is-invalid';
@@ -89,6 +90,10 @@ export function CardFields({
     settings,
 }: CardFieldsProps) {
     const { profileId, testMode } = settings;
+    const locale = useLocale();
+    const t = useTranslations('order.pay.card');
+    const faultIn = (fault: string | null, own: string) =>
+        fault !== null && speaksAtMollie(locale) ? fault : own;
     const id = useId();
     const form = useRef<CardForm | null>(null);
     const group = useRef<HTMLDivElement>(null);
@@ -113,7 +118,10 @@ export function CardFields({
         let leave: (() => void) | null = null;
         const open = async (): Promise<void> => {
             try {
-                const opened = await openCardForm({ profileId, testMode });
+                const opened = await openCardForm(
+                    { profileId, testMode },
+                    locale,
+                );
                 const { cardHolder, cardNumber, expiryDate, verificationCode } =
                     places.current;
                 if (
@@ -146,21 +154,22 @@ export function CardFields({
             form.current = null;
             leave?.();
         };
-    }, [profileId, testMode, wasShown]);
+    }, [locale, profileId, testMode, wasShown]);
 
     useImperativeHandle(ref, () => ({
         askToken: async () => {
             setIsAsked(true);
             if (form.current === null) {
-                return { fault: CARD_NOT_POSSIBLE, token: null };
+                return { fault: t('notPossible'), token: null };
             }
             const answer = await form.current.askToken();
-            if (answer.token === null) {
-                group.current
-                    ?.querySelector(FIRST_MISTAKE)
-                    ?.scrollIntoView({ block: 'center' });
+            if (answer.token !== null) {
+                return answer;
             }
-            return answer;
+            group.current
+                ?.querySelector(FIRST_MISTAKE)
+                ?.scrollIntoView({ block: 'center' });
+            return { fault: faultIn(answer.fault, t('check')), token: null };
         },
     }));
 
@@ -169,11 +178,11 @@ export function CardFields({
             <CollapsibleContent>
                 <div className="pt-space-12-14" ref={group}>
                     <FieldGroup>
-                        {FIELDS.map(({ field, label, width }) => {
+                        {FIELDS.map(({ field, name, width }) => {
                             const change = changes[field];
                             const fault =
-                                change && (change.isTouched || isAsked)
-                                    ? change.fault
+                                change?.fault && (change.isTouched || isAsked)
+                                    ? faultIn(change.fault, t('checkField'))
                                     : null;
                             const labelId = `${id}-${field}`;
                             const faultId = `${labelId}-fault`;
@@ -183,7 +192,7 @@ export function CardFields({
                                         className="mb-1.5 block text-16-17 leading-[1.3] font-bold"
                                         id={labelId}
                                     >
-                                        {label}
+                                        {t(name)}
                                     </span>
                                     <div
                                         aria-describedby={
@@ -206,7 +215,7 @@ export function CardFields({
                     </FieldGroup>
                     <p className="mt-space-12-14 flex items-center gap-[0.35em] text-16-17">
                         <Lock className="h-size-20-22 w-auto shrink-0" />
-                        Veilig betalen via Mollie
+                        {t('safe')}
                     </p>
                 </div>
             </CollapsibleContent>

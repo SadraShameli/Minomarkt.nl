@@ -1,3 +1,5 @@
+import { mollieLocale } from '@minomarkt/shared/mollie-locale';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { COLORS } from '@minomarkt/theme/colors';
 
 export const CardField = {
@@ -15,7 +17,7 @@ export interface CardSettings {
 }
 
 export type CardToken =
-    | { readonly fault: string; readonly token: null }
+    | { readonly fault: string | null; readonly token: null }
     | { readonly fault: null; readonly token: string };
 
 export interface CardFieldChange {
@@ -70,9 +72,7 @@ declare global {
 
 const SCRIPT = 'https://js.mollie.com/v1/mollie.js';
 const LONGEST_WAIT_MS = 10_000;
-const LOCALE = 'nl_NL';
 const PHONE = '(width < 801px)';
-const UNKNOWN_FAULT = 'Controleer je kaartgegevens en probeer het opnieuw.';
 
 let script: Promise<MakeMollie> | null = null;
 const forms = new Map<string, CardForm>();
@@ -139,7 +139,7 @@ function makeForm(mollie: MollieObject): CardForm {
             const { error, token } = await mollie.createToken();
             return token
                 ? { fault: null, token }
-                : { fault: error?.message || UNKNOWN_FAULT, token: null };
+                : { fault: error?.message || null, token: null };
         },
         mount: (places, onChange) => {
             listener = onChange;
@@ -156,19 +156,22 @@ function makeForm(mollie: MollieObject): CardForm {
     };
 }
 
-export async function openCardForm({
-    profileId,
-    testMode,
-}: CardSettings): Promise<CardForm> {
+export async function openCardForm(
+    { profileId, testMode }: CardSettings,
+    locale: Locale,
+): Promise<CardForm> {
     script ??= addScript();
     const makeMollie = await script;
-    const name = `${profileId}:${testMode}`;
+    const name = `${profileId}:${testMode}:${locale}`;
     const known = forms.get(name);
     if (known !== undefined) {
         return known;
     }
     const form = makeForm(
-        makeMollie(profileId, { locale: LOCALE, testmode: testMode }),
+        makeMollie(profileId, {
+            locale: mollieLocale(locale),
+            testmode: testMode,
+        }),
     );
     forms.set(name, form);
     return form;

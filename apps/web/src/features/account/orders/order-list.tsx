@@ -2,6 +2,7 @@ import type {
     OwnOrders,
     OwnOrdersQuestion,
 } from '@minomarkt/shared/shapes/account';
+import { useTranslations } from 'next-intl';
 
 import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -16,7 +17,7 @@ import { AccountEmpty } from '~/features/account/frame/account-empty';
 import { AccountFrame } from '~/features/account/frame/account-frame';
 import { AccountListFault } from '~/features/account/frame/faults';
 import { AccountSection } from '~/features/account/frame/sections';
-import { SignOutOnPhone } from '~/features/account/frame/sign-out';
+import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 import { clearLabel, emptyAdvice } from '~/features/account/saved/saved-list';
 import type { OrderAround } from '~/features/order';
 
@@ -38,6 +39,8 @@ interface FoundOrdersProps {
 }
 
 function FoundOrders({ around, own, question }: FoundOrdersProps) {
+    const t = useTranslations('account');
+    const common = useTranslations('common');
     const { orders, perKind, total } = own;
     const { kind, page, search } = question;
     const asked = { kind: kindWord(kind), page, word: search };
@@ -47,13 +50,13 @@ function FoundOrders({ around, own, question }: FoundOrdersProps) {
             <Enter effect={EntranceEffect.Rise}>
                 <ListBar
                     choices={{
-                        items: orderChoices(perKind, question),
-                        label: 'Soort',
+                        items: orderChoices(t, perKind, question),
+                        label: t('frame.kind'),
                         parameter: OrdersParameter.Kind,
                     }}
                     search={{
                         parameter: OrdersParameter.Search,
-                        placeholder: 'Zoek op gerecht of nummer',
+                        placeholder: t('orders.search'),
                         value: search,
                     }}
                     url={EVERYTHING}
@@ -61,10 +64,8 @@ function FoundOrders({ around, own, question }: FoundOrdersProps) {
             </Enter>
             <Enter effect={EntranceEffect.Rise}>
                 <ListStatus
-                    clearLabel={clearLabel(asked)}
-                    count={
-                        total === 1 ? '1 bestelling' : `${total} bestellingen`
-                    }
+                    clearLabel={clearLabel(common, asked)}
+                    count={t('orders.count', { count: total })}
                     isClearShown={kind !== null || search !== ''}
                     url={EVERYTHING}
                 />
@@ -82,10 +83,10 @@ function FoundOrders({ around, own, question }: FoundOrdersProps) {
                     </ul>
                 ) : (
                     <ListEmpty
-                        clearLabel={clearLabel(asked)}
+                        clearLabel={clearLabel(common, asked)}
                         heading={<h2 />}
-                        text={emptyAdvice(asked)}
-                        title="Geen bestellingen gevonden"
+                        text={emptyAdvice(t, asked)}
+                        title={t('orders.noneFound')}
                         url={EVERYTHING}
                     />
                 )}
@@ -100,7 +101,7 @@ function FoundOrders({ around, own, question }: FoundOrdersProps) {
                             }),
                     )}
                     current={page}
-                    label="Paginering van bestellingen"
+                    label={t('orders.pages')}
                 />
             </ListResults>
         </>
@@ -118,6 +119,7 @@ export function OrderList({
     question,
     showsPoints,
 }: OrderListProps) {
+    const t = useTranslations('account.orders');
     const hasNone =
         own?.total === 0 && question.kind === null && question.search === '';
 
@@ -127,7 +129,7 @@ export function OrderList({
                 {hasNone ? (
                     <AccountEmpty
                         drawing={DrawingName.AccountBurger}
-                        title="Nog geen bestellingen"
+                        title={t('empty')}
                     />
                 ) : (
                     <List hasFailed={own === null}>

@@ -1,5 +1,4 @@
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
-
 import { useTranslations } from 'next-intl';
 
 import { EntranceEffect } from '~/components/motion/effects';

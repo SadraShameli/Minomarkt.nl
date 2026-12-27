@@ -1,3 +1,4 @@
+import { keptTogether } from '@minomarkt/shared/amounts';
 import { dayWithoutYearText } from '@minomarkt/shared/format';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
@@ -46,7 +47,8 @@ export function pickupText(
     { day, end, start }: ChosenTime,
     locale: Locale = DEFAULT_LOCALE,
 ): string {
-    return `${dayWithoutYearText(day, locale)} · ${start}${FIXED_SPACE}-${FIXED_SPACE}${end}`;
+    const time = `${start}${FIXED_SPACE}-${FIXED_SPACE}${end}`;
+    return `${dayWithoutYearText(day, locale)} · ${keptTogether(time, locale)}`;
 }
 
 export function payStateText(

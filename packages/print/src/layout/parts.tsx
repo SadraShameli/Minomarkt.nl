@@ -66,7 +66,9 @@ export function VatTable({
             <tbody>
                 {rates.map((rate) => (
                     <tr key={`${rate.part}:${rate.vatRate}`}>
-                        <td className="text-start">{rateLabel(rate, locale)}</td>
+                        <td className="text-start">
+                            {rateLabel(rate, locale)}
+                        </td>
                         <td className="text-end whitespace-nowrap">
                             {amountText(rate.baseCents, { locale })}
                         </td>

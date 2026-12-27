@@ -1,8 +1,10 @@
 import { Modules } from '@medusajs/framework/utils';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { directionOf, LOCALES } from '@minomarkt/shared/values/locale';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
 
 import { accountsOf, newAddress } from '../account/accounts.ts';
 import { inventDish, inventOrder } from '../money/invented-order.ts';
@@ -15,13 +17,16 @@ let render: ReturnType<typeof Bun.serve>;
 let orderId: string;
 let number: number;
 let key: string;
+let asked = '';
 
 beforeAll(async () => {
     render = Bun.serve({
-        fetch: () =>
-            new Response(PDF, {
+        fetch: async (request) => {
+            asked = await request.text();
+            return new Response(PDF, {
                 headers: { 'content-type': 'application/pdf' },
-            }),
+            });
+        },
         port: 0,
     });
     shop = await startShop({ settings: { RENDER_URL: render.url.href } });
@@ -70,6 +75,21 @@ describe('the receipt of a customer', () => {
         expect(answer.headers.get('content-disposition')).toMatch(/^inline/);
         expect(answer.headers.get('cache-control')).toBe('no-store, private');
         expect(await answer.text()).toBe(PDF);
+    });
+
+    it.each(LOCALES)('is drawn in %s for an order in it', async (language) => {
+        const orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
+        const [record] = await orders.listOrderRecords({ order_id: orderId });
+        await orders.updateOrderRecords({ id: record?.id ?? '', language });
+        expect((await ask(number, `key=${key}`)).status).toBe(200);
+        const { html } = z
+            .object({ html: z.string() })
+            .parse(JSON.parse(asked));
+        expect(html).toContain(
+            `<html dir="${directionOf(language)}" lang="${language}">`,
+        );
+        expect(html).toContain('Totaal');
+        expect(html).toContain('font-family:Vazirmatn');
     });
 
     it('gives the same answer for a wrong key and an unknown order', async () => {

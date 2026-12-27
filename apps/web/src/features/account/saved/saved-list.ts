@@ -1,18 +1,16 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import {
-    type Category,
-    type Dish,
-    DishCard,
-    type Menu,
-} from '@minomarkt/shared/shapes/catalogue';
+import type { Category, Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
 import type { ListChoice } from '~/components/page/list-bar';
+import type { AccountTexts } from '~/features/account/account-texts';
 import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
+import { ShownDish } from '~/features/menu/shown-dish';
+import type { Translator } from '~/lib/i18n/translator';
 import { plainText, plainWords } from '~/lib/plain-words';
 
 export const SavedParameter = {
@@ -29,7 +27,7 @@ export interface SavedQuestion {
 
 export interface SavedList {
     readonly choices: readonly ListChoice[];
-    readonly dishes: readonly DishCard[];
+    readonly dishes: readonly ShownDish[];
     readonly isEmpty: boolean;
     readonly pages: number;
     readonly question: SavedQuestion;
@@ -76,6 +74,7 @@ function kindsOf(
 }
 
 function choicesOf(
+    t: AccountTexts,
     kinds: readonly NamedCategory[],
     available: ReadonlySet<Id>,
     { kind: chosen, word }: SavedQuestion,
@@ -84,7 +83,7 @@ function choicesOf(
         {
             isActive: chosen === '',
             isAvailable: true,
-            label: 'Alles',
+            label: t('frame.everything'),
             url: savedListAddress({ word }),
             value: '',
         },
@@ -99,6 +98,7 @@ function choicesOf(
 }
 
 export function savedListOf(
+    t: AccountTexts,
     { categories, dishes }: Pick<Menu, 'categories' | 'dishes'>,
     dishIds: readonly Id[],
     asked: SavedQuestion,
@@ -129,13 +129,14 @@ export function savedListOf(
 
     return {
         choices: choicesOf(
+            t,
             kinds,
             new Set(found.flatMap(({ categoryIds }) => categoryIds)),
             question,
         ),
         dishes: shown
             .slice(start, start + DISHES_PER_PAGE)
-            .map((dish) => DishCard.parse(dish)),
+            .map((dish) => ShownDish.parse(dish)),
         isEmpty: saved.length === 0,
         pages,
         question,
@@ -143,15 +144,19 @@ export function savedListOf(
     };
 }
 
-export function emptyAdvice({ kind, word }: SavedQuestion): string {
+export function emptyAdvice(
+    t: AccountTexts,
+    { kind, word }: SavedQuestion,
+): string {
     if (word === '') {
-        return 'Kies een ander filter.';
+        return t('frame.otherFilter');
     }
-    return kind === ''
-        ? 'Probeer een ander woord.'
-        : 'Probeer een ander woord of wis de filters.';
+    return kind === '' ? t('frame.otherWord') : t('frame.otherWordOrFilter');
 }
 
-export function clearLabel({ kind, word }: SavedQuestion): string {
-    return word !== '' && kind === '' ? 'Wis zoekwoord' : 'Wis filters';
+export function clearLabel(
+    t: Translator<'common'>,
+    { kind, word }: SavedQuestion,
+): string {
+    return word !== '' && kind === '' ? t('clearWord') : t('clearFilters');
 }

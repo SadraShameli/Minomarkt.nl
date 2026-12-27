@@ -1,6 +1,7 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import type { DepositMode } from '@minomarkt/shared/values/order';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -8,7 +9,7 @@ import type { TrailLink } from '~/components/page/trail';
 import { ingredientsOf } from '~/features/dish/ingredients';
 import { StockAlert } from '~/features/dish/stock-alert';
 import { DishAllergens, DishLabels, DishNotices } from '~/features/menu';
-import { countText, RatingStars, scoreText } from '~/features/reviews';
+import { RatingStars, scoreText } from '~/features/reviews';
 
 import { DishBar, DishOrder, DishPieces, PagePrice } from './direct-order';
 import { DishPhotos } from './dish-photos';
@@ -62,18 +63,16 @@ export function isLongOpening({
 }
 
 function Score({ average, count }: NonNullable<Dish['rating']>) {
-    const score = scoreText(average);
+    const t = useTranslations('dish.reviews');
+    const score = scoreText(average, useLocale());
 
     return (
         <>
-            <RatingStars
-                label={`Gemiddeld ${score} van 5 sterren`}
-                stars={average}
-            />
+            <RatingStars label={t('average', { score })} stars={average} />
             <span aria-hidden className="link-line">
                 {score} ({count})
             </span>
-            <span className="sr-only">{countText(count)}</span>
+            <span className="sr-only">{t('count', { count })}</span>
         </>
     );
 }
@@ -85,6 +84,7 @@ export function DishOpening({
     hasStockAlert,
     trail,
 }: DishOpeningProps) {
+    const t = useTranslations('common.dish');
     const { Rise, Title } = EntranceEffect;
     const [
         ,
@@ -97,7 +97,7 @@ export function DishOpening({
     ] = beatsOf([Rise, Title, Rise, Rise, Rise, Rise, Rise]);
     const shown = pageDishOf(dish);
     const text = dish.description || dish.text;
-    const ingredients = ingredientsOf(dish);
+    const ingredients = ingredientsOf(dish, useLocale());
     const asksStockAlert =
         hasStockAlert && dish.availability === DishAvailability.SoldOut;
     const isLong = isLongOpening(dish) || asksStockAlert;
@@ -144,7 +144,9 @@ export function DishOpening({
                     <DishLabels className={LABELS} labels={dish.labels} />
                     {ingredients !== null && (
                         <p>
-                            <strong className="font-bold">Ingrediënten:</strong>{' '}
+                            <strong className="font-bold">
+                                {t('ingredients')}
+                            </strong>{' '}
                             {ingredients}
                         </p>
                     )}

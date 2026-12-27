@@ -231,7 +231,7 @@ describe('CheckoutForm', () => {
         await waitFor(() => {
             expect(replaceMessages).toHaveBeenCalledWith('checkout', lost);
         });
-        expect(lostCoupons).toHaveBeenCalledWith({
+        expect(lostCoupons.mock.lastCall?.[0]).toEqual({
             after: less,
             before: CART,
         });

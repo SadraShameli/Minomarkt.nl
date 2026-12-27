@@ -9,12 +9,10 @@ export const search: Translated<typeof source> = {
     categories: 'Категорії',
     chooseDish: 'Виберіть страву або категорію',
     clear: 'Очистити',
-    count:
-        '{count, plural, one {{count} результат} few {{count} результати} many {{count} результатів} other {{count} результату}}',
+    count: '{count, plural, one {{count} результат} few {{count} результати} many {{count} результатів} other {{count} результату}}',
     countFor:
         '{count, plural, one {{count} результат} few {{count} результати} many {{count} результатів} other {{count} результату}}: «{word}»',
-    failed:
-        'Пошук зараз не працює. Спробуйте трохи згодом або виберіть страву з меню.',
+    failed: 'Пошук зараз не працює. Спробуйте трохи згодом або виберіть страву з меню.',
     favourites: 'Улюблене',
     findDish: 'Знайти страву',
     groups: {

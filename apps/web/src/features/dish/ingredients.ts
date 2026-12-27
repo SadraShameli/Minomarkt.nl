@@ -1,26 +1,21 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 
-const LIST_END = /[\s.]+$/;
+import { nameList } from '~/lib/name-list';
 
-function asList(text: string): string {
-    return text
-        .toLocaleLowerCase('nl')
-        .split(/,|\ben\b/)
-        .map((part) => part.replace(LIST_END, '').trim())
-        .join(',');
-}
-
-export function ingredientsOf({
-    description,
-    terms,
-    text,
-}: Pick<Dish, 'description' | 'terms' | 'text'>): string | null {
-    const names = terms
-        .filter(({ kind }) => kind === TermKind.Ingredient)
-        .map(({ name }) => name)
-        .join(', ');
-    return names === '' || asList(names) === asList(description || text)
-        ? null
-        : names;
+export function ingredientsOf(
+    {
+        descriptionIsIngredients,
+        terms,
+    }: Pick<Dish, 'descriptionIsIngredients' | 'terms'>,
+    locale: Locale,
+): string | null {
+    const names = nameList(
+        terms
+            .filter(({ kind }) => kind === TermKind.Ingredient)
+            .map(({ name }) => name),
+        locale,
+    );
+    return names === '' || descriptionIsIngredients ? null : names;
 }

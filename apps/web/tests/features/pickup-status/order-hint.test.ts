@@ -1,6 +1,7 @@
 import type { OtherDay, ShopStatus } from '@minomarkt/shared/shapes/pickup';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { Weekday } from '@minomarkt/shared/values/order';
+import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
@@ -10,6 +11,7 @@ import {
     pickupWindowText,
 } from '~/features/pickup-status/order-hint';
 
+const WORDS = translatorIn(Locale.Dutch, 'common');
 const FIXED_SPACE = /\u00A0/g;
 const FOR_TODAY = 'Nu open tot 21:00. Vandaag afhalen? Bestel dan voor 20:15.';
 const FOR_TOMORROW = 'Afhalen van 12:00 tot 21:00. Bestel nu voor morgen.';
@@ -44,7 +46,12 @@ function textAt(moment: string, changes: Partial<ShopStatus> = {}): string {
         new Date(moment),
         translatorIn(Locale.Dutch, 'opening'),
     );
-    return openingWithHint(now, status).replace(FIXED_SPACE, ' ');
+    return openingWithHint(
+        now,
+        status,
+        translatorIn(Locale.Dutch, 'opening'),
+        shopWordsIn(Locale.Dutch),
+    ).replace(FIXED_SPACE, ' ');
 }
 
 describe('openingWithHint', () => {
@@ -139,8 +146,8 @@ describe('openingWithHint', () => {
 
 describe('pickupWindowText', () => {
     it('names the days of the setting', () => {
-        expect(pickupWindowText(LIVE)).toContain('tot 7 dagen vooruit.');
-        expect(pickupWindowText({ ...LIVE, daysAhead: 1 })).toContain(
+        expect(pickupWindowText(LIVE, WORDS)).toContain('tot 7 dagen vooruit.');
+        expect(pickupWindowText({ ...LIVE, daysAhead: 1 }, WORDS)).toContain(
             'tot 1 dag vooruit.',
         );
     });

@@ -1,4 +1,6 @@
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
+import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -7,6 +9,8 @@ import {
     removedWelcomeText,
 } from '~/components/problem-text/cart';
 import { checkoutProblemTexts } from '~/components/problem-text/checkout';
+
+const DUTCH = shopWordsIn(Locale.Dutch);
 
 const dish = { id: 'prod_1', name: 'Kapsalon' };
 const group = { id: 'group_1', name: 'Saus' };
@@ -146,9 +150,42 @@ function isOwn(problemCode: ProblemCode): boolean {
 }
 
 describe('the texts of the cart', () => {
+    it.each(LOCALES)('are sentences in %s, never a code', (locale) => {
+        const words = shopWordsIn(locale);
+        for (const [problem] of TEXTS) {
+            const text = cartProblemText(problem, words);
+            expect(text).toMatch(/\p{L}.*[.!?]$/u);
+            expect(text).not.toMatch(/[{}<>_]|problems\./);
+        }
+    });
+
+    it('keeps amounts from left to right in Arabic and Persian', () => {
+        const problem = {
+            code: 'coupon_minimum',
+            values: { amountCents: 1500, code },
+        } as const;
+        for (const locale of [Locale.Arabic, Locale.Persian]) {
+            expect(cartProblemText(problem, shopWordsIn(locale))).toMatch(
+                /\u2066[^\u2069]*15[^\u2069]*\u2069/,
+            );
+        }
+    });
+
+    it('counts in every form of Polish', () => {
+        const words = shopWordsIn(Locale.Polish);
+        const textOf = (minimum: number) =>
+            cartProblemText(
+                { code: 'choice_too_few', values: { dish, group, minimum } },
+                words,
+            );
+        expect(textOf(1)).toContain('1 opcję');
+        expect(textOf(2)).toContain('2 opcje');
+        expect(textOf(5)).toContain('5 opcji');
+    });
+
     it.each(TEXTS)('says what $code means', (problem, expected) => {
         expect(ShopProblem.parse(problem)).toEqual(problem);
-        expect(cartProblemText(problem)).toBe(expected);
+        expect(cartProblemText(problem, DUTCH)).toBe(expected);
     });
 
     it('has a text for every code of dishes, limits, coupons and points', () => {
@@ -159,44 +196,53 @@ describe('the texts of the cart', () => {
 
     it('shares no code with the checkout', () => {
         for (const [problem] of TEXTS) {
-            expect(checkoutProblemTexts(problem)).toBeNull();
+            expect(checkoutProblemTexts(problem, DUTCH)).toBeNull();
         }
     });
 
     it('leaves the codes of another part to that part', () => {
-        expect(cartProblemText({ code: 'time_missing', values: {} })).toBe(
-            null,
-        );
+        expect(
+            cartProblemText({ code: 'time_missing', values: {} }, DUTCH),
+        ).toBeNull();
     });
 
     it('names the choice that holds an allergen', () => {
         expect(
-            cartProblemText({
-                code: 'has_your_allergen',
-                values: {
-                    allergens: [{ id: 'term_2', name: 'Melk' }],
-                    choice,
-                    dish,
+            cartProblemText(
+                {
+                    code: 'has_your_allergen',
+                    values: {
+                        allergens: [{ id: 'term_2', name: 'Melk' }],
+                        choice,
+                        dish,
+                    },
                 },
-            }),
+                DUTCH,
+            ),
         ).toBe('Knoflooksaus bevat allergenen die je wilt vermijden: Melk.');
     });
 
     it('says that nothing is left', () => {
         expect(
-            cartProblemText({
-                code: 'not_enough_stock',
-                values: { item: dish, left: 0 },
-            }),
+            cartProblemText(
+                {
+                    code: 'not_enough_stock',
+                    values: { item: dish, left: 0 },
+                },
+                DUTCH,
+            ),
         ).toBe('Kapsalon is niet op voorraad.');
     });
 
     it('says that a coupon has not started yet', () => {
         expect(
-            cartProblemText({
-                code: 'coupon_expired',
-                values: { code, moment: 'before' },
-            }),
+            cartProblemText(
+                {
+                    code: 'coupon_expired',
+                    values: { code, moment: 'before' },
+                },
+                DUTCH,
+            ),
         ).toBe('Kortingscode "Zomer10" is niet geldig.');
     });
 });
@@ -204,10 +250,14 @@ describe('the texts of the cart', () => {
 describe('a coupon that fell away', () => {
     it('names the minimum', () => {
         expect(
-            removedCouponText(code, {
-                code: 'coupon_minimum',
-                values: { amountCents: 1500, code },
-            }),
+            removedCouponText(
+                code,
+                {
+                    code: 'coupon_minimum',
+                    values: { amountCents: 1500, code },
+                },
+                DUTCH,
+            ),
         ).toBe(
             'Kortingscode "Zomer10" geldt vanaf €15,00 en is uit je bestelling gehaald.',
         );
@@ -215,10 +265,14 @@ describe('a coupon that fell away', () => {
 
     it('gives the reason', () => {
         expect(
-            removedCouponText(code, {
-                code: 'coupon_expired',
-                values: { code, moment: 'after' },
-            }),
+            removedCouponText(
+                code,
+                {
+                    code: 'coupon_expired',
+                    values: { code, moment: 'after' },
+                },
+                DUTCH,
+            ),
         ).toBe(
             'Kortingscode "Zomer10" is uit je winkelmandje gehaald: Kortingscode "Zomer10" is verlopen.',
         );
@@ -242,23 +296,29 @@ describe('a coupon that fell away', () => {
             code: 'coupon_stands_alone',
             values: { code },
         } as const;
-        expect(removedCouponText(gone, problem)).toBe(text);
-        expect(removedWelcomeText(problem)).toBe(
+        expect(removedCouponText(gone, problem, DUTCH)).toBe(text);
+        expect(removedWelcomeText(problem, DUTCH)).toBe(
             'Je welkomstkorting is verwijderd: kortingscode "Zomer10" werkt niet samen met een andere kortingscode.',
         );
     });
 
     it('has own texts for the welcome offer', () => {
         expect(
-            removedWelcomeText({
-                code: 'coupon_minimum',
-                values: { amountCents: 1500, code },
-            }),
+            removedWelcomeText(
+                {
+                    code: 'coupon_minimum',
+                    values: { amountCents: 1500, code },
+                },
+                DUTCH,
+            ),
         ).toBe(
             'Je welkomstkorting geldt vanaf €15,00. Kom je daar weer boven, dan krijg je de korting vanzelf terug.',
         );
         expect(
-            removedWelcomeText({ code: 'coupon_used', values: { code } }),
+            removedWelcomeText(
+                { code: 'coupon_used', values: { code } },
+                DUTCH,
+            ),
         ).toBe(
             'De welkomstkorting geldt alleen voor je eerste online bestelling. We hebben de code verwijderd; controleer het nieuwe totaal en bestel opnieuw.',
         );

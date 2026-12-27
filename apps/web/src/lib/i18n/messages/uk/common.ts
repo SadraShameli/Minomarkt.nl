@@ -17,6 +17,7 @@ export const common: Translated<typeof source> = {
         coupon: 'Промокод {code}',
         deposit: 'Застава за тару',
         depositInside: 'зокрема застава за тару',
+        packageDiscount: 'Знижка на набір',
         points: 'Бали Mino',
         subtotal: 'Сума',
         total: 'Усього',
@@ -114,8 +115,7 @@ export const common: Translated<typeof source> = {
     order: {
         action: 'Замовити',
         dish: 'Замовити: {dish}',
-        inCart:
-            '{count, plural, one {{count} у вашому кошику} few {{count} у вашому кошику} many {{count} у вашому кошику} other {{count} у вашому кошику}}',
+        inCart: '{count, plural, one {{count} у вашому кошику} few {{count} у вашому кошику} many {{count} у вашому кошику} other {{count} у вашому кошику}}',
     },
     orderAgain: 'Замовити ще раз',
     package: {
@@ -125,7 +125,7 @@ export const common: Translated<typeof source> = {
         contents: 'У цьому наборі',
         next: 'Наступні набори',
         previous: 'Попередні набори',
-        saving: 'Ви заощаджуєте {amount}',
+        saving: 'Вигода {amount}',
         title: 'Набори',
     },
     pager: {
@@ -159,6 +159,7 @@ export const common: Translated<typeof source> = {
         was: 'Попередня ціна:',
     },
     stockAlert: {
+        asked: 'Перевірте пошту. Якщо у вас ще не було цього сповіщення, там буде посилання для підтвердження.',
         gone: 'Ця страва знову є або її вже немає на сайті. Оновіть сторінку.',
         off: 'Зараз не можна замовити сповіщення.',
         placeholder: 'Ваша електронна пошта',

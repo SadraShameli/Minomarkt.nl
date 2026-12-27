@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronDown, Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { PageBar } from '~/components/frame/page-bar';
@@ -13,7 +14,7 @@ import type { ShownCategoryRow } from './category-list';
 import { chosenGroup } from './category-rows';
 import { chosenCategories } from './filter-dishes';
 import { FilterButton } from './filter-parts';
-import { BarSearch, SEARCH_LABEL } from './search-field';
+import { BarSearch } from './search-field';
 import { nameOf, PlaceKind } from './selection';
 
 interface CatalogueBarProps {
@@ -28,6 +29,7 @@ const BUTTON =
     'h-(--bar-button) text-16-17 max-[359px]:text-[14px] large-text:min-h-(--bar-button)';
 
 function useBarName(): string {
+    const t = useTranslations('menu.catalogue');
     const { book, groups, wished } = useCatalogueWish();
     const group = chosenGroup(wished, groups);
     const categories = chosenCategories(wished);
@@ -36,14 +38,15 @@ function useBarName(): string {
         return group.title;
     }
     if (categories.length > 1) {
-        return `${categories.length} categorieën`;
+        return t('several', { count: categories.length });
     }
     return only === undefined
-        ? 'Categorieën'
+        ? t('categories')
         : nameOf(book, { address: only, kind: PlaceKind.Category });
 }
 
 export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
+    const t = useTranslations('menu.catalogue');
     const { shown } = useCatalogueWish();
     const [isListOpen, setListOpen] = useState(false);
     const [isSearching, setSearching] = useState(shown.word !== '');
@@ -71,7 +74,7 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
     return (
         <>
             <PageBar
-                aria-label="Categorie, filters en zoeken"
+                aria-label={t('bar')}
                 className={cn(
                     'inset-x-3 bottom-[calc(max(16px,env(safe-area-inset-bottom,0px))+var(--keyboard,0px))] max-w-[calc(100%-24px)] items-center gap-1.5 [--bar-button:var(--spacing-size-46-54)] desktop:bottom-[calc(max(16px,env(safe-area-inset-bottom,0px))+var(--keyboard,0px))] min-[1001px]:hidden large-text:flex-row large-text:flex-wrap large-text:gap-1.5 large-text:rounded-[32px] [@media(scripting:none)]:hidden',
                     isLong && 'max-[411px]:[--bar-button:56px]',
@@ -110,7 +113,7 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                         countClassName="absolute -top-1 end-0 h-size-20-22 min-w-size-20-22 px-1.5 text-[14px] leading-(--spacing-size-20-22)"
                     />
                     <Button
-                        aria-label={SEARCH_LABEL}
+                        aria-label={t('search')}
                         className={cn(BUTTON, 'w-(--bar-button)')}
                         onClick={() => {
                             setPressed(true);
@@ -126,7 +129,7 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                 </div>
                 {isSearching && (
                     <BarSearch
-                        className="absolute inset-0 p-1.5 transition-[clip-path] duration-320 ease-soft [clip-path:inset(0)] motion-reduce:transition-none starting:[clip-path:inset(0_0_0_100%)]"
+                        className="absolute inset-0 p-1.5 transition-[clip-path] duration-320 ease-soft [clip-path:inset(0)] motion-reduce:transition-none starting:[clip-path:inset(0_0_0_100%)] rtl:starting:[clip-path:inset(0_100%_0_0)]"
                         onClose={(isByKeyboard) => {
                             owesFocus.current = isByKeyboard;
                             setPressed(false);

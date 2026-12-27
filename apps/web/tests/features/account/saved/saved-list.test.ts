@@ -1,5 +1,7 @@
 import type { Category, Dish } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability, DishUnit } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -9,6 +11,9 @@ import {
     savedListAddress,
     savedListOf,
 } from '~/features/account/saved/saved-list';
+
+const t = translatorIn(Locale.Dutch, 'account');
+const common = translatorIn(Locale.Dutch, 'common');
 
 function dish(id: string, name: string, changes: Partial<Dish> = {}): Dish {
     return {
@@ -61,7 +66,7 @@ const MENU = {
 const SAVED = ['cola', 'gone', 'hidden', 'jalapeno', 'margherita'];
 
 function listOf(params: Record<string, string> = {}, saved = SAVED) {
-    return savedListOf(MENU, saved, askedSaved(params));
+    return savedListOf(t, MENU, saved, askedSaved(params));
 }
 
 const idsOf = ({ dishes }: ReturnType<typeof listOf>) =>
@@ -120,6 +125,7 @@ describe('saved dishes', () => {
             dish(`dish-${place}`, `Gerecht ${place}`),
         );
         const list = savedListOf(
+            t,
             { ...MENU, dishes },
             dishes.map(({ id }) => id),
             askedSaved({ pagina: '9' }),
@@ -143,7 +149,7 @@ describe('saved dishes', () => {
         ['pizza', '', 'Kies een ander filter.', 'Wis filters'],
     ])('advises for kind "%s" and word "%s"', (kind, word, text, label) => {
         const question = { kind, page: 1, word };
-        expect(emptyAdvice(question)).toBe(text);
-        expect(clearLabel(question)).toBe(label);
+        expect(emptyAdvice(t, question)).toBe(text);
+        expect(clearLabel(common, question)).toBe(label);
     });
 });

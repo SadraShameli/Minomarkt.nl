@@ -12,9 +12,11 @@ import {
     payPageAddress,
     privateAddress,
 } from './order-address';
-import { OrderAction, type OrderButton } from './order-state';
+import { OrderAction, type OrderButton, type OrderWords } from './order-state';
 import { trustedPayAddress } from './pay/pay-address';
 import type { ShopPages } from './shop-pages';
+
+export const ARROW_TURNS = 'rtl:[--arrow-shift:-0.25em]';
 
 export interface OrderPlaces {
     readonly googleUrl: string;
@@ -52,26 +54,38 @@ export function placeOf(
     }
 }
 
-export function contactLink({ contactUrl }: ShopPages): PageLink {
-    return { title: 'Contact', url: contactUrl };
+export function contactLink(
+    { contactUrl }: ShopPages,
+    t: OrderWords['t'],
+): PageLink {
+    return { title: t('actions.contact'), url: contactUrl };
 }
 
-export function shoppingLink({ orderUrl }: ShopPages): PageLink {
-    return { title: 'Verder winkelen', url: orderUrl };
+export function shoppingLink(
+    { orderUrl }: ShopPages,
+    t: OrderWords['t'],
+): PageLink {
+    return { title: t('actions.keepShopping'), url: orderUrl };
 }
 
 export function ArrowLabel({ children }: { readonly children: string }) {
     return (
         <>
             <span className="link-line">{children}</span>
-            <ArrowRight />
+            <ArrowRight className="rtl:-scale-x-100" />
         </>
     );
 }
 
 export function OrderLink({ link }: { readonly link: PageLink }) {
     return (
-        <ButtonLink as="a" size="link" variant="link" {...linkTarget(link)}>
+        <ButtonLink
+            as="a"
+            className={ARROW_TURNS}
+            size="link"
+            variant="link"
+            {...linkTarget(link)}
+        >
             <ArrowLabel>{link.title}</ArrowLabel>
         </ButtonLink>
     );

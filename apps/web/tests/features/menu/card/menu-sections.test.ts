@@ -17,6 +17,7 @@ it('leads to each category that stands on the card', () => {
         menu,
         { categories: null, showsAllergens: true, showsIngredients: true },
         '/menu/',
+        'nl',
     );
     expect(sections).toHaveLength(5);
     expect(sections[0]).toEqual({
@@ -26,7 +27,7 @@ it('leads to each category that stands on the card', () => {
     });
 });
 
-it('pictures a section with a dish of the meat in its name', () => {
+it('pictures a section with a dish of the meat in its address', () => {
     const [first] = MENU.dishes;
     const photo = (id: string) => ({
         address: `/api/media/file/${id}.webp`,
@@ -36,30 +37,38 @@ it('pictures a section with a dish of the meat in its name', () => {
         id,
         width: 800,
     });
-    const dishes = ['Pizza tonno', 'Pizza kipdöner'].map((name, position) => ({
+    const addresses = ['pizza-tonno', 'pizza-kipdoner'];
+    const dishes = addresses.map((address, position) => ({
         ...first,
-        address: `dish-${position}`,
+        address,
         categoryIds: ['kip'],
         hiddenFromList: false,
         id: `dish-${position}`,
-        name,
+        name: 'بيتزا',
         photo: photo(`photo-${position}`),
         position,
         preorder: null,
     }));
     const [category] = MENU.categories;
-    const sections = (name: string) =>
+    const sections = (address: string) =>
         menuSections(
             {
                 ...MENU,
                 categories: [
-                    { ...category, hiddenPlaces: [], id: 'kip', name },
+                    {
+                        ...category,
+                        address,
+                        hiddenPlaces: [],
+                        id: 'kip',
+                        name: 'بيتزا',
+                    },
                 ],
                 dishes,
             } as typeof MENU,
             { categories: null, showsAllergens: true, showsIngredients: true },
             '/menu/',
+            'nl',
         );
-    expect(sections("Kip pizza's")[0]?.photo?.id).toBe('photo-1');
-    expect(sections("Speciale pizza's")[0]?.photo?.id).toBe('photo-0');
+    expect(sections('kip-pizza-s')[0]?.photo?.id).toBe('photo-1');
+    expect(sections('speciale-pizza-s')[0]?.photo?.id).toBe('photo-0');
 });

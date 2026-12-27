@@ -1,9 +1,4 @@
-import {
-    type Dish,
-    DishCard as DishCardShape,
-    type Menu,
-    type Package,
-} from '@minomarkt/shared/shapes/catalogue';
+import type { Dish, Menu, Package } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import { ListGroup, type SearchPage } from '@minomarkt/shared/shapes/search';
 import type { DepositMode } from '@minomarkt/shared/values/order';
@@ -13,7 +8,7 @@ import type { ReactNode } from 'react';
 import { ListResults } from '~/components/page/list';
 import { Pager } from '~/components/page/pager';
 import { Panel, type PanelTone } from '~/components/page/panels';
-import { DishCard, PackageRow, RowTitle } from '~/features/menu';
+import { DishCard, PackageRow, RowTitle, ShownDish } from '~/features/menu';
 import { inSentence } from '~/lib/in-sentence';
 import { cn } from '~/lib/utils';
 import {
@@ -82,7 +77,7 @@ function DishTiles({
                             )?.name
                         }
                         depositMode={depositMode}
-                        dish={DishCardShape.parse(dish)}
+                        dish={ShownDish.parse(dish)}
                         listName={ListName.SearchResults}
                     />
                 </li>

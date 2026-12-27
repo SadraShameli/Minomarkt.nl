@@ -17,6 +17,7 @@ export const common: Translated<typeof source> = {
         coupon: 'Kod rabatowy {code}',
         deposit: 'Kaucja',
         depositInside: 'w tym kaucja',
+        packageDiscount: 'Rabat na zestaw',
         points: 'Punkty Mino',
         subtotal: 'Suma częściowa',
         total: 'Razem',
@@ -114,8 +115,7 @@ export const common: Translated<typeof source> = {
     order: {
         action: 'Zamów',
         dish: 'Zamów: {dish}',
-        inCart:
-            '{count, plural, one {{count} w koszyku} few {{count} w koszyku} many {{count} w koszyku} other {{count} w koszyku}}',
+        inCart: '{count, plural, one {{count} w koszyku} few {{count} w koszyku} many {{count} w koszyku} other {{count} w koszyku}}',
     },
     orderAgain: 'Zamów ponownie',
     package: {
@@ -159,6 +159,7 @@ export const common: Translated<typeof source> = {
         was: 'Cena pierwotna:',
     },
     stockAlert: {
+        asked: 'Sprawdź pocztę. Jeśli to nowe powiadomienie, znajdziesz tam link do potwierdzenia.',
         gone: 'To danie jest znów dostępne albo nie ma go już na stronie. Odśwież stronę.',
         off: 'Teraz nie można włączyć powiadomienia.',
         placeholder: 'Twój adres e-mail',

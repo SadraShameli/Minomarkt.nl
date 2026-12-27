@@ -17,6 +17,7 @@ export const common: Translated<typeof source> = {
         coupon: 'Discount code {code}',
         deposit: 'Deposit',
         depositInside: 'deposit included',
+        packageDiscount: 'Meal deal discount',
         points: 'Mino Points',
         subtotal: 'Subtotal',
         total: 'Total',
@@ -115,8 +116,7 @@ export const common: Translated<typeof source> = {
     order: {
         action: 'Order',
         dish: 'Order {dish}',
-        inCart:
-            '{count, plural, one {{count} in your cart} other {{count} in your cart}}',
+        inCart: '{count, plural, one {{count} in your cart} other {{count} in your cart}}',
     },
     orderAgain: 'Order again',
     package: {
@@ -160,6 +160,7 @@ export const common: Translated<typeof source> = {
         was: 'Original price:',
     },
     stockAlert: {
+        asked: 'Check your email. If you didn’t have this alert yet, you’ll find a link there to confirm it.',
         gone: 'This dish is back in stock or no longer on our site. Please refresh the page.',
         off: 'You can’t ask for an alert right now.',
         placeholder: 'Your email address',

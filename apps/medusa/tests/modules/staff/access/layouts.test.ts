@@ -51,7 +51,6 @@ describe('the menu', () => {
         ['settings.sidebar', 'core:settings-nav:/settings/users'],
         ['settings.sidebar', 'core:settings-nav:/settings/refund-reasons'],
         ['settings.sidebar', 'core:settings-nav:/settings/return-reasons'],
-        ['settings.sidebar', 'core:settings-nav:/settings/translations'],
         ['settings.sidebar', 'core:settings-nav:/settings/store'],
         ['settings.sidebar', 'core:settings-nav:/settings/regions'],
         ['settings.sidebar', 'core:settings-nav:/settings/workflows'],
@@ -61,11 +60,14 @@ describe('the menu', () => {
         }
     });
 
-    it('keeps the tags of dishes for the owner', () => {
-        const tags = 'core:settings-nav:/settings/product-tags';
-        expect(hiddenFor('settings.sidebar', Role.Staff)).toContain(tags);
-        expect(hiddenFor('settings.sidebar', Role.Owner)).not.toContain(tags);
-    });
+    it.each(['product-tags', 'translations'])(
+        'keeps the page %s for the owner',
+        (page) => {
+            const id = `core:settings-nav:/settings/${page}`;
+            expect(hiddenFor('settings.sidebar', Role.Staff)).toContain(id);
+            expect(hiddenFor('settings.sidebar', Role.Owner)).not.toContain(id);
+        },
+    );
 
     it('has one order, with pickup first', () => {
         const orders = Object.entries(widgetsFor('sidebar', Role.Owner))

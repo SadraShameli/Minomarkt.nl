@@ -597,6 +597,8 @@ describe('the language in an address', () => {
     it.each([
         '/voorbeeld/',
         '/voorbeeld/de/pages/7/',
+        '/mail/gabarito-latin-ext.woff2',
+        '/mail/gabarito-latin.woff2',
         '/mail/logo.png',
         '/robots.txt',
         '/llms.txt',

@@ -8,6 +8,7 @@ import {
     LONGEST_REVIEWER_NAME,
 } from '@minomarkt/shared/shapes/people';
 import { Star } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Controller, useForm } from 'react-hook-form';
@@ -41,6 +42,7 @@ import {
     GuestEntry,
     type ReviewEntry,
     ReviewField,
+    type ReviewTexts,
     STARS,
     textOfIssue,
     textOfProblem,
@@ -70,10 +72,12 @@ function StarChoice({
     onBlur,
     onChoose,
 }: StarChoiceProps) {
+    const t = useTranslations('dish.reviews');
+
     return (
         <FieldSet className="gap-0">
             <FieldLegend id="review-stars-label" variant="label">
-                Jouw beoordeling <span aria-hidden>*</span>
+                {t('yours')} <span aria-hidden>*</span>
             </FieldLegend>
             <RadioGroup
                 aria-describedby={error && 'review-stars-error'}
@@ -102,7 +106,7 @@ function StarChoice({
                         />
                         <Star className="size-[38px] fill-current stroke-primary-700" />
                         <span className="sr-only">
-                            {star} {star === 1 ? 'ster' : 'sterren'}
+                            {t('stars', { count: star })}
                         </span>
                     </Label>
                 ))}
@@ -115,6 +119,7 @@ function StarChoice({
 }
 
 function Thanks() {
+    const t = useTranslations('dish.reviews');
     const text = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -134,8 +139,7 @@ function Thanks() {
                 </Enter>
                 <Enter effect="rise">
                     <p className="mt-space-11-12 text-[16px] leading-[1.4] desktop:text-[20px]">
-                        Bedankt voor je beoordeling! We controleren elke
-                        beoordeling voordat deze online komt.
+                        {t('thanks')}
                     </p>
                 </Enter>
             </div>
@@ -144,6 +148,14 @@ function Thanks() {
 }
 
 export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
+    const t = useTranslations('dish.reviews');
+    const common = useTranslations('common');
+    const faults = useTranslations('faults');
+    const texts: ReviewTexts = {
+        fault: faults('general'),
+        invalidEmail: common('invalidEmail'),
+        t,
+    };
     const [isSignedIn, setIsSignedIn] = useState(false);
     const [isSent, setIsSent] = useState(false);
     const trap = useRef<HTMLInputElement>(null);
@@ -154,7 +166,9 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
     const { control, formState, handleSubmit, register, setError } =
         useForm<ReviewEntry>({
             defaultValues: { email: '', name: '', text: '' },
-            resolver: zodResolver(schema, { error: textOfIssue }),
+            resolver: zodResolver(schema, {
+                error: (issue) => textOfIssue(issue, texts),
+            }),
         });
     const { errors, isSubmitting } = formState;
 
@@ -165,19 +179,19 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
     }, []);
 
     function showProblem(problem: ShopProblem): void {
-        const texts =
+        const wrong =
             problem.code === ProblemCode.DetailsMissing
-                ? fieldTextsOf(problem.values.fields)
+                ? fieldTextsOf(problem.values.fields, texts)
                 : [];
-        if (texts.length === 0) {
+        if (wrong.length === 0) {
             showMessage({
                 kind: 'error',
                 source: 'form',
-                text: textOfProblem(problem),
+                text: textOfProblem(problem, texts),
             });
             return;
         }
-        const asksWho = texts.some(
+        const asksWho = wrong.some(
             ({ field }) =>
                 field === ReviewField.Name || field === ReviewField.Email,
         );
@@ -186,7 +200,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                 setIsSignedIn(false);
             });
         }
-        for (const [index, { field, text }] of texts.entries()) {
+        for (const [index, { field, text }] of wrong.entries()) {
             setError(field, { message: text }, { shouldFocus: index === 0 });
         }
     }
@@ -238,7 +252,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                     className="text-[25px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[34px]"
                     id="review-form-title"
                 >
-                    Schrijf een beoordeling
+                    {t('write')}
                 </h3>
                 <Controller
                     control={control}
@@ -256,7 +270,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                 <FormField
                     error={errors.text?.message}
                     isRequired
-                    label="Wat vond je ervan?"
+                    label={t('what')}
                 >
                     <Textarea
                         {...register(ReviewField.Text)}
@@ -272,7 +286,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                             autoComplete="name"
                             error={errors.name?.message}
                             isRequired
-                            label="Naam"
+                            label={common('name')}
                             maxLength={LONGEST_REVIEWER_NAME}
                         />
                         <FormTextField
@@ -280,7 +294,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                             autoComplete="email"
                             error={errors.email?.message}
                             isRequired
-                            label="E-mailadres"
+                            label={common('email')}
                             maxLength={LONGEST_EMAIL}
                             type="email"
                         />
@@ -293,21 +307,24 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                     type="submit"
                     variant="dark"
                 >
-                    Beoordeling versturen
+                    {t('send')}
                 </Button>
                 <p className="text-[16px]">
-                    {isSignedIn &&
-                        'Je beoordeling krijgt de naam van je account. '}
-                    Door een beoordeling te plaatsen ga je akkoord met ons{' '}
-                    <PlainLink
-                        className="font-bold"
-                        href={privacyUrl}
-                        rel="noopener"
-                        target="_blank"
-                    >
-                        <span className="link-line-always">privacybeleid</span>
-                    </PlainLink>
-                    .
+                    {isSignedIn && `${t('account')} `}
+                    {t.rich('agree', {
+                        link: (words) => (
+                            <PlainLink
+                                className="font-bold"
+                                href={privacyUrl}
+                                rel="noopener"
+                                target="_blank"
+                            >
+                                <span className="link-line-always">
+                                    {words}
+                                </span>
+                            </PlainLink>
+                        ),
+                    })}
                 </p>
             </form>
         </Card>

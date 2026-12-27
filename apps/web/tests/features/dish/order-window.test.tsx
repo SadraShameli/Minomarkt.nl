@@ -8,11 +8,8 @@ import {
 import { act, use } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    focusAfterClosing,
-    OPENER_MARK,
-    OrderWindow,
-} from '~/features/dish/order-window';
+import { OPENER_MARK } from '~/features/dish/open-window';
+import { focusAfterClosing, OrderWindow } from '~/features/dish/order-window';
 import {
     OrderWindowHead,
     OrderWindowLayout,

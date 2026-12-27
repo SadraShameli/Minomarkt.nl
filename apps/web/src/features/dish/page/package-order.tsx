@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { OrderPageLink } from '~/components/page/order-page-link';
 import type { PackageToOrder } from '~/features/dish/package-choices';
 import { OrderButton, useVisitor } from '~/features/menu';
@@ -15,15 +17,16 @@ export function PackageOrder({
     isShort,
     offered,
 }: PackageOrderProps) {
+    const t = useTranslations('common');
     const { mayOrder } = useVisitor();
 
     return mayOrder && offered.priceCents !== null ? (
         <OrderButton className={className} offered={offered}>
-            {isShort && !offered.needsChoices ? 'In winkelmandje' : undefined}
+            {isShort && !offered.needsChoices ? t('package.add') : undefined}
         </OrderButton>
     ) : (
         <OrderPageLink className={className} variant="dark">
-            Bekijk alle gerechten
+            {t('allDishes')}
         </OrderPageLink>
     );
 }

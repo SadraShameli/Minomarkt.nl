@@ -19,6 +19,7 @@ export function PackingBag({
         <span
             aria-hidden
             className="relative block size-14 flex-none overflow-clip desktop:size-[84px] [&>svg]:absolute [&>svg]:inset-0 [&>svg]:size-full"
+            dir="ltr"
         >
             <OrderBagBack />
             {PLACES.slice(0, pictures.length).map((place, index) => (

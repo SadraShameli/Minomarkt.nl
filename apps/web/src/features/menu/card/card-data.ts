@@ -8,10 +8,12 @@ import {
     type DishLabel,
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 
 import { PanelTone } from '~/components/page/panels';
 import { canBeOrdered } from '~/features/menu/availability-badge';
 import { priceNow } from '~/features/menu/dish-price';
+import { nameList } from '~/lib/name-list';
 
 export interface ChosenCategory {
     readonly categoryId: Id;
@@ -93,9 +95,8 @@ type DishWithExtras = Omit<CardDish, 'extras'> & {
     readonly extras: readonly GroupedExtra[];
 };
 
-const SIZES = 'formaat';
 const ANCHOR_START = 'menu-';
-const SENTENCE_END = /(?<=[.!?])\s+/u;
+const SENTENCE_END = /(?<=[.!?؟])\s+/u;
 const LONGEST_COLUMN = 8;
 
 const RHYTHM: readonly (readonly [PanelTone, number])[] = [
@@ -127,13 +128,13 @@ function sizeGroupOf(
     column: ChoiceGroup | null,
 ): ChoiceGroup | undefined {
     if (column === null) {
-        return choiceGroups.find(
-            ({ title }) => title.trim().toLowerCase() === SIZES,
-        );
+        return choiceGroups.find(({ isSize }) => isSize);
     }
     return (
         choiceGroups.find(({ id }) => id === column.id) ??
-        choiceGroups.find(({ title }) => title === column.title)
+        choiceGroups.find(({ isSize, title }) =>
+            column.isSize ? isSize : title === column.title,
+        )
     );
 }
 
@@ -167,35 +168,38 @@ function extrasOf(
         );
 }
 
-function namesOf({ terms }: Dish, kind: TermKind): string {
-    return terms
-        .filter((term) => term.kind === kind)
-        .map(({ name }) => name)
-        .join(', ');
+function allergenNames({ terms }: Dish, locale: Locale): string {
+    return nameList(
+        terms
+            .filter(({ kind }) => kind === TermKind.Allergen)
+            .map(({ name }) => name),
+        locale,
+    );
 }
 
 function allergensOf(
     dish: Dish,
     { showsAllergens }: MenuCardSettings,
+    locale: Locale,
 ): string | null {
-    return showsAllergens ? namesOf(dish, TermKind.Allergen) || null : null;
+    return showsAllergens ? allergenNames(dish, locale) || null : null;
 }
 
 function textOf(dish: Dish, { showsIngredients }: MenuCardSettings): string {
-    const isIngredients = dish.text === namesOf(dish, TermKind.Ingredient);
-    return isIngredients && !showsIngredients ? '' : dish.text;
+    return dish.textIsIngredients && !showsIngredients ? '' : dish.text;
 }
 
 function toDish(
     dish: Dish,
     column: ChoiceGroup | null,
     settings: MenuCardSettings,
+    locale: Locale,
 ): DishWithExtras {
     const priceCents = priceNow(dish);
     const sizeGroup = sizeGroupOf(dish, column);
     return {
         address: dish.address,
-        allergens: allergensOf(dish, settings),
+        allergens: allergensOf(dish, settings, locale),
         extras: extrasOf(dish, sizeGroup),
         id: dish.id,
         isInStock: dish.availability !== DishAvailability.SoldOut,
@@ -306,6 +310,7 @@ function inChosenOrder<Item extends { readonly id: Id }>(
 export function cardCategories(
     menu: Menu,
     settings: MenuCardSettings,
+    locale: Locale,
 ): CardCategory[] {
     const groups = groupsById(menu);
     const groupsOf = (ids: readonly Id[]): ChoiceGroup[] =>
@@ -335,7 +340,7 @@ export function cardCategories(
                         !dish.hiddenFromList &&
                         dish.preorder === null,
                 )
-                .map((dish) => toDish(dish, column, settings));
+                .map((dish) => toDish(dish, column, settings, locale));
             return dishes.length === 0
                 ? []
                 : [

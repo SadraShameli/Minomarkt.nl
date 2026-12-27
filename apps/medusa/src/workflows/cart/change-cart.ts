@@ -72,7 +72,7 @@ export interface RewrittenLine {
 
 export interface CartChange {
     readonly added: readonly {
-        readonly metadata: LineNotes;
+        readonly metadata: Omit<LineNotes, 'words'>;
         readonly pieces: number;
         readonly unitPrice: string;
         readonly variantId: string;

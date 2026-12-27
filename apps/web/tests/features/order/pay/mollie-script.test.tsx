@@ -1,3 +1,4 @@
+import { Locale } from '@minomarkt/shared/values/locale';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CardFieldChange } from '~/features/order/pay/mollie-script';
@@ -28,9 +29,9 @@ const PLACES = {
 
 let scripts: HTMLScriptElement[] = [];
 
-async function open(settings = SETTINGS) {
+async function open(locale: Locale = Locale.Dutch) {
     const { openCardForm } = await import('~/features/order/pay/mollie-script');
-    return openCardForm(settings);
+    return openCardForm(SETTINGS, locale);
 }
 
 async function openLoaded() {
@@ -83,6 +84,15 @@ describe('the script of Mollie', () => {
         ]);
     });
 
+    it('makes a form of its own for another language', async () => {
+        const dutch = await openLoaded();
+        expect(await open(Locale.Polish)).not.toBe(dutch);
+        expect(makeMollie).toHaveBeenLastCalledWith('pfl_example', {
+            locale: 'pl_PL',
+            testmode: true,
+        });
+    });
+
     it('fails when it cannot load, and tries again when asked', async () => {
         const failed = open();
         await vi.waitFor(() => expect(scripts).toHaveLength(1));
@@ -103,7 +113,9 @@ describe('the script of Mollie', () => {
         const { openCardForm } =
             await import('~/features/order/pay/mollie-script');
         vi.useFakeTimers();
-        const failed = expect(openCardForm(SETTINGS)).rejects.toThrow();
+        const failed = expect(
+            openCardForm(SETTINGS, Locale.Dutch),
+        ).rejects.toThrow();
         await vi.advanceTimersByTimeAsync(10_000);
         await failed;
     });
@@ -140,13 +152,7 @@ describe('the card form', () => {
             { error: { message: 'Vul je naam in' } },
             { fault: 'Vul je naam in', token: null },
         ],
-        [
-            {},
-            {
-                fault: 'Controleer je kaartgegevens en probeer het opnieuw.',
-                token: null,
-            },
-        ],
+        [{}, { fault: null, token: null }],
     ])('answers %j', async (answer, expected) => {
         createToken.mockResolvedValue(answer);
         const form = await openLoaded();

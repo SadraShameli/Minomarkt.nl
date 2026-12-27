@@ -5,12 +5,12 @@ import { AccountSection } from './sections';
 
 interface SectionLook {
     readonly drawing: DrawingName | null;
-    readonly introduction: string | null;
-    readonly title: string;
+    readonly introduction: 'orders.text' | 'saved.text' | null;
+    readonly title: `frame.titles.${'account' | 'details' | 'order' | 'orders' | 'points' | 'saved'}`;
     readonly tone: PanelTone;
 }
 
-const DETAILS_TITLE = 'Mijn gegevens';
+const DETAILS_TITLE = 'frame.titles.details';
 
 export const SECTION_LOOKS: Readonly<Record<AccountSection, SectionLook>> = {
     [AccountSection.Addresses]: {
@@ -28,25 +28,25 @@ export const SECTION_LOOKS: Readonly<Record<AccountSection, SectionLook>> = {
     [AccountSection.Order]: {
         drawing: null,
         introduction: null,
-        title: 'Bestelgegevens',
+        title: 'frame.titles.order',
         tone: PanelTone.Dark,
     },
     [AccountSection.Orders]: {
         drawing: DrawingName.Bag,
-        introduction: 'Bekijk en volg de status van je bestellingen.',
-        title: 'Mijn bestellingen',
+        introduction: 'orders.text',
+        title: 'frame.titles.orders',
         tone: PanelTone.Sand,
     },
     [AccountSection.Overview]: {
         drawing: null,
         introduction: null,
-        title: 'Mijn account',
+        title: 'frame.titles.account',
         tone: PanelTone.Sand,
     },
     [AccountSection.Points]: {
         drawing: null,
         introduction: null,
-        title: 'Mino Punten',
+        title: 'frame.titles.points',
         tone: PanelTone.Dark,
     },
     [AccountSection.Preferences]: {
@@ -57,9 +57,8 @@ export const SECTION_LOOKS: Readonly<Record<AccountSection, SectionLook>> = {
     },
     [AccountSection.Saved]: {
         drawing: DrawingName.Heart,
-        introduction:
-            'Bewaar je favoriete gerechten om ze later snel terug te vinden en te bestellen.',
-        title: 'Verlanglijst',
+        introduction: 'saved.text',
+        title: 'frame.titles.saved',
         tone: PanelTone.Warm,
     },
 };

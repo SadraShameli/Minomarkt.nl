@@ -101,24 +101,24 @@ One moment decides: `keptUntil`, which Medusa writes on the cart itself. The coo
 
 ### Account
 
-| Address                                                                              | Does                                                                                                | Part | Limit                                              |
-| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------- |
-| `POST /account/sign-in`                                                              | With a password                                                                                     | P14  | Login ip, Login user                               |
-| `POST /account/sign-out`                                                             | Ends this one session, so a copied token stops working. The customer's other devices stay signed in | P14  |                                                    |
-| `POST /account/link`                                                                 | Asks a sign-in link                                                                                 | P14  | Magic link ip, Magic link ip day, Magic link email |
-| `POST /account/link/look`, `/account/link/use`                                       | What a link is for; uses it. Looking changes nothing                                                | P14  |                                                    |
-| `POST /account/google/start`, `/account/google/finish`, `/account/google/disconnect` | Google                                                                                              | P14  | Google sign in ip on `finish`                      |
-| `POST /account/password`                                                             | Asks a link for a password                                                                          | P14  | Lost password ip, Lost password identifier         |
-| `POST /account/password/set`, `/account/password/change`                             | By link; with the current password                                                                  | P14  | Login user on `change`                             |
-| `POST /account/email`, `/account/email/confirm`, `/account/email/undo`               | Change of address, its confirmation and its undo                                                    | P14  | Email change, Magic link email                     |
-| `GET /me`, `POST /me`, `GET /me/orders`, `GET /me/points`                            | Account, name to show, orders, points                                                               | P14  |                                                    |
-| `POST /me/messages`, `/me/pickup-time`                                               | Message choices, preferred time                                                                     | P14  |                                                    |
-| `POST /me/claim`                                                                     | Adds earlier guest orders. With an address that is not confirmed it sends the link first            | P14  | Magic link email                                   |
-| `GET` and `POST /me/dishes`, `GET` and `POST /me/allergens`                          | Saved dishes; allergens to avoid with consent                                                       | P11  | Cart change                                        |
-| `GET /postcode`                                                                      | Address by postcode                                                                                 | P14  | Postcode                                           |
-| `POST /privacy`, `/privacy/confirm`                                                  | Asks a copy or erasing; confirms it with the code of the mail                                       | P14  | Site form                                          |
-| `POST /privacy/file`                                                                 | The file with the own data, with the code of the mail, for 7 days                                   | P21  | Site form                                          |
-| `POST /mailbox/confirm`                                                              | The shop's new mailbox counts from now on, with the code of the mail                                | P20  | Site form                                          |
+| Address                                                                              | Does                                                                                                              | Part | Limit                                              |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------- |
+| `POST /account/sign-in`                                                              | With a password                                                                                                   | P14  | Login ip, Login user                               |
+| `POST /account/sign-out`                                                             | Ends this one session, so a copied token stops working. The customer's other devices stay signed in               | P14  |                                                    |
+| `POST /account/link`                                                                 | Asks a sign-in link                                                                                               | P14  | Magic link ip, Magic link ip day, Magic link email |
+| `POST /account/link/look`, `/account/link/use`                                       | What a link is for; uses it. Looking changes nothing                                                              | P14  |                                                    |
+| `POST /account/google/start`, `/account/google/finish`, `/account/google/disconnect` | Google                                                                                                            | P14  | Google sign in ip on `finish`                      |
+| `POST /account/password`                                                             | Asks a link for a password                                                                                        | P14  | Lost password ip, Lost password identifier         |
+| `POST /account/password/set`, `/account/password/change`                             | By link; with the current password                                                                                | P14  | Login user on `change`                             |
+| `POST /account/email`, `/account/email/confirm`, `/account/email/undo`               | Change of address, its confirmation and its undo                                                                  | P14  | Email change, Magic link email                     |
+| `GET /me`, `POST /me`, `GET /me/orders`, `GET /me/points`                            | Account, name to show, orders, points                                                                             | P14  |                                                    |
+| `POST /me/messages`, `/me/pickup-time`                                               | Message choices, preferred time                                                                                   | P14  |                                                    |
+| `POST /me/claim`                                                                     | Adds earlier guest orders. With an address that is not confirmed it sends the link first                          | P14  | Magic link email                                   |
+| `GET` and `POST /me/dishes`, `GET` and `POST /me/allergens`                          | Saved dishes; allergens to avoid with consent                                                                     | P11  | Cart change                                        |
+| `GET /postcode`                                                                      | Address by postcode                                                                                               | P14  | Postcode                                           |
+| `POST /privacy`, `/privacy/confirm`                                                  | Asks a copy or erasing; confirms it with the code of the mail                                                     | P14  | Site form                                          |
+| `POST /privacy/file`                                                                 | The file with the own data, with the code of the mail, for 7 days, in the language of the page where it was asked | P21  | Site form                                          |
+| `POST /mailbox/confirm`                                                              | The shop's new mailbox counts from now on, with the code of the mail                                              | P20  | Site form                                          |
 
 `Register ip` and `Account mail total` count inside the workflows of P14.
 
@@ -210,7 +210,7 @@ The answer for a cart or order is `none`, `part` with the names of the dishes, o
 
 ## Settings for the site
 
-`GET /settings` gives only these fields. A new field of a group stays private until it is added here.
+`GET /settings` is asked with `?locale=`, because `search.listName` is the list of that language, and the Dutch one as long as that list is not made. It gives only these fields. A new field of a group stays private until it is added here.
 
 | Group                                                | Fields for the site                                                                                                                                                                                                                                                         |
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -227,15 +227,23 @@ The answer for a cart or order is `none`, `part` with the names of the dishes, o
 
 ## Fresh data
 
-| Data                                               | How long the site may keep it                                                                                                              |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Cart, order, points, pickup times, sign-in         | Never                                                                                                                                      |
-| Dishes, choices, packages, settings, hours, status | Until Medusa reports a change to `POST /internal/refresh` on the site (shared secret, names of the tags), and never longer than 60 seconds |
-| Pages                                              | Until Payload saves, and never longer than 60 seconds                                                                                      |
+| Data                                                                        | How long the site may keep it                                                                                                                                                                       |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cart, order, points, pickup times, sign-in, and the status for the checkout | Never                                                                                                                                                                                               |
+| Dishes, choices, packages, settings, hours, status                          | Until Medusa reports a change to `POST /internal/refresh` on the site (shared secret, names of the tags). Older than 60 seconds: shown at once and renewed behind the page. Never older than 1 hour |
+| Pages                                                                       | Until Payload saves. Older than 60 seconds: shown at once and renewed behind the page. Never older than 1 hour                                                                                      |
 
-Never longer than 60 seconds counts as long as Medusa or Payload answers. When one is silent, the last answer stays, so that the pages stay.
+Nobody waits for a renewal (C83). The visit that finds an answer older than 60 seconds gets that answer and starts the renewal; the visits after it get the new one. A change by staff empties the answer at once, so "within one minute" (story 6) does not hang on this.
 
-The 60 seconds are the safety net for "within one minute" (story 6), also while two versions of the site run during a release. The cart and `place-order` always read the current price and stock, so an old page can never sell for an old price. Only the cards under "Lekker erbij" (`CartView.extras`) come from a menu that Medusa keeps for at most 60 seconds; adding one is checked like every dish. The internal addresses of both programs are in [machine-addresses.md](machine-addresses.md#internal-addresses).
+**The upper limit is 1 hour, as long as Medusa or Payload answers.** It only matters when the message of a change was lost and nobody visited in between. The first visitor after such an hour waits for the renewal, for at most 2 seconds per answer. When Medusa or Payload is silent, the last answer stays, however old, so that the pages stay. The list of addresses follows the same limit, and an unknown address always asks again.
+
+| What may lag, only after a lost message                | Why that is safe                                                                                               |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Ordering on or off on buttons                          | The checkout asks the status afresh, and `place-order` reads the setting again and refuses with `ordering_off` |
+| "Sold out" and prices on cards, dish and package pages | Adding to the cart and `place-order` read stock and price again                                                |
+| Opening hours                                          | The browser works out "open now" from the hours at its own time. The checkout asks the pickup times afresh     |
+
+The cart and `place-order` always read the current price and stock, so an old page can never sell for an old price. Only the cards under "Lekker erbij" (`CartView.extras`) come from a menu that Medusa keeps for at most 60 seconds; adding one is checked like every dish. The internal addresses of both programs are in [machine-addresses.md](machine-addresses.md#internal-addresses).
 
 ## Cookies and storage
 
@@ -316,7 +324,7 @@ What Medusa then does for us: starts at events, fills a new list next to the old
 | Agreement                  | Detail                                                                                                                                                                                                                                                                    |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Event                      | Both definitions name `shop.dish.changed` in `events`. Before the first filling Medusa warns in the log that a list has no version yet                                                                                                                                    |
-| Name of the list           | Medusa gives each rebuild an own name (`..._v2`). P15's `readSearchList` reads the name in use from Medusa's own tables `search_index` and `search_index_version`, so look at it again at each update of Medusa. `GET /settings` gives it to the browser                  |
+| Name of the list           | Medusa gives each rebuild an own name (`..._v2`). P15's `readSearchLists` reads the name in use per language from Medusa's own tables `search_index` and `search_index_version`, so look at it again at each update of Medusa. `GET /settings` gives it to the browser    |
 | Name in front              | `index_prefix` holds the environment, and is one that no other shop uses                                                                                                                                                                                                  |
 | Keys                       | The provider reads them with `readKey` at each call, so new keys count without a restart. The Search Module gives a provider no access to our settings by itself. Without a key, when search is off, or when `mayLeave` says no, it answers "succeeded" and sends nothing |
 | Asking a list              | Through the Search Module itself, by the name of the list. Our own search gives ids; cards come from the menu                                                                                                                                                             |

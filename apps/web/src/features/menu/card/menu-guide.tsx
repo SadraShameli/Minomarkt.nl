@@ -1,6 +1,7 @@
 'use client';
 
 import { List } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { MouseEvent } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -29,8 +30,6 @@ interface GuideProps {
 interface MenuGuideProps extends GuideProps {
     readonly onOpenIndex: () => void;
 }
-
-const LABEL = 'Menusecties';
 
 const TONES: Readonly<Record<PanelTone, string>> = {
     [PanelTone.Dark]:
@@ -93,11 +92,12 @@ function GuideLink({
 }
 
 export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
+    const t = useTranslations('menu.card');
     const row = useChosenInView(guide.active);
 
     return (
         <nav
-            aria-label={LABEL}
+            aria-label={t('sections')}
             className={cn(
                 "sticky top-(--menu-top) z-20 mb-[calc(var(--radius-panel)+var(--spacing-space-20-24))] h-(--menu-guide) min-w-0 self-start text-(--guide-ink) [--guide-ink:var(--color-primary-950)] [--guide-soft:--alpha(var(--guide-ink)_/_11%)] [grid-area:1/1] before:pointer-events-none before:absolute before:inset-x-0 before:top-[calc(-1*var(--menu-top))] before:bottom-0 before:bg-(--guide-color) before:opacity-0 before:content-[''] navigation:invisible [@media(scripting:none)]:before:top-0 [@media(scripting:none)]:before:opacity-100",
                 TONES[guide.tone],
@@ -119,7 +119,7 @@ export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
                     variant="plain"
                 >
                     <List className="size-size-20-22" />
-                    <span className="max-desktop:sr-only">Hele kaart</span>
+                    <span className="max-desktop:sr-only">{t('whole')}</span>
                 </Button>
                 <ul
                     className={cn(
@@ -152,6 +152,7 @@ export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
 }
 
 export function MenuSide({ categories, guide }: GuideProps) {
+    const t = useTranslations('menu.card');
     const rows = useChosenInView(guide.active);
     const isDark = guide.sideTone === PanelTone.Dark;
 
@@ -164,7 +165,7 @@ export function MenuSide({ categories, guide }: GuideProps) {
                 )}
             >
                 <ScrollArea
-                    aria-label={LABEL}
+                    aria-label={t('sections')}
                     className="flex min-h-0 flex-auto flex-col rounded-corner-12-14"
                     render={<nav />}
                 >

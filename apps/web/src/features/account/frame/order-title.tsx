@@ -1,6 +1,11 @@
+import { conjunctionText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
+import type { Locale } from '@minomarkt/shared/values/locale';
 
 import type { MotionStyle } from '~/components/motion/timing';
+import type { AccountTexts } from '~/features/account/account-texts';
+import { orderNumberText } from '~/features/account/order-number';
+import { nameList } from '~/lib/name-list';
 
 const LINES = 2;
 const LONGEST_LINE = 60;
@@ -20,13 +25,6 @@ export interface OrderTitleText {
 
 function lengthOf(text: string): number {
     return Array.from(text).length;
-}
-
-function enumerate(names: readonly string[]): string {
-    const last = names.at(-1) ?? '';
-    return names.length > 1
-        ? `${names.slice(0, -1).join(', ')} en ${last}`
-        : last;
 }
 
 function lineCount(words: readonly number[], length: number): number {
@@ -50,8 +48,12 @@ function shortestLine(text: string): number {
     return length;
 }
 
-export function titleOfNames(names: readonly string[]): OrderTitleText {
-    const full = enumerate(names);
+export function titleOfNames(
+    t: AccountTexts,
+    names: readonly string[],
+    locale: Locale,
+): OrderTitleText {
+    const full = conjunctionText(names, locale);
     const fewest = names.length === PAIR ? PAIR : 1;
     const variants: OrderTitleVariant[] = [];
     let fitsUntil = UNLIMITED;
@@ -59,7 +61,10 @@ export function titleOfNames(names: readonly string[]): OrderTitleText {
         const text =
             shown === names.length
                 ? full
-                : `${names.slice(0, shown).join(', ')} en nog ${names.length - shown}`;
+                : t('orders.more', {
+                      count: names.length - shown,
+                      names: nameList(names.slice(0, shown), locale),
+                  });
         const fitsFrom = shown === fewest ? 0 : shortestLine(text);
         if (fitsFrom >= fitsUntil || fitsFrom > LONGEST_LINE) {
             continue;
@@ -70,12 +75,19 @@ export function titleOfNames(names: readonly string[]): OrderTitleText {
     return { full, variants };
 }
 
-export function titleOfOrder({
-    lines,
-    number,
-}: Pick<OrderView, 'lines' | 'number'>): OrderTitleText {
+export function titleOfOrder(
+    t: AccountTexts,
+    { lines, number }: Pick<OrderView, 'lines' | 'number'>,
+    locale: Locale,
+): OrderTitleText {
     const names = [...new Set(lines.map(({ name }) => name).filter(Boolean))];
-    return titleOfNames(names.length === 0 ? [`Bestelling #${number}`] : names);
+    return titleOfNames(
+        t,
+        names.length === 0
+            ? [t('orders.number', { number: orderNumberText(number, locale) })]
+            : names,
+        locale,
+    );
 }
 
 function roomStyle({ fitsFrom, fitsUntil }: OrderTitleVariant): MotionStyle {

@@ -2,11 +2,7 @@ import 'server-only';
 
 import { amountText } from '@minomarkt/shared/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import {
-    DishCard,
-    type Menu,
-    type Photo,
-} from '@minomarkt/shared/shapes/catalogue';
+import type { Menu, Photo } from '@minomarkt/shared/shapes/catalogue';
 import { ListGroup } from '@minomarkt/shared/shapes/search';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -27,6 +23,7 @@ import {
     listedDishes,
     type PricedDish,
     priceNow,
+    ShownDish,
 } from '~/features/menu';
 import type { Translator } from '~/lib/i18n/translator';
 import { routes } from '~/lib/routes';
@@ -75,7 +72,7 @@ async function readMenuOrNothing(): Promise<Menu> {
     return isProblem(menu) ? NO_MENU : menu;
 }
 
-export const readFavourites = cache(async (): Promise<DishCard[]> => {
+export const readFavourites = cache(async (): Promise<ShownDish[]> => {
     const [menu, home] = await Promise.all([
         readMenuOrNothing(),
         readPage(routes.home),
@@ -92,13 +89,10 @@ export const readFavourites = cache(async (): Promise<DishCard[]> => {
         chosen.success ? chosen.data.dishes : [],
     )
         .slice(0, MOST_FAVOURITES)
-        .map((dish) => DishCard.parse(dish));
+        .map((dish) => ShownDish.parse(dish));
 });
 
-function priceText(
-    dish: PricedDish,
-    { locale, t }: InLanguage,
-): string | null {
+function priceText(dish: PricedDish, { locale, t }: InLanguage): string | null {
     const cents = priceNow(dish);
     if (cents === null) {
         return null;
@@ -117,14 +111,12 @@ function pricesOf(
             return price === null ? [] : [[dish.id, price]];
         }),
         ...packages.flatMap(({ id, priceCents }): [string, string][] =>
-            priceCents === null
-                ? []
-                : [[id, amountText(priceCents, language)]],
+            priceCents === null ? [] : [[id, amountText(priceCents, language)]],
         ),
     ]);
 }
 
-function suggestionOf(dish: DishCard, index: number): Suggestion {
+function suggestionOf(dish: ShownDish, index: number): Suggestion {
     return {
         address: addressOf('dish', dish.address),
         excerpt: dish.text,
@@ -160,15 +152,17 @@ export const readSearchData = cache(async (): Promise<SearchData> => {
 
 export const readSearchCategories = cache(
     async (): Promise<SearchCategory[]> => {
-        const [menu, { order }, t] = await Promise.all([
+        const [menu, { order }, t, counts, words] = await Promise.all([
             readMenuOrNothing(),
             readPageLinks(),
             getTranslations('common'),
+            getTranslations('common.count'),
+            getTranslations('menu.catalogue'),
         ]);
         const orderPage = order?.address ?? USUAL_ADDRESSES.order;
-        const [, ...rows] = categoryRows(menu, listedDishes(menu));
+        const [, ...rows] = categoryRows(menu, listedDishes(menu), words);
         const cards = rows.map(({ categories, count, name, photo }) => ({
-            count: dishCountText(count, categories, menu.categories),
+            count: dishCountText(count, categories, menu.categories, counts),
             name,
             photo,
             url: addressOfSelection(inCategories(EVERYTHING, categories), {

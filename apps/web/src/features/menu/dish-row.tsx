@@ -1,7 +1,5 @@
-import type { DishCard as DishCardShape } from '@minomarkt/shared/shapes/catalogue';
 import type { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
-
 import { useTranslations } from 'next-intl';
 
 import type { PageLink } from '~/components/page/arrow-link';
@@ -10,13 +8,14 @@ import { cn } from '~/lib/utils';
 
 import { DishCard } from './dish-card';
 import { RowTitle } from './row-title';
+import type { ShownDish } from './shown-dish';
 
 interface DishRowProps extends Pick<
     MovingRowProps,
     'linkClassName' | 'textClassName' | 'trackClassName'
 > {
     readonly depositMode: DepositMode;
-    readonly dishes: readonly DishCardShape[];
+    readonly dishes: readonly ShownDish[];
     readonly link?: PageLink;
     readonly listName: ListName;
     readonly text?: string;

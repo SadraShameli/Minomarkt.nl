@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { openContent } from '@minomarkt/medusa/src/workflows/messages/saved-content';
 import { EmailChanged, EmailUndone } from '@minomarkt/shared/shapes/sign-in';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { SignupState } from '@minomarkt/shared/values/requests';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -173,6 +177,28 @@ describe('confirming another address', () => {
         });
         expect(chosen.status).toBe(200);
         expect((await signIn(newEmail, 'een nieuw woord')).status).toBe(200);
+    });
+
+    it('mails both addresses in the language of the page', async () => {
+        await shop.ask('/store/shop/account/email', {
+            body: JSON.stringify({
+                currentPassword: PASSWORD,
+                email: newEmail,
+            }),
+            headers: {
+                authorization: `Bearer ${await accounts.tokenOf(customerId)}`,
+                'content-type': 'application/json',
+                'x-medusa-locale': Locale.Arabic,
+                'x-visitor-ip': '203.0.113.251',
+            },
+            method: 'POST',
+        });
+        const mails = await shop.scope
+            .resolve<SystemService>(SYSTEM_MODULE)
+            .listMessages({ receiver: [oldEmail, newEmail] });
+        expect(
+            mails.map(({ values }) => openContent(values ?? '').language),
+        ).toEqual([Locale.Arabic, Locale.Arabic]);
     });
 
     it('changes nothing when the address has an account', async () => {

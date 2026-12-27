@@ -136,12 +136,7 @@ function OpeningButton({
     );
 }
 
-function OrderDish({
-    children,
-    dish,
-    startChoiceId,
-    ...look
-}: OrderDishProps) {
+function OrderDish({ children, dish, startChoiceId, ...look }: OrderDishProps) {
     const t = useTranslations('common.order');
 
     return canBeOrdered(dish) ? (

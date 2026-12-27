@@ -8,10 +8,7 @@ import {
 } from '@minomarkt/shared/shapes/answers';
 import { useRef, useState } from 'react';
 
-import {
-    followRefusal,
-    showFault,
-} from '~/features/account/details/follow-refusal';
+import { showFault, useRefusal } from '~/features/account/details/use-refusal';
 import {
     accountAddress,
     AccountSection,
@@ -27,6 +24,7 @@ interface AddressChange {
 }
 
 export function useAddressChange() {
+    const followRefusal = useRefusal();
     const router = useRouter();
     const isAsking = useRef(false);
     const [isBusy, setIsBusy] = useState(false);

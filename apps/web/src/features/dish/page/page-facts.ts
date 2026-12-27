@@ -1,7 +1,7 @@
 import 'server-only';
 
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
@@ -19,11 +19,6 @@ import { readSite } from '~/server/content/site';
 import { readSettings } from '~/server/shop';
 import { readShopFacts } from '~/views/parts/read-shop-facts';
 import { answerOrNull } from '~/views/parts/shop-answer';
-
-const ORDER_PAGE: Crumb = {
-    address: USUAL_ADDRESSES.order,
-    name: 'Eten bestellen',
-};
 
 export function answered<Result extends object>(
     answer: Refusal | Result,
@@ -49,9 +44,16 @@ export const readMetadataFacts = cache(async (): Promise<MetadataFacts> => {
 });
 
 export const readPageFacts = cache(async () => {
-    const [links, shop] = await Promise.all([readPageLinks(), readShopFacts()]);
+    const [links, shop, t] = await Promise.all([
+        readPageLinks(),
+        readShopFacts(),
+        getTranslations('menu'),
+    ]);
     return {
-        orderPage: crumbOf(links.order, ORDER_PAGE),
+        orderPage: crumbOf(links.order, {
+            address: USUAL_ADDRESSES.order,
+            name: t('orderPage'),
+        }),
         privacyUrl: links.privacy?.address ?? USUAL_ADDRESSES.privacy,
         shop: shop ?? notFound(),
     };

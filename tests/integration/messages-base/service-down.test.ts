@@ -3,7 +3,6 @@ import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
 import {
     readMessages,
     readMessagesOfOrder,
@@ -16,13 +15,13 @@ import {
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { addDays } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { makeDish } from '../cart/cart-shop.ts';
 import { inputFor, newCart, place } from '../money/ordering.ts';
 import { type StartedShop, startShop } from '../start.ts';
+import { saveSender } from './sender.ts';
 
 const RECEIVER = 'anna@example.test';
 const WITHIN = { interval: 1000, timeout: 150_000 };
@@ -32,23 +31,13 @@ let shop: StartedShop;
 let system: SystemService;
 let dishId: string;
 
-async function saveSender(): Promise<void> {
-    await system.changeSetting({
-        change: (stored) => ({ ...stored, email: 'shop@example.test' }),
-        encryptedKeys: {},
-        group: SettingGroup.Company,
-        person: 'staff_invented',
-    });
-    forgetSettings(SettingGroup.Company);
-}
-
 beforeAll(async () => {
     shop = await startShop({
         mode: ShopMode.Test,
         settings: { TEST_RECEIVERS: RECEIVER },
     });
     system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
-    await saveSender();
+    await saveSender(system);
     dishId = (await makeDish(shop.scope, 'Soep', 5.5)).productId;
 });
 

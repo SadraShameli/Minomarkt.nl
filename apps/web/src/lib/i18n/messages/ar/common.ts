@@ -17,6 +17,7 @@ export const common: Translated<typeof source> = {
         coupon: 'رمز الخصم {code}',
         deposit: 'تأمين العبوة',
         depositInside: 'منها تأمين العبوة',
+        packageDiscount: 'خصم وجبة التوفير',
         points: 'نقاط Mino',
         subtotal: 'المجموع الفرعي',
         total: 'المجموع',
@@ -97,7 +98,8 @@ export const common: Translated<typeof source> = {
     list: {
         noInternet: 'لا يوجد اتصال بالإنترنت. حاول مرة أخرى بعد قليل.',
         notLoaded: 'تعذر تحميل القائمة. حاول مرة أخرى بعد قليل.',
-        tooLong: 'يستغرق هذا وقتًا طويلًا. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.',
+        tooLong:
+            'يستغرق هذا وقتًا طويلًا. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.',
     },
     loading: 'جارٍ التحميل…',
     messages: 'الإشعارات',
@@ -113,8 +115,7 @@ export const common: Translated<typeof source> = {
     order: {
         action: 'اطلب',
         dish: 'اطلب {dish}',
-        inCart:
-            '{count, plural, zero {لا شيء في سلتك} one {واحد في سلتك} two {اثنان في سلتك} few {{count} في سلتك} many {{count} في سلتك} other {{count} في سلتك}}',
+        inCart: '{count, plural, zero {لا شيء في سلتك} one {واحد في سلتك} two {اثنان في سلتك} few {{count} في سلتك} many {{count} في سلتك} other {{count} في سلتك}}',
     },
     orderAgain: 'اطلب مرة أخرى',
     package: {
@@ -158,6 +159,7 @@ export const common: Translated<typeof source> = {
         was: 'السعر الأصلي:',
     },
     stockAlert: {
+        asked: 'تحقق من بريدك. إن لم يكن لديك هذا الإشعار من قبل، فستجد هناك رابطًا لتأكيده.',
         gone: 'هذا الطبق متوفر من جديد أو لم يعد في الموقع. حدّث الصفحة.',
         off: 'لا يمكنك طلب إشعار الآن.',
         placeholder: 'بريدك الإلكتروني',

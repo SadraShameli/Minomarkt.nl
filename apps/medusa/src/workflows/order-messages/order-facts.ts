@@ -4,6 +4,7 @@ import { isSmsOn } from '~/modules/system/settings/services-on';
 import type { Usable } from '~/workflows/messages/channels';
 import { readUsable } from '~/workflows/messages/person-message';
 import { orderAddresses } from '~/workflows/orders/order-addresses';
+import { asCustomerRead } from '~/workflows/orders/read/as-customer-read';
 import {
     type CustomerOrder,
     readCustomerOrder,
@@ -47,12 +48,13 @@ export async function readOrderFacts(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<OrderFacts> {
-    const [record, order, refund, smsEnabled] = await Promise.all([
+    const [record, dutch, refund, smsEnabled] = await Promise.all([
         readOrderRecord(scope, orderId),
         readCustomerOrder(scope, orderId),
         readLastRefund(scope, orderId),
         isSmsOn(),
     ]);
+    const order = await asCustomerRead(scope, orderId, dutch);
     return {
         order,
         payAddress: orderAddresses(order.number, record.access_key).payAddress,

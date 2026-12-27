@@ -4,7 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
-import { useTransition } from 'react';
+import { useTranslations } from 'next-intl';
+import { useMemo, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { FormPasswordField } from '~/components/form-fields';
@@ -23,19 +24,16 @@ import {
     SaveRow,
 } from '~/features/account/account-part';
 import { submitPasswordLink } from '~/features/account/password/actions';
-import {
-    LEAST_LETTERS,
-    LINK_SENT,
-    LINK_SENT_BEFORE,
-    PASSWORD_CHANGED,
-} from '~/features/account/password/schema';
+import { LEAST_LETTERS } from '~/features/account/password/schema';
 import { submitPasswordChange } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { followRefusal, showFault } from './follow-refusal';
-import { PasswordChange } from './schema';
+import { type PasswordChange, passwordChange } from './schema';
+import { showFault, useRefusal } from './use-refusal';
 
 function usePasswordLink(email: string) {
+    const t = useTranslations('account.details.password');
+    const followRefusal = useRefusal();
     const [isAsking, startAsking] = useTransition();
 
     function ask(): void {
@@ -51,12 +49,12 @@ function usePasswordLink(email: string) {
             } else if (!isProblem(answer)) {
                 showMessage({
                     kind: MessageType.Success,
-                    text: wholeEmailWord(LINK_SENT),
+                    text: wholeEmailWord(t('linkSent')),
                 });
             } else if (answer.code === ProblemCode.TooManyAttempts) {
                 showMessage({
                     kind: MessageType.Info,
-                    text: LINK_SENT_BEFORE,
+                    text: t('linkSentBefore'),
                 });
             } else {
                 followRefusal(answer, AccountMoment.SetPassword);
@@ -70,22 +68,20 @@ function usePasswordLink(email: string) {
 type PasswordFormProps = Pick<Account, 'customerId' | 'email' | 'hasPassword'>;
 
 function FirstPassword({ email }: Pick<Account, 'email'>) {
+    const t = useTranslations('account.details.password');
     const { ask, isAsking } = usePasswordLink(email);
 
     return (
         <AccountPart>
-            <PartTitle>Wachtwoord instellen</PartTitle>
+            <PartTitle>{t('first')}</PartTitle>
             <div>
-                <p className="mb-space-16-20">
-                    Je hebt nog geen eigen wachtwoord. We mailen je een link om
-                    er een te kiezen.
-                </p>
+                <p className="mb-space-16-20">{t('firstText')}</p>
                 <Button
                     aria-disabled={isAsking}
                     onClick={ask}
                     variant="secondary"
                 >
-                    Stuur de link
+                    {t('sendLink')}
                 </Button>
             </div>
         </AccountPart>
@@ -93,16 +89,25 @@ function FirstPassword({ email }: Pick<Account, 'email'>) {
 }
 
 function OtherPassword({ customerId, email }: PasswordFormProps) {
+    const problems = useTranslations('problems.account');
+    const signIn = useTranslations('signIn');
+    const t = useTranslations('account.details');
+    const followRefusal = useRefusal();
+    const schema = useMemo(() => passwordChange(signIn), [signIn]);
     const link = usePasswordLink(email);
     const { formState, handleSubmit, register, reset, setError } =
         useForm<PasswordChange>({
             defaultValues: { currentPassword: '', password: '', repeated: '' },
-            resolver: zodResolver(PasswordChange),
+            resolver: zodResolver(schema),
         });
     const { errors, isSubmitting } = formState;
 
     function showProblem(problem: Refusal): void {
-        const message = accountProblemText(problem, AccountMoment.SignIn);
+        const message = accountProblemText(
+            problems,
+            problem,
+            AccountMoment.SignIn,
+        );
         switch (problem.code) {
             case ProblemCode.PasswordTooShort: {
                 setError(
@@ -141,7 +146,7 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
         } else {
             showMessage({
                 kind: MessageType.Success,
-                text: PASSWORD_CHANGED,
+                text: signIn('newPassword.changed'),
             });
             reset();
         }
@@ -162,7 +167,7 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
             }}
         >
             <AccountPart>
-                <PartTitle>Wachtwoord wijzigen</PartTitle>
+                <PartTitle>{t('password.change')}</PartTitle>
                 <div>
                     <input
                         autoComplete="username"
@@ -178,14 +183,14 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                             autoComplete="current-password"
                             error={errors.currentPassword?.message}
                             isRequired
-                            label="Huidig wachtwoord"
+                            label={t('currentPassword')}
                         />
                         <FormPasswordField
                             {...register('password')}
                             autoComplete="new-password"
                             error={errors.password?.message}
                             isRequired
-                            label="Nieuw wachtwoord"
+                            label={signIn('newPassword.choose.password')}
                             minLength={LEAST_LETTERS}
                         />
                         <FormPasswordField
@@ -193,7 +198,7 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                             autoComplete="new-password"
                             error={errors.repeated?.message}
                             isRequired
-                            label="Bevestig nieuw wachtwoord"
+                            label={signIn('newPassword.choose.repeated')}
                             minLength={LEAST_LETTERS}
                         />
                         <Button
@@ -204,9 +209,7 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                             variant="plain"
                         >
                             <span className="link-line">
-                                {wholeEmailWord(
-                                    'Wachtwoord vergeten? Stuur een link per e-mail',
-                                )}
+                                {wholeEmailWord(t('password.forgotten'))}
                             </span>
                         </Button>
                     </FieldGroup>
@@ -218,7 +221,7 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                     type="submit"
                     variant="dark"
                 >
-                    Wachtwoord opslaan
+                    {signIn('newPassword.choose.button')}
                 </Button>
             </SaveRow>
         </form>

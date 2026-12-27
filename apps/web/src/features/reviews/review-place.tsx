@@ -1,6 +1,7 @@
 'use client';
 
 import { useInView } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { type ComponentType, useEffect, useRef, useState } from 'react';
 
 import { showMissingPart } from '~/components/messages';
@@ -32,6 +33,7 @@ function useOrderKey(): string | undefined {
 }
 
 export function ReviewPlace(props: Omit<ReviewFormProps, 'orderKey'>) {
+    const t = useTranslations('dish.reviews');
     const place = useRef<HTMLDivElement>(null);
     const orderKey = useOrderKey();
     const isNear = useInView(place, { margin: NEAR_VIEW, once: true });
@@ -54,7 +56,7 @@ export function ReviewPlace(props: Omit<ReviewFormProps, 'orderKey'>) {
                     className="h-[660px] rounded-[28px] bg-primary-100 desktop:rounded-[36px]"
                     data-bar-rival=""
                 >
-                    <h3 className="sr-only">Schrijf een beoordeling</h3>
+                    <h3 className="sr-only">{t('write')}</h3>
                 </div>
             ) : (
                 <Form {...props} orderKey={orderKey} />

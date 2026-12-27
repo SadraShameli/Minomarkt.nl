@@ -8,8 +8,8 @@ import {
 } from '@minomarkt/shared/shapes/search';
 import { z } from 'zod';
 
-import { SearchList } from './fill-list';
 import { EXACT_WORDS } from './index-settings';
+import { SearchList } from './search-lists';
 
 const LONGEST_WORD = 30;
 const MOST_FOUND = 1000;

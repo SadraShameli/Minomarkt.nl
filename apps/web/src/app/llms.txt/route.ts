@@ -12,13 +12,15 @@ import { readMenu, readSettings } from '~/server/shop';
 
 export async function GET(): Promise<Response> {
     await connection();
-    const [menu, settings, articles, links, pages] = await Promise.all([
-        readMenu(),
-        readSettings(),
-        readArticles(),
-        readPageLinks(),
-        readPages(),
-    ]);
+    const [menu, settings, articles, links, pages, language] =
+        await Promise.all([
+            readMenu(),
+            readSettings(),
+            readArticles(),
+            readPageLinks(),
+            readPages(),
+            readFactLanguage(),
+        ]);
     if (isProblem(menu) || isProblem(settings)) {
         return new Response(null, { status: 503 });
     }
@@ -30,7 +32,7 @@ export async function GET(): Promise<Response> {
         articlesPage: articlesPage?.address
             ? { address: articlesPage.address, name: articlesPage.name }
             : null,
-        language: await readFactLanguage(),
+        language,
         menu,
         menuAddress:
             [links.menu?.address, links.order?.address].find(

@@ -1,4 +1,6 @@
+import { Locale } from '@minomarkt/shared/values/locale';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -9,6 +11,7 @@ import {
     wayOf,
 } from '~/features/order/pay/ways-to-pay';
 
+const t = translatorIn(Locale.Dutch, 'order');
 const CASH = wayOf(WayToPay.Cash);
 const ONLINE = Object.values(PayMethod).map(wayOf);
 
@@ -22,14 +25,14 @@ describe('the last button', () => {
         ['order', 'Nu betalen', 'Bestelling bevestigen'],
     ])('has the texts of the %s', (place, online, cash) => {
         for (const chosen of [null, ...ONLINE]) {
-            expect(lastButtonText(place, 2500, chosen)).toBe(online);
+            expect(lastButtonText(t, place, 2500, chosen)).toBe(online);
         }
-        expect(lastButtonText(place, 2500, CASH)).toBe(cash);
+        expect(lastButtonText(t, place, 2500, CASH)).toBe(cash);
     });
 
     it('names no paying when nothing is due', () => {
         for (const chosen of [null, CASH, ...ONLINE]) {
-            expect(lastButtonText('checkout', 0, chosen)).toBe(
+            expect(lastButtonText(t, 'checkout', 0, chosen)).toBe(
                 'Bestelling plaatsen',
             );
         }

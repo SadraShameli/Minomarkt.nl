@@ -1,17 +1,18 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { SettingKeys, Settings } from '@minomarkt/shared/settings/groups';
+import { Locale } from '@minomarkt/shared/values/locale';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import { readSiteSettings } from '~/workflows/settings/read/site-settings';
 
-const { readKey, readSearchList, saved } = vi.hoisted(() => {
+const { readKey, readSearchLists, saved } = vi.hoisted(() => {
     const saved: Record<string, Record<string, unknown>> = {};
     return {
         readKey: vi.fn(),
-        readSearchList: vi.fn(),
+        readSearchLists: vi.fn(),
         saved,
     };
 });
@@ -22,8 +23,8 @@ vi.mock('~/modules/system/settings/read', () => ({
         Settings[group].parse(saved[group] ?? {}),
 }));
 
-vi.mock('~/workflows/search/read-search-list', () => ({
-    readSearchList,
+vi.mock('~/workflows/search/read-search-lists', () => ({
+    readSearchLists,
 }));
 
 const logger = { error: vi.fn() };
@@ -70,7 +71,7 @@ beforeEach(() => {
     }
     saved.welcome = { enabled: true, promotionId: 'promo_1' };
     answerKeys({});
-    readSearchList.mockResolvedValue('test_site_v3');
+    readSearchLists.mockResolvedValue({ nl: 'test_site_v3' });
 });
 
 afterEach(() => {
@@ -287,20 +288,28 @@ describe('the welcome offer', () => {
 });
 
 describe('the search list', () => {
-    it('gives the name of the list in use', async () => {
-        const { search } = await readSiteSettings(makeScope());
-        expect(search.listName).toBe('test_site_v3');
+    it.each([
+        [Locale.Dutch, 'test_site_v3'],
+        [Locale.Turkish, 'test_site_tr_v1'],
+        [Locale.Polish, 'test_site_v3'],
+    ])('gives the list for %s, or the Dutch one', async (language, list) => {
+        readSearchLists.mockResolvedValue({
+            nl: 'test_site_v3',
+            tr: 'test_site_tr_v1',
+        });
+        const { search } = await readSiteSettings(makeScope(), language);
+        expect(search.listName).toBe(list);
     });
 
     it('asks for no name when search is off', async () => {
         saved.search = { enabled: false };
         const { search } = await readSiteSettings(makeScope());
         expect(search.listName).toBeNull();
-        expect(readSearchList).not.toHaveBeenCalled();
+        expect(readSearchLists).not.toHaveBeenCalled();
     });
 
     it('keeps the other settings when search does not answer', async () => {
-        readSearchList.mockRejectedValue(new Error('invented fault'));
+        readSearchLists.mockRejectedValue(new Error('invented fault'));
         const { pickup, search } = await readSiteSettings(makeScope());
         expect(search.listName).toBeNull();
         expect(pickup.slotMinutes).toBe(15);

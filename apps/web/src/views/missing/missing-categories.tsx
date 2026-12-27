@@ -64,8 +64,7 @@ export async function MissingCategories() {
             <Enter effect={EntranceEffect.Rise}>
                 <ArrowLink
                     link={{
-                        title:
-                            (item?.overviewText.trim() ?? '') || t('seeAll'),
+                        title: (item?.overviewText.trim() ?? '') || t('seeAll'),
                         url: order.address,
                     }}
                 />

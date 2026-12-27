@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
+import { StoredLocale } from '@minomarkt/shared/values/locale';
 import {
     OrderSource,
     PaymentOutcome,
@@ -147,6 +148,7 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
             source: record.origin ?? OrderSource.Unknown,
             detail: record.origin_detail ?? '',
         },
+        language: StoredLocale.parse(record.language),
         marketingRefused: record.review_objection,
         getsMessages: facts.getsMessages,
         allergensToAvoid: [...facts.allergensToAvoid],

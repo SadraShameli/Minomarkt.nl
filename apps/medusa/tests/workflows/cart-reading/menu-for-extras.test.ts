@@ -1,10 +1,14 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { readMenuForExtras } from '~/workflows/cart-reading/menu-for-extras';
 
 const { readStoredSale } = vi.hoisted(() => ({ readStoredSale: vi.fn() }));
 
+vi.mock('~/workflows/menu/in-language', () => ({
+    storedInLanguage: async (_: unknown, __: unknown, stored: object) => stored,
+}));
 vi.mock('~/workflows/menu/menu-history', () => ({ readRatings: vi.fn() }));
 vi.mock('~/workflows/menu/read-catalogue', () => ({
     assembleCards: () => [],
@@ -35,6 +39,14 @@ it('reads the menu once a minute for all carts', async () => {
     expect(readStoredSale).toHaveBeenCalledOnce();
     vi.advanceTimersByTime(1);
     await readMenuForExtras(scope);
+    expect(readStoredSale).toHaveBeenCalledTimes(2);
+});
+
+it('keeps one menu for each language', async () => {
+    readStoredSale.mockResolvedValue({});
+    await readMenuForExtras(scope, Locale.Turkish);
+    await readMenuForExtras(scope, Locale.Arabic);
+    await readMenuForExtras(scope, Locale.Turkish);
     expect(readStoredSale).toHaveBeenCalledTimes(2);
 });
 

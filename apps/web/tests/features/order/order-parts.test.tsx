@@ -1,3 +1,5 @@
+import { DishUnit } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { render, screen } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
@@ -9,6 +11,7 @@ import { orderState } from '~/features/order/order-state';
 import { OrderSteps } from '~/features/order/order-steps';
 
 import { mixedOrder } from './mixed-order';
+import { orderWordsIn } from './order-words-in';
 
 vi.mock('~/components/drawings/moving-drawing', () => ({
     MovingDrawing: ({ children }: PropsWithChildren) => children,
@@ -18,6 +21,7 @@ function stepsOf(state: OrderState) {
     return orderState(
         { ...mixedOrder(), state },
         {
+            ...orderWordsIn(Locale.Dutch),
             isSignedIn: false,
             phone: '',
             pointsAreOn: false,
@@ -68,7 +72,8 @@ describe('the lines', () => {
                         priceCents: 0,
                     },
                 ],
-                name: 'Gehakt per kilo',
+                name: 'Gehakt',
+                unit: DishUnit.Kilo,
             }));
         render(<OrderLines view={{ ...view, lines }} />);
         const [, first, second] = screen.getAllByRole('listitem');

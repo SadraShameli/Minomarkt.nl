@@ -7,6 +7,7 @@ import algolia, {
     CHANGED_DOCUMENTS,
     FULL_REBUILD,
 } from '~/integrations/algolia';
+import { SEARCH_LISTS } from '~/workflows/search/search-lists';
 
 const { raise, readOutsideCopy, refresh } = vi.hoisted(() => ({
     raise: vi.fn(),
@@ -65,10 +66,9 @@ describe('the turn of every 5 minutes', () => {
             sentAt: NOW,
             againAt: new Date('2027-01-09T12:04:00.000Z'),
         });
-        expect(reindex.mock.calls).toEqual([
-            [{ index: 'dishes', since: LAST }],
-            [{ index: 'site', since: LAST }],
-        ]);
+        expect(reindex.mock.calls).toEqual(
+            SEARCH_LISTS.map((index) => [{ index, since: LAST }]),
+        );
         expect(warn).not.toHaveBeenCalled();
     });
 
@@ -106,7 +106,7 @@ describe('the turn of every 5 minutes', () => {
         await expect(algolia.send(scope, CHANGED_DOCUMENTS)).rejects.toThrow(
             'No answer',
         );
-        expect(reindex).toHaveBeenCalledTimes(2);
+        expect(reindex).toHaveBeenCalledTimes(SEARCH_LISTS.length);
     });
 
     it.each([

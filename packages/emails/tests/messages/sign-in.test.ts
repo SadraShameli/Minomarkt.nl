@@ -56,6 +56,7 @@ describe.each(LOCALES)('a link to sign in, in %s', (locale) => {
     it('keeps the letters and the logo without a language', async () => {
         const { html } = await mailIn(MessageKind.SignInLink, locale);
         expect(html).toContain(`${shop.siteUrl}/mail/gabarito-latin.woff2`);
+        expect(html).toContain(`${shop.siteUrl}/mail/gabarito-latin-ext.woff2`);
     });
 });
 

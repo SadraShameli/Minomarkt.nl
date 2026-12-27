@@ -37,13 +37,17 @@ const PackagesPageFields = z.object({
 });
 
 async function readPackagesPage(searchParams: Promise<SearchParams>) {
-    const [asked, fields, menu, settings, { pages }] = await Promise.all([
-        searchParams,
-        readGlobal('packages-page', PackagesPageFields),
-        readMenu(),
-        readSettings(),
-        getMessages(),
-    ]);
+    const [asked, fields, menu, settings, t, common, locale, { pages }] =
+        await Promise.all([
+            searchParams,
+            readGlobal('packages-page', PackagesPageFields),
+            readMenu(),
+            readSettings(),
+            getTranslations('menu'),
+            getTranslations('common'),
+            getLocale(),
+            getMessages(),
+        ]);
     if (isProblem(menu)) {
         throw new Error(`The menu gave no answer: ${menu.code}`);
     }
@@ -63,7 +67,7 @@ async function readPackagesPage(searchParams: Promise<SearchParams>) {
         }),
         settings,
         town: settings.company.address,
-        view: packagesView(menu, asked),
+        view: packagesView(menu, asked, { common, locale, t }),
     };
 }
 

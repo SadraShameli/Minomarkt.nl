@@ -28,6 +28,7 @@ vi.mock('~/features/dish/dish-window', () => ({
         return null;
     },
 }));
+vi.mock('~/features/dish/order-window', () => ({ OrderWindow: () => null }));
 vi.mock('~/features/dish/window-data', () => ({
     dishWindows: { read: () => Promise.resolve({}) },
 }));

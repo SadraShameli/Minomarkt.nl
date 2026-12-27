@@ -1,7 +1,4 @@
-import {
-    DEFAULT_LOCALE,
-    Locale,
-} from '@minomarkt/shared/values/locale';
+import { DEFAULT_LOCALE, Locale } from '@minomarkt/shared/values/locale';
 
 import { DrawingName } from '~/components/drawings/names';
 

@@ -48,8 +48,7 @@ export const pages: Translated<typeof source> = {
     },
     articles: {
         all: 'Wszystko',
-        count:
-            '{count, plural, one {{count} artykuł} few {{count} artykuły} many {{count} artykułów} other {{count} artykułu}}',
+        count: '{count, plural, one {{count} artykuł} few {{count} artykuły} many {{count} artykułów} other {{count} artykułu}}',
         noAnswer: 'Wyszukiwanie chwilowo nie działa. Spróbuj za moment.',
         none: 'Nie znaleziono artykułów',
         otherFilter: 'Wybierz inny filtr.',

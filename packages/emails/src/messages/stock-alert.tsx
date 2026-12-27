@@ -11,11 +11,14 @@ import {
     TextLink,
 } from '@minomarkt/emails/layout/blocks';
 import { Mail } from '@minomarkt/emails/layout/layout';
-import { LinkAddress, onSite } from '@minomarkt/emails/lib/addresses';
+import { LinkAddress, pageOnSite } from '@minomarkt/emails/lib/addresses';
+import { periodText } from '@minomarkt/emails/lib/period';
 import { withShopName } from '@minomarkt/emails/lib/subject';
+import { textIn } from '@minomarkt/emails/lib/text-in';
 import { always, untilExpired } from '@minomarkt/emails/lib/useful';
 import { LinkValues, MailDish } from '@minomarkt/emails/lib/values';
-import { LINK_MINUTES, validityText } from '@minomarkt/shared/link-validity';
+import { LINK_MINUTES } from '@minomarkt/shared/link-validity';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     MessageChannel,
     MessageKind,
@@ -29,16 +32,21 @@ const StopValues = z.object({
 });
 
 interface StopStockAlertProps {
+    locale: Locale;
     shop: ShopDetails;
     stopAddress: LinkAddress;
 }
 
-function StopStockAlert({ shop, stopAddress }: StopStockAlertProps) {
+function StopStockAlert({ locale, shop, stopAddress }: StopStockAlertProps) {
     return (
         <SmallPrint>
-            Je krijgt deze e-mail omdat je met dit e-mailadres een
-            voorraadmelding hebt aangevraagd. Wil je dit niet?{' '}
-            <TextLink href={onSite(stopAddress, shop)}>Meld je af</TextLink>
+            {textIn(locale, 'stock').rich('stop', {
+                link: (words) => (
+                    <TextLink href={pageOnSite(stopAddress, shop, locale)}>
+                        {words}
+                    </TextLink>
+                ),
+            })}
         </SmallPrint>
     );
 }
@@ -49,31 +57,37 @@ export const stockAlertConfirm = defineMessage({
     group: MessageGroup.Account,
     label: 'Voorraadmelding bevestigen',
     values: LinkValues.extend({ dish: MailDish }),
-    subject: ({ dish }, shop) =>
-        withShopName(`Bevestig je voorraadmelding: ${dish.name}`, shop),
-    body: ({ address, dish }, shop) => (
-        <Mail
-            preview="Wil je een bericht als dit gerecht er weer is? Bevestig dan je e-mailadres."
-            shop={shop}
-            title="Bevestig je voorraadmelding"
-        >
-            <Paragraph>
-                Wil je een bericht als dit gerecht er weer is? Bevestig dan je
-                e-mailadres.
-            </Paragraph>
-            <Dish dish={dish} shop={shop} />
-            <Action href={onSite(address, shop)}>Bevestigen</Action>
-            <SmallPrint>
-                Deze link werkt nog{' '}
-                {validityText(LINK_MINUTES[LinkKind.StockAlert])}.
-            </SmallPrint>
-            <SmallPrint>
-                Je krijgt deze e-mail omdat iemand met dit e-mailadres een
-                voorraadmelding heeft aangevraagd. Was jij dit niet? Neem
-                contact met ons op als je deze e-mails blijft krijgen.
-            </SmallPrint>
-        </Mail>
-    ),
+    subject: ({ dish }, shop, locale) =>
+        withShopName(
+            textIn(locale, 'stock')('confirm.subject', { dish: dish.name }),
+            shop,
+        ),
+    body: ({ address, dish }, shop, locale) => {
+        const t = textIn(locale, 'stock');
+        return (
+            <Mail
+                locale={locale}
+                preview={t('confirm.text')}
+                shop={shop}
+                title={t('confirm.title')}
+            >
+                <Paragraph>{t('confirm.text')}</Paragraph>
+                <Dish dish={dish} locale={locale} shop={shop} />
+                <Action href={pageOnSite(address, shop, locale)}>
+                    {t('confirm.button')}
+                </Action>
+                <SmallPrint>
+                    {t('confirm.expiry', {
+                        period: periodText(
+                            LINK_MINUTES[LinkKind.StockAlert],
+                            locale,
+                        ),
+                    })}
+                </SmallPrint>
+                <SmallPrint>{t('confirm.why')}</SmallPrint>
+            </Mail>
+        );
+    },
     isStillUseful: untilExpired,
 });
 
@@ -83,21 +97,30 @@ export const stockAlertConfirmed = defineMessage({
     group: MessageGroup.Account,
     label: 'Voorraadmelding bevestigd',
     values: StopValues,
-    subject: ({ dish }, shop) =>
-        withShopName(`Je voorraadmelding staat aan: ${dish.name}`, shop),
-    body: ({ dish, stopAddress }, shop) => (
-        <Mail
-            preview="We sturen je een bericht zodra dit gerecht weer te bestellen is."
-            shop={shop}
-            title="Je voorraadmelding staat aan"
-        >
-            <Paragraph>
-                We sturen je een bericht zodra dit gerecht weer te bestellen is.
-            </Paragraph>
-            <Dish dish={dish} shop={shop} />
-            <StopStockAlert shop={shop} stopAddress={stopAddress} />
-        </Mail>
-    ),
+    subject: ({ dish }, shop, locale) =>
+        withShopName(
+            textIn(locale, 'stock')('confirmed.subject', { dish: dish.name }),
+            shop,
+        ),
+    body: ({ dish, stopAddress }, shop, locale) => {
+        const t = textIn(locale, 'stock');
+        return (
+            <Mail
+                locale={locale}
+                preview={t('confirmed.text')}
+                shop={shop}
+                title={t('confirmed.title')}
+            >
+                <Paragraph>{t('confirmed.text')}</Paragraph>
+                <Dish dish={dish} locale={locale} shop={shop} />
+                <StopStockAlert
+                    locale={locale}
+                    shop={shop}
+                    stopAddress={stopAddress}
+                />
+            </Mail>
+        );
+    },
     isStillUseful: always,
 });
 
@@ -107,21 +130,32 @@ export const stockAlertBack = defineMessage({
     group: MessageGroup.Account,
     label: 'Weer op voorraad',
     values: StopValues.extend({ dishAddress: LinkAddress }),
-    subject: ({ dish }, shop) =>
-        withShopName(`Weer te bestellen: ${dish.name}`, shop),
-    body: ({ dish, dishAddress, stopAddress }, shop) => (
-        <Mail
-            preview="Goed nieuws: dit gerecht is weer te bestellen."
-            shop={shop}
-            title="Weer te bestellen"
-        >
-            <Paragraph>
-                Goed nieuws: dit gerecht is weer te bestellen.
-            </Paragraph>
-            <Dish dish={dish} shop={shop} />
-            <Action href={onSite(dishAddress, shop)}>Gerecht bekijken</Action>
-            <StopStockAlert shop={shop} stopAddress={stopAddress} />
-        </Mail>
-    ),
+    subject: ({ dish }, shop, locale) =>
+        withShopName(
+            textIn(locale, 'stock')('back.subject', { dish: dish.name }),
+            shop,
+        ),
+    body: ({ dish, dishAddress, stopAddress }, shop, locale) => {
+        const t = textIn(locale, 'stock');
+        return (
+            <Mail
+                locale={locale}
+                preview={t('back.text')}
+                shop={shop}
+                title={t('back.title')}
+            >
+                <Paragraph>{t('back.text')}</Paragraph>
+                <Dish dish={dish} locale={locale} shop={shop} />
+                <Action href={pageOnSite(dishAddress, shop, locale)}>
+                    {t('back.button')}
+                </Action>
+                <StopStockAlert
+                    locale={locale}
+                    shop={shop}
+                    stopAddress={stopAddress}
+                />
+            </Mail>
+        );
+    },
     isStillUseful: always,
 });

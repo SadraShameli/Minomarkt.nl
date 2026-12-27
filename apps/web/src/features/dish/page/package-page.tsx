@@ -6,6 +6,7 @@ import {
     type Package,
 } from '@minomarkt/shared/shapes/catalogue';
 import { Check } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
@@ -47,10 +48,9 @@ import { PackageOrder } from './package-order';
 import { PackageReceipt } from './package-receipt';
 import { PhotoOpening } from './photo-opening';
 import {
-    COMPOSE_TEXT,
-    HALAL,
     type PickupSettings,
     pickupTexts,
+    type PickupWords,
 } from './pickup-texts';
 
 interface PackagePageProps {
@@ -85,25 +85,25 @@ const DRAWN_PICTURE =
 const PRICE =
     'mt-[calc(12px+var(--words-air,0px))] flex flex-wrap items-center gap-x-space-11-12 gap-y-1 [--price-compare:17px] [--price-size:32px] short:mt-2 short:[--price-size:26px] desktop:mt-6 desktop:mb-5.5 desktop:gap-x-3.5 desktop:[--price-compare:18px] desktop:[--price-size:60px] low:mt-[18px] low:mb-4 low:[--price-size:52px]';
 
-const ALL_PACKAGES = {
-    title: 'Bekijk alle pakketten',
-    url: routes.packages,
-} as const;
-
-function pickupSteps(needsChoices: boolean, settings: PickupSettings): Step[] {
-    const { collect, moment } = pickupTexts(settings);
+function pickupSteps(
+    needsChoices: boolean,
+    settings: PickupSettings,
+    words: PickupWords,
+): Step[] {
+    const { t } = words;
+    const { collect, moment } = pickupTexts(settings, words);
 
     return [
         needsChoices
             ? {
                   drawing: DrawingName.Pizza,
-                  text: COMPOSE_TEXT,
-                  title: 'Stel dit pakket samen',
+                  text: t('pickup.compose'),
+                  title: t('pickup.composeTitle'),
               }
             : {
                   drawing: DrawingName.Pizza,
-                  text: 'Je zet het hele pakket in één keer in je winkelmandje.',
-                  title: 'Bestel dit pakket',
+                  text: t('pickup.order.text'),
+                  title: t('pickup.order.title'),
               },
         { ...moment, drawing: DrawingName.Clock },
         { ...collect, drawing: DrawingName.Bag },
@@ -111,6 +111,9 @@ function pickupSteps(needsChoices: boolean, settings: PickupSettings): Step[] {
 }
 
 function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
+    const t = useTranslations('dish.kinds');
+    const contents = useTranslations('common.package')('contents');
+    const locale = useLocale();
     const { Pop, Rise, Title } = EntranceEffect;
     const [, titleBeat = 0, ...beats] = beatsOf([
         Rise,
@@ -131,7 +134,7 @@ function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
                 >
                     {offered.priceCents !== null && (
                         <span className="text-22-24 font-extrabold tabular-nums">
-                            {amountText(offered.priceCents)}
+                            {amountText(offered.priceCents, { locale })}
                         </span>
                     )}
                     <PackageOrder
@@ -167,19 +170,21 @@ function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
             trail={trail}
         >
             {drawn.length > 0 && (
-                <ul aria-label="In dit pakket" className={DRAWINGS_ROW}>
-                    {drawn.map(({ drawing, label }, place) => (
+                <ul aria-label={contents} className={DRAWINGS_ROW}>
+                    {drawn.map(({ count, drawing, word }, place) => (
                         <Enter
                             beat={beats[place]}
                             className={DRAWN_DISH}
                             effect={Pop}
-                            key={label}
+                            key={word}
                             render={<li />}
                         >
                             <span className={DRAWN_PICTURE} data-drawing="">
                                 <NamedDrawing name={drawing} />
                             </span>
-                            <span>{label.replace(' ', '\u00A0')}</span>
+                            <span>
+                                {t(word, { count }).replace(' ', '\u00A0')}
+                            </span>
                         </Enter>
                     ))}
                 </ul>
@@ -200,6 +205,8 @@ function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
 }
 
 function DishInContents({ dish, isAvailable, pieces }: PackedDish) {
+    const t = useTranslations('common');
+    const locale = useLocale();
     const address = routes.dish(dish.address);
     const card = DishCard.parse(dish);
     const cents = priceNow(dish);
@@ -248,13 +255,15 @@ function DishInContents({ dish, isAvailable, pieces }: PackedDish) {
             <p className="flex flex-wrap items-baseline gap-x-[5px] text-[16px] leading-tight font-semibold max-desktop:col-start-2 desktop:flex-col desktop:items-end">
                 {cents !== null && (
                     <span className="text-[18px] font-extrabold desktop:text-[26px]">
-                        {amountText(cents)}
+                        {amountText(cents, { locale })}
                     </span>
                 )}
-                {cents !== null && pieces > 1 && <span>per stuk</span>}
+                {cents !== null && pieces > 1 && (
+                    <span>{t('price.unit.piece')}</span>
+                )}
                 {!isAvailable && (
                     <span className="font-bold text-primary-700 desktop:mt-1">
-                        Uitverkocht
+                        {t('dish.soldOut')}
                     </span>
                 )}
             </p>
@@ -271,6 +280,9 @@ export function PackagePage({
     settings,
     trail,
 }: PackagePageProps) {
+    const t = useTranslations('dish');
+    const common = useTranslations('common');
+    const locale = useLocale();
     const packed = packedDishes(offered, dishes);
     const toOrder = packageToOrder(offered, dishes);
     const rest = textAfterContents(offered);
@@ -285,7 +297,7 @@ export function PackagePage({
             />
             <Panel className="desktop:grid desktop:grid-cols-[minmax(0,1fr)_minmax(0,420px)] desktop:items-start desktop:gap-x-[clamp(40px,6vw,100px)] desktop:pb-24 narrow:grid-cols-[minmax(0,1fr)]">
                 <header className="mb-[11px] desktop:col-span-full desktop:mb-5">
-                    <RowTitle>In dit pakket</RowTitle>
+                    <RowTitle>{common('package.contents')}</RowTitle>
                     {rest !== '' && (
                         <Enter
                             className="mt-[11px] text-[17px] leading-tight font-bold desktop:mt-4 desktop:text-[22px]"
@@ -309,13 +321,17 @@ export function PackagePage({
                 </PackageReceipt>
             </Panel>
             <Panel tone={PanelTone.Sand}>
-                <RowTitle>Zo werkt afhalen</RowTitle>
+                <RowTitle>{t('pickup.title')}</RowTitle>
                 <StepList
                     className="mb-0! desktop:mt-[calc(32px+var(--step-drawing)*0.36)]! desktop:[--step-drawing:132px]!"
                     item={
                         <Enter effect={EntranceEffect.Card} render={<li />} />
                     }
-                    steps={pickupSteps(toOrder.needsChoices, settings)}
+                    steps={pickupSteps(toOrder.needsChoices, settings, {
+                        common,
+                        locale,
+                        t,
+                    })}
                 />
                 <Enter
                     className="mt-[23px] grid grid-cols-[var(--spacing-size-28-32)_minmax(0,1fr)] gap-x-space-12-14 text-16-17 leading-[1.35] desktop:mt-12"
@@ -325,9 +341,9 @@ export function PackagePage({
                     <Check className="size-size-26-28 text-primary-700" />
                     <span>
                         <strong className="mb-0.5 block text-18-20 font-bold">
-                            {HALAL.title}
+                            {t('pickup.halal.title')}
                         </strong>
-                        {HALAL.text}
+                        {t('pickup.halal.text')}
                     </span>
                 </Enter>
             </Panel>
@@ -335,9 +351,12 @@ export function PackagePage({
                 <Panel tone={PanelTone.Light}>
                     <PackageRow
                         dishes={moreDishes}
-                        link={ALL_PACKAGES}
+                        link={{
+                            title: common('allPackages'),
+                            url: routes.packages,
+                        }}
                         packages={more}
-                        title="Meer pakketten"
+                        title={t('morePackages')}
                     />
                 </Panel>
             )}

@@ -4,6 +4,7 @@ import {
     DishLabel,
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -30,7 +31,7 @@ import {
     type Selection,
 } from '~/features/menu/catalogue/selection';
 
-import { BOOK, makeDish, makeTerm, MENU } from './examples';
+import { BOOK, makeDish, makeTerm, MENU, WORDS } from './examples';
 
 const DISHES = listedDishes(MENU);
 
@@ -60,7 +61,7 @@ const LINKS = [
     },
 ];
 
-const GROUPS = categoryGroups(MENU, DISHES, LINKS, BOOK);
+const GROUPS = categoryGroups(MENU, DISHES, LINKS, BOOK, WORDS.t);
 
 function select(change: Partial<Selection>): Selection {
     return { ...EVERYTHING, ...change };
@@ -145,12 +146,19 @@ it.each([
     [0, ['drinken'], 'Geen dranken'],
     [3, ['drinken', 'pizza'], '3 gerechten'],
 ])('counts %i in %o as "%s"', (count, chosen, expected) => {
-    expect(dishCountText(count, chosen, MENU.categories)).toBe(expected);
+    expect(
+        dishCountText(
+            count,
+            chosen,
+            MENU.categories,
+            translatorIn('nl', 'common.count'),
+        ),
+    ).toBe(expected);
 });
 
 describe('the filters', () => {
     const optionsFor = (change: Partial<Selection>, menu: Menu = MENU) =>
-        catalogueFilters(listedDishes(menu), select(change), menu).map(
+        catalogueFilters(listedDishes(menu), select(change), menu, WORDS).map(
             ({ label, options }) => [
                 label,
                 options.map(({ address }) => address),
@@ -198,6 +206,7 @@ describe('the filters', () => {
             dishes,
             select({ ingredients: ['i19'] }),
             menu,
+            WORDS,
         );
         expect(
             filter?.options
@@ -210,7 +219,10 @@ describe('the filters', () => {
 describe('the categories', () => {
     it('are all pizzas together, then each filled one with its number', () => {
         expect(
-            categoryRows(MENU, DISHES).map(({ count, name }) => [name, count]),
+            categoryRows(MENU, DISHES, WORDS.t).map(({ count, name }) => [
+                name,
+                count,
+            ]),
         ).toEqual([
             ['Alles', 7],
             ['Pizza’s', 2],
@@ -223,7 +235,7 @@ describe('the categories', () => {
 
     it('mark the pizzas for one kind of pizza', () => {
         const active = (change: Partial<Selection>) =>
-            categoryRows(MENU, DISHES)
+            categoryRows(MENU, DISHES, WORDS.t)
                 .filter((row) => isActiveRow(row, select(change)))
                 .map(({ name }) => name);
         expect(active({})).toEqual(['Alles']);
@@ -307,7 +319,9 @@ describe('the groups', () => {
 
 describe('the chosen filters', () => {
     const namesOf = (change: Partial<Selection>) =>
-        chosenFilters(select(change), GROUPS, BOOK).map(({ name }) => name);
+        chosenFilters(select(change), GROUPS, BOOK, WORDS.labels).map(
+            ({ name }) => name,
+        );
 
     it('leave out what the title or the row of categories says', () => {
         expect(namesOf({ categories: ['pizza'] })).toEqual([]);
@@ -329,6 +343,7 @@ describe('the chosen filters', () => {
             }),
             GROUPS,
             BOOK,
+            WORDS.labels,
         );
         expect(chosen.map(({ name }) => name)).toEqual([
             'Pittig',

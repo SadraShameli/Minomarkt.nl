@@ -1,12 +1,11 @@
 import { EmailUndoResult } from '@minomarkt/shared/shapes/sign-in';
 
+import type { SignInWords } from '~/features/account/sign-in/schema';
 import { routes } from '~/lib/routes';
 
 export const UNDO_PARAMETER = 'hersteld';
 
 const CONFIRMED = 'confirmed';
-const CONFIRMED_TEXT =
-    'Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord.';
 
 export const PASSWORD_ADDRESS_AFTER_CONFIRMING = `${routes.account.password}?${new URLSearchParams({ [UNDO_PARAMETER]: CONFIRMED })}`;
 
@@ -15,19 +14,19 @@ export function passwordAddressAfterUndo(result: EmailUndoResult): string {
     return `${routes.account.password}?${parameters}`;
 }
 
-const UNDONE_TEXTS: Readonly<Partial<Record<EmailUndoResult, string>>> = {
-    [EmailUndoResult.Cancelled]:
-        'De wijziging is geannuleerd en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord.',
-    [EmailUndoResult.PutBack]:
-        'Je oude e-mailadres staat weer op je account en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord.',
-};
-
-export function undoneText(asked: unknown): string | null {
-    if (asked === CONFIRMED) {
-        return CONFIRMED_TEXT;
+export function undoneText(t: SignInWords, asked: unknown): string | null {
+    switch (asked) {
+        case CONFIRMED: {
+            return t('newPassword.undone.confirmed');
+        }
+        case EmailUndoResult.Cancelled: {
+            return t('newPassword.undone.cancelled');
+        }
+        case EmailUndoResult.PutBack: {
+            return t('newPassword.undone.putBack');
+        }
+        default: {
+            return null;
+        }
     }
-    const result = Object.values(EmailUndoResult).find(
-        (known) => known === asked,
-    );
-    return (result && UNDONE_TEXTS[result]) ?? null;
 }

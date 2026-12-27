@@ -3,6 +3,7 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import { useLocale, useTranslations } from 'next-intl';
 import {
     createContext,
     type ReactNode,
@@ -119,6 +120,8 @@ function DirectOrder({
     dish,
     showsTotal = false,
 }: DirectOrderProps) {
+    const t = useTranslations('common');
+    const locale = useLocale();
     const { addDish, addDishWithoutScripts } = useOrderActions();
     const { pieces, setPieces } = useDishPieces();
     const [isSending, setIsSending] = useState(false);
@@ -159,7 +162,7 @@ function DirectOrder({
             <AmountField
                 amount={pieces}
                 className="bg-(--stepper-color) [&_button]:focus-visible:bg-(--stepper-hover) [&_button]:hover:enabled:bg-(--stepper-hover) [&_button]:active:enabled:bg-(--stepper-hover)"
-                label={`Aantal ${dish.name}`}
+                label={t('amount.ofDish', { dish: dish.name })}
                 most={mostPieces(dish)}
                 name={DirectOrderField.Pieces}
                 onChange={setPieces}
@@ -169,10 +172,10 @@ function DirectOrder({
                 className="h-(--stepper-size,var(--spacing-size-52-60)) px-(--order-room)"
                 type="submit"
             >
-                Bestellen
+                {t('order.action')}
                 {showsTotal && cents !== null && (
                     <span className="font-extrabold tabular-nums">
-                        {amountText(cents * pieces)}
+                        {amountText(cents * pieces, { locale })}
                     </span>
                 )}
             </Button>
@@ -186,11 +189,13 @@ export function DishOrder({
     dish,
     showsTotal,
 }: DishOrderProps) {
+    const t = useTranslations('common');
+
     switch (useDishAction(dish)) {
         case DishAction.Browse: {
             return (
                 <OrderPageLink className={buttonClassName} variant="dark">
-                    Bekijk alle gerechten
+                    {t('allDishes')}
                 </OrderPageLink>
             );
         }

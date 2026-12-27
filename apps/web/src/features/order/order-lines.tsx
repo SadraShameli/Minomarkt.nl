@@ -1,10 +1,14 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { DishUnit } from '@minomarkt/shared/values/catalogue';
+import { Direction, directionOf } from '@minomarkt/shared/values/locale';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { EmptyPlate } from '~/components/drawings/empty-plate';
 import { PlainLink } from '~/components/page/plain-link';
 import { Photo } from '~/components/photo/photo';
+import { extraAmountText } from '~/lib/extra-amount';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
@@ -15,7 +19,6 @@ import {
     orderEntries,
 } from './order-contents';
 
-const KILO_IN_NAME = 'per kilo';
 const PHOTO_SIZES = '(max-width: 50em) 56px, 128px';
 const PHOTO_SIZES_IN_PACKAGE = '(max-width: 50em) 44px, 76px';
 
@@ -25,10 +28,6 @@ const AMOUNT =
     'col-start-3 row-start-1 leading-[1.1] font-extrabold tracking-[-0.02em] tabular-nums';
 const UNIT =
     'mt-2 text-[15px] leading-[1.35] desktop:text-[17px] desktop:leading-[1.45]';
-
-export function unitOf(name: string): string {
-    return name.toLowerCase().includes(KILO_IN_NAME) ? 'per kilo' : 'per stuk';
-}
 
 function DishPhoto({
     isInPackage,
@@ -66,6 +65,9 @@ export function DishChoices({
     readonly choices: OrderedDish['line']['choices'];
     readonly className?: string;
 }) {
+    const locale = useLocale();
+    const comma = directionOf(locale) === Direction.RightToLeft ? '،' : ',';
+
     return choices.length === 0 ? null : (
         <ul
             className={cn(
@@ -78,16 +80,16 @@ export function DishChoices({
                     className="me-1 inline-block max-w-full last:me-0"
                     key={`${choice.groupTitle} ${choice.label}`}
                 >
-                    {choiceText(choice)}
+                    <bdi>{choiceText(choice)}</bdi>
                     {choice.priceCents > 0 && (
                         <>
                             {' '}
                             <strong className="font-bold whitespace-nowrap">
-                                +{amountText(choice.priceCents)}
+                                {extraAmountText(choice.priceCents, locale)}
                             </strong>
                         </>
                     )}
-                    {place < choices.length - 1 && ','}
+                    {place < choices.length - 1 && comma}
                 </li>
             ))}
         </ul>
@@ -104,7 +106,9 @@ function DishRow({
     readonly isLastOfPackage?: boolean;
 }) {
     const Title = isInPackage ? 'h4' : 'h3';
-    const { address, choices, name, photo, pieceCents } = line;
+    const { address, choices, name, photo, pieceCents, unit } = line;
+    const locale = useLocale();
+    const t = useTranslations('common.price.unit');
     return (
         <li
             className={cn(
@@ -135,21 +139,21 @@ function DishRow({
                 >
                     {pieces}×{' '}
                     {address === null ? (
-                        name
+                        <bdi>{name}</bdi>
                     ) : (
                         <PlainLink
                             className="tap-target"
                             href={routes.dish(address)}
                         >
-                            <span className="link-line link-line-strong">
+                            <bdi className="link-line link-line-strong">
                                 {name}
-                            </span>
+                            </bdi>
                         </PlainLink>
                     )}
                 </Title>
                 {!isInPackage && (
                     <p className={UNIT}>
-                        {amountText(pieceCents)} {unitOf(name)}
+                        {amountText(pieceCents, { locale })} {t(unit)}
                     </p>
                 )}
                 <DishChoices choices={choices} />
@@ -162,7 +166,7 @@ function DishRow({
                         : 'text-16-18 desktop:text-[24px]',
                 )}
             >
-                {amountText(totalCents)}
+                {amountText(totalCents, { locale })}
             </span>
         </li>
     );
@@ -170,6 +174,8 @@ function DishRow({
 
 function PackageRows({ ordered }: { readonly ordered: OrderedCopies }) {
     const { copies, dishes, name, savingCents, totalCents } = ordered;
+    const locale = useLocale();
+    const t = useTranslations('common');
     return (
         <>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-space-11-12 pt-4 pb-2 desktop:items-center desktop:gap-x-7 desktop:pt-6 desktop:pb-2.5">
@@ -177,14 +183,17 @@ function PackageRows({ ordered }: { readonly ordered: OrderedCopies }) {
                     <h3
                         className={cn(TITLE, 'text-[19px] desktop:text-[28px]')}
                     >
-                        {copies}× {name}
+                        {copies}× <bdi>{name}</bdi>
                     </h3>
                     <p className={UNIT}>
-                        {amountText(totalCents / copies)} per stuk
+                        {amountText(totalCents / copies, { locale })}{' '}
+                        {t(`price.unit.${DishUnit.Piece}`)}
                     </p>
                     {savingCents > 0 && (
                         <p className="mt-space-9-10 w-fit rounded-pill bg-primary-200 px-space-14-16 py-2 text-15-16 leading-[1.2] font-bold">
-                            Je bespaart {amountText(savingCents)}
+                            {t('package.saving', {
+                                amount: amountText(savingCents, { locale }),
+                            })}
                         </p>
                     )}
                 </div>
@@ -194,7 +203,7 @@ function PackageRows({ ordered }: { readonly ordered: OrderedCopies }) {
                         'col-start-2 text-16-18 desktop:text-[24px]',
                     )}
                 >
-                    {amountText(totalCents)}
+                    {amountText(totalCents, { locale })}
                 </span>
             </div>
             <ul>

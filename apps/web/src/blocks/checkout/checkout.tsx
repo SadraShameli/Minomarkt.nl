@@ -11,7 +11,5 @@ export function Checkout({ block }: BlockProps) {
     const t = useTranslations('checkout');
     const { text, title } = Values.parse(block);
 
-    return (
-        <CheckoutScreen introduction={text} title={title || t('title')} />
-    );
+    return <CheckoutScreen introduction={text} title={title || t('title')} />;
 }

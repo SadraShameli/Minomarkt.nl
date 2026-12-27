@@ -17,6 +17,7 @@ export const common: Translated<typeof source> = {
         coupon: 'Rabattcode {code}',
         deposit: 'Pfand',
         depositInside: 'davon Pfand',
+        packageDiscount: 'Paketrabatt',
         points: 'Mino Punkte',
         subtotal: 'Zwischensumme',
         total: 'Gesamt',
@@ -63,8 +64,7 @@ export const common: Translated<typeof source> = {
         drinks: '{count, plural, one {{count} Getränk} other {{count} Getränke}}',
         noDishes: 'Keine Gerichte',
         noDrinks: 'Keine Getränke',
-        packages:
-            '{count, plural, one {{count} Paket} other {{count} Pakete}}',
+        packages: '{count, plural, one {{count} Paket} other {{count} Pakete}}',
     },
     dayAndTime: '{day} um {time}',
     dish: {
@@ -117,8 +117,7 @@ export const common: Translated<typeof source> = {
     order: {
         action: 'Bestellen',
         dish: '{dish} bestellen',
-        inCart:
-            '{count, plural, one {{count} in deinem Warenkorb} other {{count} in deinem Warenkorb}}',
+        inCart: '{count, plural, one {{count} in deinem Warenkorb} other {{count} in deinem Warenkorb}}',
     },
     orderAgain: 'Noch einmal bestellen',
     package: {
@@ -162,10 +161,12 @@ export const common: Translated<typeof source> = {
         was: 'Ursprünglicher Preis:',
     },
     stockAlert: {
+        asked: 'Schau in deine E-Mails. Falls du diese Benachrichtigung noch nicht hattest, findest du dort einen Link zum Bestätigen.',
         gone: 'Dieses Gericht ist wieder da oder steht nicht mehr auf der Seite. Lade die Seite neu.',
         off: 'Du kannst dich gerade nicht benachrichtigen lassen.',
         placeholder: 'Deine E-Mail-Adresse',
-        question: 'Möchtest du eine E-Mail, wenn es dieses Gericht wieder gibt?',
+        question:
+            'Möchtest du eine E-Mail, wenn es dieses Gericht wieder gibt?',
         send: 'Sag mir Bescheid',
         tooMany:
             'Du hast das gerade schon ein paar Mal angefragt. Versuch es später noch einmal.',

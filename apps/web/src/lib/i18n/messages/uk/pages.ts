@@ -48,8 +48,7 @@ export const pages: Translated<typeof source> = {
     },
     articles: {
         all: 'Усе',
-        count:
-            '{count, plural, one {{count} стаття} few {{count} статті} many {{count} статей} other {{count} статті}}',
+        count: '{count, plural, one {{count} стаття} few {{count} статті} many {{count} статей} other {{count} статті}}',
         noAnswer: 'Пошук зараз не працює. Спробуйте трохи згодом.',
         none: 'Статей не знайдено',
         otherFilter: 'Виберіть інший фільтр.',

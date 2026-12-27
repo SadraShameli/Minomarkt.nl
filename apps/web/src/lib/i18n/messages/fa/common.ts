@@ -17,6 +17,7 @@ export const common: Translated<typeof source> = {
         coupon: 'کد تخفیف {code}',
         deposit: 'ودیعه بطری',
         depositInside: 'شامل ودیعه بطری',
+        packageDiscount: 'تخفیف پک غذا',
         points: 'امتیاز Mino',
         subtotal: 'جمع جزء',
         total: 'جمع کل',
@@ -114,8 +115,7 @@ export const common: Translated<typeof source> = {
     order: {
         action: 'سفارش',
         dish: 'سفارش {dish}',
-        inCart:
-            '{count, plural, one {{count} عدد در سبد خرید شما} other {{count} عدد در سبد خرید شما}}',
+        inCart: '{count, plural, one {{count} عدد در سبد خرید شما} other {{count} عدد در سبد خرید شما}}',
     },
     orderAgain: 'سفارش دوباره',
     package: {
@@ -159,6 +159,7 @@ export const common: Translated<typeof source> = {
         was: 'قیمت قبلی:',
     },
     stockAlert: {
+        asked: 'ایمیل خود را ببینید. اگر این خبر را از قبل نداشتید، لینکی برای تأیید آن در ایمیل هست.',
         gone: 'این غذا دوباره موجود است یا دیگر در سایت نیست. صفحه را تازه کنید.',
         off: 'الان نمی‌توانید درخواست خبر بدهید.',
         placeholder: 'آدرس ایمیل شما',

@@ -1,7 +1,5 @@
 'use client';
 
-import './missing.css';
-
 import { useTranslations } from 'next-intl';
 import {
     type ComponentType,

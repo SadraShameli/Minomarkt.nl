@@ -106,6 +106,7 @@ export function LinkColumn({
     texts: { button, showsPrivacy, text, title },
 }: LinkColumnProps) {
     const faults = useTranslations('faults');
+    const problems = useTranslations('problems.account');
     const [done, setDone] = useState<string | null>(null);
     const [fault, setFault] = useState<string | null>(null);
     const [isBusy, startUsing] = useTransition();
@@ -127,7 +128,7 @@ export function LinkColumn({
                 window.location.reload();
             } else {
                 setFault(
-                    accountProblemText(answer, momentOfKind(kind)) ??
+                    accountProblemText(problems, answer, momentOfKind(kind)) ??
                         faults('general'),
                 );
             }

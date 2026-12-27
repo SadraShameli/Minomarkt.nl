@@ -6,6 +6,7 @@ import {
     NewsletterChange,
 } from '@minomarkt/shared/shapes/account';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { useTranslations } from 'next-intl';
 import {
     type SubmitEvent,
     useEffect,
@@ -19,10 +20,8 @@ import type { PassedMessage } from '~/components/messages/passed-message';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { Button } from '~/components/ui/button';
 import { PARTS, SaveRow } from '~/features/account/account-part';
-import {
-    followRefusal,
-    showFault,
-} from '~/features/account/details/follow-refusal';
+import type { AccountTexts } from '~/features/account/account-texts';
+import { showFault, useRefusal } from '~/features/account/details/use-refusal';
 import { keepDraft, takeDraft } from '~/features/account/form-draft';
 import {
     accountAddress,
@@ -45,31 +44,36 @@ interface Message extends PassedMessage {
     readonly stays?: boolean;
 }
 
-const SAVED: Message = {
-    kind: 'success',
-    text: 'Voorkeuren opgeslagen.',
-};
-
-const RESULTS: Readonly<Record<NewsletterChange, Message>> = {
-    [NewsletterChange.Busy]: {
-        kind: 'info',
-        stays: true,
-        text: 'Je voorkeuren zijn opgeslagen, behalve de nieuwsbrief. We kunnen vandaag geen bevestigingsmails versturen. Zet de nieuwsbrief morgen opnieuw aan.',
-    },
-    [NewsletterChange.Failed]: {
-        kind: 'error',
-        text: 'Je voorkeuren zijn opgeslagen, maar aanmelden voor de nieuwsbrief is niet gelukt. Probeer het later opnieuw.',
-    },
-    [NewsletterChange.Invited]: {
-        kind: 'info',
-        stays: true,
-        text: `Voorkeuren opgeslagen. Klik op de link in de ${wholeEmailWord('e-mail')} die we je sturen om je aan te melden voor de nieuwsbrief.`,
-    },
-    [NewsletterChange.On]: SAVED,
-};
-
-function resultMessage(change: NewsletterChange | null): Message {
-    return change === null ? SAVED : RESULTS[change];
+function resultMessage(
+    t: AccountTexts,
+    change: NewsletterChange | null,
+): Message {
+    switch (change) {
+        case NewsletterChange.Busy: {
+            return {
+                kind: 'info',
+                stays: true,
+                text: t('preferences.savedNewsletterBusy'),
+            };
+        }
+        case NewsletterChange.Failed: {
+            return {
+                kind: 'error',
+                text: t('preferences.savedNewsletterFailed'),
+            };
+        }
+        case NewsletterChange.Invited: {
+            return {
+                kind: 'info',
+                stays: true,
+                text: wholeEmailWord(t('preferences.savedNewsletterInvited')),
+            };
+        }
+        case NewsletterChange.On:
+        case null: {
+            return { kind: 'success', text: t('preferences.saved') };
+        }
+    }
 }
 
 const NO_TIME = '';
@@ -89,6 +93,8 @@ export function PreferencesForm({
     slotMinutes,
 }: PreferencesFormProps) {
     const { customerId, pickupTimes } = account;
+    const t = useTranslations('account');
+    const followRefusal = useRefusal();
     const router = useRouter();
     const [stored, setStored] = useState(() => preferencesOf(account));
     const [chosen, setChosen] = useState(stored);
@@ -131,7 +137,7 @@ export function PreferencesForm({
         if (!isProblem(answer)) {
             setStored(answer.saved);
             setChosen(answer.saved);
-            showMessage(resultMessage(answer.newsletterChange));
+            showMessage(resultMessage(t, answer.newsletterChange));
             router.refresh();
             return;
         }
@@ -178,7 +184,7 @@ export function PreferencesForm({
             />
             <SaveRow>
                 <Button aria-disabled={isSaving} type="submit" variant="dark">
-                    Voorkeuren opslaan
+                    {t('preferences.save')}
                 </Button>
             </SaveRow>
         </form>

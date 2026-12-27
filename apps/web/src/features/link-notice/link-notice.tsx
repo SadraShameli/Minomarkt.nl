@@ -1,7 +1,6 @@
 'use client';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useActionState } from 'react';
 
@@ -118,9 +117,7 @@ export function LinkNotice({
         [LinkState.Done]: faceOf(
             LinkState.Done,
             <NoticeActions>
-                <ActionButton
-                    link={{ title: t('toHome'), url: routes.home }}
-                />
+                <ActionButton link={{ title: t('toHome'), url: routes.home }} />
             </NoticeActions>,
         ),
         [LinkState.Failed]: faceOf(

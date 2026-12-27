@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { keptTogether } from '@minomarkt/shared/amounts';
 import { dayWithoutYearText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type {
@@ -8,6 +9,7 @@ import type {
 } from '@minomarkt/shared/shapes/site-settings';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import { Clock } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { phoneInGroups } from '~/components/page/contact-details';
@@ -27,7 +29,7 @@ import {
     type UsableButton,
     usableButtons,
 } from './order-buttons';
-import { OrderRow, orderState } from './order-state';
+import { OrderRow, orderState, type OrderWords } from './order-state';
 import { OrderSummary } from './order-summary';
 import { PayForm } from './pay-form';
 import { cardSettingsOf } from './pay/card-settings';
@@ -46,6 +48,7 @@ interface PayScreenProps {
     readonly pages: ShopPages;
     readonly settings: SiteSettings;
     readonly view: OrderView;
+    readonly words: OrderWords;
 }
 
 function waysFor(
@@ -91,15 +94,18 @@ function Moment({
 }: {
     readonly pickup: NonNullable<OrderView['pickup']>;
 }) {
+    const locale = useLocale();
+    const t = useTranslations('order.facts');
+
     return (
         <Card className="gap-1">
-            <h2 className="text-16-17">Afhaalmoment</h2>
+            <h2 className="text-16-17">{t('moment')}</h2>
             <p className="text-[clamp(26px,3vw,34px)] leading-[1.1] font-extrabold tracking-[-0.02em]">
                 <span className="inline-block first-letter:uppercase">
-                    {unbroken(dayWithoutYearText(pickup.day))}
+                    {unbroken(dayWithoutYearText(pickup.day, locale))}
                 </span>{' '}
                 <span className="inline-block whitespace-nowrap tabular-nums">
-                    {pickupClockText(pickup)}
+                    {pickupClockText(pickup, locale)}
                 </span>
             </p>
         </Card>
@@ -115,13 +121,12 @@ function Layout({
     readonly isClosed?: boolean;
     readonly view: OrderView;
 }) {
+    const t = useTranslations('order.pay');
+
     return (
         <Panels>
             <Panel isTall tone={PanelTone.Light}>
-                <PageTitle
-                    className="mb-5 desktop:mb-9"
-                    title="Betaling afronden"
-                />
+                <PageTitle className="mb-5 desktop:mb-9" title={t('title')} />
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 desktop:gap-6 min-[1001px]:grid-cols-[minmax(0,1fr)_clamp(380px,31vw,440px)] min-[1001px]:items-start">
                     <div
                         className={cn(
@@ -143,11 +148,14 @@ export function payScreen({
     pages,
     settings: { company, keys, messages, ordering, points, reviews },
     view,
+    words,
 }: PayScreenProps): ReactNode {
     const { openCents, pickup, possible } = view;
+    const phone = phoneInGroups(company.phone);
     const { buttons, row, text } = orderState(view, {
         isSignedIn: false,
-        phone: phoneInGroups(company.phone),
+        ...words,
+        phone,
         pointsAreOn: points.enabled,
         ways: messages,
     });
@@ -158,11 +166,12 @@ export function payScreen({
                 {pickup !== null && <Moment pickup={pickup} />}
                 <CheckoutSection
                     part={CheckoutPart.Payment}
-                    title="Betaalmethode"
+                    title={words.t('pay.choice')}
                 >
                     <p className="mb-space-16-20 not-noscript:hidden">
-                        Voor betalen heeft deze pagina JavaScript nodig. Zet het
-                        aan, of bel ons op {phoneInGroups(company.phone)}.
+                        {words.t('pay.needsScripts', {
+                            phone: keptTogether(phone, words.locale),
+                        })}
                     </p>
                     <PayForm
                         card={cardSettingsOf(keys)}

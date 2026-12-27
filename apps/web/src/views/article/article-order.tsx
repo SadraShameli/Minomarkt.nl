@@ -1,4 +1,3 @@
-import type { DishCard as DishCardShape } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 
@@ -6,7 +5,7 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ButtonLink } from '~/components/page/button-link';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { DishCard } from '~/features/menu';
+import { DishCard, type ShownDish } from '~/features/menu';
 import { unbroken } from '~/lib/unbroken';
 import { PanelTitle } from '~/views/parts/panel-title';
 
@@ -14,7 +13,7 @@ import type { ArticleInvitation } from './article-invitation';
 
 interface ArticleOrderProps {
     readonly depositMode: DepositMode;
-    readonly dishes: readonly DishCardShape[];
+    readonly dishes: readonly ShownDish[];
     readonly invitation: ArticleInvitation;
 }
 

@@ -11,6 +11,7 @@ import {
 } from '@minomarkt/medusa/src/workflows/customers/export-person';
 import { openContent } from '@minomarkt/medusa/src/workflows/messages/saved-content';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     Channel,
@@ -83,6 +84,23 @@ describe('a copy for a customer', () => {
             expect(content).toContain('Noorelia');
             expect(content).not.toContain('Anderlief');
         }
+    });
+
+    it('is in the language of the page where it was asked', async () => {
+        const requestId = await askCopy();
+        await people.updatePrivacyRequests({
+            id: requestId,
+            language: Locale.Polish,
+        });
+        await exportPerson(shop.scope).run({ input: { requestId } });
+        const { content } = await readCopyByLink(
+            shop.scope,
+            await codeOf(requestId),
+            DataFileType.Html,
+        );
+        expect(content).toContain('lang="pl"');
+        expect(content).toContain('Moje dane');
+        expect(content).not.toContain('Voornaam');
     });
 
     it('is gone after 7 days', async () => {

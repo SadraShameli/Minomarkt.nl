@@ -1,16 +1,24 @@
+import type { Locale } from '@minomarkt/shared/values/locale';
+
 import { readEnvironment } from '~/environment';
 
 const LONGEST_ANSWER_MS = 10_000;
 
 interface SiteQuestion {
     readonly body?: object;
+    readonly language?: Locale;
     readonly longestMs?: number;
     readonly method?: 'GET' | 'POST';
 }
 
 export async function askSite(
     address: `/internal/${string}`,
-    { body, longestMs = LONGEST_ANSWER_MS, method = 'GET' }: SiteQuestion = {},
+    {
+        body,
+        language,
+        longestMs = LONGEST_ANSWER_MS,
+        method = 'GET',
+    }: SiteQuestion = {},
 ): Promise<Response> {
     const { SITE_KEY, SITE_URL } = readEnvironment();
     const place = new URL(address, SITE_URL);
@@ -18,6 +26,7 @@ export async function askSite(
         ...(body && { body: JSON.stringify(body) }),
         headers: {
             ...(body && { 'content-type': 'application/json' }),
+            ...(language && { 'x-next-intl-locale': language }),
             'x-site-key': SITE_KEY,
         },
         method,

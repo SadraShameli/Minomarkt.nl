@@ -56,7 +56,9 @@ describe('a change of the cart', () => {
     it('answers with the cart, and with the coupons of before', async () => {
         await send(WISH);
         expect(json).toHaveBeenCalledWith(CART);
-        expect(readCartView).toHaveBeenCalledWith({}, 'cart_1', ['ZOMER']);
+        expect(readCartView).toHaveBeenCalledWith({}, 'cart_1', 'nl', [
+            'ZOMER',
+        ]);
     });
 
     it('takes person, cart and channel never from the body', async () => {

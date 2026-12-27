@@ -1,8 +1,8 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import { showMessage } from '~/components/messages';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { Button } from '~/components/ui/button';
 import { endSession } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
@@ -19,7 +19,13 @@ async function leave(): Promise<void> {
     openAddress(accountAddress(AccountSection.Overview));
 }
 
-export function SignOut({ className }: { readonly className?: string }) {
+export function SignOut({
+    children,
+    className,
+}: {
+    readonly children: ReactNode;
+    readonly className?: string;
+}) {
     return (
         <div className={className}>
             <Button
@@ -28,19 +34,8 @@ export function SignOut({ className }: { readonly className?: string }) {
                 size="link"
                 variant="link"
             >
-                <span className="link-line">Uitloggen</span>
+                <span className="link-line">{children}</span>
             </Button>
         </div>
-    );
-}
-
-export function SignOutOnPhone() {
-    return (
-        <Enter
-            className="mt-space-16-20 desktop:hidden"
-            effect={EntranceEffect.Rise}
-        >
-            <SignOut />
-        </Enter>
     );
 }

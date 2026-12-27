@@ -69,8 +69,7 @@ export const order: Translated<typeof source> = {
         copied: 'Kopyalandı',
         copy: 'Bağlantıyı kopyala',
         selected: 'Seçildi',
-        text:
-            'Sana onay mesajı göndermeyeceğiz. Bu bağlantıyla siparişinin durumunu her zaman görebilirsin. İyi sakla ve paylaşma: bağlantıya sahip olan siparişini görür. Bir değişiklik olursa seni ararız.',
+        text: 'Sana onay mesajı göndermeyeceğiz. Bu bağlantıyla siparişinin durumunu her zaman görebilirsin. İyi sakla ve paylaşma: bağlantıya sahip olan siparişini görür. Bir değişiklik olursa seni ararız.',
     },
     pay: {
         button: {
@@ -94,8 +93,7 @@ export const order: Translated<typeof source> = {
         choice: 'Ödeme yöntemi',
         needsScripts:
             'Ödeme için bu sayfada JavaScript gerekiyor. Aç veya bizi ara: {phone}.',
-        none:
-            'Şu anda kullanılabilir ödeme yöntemi yok. Bize ulaş veya daha sonra tekrar dene.',
+        none: 'Şu anda kullanılabilir ödeme yöntemi yok. Bize ulaş veya daha sonra tekrar dene.',
         privacy:
             'Devam ederek <link>gizlilik politikamızı</link> kabul edersin.',
         sentence: {
@@ -108,8 +106,7 @@ export const order: Translated<typeof source> = {
         },
         title: 'Ödemeyi tamamla',
         total: 'KDV dahil toplam',
-        unsure:
-            'Bir şeyler ters gitti. Tekrar ödemeden önce hesabından para çekilip çekilmediğine bak.',
+        unsure: 'Bir şeyler ters gitti. Tekrar ödemeden önce hesabından para çekilip çekilmediğine bak.',
         ways: {
             card: 'Kart',
             cash: 'Teslim alırken nakit',
@@ -126,8 +123,7 @@ export const order: Translated<typeof source> = {
             yes: 'Siparişi iptal et',
         },
         withdraw: {
-            text:
-                'Bu siparişten cayma talebin bize ulaşır, biz de seninle iletişime geçeriz.',
+            text: 'Bu siparişten cayma talebin bize ulaşır, biz de seninle iletişime geçeriz.',
             title: 'Siparişten cayılsın mı?',
             yes: 'Talebi gönder',
         },
@@ -187,8 +183,7 @@ export const order: Translated<typeof source> = {
         payAtPickup: 'Siparişini teslim alırken {amount} ödersin.',
         pickedUp: 'Afiyet olsun!',
         preparing: 'Siparişini hazırlıyoruz.',
-        ready:
-            'Güzel haber: siparişin hazır, gelip alabilirsin. Seni bekliyoruz!',
+        ready: 'Güzel haber: siparişin hazır, gelip alabilirsin. Seni bekliyoruz!',
         received: 'Siparişini aldık, hazırlamaya başlıyoruz.',
         refundFailed:
             'Para iaden henüz yapılamadı. İlgileniyoruz. Soruların mı var? Bizi ara: {phone}.',

@@ -3,13 +3,16 @@
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { Check } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { Button } from '~/components/ui/button';
 import { Item } from '~/components/ui/item';
 import { DishPhoto, PHOTO_SIZES } from '~/features/menu';
+import { nameList } from '~/lib/name-list';
 import { cn } from '~/lib/utils';
 
 import { chosenAnswers, firstLostGroup } from './choice-state';
@@ -41,27 +44,35 @@ export function nameWithPieces({ dish, item }: PackagePart): string {
     return `${item.pieces}×\u00A0${dish.name}`;
 }
 
-function allergensOf({ terms }: Pick<DishCard, 'terms'>): string | null {
+function allergensOf(
+    { terms }: Pick<DishCard, 'terms'>,
+    locale: Locale,
+): string | null {
     const names = terms
         .filter(({ kind }) => kind === TermKind.Allergen)
         .map(({ name }) => name);
-    return names.length > 0 ? `allergenen: ${names.join(', ')}` : null;
+    return names.length > 0 ? nameList(names, locale) : null;
 }
 
 function RestAllergens({ dish }: Pick<PackagePart, 'dish'>) {
-    const text = allergensOf(dish);
-    return text === null ? null : (
+    const t = useTranslations('common.window');
+    const names = allergensOf(dish, useLocale());
+    return names === null ? null : (
         <>
             {' '}
-            <span className={REST_ALLERGENS}>{text}</span>
+            <span className={REST_ALLERGENS}>{t('allergens', { names })}</span>
         </>
     );
 }
 
-function answersIn({ dish, state }: PackageStep, isReached: boolean): string {
+function answersIn(
+    { dish, state }: PackageStep,
+    isReached: boolean,
+    locale: Locale,
+): string | null {
     return isReached && firstLostGroup(dish, state) === null
-        ? chosenAnswers(dish, state).map(choiceText).join(', ')
-        : 'Kies je opties';
+        ? nameList(chosenAnswers(dish, state).map(choiceText), locale)
+        : null;
 }
 
 function StepWords({
@@ -73,6 +84,9 @@ function StepWords({
     readonly isReached: boolean;
     readonly step: PackageStep;
 }) {
+    const t = useTranslations('common.window');
+    const locale = useLocale();
+
     return (
         <>
             <span className="relative block">
@@ -94,9 +108,9 @@ function StepWords({
             <span className="min-w-0">
                 <span className={NAME}>{nameWithPieces(step)}</span>
                 <span className="mt-[3px] block text-14-15 max-desktop:sr-only">
-                    {answersIn(step, isReached)}
+                    {answersIn(step, isReached, locale) ?? t('chooseStep')}
                 </span>
-                {isDone && <span className="sr-only">, klaar</span>}
+                {isDone && <span className="sr-only">, {t('done')}</span>}
             </span>
         </>
     );
@@ -167,17 +181,18 @@ export function PackageRest({
 }: {
     readonly parts: readonly PackagePart[];
 }) {
+    const t = useTranslations('common.window');
     if (parts.length === 0) {
         return null;
     }
 
     return (
         <div className="mt-2.5 desktop:mt-space-12-14 desktop:border-t-2 desktop:border-primary-300 desktop:pt-space-12-14">
-            <p className="inline desktop:sr-only">Zit er ook bij:</p>{' '}
+            <p className="inline desktop:sr-only">{t('alsoInside')}</p>{' '}
             <ul className="inline desktop:grid desktop:gap-2">
                 {parts.map((part) => (
                     <li
-                        className="inline not-last:after:content-[',_'] desktop:grid desktop:min-h-size-56-64 desktop:grid-cols-[var(--spacing-size-56-64)_minmax(0,1fr)] desktop:items-center desktop:gap-space-12-14 desktop:px-space-9-10 desktop:not-last:after:content-none"
+                        className="inline not-last:after:content-[',_'] desktop:grid desktop:min-h-size-56-64 desktop:grid-cols-[var(--spacing-size-56-64)_minmax(0,1fr)] desktop:items-center desktop:gap-space-12-14 desktop:px-space-9-10 desktop:not-last:after:content-none max-desktop:rtl:not-last:after:content-['،_']"
                         key={part.item.id}
                     >
                         <DishPhoto

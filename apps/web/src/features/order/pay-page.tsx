@@ -1,5 +1,4 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { getLocale } from 'next-intl/server';
 
 import { redirect } from '~/lib/i18n/navigation';
 import { readSettings } from '~/server/shop';
@@ -11,6 +10,7 @@ import {
 } from './order-address';
 import { OrderHidden, Unseen, unseenAfter } from './order-hidden';
 import { readReturned } from './order-shown';
+import { readOrderWords } from './order-words';
 import { payScreen } from './pay-screen';
 import { readShopPages } from './shop-pages';
 
@@ -23,9 +23,10 @@ export async function PayPage({
     if (order === null) {
         return <OrderHidden address="" pages={pages} reason={Unseen.Hidden} />;
     }
-    const [view, settings] = await Promise.all([
+    const [view, settings, words] = await Promise.all([
         readReturned(order),
         readSettings(),
+        readOrderWords(),
     ]);
     const address = payPageAddress(order);
     if (isProblem(view)) {
@@ -47,7 +48,7 @@ export async function PayPage({
         );
     }
     return (
-        payScreen({ order, pages, settings, view }) ??
-        redirect({ href: privateAddress(order), locale: await getLocale() })
+        payScreen({ order, pages, settings, view, words }) ??
+        redirect({ href: privateAddress(order), locale: words.locale })
     );
 }

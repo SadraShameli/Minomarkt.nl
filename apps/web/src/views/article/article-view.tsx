@@ -19,7 +19,11 @@ import { type OpenPage, readPageById } from '~/server/content/pages';
 import { readRedirects } from '~/server/content/redirects';
 import { readMenu, readSettings } from '~/server/shop';
 import { ArticleCards } from '~/views/parts/article-card';
-import { cardsOf, changedOn, readingMinutes } from '~/views/parts/article-facts';
+import {
+    cardsOf,
+    changedOn,
+    readingMinutes,
+} from '~/views/parts/article-facts';
 import { PanelTitle } from '~/views/parts/panel-title';
 import { readArticleBreadcrumb, trailOf } from '~/views/parts/read-trail';
 import { ReadingLine } from '~/views/parts/reading-line';
@@ -117,7 +121,6 @@ export async function ArticleView({
 }) {
     const { photo, title } = article;
     const [menu, breadcrumb, related, t] = await Promise.all([
-
         readMenu(),
         readArticleBreadcrumb(article),
         readArticles().then((articles) =>

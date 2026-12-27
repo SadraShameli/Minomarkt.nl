@@ -7,7 +7,7 @@ import {
 import { CustomerReview, GuestReview } from '@minomarkt/shared/shapes/people';
 import type * as z from 'zod';
 
-import { GENERAL_FAULT } from '~/components/problem-text/general';
+import type { Translator } from '~/lib/i18n/translator';
 
 export const ReviewField = {
     Stars: 'stars',
@@ -46,29 +46,29 @@ export type ReviewEntry = z.infer<typeof CustomerEntry> &
 export const SignedInReview = GuestReview.partial({ name: true, email: true });
 export type SentReview = z.infer<typeof SignedInReview>;
 
-const TOO_MANY_REVIEWS =
-    'Je hebt het afgelopen uur al een paar beoordelingen geplaatst. ' +
-    'Probeer het later opnieuw.';
-const INVALID_EMAIL = 'Vul een geldig e-mailadres in.';
-
-const REQUIRED_TEXTS: Readonly<Record<ReviewField, string>> = {
-    [ReviewField.Stars]: 'Kies een aantal sterren.',
-    [ReviewField.Text]: 'Vul je beoordeling in.',
-    [ReviewField.Name]: 'Vul je naam in.',
-    [ReviewField.Email]: 'Vul je e-mailadres in.',
-};
-
-function isReviewField(field: string): field is ReviewField {
-    return Object.hasOwn(REQUIRED_TEXTS, field);
+export interface ReviewTexts {
+    readonly fault: string;
+    readonly invalidEmail: string;
+    readonly t: Translator<'dish.reviews'>;
 }
 
-function textOf(missing: MissingDetail, field: ReviewField): string {
+const FIELDS: readonly ReviewField[] = Object.values(ReviewField);
+
+function isReviewField(field: string): field is ReviewField {
+    return FIELDS.some((known) => known === field);
+}
+
+function textOf(
+    missing: MissingDetail,
+    field: ReviewField,
+    { invalidEmail, t }: ReviewTexts,
+): string {
     if (missing.fault === DetailFault.TooLong) {
-        return `Gebruik maximaal ${missing.maximum} tekens.`;
+        return t('tooLong', { maximum: String(missing.maximum) });
     }
     return missing.fault === DetailFault.Invalid && field === ReviewField.Email
-        ? INVALID_EMAIL
-        : REQUIRED_TEXTS[field];
+        ? invalidEmail
+        : t(`fields.${field}`);
 }
 
 export function missingDetailOf(issue: ReviewIssue): MissingDetail {
@@ -91,20 +91,29 @@ export function missingDetailOf(issue: ReviewIssue): MissingDetail {
 
 export function fieldTextsOf(
     missing: readonly MissingDetail[],
+    texts: ReviewTexts,
 ): readonly FieldText[] {
     return missing.flatMap((detail) =>
         isReviewField(detail.field)
-            ? [{ field: detail.field, text: textOf(detail, detail.field) }]
+            ? [
+                  {
+                      field: detail.field,
+                      text: textOf(detail, detail.field, texts),
+                  },
+              ]
             : [],
     );
 }
 
-export function textOfIssue(issue: ReviewIssue): string {
-    return fieldTextsOf([missingDetailOf(issue)])[0]?.text ?? GENERAL_FAULT;
+export function textOfIssue(issue: ReviewIssue, texts: ReviewTexts): string {
+    return (
+        fieldTextsOf([missingDetailOf(issue)], texts)[0]?.text ?? texts.fault
+    );
 }
 
-export function textOfProblem({ code }: Pick<ShopProblem, 'code'>): string {
-    return code === ProblemCode.TooManyAttempts
-        ? TOO_MANY_REVIEWS
-        : GENERAL_FAULT;
+export function textOfProblem(
+    { code }: Pick<ShopProblem, 'code'>,
+    { fault, t }: ReviewTexts,
+): string {
+    return code === ProblemCode.TooManyAttempts ? t('tooMany') : fault;
 }

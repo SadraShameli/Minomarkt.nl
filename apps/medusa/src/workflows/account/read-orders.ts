@@ -5,13 +5,14 @@ import {
     type OwnOrders,
     type OwnOrdersQuestion,
 } from '@minomarkt/shared/shapes/account';
-import { OrderView } from '@minomarkt/shared/shapes/order';
+import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
+import { LineWords } from '~/workflows/cart/read-cart';
+import { viewOfOrder } from '~/workflows/checkout/read-order-view';
 
 const OrdersWithDishes = z.array(
     z.object({
@@ -22,6 +23,9 @@ const OrdersWithDishes = z.array(
                     .object({
                         product_title: z.string().nullish(),
                         title: z.string().nullish(),
+                        metadata: z
+                            .object({ words: LineWords.nullish() })
+                            .nullish(),
                     })
                     .nullish(),
             )
@@ -94,7 +98,12 @@ export async function readOwnOrders(
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({
             entity: 'order',
-            fields: ['id', 'items.product_title', 'items.title'],
+            fields: [
+                'id',
+                'items.metadata',
+                'items.product_title',
+                'items.title',
+            ],
             filters: { customer_id: customerId },
         });
     if (data.length === 0) {
@@ -105,7 +114,11 @@ export async function readOwnOrders(
             id,
             plain(
                 (items ?? [])
-                    .flatMap((item) => [item?.product_title, item?.title])
+                    .flatMap((item) => [
+                        item?.product_title,
+                        item?.title,
+                        item?.metadata?.words?.name,
+                    ])
                     .filter(Boolean)
                     .join('\n'),
             ),
@@ -131,9 +144,7 @@ export function readViews(
     orders: readonly OwnOrder[],
 ): Promise<OrderView[]> {
     return Promise.all(
-        orders.map(async ({ orderId }) =>
-            OrderView.parse(await readCustomerOrder(scope, orderId)),
-        ),
+        orders.map(({ orderId }) => viewOfOrder(scope, orderId)),
     );
 }
 

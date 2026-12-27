@@ -1,8 +1,11 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { percentText } from '@minomarkt/shared/format';
+import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ComponentType, ReactNode } from 'react';
 
+import { discountText } from '~/lib/extra-amount';
 import { cn } from '~/lib/utils';
 
 import { orderSums } from './order-contents';
@@ -15,10 +18,6 @@ interface AmountRowProps {
     readonly children: ReactNode;
     readonly isSmall?: boolean;
     readonly label: string;
-}
-
-export function vatLabel(rate: number): string {
-    return `waarvan ${percentText(rate)} btw`;
 }
 
 export function AmountRow({
@@ -51,10 +50,29 @@ export function AmountRow({
     );
 }
 
+export function VatRow({
+    children,
+    rate,
+}: Pick<AmountRowProps, 'children'> & { readonly rate: number }) {
+    const locale = useLocale();
+    const t = useTranslations('common.amounts');
+
+    return (
+        <AmountRow
+            isSmall
+            label={t('vatInside', { percent: percentText(rate, locale) })}
+        >
+            {children}
+        </AmountRow>
+    );
+}
+
 export function TotalRow({ children }: Pick<AmountRowProps, 'children'>) {
+    const t = useTranslations('common.amounts');
+
     return (
         <div className="mt-space-11-12 flex items-baseline justify-between gap-space-11-12 border-t-2 border-current/22 pt-space-14-16 pb-1 text-22-24 font-extrabold large-text:flex-wrap">
-            <dt>Totaal</dt>
+            <dt>{t('total')}</dt>
             <dd className="min-w-[3.4em] shrink-0 text-end text-30-36 leading-none tracking-[-0.02em] large-text:ms-auto large-text:min-w-0">
                 {children}
             </dd>
@@ -74,51 +92,53 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
         totalCents,
         vat,
     } = orderSums(view);
+    const locale = useLocale();
+    const t = useTranslations('common.amounts');
+    const refunds = useTranslations('order.refunds');
+    const text = (cents: Cents) => amountText(cents, { locale });
     return (
         <dl className="text-17-19 tabular-nums">
-            <AmountRow label="Subtotaal">{amountText(subtotalCents)}</AmountRow>
+            <AmountRow label={t('subtotal')}>{text(subtotalCents)}</AmountRow>
             {deposit.cents > 0 && (
                 <AmountRow
                     isSmall={deposit.isInside}
-                    label={
-                        deposit.isInside ? 'waarvan statiegeld' : 'Statiegeld'
-                    }
+                    label={t(deposit.isInside ? 'depositInside' : 'deposit')}
                 >
-                    {amountText(deposit.cents)}
+                    {text(deposit.cents)}
                 </AmountRow>
             )}
             {looseSavingCents > 0 && (
-                <AmountRow label="Pakketkorting">
-                    -{amountText(looseSavingCents)}
+                <AmountRow label={t('packageDiscount')}>
+                    {discountText(looseSavingCents, locale)}
                 </AmountRow>
             )}
             {coupons.map(({ cents, code }) => (
                 <AmountRow
                     key={code}
-                    label={`Kortingscode ${code.toUpperCase()}`}
+                    label={t('coupon', { code: code.toUpperCase() })}
                 >
-                    -{amountText(cents)}
+                    {discountText(cents, locale)}
                 </AmountRow>
             ))}
             {pointsCents > 0 && (
-                <AmountRow label="Mino Punten">
-                    -{amountText(pointsCents)}
+                <AmountRow label={t('points')}>
+                    {discountText(pointsCents, locale)}
                 </AmountRow>
             )}
-            <TotalRow>{amountText(totalCents)}</TotalRow>
+            <TotalRow>{text(totalCents)}</TotalRow>
             {vat.map(({ cents, rate }) => (
-                <AmountRow isSmall key={rate} label={vatLabel(rate)}>
-                    {amountText(cents)}
-                </AmountRow>
+                <VatRow key={rate} rate={rate}>
+                    {text(cents)}
+                </VatRow>
             ))}
             {refundedCents > 0 && (
-                <AmountRow label="Terugbetaald">
-                    {amountText(refundedCents)}
+                <AmountRow label={refunds('done')}>
+                    {text(refundedCents)}
                 </AmountRow>
             )}
             {refundOnItsWayCents > 0 && (
-                <AmountRow label="Terugbetaling onderweg">
-                    {amountText(refundOnItsWayCents)}
+                <AmountRow label={refunds('onItsWay')}>
+                    {text(refundOnItsWayCents)}
                 </AmountRow>
             )}
         </dl>

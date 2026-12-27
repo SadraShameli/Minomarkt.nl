@@ -1,7 +1,8 @@
-import { amountText } from '@minomarkt/shared/amounts';
+import { amountText, keptTogether } from '@minomarkt/shared/amounts';
 import { dateText } from '@minomarkt/shared/format';
 import type { OwnPoints } from '@minomarkt/shared/shapes/account';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { PointsKind } from '@minomarkt/shared/values/order';
 import {
     ArrowLeft,
@@ -11,6 +12,7 @@ import {
     type LucideIcon,
     ShoppingCart,
 } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { BareInfo } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -25,6 +27,7 @@ import {
     TableRow,
 } from '~/components/ui/table';
 import { orderAddress } from '~/features/account/frame/sections';
+import { orderNumberText } from '~/features/account/order-number';
 import { Link } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
@@ -32,18 +35,14 @@ type Entry = OwnPoints['entries'][number];
 
 const MINUS = '–';
 
-const KINDS: Readonly<
-    Record<PointsKind, { readonly icon: LucideIcon; readonly label: string }>
-> = {
-    [PointsKind.Earned]: { icon: CircleStar, label: 'Gespaard' },
-    [PointsKind.Expired]: { icon: Calendar, label: 'Vervallen' },
-    [PointsKind.Manual]: { icon: BareInfo, label: 'Correctie' },
-    [PointsKind.Redeemed]: { icon: ShoppingCart, label: 'Ingewisseld' },
-    [PointsKind.Restored]: { icon: ArrowLeft, label: 'Teruggeboekt' },
-    [PointsKind.Reversed]: { icon: ArrowLeft, label: 'Teruggedraaid' },
+const ICONS: Readonly<Record<PointsKind, LucideIcon>> = {
+    [PointsKind.Earned]: CircleStar,
+    [PointsKind.Expired]: Calendar,
+    [PointsKind.Manual]: BareInfo,
+    [PointsKind.Redeemed]: ShoppingCart,
+    [PointsKind.Restored]: ArrowLeft,
+    [PointsKind.Reversed]: ArrowLeft,
 };
-
-const PENDING = { icon: Clock, label: 'Onderweg' };
 
 const CELL =
     'h-auto! w-auto! p-0! leading-[1.4] whitespace-normal desktop:border-b-2 desktop:border-primary-200 desktop:py-[18px]! desktop:leading-[1.45]';
@@ -62,15 +61,21 @@ const Width = {
 const NUMBER =
     'text-[20px] leading-[1.2] font-extrabold tracking-[-0.01em] desktop:text-[26px] desktop:leading-[1.2]';
 
-function signedPoints(points: number): string {
+function signedPoints(points: number, locale: Locale): string {
     if (points === 0) {
         return '0';
     }
-    return points > 0 ? `+${points}` : `${MINUS}${Math.abs(points)}`;
+    return keptTogether(
+        points > 0 ? `+${points}` : `${MINUS}${Math.abs(points)}`,
+        locale,
+    );
 }
 
-function signedAmount(cents: number): string {
-    return `${cents < 0 ? MINUS : ''}${amountText(Math.abs(cents))}`;
+function signedAmount(cents: number, locale: Locale): string {
+    return keptTogether(
+        `${cents < 0 ? MINUS : ''}${amountText(Math.abs(cents), { locale })}`,
+        locale,
+    );
 }
 
 interface PointsTableProps {
@@ -88,7 +93,9 @@ function PointsRow({
     readonly hasValue: boolean;
 }) {
     const { at, kind, orderNumber, pending, points, valueCents } = entry;
-    const { icon: Icon, label } = pending ? PENDING : KINDS[kind];
+    const locale = useLocale();
+    const t = useTranslations('account');
+    const Icon = pending ? Clock : ICONS[kind];
 
     return (
         <TableRow className={ROW} role="row">
@@ -108,16 +115,20 @@ function PointsRow({
                             pending ? 'bg-primary-950 text-white' : 'bg-white',
                         )}
                     >
-                        <Icon />
+                        <Icon
+                            className={cn(
+                                Icon === ArrowLeft && 'rtl:-scale-x-100',
+                            )}
+                        />
                     </span>
-                    {label}
+                    {t(`points.kinds.${pending ? 'pending' : kind}`)}
                 </span>
             </TableHead>
             <TableCell
                 className={cn(CELL, 'max-desktop:[grid-area:2/1]')}
                 role="cell"
             >
-                {pending ? 'Bijgeschreven na afhalen' : dateText(at)}
+                {pending ? t('points.table.afterPickup') : dateText(at, locale)}
             </TableCell>
             <TableCell
                 className={cn(CELL, 'max-desktop:[grid-area:3/1]')}
@@ -129,7 +140,9 @@ function PointsRow({
                         href={orderAddress(orderNumber)}
                     >
                         <span className="link-line">
-                            Bestelling #{orderNumber}
+                            {t('orders.number', {
+                                number: orderNumberText(orderNumber, locale),
+                            })}
                         </span>
                     </Link>
                 )}
@@ -138,7 +151,7 @@ function PointsRow({
                 className={cn(CELL, 'text-end max-desktop:[grid-area:2/2]')}
                 role="cell"
             >
-                {hasValue && signedAmount(valueCents)}
+                {hasValue && signedAmount(valueCents, locale)}
             </TableCell>
             <TableCell
                 className={cn(
@@ -148,7 +161,7 @@ function PointsRow({
                 )}
                 role="cell"
             >
-                {signedPoints(points)}
+                {signedPoints(points, locale)}
             </TableCell>
         </TableRow>
     );
@@ -160,6 +173,9 @@ export function PointsTable({
     hasValue,
     worthCents,
 }: PointsTableProps) {
+    const locale = useLocale();
+    const t = useTranslations('account.points.table');
+
     return (
         <Enter
             className="rounded-[24px] bg-primary-100 px-4 py-1 desktop:rounded-[32px] desktop:px-8 desktop:py-3"
@@ -179,35 +195,35 @@ export function PointsTable({
                             role="columnheader"
                             scope="col"
                         >
-                            Omschrijving
+                            {t('what')}
                         </TableHead>
                         <TableHead
                             className={cn(CELL, HEAD)}
                             role="columnheader"
                             scope="col"
                         >
-                            Datum
+                            {t('date')}
                         </TableHead>
                         <TableHead
                             className={cn(CELL, HEAD, Width.Order)}
                             role="columnheader"
                             scope="col"
                         >
-                            Bestelling
+                            {t('order')}
                         </TableHead>
                         <TableHead
                             className={cn(CELL, HEAD, Width.Amount)}
                             role="columnheader"
                             scope="col"
                         >
-                            Waarde
+                            {t('value')}
                         </TableHead>
                         <TableHead
                             className={cn(CELL, HEAD, Width.Amount)}
                             role="columnheader"
                             scope="col"
                         >
-                            Punten
+                            {t('points')}
                         </TableHead>
                     </TableRow>
                 </TableHeader>
@@ -234,7 +250,7 @@ export function PointsTable({
                             role="rowheader"
                             scope="row"
                         >
-                            Saldo
+                            {t('balance')}
                         </TableHead>
                         <TableCell
                             className={cn(
@@ -243,7 +259,8 @@ export function PointsTable({
                             )}
                             role="cell"
                         >
-                            {worthCents > 0 && amountText(worthCents)}
+                            {worthCents > 0 &&
+                                amountText(worthCents, { locale })}
                         </TableCell>
                         <TableCell
                             className={cn(
@@ -253,7 +270,7 @@ export function PointsTable({
                             )}
                             role="cell"
                         >
-                            {balance}
+                            {keptTogether(String(balance), locale)}
                         </TableCell>
                     </TableRow>
                 </TableFooter>

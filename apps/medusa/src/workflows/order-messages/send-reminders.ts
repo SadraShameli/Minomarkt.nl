@@ -21,6 +21,7 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { SubjectType } from '~/workflows/messages/person-message';
 import { queueMessage } from '~/workflows/messages/queue-message';
+import { asCustomerRead } from '~/workflows/orders/read/as-customer-read';
 import {
     type BookedOrder,
     readBookedOrders,
@@ -150,7 +151,11 @@ const prepareReminder = createStep(
                       kind: MessageKind.OrderReminder,
                       subject: { id: orderId, type: SubjectType.Order },
                       values: {
-                          order: await readCustomerOrder(container, orderId),
+                          order: await asCustomerRead(
+                              container,
+                              orderId,
+                              await readCustomerOrder(container, orderId),
+                          ),
                       },
                   },
         );

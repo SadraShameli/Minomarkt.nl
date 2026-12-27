@@ -14,6 +14,7 @@ import {
     actionOf,
     customerIdOf,
     fieldsOf,
+    languageOf,
     type VisitorRequest,
 } from '~/api/store/shop/visitor';
 import { emailOf } from '~/lib/email-of';
@@ -40,7 +41,7 @@ export async function POST(
         requireCartOfVisitor(request),
         readNotes(scope, request.params.id ?? ''),
     ]);
-    await answerWithCart(scope, response, cartId, async () => {
+    await answerWithCart(request, response, cartId, async () => {
         const action = readInput(ActorInput, actionOf(request));
         const details = readInput(CartDetails, fieldsOf(body).details);
         const customerId = customerIdOf(request);
@@ -51,6 +52,6 @@ export async function POST(
         await setDetails(scope).run({
             input: { ...action, cartId, details: { ...details, email } },
         });
-        return readCartView(scope, cartId, discountOrder);
+        return readCartView(scope, cartId, languageOf(request), discountOrder);
     });
 }

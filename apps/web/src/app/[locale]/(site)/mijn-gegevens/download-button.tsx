@@ -17,10 +17,7 @@ const ENDINGS: Readonly<Record<OwnDataKind, string>> = {
     [OwnDataKind.Readable]: 'html',
 };
 
-function problemText(
-    { code }: Refusal,
-    t: Translator<'pages'>,
-): string | null {
+function problemText({ code }: Refusal, t: Translator<'pages'>): string | null {
     switch (code) {
         case ProblemCode.LinkExpired:
         case ProblemCode.LinkUsed: {

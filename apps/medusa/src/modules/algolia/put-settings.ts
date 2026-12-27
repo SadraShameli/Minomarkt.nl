@@ -28,17 +28,21 @@ export async function putSettings(
     definition: unknown,
 ): Promise<AlgoliaOptions> {
     const options = Definition.parse(definition).provider_options.algolia;
-    if (mayLeave(OutsideService.Algolia)) {
-        await writeCompounds(client, options.compounds);
+    const { compounds, synonyms } = options;
+    if (compounds.length > 0 && mayLeave(OutsideService.Algolia)) {
+        await writeCompounds(client, compounds);
     }
     const settingsTask = await client.setSettings({
         indexName,
         indexSettings: options.settings,
     });
     await client.waitForTask({ indexName, taskID: settingsTask.taskID });
+    if (synonyms.length === 0) {
+        return options;
+    }
     const synonymsTask = await client.saveSynonyms({
         indexName,
-        synonymHit: options.synonyms,
+        synonymHit: synonyms,
         replaceExistingSynonyms: true,
     });
     await client.waitForTask({ indexName, taskID: synonymsTask.taskID });

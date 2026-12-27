@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
@@ -32,7 +33,9 @@ import {
     OrderRow,
     orderState,
     type OrderStateView,
+    type OrderWords,
 } from './order-state';
+import { readOrderWords } from './order-words';
 import { readShopPages, type ShopPages } from './shop-pages';
 
 type ReviewQuestion = Pick<
@@ -97,13 +100,14 @@ function isBelow({ action }: OrderButton, hasSteps: boolean): boolean {
 function spokenText(
     { extras, momentLabel, text, title }: OrderStateView,
     { pickup }: OrderView,
+    { locale }: OrderWords,
 ): string {
     const change = extras.find(({ kind }) => kind === OrderExtra.TimeChanged);
     return [
         `${title}.`,
         text,
         change?.text,
-        pickup && `${momentLabel}: ${pickupText(pickup)}.`,
+        pickup && `${momentLabel}: ${pickupText(pickup, locale)}.`,
     ]
         .filter(Boolean)
         .join(' ');
@@ -133,9 +137,13 @@ function linkToKeep(
     order: AskedOrder,
     view: OrderView,
     ways: ConfirmationWays,
+    { locale }: OrderWords,
 ): string | null {
     return order.key !== null && !isConfirmed(view, ways)
-        ? new URL(privateAddress(order), environment.SITE_ADDRESS).href
+        ? new URL(
+              localizedPath(privateAddress(order), locale),
+              environment.SITE_ADDRESS,
+          ).href
         : null;
 }
 
@@ -145,16 +153,19 @@ export function showOrder({
     pages,
     settings,
     view,
+    words,
 }: {
     readonly isSignedIn: boolean;
     readonly order: AskedOrder;
     readonly pages: ShopPages;
     readonly settings: SiteSettings;
     readonly view: OrderView;
+    readonly words: OrderWords;
 }): ShownOrder {
     const { company, messages, points, reviews } = settings;
     const state = withLaterText(
         orderState(view, {
+            ...words,
             isSignedIn,
             phone: phoneInGroups(company.phone),
             pointsAreOn: points.enabled,
@@ -179,7 +190,7 @@ export function showOrder({
                     buttons={usableButtons(below, places)}
                     company={company}
                     isSignedIn={isSignedIn}
-                    linkToKeep={linkToKeep(order, view, messages)}
+                    linkToKeep={linkToKeep(order, view, messages, words)}
                     places={places}
                     state={state}
                     view={view}
@@ -189,7 +200,7 @@ export function showOrder({
         following: followingOf(row),
         isReceived: row >= OrderRow.ReceivedPaid,
         review: reviewOf(view, settings, row),
-        spoken: spokenText(state, view),
+        spoken: spokenText(state, view, words),
     };
 }
 
@@ -197,11 +208,12 @@ export async function readShownOrder(
     order: AskedOrder,
     { isReturning }: { readonly isReturning: boolean },
 ): Promise<ShownOrder | Unseen> {
-    const [view, settings, session, pages] = await Promise.all([
+    const [view, settings, session, pages, words] = await Promise.all([
         isReturning ? readReturned(order) : readOrder(order),
         readSettings(),
         readSession(),
         readShopPages(),
+        readOrderWords(),
     ]);
     if (isProblem(view)) {
         return unseenAfter(view);
@@ -214,6 +226,7 @@ export async function readShownOrder(
               pages,
               settings,
               view,
+              words,
           });
 }
 

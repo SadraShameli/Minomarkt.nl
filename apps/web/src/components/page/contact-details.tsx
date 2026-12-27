@@ -24,7 +24,6 @@ type Company = Pick<
 
 interface Detail {
     readonly address?: string;
-    readonly isLeftToRight?: boolean;
     readonly isWide?: boolean;
     readonly label: string;
     readonly lines: readonly string[];
@@ -56,7 +55,6 @@ function detailsOf(
         [ContactPart.Email]: [
             {
                 address: email && `mailto:${email}`,
-                isLeftToRight: true,
                 isWide: true,
                 label: t('email'),
                 lines: [email],
@@ -65,7 +63,6 @@ function detailsOf(
         [ContactPart.Phone]: [
             {
                 address: phone && `tel:${phone}`,
-                isLeftToRight: true,
                 label: t('phone'),
                 lines: [phoneInGroups(phone)],
             },
@@ -107,7 +104,7 @@ export function ContactDetails({
                 className,
             )}
         >
-            {details.map(({ address, isLeftToRight, isWide, label, lines }) => (
+            {details.map(({ address, isWide, label, lines }) => (
                 <Item
                     className={cn(
                         'block rounded-none p-0',
@@ -124,17 +121,14 @@ export function ContactDetails({
                                 className="my-[calc((1.45em-44px)/2)] flex min-h-touch w-fit items-center font-bold"
                                 href={address}
                             >
-                                <span
-                                    className="link-line"
-                                    dir={isLeftToRight ? 'ltr' : undefined}
-                                >
+                                <span className="link-line" dir="ltr">
                                     {lines[0]}
                                 </span>
                             </PlainLink>
                         ) : (
                             lines.map((line) => (
                                 <span className="block" key={line}>
-                                    {line}
+                                    <span dir="ltr">{line}</span>
                                 </span>
                             ))
                         )}

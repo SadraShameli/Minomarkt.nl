@@ -2,6 +2,7 @@
 
 import { amountText } from '@minomarkt/shared/amounts';
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -13,9 +14,11 @@ import {
     prepareWindow,
     WindowKind,
 } from '~/features/dish';
-import { LABELS } from '~/features/menu/dish-labels';
+import { LABEL_ICONS } from '~/features/menu/dish-labels';
 import { useVisitor } from '~/features/menu/visitor';
+import { extraAmountText } from '~/lib/extra-amount';
 import { Link } from '~/lib/i18n/navigation';
+import { inSentence } from '~/lib/in-sentence';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -44,6 +47,8 @@ const QUIET_TEXT =
     'mt-1 max-w-[58ch] text-[16px] leading-[1.35] text-(--menu-quiet) desktop:text-[17px]';
 
 function Price({ dish, isOrderable, onPress, size }: PriceProps) {
+    const t = useTranslations();
+    const locale = useLocale();
     const priceCents = size?.priceCents ?? dish.priceCents;
     if (priceCents === null) {
         return null;
@@ -58,11 +63,11 @@ function Price({ dish, isOrderable, onPress, size }: PriceProps) {
             )}
             {wasCents !== null && (
                 <del className="text-[14px] font-semibold">
-                    <span className="sr-only">Oorspronkelijke prijs: </span>
-                    {amountText(wasCents)}
+                    <span className="sr-only">{t('common.price.was')} </span>
+                    {amountText(wasCents, { locale })}
                 </del>
             )}
-            {amountText(priceCents)}
+            {amountText(priceCents, { locale })}
         </>
     );
     const look = cn(PRICE, size !== null && PRICE_OF_SIZE);
@@ -84,7 +89,9 @@ function Price({ dish, isOrderable, onPress, size }: PriceProps) {
             variant="plain"
             {...{ [OPENER_MARK]: dish.id }}
         >
-            <span className="sr-only">Bestel {dish.name}, </span>
+            <span className="sr-only">
+                {t('menu.card.orderDish', { dish: dish.name })},{' '}
+            </span>
             {words}
         </Button>
     ) : (
@@ -93,6 +100,9 @@ function Price({ dish, isOrderable, onPress, size }: PriceProps) {
 }
 
 export function MenuDish({ dish, layout }: MenuDishProps) {
+    const t = useTranslations('menu.card');
+    const common = useTranslations('common.dish');
+    const locale = useLocale();
     const { mayOrder } = useVisitor();
     const link = useRef<HTMLAnchorElement>(null);
     const isOrderable = dish.isOrderable && mayOrder;
@@ -136,31 +146,30 @@ export function MenuDish({ dish, layout }: MenuDishProps) {
                     >
                         <span className="link-line">{unbroken(dish.name)}</span>
                     </Link>
-                    {dish.labels.map((label) => {
-                        const { icon, text } = LABELS[label];
-                        return (
-                            <span
-                                className="inline-flex items-center gap-[5px] text-14-15 leading-none font-semibold tracking-normal whitespace-nowrap text-(--menu-quiet) [&_svg]:size-size-14-16"
-                                key={label}
-                            >
-                                {icon}
-                                {text}
-                            </span>
-                        );
-                    })}
+                    {dish.labels.map((label) => (
+                        <span
+                            className="inline-flex items-center gap-[5px] text-14-15 leading-none font-semibold tracking-normal whitespace-nowrap text-(--menu-quiet) [&_svg]:size-size-14-16"
+                            key={label}
+                        >
+                            {LABEL_ICONS[label]}
+                            {common(`labels.${label}`)}
+                        </span>
+                    ))}
                 </h3>
                 {dish.text !== '' && (
                     <p className={QUIET_TEXT}>{unbroken(dish.text)}</p>
                 )}
                 {dish.extras.map(({ name, priceCents }) => (
                     <p className={QUIET_TEXT} key={name}>
-                        Met {name.toLowerCase()}
+                        {t('withExtra', { extra: inSentence(name, locale) })}
                         {'\u00A0'}
-                        <strong>+{amountText(priceCents)}</strong>
+                        <strong>{extraAmountText(priceCents, locale)}</strong>
                     </p>
                 ))}
                 {dish.allergens !== null && (
-                    <p className={QUIET_TEXT}>Allergenen: {dish.allergens}</p>
+                    <p className={QUIET_TEXT}>
+                        {common('allergens')} {dish.allergens}
+                    </p>
                 )}
             </div>
             {dish.isInStock ? (
@@ -183,7 +192,7 @@ export function MenuDish({ dish, layout }: MenuDishProps) {
                 </div>
             ) : (
                 <p className="text-15-16 leading-[1.2] font-semibold text-(--menu-quiet) max-desktop:col-span-full desktop:max-w-[12ch] desktop:text-end">
-                    Tijdelijk niet beschikbaar
+                    {t('unavailable')}
                 </p>
             )}
         </Enter>

@@ -49,10 +49,24 @@ export const StoredNotes = CartNotes.partial().transform(
     (notes): CartNotes => ({ ...NEW_NOTES, ...notes }),
 );
 
+export const LineWords = z.object({
+    name: z.string(),
+    packageName: z.string().nullable(),
+    choices: z.array(
+        z.object({
+            choiceId: z.string().nullable(),
+            groupTitle: z.string(),
+            label: z.string(),
+        }),
+    ),
+});
+export type LineWords = z.infer<typeof LineWords>;
+
 export const LineNotes = z.object({
     choices: LineChoices,
     package: PackageLine.nullable(),
     position: z.int().nonnegative(),
+    words: LineWords.nullable().default(null),
 });
 export type LineNotes = z.infer<typeof LineNotes>;
 

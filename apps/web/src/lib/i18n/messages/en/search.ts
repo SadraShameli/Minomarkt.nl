@@ -12,8 +12,7 @@ export const search: Translated<typeof source> = {
     count: '{count, plural, one {{count} result} other {{count} results}}',
     countFor:
         '{count, plural, one {{count} result} other {{count} results}} for “{word}”',
-    failed:
-        'Search isn’t working right now. Try again in a moment, or pick a dish from the menu.',
+    failed: 'Search isn’t working right now. Try again in a moment, or pick a dish from the menu.',
     favourites: 'Favourites',
     findDish: 'Find a dish',
     groups: {

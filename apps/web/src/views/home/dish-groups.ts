@@ -2,16 +2,17 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import {
     type Category,
     type Dish,
-    DishCard,
     type Menu,
-    type Photo,
+    Photo,
 } from '@minomarkt/shared/shapes/catalogue';
 import {
     CategoryKind,
     CategoryPlace,
     DishAvailability,
 } from '@minomarkt/shared/values/catalogue';
+import type * as z from 'zod';
 
+import { ShownDish } from '~/features/menu/shown-dish';
 import type { Translator } from '~/lib/i18n/translator';
 
 const MOST_DISHES = 6;
@@ -22,9 +23,12 @@ const NOT_ON_SALE: ReadonlySet<DishAvailability> = new Set([
     DishAvailability.SoldOut,
 ]);
 
-export interface HomeDish extends DishCard {
-    readonly photo: Photo;
-}
+const HomeDish = ShownDish.omit({
+    hasChoices: true,
+    labels: true,
+    terms: true,
+}).extend({ photo: Photo });
+export type HomeDish = z.infer<typeof HomeDish>;
 
 export interface DishGroup {
     readonly address: string | null;
@@ -43,16 +47,8 @@ interface CategoryGroup {
 
 type HomeMenu = Pick<Menu, 'categories' | 'dishes'>;
 
-function forHome(dishes: readonly Dish[]): HomeDish[] {
-    return dishes
-        .flatMap((dish) =>
-            dish.photo === null ||
-            dish.hiddenFromList ||
-            NOT_ON_SALE.has(dish.availability)
-                ? []
-                : [{ ...DishCard.parse(dish), photo: dish.photo }],
-        )
-        .slice(0, MOST_DISHES);
+function isForHome({ availability, hiddenFromList, photo }: Dish): boolean {
+    return photo !== null && !hiddenFromList && !NOT_ON_SALE.has(availability);
 }
 
 function withBelow(id: Id, categories: readonly Category[]): Id[] {
@@ -106,6 +102,16 @@ export function dishGroups(
     const inOrder = dishes.toSorted(
         (one, other) => one.position - other.position,
     );
+    const known = new Map<Id, HomeDish>();
+    const forHome = (wanted: readonly Dish[]): HomeDish[] =>
+        wanted
+            .filter(isForHome)
+            .slice(0, MOST_DISHES)
+            .map((dish) => {
+                const shown = known.get(dish.id) ?? HomeDish.parse(dish);
+                known.set(dish.id, shown);
+                return shown;
+            });
     return [
         {
             ...FAVOURITES,

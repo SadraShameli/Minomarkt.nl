@@ -83,7 +83,7 @@ async function copyLines(
             const { id: _, metadata, tax_lines: taxLines, ...item } = line;
             return {
                 ...item,
-                metadata: { ...metadata, position },
+                metadata: { ...metadata, position, words: null },
                 tax_lines: taxLines ?? [],
             };
         }),

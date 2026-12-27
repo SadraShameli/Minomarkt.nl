@@ -63,10 +63,7 @@ function groupsOf(
         menu,
         favourites,
         translatorIn(Locale.Dutch, 'pages.home'),
-    ).map(({ dishes, name }) => [
-        name,
-        dishes.map(({ id }) => id),
-    ]);
+    ).map(({ dishes, name }) => [name, dishes.map(({ id }) => id)]);
 }
 
 describe('the groups of dishes on the home page', () => {
@@ -75,6 +72,19 @@ describe('the groups of dishes on the home page', () => {
         expect(
             groupsOf({ categories: [], dishes }, ['c', 'a', 'x', 'c']),
         ).toEqual([['Favorieten', ['c', 'a']]]);
+    });
+
+    it('hold a dish once, also when two groups show it', () => {
+        const [favourites, burgers] = dishGroups(
+            {
+                categories: [category('burgers')],
+                dishes: [dish('a', { categoryIds: ['burgers'] })],
+            },
+            ['a'],
+            translatorIn(Locale.Dutch, 'pages.home'),
+        );
+        expect(burgers?.dishes[0]).toBe(favourites?.dishes[0]);
+        expect(burgers?.dishes[0]).not.toHaveProperty('categoryIds');
     });
 
     it('leave out what is off, sold out, hidden or without photo', () => {

@@ -3,6 +3,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { PrivacyAsked } from '@minomarkt/shared/shapes/privacy';
 import { PrivacyKind } from '@minomarkt/shared/values/people';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
 import { ConfirmDialog } from '~/components/confirm-dialog';
@@ -10,33 +11,26 @@ import { wholeEmailWord } from '~/components/page/title-measure';
 import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import { AccountPart, PartTitle } from '~/features/account/account-part';
-import {
-    followRefusal,
-    showFault,
-} from '~/features/account/details/follow-refusal';
+import type { AccountTexts } from '~/features/account/account-texts';
+import { showFault, useRefusal } from '~/features/account/details/use-refusal';
 import { submitPrivacy } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 
-const COPY_ASKED =
-    'Je ontvangt een e-mail met een link. Klik daarop om je kopie aan te vragen.';
-const ERASE_ASKED =
-    'Je ontvangt een e-mail met een link. Pas als je daarop klikt, verwijderen we je account.';
-const WAITS_FOR_ORDER =
-    'Er loopt nog een bestelling. We verwijderen je account zodra die klaar is.';
-
-function askedText({ kind, waitsForOrders }: PrivacyAsked): string {
+function askedText(
+    t: AccountTexts,
+    { kind, waitsForOrders }: PrivacyAsked,
+): string {
     if (kind === PrivacyKind.Copy) {
-        return COPY_ASKED;
+        return t('ownData.copyAsked');
     }
-    return waitsForOrders ? `${ERASE_ASKED} ${WAITS_FOR_ORDER}` : ERASE_ASKED;
+    return waitsForOrders
+        ? `${t('ownData.eraseAsked')} ${t('ownData.waitsForOrder')}`
+        : t('ownData.eraseAsked');
 }
 
-const ERASED =
-    'Je adressen, favorieten, allergenen en Mino Punten zijn dan weg. Dit kun je niet ongedaan maken.';
-const KEPT =
-    'De bedragen en gerechten van je bestellingen bewaren we 7 jaar voor de belasting, zonder je naam en contactgegevens.';
-
 export function OwnData() {
+    const t = useTranslations('account');
+    const followRefusal = useRefusal();
     const answerPlace = useRef<HTMLParagraphElement>(null);
     const [asked, setAsked] = useState<PrivacyAsked | null>(null);
     const [isQuestionOpen, setIsQuestionOpen] = useState(false);
@@ -67,20 +61,16 @@ export function OwnData() {
 
     return (
         <AccountPart>
-            <PartTitle>Je gegevens</PartTitle>
+            <PartTitle>{t('ownData.title')}</PartTitle>
             <div aria-busy={isBusy} className="grid gap-space-16-20">
-                <p>
-                    Je kunt een kopie van je gegevens krijgen of je account
-                    laten verwijderen. Je bevestigt het met een link in je{' '}
-                    {wholeEmailWord('e-mail')}.
-                </p>
+                <p>{wholeEmailWord(t('ownData.text'))}</p>
                 <div className="flex flex-wrap gap-space-11-12">
                     <Button
                         aria-disabled={isBusy}
                         onClick={() => ask(PrivacyKind.Copy)}
                         variant="dark"
                     >
-                        Vraag een kopie van je gegevens aan
+                        {t('ownData.copy')}
                     </Button>
                     <Button
                         aria-disabled={isBusy}
@@ -91,7 +81,7 @@ export function OwnData() {
                         }}
                         variant="secondary"
                     >
-                        Account verwijderen
+                        {t('ownData.erase')}
                     </Button>
                 </div>
                 <p
@@ -100,14 +90,14 @@ export function OwnData() {
                     role="status"
                     tabIndex={-1}
                 >
-                    {asked && wholeEmailWord(askedText(asked))}
+                    {asked && wholeEmailWord(askedText(t, asked))}
                 </p>
             </div>
             <ConfirmDialog
-                cancelLabel="Annuleren"
-                confirmLabel="Account verwijderen"
+                cancelLabel={t('ownData.cancel')}
+                confirmLabel={t('ownData.erase')}
                 confirmVariant="dark"
-                description={ERASED}
+                description={t('ownData.erased')}
                 finalFocus={() =>
                     asked?.kind === PrivacyKind.Erase
                         ? answerPlace.current
@@ -117,10 +107,10 @@ export function OwnData() {
                 onClose={() => setIsQuestionOpen(false)}
                 onConfirm={() => ask(PrivacyKind.Erase)}
                 open={isQuestionOpen}
-                title="Account verwijderen?"
+                title={t('ownData.eraseQuestion')}
             >
                 <p className="mt-[calc(var(--spacing-space-12-14)-var(--spacing-space-20-24))]">
-                    {KEPT}
+                    {t('ownData.kept')}
                 </p>
             </ConfirmDialog>
         </AccountPart>

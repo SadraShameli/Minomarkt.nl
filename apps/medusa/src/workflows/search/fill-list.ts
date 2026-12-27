@@ -13,16 +13,18 @@ import {
 } from '@medusajs/framework/utils';
 import { SHOP_EVENT_CONTENT, ShopEvent } from '@minomarkt/shared/events';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
+import {
+    DEFAULT_LOCALE,
+    type Locale,
+    LOCALES,
+} from '@minomarkt/shared/values/locale';
 import { z } from 'zod';
 
 import { readCatalogue } from '~/workflows/menu/read-catalogue';
 
 import { type ListDocument, menuDocuments } from './dish-document';
 import { PAGE_PREFIX, readPageDocuments } from './page-documents';
-
-export const SearchList = { Site: 'site', Dishes: 'dishes' } as const;
-
-export type SearchList = (typeof SearchList)[keyof typeof SearchList];
+import { SearchList, SITE_LISTS } from './search-lists';
 
 const TOO_FEW_DOCUMENTS = 'too_few_documents';
 
@@ -133,11 +135,26 @@ function isSame(
     );
 }
 
+function languageOfList(list: SearchList): Locale {
+    return (
+        LOCALES.find((language) => SITE_LISTS[language] === list) ??
+        DEFAULT_LOCALE
+    );
+}
+
+async function readMenuDocuments(
+    scope: MedusaContainer,
+    language: Locale,
+): Promise<ListDocument[]> {
+    return menuDocuments(await readCatalogue(scope, null, language), language);
+}
+
 async function readPagesOrNothing(
     scope: MedusaContainer,
+    language: Locale,
 ): Promise<ListDocument[] | null> {
     try {
-        return await readPageDocuments();
+        return await readPageDocuments(language);
     } catch (error) {
         scope
             .resolve<Logger>(ContainerRegistrationKeys.LOGGER)
@@ -151,21 +168,25 @@ async function readPagesOrNothing(
 
 async function readPagesToFill(
     scope: MedusaContainer,
+    language: Locale,
     held: number,
 ): Promise<ListDocument[]> {
     return held > 0
-        ? readPageDocuments()
-        : ((await readPagesOrNothing(scope)) ?? []);
+        ? readPageDocuments(language)
+        : ((await readPagesOrNothing(scope, language)) ?? []);
 }
 
 async function readDifferences(
     scope: MedusaContainer,
     list: SearchList,
 ): Promise<ListChange[]> {
+    const language = languageOfList(list);
     const pages =
-        list === SearchList.Site ? await readPagesOrNothing(scope) : [];
+        list === SearchList.Dishes
+            ? []
+            : await readPagesOrNothing(scope, language);
     const documents = [
-        ...menuDocuments(await readCatalogue(scope)),
+        ...(await readMenuDocuments(scope, language)),
         ...(pages ?? []),
     ];
     const held = await readHeld(scope, list, LARGEST_LIST);
@@ -192,11 +213,12 @@ async function readAll(
     lastId: string,
 ): Promise<ListChange[]> {
     const { count } = await readHeld(scope, list, 1);
+    const language = languageOfList(list);
     const documents = [
-        ...menuDocuments(await readCatalogue(scope)),
-        ...(list === SearchList.Site
-            ? await readPagesToFill(scope, count)
-            : []),
+        ...(await readMenuDocuments(scope, language)),
+        ...(list === SearchList.Dishes
+            ? []
+            : await readPagesToFill(scope, language, count)),
     ];
     if (count >= SMALLEST_COMPARED_LIST && documents.length < count / 2) {
         throw Object.assign(
@@ -228,7 +250,7 @@ export async function* fillList(
     if (filters) {
         const { id } = NamedDocuments.parse(filters);
         yield namedChanges(
-            menuDocuments(await readCatalogue(scope)),
+            await readMenuDocuments(scope, languageOfList(list)),
             new Set(id),
         );
     } else if (catchup) {
@@ -258,7 +280,8 @@ function touchedIds(menu: Menu, event: unknown): Set<string> {
 export async function followDishes(
     scope: MedusaContainer,
     { data }: Pick<Event, 'data'>,
+    language: Locale = DEFAULT_LOCALE,
 ): Promise<ListChange[]> {
-    const menu = await readCatalogue(scope);
-    return namedChanges(menuDocuments(menu), touchedIds(menu, data));
+    const menu = await readCatalogue(scope, null, language);
+    return namedChanges(menuDocuments(menu, language), touchedIds(menu, data));
 }

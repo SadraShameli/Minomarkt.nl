@@ -52,10 +52,7 @@ export async function compileStyles(folder: URL): Promise<void> {
         const source = new URL(name, import.meta.url);
         await writeFile(new URL(name, folder), await compileStylesheet(source));
     }
-    await writeFile(
-        new URL(LETTERS_STYLESHEET, folder),
-        await lettersInside(),
-    );
+    await writeFile(new URL(LETTERS_STYLESHEET, folder), await lettersInside());
 }
 
 if (import.meta.main) {

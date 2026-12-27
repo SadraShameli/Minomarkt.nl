@@ -1,6 +1,8 @@
 import type { OrderingForSite } from '@minomarkt/shared/shapes/site-settings';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 
+import type { Translator } from '~/lib/i18n/translator';
+
 export const PayPlace = {
     Checkout: 'checkout',
     Order: 'order',
@@ -50,18 +52,17 @@ export function startWay(
 }
 
 export function lastButtonText(
+    t: Translator<'order'>,
     place: PayPlace,
     totalCents: number,
     chosen: ChosenWay | null,
 ): string {
     if (totalCents === 0) {
-        return 'Bestelling plaatsen';
+        return t('pay.button.free');
     }
     const isInShop = chosen?.way === WayToPay.Cash;
     if (place === PayPlace.Order) {
-        return isInShop ? 'Bestelling bevestigen' : 'Nu betalen';
+        return t(isInShop ? 'pay.button.confirm' : 'pay.button.now');
     }
-    return isInShop
-        ? 'Bestellen en betalen bij afhalen'
-        : 'Bestellen en betalen';
+    return t(isInShop ? 'pay.button.cash' : 'pay.button.online');
 }

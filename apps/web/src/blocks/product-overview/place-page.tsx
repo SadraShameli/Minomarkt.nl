@@ -1,6 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import type { SearchParams } from 'nuqs/server';
@@ -139,9 +139,11 @@ export async function PlacePage({
     if (found === null || place === null) {
         notFound();
     }
-    const [{ shop }, page] = await Promise.all([
+    const [{ shop }, page, headings, locale] = await Promise.all([
         readPageFacts(),
         readOrderPage(orderPageName, book.orderPage),
+        getTranslations('menu.headings'),
+        getLocale(),
     ]);
 
     return (
@@ -151,7 +153,7 @@ export async function PlacePage({
                 page={page}
                 path={path ?? pathOfPlace(place)}
                 place={place}
-                placeTexts={placeTexts(found, town)}
+                placeTexts={placeTexts(found, town, headings, locale)}
                 searchParams={searchParams}
             />
             <StructuredData

@@ -9,7 +9,7 @@ import {
 } from '@minomarkt/emails/lib/order-texts';
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
-import { shortMomentText } from '@minomarkt/shared/format';
+import { foreignLanguageName, shortMomentText } from '@minomarkt/shared/format';
 import type {
     HistoryEntry,
     OrderForStaff,
@@ -141,6 +141,13 @@ export function contactLine({
     contact: { firstName, lastName, phone },
 }: Pick<OrderForStaff, 'contact'>): Line {
     return join(`${firstName} ${lastName}`.trim(), phone);
+}
+
+export function languageLines({
+    language,
+}: Pick<OrderForStaff, 'language'>): Line[] {
+    const name = foreignLanguageName(language);
+    return name === null ? [] : [`Taal klant: ${name}`];
 }
 
 export function noMessagesLines({

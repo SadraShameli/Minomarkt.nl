@@ -95,15 +95,15 @@ async function toKeep(
         readKept(scope, customerId),
         listAllergens(scope, wish.allergenIds),
     ]);
-    const isSameConsent =
-        kept.allergens_consent_at !== null &&
-        kept.allergens_consent_text === wish.consentText;
+    const hasAgreed = kept.allergens_consent_at !== null;
     return {
         allergens: terms.map(({ id }) => id),
-        allergens_consent_at: isSameConsent
+        allergens_consent_at: hasAgreed
             ? kept.allergens_consent_at
             : new Date(),
-        allergens_consent_text: wish.consentText,
+        allergens_consent_text: hasAgreed
+            ? kept.allergens_consent_text
+            : wish.consentText,
     };
 }
 

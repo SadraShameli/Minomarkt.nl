@@ -1,4 +1,5 @@
 import type { MessageChoices } from '@minomarkt/shared/shapes/account';
+import { useTranslations } from 'next-intl';
 
 import {
     Field,
@@ -10,26 +11,10 @@ import { Switch } from '~/components/ui/switch';
 import { AccountPart, PartTitle } from '~/features/account/account-part';
 
 const SWITCHES = [
-    {
-        name: 'newsletter',
-        text: 'Acties, nieuwe gerechten en seizoensaanbiedingen.',
-        title: 'Nieuwsbrief',
-    },
-    {
-        name: 'reminder',
-        text: 'Een korte herinnering op de dag dat je je bestelling ophaalt.',
-        title: 'Afhaalherinnering',
-    },
-    {
-        name: 'reviewRequest',
-        text: 'Na het ophalen vragen we hoe je bestelling smaakte.',
-        title: 'Beoordelingsverzoeken',
-    },
-] as const satisfies readonly {
-    readonly name: keyof MessageChoices;
-    readonly text: string;
-    readonly title: string;
-}[];
+    'newsletter',
+    'reminder',
+    'reviewRequest',
+] as const satisfies readonly (keyof MessageChoices)[];
 
 interface MessagesProps {
     readonly choices: MessageChoices;
@@ -38,13 +23,15 @@ interface MessagesProps {
 }
 
 export function Messages({ choices, isNewsletterOn, onChoose }: MessagesProps) {
+    const t = useTranslations('account.preferences.messages');
+
     return (
         <AccountPart>
-            <PartTitle>Communicatie</PartTitle>
+            <PartTitle>{t('title')}</PartTitle>
             <div className="grid gap-space-20-24">
                 {SWITCHES.filter(
-                    ({ name }) => name !== 'newsletter' || isNewsletterOn,
-                ).map(({ name, text, title }) => (
+                    (name) => name !== 'newsletter' || isNewsletterOn,
+                ).map((name) => (
                     <Field
                         className="relative items-center gap-space-20-24"
                         key={name}
@@ -52,10 +39,10 @@ export function Messages({ choices, isNewsletterOn, onChoose }: MessagesProps) {
                     >
                         <FieldContent>
                             <FieldLabel className="cursor-pointer text-20-22 group-data-[orientation=horizontal]/field:leading-[1.2] group-data-[orientation=horizontal]/field:font-extrabold after:absolute after:inset-0">
-                                {title}
+                                {t(`${name}.title`)}
                             </FieldLabel>
                             <FieldDescription className="mt-0 text-[16px] desktop:text-[18px] desktop:leading-[1.45]">
-                                {text}
+                                {t(`${name}.text`)}
                             </FieldDescription>
                         </FieldContent>
                         <Switch

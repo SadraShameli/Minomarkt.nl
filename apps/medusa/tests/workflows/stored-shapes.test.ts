@@ -243,6 +243,26 @@ const FIRST_STORED: readonly (readonly [string, z.ZodType, object])[] = [
         LineNotes,
         { choices: [choice], package: packageLine, position: 0 },
     ],
+    [
+        'line in a cart with the words the customer read',
+        LineNotes,
+        {
+            choices: [choice],
+            package: packageLine,
+            position: 0,
+            words: {
+                choices: [
+                    {
+                        choiceId: 'choice_large',
+                        groupTitle: 'Boyut',
+                        label: 'Büyük',
+                    },
+                ],
+                name: 'Mercimek çorbası',
+                packageName: 'Örnek paket',
+            },
+        },
+    ],
     ['order that is being placed', Placing, placing],
     ['stopped change of an order', OpenChange, openChange],
     [
@@ -315,6 +335,25 @@ const FIRST_STORED: readonly (readonly [string, z.ZodType, object])[] = [
             ],
         },
     ],
+    [
+        "copy of a person's data in another language",
+        DataFile,
+        {
+            language: 'ar',
+            madeAt: MOMENT,
+            parts: [
+                {
+                    records: [
+                        {
+                            lines: [{ label: 'الاسم', value: 'Sam' }],
+                            title: 'الحساب',
+                        },
+                    ],
+                    title: 'الحساب',
+                },
+            ],
+        },
+    ],
 ];
 
 const FIRST_EVENTS = {
@@ -382,6 +421,11 @@ describe('a cart from before a change', () => {
 
     it('is Dutch when it is from before the languages', () => {
         expect(StoredNotes.parse({ pointsWanted: 60 }).language).toBe('nl');
+    });
+
+    it('has no other words on its lines', () => {
+        const line = { choices: [choice], package: null, position: 0 };
+        expect(LineNotes.parse(line).words).toBeNull();
     });
 });
 

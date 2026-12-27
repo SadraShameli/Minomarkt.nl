@@ -1,5 +1,6 @@
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -13,6 +14,8 @@ const CATEGORIES = [
     { id: 'other', kind: null },
 ];
 
+const KINDS = translatorIn('nl', 'dish.kinds');
+
 function drawn(
     address: string,
     category: string,
@@ -23,7 +26,9 @@ function drawn(
     return drawnDishes(
         [{ dish, id: 'item', isAvailable: true, pieces }],
         CATEGORIES,
-    ).map(({ drawing, label }) => `${drawing}: ${label}`);
+    ).map(
+        ({ count, drawing, word }) => `${drawing}: ${KINDS(word, { count })}`,
+    );
 }
 
 describe('the drawings of a package', () => {
@@ -92,7 +97,9 @@ describe('the drawings of a package', () => {
                 [{ dish, id: 'item', isAvailable: true, pieces: 1 }],
                 CATEGORIES,
             ),
-        ).toEqual([{ drawing: 'dish-pizza', label: '1 pizza', pieces: 1 }]);
+        ).toEqual([
+            { count: 1, drawing: 'dish-pizza', pieces: 1, word: 'pizza' },
+        ]);
     });
 
     it('adds up dishes of one kind', () => {
@@ -103,7 +110,7 @@ describe('the drawings of a package', () => {
             pieces: 1,
         });
         expect(drawnDishes([pizza('one'), pizza('two')], CATEGORIES)).toEqual([
-            { drawing: 'dish-pizza', label: '2 pizza’s', pieces: 2 },
+            { count: 2, drawing: 'dish-pizza', pieces: 2, word: 'pizza' },
         ]);
     });
 });

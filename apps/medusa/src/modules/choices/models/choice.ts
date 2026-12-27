@@ -7,8 +7,8 @@ export const Choice = model
     .define('choice', {
         id: model.id({ prefix: 'choice' }).primaryKey(),
         group: model.belongsTo(() => ChoiceGroup, { mappedBy: 'choices' }),
-        label: model.text(),
-        short_text: model.text().nullable(),
+        label: model.text().translatable(),
+        short_text: model.text().translatable().nullable(),
         variant_id: model.text(),
         preselected: model.boolean().default(false),
         available: model.boolean().default(true),

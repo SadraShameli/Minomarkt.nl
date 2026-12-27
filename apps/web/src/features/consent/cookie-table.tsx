@@ -136,7 +136,10 @@ function StoredTable({
                                         : t(`periods.${value.period}`)
                                 }
                             />
-                            <StoredCell label={purpose} text={t(`purposes.${value.purpose}`)} />
+                            <StoredCell
+                                label={purpose}
+                                text={t(`purposes.${value.purpose}`)}
+                            />
                         </TableRow>
                     ))}
                 </TableBody>

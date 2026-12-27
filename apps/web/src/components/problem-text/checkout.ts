@@ -69,13 +69,15 @@ function onPage(text: string): CheckoutProblemText {
 
 export function orderingOffText(
     reopensAt: Moment | null,
-    { locale, shop }: ShopWords,
+    { common, locale, shop }: ShopWords,
 ): string {
     return reopensAt === null
         ? shop('orderingOff')
         : shop('orderingOffUntil', {
-              day: dayWithoutYearText(reopensAt, locale),
-              time: timeOf(new Date(reopensAt)),
+              moment: common('dayAndTime', {
+                  day: dayWithoutYearText(reopensAt, locale),
+                  time: timeOf(new Date(reopensAt)),
+              }),
           });
 }
 

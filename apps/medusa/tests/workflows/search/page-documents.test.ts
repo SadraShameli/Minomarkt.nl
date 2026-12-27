@@ -1,4 +1,5 @@
 import { sentAddress } from '@minomarkt/medusa/tests/sent-request';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readPageDocuments } from '~/workflows/search/page-documents';
@@ -58,7 +59,19 @@ describe('the documents of pages and articles', () => {
         expect(sentAddress(ask)).toBe(
             'http://site.example.test/internal/search-pages',
         );
-        expect(request?.headers).toEqual({ 'x-site-key': 'invented-site-key' });
+        expect(request?.headers).toEqual({
+            'x-next-intl-locale': 'nl',
+            'x-site-key': 'invented-site-key',
+        });
+    });
+
+    it('are asked in the language of the list', async () => {
+        ask.mockResolvedValue(Response.json([article]));
+        const [document] = await readPageDocuments(Locale.Polish);
+        expect(document?.groupTitle).toBe('Warto wiedzieć');
+        expect(ask.mock.calls[0]?.[1]?.headers).toMatchObject({
+            'x-next-intl-locale': 'pl',
+        });
     });
 
     it.each([

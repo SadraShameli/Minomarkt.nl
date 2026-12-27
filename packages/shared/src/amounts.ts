@@ -32,10 +32,10 @@ function fewestDecimals(cents: number, look: AmountLook): number {
         : DECIMALS;
 }
 
-export function keptTogether(amount: string, locale: Locale): string {
-    return directionOf(locale) === Direction.RightToLeft
-        ? `${KEPT_TOGETHER_START}${amount}${KEPT_TOGETHER_END}`
-        : amount;
+export function keptTogether(text: string, locale: Locale): string {
+    return text !== '' && directionOf(locale) === Direction.RightToLeft
+        ? `${KEPT_TOGETHER_START}${text}${KEPT_TOGETHER_END}`
+        : text;
 }
 
 export function amountText(

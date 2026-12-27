@@ -5,9 +5,9 @@ export const DishTerm = model
     .define('dish_term', {
         id: model.id({ prefix: 'dishterm' }).primaryKey(),
         kind: model.enum(TermKind),
-        name: model.text(),
+        name: model.text().translatable(),
         address: model.text(),
-        description: model.text().nullable(),
+        description: model.text().translatable().nullable(),
         position: model.number().default(0),
         reported_address: model.text().nullable(),
     })

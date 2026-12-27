@@ -87,6 +87,19 @@ describe('a dish that is back', () => {
         expect(new Set(keys).size).toBe(2);
     });
 
+    it('has its name in the language of each wish', async () => {
+        people.rows = [
+            alertRow(),
+            alertRow({ id: 'stockal_2', language: 'pl' }),
+        ];
+        expect(await sendStockAlerts(scope, ['dish'])).toBe(2);
+        expect(
+            calls.readCatalogue.mock.calls.map(
+                ([, , language]): unknown => language,
+            ),
+        ).toEqual(['nl', 'pl']);
+    });
+
     it('is told by the job when its event was lost', async () => {
         expect(await sendStockAlerts(scope)).toBe(1);
     });

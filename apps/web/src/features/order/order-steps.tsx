@@ -1,6 +1,7 @@
 import { timeOf } from '@minomarkt/shared/dates';
 import { dayMonthText } from '@minomarkt/shared/format';
 import { Check } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { AccountPhone } from '~/components/drawings/account-phone';
 import { Bag } from '~/components/drawings/bag';
@@ -29,7 +30,7 @@ function StepDrawing({ drawing, isCurrent }: OrderStep) {
         <span
             aria-hidden
             className={cn(
-                'h-7 justify-self-center desktop:absolute desktop:start-6 desktop:-top-9 desktop:h-24 desktop:origin-bottom-left',
+                'h-7 justify-self-center desktop:absolute desktop:start-6 desktop:-top-9 desktop:h-24 desktop:origin-bottom-left desktop:rtl:origin-bottom-right',
                 !isCurrent && 'desktop:scale-78',
             )}
         >
@@ -60,9 +61,12 @@ export function OrderSteps({
     readonly className?: string;
     readonly steps: readonly OrderStep[];
 }) {
+    const locale = useLocale();
+    const t = useTranslations('order.steps');
+
     return steps.length === 0 ? null : (
         <ol
-            aria-label="Status van je bestelling"
+            aria-label={t('label')}
             className={cn(
                 'grid grid-cols-2 gap-2 desktop:grid-cols-4 desktop:gap-5 desktop:pt-9 narrow:gap-3',
                 className,
@@ -92,7 +96,7 @@ export function OrderSteps({
                                     className="block text-[14px] leading-[1.3] desktop:mt-1.5 desktop:text-[17px]"
                                     dateTime={step.moment}
                                 >
-                                    {dayMonthText(step.moment)} ·{' '}
+                                    {dayMonthText(step.moment, locale)} ·{' '}
                                     {timeOf(new Date(step.moment))}
                                 </time>
                             )}
@@ -100,7 +104,7 @@ export function OrderSteps({
                         {isFinished && (
                             <span className="absolute -end-1 -top-1.5 grid size-5.5 place-items-center rounded-pill bg-primary-700 text-white desktop:end-5 desktop:top-4 desktop:size-9">
                                 <Check className="size-3/5 stroke-3" />
-                                <span className="sr-only">Klaar</span>
+                                <span className="sr-only">{t('done')}</span>
                             </span>
                         )}
                     </li>

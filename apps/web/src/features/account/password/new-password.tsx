@@ -2,6 +2,8 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { FormPasswordField } from '~/components/form-fields';
@@ -10,7 +12,6 @@ import {
     AccountMoment,
     accountProblemText,
 } from '~/components/problem-text/account';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
 import { DEAD_LINKS } from '~/features/account/link/link-address';
 import { CardPart } from '~/features/account/sign-in/auth-card';
@@ -21,7 +22,11 @@ import {
 import { answerInTime } from '~/lib/answer-in-time';
 
 import { submitNewPassword } from './actions';
-import { LEAST_LETTERS, NewPasswordEntry } from './schema';
+import {
+    LEAST_LETTERS,
+    type NewPasswordEntry,
+    newPasswordEntry,
+} from './schema';
 
 interface NewPasswordProps {
     readonly email: string;
@@ -36,9 +41,13 @@ export function NewPasswordForm({
     onDeadLink,
     onSaved,
 }: NewPasswordProps) {
+    const faults = useTranslations('faults');
+    const problems = useTranslations('problems.account');
+    const t = useTranslations('signIn');
+    const schema = useMemo(() => newPasswordEntry(t), [t]);
     const { formState, handleSubmit, register, setError } =
         useForm<NewPasswordEntry>({
-            resolver: zodResolver(NewPasswordEntry),
+            resolver: zodResolver(schema),
         });
     const { errors, isSubmitting } = formState;
 
@@ -53,8 +62,8 @@ export function NewPasswordForm({
             return;
         }
         const message =
-            accountProblemText(answer, AccountMoment.SetPassword) ??
-            GENERAL_FAULT;
+            accountProblemText(problems, answer, AccountMoment.SetPassword) ??
+            faults('general');
         if (DEAD_LINKS.includes(answer.code)) {
             onDeadLink(message);
         } else {
@@ -91,7 +100,7 @@ export function NewPasswordForm({
                     autoComplete="new-password"
                     error={errors.password?.message}
                     isRequired
-                    label="Nieuw wachtwoord"
+                    label={t('newPassword.choose.password')}
                     minLength={LEAST_LETTERS}
                 />
                 <FormPasswordField
@@ -99,7 +108,7 @@ export function NewPasswordForm({
                     autoComplete="new-password"
                     error={errors.repeated?.message}
                     isRequired
-                    label="Bevestig nieuw wachtwoord"
+                    label={t('newPassword.choose.repeated')}
                     minLength={LEAST_LETTERS}
                 />
                 <Button
@@ -108,7 +117,7 @@ export function NewPasswordForm({
                     type="submit"
                     variant="dark"
                 >
-                    Wachtwoord opslaan
+                    {t('newPassword.choose.button')}
                 </Button>
             </form>
         </CardPart>
