@@ -14,6 +14,7 @@ import {
     BookingState,
     PickupTimeState,
 } from '@minomarkt/shared/values/order';
+import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
@@ -25,6 +26,10 @@ import type {
     PickupService,
     TakeRequest,
 } from '@minomarkt/medusa/src/modules/pickup/service';
+import {
+    MoveKind,
+    type MoveNote,
+} from '@minomarkt/medusa/src/modules/pickup/stored-move';
 import { TimeRule } from '@minomarkt/medusa/src/modules/pickup/times';
 import { type StartedShop, startShop } from '../start.ts';
 
@@ -77,6 +82,16 @@ async function problemOf(work: Promise<unknown>) {
         (reason: unknown) => reason,
     );
     return readProblem(error)?.code;
+}
+
+function noteOf(orderId: string): MoveNote {
+    return {
+        channel: Channel.Dashboard,
+        id: `move_${orderId}`,
+        kind: MoveKind.Move,
+        person: null,
+        taxDayBefore: day,
+    };
 }
 
 async function endHold({ id }: Booking): Promise<void> {
@@ -142,6 +157,7 @@ describe.each([
                 problemOf(
                     pickup.move(scopeOf(), {
                         ...rules,
+                        note: noteOf(orderId),
                         orderId,
                         wanted: {
                             rule: TimeRule.Offered,
@@ -293,11 +309,20 @@ describe('a booking', () => {
         };
         const moved = await pickup.move(shop.scope, {
             ...rules,
+            note: noteOf('order_kept'),
             orderId: 'order_kept',
             wanted,
             mayGoOver: null,
         });
-        expect(moved).toMatchObject({ day: nextDay, hold_until: null });
+        expect(moved).toMatchObject({
+            day: nextDay,
+            hold_until: null,
+            last_move: {
+                ...noteOf('order_kept'),
+                full: false,
+                newStart: moved.starts_at.toISOString(),
+            },
+        });
         expect(await problemOf(take('cart_other', { wanted }))).toBe(
             ProblemCode.TimeFull,
         );

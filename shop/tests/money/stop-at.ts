@@ -1,8 +1,11 @@
 import { join } from 'node:path';
 
 import {
+    ChangeContactInput,
     ChangeOrderInput,
     CorrectStepInput,
+    DelayOrderInput,
+    MoveOrderInput,
     OrderStepInput,
 } from '@minomarkt/shared/shapes/order';
 import {
@@ -32,9 +35,12 @@ export const KILLS_AT_ONCE = z.coerce
 
 export const StoppedAction = {
     CancelOrder: 'cancel-order',
+    ChangeContact: 'change-contact',
     ChangeOrder: 'change-order',
     CorrectStep: 'correct-step',
+    DelayOrder: 'delay-order',
     MakeReady: 'make-ready',
+    MoveOrder: 'move-order',
     RefundByHand: 'refund-by-hand',
 } as const;
 export type StoppedAction = (typeof StoppedAction)[keyof typeof StoppedAction];
@@ -45,6 +51,10 @@ const ActionToStop = z.discriminatedUnion('action', [
         input: CancelOrderInput,
     }),
     z.object({
+        action: z.literal(StoppedAction.ChangeContact),
+        input: ChangeContactInput,
+    }),
+    z.object({
         action: z.literal(StoppedAction.ChangeOrder),
         input: ChangeOrderInput,
     }),
@@ -53,8 +63,16 @@ const ActionToStop = z.discriminatedUnion('action', [
         input: CorrectStepInput,
     }),
     z.object({
+        action: z.literal(StoppedAction.DelayOrder),
+        input: DelayOrderInput,
+    }),
+    z.object({
         action: z.literal(StoppedAction.MakeReady),
         input: OrderStepInput,
+    }),
+    z.object({
+        action: z.literal(StoppedAction.MoveOrder),
+        input: MoveOrderInput,
     }),
     z.object({
         action: z.literal(StoppedAction.RefundByHand),

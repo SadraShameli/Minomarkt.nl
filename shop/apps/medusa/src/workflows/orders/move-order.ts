@@ -3,35 +3,29 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
-    transform,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { emitEventStep } from '@medusajs/medusa/core-flows';
-import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { MoveOrderInput } from '@minomarkt/shared/shapes/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
+import { MoveKind } from '~/modules/pickup/stored-move';
 import { chosenTimeOf, TimeRule } from '~/modules/pickup/times';
-import { logAction } from '../access/log-action.ts';
 import { idOfActor } from '../place/change-state.ts';
+import { followMove } from './follow-move.ts';
 import {
     type MovableOrder,
     moveBooking,
     putBookingBack,
     readMovableOrder,
 } from './move-booking.ts';
-import { followTaxDay, readTaxDay } from './move-tax-day.ts';
 import { checkedOrderId, orRefuse } from './staff-step.ts';
 import { withWholeOrder } from './whole-order.ts';
 
@@ -135,16 +129,21 @@ const moveToChosenTime = createStep(
                     TO_BE_PICKED_UP,
                 );
                 await checkNewTime(container, order, input);
-                return moveBooking(container, order, {
-                    mayGoOver: input.overTheLimit
-                        ? { person: idOfActor(input.actor) }
-                        : null,
-                    wanted: {
-                        chosen: input.pickup,
-                        onlyDay: input.pickup.day,
-                        rule: TimeRule.Offered,
+                return moveBooking(
+                    container,
+                    order,
+                    {
+                        mayGoOver: input.overTheLimit
+                            ? { person: idOfActor(input.actor) }
+                            : null,
+                        wanted: {
+                            chosen: input.pickup,
+                            onlyDay: input.pickup.day,
+                            rule: TimeRule.Offered,
+                        },
                     },
-                });
+                    { ...input, kind: MoveKind.Move },
+                );
             },
         ),
     putBookingBack,
@@ -155,35 +154,8 @@ export const moveOrder = createWorkflow(
     (input: WorkflowData<MoveOrderInput>) => {
         const orderId = checkedOrderId(input);
         const moved = withWholeOrder(orderId, () => {
-            const taxDayBefore = readTaxDay({ orderId });
             const booked = moveToChosenTime(input);
-            followTaxDay(
-                transform({ booked, orderId, taxDayBefore }, (given) => ({
-                    moveId: given.booked.moveId,
-                    orderId: given.orderId,
-                    taxDayBefore: given.taxDayBefore,
-                })),
-            );
-            emitEventStep({
-                eventName: ShopEvent.OrderChanged,
-                data: { orderId },
-            });
-            logAction(
-                transform({ booked, input }, (given) => ({
-                    action: StaffAction.OrderMove,
-                    channel: given.input.channel,
-                    details: {
-                        full: given.booked.full,
-                        newStart: given.booked.newStart,
-                        oldStart: given.booked.oldStart,
-                    },
-                    key: given.input.key,
-                    person: given.input.actor,
-                    result: ActionResult.Done,
-                    subject: given.input.orderId,
-                    title: `#${given.booked.number}`,
-                })),
-            );
+            followMove.runAsStep({ input: { orderId } });
             return booked;
         });
         return new WorkflowResponse(moved);

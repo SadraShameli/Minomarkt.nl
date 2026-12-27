@@ -55,6 +55,18 @@ const QUERIES = [
         where "order_id" in ('one', 'two') and "deleted_at" is null`,
     ],
     [
+        'IDX_pickup_booking_last_move',
+        `select "id" from "pickup_booking"
+        where "last_move" is not null and "updated_at" >= now()
+            and "deleted_at" is null`,
+    ],
+    [
+        'IDX_order_contact_change',
+        `select "id" from "order"
+        where "metadata"->'contact_change' is not null
+            and "deleted_at" is null and "updated_at" >= now()`,
+    ],
+    [
         'IDX_message_kind_created_at',
         `select "id" from "message"
         where "kind" = 'dish_no_vat' and "place" = 'dashboard'

@@ -28,7 +28,7 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | Price and stock of a choice | Variant of one hidden product, "Keuzes" | Never shown, searched or sold by itself |
 | Package | Product of the type "pakket", with status, photo and address | Never a line in a cart; its dishes are. `metadata.google_id` as for a dish |
 | Stock | Inventory item and reservation | No number means unlimited: `manage_inventory` is off. "May go below zero" is Medusa's own `allow_backorder` on the variant. Reservations of choices have an `external_id`, never an order line id ([why](contracts/workflows.md#stock-of-choices)) |
-| Cart | Cart and line items | Our own notes in `metadata.shop` (schema `CartNotes`); `place-order` moves them to our tables and leaves the order's `metadata` empty. One line per dish with the same choices. The choices are in the line's `metadata.choices` (schema `LineChoices`), the package in `metadata.package` (schema `PackageLine`), with the price rule and full contents of that copy from when it was added. `metadata.position` is the place of the line in the cart: a removed line leaves its number free, so it can come back there |
+| Cart | Cart and line items | Our own notes in `metadata.shop` (schema `CartNotes`); `place-order` moves them to our tables and leaves the order's `metadata` empty; later only `contact_change` stands there (which fields, who, no contact). One line per dish with the same choices. The choices are in the line's `metadata.choices` (schema `LineChoices`), the package in `metadata.package` (schema `PackageLine`), with the price rule and full contents of that copy from when it was added. `metadata.position` is the place of the line in the cart: a removed line leaves its number free, so it can come back there |
 | Discounts in a cart or order | Line adjustments, including VAT, in amounts of whole cents | `code` is filled only for a coupon. Points and package discounts have none, so Medusa does not count them as coupon use |
 | Deposit | Its own line, next to the dish: a variant of a hidden product, "Statiegeld" | `metadata.kind` is `deposit`. One line per cart with amount 1 and all deposits together as its price; our own amounts keep the deposit per dish, with the `lineId` of that dish. Medusa refuses an order with a line without a product, and VAT rules hang on a product |
 | Order | Order, with contact details on its address | Name and phone are the address of the customer who collects; country NL (M17). Medusa's visible number goes on after the highest old one |
@@ -76,7 +76,7 @@ Each module is a folder in `shop/apps/medusa/src/modules/`.
 
 | Table | Fields |
 | --- | --- |
-| `pickup_booking` | day, starts at, ends at, `cart_id`, `order_id`, `hold_until`, state (`active`, `freed`), over the limit, person. Unique while active, per cart and per order |
+| `pickup_booking` | day, starts at, ends at, `cart_id`, `order_id`, `hold_until`, state (`active`, `freed`), over the limit, person, `last_move` (the last delay or move here: which, who, where, both times, the tax day of before; empty for an order from the old shop). Unique while active, per cart and per order |
 | `pickup_day` | day, closed, closed_at (stays when the day gets other hours), opens, closes, reason, person |
 
 Weekly hours are a setting. Counting works as in M14: overlapping active bookings, under one lock per day.

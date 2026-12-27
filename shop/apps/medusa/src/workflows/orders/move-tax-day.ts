@@ -39,6 +39,7 @@ interface MovedLine {
 }
 
 interface NewTaxLines {
+    readonly moveId: string;
     readonly orderId: string;
     readonly taxLines: unknown;
 }
@@ -63,7 +64,7 @@ export function newRates(
     ]);
 }
 
-export const readTaxDay = createStep(
+const readTaxDay = createStep(
     'read-tax-day',
     async ({ orderId }: { orderId: string }, { container }) =>
         new StepResponse(await readTaxDayOfOrder(container, orderId)),
@@ -71,7 +72,7 @@ export const readTaxDay = createStep(
 
 const planTaxDayMove = createStep(
     'plan-tax-day-move',
-    async ({ orderId, taxLines }: NewTaxLines, { container }) => {
+    async ({ moveId, orderId, taxLines }: NewTaxLines, { container }) => {
         const [lines, { rates }, rows] = await Promise.all([
             readLines(container, orderId),
             readVatOfOrder(container, orderId),
@@ -81,7 +82,9 @@ const planTaxDayMove = createStep(
             moveAmounts({
                 lines,
                 newVatRates: newRates(lines, TaxLines.parse(taxLines), rates),
-                rows,
+                rows: rows.filter(
+                    ({ sourceId }) => !sourceId.startsWith(moveId),
+                ),
             }),
         );
     },
@@ -148,10 +151,10 @@ export function followTaxDay(input: WorkflowData<TaxDayMove>): void {
             input: { order_id: orderId, force_tax_calculation: true },
         });
         const plan = planTaxDayMove({
+            moveId: input.moveId,
             orderId,
             taxLines: taxLines.itemTaxLines,
         });
-        saveMovedLines({ lines: plan.lines, orderId });
         writeAmountRows(
             transform({ input, plan }, (given): NewAmountRows[] => {
                 const move = {
@@ -174,5 +177,6 @@ export function followTaxDay(input: WorkflowData<TaxDayMove>): void {
                 ];
             }),
         );
+        saveMovedLines({ lines: plan.lines, orderId });
     });
 }
