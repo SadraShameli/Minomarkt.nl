@@ -368,8 +368,8 @@ describe('restoring a dish', () => {
         await dishesOf(scope).softDeleteDishTerms([termId]);
         await restore(productId, earlier, VersionSubject.Dish);
         const { details } = await readDishContent(scope, productId);
-        expect(details?.allergens_checked_at).toBeNull();
-        expect(details?.allergens_checked_by).toBeNull();
+        expect(details.allergens_checked_at).toBeNull();
+        expect(details.allergens_checked_by).toBeNull();
     });
 
     it('names a photo that is gone, and keeps the others', async () => {

@@ -1,10 +1,10 @@
-import { RefundAnswer } from '@minomarkt/tests/fakes/mollie/store';
 import {
     OrderState,
     RefundState,
     RefundWay,
     VatClass,
 } from '@minomarkt/shared/values/order';
+import { RefundAnswer } from '@minomarkt/tests/fakes/mollie/store';
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 
@@ -57,41 +57,44 @@ async function countAtMollie(paymentId: string): Promise<number> {
     return Refunds.parse(await answer.json()).count;
 }
 
-test(
-    'scenario 16: one dish of three goes back, and the order keeps its state',
-    async ({ desk, menu, mollie, ownerPage, page }) => {
-        const cake = await menu.dish({ place: 1 });
-        const others = [await menu.dish(), await menu.dish({ place: 2 })];
-        const order = await desk.paid(page, mollie, {
-            dishAddresses: [cake, ...others].map(({ address }) => address),
-        });
-        const { lines, paidCents } = await desk.read(order);
-        const line = lines.find(({ name }) => name === cake.name);
-        const cents = line?.amounts[0]?.netCents ?? 0;
-        expect(cents).toBeGreaterThan(0);
+test('scenario 16: one dish of three goes back, and the order keeps its state', async ({
+    desk,
+    menu,
+    mollie,
+    ownerPage,
+    page,
+}) => {
+    const cake = await menu.dish({ place: 1 });
+    const others = [await menu.dish(), await menu.dish({ place: 2 })];
+    const order = await desk.paid(page, mollie, {
+        dishAddresses: [cake, ...others].map(({ address }) => address),
+    });
+    const { lines, paidCents } = await desk.read(order);
+    const line = lines.find(({ name }) => name === cake.name);
+    const cents = line?.amounts[0]?.netCents ?? 0;
+    expect(cents).toBeGreaterThan(0);
 
-        const modal = await startRefund(ownerPage, order);
-        await modal.getByLabel(cake.name).fill('1');
-        await giveReason(modal);
-        await expect(modal).toContainText('Btw 9%');
-        await expect(modal).toContainText(REASON);
-        await expectAccessible(ownerPage, { within: '[role=dialog]' });
-        await modal.getByRole('button', { name: /^Betaal .* terug$/ }).click();
-        await expect(
-            ownerPage.getByText('De terugbetaling staat bij de bestelling.'),
-        ).toBeVisible();
+    const modal = await startRefund(ownerPage, order);
+    await modal.getByLabel(cake.name).fill('1');
+    await giveReason(modal);
+    await expect(modal).toContainText('Btw 9%');
+    await expect(modal).toContainText(REASON);
+    await expectAccessible(ownerPage, { within: '[role=dialog]' });
+    await modal.getByRole('button', { name: /^Betaal .* terug$/ }).click();
+    await expect(
+        ownerPage.getByText('De terugbetaling staat bij de bestelling.'),
+    ).toBeVisible();
 
-        const after = await desk.read(order);
-        expect(after.state).toBe(OrderState.Received);
-        expect(after.refunds).toMatchObject([
-            { amountCents: cents, reason: REASON, way: RefundWay.Online },
-        ]);
-        expect(after.leftToRefundCents).toBe(paidCents - cents);
-        expect(
-            after.lines.map(({ refundedPieces }) => refundedPieces).toSorted(),
-        ).toEqual([0, 0, 1]);
-    },
-);
+    const after = await desk.read(order);
+    expect(after.state).toBe(OrderState.Received);
+    expect(after.refunds).toMatchObject([
+        { amountCents: cents, reason: REASON, way: RefundWay.Online },
+    ]);
+    expect(after.leftToRefundCents).toBe(paidCents - cents);
+    expect(
+        after.lines.map(({ refundedPieces }) => refundedPieces).toSorted(),
+    ).toEqual([0, 0, 1]);
+});
 
 test('scenario 17: a free amount is shown per VAT rate before it goes', async ({
     desk,

@@ -25,7 +25,10 @@ test('the panel starts with the favourites of the home page', async ({
     expect(best.length).toBeGreaterThan(0);
     await expect(field.results).not.toHaveCount(0);
     for (const text of await field.results.allInnerTexts()) {
-        expect(names.some((name) => text.includes(name)), text).toBe(true);
+        expect(
+            names.some((name) => text.includes(name)),
+            text,
+        ).toBe(true);
     }
 });
 
@@ -60,9 +63,7 @@ test('there are never more than eight results', async ({ menu, page }) => {
 test('the arrows and Enter open a result, with keys only', async ({
     menu,
     page,
-}, {
-    project,
-}) => {
+}, { project }) => {
     test.skip(project.name !== ONE_PROJECT, 'Keys are tried once.');
     const field = new SearchField(page);
     await page.goto('/contact/');
@@ -73,10 +74,7 @@ test('the arrows and Enter open a result, with keys only', async ({
     await page.keyboard.type(dish.name);
     await expect(field.spoken).toHaveText(FOUND);
     await page.keyboard.press('ArrowDown');
-    await expect(field.results.first()).toHaveAttribute(
-        'data-highlighted',
-        '',
-    );
+    await expect(field.results.first()).toHaveAttribute('data-highlighted', '');
     const address = await field.results.first().getAttribute('href');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(address ?? '');

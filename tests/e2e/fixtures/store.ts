@@ -108,11 +108,10 @@ export class Store {
     }
 
     public async freeTimes(cartId: string): Promise<readonly ChosenTime[]> {
-        return (await this.pickupDays(cartId)).flatMap(
-            ({ day, times }) =>
-                times
-                    .filter(({ state }) => state === PickupTimeState.Free)
-                    .map(({ end, start }) => ({ day, end, start })),
+        return (await this.pickupDays(cartId)).flatMap(({ day, times }) =>
+            times
+                .filter(({ state }) => state === PickupTimeState.Free)
+                .map(({ end, start }) => ({ day, end, start })),
         );
     }
 

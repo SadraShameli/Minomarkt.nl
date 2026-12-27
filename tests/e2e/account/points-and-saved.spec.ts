@@ -2,11 +2,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Locator, Page } from '@playwright/test';
 
 import { dishPage } from '../menu/shop-data.ts';
-import {
-    addEarlierOrders,
-    expect,
-    test,
-} from './customer-orders.ts';
+import { addEarlierOrders, expect, test } from './customer-orders.ts';
 
 const POINTS = '/account/loyaliteit/';
 const SAVED = '/account/verlanglijst/';
@@ -80,36 +76,37 @@ test('7.1 balance, value, goal and history agree', async ({
     ).toBeVisible();
 });
 
-test(
-    '7.4 undo puts a removed dish back in its place',
-    async ({ account, menu, page }) => {
-        await account.makeAccount(MessageKind.SignInLinkNew);
-        await account.open(SAVED);
-        await expect(
-            page.getByRole('heading', { name: 'Je verlanglijst is nog leeg.' }),
-        ).toBeVisible();
-        for (const place of [0, 1, 2]) {
-            await page.goto(dishPage(await menu.dish({ place })));
-            const opening = page.locator('[data-slot=panels] > section');
-            await heartOf(opening.first()).click();
-            await expect(heartOf(opening.first())).toHaveAttribute(
-                'aria-pressed',
-                'true',
-            );
-        }
-        await account.open(SAVED);
-        const names = tiles(page).getByRole('heading');
-        await expect(names).toHaveCount(3);
-        const before = await names.allInnerTexts();
-        await heartOf(tiles(page).nth(1)).focus();
-        await page.keyboard.press('Enter');
-        await expect(names).toHaveCount(2);
-        await page
-            .getByRole('button', { name: /ongedaan maken/i })
-            .first()
-            .click();
-        await expect(names).toHaveText(before);
-        await page.reload();
-        await expect(names).toHaveText(before);
-    },
-);
+test('7.4 undo puts a removed dish back in its place', async ({
+    account,
+    menu,
+    page,
+}) => {
+    await account.makeAccount(MessageKind.SignInLinkNew);
+    await account.open(SAVED);
+    await expect(
+        page.getByRole('heading', { name: 'Je verlanglijst is nog leeg.' }),
+    ).toBeVisible();
+    for (const place of [0, 1, 2]) {
+        await page.goto(dishPage(await menu.dish({ place })));
+        const opening = page.locator('[data-slot=panels] > section');
+        await heartOf(opening.first()).click();
+        await expect(heartOf(opening.first())).toHaveAttribute(
+            'aria-pressed',
+            'true',
+        );
+    }
+    await account.open(SAVED);
+    const names = tiles(page).getByRole('heading');
+    await expect(names).toHaveCount(3);
+    const before = await names.allInnerTexts();
+    await heartOf(tiles(page).nth(1)).focus();
+    await page.keyboard.press('Enter');
+    await expect(names).toHaveCount(2);
+    await page
+        .getByRole('button', { name: /ongedaan maken/i })
+        .first()
+        .click();
+    await expect(names).toHaveText(before);
+    await page.reload();
+    await expect(names).toHaveText(before);
+});

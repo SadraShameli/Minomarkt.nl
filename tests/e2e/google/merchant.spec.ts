@@ -235,7 +235,9 @@ test.describe('the dishes in Merchant Center', () => {
         const readAgain = () =>
             inDatabase(async (sql) => {
                 const [row] = Again.parse([
-                    ...(await sql<unknown[]>`select "next_attempt_at" from "outside_copy" where "service" = ${OutsideCopyService.Merchant} and "subject" = ${id}`),
+                    ...(await sql<
+                        unknown[]
+                    >`select "next_attempt_at" from "outside_copy" where "service" = ${OutsideCopyService.Merchant} and "subject" = ${id}`),
                 ]);
                 return row?.next_attempt_at ?? new Date(0);
             });

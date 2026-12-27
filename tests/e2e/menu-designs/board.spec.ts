@@ -115,7 +115,9 @@ test('1.3 arrows, a swipe and the keys show the next screen', async ({
     await page.keyboard.press('ArrowLeft');
     await isAt(2);
 
-    const box = await board.currentScreen(designOf(DesignKind.Creme)).boundingBox();
+    const box = await board
+        .currentScreen(designOf(DesignKind.Creme))
+        .boundingBox();
     if (box === null) {
         throw new Error('The screen is not in view.');
     }

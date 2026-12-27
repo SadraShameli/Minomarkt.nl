@@ -88,10 +88,7 @@ async function filterAddresses(
     ];
 }
 
-test('every filter address shows its dishes', async ({
-    menu,
-    page,
-}) => {
+test('every filter address shows its dishes', async ({ menu, page }) => {
     test.slow();
     const steps = new CatalogueSteps(page);
     for (const { asked, names, right } of await filterAddresses(menu)) {

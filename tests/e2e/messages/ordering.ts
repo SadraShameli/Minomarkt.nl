@@ -1,6 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto';
 
-import type { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { momentOf } from '@minomarkt/shared/dates';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
@@ -10,6 +9,7 @@ import {
     type MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
+import type { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 

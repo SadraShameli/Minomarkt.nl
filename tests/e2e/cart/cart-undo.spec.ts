@@ -144,9 +144,7 @@ test('an undo brings back a coupon that fell away', async ({
     await cart.addDish(dish);
     await cart.open();
     const overview = cart.overview();
-    await overview
-        .getByRole('textbox', { name: 'Kortingscode' })
-        .fill(code);
+    await overview.getByRole('textbox', { name: 'Kortingscode' }).fill(code);
     await overview.getByRole('button', { name: 'Toepassen' }).click();
     const takeOff = overview.getByRole('button', {
         name: `Verwijder Kortingscode ${code}`,

@@ -5,7 +5,11 @@ import {
     menuRunText,
 } from '@minomarkt/medusa/src/workflows/google/menu-run';
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
-import { ChoiceKind, DishLabel, TermKind } from '@minomarkt/shared/values/catalogue';
+import {
+    ChoiceKind,
+    DishLabel,
+    TermKind,
+} from '@minomarkt/shared/values/catalogue';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
 import type { Page } from '@playwright/test';
@@ -47,10 +51,7 @@ function itemsNamed({ sections }: SentMenu, name: string): SentItem[] {
         );
 }
 
-function itemOf(
-    menu: SentMenu,
-    { name }: Pick<OwnDish, 'name'>,
-): SentItem {
+function itemOf(menu: SentMenu, { name }: Pick<OwnDish, 'name'>): SentItem {
     const [item, another] = itemsNamed(menu, name);
     if (item === undefined || another !== undefined) {
         throw new Error(`${name} does not stand on the menu once.`);

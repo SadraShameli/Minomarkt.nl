@@ -95,9 +95,7 @@ test('the sitemap has every public page once, and nothing private', async ({
     const { unwanted, wanted } = await readLists(menu, pages);
     const listed = (await readEntries(request)).map(({ address }) => address);
     expect(new Set(listed).size).toBe(listed.length);
-    expect(listed).toEqual(
-        expect.arrayContaining(wanted.map(onSite)),
-    );
+    expect(listed).toEqual(expect.arrayContaining(wanted.map(onSite)));
     expect(unwanted.map(onSite).filter((one) => listed.includes(one))).toEqual(
         [],
     );

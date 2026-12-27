@@ -1,6 +1,6 @@
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 
 import type { KeptMessage } from '../fixtures/messages.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -67,32 +67,34 @@ test('1.1 and 1.3 a paid order is followed until it is picked up', async ({
     expect(await inbox.sms(MessageKind.OrderConfirmedSms)).toEqual([]);
 });
 
-test(
-    '1.2 and 1.4 without an address and without SMS nothing is promised or sent',
-    async ({ menu, messages, page, staffPage }) => {
-        const customer = inventCustomer(false);
-        const inbox = new Inbox(messages, customer);
-        const number = await orderInCash(page, customer, await menu.dish());
-        const order = new StaffOrder(staffPage, number);
-        await order.delay();
-        const { id } = await order.read();
-        await staffPage.goto(`/app/orders/${id}`);
-        await expect(
-            staffPage.getByText(/^Deze klant krijgt geen berichten\. Bel zelf/),
-        ).toBeVisible();
-        await expect(
-            staffPage.getByRole('row', { name: /Geen e-mailadres/ }),
-        ).toHaveCount(1);
-        await order.cancel();
-        for (const kind of [
-            MessageKind.OrderConfirmedSms,
-            MessageKind.OrderDelayedSms,
-            MessageKind.OrderCancelledSms,
-        ]) {
-            expect(await inbox.sms(kind)).toEqual([]);
-        }
-    },
-);
+test('1.2 and 1.4 without an address and without SMS nothing is promised or sent', async ({
+    menu,
+    messages,
+    page,
+    staffPage,
+}) => {
+    const customer = inventCustomer(false);
+    const inbox = new Inbox(messages, customer);
+    const number = await orderInCash(page, customer, await menu.dish());
+    const order = new StaffOrder(staffPage, number);
+    await order.delay();
+    const { id } = await order.read();
+    await staffPage.goto(`/app/orders/${id}`);
+    await expect(
+        staffPage.getByText(/^Deze klant krijgt geen berichten\. Bel zelf/),
+    ).toBeVisible();
+    await expect(
+        staffPage.getByRole('row', { name: /Geen e-mailadres/ }),
+    ).toHaveCount(1);
+    await order.cancel();
+    for (const kind of [
+        MessageKind.OrderConfirmedSms,
+        MessageKind.OrderDelayedSms,
+        MessageKind.OrderCancelledSms,
+    ]) {
+        expect(await inbox.sms(kind)).toEqual([]);
+    }
+});
 
 test('1.5 a cancelled order gives one mail about it and one about the money', async ({
     menu,

@@ -101,9 +101,10 @@ test('a jump over an unfinished dish goes back to it', async ({
     const steps = new OrderSteps(page);
     await steps.open(packagePage(own.pair));
     await stepButton(page, own.otherPizza.name).click();
-    await expect(
-        stepButton(page, own.pizza.name),
-    ).toHaveAttribute('aria-current', 'step');
+    await expect(stepButton(page, own.pizza.name)).toHaveAttribute(
+        'aria-current',
+        'step',
+    );
     await expect(steps.group('Bodem')).toContainText(
         'Maak nog een keuze bij Bodem.',
     );
@@ -151,9 +152,7 @@ test('a package with a dish that is off is refused by name', async ({
     await expect(page.getByText('Uitverkocht').first()).toBeVisible();
     await steps.orderButton().click();
     await expect(
-        page
-            .getByText(`${dish.name} is niet`, { exact: false })
-            .first(),
+        page.getByText(`${dish.name} is niet`, { exact: false }).first(),
     ).toBeVisible();
     await steps.cartHolds(0);
 });
@@ -168,9 +167,9 @@ test('the page names allergens and amounts before ordering', async ({
     const contents = page
         .getByRole('listitem')
         .filter({ has: page.getByRole('heading', { level: 3 }) });
-    await expect(
-        contents.filter({ hasText: roll.name }),
-    ).toContainText(`Allergenen: ${gluten.name}, ${milk.name}`);
+    await expect(contents.filter({ hasText: roll.name })).toContainText(
+        `Allergenen: ${gluten.name}, ${milk.name}`,
+    );
     const receipt = page.getByRole('complementary', {
         name: 'Prijsoverzicht',
     });

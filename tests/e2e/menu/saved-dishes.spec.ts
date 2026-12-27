@@ -41,44 +41,38 @@ test('a visitor without an account sees no hearts', async ({ menu, page }) => {
     await expect(page.getByRole('button', { name: HEART })).toHaveCount(0);
 });
 
-test(
-    'a heart saves everywhere, and undo gives the old place back',
-    async ({ menu, messages, page }) => {
-        test.slow();
-        await new AccountPage(page, messages).makeAccount(
-            MessageKind.SignInLinkNew,
-        );
-        const { name } = await menu.dish({ place: 1 });
-        for (const place of PLACES) {
-            await page.goto(dishPage(await menu.dish({ place })));
-            await heartOfPage(page).click();
-            await expect(page.getByText(SAVED).first()).toBeVisible();
-            await expect(heartOfPage(page)).toHaveAttribute(
-                'aria-pressed',
-                'true',
-            );
-        }
+test('a heart saves everywhere, and undo gives the old place back', async ({
+    menu,
+    messages,
+    page,
+}) => {
+    test.slow();
+    await new AccountPage(page, messages).makeAccount(
+        MessageKind.SignInLinkNew,
+    );
+    const { name } = await menu.dish({ place: 1 });
+    for (const place of PLACES) {
+        await page.goto(dishPage(await menu.dish({ place })));
+        await heartOfPage(page).click();
+        await expect(page.getByText(SAVED).first()).toBeVisible();
+        await expect(heartOfPage(page)).toHaveAttribute('aria-pressed', 'true');
+    }
 
-        await page.goto(LIST);
-        await expect
-            .poll(() => savedAddresses(page))
-            .toHaveLength(PLACES.length);
-        const before = await savedAddresses(page);
-        await expectAccessible(page);
-        await cardOf(page, name)
-            .getByRole('button', { name: HEART })
-            .click();
-        await expect(page.getByText(REMOVED).first()).toBeVisible();
-        await expect(cardOf(page, name)).toBeHidden();
-        await expect
-            .poll(() => savedAddresses(page))
-            .toHaveLength(PLACES.length - 1);
-        await page
-            .getByRole('button', { name: /ongedaan maken/i })
-            .first()
-            .click();
-        await expect.poll(() => savedAddresses(page)).toEqual(before);
-        await page.reload();
-        await expect.poll(() => savedAddresses(page)).toEqual(before);
-    },
-);
+    await page.goto(LIST);
+    await expect.poll(() => savedAddresses(page)).toHaveLength(PLACES.length);
+    const before = await savedAddresses(page);
+    await expectAccessible(page);
+    await cardOf(page, name).getByRole('button', { name: HEART }).click();
+    await expect(page.getByText(REMOVED).first()).toBeVisible();
+    await expect(cardOf(page, name)).toBeHidden();
+    await expect
+        .poll(() => savedAddresses(page))
+        .toHaveLength(PLACES.length - 1);
+    await page
+        .getByRole('button', { name: /ongedaan maken/i })
+        .first()
+        .click();
+    await expect.poll(() => savedAddresses(page)).toEqual(before);
+    await page.reload();
+    await expect.poll(() => savedAddresses(page)).toEqual(before);
+});

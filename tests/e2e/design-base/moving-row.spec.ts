@@ -21,10 +21,7 @@ async function openPhotos(page: Page): Promise<Locator> {
     return row;
 }
 
-async function dishInPackages(
-    menu: FoundMenu,
-    wanted: number,
-): Promise<Dish> {
+async function dishInPackages(menu: FoundMenu, wanted: number): Promise<Dish> {
     const { dishes, packages } = await menu.read();
     const known = packages.filter(
         ({ address }) => !address.startsWith(OWN_ADDRESS),

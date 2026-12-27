@@ -124,10 +124,7 @@ test('4.3 the search shows own orders and its address can be kept', async ({
         account,
         page,
         orders,
-        [
-            { dishAddresses: [dish.address] },
-            { dishAddresses: [other.address] },
-        ],
+        [{ dishAddresses: [dish.address] }, { dishAddresses: [other.address] }],
     );
     const stranger = await orders.place(inventEmail());
     if (wanted === undefined || unwanted === undefined) {

@@ -3,13 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { JobState, OrderState } from '@minomarkt/shared/values/order';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
-import {
-    expect,
-    makeOrder,
-    printOrder,
-    readJobs,
-    test,
-} from './printing.ts';
+import { expect, makeOrder, printOrder, readJobs, test } from './printing.ts';
 
 test('the queue shows its parts, and says when nothing is there', async ({
     staffPage,
@@ -54,49 +48,45 @@ test('a test receipt opens without a printer (scenario 16)', async ({
     expect(text).toContain('TEST');
 });
 
-test(
-    'staff cancel a waiting job and ask a new one (scenarios 2, 5 and 9)',
-    async ({ staffPage, station, store }) => {
-        const order = await makeOrder(store, staffPage, OrderState.Preparing);
-        const jobId = await printOrder(staffPage, order);
-        const second = await staffPage.request.post(
-            '/admin/shop/printing/jobs',
-            {
-                data: {
-                    orderId: order.id,
-                    requestId: randomUUID(),
-                },
-            },
-        );
-        expect(second.ok()).toBe(false);
+test('staff cancel a waiting job and ask a new one (scenarios 2, 5 and 9)', async ({
+    staffPage,
+    station,
+    store,
+}) => {
+    const order = await makeOrder(store, staffPage, OrderState.Preparing);
+    const jobId = await printOrder(staffPage, order);
+    const second = await staffPage.request.post('/admin/shop/printing/jobs', {
+        data: {
+            orderId: order.id,
+            requestId: randomUUID(),
+        },
+    });
+    expect(second.ok()).toBe(false);
 
-        await staffPage.goto('/app/bonnen');
-        await staffPage.getByPlaceholder(/Zoek op bestelnummer/).fill(jobId);
-        const row = staffPage.getByRole('row', {
-            name: new RegExp(`#${order.number}`),
-        });
-        await expect(row).toContainText('In de wachtrij');
-        await expect(row).toContainText(station.name);
-        await expectAccessible(staffPage, { within: 'main' });
-        await row.getByRole('button', { name: 'Annuleren' }).click();
-        await expect
-            .poll(async () => (await readJobs(staffPage, order.id))[0]?.state)
-            .toBe(JobState.Cancelled);
-        await staffPage
-            .getByRole('tab', { name: 'Verzonden en geannuleerd' })
-            .click();
-        await row
-            .getByRole('button', { name: 'Nieuwe afdrukopdracht' })
-            .click();
-        await expect
-            .poll(async () =>
-                (await readJobs(staffPage, order.id)).filter(
-                    ({ state }) => state === JobState.Queued,
-                ),
-            )
-            .toHaveLength(1);
-    },
-);
+    await staffPage.goto('/app/bonnen');
+    await staffPage.getByPlaceholder(/Zoek op bestelnummer/).fill(jobId);
+    const row = staffPage.getByRole('row', {
+        name: new RegExp(`#${order.number}`),
+    });
+    await expect(row).toContainText('In de wachtrij');
+    await expect(row).toContainText(station.name);
+    await expectAccessible(staffPage, { within: 'main' });
+    await row.getByRole('button', { name: 'Annuleren' }).click();
+    await expect
+        .poll(async () => (await readJobs(staffPage, order.id))[0]?.state)
+        .toBe(JobState.Cancelled);
+    await staffPage
+        .getByRole('tab', { name: 'Verzonden en geannuleerd' })
+        .click();
+    await row.getByRole('button', { name: 'Nieuwe afdrukopdracht' }).click();
+    await expect
+        .poll(async () =>
+            (await readJobs(staffPage, order.id)).filter(
+                ({ state }) => state === JobState.Queued,
+            ),
+        )
+        .toHaveLength(1);
+});
 
 test('the preview shows the receipt and changes no job', async ({
     staffPage,

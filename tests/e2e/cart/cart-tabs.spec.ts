@@ -31,9 +31,7 @@ test('1.8 another tab follows as soon as it is looked at', async ({
     await second.holds(2);
 
     await lookAt(page);
-    await expect(first.amount(first.line(dish.name))).toHaveValue(
-        '2',
-    );
+    await expect(first.amount(first.line(dish.name))).toHaveValue('2');
     await expect(badge(page)).toContainText('2 producten');
 });
 
@@ -53,9 +51,7 @@ test('the last answer wins when both tabs change', async ({
     await first.setAmount(first.line(dish.name), 3);
     await first.holds(3);
     await lookAt(second.page);
-    await expect(second.amount(second.line(dish.name))).toHaveValue(
-        '3',
-    );
+    await expect(second.amount(second.line(dish.name))).toHaveValue('3');
 });
 
 test('a tab is empty when the cart went away elsewhere', async ({

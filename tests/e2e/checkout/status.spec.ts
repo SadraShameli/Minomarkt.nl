@@ -36,9 +36,8 @@ function hoursOn(
     { otherDays, pickupHours }: ShopStatus,
     day: Day,
 ): OpenHours | null {
-    const weekday = Object.values(Weekday)[
-        (momentOf(day, '12:00').getUTCDay() + 6) % 7
-    ];
+    const weekday =
+        Object.values(Weekday)[(momentOf(day, '12:00').getUTCDay() + 6) % 7];
     const { closed, closes, opens } = otherDays.find(
         (one) => one.day === day,
     ) ??

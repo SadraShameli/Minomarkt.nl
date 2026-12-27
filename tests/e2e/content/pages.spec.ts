@@ -1,4 +1,8 @@
-import { type ContentRecord, refusalOf, siteAddress } from '../pages/content.ts';
+import {
+    type ContentRecord,
+    refusalOf,
+    siteAddress,
+} from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';
 
 const GONE_DISH = 'prod_verdwenen';

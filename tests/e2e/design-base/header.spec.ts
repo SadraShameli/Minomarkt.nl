@@ -91,9 +91,10 @@ test('the picture follows the link', async ({ page }) => {
 });
 
 test('an item without lower items is a link', async ({ page }) => {
-    await expect(
-        partsOf(page).menu.getByRole('link').first(),
-    ).toHaveAttribute('href', /^\/[^/]/);
+    await expect(partsOf(page).menu.getByRole('link').first()).toHaveAttribute(
+        'href',
+        /^\/[^/]/,
+    );
 });
 
 test('the script turns the link into a button, without a jump', async ({

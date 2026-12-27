@@ -122,11 +122,11 @@ export async function choosePrinting(
     await post(owner, SETTINGS, { content, keys: {}, version });
 }
 
-const STEPS = [
+const STEPS: readonly OrderState[] = [
     OrderState.Preparing,
     OrderState.Ready,
     OrderState.PickedUp,
-] as const;
+];
 
 export async function makeOrder(
     store: Store,
@@ -134,7 +134,7 @@ export async function makeOrder(
     state: OrderState = OrderState.Received,
 ): Promise<ShownOrder> {
     const { orderId } = await store.order();
-    const last = STEPS.findIndex((step) => step === state);
+    const last = STEPS.indexOf(state);
     await takeSteps(page, orderId, STEPS.slice(0, last + 1));
     const answer = await page.request.get(`/admin/shop/orders/${orderId}`);
     return ShownOrder.parse(await answer.json());

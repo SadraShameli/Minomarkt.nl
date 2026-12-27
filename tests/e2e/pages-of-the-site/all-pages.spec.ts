@@ -192,11 +192,7 @@ test.describe('for everybody', () => {
     });
 });
 
-test('every link inside the shop works', async ({
-    page,
-    pages,
-    request,
-}) => {
+test('every link inside the shop works', async ({ page, pages, request }) => {
     const found = new Map<string, string>();
     for (const { address } of await readPublicPages(pages)) {
         await page.goto(address);

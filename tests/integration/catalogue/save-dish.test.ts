@@ -200,7 +200,7 @@ describe('saving a dish', () => {
         });
         await save(id, { status: ProductStatus.PUBLISHED });
         const { details } = await readDishContent(shop.scope, id);
-        expect(details?.publish_at).toBeNull();
+        expect(details.publish_at).toBeNull();
     });
 });
 
@@ -412,7 +412,7 @@ describe('the addresses', () => {
         });
         expect(status).toBe(200);
         const { details } = await readDishContent(shop.scope, id);
-        expect(details?.publish_at).toBeNull();
+        expect(details.publish_at).toBeNull();
         const refused = await asOther('POST', `/admin/products/${id}`, {
             metadata: { google_id: '1' },
         });

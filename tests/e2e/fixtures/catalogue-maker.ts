@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import {
     CategoryPlace,
     ChoiceKind,
-    type PriceRule,
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
@@ -264,7 +264,7 @@ export class CatalogueMaker {
 
     public async package(
         items: readonly { readonly amount: number; readonly dish: OwnDish }[],
-        price: { readonly rule: PriceRule } & object,
+        price: PackagePrice,
     ): Promise<OwnDish> {
         const name = ownName('Verzonnen pakket');
         const address = addressFor(name);

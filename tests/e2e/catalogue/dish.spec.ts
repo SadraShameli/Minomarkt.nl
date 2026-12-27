@@ -1,5 +1,8 @@
 import { addDays, dayOf } from '@minomarkt/shared/dates';
-import { CategoryKind, DishAvailability } from '@minomarkt/shared/values/catalogue';
+import {
+    CategoryKind,
+    DishAvailability,
+} from '@minomarkt/shared/values/catalogue';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
@@ -47,48 +50,49 @@ async function orderOnSite(page: Page, dish: OwnDish): Promise<CartPage> {
     return cart;
 }
 
-test(
-    'scenario 8: a new dish is a draft that no visitor sees, until it is online',
-    async ({ make, onSite, owner }) => {
-        const { page } = owner;
-        const name = ownName('Verzonnen ovenschotel');
-        await owner.open('/products');
-        await page.getByRole('button', { name: 'Nieuw gerecht' }).click();
-        const added = page.getByRole('dialog');
-        await added.getByRole('button', { name: 'Maken' }).click();
-        await expect(added).toContainText('Vul eerst een naam in.');
-        await added.getByLabel('Naam', { exact: true }).fill(name);
-        await added.getByRole('button', { name: 'Maken' }).click();
-        await page.waitForURL(/\/products\/prod_/);
-        const id = new URL(page.url()).pathname.split('/').at(-1) ?? '';
-        make.keep(`/admin/products/${id}`);
+test('scenario 8: a new dish is a draft that no visitor sees, until it is online', async ({
+    make,
+    onSite,
+    owner,
+}) => {
+    const { page } = owner;
+    const name = ownName('Verzonnen ovenschotel');
+    await owner.open('/products');
+    await page.getByRole('button', { name: 'Nieuw gerecht' }).click();
+    const added = page.getByRole('dialog');
+    await added.getByRole('button', { name: 'Maken' }).click();
+    await expect(added).toContainText('Vul eerst een naam in.');
+    await added.getByLabel('Naam', { exact: true }).fill(name);
+    await added.getByRole('button', { name: 'Maken' }).click();
+    await page.waitForURL(/\/products\/prod_/);
+    const id = new URL(page.url()).pathname.split('/').at(-1) ?? '';
+    make.keep(`/admin/products/${id}`);
 
-        await owner.openDish({ id });
-        const price = owner.form(PRICE);
-        await owner.field(price, 'Prijs').fill('11.37');
-        await owner.choose(price, 'Btw-tarief', '9%');
-        await owner.save(price);
-        await owner.isSaved(price);
-        await expectAccessible(page, { within: 'main' });
-        await make.change(id, {
-            allergens_checked: true,
-            category_ids: [await make.categoryId()],
-            details: { hidden: true },
-        });
-        const { dish } = await make.readDish(id);
-        expect(dish).toMatchObject({ price_cents: 1137, status: 'draft' });
+    await owner.openDish({ id });
+    const price = owner.form(PRICE);
+    await owner.field(price, 'Prijs').fill('11.37');
+    await owner.choose(price, 'Btw-tarief', '9%');
+    await owner.save(price);
+    await owner.isSaved(price);
+    await expectAccessible(page, { within: 'main' });
+    await make.change(id, {
+        allergens_checked: true,
+        category_ids: [await make.categoryId()],
+        details: { hidden: true },
+    });
+    const { dish } = await make.readDish(id);
+    expect(dish).toMatchObject({ price_cents: 1137, status: 'draft' });
 
-        const address = String(dish.handle);
-        const visitor = await onSite(sitePage({ address }));
-        expect(await visitor.status()).toBe(404);
-        await owner.openDish({ id });
-        const showing = owner.form(SHOWING);
-        await owner.choose(showing, 'Status', 'Op de site');
-        await owner.save(showing);
-        await owner.isSaved(showing);
-        await visitor.shows('11,37');
-    },
-);
+    const address = String(dish.handle);
+    const visitor = await onSite(sitePage({ address }));
+    expect(await visitor.status()).toBe(404);
+    await owner.openDish({ id });
+    const showing = owner.form(SHOWING);
+    await owner.choose(showing, 'Status', 'Op de site');
+    await owner.save(showing);
+    await owner.isSaved(showing);
+    await visitor.shows('11,37');
+});
 
 test('scenario 9: a dish without a VAT rate is not published', async ({
     make,
@@ -141,49 +145,51 @@ test('scenario 10: unchecked allergens are asked first, and told to customers', 
     ).shows('De allergenen van dit gerecht zijn nog niet gecontroleerd.');
 });
 
-test(
-    'scenario 11: a new price counts, stands in the history, and leaves orders',
-    async ({ make, onSite, owner, playwright }) => {
-        const dish = await make.dish({ priceCents: 1111 });
-        const visitor = await onSite(sitePage(dish));
-        await visitor.shows('11,11');
-        const store = await openStore(playwright);
-        const cart = await store.fillCart(WayToPay.Cash, {
-            dishAddresses: [dish.address],
-        });
-        const placed = await store.tryToPlace(cart);
-        expect(placed.ok(), `place: ${placed.status()}`).toBe(true);
-        await store.close();
+test('scenario 11: a new price counts, stands in the history, and leaves orders', async ({
+    make,
+    onSite,
+    owner,
+    playwright,
+}) => {
+    const dish = await make.dish({ priceCents: 1111 });
+    const visitor = await onSite(sitePage(dish));
+    await visitor.shows('11,11');
+    const store = await openStore(playwright);
+    const cart = await store.fillCart(WayToPay.Cash, {
+        dishAddresses: [dish.address],
+    });
+    const placed = await store.tryToPlace(cart);
+    expect(placed.ok(), `place: ${placed.status()}`).toBe(true);
+    await store.close();
 
-        await owner.openDish(dish);
-        const price = owner.form(PRICE);
-        await owner.field(price, 'Prijs').fill('12.22');
-        await owner.save(price);
-        await owner.isSaved(price);
-        await visitor.shows('12,22');
+    await owner.openDish(dish);
+    const price = owner.form(PRICE);
+    await owner.field(price, 'Prijs').fill('12.22');
+    await owner.save(price);
+    await owner.isSaved(price);
+    await visitor.shows('12,22');
 
-        const rows = await inDatabase(
-            (sql) => sql<unknown[]>`
+    const rows = await inDatabase(
+        (sql) => sql<unknown[]>`
                 select p."price_cents" as "cents", p."valid_to" is null as "isNow"
                 from "price_change" p
                 join "product_variant" v on v."id" = p."variant_id"
                 where v."product_id" = ${dish.id}
                 order by p."valid_from"
             `,
-        );
-        expect([...rows]).toEqual([
-            { cents: 1111, isNow: false },
-            { cents: 1222, isNow: true },
-        ]);
-        const [ordered] = await inDatabase(
-            (sql) => sql<unknown[]>`
+    );
+    expect([...rows]).toEqual([
+        { cents: 1111, isNow: false },
+        { cents: 1222, isNow: true },
+    ]);
+    const [ordered] = await inDatabase(
+        (sql) => sql<unknown[]>`
                 select "gross_cents" as "cents" from "order_line_amount"
                 where "name" = ${dish.name}
             `,
-        );
-        expect(ordered).toEqual({ cents: 1111 });
-    },
-);
+    );
+    expect(ordered).toEqual({ cents: 1111 });
+});
 
 test('scenario 12: a preorder needs a last time to order', async ({
     make,
@@ -408,31 +414,29 @@ test('scenario 33: a dish below zero is accepted, and staff hear it', async ({
     await make.stock(dish.id, { allow_backorder: false, number: null });
 });
 
-test(
-    'a new place in the list is saved for every dish',
-    async ({ make, owner }) => {
-        const dish = await make.dish();
-        const { page } = owner;
-        await expect(async () => {
-            await owner.open('/products');
-            await page.getByRole('button', { name: 'Volgorde' }).click();
-            const order = page.getByRole('dialog');
-            const place = order.getByLabel(`Plek van ${dish.name}`);
-            await place.fill('1');
-            await place.press('Enter');
-            await expect(place).toHaveValue('1');
-            await order
-                .getByRole('button', { exact: true, name: 'Opslaan' })
-                .click();
-            await expect(owner.says('Opgeslagen.')).toBeVisible();
-            const answer = await page.request.get(
-                dashboard('/admin/shop/dishes'),
-            );
-            expect(await answer.json()).toMatchObject({
-                dishes: expect.arrayContaining([
-                    expect.objectContaining({ id: dish.id, position: 0 }),
-                ]),
-            });
-        }).toPass({ intervals: [ORDER_AGAIN_MS], timeout: ORDER_WITHIN_MS });
-    },
-);
+test('a new place in the list is saved for every dish', async ({
+    make,
+    owner,
+}) => {
+    const dish = await make.dish();
+    const { page } = owner;
+    await expect(async () => {
+        await owner.open('/products');
+        await page.getByRole('button', { name: 'Volgorde' }).click();
+        const order = page.getByRole('dialog');
+        const place = order.getByLabel(`Plek van ${dish.name}`);
+        await place.fill('1');
+        await place.press('Enter');
+        await expect(place).toHaveValue('1');
+        await order
+            .getByRole('button', { exact: true, name: 'Opslaan' })
+            .click();
+        await expect(owner.says('Opgeslagen.')).toBeVisible();
+        const answer = await page.request.get(dashboard('/admin/shop/dishes'));
+        expect(await answer.json()).toMatchObject({
+            dishes: expect.arrayContaining([
+                expect.objectContaining({ id: dish.id, position: 0 }),
+            ]),
+        });
+    }).toPass({ intervals: [ORDER_AGAIN_MS], timeout: ORDER_WITHIN_MS });
+});

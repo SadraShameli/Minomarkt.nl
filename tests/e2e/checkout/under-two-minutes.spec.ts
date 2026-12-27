@@ -33,9 +33,7 @@ test('from the menu to the order at the pace of a person', async ({
     const category = categories.find(({ id }) => dish.categoryIds.includes(id));
     await page.goto(category ? categoryPage(category) : '/producten/');
     const startedAt = Date.now();
-    await choose(
-        page.getByRole('button', { name: `${dish.name} bestellen` }),
-    );
+    await choose(page.getByRole('button', { name: `${dish.name} bestellen` }));
     await steps.cartHolds(1);
     await page.waitForTimeout(CHOICE_MS);
     await page.goto('/cart/');

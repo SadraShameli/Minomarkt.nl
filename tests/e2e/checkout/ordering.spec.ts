@@ -108,34 +108,31 @@ test(
     },
 );
 
-test(
-    'an order with choices is paid online',
-    async ({ menu, mollie, page }) => {
-        const steps = new OrderSteps(page);
-        await steps.open(dishPage((await menu.dishWithChoice()).dish));
-        for (const group of await steps.window
-            .locator('fieldset:has([role=radio])')
-            .all()) {
-            await group.getByRole('radio').last().click();
-        }
-        const extra = steps.window.getByRole('checkbox').first();
-        if ((await extra.count()) > 0) {
-            await extra.click();
-        }
-        await expectAccessible(page);
-        await steps.submit.click();
-        await steps.cartHolds(1);
+test('an order with choices is paid online', async ({ menu, mollie, page }) => {
+    const steps = new OrderSteps(page);
+    await steps.open(dishPage((await menu.dishWithChoice()).dish));
+    for (const group of await steps.window
+        .locator('fieldset:has([role=radio])')
+        .all()) {
+        await group.getByRole('radio').last().click();
+    }
+    const extra = steps.window.getByRole('checkbox').first();
+    if ((await extra.count()) > 0) {
+        await extra.click();
+    }
+    await expectAccessible(page);
+    await steps.submit.click();
+    await steps.cartHolds(1);
 
-        const checkout = new CheckoutPage(page);
-        await checkout.open();
-        await checkout.fill(Way.Ideal);
-        await expect(checkout.submit).toHaveText('Bestellen en betalen');
-        await checkout.submit.click();
-        await mollie.answer(PaymentChoice.Paid);
-        await checkout.received();
-        await checkout.isReceived();
-    },
-);
+    const checkout = new CheckoutPage(page);
+    await checkout.open();
+    await checkout.fill(Way.Ideal);
+    await expect(checkout.submit).toHaveText('Bestellen en betalen');
+    await checkout.submit.click();
+    await mollie.answer(PaymentChoice.Paid);
+    await checkout.received();
+    await checkout.isReceived();
+});
 
 test('typed details survive a reload at once, the box does not', async ({
     menu,

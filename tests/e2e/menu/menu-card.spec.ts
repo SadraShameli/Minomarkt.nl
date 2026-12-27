@@ -199,9 +199,9 @@ test('the price of a size opens the window with that size', async ({
     await size.click();
     await steps.isReady();
     await expect(
-        steps.window.getByRole('radio', { checked: true }).and(
-            page.getByLabel(label),
-        ),
+        steps.window
+            .getByRole('radio', { checked: true })
+            .and(page.getByLabel(label)),
     ).toHaveCount(1);
     await steps.costs(euros);
 });

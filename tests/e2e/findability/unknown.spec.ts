@@ -35,10 +35,7 @@ test('the owner sees an unknown address with its number of times, without what s
     }).toPass(LONGEST_FOLLOWING);
 });
 
-for (const address of [
-    '/onbekend/foto.jpg',
-    '/product/bestaat-echt-niet/',
-]) {
+for (const address of ['/onbekend/foto.jpg', '/product/bestaat-echt-niet/']) {
     test(`${address} is a real 404`, async ({ request }) => {
         const answer = await request.get(onSite(address));
         expect(answer.status()).toBe(404);

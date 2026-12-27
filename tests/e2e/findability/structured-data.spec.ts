@@ -163,7 +163,10 @@ async function readKinds(
             address: await chosen(PageLink.Catering),
             own: [...PLACED, 'Service'],
         },
-        { address: await chosen(PageLink.About), own: [...PLACED, 'AboutPage'] },
+        {
+            address: await chosen(PageLink.About),
+            own: [...PLACED, 'AboutPage'],
+        },
         {
             address: await chosen(PageLink.Contact),
             own: [...PLACED, 'ContactPage'],

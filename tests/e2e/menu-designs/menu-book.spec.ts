@@ -22,12 +22,14 @@ test('5.2 the chosen categories come first and the others follow', async ({
     page,
 }) => {
     const { categories } = await menu.read();
-    const known = categories.map(({ address }) => `menu-${address}`);
+    const known = new Set(
+        categories.map(({ address }) => `menu-${address}`),
+    );
     await page.goto(MENU);
     const sections = await sectionsOn(page);
     expect(sections).not.toHaveLength(0);
     expect(new Set(sections).size).toBe(sections.length);
-    expect(sections.filter((id) => !known.includes(id))).toEqual([]);
+    expect(sections.filter((id) => !known.has(id))).toEqual([]);
     for (const { address } of await menu.categories()) {
         expect(sections).toContain(`menu-${address}`);
     }

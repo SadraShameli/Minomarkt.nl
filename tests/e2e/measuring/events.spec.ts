@@ -333,34 +333,37 @@ const MOMENTS: Readonly<
 
 test.describe('5.1 each event is sent once, with its details', () => {
     for (const name of Object.values(BrowserEventName)) {
-        test(name, async ({
-            context,
-            menu,
-            messages,
-            ownerPage: owner,
-            page,
-            services,
-        }) => {
-            test.slow();
-            await chooseBefore(context, EVERYTHING);
-            const dish = await menu.dish();
-            const expected = await MOMENTS[name]({
-                dish,
+        test(
+            name,
+            async ({
+                context,
+                menu,
                 messages,
-                owner,
+                ownerPage: owner,
                 page,
                 services,
-            });
-            await expect
-                .poll(() => services.detailsOf(name), {
-                    message: `no part of the site calls ${name}, or with other details`,
-                })
-                .toEqual(expected);
-            await page.waitForTimeout(SETTLED_MS);
-            expect(services.detailsOf(name), `${name} came again`).toEqual(
-                expected,
-            );
-        });
+            }) => {
+                test.slow();
+                await chooseBefore(context, EVERYTHING);
+                const dish = await menu.dish();
+                const expected = await MOMENTS[name]({
+                    dish,
+                    messages,
+                    owner,
+                    page,
+                    services,
+                });
+                await expect
+                    .poll(() => services.detailsOf(name), {
+                        message: `no part of the site calls ${name}, or with other details`,
+                    })
+                    .toEqual(expected);
+                await page.waitForTimeout(SETTLED_MS);
+                expect(services.detailsOf(name), `${name} came again`).toEqual(
+                    expected,
+                );
+            },
+        );
     }
 });
 

@@ -1,8 +1,8 @@
-import { RefundAnswer } from '@minomarkt/tests/fakes/mollie/store';
 import { PriceRule, TermKind } from '@minomarkt/shared/values/catalogue';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
+import { RefundAnswer } from '@minomarkt/tests/fakes/mollie/store';
 
 import { inDatabase } from '../access/own-staff.ts';
 import { makeCoupon } from '../cart/discount-steps.ts';
@@ -34,34 +34,32 @@ const FOLLOWS_WITHIN_MS = 12_000;
 const POINTS_ABOVE_MINIMUM = 10;
 const PORTIONS = 5;
 
-test(
-    'scenarios 1 and 2: an order is prepared and made ready, and the customer hears it once',
-    async ({ desk, messages, ownerPage, staffPage }) => {
-        const order = await desk.order({ hasEmail: true });
-        const inbox = new Inbox(messages, order.customer);
-        const status = await openOrder(staffPage, order);
-        const elsewhere = await openOrder(ownerPage, order);
+test('scenarios 1 and 2: an order is prepared and made ready, and the customer hears it once', async ({
+    desk,
+    messages,
+    ownerPage,
+    staffPage,
+}) => {
+    const order = await desk.order({ hasEmail: true });
+    const inbox = new Inbox(messages, order.customer);
+    const status = await openOrder(staffPage, order);
+    const elsewhere = await openOrder(ownerPage, order);
 
-        await status.getByRole('button', { name: 'Voorbereiden' }).click();
-        await expect(status.getByText('In voorbereiding')).toBeVisible();
-        await expect(elsewhere.getByText('In voorbereiding')).toBeVisible({
-            timeout: FOLLOWS_WITHIN_MS,
-        });
-        await expect(section(ownerPage, 'Geschiedenis')).toContainText(
-            STAFF_NAME,
-        );
-        await expectAccessible(staffPage, { within: 'main' });
+    await status.getByRole('button', { name: 'Voorbereiden' }).click();
+    await expect(status.getByText('In voorbereiding')).toBeVisible();
+    await expect(elsewhere.getByText('In voorbereiding')).toBeVisible({
+        timeout: FOLLOWS_WITHIN_MS,
+    });
+    await expect(section(ownerPage, 'Geschiedenis')).toContainText(STAFF_NAME);
+    await expectAccessible(staffPage, { within: 'main' });
 
-        await status
-            .getByRole('button', { name: 'Klaar voor afhalen' })
-            .dblclick();
-        await expect(
-            status.getByRole('button', { exact: true, name: 'Opgehaald' }),
-        ).toBeVisible();
-        await inbox.oneMail(MessageKind.OrderReady);
-        expect((await desk.read(order)).state).toBe(OrderState.Ready);
-    },
-);
+    await status.getByRole('button', { name: 'Klaar voor afhalen' }).dblclick();
+    await expect(
+        status.getByRole('button', { exact: true, name: 'Opgehaald' }),
+    ).toBeVisible();
+    await inbox.oneMail(MessageKind.OrderReady);
+    expect((await desk.read(order)).state).toBe(OrderState.Ready);
+});
 
 test('scenario 3: the card says what to collect, and it is recorded', async ({
     desk,
@@ -186,62 +184,64 @@ test('scenario 7: a customer who comes after all still gets the order', async ({
     expect(cash).toHaveLength(1);
 });
 
-test(
-    'scenario 8: a delay moves the order by 15 minutes, unless that time is full',
-    async ({ desk, settings, staffPage }) => {
-        const order = await desk.order({ chooseTime: withTimeAfter });
-        const later = order.pickup.end;
-        const status = await openOrder(staffPage, order);
-        await status.getByRole('button', { name: '15 min later' }).click();
-        await expect(status.getByText(new RegExp(`${later}–`))).toBeVisible();
-        expect((await desk.read(order)).pickup?.start).toBe(later);
-        await expect(
-            staffPage.getByText(/^De klant krijgt geen bericht\. Bel de klant/),
-        ).toBeVisible();
+test('scenario 8: a delay moves the order by 15 minutes, unless that time is full', async ({
+    desk,
+    settings,
+    staffPage,
+}) => {
+    const order = await desk.order({ chooseTime: withTimeAfter });
+    const later = order.pickup.end;
+    const status = await openOrder(staffPage, order);
+    await status.getByRole('button', { name: '15 min later' }).click();
+    await expect(status.getByText(new RegExp(`${later}–`))).toBeVisible();
+    expect((await desk.read(order)).pickup?.start).toBe(later);
+    await expect(
+        staffPage.getByText(/^De klant krijgt geen bericht\. Bel de klant/),
+    ).toBeVisible();
 
-        const { pickup } = await desk.read(order);
-        const full = pickup?.end ?? '';
-        await desk.fillTime(
-            order.pickup.day,
-            full,
-            settings.pickup.ordersPerSlot,
-        );
-        await status.getByRole('button', { name: '15 min later' }).click();
-        await expect(
-            staffPage.getByText(`Het moment om ${full} is vol.`),
-        ).toBeVisible();
-        expect((await desk.read(order)).pickup?.start).toBe(later);
-    },
-);
+    const { pickup } = await desk.read(order);
+    const full = pickup?.end ?? '';
+    await desk.fillTime(order.pickup.day, full, settings.pickup.ordersPerSlot);
+    await status.getByRole('button', { name: '15 min later' }).click();
+    await expect(
+        staffPage.getByText(`Het moment om ${full} is vol.`),
+    ).toBeVisible();
+    expect((await desk.read(order)).pickup?.start).toBe(later);
+});
 
-test(
-    'scenario 12: a cancelled order gives everything back once',
-    async ({ desk, messages, mollie, page, staffPage }) => {
-        const order = await desk.paid(page, mollie);
-        const inbox = new Inbox(messages, order.customer);
-        const { paidCents } = await desk.read(order);
-        await openOrder(staffPage, order);
-        await chooseInMenu(staffPage, order, 'Bestelling annuleren…');
-        const asked = question(staffPage);
-        await expect(asked).toContainText(`#${order.number}`);
-        await expect(asked).toContainText('Terug naar de klant');
-        await expect(asked).toContainText('De afhaalplaats komt weer vrij.');
-        await agree(staffPage, /^Annuleer en betaal .* terug$/);
-        await expect(
-            staffPage.getByText('De bestelling is geannuleerd.'),
-        ).toBeVisible();
+test('scenario 12: a cancelled order gives everything back once', async ({
+    desk,
+    messages,
+    mollie,
+    page,
+    staffPage,
+}) => {
+    const order = await desk.paid(page, mollie);
+    const inbox = new Inbox(messages, order.customer);
+    const { paidCents } = await desk.read(order);
+    await openOrder(staffPage, order);
+    await chooseInMenu(staffPage, order, 'Bestelling annuleren…');
+    const asked = question(staffPage);
+    await expect(asked).toContainText(`#${order.number}`);
+    await expect(asked).toContainText('Terug naar de klant');
+    await expect(asked).toContainText('De afhaalplaats komt weer vrij.');
+    await agree(staffPage, /^Annuleer en betaal .* terug$/);
+    await expect(
+        staffPage.getByText('De bestelling is geannuleerd.'),
+    ).toBeVisible();
 
-        const after = await desk.read(order);
-        expect(after.state).toBe(OrderState.Cancelled);
-        expect(after.refunds).toMatchObject([{ amountCents: paidCents }]);
-        await inbox.oneMail(MessageKind.OrderCancelled);
-        const places = await inDatabase(
-            (sql) =>
-                sql<unknown[]>`select 1 from "pickup_booking" where "order_id" = ${order.orderId} and "state" = 'active'`,
-        );
-        expect(places).toHaveLength(0);
-    },
-);
+    const after = await desk.read(order);
+    expect(after.state).toBe(OrderState.Cancelled);
+    expect(after.refunds).toMatchObject([{ amountCents: paidCents }]);
+    await inbox.oneMail(MessageKind.OrderCancelled);
+    const places = await inDatabase(
+        (sql) =>
+            sql<
+                unknown[]
+            >`select 1 from "pickup_booking" where "order_id" = ${order.orderId} and "state" = 'active'`,
+    );
+    expect(places).toHaveLength(0);
+});
 
 test('scenario 12: points and the coupon come back', async ({
     desk,
@@ -359,42 +359,39 @@ test('scenario 27: every line names its allergens, also in a package', async ({
     );
 });
 
-test(
-    'scenario 28: the owner puts "Opgehaald" back',
-    async ({ desk, messages, ownerPage }) => {
-        const order = await desk.order({ hasEmail: true });
-        const inbox = new Inbox(messages, order.customer);
-        await desk.ready(order);
-        await inbox.oneMail(MessageKind.OrderReady);
-        const { toCollectCents } = await desk.read(order);
-        await desk.step(order, OrderState.PickedUp);
+test('scenario 28: the owner puts "Opgehaald" back', async ({
+    desk,
+    messages,
+    ownerPage,
+}) => {
+    const order = await desk.order({ hasEmail: true });
+    const inbox = new Inbox(messages, order.customer);
+    await desk.ready(order);
+    await inbox.oneMail(MessageKind.OrderReady);
+    const { toCollectCents } = await desk.read(order);
+    await desk.step(order, OrderState.PickedUp);
 
-        await openOrder(ownerPage, order);
-        await chooseInMenu(ownerPage, order, 'Stap terugzetten…');
-        const drawer = ownerPage.getByRole('dialog');
-        await expect(
-            drawer.getByRole('button', { name: 'Verder' }),
-        ).toBeDisabled();
-        await drawer.getByLabel('Reden').fill('Verkeerde bestelling');
-        await drawer.getByRole('button', { name: 'Verder' }).click();
-        await expect(question(ownerPage)).toContainText('Weer te ontvangen');
-        await agree(ownerPage, /^Ja, zet terug naar/);
-        await expect(
-            ownerPage.getByText('De stap is teruggezet.'),
-        ).toBeVisible();
+    await openOrder(ownerPage, order);
+    await chooseInMenu(ownerPage, order, 'Stap terugzetten…');
+    const drawer = ownerPage.getByRole('dialog');
+    await expect(drawer.getByRole('button', { name: 'Verder' })).toBeDisabled();
+    await drawer.getByLabel('Reden').fill('Verkeerde bestelling');
+    await drawer.getByRole('button', { name: 'Verder' }).click();
+    await expect(question(ownerPage)).toContainText('Weer te ontvangen');
+    await agree(ownerPage, /^Ja, zet terug naar/);
+    await expect(ownerPage.getByText('De stap is teruggezet.')).toBeVisible();
 
-        const after = await desk.read(order);
-        expect(after).toMatchObject({
-            state: OrderState.Ready,
-            toCollectCents,
-        });
-        expect(after.cash[0]?.takenBackAt).not.toBeNull();
-        const history = section(ownerPage, 'Geschiedenis');
-        await expect(history).toContainText('Opgehaald');
-        await expect(history).toContainText(OWNER_NAME);
-        expect(await inbox.mails(MessageKind.OrderReady)).toHaveLength(1);
-    },
-);
+    const after = await desk.read(order);
+    expect(after).toMatchObject({
+        state: OrderState.Ready,
+        toCollectCents,
+    });
+    expect(after.cash[0]?.takenBackAt).not.toBeNull();
+    const history = section(ownerPage, 'Geschiedenis');
+    await expect(history).toContainText('Opgehaald');
+    await expect(history).toContainText(OWNER_NAME);
+    expect(await inbox.mails(MessageKind.OrderReady)).toHaveLength(1);
+});
 
 test('scenario 31: what the customer avoids stands above the dishes', async ({
     desk,

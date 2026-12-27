@@ -101,7 +101,7 @@ describe('planned publishing', () => {
             await readPackageContent(shop.scope, pack),
         ]) {
             expect(content.status).toBe(ProductStatus.PUBLISHED);
-            expect(content.details?.publish_at).toBeNull();
+            expect(content.details.publish_at).toBeNull();
         }
         expect((await publishPlanned(shop.scope, AFTER)).published).toBe(0);
     });

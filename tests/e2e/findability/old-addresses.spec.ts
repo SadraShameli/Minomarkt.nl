@@ -58,7 +58,9 @@ test('Next.js takes double slashes out when nothing in front does', async ({
     });
 });
 
-test('an address without its slash gets it in one step', async ({ request }) => {
+test('an address without its slash gets it in one step', async ({
+    request,
+}) => {
     await expectOneStep(request, '/contact', '/contact/');
 });
 

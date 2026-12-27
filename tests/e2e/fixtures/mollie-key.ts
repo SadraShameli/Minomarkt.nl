@@ -34,9 +34,14 @@ export async function useTestKey(owner: APIRequestContext): Promise<void> {
             mode: 0o600,
         });
     }
-    await saveGroup({ request: owner }, SettingGroup.Keys, {}, {
-        mollieKey: TEST_KEY,
-    });
+    await saveGroup(
+        { request: owner },
+        SettingGroup.Keys,
+        {},
+        {
+            mollieKey: TEST_KEY,
+        },
+    );
 }
 
 export async function putKeyBack(): Promise<void> {

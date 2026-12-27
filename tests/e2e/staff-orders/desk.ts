@@ -1,15 +1,15 @@
 import { randomInt, randomUUID } from 'node:crypto';
 
-import {
-    PaymentChoice,
-    type RefundAnswer,
-} from '@minomarkt/tests/fakes/mollie/store';
 import { addMinutes, dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import { OrderForStaff, PlacedOrder } from '@minomarkt/shared/shapes/order';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { RefundPreview, RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
+import {
+    PaymentChoice,
+    type RefundAnswer,
+} from '@minomarkt/tests/fakes/mollie/store';
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 

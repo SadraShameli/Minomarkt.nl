@@ -5,28 +5,28 @@ import { expect, ownName, test } from './content-test.ts';
 
 const AT_ONCE_MS = 5000;
 
-test(
-    'a change is on the site at the next visit',
-    async ({ content, newVisitor }) => {
-        const [before, after] = [ownName('Oude kop'), ownName('Nieuwe kop')];
-        const { address, id } = await content.make('pages', {
-            _status: 'published',
-            title: before,
-        });
-        const visitor = await newVisitor();
-        const path = siteAddress(`/${String(address)}/`);
-        const readTitle = async () => {
-            await visitor.goto(path);
-            return visitor.getByRole('heading', { level: 1 }).innerText();
-        };
-        await expect.poll(readTitle, { timeout: AT_ONCE_MS }).toBe(before);
-        await content.change('pages', id, {
-            _status: 'published',
-            title: after,
-        });
-        await expect.poll(readTitle, { timeout: AT_ONCE_MS }).toBe(after);
-    },
-);
+test('a change is on the site at the next visit', async ({
+    content,
+    newVisitor,
+}) => {
+    const [before, after] = [ownName('Oude kop'), ownName('Nieuwe kop')];
+    const { address, id } = await content.make('pages', {
+        _status: 'published',
+        title: before,
+    });
+    const visitor = await newVisitor();
+    const path = siteAddress(`/${String(address)}/`);
+    const readTitle = async () => {
+        await visitor.goto(path);
+        return visitor.getByRole('heading', { level: 1 }).innerText();
+    };
+    await expect.poll(readTitle, { timeout: AT_ONCE_MS }).toBe(before);
+    await content.change('pages', id, {
+        _status: 'published',
+        title: after,
+    });
+    await expect.poll(readTitle, { timeout: AT_ONCE_MS }).toBe(after);
+});
 
 test('a page that goes offline or is deleted is gone at the next visit', async ({
     content,

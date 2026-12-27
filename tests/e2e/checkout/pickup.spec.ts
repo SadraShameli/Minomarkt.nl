@@ -138,51 +138,52 @@ test('a full time is in the list and cannot be chosen', async ({
     await expect(full).toBeDisabled();
 });
 
-test(
-    'two customers want the last place and one gets it',
-    async ({ menu, newVisitor, page, settings }, info) => {
-        const both = [page, await newVisitor()].map(
-            (visitor) => new CheckoutPage(visitor),
-        );
-        let start = '';
-        for (const checkout of both) {
-            await checkout.start(await menu.dish());
-            await checkout.chooseDay(DAY_WITH_ROOM);
-            start ||= await ownTime(checkout, info, 2);
-            await checkout.chooseTime(start);
-            await checkout.fill();
-            await checkout.note.fill('Laatste plek');
-        }
-        const [first] = both;
-        if (first === undefined) {
-            throw new Error('There is no customer.');
-        }
-        await leavePlaces(await chosenDay(first), start, settings.pickup, 1);
-        await Promise.all(both.map(({ submit }) => submit.click()));
-        const isReceived = (checkout: CheckoutPage): boolean =>
-            checkout.page.url().includes('/order-received/');
-        const isRefused = async ({ form }: CheckoutPage): Promise<boolean> =>
-            (await form.getByText(/Kies een ander tijdstip/).count()) > 0;
-        await expect
-            .poll(
-                async () => [
-                    both.filter((one) => isReceived(one)).length,
-                    (await Promise.all(both.map(isRefused))).filter(Boolean)
-                        .length,
-                ],
-                { timeout: 50_000 },
-            )
-            .toEqual([1, 1]);
-        const other = both.find((one) => !isReceived(one));
-        await expect(other?.note ?? page.locator('main')).toHaveValue(
-            'Laatste plek',
-        );
-        await expect(other?.box ?? page.locator('main')).toBeChecked();
-        await other?.chooseDay(ANOTHER_DAY);
-        await other?.place();
-        await other?.isReceived();
-    },
-);
+test('two customers want the last place and one gets it', async ({
+    menu,
+    newVisitor,
+    page,
+    settings,
+}, info) => {
+    const both = [page, await newVisitor()].map(
+        (visitor) => new CheckoutPage(visitor),
+    );
+    let start = '';
+    for (const checkout of both) {
+        await checkout.start(await menu.dish());
+        await checkout.chooseDay(DAY_WITH_ROOM);
+        start ||= await ownTime(checkout, info, 2);
+        await checkout.chooseTime(start);
+        await checkout.fill();
+        await checkout.note.fill('Laatste plek');
+    }
+    const [first] = both;
+    if (first === undefined) {
+        throw new Error('There is no customer.');
+    }
+    await leavePlaces(await chosenDay(first), start, settings.pickup, 1);
+    await Promise.all(both.map(({ submit }) => submit.click()));
+    const isReceived = (checkout: CheckoutPage): boolean =>
+        checkout.page.url().includes('/order-received/');
+    const isRefused = async ({ form }: CheckoutPage): Promise<boolean> =>
+        (await form.getByText(/Kies een ander tijdstip/).count()) > 0;
+    await expect
+        .poll(
+            async () => [
+                both.filter((one) => isReceived(one)).length,
+                (await Promise.all(both.map(isRefused))).filter(Boolean).length,
+            ],
+            { timeout: 50_000 },
+        )
+        .toEqual([1, 1]);
+    const other = both.find((one) => !isReceived(one));
+    await expect(other?.note ?? page.locator('main')).toHaveValue(
+        'Laatste plek',
+    );
+    await expect(other?.box ?? page.locator('main')).toBeChecked();
+    await other?.chooseDay(ANOTHER_DAY);
+    await other?.place();
+    await other?.isReceived();
+});
 
 test(
     'a preorder dish offers only its day, with the reason',

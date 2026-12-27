@@ -11,11 +11,7 @@ import { z } from 'zod';
 import type { CatalogueMaker, OwnDish } from '../fixtures/catalogue-maker.ts';
 import type { KeptMessages } from '../fixtures/messages.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import {
-    dishPage,
-    LONGEST_CACHE_MS,
-    ONE_PROJECT,
-} from '../menu/shop-data.ts';
+import { dishPage, LONGEST_CACHE_MS, ONE_PROJECT } from '../menu/shop-data.ts';
 import { readGroup, saveGroup } from '../settings/settings-page.ts';
 
 const PAGE = '/voorraadmelding/';

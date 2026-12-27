@@ -127,19 +127,19 @@ test('4.4 a silent Google gives the drawing back, and the button works again', a
     await expect(mapOf(page).locator('[data-map-pin]')).toBeVisible();
 });
 
-contentTest('4.5 a map block shows its title and the route', async ({
-    content,
-    newVisitor,
-}) => {
-    const title = ownName('Kom langs');
-    const { address } = await content.make('pages', {
-        _status: 'published',
-        blocks: [{ blockType: 'google-map', title }],
-        title: ownName('Kaart'),
-    });
-    const visitor = await newVisitor();
-    await visitor.goto(siteAddress(`/${String(address)}/`));
-    const main = visitor.getByRole('main');
-    await expect(main.getByRole('heading', { name: title })).toBeVisible();
-    await expect(main.locator('[data-map-route]')).toBeVisible();
-});
+contentTest(
+    '4.5 a map block shows its title and the route',
+    async ({ content, newVisitor }) => {
+        const title = ownName('Kom langs');
+        const { address } = await content.make('pages', {
+            _status: 'published',
+            blocks: [{ blockType: 'google-map', title }],
+            title: ownName('Kaart'),
+        });
+        const visitor = await newVisitor();
+        await visitor.goto(siteAddress(`/${String(address)}/`));
+        const main = visitor.getByRole('main');
+        await expect(main.getByRole('heading', { name: title })).toBeVisible();
+        await expect(main.locator('[data-map-route]')).toBeVisible();
+    },
+);

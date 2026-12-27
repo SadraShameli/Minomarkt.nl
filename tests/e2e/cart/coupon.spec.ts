@@ -22,98 +22,100 @@ const WITH_OWNER = 180_000;
 
 test.setTimeout(WITH_OWNER);
 
-test(
-    '4.1 a code in small letters counts the same in cart and checkout',
-    async ({ menu, newVisitor, page, request }) => {
-        const owner = await signInAs(Role.Owner, { newVisitor, request });
-        const code = await makeCoupon(owner.page);
-        const order = new OrderSteps(page);
-        const steps = new DiscountSteps(page);
-        const { dish, group, labels } = await menu.dishWithChoice();
-        await order.open(dishPage(dish));
-        await order.choice(group, labels[0]).check();
-        const inWindow = await order.submit.innerText();
-        await order.submit.click();
-        await order.cartHolds(1);
-        await steps.openCart();
-        const full = await steps.cents('Totaal');
-        expect(inWindow).toContain((full / 100).toFixed(2).replace('.', ','));
-        await steps.applied(code.toLowerCase());
-        await expect(steps.takeOffButton(code)).toBeFocused();
-        await expect(steps.field).toHaveValue('');
-        const saving = await steps.cents(`Kortingscode ${code}`);
-        expect(saving).toBeGreaterThan(0);
-        await steps.costs(full - saving);
-        await steps.openCheckout();
-        await steps.costs(full - saving);
-        await steps.takeOffButton(code).click();
-        await steps.says(`Kortingscode "${code}" is verwijderd.`);
-        await steps.costs(full);
-        await expect(steps.apply).toBeFocused();
-    },
-);
+test('4.1 a code in small letters counts the same in cart and checkout', async ({
+    menu,
+    newVisitor,
+    page,
+    request,
+}) => {
+    const owner = await signInAs(Role.Owner, { newVisitor, request });
+    const code = await makeCoupon(owner.page);
+    const order = new OrderSteps(page);
+    const steps = new DiscountSteps(page);
+    const { dish, group, labels } = await menu.dishWithChoice();
+    await order.open(dishPage(dish));
+    await order.choice(group, labels[0]).check();
+    const inWindow = await order.submit.innerText();
+    await order.submit.click();
+    await order.cartHolds(1);
+    await steps.openCart();
+    const full = await steps.cents('Totaal');
+    expect(inWindow).toContain((full / 100).toFixed(2).replace('.', ','));
+    await steps.applied(code.toLowerCase());
+    await expect(steps.takeOffButton(code)).toBeFocused();
+    await expect(steps.field).toHaveValue('');
+    const saving = await steps.cents(`Kortingscode ${code}`);
+    expect(saving).toBeGreaterThan(0);
+    await steps.costs(full - saving);
+    await steps.openCheckout();
+    await steps.costs(full - saving);
+    await steps.takeOffButton(code).click();
+    await steps.says(`Kortingscode "${code}" is verwijderd.`);
+    await steps.costs(full);
+    await expect(steps.apply).toBeFocused();
+});
 
-test(
-    '4.2 each refused code stays in the field with its reason',
-    async ({ make, menu, newVisitor, page, request }) => {
-        const { page: owner } = await signInAs(Role.Owner, {
-            newVisitor,
-            request,
-        });
-        const { id: otherId } = await menu.dish({ ...PLAIN, place: 1 });
-        const own = await make.dish({ priceCents: NORMAL_CENTS });
-        await make.offer(own, OFFER_CENTS);
-        const offered = await menu.shown(own);
-        const expired = await makeExpiredCoupon(owner);
-        const steps = new DiscountSteps(page);
-        await steps.order(await menu.dish(PLAIN));
-        await steps.order(offered);
-        await steps.openCart();
-        const total = await steps.cents('Totaal');
+test('4.2 each refused code stays in the field with its reason', async ({
+    make,
+    menu,
+    newVisitor,
+    page,
+    request,
+}) => {
+    const { page: owner } = await signInAs(Role.Owner, {
+        newVisitor,
+        request,
+    });
+    const { id: otherId } = await menu.dish({ ...PLAIN, place: 1 });
+    const own = await make.dish({ priceCents: NORMAL_CENTS });
+    await make.offer(own, OFFER_CENTS);
+    const offered = await menu.shown(own);
+    const expired = await makeExpiredCoupon(owner);
+    const steps = new DiscountSteps(page);
+    await steps.order(await menu.dish(PLAIN));
+    await steps.order(offered);
+    await steps.openCart();
+    const total = await steps.cents('Totaal');
 
-        await steps.apply.click();
-        await expect(steps.summary.getByRole('alert')).toHaveText(
-            'Voer een kortingscode in.',
-        );
-        await steps.refused(
-            'BESTAATNIET',
-            'Kortingscode "BESTAATNIET" bestaat niet.',
-        );
-        await steps.refused(expired, `Kortingscode "${expired}" is verlopen.`);
+    await steps.apply.click();
+    await expect(steps.summary.getByRole('alert')).toHaveText(
+        'Voer een kortingscode in.',
+    );
+    await steps.refused(
+        'BESTAATNIET',
+        'Kortingscode "BESTAATNIET" bestaat niet.',
+    );
+    await steps.refused(expired, `Kortingscode "${expired}" is verlopen.`);
 
-        const refusals = [
-            [{ startsOn: FAR_AWAY }, 'is niet geldig.'],
-            [{ conditions: { minimumCents: 5000 } }, 'geldt vanaf €50,00.'],
-            [
-                { conditions: { maximumCents: 1000 } },
-                'geldt tot en met €10,00.',
-            ],
-            [
-                { conditions: { onlyDishIds: [otherId] } },
-                'geldt niet voor de producten in je winkelmandje.',
-            ],
-            [
-                {
-                    conditions: { notDishIds: [offered.id] },
-                    discount: TWO_EUROS,
-                },
-                'geldt niet voor alle producten in je winkelmandje.',
-            ],
-            [
-                {
-                    conditions: { notWithOffers: true },
-                    discount: TWO_EUROS,
-                },
-                'geldt niet voor producten in de aanbieding.',
-            ],
-        ] as const;
-        for (const [coupon, reason] of refusals) {
-            const code = await makeCoupon(owner, coupon);
-            await steps.refused(code, `Kortingscode "${code}" ${reason}`);
-        }
-        await steps.costs(total);
-    },
-);
+    const refusals = [
+        [{ startsOn: FAR_AWAY }, 'is niet geldig.'],
+        [{ conditions: { minimumCents: 5000 } }, 'geldt vanaf €50,00.'],
+        [{ conditions: { maximumCents: 1000 } }, 'geldt tot en met €10,00.'],
+        [
+            { conditions: { onlyDishIds: [otherId] } },
+            'geldt niet voor de producten in je winkelmandje.',
+        ],
+        [
+            {
+                conditions: { notDishIds: [offered.id] },
+                discount: TWO_EUROS,
+            },
+            'geldt niet voor alle producten in je winkelmandje.',
+        ],
+        [
+            {
+                conditions: { notWithOffers: true },
+                discount: TWO_EUROS,
+            },
+            'geldt niet voor producten in de aanbieding.',
+        ],
+    ] as const;
+    for (const [coupon, reason] of refusals) {
+        const code = await makeCoupon(owner, coupon);
+        await steps.refused(code, `Kortingscode "${code}" ${reason}`);
+    }
+    await steps.costs(total);
+});
 
 test('4.2 a code that is used up is refused', async ({
     menu,
@@ -166,53 +168,57 @@ test('4.2 a code for other email addresses is refused', async ({
     );
 });
 
-test(
-    '4.3 a code goes away below its minimum and says why',
-    async ({ menu, newVisitor, page, request }) => {
-        const owner = await signInAs(Role.Owner, { newVisitor, request });
-        const code = await makeCoupon(owner.page, {
-            conditions: { minimumCents: 1500 },
-        });
-        const steps = new DiscountSteps(page);
-        const dish = await menu.dish(PLAIN);
-        await steps.order(dish, 2);
-        await steps.openCart();
-        await steps.applied(code);
-        await steps.lessOf(dish.name);
-        await steps.says(
-            `Kortingscode "${code}" geldt vanaf €15,00 en is uit je bestelling gehaald.`,
-        );
-        await expect(steps.takeOffButton(code)).toHaveCount(0);
-        await steps.costs(dish.priceCents ?? 0);
-    },
-);
+test('4.3 a code goes away below its minimum and says why', async ({
+    menu,
+    newVisitor,
+    page,
+    request,
+}) => {
+    const owner = await signInAs(Role.Owner, { newVisitor, request });
+    const code = await makeCoupon(owner.page, {
+        conditions: { minimumCents: 1500 },
+    });
+    const steps = new DiscountSteps(page);
+    const dish = await menu.dish(PLAIN);
+    await steps.order(dish, 2);
+    await steps.openCart();
+    await steps.applied(code);
+    await steps.lessOf(dish.name);
+    await steps.says(
+        `Kortingscode "${code}" geldt vanaf €15,00 en is uit je bestelling gehaald.`,
+    );
+    await expect(steps.takeOffButton(code)).toHaveCount(0);
+    await steps.costs(dish.priceCents ?? 0);
+});
 
-test(
-    '4.4 a code that stands alone keeps out the next one, or replaces it',
-    async ({ menu, newVisitor, page, request }) => {
-        const owner = await signInAs(Role.Owner, { newVisitor, request });
-        const alone = await makeCoupon(owner.page, {
-            conditions: { standsAlone: true },
-        });
-        const other = await makeCoupon(owner.page);
-        const reason = `Kortingscode "${alone}" is al toegepast en werkt niet samen met een andere kortingscode.`;
-        const steps = new DiscountSteps(page);
-        await steps.order(await menu.dish(PLAIN));
-        await steps.openCart();
-        await steps.applied(alone);
-        await steps.refused(alone, `Kortingscode "${alone}" is al toegepast.`);
-        await steps.refused(other, reason);
-        await expect(steps.takeOffButton(alone)).toBeVisible();
-        await steps.takeOffButton(alone).click();
-        await expect(steps.takeOffButton(alone)).toHaveCount(0);
-        await steps.applied(other);
-        await steps.applied(alone);
-        await steps.says(
-            `Kortingscode "${other}" is uit je winkelmandje gehaald: kortingscode "${alone}" werkt niet samen met een andere kortingscode.`,
-        );
-        await expect(steps.takeOffButton(other)).toHaveCount(0);
-    },
-);
+test('4.4 a code that stands alone keeps out the next one, or replaces it', async ({
+    menu,
+    newVisitor,
+    page,
+    request,
+}) => {
+    const owner = await signInAs(Role.Owner, { newVisitor, request });
+    const alone = await makeCoupon(owner.page, {
+        conditions: { standsAlone: true },
+    });
+    const other = await makeCoupon(owner.page);
+    const reason = `Kortingscode "${alone}" is al toegepast en werkt niet samen met een andere kortingscode.`;
+    const steps = new DiscountSteps(page);
+    await steps.order(await menu.dish(PLAIN));
+    await steps.openCart();
+    await steps.applied(alone);
+    await steps.refused(alone, `Kortingscode "${alone}" is al toegepast.`);
+    await steps.refused(other, reason);
+    await expect(steps.takeOffButton(alone)).toBeVisible();
+    await steps.takeOffButton(alone).click();
+    await expect(steps.takeOffButton(alone)).toHaveCount(0);
+    await steps.applied(other);
+    await steps.applied(alone);
+    await steps.says(
+        `Kortingscode "${other}" is uit je winkelmandje gehaald: kortingscode "${alone}" werkt niet samen met een andere kortingscode.`,
+    );
+    await expect(steps.takeOffButton(other)).toHaveCount(0);
+});
 
 test('a code for two items says for how many it counts', async ({
     menu,

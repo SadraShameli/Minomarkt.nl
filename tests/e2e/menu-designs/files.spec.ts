@@ -67,40 +67,40 @@ async function saved(
     return waiting;
 }
 
-test(
-    '3.1 and 3.4 everything comes in one bundle',
-    async ({ designOf, staffBoard: board }) => {
-        const asked = await board.pretendFiles(ready);
-        await board.open();
-        const download = await saved(board.page, () =>
-            board.downloadButton(/^Download alles \(\d+\)/).click(),
-        );
-        expect(download.suggestedFilename()).toMatch(BUNDLE);
-        const names = asked.map(fileName);
-        expect(namesInBundle(await bytesOf(download))).toEqual(names);
-        for (const { address } of [
-            designOf(DesignKind.Table),
-            designOf(DesignKind.GrillMenu),
-            designOf(DesignKind.MenuCard),
-            designOf(DesignKind.Trifold),
-        ]) {
-            expect(names).toContain(`menu-${address}.pdf`);
-        }
-        const forTv = [
-            ...(await board.screenNames(designOf(DesignKind.Classic))),
-            ...(await board.screenNames(designOf(DesignKind.Creme))),
-        ];
-        const ofTv = [DesignKind.Classic, DesignKind.Creme].map(
-            (kind) => `menu-${designOf(kind).address}-`,
-        );
-        expect(
-            names.filter((name) => ofTv.some((start) => name.startsWith(start))),
-        ).toHaveLength(forTv.length);
-        await expect(
-            board.message(`${names.length} bestanden gedownload`),
-        ).toBeVisible();
-    },
-);
+test('3.1 and 3.4 everything comes in one bundle', async ({
+    designOf,
+    staffBoard: board,
+}) => {
+    const asked = await board.pretendFiles(ready);
+    await board.open();
+    const download = await saved(board.page, () =>
+        board.downloadButton(/^Download alles \(\d+\)/).click(),
+    );
+    expect(download.suggestedFilename()).toMatch(BUNDLE);
+    const names = asked.map(fileName);
+    expect(namesInBundle(await bytesOf(download))).toEqual(names);
+    for (const { address } of [
+        designOf(DesignKind.Table),
+        designOf(DesignKind.GrillMenu),
+        designOf(DesignKind.MenuCard),
+        designOf(DesignKind.Trifold),
+    ]) {
+        expect(names).toContain(`menu-${address}.pdf`);
+    }
+    const forTv = [
+        ...(await board.screenNames(designOf(DesignKind.Classic))),
+        ...(await board.screenNames(designOf(DesignKind.Creme))),
+    ];
+    const ofTv = [DesignKind.Classic, DesignKind.Creme].map(
+        (kind) => `menu-${designOf(kind).address}-`,
+    );
+    expect(
+        names.filter((name) => ofTv.some((start) => name.startsWith(start))),
+    ).toHaveLength(forTv.length);
+    await expect(
+        board.message(`${names.length} bestanden gedownload`),
+    ).toBeVisible();
+});
 
 test('3.2 only what is on the receipt comes, as the chosen kinds', async ({
     designOf,
@@ -132,7 +132,9 @@ test('3.2 only what is on the receipt comes, as the chosen kinds', async ({
 });
 
 test('2.1 the files are dark too', async ({ designOf, staffBoard: board }) => {
-    const { grill, question, snacks } = twoScreensOf(designOf(DesignKind.Creme));
+    const { grill, question, snacks } = twoScreensOf(
+        designOf(DesignKind.Creme),
+    );
     const asked = await board.pretendFiles(ready);
     await board.open(`${question}&theme=dark`);
     await saved(board.page, () => board.downloadButton().first().click());
@@ -181,7 +183,9 @@ test('3.6 the receipt names the photo, and only that file is made again', async 
     designOf,
     staffBoard: board,
 }) => {
-    const { grill, question, snacks } = twoScreensOf(designOf(DesignKind.Creme));
+    const { grill, question, snacks } = twoScreensOf(
+        designOf(DesignKind.Creme),
+    );
     let isPhotoThere = false;
     const asked = await board.pretendFiles((name) =>
         name === snacks && !isPhotoThere
@@ -304,7 +308,9 @@ test.describe('from the render service', () => {
         staffBoard: board,
     }) => {
         const { grill } = twoScreensOf(designOf(DesignKind.Creme));
-        await board.open(`?selection=${designOf(DesignKind.Creme).address}:grill`);
+        await board.open(
+            `?selection=${designOf(DesignKind.Creme).address}:grill`,
+        );
         const download = await saved(
             board.page,
             () => board.downloadButton().first().click(),
@@ -320,8 +326,7 @@ test.describe('from the render service', () => {
 
     test('a made-up file is not there, and nothing for a visitor', async ({
         request,
-        staffBoard: { page,
-    },
+        staffBoard: { page },
     }) => {
         for (const name of ['menu-bestaat-niet.pdf', 'iets-anders.png']) {
             const address = siteAddress(`/menu-bestanden/${name}`);

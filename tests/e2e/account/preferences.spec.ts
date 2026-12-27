@@ -1,5 +1,5 @@
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Locator, Page } from '@playwright/test';
 
 import { allergensOf } from '../fixtures/found-menu.ts';

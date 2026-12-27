@@ -39,7 +39,7 @@ export async function readPublicPages(
             kinds.set(kind, { address, name: title, status: OK });
         }
     }
-    const [article] = (await pages.articles()).filter(
+    const article = (await pages.articles()).find(
         ({ isPublished }) => isPublished,
     );
     return [

@@ -125,39 +125,38 @@ test('an order of a guest stores only what is in the list', async ({
     expect(withoutLine(await readStored(context, page), list)).toEqual([]);
 });
 
-realTest("Mollie's card fields store nothing", async ({
-    context,
-    menu,
-    page,
-}) => {
-    realTest.skip(
-        process.env.SHOP_MODE !== ShopMode.Test,
-        'Only a shop in test mode loads the card fields of the real Mollie.',
-    );
-    realTest.slow();
-    const main = await openCheckout(page, await menu.dish());
-    const before = await readStored(context, page);
-    await main.getByRole('radio', { exact: true, name: 'Kaart' }).click();
-    const fields = page.locator(MOLLIE_FRAME).locator('visible=true');
-    await expect(fields).toHaveCount(CARD_FIELDS);
-    for (const field of await fields.all()) {
-        await field
-            .contentFrame()
-            .getByRole('textbox')
-            .first()
-            .pressSequentially(CARD_NUMBER);
-    }
-    await page.waitForTimeout(SETTLED_MS);
-    const after = await readStored(context, page);
-    expect(after.toSorted()).toEqual(before.toSorted());
-    for (const frame of page.frames()) {
-        if (new URL(frame.url(), page.url()).host.endsWith('mollie.com')) {
-            const kept = await frame.evaluate(() => [
-                document.cookie,
-                ...Object.keys(window.localStorage),
-                ...Object.keys(window.sessionStorage),
-            ]);
-            expect(kept.filter(Boolean), frame.url()).toEqual([]);
+realTest(
+    "Mollie's card fields store nothing",
+    async ({ context, menu, page }) => {
+        realTest.skip(
+            process.env.SHOP_MODE !== ShopMode.Test,
+            'Only a shop in test mode loads the card fields of the real Mollie.',
+        );
+        realTest.slow();
+        const main = await openCheckout(page, await menu.dish());
+        const before = await readStored(context, page);
+        await main.getByRole('radio', { exact: true, name: 'Kaart' }).click();
+        const fields = page.locator(MOLLIE_FRAME).locator('visible=true');
+        await expect(fields).toHaveCount(CARD_FIELDS);
+        for (const field of await fields.all()) {
+            await field
+                .contentFrame()
+                .getByRole('textbox')
+                .first()
+                .pressSequentially(CARD_NUMBER);
         }
-    }
-});
+        await page.waitForTimeout(SETTLED_MS);
+        const after = await readStored(context, page);
+        expect(after.toSorted()).toEqual(before.toSorted());
+        for (const frame of page.frames()) {
+            if (new URL(frame.url(), page.url()).host.endsWith('mollie.com')) {
+                const kept = await frame.evaluate(() => [
+                    document.cookie,
+                    ...Object.keys(window.localStorage),
+                    ...Object.keys(window.sessionStorage),
+                ]);
+                expect(kept.filter(Boolean), frame.url()).toEqual([]);
+            }
+        }
+    },
+);

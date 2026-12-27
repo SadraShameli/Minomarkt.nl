@@ -64,8 +64,7 @@ function labelsOf(group: ChoiceGroup): string[] {
         .filter(({ available, stock }) => available && stock !== 0)
         .map(({ label }) => label);
     return labels.filter(
-        (label) =>
-            labels.filter((other) => other.includes(label)).length === 1,
+        (label) => labels.filter((other) => other.includes(label)).length === 1,
     );
 }
 

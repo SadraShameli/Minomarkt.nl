@@ -4,8 +4,8 @@ import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { CategoryKind, TermKind } from '@minomarkt/shared/values/catalogue';
 import type { Page } from '@playwright/test';
 
-import { searchWordOf } from '../fixtures/found-menu.ts';
 import { keepInside } from '../fixtures/borders.ts';
+import { searchWordOf } from '../fixtures/found-menu.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
@@ -21,7 +21,6 @@ import {
 } from './catalogue-steps.ts';
 import { OrderSteps } from './order-steps.ts';
 import { categoryPage } from './shop-data.ts';
-
 
 function drawingsIn(page: Page): Promise<string> {
     return page
@@ -48,9 +47,7 @@ async function useUpOwnSearch(visitor: string): Promise<void> {
     const key = createHmac('sha256', readSetting('PERSON_KEY'))
         .update(`limit:${LimitName.OwnSearch}:${visitor}`)
         .digest('hex');
-    const redis = new Bun.RedisClient(
-        readSetting('REDIS_URL'),
-    );
+    const redis = new Bun.RedisClient(readSetting('REDIS_URL'));
     try {
         await redis.set(
             `limit:${LimitName.OwnSearch}:${key}`,

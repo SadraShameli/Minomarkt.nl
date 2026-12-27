@@ -2,10 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { momentOf } from '@minomarkt/shared/dates';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
-import {
-    JobState,
-    PaperLayout,
-} from '@minomarkt/shared/values/order';
+import { JobState, PaperLayout } from '@minomarkt/shared/values/order';
 import { Behaviour } from '@minomarkt/tests/fakes/printer';
 import { z } from 'zod';
 

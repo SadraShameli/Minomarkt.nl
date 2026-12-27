@@ -57,65 +57,66 @@ async function saveChange(page: Page): Promise<void> {
     await expect(page.getByText('De bestelling is gewijzigd.')).toBeVisible();
 }
 
-test(
-    'scenario 21: an order by phone is received at once',
-    async ({ desk, menu, ownerPage }) => {
-        const { name } = await menu.dish();
-        const customer = inventCustomer(false);
-        const { pickup } = await desk.store.fillCart();
-        await open(ownerPage, '/afhalen');
-        await ownerPage
-            .getByRole('link', { name: 'Bestelling invoeren' })
-            .click();
-        const check = ownerPage.getByRole('button', {
-            name: 'Controleer bestelling',
-        });
-        await expect(check).toBeDisabled();
-        await ownerPage.getByLabel('Voornaam').fill(customer.firstName);
-        await ownerPage
-            .getByRole('textbox', { exact: true, name: 'Telefoonnummer' })
-            .fill(customer.phone);
-        await addDish(ownerPage, name);
-        await ownerPage.getByLabel(`Aantal ${name}`).fill('2');
-        await ownerPage.getByLabel('Dag', { exact: true }).fill(pickup.day);
-        await ownerPage
-            .getByRole('radio', { name: new RegExp(`^${pickup.start}–`) })
-            .click();
-        await check.click();
-        await expect(
-            ownerPage.getByText(/^De klant krijgt geen bevestiging\./),
-        ).toBeVisible();
-        await expect(ownerPage.getByText('Btw 9%')).toBeVisible();
-        await expectAccessible(ownerPage, { within: 'main' });
+test('scenario 21: an order by phone is received at once', async ({
+    desk,
+    menu,
+    ownerPage,
+}) => {
+    const { name } = await menu.dish();
+    const customer = inventCustomer(false);
+    const { pickup } = await desk.store.fillCart();
+    await open(ownerPage, '/afhalen');
+    await ownerPage.getByRole('link', { name: 'Bestelling invoeren' }).click();
+    const check = ownerPage.getByRole('button', {
+        name: 'Controleer bestelling',
+    });
+    await expect(check).toBeDisabled();
+    await ownerPage.getByLabel('Voornaam').fill(customer.firstName);
+    await ownerPage
+        .getByRole('textbox', { exact: true, name: 'Telefoonnummer' })
+        .fill(customer.phone);
+    await addDish(ownerPage, name);
+    await ownerPage.getByLabel(`Aantal ${name}`).fill('2');
+    await ownerPage.getByLabel('Dag', { exact: true }).fill(pickup.day);
+    await ownerPage
+        .getByRole('radio', { name: new RegExp(`^${pickup.start}–`) })
+        .click();
+    await check.click();
+    await expect(
+        ownerPage.getByText(/^De klant krijgt geen bevestiging\./),
+    ).toBeVisible();
+    await expect(ownerPage.getByText('Btw 9%')).toBeVisible();
+    await expectAccessible(ownerPage, { within: 'main' });
 
-        const place = ownerPage.getByRole('button', {
-            name: 'Bestelling plaatsen',
-        });
-        await place.click();
-        await expect(question(ownerPage)).toContainText(
-            'De klant betaalt bij het afhalen.',
-        );
-        await agree(ownerPage, 'Bestelling plaatsen');
-        await ownerPage.waitForURL(PLACED);
-        const orderId = PLACED.exec(ownerPage.url())?.[1] ?? '';
-        const order = await desk.read({ orderId });
-        expect(order).toMatchObject({
-            channel: 'dashboard',
-            enteredBy: { name: STAFF_NAMES[Role.Owner] },
-            pickup,
-            state: OrderState.Received,
-        });
-        await expect
-            .poll(async () => {
-                const jobs = await inDatabase(
-                    (sql) =>
-                        sql<unknown[]>`select 1 from "print_job" where "order_id" = ${orderId}`,
-                );
-                return jobs.length;
-            })
-            .toBe(1);
-    },
-);
+    const place = ownerPage.getByRole('button', {
+        name: 'Bestelling plaatsen',
+    });
+    await place.click();
+    await expect(question(ownerPage)).toContainText(
+        'De klant betaalt bij het afhalen.',
+    );
+    await agree(ownerPage, 'Bestelling plaatsen');
+    await ownerPage.waitForURL(PLACED);
+    const orderId = PLACED.exec(ownerPage.url())?.[1] ?? '';
+    const order = await desk.read({ orderId });
+    expect(order).toMatchObject({
+        channel: 'dashboard',
+        enteredBy: { name: STAFF_NAMES[Role.Owner] },
+        pickup,
+        state: OrderState.Received,
+    });
+    await expect
+        .poll(async () => {
+            const jobs = await inDatabase(
+                (sql) =>
+                    sql<
+                        unknown[]
+                    >`select 1 from "print_job" where "order_id" = ${orderId}`,
+            );
+            return jobs.length;
+        })
+        .toBe(1);
+});
 
 test('scenario 21, a lost answer: placing again gives the same order', async ({
     desk,
@@ -237,35 +238,38 @@ test('scenario 22: an entered order that nobody pays expires like any other', as
         .toBe(OrderState.PaymentExpired);
 });
 
-test(
-    'scenario 23: a paid order that becomes dearer says what is left',
-    async ({ desk, menu, mollie, ownerPage, page }) => {
-        const added = await menu.dish({ place: 1 });
-        const cents = added.priceCents ?? 0;
-        const order = await desk.paid(page, mollie);
-        await openChange(desk, ownerPage, order);
-        await addDish(ownerPage, added.name);
-        await ownerPage
-            .getByRole('button', { name: 'Controleer wijziging' })
-            .click();
-        await expect(ownerPage.getByText('toegevoegd')).toBeVisible();
-        await expect(
-            ownerPage.getByText(/^De klant betaalt .* bij\./),
-        ).toContainText(euros(cents));
-        await saveChange(ownerPage);
-        const status = await openOrder(ownerPage, order);
-        await expect(status.getByText('Ontvangen')).toBeVisible();
-        await expect(
-            section(ownerPage, 'Betaling en terugbetalingen').getByText(
-                /^Nog te ontvangen/,
-            ),
-        ).toContainText(euros(cents));
-        expect(await desk.read(order)).toMatchObject({
-            state: OrderState.Received,
-            toCollectCents: cents,
-        });
-    },
-);
+test('scenario 23: a paid order that becomes dearer says what is left', async ({
+    desk,
+    menu,
+    mollie,
+    ownerPage,
+    page,
+}) => {
+    const added = await menu.dish({ place: 1 });
+    const cents = added.priceCents ?? 0;
+    const order = await desk.paid(page, mollie);
+    await openChange(desk, ownerPage, order);
+    await addDish(ownerPage, added.name);
+    await ownerPage
+        .getByRole('button', { name: 'Controleer wijziging' })
+        .click();
+    await expect(ownerPage.getByText('toegevoegd')).toBeVisible();
+    await expect(
+        ownerPage.getByText(/^De klant betaalt .* bij\./),
+    ).toContainText(euros(cents));
+    await saveChange(ownerPage);
+    const status = await openOrder(ownerPage, order);
+    await expect(status.getByText('Ontvangen')).toBeVisible();
+    await expect(
+        section(ownerPage, 'Betaling en terugbetalingen').getByText(
+            /^Nog te ontvangen/,
+        ),
+    ).toContainText(euros(cents));
+    expect(await desk.read(order)).toMatchObject({
+        state: OrderState.Received,
+        toCollectCents: cents,
+    });
+});
 
 test('scenario 24: a cheaper cash order is collected at the new amount', async ({
     desk,

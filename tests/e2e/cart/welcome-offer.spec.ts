@@ -1,8 +1,8 @@
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { amountText } from '@minomarkt/shared/amounts';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 
 import { AccountPage } from '../account/account-page.ts';
 import { CheckoutPage, Way } from '../checkout/checkout-page.ts';
@@ -73,26 +73,28 @@ const test = base.extend<{ offer: Offer }>({
     },
 });
 
-test(
-    '5.1 and 5.2 the offer is remembered and applied by itself',
-    async ({ offer, page }) => {
-        const steps = new WelcomeSteps(page);
-        await steps.visit();
-        await steps.order(offer.dish, 2);
-        await steps.says(`Je welkomstkorting van ${offer.percent}% is toegepast.`);
-        await steps.openCart();
-        await expect(steps.takeOffButton(offer.code)).toBeVisible();
-        expect(await steps.cents(`Kortingscode ${offer.code}`)).toBe(offer.savingCents);
-        await steps.costs(offer.fullCents - offer.savingCents);
-        await steps.openCheckout();
-        await steps.costs(offer.fullCents - offer.savingCents);
-        await page.goto(WELCOME);
-        await steps.says(APPLIED);
-        await expect(
-            page.getByRole('link', { name: 'Bekijk je winkelmandje' }),
-        ).toHaveAttribute('href', '/cart/');
-    },
-);
+test('5.1 and 5.2 the offer is remembered and applied by itself', async ({
+    offer,
+    page,
+}) => {
+    const steps = new WelcomeSteps(page);
+    await steps.visit();
+    await steps.order(offer.dish, 2);
+    await steps.says(`Je welkomstkorting van ${offer.percent}% is toegepast.`);
+    await steps.openCart();
+    await expect(steps.takeOffButton(offer.code)).toBeVisible();
+    expect(await steps.cents(`Kortingscode ${offer.code}`)).toBe(
+        offer.savingCents,
+    );
+    await steps.costs(offer.fullCents - offer.savingCents);
+    await steps.openCheckout();
+    await steps.costs(offer.fullCents - offer.savingCents);
+    await page.goto(WELCOME);
+    await steps.says(APPLIED);
+    await expect(
+        page.getByRole('link', { name: 'Bekijk je winkelmandje' }),
+    ).toHaveAttribute('href', '/cart/');
+});
 
 test('5.1 a slow phone that leaves at once keeps the offer', async ({
     context,
