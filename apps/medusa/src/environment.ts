@@ -47,6 +47,7 @@ const SETTINGS = {
     RENDER_URL: webAddress,
     SENTRY_DSN: z.string().optional(),
     SETTINGS_KEY: key,
+    SHOP_MODE: z.enum(ShopMode).optional(),
     SITE_ADDRESS: webAddress,
     SITE_KEY: key,
     SITE_URL: webAddress,

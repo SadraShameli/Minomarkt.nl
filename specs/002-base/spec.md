@@ -12,7 +12,7 @@ This part gives every other part a place to build in: the folders, one command t
 
 ## Scenarios
 
-1. **Given** a computer with Bun 1.5.0 and Docker, **When** someone follows [README.md](../../README.md), **Then** the site stands at http://localhost:3000 and the dashboard at http://localhost:9000/app, still empty. Until the data has moved there is no home page, so `/` shows the whole page "Deze pagina is op" with status 404.
+1. **Given** a computer with Bun 1.5.0 and Docker, **When** someone follows [README.md](../../README.md), **Then** the site stands at http://localhost:3300 and the dashboard at http://localhost:9000/app, still empty. Until the data has moved there is no home page, so `/` shows the whole page "Deze pagina is op" with status 404.
 2. **Given** a local shop with the data of the move ([030-data-move](../030-data-move/spec.md)), **When** the menu opens, **Then** it shows the real dishes and pages, and no message leaves the computer.
 3. **Given** a local order that is paid online, **When** the customer is sent to pay, **Then** the pretend Mollie opens, and its page lets the visitor choose paid, failed, expired, cancelled, late, double or no answer.
 4. **Given** a shop that does not run in local mode, **When** it is told to use the pretend Mollie, **Then** it refuses to start and says why.
@@ -30,7 +30,7 @@ This part gives every other part a place to build in: the folders, one command t
 
 ## What may leave the shop
 
-`SHOP_MODE` is `local`, `test` or `live`. Without it the shop is `test`. `packages/shared/src/mode.ts` is the only place that answers "may this leave the shop", with `mayLeave(service, receiver?)`, and every provider asks it before it calls outside (FR-086).
+`SHOP_MODE` is `local`, `test` or `live`. Without it the shop is `test`; any other word stops the program. `packages/shared/src/mode.ts` is the only place that answers "may this leave the shop", with `mayLeave(service, receiver?)`, and every provider asks it before it calls outside (FR-086).
 
 | Goes outside                                                                                        | `local`                                    | `test`                                                                    | `live`            |
 | --------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------- | ----------------- |

@@ -57,6 +57,7 @@ describe('environment', () => {
         ['MEDUSA_URL', 'medusa'],
         ['PAYLOAD_DATABASE_URL', 'mysql://example.test/payload'],
         ['REDIS_URL', 'http://example.test'],
+        ['SHOP_MODE', 'Live'],
     ])('refuses a wrong %s', async (name, value) => {
         vi.stubEnv(name, value);
         await expect(loadEnvironment()).rejects.toThrow();
