@@ -18,7 +18,7 @@ function focusBin(id: Id | null): void {
         id === null
             ? null
             : document.querySelector<HTMLElement>(
-                  `[${BIN_MARK}="${CSS.escape(id)}"]`,
+                  `[${CSS.escape(BIN_MARK)}="${CSS.escape(id)}"]`,
               );
     (bin ?? document.getElementById(CART_TITLE_ID))?.focus({
         preventScroll: true,

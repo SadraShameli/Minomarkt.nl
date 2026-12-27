@@ -3,6 +3,7 @@ import { DeviceType, PageType } from '@minomarkt/shared/shapes/measuring';
 export const PAGE_TYPE_MARK = 'data-page-type';
 export const DELIVERY_PLACE_MARK = 'data-delivery-place';
 
+const PAGE_WITH_TYPE = `[${PAGE_TYPE_MARK}]`;
 const SEARCH_WORD = 's';
 const WIDEST_MOBILE = '(width < 768px)';
 const WIDEST_TABLET = '(width < 992px)';
@@ -46,7 +47,7 @@ export function pageTypeOf(address: string): PageType {
 
 export function currentPageType(): PageType {
     const mark = document
-        .querySelector(`[${PAGE_TYPE_MARK}]`)
+        .querySelector(PAGE_WITH_TYPE)
         ?.getAttribute(PAGE_TYPE_MARK);
     return (
         Object.values(PageType).find((type) => type === mark) ??

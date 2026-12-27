@@ -34,7 +34,9 @@ const START_FIELDS = CATERING_FIELDS.filter(({ name }) =>
 const MOUSE = '(hover: hover) and (pointer: fine)';
 
 function inputIn(place: HTMLElement, name: string): HTMLInputElement | null {
-    return place.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+    return place.querySelector<HTMLInputElement>(
+        `input[name="${CSS.escape(name)}"]`,
+    );
 }
 
 function typeInto(input: HTMLInputElement, text: string): void {

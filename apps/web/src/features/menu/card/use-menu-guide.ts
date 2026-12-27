@@ -74,7 +74,9 @@ function useSeen(
     const [seen, setSeen] = useState<readonly Element[]>([]);
 
     useEffect(() => {
-        const parts = [...(root.current?.querySelectorAll(`[${mark}]`) ?? [])];
+        const parts = [
+            ...(root.current?.querySelectorAll(`[${CSS.escape(mark)}]`) ?? []),
+        ];
         const inside = new Set<Element>();
         const observer = new IntersectionObserver(
             (entries) => {

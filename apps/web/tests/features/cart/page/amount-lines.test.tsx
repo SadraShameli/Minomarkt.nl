@@ -59,7 +59,7 @@ const PARTS_TOGETHER: CartView = {
 };
 
 function rows(container: HTMLElement): string[] {
-    return [...container.querySelectorAll('dl > div')].map(
+    return [...container.querySelectorAll(':scope dl > div')].map(
         (row) =>
             `${row.querySelector('dt')?.textContent}: ${row.querySelector('dd')?.textContent}`,
     );

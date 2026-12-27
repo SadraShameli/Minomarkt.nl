@@ -192,7 +192,7 @@ describe('the opening of a dish', () => {
         show(sampleDish('Kapsalon', { photos: [photo('one'), photo('two')] }));
         const second = screen.getByRole('button', { name: 'Foto 2' });
         const placeOf = (id: string) =>
-            document.querySelector(`[data-photo="${id}"]`);
+            document.querySelector(`[data-photo="${CSS.escape(id)}"]`);
         for (const picture of document.querySelectorAll('img')) {
             picture.decode = () => Promise.resolve();
         }

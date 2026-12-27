@@ -6,6 +6,7 @@ import { READING_TEXT_MARK } from './reading-mark';
 
 const EYES = 0.6;
 const LAST_SCREEN = 0.3;
+const READING_TEXT = `[${READING_TEXT_MARK}]`;
 
 export function readShare(
     { height, top }: Pick<DOMRect, 'height' | 'top'>,
@@ -21,7 +22,7 @@ function followReading(
 ): () => void {
     const update = (): void => {
         const box = document
-            .querySelector(`[${READING_TEXT_MARK}]`)
+            .querySelector(READING_TEXT)
             ?.getBoundingClientRect();
         if (line.current && box) {
             const isPast = clearsAfterText && box.bottom < 0;

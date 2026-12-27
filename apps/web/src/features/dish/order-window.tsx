@@ -20,6 +20,7 @@ import { WindowSkeleton } from './window-skeleton';
 
 export const OPENER_MARK = 'data-order-opener';
 
+const OPENER = `[${OPENER_MARK}]`;
 const DESKTOP = '(min-width: 801px)';
 
 interface OpenedFrom {
@@ -84,7 +85,7 @@ function useRoomAroundKeyboard(isOpen: boolean): MotionStyle {
 }
 
 function openersOnPage(): HTMLElement[] {
-    return [...document.querySelectorAll<HTMLElement>(`[${OPENER_MARK}]`)];
+    return [...document.querySelectorAll<HTMLElement>(OPENER)];
 }
 
 function canHaveFocus(element: HTMLElement): boolean {

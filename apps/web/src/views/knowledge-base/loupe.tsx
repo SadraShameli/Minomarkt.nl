@@ -83,7 +83,7 @@ export function MovingLoupe({
         ] as const;
         for (const [name, share] of parts) {
             const part = place.current?.querySelector<SVGGElement>(
-                `[data-part=${name}]`,
+                `[data-part=${CSS.escape(name)}]`,
             );
             if (part) {
                 part.style.translate = `${across * share}px ${down * share}px`;

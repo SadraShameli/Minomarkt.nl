@@ -201,7 +201,7 @@ export function ConsentNotice({
         if (shownPosition.current !== position) {
             shownPosition.current = position;
             notice.current
-                ?.querySelector<HTMLElement>('[data-current] h2')
+                ?.querySelector<HTMLElement>(':scope [data-current] h2')
                 ?.focus({ preventScroll: true });
         }
     }, [position]);

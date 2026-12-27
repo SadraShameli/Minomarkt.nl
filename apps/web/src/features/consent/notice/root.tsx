@@ -24,6 +24,7 @@ import { ConsentNotice } from './cards';
 import { CONSENT_OPENER_MARK, savedText } from './texts';
 
 const FIRST_LINK = 'header a[href]';
+const OPENER = `[${CONSENT_OPENER_MARK}]`;
 
 type Props = {
     readonly containerId: string;
@@ -78,7 +79,7 @@ export function ConsentRoot({
     const open = useEffectEvent((event: MouseEvent): void => {
         const pressed =
             event.target instanceof Element
-                ? event.target.closest<HTMLElement>(`[${CONSENT_OPENER_MARK}]`)
+                ? event.target.closest<HTMLElement>(OPENER)
                 : null;
         if (pressed === null) {
             return;

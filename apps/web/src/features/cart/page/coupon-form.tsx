@@ -142,7 +142,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
         setCode('');
         list.current
             ?.querySelector<HTMLElement>(
-                `[${TAKE_OFF_MARK}="${CSS.escape(typed.toUpperCase())}"]`,
+                `[${CSS.escape(TAKE_OFF_MARK)}="${CSS.escape(typed.toUpperCase())}"]`,
             )
             ?.focus({ preventScroll: true });
     }

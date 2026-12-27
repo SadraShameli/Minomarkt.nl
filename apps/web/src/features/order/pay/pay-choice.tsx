@@ -109,7 +109,9 @@ export function PayChoice({
     const option = chosen === null ? null : optionOf(chosen);
 
     function choose(next: PayOption): void {
-        const place = group.current?.querySelector(`[data-pay="${next}"]`);
+        const place = group.current?.querySelector(
+            `[data-pay="${CSS.escape(next)}"]`,
+        );
         const within = group.current?.parentElement;
         if (place && within) {
             holdPlace(place, { duration: FOLDING_MS, within });

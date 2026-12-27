@@ -3,6 +3,8 @@ import { hasReducedMotion } from '~/components/motion/reduced';
 export const RECEIPT_TARGET = 'data-receipt-target';
 export const CURRENT_SCREEN = 'data-current-screen';
 
+const RECEIPT = `[${RECEIPT_TARGET}]`;
+const SCREEN = `[${CURRENT_SCREEN}]`;
 const LANDING_WIDTH = 110;
 const LARGEST_LANDING = 0.35;
 const FLIGHT_MS = 480;
@@ -10,13 +12,13 @@ const FLYER =
     'pointer-events-none fixed z-60 overflow-hidden rounded-sm [&>*]:size-full';
 
 function receiptInView(): HTMLElement | undefined {
-    return [
-        ...document.querySelectorAll<HTMLElement>(`[${RECEIPT_TARGET}]`),
-    ].find(({ offsetWidth }) => offsetWidth > 0);
+    return [...document.querySelectorAll<HTMLElement>(RECEIPT)].find(
+        ({ offsetWidth }) => offsetWidth > 0,
+    );
 }
 
 export function flyToReceipt(card: Element | null): void {
-    const preview = card?.querySelector(`[${CURRENT_SCREEN}]`);
+    const preview = card?.querySelector(SCREEN);
     const target = receiptInView();
     if (!preview || !target || hasReducedMotion()) {
         return;
