@@ -46,8 +46,8 @@ export const OrderMessagesView = z.object({
             way: Way,
         }),
     ),
+    noteOpening: z.string(),
     noteWay: Way,
-    number: z.string(),
     sent: z.array(
         z.object({
             at: z.iso.datetime(),

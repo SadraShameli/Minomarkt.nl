@@ -12,10 +12,9 @@ import {
     Textarea,
     toast,
 } from '@medusajs/ui';
-import { noteFits } from '@minomarkt/emails/lib/sms-text';
+import { fitsSms } from '@minomarkt/emails/lib/sms-text';
 import { momentText } from '@minomarkt/shared/format';
 import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
-import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useId, useState } from 'react';
@@ -118,14 +117,14 @@ function KindForm(props: FormProps) {
 }
 
 function NoteForm(props: FormProps) {
-    const { noteWay, number } = props.view;
+    const { noteOpening, noteWay } = props.view;
     const [text, setText] = useState('');
     const { isRunning, send } = useSend(props);
     const id = useId();
     const { t } = useTranslation('messages');
     const note = text.trim();
     const isTooLong =
-        noteWay === MessageChannel.Sms && !noteFits(note, number, SHOP_NAME);
+        noteWay === MessageChannel.Sms && !fitsSms(`${noteOpening} ${note}`);
 
     if (noteWay === null) {
         return <Text>{t('nobody')}</Text>;

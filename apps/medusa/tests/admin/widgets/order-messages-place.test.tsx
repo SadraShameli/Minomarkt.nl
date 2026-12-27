@@ -26,8 +26,8 @@ const VIEW: OrderMessagesView = {
             way: MessageChannel.Email,
         },
     ],
+    noteOpening: 'Bericht van Voorbeeldwinkel over bestelling 1042:',
     noteWay: MessageChannel.Email,
-    number: '1042',
     sent: [
         {
             at: '2027-01-09T12:00:00.000Z',
