@@ -6,14 +6,17 @@ import {
     OrderState,
     PaymentOutcome,
     PaymentPurpose,
+    RefundPurpose,
     RefundState,
 } from '@minomarkt/shared/values/order';
 import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 
+import { orderedLineOf } from '~/workflows/place/save-line-amounts';
+import { stillOwedOf } from '~/workflows/refunds/refund-shares';
 import { returnedCentsOwed } from '~/workflows/refunds/returned-money';
 
 import type { AlertRow, OrderFacts } from './order-facts';
-import { moneyForStaff } from './order-money';
+import { moneyForStaff, type RefundRow } from './order-money';
 
 type Attention = OrderForStaff['attention'][number];
 
@@ -72,6 +75,27 @@ function moneyBackCents({
         : Math.min(owedDifferenceCents, returnedCentsOwed(money));
 }
 
+function failedRefundsOf({
+    money,
+    record,
+}: Pick<OrderFacts, 'money' | 'record'>): RefundRow[] {
+    const { lines, refunds } = money;
+    const triedAgain = new Set(refunds.map((refund) => refund.retry_of));
+    const ordered = lines.map(orderedLineOf);
+    const { owedDifferenceCents } = moneyForStaff(record.state, money);
+    return refunds.filter((refund) => {
+        const isOfOrder =
+            refund.lines !== null ||
+            refund.purpose === RefundPurpose.Difference;
+        return (
+            refund.state === RefundState.Failed &&
+            !triedAgain.has(refund.id) &&
+            (!isOfOrder ||
+                stillOwedOf(refund, refunds, ordered, owedDifferenceCents) > 0)
+        );
+    });
+}
+
 function shortageOf({ key }: AlertRow): number | null {
     const shortage = Number(key.split(':').at(-2));
     return Number.isSafeInteger(shortage) ? shortage : null;
@@ -84,10 +108,7 @@ export function attentionOf(facts: OrderFacts): Attention[] {
     const late = isFinished ? null : lateOf(facts);
     const alertOf = (kind: AlertKind): AlertRow | undefined =>
         alerts.findLast((alert) => alert.kind === kind);
-    const triedAgain = new Set(refunds.map((refund) => refund.retry_of));
-    const failedRefunds = refunds.filter(
-        ({ id, state }) => state === RefundState.Failed && !triedAgain.has(id),
-    );
+    const failedRefunds = failedRefundsOf(facts);
     const backCents = failedRefunds.length === 0 ? moneyBackCents(facts) : 0;
     const pointsShort = alertOf(AlertKind.PointsShort);
     const notReached = alertOf(AlertKind.SmsFailed);

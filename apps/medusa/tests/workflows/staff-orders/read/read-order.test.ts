@@ -31,6 +31,7 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { PointsCause } from '~/modules/points/service';
+import { orderedLineOf } from '~/workflows/place/save-line-amounts';
 import type { OrderFacts } from '~/workflows/staff-orders/read/order-facts';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
 
@@ -523,6 +524,32 @@ describe('what needs attention', () => {
         expect(kindsOf(read({ money: { refunds: [failed, again] } }))).toEqual(
             [],
         );
+    });
+
+    it.each([
+        [0, [AttentionKind.RefundFailed]],
+        [1090, []],
+    ])(
+        'is a failed refund as long as money is left, refunded %i',
+        (refundedCents, kinds) => {
+            const line = inventLine({ refunded_net_cents: refundedCents });
+            const failed = inventRefund({
+                failed_at: at('12:05'),
+                lines: [orderedLineOf(line)],
+                state: RefundState.Failed,
+            });
+            const order = read({ money: { lines: [line], refunds: [failed] } });
+            expect(kindsOf(order)).toEqual(kinds);
+        },
+    );
+
+    it('is no failed refund of a difference that nobody owes any more', () => {
+        const failed = inventRefund({
+            failed_at: at('12:05'),
+            purpose: RefundPurpose.Difference,
+            state: RefundState.Failed,
+        });
+        expect(kindsOf(read({ money: { refunds: [failed] } }))).toEqual([]);
     });
 
     it('is a waiting refund, a chargeback and money that is not booked', () => {

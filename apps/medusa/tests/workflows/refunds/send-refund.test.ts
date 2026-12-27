@@ -20,11 +20,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { addUpMoney } from '~/workflows/place/read-order-money';
 import { withChargedBack } from '~/workflows/refunds/coded-lines';
-import type { RefundRow } from '~/workflows/refunds/refund-shares';
+import { type RefundRow, stillOwedOf } from '~/workflows/refunds/refund-shares';
 import {
     divideRefund,
     recordsOf,
-    stillOwedOf,
     targetOf,
 } from '~/workflows/refunds/save-refund-records';
 import {

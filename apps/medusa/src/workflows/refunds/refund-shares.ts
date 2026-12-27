@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
+import type { OrderedLine } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import {
@@ -54,6 +55,41 @@ export function sharesOf({ lines, purpose }: RefundRow): LineAmounts[] {
     return purpose === RefundPurpose.Order
         ? StoredShares.parse(lines ?? [])
         : [];
+}
+
+export function stillOwedOf(
+    old: RefundRow,
+    refunds: readonly RefundRow[],
+    lines: readonly OrderedLine[],
+    owedDifferenceCents: number,
+): number {
+    if (old.purpose === RefundPurpose.Difference) {
+        return Math.min(old.amount_cents, owedDifferenceCents);
+    }
+    const paidBackSince = refunds
+        .filter(
+            ({ purpose, requested_at: at, state }) =>
+                purpose === RefundPurpose.Difference &&
+                state !== RefundState.Failed &&
+                old.failed_at !== null &&
+                new Date(at) >= new Date(old.failed_at),
+        )
+        .reduce((sum, { amount_cents: cents }) => sum + cents, 0);
+    const leftOnLines = sharesOf(old).reduce((sum, share) => {
+        const line = lines.find(
+            ({ lineId, part }) =>
+                lineId === share.lineId && part === share.part,
+        );
+        const left = line ? line.netCents - line.refunded.netCents : 0;
+        return sum + Math.min(share.netCents, left);
+    }, 0);
+    return Math.max(
+        0,
+        Math.min(
+            leftOnLines,
+            old.amount_cents - paidBackSince - owedDifferenceCents,
+        ),
+    );
 }
 
 export function sharesOfChargeback({
