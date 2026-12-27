@@ -4,7 +4,6 @@ import * as z from 'zod';
 import config from '~/payload.config';
 
 import { countPhotos, makeCopies } from './photos';
-import { upgradeTables } from './upgrade-tables';
 
 const TEST = 'test';
 const Seconds = z
@@ -38,10 +37,7 @@ function readWork([tool, ...words]: readonly string[]): Work | null {
     }
     if (tool === 'upgrade') {
         return async (payload) => {
-            if (!isTest) {
-                return upgradeTables(payload);
-            }
-            await payload.db.migrateStatus();
+            await (isTest ? payload.db.migrateStatus() : payload.db.migrate());
             return [];
         };
     }

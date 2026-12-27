@@ -100,7 +100,7 @@ A merge to `release` that touches `shop/` starts a release, as the owner is used
 | --- | --- | --- |
 | Build | Dokploy fetches the newest commit of the branch and builds both images. No database and no secret is needed | The old version runs on |
 | `save` | Writes both databases to the disk `saved` | The old version runs on |
-| `migrate` | Makes the database `payload` when it is not there, runs `medusa db:migrate --execute-safe-links` and `content:upgrade` (Payload's `migrate`, which fails when a migration did not run), and in between gives Medusa the key of `MEDUSA_PUBLISHABLE_KEY`. It runs with a lock wait of 5 seconds | The old version runs on, because changes only add |
+| `migrate` | Makes the database `payload` when it is not there, runs `medusa db:migrate --execute-safe-links` and `content:upgrade` (Payload's `migrate`, which fails when a migration fails), and in between gives Medusa the key of `MEDUSA_PUBLISHABLE_KEY`. It runs with a lock wait of 5 seconds | The old version runs on, because changes only add |
 | `render`, `medusa`, `web` | One after the other, `web` last: a new copy starts beside the old one. When it is healthy the old one stops | The old copy stays and keeps the visitors |
 | `worker` | After the new `medusa` has proven that the version starts: the old one stops, then the new one starts | The shop is open; jobs and messages wait |
 | `look` | Asks every program inside the network for its mode, database and Redis (`GET /internal/state`, and the note that P01's job `worker-state` writes in Redis) | The deploy is red; the new version runs |
