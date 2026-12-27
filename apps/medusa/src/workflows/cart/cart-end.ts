@@ -13,32 +13,21 @@ import { StoredNotes } from './read-cart.ts';
 const StoredStay = z.object({
     customer_id: z.string().nullish(),
     metadata: z.object({ shop: StoredNotes.optional() }).nullish(),
-    updated_at: z.coerce.date(),
 });
 
 export interface CartStay {
     readonly hasAccount: boolean;
     readonly keptUntil: Moment | null;
-    readonly touchedAt: Date;
-}
-
-export function endOfCart(
-    { hasAccount, keptUntil, touchedAt }: CartStay,
-    days: CartDays,
-): Date {
-    return keptUntil === null
-        ? addDays(touchedAt, daysOfCart(days, hasAccount))
-        : new Date(keptUntil);
 }
 
 export function laterEndOfCart(
-    stay: CartStay,
+    { hasAccount, keptUntil }: CartStay,
     days: CartDays,
     now: Date,
 ): Moment {
     return max([
-        endOfCart(stay, days),
-        addDays(now, daysOfCart(days, stay.hasAccount)),
+        keptUntil ?? now,
+        addDays(now, daysOfCart(days, hasAccount)),
     ]).toISOString();
 }
 
@@ -70,7 +59,7 @@ export async function readCartStay(
     const [found] = await scope.resolve(Modules.CART).listCarts(
         { id: cartId },
         {
-            select: ['id', 'customer_id', 'metadata', 'updated_at'],
+            select: ['id', 'customer_id', 'metadata'],
             take: 1,
         },
     );
@@ -81,6 +70,5 @@ export async function readCartStay(
     return {
         hasAccount: await isAccount(scope, cart.customer_id),
         keptUntil: cart.metadata?.shop?.keptUntil ?? null,
-        touchedAt: cart.updated_at,
     };
 }

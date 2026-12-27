@@ -13,7 +13,7 @@ import {
     PickupTimeState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
-import { ActorKind, Role } from '@minomarkt/shared/values/people';
+import { ActorKind } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     SettingGroup,
@@ -56,12 +56,6 @@ export interface EnteredOrderPreview {
         readonly choices: LineChoices;
     }[];
     readonly pickupState: PickupTimeState;
-}
-
-function requireOwner({ actor }: Pick<EnterOrderInput, 'actor'>): void {
-    if (actor.kind !== ActorKind.Staff || actor.role !== Role.Owner) {
-        throwProblem(ProblemCode.NotAllowed, {});
-    }
 }
 
 async function makeCartFor(
@@ -136,7 +130,6 @@ export async function previewEnteredOrder(
     scope: MedusaContainer,
     input: OrderToPreview,
 ): Promise<EnteredOrderPreview> {
-    requireOwner(input);
     const cartId = await makeCartFor(scope, input);
     try {
         await fillCart(scope, cartId, input);

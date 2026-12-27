@@ -4,7 +4,6 @@ import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
 import type { ChangePreview } from '@minomarkt/shared/shapes/refund';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { ActorKind, Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem, throwProblem } from '~/lib/problem';
@@ -35,8 +34,7 @@ import {
     withOwnStock,
 } from './plan-change.ts';
 
-export type PreviewChangeInput = OrderChange &
-    Pick<ChangeOrderInput, 'actor'> &
+type PreviewChangeInput = OrderChange &
     Partial<Pick<ChangeOrderInput, 'previewKey'>>;
 
 const CHANGEABLE: ReadonlySet<OrderState> = new Set([
@@ -147,11 +145,8 @@ export async function readChange(
 
 export async function previewChange(
     scope: MedusaContainer,
-    { actor, previewKey, ...change }: PreviewChangeInput,
+    { previewKey, ...change }: PreviewChangeInput,
 ): Promise<ChangePreview> {
-    if (actor.kind !== ActorKind.Staff || actor.role !== Role.Owner) {
-        throwProblem(ProblemCode.NotAllowed, {});
-    }
     const { plan } = await readChange(scope, change, previewKey);
     return plan.preview;
 }

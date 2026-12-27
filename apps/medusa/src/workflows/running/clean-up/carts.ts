@@ -17,7 +17,7 @@ import type { CouponsService } from '~/modules/coupons/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { readSettings } from '~/modules/system/settings/read';
-import { endOfCart, readCartStay } from '~/workflows/cart/cart-end';
+import { readCartStay } from '~/workflows/cart/cart-end';
 
 import { forEachRow, ROWS_AT_ONCE, StoredRows } from './batches.ts';
 import { linksOf, SideOf } from './module-links.ts';
@@ -81,15 +81,15 @@ async function removeCart(
     scope: MedusaContainer,
     cartId: string,
 ): Promise<boolean> {
-    const [stay, days, orders] = await Promise.all([
+    const [stay, orders] = await Promise.all([
         readCartStay(scope, cartId),
-        readSettings(SettingGroup.Ordering),
         linksOf(scope, SideOf.Order, SideOf.Cart).list({ cart_id: cartId }),
     ]);
     if (
         stay === null ||
         orders.length > 0 ||
-        endOfCart(stay, days) >= subHours(new Date(), HOURS_AFTER_COOKIE)
+        new Date(stay.keptUntil ?? 0) >=
+            subHours(new Date(), HOURS_AFTER_COOKIE)
     ) {
         return false;
     }

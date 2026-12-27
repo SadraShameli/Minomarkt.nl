@@ -97,11 +97,7 @@ export async function startChangePreview(
     return orRefuse(scope, changeOf(asker, orderId), async () => {
         await findRecord(scope, orderId);
         await finishStoppedChange(scope, orderId);
-        return previewChange(scope, {
-            ...change,
-            actor: actorOf(asker.person),
-            orderId,
-        });
+        return previewChange(scope, { ...change, orderId });
     });
 }
 
@@ -131,7 +127,6 @@ async function linesOf(
     }
     const { lines, newDishes, newPackages, payDifference } = change;
     const preview = await previewChange(scope, {
-        actor: actorOf(asker.person),
         lines,
         newDishes,
         newPackages,

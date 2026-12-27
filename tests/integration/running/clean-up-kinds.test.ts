@@ -48,6 +48,7 @@ interface Kind {
     readonly table: string;
 }
 
+const HOURS_PER_DAY = 24;
 const NOW = new Date();
 const yearAgo = subYears(NOW, 1);
 const request = { answers: {}, box: 'active', form: 'contact' };
@@ -326,6 +327,14 @@ async function makeCart(
         customer_id: customer.id,
         email,
         items: [{ quantity: 1, title: 'Soep', unit_price: 5.5 }],
+        metadata: {
+            shop: {
+                keptUntil: addHours(
+                    touchedAt,
+                    HOURS_PER_DAY * (hasAccount ? 7 : 2),
+                ).toISOString(),
+            },
+        },
     });
     await database()('customer')
         .where({ id: customer.id })

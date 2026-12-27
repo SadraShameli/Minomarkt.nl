@@ -108,7 +108,6 @@ const StoredCart = z.object({
         .array(z.object({ id: z.string(), code: z.string() }).nullish())
         .nullish(),
     items: z.array(Item).nullish(),
-    updated_at: z.coerce.date(),
 });
 
 const OrderOfCart = z.array(z.object({ order_id: z.string() }));
@@ -202,7 +201,6 @@ export interface ShopCart extends PriceRegion {
         readonly code: string;
         readonly id: string;
     }[];
-    readonly touchedAt: Date;
 }
 
 interface ChoiceOfDish {
@@ -367,7 +365,6 @@ export async function readCart(
                 'region_id',
                 'currency_code',
                 'metadata',
-                'updated_at',
                 'customer.id',
                 'customer.email',
                 'customer.has_account',
@@ -502,7 +499,6 @@ export async function readCart(
         promotions: (cart.promotions ?? []).filter(
             (promotion) => promotion != null,
         ),
-        touchedAt: cart.updated_at,
     };
 }
 

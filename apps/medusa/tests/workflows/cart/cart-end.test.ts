@@ -1,18 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    type CartStay,
-    endOfCart,
-    laterEndOfCart,
-} from '~/workflows/cart/cart-end';
+import { type CartStay, laterEndOfCart } from '~/workflows/cart/cart-end';
 
 const DAYS = { cartDays: 2, cartDaysAccount: 7 };
 const NOW = new Date('2027-01-09T12:00:00.000Z');
-const GUEST: CartStay = {
-    hasAccount: false,
-    keptUntil: null,
-    touchedAt: NOW,
-};
+const GUEST: CartStay = { hasAccount: false, keptUntil: null };
 
 describe('the end of a cart', () => {
     it.each([
@@ -21,9 +13,6 @@ describe('the end of a cart', () => {
     ])('counts the days of the setting, with account %s', (...row) => {
         const [hasAccount, end] = row;
         expect(laterEndOfCart({ ...GUEST, hasAccount }, DAYS, NOW)).toBe(end);
-        expect(endOfCart({ ...GUEST, hasAccount }, DAYS)).toEqual(
-            new Date(end),
-        );
     });
 
     it('never comes earlier than what a cookie was promised', () => {
@@ -31,6 +20,5 @@ describe('the end of a cart', () => {
         const promised = { ...GUEST, keptUntil };
         const fewer = { cartDays: 1, cartDaysAccount: 1 };
         expect(laterEndOfCart(promised, fewer, NOW)).toBe(keptUntil);
-        expect(endOfCart(promised, fewer)).toEqual(new Date(keptUntil));
     });
 });

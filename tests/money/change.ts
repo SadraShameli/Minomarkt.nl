@@ -32,10 +32,7 @@ export async function prepareChange(
         payDifference: WayToPay.Online,
         ...wanted,
     };
-    const preview = await previewChange(scope, {
-        ...change,
-        actor: owner,
-    });
+    const preview = await previewChange(scope, change);
     return {
         input: {
             ...askedBy(owner),
