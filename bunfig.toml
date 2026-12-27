@@ -903,3 +903,12 @@ files = ["tests/fakes/printer.ts"]
 
 [lint.overrides.rules]
 "no-control-regex" = "off"
+
+[[lint.overrides]]
+files = [
+    "apps/medusa/tests/api/admin/shop/live/route.test.ts",
+    "apps/medusa/tests/api/limits/apply.test.ts",
+]
+
+[lint.overrides.rules]
+"unicorn/prefer-event-target" = "off"
