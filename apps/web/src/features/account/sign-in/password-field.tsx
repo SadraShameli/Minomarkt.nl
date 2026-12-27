@@ -18,7 +18,6 @@ import {
 interface PasswordFieldProps extends ComponentProps<typeof InputGroupInput> {
     readonly error: string | undefined;
     readonly hint?: string;
-    readonly id: string;
     readonly isOptional?: boolean;
     readonly label: string;
 }
@@ -26,30 +25,22 @@ interface PasswordFieldProps extends ComponentProps<typeof InputGroupInput> {
 export function PasswordField({
     error,
     hint,
-    id,
     isOptional = false,
     label,
     ...input
 }: PasswordFieldProps) {
     const [isShown, setIsShown] = useState(false);
-    const describedBy = [
-        ...(hint ? [`${id}-hint`] : []),
-        ...(error ? [`${id}-error`] : []),
-    ].join(' ');
 
     return (
-        <Field data-invalid={error !== undefined} width="wide">
+        <Field invalid={error !== undefined} width="wide">
             <FieldLabel>
                 {label}
                 {!isOptional && <span aria-hidden> *</span>}
             </FieldLabel>
             <InputGroup>
                 <InputGroupInput
-                    aria-describedby={describedBy || undefined}
-                    aria-invalid={error !== undefined}
                     aria-required={!isOptional}
                     autoCapitalize="none"
-                    id={id}
                     spellCheck={false}
                     type={isShown ? 'text' : 'password'}
                     {...input}
@@ -61,10 +52,8 @@ export function PasswordField({
                     </InputGroupButton>
                 </InputGroupAddon>
             </InputGroup>
-            {hint && (
-                <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>
-            )}
-            <FieldError id={`${id}-error`}>{error}</FieldError>
+            {hint && <FieldDescription>{hint}</FieldDescription>}
+            <FieldError>{error}</FieldError>
         </Field>
     );
 }

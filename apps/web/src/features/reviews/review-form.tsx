@@ -65,7 +65,6 @@ interface StarChoiceProps {
 
 interface TextFieldProps extends ComponentProps<typeof Input> {
     readonly error: string | undefined;
-    readonly id: string;
     readonly label: string;
 }
 
@@ -123,20 +122,17 @@ function StarChoice({
     );
 }
 
-function TextField({ error, id, label, ...input }: TextFieldProps) {
+function TextField({ error, label, ...input }: TextFieldProps) {
     return (
-        <Field data-invalid={error !== undefined}>
+        <Field invalid={error !== undefined}>
             <FieldLabel>
                 {label} <span aria-hidden>*</span>
             </FieldLabel>
             <Input
                 {...input}
-                aria-describedby={error && `${id}-error`}
-                aria-invalid={error !== undefined}
                 aria-required
-                id={id}
             />
-            <FieldError id={`${id}-error`}>{error}</FieldError>
+            <FieldError>{error}</FieldError>
         </Field>
     );
 }
@@ -280,22 +276,17 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                         />
                     )}
                 />
-                <Field data-invalid={errors.text !== undefined}>
+                <Field invalid={errors.text !== undefined}>
                     <FieldLabel>
                         Wat vond je ervan? <span aria-hidden>*</span>
                     </FieldLabel>
                     <Textarea
                         {...register(ReviewField.Text)}
-                        aria-describedby={errors.text && 'review-text-error'}
-                        aria-invalid={errors.text !== undefined}
                         aria-required
                         className="min-h-size-146-170 resize-none"
-                        id="review-text"
                         maxLength={LONGEST_REVIEW}
                     />
-                    <FieldError id="review-text-error">
-                        {errors.text?.message}
-                    </FieldError>
+                    <FieldError>{errors.text?.message}</FieldError>
                 </Field>
                 {!isSignedIn && (
                     <div className="grid grid-cols-1 gap-space-16-20 desktop:grid-cols-2">
@@ -303,7 +294,6 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                             {...register(ReviewField.Name)}
                             autoComplete="name"
                             error={errors.name?.message}
-                            id="review-name"
                             label="Naam"
                             maxLength={LONGEST_REVIEWER_NAME}
                         />
@@ -311,7 +301,6 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                             {...register(ReviewField.Email)}
                             autoComplete="email"
                             error={errors.email?.message}
-                            id="review-email"
                             label="E-mailadres"
                             maxLength={LONGEST_EMAIL}
                             type="email"

@@ -3,7 +3,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PostcodeQuestion } from '@minomarkt/shared/shapes/addresses';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
-import { type ComponentProps, useEffect, useId, useRef, useState } from 'react';
+import { type ComponentProps, useEffect, useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 
 import {
@@ -139,7 +139,6 @@ export function AddressFields({
     names,
     requiredNames = [],
 }: AddressFieldsProps) {
-    const id = useId();
     const { formState, getValues, register, setValue } =
         useFormContext<AddressEntry>();
     const { fault: searchText, searchSoon } = useAddressSearch(hasSearch);
@@ -164,13 +163,9 @@ export function AddressFields({
         const isRequired = requiredNames.includes(name);
         const note = name === 'postal_code' ? searchText : null;
         const field = register(name);
-        const describedBy = [
-            ...(error ? [`${id}-${name}-error`] : []),
-            ...(note ? [`${id}-${name}-note`] : []),
-        ].join(' ');
         return (
             <Field
-                data-invalid={error !== undefined}
+                invalid={error !== undefined}
                 key={name}
                 width={name === 'address_name' ? 'wide' : 'half'}
             >
@@ -181,11 +176,8 @@ export function AddressFields({
                 <Input
                     {...field}
                     {...INPUTS[name]}
-                    aria-describedby={describedBy || undefined}
-                    aria-invalid={error !== undefined}
                     aria-required={isRequired}
                     defaultValue={formState.defaultValues?.[name]}
-                    id={`${id}-${name}`}
                     onChange={(event) => {
                         void field.onChange(event);
                         if (SEARCHED_BY.has(name)) {
@@ -199,14 +191,10 @@ export function AddressFields({
                         }
                     }}
                 />
-                <FieldError id={`${id}-${name}-error`}>{error}</FieldError>
+                <FieldError>{error}</FieldError>
                 {hasSearch && name === 'postal_code' && (
                     <div role="status">
-                        {note && (
-                            <FieldDescription id={`${id}-${name}-note`}>
-                                {note}
-                            </FieldDescription>
-                        )}
+                        {note && <FieldDescription>{note}</FieldDescription>}
                     </div>
                 )}
             </Field>

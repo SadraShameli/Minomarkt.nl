@@ -19,13 +19,12 @@ import { unbroken } from '~/lib/unbroken';
 
 import { CheckoutSection } from './checkout-parts';
 import { DayTiles } from './day-tiles';
-import { faultId, fieldId } from './field-id';
+import { fieldId } from './field-id';
 import { isStillFree, timeAt, timeForDay } from './fresh-times';
 import { CheckoutPart } from './steps-done';
 import { TimeSelect } from './time-select';
 
 const NOTE_ID = fieldId(CheckoutField.Note);
-const NOTE_FAULT_ID = faultId(CheckoutField.Note);
 
 interface PickupPartProps {
     readonly chosen: ChosenTime | null;
@@ -164,19 +163,15 @@ export function PickupPart({
                     />
                 </>
             )}
-            <Field data-invalid={noteFault !== null}>
+            <Field invalid={noteFault !== null}>
                 <FieldLabel>Opmerkingen</FieldLabel>
                 <Textarea
                     placeholder="Bijv. extra vet eraf, grof gehakt, etc."
                     {...note}
-                    aria-describedby={
-                        noteFault === null ? undefined : NOTE_FAULT_ID
-                    }
-                    aria-invalid={noteFault !== null}
                     className="min-h-size-96-112"
                     id={NOTE_ID}
                 />
-                <FieldError id={NOTE_FAULT_ID}>{noteFault}</FieldError>
+                <FieldError>{noteFault}</FieldError>
             </Field>
         </CheckoutSection>
     );

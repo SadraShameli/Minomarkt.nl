@@ -7,7 +7,7 @@ import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { StockAlertInput } from '@minomarkt/shared/shapes/own-dishes';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type * as z from 'zod';
 
@@ -50,7 +50,6 @@ function textOfProblem({ code }: Refusal): string {
 }
 
 function StockAlertForm({ dishId }: { readonly dishId: string }) {
-    const id = useId();
     const [isAsked, setIsAsked] = useState(false);
     const { formState, handleSubmit, register, setError } =
         useForm<StockAlertEntry>({
@@ -101,22 +100,19 @@ function StockAlertForm({ dishId }: { readonly dishId: string }) {
                 void handleSubmit(ask)(event);
             }}
         >
-            <Field data-invalid={errors.email !== undefined}>
+            <Field invalid={errors.email !== undefined}>
                 <FieldLabel>
                     Wil je een e-mail als dit gerecht er weer is?
                 </FieldLabel>
                 <Input
                     {...register('email')}
-                    aria-describedby={errors.email && `${id}-error`}
-                    aria-invalid={errors.email !== undefined}
                     aria-required
                     autoComplete="email"
-                    id={id}
                     maxLength={LONGEST_EMAIL}
                     placeholder="Je e-mailadres"
                     type="email"
                 />
-                <FieldError className="text-primary-800" id={`${id}-error`}>
+                <FieldError className="text-primary-800">
                     {errors.email?.message}
                 </FieldError>
             </Field>

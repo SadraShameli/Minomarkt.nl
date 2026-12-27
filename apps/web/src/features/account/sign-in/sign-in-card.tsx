@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
-import { type ReactNode, useEffect, useId, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Controller, useForm } from 'react-hook-form';
 import type * as z from 'zod';
@@ -40,7 +40,6 @@ export function SignInCard({
     onLinkSent,
     returnTo,
 }: SignInCardProps) {
-    const id = useId();
     const [isPasswordShown, setIsPasswordShown] = useState(false);
     const schema: z.ZodType<SignInEntry, SignInEntry> = isPasswordShown
         ? PasswordEntry
@@ -133,7 +132,6 @@ export function SignInCard({
                     <EmailInput
                         {...register('email')}
                         error={errors.email?.message}
-                        id={`${id}-email`}
                     />
                 </CardPart>
                 {!isPasswordShown && (
@@ -159,7 +157,6 @@ export function SignInCard({
                                 onChange: () => setIsPasswordShown(true),
                             }),
                             error: errors.password?.message,
-                            id: `${id}-password`,
                         }}
                         isBusy={isSubmitting}
                         isShown={isPasswordShown}
@@ -177,7 +174,6 @@ export function SignInCard({
                                         <Checkbox
                                             {...field}
                                             checked={value}
-                                            id={`${id}-stay`}
                                             onCheckedChange={onChange}
                                         />
                                         <FieldLabel>

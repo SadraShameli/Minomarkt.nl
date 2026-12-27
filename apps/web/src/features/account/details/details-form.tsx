@@ -6,7 +6,7 @@ import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import { useRouter } from 'next/navigation';
-import { useEffect, useEffectEvent, useId } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import { showMessage } from '~/components/messages';
@@ -68,7 +68,6 @@ interface DetailsFormProps {
 }
 
 export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
-    const id = useId();
     const router = useRouter();
     const stored = detailsOf(account, address);
     const form = useForm<DetailsEntry>({
@@ -189,7 +188,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                             const error = errors[name]?.message;
                             return (
                                 <Field
-                                    data-invalid={error !== undefined}
+                                    invalid={error !== undefined}
                                     key={name}
                                     width={width}
                                 >
@@ -199,23 +198,16 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                                     </FieldLabel>
                                     <Input
                                         {...form.register(name)}
-                                        aria-describedby={
-                                            error && `${id}-${name}-error`
-                                        }
-                                        aria-invalid={error !== undefined}
                                         aria-required
                                         autoComplete={autoComplete}
                                         defaultValue={defaultValues?.[name]}
-                                        id={`${id}-${name}`}
                                     />
-                                    <FieldError id={`${id}-${name}-error`}>
-                                        {error}
-                                    </FieldError>
+                                    <FieldError>{error}</FieldError>
                                 </Field>
                             );
                         })}
                         <Field
-                            data-invalid={emailError !== undefined}
+                            invalid={emailError !== undefined}
                             width="wide"
                         >
                             <FieldLabel>
@@ -224,22 +216,15 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                             </FieldLabel>
                             <Input
                                 {...form.register('email')}
-                                aria-describedby={
-                                    emailError && `${id}-email-error`
-                                }
-                                aria-invalid={emailError !== undefined}
                                 aria-required
                                 autoCapitalize="none"
                                 autoComplete="email"
                                 defaultValue={defaultValues?.email}
-                                id={`${id}-email`}
                                 inputMode="email"
                                 spellCheck={false}
                                 type="text"
                             />
-                            <FieldError id={`${id}-email-error`}>
-                                {emailError}
-                            </FieldError>
+                            <FieldError>{emailError}</FieldError>
                         </Field>
                         {account.hasPassword && (
                             <PasswordField
@@ -249,7 +234,6 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                                 hint={wholeEmailWord(
                                     'Alleen nodig als je je e-mailadres wijzigt.',
                                 )}
-                                id={`${id}-password`}
                                 isOptional
                                 label="Huidig wachtwoord"
                             />

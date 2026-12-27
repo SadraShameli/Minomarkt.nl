@@ -11,11 +11,10 @@ import {
     FieldLabel,
 } from '~/components/ui/field';
 
-import { faultId, fieldId } from './field-id';
+import { fieldId } from './field-id';
 import type { CheckoutEntry } from './schema';
 
 const ID = fieldId(CheckoutField.PickupConfirmed);
-const FAULT_ID = faultId(CheckoutField.PickupConfirmed);
 
 export function CollectBox({ privacyUrl }: { readonly privacyUrl: string }) {
     const { control } = useFormContext<CheckoutEntry>();
@@ -29,12 +28,10 @@ export function CollectBox({ privacyUrl }: { readonly privacyUrl: string }) {
                 return (
                     <Field
                         className="mt-space-20-24"
-                        data-invalid={fault !== undefined}
+                        invalid={fault !== undefined}
                         orientation="horizontal"
                     >
                         <Checkbox
-                            aria-describedby={fault && FAULT_ID}
-                            aria-invalid={fault !== undefined}
                             aria-required
                             checked={value}
                             id={ID}
@@ -58,7 +55,7 @@ export function CollectBox({ privacyUrl }: { readonly privacyUrl: string }) {
                                     .
                                 </span>
                             </FieldLabel>
-                            <FieldError id={FAULT_ID}>{fault}</FieldError>
+                            <FieldError>{fault}</FieldError>
                         </FieldContent>
                     </Field>
                 );

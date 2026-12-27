@@ -4,7 +4,7 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { AnimatePresence } from 'motion/react';
-import { type RefObject, useId, useRef, useState } from 'react';
+import { type RefObject, useRef, useState } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
 import { Waiting, WaitingPart } from '~/components/page/waiting';
@@ -106,7 +106,6 @@ function Discounts({
 
 export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
     const { store } = useCart();
-    const id = useId();
     const [code, setCode] = useState('');
     const [fault, setFault] = useState<string | null>(null);
     const [isSending, setIsSending] = useState(false);
@@ -170,14 +169,9 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                 <FieldLabel className="sr-only">Kortingscode</FieldLabel>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 large-text:grid-cols-1">
                     <Input
-                        aria-describedby={
-                            fault === null ? undefined : `${id}-fault`
-                        }
-                        aria-invalid={fault !== null}
                         autoCapitalize="characters"
                         autoComplete="off"
                         enterKeyHint="done"
-                        id={id}
                         maxLength={LONGEST_CODE}
                         onChange={({ target }) => {
                             setCode(target.value);
@@ -210,10 +204,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                         Toepassen
                     </Button>
                 </div>
-                <FieldError
-                    className="mt-space-9-10 text-16-17 leading-[1.35] font-semibold text-white"
-                    id={`${id}-fault`}
-                >
+                <FieldError className="mt-space-9-10 text-16-17 leading-[1.35] font-semibold text-white">
                     {fault}
                 </FieldError>
             </Field>

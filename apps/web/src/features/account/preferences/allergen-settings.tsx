@@ -152,10 +152,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                 {!hasConsent && (
                     <Field invalid={isConsentMissing} orientation="horizontal">
                         <Checkbox
-                            aria-describedby={`${id}-note`}
-                            aria-invalid={isConsentMissing}
                             checked={hasAgreed}
-                            id={`${id}-consent`}
                             onCheckedChange={(isChecked) => {
                                 setHasAgreed(isChecked);
                                 setIsConsentMissing(false);
@@ -164,9 +161,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                         />
                         <FieldContent>
                             <FieldLabel>{CONSENT_QUESTION}</FieldLabel>
-                            <FieldDescription id={`${id}-note`}>
-                                {CONSENT_NOTE}
-                            </FieldDescription>
+                            <FieldDescription>{CONSENT_NOTE}</FieldDescription>
                             {isConsentMissing && (
                                 <FieldError>{CONSENT_MISSING}</FieldError>
                             )}
