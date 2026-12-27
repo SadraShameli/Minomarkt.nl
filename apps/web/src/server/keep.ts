@@ -9,6 +9,7 @@ import { unstable_cache } from 'next/cache';
 import { LONGEST_KEPT_MS } from '~/lib/longest-kept';
 
 const LONGEST_WAIT_MS = 2000;
+const REST_AFTER_FAULT_MS = 5000;
 
 interface Keeping {
     readonly endsKeeping?: (error: unknown) => boolean;
@@ -21,6 +22,28 @@ interface Keeping {
 interface Kept<Value> {
     readonly readAt: number;
     readonly value: Value;
+}
+
+const readings = new Map<string, Promise<Kept<unknown>>>();
+
+export function forgetReadings(): void {
+    readings.clear();
+}
+
+function isReadingOf<Value>(
+    reading: Promise<Kept<unknown>> | undefined,
+): reading is Promise<Kept<Value>> {
+    return reading !== undefined;
+}
+
+function share(key: string, reading: Promise<Kept<unknown>>): void {
+    const forget = () => {
+        if (readings.get(key) === reading) {
+            readings.delete(key);
+        }
+    };
+    readings.set(key, reading);
+    reading.then(forget, () => setTimeout(forget, REST_AFTER_FAULT_MS));
 }
 
 function noteOld(name: string, error: unknown, isReported: boolean): void {
@@ -42,6 +65,7 @@ async function readKeeping<Value>(
     }: Keeping,
     read: () => Promise<Value>,
 ): Promise<Value> {
+    const key = JSON.stringify(name);
     const started: { reading?: Promise<Kept<Value>> } = {};
 
     async function readNow(): Promise<Kept<Value>> {
@@ -49,14 +73,20 @@ async function readKeeping<Value>(
         return { readAt, value: await read() };
     }
 
-    const kept = await unstable_cache(
-        () => {
-            started.reading = readNow();
-            return started.reading;
-        },
-        [...name],
-        { revalidate: seconds, tags: [...tags] },
-    )();
+    function readOnce(): Promise<Kept<Value>> {
+        const running = readings.get(key);
+        if (isReadingOf<Value>(running)) {
+            return running;
+        }
+        started.reading = readNow();
+        share(key, started.reading);
+        return started.reading;
+    }
+
+    const kept = await unstable_cache(readOnce, [...name], {
+        revalidate: seconds,
+        tags: [...tags],
+    })();
     const age = Date.now() - kept.readAt;
     if (age < Math.max(seconds * 1000, LONGEST_KEPT_MS)) {
         started.reading?.catch((error: unknown) => {
@@ -65,11 +95,13 @@ async function readKeeping<Value>(
         return kept.value;
     }
 
-    const renewed = (started.reading ?? readNow()).catch((error: unknown) => {
+    const renewed = (started.reading ?? readOnce()).catch((error: unknown) => {
         if (endsKeeping(error)) {
             throw error;
         }
-        noteOld(name[0], error, isReported);
+        if (started.reading !== undefined) {
+            noteOld(name[0], error, isReported);
+        }
         return kept;
     });
     const newest = await Promise.race([renewed, wait(LONGEST_WAIT_MS, kept)]);

@@ -5,6 +5,7 @@ import * as z from 'zod';
 
 import { renewAddressBook } from '~/features/addresses/renew-address-book';
 import { CacheName, isCacheName } from '~/server/cache-names';
+import { forgetReadings } from '~/server/keep';
 
 const MOST_NAMES = 5000;
 
@@ -48,6 +49,7 @@ export async function POST(request: Request): Promise<Response> {
     for (const name of namesOf(question.data)) {
         revalidateTag(name, change);
     }
+    forgetReadings();
     after(renewAddressBook);
     return new Response(null, { status: 204 });
 }

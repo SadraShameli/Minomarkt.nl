@@ -125,6 +125,7 @@ import { readSession } from './session';
 import { readVisitorAddress } from './visitor-address';
 
 const LONGEST_WAIT_MS = 10_000;
+const LONGEST_WAIT_FOR_EVERYBODY_MS = 20_000;
 export const LONGEST_WAIT_FOR_ORDER_MS = 45_000;
 const LONGEST_WAIT_FOR_STAFF_MS = 3000;
 const LONGEST_WAIT_FOR_REPORT_MS = 2000;
@@ -324,7 +325,11 @@ async function askForEverybody<Shape extends z.ZodType<object>>(
                 tags,
             },
             async () => {
-                const answer = await askMedusa(question, {}, readAs(shape));
+                const answer = await askMedusa(
+                    { waitMs: LONGEST_WAIT_FOR_EVERYBODY_MS, ...question },
+                    {},
+                    readAs(shape),
+                );
                 if (isProblem(answer)) {
                     throw new Refused(answer);
                 }

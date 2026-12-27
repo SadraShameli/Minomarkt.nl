@@ -3,14 +3,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '~/app/internal/refresh/route';
 import { CacheName } from '~/server/cache-names';
 
-const { after, renewAddressBook, revalidateTag } = vi.hoisted(() => ({
-    after: vi.fn(),
-    renewAddressBook: vi.fn(),
-    revalidateTag: vi.fn(),
-}));
+const { after, forgetReadings, renewAddressBook, revalidateTag } = vi.hoisted(
+    () => ({
+        after: vi.fn(),
+        forgetReadings: vi.fn(),
+        renewAddressBook: vi.fn(),
+        revalidateTag: vi.fn(),
+    }),
+);
 
 vi.mock('next/cache', () => ({ revalidateTag }));
 vi.mock('next/server', () => ({ after }));
+vi.mock('~/server/keep', () => ({ forgetReadings }));
 vi.mock('~/features/addresses/renew-address-book', () => ({
     renewAddressBook,
 }));
@@ -42,6 +46,11 @@ describe('refreshing', () => {
             ['page:1', 'max'],
         ]);
         expect(after).toHaveBeenCalledExactlyOnceWith(renewAddressBook);
+    });
+
+    it('lets nobody wait for what was asked before the change', async () => {
+        await ask({ names: ['content'] });
+        expect(forgetReadings).toHaveBeenCalledAfter(revalidateTag);
     });
 
     it('empties everything at once when that is asked', async () => {

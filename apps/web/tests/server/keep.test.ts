@@ -1,7 +1,7 @@
 import { captureError, logger } from '@minomarkt/observability/logger';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { keep } from '~/server/keep';
+import { forgetReadings, keep } from '~/server/keep';
 
 const { forNobody, stored, wait } = vi.hoisted(() => ({
     forNobody: vi.fn((work: () => unknown) => work()),
@@ -60,6 +60,7 @@ beforeEach(async () => {
     vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     vi.mocked(captureError).mockClear();
     stored.clear();
+    forgetReadings();
     forNobody.mockClear();
     wait.mockReset().mockReturnValue(new Promise(() => undefined));
     read.mockReset().mockResolvedValueOnce('evening');
@@ -167,6 +168,48 @@ describe('what the site keeps', () => {
         await expect(
             keep({ ...MENU, endsKeeping: (error) => error === gone }, read),
         ).rejects.toBe(gone);
+    });
+
+    it('is renewed once for all visitors who come at the same moment', async () => {
+        letTimePass(61);
+        const slow = Promise.withResolvers<string>();
+        read.mockReturnValue(slow.promise);
+        const visitors = Array.from({ length: 20 }, () => keep(MENU, read));
+        await expect(Promise.all(visitors)).resolves.toEqual(
+            visitors.map(() => 'evening'),
+        );
+        expect(read).toHaveBeenCalledTimes(2);
+    });
+
+    it('is read once for all visitors when nothing was kept', async () => {
+        const settings = { ...MENU, name: ['shop', 'settings'] } as const;
+        read.mockResolvedValue('open');
+        await expect(
+            Promise.all([keep(settings, read), keep(settings, read)]),
+        ).resolves.toEqual(['open', 'open']);
+        expect(read).toHaveBeenCalledTimes(2);
+    });
+
+    it('gives a source that failed five seconds of rest', async () => {
+        letTimePass(61);
+        read.mockRejectedValue(new TypeError('fetch failed'));
+        await keep(MENU, read);
+        await vi.advanceTimersByTimeAsync(4999);
+        await keep(MENU, read);
+        expect(read).toHaveBeenCalledTimes(2);
+        await vi.advanceTimersByTimeAsync(1);
+        await keep(MENU, read);
+        expect(read).toHaveBeenCalledTimes(3);
+        expect(captureError).toHaveBeenCalledTimes(2);
+    });
+
+    it('is asked anew after a change, also while it was being read', async () => {
+        letTimePass(61);
+        read.mockReturnValue(new Promise(() => undefined));
+        await keep(MENU, read);
+        forgetReadings();
+        await keep(MENU, read);
+        expect(read).toHaveBeenCalledTimes(3);
     });
 
     it('gives the fault when nothing was kept', async () => {
