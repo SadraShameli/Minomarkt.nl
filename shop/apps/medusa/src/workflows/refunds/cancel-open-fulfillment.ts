@@ -51,28 +51,19 @@ interface UndoneFulfillment {
 export async function findOpenFulfillment(
     scope: MedusaContainer,
     orderId: string,
-    madeBefore: Date | null = null,
 ): Promise<string | null> {
     const { data } = await scope
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph(
             {
                 entity: 'order',
-                fields: [
-                    'fulfillments.canceled_at',
-                    'fulfillments.created_at',
-                    'fulfillments.id',
-                ],
+                fields: ['fulfillments.canceled_at', 'fulfillments.id'],
                 filters: { id: orderId },
             },
             { throwIfKeyNotFound: true },
         );
     const open = (data[0]?.fulfillments ?? []).find(
-        (fulfillment) =>
-            fulfillment &&
-            !fulfillment.canceled_at &&
-            (madeBefore === null ||
-                new Date(fulfillment.created_at) < madeBefore),
+        (fulfillment) => fulfillment && !fulfillment.canceled_at,
     );
     return open?.id ?? null;
 }

@@ -8,6 +8,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { createOrderFulfillmentWorkflow } from '@medusajs/medusa/core-flows';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     CancelCause,
     OrderState,
@@ -24,9 +25,12 @@ import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/servi
 import { StepKind } from '@minomarkt/medusa/src/modules/orders/history';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
+import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
 import { finishBeforeAction } from '@minomarkt/medusa/src/workflows/payments/stopped-work';
@@ -49,7 +53,7 @@ import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
 import { waitFor } from './together.ts';
-import { letTimePass } from './watch.ts';
+import { letTimePass, readMessages } from './watch.ts';
 
 const STOCK = 40;
 const NOTE = 'Verkeerde knop';
@@ -106,22 +110,27 @@ const onlyFreeChoices = createWorkflow(
         new WorkflowResponse(freeChoiceStock(input)),
 );
 
-const onlyStepBack = createWorkflow(
-    'stopped-stock-step-back',
-    (input: WorkflowData<{ actor: Actor; orderId: string }>) => {
+interface OnlyStep {
+    readonly actor: Actor;
+    readonly from: OrderState;
+    readonly kind: StepKind;
+    readonly orderId: string;
+    readonly to: OrderState;
+}
+
+const onlyStep = createWorkflow(
+    'stopped-stock-step',
+    (input: WorkflowData<OnlyStep>) => {
         withOrderLock(input.orderId, () =>
             changeState(
-                transform({ input }, ({ input: { actor, orderId } }) => ({
-                    actor,
+                transform({ input }, ({ input: { from, ...step } }) => ({
+                    ...step,
                     cause: null,
                     channel: Channel.Dashboard,
                     holdUntil: null,
-                    kind: StepKind.Correction,
-                    note: NOTE,
-                    orderId,
+                    note: step.kind === StepKind.Correction ? NOTE : undefined,
                     reason: null,
-                    seenState: OrderState.Ready,
-                    to: OrderState.Preparing,
+                    seenState: from,
                 })),
             ),
         );
@@ -243,7 +252,7 @@ async function readStock(scope: MedusaContainer): Promise<number[]> {
     );
 }
 
-async function readyOrder(way: WayToPay): Promise<string> {
+async function preparedOrder(way: WayToPay): Promise<string> {
     const { orderId } =
         way === WayToPay.Online
             ? await shop.paidOrder(cart)
@@ -253,11 +262,83 @@ async function readyOrder(way: WayToPay): Promise<string> {
         () => shop.readState(orderId),
         (state) => state === OrderState.Received,
     );
-    for (const step of [startPreparing, makeReady]) {
-        await step(shop.scope).run({ input: { ...askedBy(owner), orderId } });
-    }
+    await startPreparing(shop.scope).run({
+        input: { ...askedBy(owner), orderId },
+    });
     return orderId;
 }
+
+async function readyOrder(way: WayToPay): Promise<string> {
+    const orderId = await preparedOrder(way);
+    await makeReady(shop.scope).run({ input: { ...askedBy(owner), orderId } });
+    return orderId;
+}
+
+async function makeFulfillment(orderId: string): Promise<string> {
+    const [option] = await shop.scope
+        .resolve(Modules.FULFILLMENT)
+        .listShippingOptions({}, { relations: ['service_zone'], take: 1 });
+    const [location] = await shop.scope
+        .resolve(Modules.STOCK_LOCATION)
+        .listStockLocations({}, { take: 1 });
+    const items = await shop.scope
+        .resolve(Modules.ORDER)
+        .listOrderLineItems({ order_id: orderId });
+    const held = await shop.scope
+        .resolve(Modules.INVENTORY)
+        .listReservationItems({ line_item_id: items.map(({ id }) => id) });
+    const { id } = await shop.scope
+        .resolve(Modules.FULFILLMENT)
+        .createFulfillment({
+            delivery_address: {},
+            items: items.map((item) => ({
+                barcode: '',
+                inventory_item_id:
+                    held.find(({ line_item_id }) => line_item_id === item.id)
+                        ?.inventory_item_id ?? null,
+                line_item_id: item.id,
+                quantity: Number(item.quantity),
+                sku: '',
+                title: item.title,
+            })),
+            location_id: location?.id ?? '',
+            provider_id: option?.provider_id ?? '',
+            shipping_option_id: option?.id ?? '',
+        });
+    return id;
+}
+
+async function linkFulfillment(orderId: string): Promise<string> {
+    const id = await makeFulfillment(orderId);
+    await shop.scope.resolve(ContainerRegistrationKeys.LINK).create({
+        [Modules.ORDER]: { order_id: orderId },
+        [Modules.FULFILLMENT]: { fulfillment_id: id },
+    });
+    return id;
+}
+
+async function registerFulfillment(orderId: string): Promise<void> {
+    const id = await linkFulfillment(orderId);
+    const items = await shop.scope
+        .resolve(Modules.ORDER)
+        .listOrderLineItems({ order_id: orderId });
+    await shop.scope.resolve(Modules.ORDER).registerFulfillment({
+        items: items.map((item) => ({
+            id: item.id,
+            quantity: Number(item.quantity),
+        })),
+        order_id: orderId,
+        reference: Modules.FULFILLMENT,
+        reference_id: id,
+    });
+}
+
+const READY_STOPS = [
+    ['right after its state', async () => undefined],
+    ['before the link of the fulfilment', makeFulfillment],
+    ['before the order knows the fulfilment', linkFulfillment],
+    ['before the stock is taken', registerFulfillment],
+] as const;
 
 beforeAll(async () => {
     shop = await startPretendMoneyShop();
@@ -335,7 +416,15 @@ describe('a step back from ready that stops halfway', () => {
         const orderId = await readyOrder(WayToPay.Cash);
         const used = await readStock(shop.scope);
         const { actor } = askedBy(owner);
-        await onlyStepBack(shop.scope).run({ input: { actor, orderId } });
+        await onlyStep(shop.scope).run({
+            input: {
+                actor,
+                from: OrderState.Ready,
+                kind: StepKind.Correction,
+                orderId,
+                to: OrderState.Preparing,
+            },
+        });
         await stop(orderId);
         await finish(orderId);
         expect(await shop.readState(orderId)).toBe(OrderState.Preparing);
@@ -361,7 +450,15 @@ describe('a step back from ready that stops halfway', () => {
     it('leaves the fulfilment of a later ready alone', async () => {
         const orderId = await readyOrder(WayToPay.Cash);
         const { actor } = askedBy(owner);
-        await onlyStepBack(shop.scope).run({ input: { actor, orderId } });
+        await onlyStep(shop.scope).run({
+            input: {
+                actor,
+                from: OrderState.Ready,
+                kind: StepKind.Correction,
+                orderId,
+                to: OrderState.Preparing,
+            },
+        });
         await finishBeforeAction(shop.scope, orderId);
         const items = await shop.scope
             .resolve(Modules.ORDER)
@@ -380,6 +477,90 @@ describe('a step back from ready that stops halfway', () => {
         await finishBeforeAction(shop.scope, orderId);
         expect(made).not.toBeNull();
         expect(await findOpenFulfillment(shop.scope, orderId)).toBe(made);
+    });
+});
+
+async function readFulfillments(orderId: string) {
+    const items = await shop.scope
+        .resolve(Modules.ORDER)
+        .listOrderLineItems({ order_id: orderId });
+    const { data } = await shop.scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'fulfillment',
+            fields: ['canceled_at', 'delivered_at', 'id'],
+            filters: { items: { line_item_id: items.map(({ id }) => id) } },
+        });
+    return data.filter(({ canceled_at }) => !canceled_at);
+}
+
+describe('a ready that stops halfway', () => {
+    it.each(
+        READY_STOPS.flatMap(([stopped, stop]) =>
+            FINISHES.map(
+                ([finished, finish]) =>
+                    [stopped, finished, stop, finish] as const,
+            ),
+        ),
+    )('stops %s and is finished by %s', async (_s, _f, stop, finish) => {
+        const before = await readStock(shop.scope);
+        const orderId = await preparedOrder(WayToPay.Cash);
+        const held = await readStock(shop.scope);
+        await onlyStep(shop.scope).run({
+            input: {
+                actor: owner,
+                from: OrderState.Preparing,
+                kind: StepKind.Forward,
+                orderId,
+                to: OrderState.Ready,
+            },
+        });
+        await stop(orderId);
+        await finish(orderId);
+        expect(await shop.readState(orderId)).toBe(OrderState.Ready);
+        expect(await readStock(shop.scope)).toEqual(held);
+        expect(await readFulfillments(orderId)).toHaveLength(1);
+        expect(
+            await readMessages(shop, orderId, MessageKind.OrderReady),
+        ).toHaveLength(1);
+        await startCancel(shop.scope, {
+            ...askedBy(owner),
+            cause: CancelCause.Staff,
+            orderId,
+            reason: '',
+        });
+        expect(await readStock(shop.scope)).toEqual(before);
+    });
+});
+
+describe('a step back from picked up that stops halfway', () => {
+    it.each(FINISHES)('is finished by %s', async (_name, finish) => {
+        const orderId = await readyOrder(WayToPay.Cash);
+        await handOver(shop.scope, { ...askedBy(owner), orderId });
+        await onlyStep(shop.scope).run({
+            input: {
+                actor: owner,
+                from: OrderState.PickedUp,
+                kind: StepKind.Correction,
+                orderId,
+                to: OrderState.Ready,
+            },
+        });
+        await finish(orderId);
+        const cash = await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .listCashPayments({ order_id: orderId });
+        expect(cash).toHaveLength(1);
+        expect(cash[0]).toMatchObject({
+            taken_back_at: expect.any(Date),
+            taken_back_by: owner.staffId,
+            taken_back_reason: NOTE,
+        });
+        const [fulfillment] = await readFulfillments(orderId);
+        expect(fulfillment?.delivered_at).toBeNull();
+        expect((await readStepBack(orderId)).people).toEqual([owner.staffId]);
+        await handOver(shop.scope, { ...askedBy(owner), orderId });
+        expect(await shop.checkMoney(orderId)).toMatchObject({ openCents: 0 });
     });
 });
 

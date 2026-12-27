@@ -7,18 +7,18 @@ import type { OrdersService } from '~/modules/orders/service';
 export const readReadyTurn = createStep(
     'read-ready-turn',
     async ({ orderId }: { orderId: string }, { container }) => {
-        const changes = await container
+        const [, ...before] = await container
             .resolve<OrdersService>(ORDERS_MODULE)
             .listOrderStateChanges(
                 { order_id: orderId },
                 { order: { changed_at: 'DESC', id: 'DESC' }, take: null },
             );
-        const wasReady = changes.some(
+        const wasReady = before.some(
             ({ from_state, to_state }) =>
                 from_state === OrderState.Ready ||
                 to_state === OrderState.Ready,
         );
-        return new StepResponse(wasReady ? (changes[0]?.id ?? null) : null);
+        return new StepResponse(wasReady ? (before[0]?.id ?? null) : null);
     },
 );
 

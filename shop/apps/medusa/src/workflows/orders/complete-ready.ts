@@ -1,0 +1,326 @@
+import type {
+    CreateFulfillmentWorkflowInput,
+    MedusaContainer,
+} from '@medusajs/framework/types';
+import {
+    ContainerRegistrationKeys,
+    Modules,
+} from '@medusajs/framework/utils';
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    transform,
+    when,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import {
+    createFulfillmentWorkflow,
+    createRemoteLinkStep,
+    registerOrderFulfillmentStep,
+} from '@medusajs/medusa/core-flows';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { OrderState } from '@minomarkt/shared/values/order';
+import { z } from 'zod';
+
+import { SubjectType } from '../messages/person-message.ts';
+import { queueMessage } from '../messages/queue-message.ts';
+import { readReadyTurn, readyKey } from '../order-messages/ready-turn.ts';
+import { useChoiceStock } from '../stock/choice-stock.ts';
+import {
+    holdDishStock,
+    readReservations,
+    useDishStock,
+} from '../stock/dish-stock.ts';
+import { readMessageOrderStep, smsValuesOf } from './order-messages.ts';
+
+const OrderedPieces = z.array(
+    z.object({
+        id: z.string(),
+        quantity: z.coerce.number(),
+        detail: z.object({ fulfilled_quantity: z.coerce.number() }),
+    }),
+);
+
+const OrderToFulfil = z.object({
+    fulfillments: z.array(
+        z.object({ canceled_at: z.unknown(), id: z.string() }),
+    ),
+    items: OrderedPieces,
+});
+
+const OrderToPack = z.object({
+    items: z.array(
+        z.object({
+            id: z.string(),
+            requires_shipping: z.boolean(),
+            title: z.string(),
+            variant_barcode: z.string().nullable(),
+            variant_sku: z.string().nullable(),
+        }),
+    ),
+    shipping_methods: z
+        .array(z.object({ shipping_option_id: z.string() }))
+        .min(1),
+});
+
+const PickupOption = z.object({
+    id: z.string(),
+    provider_id: z.string(),
+    service_zone: z.object({
+        fulfillment_set: z.object({ location: z.object({ id: z.string() }) }),
+    }),
+});
+
+const FoundFulfillments = z.array(
+    z.object({ canceled_at: z.unknown(), id: z.string() }),
+);
+
+interface FulfilledSoFar {
+    readonly fulfillmentId: string | null;
+    readonly isLinked: boolean;
+    readonly lines: { id: string; quantity: number }[];
+}
+
+interface FulfilledOrder extends FulfilledSoFar {
+    readonly hasPieces: boolean;
+    readonly lineIds: string[];
+}
+
+export function linesToFulfil(
+    items: z.infer<typeof OrderedPieces>,
+): { id: string; quantity: number }[] {
+    return items
+        .map(({ detail, id, quantity }) => ({
+            id,
+            quantity: quantity - detail.fulfilled_quantity,
+        }))
+        .filter(({ quantity }) => quantity > 0);
+}
+
+async function readFulfilled(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<FulfilledOrder> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph(
+            {
+                entity: 'order',
+                fields: [
+                    'fulfillments.canceled_at',
+                    'fulfillments.id',
+                    'items.detail.fulfilled_quantity',
+                    'items.id',
+                    'items.quantity',
+                ],
+                filters: { id: orderId },
+            },
+            { throwIfKeyNotFound: true },
+        );
+    const { fulfillments, items } = OrderToFulfil.parse(data[0]);
+    const linked = fulfillments.find(({ canceled_at }) => !canceled_at);
+    return {
+        fulfillmentId: linked?.id ?? null,
+        hasPieces: items.some(({ quantity }) => quantity > 0),
+        isLinked: linked !== undefined,
+        lineIds: items.map(({ id }) => id),
+        lines: linesToFulfil(items),
+    };
+}
+
+export async function isReadyComplete(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<boolean> {
+    const { hasPieces, isLinked, lineIds, lines } = await readFulfilled(
+        scope,
+        orderId,
+    );
+    const held = await readReservations(
+        scope,
+        lineIds.map((lineId) => ({ lineId })),
+    );
+    return !hasPieces || (isLinked && lines.length === 0 && held.length === 0);
+}
+
+async function findUnlinked(
+    scope: MedusaContainer,
+    lineIds: string[],
+): Promise<string | null> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'fulfillment',
+            fields: ['canceled_at', 'id'],
+            filters: { items: { line_item_id: lineIds } },
+        });
+    const open = FoundFulfillments.parse(data).find(
+        ({ canceled_at }) => !canceled_at,
+    );
+    return open?.id ?? null;
+}
+
+const findFulfilled = createStep(
+    'find-fulfilled',
+    async ({ orderId }: { orderId: string }, { container }) => {
+        const { fulfillmentId, isLinked, lineIds, lines } =
+            await readFulfilled(container, orderId);
+        return new StepResponse<FulfilledSoFar>({
+            fulfillmentId:
+                fulfillmentId ?? (await findUnlinked(container, lineIds)),
+            isLinked,
+            lines,
+        });
+    },
+);
+
+const planFulfillment = createStep(
+    'plan-fulfillment',
+    async (
+        { lines, orderId }: Pick<FulfilledSoFar, 'lines'> & { orderId: string },
+        { container },
+    ) => {
+        const query = container.resolve(ContainerRegistrationKeys.QUERY);
+        const { data: orders } = await query.graph(
+            {
+                entity: 'order',
+                fields: [
+                    'items.id',
+                    'items.requires_shipping',
+                    'items.title',
+                    'items.variant_barcode',
+                    'items.variant_sku',
+                    'shipping_methods.shipping_option_id',
+                ],
+                filters: { id: orderId },
+            },
+            { throwIfKeyNotFound: true },
+        );
+        const { items, shipping_methods } = OrderToPack.parse(orders[0]);
+        const { data: options } = await query.graph(
+            {
+                entity: 'shipping_option',
+                fields: [
+                    'id',
+                    'provider_id',
+                    'service_zone.fulfillment_set.location.id',
+                ],
+                filters: { id: shipping_methods[0]?.shipping_option_id ?? '' },
+            },
+            { throwIfKeyNotFound: true },
+        );
+        const option = PickupOption.parse(options[0]);
+        const held = await readReservations(
+            container,
+            lines.map(({ id }) => ({ lineId: id })),
+        );
+        const packed = items.flatMap((item) => {
+            const line = lines.find(({ id }) => id === item.id);
+            return line === undefined ? [] : [{ ...item, ...line }];
+        });
+        const input: CreateFulfillmentWorkflowInput = {
+            delivery_address: {},
+            items: packed.map((item) => ({
+                barcode: item.variant_barcode ?? '',
+                inventory_item_id:
+                    held.find(({ lineId }) => lineId === item.id)?.itemId ??
+                    null,
+                line_item_id: item.id,
+                quantity: item.quantity,
+                sku: item.variant_sku ?? '',
+                title: item.title,
+            })),
+            location_id: option.service_zone.fulfillment_set.location.id,
+            order: { id: orderId },
+            packed_at: new Date(),
+            provider_id: option.provider_id,
+            shipping_option_id: option.id,
+        };
+        return new StepResponse(input);
+    },
+);
+
+function fulfil(orderId: WorkflowData<string>): void {
+    const found = findFulfilled({ orderId });
+    const made = when(
+        'order-has-no-fulfillment',
+        { found },
+        (given) =>
+            given.found.fulfillmentId === null && given.found.lines.length > 0,
+    ).then(() => {
+        holdDishStock({ allowBackorder: true, orderId });
+        return createFulfillmentWorkflow.runAsStep({
+            input: planFulfillment({ lines: found.lines, orderId }),
+        });
+    });
+    const fulfillmentId = transform(
+        { found, made },
+        (given) => given.found.fulfillmentId ?? given.made?.id ?? '',
+    );
+    when(
+        'fulfillment-is-not-linked',
+        { found, fulfillmentId },
+        (given) => !given.found.isLinked && given.fulfillmentId !== '',
+    ).then(() => {
+        createRemoteLinkStep([
+            {
+                [Modules.ORDER]: { order_id: orderId },
+                [Modules.FULFILLMENT]: { fulfillment_id: fulfillmentId },
+            },
+        ]);
+    });
+    when(
+        'order-is-not-fulfilled',
+        { found },
+        (given) => given.found.lines.length > 0,
+    ).then(() => {
+        registerOrderFulfillmentStep({
+            items: found.lines,
+            order_id: orderId,
+            reference: Modules.FULFILLMENT,
+            reference_id: fulfillmentId,
+        });
+    });
+    useDishStock({ orderId });
+}
+
+function tellCustomer(orderId: WorkflowData<string>): void {
+    const order = readMessageOrderStep({ orderId, state: OrderState.Ready });
+    const turn = readReadyTurn({ orderId });
+    queueMessage(
+        transform({ order, turn }, (given) => ({
+            key: readyKey(
+                given.order.orderId,
+                MessageKind.OrderReady,
+                given.turn,
+            ),
+            kind: MessageKind.OrderReady,
+            subject: { type: SubjectType.Order, id: given.order.orderId },
+            values: { order: given.order.customer },
+        })),
+    ).config({ name: 'queue-order-ready' });
+    queueMessage(
+        transform({ order, turn }, (given) => ({
+            key: readyKey(
+                given.order.orderId,
+                MessageKind.OrderReadySms,
+                given.turn,
+            ),
+            kind: MessageKind.OrderReadySms,
+            subject: { type: SubjectType.Order, id: given.order.orderId },
+            values: smsValuesOf(given.order.customer),
+        })),
+    ).config({ name: 'queue-order-ready-sms' });
+}
+
+export const completeReady = createWorkflow(
+    'complete-ready',
+    (input: WorkflowData<{ orderId: string }>) => {
+        tellCustomer(input.orderId);
+        useChoiceStock({ orderId: input.orderId });
+        fulfil(input.orderId);
+        return new WorkflowResponse(input.orderId);
+    },
+);

@@ -23,11 +23,16 @@ const readTurn = createWorkflow(
         new WorkflowResponse(readReadyTurn(input)),
 );
 
-async function keyAfter(changes: readonly object[]): Promise<string> {
+async function keyAfter(before: readonly object[]): Promise<string> {
     const scope = createMedusaContainer();
     scope.register(
         ORDERS_MODULE,
-        asValue({ listOrderStateChanges: async () => changes }),
+        asValue({
+            listOrderStateChanges: async () => [
+                change('ordstch_9', Preparing, Ready),
+                ...before,
+            ],
+        }),
     );
     const { result } = await readTurn(scope).run({
         input: { orderId: 'order_1' },

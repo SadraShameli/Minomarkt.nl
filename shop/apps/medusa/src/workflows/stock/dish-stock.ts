@@ -174,7 +174,7 @@ async function readDishLines(
     );
 }
 
-async function readReservations(
+export async function readReservations(
     scope: MedusaContainer,
     lines: readonly Pick<DishLine, 'lineId'>[],
 ): Promise<Reservation[]> {
@@ -496,6 +496,40 @@ export function moveDishStock(
         name: 'report-moved-dish-stock',
     });
 }
+
+export const useDishStock = createStep(
+    'use-dish-stock',
+    async ({ orderId }: DishStockOfOrder, { container }) => {
+        const held = await readReservations(
+            container,
+            await readDishLines(container, orderId),
+        );
+        await underStockLock(container, held, () =>
+            withAdjustedStock(container, takenOff(held), (inventory, context) =>
+                inventory.softDeleteReservationItems(
+                    idsOf(held),
+                    undefined,
+                    context,
+                ),
+            ),
+        );
+        return new StepResponse(held.length, held);
+    },
+    async (used, { container }) => {
+        if (!used || used.length === 0) {
+            return;
+        }
+        await underStockLock(container, used, () =>
+            withAdjustedStock(container, used, (inventory, context) =>
+                inventory.restoreReservationItems(
+                    idsOf(used),
+                    undefined,
+                    context,
+                ),
+            ),
+        );
+    },
+);
 
 const readTakenDishStockStep = createStep(
     'read-taken-dish-stock',

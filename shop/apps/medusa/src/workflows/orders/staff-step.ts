@@ -13,10 +13,7 @@ import type { OrderStepInput } from '@minomarkt/shared/shapes/order';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
 import type { OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, type Channel } from '@minomarkt/shared/values/people';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem, throwProblem } from '~/lib/problem';
 import { StepKind } from '~/modules/orders/history';
@@ -25,6 +22,7 @@ import { writeRefused } from '~/modules/staff/access/log';
 import { hasRole } from '~/modules/staff/access/require-staff';
 import { logAction } from '../access/log-action.ts';
 import { changeState, readAllowedStep } from '../place/change-state.ts';
+import { readLineOfStep } from './log-step.ts';
 import { withWholeOrder } from './whole-order.ts';
 
 export interface AskedAction {
@@ -134,20 +132,7 @@ export function finishStaffStep(
             to,
         })),
     );
-    logAction(
-        transform({ changed, input }, (given) => ({
-            action: StaffAction.OrderStep,
-            channel: given.input.channel,
-            details: {
-                from: given.changed.from ?? undefined,
-                to: given.changed.to,
-            },
-            key: given.input.key,
-            person: given.input.actor,
-            result: ActionResult.Done,
-            subject: given.input.orderId,
-        })),
-    );
+    logAction(readLineOfStep({ orderId: input.orderId }));
     return changed;
 }
 
@@ -161,7 +146,8 @@ export function takeStaffStep(
         checkStaffStep(
             transform({ input }, (given) => ({ ...given.input, to })),
         );
+        const changed = finishStaffStep(input, to);
         work(orderId);
-        return finishStaffStep(input, to);
+        return changed;
     });
 }
