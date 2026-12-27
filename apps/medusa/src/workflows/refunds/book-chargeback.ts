@@ -233,7 +233,11 @@ async function planBooking(
         returnedOn !== null &&
         owedCents > 0 &&
         (isCancelled ||
-            returned.some(({ kind }) => kind === AmountRowKind.Change));
+            returned.some(
+                ({ kind, rows: written }) =>
+                    kind === AmountRowKind.Change &&
+                    written.some(({ netCents }) => netCents < 0),
+            ));
     const alert: OrderAlert = {
         kind: AlertKind.Chargeback,
         subject: {

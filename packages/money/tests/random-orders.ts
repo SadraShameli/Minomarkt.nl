@@ -140,7 +140,7 @@ function giveBack(
         stillAtBank,
     });
     check(
-        isChanged || changeRows.length === 0,
+        isChanged || changeRows.every(({ netCents }) => netCents === 0),
         'nothing is owed when no dish was taken off',
         { changeRows, lines: before.lines },
     );
