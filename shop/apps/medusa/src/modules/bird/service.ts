@@ -41,9 +41,9 @@ const STATES: Readonly<Record<SmsStatus, SmsState>> = {
 };
 
 export class BirdService extends AbstractNotificationProviderService {
-    static identifier = 'bird';
+    static override identifier = 'bird';
 
-    async send(
+    override async send(
         notification: ProviderSendNotificationDTO,
     ): Promise<ProviderSendNotificationResultsDTO> {
         const {

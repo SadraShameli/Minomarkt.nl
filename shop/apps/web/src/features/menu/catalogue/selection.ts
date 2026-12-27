@@ -163,7 +163,9 @@ function byName(one: Named, other: Named): number {
 function tagsOf(dishes: readonly Dish[]): Named[] {
     const tags = new Map(
         dishes.flatMap(({ tags: own }) =>
-            own.map(({ address, name }) => [address, { address, name }]),
+            own.map(
+                ({ address, name }) => [address, { address, name }] as const,
+            ),
         ),
     );
     return [...tags.values()].toSorted(byName);

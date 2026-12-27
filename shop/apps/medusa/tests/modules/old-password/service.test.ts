@@ -15,13 +15,7 @@ const identities = {
     update: vi.fn(),
 } satisfies AuthIdentityProviderService;
 
-class OpenService extends OldPasswordService {
-    constructor() {
-        super({}, {});
-    }
-}
-
-const provider = new OpenService();
+const provider = new OldPasswordService();
 
 function signIn(password: string, email = EMAIL) {
     return provider.authenticate({ body: { email, password } }, identities);
