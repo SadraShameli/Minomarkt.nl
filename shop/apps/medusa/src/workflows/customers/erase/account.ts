@@ -55,14 +55,16 @@ async function findIdentities(
                 ),
             ),
         ),
-        emails.length === 0
-            ? []
-            : auth.listAuthIdentities(
-                  { provider_identities: { entity_id: [...emails] } },
-                  RELATIONS,
-              ),
+        Promise.all(
+            emails.map((email) =>
+                auth.listAuthIdentities(
+                    { provider_identities: { entity_id: email } },
+                    RELATIONS,
+                ),
+            ),
+        ),
     ]);
-    const loose = sameAddress.filter(
+    const loose = sameAddress.flat().filter(
         ({ app_metadata: metadata }) =>
             !belongsToOthers(metadata) &&
             !Actors.parse(metadata)?.[CUSTOMER_KEY],

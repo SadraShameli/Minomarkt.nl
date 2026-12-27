@@ -126,7 +126,7 @@ export const logAction = createStep(
         const isNew = await writeLog(container, input);
         await tellGroups(container, input);
         const isUndoable = isNew && input.result === ActionResult.Done;
-        return new StepResponse(undefined, isUndoable ? input : null);
+        return new StepResponse(isNew, isUndoable ? input : null);
     },
     async (input, { container }) => {
         if (input) {

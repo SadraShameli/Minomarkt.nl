@@ -62,7 +62,7 @@ const countPasswordMail = createStep(
 );
 
 export function mailPasswordLink(
-    account: WorkflowData<AccountContact>,
+    account: AccountContact | WorkflowData<AccountContact>,
     kind: PasswordLinkKind,
 ): void {
     countPasswordMail(account.customerId);
