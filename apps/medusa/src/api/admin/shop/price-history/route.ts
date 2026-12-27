@@ -6,11 +6,11 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { readInput } from '~/api/read-input';
 import { requireStaff } from '~/modules/staff/access/require-staff';
-import type { DishPriceHistory } from '~/workflows/catalogue/offer-shapes';
 import {
     PriceHistoryQuestion,
     readPriceHistory,
-} from '~/workflows/catalogue/read/read-price-history';
+} from '~/workflows/catalogue/offer-overview';
+import type { DishPriceHistory } from '~/workflows/catalogue/offer-shapes';
 
 export async function GET(
     { auth_context: auth, query, scope }: AuthenticatedMedusaRequest,

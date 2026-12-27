@@ -8,6 +8,8 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { createProductsWorkflow } from '@medusajs/medusa/core-flows';
 
+import type { PACKAGE_TYPE } from '~/lib/hidden-products';
+
 import { VERSION_FOLLOWS } from '../hooks/products.ts';
 
 const ONLY_OPTION = 'Uitvoering';
@@ -17,7 +19,7 @@ const DEFAULT_PROFILE = 'default';
 interface NewProduct {
     readonly handle?: string;
     readonly title: string;
-    readonly type_id?: string;
+    readonly type?: typeof PACKAGE_TYPE;
 }
 
 async function freeHandle(
@@ -38,9 +40,22 @@ async function freeHandle(
     return handle;
 }
 
+async function readTypeId(
+    scope: MedusaContainer,
+    value: string,
+): Promise<string> {
+    const [type] = await scope
+        .resolve(Modules.PRODUCT)
+        .listProductTypes({ value }, { select: ['id'], take: 1 });
+    if (!type) {
+        throw new Error(`The shop has no product type "${value}".`);
+    }
+    return type.id;
+}
+
 const describeProduct = createStep(
     'describe-new-product',
-    async ({ handle, title, type_id }: NewProduct, { container }) => {
+    async ({ handle, title, type }: NewProduct, { container }) => {
         const [[store], [profile]] = await Promise.all([
             container.resolve(Modules.STORE).listStores(),
             container
@@ -58,7 +73,9 @@ const describeProduct = createStep(
             shipping_profile_id: profile.id,
             status: ProductStatus.DRAFT,
             title,
-            ...(type_id !== undefined && { type_id }),
+            ...(type !== undefined && {
+                type_id: await readTypeId(container, type),
+            }),
             variants: [
                 {
                     manage_inventory: false,
@@ -68,16 +85,6 @@ const describeProduct = createStep(
                 },
             ],
         });
-    },
-);
-
-const giveGoogleNumber = createStep(
-    'give-google-number',
-    async ({ productId }: { productId: string }, { container }) => {
-        await container
-            .resolve(Modules.PRODUCT)
-            .updateProducts(productId, { metadata: { google_id: productId } });
-        return new StepResponse(productId);
     },
 );
 
@@ -91,13 +98,11 @@ export function makeProduct(
             products: [data.product],
         })),
     });
-    return giveGoogleNumber(
-        transform({ made }, (data) => {
-            const [first] = data.made;
-            if (!first) {
-                throw new Error('Medusa gave no product back.');
-            }
-            return { productId: first.id };
-        }),
-    );
+    return transform({ made }, (data) => {
+        const [first] = data.made;
+        if (!first) {
+            throw new Error('Medusa gave no product back.');
+        }
+        return first.id;
+    });
 }

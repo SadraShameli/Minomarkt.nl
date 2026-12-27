@@ -24,10 +24,16 @@ import {
     type StoredOffer,
 } from './offer-rows.ts';
 import { readDishesOfVariants } from './offer-rules.ts';
-import { NoWasPrice, type OfferForOwner, OfferState } from './offer-shapes.ts';
-import { NO_PRICES, setOffer } from './set-offer.ts';
-import { asStaff } from './staff-work.ts';
 import {
+    type DishPriceHistory,
+    NoWasPrice,
+    type OfferForOwner,
+    OfferState,
+} from './offer-shapes.ts';
+import { NO_PRICES, setOffer } from './set-offer.ts';
+import { asStaff, runAsStaff } from './staff-work.ts';
+import {
+    inWrittenOrder,
     priceAt,
     type PriceRow,
     readMedusaPrices,
@@ -59,6 +65,8 @@ export const OffersQuestion = z.object({
 });
 
 export type OffersQuestion = z.infer<typeof OffersQuestion>;
+
+export const PriceHistoryQuestion = z.object({ list: Id });
 
 type WasPrice = Pick<OfferForOwner, 'wasCents' | 'whyNoWasPrice'>;
 
@@ -204,6 +212,37 @@ export async function readOneOffer(
     return offer ?? throwProblem(ProblemCode.NotFound, {});
 }
 
+export async function readPriceHistory(
+    scope: MedusaContainer,
+    listId: string,
+): Promise<DishPriceHistory[]> {
+    const offers = await readOffersInLists(scope, [listId]);
+    const dishes = await readDishesOfVariants(
+        scope,
+        offers.map(({ variantId }) => variantId),
+    );
+    const rows = await scope
+        .resolve<DishService>(DISH_MODULE)
+        .listPriceChanges({ variant_id: [...dishes.keys()] });
+    return [...dishes]
+        .map(([variantId, dish]) => ({
+            dish,
+            prices: rows
+                .filter((row) => row.variant_id === variantId)
+                .toSorted((one, other) => inWrittenOrder(other, one))
+                .map((row) => ({
+                    from: row.valid_from.toISOString(),
+                    id: row.id,
+                    offerCents: row.offer_cents,
+                    priceCents: row.price_cents,
+                    to: row.valid_to?.toISOString() ?? null,
+                })),
+        }))
+        .toSorted((one, other) =>
+            one.dish.name.localeCompare(other.dish.name, 'nl'),
+        );
+}
+
 function isSameMoment(one: string | null, other: string | null): boolean {
     return one === null || other === null
         ? one === other
@@ -310,13 +349,8 @@ export async function startEndingOffer(
     person: StaffPerson,
     priceId: string,
 ): Promise<{ readonly id: string }> {
-    await asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: priceId },
-        async (act) => {
-            await endOffer(scope).run({ input: { ...act, priceId } });
-        },
+    await runAsStaff(scope, person, { subject: priceId }, (act) =>
+        endOffer(scope).run({ input: { ...act, priceId } }),
     );
     return { id: priceId };
 }

@@ -24,7 +24,7 @@ Medusa's own events are used for dishes, customers and staff accounts. For order
 
 | Medusa's own event | Listener |
 | --- | --- |
-| Product, variant, category, tag, price list and stock | `shop.dish.changed` (P10); renamed addresses of products, categories and tags (P25); category upkeep (P10) |
+| Changed and deleted products, categories, tags and stock | `shop.dish.changed` (P10), for what our own workflows do not tell themselves; renamed addresses of products, categories and tags (P25) |
 | `auth.password_reset`, `auth.verification_requested`, only for staff | Mail (P20), after the limit and the check of P28 |
 | `auth.credentials_updated`, only for staff who are not an owner | Alert `password_changed` (P20) |
 | `user.created` | Links an accepted invitation (P28) |
@@ -57,7 +57,7 @@ Medusa's bus on Redis tries an event **once** when nothing else is set: one faul
 | `order_placed`, `purchase`, orders to Algolia | `outside-copies`, `findMissing` over 72 hours | P26 |
 | Brevo's contact after a pickup | `outside-copies`, `findMissing` | P22 |
 | `shop.dish.changed`: site, search lists, Merchant Center, checks of the dish | The site keeps nothing longer than 60 seconds; `outside-copies` repairs both search lists every 5 minutes and makes a missing one again, `refresh-search` makes both again every night; the first step of `google-menu`; the job `offers` for `dish_no_vat` and `preorder_no_limit` | P06, P15, P27, P10 |
-| Medusa's events for products, variants, categories, tags, price lists and stock levels: sending `shop.dish.changed` | The same nets as the row above: 60 seconds at the site, `outside-copies` and `refresh-search`, `google-menu`, `offers` | P10 |
+| Medusa's events for products, categories, tags and stock levels: sending `shop.dish.changed` | The same nets as the row above: 60 seconds at the site, `outside-copies` and `refresh-search`, `google-menu`, `offers` | P10 |
 | `shop.address.changed`, renamed addresses | `moved-addresses` | P25 |
 | `shop.settings.changed`: site, search | 60 seconds; `refresh-search` | P06, P15 |
 | `user.created`: linking an accepted invitation | `invitations` | P28 |
@@ -174,7 +174,7 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `ordering_still_off` | The moment "Weer open op" has passed and ordering is still off. Once per moment | P13 | On | `shop_setup_problem`, on |
 | `choice_stock_wrong` | A reservation of a choice could not be repaired | P10 | On | `shop_technical`, on |
 | `search_refresh_refused` | A rebuild found far fewer records than the list holds | P15 | On | `shop_technical`, on |
-| `google_failed` | The menu or a dish without a number cannot go to Google; first failure after a success | P27 | On | `shop_technical`, on |
+| `google_failed` | The menu or a dish cannot go to Google; first failure after a success | P27 | On | `shop_technical`, on |
 | `figures_differ` | The amounts of a period do not fit its orders, payments and refunds (FR-052) | P19 | On, owner's chats | `shop_technical`, on |
 | `erase_failed` | A request to erase is not finished after 7 days | P21 | On, owner's chats | `shop_technical`, on |
 | `job_failed` | A part of the clean-up failed, or a job failed three times in a row | P04, P29 | On | `shop_technical`, on |

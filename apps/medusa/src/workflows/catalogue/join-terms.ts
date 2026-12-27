@@ -15,10 +15,6 @@ import {
 import { ShopEvent } from '@minomarkt/shared/events';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
@@ -28,17 +24,17 @@ import type { DishService } from '~/modules/dish/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 
-import { logAction } from '../access/log-action.ts';
 import { refuseField } from './product-fields.ts';
 import { readStoredTerm, readTermUse } from './read/read-terms.ts';
 import { dishesWithTerms } from './save-term.ts';
 import {
-    asStaff,
     type CatalogueAct,
     CatalogueWork,
+    logCatalogue,
+    runAsStaff,
     staffIdOf,
 } from './staff-work.ts';
-import { tellDishesChanged } from './tell-dishes.ts';
+import { tellDishesChanged } from './subjects.ts';
 import { writeVersion } from './write-version.ts';
 
 export const JoinTermsBody = z.strictObject({ other: Id });
@@ -176,20 +172,10 @@ export const joinTerms = createWorkflow('join-terms', (input: JoinTermsInput) =>
             data: plan.moved,
             eventName: ShopEvent.AddressChanged,
         });
-        logAction(
-            transform({ input }, (data) => ({
-                action: StaffAction.CatalogueEdit,
-                channel: data.input.channel,
-                details: {
-                    items: [data.input.goneId],
-                    work: CatalogueWork.JoinTerms,
-                },
-                key: data.input.key,
-                person: data.input.actor,
-                result: ActionResult.Done,
-                subject: data.input.termId,
-            })),
-        );
+        logCatalogue(CatalogueWork.JoinTerms, input, {
+            items: [input.goneId],
+            subject: input.termId,
+        });
         return new WorkflowResponse(null);
     }),
 );
@@ -199,10 +185,7 @@ export async function startJoiningTerms(
     person: StaffPerson,
     { goneId, termId }: Pick<JoinTermsInput, 'goneId' | 'termId'>,
 ): Promise<void> {
-    await asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: termId },
-        (act) => joinTerms(scope).run({ input: { ...act, goneId, termId } }),
+    await runAsStaff(scope, person, { subject: termId }, (act) =>
+        joinTerms(scope).run({ input: { ...act, goneId, termId } }),
     );
 }

@@ -62,7 +62,7 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 
 An empty `largeLogo` shows the logo of the header.
 
-**The short name of a category.** Whoever writes `metadata.home_name` writes the name of the category in `metadata.home_name_of` as well; without it the first new name does not empty the short name. A field that is empty in the old shop is left out of the `metadata`, not written as `null`: else `category-upkeep` writes the row again, and with it `updated_at`.
+**The short name of a category.** Whoever writes `metadata.home_name` writes the name of the category in `metadata.home_name_of` as well; the short name counts only while the category still has that name. A field that is empty in the old shop is left out of the `metadata`, not written as `null`. Categories are made in the order of the list: the hook of [hooks.md](hooks.md) puts a new one that asks for the first place under another category at the end.
 
 **The two legal texts** do not come from the old shop. They stand with the private scripts, in `write/legal`, and the move puts them into Payload once, as the rich text of the pages that the old shop chose for privacy and cookies (C57). The converter stands there too. From then on the owner edits them in Payload, and no release writes them again:
 
@@ -161,7 +161,7 @@ Nothing of them stays behind. A member of staff who also has something as a cust
 
 ### Old dates stay
 
-The sitemap and the menu give Google `updatedAt` of each dish, package and category. It is the newest of the dates below, so one row with the day of the move makes everything look changed. Every program that saves a row also sets its date. So these dates are written as the very last step, with one plain SQL statement per table, after photos, links, prices and choice groups:
+The sitemap and the menu give Google `updatedAt` of each dish, package and category. Of a dish or package it is the later of `product.updated_at` and its last version, of a category the newest of its own and those of its dishes, so one row with the day of the move makes them look changed. Every program that saves a row also sets its date. So these dates are written as the very last step, with one plain SQL statement per table, after photos, links, prices and choice groups:
 
 | Date in the new shop | Filled with |
 | --- | --- |

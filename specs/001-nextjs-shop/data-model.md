@@ -22,7 +22,7 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 
 | Subject | Medusa's record | Agreement |
 | --- | --- | --- |
-| Dish | Product with one variant | The variant holds price, stock and product number. Short text in `subtitle`, long text in `description`. Each image has Payload's number in `metadata.photo_id`. The product id that Google knows is in `metadata.google_id`: the old number, for a new dish Medusa's id. `metadata.reported_address`: the last address told to the site |
+| Dish | Product with one variant | The variant holds price, stock and product number. Short text in `subtitle`, long text in `description`. Each image has Payload's number in `metadata.photo_id`. The product id that Google knows is in `metadata.google_id`: the old number. A new dish has none, and Medusa's id counts. `metadata.reported_address`: the last address told to the site |
 | Offer price with dates | Price list | The "was" price comes from `price_change` |
 | Category, tag such as "Pittig" | Product category, product tag | In the category's `metadata`: `kind` (kind of dish, 11 values), `home_name`, `home_name_of` (the name of the category for which that short name was typed), `home_position`, `hidden_places`, `photo_id` with address, search title and description, `reported_address`. A tag has only `reported_address` |
 | Price and stock of a choice | Variant of one hidden product, "Keuzes" | Never shown, searched or sold by itself |
@@ -53,8 +53,8 @@ Each module is a folder in `apps/medusa/src/modules/`.
 | --- | --- |
 | `dish_details`, one per product | available (the switch "off" without an end), position, packaged (yes, no, or empty: by the kind of its category), usage text, `deposit_cents`, preorder day, order until, unit (piece or kilo), own low limit for the stock (empty: `ordering.lowStockAt`), at most one per order, note under the dish in the mails of a paid order, hidden from the list, texts above related dishes (title, text) with their button (`related_button`, `related_address`, `related_new_tab`), linked extras (dishes), allergens checked with person and time, `off_until`, `off_by`, `publish_at`, search title, search description, `sales_rank` |
 | `dish_term` | kind (`allergen`, `ingredient`, `diet`), name, address, description, position, `reported_address`, `old_id`. Linked to dishes; allergens and one ingredient also to choices |
-| `price_change` | subject (variant), `price_cents`, `offer_cents`, valid from, valid to. Written at every price change; never changed |
-| `catalogue_version` | subject (dish or package), number, full content, person, time. For looking back and restoring; the last 50 stay |
+| `price_change` | subject (variant), `price_cents`, `offer_cents`, valid from, valid to. Written at every price change; never changed. Only a change that is undone takes its own rows away |
+| `catalogue_version` | subject (dish or package), number, full content, person, time. For looking back and restoring; the list shows the last 50, and the clean-up removes the older ones |
 
 ### `choices`
 
@@ -284,6 +284,7 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Internet addresses, measuring ids, the site that an order came from (`origin_detail`), Mollie messages, error data, unknown addresses, search words, runs of jobs with the numbers of Lettermint's reports (`job_run`) | 90 days | Same |
 | Print receipts | Content 90 days, the event list as long as the order | Same |
 | Telegram cards with personal data | Made anonymous 90 days after the order ended, as far as Telegram allows changing them | Same |
+| Earlier versions of a dish or package (`catalogue_version`) | The last 50 of each | Same |
 | Action log | 7 years. Holds the number of an order, request or customer, which points to one person while the account exists; no name, address or phone number | Same |
 | Used or expired links, confirmations, sessions, saved Telegram messages | 7 days, except `newsletter` links, which stay as long as their signup | Same |
 | Newsletter signups that were never confirmed | 30 days | Same |

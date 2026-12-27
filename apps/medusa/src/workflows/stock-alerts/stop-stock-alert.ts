@@ -13,10 +13,10 @@ import { throwProblem } from '~/lib/problem';
 import {
     findAlert,
     peopleOf,
+    readStopCode,
     requireStockAlerts,
     underAddressLock,
 } from './open-alert.ts';
-import { readStopCode } from './stop-code.ts';
 
 const stopStep = createStep(
     'stop-stock-alert-of-link',

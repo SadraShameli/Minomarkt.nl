@@ -222,9 +222,9 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `save-dish` | Owner, job `publish-planned` | Refuses publishing without a VAT rate, a price, a category or an address; asks first when the allergens were not checked (FR-003) and when a new price ends an offer; writes the version | P10 |
 | `copy-dish`, `set-dish-stock`, `save-dish-choices` | Owner | Copy as draft; stock number; choices of one dish | P10 |
 | `save-choice-group`, `save-package`, `save-term`, `join-terms`, `save-category`, `save-order` | Owner | One subject each. `save-term` sends `shop.address.changed` when the address changes | P10 |
+| `set-category-dishes` | Owner, on Medusa's page of a category | Puts dishes in a category or takes them out, with a version for each. Refused when a dish on the site would lose its last category | P10 |
 | `remove-choice-group` | Owner | Deletes a choice group with its choices and their stock items. Refused with the names of the dishes that use it, or of the groups that wait on one of its choices | P10 |
 | `remove-term` | Owner | Deletes an allergen, ingredient or diet. Refused with the names of the dishes and choices that use it; `join-terms` is the way for a double one | P10 |
-| `keep-category` | Medusa's events for a new and a changed category | A new category goes to the end of the list; the short name for the homepage is emptied when the name changes | P10 |
 | `mark-reported-addresses` | `reportMoved`: `shop.address.changed` and the job `moved-addresses` | Notes on a dish, package, category, tag or term which address the site knows, so a change is told once | P25 |
 | `set-offer`, `end-offer` | Owner, job | Offer price with dates: Medusa's price list, together with `price_change` | P10 |
 | `restore-version` | Owner | Puts an earlier version of a dish or package back, and answers which parts no longer exist and were left out. Stock numbers and what is off stay as they are now. Asks first when it publishes a dish whose allergens were not checked. There is no workflow that only saves a version: every workflow that changes a dish or package runs the step `write-version` | P10 |
@@ -234,7 +234,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `replace-photo` | Payload, owner | One new photo everywhere: product images, categories, packages, terms, and the settings `company.logo` and `restaurant.photo` | P06 |
 | `refresh-search`, `count-sales-rank` | Jobs, `shop.settings.changed` with a new search key | A full rebuild through Medusa's own reindex; best-seller order of the last 90 days | P15 |
 
-Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-dish` and `save-package` through its function `publishPlanned`, dishes first. `return-availability`, at 00:00 and every 15 minutes, switches on what was off until tomorrow, unless someone changed it: `returnAvailability` does that in one statement per table.
+Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-dish` and `save-package` through its function `publishPlanned`, dishes first. `return-availability`, at 00:00 and every 15 minutes, switches on what was off until tomorrow, unless someone changed it: `returnAvailability` does that under the lock of the catalogue.
 
 ### Customers and accounts
 

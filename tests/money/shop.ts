@@ -227,10 +227,12 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
             reference_id: dish.id,
             tax_rate_id: rate.id,
         });
-        await this.scope.resolve<DishService>(DISH_MODULE).createDishDetails({
-            allergens_checked_at: new Date(),
-            deposit_cents: depositCents,
-            product_id: dish.id,
+        await this.scope.resolve<DishService>(DISH_MODULE).updateDishDetails({
+            data: {
+                allergens_checked_at: new Date(),
+                deposit_cents: depositCents,
+            },
+            selector: { product_id: dish.id },
         });
         return dish;
     }
@@ -277,18 +279,15 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
     public async newPackage({ items, price }: NewPackage): Promise<string> {
         const products = this.scope.resolve(Modules.PRODUCT);
         const service = this.scope.resolve<PackagesService>(PACKAGES_MODULE);
-        const [known] = await products.listProductTypes({
+        const [type] = await products.listProductTypes({
             value: PACKAGE_TYPE,
         });
-        const type =
-            known ??
-            (await products.createProductTypes({ value: PACKAGE_TYPE }));
         const name = `pakket-${randomUUID()}`;
         const { id } = await products.createProducts({
             handle: name,
             status: ProductStatus.PUBLISHED,
             title: name,
-            type_id: type.id,
+            type_id: type?.id,
         });
         await service.createPackageDetails({
             price_rule: price.rule,

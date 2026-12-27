@@ -3,23 +3,22 @@ import {
     createStep,
     createWorkflow,
     StepResponse,
-    transform,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 
 import { withCatalogueLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 
-import { logAction } from '../access/log-action.ts';
 import { softDeleteTerm } from './join-terms.ts';
 import { readTerm } from './read/read-terms.ts';
-import { asStaff, type CatalogueAct, CatalogueWork } from './staff-work.ts';
+import {
+    type CatalogueAct,
+    CatalogueWork,
+    logCatalogue,
+    runAsStaff,
+} from './staff-work.ts';
 
 export interface RemoveTermInput extends CatalogueAct {
     readonly termId: string;
@@ -46,17 +45,9 @@ export const removeTerm = createWorkflow(
         withCatalogueLock(() => {
             checkTermUnused({ termId: input.termId });
             softDeleteTerm({ termId: input.termId });
-            logAction(
-                transform({ input }, (data) => ({
-                    action: StaffAction.CatalogueEdit,
-                    channel: data.input.channel,
-                    details: { work: CatalogueWork.RemoveTerm },
-                    key: data.input.key,
-                    person: data.input.actor,
-                    result: ActionResult.Done,
-                    subject: data.input.termId,
-                })),
-            );
+            logCatalogue(CatalogueWork.RemoveTerm, input, {
+                subject: input.termId,
+            });
             return new WorkflowResponse(null);
         }),
 );
@@ -66,10 +57,7 @@ export async function startRemovingTerm(
     person: StaffPerson,
     termId: string,
 ): Promise<void> {
-    await asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: termId },
-        (act) => removeTerm(scope).run({ input: { ...act, termId } }),
+    await runAsStaff(scope, person, { subject: termId }, (act) =>
+        removeTerm(scope).run({ input: { ...act, termId } }),
     );
 }

@@ -124,8 +124,7 @@ async function tellFaults(
     { dishes }: DishesForGoogle,
 ): Promise<void> {
     const failing = (await readRows(scope)).filter(
-        ({ error, subject }) =>
-            error !== null && dishes.get(subject)?.offerId !== null,
+        ({ error }) => error !== null,
     );
     const [first] = failing.toSorted(
         (one, other) => Number(one.failing_since) - Number(other.failing_since),

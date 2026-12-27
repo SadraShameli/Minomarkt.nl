@@ -164,20 +164,6 @@ describe('a dish that Google does not take', () => {
         });
     });
 
-    it('is named when it has no number, and is not sent', async () => {
-        calls.readDishes.mockResolvedValue(
-            dishesFor(['1', 'new'], { withoutNumber: ['new'] }),
-        );
-        await compare();
-        expect(sentOffers()).toEqual(['gla_1']);
-        expect(calls.raiseAlert).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({
-                subject: expect.objectContaining({ id: 'new' }) as unknown,
-                values: { dish: 'new' },
-            }) as unknown,
-        });
-    });
-
     it('is tried again by the job for outside services', async () => {
         calls.readDishes.mockResolvedValue(dishesFor(['1']));
         calls.insertProduct.mockRejectedValueOnce(new Error('silent'));

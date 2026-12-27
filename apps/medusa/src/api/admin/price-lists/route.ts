@@ -5,7 +5,7 @@ import type {
 import { fetchPriceList } from '@medusajs/medusa/api/admin/price-lists/helpers';
 import type { AdminCreatePriceListType } from '@medusajs/medusa/api/admin/price-lists/validators';
 
-import { asOfferWork } from '~/workflows/catalogue/price-list-work';
+import { asOfferWork } from '~/workflows/catalogue/offer-rules';
 import { NO_PRICES, setOffer } from '~/workflows/catalogue/set-offer';
 
 export async function POST(

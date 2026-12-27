@@ -18,7 +18,7 @@ const calls = vi.hoisted(() => ({
     listStockAlerts: vi.fn(),
     makeLink: vi.fn(),
     queueMessage: vi.fn(),
-    readMenu: vi.fn(),
+    readCatalogue: vi.fn(),
     readSettings: vi.fn(),
     updateStockAlerts: vi.fn(),
 }));
@@ -33,8 +33,8 @@ vi.mock('~/lib/person-key', () => ({
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.readSettings,
 }));
-vi.mock('~/workflows/menu/read-menu', () => ({
-    readMenu: calls.readMenu,
+vi.mock('~/workflows/menu/read-catalogue', () => ({
+    readCatalogue: calls.readCatalogue,
 }));
 vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
@@ -75,7 +75,7 @@ beforeEach(() => {
     calls.readSettings.mockResolvedValue({
         kinds: { stock_alert_confirm: true },
     });
-    calls.readMenu.mockResolvedValue({
+    calls.readCatalogue.mockResolvedValue({
         dishes: [makeDish('dish', { availability: DishAvailability.SoldOut })],
     });
     calls.listStockAlerts.mockResolvedValue([]);
@@ -163,8 +163,8 @@ it('refuses while its mail is off', async () => {
 });
 
 it('refuses a dish that can be ordered or is not there', async () => {
-    calls.readMenu.mockResolvedValue({ dishes: [makeDish('dish')] });
+    calls.readCatalogue.mockResolvedValue({ dishes: [makeDish('dish')] });
     await expect(ask()).rejects.toMatchObject({ code: 'shop:not_found' });
-    calls.readMenu.mockResolvedValue({ dishes: [] });
+    calls.readCatalogue.mockResolvedValue({ dishes: [] });
     await expect(ask()).rejects.toMatchObject({ code: 'shop:not_found' });
 });

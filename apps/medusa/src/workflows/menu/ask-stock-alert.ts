@@ -13,20 +13,21 @@ import type { StockAlertInput } from '@minomarkt/shared/shapes/own-dishes';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { countAttempt, giveBackAttempt } from '~/api/limits/count';
-import { SmallLock, underSmallLock } from '~/lib/locks';
-import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { StockAlert } from '~/modules/people/models/stock-alert';
 import type { PeopleService } from '~/modules/people/service';
-import { readSettings } from '~/modules/system/settings/read';
 
 import { queueMessage } from '../messages/queue-message.ts';
-import { mailDishOf } from '../stock-alerts/alert-dish.ts';
-import { readMenu } from './read-menu.ts';
+import {
+    mailDishOf,
+    requireStockAlerts,
+    STOCK_ALERT,
+    underAddressLock,
+} from '../stock-alerts/open-alert.ts';
+import { readCatalogue } from './read-catalogue.ts';
 
 const CONFIRM_PAGE = '/voorraadmelding/';
 const COUNTED_APART = 'stock_alert|';
@@ -55,13 +56,8 @@ const NOT_CONFIRMED: Moments = {
 const checkDishStep = createStep(
     'check-dish-of-stock-alert',
     async (dishId: string, { container }) => {
-        const { kinds } = await readSettings(SettingGroup.Messages);
-        if (!kinds[MessageKind.StockAlertConfirm]) {
-            throwProblem(ProblemCode.MessageOff, {
-                kind: MessageKind.StockAlertConfirm,
-            });
-        }
-        const { dishes } = await readMenu(container);
+        await requireStockAlerts();
+        const { dishes } = await readCatalogue(container);
         const dish = dishes.find(({ id }) => id === dishId);
         if (dish?.availability !== DishAvailability.SoldOut) {
             return throwProblem(ProblemCode.NotFound, {});
@@ -74,47 +70,36 @@ const saveAlertStep = createStep(
     'save-stock-alert',
     async ({ dishId, email }: StockAlertInput, { container }) => {
         const people = container.resolve<PeopleService>(PEOPLE_MODULE);
-        const { emailKey } = personKeys({ email });
-        if (emailKey === undefined) {
-            throw new Error('A stock alert needs an address');
-        }
-        return underSmallLock(
-            container,
-            SmallLock.address(emailKey),
-            async () => {
-                const [known] = await people.listStockAlerts({
+        return underAddressLock(container, email, async () => {
+            const [known] = await people.listStockAlerts({
+                dish_id: dishId,
+                email,
+            });
+            if (known === undefined) {
+                const { id } = await people.createStockAlerts({
                     dish_id: dishId,
                     email,
                 });
-                if (known === undefined) {
-                    const { id } = await people.createStockAlerts({
-                        dish_id: dishId,
-                        email,
-                    });
-                    return new StepResponse<
-                        { id: string; isConfirmed: boolean },
-                        SavedAlert | null
-                    >({ id, isConfirmed: false }, { id, previous: null });
-                }
-                const { confirmed_at, id, sent_at, stopped_at } = known;
-                const hasEnded = sent_at !== null || stopped_at !== null;
-                if (hasEnded) {
-                    await people.updateStockAlerts({ ...NOT_CONFIRMED, id });
-                }
                 return new StepResponse<
                     { id: string; isConfirmed: boolean },
                     SavedAlert | null
-                >(
-                    { id, isConfirmed: !hasEnded && confirmed_at !== null },
-                    hasEnded
-                        ? {
-                              id,
-                              previous: { confirmed_at, sent_at, stopped_at },
-                          }
-                        : null,
-                );
-            },
-        );
+                >({ id, isConfirmed: false }, { id, previous: null });
+            }
+            const { confirmed_at, id, sent_at, stopped_at } = known;
+            const hasEnded = sent_at !== null || stopped_at !== null;
+            if (hasEnded) {
+                await people.updateStockAlerts({ ...NOT_CONFIRMED, id });
+            }
+            return new StepResponse<
+                { id: string; isConfirmed: boolean },
+                SavedAlert | null
+            >(
+                { id, isConfirmed: !hasEnded && confirmed_at !== null },
+                hasEnded
+                    ? { id, previous: { confirmed_at, sent_at, stopped_at } }
+                    : null,
+            );
+        });
     },
     async (saved, { container }) => {
         if (!saved) {
@@ -205,7 +190,7 @@ export const askStockAlert = createWorkflow(
                         key: `account:${MessageKind.StockAlertConfirm}:${link.id}`,
                         kind: MessageKind.StockAlertConfirm,
                         receiver: wish.email,
-                        subject: { id: alert.id, type: 'stock_alert' },
+                        subject: { id: alert.id, type: STOCK_ALERT },
                         values: {
                             address: `${CONFIRM_PAGE}?${new URLSearchParams({ code: link.code })}`,
                             dish,

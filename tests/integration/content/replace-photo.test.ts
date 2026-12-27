@@ -1,4 +1,6 @@
 import { Modules } from '@medusajs/framework/utils';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
 import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
 import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
@@ -94,6 +96,9 @@ beforeAll(async () => {
         metadata: { photo_address: OLD.address, photo_id: 7 },
         name: 'Categorie',
     });
+    await shop.scope
+        .resolve<DishService>(DISH_MODULE)
+        .createDishDetails(products.map(({ id }) => ({ product_id: id })));
     await shop.scope
         .resolve<PackagesService>(PACKAGES_MODULE)
         .createPackageDetails({

@@ -10,10 +10,6 @@ import {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { TermKind, VersionSubject } from '@minomarkt/shared/values/catalogue';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
@@ -22,13 +18,17 @@ import type { DishService } from '~/modules/dish/service';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
 
-import { logAction } from '../access/log-action.ts';
 import { readDishList } from './read/read-dishes.ts';
 import { readPackageList } from './read/read-packages.ts';
 import { dishesWithTerms } from './save-term.ts';
-import { asStaff, type CatalogueAct, CatalogueWork } from './staff-work.ts';
+import {
+    type CatalogueAct,
+    CatalogueWork,
+    logCatalogue,
+    runAsStaff,
+} from './staff-work.ts';
 import { refuseOtherState } from './state-of.ts';
-import { tellDishesChanged } from './tell-dishes.ts';
+import { tellDishesChanged } from './subjects.ts';
 
 const MOST_IN_LIST = 2000;
 const MOST_IN_LOG = 200;
@@ -51,16 +51,7 @@ interface PlacedRow {
     readonly position: number;
 }
 
-interface NewRow {
-    readonly position: number;
-    readonly product_id: string;
-}
-
 interface Places {
-    readonly added: {
-        readonly create: (rows: NewRow[]) => Promise<readonly PlacedRow[]>;
-        readonly remove: (ids: string[]) => Promise<unknown>;
-    } | null;
     readonly list: () => Promise<ReadonlyMap<string, PlacedRow>>;
     readonly update: (rows: PlacedRow[]) => Promise<unknown>;
 }
@@ -79,7 +70,6 @@ function placesOf(scope: MedusaContainer, subject: OrderSubject): Places {
     const dishes = scope.resolve<DishService>(DISH_MODULE);
     if (isTermKind(subject)) {
         return {
-            added: null,
             list: async () => {
                 const terms = await dishes.listDishTerms({ kind: subject });
                 return new Map(terms.map((term) => [term.id, term]));
@@ -90,19 +80,11 @@ function placesOf(scope: MedusaContainer, subject: OrderSubject): Places {
     if (subject === VersionSubject.Package) {
         const packages = scope.resolve<PackagesService>(PACKAGES_MODULE);
         return {
-            added: {
-                create: (rows) => packages.createPackageDetails(rows),
-                remove: (ids) => packages.deletePackageDetails(ids),
-            },
             list: async () => perProduct(await packages.listPackageDetails({})),
             update: (rows) => packages.updatePackageDetails(rows),
         };
     }
     return {
-        added: {
-            create: (rows) => dishes.createDishDetails(rows),
-            remove: (ids) => dishes.deleteDishDetails(ids),
-        },
         list: async () => perProduct(await dishes.listDishDetails({})),
         update: (rows) => dishes.updateDishDetails(rows),
     };
@@ -130,42 +112,29 @@ const writeOrder = createStep(
         const stored = await places.list();
         const known = await readIds(container, subject, stored);
         refuseOtherState(known.toSorted().join(' '), ids.toSorted().join(' '));
-        const wanted = ids.map((id, position) => ({
-            id,
-            position,
-            row: stored.get(id),
-        }));
-        const moved = wanted.flatMap(({ position, row }) =>
-            row && row.position !== position
-                ? [{ id: row.id, was: row.position, position }]
-                : [],
-        );
-        const previous = moved.map(({ id, was }) => ({ id, position: was }));
-        const missing = wanted.flatMap(({ id, position, row }) =>
-            row ? [] : [{ position, product_id: id }],
-        );
+        const moved = ids.flatMap((listedId, position) => {
+            const row = stored.get(listedId);
+            if (!row) {
+                throw new Error(`${listedId} has no place in the list.`);
+            }
+            return row.position === position
+                ? []
+                : [{ id: row.id, listedId, position, was: row.position }];
+        });
         await places.update(
             moved.map(({ id, position }) => ({ id, position })),
         );
-        let made: readonly PlacedRow[];
-        try {
-            made = (await places.added?.create(missing)) ?? [];
-        } catch (error) {
-            await places.update(previous);
-            throw error;
-        }
         return new StepResponse(
-            wanted
-                .filter(({ position, row }) => row?.position !== position)
-                .map(({ id }) => id),
-            { madeIds: made.map(({ id }) => id), previous, subject },
+            moved.map(({ listedId }) => listedId),
+            {
+                previous: moved.map(({ id, was }) => ({ id, position: was })),
+                subject,
+            },
         );
     },
     async (written, { container }) => {
         if (written) {
-            const places = placesOf(container, written.subject);
-            await places.update(written.previous);
-            await places.added?.remove(written.madeIds);
+            await placesOf(container, written.subject).update(written.previous);
         }
     },
 );
@@ -195,20 +164,12 @@ export const saveOrder = createWorkflow('save-order', (input: SaveOrderInput) =>
                     subject: input.order.subject,
                 }),
             });
-            logAction(
-                transform({ input, movedIds }, (data) => ({
-                    action: StaffAction.CatalogueEdit,
-                    channel: data.input.channel,
-                    details: {
-                        items: data.movedIds.slice(0, MOST_IN_LOG),
-                        work: CatalogueWork.SaveOrder,
-                    },
-                    key: data.input.key,
-                    person: data.input.actor,
-                    result: ActionResult.Done,
-                    subject: data.input.order.subject,
-                })),
-            );
+            logCatalogue(CatalogueWork.SaveOrder, input, {
+                items: transform({ movedIds }, (data) =>
+                    data.movedIds.slice(0, MOST_IN_LOG),
+                ),
+                subject: input.order.subject,
+            });
         });
         return new WorkflowResponse(movedIds);
     }),
@@ -219,15 +180,9 @@ export function startSavingOrder(
     person: StaffPerson,
     order: SaveOrderBody,
 ): Promise<readonly string[]> {
-    return asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: order.subject },
-        async (act) => {
-            const { result } = await saveOrder(scope).run({
-                input: { ...act, order },
-            });
-            return result;
-        },
+    return runAsStaff(scope, person, { subject: order.subject }, (act) =>
+        saveOrder(scope).run({
+            input: { ...act, order },
+        }),
     );
 }

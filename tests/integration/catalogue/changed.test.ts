@@ -1,12 +1,12 @@
 import { Modules } from '@medusajs/framework/utils';
 import {
-    createPriceListsWorkflow,
     deleteProductsWorkflow,
     updateProductsWorkflow,
 } from '@medusajs/medusa/core-flows';
 import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
 import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
 import listener from '@minomarkt/medusa/src/subscribers/catalogue/changed';
+import { dishesWithVariants } from '@minomarkt/medusa/src/workflows/catalogue/affected-dishes';
 import { SHOP_EVENT_CONTENT, ShopEvent } from '@minomarkt/shared/events';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
@@ -67,9 +67,6 @@ afterAll(async () => {
 
 it('names a dish and its packages', async () => {
     expect(await hear('product.updated', dish.productId)).toEqual(changed());
-    expect(await hear('product-variant.updated', dish.variantId)).toEqual(
-        changed(),
-    );
 });
 
 it('names the dishes that have a changed choice', async () => {
@@ -81,15 +78,12 @@ it('names the dishes that have a changed choice', async () => {
     const [choice] = await choicesOf(shop.scope).listChoices({
         id: [...group.choiceIds],
     });
-    const [told] = await hear(
-        'product-variant.updated',
-        choice?.variant_id ?? '',
-    );
-    expect(told?.dishIds).toContain(dish.productId);
-    expect(told?.packageIds).toEqual([packageId]);
+    expect(
+        await dishesWithVariants(shop.scope, [choice?.variant_id ?? '']),
+    ).toContain(dish.productId);
 });
 
-it('names the dishes of a category and of a price list', async () => {
+it('names the dishes of a category', async () => {
     const categoryId = await makeCategory(shop.scope);
     await updateProductsWorkflow(shop.scope).run({
         input: {
@@ -99,26 +93,6 @@ it('names the dishes of a category and of a price list', async () => {
     });
     expect(await hear('product-category.updated', categoryId)).toEqual(
         changed([categoryId]),
-    );
-    const { result } = await createPriceListsWorkflow(shop.scope).run({
-        input: {
-            price_lists_data: [
-                {
-                    description: 'Verzonnen',
-                    prices: [
-                        {
-                            amount: 7,
-                            currency_code: 'eur',
-                            variant_id: dish.variantId,
-                        },
-                    ],
-                    title: 'Verzonnen',
-                },
-            ],
-        },
-    });
-    expect(await hear('price-list.created', result[0]?.id ?? '')).toEqual(
-        changed(),
     );
 });
 

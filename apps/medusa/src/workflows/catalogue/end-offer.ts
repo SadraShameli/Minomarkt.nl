@@ -15,15 +15,10 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 
 import { withCatalogueLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 
-import { logAction } from '../access/log-action.ts';
 import { readDishVariantId } from './dish-variant.ts';
 import {
     isOver,
@@ -34,7 +29,11 @@ import {
     type StoredOffer,
 } from './offer-rows.ts';
 import { readDishesOfVariants } from './offer-rules.ts';
-import { type CatalogueAct, CatalogueWork } from './staff-work.ts';
+import {
+    type CatalogueAct,
+    CatalogueWork,
+    logCatalogue,
+} from './staff-work.ts';
 import { writePriceChange } from './write-price-change.ts';
 
 export type EndOfferInput = CatalogueAct &
@@ -172,20 +171,10 @@ export const endOffer = createWorkflow('end-offer', (input: EndOfferInput) =>
     withCatalogueLock(() => {
         const plan = planEndOffer(input);
         removeOffers(plan.removed);
-        logAction(
-            transform({ input, plan }, (data) => ({
-                action: StaffAction.CatalogueEdit,
-                channel: data.input.channel,
-                details: {
-                    items: data.plan.dishIds,
-                    work: CatalogueWork.EndOffer,
-                },
-                key: data.input.key,
-                person: data.input.actor,
-                result: ActionResult.Done,
-                subject: data.plan.listId,
-            })),
-        );
+        logCatalogue(CatalogueWork.EndOffer, input, {
+            items: plan.dishIds,
+            subject: plan.listId,
+        });
         return new WorkflowResponse(
             transform({ plan }, (data) => ({ listId: data.plan.listId })),
         );

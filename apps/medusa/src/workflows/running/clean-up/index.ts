@@ -37,6 +37,7 @@ import {
     removeActionLog,
     removeJobRuns,
     removeMollieMessages,
+    removeOldVersions,
     removeReportFiles,
     removeSearchWords,
 } from './technical.ts';
@@ -70,6 +71,7 @@ const KINDS: readonly (readonly [name: string, cleanUp: CleanUp])[] = [
     ['mollie-messages', removeMollieMessages],
     ['copy-errors', forgetCopyErrors],
     ['search-words', removeSearchWords],
+    ['versions', removeOldVersions],
     ['report-files', removeReportFiles],
     ['job-runs', removeJobRuns],
     ['action-log', removeActionLog],

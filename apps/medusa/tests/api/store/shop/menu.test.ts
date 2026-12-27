@@ -13,10 +13,7 @@ const { checkPreviewCode, readDish, readPackage } = vi.hoisted(() => ({
 vi.mock('~/workflows/catalogue/preview-code', () => ({
     checkPreviewCode,
 }));
-vi.mock('~/workflows/menu/read-dish', () => ({ readDish }));
-vi.mock('~/workflows/menu/read-package', () => ({
-    readPackage,
-}));
+vi.mock('~/workflows/menu/read-dish', () => ({ readDish, readPackage }));
 
 const PAGE = { invented: true };
 const scope = {};

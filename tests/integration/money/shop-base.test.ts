@@ -1,6 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-import { HiddenProduct } from '@minomarkt/medusa/src/lib/hidden-products';
+import {
+    HiddenProduct,
+    PACKAGE_TYPE,
+} from '@minomarkt/medusa/src/lib/hidden-products';
 import makeShopBase from '@minomarkt/medusa/src/migration-scripts/shop-base';
 import { MOLLIE_PROVIDER_ID } from '@minomarkt/medusa/src/modules/mollie/index';
 import { VatClass } from '@minomarkt/shared/values/order';
@@ -18,6 +21,7 @@ const BASE = {
         'variants.id',
         'variants.manage_inventory',
     ],
+    product_type: ['id', 'value'],
     region: [
         'id',
         'automatic_taxes',
@@ -226,6 +230,12 @@ describe('the first set-up of a shop', () => {
         expect(
             await shop.scope.resolve(Modules.TAX).listTaxRateRules(),
         ).toEqual([]);
+    });
+
+    it('has the one type that makes a product a package', async () => {
+        expect(await read(shop.scope, 'product_type')).toEqual([
+            expect.objectContaining({ value: PACKAGE_TYPE }),
+        ]);
     });
 
     it('changes nothing when it runs again', async () => {

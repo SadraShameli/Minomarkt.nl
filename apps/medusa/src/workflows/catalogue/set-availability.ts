@@ -109,7 +109,7 @@ async function readRow(
     switch (kind) {
         case AvailabilityKind.Dish: {
             const [row] = await dishes.listDishDetails({ product_id: id });
-            return row ?? dishes.createDishDetails({ product_id: id });
+            return row ?? throwProblem(ProblemCode.NotFound, {});
         }
         case AvailabilityKind.Choice: {
             return choices.retrieveChoice(id);

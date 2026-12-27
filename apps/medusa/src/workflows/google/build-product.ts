@@ -35,7 +35,7 @@ export interface ProductCategory extends Pick<Category, 'kind' | 'name'> {
 export interface ProductSource {
     readonly categories: readonly ProductCategory[];
     readonly dish: Dish;
-    readonly googleId: string | null;
+    readonly googleId: string;
     readonly now: Date;
     readonly offers: readonly Offer[];
     readonly siteAddress: string;
@@ -154,9 +154,6 @@ export function buildProduct({
     offers,
     siteAddress,
 }: ProductSource): GoogleProduct {
-    if (!googleId) {
-        throw new Error(`${dish.name} has no number for Google`);
-    }
     if (dish.priceCents === null) {
         throw new Error(`${dish.name} has no price for Google`);
     }

@@ -23,7 +23,7 @@ export interface DishForGoogle {
     readonly build: () => GoogleProduct;
     readonly id: string;
     readonly name: string;
-    readonly offerId: string | null;
+    readonly offerId: string;
 }
 
 export interface DishesForGoogle {
@@ -71,7 +71,8 @@ export async function readDishesForGoogle(
         .filter(({ hiddenFromList }) => !hiddenFromList)
         .map((dish): DishForGoogle => {
             const product = stored.dishes.find(({ id }) => id === dish.id);
-            const googleId = textOrNull(product?.metadata?.google_id);
+            const googleId =
+                textOrNull(product?.metadata?.google_id) ?? dish.id;
             const variantId = product
                 ? variantOf(product, stored.dishChoices)?.id
                 : undefined;
@@ -88,7 +89,7 @@ export async function readDishesForGoogle(
                     }),
                 id: dish.id,
                 name: dish.name,
-                offerId: googleId === null ? null : offerIdOf(googleId),
+                offerId: offerIdOf(googleId),
             };
         });
     return { dishes: new Map(dishes.map((dish) => [dish.id, dish])), readAt };

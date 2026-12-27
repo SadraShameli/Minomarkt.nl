@@ -27,7 +27,7 @@ A middleware refuses every address that is not in the table `ADMIN_RULES`: metho
 | Payments: refund | Refused | Replaced |
 | Payments: capture; payment collections: mark as paid; returns, exchanges, claims, return reasons | Refused | Refused |
 | Payments, refund reasons | Refused | Read |
-| Products, variants, categories, tags, options | Read | Read and write. The route refuses to publish a dish without a VAT rate (FR-008) |
+| Products, variants, categories, tags, options | Read | Read and write. The route refuses to publish a dish without a VAT rate (FR-008), and to take a dish on the site out of its last category, also on the page of the category |
 | Product types | Read | Read |
 | Price lists | Refused | Read and write in Medusa's own screens, called "Aanbiedingen" (P10). The addresses that write are P10's routes on the same address: they run `set-offer`, so overlap, "was" price and price history are always right |
 | Stock, reservations | Read | Stock: read and write. Reservations: read |

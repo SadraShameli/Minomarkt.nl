@@ -16,7 +16,6 @@ const GeneratedService = MedusaService({
 
 const PRICE_CHANGE_EDITS = [
     'updatePriceChanges',
-    'deletePriceChanges',
     'softDeletePriceChanges',
     'restorePriceChanges',
 ] as const;

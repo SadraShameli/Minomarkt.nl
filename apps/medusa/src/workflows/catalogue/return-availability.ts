@@ -1,77 +1,75 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { z } from 'zod';
+
+import { underCatalogueLock } from '~/lib/locks';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { ChoicesService } from '~/modules/choices/service';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
 
 import { dishesWithGroups } from './affected-dishes.ts';
 import { readSubjects, sendDishChanged } from './subjects.ts';
 
-const SwitchedTable = {
-    Dish: { available: 'true', name: 'product_id', table: 'dish_details' },
-    Choice: { available: 'true', name: 'group_id', table: 'choice' },
-    ChoiceOfDish: {
-        available: 'null',
-        name: 'product_id',
-        table: 'dish_choice',
-    },
-} as const;
+const NOT_OFF = { off_by: null, off_until: null } as const;
 
-type SwitchedTable = (typeof SwitchedTable)[keyof typeof SwitchedTable];
+function idsOf(rows: readonly { readonly id: string }[]): string[] {
+    return rows.map(({ id }) => id);
+}
 
-const IS_BACK = `"off_until" <= ?
-    and "available" is distinct from false
-    and "deleted_at" is null`;
-
-const switchOn = ({ available, table }: SwitchedTable) => `
-    update "${table}" set "available" = ${available}, "updated_at" = now()
-    where "off_until" <= ?
-        and "available" = false
-        and "deleted_at" is null`;
-
-const readBack = ({ name, table }: SwitchedTable) => `
-    select "${name}" as "id" from "${table}" where ${IS_BACK}`;
-
-const closeBack = ({ table }: SwitchedTable) => `
-    update "${table}" set
-        "off_until" = null,
-        "off_by" = null,
-        "updated_at" = now()
-    where ${IS_BACK}`;
-
-const Returned = z.object({ rows: z.array(z.object({ id: z.string() })) });
-
-export async function returnAvailability(
+async function returnAll(
     scope: MedusaContainer,
-    now: Date = new Date(),
+    now: Date,
 ): Promise<{ returned: number }> {
-    const database = scope.resolve(ContainerRegistrationKeys.PG_CONNECTION);
-    const run = async (
-        table: SwitchedTable,
-        write: (table: SwitchedTable) => string,
-    ): Promise<string[]> =>
-        Returned.parse(await database.raw(write(table), [now])).rows.map(
-            ({ id }) => id,
-        );
-    const tables = Object.values(SwitchedTable);
-    for (const table of tables) {
-        await run(table, switchOn);
-    }
-    const dishIds = await run(SwitchedTable.Dish, readBack);
-    const groupIds = await run(SwitchedTable.Choice, readBack);
-    const dishIdsOfChoices = await run(SwitchedTable.ChoiceOfDish, readBack);
+    const dishes = scope.resolve<DishService>(DISH_MODULE);
+    const choices = scope.resolve<ChoicesService>(CHOICES_MODULE);
+    const isDue = { off_until: { $lte: now } };
+    const isOff = { ...isDue, available: false };
+    await dishes.updateDishDetails({
+        data: { available: true },
+        selector: isOff,
+    });
+    await choices.updateChoices({ data: { available: true }, selector: isOff });
+    await choices.updateDishChoices({
+        data: { available: null },
+        selector: isOff,
+    });
+
+    const ofDishes = await dishes.listDishDetails(isDue);
+    const ofChoices = await choices.listChoices(isDue);
+    const ofDishChoices = await choices.listDishChoices(isDue);
     await sendDishChanged(
         scope,
         await readSubjects(scope, [
             ...new Set([
-                ...dishIds,
-                ...dishIdsOfChoices,
-                ...(await dishesWithGroups(scope, groupIds)),
+                ...ofDishes.map(({ product_id }) => product_id),
+                ...ofDishChoices.map(({ product_id }) => product_id),
+                ...(await dishesWithGroups(
+                    scope,
+                    ofChoices.map(({ group_id }) => group_id),
+                )),
             ]),
         ]),
     );
-    for (const table of tables) {
-        await run(table, closeBack);
-    }
+
+    await dishes.updateDishDetails({
+        data: NOT_OFF,
+        selector: { id: idsOf(ofDishes) },
+    });
+    await choices.updateChoices({
+        data: NOT_OFF,
+        selector: { id: idsOf(ofChoices) },
+    });
+    await choices.updateDishChoices({
+        data: NOT_OFF,
+        selector: { id: idsOf(ofDishChoices) },
+    });
     return {
-        returned: dishIds.length + groupIds.length + dishIdsOfChoices.length,
+        returned: ofDishes.length + ofChoices.length + ofDishChoices.length,
     };
+}
+
+export function returnAvailability(
+    scope: MedusaContainer,
+    now: Date = new Date(),
+): Promise<{ returned: number }> {
+    return underCatalogueLock(scope, () => returnAll(scope, now));
 }

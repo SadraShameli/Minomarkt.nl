@@ -5,7 +5,7 @@ import type { PackagePage } from '@minomarkt/shared/shapes/catalogue';
 
 import { readDraftId } from '~/api/read-draft';
 import { throwProblem } from '~/lib/problem';
-import { readPackage } from '~/workflows/menu/read-package';
+import { readPackage } from '~/workflows/menu/read-dish';
 
 export async function GET(
     request: MedusaRequest,

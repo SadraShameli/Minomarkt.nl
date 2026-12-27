@@ -54,12 +54,6 @@ describe('a dish for Merchant Center', () => {
         });
     });
 
-    it.each([null, ''])('stops without a number, with its name', (googleId) => {
-        expect(() => buildProduct(sourceOf({}, { googleId }))).toThrow(
-            'Pizza Voorbeeld has no number for Google',
-        );
-    });
-
     it('takes the short text without a long one', () => {
         expect(attributesOf({ text: 'kaas, tomaat' }).description).toBe(
             'kaas, tomaat',

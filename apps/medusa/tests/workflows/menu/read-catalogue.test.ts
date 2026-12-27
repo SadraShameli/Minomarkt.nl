@@ -14,6 +14,7 @@ import {
     assembleCatalogue,
     assemblePackages,
     assembleSale,
+    dishText,
 } from '~/workflows/menu/read-catalogue';
 import type {
     StoredCatalogue,
@@ -105,7 +106,6 @@ const NOTHING: StoredCatalogue = {
     packageDetails: [],
     packageItems: [],
     packages: [],
-    priceMoments: new Map(),
     priceRows: new Map(),
     prices: new Map(),
     ratings: new Map(),
@@ -466,61 +466,52 @@ describe('a category', () => {
             'oven',
         ]);
     });
+
+    it.each([
+        ['of this name', 'Pizza’s', 'Pizza'],
+        ['of an earlier name', 'Rond', 'Pizza’s'],
+    ])('shows a short name %s', (_, home_name_of, shortName) => {
+        const { categories } = assembleCatalogue(
+            {
+                ...ONE_DISH,
+                categories: [
+                    {
+                        description: null,
+                        handle: 'pizzas',
+                        id: 'pizzas',
+                        metadata: { home_name: 'Pizza', home_name_of },
+                        name: 'Pizza’s',
+                        parent_category_id: null,
+                        rank: 0,
+                        updated_at: LONG_AGO,
+                    },
+                ],
+            },
+            NOW,
+        );
+        expect(categories[0]?.shortName).toBe(shortName);
+    });
 });
 
 describe('the last change', () => {
     const YESTERDAY = new Date('2027-02-28T12:00:00.000Z');
-    const later = { ...ROW, updated_at: YESTERDAY };
-    const term = {
-        ...later,
-        id: 'cheese',
-        kind: TermKind.Ingredient,
-        name: 'Kaas',
-        address: 'kaas',
-        description: null,
-        position: 0,
-        reported_address: null,
-        old_id: null,
-    };
-    const link = {
-        ...ROW,
-        group_id: 'sauce',
-        id: 'pizza-sauce',
-        position: 0,
-        product_id: 'pizza',
-    };
 
     it('is that of the product when nothing else changed', () => {
         expect(readOne({})?.updatedAt).toBe(LONG_AGO.toISOString());
     });
 
-    it.each<[string, object]>([
-        [
-            'a saved version',
-            { versionMoments: new Map([['pizza', YESTERDAY]]) },
-        ],
-        [
-            'another price',
-            { priceMoments: new Map([['pizza-variant', YESTERDAY]]) },
-        ],
-        [
-            'a term',
-            {
-                dishes: [
-                    makeProduct('pizza', { dish_terms: [{ id: 'cheese' }] }),
-                ],
-                terms: [term],
-            },
-        ],
-        [
-            'a choice of its group',
-            {
-                choices: [{ ...later, group_id: 'sauce', id: 'garlic' }],
-                dishGroups: [link],
-            },
-        ],
-    ])('is that of %s', (_, stored) => {
-        expect(readOne(stored)?.updatedAt).toBe(YESTERDAY.toISOString());
+    it('is that of the last version of a dish and of a package', () => {
+        const versionMoments = new Map([
+            ['box', YESTERDAY],
+            ['pizza', YESTERDAY],
+        ]);
+        const { dishes, packages } = assembleCatalogue(
+            { ...ONE_DISH, packages: [makeProduct('box')], versionMoments },
+            NOW,
+        );
+        expect(
+            [...dishes, ...packages].map(({ updatedAt }) => updatedAt),
+        ).toEqual([YESTERDAY.toISOString(), YESTERDAY.toISOString()]);
     });
 
     it('leaves out the sales rank', () => {
@@ -594,5 +585,18 @@ describe('the menu of a cart', () => {
             ...assemblePackages(dishes, stored)[0],
             updatedAt: offered?.updatedAt,
         }).toEqual(offered);
+    });
+});
+
+describe('the text of a dish', () => {
+    it.each([
+        ['the short text', ' Met saus. ', ['kaas'], 'Met saus.'],
+        ['the ingredients', '', ['Kaas', 'ui'], 'Kaas, ui'],
+        ['nothing when the name has them all', '', ['kaas'], ''],
+        ['nothing without ingredients', '', [], ''],
+    ])('gives %s', (_, shortText, ingredients, expected) => {
+        expect(dishText({ ingredients, name: 'Pizza Kaas', shortText })).toBe(
+            expected,
+        );
     });
 });
