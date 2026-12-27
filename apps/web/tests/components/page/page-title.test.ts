@@ -12,6 +12,8 @@ describe('measureTitle', () => {
         ['Contact', 7],
         ['Onze winkel', 5.75],
         ['Mmm', 5.25],
+        ['Шаурма', 7.5],
+        ['Іній', 3],
         ['', 1],
     ])('gives the width of the longest word of "%s"', (title, width) => {
         expect(measureTitle(title).longestWord).toBe(width);
@@ -43,6 +45,12 @@ describe('measureTitle', () => {
         ['Schotel voor 2', true],
         ['Voor 2 personen', false],
         ['Alles voor je feest', false],
+        ['Meal deal for 2 people', true],
+        ['Kebab für 2', true],
+        ['Kapsalon menüsü 2 kişilik', true],
+        ['عرض كابسالون لـ 2', true],
+        ['Zestaw dla 2 osób', true],
+        ['Набір для 2 осіб', true],
     ])('sees whether "%s" ends with an amount: %s', (title, ends) => {
         expect(measureTitle(title).endsWithAmount).toBe(ends);
     });

@@ -25,6 +25,12 @@ describe('Dutch amounts and moments', () => {
         ).toBe('zaterdag 9 januari, 18:00–18:15');
     });
 
+    it('writes a pickup time in the language of the visitor', () => {
+        const time = { day: '2027-01-09', end: '18:15', start: '18:00' };
+        expect(pickupText(time, 'de')).toBe('Samstag, 9. Januar, 18:00–18:15');
+        expect(pickupText(time, 'ar')).toContain('\u206618:00–18:15\u2069');
+    });
+
     it('writes the first pickup time', () => {
         expect(
             startText({ day: '2027-01-09', end: '18:15', start: '18:00' }),

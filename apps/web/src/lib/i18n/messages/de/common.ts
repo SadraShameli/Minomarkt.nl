@@ -2,4 +2,159 @@ import type { Translated } from '@minomarkt/shared/translated';
 
 import type { common as source } from '~/lib/i18n/messages/nl/common';
 
-export const common: Translated<typeof source> = {};
+export const common: Translated<typeof source> = {
+    allDishes: 'Alle Gerichte ansehen',
+    allPackages: 'Alle Pakete ansehen',
+    amount: {
+        label: 'Anzahl',
+        less: 'Weniger',
+        more: 'Mehr',
+        ofDish: 'Anzahl {dish}',
+        ofPackages: 'Anzahl Pakete',
+        remove: 'Aus dem Warenkorb entfernen',
+    },
+    back: 'Zurück',
+    busy: 'Lädt',
+    carousel: {
+        label: 'Karussell',
+        slide: 'Bild',
+    },
+    clearFilters: 'Filter löschen',
+    clearSearch: 'Suche löschen',
+    clearWord: 'Suche löschen',
+    contact: {
+        address: 'Adresse',
+        email: 'E-Mail',
+        phone: 'Telefon',
+        registration: 'KvK-Nr.',
+        vat: 'USt-IdNr.',
+    },
+    count: {
+        dishes: '{count, plural, one {{count} Gericht} other {{count} Gerichte}}',
+        drinks: '{count, plural, one {{count} Getränk} other {{count} Getränke}}',
+        noDishes: 'Keine Gerichte',
+        noDrinks: 'Keine Getränke',
+        packages:
+            '{count, plural, one {{count} Paket} other {{count} Pakete}}',
+    },
+    dayAndTime: '{day} um {time}',
+    dish: {
+        allergens: 'Allergene:',
+        allergy: 'Allergie',
+        avoided: 'Das möchtest du meiden',
+        contains: 'Enthält {names}',
+        containsYours: 'Enthält deine Allergene',
+        ingredients: 'Zutaten:',
+        labels: {
+            spicy: 'Scharf',
+            vegetarian: 'Vegetarisch',
+        },
+        next: 'Nächste Gerichte',
+        outOfStock: 'Nicht vorrätig',
+        previous: 'Vorherige Gerichte',
+        soldOut: 'Ausverkauft',
+    },
+    email: 'E-Mail-Adresse',
+    hours: {
+        closed: 'Geschlossen',
+        day: 'Tag',
+        range: '{first} bis {last}',
+        shop: 'Laden und Paketshop',
+    },
+    invalidEmail: 'Gib eine gültige E-Mail-Adresse ein.',
+    list: {
+        noInternet: 'Keine Internetverbindung. Versuch es gleich noch einmal.',
+        notLoaded:
+            'Die Liste konnte nicht geladen werden. Versuch es gleich noch einmal.',
+        tooLong:
+            'Das dauert zu lange. Prüf deine Internetverbindung und versuch es noch einmal.',
+    },
+    loading: 'Lädt…',
+    name: 'Name',
+    notice: {
+        shop: 'Unser Laden',
+        title: 'Mehr auf unserer Seite',
+    },
+    order: {
+        action: 'Bestellen',
+        dish: '{dish} bestellen',
+        inCart:
+            '{count, plural, one {{count} in deinem Warenkorb} other {{count} in deinem Warenkorb}}',
+    },
+    package: {
+        add: 'In den Warenkorb',
+        addWhole: 'Ganzes Paket in den Warenkorb',
+        compose: 'Auswählen',
+        contents: 'In diesem Paket',
+        next: 'Nächste Pakete',
+        previous: 'Vorherige Pakete',
+        saving: 'Du sparst {amount}',
+        title: 'Pakete',
+    },
+    pager: {
+        next: 'Weiter',
+        nextPage: 'Nächste Seite',
+        page: 'Seite {page}',
+        pages: 'Seiten',
+        previous: 'Zurück',
+        previousPage: 'Vorherige Seite',
+    },
+    preorder: {
+        closed: 'Vorbestellen ist nicht mehr möglich',
+        full: 'Ausgebucht für {day}',
+        open: 'Vorbestellung für {day}',
+        until: 'Bestellen bis {day}, {time}',
+    },
+    price: {
+        depositIncluded: 'inkl. {amount} Pfand',
+        depositSeparate: '+ {amount} Pfand',
+        from: 'ab',
+        unit: {
+            kilo: 'pro Kilo',
+            piece: 'pro Stück',
+        },
+        was: 'Ursprünglicher Preis:',
+    },
+    stockAlert: {
+        gone: 'Dieses Gericht ist wieder da oder steht nicht mehr auf der Seite. Lade die Seite neu.',
+        off: 'Du kannst dich gerade nicht benachrichtigen lassen.',
+        placeholder: 'Deine E-Mail-Adresse',
+        question: 'Möchtest du eine E-Mail, wenn es dieses Gericht wieder gibt?',
+        send: 'Sag mir Bescheid',
+        tooMany:
+            'Du hast das gerade schon ein paar Mal angefragt. Versuch es später noch einmal.',
+    },
+    trail: 'Brotkrümelnavigation',
+    trap: 'Lass dieses Feld leer',
+    wait: 'Einen Moment',
+    window: {
+        allChoices:
+            '{count, plural, one {{count} Option zeigen} other {Alle {count} Optionen zeigen}}',
+        allergens: 'Allergene: {names}',
+        alsoInside: 'Auch dabei:',
+        change: 'Ändere dein Paket.',
+        choose: 'Wähl deine Optionen.',
+        choosePerDish: 'Wähl für jedes Gericht deine Optionen.',
+        chooseStep: 'Optionen wählen',
+        contains: '{dish} enthält {names}',
+        details: 'Alle Details ansehen',
+        done: 'fertig',
+        fewerChoices: 'Weniger Optionen zeigen',
+        lost: 'Deine Auswahl bei „{group}“ gibt es gerade nicht. Wähl etwas anderes.',
+        lostOptional:
+            'Deine Auswahl bei „{group}“ gibt es gerade nicht. Wähl etwas anderes oder bestell ohne.',
+        next: 'Weiter',
+        optional: 'Optional',
+        optionalMost: 'Optional, höchstens {maximum}',
+        outOfStock: '{dish} ist nicht vorrätig',
+        required: 'Pflicht',
+        requiredMost: 'Pflicht, höchstens {maximum}',
+        save: 'Speichern',
+    },
+    wishlist: {
+        added: 'Auf der Merkliste',
+        removed: 'Von der Merkliste entfernt',
+        save: '{dish} auf die Merkliste setzen',
+        signIn: 'Melde dich an, um deine Merkliste zu nutzen.',
+    },
+};
