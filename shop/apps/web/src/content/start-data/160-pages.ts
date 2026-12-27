@@ -39,12 +39,12 @@ import {
 } from './tools';
 import { fill, targetValues } from './values';
 
-const OWNER = {
+const OWNER: TypedUser = {
     _strategy: STAFF_STRATEGY,
     collection: 'users',
     id: 0,
     role: Role.Owner,
-} as unknown as TypedUser;
+};
 
 const GLOBALS = {
     'error-pages': siteTexts.errorPages,
