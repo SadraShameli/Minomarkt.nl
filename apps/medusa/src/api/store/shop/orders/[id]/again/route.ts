@@ -9,6 +9,7 @@ import {
     actorOf,
     askedOrderOf,
     customerIdOf,
+    languageOf,
     type VisitorRequest,
 } from '~/api/store/shop/visitor';
 import { makeOnce } from '~/lib/make-once';
@@ -27,7 +28,13 @@ export async function POST(
     const again = await makeOnce(
         scope,
         `order-again:${person}:${asked.number}`,
-        () => orderAgain(scope, { actor: actorOf(request), asked, input }),
+        () =>
+            orderAgain(scope, {
+                actor: actorOf(request),
+                asked,
+                input,
+                language: languageOf(request),
+            }),
         DOUBLE_CLICK_SECONDS,
     );
     response.set('cache-control', 'no-store').json(again);

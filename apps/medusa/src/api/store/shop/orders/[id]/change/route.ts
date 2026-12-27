@@ -8,6 +8,7 @@ import { readInput } from '~/api/read-input';
 import {
     actorOf,
     askedOrderOf,
+    languageOf,
     type VisitorRequest,
 } from '~/api/store/shop/visitor';
 import { reopenCart } from '~/workflows/checkout/reopen-cart';
@@ -23,6 +24,7 @@ export async function POST(
             actor: actorOf(request),
             asked: askedOrderOf(request),
             input,
+            language: languageOf(request),
         }),
     );
 }

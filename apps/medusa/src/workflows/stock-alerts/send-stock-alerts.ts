@@ -9,7 +9,8 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import type { MailDish } from '@minomarkt/emails/lib/values';
-import { StoredLocale } from '@minomarkt/shared/values/locale';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import { type Locale, StoredLocale } from '@minomarkt/shared/values/locale';
 import {
     MessageKind,
     MessageResult,
@@ -139,6 +140,16 @@ function findOpen(
     );
 }
 
+async function readOrderable(
+    scope: MedusaContainer,
+    language: Locale,
+): Promise<ReadonlyMap<string, Dish>> {
+    const { dishes } = await readCatalogue(scope, null, language);
+    return new Map(
+        dishes.filter(isOrderable).map((dish) => [dish.id, dish] as const),
+    );
+}
+
 export async function sendStockAlerts(
     scope: MedusaContainer,
     dishIds: readonly string[] | null = null,
@@ -150,14 +161,17 @@ export async function sendStockAlerts(
     if (open.length === 0) {
         return 0;
     }
-    const { dishes } = await readCatalogue(scope);
-    const orderable = new Map(
-        dishes.filter(isOrderable).map((dish) => [dish.id, dish] as const),
-    );
+    const orderable = new Map<Locale, ReadonlyMap<string, Dish>>();
+    for (const { language } of open) {
+        const own = StoredLocale.parse(language);
+        if (!orderable.has(own)) {
+            orderable.set(own, await readOrderable(scope, own));
+        }
+    }
     const faults: unknown[] = [];
     let sent = 0;
-    for (const { dish_id: dishId, email, id: alertId } of open) {
-        const dish = orderable.get(dishId);
+    for (const { dish_id: dishId, email, id: alertId, language } of open) {
+        const dish = orderable.get(StoredLocale.parse(language))?.get(dishId);
         if (!dish) {
             continue;
         }
