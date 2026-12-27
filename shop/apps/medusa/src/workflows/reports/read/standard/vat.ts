@@ -10,6 +10,7 @@ import { cents, count, percent, text } from '../view.ts';
 import {
     comparisonBlocks,
     courseBlock,
+    readWithCompared,
     sortedTable,
     type StandardQuestion,
 } from './question.ts';
@@ -70,7 +71,9 @@ export async function vatReport(
     { compare, sort }: StandardQuestion,
     period: Period,
 ): Promise<ReportBlock[]> {
-    const rows = await readTaxRows(scope, period);
+    const [rows, earlier] = await readWithCompared(compare, period, (asked) =>
+        readTaxRows(scope, asked),
+    );
     const totals = amountsOf(rows);
     return [
         sortedTable(
@@ -84,13 +87,12 @@ export async function vatReport(
             sort,
             [null, ...totals],
         ),
-        ...(await comparisonBlocks(
+        ...comparisonBlocks(
             compare,
-            period,
             AMOUNT_COLUMNS,
             totals,
-            async (earlier) => amountsOf(await readTaxRows(scope, earlier)),
-        )),
+            earlier && amountsOf(earlier),
+        ),
         courseBlock(
             period,
             rows.map(({ created_at, tax_day, vat_cents }) => ({

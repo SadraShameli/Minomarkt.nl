@@ -72,13 +72,16 @@ export const readTaxDay = createStep(
 const planTaxDayMove = createStep(
     'plan-tax-day-move',
     async ({ orderId, taxLines }: NewTaxLines, { container }) => {
-        const lines = await readLines(container, orderId);
-        const { rates } = await readVatOfOrder(container, orderId);
+        const [lines, { rates }, rows] = await Promise.all([
+            readLines(container, orderId),
+            readVatOfOrder(container, orderId),
+            readLedger(container, orderId),
+        ]);
         return new StepResponse(
             moveAmounts({
                 lines,
                 newVatRates: newRates(lines, TaxLines.parse(taxLines), rates),
-                rows: await readLedger(container, orderId),
+                rows,
             }),
         );
     },

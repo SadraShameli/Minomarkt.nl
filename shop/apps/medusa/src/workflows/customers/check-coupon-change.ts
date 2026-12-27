@@ -115,12 +115,25 @@ export async function isCodeTaken(
 
 export async function readCouponNames(
     scope: MedusaContainer,
-    { conditions }: Pick<CouponInput, 'conditions'>,
+    ...coupons: readonly Pick<CouponInput, 'conditions'>[]
 ): Promise<NamesById> {
-    const dishIds = [...conditions.onlyDishIds, ...conditions.notDishIds];
+    const dishIds = [
+        ...new Set(
+            coupons.flatMap(({ conditions: { notDishIds, onlyDishIds } }) => [
+                ...onlyDishIds,
+                ...notDishIds,
+            ]),
+        ),
+    ];
     const categoryIds = [
-        ...conditions.onlyCategoryIds,
-        ...conditions.notCategoryIds,
+        ...new Set(
+            coupons.flatMap(
+                ({ conditions: { notCategoryIds, onlyCategoryIds } }) => [
+                    ...onlyCategoryIds,
+                    ...notCategoryIds,
+                ],
+            ),
+        ),
     ];
     const catalogue = scope.resolve(Modules.PRODUCT);
     const [dishes, categories] = await Promise.all([

@@ -248,7 +248,16 @@ export async function findOrdersWithoutPrint(
                     $lte: subMinutes(new Date(), MINUTES_FOR_THE_LISTENER),
                 },
             },
-            { order: { received_at: 'ASC' } },
+            {
+                order: { received_at: 'ASC' },
+                select: [
+                    'id',
+                    'created_at',
+                    'order_id',
+                    'received_at',
+                    'state',
+                ],
+            },
         );
     const orderIds = records
         .filter(

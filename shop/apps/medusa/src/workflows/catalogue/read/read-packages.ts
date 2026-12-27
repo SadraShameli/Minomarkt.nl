@@ -4,14 +4,16 @@ import {
     ProductStatus,
 } from '@medusajs/framework/utils';
 import { packageSaving } from '@minomarkt/money';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import { PriceRule, VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
+import { throwProblem } from '~/lib/problem';
 import { offerNow } from '~/workflows/menu/dish-price';
 import { toPackagePrice } from '~/workflows/menu/read-catalogue';
-import { readDishVariantId, requireSubject } from '../dish-variant.ts';
+import { readDishVariantIds, requireSubject } from '../dish-variant.ts';
 import { readLastVersionId } from '../read-version.ts';
 import { PackageInput } from '../schemas.ts';
 import { PACKAGE_TYPE } from '~/lib/hidden-products';
@@ -96,11 +98,11 @@ export async function readPackageForStaff(
     scope: MedusaContainer,
     id: string,
 ): Promise<PackageForStaff> {
-    await requireSubject(scope, id, VersionSubject.Package);
-    const [content, version] = await Promise.all([
-        readPackageContent(scope, id),
+    const [version] = await Promise.all([
         readLastVersionId(scope, id),
+        requireSubject(scope, id, VersionSubject.Package),
     ]);
+    const content = await readPackageContent(scope, id);
     return {
         id,
         package: content,
@@ -116,20 +118,18 @@ async function readDishCents(
     scope: MedusaContainer,
     dishIds: readonly string[],
 ): Promise<ReadonlyMap<string, Cents>> {
-    const variants = await Promise.all(
-        [...new Set(dishIds)].map(
-            async (dishId) =>
-                [dishId, await readDishVariantId(scope, dishId)] as const,
-        ),
-    );
+    const variantIds = await readDishVariantIds(scope, dishIds);
+    if (dishIds.some((dishId) => !variantIds.has(dishId))) {
+        throwProblem(ProblemCode.NotFound, {});
+    }
     const now = new Date();
     const prices = await readMedusaPrices(
         scope,
-        variants.map(([, variantId]) => variantId),
+        [...variantIds.values()],
         now,
     );
     return new Map(
-        variants.flatMap(([dishId, variantId]): [string, Cents][] => {
+        [...variantIds].flatMap(([dishId, variantId]): [string, Cents][] => {
             const price = prices.get(variantId);
             return price
                 ? [

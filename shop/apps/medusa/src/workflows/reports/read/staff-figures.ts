@@ -294,11 +294,14 @@ export async function readComparison(
     earlier: readonly EarlierPeriod[],
     now: Date,
 ): Promise<ReportBlock[]> {
-    const sold: EarlierSold[] = [];
-    for (const { label, period, placedBefore } of earlier) {
-        const figures = await readFigures(scope, period, now, placedBefore);
-        sold.push({ label, sold: figures });
-    }
+    const sold = await Promise.all(
+        earlier.map(
+            async ({ label, period, placedBefore }): Promise<EarlierSold> => ({
+                label,
+                sold: await readFigures(scope, period, now, placedBefore),
+            }),
+        ),
+    );
     return sold.length === 0 ? [] : [comparisonBlock(title, current, sold)];
 }
 

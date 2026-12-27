@@ -48,11 +48,8 @@ export async function readOrderFacts(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<OrderFacts> {
-    const record = await readRecord(
-        scope.resolve<OrdersService>(ORDERS_MODULE),
-        orderId,
-    );
-    const [order, refund, smsEnabled] = await Promise.all([
+    const [record, order, refund, smsEnabled] = await Promise.all([
+        readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
         readCustomerOrder(scope, orderId),
         readLastRefund(scope, orderId),
         isSmsOn(),

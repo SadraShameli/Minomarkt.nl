@@ -90,19 +90,19 @@ export async function readPaidOrder(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<PaidOrder> {
-    const rows = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderLineAmounts(
-            { order_id: orderId },
-            { order: { created_at: 'ASC', id: 'ASC' } },
-        );
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
+    const [rows, { data }] = await Promise.all([
+        scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .listOrderLineAmounts(
+                { order_id: orderId },
+                { order: { created_at: 'ASC', id: 'ASC' } },
+            ),
+        scope.resolve(ContainerRegistrationKeys.QUERY).graph({
             entity: 'order',
             fields: ['id', 'items.id', 'items.metadata', 'items.product_id'],
             filters: { id: orderId },
-        });
+        }),
+    ]);
     return {
         lines: paidLines(rows, data[0]?.items ?? []),
         totalCents: rows.reduce((total, row) => total + row.net_cents, 0),

@@ -9,6 +9,7 @@ import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { WayToPay } from '@minomarkt/shared/values/order';
 
+import { mapInGroups } from '~/lib/do-each';
 import { readOrder } from '~/workflows/staff-orders/read/read-order';
 import {
     done,
@@ -23,6 +24,7 @@ import {
 } from './source.ts';
 
 const ORDERS_AT_ONCE = 100;
+const EXPORTS_AT_ONCE = 3;
 
 const NO_CONTACT = {
     address_1: null,
@@ -179,10 +181,11 @@ export const orders: PersonSource = {
         return done(orderIds.length);
     },
     export: async (scope, { orderIds }) => {
-        const records: ExportedRecord[] = [];
-        for (const id of orderIds) {
-            records.push(exportOrder(await readOrder(scope, id)));
-        }
+        const records = await mapInGroups(
+            orderIds,
+            EXPORTS_AT_ONCE,
+            async (id) => exportOrder(await readOrder(scope, id)),
+        );
         return part('Bestellingen', records);
     },
     name: PersonSourceName.Orders,

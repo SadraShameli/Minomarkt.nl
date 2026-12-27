@@ -174,13 +174,15 @@ function keysOf({ email_key, id, phone_key }: KeysOfRow): KeysOfRow {
 const savePersonKeys = createStep(
     'save-person-keys-of-order',
     async ({ contact, orderId }: ChangeContactInput, { container }) => {
-        const record = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
-        const uses = await container
-            .resolve<CouponsService>(COUPONS_MODULE)
-            .listCouponUses({ order_id: orderId });
+        const [record, uses] = await Promise.all([
+            readRecord(
+                container.resolve<OrdersService>(ORDERS_MODULE),
+                orderId,
+            ),
+            container
+                .resolve<CouponsService>(COUPONS_MODULE)
+                .listCouponUses({ order_id: orderId }),
+        ]);
         const before: KeysBefore = {
             record: keysOf(record),
             uses: uses.map(keysOf),
