@@ -36,6 +36,7 @@ export const GOOGLE_PAGE = '/app/settings/winkel/google';
 export const CONNECT = '/admin/shop/google/connect';
 export const ARRIVES_WITHIN_MS = 300_000;
 
+const IN_CONTAINER = 'host.docker.internal';
 const JOB = 'google-menu';
 const JOB_TIME = 120_000;
 const RESULT = '{"menu":';
@@ -145,12 +146,14 @@ async function withLocalRedis<Result>(
     }
 }
 
+function onThisComputer(address: string): string {
+    return address.replace(IN_CONTAINER, 'localhost');
+}
+
 export async function startConnecting(page: Page): Promise<string> {
     const answer = await page.request.post(dashboard(CONNECT));
     expect(answer.ok(), `connect: ${answer.status()}`).toBe(true);
-    const address = new URL(Start.parse(await answer.json()).address);
-    address.hostname = 'localhost';
-    return address.href;
+    return onThisComputer(Start.parse(await answer.json()).address);
 }
 
 export function letTenMinutesPass(): Promise<void> {
@@ -388,6 +391,14 @@ export const test = base.extend<{ google: GoogleShop }>({
     google: async ({ newVisitor, request }, use) => {
         const owner = await signInAs(Role.Owner, { newVisitor, request });
         const google = new GoogleShop(owner);
+        await owner.page.route(
+            ({ hostname }) => hostname === IN_CONTAINER,
+            (route) =>
+                route.fulfill({
+                    headers: { location: onThisComputer(route.request().url()) },
+                    status: 302,
+                }),
+        );
         await putSettingsAside();
         await forgetSent();
         try {

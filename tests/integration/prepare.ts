@@ -11,7 +11,7 @@ import {
     removeDatabases,
     startDatabases,
 } from './databases.ts';
-import { MEDUSA_FOLDER } from './places.ts';
+import { MEDUSA_FOLDER, SHOP_FOLDER } from './places.ts';
 import { runCommand } from './run-command.ts';
 import { medusaSettings, type ShopKeys } from './settings.ts';
 
@@ -53,7 +53,7 @@ async function prepareShop(
     await startDatabases(place);
     const keys = makeKeys();
     if (process.env.FILES_ARE_MADE !== 'yes') {
-        await runCommand('bun', ['run', 'make-files'], MEDUSA_FOLDER, {});
+        await runCommand('bun', ['run', 'make-files'], SHOP_FOLDER, {});
     }
     await runCommand(
         'bun',

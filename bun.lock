@@ -58,7 +58,6 @@
         "@minomarkt/observing": "workspace:*",
         "@minomarkt/print": "workspace:*",
         "@minomarkt/shared": "workspace:*",
-        "@minomarkt/theme": "workspace:*",
         "@mollie/api-client": "catalog:",
         "@sentry/bun": "catalog:",
         "@tanstack/react-query": "5.107.1",
@@ -79,7 +78,6 @@
         "react-router-dom": "7.18.5",
         "recharts": "catalog:",
         "redis": "6.4.0",
-        "tailwindcss": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {

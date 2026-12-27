@@ -247,6 +247,7 @@ export async function readConnections(
         ...asked,
         {
             ...base,
+            isOn: sentryKey === KeyHealth.Set,
             key: sentryKey,
             service: Service.Sentry,
         },

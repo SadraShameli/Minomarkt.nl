@@ -30,7 +30,7 @@ export function startOutside({
 }: Settings): PretendOutside {
     const brevoCalls: BrevoCall[] = [];
     const server = Bun.serve({
-        hostname: 'localhost',
+        hostname: '127.0.0.1',
         port,
         fetch: async (request) => {
             const { pathname, search } = new URL(request.url);

@@ -107,6 +107,7 @@ export async function answerBrevo(
     const name = nameOf(email);
     if (name === SILENT) {
         await once(signal, 'abort');
+        return new Response();
     }
     const fault = FAULTS[name];
     if (fault !== undefined) {
