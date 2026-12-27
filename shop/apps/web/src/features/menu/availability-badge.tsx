@@ -19,7 +19,7 @@ interface BadgeProps {
 const NOON = '12:00';
 const inDutch = { in: tz(SHOP_TIME_ZONE), locale: nl };
 
-const ORDERABLE: readonly DishAvailability[] = new Set([
+const ORDERABLE: ReadonlySet<DishAvailability> = new Set([
     DishAvailability.Available,
     DishAvailability.PreorderOpen,
 ]);
