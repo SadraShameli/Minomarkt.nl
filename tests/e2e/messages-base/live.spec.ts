@@ -26,16 +26,17 @@ async function listen(page: Page): Promise<void> {
             new Promise<void>((resolve) => {
                 window.heard = [];
                 const source = new EventSource('/admin/shop/live');
-                source.onmessage = ({ data }) =>
+                source.addEventListener('message', ({ data }) => {
                     window.heard.push(String(data));
-                source.onopen = () => resolve();
+                });
+                source.addEventListener('open', () => resolve());
             }),
     );
 }
 
 async function heardBy(page: Page) {
     const heard = await page.evaluate(() => window.heard);
-    return Heard.parse(heard.map((text) => JSON.parse(text)));
+    return Heard.parse(heard.map((text): unknown => JSON.parse(text)));
 }
 
 async function savePause(page: Page, change: number): Promise<void> {

@@ -51,11 +51,9 @@ for (const way of ['Escape', 'beside'] as const) {
         const { item, panel } = partsOf(page);
         await item('Menu').click();
         await expect(panel).toBeVisible();
-        if (way === 'Escape') {
-            await page.keyboard.press('Escape');
-        } else {
-            await page.mouse.click(5, WIDE.height - 5);
-        }
+        await (way === 'Escape'
+            ? page.keyboard.press('Escape')
+            : page.mouse.click(5, WIDE.height - 5));
         await expect(panel).toHaveCount(0);
         await expect(item('Menu')).toBeFocused();
     });

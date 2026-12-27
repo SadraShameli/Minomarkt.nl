@@ -111,7 +111,8 @@ export class InventedAlgolia {
     }
 
     public holdBack(word: string): () => void {
-        const { promise, resolve } = Promise.withResolvers<void>();
+        const { promise, resolve }: PromiseWithResolvers<void> =
+            Promise.withResolvers();
         this.delays.set(word, promise);
         return resolve;
     }

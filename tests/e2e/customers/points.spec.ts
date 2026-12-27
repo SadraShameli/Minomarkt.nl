@@ -14,7 +14,7 @@ import { block, makeAccount, question } from './invented.ts';
 function countEntries(customerId: string): Promise<number> {
     return inDatabase(async (sql) => {
         const rows =
-            await sql`select 1 from "points_entry" where "customer_id" = ${customerId} and "kind" = ${PointsKind.Manual}`;
+            await sql<unknown[]>`select 1 from "points_entry" where "customer_id" = ${customerId} and "kind" = ${PointsKind.Manual}`;
         return rows.length;
     });
 }

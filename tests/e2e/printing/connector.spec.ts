@@ -9,6 +9,7 @@ import {
     PaperLayout,
 } from '@minomarkt/shared/values/order';
 import { FlowTag } from '@minomarkt/tests/flows';
+import { z } from 'zod';
 
 import {
     choosePrinting,
@@ -21,6 +22,14 @@ import {
     test,
     withdrawStation,
 } from './printing.ts';
+
+const Claimed = z.object({
+    job: z.object({
+        attempt: z.int(),
+        id: z.string(),
+        leaseToken: z.string(),
+    }),
+});
 
 const LEASE_AND_MORE = 130_000;
 
@@ -190,7 +199,7 @@ test('a connector that stops while it sends leaves the job uncertain (scenario 7
             data,
             headers,
         });
-    const { job } = await (await call('claim', {})).json();
+    const { job } = Claimed.parse(await (await call('claim', {})).json());
     expect(job.id).toBe(jobId);
     const { attempt, leaseToken } = job;
     const begun = await call('begin', { attempt, jobId, leaseToken });

@@ -2,7 +2,6 @@ import type { BrowserContext, Request, Route } from '@playwright/test';
 
 import { readSetting } from '../fixtures/settings.ts';
 import {
-    expect,
     inventVisitorAddress,
     test as base,
 } from '../fixtures/shop.ts';
@@ -310,4 +309,4 @@ export const test = base.extend<{ services: PretendServices }>({
     },
 });
 
-export { expect };
+export { expect } from '../fixtures/shop.ts';

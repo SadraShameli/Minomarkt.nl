@@ -145,7 +145,7 @@ test('scenario 5: of two presses at once, the second reads that it was done', as
         ),
     );
     expect(answers.filter((answer) => answer.ok())).toHaveLength(1);
-    const [second] = answers.filter((answer) => !answer.ok());
+    const second = answers.find((answer) => !answer.ok());
     if (second === undefined) {
         throw new Error('Both presses changed the dish.');
     }

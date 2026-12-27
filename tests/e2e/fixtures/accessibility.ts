@@ -95,7 +95,7 @@ function lookAtFocus(
                 });
             const topOf = () => element.getBoundingClientRect().top;
             const end = performance.now() + longest;
-            let before = Number.NaN;
+            let before: number;
             for (
                 let still = 0;
                 still < 3 && performance.now() < end;
@@ -113,7 +113,7 @@ function lookAtFocus(
                 return (
                     (pseudo === undefined || style.content !== 'none') &&
                     style.outlineStyle !== 'none' &&
-                    Number.parseFloat(style.outlineWidth) > 0 &&
+                    Number(style.outlineWidth.replace('px', '')) > 0 &&
                     !/^(?:transparent|rgba\(.*, 0\))$/.test(style.outlineColor)
                 );
             };

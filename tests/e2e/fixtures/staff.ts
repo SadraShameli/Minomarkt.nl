@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { readFile, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -58,7 +58,7 @@ function passwordOf(person: StaffPerson): string {
 }
 
 export function sessionFile(person: StaffPerson): string {
-    return join(OUTPUT_FOLDER, `session-${person}.json`);
+    return path.join(OUTPUT_FOLDER, `session-${person}.json`);
 }
 
 function secretFile({ name }: StaffAccount): string {

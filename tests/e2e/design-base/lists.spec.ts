@@ -70,10 +70,8 @@ test('back and forward bring back word, choice and page', async ({ page }) => {
 
 test('a choice moves at once, before the answer', async ({ page }) => {
     const { choice, count } = partsOf(page);
-    let answer = () => {};
-    const waits = new Promise<void>((resolve) => {
-        answer = resolve;
-    });
+    const { promise: waits, resolve: answer }: PromiseWithResolvers<void> =
+        Promise.withResolvers();
     await page.route(/soort=Tips/, async (route) => {
         await waits;
         await route.continue();
@@ -123,10 +121,8 @@ test('a list that takes too long goes back, and still comes', async ({
     page,
 }) => {
     const { choice, count } = partsOf(page);
-    let answer = () => {};
-    const waits = new Promise<void>((resolve) => {
-        answer = resolve;
-    });
+    const { promise: waits, resolve: answer }: PromiseWithResolvers<void> =
+        Promise.withResolvers();
     await page.route(/soort=Tips/, async (route) => {
         await waits;
         await route.continue();

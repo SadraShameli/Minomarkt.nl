@@ -6,8 +6,10 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
+import { z } from 'zod';
 
 import { dashboard, inDatabase } from '../access/own-staff.ts';
+import { readOrder } from '../customers/invented.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore } from '../fixtures/store.ts';
@@ -18,6 +20,8 @@ import {
     signInAs,
 } from './settings-page.ts';
 import { switchSmsOff, switchSmsOn } from './sms-switch.ts';
+
+const Speed = z.object({ running: z.object({ name: z.string() }) });
 
 const FRESH_WITHIN_MS = 60_000;
 const LONGEST_READING_MS = 15_000;
@@ -220,10 +224,7 @@ test.describe('the page Status', () => {
         await breakSms();
         try {
             const { orderId } = await store.order();
-            const order = await page.request.get(
-                dashboard(`/admin/shop/orders/${orderId}`),
-            );
-            const { contact } = await order.json();
+            const { contact } = await readOrder(page, orderId);
             const wanted = {
                 channel: MessageChannel.Sms,
                 kind: MessageKind.OrderConfirmedSms,
@@ -283,7 +284,7 @@ test.describe('the page Status', () => {
             page.getByText('Alleen aanvragen langzamer dan 5 ms.'),
         ).toBeVisible();
         const shown = await page.request.get(dashboard('/admin/shop/speed'));
-        const { running } = await shown.json();
+        const { running } = Speed.parse(await shown.json());
         const line = page.getByRole('row').filter({
             has: page.locator(`a[href$="/speed/${running.name}/file"]`),
         });
