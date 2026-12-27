@@ -7,9 +7,16 @@
 | `bun run test:integration` | Workflows against a started Medusa, and Telegram |
 | `bun run test:money` | Paying, refunds and rounding. `tests/money/kills` stops a program before every write and takes hours; `tests/money/real` needs internet and `MOLLIE_TEST_KEY`, and fails without it. For a part: `bun run test:money tests/money/<name>` |
 | `bun run test:e2e` | The browser. Starts the shop and the pretend Mollie and Telegram when they do not run yet |
-| `bun run test:load tests/load/<name>` | 50 people at once, with k6. First `cart.js` and `checkout.ts`, then `bun tests/load/fill-stock.ts`, `ordering.js` and `bun tests/load/check-after.ts` |
+| `bun run test:load tests/load/<name>` | 50 people at once, with k6. First `cart.js` and `checkout.ts`, then `bun tests/load/fill-stock.ts`, `ordering.js`, `bun tests/load/check-after.ts` and `bun tests/load/fill-stock.ts away` |
 
-The last four need `docker compose up -d --wait` and a `.env`; the browser and load tests also a shop with the data of the move. The integration and money tests make their own databases beside it and remove them. Once: `bunx --bun --no-install playwright install chromium`.
+The last four need `docker compose up -d --wait` and a `.env`; the browser and load tests also a local shop with the data of the move: [spec.md](../specs/030-data-move/spec.md). The integration and money tests make their own databases beside it and remove them. Once: `bunx --bun --no-install playwright install chromium`.
+
+## The shop that the browser tests use
+
+- They know no name, price or text beforehand. They ask the running shop: `menu`, `pages` and `settings` in `tests/e2e/fixtures/`. What the shop does not have, or what a test changes, the test makes itself with `make` or `content`, and removes it.
+- Staff, customers, orders and coupons are invented, with `example.test`. The two people who sign in are made at the start and removed at the end. No test opens or changes an order or account of a real customer, but lists of staff show them: what stands in `test-results/` after a failure stays on this computer.
+- Ordering must be on. A moved shop starts with ordering off: switch it on under "Instellingen", "Online bestellen".
+- Orders, accounts and sent forms of the tests stay in the database, as the shop keeps them. So run the tests on a copy of the databases, and put it back afterwards.
 
 The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie on port 4100, Telegram on 4200, and Google and Brevo on 4300. The first two have a page to choose what they answer.
 

@@ -9,7 +9,7 @@ export interface ShownPage {
 const OK = 200;
 const NOT_FOUND = 404;
 
-export const PAGES_OF_VISITORS: readonly ShownPage[] = [
+const PAGES_OF_VISITORS: readonly ShownPage[] = [
     { address: '/account/', name: 'Account', status: OK },
     { address: '/afrekenen/', name: 'Afrekenen', status: OK },
     { address: '/cart/', name: 'Winkelmandje', status: OK },

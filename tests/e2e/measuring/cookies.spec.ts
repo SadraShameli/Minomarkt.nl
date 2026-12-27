@@ -125,7 +125,11 @@ test('an order of a guest stores only what is in the list', async ({
     expect(withoutLine(await readStored(context, page), list)).toEqual([]);
 });
 
-realTest("Mollie's card fields store nothing", async ({ context, page }) => {
+realTest("Mollie's card fields store nothing", async ({
+    context,
+    menu,
+    page,
+}) => {
     realTest.skip(
         process.env.SHOP_MODE !== ShopMode.Test,
         'Only a shop in test mode loads the card fields of the real Mollie.',
