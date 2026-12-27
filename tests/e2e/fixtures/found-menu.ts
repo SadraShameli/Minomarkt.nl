@@ -233,7 +233,7 @@ export class FoundMenu {
                     (
                         await this.request.get(
                             new URL(
-                                `/product/${address}/`,
+                                `/gerecht/${address}/`,
                                 readSetting('SITE_ADDRESS'),
                             ).href,
                         )

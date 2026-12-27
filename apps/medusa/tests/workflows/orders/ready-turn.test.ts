@@ -44,7 +44,7 @@ const change = (id: string, from: OrderState | null, to: OrderState) => ({
 });
 
 describe('the key of the message that an order is ready', () => {
-    it('is the plain one the first time, as the data move writes it', async () => {
+    it('is the plain one the first time', async () => {
         expect(
             await keyAfter([
                 change('ordstch_2', Received, Preparing),

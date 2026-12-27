@@ -125,7 +125,7 @@ describe('DishCard', () => {
         show();
         const link = screen.getByRole('link', { name: 'Kapsalon' });
 
-        expect(link.getAttribute('href')).toBe('/product/kapsalon/');
+        expect(link.getAttribute('href')).toBe('/gerecht/kapsalon/');
         expect(watchCard).toHaveBeenCalledWith(expect.any(Element), {
             item: { googleId: '101' },
             listName: 'catalogue',

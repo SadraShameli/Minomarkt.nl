@@ -191,7 +191,7 @@ test.describe('without scripts', () => {
                 .getByRole('navigation', { name: 'Categorieën' })
                 .getByRole('link')
                 .first(),
-        ).toHaveAttribute('href', /^\/product-category\//);
+        ).toHaveAttribute('href', /^\/categorie\//);
         await expect(
             stageOf(page).getByRole('heading', { level: 2 }).first(),
         ).toBeVisible();

@@ -22,7 +22,7 @@ vi.mock('~/workflows/payments/start-payment', () => ({
 
 const TOKEN = 'tkn_invented';
 const PLACED = {
-    address: '/afrekenen/order-received/1042/?key=invented',
+    address: '/afrekenen/bestelling-ontvangen/1042/?key=invented',
     number: '1042',
     orderId: 'order_1',
     payAddress: null,

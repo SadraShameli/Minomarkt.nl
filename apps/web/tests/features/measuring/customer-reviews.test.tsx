@@ -26,7 +26,7 @@ vi.mock('next/script', () => ({
     },
 }));
 
-const ORDER_PAGE = '/afrekenen/order-received/1001/';
+const ORDER_PAGE = '/afrekenen/bestelling-ontvangen/1001/';
 const ask = vi.fn();
 const claimQuestion = vi.fn<() => Promise<boolean>>();
 const cleanAddress = vi.fn();

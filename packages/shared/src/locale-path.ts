@@ -1,4 +1,4 @@
-import { insideWords, pathInWords } from './address-words.ts';
+import { dutchWords, pathInWords } from './address-words.ts';
 import { DEFAULT_LOCALE, type Locale, LOCALES } from './values/locale.ts';
 
 const OWN_PAGE = /^\/(?![/\\])/;
@@ -29,7 +29,7 @@ export function splitLocale(pathname: string): LocalizedPath {
     return {
         locale,
         pathname: changePath(rest.startsWith('/') ? rest : `/${rest}`, (path) =>
-            insideWords(path, locale === null ? [DEFAULT_LOCALE] : LOCALES),
+            dutchWords(path, locale === null ? [DEFAULT_LOCALE] : LOCALES),
         ),
     };
 }

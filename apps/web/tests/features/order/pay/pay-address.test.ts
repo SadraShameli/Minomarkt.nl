@@ -17,8 +17,8 @@ describe('where a payment may go', () => {
     it('goes to Mollie and to our own pages', () => {
         const mollie = 'https://www.mollie.com/checkout/example';
         expect(trustedPayAddress(mollie)).toBe(mollie);
-        expect(trustedPayAddress('/afrekenen/order-received/1001/')).toBe(
-            'https://shop.example.test/afrekenen/order-received/1001/',
+        expect(trustedPayAddress('/afrekenen/bestelling-ontvangen/1001/')).toBe(
+            'https://shop.example.test/afrekenen/bestelling-ontvangen/1001/',
         );
     });
 
@@ -42,7 +42,7 @@ describe('where a payment may go', () => {
     });
 
     it('goes to the order when there is nowhere safe to pay', () => {
-        const address = '/afrekenen/order-received/1/?key=abc';
+        const address = '/afrekenen/bestelling-ontvangen/1/?key=abc';
         const payAddress = 'https://www.mollie.com/checkout/example';
         expect(whereToPay({ address, payAddress })).toBe(payAddress);
         expect(whereToPay({ address, payAddress: null })).toBe(address);

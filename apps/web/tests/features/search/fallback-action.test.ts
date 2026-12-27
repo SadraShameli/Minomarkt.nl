@@ -67,7 +67,7 @@ describe('the answer of our own search', () => {
                     image: null,
                     objectID: 'dish_1',
                     title: 'Wrap kip',
-                    url: '/product/wrap-kip/',
+                    url: '/gerecht/wrap-kip/',
                 },
                 {
                     excerpt: 'Voor feesten',

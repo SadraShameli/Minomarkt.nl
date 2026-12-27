@@ -20,7 +20,7 @@ import { packageNode } from '~/features/findability/structured-data/package';
 
 import { facts as place, factsIn, SITE } from './facts';
 
-const ADDRESS = '/product/pizza-test/';
+const ADDRESS = '/gerecht/pizza-test/';
 
 const categories = [
     { id: 'drinks', kind: CategoryKind.Drinks, name: 'Drinken' },

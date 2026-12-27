@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OrderPayPage(
-    props: PageProps<'/[locale]/afrekenen/order-pay/[number]'>,
+    props: PageProps<'/[locale]/afrekenen/betalen/[number]'>,
 ) {
     return <PayPage order={await readAskedOrder(props)} />;
 }

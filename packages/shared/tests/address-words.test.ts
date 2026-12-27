@@ -1,6 +1,6 @@
 import {
     ADDRESS_WORDS,
-    insideWords,
+    dutchWords,
     pathInWords,
 } from '@minomarkt/shared/address-words';
 import { hasLanguage } from '@minomarkt/shared/locale-path';
@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 const FOLDERS = Object.entries(ADDRESS_WORDS);
 const PLACES = FOLDERS.flatMap(([folder, entries]) =>
     entries.map((entry) =>
-        `${folder === '' ? '' : `/${folder}`}/${entry.inside}/`.replaceAll(
+        `${folder === '' ? '' : `/${folder}`}/${entry.nl}/`.replaceAll(
             '*',
             '1042',
         ),
@@ -40,39 +40,27 @@ describe('the words of an address', () => {
     it.each(PLACES)('go to every language and back: %s', (place) => {
         for (const locale of LOCALES) {
             const shown = pathInWords(place, locale);
-            expect(insideWords(shown)).toBe(place);
-            expect(insideWords(shown, [locale])).toBe(place);
+            expect(dutchWords(shown)).toBe(place);
+            expect(dutchWords(shown, [locale])).toBe(place);
         }
     });
 
     it('leave the word of a dish alone', () => {
-        expect(pathInWords('/product/cart/', Locale.Polish)).toBe(
-            '/danie/cart/',
+        expect(pathInWords('/gerecht/winkelmandje/', Locale.Polish)).toBe(
+            '/danie/winkelmandje/',
         );
     });
 
     it.each([
-        ['/cart/', '/winkelmandje/'],
-        ['/afrekenen/order-pay/1042/', '/afrekenen/betalen/1042/'],
-        [
-            '/afrekenen/order-received/1042/bon/',
-            '/afrekenen/bestelling-ontvangen/1042/bon/',
-        ],
-    ])('are Dutch outside for %s', (inside, shown) => {
-        expect(pathInWords(inside, Locale.Dutch)).toBe(shown);
-    });
-
-    it.each([
-        '/product/pizza/',
-        '/product-category/schotels/',
-        '/product-tag/pittig/',
-        '/ingredient/ui/',
-        '/allergen/melk/',
-        '/diet/halal/',
-        '/pakketten/',
-        '/kennisbank/',
-        '/contact/',
-    ])('stay to the letter in Dutch for what Google knows: %s', (address) => {
+        '/winkelmandje/',
+        '/gerecht/pizza/',
+        '/categorie/schotels/',
+        '/kenmerk/pittig/',
+        '/allergeen/melk/',
+        '/dieet/halal/',
+        '/afrekenen/betalen/1042/',
+        '/afrekenen/bestelling-ontvangen/1042/bon/',
+    ])('are Dutch in Dutch: %s', (address) => {
         expect(pathInWords(address, Locale.Dutch)).toBe(address);
     });
 });

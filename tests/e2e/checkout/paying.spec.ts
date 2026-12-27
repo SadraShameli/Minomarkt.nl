@@ -298,7 +298,7 @@ test(
 test('old words in a pay link change nothing', async ({ page }) => {
     const placed = await store.order(WayToPay.Online);
     const link = new URL(
-        placed.address.replace('order-received', 'order-pay'),
+        placed.address.replace('bestelling-ontvangen', 'betalen'),
         'https://shop.example.test',
     );
     link.searchParams.set('pay_for_order', 'true');
@@ -318,7 +318,7 @@ test('a pay link with nothing to pay shows the order', async ({
     await mollie.answer(PaymentChoice.Paid);
     const order = new OrderPage(page);
     await order.says(OrderTitle.Placed);
-    await page.goto(placed.address.replace('order-received', 'order-pay'));
+    await page.goto(placed.address.replace('bestelling-ontvangen', 'betalen'));
     await page.waitForURL('**/bestelling-ontvangen/**');
     await order.says(OrderTitle.Placed);
 });

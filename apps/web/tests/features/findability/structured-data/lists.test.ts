@@ -105,7 +105,7 @@ describe('the menu for search engines', () => {
                                 'https://schema.org/HalalDiet',
                                 'https://schema.org/VeganDiet',
                             ],
-                            url: `${SITE}/product/klein/`,
+                            url: `${SITE}/gerecht/klein/`,
                         },
                     ],
                     image: `${SITE}/api/media/file/k.webp`,
@@ -153,7 +153,7 @@ describe('the menu for search engines', () => {
                     {
                         '@type': 'MenuItem',
                         name: 'one',
-                        url: `${SITE}/product/one/`,
+                        url: `${SITE}/gerecht/one/`,
                     },
                 ],
                 name: 'b',

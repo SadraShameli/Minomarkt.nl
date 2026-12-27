@@ -556,7 +556,9 @@ describe('a cart that was ordered', () => {
             }),
         );
         const cart = await visitor.read();
-        expect(cart.openOrder?.address).toContain('/afrekenen/order-received/');
+        expect(cart.openOrder?.address).toContain(
+            '/afrekenen/bestelling-ontvangen/',
+        );
         expect(cart.openOrder?.heldUntil).not.toBeNull();
         expect(cart.lines[0]?.problems).toEqual([]);
         const refused = await visitor.refused('dishes', {

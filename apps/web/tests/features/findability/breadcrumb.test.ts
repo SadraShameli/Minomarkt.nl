@@ -16,8 +16,8 @@ const site = { locale: Locale.Dutch, siteAddress: SITE };
 const home: Crumb = { address: '/', name: 'Home' };
 const orderPage: Crumb = { address: '/producten/', name: 'Eten bestellen' };
 const start = { homeName: 'Home', orderPage };
-const pizzas: Crumb = { address: '/product-category/pizzas/', name: 'Pizza’s' };
-const dish: Crumb = { address: '/product/pizza-test/', name: 'Pizza Test' };
+const pizzas: Crumb = { address: '/categorie/pizzas/', name: 'Pizza’s' };
+const dish: Crumb = { address: '/gerecht/pizza-test/', name: 'Pizza Test' };
 const packages: Crumb = { address: '/pakketten/', name: 'Pakketten' };
 const familyBox: Crumb = {
     address: '/pakketten/familiebox/',
@@ -29,8 +29,8 @@ const article: Crumb = {
     name: 'Wat is lahmacun?',
 };
 const contact: Crumb = { address: '/contact/', name: 'Contact' };
-const spicy: Crumb = { address: '/product-tag/pittig/', name: 'Pittig' };
-const milk: Crumb = { address: '/allergen/melk/', name: 'Melk' };
+const spicy: Crumb = { address: '/kenmerk/pittig/', name: 'Pittig' };
+const milk: Crumb = { address: '/allergeen/melk/', name: 'Melk' };
 
 const PATHS: readonly (readonly [string, BreadcrumbPage, readonly Crumb[]])[] =
     [
@@ -58,7 +58,7 @@ const PATHS: readonly (readonly [string, BreadcrumbPage, readonly Crumb[]])[] =
             {
                 above: [pizzas],
                 current: {
-                    address: '/product-category/calzone/',
+                    address: '/categorie/calzone/',
                     name: 'Calzone',
                 },
                 kind: BreadcrumbKind.Category,
@@ -67,7 +67,7 @@ const PATHS: readonly (readonly [string, BreadcrumbPage, readonly Crumb[]])[] =
                 home,
                 orderPage,
                 pizzas,
-                { address: '/product-category/calzone/', name: 'Calzone' },
+                { address: '/categorie/calzone/', name: 'Calzone' },
             ],
         ],
         [
@@ -164,19 +164,19 @@ describe('the categories above a category', () => {
 
     it('stand from the highest to the nearest', () => {
         expect(categoriesAbove(calzone, [calzone, pizza, food])).toEqual([
-            { address: '/product-category/eten/', name: 'Eten' },
-            { address: '/product-category/pizza/', name: 'Pizza' },
+            { address: '/categorie/eten/', name: 'Eten' },
+            { address: '/categorie/pizza/', name: 'Pizza' },
         ]);
         expect(categoriesAbove(food, [food, pizza])).toEqual([]);
     });
 
     it('end at one that is gone and at a circle', () => {
         expect(categoriesAbove(calzone, [pizza])).toEqual([
-            { address: '/product-category/pizza/', name: 'Pizza' },
+            { address: '/categorie/pizza/', name: 'Pizza' },
         ]);
         expect(
             categoriesAbove(pizza, [{ ...food, parentId: 'b' }, pizza]),
-        ).toEqual([{ address: '/product-category/eten/', name: 'Eten' }]);
+        ).toEqual([{ address: '/categorie/eten/', name: 'Eten' }]);
     });
 });
 
@@ -187,7 +187,7 @@ describe('the breadcrumb for search engines', () => {
             start,
         );
         expect(breadcrumbNode(breadcrumb, site)).toEqual({
-            '@id': `${SITE}/product/pizza-test/#breadcrumb`,
+            '@id': `${SITE}/gerecht/pizza-test/#breadcrumb`,
             '@type': 'BreadcrumbList',
             itemListElement: [
                 {
@@ -204,7 +204,7 @@ describe('the breadcrumb for search engines', () => {
                 },
                 {
                     '@type': 'ListItem',
-                    item: `${SITE}/product/pizza-test/`,
+                    item: `${SITE}/gerecht/pizza-test/`,
                     name: 'Pizza Test',
                     position: 3,
                 },

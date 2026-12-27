@@ -157,7 +157,7 @@ describe('barLinks', () => {
         ['/', 'home'],
         ['/kaart/', 'menu'],
         ['/eten/', 'catalogue'],
-        ['/product-category/pizza/', 'catalogue'],
+        ['/categorie/pizza/', 'catalogue'],
         ['/contact/', 'order_bar'],
     ])('names the place %s', (pathname, place) => {
         expect(placeOfBar(pathname, PAGES)).toBe(place);

@@ -186,7 +186,7 @@ describe('CartScreen', () => {
     });
 
     it('links to an order that was placed in another tab', () => {
-        const address = '/afrekenen/order-received/1042/?key=test';
+        const address = '/afrekenen/bestelling-ontvangen/1042/?key=test';
         state.orderAddress = address;
         expect(show(NO_CART)).toContain('Je winkelmandje is leeg');
         expect(

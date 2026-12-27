@@ -322,7 +322,7 @@ test('window, cart, checkout and order agree on one total', async ({
     await steps.submit.click();
     await steps.cartHolds(1);
     const checkout = new CheckoutPage(page);
-    for (const address of ['/cart/', '/afrekenen/']) {
+    for (const address of ['/winkelmandje/', '/afrekenen/']) {
         await page.goto(address);
         await expect
             .poll(async () => (await totalsOn(page)).join(' '))

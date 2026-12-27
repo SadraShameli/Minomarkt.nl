@@ -11,7 +11,7 @@ const ONLY_AT_ALGOLIA = {
     image: null,
     objectID: 'alleen-daar',
     title: 'Alleen bij Algolia',
-    url: '/product/alleen-daar/',
+    url: '/gerecht/alleen-daar/',
 } as const;
 
 for (const state of [State.Off, State.Silent]) {

@@ -197,27 +197,32 @@
     },
     {
         "address": "/allergen/gluten/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/allergeen/gluten/",
         "sources": ["search_console"]
     },
     {
         "address": "/allergen/melk/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/allergeen/melk/",
         "sources": ["search_console"]
     },
     {
         "address": "/allergen/mosterd/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/allergeen/mosterd/",
         "sources": ["search_console"]
     },
     {
         "address": "/allergen/soja/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/allergeen/soja/",
         "sources": ["search_console"]
     },
     {
         "address": "/allergen/sulfiet/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/allergeen/sulfiet/",
         "sources": ["search_console"]
     },
     {
@@ -237,7 +242,8 @@
     },
     {
         "address": "/diet/halal/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/dieet/halal/",
         "sources": ["search_console"]
     },
     {
@@ -572,84 +578,98 @@
     },
     {
         "address": "/product-category/barbecue-pizza-s/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/barbecue-pizza-s/",
         "sources": ["redirects", "search_console", "sitemap"]
     },
     {
         "address": "/product-category/barbecue-pizzas/",
         "answer": "moved",
-        "goesTo": "/product-category/barbecue-pizza-s/",
+        "goesTo": "/categorie/barbecue-pizza-s/",
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product-category/burgers-en-snacks/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/burgers-en-snacks/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product-category/calzone/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/calzone/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product-category/drinken/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/drinken/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product-category/kapsalon/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/kapsalon/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product-category/kip-pizza-s/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/kip-pizza-s/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product-category/klassieke-pizza-s/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/klassieke-pizza-s/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product-category/kumpir/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/kumpir/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product-category/nagerechten/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/nagerechten/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product-category/salades/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/salades/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product-category/schotels/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/schotels/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product-category/speciale-pizza-s/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/speciale-pizza-s/",
         "sources": ["redirects", "search_console", "sitemap"]
     },
     {
         "address": "/product-category/speciale-pizzas/",
         "answer": "moved",
-        "goesTo": "/product-category/speciale-pizza-s/",
+        "goesTo": "/categorie/speciale-pizza-s/",
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product-category/tonijn-pizza-s/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/tonijn-pizza-s/",
         "sources": ["redirects", "search_console", "sitemap"]
     },
     {
         "address": "/product-category/turkse-pizza-s/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/turkse-pizza-s/",
         "sources": ["search_console", "sitemap"]
     },
     {
@@ -660,902 +680,1021 @@
     },
     {
         "address": "/product-category/vegetarische-pizza-s/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/vegetarische-pizza-s/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product-category/vlees-pizza-s/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/vlees-pizza-s/",
         "sources": ["redirects", "search_console", "sitemap"]
     },
     {
         "address": "/product-category/wraps-en-broodjes/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/categorie/wraps-en-broodjes/",
         "sources": ["redirects", "search_console", "sitemap"]
     },
     {
         "address": "/product-tag/pittig/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/kenmerk/pittig/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/aa-drink-330-ml/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/aa-drink-330-ml/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/aa-drink-330ml/",
         "answer": "moved",
-        "goesTo": "/product/aa-drink-330-ml/",
+        "goesTo": "/gerecht/aa-drink-330-ml/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/adana-kebab-schotel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/adana-kebab-schotel/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/ayran-ciftlik/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/ayran-ciftlik/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/baklava-100-g/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/baklava-100-g/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/baklava-100-gram/",
         "answer": "moved",
-        "goesTo": "/product/baklava-100-g/",
+        "goesTo": "/gerecht/baklava-100-g/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/calzone-barbecue-mino-special/",
         "answer": "moved",
-        "goesTo": "/product/calzone-mix-special/",
+        "goesTo": "/gerecht/calzone-mix-special/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/calzone-full-of-beef/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/calzone-full-of-beef/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/calzone-full-of-chicken/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/calzone-full-of-chicken/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/calzone-gyros-speciaal/",
         "answer": "moved",
-        "goesTo": "/product/calzone-full-of-chicken/",
+        "goesTo": "/gerecht/calzone-full-of-chicken/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/calzone-king-doner-kebab/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/calzone-king-doner-kebab/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/calzone-king-kebab/",
         "answer": "moved",
-        "goesTo": "/product/calzone-king-doner-kebab/",
+        "goesTo": "/gerecht/calzone-king-doner-kebab/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/calzone-mix-special/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/calzone-mix-special/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/carbonara-america/",
         "answer": "moved",
-        "goesTo": "/product/pizza-carbonara-america/",
+        "goesTo": "/gerecht/pizza-carbonara-america/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/chicken-pesto-pizza/",
         "answer": "moved",
-        "goesTo": "/product/mino-chicken-pesto-special/",
+        "goesTo": "/gerecht/mino-chicken-pesto-special/",
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/chicken-wings-12-st/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/chicken-wings-12-st/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/chicken-wings-6-st/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/chicken-wings-6-st/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/chickenburger/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/chickenburger/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/chocomel-250-ml/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/chocomel-250-ml/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/chocomel-250ml/",
         "answer": "moved",
-        "goesTo": "/product/chocomel-250-ml/",
+        "goesTo": "/gerecht/chocomel-250-ml/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/coca-cola-330-ml/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/coca-cola-330-ml/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/coca-cola-330ml/",
         "answer": "moved",
-        "goesTo": "/product/coca-cola-330-ml/",
+        "goesTo": "/gerecht/coca-cola-330-ml/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/coca-cola-zero-sugar-330-ml/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/coca-cola-zero-sugar-330-ml/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/coca-cola-zero-sugar-330ml/",
         "answer": "moved",
-        "goesTo": "/product/coca-cola-zero-sugar-330-ml/",
+        "goesTo": "/gerecht/coca-cola-zero-sugar-330-ml/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/doner-box/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/doner-box/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/doner-mix-schotel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/doner-mix-schotel/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/doner-mix/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/doner-mix/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/dubbele-mino-burger-speciaal/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/dubbele-mino-burger-speciaal/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/falafel-schotel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/falafel-schotel/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/falafel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/falafel/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/fanta-cassis-330-ml/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/fanta-cassis-330-ml/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/fanta-cassis-330ml/",
         "answer": "moved",
-        "goesTo": "/product/fanta-cassis-330-ml/",
+        "goesTo": "/gerecht/fanta-cassis-330-ml/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/fanta-exotic-330-ml/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/fanta-exotic-330-ml/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/fanta-exotic-330ml/",
         "answer": "moved",
-        "goesTo": "/product/fanta-exotic-330-ml/",
+        "goesTo": "/gerecht/fanta-exotic-330-ml/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/fanta-orange-330-ml/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/fanta-orange-330-ml/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/fanta-orange-330ml/",
         "answer": "moved",
-        "goesTo": "/product/fanta-orange-330-ml/",
+        "goesTo": "/gerecht/fanta-orange-330-ml/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/fanta-strawberry-kiwi-330-ml/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/fanta-strawberry-kiwi-330-ml/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/fanta-strawberry-kiwi-330ml/",
         "answer": "moved",
-        "goesTo": "/product/fanta-strawberry-kiwi-330-ml/",
+        "goesTo": "/gerecht/fanta-strawberry-kiwi-330-ml/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/feta-mushroom-delight-pizza/",
         "answer": "moved",
-        "goesTo": "/product/pizza-mushroom-delight/",
+        "goesTo": "/gerecht/pizza-mushroom-delight/",
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/fristi-250-ml/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/fristi-250-ml/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/griekse-salade/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/griekse-salade/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/hamburger/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/hamburger/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kalfsdoner-box/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kalfsdoner-box/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kalfsdoner-schotel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kalfsdoner-schotel/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kalfsdoner/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kalfsdoner/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kalfspareribs-500g/",
         "answer": "moved",
-        "goesTo": "/product/kalfsspareribs-schotel-500-g/",
+        "goesTo": "/gerecht/kalfsspareribs-schotel-500-g/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/kalfsspareribs-per-kilo/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kalfsspareribs-per-kilo/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kalfsspareribs-schotel-500-g/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kalfsspareribs-schotel-500-g/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kapsalon-doner-klein/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kapsalon-doner-klein/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kapsalon-falafel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kapsalon-falafel/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kapsalon-kalfsdoner-klein/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kapsalon-kalfsdoner-klein/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kapsalon-kipfilet-klein/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kapsalon-kipfilet-klein/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kapsalon-lamsshoarma/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kapsalon-lamsshoarma/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kapsalon-pizza-topping/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kapsalon-pizza-topping/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kapsalon-shoarma-klein/",
         "answer": "moved",
-        "goesTo": "/product/kapsalon-lamsshoarma/",
+        "goesTo": "/gerecht/kapsalon-lamsshoarma/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/kipdoner-schotel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kipdoner-schotel/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kipdoner/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kipdoner/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kipfilet-schotel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kipfilet-schotel/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/kipnuggets/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kipnuggets/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kippenbout-schotel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kippenbout-schotel/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kipsalade/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kipsalade/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/kipsate-schotel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kipsate-schotel/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/kipsis-schotel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kipsis-schotel/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kumpir-full-of-chicken/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kumpir-full-of-chicken/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/kumpir-king-doner-kebab/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kumpir-king-doner-kebab/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/kumpir-pizza-topping/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kumpir-pizza-topping/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/kumpir-vegetarisch/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/kumpir-vegetarisch/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/lamskotelet-schotel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/lamskotelet-schotel/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/lamsshoarma-schotel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/lamsshoarma-schotel/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/lamsshoarma/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/lamsshoarma/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/lipton-ice-tea-peach-330-ml/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/lipton-ice-tea-peach-330-ml/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/meat-lovers/",
         "answer": "moved",
-        "goesTo": "/product/pizza-meat-lover/",
+        "goesTo": "/gerecht/pizza-meat-lover/",
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/mino-barbecue-speciaal/",
         "answer": "moved",
-        "goesTo": "/product-category/speciale-pizza-s/",
+        "goesTo": "/categorie/speciale-pizza-s/",
         "isNewAtSwitch": true,
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/mino-burger-speciaal/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mino-burger-speciaal/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/mino-burger/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mino-burger/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/mino-cheese-lover-special/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mino-cheese-lover-special/",
         "sources": ["redirects", "sitemap"]
     },
     {
         "address": "/product/mino-cheese-lovers-special/",
         "answer": "moved",
-        "goesTo": "/product/mino-cheese-lover-special/",
+        "goesTo": "/gerecht/mino-cheese-lover-special/",
         "isNewAtSwitch": true,
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/mino-chicken-pesto-special/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mino-chicken-pesto-special/",
         "sources": ["redirects", "sitemap"]
     },
     {
         "address": "/product/mino-chicken-pesto/",
         "answer": "moved",
-        "goesTo": "/product/mino-chicken-pesto-special/",
+        "goesTo": "/gerecht/mino-chicken-pesto-special/",
         "isNewAtSwitch": true,
         "sources": ["search_console"]
     },
     {
         "address": "/product/mino-creamy-beef-special/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mino-creamy-beef-special/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/mino-creamy-gyros-special/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mino-creamy-gyros-special/",
         "sources": ["redirects", "sitemap"]
     },
     {
         "address": "/product/mino-feta-delight-special/",
         "answer": "moved",
-        "goesTo": "/product-category/speciale-pizza-s/",
+        "goesTo": "/categorie/speciale-pizza-s/",
         "isNewAtSwitch": true,
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/mino-full-of-meat-special/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mino-full-of-meat-special/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/mino-gyros-special/",
         "answer": "moved",
-        "goesTo": "/product/mino-creamy-gyros-special/",
+        "goesTo": "/gerecht/mino-creamy-gyros-special/",
         "isNewAtSwitch": true,
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/mino-king-kebab-speciaal/",
         "answer": "moved",
-        "goesTo": "/product/mino-king-kebab-special/",
+        "goesTo": "/gerecht/mino-king-kebab-special/",
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/mino-king-kebab-special/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mino-king-kebab-special/",
         "sources": ["redirects", "search_console", "sitemap"]
     },
     {
         "address": "/product/mino-meatlovers-speciaal/",
         "answer": "moved",
-        "goesTo": "/product-category/speciale-pizza-s/",
+        "goesTo": "/categorie/speciale-pizza-s/",
         "isNewAtSwitch": true,
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/mino-mix-schotel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mino-mix-schotel/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/mino-mix-special/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mino-mix-special/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/mino-mushroom-delight-special/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mino-mushroom-delight-special/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/mino-rosbief-special/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mino-rosbief-special/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/mino-steak-special/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mino-steak-special/",
         "sources": ["redirects", "sitemap"]
     },
     {
         "address": "/product/mino-steek-speciaal/",
         "answer": "moved",
-        "goesTo": "/product/mino-steak-special/",
+        "goesTo": "/gerecht/mino-steak-special/",
         "isNewAtSwitch": true,
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/mino-tuna-special/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mino-tuna-special/",
         "sources": ["redirects", "search_console", "sitemap"]
     },
     {
         "address": "/product/mino-vegetarian-special/",
         "answer": "moved",
-        "goesTo": "/product-category/speciale-pizza-s/",
+        "goesTo": "/categorie/speciale-pizza-s/",
         "isNewAtSwitch": true,
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/mix-salade/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/mix-salade/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/patat-met-saus/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/patat-met-saus/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/patat-oorlog/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/patat-oorlog/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/patat-speciaal/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/patat-speciaal/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/patat-twisters/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/patat-twisters/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/patat/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/patat/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-american-beef/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-american-beef/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-american/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-american/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/pizza-barbecue-american/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-barbecue-american/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/pizza-barbecue-beef/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-barbecue-beef/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/pizza-barbecue-chicken/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-barbecue-chicken/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-barbecue-di-mama/",
         "answer": "moved",
-        "goesTo": "/product/pizza-pepperoni-di-mama/",
+        "goesTo": "/gerecht/pizza-pepperoni-di-mama/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/pizza-barbecue-garlic-kebab/",
         "answer": "moved",
-        "goesTo": "/product-category/barbecue-pizza-s/",
+        "goesTo": "/categorie/barbecue-pizza-s/",
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/pizza-barbecue-lover/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-barbecue-lover/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-blue-lagoon/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-blue-lagoon/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/pizza-carbonara-america/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-carbonara-america/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-cheese-lovers/",
         "answer": "moved",
-        "goesTo": "/product/mino-cheese-lover-special/",
+        "goesTo": "/gerecht/mino-cheese-lover-special/",
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/pizza-cheeseburger/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-cheeseburger/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-creamy-gyros/",
         "answer": "moved",
-        "goesTo": "/product/pizza-rodos-gyros/",
+        "goesTo": "/gerecht/pizza-rodos-gyros/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/pizza-di-papa/",
         "answer": "moved",
-        "goesTo": "/product-category/barbecue-pizza-s/",
+        "goesTo": "/categorie/barbecue-pizza-s/",
         "isNewAtSwitch": true,
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/pizza-double-peperoni-and-cheese/",
         "answer": "moved",
-        "goesTo": "/product/pizza-dubbele-pepperoni/",
+        "goesTo": "/gerecht/pizza-dubbele-pepperoni/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/pizza-double-salami-and-cheese/",
         "answer": "moved",
-        "goesTo": "/product/pizza-dubbele-salami/",
+        "goesTo": "/gerecht/pizza-dubbele-salami/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/pizza-dubbele-pepperoni/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-dubbele-pepperoni/",
         "sources": ["redirects", "search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-dubbele-salami/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-dubbele-salami/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-easy-cheese/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-easy-cheese/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/pizza-farmer-chicken/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-farmer-chicken/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/pizza-fatamorgana/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-fatamorgana/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-fisherman/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-fisherman/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/pizza-five-cheese/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-five-cheese/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/pizza-full-of-chicken/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-full-of-chicken/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/pizza-full-of-tuna/",
         "answer": "moved",
-        "goesTo": "/product-category/tonijn-pizza-s/",
+        "goesTo": "/categorie/tonijn-pizza-s/",
         "isNewAtSwitch": true,
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/pizza-groenteman/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-groenteman/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/pizza-hawai/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-hawai/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-kalf-kebab/",
         "answer": "moved",
-        "goesTo": "/product-category/vlees-pizza-s/",
+        "goesTo": "/categorie/vlees-pizza-s/",
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/pizza-kalfsdoner-kebab/",
         "answer": "moved",
-        "goesTo": "/product-category/vlees-pizza-s/",
+        "goesTo": "/categorie/vlees-pizza-s/",
         "isNewAtSwitch": true,
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/pizza-margherita/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-margherita/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-meat-lover/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-meat-lover/",
         "sources": ["redirects", "search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-mino-bbq/",
         "answer": "moved",
-        "goesTo": "/product-category/barbecue-pizza-s/",
+        "goesTo": "/categorie/barbecue-pizza-s/",
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/pizza-mushroom-delight/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-mushroom-delight/",
         "sources": ["redirects", "sitemap"]
     },
     {
         "address": "/product/pizza-peperoni/",
         "answer": "moved",
-        "goesTo": "/product/pizza-dubbele-pepperoni/",
+        "goesTo": "/gerecht/pizza-dubbele-pepperoni/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/pizza-pepperoni-2/",
         "answer": "moved",
-        "goesTo": "/product/pizza-dubbele-pepperoni/",
+        "goesTo": "/gerecht/pizza-dubbele-pepperoni/",
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/pizza-pepperoni-di-mama/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-pepperoni-di-mama/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-rodos-gyros/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-rodos-gyros/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/pizza-salami/",
         "answer": "moved",
-        "goesTo": "/product/pizza-dubbele-salami/",
+        "goesTo": "/gerecht/pizza-dubbele-salami/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/pizza-sunshine/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-sunshine/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/pizza-the-frickky-chickky/",
         "answer": "moved",
-        "goesTo": "/product/mino-chicken-pesto-special/",
+        "goesTo": "/gerecht/mino-chicken-pesto-special/",
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/pizza-tonnano/",
         "answer": "moved",
-        "goesTo": "/product/mino-tuna-special/",
+        "goesTo": "/gerecht/mino-tuna-special/",
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/pizza-towering-inferno/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-towering-inferno/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-tropicana/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-tropicana/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/pizza-tuna/",
         "answer": "moved",
-        "goesTo": "/product/mino-tuna-special/",
+        "goesTo": "/gerecht/mino-tuna-special/",
         "sources": ["redirects", "search_console"]
     },
     {
         "address": "/product/pizza-vegetarian/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/pizza-vegetarian/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/red-bull-250-ml/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/red-bull-250-ml/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/red-bull-energy-drink-spring-edition-250ml/",
         "answer": "moved",
-        "goesTo": "/product/red-bull-spring-edition-250-ml/",
+        "goesTo": "/gerecht/red-bull-spring-edition-250-ml/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/red-bull-spring-edition-250-ml/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/red-bull-spring-edition-250-ml/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/shoarma-schotel/",
         "answer": "moved",
-        "goesTo": "/product/lamsshoarma-schotel/",
+        "goesTo": "/gerecht/lamsshoarma-schotel/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/shoarma/",
         "answer": "moved",
-        "goesTo": "/product/lamsshoarma/",
+        "goesTo": "/gerecht/lamsshoarma/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/spa-intense/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/spa-intense/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/sprite-330-ml/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/sprite-330-ml/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/tonijnsalade/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/tonijnsalade/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/turkse-pizza-doner-mix/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/turkse-pizza-doner-mix/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/turkse-pizza-doner/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/turkse-pizza-doner/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/turkse-pizza-kalfsdoner/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/turkse-pizza-kalfsdoner/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/turkse-pizza-lamsshoarma/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/turkse-pizza-lamsshoarma/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/turkse-pizza-shoarma/",
         "answer": "moved",
-        "goesTo": "/product/turkse-pizza-lamsshoarma/",
+        "goesTo": "/gerecht/turkse-pizza-lamsshoarma/",
         "sources": ["search_console"]
     },
     {
         "address": "/product/turkse-pizza-vega-falafel/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/turkse-pizza-vega-falafel/",
         "sources": ["sitemap"]
     },
     {
         "address": "/product/turkse-pizza-vega/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/turkse-pizza-vega/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/turkse-pizza/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/turkse-pizza/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/wrap-adana-kebab/",
-        "answer": "page",
+        "answer": "moved",
+        "goesTo": "/gerecht/wrap-adana-kebab/",
         "sources": ["search_console", "sitemap"]
     },
     {
         "address": "/product/wrap-roast-beef/",
         "answer": "moved",
-        "goesTo": "/product-category/wraps-en-broodjes/",
+        "goesTo": "/categorie/wraps-en-broodjes/",
         "isNewAtSwitch": true,
         "sources": ["redirects", "search_console"]
     },

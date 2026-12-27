@@ -93,7 +93,6 @@ So it fits, also with two red comparisons: then step 17 ends at 07:25, plus the 
 ## Machine addresses that must keep working
 
 - The link to stop messages in old mails, because the law asks it: `/?mino_review_optout=1&key=`
-- The links to pay and to see an order in old mails: their number and key moved with the order
 - The receipt's stylesheet, the product feed, the sitemap, the news feed and the change-password address
 
 These get a new address on the evening, in step 17: Telegram, Brevo and the print connector. Mollie's messages for payments of the old shop go to an address that no longer exists: the job `sync-payments` asks Mollie for them every 5 minutes.

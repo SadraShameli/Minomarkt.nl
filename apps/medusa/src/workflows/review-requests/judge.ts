@@ -47,7 +47,7 @@ export function dishesToReview(
                       [
                           dishId,
                           {
-                              address: `/product/${shownAddress({ address, localAddress })}/?${parts}#reviews`,
+                              address: `/gerecht/${shownAddress({ address, localAddress })}/?${parts}#reviews`,
                               name,
                               photo,
                           },

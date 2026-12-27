@@ -62,8 +62,9 @@ const partRefunded = inventOrder({
     state: OrderState.PickedUp,
 });
 
-const payAddress = '/afrekenen/order-pay/1042/?key=voorbeeld';
-const receiptAddress = '/afrekenen/order-received/1042/bon/?key=voorbeeld';
+const payAddress = '/afrekenen/betalen/1042/?key=voorbeeld';
+const receiptAddress =
+    '/afrekenen/bestelling-ontvangen/1042/bon/?key=voorbeeld';
 const text = { name: 'Noor', number: '1042' };
 
 export const orderSamples: Samples<MailOrSmsKind> = {

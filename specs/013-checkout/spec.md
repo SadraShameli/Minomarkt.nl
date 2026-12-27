@@ -223,7 +223,7 @@ Cards on the page: pickup time ("Afhaalmoment", or "Gekozen afhaalmoment" while 
 
 "Betaling afronden", the pickup time, the ways to pay, the order, and the same last button, total and conditions as the checkout: "Nu betalen", or "Bestelling bevestigen" for paying in the shop. An order with nothing to pay any more goes to the private page. An order that cannot be paid shows the text of row 5 to 8. Extra words in the address are ignored.
 
-The current shop asks to sign in or to type the email address on some of these links. That ends: the key is the proof (FR-018).
+No link asks to sign in or to type the email address: the key is the proof (FR-018).
 
 ## Open or closed
 

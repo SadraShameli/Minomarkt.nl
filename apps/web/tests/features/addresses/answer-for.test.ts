@@ -189,7 +189,7 @@ describe('the answer before the page starts', () => {
     it('lets the owner see a preview of what is not live', async () => {
         const open = await start();
         expect(
-            await open('/product/concept/', {
+            await open('/gerecht/concept/', {
                 cookie: '__Host-mino_preview=example',
             }),
         ).toBeNull();

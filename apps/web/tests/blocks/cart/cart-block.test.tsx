@@ -49,7 +49,7 @@ async function show(own: object = {}, others: object[] = []) {
         Blocks,
         block,
         page: {
-            address: '/cart/',
+            address: '/winkelmandje/',
             blocks: [block, ...others.map((one) => ({ ...CART, ...one }))],
             id: 'page',
             text: null,

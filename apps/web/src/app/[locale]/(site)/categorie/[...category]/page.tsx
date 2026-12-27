@@ -5,7 +5,7 @@ import { PlaceKind } from '~/features/menu/catalogue/selection';
 import { routes } from '~/lib/routes';
 
 async function readAddresses(
-    params: PageProps<'/[locale]/product-category/[...category]'>['params'],
+    params: PageProps<'/[locale]/categorie/[...category]'>['params'],
 ): Promise<{ readonly address: string; readonly path: string }> {
     const segments = (await params).category.map(decodeURIComponent);
     return {
@@ -17,7 +17,7 @@ async function readAddresses(
 export async function generateMetadata({
     params,
     searchParams,
-}: PageProps<'/[locale]/product-category/[...category]'>): Promise<Metadata> {
+}: PageProps<'/[locale]/categorie/[...category]'>): Promise<Metadata> {
     const { address } = await readAddresses(params);
     return describePlace({
         address,
@@ -29,7 +29,7 @@ export async function generateMetadata({
 export default async function CategoryPage({
     params,
     searchParams,
-}: PageProps<'/[locale]/product-category/[...category]'>) {
+}: PageProps<'/[locale]/categorie/[...category]'>) {
     const { address, path } = await readAddresses(params);
     return (
         <PlacePage

@@ -49,7 +49,7 @@ describe('an empty list', () => {
             clearLabel: 'Wis zoekwoord',
             text: 'Probeer een ander woord.',
             title: 'Geen gerechten gevonden',
-            url: '/product-category/pizza/',
+            url: '/categorie/pizza/',
         });
     });
 

@@ -188,7 +188,7 @@ async function readKinds(
 }
 
 const WITHOUT = [
-    '/cart/',
+    '/winkelmandje/',
     '/afrekenen/',
     '/account/',
     '/?s=pizza',

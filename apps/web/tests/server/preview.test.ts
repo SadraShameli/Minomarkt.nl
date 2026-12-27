@@ -53,7 +53,7 @@ describe('the preview of a dish', () => {
         const answer = await open(QUESTION);
         expect(answer.status).toBe(303);
         expect(answer.headers.get('location')).toBe(
-            'https://shop.example.test/product/kebab/',
+            'https://shop.example.test/gerecht/kebab/',
         );
         expect(answer.headers.get('cache-control')).toBe('no-store');
         expect(answer.headers.get('x-robots-tag')).toBe('noindex');

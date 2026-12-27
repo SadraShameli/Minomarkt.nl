@@ -223,11 +223,11 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 
 ## Other things customers have
 
-**To look at in the round:** `/diet/` with a diet opens its dishes. With Algolia off, searching still finds dishes. The menu board remembers light or dark. The second domain is looked at on the evening.
+**To look at in the round:** `/dieet/` with a diet opens its dishes. With Algolia off, searching still finds dishes. The menu board remembers light or dark. The second domain is looked at on the evening.
 
 | #   | Line                                                                                              | Built in                                                            | See it |
 | --- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------ |
-| 731 | Pages per diet, next to the ones per allergen and ingredient                                      | `W/app/(site)/diet/[term]/page.tsx`                                 | look   |
+| 731 | Pages per diet, next to the ones per allergen and ingredient                                      | `W/app/(site)/dieet/[term]/page.tsx`                                | look   |
 | 733 | Search that keeps working when Algolia is down                                                    | `W/features/search/server/search-fallback.ts`, `M/search/dishes.ts` | look   |
 | 735 | Light and dark choice on the menu board                                                           | `W/blocks/menu-board/menu-board.tsx`                                | look   |
 | 736 | The second domain of the owner that sends visitors to the shop, for now with a temporary redirect | `docker-compose.production.yml`                                     | look   |

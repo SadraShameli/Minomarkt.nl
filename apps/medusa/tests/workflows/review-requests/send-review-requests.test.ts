@@ -207,7 +207,7 @@ describe('asking for a review', () => {
                 dishes: [
                     {
                         address:
-                            '/product/pizza-voorbeeld/?utm_source=review_request&utm_medium=email&key=a%2Fb%2Bc#reviews',
+                            '/gerecht/pizza-voorbeeld/?utm_source=review_request&utm_medium=email&key=a%2Fb%2Bc#reviews',
                         name: 'Pizza Voorbeeld',
                         photo: null,
                     },

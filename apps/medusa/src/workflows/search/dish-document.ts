@@ -116,7 +116,7 @@ function dishSource(
     categories: ReadonlyMap<string, Category>,
 ): Source {
     return {
-        address: `/product/${shownAddress(dish)}/`,
+        address: `/gerecht/${shownAddress(dish)}/`,
         categories: [
             ...dish.categoryIds.flatMap((id) => categories.get(id)?.name ?? []),
             ...dish.terms.map(({ name }) => name),

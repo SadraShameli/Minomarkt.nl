@@ -20,7 +20,7 @@ import {
     twoCategories,
 } from './catalogue-steps.ts';
 import { OrderSteps } from './order-steps.ts';
-import { categoryPage } from './shop-data.ts';
+import { categoryPage, termPage } from './shop-data.ts';
 
 function drawingsIn(page: Page): Promise<string> {
     return page
@@ -261,7 +261,7 @@ for (const kind of Object.values(TermKind)) {
     }) => {
         const steps = new CatalogueSteps(page);
         const term = await termOnOnePage(menu, kind);
-        await page.goto(`/${kind}/${term.address}/`);
+        await page.goto(termPage(term));
         await expect(steps.title).toHaveText(term.name);
         if (term.text !== '') {
             await expect(page.getByText(term.text).first()).toBeVisible();
@@ -284,7 +284,7 @@ test('a tag has a page of its own', async ({ menu, page }) => {
     const names = await namesWhere(menu, (dish) =>
         dish.tags.some(({ id }) => id === tag.id),
     );
-    await page.goto(`/product-tag/${tag.address}/`);
+    await page.goto(`/kenmerk/${tag.address}/`);
     await expect(steps.title).toHaveText(tag.name);
     await expect
         .poll(async () =>
@@ -295,11 +295,11 @@ test('a tag has a page of its own', async ({ menu, page }) => {
 
 test('an unknown name gives the page that says so', async ({ page }) => {
     for (const folder of [
-        'allergen',
-        'diet',
+        'allergeen',
+        'dieet',
         'ingredient',
-        'product',
-        'product-category',
+        'gerecht',
+        'categorie',
         'pakketten',
     ]) {
         const answer = await page.goto(`/${folder}/bestaat-niet/`);

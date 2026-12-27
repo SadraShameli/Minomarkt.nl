@@ -11,8 +11,8 @@ vi.mock('~/server/content/redirects', () => ({ redirectToShopItem }));
 const MOVED = {
     id: 'pcat_1',
     kind: 'category',
-    newPath: '/product-category/nieuw/',
-    oldPath: '/product-category/oud/',
+    newPath: '/categorie/nieuw/',
+    oldPath: '/categorie/oud/',
 };
 
 function tell(body: unknown): Promise<Response> {

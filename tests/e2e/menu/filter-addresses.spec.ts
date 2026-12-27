@@ -64,7 +64,7 @@ async function filterAddresses(
         },
         { asked: both, names: ofBoth, right: both },
         {
-            asked: `${ORDER_PAGE}?_product_category[]=${first.address}&_product_category[]=${second.address}`,
+            asked: `${ORDER_PAGE}?_product_category=${first.address}&_product_category=${second.address}`,
             names: ofBoth,
             right: both,
         },

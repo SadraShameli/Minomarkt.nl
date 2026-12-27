@@ -79,7 +79,7 @@ afterEach(() => {
 describe('the slash at the end', () => {
     it.each([
         ['/menu', '/menu/'],
-        ['/product/pizza', '/product/pizza/'],
+        ['/gerecht/pizza', '/gerecht/pizza/'],
         ['/menu?utm_source=qr', '/menu/?utm_source=qr'],
         ['/printen', '/printen/'],
         ['/account/link', '/account/link/'],
@@ -306,7 +306,7 @@ describe('which scripts may run', () => {
     it.each([
         '/',
         '/menu/',
-        '/product/pizza/',
+        '/gerecht/pizza/',
         '/account/',
         '/afrekenen/bestelling-ontvangen/1042/',
         '/admin',
@@ -527,7 +527,7 @@ describe('the language in an address', () => {
         ['/en/menu/?a=1', 'en', '/en/menu/?a=1'],
         ['/ar?s=kip', 'ar', '/ar/zoeken/?s=kip'],
         ['/uk/checkout/', 'uk', '/uk/afrekenen/'],
-        ['/pl/danie/kapsalon/', 'pl', '/pl/product/kapsalon/'],
+        ['/pl/danie/kapsalon/', 'pl', '/pl/gerecht/kapsalon/'],
         ['/de/konto/adresse/', 'de', '/de/account/adres/'],
     ])('of %s is %s and shows %s', async (path, locale, page) => {
         const response = await ask(path);
@@ -558,7 +558,7 @@ describe('the language in an address', () => {
         ['/en/', '/en'],
         ['/en/menu', '/en/menu/'],
         ['/EN/menu/', '/en/menu/'],
-        ['/tr/product/kapsalon?a=1', '/tr/yemek/kapsalon/?a=1'],
+        ['/tr/gerecht/kapsalon?a=1', '/tr/yemek/kapsalon/?a=1'],
         ['/pl/cart/', '/pl/koszyk/'],
         ['/pl/warenkorb', '/pl/koszyk/'],
     ])('is written in one way: %s', async (path, target) => {
@@ -568,18 +568,16 @@ describe('the language in an address', () => {
     });
 
     it.each([
-        ['/cart/', '/winkelmandje/'],
         [
-            '/afrekenen/order-received/1042/?key=a&bon=1',
-            '/afrekenen/bestelling-ontvangen/1042/?key=a&bon=1',
+            '/pl/afrekenen/betalen/1042/?key=a&bon=1',
+            '/pl/kasa/zaplac/1042/?key=a&bon=1',
         ],
-        ['/afrekenen/order-pay/1042/?key=a', '/afrekenen/betalen/1042/?key=a'],
         [
-            '/fa/afrekenen/order-received/3342/?key=a',
+            '/fa/afrekenen/bestelling-ontvangen/3342/?key=a',
             '/fa/checkout/order-received/3342/?key=a',
         ],
     ])(
-        'is one language, and an old link of a mail works: %s',
+        'is one language, and keeps its number and key: %s',
         async (path, target) => {
             const response = await askPage(path, { accepted: 'nl' });
             expect(response.status).toBe(308);
@@ -588,15 +586,14 @@ describe('the language in an address', () => {
     );
 
     it.each([
-        ['/afrekenen/order-pay/1042/?key=a', '/nl'],
         ['/afrekenen/betalen/1042/?key=a', '/nl'],
         ['/pl/kasa/zaplac/1042/?key=a', '/pl'],
-        ['/pl/afrekenen/order-pay/1042/?key=a', '/pl'],
+        ['/pl/afrekenen/betalen/1042/?key=a', '/pl'],
     ])('loses no POST to %s', async (path, prefix) => {
         const response = await ask(path, { method: 'POST' });
         expect(response.headers.has('location')).toBe(false);
         expect(getRewrittenUrl(response)).toBe(
-            `${SITE}${prefix}/afrekenen/order-pay/1042/?key=a`,
+            `${SITE}${prefix}/afrekenen/betalen/1042/?key=a`,
         );
     });
 
@@ -715,11 +712,11 @@ describe('the language a visitor gets', () => {
     });
 
     it('gets the words of its own at once', async () => {
-        localPathOf.mockReturnValue('/product/salatka/');
-        const response = await askPage('/product/kipsalade/', {
+        localPathOf.mockReturnValue('/gerecht/salatka/');
+        const response = await askPage('/gerecht/kipsalade/', {
             accepted: 'pl',
         });
-        expect(localPathOf).toHaveBeenCalledWith('/product/kipsalade/', 'pl');
+        expect(localPathOf).toHaveBeenCalledWith('/gerecht/kipsalade/', 'pl');
         expect(response.headers.get('location')).toBe(
             `${SITE}/pl/danie/salatka/`,
         );

@@ -54,7 +54,7 @@ beforeEach(() => {
     calls.readPageLinks.mockResolvedValue({ order: null });
     calls.readRedirects.mockResolvedValue([
         {
-            from: '/product-category/dranken/',
+            from: '/categorie/dranken/',
             goal: {
                 id: 'drinken',
                 kind: ShopItemKind.Category,
@@ -96,7 +96,7 @@ it('knows that a search without an answer is not an empty one', async () => {
 });
 
 it.each([
-    [{ _product_category: 'dranken' }, 'permanent /product-category/drinken/'],
+    [{ _product_category: 'dranken' }, 'permanent /categorie/drinken/'],
     [{ _paged: '9' }, 'temporary /producten/'],
 ])('sends %o to its right address', async (asked, expected) => {
     await expect(read({ asked })).rejects.toThrow(expected);

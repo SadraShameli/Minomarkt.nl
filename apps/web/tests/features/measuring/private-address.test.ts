@@ -13,12 +13,12 @@ afterEach(() => {
 
 describe('private addresses', () => {
     it.each([
-        '/afrekenen/order-received/1001/',
+        '/afrekenen/bestelling-ontvangen/1001/',
         '/afrekenen/bestelling-ontvangen/1001/',
         '/fa/checkout/order-received/1001/',
         '/pl/kasa/zaplac/1001/',
-        '/afrekenen/order-received/1001/bon/',
-        '/afrekenen/order-pay/1001/',
+        '/afrekenen/bestelling-ontvangen/1001/bon/',
+        '/afrekenen/betalen/1001/',
         '/afrekenen/testbestelling/',
         '/account/link/',
         '/account/link/open',
@@ -56,7 +56,7 @@ describe('private addresses', () => {
     });
 
     it('sees a private part apart from a private page', () => {
-        const page = '/afrekenen/order-received/1001/';
+        const page = '/afrekenen/bestelling-ontvangen/1001/';
         expect(hasPrivateParameter(page)).toBe(false);
         expect(hasPrivateParameter(`${page}?key=invented`)).toBe(true);
     });

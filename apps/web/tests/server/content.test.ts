@@ -349,7 +349,7 @@ describe('a page', () => {
                 {
                     blockType: 'opening',
                     button: {
-                        address: '/product-category/pizzas/',
+                        address: '/categorie/pizzas/',
                         id: 'cat_1',
                         kind: 'category',
                         look: 'link',
@@ -648,7 +648,7 @@ describe('menus', () => {
             legal: [],
             main: [
                 {
-                    children: [{ link: { address: '/product/kebab/' } }],
+                    children: [{ link: { address: '/gerecht/kebab/' } }],
                     link: { address: '/over-ons/', text: 'Over ons' },
                     showMenuSections: false,
                     showPackages: true,
@@ -921,8 +921,8 @@ describe('the search', () => {
 });
 
 describe('a redirect to something in the shop', () => {
-    const OLD = '/product-category/oud/';
-    const NEW = '/product-category/nieuw/';
+    const OLD = '/categorie/oud/';
+    const NEW = '/categorie/nieuw/';
     const MOVED = {
         id: 'pcat_1',
         kind: 'category',

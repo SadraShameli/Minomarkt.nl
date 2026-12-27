@@ -78,7 +78,7 @@ test('a receipt stays closed without the private key (scenario 23)', async ({
     const { number } = await makeOrder(store, staffPage, OrderState.PickedUp);
     const ask = async (asked: string, question: string) => {
         const answer = await page.request.get(
-            `/afrekenen/order-received/${asked}/bon/${question}`,
+            `/afrekenen/bestelling-ontvangen/${asked}/bon/${question}`,
         );
         return { status: answer.status(), text: await answer.text() };
     };

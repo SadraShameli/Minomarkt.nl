@@ -27,7 +27,7 @@ vi.mock('~/server/shop', () => ({
     readSettings: () => Promise.resolve({ google: { measurementId: '' } }),
 }));
 
-const ADDRESS = '/afrekenen/order-received/1/?key=abc';
+const ADDRESS = '/afrekenen/bestelling-ontvangen/1/?key=abc';
 const MOLLIE = 'https://www.mollie.com/checkout/example';
 const SENT = {
     agreedChanges: [],

@@ -100,13 +100,13 @@ describe('cleanAddress', () => {
 
 describe('findRefusal', () => {
     it.each([
-        'cart',
+        'winkelmandje',
         'account',
-        'product',
-        'product/pizza',
+        'gerecht',
+        'gerecht/pizza',
         'afrekenen',
         'pakketten',
-        'product-category',
+        'categorie',
         'zoeken',
         'admin',
         'api',
@@ -118,7 +118,7 @@ describe('findRefusal', () => {
     });
 
     it.each([
-        ['cart', 'cart'],
+        ['winkelmandje', 'cart'],
         ['afrekenen', 'checkout'],
         ['account', 'account-dashboard'],
     ])('leaves %s to the page with the block %s', (address, blockType) => {
@@ -140,7 +140,8 @@ describe('findRefusal', () => {
     });
 
     it.each([
-        ['koszyk', '/cart/'],
+        ['cart', '/winkelmandje/'],
+        ['koszyk', '/winkelmandje/'],
         ['kontakt', '/contact/'],
         ['cookie-policy', '/cookiebeleid/'],
     ])('refuses %s, the word of another language', (address, page) => {
@@ -191,9 +192,9 @@ describe('the field of a page', () => {
     });
 
     it('refuses an address of the shop', async () => {
-        await expect(run(hooks, 'beforeChange', 'cart')).rejects.toThrow(
-            ValidationError,
-        );
+        await expect(
+            run(hooks, 'beforeChange', 'winkelmandje'),
+        ).rejects.toThrow(ValidationError);
     });
 
     it.each([
@@ -227,7 +228,7 @@ describe('the field of a page in another language', () => {
         ['team', 'nasz-zespol', true],
         ['contact', 'kontakt', true],
         ['contact', 'koszyk', false],
-        ['cart', 'moj-koszyk', false],
+        ['winkelmandje', 'moj-koszyk', false],
         ['kennisbank', 'artykuly', false],
         ['/', 'start', false],
         ['team', 'catering', false],

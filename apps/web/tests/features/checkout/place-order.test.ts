@@ -37,7 +37,7 @@ const SENT = {
 } as const;
 
 const PLACED: OrderAnswer = {
-    next: '/afrekenen/order-received/1/?key=abc',
+    next: '/afrekenen/bestelling-ontvangen/1/?key=abc',
 };
 const BUSY: ShopProblem = { code: ProblemCode.Busy, values: {} };
 const NO_ANSWER: OrderAnswer = { kept: undefined, problem: BUSY };

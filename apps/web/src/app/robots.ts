@@ -17,7 +17,6 @@ const CLOSED_ADDRESSES = [
     `${folders.api}/`,
     `${folders.preview}/`,
     '/*?s=',
-    '/*?add-to-cart=',
 ];
 
 export default async function robots(): Promise<MetadataRoute.Robots> {

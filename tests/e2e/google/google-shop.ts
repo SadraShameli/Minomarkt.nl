@@ -277,7 +277,7 @@ export class GoogleShop {
     public async productOf({
         address,
     }: Pick<OwnDish, 'address'>): Promise<SentProduct | null> {
-        const ending = `/product/${address}/`;
+        const ending = `/gerecht/${address}/`;
         const found = (await this.products()).filter(
             ({ productAttributes: { link } }) => link.endsWith(ending),
         );

@@ -177,7 +177,7 @@ export function buildProduct({
                 LONGEST_DESCRIPTION,
             ),
             ...(photo !== undefined && { imageLink: photo }),
-            link: onSite(`/product/${dish.address}/`),
+            link: onSite(`/gerecht/${dish.address}/`),
             price: priceOf(dish.priceCents),
             productTypes: categories
                 .slice(0, MOST_CATEGORIES)

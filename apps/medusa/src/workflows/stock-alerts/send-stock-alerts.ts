@@ -182,7 +182,7 @@ export async function sendStockAlerts(
                     input: {
                         alertId,
                         dish: mailDishOf(dish),
-                        dishAddress: `/product/${shownAddress(dish)}/`,
+                        dishAddress: `/gerecht/${shownAddress(dish)}/`,
                     },
                 }),
             );

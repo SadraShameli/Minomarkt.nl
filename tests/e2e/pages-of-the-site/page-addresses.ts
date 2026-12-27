@@ -12,7 +12,7 @@ const NOT_FOUND = 404;
 const PAGES_OF_VISITORS: readonly ShownPage[] = [
     { address: '/account/', name: 'Account', status: OK },
     { address: '/afrekenen/', name: 'Afrekenen', status: OK },
-    { address: '/cart/', name: 'Winkelmandje', status: OK },
+    { address: '/winkelmandje/', name: 'Winkelmandje', status: OK },
 ];
 
 const FIXED_PAGES: readonly ShownPage[] = [

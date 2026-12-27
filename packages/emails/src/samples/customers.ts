@@ -26,11 +26,11 @@ const review = {
 };
 const reviewed = [
     {
-        address: '/product/pizza/#reviews',
+        address: '/gerecht/pizza/#reviews',
         name: 'Pizza Voorbeeld',
         photo: PHOTO,
     },
-    { address: '/product/cola/#reviews', name: 'Cola Voorbeeld', photo: null },
+    { address: '/gerecht/cola/#reviews', name: 'Cola Voorbeeld', photo: null },
 ];
 const googleUrl = 'https://google.example.test/review';
 
@@ -84,7 +84,7 @@ export const customerSamples: Samples<MailOrSmsKind> = {
     [MessageKind.StockAlertConfirmed]: usual({ dish, stopAddress }),
     [MessageKind.StockAlertBack]: usual({
         dish,
-        dishAddress: '/product/pizza/',
+        dishAddress: '/gerecht/pizza/',
         stopAddress,
     }),
     [MessageKind.NewsletterConfirm]: usual({

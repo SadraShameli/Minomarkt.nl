@@ -53,7 +53,7 @@ describe('the lines', () => {
             screen
                 .getAllByRole('link')
                 .map((link) => link.getAttribute('href')),
-        ).toEqual(['/product/grill/', '/product/cola/']);
+        ).toEqual(['/gerecht/grill/', '/gerecht/cola/']);
     });
 
     it('shows the choices with the price of that time', () => {

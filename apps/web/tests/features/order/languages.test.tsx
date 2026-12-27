@@ -82,7 +82,7 @@ describe.each(LOCALES)('an order in %s', (locale) => {
         expect(container.textContent).not.toMatch(/[{}]/);
         expect(spoken).not.toMatch(UNFINISHED);
         const address = localizedPath(
-            '/afrekenen/order-received/1001/?key=invented-key-1',
+            '/afrekenen/bestelling-ontvangen/1001/?key=invented-key-1',
             locale,
         );
         expect(container.textContent).toContain(

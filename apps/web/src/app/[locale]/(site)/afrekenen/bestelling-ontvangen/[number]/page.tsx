@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OrderReceivedPage(
-    props: PageProps<'/[locale]/afrekenen/order-received/[number]'>,
+    props: PageProps<'/[locale]/afrekenen/bestelling-ontvangen/[number]'>,
 ) {
     return <OrderPage order={await readAskedOrder(props)} />;
 }

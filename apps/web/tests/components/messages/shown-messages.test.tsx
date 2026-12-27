@@ -110,7 +110,7 @@ describe('a message', () => {
     it('leads to its link', () => {
         showMessage({
             ...SAVED,
-            link: { address: '/cart/', text: 'Winkelmandje bekijken' },
+            link: { address: '/winkelmandje/', text: 'Winkelmandje bekijken' },
         });
         pass(100);
         expect(

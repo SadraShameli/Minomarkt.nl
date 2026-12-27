@@ -90,7 +90,7 @@ describe('the rest of the dish page', () => {
             show({
                 productNumber: 'A-12',
                 relatedButton: {
-                    address: '/product-category/dranken/',
+                    address: '/categorie/dranken/',
                     opensNewTab: false,
                     text: 'Bekijk de dranken',
                 },
@@ -104,7 +104,7 @@ describe('the rest of the dish page', () => {
             screen
                 .getByRole('link', { name: 'Bekijk de dranken' })
                 .getAttribute('href'),
-        ).toBe('/product-category/dranken/');
+        ).toBe('/categorie/dranken/');
         expect(screen.getByText('Lekker erbij.')).toBeDefined();
     });
 

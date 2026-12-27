@@ -4,7 +4,12 @@ import type { FoundMenu } from '../fixtures/found-menu.ts';
 import type { FoundPages } from '../fixtures/found-pages.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { OWN_ADDRESS } from '../fixtures/store.ts';
-import { categoryPage, dishPage, packagePage } from '../menu/shop-data.ts';
+import {
+    categoryPage,
+    dishPage,
+    packagePage,
+    termPage,
+} from '../menu/shop-data.ts';
 import { ONE_PROJECT, onSite, openOnce } from './look.ts';
 
 const ENTRY = /<url>(.*?)<\/url>/gs;
@@ -17,7 +22,7 @@ const SCREENS = [
     '/?s=pizza',
     '/account/',
     '/afrekenen/',
-    '/cart/',
+    '/winkelmandje/',
     '/winkelmandje/',
     '/zoeken/',
 ] as const;
@@ -55,7 +60,7 @@ async function readLists(menu: FoundMenu, pages: FoundPages): Promise<Lists> {
             ...content
                 .filter(({ isListed }) => !isListed)
                 .map(({ address }) => address),
-            ...terms.map(({ address, kind }) => `/${kind}/${address}/`),
+            ...terms.map(termPage),
         ],
         wanted: [
             ...content

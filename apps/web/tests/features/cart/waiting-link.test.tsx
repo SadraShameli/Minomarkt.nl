@@ -41,7 +41,7 @@ function Page() {
     useWaitingLinks(store as CartStore);
     return (
         <>
-            {['/cart/', '/afrekenen/', '/menu/'].map((address) => (
+            {['/winkelmandje/', '/afrekenen/', '/menu/'].map((address) => (
                 <a
                     href={address}
                     key={address}
@@ -84,7 +84,7 @@ afterEach(() => {
 
 describe('links to the cart and the checkout', () => {
     it.each([
-        ['/cart/', '/winkelmandje/'],
+        ['/winkelmandje/', '/winkelmandje/'],
         ['/afrekenen/', '/afrekenen/'],
     ])('%s follows the change', async (link, to) => {
         await press(link);
@@ -102,7 +102,7 @@ describe('links to the cart and the checkout', () => {
         state = { ...state, count: 0 };
         await press('/afrekenen/');
         expect(push).not.toHaveBeenCalled();
-        await press('/cart/');
+        await press('/winkelmandje/');
         expect(push).toHaveBeenCalledWith('/winkelmandje/');
     });
 
@@ -123,7 +123,7 @@ describe('links to the cart and the checkout', () => {
             ...state,
             askedOrder: { address: '/order/', choose: vi.fn() },
         };
-        await press('/cart/');
+        await press('/winkelmandje/');
         await act(() => vi.advanceTimersByTimeAsync(20_000));
         expect(showMessage).not.toHaveBeenCalled();
         await act(async () => {
@@ -142,7 +142,7 @@ describe('links to the cart and the checkout', () => {
     it.each([{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }])(
         'leaves a new tab to the browser: %o',
         async (how) => {
-            await press('/cart/', how);
+            await press('/winkelmandje/', how);
             expect(opened).toHaveBeenCalledWith(false);
         },
     );

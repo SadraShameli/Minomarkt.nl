@@ -67,7 +67,7 @@ describe('a dish that is back', () => {
                 kind: 'stock_alert_back',
                 receiver: 'gast@example.test',
                 values: expect.objectContaining({
-                    dishAddress: '/product/dish/',
+                    dishAddress: '/gerecht/dish/',
                     stopAddress: expect.stringContaining(
                         '/voorraadmelding/?stop=stockal_1.',
                     ) as unknown,

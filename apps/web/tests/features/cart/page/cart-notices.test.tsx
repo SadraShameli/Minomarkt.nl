@@ -59,7 +59,7 @@ describe('CartNotices', () => {
     });
 
     it('leads to an order that is not paid', () => {
-        const address = '/afrekenen/order-received/1042/?key=test';
+        const address = '/afrekenen/bestelling-ontvangen/1042/?key=test';
         expect(text({ openOrder: { address, heldUntil: null } })).toContain(
             'Je hebt deze bestelling nog niet betaald.',
         );

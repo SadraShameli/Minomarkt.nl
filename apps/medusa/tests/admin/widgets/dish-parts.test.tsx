@@ -230,13 +230,13 @@ describe('the button under the related dishes', () => {
             'catalogue:fields.details.related_address.label',
         );
         fireEvent.change(address, {
-            target: { value: '/product-category/dranken/' },
+            target: { value: '/categorie/dranken/' },
         });
         fireEvent.click(screen.getByRole('switch'));
         expect(await savedBy(asked)).toEqual({
             change: {
                 details: {
-                    related_address: '/product-category/dranken/',
+                    related_address: '/categorie/dranken/',
                     related_new_tab: true,
                 },
             },

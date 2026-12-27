@@ -137,7 +137,7 @@ describe('the gate', () => {
     it('hides a private address from the tag', async () => {
         await guard();
         const seen = browser.wrapAsTag();
-        push('/afrekenen/order-received/1/?key=invented');
+        push('/afrekenen/bestelling-ontvangen/1/?key=invented');
         expect(seen).toEqual([]);
         expect(browser.changes).toHaveLength(1);
     });

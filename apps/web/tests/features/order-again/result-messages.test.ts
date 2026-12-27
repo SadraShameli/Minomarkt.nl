@@ -83,7 +83,7 @@ describe('what came of ordering again', () => {
         });
         expect(message).toEqual({
             kind: 'info',
-            link: { address: '/product/kapsalon/', text: 'Bekijk Kapsalon' },
+            link: { address: '/gerecht/kapsalon/', text: 'Bekijk Kapsalon' },
             text: 'Kapsalon is niet toegevoegd. Maak nog een keuze bij Vlees.',
         });
     });

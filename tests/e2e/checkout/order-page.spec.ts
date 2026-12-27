@@ -65,7 +65,9 @@ test('a wrong key looks the same as an order that does not exist', async ({
     const order = new OrderPage(page);
     const seen: string[] = [];
     for (const place of [`${number}/`, `${number}/?key=verkeerd`, '999999/']) {
-        await order.open({ address: `/afrekenen/order-received/${place}` });
+        await order.open({
+            address: `/afrekenen/bestelling-ontvangen/${place}`,
+        });
         await order.says(OrderTitle.Hidden);
         seen.push(await order.main.innerText());
     }
@@ -243,7 +245,10 @@ for (const viewport of NARROW) {
             await order.fitsOnScreen();
             await order.namesEverything();
             await order.open({
-                address: placed.address.replace('order-received', 'order-pay'),
+                address: placed.address.replace(
+                    'bestelling-ontvangen',
+                    'betalen',
+                ),
             });
             await expect(order.payButton).toBeVisible();
             await order.fitsOnScreen();

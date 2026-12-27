@@ -14,7 +14,7 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy reads [d
     | `SITE_HOST`, `DASHBOARD_HOST`, `SECOND_HOST`                                                                                            | Host names without `https://`. They and `www.` lead to the server                                               |
     | `POSTGRES_PASSWORD`, `SITE_KEY`, `SETTINGS_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `MFA_ENCRYPTION_KEY`, `PAYLOAD_SECRET`, `ALTCHA_SECRET` | `openssl rand -hex 32`, each its own                                                                            |
     | `MEDUSA_PUBLISHABLE_KEY`                                                                                                                | `pk_` and `openssl rand -hex 32`. A new database gets this key; after a restore it must be the key of the copy  |
-    | `PERSON_KEY`                                                                                                                            | The key of the old shop. Never change it: refusals and blocked addresses hang on it                             |
+    | `PERSON_KEY`                                                                                                                            | Never change it, also not for the move: refusals and blocked addresses hang on it                               |
     | `TEST_RECEIVERS`, `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`                                                     | May stay empty. `SENTRY_DSN` is the address for error reports, the last three send source maps during the build |
 
 4. "Deploy". An empty shop starts green. Then the data goes in, see "Restore".

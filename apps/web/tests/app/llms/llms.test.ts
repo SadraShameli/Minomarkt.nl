@@ -118,7 +118,7 @@ describe('the text for AI services', () => {
                 '## Menu',
                 '',
                 `- [Volledig menu met prijzen](${SITE}/menu/)`,
-                `- [Kapsalon](${SITE}/product-category/kapsalon/): Patat met vlees.`,
+                `- [Kapsalon](${SITE}/categorie/kapsalon/): Patat met vlees.`,
                 '',
                 '## Kennisbank',
                 '',

@@ -121,7 +121,7 @@ describe('the list beside the dishes', () => {
         );
         expect(current()).toEqual(['Drinken2']);
         fireEvent.click(screen.getByRole('link', { name: /Wraps/ }));
-        expect(lastAddress()).toBe('/product-category/wraps-en-broodjes/');
+        expect(lastAddress()).toBe('/categorie/wraps-en-broodjes/');
         fireEvent.click(screen.getByRole('link', { name: /Pizza’s/ }));
         expect(lastAddress()).toBe(
             '/producten/?_product_category=pizza,kip-pizza-s',
@@ -133,7 +133,7 @@ describe('the list beside the dishes', () => {
         show({}, <CategoryList count="2" rows={ROWS} />);
         fireEvent.click(screen.getByRole('link', { name: /Drinken/ }));
         expect(lastAddress()).toBe(
-            '/product-category/drinken/?_product_search=kip',
+            '/categorie/drinken/?_product_search=kip',
         );
     });
 
@@ -193,7 +193,7 @@ describe('the bar on a phone', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Categorieën' }));
         const drawer = within(await screen.findByRole('dialog'));
         fireEvent.click(drawer.getByRole('link', { name: /Drinken/ }));
-        expect(lastAddress()).toBe('/product-category/drinken/');
+        expect(lastAddress()).toBe('/categorie/drinken/');
     });
 
     it('clears the word and closes the search with Escape', () => {

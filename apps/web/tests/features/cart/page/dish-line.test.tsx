@@ -80,7 +80,7 @@ describe('DishLine', () => {
         expect(textContent).toContain(amountText(2100));
         expect(
             screen.getByRole('link', { name: 'Kapsalon' }).getAttribute('href'),
-        ).toBe('/product/kapsalon/');
+        ).toBe('/gerecht/kapsalon/');
     });
 
     it('changes the amount and removes the line', () => {
