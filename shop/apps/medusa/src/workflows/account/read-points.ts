@@ -9,6 +9,7 @@ import type {
 import { PointsState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { idsOf } from '~/lib/ids-of';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { POINTS_MODULE } from '~/modules/points/index';
@@ -38,7 +39,7 @@ function rowsOf(entries: readonly Entry[]): Row[] {
             final.push({ balance, entry });
         }
     }
-    return [...pending.reverse(), ...final.reverse()];
+    return [...pending.toReversed(), ...final.toReversed()];
 }
 
 function valueOf(points: number, valueHundredths: number): number {
@@ -64,7 +65,7 @@ async function readNumbers(
         });
     const records = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords({ order_id: own.map(({ id }) => id) });
+        .listOrderRecords({ order_id: idsOf(own) });
     return new Map(
         records.map(({ order_id, visible_number }) => [
             order_id,
