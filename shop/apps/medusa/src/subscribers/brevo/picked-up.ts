@@ -1,8 +1,8 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { sendOutsideCopy } from '../../lib/outside-copy.ts';
-import brevo, { pickupSubject } from '../../outside-copies/brevo.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { sendOutsideCopy } from '~/lib/outside-copy';
+import brevo, { pickupSubject } from '~/outside-copies/brevo';
 
 const listener = listen(
     ShopEvent.OrderPickedUp,

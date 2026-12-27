@@ -14,7 +14,7 @@ import type {
 } from '@minomarkt/shared/shapes/sign-in';
 import { SignInWay } from '@minomarkt/shared/values/people';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import { finishSignIn } from './finish-sign-in.ts';
 import { findPassword, moveOldPassword } from './password-identity.ts';

@@ -4,28 +4,28 @@ import { Role } from '@minomarkt/shared/values/people';
 import { Api } from 'grammy';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STAFF_MODULE } from '../../src/modules/staff/index.ts';
-import { readKey } from '../../src/modules/system/settings/read.ts';
-import { TELEGRAM_MODULE } from '../../src/modules/telegram/index.ts';
-import { setupScreen } from '../../src/telegram/commands/webhook.ts';
-import { COMMANDS } from '../../src/telegram/command-list.ts';
-import { connectBot } from '../../src/telegram/connection.ts';
-import { toText } from '../../src/telegram/screen-text.ts';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import { readKey } from '~/modules/system/settings/read';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import { setupScreen } from '~/telegram/commands/webhook';
+import { COMMANDS } from '~/telegram/command-list';
+import { connectBot } from '~/telegram/connection';
+import { toText } from '~/telegram/screen-text';
 import {
     commandsFor,
     setUpBot,
     SetupWork,
     webhookAddress,
-} from '../../src/telegram/setup.ts';
+} from '~/telegram/setup';
 
-vi.mock('../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_ADDRESS: 'https://example.test/' }),
 }));
-vi.mock('../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey: vi.fn(),
     readSettings: vi.fn(),
 }));
-vi.mock('../../src/telegram/connection.ts', () => ({
+vi.mock('~/telegram/connection', () => ({
     connectBot: vi.fn(),
     readBots: vi.fn(),
 }));

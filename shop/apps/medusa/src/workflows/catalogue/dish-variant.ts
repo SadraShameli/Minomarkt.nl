@@ -3,9 +3,9 @@ import { Modules } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { CHOICES_MODULE } from '../../modules/choices/index.ts';
-import type { ChoicesService } from '../../modules/choices/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { ChoicesService } from '~/modules/choices/service';
 import { readSubjects } from './subjects.ts';
 
 export async function requireSubject(

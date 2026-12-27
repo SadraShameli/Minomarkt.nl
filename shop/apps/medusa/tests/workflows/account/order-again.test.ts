@@ -6,15 +6,15 @@ import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { OrderSource } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     type AgainTools,
     planAgain,
-} from '../../../src/workflows/account/order-again.ts';
+} from '~/workflows/account/order-again';
 import {
     originOf,
     rememberLink,
-} from '../../../src/workflows/account/order-origin.ts';
+} from '~/workflows/account/order-origin';
 import { cartWith, rowOf } from '../cart/shop-cart.ts';
 
 const MENU: Package = {

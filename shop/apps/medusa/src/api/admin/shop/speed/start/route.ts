@@ -5,10 +5,10 @@ import type {
 import type { SpeedMeasurement } from '@minomarkt/shared/shapes/report';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
-import { MeasureBody } from '../../../../../workflows/running/measure-input.ts';
-import { startSpeed } from '../../../../../workflows/running/measure-speed.ts';
-import { readBody } from '../../../../../workflows/settings/input.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { MeasureBody } from '~/workflows/running/measure-input';
+import { startSpeed } from '~/workflows/running/measure-speed';
+import { readBody } from '~/workflows/settings/input';
 
 export async function POST(
     { auth_context: auth, body, scope }: AuthenticatedMedusaRequest,

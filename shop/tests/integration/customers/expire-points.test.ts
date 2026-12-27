@@ -11,17 +11,17 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subDays } from 'date-fns';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import {
     PointsCause,
     type PointsService,
-} from '../../../apps/medusa/src/modules/points/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { forgetSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
-import { expireAllPoints } from '../../../apps/medusa/src/workflows/customers/expire-points.ts';
+} from '@minomarkt/medusa/src/modules/points/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { expireAllPoints } from '@minomarkt/medusa/src/workflows/customers/expire-points';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';
 

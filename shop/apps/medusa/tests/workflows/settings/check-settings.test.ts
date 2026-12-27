@@ -7,12 +7,12 @@ import { BookingState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { COUPONS_MODULE } from '../../../src/modules/coupons/index.ts';
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { PICKUP_MODULE } from '../../../src/modules/pickup/index.ts';
-import type { KeyTexts } from '../../../src/modules/system/settings/change.ts';
-import { encryptText } from '../../../src/modules/system/settings/cipher.ts';
-import { checkSettings } from '../../../src/workflows/settings/check-settings.ts';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { KeyTexts } from '~/modules/system/settings/change';
+import { encryptText } from '~/modules/system/settings/cipher';
+import { checkSettings } from '~/workflows/settings/check-settings';
 
 const calls = vi.hoisted(() => ({
     askAlgoliaSearchKey: vi.fn(),
@@ -32,12 +32,12 @@ const calls = vi.hoisted(() => ({
     readSettingRow: vi.fn(),
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         SETTINGS_KEY: 'invented-settings-key-for-the-tests-only',
     }),
 }));
-vi.mock('../../../src/workflows/settings/ask-service.ts', () => ({
+vi.mock('~/workflows/settings/ask-service', () => ({
     ...calls,
     ServiceAnswer: {
         Good: 'good',
@@ -46,7 +46,7 @@ vi.mock('../../../src/workflows/settings/ask-service.ts', () => ({
         NotAsked: 'not_asked',
     },
 }));
-vi.mock('../../../src/workflows/settings/read/owner-settings.ts', () => ({
+vi.mock('~/workflows/settings/read/owner-settings', () => ({
     readSettingRow: calls.readSettingRow,
 }));
 
@@ -332,6 +332,17 @@ describe('messages', () => {
     });
 });
 
+describe('error reports', () => {
+    it('says which sentence of the privacy text must change', async () => {
+        const [warning] = await check(SettingGroup.Errors, {
+            sendPersonalData: true,
+        });
+        expect(warning).toContain('Privacybeleid');
+        expect(warning).toContain('accountnummer en e-mailadres');
+        expect(await check(SettingGroup.Errors, {})).toEqual([]);
+    });
+});
+
 describe('ordering', () => {
     it('refuses a separate deposit, and warns for another VAT day', async () => {
         await expect(
@@ -340,5 +351,22 @@ describe('ordering', () => {
         expect(
             await check(SettingGroup.Ordering, { vatDay: 'pickup_day' }),
         ).toHaveLength(1);
+    });
+
+    it('puts the button to withdraw on only when mail has an address', async () => {
+        const wanted = { withdrawalEnabled: true };
+        await expect(
+            check(SettingGroup.Ordering, wanted),
+        ).rejects.toMatchObject(refusal('withdrawalEnabled'));
+        calls.readSettingRow.mockImplementation(
+            async (_scope: unknown, group: SettingGroup) =>
+                group === SettingGroup.Messages
+                    ? {
+                          content: { shopMailbox: 'winkel@example.test' },
+                          encrypted_keys: null,
+                      }
+                    : null,
+        );
+        expect(await check(SettingGroup.Ordering, wanted)).toEqual([]);
     });
 });

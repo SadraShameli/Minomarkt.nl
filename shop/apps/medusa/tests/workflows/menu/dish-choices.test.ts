@@ -6,7 +6,7 @@ import {
     orderGroups,
     priceDependsOnChoice,
     withStartAnswer,
-} from '../../../src/workflows/menu/dish-choices.ts';
+} from '~/workflows/menu/dish-choices';
 import { makeChoice, makeGroup } from './examples.ts';
 
 function startOf(group: ReturnType<typeof makeGroup>, ...own: string[]) {

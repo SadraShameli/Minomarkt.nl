@@ -3,9 +3,9 @@ import { Modules } from '@medusajs/framework/utils';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 
-import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 
 export interface InventedOrder {
     readonly customerId?: string;

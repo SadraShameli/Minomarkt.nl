@@ -1,11 +1,11 @@
 import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { MoveBody } from '../../../src/workflows/staff-orders/move-with-question.ts';
+import { MoveBody } from '~/workflows/staff-orders/move-with-question';
 import {
     MOST_ORDERS,
     StepManyBody,
-} from '../../../src/workflows/staff-orders/step-many.ts';
+} from '~/workflows/staff-orders/step-many';
 
 function accepts(count: number, id = (place: number) => `order_${place}`) {
     return StepManyBody.safeParse({

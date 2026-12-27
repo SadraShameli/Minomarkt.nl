@@ -22,24 +22,24 @@ import {
     it,
 } from 'vitest';
 
-import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
-import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
-import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
-import type { PointsService } from '../../../apps/medusa/src/modules/points/service.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import {
     claimOrder,
     claimOrders,
     readOrdersToClaim,
     readPointsOfClaim,
-} from '../../../apps/medusa/src/workflows/account/claim-orders.ts';
+} from '@minomarkt/medusa/src/workflows/account/claim-orders';
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;

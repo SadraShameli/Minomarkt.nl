@@ -2,9 +2,9 @@ import type { AdminPriceList } from '@medusajs/framework/types';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
-import OfferCheck from '../../../src/admin/widgets/offer-check.tsx';
-import OfferHistory from '../../../src/admin/widgets/offer-history.tsx';
-import type { OfferForOwner } from '../../../src/workflows/catalogue/offer-shapes.ts';
+import OfferCheck from '~/admin/widgets/offer-check';
+import OfferHistory from '~/admin/widgets/offer-history';
+import type { OfferForOwner } from '~/workflows/catalogue/offer-shapes';
 import { showWithShop } from '../components/coupons/show.tsx';
 
 const LIST = { id: 'plist_1' } as AdminPriceList;

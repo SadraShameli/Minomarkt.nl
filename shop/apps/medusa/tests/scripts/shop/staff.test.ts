@@ -3,7 +3,7 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import staff from '../../../src/scripts/shop/staff.ts';
+import staff from '~/scripts/shop/staff';
 
 const { makeOwner, planOwner, readStaff } = vi.hoisted(() => ({
     makeOwner: vi.fn(),
@@ -11,9 +11,9 @@ const { makeOwner, planOwner, readStaff } = vi.hoisted(() => ({
     readStaff: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/staff/overview.ts', () => ({ readStaff }));
-vi.mock('../../../src/scripts/make-owner.ts', async (load) => ({
-    ...(await load<typeof import('../../../src/scripts/make-owner.ts')>()),
+vi.mock('~/modules/staff/overview', () => ({ readStaff }));
+vi.mock('~/scripts/make-owner', async (load) => ({
+    ...(await load<typeof import('~/scripts/make-owner')>()),
     makeOwner,
     planOwner,
 }));

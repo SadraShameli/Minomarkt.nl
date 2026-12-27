@@ -5,12 +5,12 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { Paragraph, TextLink } from '../../layout/blocks.tsx';
-import { LinkMail } from '../../layout/link-mail.tsx';
-import { ACCOUNT_PAGE, onSite } from '../../lib/addresses.ts';
-import { untilExpired } from '../../lib/useful.ts';
-import { PersonalLinkValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { Paragraph, TextLink } from '@minomarkt/emails/layout/blocks';
+import { LinkMail } from '@minomarkt/emails/layout/link-mail';
+import { ACCOUNT_PAGE, onSite } from '@minomarkt/emails/lib/addresses';
+import { untilExpired } from '@minomarkt/emails/lib/useful';
+import { PersonalLinkValues } from '@minomarkt/emails/lib/values';
 
 export const accountCreatedSetPassword = defineMessage({
     kind: MessageKind.AccountCreatedSetPassword,

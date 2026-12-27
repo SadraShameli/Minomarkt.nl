@@ -8,13 +8,13 @@ import {
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem } from '../../lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     askToClose,
     carryOutClosing,
     ClosingReason,
-} from '../../workflows/staff-orders/confirm-day.ts';
-import { readPickupDay } from '../../workflows/staff-orders/read/pickup-days.ts';
+} from '~/workflows/staff-orders/confirm-day';
+import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
 import { requireLowestRole } from '../access.ts';
 import { orQuestion, resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';

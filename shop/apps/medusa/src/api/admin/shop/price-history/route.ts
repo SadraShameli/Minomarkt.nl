@@ -4,13 +4,13 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
-import type { DishPriceHistory } from '../../../../workflows/catalogue/offer-shapes.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import type { DishPriceHistory } from '~/workflows/catalogue/offer-shapes';
 import {
     PriceHistoryQuestion,
     readPriceHistory,
-} from '../../../../workflows/catalogue/read/read-price-history.ts';
-import { readInput } from '../../../read-input.ts';
+} from '~/workflows/catalogue/read/read-price-history';
+import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context: auth, query, scope }: AuthenticatedMedusaRequest,

@@ -5,22 +5,22 @@ import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { tellTurnedOffers } from '../../../apps/medusa/src/jobs/offers.ts';
-import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
-import { calculateCart } from '../../../apps/medusa/src/workflows/cart/apply-amounts.ts';
-import { readCart } from '../../../apps/medusa/src/workflows/cart/read-cart.ts';
-import { readOffers } from '../../../apps/medusa/src/workflows/catalogue/offer-overview.ts';
+import { tellTurnedOffers } from '@minomarkt/medusa/src/jobs/offers';
+import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
+import { calculateCart } from '@minomarkt/medusa/src/workflows/cart/apply-amounts';
+import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
+import { readOffers } from '@minomarkt/medusa/src/workflows/catalogue/offer-overview';
 import {
     DishPriceHistory,
     OfferForOwner,
-} from '../../../apps/medusa/src/workflows/catalogue/offer-shapes.ts';
-import { readLastVersionId } from '../../../apps/medusa/src/workflows/catalogue/read-version.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/offer-shapes';
+import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
 import {
     saveDish,
     type SavedDish,
-} from '../../../apps/medusa/src/workflows/catalogue/save-dish.ts';
-import type { DishChange } from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
-import { readDishContent } from '../../../apps/medusa/src/workflows/catalogue/write-version.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
+import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
+import { readDishContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
 import { prepareSale } from '../money/placed-order.ts';
 import { newCart } from '../money/ordering.ts';
 import { type StartedShop, startShop } from '../start.ts';

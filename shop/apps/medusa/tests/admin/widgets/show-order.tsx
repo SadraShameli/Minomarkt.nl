@@ -6,8 +6,8 @@ import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { ComponentType } from 'react';
 import { vi } from 'vitest';
 
-import { assembleOrder } from '../../../src/workflows/staff-orders/read/read-order.ts';
-import { inventFacts } from '../../workflows/staff-orders/invent-facts.ts';
+import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
+import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { showInDashboard } from '../components/orders/pretend-dashboard.tsx';
 
 type Widget = ComponentType<DetailWidgetProps<AdminOrder>>;

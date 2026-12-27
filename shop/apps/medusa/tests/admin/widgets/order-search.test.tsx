@@ -3,8 +3,8 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import OrderSearch from '../../../src/admin/widgets/order-search.tsx';
-import { inventShort } from '../../telegram/invent-short.ts';
+import OrderSearch from '~/admin/widgets/order-search';
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { showInDashboard } from '../components/orders/pretend-dashboard.tsx';
 
 const { staff } = vi.hoisted(() => ({
@@ -17,11 +17,11 @@ vi.mock('react-i18next', () => {
     return { useTranslation: () => ({ t }) };
 });
 
-vi.mock('../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
 
-vi.mock('../../../src/admin/lib/live.ts', () => ({ useLive: vi.fn() }));
+vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
 
 const ask = vi.fn();
 

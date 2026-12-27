@@ -21,26 +21,26 @@ import {
     vi,
 } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { REVIEWS_MODULE } from '../../../apps/medusa/src/modules/reviews/index.ts';
-import type { ReviewsService } from '../../../apps/medusa/src/modules/reviews/service.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
+import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import {
     handleReview,
     HandleReviewInput,
-} from '../../../apps/medusa/src/workflows/customers/handle-review.ts';
+} from '@minomarkt/medusa/src/workflows/customers/handle-review';
 import {
     readReviews,
     ReviewQuestion,
-} from '../../../apps/medusa/src/workflows/customers/read/reviews.ts';
+} from '@minomarkt/medusa/src/workflows/customers/read/reviews';
 import {
     tellForgottenReviews,
     tellNewReview,
-} from '../../../apps/medusa/src/workflows/customers/tell-new-review.ts';
+} from '@minomarkt/medusa/src/workflows/customers/tell-new-review';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeStaff, problemOf } from './invented-owner.ts';
 import { makeOrder } from './invented-people.ts';

@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readSendFault } from '../../src/lib/sending.ts';
-import { connectWith } from '../../src/telegram/connection.ts';
+import { readSendFault } from '~/lib/sending';
+import { connectWith } from '~/telegram/connection';
 
 const place = vi.hoisted(() => ({
     settings: {} as { TELEGRAM_API_ROOT?: string },
 }));
 
-vi.mock('../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => place.settings,
 }));
 

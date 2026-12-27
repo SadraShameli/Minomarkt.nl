@@ -24,11 +24,11 @@ import {
 import * as z from 'zod';
 
 import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
-import { throwProblem } from '../../lib/problem.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
-import { TELEGRAM_MODULE } from '../../modules/telegram/index.ts';
-import type { TelegramService } from '../../modules/telegram/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { actorOf } from '~/modules/staff/access/log';
+import { readSettings } from '~/modules/system/settings/read';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
 import { logAction } from '../access/log-action.ts';
 
 const LONGEST_LABEL = 200;

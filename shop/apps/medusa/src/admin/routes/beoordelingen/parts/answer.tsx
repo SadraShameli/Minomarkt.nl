@@ -3,8 +3,8 @@ import { LONGEST_REVIEW } from '@minomarkt/shared/shapes/people';
 import { type FormEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { OwnerOnly } from '../../../components/access/owner-only.tsx';
-import { useConfirmedAction } from '../../../components/access/use-confirmed-action.tsx';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { type ReviewForStaff, REVIEWS } from './read.ts';
 
 interface AnswerProps {

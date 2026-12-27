@@ -1,13 +1,8 @@
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
 import type { PresentState } from '../define.ts';
-
-export const IN_THE_KITCHEN: readonly OrderState[] = [
-    OrderState.Received,
-    OrderState.Preparing,
-    OrderState.Ready,
-];
 
 type StillUseful = (values: unknown, present: PresentState) => boolean;
 
@@ -22,7 +17,7 @@ export function whileOrderIs(...states: readonly OrderState[]): StillUseful {
 export function beforePickup(values: unknown, present: PresentState): boolean {
     const startsAt = present.order?.pickupStartsAt ?? null;
     return (
-        whileOrderIs(...IN_THE_KITCHEN)(values, present) &&
+        whileOrderIs(...TO_BE_PICKED_UP)(values, present) &&
         startsAt !== null &&
         present.now < startsAt
     );

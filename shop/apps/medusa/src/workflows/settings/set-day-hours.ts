@@ -24,14 +24,14 @@ import {
 import { z } from 'zod';
 
 import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
-import { throwProblem } from '../../lib/problem.ts';
-import { isHeld } from '../../modules/pickup/count.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService, StoredDay } from '../../modules/pickup/service.ts';
-import { chosenTimeOf } from '../../modules/pickup/times.ts';
-import { askConfirmation } from '../../modules/staff/access/confirm.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { throwProblem } from '~/lib/problem';
+import { isHeld } from '~/modules/pickup/count';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService, StoredDay } from '~/modules/pickup/service';
+import { chosenTimeOf } from '~/modules/pickup/times';
+import { askConfirmation } from '~/modules/staff/access/confirm';
+import { actorOf } from '~/modules/staff/access/log';
+import { readSettings } from '~/modules/system/settings/read';
 import { logAction } from '../access/log-action.ts';
 import {
     CHANGED_SETTING,

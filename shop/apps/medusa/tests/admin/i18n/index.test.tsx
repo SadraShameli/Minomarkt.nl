@@ -44,7 +44,7 @@ function formalIn(core: Texts, own: Texts, place = ''): string[] {
 
 async function loadTexts() {
     vi.resetModules();
-    return (await import('../../../src/admin/i18n/index.ts')).default;
+    return (await import('~/admin/i18n/index')).default;
 }
 
 beforeEach(() => {

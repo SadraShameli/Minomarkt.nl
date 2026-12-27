@@ -7,15 +7,15 @@ import {
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { stoppedChange } from '../../apps/medusa/src/workflows/orders/stopped-change.ts';
-import { finishBeforeAction } from '../../apps/medusa/src/workflows/payments/stopped-work.ts';
-import { syncPayments } from '../../apps/medusa/src/workflows/payments/sync-payments.ts';
-import { startCancel } from '../../apps/medusa/src/workflows/refunds/cancel-order.ts';
-import { readOrder } from '../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
+import { stoppedChange } from '@minomarkt/medusa/src/workflows/orders/stopped-change';
+import { finishBeforeAction } from '@minomarkt/medusa/src/workflows/payments/stopped-work';
+import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
+import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import {
     readFreePieces,
     readStockItems,
-} from '../../apps/medusa/src/workflows/stock/stock-levels.ts';
+} from '@minomarkt/medusa/src/workflows/stock/stock-levels';
 import { askedBy } from '../integration/money/invented-order.ts';
 import { changeDishes, prepareChange } from './change.ts';
 import type { PretendMollie } from './mollie.ts';

@@ -13,15 +13,15 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { CouponUseState, OrderState } from '@minomarkt/shared/values/order';
 import type { Channel } from '@minomarkt/shared/values/people';
 
-import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
-import type { CouponsService } from '../../modules/coupons/service.ts';
-import { readRecord, StepKind } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import { findPaidBefore } from '../../modules/orders/paid-before.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
-import { PointsCause } from '../../modules/points/service.ts';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
+import { readRecord, StepKind } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { findPaidBefore } from '~/modules/orders/paid-before';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { PointsCause } from '~/modules/points/service';
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import {

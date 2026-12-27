@@ -2,11 +2,11 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { openBot } from '../../src/telegram/bot.ts';
-import { handleSaved, readLeftOpen } from '../../src/telegram/updates.ts';
+import { openBot } from '~/telegram/bot';
+import { handleSaved, readLeftOpen } from '~/telegram/updates';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../src/telegram/bot.ts', () => ({ openBot: vi.fn() }));
+vi.mock('~/telegram/bot', () => ({ openBot: vi.fn() }));
 
 interface Row {
     attempts: number;

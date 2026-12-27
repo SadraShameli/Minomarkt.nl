@@ -5,11 +5,11 @@ import type {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { z } from 'zod';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
-import { catchUpPrinting } from '../../../../../workflows/printing/print-receipt.ts';
-import type { PrintBoard } from '../../../../../workflows/printing/read/board-shape.ts';
-import { readPrinting } from '../../../../../workflows/printing/read/printing.ts';
-import { readBody } from '../../../../../workflows/settings/input.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { catchUpPrinting } from '~/workflows/printing/print-receipt';
+import type { PrintBoard } from '~/workflows/printing/read/board-shape';
+import { readPrinting } from '~/workflows/printing/read/printing';
+import { readBody } from '~/workflows/settings/input';
 
 const Question = z.object({ order: Id.optional() });
 

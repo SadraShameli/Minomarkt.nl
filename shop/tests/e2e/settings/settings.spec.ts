@@ -6,7 +6,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { dashboard, readLog } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';

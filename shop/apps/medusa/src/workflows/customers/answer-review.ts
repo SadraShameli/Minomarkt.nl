@@ -18,9 +18,9 @@ import {
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
-import { REVIEWS_MODULE } from '../../modules/reviews/index.ts';
-import type { ReviewsService } from '../../modules/reviews/service.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
+import { REVIEWS_MODULE } from '~/modules/reviews/index';
+import type { ReviewsService } from '~/modules/reviews/service';
+import { actorOf } from '~/modules/staff/access/log';
 import { logAction } from '../access/log-action.ts';
 import { eventOfReview, requireReview } from './approve-review.ts';
 import type { StaffAct } from './staff-act.ts';

@@ -6,8 +6,8 @@ import type {
 import { Channel } from '@minomarkt/shared/values/people';
 import * as z from 'zod';
 
-import { cancelConfirmation } from '../../../../../modules/staff/access/confirm.ts';
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { cancelConfirmation } from '~/modules/staff/access/confirm';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 
 const CancelInput = z.object({ code: z.string().min(1).max(200) });
 

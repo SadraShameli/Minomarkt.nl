@@ -31,6 +31,7 @@ module.exports = utils.defineConfig({
         disable:
             environment.WORKER_MODE === settings.WorkerMode.Worker ||
             environment.DASHBOARD === settings.Dashboard.Off,
+        vite: () => ({ resolve: { tsconfigPaths: true } }),
     },
     plugins: [
         {

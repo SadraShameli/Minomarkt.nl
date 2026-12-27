@@ -11,22 +11,22 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import {
     readAddresses,
     savedStateOfAddress,
-} from '../../../apps/medusa/src/workflows/customers/correct-address.ts';
+} from '@minomarkt/medusa/src/workflows/customers/correct-address';
 import {
     type Correction,
     CorrectionWork,
-} from '../../../apps/medusa/src/workflows/customers/correction-input.ts';
-import { readPerson } from '../../../apps/medusa/src/workflows/customers/read/person.ts';
+} from '@minomarkt/medusa/src/workflows/customers/correction-input';
+import { readPerson } from '@minomarkt/medusa/src/workflows/customers/read/person';
 import {
     askCorrection,
     confirmCorrection,
-} from '../../../apps/medusa/src/workflows/customers/start-correcting.ts';
+} from '@minomarkt/medusa/src/workflows/customers/start-correcting';
 import { accountsOf, newAddress } from '../account/accounts.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeStaff, problemOf, questionOf } from './invented-owner.ts';

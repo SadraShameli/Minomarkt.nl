@@ -7,15 +7,15 @@ import { ActorKind, SignInWay } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
-import { personKeys } from '../../../lib/person-key.ts';
-import { throwProblem } from '../../../lib/problem.ts';
-import { OLD_PASSWORD_PROVIDER } from '../../../modules/old-password/service.ts';
-import { PEOPLE_MODULE } from '../../../modules/people/index.ts';
-import type { PeopleService } from '../../../modules/people/service.ts';
-import { POINTS_MODULE } from '../../../modules/points/index.ts';
-import type { PointsService } from '../../../modules/points/service.ts';
-import { SIGN_IN_LINK_PROVIDER } from '../../../modules/sign-in-link/service.ts';
-import { readSettings } from '../../../modules/system/settings/read.ts';
+import { personKeys } from '~/lib/person-key';
+import { throwProblem } from '~/lib/problem';
+import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { PointsService } from '~/modules/points/service';
+import { SIGN_IN_LINK_PROVIDER } from '~/modules/sign-in-link/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { toFoundPerson } from './find-people.ts';
 import { readPersonRow } from './person-rows.ts';
 

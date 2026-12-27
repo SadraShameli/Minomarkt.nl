@@ -14,9 +14,9 @@ import {
     dishes,
     type Offer,
     offers,
-} from '../../../../infra/start-data/data/dishes.ts';
-import type { PhotoKey } from '../../../../infra/start-data/data/photos.ts';
-import type { TermKey } from '../../../../infra/start-data/data/terms.ts';
+} from '@minomarkt/infra/start-data/data/dishes';
+import type { PhotoKey } from '@minomarkt/infra/start-data/data/photos';
+import type { TermKey } from '@minomarkt/infra/start-data/data/terms';
 import { readDishVariantId } from '../workflows/catalogue/dish-variant';
 import { readOfferLists } from '../workflows/catalogue/offer-rows';
 import { readLastVersionId } from '../workflows/catalogue/read-version';

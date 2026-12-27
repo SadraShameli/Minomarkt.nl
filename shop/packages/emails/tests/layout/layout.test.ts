@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { type ColorName, COLORS } from '@minomarkt/theme/colors';
 
-import { messages } from '../../src/messages/index.ts';
-import { type RenderedMail, renderMail } from '../../src/render.tsx';
-import { samples } from '../../src/samples/index.ts';
+import { messages } from '@minomarkt/emails/messages/index';
+import { type RenderedMail, renderMail } from '@minomarkt/emails/render';
+import { samples } from '@minomarkt/emails/samples/index';
 import { shop } from '../shop.ts';
 
 const LEAST_CONTRAST = 4.5;

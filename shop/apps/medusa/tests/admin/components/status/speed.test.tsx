@@ -10,7 +10,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Speed } from '../../../../src/admin/components/status/speed.tsx';
+import { Speed } from '~/admin/components/status/speed';
 
 const ask = vi.fn();
 const MEASURED: SpeedMeasurement = {

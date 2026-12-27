@@ -10,15 +10,15 @@ import {
 import { subDays, subHours } from 'date-fns';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
-import { REVIEWS_MODULE } from '../../../src/modules/reviews/index.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import {
     judgeReviewRequests,
     ReviewSkip,
     sendReviewRequest,
     sendReviewRequests,
-} from '../../../src/workflows/review-requests/send-review-requests.ts';
+} from '~/workflows/review-requests/send-review-requests';
 
 const calls = vi.hoisted(() => ({
     order: vi.fn(),
@@ -28,21 +28,21 @@ const calls = vi.hoisted(() => ({
     usable: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/orders/read/customer-order.ts', () => ({
+vi.mock('~/workflows/orders/read/customer-order', () => ({
     readCustomerOrder: calls.order,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.settings,
 }));
-vi.mock('../../../src/workflows/messages/person-message.ts', () => ({
+vi.mock('~/workflows/messages/person-message', () => ({
     readUsable: calls.usable,
     SubjectType: { Customer: 'customer', Order: 'order' },
 }));
 vi.mock(
-    '../../../src/workflows/review-requests/plan-review-request.ts',
+    '~/workflows/review-requests/plan-review-request',
     () => ({ planReviewRequest: () => ({ run: calls.plan }) }),
 );
-vi.mock('../../../src/workflows/messages/queue-message.ts', async () => {
+vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         MESSAGE_OFF: 'off',
@@ -256,12 +256,18 @@ describe('asking for a review', () => {
         expect(values.dishes).toHaveLength(5);
     });
 
-    it('waits for the moment and stops a week after the pickup', async () => {
+    it('waits for the moment and stops a week after it', async () => {
         requests = [request({ due_at: new Date(NOW.getTime() + 1) })];
         expect(await judgeReviewRequests(scope, NOW)).toEqual([]);
-        requests = [request()];
-        records = [record({ picked_up_at: subDays(NOW, 8) })];
+        requests = [request({ due_at: subDays(NOW, 8) })];
         expect(await judgeReviewRequests(scope, NOW)).toEqual([]);
+    });
+
+    it('asks after the longest delay that can be set', async () => {
+        records = [record({ picked_up_at: subHours(NOW, 7 * 24 + 15) })];
+        requests = [request({ due_at: subHours(NOW, 16) })];
+        await sendReviewRequests(scope, NOW);
+        expect(calls.queue).toHaveBeenCalledOnce();
     });
 });
 

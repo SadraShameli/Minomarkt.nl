@@ -2,10 +2,10 @@ import { createHmac } from 'node:crypto';
 
 import type { APIRequestContext } from '@playwright/test';
 
-import { findRule } from '../../../apps/medusa/src/api/rules/index.ts';
-import { medusaAdmin } from '../../../apps/medusa/src/api/rules/medusa-admin.ts';
-import { medusaAuth } from '../../../apps/medusa/src/api/rules/medusa-auth.ts';
-import { medusaStore } from '../../../apps/medusa/src/api/rules/medusa-store.ts';
+import { findRule } from '@minomarkt/medusa/src/api/rules/index';
+import { medusaAdmin } from '@minomarkt/medusa/src/api/rules/medusa-admin';
+import { medusaAuth } from '@minomarkt/medusa/src/api/rules/medusa-auth';
+import { medusaStore } from '@minomarkt/medusa/src/api/rules/medusa-store';
 import { expect, test } from '../fixtures/shop.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { dashboard } from './own-staff.ts';

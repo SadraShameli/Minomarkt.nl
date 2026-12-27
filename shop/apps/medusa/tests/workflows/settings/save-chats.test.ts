@@ -5,12 +5,12 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { TELEGRAM_MODULE } from '../../../src/modules/telegram/index.ts';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import {
     readChatsForOwner,
     saveChats,
     type WantedChat,
-} from '../../../src/workflows/settings/save-chats.ts';
+} from '~/workflows/settings/save-chats';
 
 const calls = vi.hoisted(() => ({
     createTelegramChats: vi.fn(),
@@ -22,10 +22,10 @@ const calls = vi.hoisted(() => ({
     updateTelegramChats: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.readSettings,
 }));
-vi.mock('../../../src/workflows/access/log-action.ts', async () => {
+vi.mock('~/workflows/access/log-action', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         logAction: sdk.createStep('log-action', async (line: unknown) => {

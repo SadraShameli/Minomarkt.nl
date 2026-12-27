@@ -2,7 +2,7 @@ import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
 
-import { problemOfCopy } from '../../../src/workflows/cart/package-on-menu.ts';
+import { problemOfCopy } from '~/workflows/cart/package-on-menu';
 
 const ITEMS = [
     { dishId: 'toast', pieces: 1 },

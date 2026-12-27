@@ -10,7 +10,7 @@ import {
     removeOrderPass,
     saveOrderPass,
     useOrderPass,
-} from '../../../src/modules/system/order-pass.ts';
+} from '~/modules/system/order-pass';
 
 const NOW = new Date('2030-01-09T12:00:00.000Z');
 const MINUTE_MS = 60_000;

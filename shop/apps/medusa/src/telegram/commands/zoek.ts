@@ -8,17 +8,17 @@ import { Role } from '@minomarkt/shared/values/people';
 import {
     type AvailabilityItem,
     AvailabilityState,
-} from '../../workflows/catalogue/availability.ts';
-import { readAvailability } from '../../workflows/catalogue/read/read-availability.ts';
+} from '~/workflows/catalogue/availability';
+import { readAvailability } from '~/workflows/catalogue/read/read-availability';
 import {
     findPeople,
     type FoundPerson,
-} from '../../workflows/customers/read/find-people.ts';
+} from '~/workflows/customers/read/find-people';
 import {
     findOrders,
     ORDERS_PER_PAGE,
     OrderQuestion,
-} from '../../workflows/staff-orders/read/find-orders.ts';
+} from '~/workflows/staff-orders/read/find-orders';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON, textScreen } from '../answer.ts';
 import type { ShopContext } from '../context.ts';

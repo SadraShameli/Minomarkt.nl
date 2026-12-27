@@ -5,9 +5,9 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import type { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
 import { readPeople } from '../settings/read/owner-settings.ts';
 import { VersionContent } from './write-version.ts';
 

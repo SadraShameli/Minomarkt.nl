@@ -6,8 +6,8 @@ import {
 } from '@minomarkt/shared/shapes/catalogue';
 import { ReviewState } from '@minomarkt/shared/values/people';
 
-import { REVIEWS_MODULE } from '../../modules/reviews/index.ts';
-import type { ReviewsService } from '../../modules/reviews/service.ts';
+import { REVIEWS_MODULE } from '~/modules/reviews/index';
+import type { ReviewsService } from '~/modules/reviews/service';
 import { readCatalogue } from './read-catalogue.ts';
 import { relatedDishes } from './related-dishes.ts';
 

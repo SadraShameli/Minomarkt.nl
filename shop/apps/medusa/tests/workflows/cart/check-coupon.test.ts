@@ -3,17 +3,17 @@ import { PointsSettings } from '@minomarkt/shared/settings/points';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { amountsOf } from '../../../src/workflows/cart/apply-amounts.ts';
+import { amountsOf } from '~/workflows/cart/apply-amounts';
 import {
     checkCoupon,
     CHECKED_COUPONS,
     type Coupon,
     type CouponSituation,
     discountOf,
-} from '../../../src/workflows/cart/check-coupon.ts';
-import type { CartRow } from '../../../src/workflows/cart/read-cart.ts';
-import { requireKnownCodes } from '../../../src/workflows/hooks/promotion-context.ts';
-import { readProblem } from '../../../src/lib/problem.ts';
+} from '~/workflows/cart/check-coupon';
+import type { CartRow } from '~/workflows/cart/read-cart';
+import { requireKnownCodes } from '~/workflows/hooks/promotion-context';
+import { readProblem } from '~/lib/problem';
 import { cartWith, rowOf } from './shop-cart.ts';
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');

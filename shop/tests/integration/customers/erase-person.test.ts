@@ -23,19 +23,19 @@ import {
     vi,
 } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
-import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { runErasing } from '../../../apps/medusa/src/workflows/customers/erase-person.ts';
-import { PERSON_SOURCES } from '../../../apps/medusa/src/workflows/customers/erase/index.ts';
-import { readPrivacyRequests } from '../../../apps/medusa/src/workflows/customers/read/privacy-requests.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { runErasing } from '@minomarkt/medusa/src/workflows/customers/erase-person';
+import { PERSON_SOURCES } from '@minomarkt/medusa/src/workflows/customers/erase/index';
+import { readPrivacyRequests } from '@minomarkt/medusa/src/workflows/customers/read/privacy-requests';
 import {
     ErasePersonInput,
     startErasing,
-} from '../../../apps/medusa/src/workflows/customers/start-erasing.ts';
+} from '@minomarkt/medusa/src/workflows/customers/start-erasing';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeStaff, problemOf, questionOf } from './invented-owner.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';

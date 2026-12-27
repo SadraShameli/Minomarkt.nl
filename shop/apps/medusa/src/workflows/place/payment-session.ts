@@ -12,7 +12,7 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { z } from 'zod';
 
-import { MOLLIE_PROVIDER_ID } from '../../modules/mollie/index.ts';
+import { MOLLIE_PROVIDER_ID } from '~/modules/mollie/index';
 
 export const CASH_PROVIDER_ID = 'pp_system_default';
 

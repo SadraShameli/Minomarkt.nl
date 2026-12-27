@@ -1,7 +1,7 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { handleSaved } from '../../telegram/updates.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { handleSaved } from '~/telegram/updates';
 
 const listener = listen(
     ShopEvent.TelegramUpdate,

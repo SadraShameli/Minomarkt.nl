@@ -7,12 +7,12 @@ import type { ChangePreview } from '@minomarkt/shared/shapes/refund';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../../../modules/staff/access/require-staff.ts';
-import { readBody } from '../../../../../../../workflows/settings/input.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { readBody } from '~/workflows/settings/input';
 import {
     PreviewChangeBody,
     startChangePreview,
-} from '../../../../../../../workflows/staff-orders/confirm-change.ts';
+} from '~/workflows/staff-orders/confirm-change';
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,

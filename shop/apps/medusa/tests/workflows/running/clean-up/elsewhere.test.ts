@@ -7,24 +7,24 @@ import {
     forgetCards,
     forgetReceivers,
     forgetTelegramMessages,
-} from '../../../../src/workflows/running/clean-up/elsewhere.ts';
+} from '~/workflows/running/clean-up/elsewhere';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
-vi.mock('../../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         SITE_KEY: 'invented-key',
         SITE_URL: 'http://site.example.test',
     }),
 }));
-vi.mock('../../../../src/workflows/messages/forget-receiver.ts', () => ({
+vi.mock('~/workflows/messages/forget-receiver', () => ({
     forgetReceiver: () => ({ run }),
 }));
 
-vi.mock('../../../../src/workflows/telegram/forget-card.ts', () => ({
+vi.mock('~/workflows/telegram/forget-card', () => ({
     forgetCard: () => ({ run }),
 }));
-vi.mock('../../../../src/workflows/telegram/forget-messages.ts', () => ({
+vi.mock('~/workflows/telegram/forget-messages', () => ({
     forgetMessages: () => ({ run }),
 }));
 

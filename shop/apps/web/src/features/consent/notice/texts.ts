@@ -21,7 +21,7 @@ export const KIND_EXPLANATIONS: Readonly<Record<ConsentKind, string>> = {
         'Nodig om de site te laten werken, zoals je winkelmandje.',
     [ConsentKind.Statistics]: `Google Analytics en de herkomst van bestellingen lopen tot je weigert. ${STATISTICS_AFTER_YES} starten pas als je ja zegt.`,
     [ConsentKind.Marketing]:
-        'Toont de kaart van Google Maps, en laat Google na je bestelling vragen om een beoordeling. Start pas als je ja zegt.',
+        'Maakt een profiel voor reclame, ook op andere sites, toont Google Maps en laat Google na je bestelling vragen om een beoordeling. Start pas als je ja zegt.',
 };
 
 export const NOTICE_TEXTS = {

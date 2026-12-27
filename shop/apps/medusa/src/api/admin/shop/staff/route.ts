@@ -5,17 +5,17 @@ import type {
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { actorOf } from '../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     readStaff,
     type StaffOverview,
-} from '../../../../modules/staff/overview.ts';
+} from '~/modules/staff/overview';
 import {
     type StaffAnswer,
     StaffWork,
-} from '../../../../workflows/staff/change-staff.ts';
-import { NewStaff } from '../../../../workflows/staff/staff-input.ts';
+} from '~/workflows/staff/change-staff';
+import { NewStaff } from '~/workflows/staff/staff-input';
 import { startStaffChange } from './start-change.ts';
 
 export async function GET(

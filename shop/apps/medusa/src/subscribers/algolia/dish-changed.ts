@@ -1,8 +1,8 @@
 import { Modules } from '@medusajs/framework/utils';
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { followDishes, SearchList } from '../../workflows/search/fill-list.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { followDishes, SearchList } from '~/workflows/search/fill-list';
 
 const NEVER_FILLED = 'pending';
 

@@ -8,7 +8,7 @@ import {
     Lots,
     nextExpiryOf,
     pointsExpiringBy,
-} from '../../../src/modules/points/lots.ts';
+} from '~/modules/points/lots';
 
 const ROLLING = {
     enabled: true,

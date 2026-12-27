@@ -16,12 +16,12 @@ import {
 import { z } from 'zod';
 
 import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/staff/access/confirm';
+import { readSettings } from '~/modules/system/settings/read';
 import { type AccountContact, readContact } from '../account/contact.ts';
 import { cleanAddress, underAddressLocks } from '../account/email-address.ts';
 import { readLinkSubjects } from '../account/email-undo.ts';

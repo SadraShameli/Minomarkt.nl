@@ -15,25 +15,25 @@ import {
     ordered,
     paid,
     PATH_ORDER,
-} from '../../../../../packages/money/tests/orders.ts';
+} from '@minomarkt/money/tests/orders';
 import type {
     NewAmountRows,
     StoredRow,
-} from '../../../src/workflows/place/write-amount-rows.ts';
+} from '~/workflows/place/write-amount-rows';
 import {
     leftAfterReversal,
     rowsOfChargeback,
-} from '../../../src/workflows/refunds/book-chargeback.ts';
-import { rowsOfRefund } from '../../../src/workflows/refunds/book-refund.ts';
+} from '~/workflows/refunds/book-chargeback';
+import { rowsOfRefund } from '~/workflows/refunds/book-refund';
 import {
     refundedColumns,
     type RefundRow,
-} from '../../../src/workflows/refunds/refund-shares.ts';
+} from '~/workflows/refunds/refund-shares';
 
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlert: vi.fn(),
 }));
-vi.mock('../../../src/workflows/messages/queue-message.ts', () => ({
+vi.mock('~/workflows/messages/queue-message', () => ({
     queueMessage: vi.fn(),
 }));
 

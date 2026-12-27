@@ -4,7 +4,7 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { actorOf } from '../../modules/staff/access/log.ts';
+import { actorOf } from '~/modules/staff/access/log';
 import { logAction } from '../access/log-action.ts';
 import type { CorrectionWork } from './correction-input.ts';
 import type { StaffAct } from './staff-act.ts';

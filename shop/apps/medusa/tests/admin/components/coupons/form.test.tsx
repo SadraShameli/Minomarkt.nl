@@ -2,8 +2,8 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CouponDrawer } from '../../../../src/admin/components/coupons/form.tsx';
-import type { OpenedCoupon } from '../../../../src/admin/components/coupons/read-coupons.ts';
+import { CouponDrawer } from '~/admin/components/coupons/form';
+import type { OpenedCoupon } from '~/admin/components/coupons/read-coupons';
 import { inventCoupon } from './invent-coupon.ts';
 import { showWithShop } from './show.tsx';
 

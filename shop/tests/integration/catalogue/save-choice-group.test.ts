@@ -8,13 +8,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
     readChoiceGroup,
     readChoiceGroupList,
-} from '../../../apps/medusa/src/workflows/catalogue/read/read-choice-groups.ts';
-import { removeChoiceGroup } from '../../../apps/medusa/src/workflows/catalogue/remove-choice-group.ts';
-import { saveChoiceGroup } from '../../../apps/medusa/src/workflows/catalogue/save-choice-group.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/read/read-choice-groups';
+import { removeChoiceGroup } from '@minomarkt/medusa/src/workflows/catalogue/remove-choice-group';
+import { saveChoiceGroup } from '@minomarkt/medusa/src/workflows/catalogue/save-choice-group';
 import type {
     ChoiceGroupInput,
     ChoiceInput,
-} from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/schemas';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,

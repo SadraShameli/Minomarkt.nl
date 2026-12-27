@@ -10,7 +10,7 @@ import { readProblem } from '~/lib/problem';
 import {
     dayWithHours,
     startDayHours,
-} from '../../../src/workflows/settings/set-day-hours.ts';
+} from '~/workflows/settings/set-day-hours';
 
 const calls = vi.hoisted(() => ({
     askConfirmation: vi.fn(),
@@ -19,17 +19,17 @@ const calls = vi.hoisted(() => ({
     readShortToCollect: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/staff/access/confirm.ts', () => ({
+vi.mock('~/modules/staff/access/confirm', () => ({
     askConfirmation: calls.askConfirmation,
     useConfirmation: vi.fn(),
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => HoursSettings.parse({}),
 }));
-vi.mock('../../../src/workflows/staff-orders/confirm-day.ts', () => ({
+vi.mock('~/workflows/staff-orders/confirm-day', () => ({
     readDayForStaff: vi.fn(),
 }));
-vi.mock('../../../src/workflows/staff-orders/read/to-tell.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/to-tell', () => ({
     readShortToCollect: calls.readShortToCollect,
 }));
 

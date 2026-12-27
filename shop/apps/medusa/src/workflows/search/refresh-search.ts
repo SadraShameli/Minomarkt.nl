@@ -15,7 +15,7 @@ import { dayOf } from '@minomarkt/shared/dates';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { z } from 'zod';
 
-import { describeError } from '../../lib/describe-error.ts';
+import { describeError } from '~/lib/describe-error';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { SearchList, TooFewDocuments } from './fill-list.ts';
 

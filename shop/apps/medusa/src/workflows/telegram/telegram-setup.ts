@@ -15,13 +15,13 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { readBots } from '../../telegram/connection.ts';
+import { actorOf } from '~/modules/staff/access/log';
+import { readBots } from '~/telegram/connection';
 import {
     type BotReport,
     setUpBot,
     SetupWork,
-} from '../../telegram/setup.ts';
+} from '~/telegram/setup';
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 
 export interface TelegramSetupInput {

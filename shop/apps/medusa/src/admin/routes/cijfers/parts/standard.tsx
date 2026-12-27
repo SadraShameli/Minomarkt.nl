@@ -6,22 +6,22 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ReportDate } from '../../../../workflows/reports/read/report-date.ts';
+import { ReportDate } from '~/workflows/reports/read/report-date';
 import {
     Comparison,
     StandardPeriod,
     StandardReport,
     StockFilter,
-} from '../../../../workflows/reports/read/standard/choices.ts';
-import { Downloads } from '../../../components/reports/downloads.tsx';
-import { Choice } from '../../../components/reports/fields.tsx';
+} from '~/workflows/reports/read/standard/choices';
+import { Downloads } from '~/admin/components/reports/downloads';
+import { Choice } from '~/admin/components/reports/fields';
 import {
     ownPeriodOf,
     OwnPeriodFields,
-} from '../../../components/reports/own-period.tsx';
-import { useReport } from '../../../components/reports/read-report.ts';
-import { Report } from '../../../components/reports/report.tsx';
-import { useQuestion } from '../../../components/reports/use-question.ts';
+} from '~/admin/components/reports/own-period';
+import { useReport } from '~/admin/components/reports/read-report';
+import { Report } from '~/admin/components/reports/report';
+import { useQuestion } from '~/admin/components/reports/use-question';
 
 const NONE = 'none';
 const OWN = 'own';

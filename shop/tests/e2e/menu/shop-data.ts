@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { dishes } from '../../../infra/start-data/data/dishes.ts';
-import { packages } from '../../../infra/start-data/data/packages.ts';
+import { dishes } from '@minomarkt/infra/start-data/data/dishes';
+import { packages } from '@minomarkt/infra/start-data/data/packages';
 
 export const ONE_PROJECT = 'computer chromium';
 export const LONGEST_CACHE_MS = 75_000;

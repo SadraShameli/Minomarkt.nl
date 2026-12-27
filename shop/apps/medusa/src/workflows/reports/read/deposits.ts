@@ -6,20 +6,20 @@ import { AmountPart, DepositMode } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { HiddenProduct, PACKAGE_TYPE } from '../../../lib/hidden-products.ts';
-import { throwProblem } from '../../../lib/problem.ts';
-import { CHOICES_MODULE } from '../../../modules/choices/index.ts';
-import type { ChoicesService } from '../../../modules/choices/service.ts';
-import { DISH_MODULE } from '../../../modules/dish/index.ts';
-import type { DishService } from '../../../modules/dish/service.ts';
-import { LEDGER_MODULE } from '../../../modules/ledger/index.ts';
-import type { LedgerService } from '../../../modules/ledger/service.ts';
-import { readSettings } from '../../../modules/system/settings/read.ts';
+import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
+import { throwProblem } from '~/lib/problem';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { ChoicesService } from '~/modules/choices/service';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { LEDGER_MODULE } from '~/modules/ledger/index';
+import type { LedgerService } from '~/modules/ledger/service';
+import { readSettings } from '~/modules/system/settings/read';
 import {
     type PriceOfVariant,
     readMedusaPrices,
-} from '../../catalogue/write-price-change.ts';
-import { offerNow } from '../../menu/dish-price.ts';
+} from '~/workflows/catalogue/write-price-change';
+import { offerNow } from '~/workflows/menu/dish-price';
 import { BACK_KINDS } from './money-facts.ts';
 import type { Period } from './period.ts';
 import {

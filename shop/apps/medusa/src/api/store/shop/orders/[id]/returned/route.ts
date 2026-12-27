@@ -1,12 +1,12 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 
-import { settleReturned } from '../../../../../../workflows/checkout/order-actions.ts';
+import { settleReturned } from '~/workflows/checkout/order-actions';
 import {
     findAskedOrder,
     viewOfOrder,
-} from '../../../../../../workflows/checkout/read-order-view.ts';
-import { askedOrderOf, type VisitorRequest } from '../../../visitor.ts';
+} from '~/workflows/checkout/read-order-view';
+import { askedOrderOf, type VisitorRequest } from '~/api/store/shop/visitor';
 
 export async function POST(
     request: VisitorRequest,

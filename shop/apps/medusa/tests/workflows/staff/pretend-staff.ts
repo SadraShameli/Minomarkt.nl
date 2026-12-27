@@ -4,8 +4,8 @@ import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 
-import { REQUESTS_MODULE } from '../../../src/modules/requests/index.ts';
-import { STAFF_MODULE } from '../../../src/modules/staff/index.ts';
+import { REQUESTS_MODULE } from '~/modules/requests/index';
+import { STAFF_MODULE } from '~/modules/staff/index';
 
 type Row = Record<string, unknown> & { id: string };
 type Filter = Readonly<Record<string, unknown>>;

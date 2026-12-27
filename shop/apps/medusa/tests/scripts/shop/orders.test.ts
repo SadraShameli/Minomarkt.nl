@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import orders from '../../../src/scripts/shop/orders.ts';
-import preorders from '../../../src/scripts/shop/preorders.ts';
-import { WITHOUT_WORD } from '../../../src/scripts/shop-runner/define-command.ts';
-import { inventShort } from '../../telegram/invent-short.ts';
+import orders from '~/scripts/shop/orders';
+import preorders from '~/scripts/shop/preorders';
+import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { contextWith } from './person.ts';
 
 const { logView, readBoard } = vi.hoisted(() => ({
@@ -11,18 +11,18 @@ const { logView, readBoard } = vi.hoisted(() => ({
     readBoard: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/staff/access/log.ts', async (load) => ({
+vi.mock('~/modules/staff/access/log', async (load) => ({
     ...(await load<
-        typeof import('../../../src/modules/staff/access/log.ts')
+        typeof import('~/modules/staff/access/log')
     >()),
     logView,
 }));
-vi.mock('../../../src/workflows/staff-orders/read/board.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/board', () => ({
     BoardFilter: { All: 'all' },
     BoardShown: { All: 'all', Finished: 'finished', Open: 'open' },
     readBoard,
 }));
-vi.mock('../../../src/workflows/reports/read/preorders.ts', () => ({
+vi.mock('~/workflows/reports/read/preorders', () => ({
     readPreorders: async () => ({
         blocks: [
             {

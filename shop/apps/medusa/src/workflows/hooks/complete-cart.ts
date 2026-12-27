@@ -8,21 +8,21 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { personKeys } from '../../lib/person-key.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
-import type { CouponsService } from '../../modules/coupons/service.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
-import { TimeRule } from '../../modules/pickup/times.ts';
-import { POINTS_MODULE } from '../../modules/points/index.ts';
+import { personKeys } from '~/lib/person-key';
+import { throwProblem } from '~/lib/problem';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { TimeRule } from '~/modules/pickup/times';
+import { POINTS_MODULE } from '~/modules/points/index';
 import {
     PointsCause,
     type PointsService,
-} from '../../modules/points/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/points/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { type CalculatedCart, calculateCart } from '../cart/apply-amounts.ts';
 import { readCart, type ShopCart } from '../cart/read-cart.ts';
 import {

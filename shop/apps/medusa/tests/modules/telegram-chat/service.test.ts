@@ -1,10 +1,10 @@
 import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { keepMessage } from '../../../src/lib/kept-message.ts';
-import { readSendFault } from '../../../src/lib/sending.ts';
-import { TelegramChatService } from '../../../src/modules/telegram-chat/service.ts';
-import { readKey } from '../../../src/modules/system/settings/read.ts';
+import { keepMessage } from '~/lib/kept-message';
+import { readSendFault } from '~/lib/sending';
+import { TelegramChatService } from '~/modules/telegram-chat/service';
+import { readKey } from '~/modules/system/settings/read';
 
 const { answer, clear, place, report } = vi.hoisted(() => ({
     place: {} as { TELEGRAM_API_ROOT?: string },
@@ -29,21 +29,21 @@ vi.mock('grammy', async (importOriginal) => {
     };
 });
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => place,
 }));
 
-vi.mock('../../../src/lib/kept-message.ts', () => ({ keepMessage: vi.fn() }));
+vi.mock('~/lib/kept-message', () => ({ keepMessage: vi.fn() }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/messages/report-blocked-chat.ts', () => ({
+vi.mock('~/workflows/messages/report-blocked-chat', () => ({
     reportBlockedChat: () => ({ run: report }),
 }));
 
-vi.mock('../../../src/workflows/messages/clear-blocked-chat.ts', () => ({
+vi.mock('~/workflows/messages/clear-blocked-chat', () => ({
     clearBlockedChat: () => ({ run: clear }),
 }));
 

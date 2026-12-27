@@ -3,11 +3,11 @@ import { Modules } from '@medusajs/framework/utils';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
-import { PICKUP_MODULE } from '../../../src/modules/pickup/index.ts';
-import { POINTS_MODULE } from '../../../src/modules/points/index.ts';
-import type { OwnOrder } from '../../../src/workflows/account/read-orders.ts';
-import { readAccount } from '../../../src/workflows/account/read-account.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { OwnOrder } from '~/workflows/account/read-orders';
+import { readAccount } from '~/workflows/account/read-account';
 
 const calls = vi.hoisted(() => ({
     points: { enabled: true },
@@ -15,25 +15,25 @@ const calls = vi.hoisted(() => ({
     readOwnOrders: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => calls.points,
 }));
-vi.mock('../../../src/workflows/account/claim-orders.ts', () => ({
+vi.mock('~/workflows/account/claim-orders', () => ({
     readOrdersToClaim: calls.readOrdersToClaim,
 }));
-vi.mock('../../../src/workflows/account/read-orders.ts', () => ({
+vi.mock('~/workflows/account/read-orders', () => ({
     readOwnOrders: calls.readOwnOrders,
     readViews: async (_: unknown, orders: readonly OwnOrder[]) =>
         orders.map(({ orderId }) => orderId),
 }));
-vi.mock('../../../src/workflows/account/save-messages.ts', () => ({
+vi.mock('~/workflows/account/save-messages', () => ({
     readMessages: async () => ({
         newsletter: false,
         reminder: true,
         reviewRequest: true,
     }),
 }));
-vi.mock('../../../src/workflows/account/save-pickup-time.ts', () => ({
+vi.mock('~/workflows/account/save-pickup-time', () => ({
     keepOffered: (time: string | null) => time,
     readOfferedTimes: async () => ['18:00'],
 }));

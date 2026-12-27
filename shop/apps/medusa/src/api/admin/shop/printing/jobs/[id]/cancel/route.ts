@@ -3,8 +3,8 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 
-import { JobWork } from '../../../../../../../workflows/printing/handle-print-job.ts';
-import { answerJobWork } from '../../../../../../answer-job-work.ts';
+import { JobWork } from '~/workflows/printing/handle-print-job';
+import { answerJobWork } from '~/api/answer-job-work';
 
 export async function POST(
     request: AuthenticatedMedusaRequest,

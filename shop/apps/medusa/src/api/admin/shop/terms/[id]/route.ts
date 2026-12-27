@@ -5,18 +5,18 @@ import type {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     readTerm,
     type TermForOwner,
-} from '../../../../../workflows/catalogue/read/read-terms.ts';
-import { startRemovingTerm } from '../../../../../workflows/catalogue/remove-term.ts';
+} from '~/workflows/catalogue/read/read-terms';
+import { startRemovingTerm } from '~/workflows/catalogue/remove-term';
 import {
     SaveTermBody,
     type SavedTerm,
     startSavingTerm,
-} from '../../../../../workflows/catalogue/save-term.ts';
-import { readInput } from '../../../../read-input.ts';
+} from '~/workflows/catalogue/save-term';
+import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

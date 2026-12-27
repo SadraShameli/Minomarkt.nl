@@ -28,8 +28,8 @@ import { ActorKind, SignInWay } from '@minomarkt/shared/values/people';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { throwUnauthorized } from '../../lib/session.ts';
+import { throwProblem } from '~/lib/problem';
+import { throwUnauthorized } from '~/lib/session';
 import { readContact } from './contact.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import {

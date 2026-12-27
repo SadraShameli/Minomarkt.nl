@@ -6,13 +6,14 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
+    noteAdmitted,
     requireStaff,
     requireStaffSettingUp,
-} from '../../../../src/modules/staff/access/require-staff.ts';
-import { STAFF_MODULE } from '../../../../src/modules/staff/index.ts';
-import type { NewLogRow } from '../../../../src/modules/staff/service.ts';
+} from '~/modules/staff/access/require-staff';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { NewLogRow } from '~/modules/staff/service';
 
 const ROLE_CHANGED_AT = new Date('2027-01-09T12:00:00.400Z');
 const SECOND_OF_CHANGE = Math.floor(ROLE_CHANGED_AT.getTime() / 1000);
@@ -226,5 +227,36 @@ describe('requireStaff', () => {
             UNAUTHORIZED,
         );
         expect(listStaffMembers).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('somebody whom the guard has just let in', () => {
+    it('is not looked up again by the route, and only once', async () => {
+        const auth = { ...AUTH };
+        const person = await requireStaff(scope, auth);
+        noteAdmitted(auth, person);
+        listStaffMembers.mockClear();
+        expect(await requireStaff(scope, auth)).toEqual(person);
+        expect(listStaffMembers).not.toHaveBeenCalled();
+        members = [];
+        await expect(requireStaff(scope, auth)).rejects.toMatchObject(
+            UNAUTHORIZED,
+        );
+    });
+
+    it('still needs the role of the action', async () => {
+        const auth = { ...AUTH };
+        noteAdmitted(auth, await requireStaff(scope, auth));
+        await expect(
+            requireStaff(scope, auth, StaffAction.SettingsChange),
+        ).rejects.toMatchObject({ code: 'shop:not_allowed' });
+    });
+
+    it('opens nothing for another request', async () => {
+        noteAdmitted({ ...AUTH }, PERSON);
+        members = [];
+        await expect(requireStaff(scope, { ...AUTH })).rejects.toMatchObject(
+            UNAUTHORIZED,
+        );
     });
 });

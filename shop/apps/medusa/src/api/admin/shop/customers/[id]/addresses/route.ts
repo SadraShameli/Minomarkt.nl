@@ -6,17 +6,17 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     CorrectionWork,
     CustomerAddressInput,
-} from '../../../../../../workflows/customers/correction-input.ts';
-import { readAct } from '../../../../../../workflows/customers/staff-act.ts';
+} from '~/workflows/customers/correction-input';
+import { readAct } from '~/workflows/customers/staff-act';
 import {
     type CorrectedCustomer,
     startCorrecting,
-} from '../../../../../../workflows/customers/start-correcting.ts';
-import { readBody } from '../../../../../../workflows/settings/input.ts';
+} from '~/workflows/customers/start-correcting';
+import { readBody } from '~/workflows/settings/input';
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,

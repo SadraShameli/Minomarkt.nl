@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     databaseLockedTransaction,
     lockedTransaction,
-} from '../../src/lib/locked-transaction.ts';
-import { SmallLock } from '../../src/lib/locks.ts';
+} from '~/lib/locked-transaction';
+import { SmallLock } from '~/lib/locks';
 
 const lock = SmallLock.request('request_1');
 const manager = { execute: vi.fn(async () => []) };

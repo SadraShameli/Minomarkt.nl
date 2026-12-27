@@ -16,13 +16,13 @@ import { ReviewRequestState } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subDays } from 'date-fns';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { type OrderRow, readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { REVIEWS_MODULE } from '../../modules/reviews/index.ts';
-import type { ReviewsService } from '../../modules/reviews/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { type OrderRow, readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { REVIEWS_MODULE } from '~/modules/reviews/index';
+import type { ReviewsService } from '~/modules/reviews/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { SubjectType } from '../messages/person-message.ts';
 import {
     MESSAGE_OFF,
@@ -31,7 +31,6 @@ import {
 } from '../messages/queue-message.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 import {
-    DAYS_AFTER_PICKUP,
     FINAL_STATES,
     judgeOrder,
     ReviewSkip,
@@ -41,7 +40,7 @@ import { dishesToReview, stopAddresses } from './review-links.ts';
 
 export { ReviewSkip };
 
-const LONGEST_DELAY_DAYS = 7;
+const DAYS_AFTER_DUE = 7;
 
 export interface JudgedRequest {
     readonly emailKey: string | null;
@@ -91,7 +90,7 @@ export async function judgeReviewRequests(
         .listReviewRequests(
             {
                 due_at: {
-                    $gte: subDays(now, DAYS_AFTER_PICKUP + LONGEST_DELAY_DAYS),
+                    $gte: subDays(now, DAYS_AFTER_DUE),
                     $lte: now,
                 },
                 state: Object.values(ReviewRequestState).filter(
@@ -108,12 +107,10 @@ export async function judgeReviewRequests(
     const byOrder = new Map(
         records.map((record) => [record.order_id, record] as const),
     );
-    const oldest = subDays(now, DAYS_AFTER_PICKUP);
     const judged: JudgedRequest[] = [];
-    for (const { due_at: dueAt, order_id: orderId, state } of requests) {
+    for (const { order_id: orderId, state } of requests) {
         const record = byOrder.get(orderId);
-        const pickedUpAt = record?.picked_up_at ?? dueAt;
-        if (!record || pickedUpAt === null || pickedUpAt < oldest) {
+        if (!record) {
             continue;
         }
         judged.push({

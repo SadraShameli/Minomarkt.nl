@@ -6,10 +6,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
-import { LiveKind } from '../../../lib/live-change.ts';
-import { Fault, Line } from '../../components/customers/block.tsx';
-import { Pages } from '../../components/customers/pages.tsx';
-import { useLive } from '../../lib/live.ts';
+import { LiveKind } from '~/lib/live-change';
+import { Fault, Line } from '~/admin/components/customers/block';
+import { Pages } from '~/admin/components/customers/pages';
+import { useLive } from '~/admin/lib/live';
 import { readReviews, REVIEWS_KEY } from './parts/read.ts';
 import { Review } from './parts/review.tsx';
 

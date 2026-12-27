@@ -3,19 +3,19 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ReviewForStaff } from '../../../../src/admin/routes/beoordelingen/parts/read.ts';
-import { Review } from '../../../../src/admin/routes/beoordelingen/parts/review.tsx';
+import type { ReviewForStaff } from '~/admin/routes/beoordelingen/parts/read';
+import { Review } from '~/admin/routes/beoordelingen/parts/review';
 
 const { run, staff } = vi.hoisted(() => ({
     run: vi.fn(),
     staff: { isOwner: true, isPending: false },
 }));
 
-vi.mock('../../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
 vi.mock(
-    '../../../../src/admin/components/access/use-confirmed-action.tsx',
+    '~/admin/components/access/use-confirmed-action',
     () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
 );
 

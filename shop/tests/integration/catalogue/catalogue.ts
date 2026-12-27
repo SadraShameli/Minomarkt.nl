@@ -12,15 +12,15 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { ChoiceKind, TermKind } from '@minomarkt/shared/values/catalogue';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { CHOICES_MODULE } from '../../../apps/medusa/src/modules/choices/index.ts';
-import type { ChoicesService } from '../../../apps/medusa/src/modules/choices/service.ts';
-import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
-import type { DishService } from '../../../apps/medusa/src/modules/dish/service.ts';
-import { actorOf } from '../../../apps/medusa/src/modules/staff/access/log.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
-import type { CatalogueAct } from '../../../apps/medusa/src/workflows/catalogue/staff-work.ts';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
+import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
+import { actorOf } from '@minomarkt/medusa/src/modules/staff/access/log';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import type { CatalogueAct } from '@minomarkt/medusa/src/workflows/catalogue/staff-work';
 import type { StartedShop } from '../start.ts';
 
 export interface MadeProduct {

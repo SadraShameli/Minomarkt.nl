@@ -19,17 +19,17 @@ import {
 } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
-import { personKeys } from '../../lib/person-key.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
-import type { CouponRule } from '../../modules/coupons/models/coupon-rule.ts';
+import { personKeys } from '~/lib/person-key';
+import { throwProblem } from '~/lib/problem';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponRule } from '~/modules/coupons/models/coupon-rule';
 import type {
     CouponCounts,
     CouponPerson,
     CouponsService,
-} from '../../modules/coupons/service.ts';
-import { paidBefore } from '../../modules/orders/paid-before.ts';
-import { decryptText } from '../../modules/system/settings/cipher.ts';
+} from '~/modules/coupons/service';
+import { paidBefore } from '~/modules/orders/paid-before';
+import { decryptText } from '~/modules/system/settings/cipher';
 import type { CartRow, ShopCart } from './read-cart.ts';
 
 export const SHOP_COUPONS = 'shop_coupons';

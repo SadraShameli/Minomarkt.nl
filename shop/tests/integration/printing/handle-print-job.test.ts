@@ -6,25 +6,25 @@ import { JobState } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import {
     begin,
     claim,
     expire,
     type Job,
-} from '../../../apps/medusa/src/modules/printing/job-machine.ts';
-import { actorOf } from '../../../apps/medusa/src/modules/staff/access/log.ts';
+} from '@minomarkt/medusa/src/modules/printing/job-machine';
+import { actorOf } from '@minomarkt/medusa/src/modules/staff/access/log';
 import {
     cancelJobsOfOrder,
     handleJob,
     JobWork,
     stopChangedJobs,
-} from '../../../apps/medusa/src/workflows/printing/handle-print-job.ts';
+} from '@minomarkt/medusa/src/workflows/printing/handle-print-job';
 import {
     printAgain,
     printFirst,
-} from '../../../apps/medusa/src/workflows/printing/print-receipt.ts';
+} from '@minomarkt/medusa/src/workflows/printing/print-receipt';
 import {
     inventDish,
     type InventedDish,

@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import {
     delayButtons,
     nextStepButtons,
-} from '../../src/chat/order-buttons.ts';
-import { dueText } from '../../src/lib/alert-texts.ts';
+} from '@minomarkt/emails/chat/order-buttons';
+import { dueText } from '@minomarkt/emails/lib/alert-texts';
 import { writtenAlert } from './written.ts';
 
 const PICKUP = { day: '2027-01-09', end: '17:15', start: '17:00' };

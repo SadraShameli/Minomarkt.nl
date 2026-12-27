@@ -5,7 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import CustomerAccount from '../../../src/admin/widgets/customer-account.tsx';
+import CustomerAccount from '~/admin/widgets/customer-account';
 
 const { askShop, run, staff } = vi.hoisted(() => ({
     askShop: vi.fn(),
@@ -13,14 +13,14 @@ const { askShop, run, staff } = vi.hoisted(() => ({
     staff: { isOwner: true, isPending: false },
 }));
 
-vi.mock('../../../src/admin/components/access/ask-shop.ts', () => ({
+vi.mock('~/admin/components/access/ask-shop', () => ({
     askShop,
 }));
-vi.mock('../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
 vi.mock(
-    '../../../src/admin/components/access/use-confirmed-action.tsx',
+    '~/admin/components/access/use-confirmed-action',
     () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
 );
 

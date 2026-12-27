@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     checkLimits,
     type LimitedLine,
-} from '../../../src/workflows/cart/check-limits.ts';
+} from '~/workflows/cart/check-limits';
 
 const LIMITS = { maxItems: 100, maxPerDish: 20, maxWeightKg: 50 };
 

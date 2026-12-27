@@ -4,7 +4,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { StateBadge } from '../../../components/orders/state-badge.tsx';
+import { StateBadge } from '~/admin/components/orders/state-badge';
 import { BoardFrame, type BoardTabProps, Cards } from './board-frame.tsx';
 import { useBoard } from './use-board.ts';
 

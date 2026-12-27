@@ -118,6 +118,7 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 | The day before: a whole new copy, `bash real.sh fetch`, and a green `bun rehearse.ts` on it. So on the evening only the database, new photos and small changes have to come | `GREEN`, and the time of each step is written down | Lead, on the owner's yes for that copy |
 | **The two scripts that could open the old shop refuse it**: the versions of `COMMIT` stand on `release` and on the old server. See "The small pull request" below | Both files on the server name "closed for the move" | Lead; **OWNER** says yes to the merge |
 | **Traefik on the new server is 3.3.6 or newer.** Since that version it cleans `/../` and double slashes out of an address before it chooses a program; an older one can be led past the closed paths of the staff address | `ssh -n "$NEW" 'docker exec dokploy-traefik traefik version'` | Lead |
+| **The copies were looked at on the live place itself**, within the last 90 days. In Dokploy, application `postgres` of the live place, run by hand and in this order: `save-database`, `save-photos`, `restore-test`. The place `test` does not count: it has a PostgreSQL of its own. The table is in the database `monitor`, which step 10 leaves alone. Without a good row the part `copies` stays red until the first day of the next quarter | `gosu postgres psql --dbname=monitor --command='TABLE monitor.restore_test'` in that container: the newest row has `good` = `t` | Lead |
 | Images of `COMMIT` exist | The release looks at it itself, in step 13 | Lead |
 | `SHOP_LIVE` is `false`, and the description of `step` in Dokploy holds no `live` | Read at GitHub and in Dokploy | Lead |
 | Staff know: nobody works in the old dashboard after 20:45, and all tabs of it are closed | Said | **OWNER** |
@@ -487,7 +488,8 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 | Search engines | `unseen "https://$SITE/robots.txt"` | Lets everybody in and names the sitemap |
 | No `noindex` | `for page in / /producten/ /contact/; do unseen --include "https://$SITE$page" \| grep -ic noindex; done` | `0`, three times |
 | Closed to machines | `unseen --output /dev/null --write-out '%{http_code}' "https://$SITE/internal/state"` | `404` |
-| Parts of the shop, also Mollie's live key | `unseen --header "x-check-key: $(cat "$MOVE/evening/check-key")" "https://$SITE/api/shop-check"`. The key stands in that file only, never in a command | `200`. The part `mollie` is good only when its live key gives a list of ways to pay |
+| Copies, before the row below | `shop "shop.js jobs run name=backup-check person=$OWNER confirm"`. The database is new, so nobody has looked at the copies yet. While one is not good, it may be run again after each repair | It ran, and "Status" shows every copy as good. Late: start `save-database`, `save-photos` or `restore-test` of `postgres` in Dokploy, then this again |
+| Parts of the shop, also Mollie's live key | `unseen --header "x-check-key: $(cat "$MOVE/evening/check-key")" "https://$SITE/api/shop-check"`. The key stands in that file only, never in a command | `200`. With `503` the answer names the part. The part `mollie` is good only when its live key gives a list of ways to pay. No key of Bird or Postcode.eu is no fault (C45) |
 | Search | `/zoeken/` in that browser; and the number of records at Algolia | A known dish is found. The number of records is that of the dishes, packages, pages and articles that may be found |
 | Mail | `shop "shop.js mails send to=$OWNER only=password_reset person=$OWNER confirm"` (its names: `shop "shop.js mails list"`) | **OWNER** has it, not in spam. It is a test text with an invented link |
 | SMS | `shop "shop.js mails sms to=$OWNER_PHONE person=$OWNER confirm"` (it says "je bestelling is klaar"); SMS must be on in the settings | **OWNER** has it |
@@ -554,6 +556,7 @@ One connection that fails stops nothing. Telegram or the printer must work befor
 | **Merchant Center, on** | `shop "shop.js jobs run name=google-menu person=$OWNER confirm"`: it also sends the dishes that Google does not have yet | One source, and a known dish stands there **once**, with the same id |
 | **Brevo** | Nothing: address and key stay the same | "Status" shows it connected |
 | **Print connectors** | Nothing: address and key stay the same | "Status" shows each paired station online. A computer that is off at night comes in step 18 |
+| **The check in a browser** | On the second server, in the folder with `compose.yaml`: in `.env`, `SHOP_CHECK_MODE` becomes `live` and `SHOP_COMMIT` becomes `COMMIT`. Then `docker compose pull check && docker compose up --detach check`. The rehearsals left `test` there, and then it says "De winkel staat in de verkeerde stand" at every visit | `docker compose logs --tail=5 check` says "The shop is good" |
 | **Uptime Kuma** | Put the monitors under "The shop" on. **Leave those under "The jobs" paused until step 22**: the jobs are still stopped, so all would sound | No monitor is red within 5 minutes |
 
 **Pause until 08:00**, when the time allows it. Uptime Kuma goes on, and an alert wakes the lead.

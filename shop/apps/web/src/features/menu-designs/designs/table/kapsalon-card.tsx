@@ -1,13 +1,13 @@
-import { SideTitleBox } from '../../kit/boxes';
-import { DrinksBox } from '../../kit/drinks';
+import { SideTitleBox } from '~/features/menu-designs/kit/boxes';
+import { DrinksBox } from '~/features/menu-designs/kit/drinks';
 import {
     CategoryGroups,
     GroupedItems,
     SectionTitle,
     Subtitle,
-} from '../../kit/items';
-import { DishPhoto } from '../../kit/photos';
-import { type MenuItem, sizesOf } from '../../menu/menu-item';
+} from '~/features/menu-designs/kit/items/index';
+import { DishPhoto } from '~/features/menu-designs/kit/photos';
+import { type MenuItem, sizesOf } from '~/features/menu-designs/menu/menu-item';
 import { type CardProps, CardSheet } from './card';
 
 export function inTwoColumns(

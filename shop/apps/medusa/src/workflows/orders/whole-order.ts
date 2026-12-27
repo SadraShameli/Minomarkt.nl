@@ -4,7 +4,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 
-import { withOrderLock } from '../../lib/locks.ts';
+import { withOrderLock } from '~/lib/locks';
 import { finishOpenChangeStep } from './complete-change.ts';
 import { finishStepBackStep } from './finish-step-back.ts';
 

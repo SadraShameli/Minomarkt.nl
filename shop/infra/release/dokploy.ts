@@ -70,6 +70,17 @@ const applicationSchema = z.object({
 
 export type DokployApplication = z.infer<typeof applicationSchema>;
 
+const networksSchema = z.array(
+    z.object({
+        attachable: z.boolean(),
+        driver: z.string(),
+        internal: z.boolean(),
+        name: z.string(),
+    }),
+);
+
+export type DokployNetwork = z.infer<typeof networksSchema>[number];
+
 const schedulesSchema = z.array(
     z.object({
         command: z.string(),
@@ -125,6 +136,10 @@ export class Dokploy {
         return this.#ask('application.one', { applicationId }, applicationSchema);
     }
 
+    readNetworks(): Promise<readonly DokployNetwork[]> {
+        return this.#ask('network.all', {}, networksSchema);
+    }
+
     readSchedules(applicationId: string): Promise<readonly DokploySchedule[]> {
         return this.#ask(
             'schedule.list',
@@ -166,6 +181,7 @@ export class Dokploy {
             | 'environment.update'
             | 'mounts.create'
             | 'mounts.update'
+            | 'network.create'
             | 'redirects.create'
             | 'schedule.create'
             | 'schedule.update'

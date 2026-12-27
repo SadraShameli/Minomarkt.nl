@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
-import { CorrectionWork } from '../../workflows/customers/correction-input.ts';
+import { CorrectionWork } from '~/workflows/customers/correction-input';
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import { AddressBook } from '../components/customers/address-book.tsx';
 import { Line, PersonBlock, Row } from '../components/customers/block.tsx';

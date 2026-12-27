@@ -6,36 +6,36 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     noteLogRead,
     readLog,
-} from '../../../src/modules/staff/log-overview.ts';
-import { readStaff } from '../../../src/modules/staff/overview.ts';
-import { adminScreen } from '../../../src/telegram/commands/beheer.ts';
-import cache from '../../../src/telegram/commands/cache.ts';
-import log from '../../../src/telegram/commands/log.ts';
-import wie from '../../../src/telegram/commands/wie.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
-import { statusScreen } from '../../../src/telegram/screens/status.ts';
-import { refreshSite } from '../../../src/workflows/system/refresh-site.ts';
+} from '~/modules/staff/log-overview';
+import { readStaff } from '~/modules/staff/overview';
+import { adminScreen } from '~/telegram/commands/beheer';
+import cache from '~/telegram/commands/cache';
+import log from '~/telegram/commands/log';
+import wie from '~/telegram/commands/wie';
+import type { ShopContext } from '~/telegram/context';
+import { toText } from '~/telegram/screen-text';
+import { statusScreen } from '~/telegram/screens/status';
+import { refreshSite } from '~/workflows/system/refresh-site';
 
 vi.mock(
-    '../../../src/modules/staff/log-overview.ts',
+    '~/modules/staff/log-overview',
     async (importOriginal) => ({
         ...(await importOriginal<
-            typeof import('../../../src/modules/staff/log-overview.ts')
+            typeof import('~/modules/staff/log-overview')
         >()),
         noteLogRead: vi.fn(),
         readLog: vi.fn(),
     }),
 );
-vi.mock('../../../src/modules/staff/overview.ts', () => ({
+vi.mock('~/modules/staff/overview', () => ({
     readStaff: vi.fn(),
 }));
-vi.mock('../../../src/workflows/messages/shop-details.ts', () => ({
+vi.mock('~/workflows/messages/shop-details', () => ({
     readShopDetails: async () => ({
         dashboardUrl: 'https://dashboard.example.test/app',
     }),
 }));
-vi.mock('../../../src/workflows/system/refresh-site.ts', () => ({
+vi.mock('~/workflows/system/refresh-site', () => ({
     refreshSite: vi.fn(),
 }));
 

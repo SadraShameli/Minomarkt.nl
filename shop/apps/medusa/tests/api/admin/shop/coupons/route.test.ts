@@ -9,14 +9,14 @@ import {
     DELETE,
     GET as GET_ONE,
     POST as CHANGE,
-} from '../../../../../src/api/admin/shop/coupons/[id]/route.ts';
-import { POST as STOP } from '../../../../../src/api/admin/shop/coupons/[id]/stop/route.ts';
+} from '~/api/admin/shop/coupons/[id]/route';
+import { POST as STOP } from '~/api/admin/shop/coupons/[id]/stop/route';
 import {
     GET,
     POST,
-} from '../../../../../src/api/admin/shop/coupons/route.ts';
-import { readProblem } from '../../../../../src/lib/problem.ts';
-import { inventStored } from '../../../../admin/components/coupons/invent-coupon.ts';
+} from '~/api/admin/shop/coupons/route';
+import { readProblem } from '~/lib/problem';
+import { inventStored } from '@minomarkt/medusa/tests/admin/components/coupons/invent-coupon';
 
 const calls = vi.hoisted(() => ({
     readCoupon: vi.fn(),
@@ -28,11 +28,11 @@ const calls = vi.hoisted(() => ({
     startStoppingCoupon: vi.fn(),
 }));
 
-vi.mock('../../../../../src/modules/staff/access/require-staff.ts', () => ({
+vi.mock('~/modules/staff/access/require-staff', () => ({
     requireStaff: calls.requireStaff,
 }));
 vi.mock(
-    import('../../../../../src/workflows/customers/read/coupons.ts'),
+    import('~/workflows/customers/read/coupons'),
     async (importOriginal) => ({
         ...(await importOriginal()),
         readCoupon: calls.readCoupon,
@@ -40,7 +40,7 @@ vi.mock(
     }),
 );
 vi.mock(
-    import('../../../../../src/workflows/customers/start-coupon.ts'),
+    import('~/workflows/customers/start-coupon'),
     async (importOriginal) => ({
         ...(await importOriginal()),
         startChangingCoupon: calls.startChangingCoupon,

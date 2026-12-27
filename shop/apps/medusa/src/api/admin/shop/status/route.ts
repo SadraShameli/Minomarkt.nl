@@ -4,13 +4,13 @@ import type {
 } from '@medusajs/framework/http';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     readFailedMessages,
     readStatus,
     type ShopHealth,
-} from '../../../../modules/system/status/collect.ts';
-import type { MessageForStaff } from '../../../../workflows/messages/message-overview.ts';
+} from '~/modules/system/status/collect';
+import type { MessageForStaff } from '~/workflows/messages/message-overview';
 
 interface StatusForStaff {
     readonly failed: readonly MessageForStaff[];

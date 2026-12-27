@@ -5,14 +5,14 @@ import type {
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     askToHandle,
     handleConfirmed,
     type HandledRequests,
     HandleManyBody,
-} from '../../../../../workflows/requests/handle-request.ts';
-import { readBody } from '../../../../../workflows/settings/input.ts';
+} from '~/workflows/requests/handle-request';
+import { readBody } from '~/workflows/settings/input';
 
 export async function POST(
     { auth_context: auth, body, scope }: AuthenticatedMedusaRequest,

@@ -4,11 +4,11 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { PrivacyKind } from '@minomarkt/shared/values/people';
 
-import { defineAlertMail } from '../../layout/alert-mail.tsx';
-import { DashboardPage, inDashboard } from '../../lib/addresses.ts';
-import { ALERT_VALUES } from '../../lib/alerts.ts';
-import { momentText } from '../../lib/dutch.ts';
-import { always } from '../../lib/useful.ts';
+import { defineAlertMail } from '@minomarkt/emails/layout/alert-mail';
+import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
+import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import { momentText } from '@minomarkt/emails/lib/dutch';
+import { always } from '@minomarkt/emails/lib/useful';
 
 export const shopPrivacyRequest = defineAlertMail({
     kind: MessageKind.ShopPrivacyRequest,

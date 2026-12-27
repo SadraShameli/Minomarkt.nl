@@ -1,7 +1,7 @@
 import { Container, Heading, Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
-import { momentText } from '../../lib/moment-text.ts';
+import { momentText } from '~/admin/lib/moment-text';
 import { SystemActions } from '../settings/system-actions.tsx';
 import { Attention } from './attention.tsx';
 import { Block } from './block.tsx';

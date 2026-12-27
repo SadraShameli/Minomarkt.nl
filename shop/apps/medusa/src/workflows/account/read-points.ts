@@ -9,12 +9,12 @@ import type {
 import { PointsState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { POINTS_MODULE } from '../../modules/points/index.ts';
-import type { PointsEntry } from '../../modules/points/models/points-entry.ts';
-import type { PointsService } from '../../modules/points/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { PointsEntry } from '~/modules/points/models/points-entry';
+import type { PointsService } from '~/modules/points/service';
+import { readSettings } from '~/modules/system/settings/read';
 
 const PER_PAGE = 10;
 

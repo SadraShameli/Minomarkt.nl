@@ -3,7 +3,7 @@ import { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { askShop } from '../../../components/access/ask-shop.ts';
+import { askShop } from '~/admin/components/access/ask-shop';
 
 export const REVIEWS = '/admin/shop/reviews';
 export const REVIEWS_KEY = ['shop', 'reviews'] as const;

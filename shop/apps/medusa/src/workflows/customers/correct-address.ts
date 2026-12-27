@@ -20,7 +20,7 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 
 import { refuseOtherState, stateOf } from '~/workflows/catalogue/state-of';
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     CorrectionWork,
     type CustomerAddressInput,

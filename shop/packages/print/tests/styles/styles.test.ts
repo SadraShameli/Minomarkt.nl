@@ -6,9 +6,9 @@ import { pathToFileURL } from 'node:url';
 import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { receiptPage } from '../../src/layout/render.tsx';
-import { compileStyles } from '../../src/styles/compile.ts';
-import { STYLESHEETS } from '../../src/styles/stylesheets.ts';
+import { receiptPage } from '@minomarkt/print/layout/render';
+import { compileStyles } from '@minomarkt/print/styles/compile';
+import { STYLESHEETS } from '@minomarkt/print/styles/stylesheets';
 import { inventOrder, inventReceipt, SOUP } from '../samples.ts';
 
 let folder: string;

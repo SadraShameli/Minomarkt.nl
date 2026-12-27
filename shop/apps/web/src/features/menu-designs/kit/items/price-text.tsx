@@ -1,4 +1,4 @@
-import type { MenuPrice } from '../../menu/menu-item';
+import type { MenuPrice } from '~/features/menu-designs/menu/menu-item';
 
 export function PriceText({
     price: { deposit, now, was },

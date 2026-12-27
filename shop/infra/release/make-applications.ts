@@ -13,6 +13,7 @@ import {
     imageOf,
     missingSettings,
     nameOf,
+    networkOf,
     Place,
     Program,
     RELEASED_PROGRAMS,
@@ -69,6 +70,20 @@ async function makeHeaderRules({ dokploy, place }: Making): Promise<void> {
             path,
             traefikConfig: content,
         });
+    }
+}
+
+async function makeNetwork({ dokploy, place }: Making): Promise<void> {
+    const wanted = networkOf(place);
+    const known = (await dokploy.readNetworks()).find(
+        ({ name }) => name === wanted.name,
+    );
+    if (known === undefined) {
+        await dokploy.change('network.create', wanted);
+    } else if (!Bun.deepMatch(wanted, known)) {
+        throw new ReleaseProblem(
+            `The network ${wanted.name} in Dokploy is of another kind`,
+        );
     }
 }
 
@@ -283,6 +298,7 @@ export async function makeApplications(making: Making): Promise<void> {
             applicationId,
         ]),
     );
+    await makeNetwork(making);
     await makeHeaderRules(making);
     for (const application of applications) {
         await makeOne(making, application, known, given);

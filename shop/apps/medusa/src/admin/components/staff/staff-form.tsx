@@ -12,7 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { NewStaff } from '../../../workflows/staff/staff-input.ts';
+import { NewStaff } from '~/workflows/staff/staff-input';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import {
     CALM_WHEN_WRONG,

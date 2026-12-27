@@ -7,9 +7,9 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
 import { knownSince, wasPriceCents } from '../menu/dish-price.ts';
 import { readDishVariantId } from './dish-variant.ts';
 import { endOffer } from './end-offer.ts';

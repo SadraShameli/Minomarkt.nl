@@ -1,7 +1,7 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Page } from '@playwright/test';
 
-import { pages } from '../../../infra/start-data/data/pages.ts';
+import { pages } from '@minomarkt/infra/start-data/data/pages';
 import {
     addEarlierOrders,
     expect,

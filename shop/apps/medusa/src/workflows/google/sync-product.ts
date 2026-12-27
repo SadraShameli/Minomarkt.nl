@@ -9,7 +9,7 @@ import {
     type OutsideCopyRow,
     readOutsideCopy,
     type SentCopy,
-} from '../../lib/outside-copy.ts';
+} from '~/lib/outside-copy';
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { InsertResult } from './merchant-center.ts';
 import type { DishesForGoogle, DishForGoogle } from './read-products.ts';

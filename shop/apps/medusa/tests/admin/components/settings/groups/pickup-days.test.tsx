@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     faultsOf,
     hoursOf,
-} from '../../../../../src/admin/components/settings/groups/pickup-days.tsx';
+} from '~/admin/components/settings/groups/pickup-days';
 
 const TODAY = '2030-01-09';
 const HOURS = {

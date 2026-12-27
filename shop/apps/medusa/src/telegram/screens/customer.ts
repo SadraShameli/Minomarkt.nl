@@ -28,25 +28,25 @@ import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind, Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '../../lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     findPeople,
     type FoundPerson,
-} from '../../workflows/customers/read/find-people.ts';
+} from '~/workflows/customers/read/find-people';
 import {
     type OpenedPerson,
     readPerson,
-} from '../../workflows/customers/read/person.ts';
+} from '~/workflows/customers/read/person';
 import {
     PERSON_ORDERS_PER_PAGE,
     type PersonOrder,
     readPersonOrders,
-} from '../../workflows/customers/read/person-orders.ts';
+} from '~/workflows/customers/read/person-orders';
 import {
     POINTS_PER_PAGE,
     type PointsLine,
     readPointsHistory,
-} from '../../workflows/customers/read/points-history.ts';
+} from '~/workflows/customers/read/points-history';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON, textScreen } from '../answer.ts';
 import type { ShopContext } from '../context.ts';

@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import { couponForm, couponOf } from '../../../src/telegram/forms/coupon.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
+import type { ShopContext } from '~/telegram/context';
+import { couponForm, couponOf } from '~/telegram/forms/coupon';
+import { toText } from '~/telegram/screen-text';
 import {
     couponScreen,
     couponsScreen,
-} from '../../../src/telegram/screens/coupon.ts';
-import type { CouponForStaff } from '../../../src/workflows/customers/read/coupons.ts';
+} from '~/telegram/screens/coupon';
+import type { CouponForStaff } from '~/workflows/customers/read/coupons';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 

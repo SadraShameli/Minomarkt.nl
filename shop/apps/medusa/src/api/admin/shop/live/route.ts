@@ -10,10 +10,10 @@ import {
 } from '@medusajs/framework/utils';
 import { z } from 'zod';
 
-import { describeError } from '../../../../lib/describe-error.ts';
-import { LiveChange } from '../../../../lib/live-change.ts';
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
-import { ANNOUNCE } from '../../../../workflows/live/announce.ts';
+import { describeError } from '~/lib/describe-error';
+import { LiveChange } from '~/lib/live-change';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { ANNOUNCE } from '~/workflows/live/announce';
 
 const CHECK_EVERY_MS = 25_000;
 const SIGN_OF_LIFE = ': alive\n\n';
