@@ -277,6 +277,7 @@ const status = {
         copies: 'kopieën',
         dishes: 'gerechten',
         ended: 'afgesloten',
+        failed: 'mislukt',
         followed: 'nagevraagd',
         found: 'gevonden',
         linked: 'gekoppeld',
@@ -288,7 +289,7 @@ const status = {
         orders: 'bestellingen',
         products: 'producten',
         repaired: 'hersteld',
-        reviewsToldLate: 'late meldingen',
+        requests: 'verzoeken',
     },
     seconds: '{{seconds}} s',
     services: {

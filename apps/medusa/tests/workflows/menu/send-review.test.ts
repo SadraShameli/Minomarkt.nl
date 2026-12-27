@@ -19,6 +19,7 @@ const calls = vi.hoisted(() => ({
     deleteReviews: vi.fn(),
     emit: vi.fn(),
     listReviews: vi.fn(),
+    raiseAlert: vi.fn(),
 }));
 
 vi.mock('@medusajs/medusa/core-flows', async () => {
@@ -32,6 +33,35 @@ vi.mock('@medusajs/medusa/core-flows', async () => {
             return new sdk.StepResponse(null);
         }),
         releaseLockStep: nothing('release-lock'),
+    };
+});
+
+vi.mock('~/workflows/customers/read/reviews', () => ({
+    showReviews: async () => [
+        {
+            dish: { id: 'dish', name: 'Verzonnen gerecht' },
+            name: 'Noor',
+            realBuyer: false,
+            stars: 5,
+            text: 'Verzonnen en lekker.',
+        },
+    ],
+}));
+vi.mock('~/workflows/messages/dish-photos', () => ({
+    readDishPhotos: async () => new Map(),
+}));
+vi.mock('~/workflows/messages/raise-alert', async () => {
+    const sdk = await import('@medusajs/framework/workflows-sdk');
+    const step = sdk.createStep(
+        'raise-alert',
+        async (alert: Record<string, unknown>) => {
+            await calls.raiseAlert(alert);
+            return new sdk.StepResponse(null);
+        },
+    );
+    return {
+        raiseAlert: (kind: string, subject: object, values: object) =>
+            step({ kind, subject, values }),
     };
 });
 
@@ -88,6 +118,22 @@ it('keeps a review and tells the shop', async () => {
         }),
     );
     expect(calls.emit).toHaveBeenCalledOnce();
+    expect(calls.raiseAlert).toHaveBeenCalledExactlyOnceWith({
+        kind: 'review_new',
+        subject: { id: 'review_1', type: 'review' },
+        values: expect.objectContaining({
+            name: 'Noor',
+            reviewId: 'review_1',
+            stars: 5,
+        }) as unknown,
+    });
+});
+
+it('keeps no review that the shop is not told about', async () => {
+    calls.raiseAlert.mockRejectedValue(new Error('Invented fault'));
+    await expect(send()).rejects.toThrow('Invented fault');
+    expect(calls.deleteReviews).toHaveBeenCalledExactlyOnceWith('review_1');
+    expect(calls.emit).not.toHaveBeenCalled();
 });
 
 it('keeps a review once when it is sent again', async () => {
@@ -104,4 +150,5 @@ it('keeps a review once when it is sent again', async () => {
     );
     expect(calls.createReviews).not.toHaveBeenCalled();
     expect(calls.emit).not.toHaveBeenCalled();
+    expect(calls.raiseAlert).not.toHaveBeenCalled();
 });

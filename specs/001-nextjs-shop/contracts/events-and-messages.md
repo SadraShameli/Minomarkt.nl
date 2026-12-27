@@ -17,7 +17,7 @@ Medusa's own events are used for dishes, customers and staff accounts. For order
 | `shop.address.changed` | `save-term`, `join-terms` (P10); holds kind, id, old and new address | Redirect (P25) |
 | `shop.settings.changed` | `save-settings`, `restore-settings`, `stop-ordering`, `start-ordering`, `set-day-hours`, `close-day`, `reopen-day`; holds the group and the names of changed fields. Closing, reopening and other hours of a day give the group `hours` with the field `otherDays` | Site refresh (P06), new search keys (P15), error reports (P29), dashboard (P04) |
 | `shop.request.received` | `take-request` (P22) | Dashboard (P04). The alert and the mail are queued by the workflow itself |
-| `shop.review.received` | `send-review` (P11) | Alert `review_new` (P21), dashboard (P04) |
+| `shop.review.received` | `send-review` (P11) | Dashboard (P04) |
 | `shop.privacy.confirmed` | `confirm-privacy` (P14) | `export-person` or `erase-person` (P21) |
 | `shop.message.queued` | `queue-message` (P04) | The worker sends the message (P04) |
 | `shop.telegram.update` | Telegram's address, after saving (P17) | The worker handles the message (P17) |
@@ -52,7 +52,6 @@ Medusa's bus on Redis tries an event **once** when nothing else is set: one faul
 | `shop.order.received`: an account from an order | `order-accounts`: received orders with "wants an account", older than 10 minutes and without a customer | P14 |
 | Points at received, picked up, ended and refunded | `expire-points`, first step: `check-order-points` for the orders of the past 7 days | P21 |
 | `shop.privacy.confirmed`, waiting privacy requests | `privacy-requests`: every confirmed request that did not start | P21 |
-| `shop.review.received`: alert | `privacy-requests`: waiting reviews without `review_new` | P21 |
 | `order_placed`, `purchase`, orders to Algolia | `outside-copies`, `findMissing` over 72 hours | P26 |
 | Brevo's contact after a pickup | `outside-copies`, `findMissing` | P22 |
 | `shop.dish.changed`: site, search lists, Merchant Center, checks of the dish | The site keeps nothing longer than 60 seconds; `outside-copies` repairs both search lists every 5 minutes and makes a missing one again, `refresh-search` makes both again every night; the first step of `google-menu`; the job `offers` for `dish_no_vat` and `preorder_no_limit` | P06, P15, P27, P10 |
@@ -155,7 +154,7 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `points_failed`, `points_skipped`, `points_short`, `points_negative` | An entry cannot be written, the lock was not free, too few points, below zero | P02, P21 | On | `shop_points_failed`, `shop_points_skipped`, `shop_points_short`, `shop_points_negative`, on |
 | `welcome_twice` | The welcome offer on an order of someone who already paid another | P02 | A note on the order and its card | `shop_welcome_twice`, off |
 | `request_new` | A form request that is not spam | P22 | On, silent, only the forms the chat chose | `shop_form_new` and the others above, with their own key. `raiseAlert` writes no mailbox row for this kind, so the shop gets one mail |
-| `review_new` | A review waits for approval | P21, at `shop.review.received` | On, silent | `shop_review_new`, on |
+| `review_new` | A review waits for approval | P21, in `send-review` | On, silent | `shop_review_new`, on |
 | `account_new` | A customer made an account | P14 | Off | `shop_account_new`, on |
 | `password_changed` | A new password through a link, of a customer, or of a staff member who is not an owner | P14, P20 | Off | `shop_password_changed`, on |
 | `email_by_hand` | The old address could not be put back after "this was not me" | P14 | Off | `shop_email_by_hand`, on |
