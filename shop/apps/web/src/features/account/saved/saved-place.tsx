@@ -63,7 +63,7 @@ function nextHeart(place: HTMLElement, tile: HTMLElement): HTMLElement | null {
     const from = tiles.indexOf(tile);
     const staying = [
         ...tiles.slice(from + 1),
-        ...tiles.slice(0, from).reverse(),
+        ...tiles.slice(0, from).toReversed(),
     ].find((other) => other.matches(STAYING_TILE));
     return staying?.querySelector<HTMLElement>(HEART) ?? null;
 }

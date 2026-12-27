@@ -17,7 +17,11 @@ const CUT = '…';
 const ENDS_SENTENCE = /[.!?…]$/u;
 const SPACE = /\s+/u;
 const LOOSE_END = /[ ,;:]+$/u;
-const PROPER_NAMES: readonly string[] = new Set(['Adana', 'Griekse', 'Turkse']);
+const PROPER_NAMES: ReadonlySet<string> = new Set([
+    'Adana',
+    'Griekse',
+    'Turkse',
+]);
 
 type Place = Pick<CompanyForSite['address'], 'city' | 'locality'>;
 
@@ -49,7 +53,7 @@ function sentenceWithin(text: string, room: number): string {
     if (lengthOf(sentence) <= room) {
         return sentence;
     }
-    const start = [...text].slice(0, Math.max(0, room - 1)).join('');
+    const start = Array.from(text).slice(0, Math.max(0, room - 1)).join('');
     const space = start.lastIndexOf(' ');
     const words = start
         .slice(0, space === -1 ? 0 : space)

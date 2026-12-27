@@ -57,8 +57,8 @@ export function isLongOpening({
     text,
 }: Pick<Dish, 'description' | 'name' | 'text'>): boolean {
     return (
-        [...name].length > LONG_NAME ||
-        [...(description || text)].length > LONG_TEXT
+        Array.from(name).length > LONG_NAME ||
+        Array.from(description || text).length > LONG_TEXT
     );
 }
 

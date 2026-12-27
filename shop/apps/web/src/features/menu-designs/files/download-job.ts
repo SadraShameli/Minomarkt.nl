@@ -171,6 +171,7 @@ export function createDownloadJob(): DownloadJob {
             return;
         }
         const own = new AbortController();
+        const isAborted = (): boolean => own.signal.aborted;
         stopping = own;
         failed = [];
         state = IDLE;
@@ -181,19 +182,19 @@ export function createDownloadJob(): DownloadJob {
 
         const ready: ReadyFile[] = [];
         for (const [place, file] of files.entries()) {
-            if (own.signal.aborted) {
+            if (isAborted()) {
                 break;
             }
             const made = await make(file, idsOf(files.slice(place + 1)), own);
             if (made) {
                 ready.push(made);
-            } else if (!own.signal.aborted) {
+            } else if (!isAborted()) {
                 failed = [...failed, file];
             }
         }
 
         const delivery = await save(ready, files);
-        const isStopped = own.signal.aborted && delivery.count === ready.length;
+        const isStopped = isAborted() && delivery.count === ready.length;
         update({
             current: null,
             phase: isStopped

@@ -30,7 +30,7 @@ export function HalalSeal({ className }: { readonly className: string }) {
                     <mask id={maskId}>
                         <rect className="fill-white" height="200" width="200" />
                         <text
-                            className="fill-black font-halal"
+                            className="font-halal"
                             fontSize="48"
                             fontWeight="700"
                             textAnchor="middle"
@@ -40,7 +40,6 @@ export function HalalSeal({ className }: { readonly className: string }) {
                             {HALAL_IN_ARABIC}
                         </text>
                         <text
-                            className="fill-black"
                             fontSize="15"
                             fontWeight="700"
                             letterSpacing="3.5"

@@ -1,6 +1,7 @@
 'use client';
 
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import Link from 'next/link';
 import { useRef, useState } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
@@ -58,7 +59,9 @@ export function Summary({
                         {faults.map((fault) => (
                             <p key={fault}>{fault}</p>
                         ))}
-                        <a href="/cart/">Pas je winkelmandje aan</a>
+                        <Link href="/cart/" prefetch={false}>
+                            Pas je winkelmandje aan
+                        </Link>
                     </AlertContent>
                 </Alert>
             )}

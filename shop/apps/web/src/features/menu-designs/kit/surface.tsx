@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import type { MotionStyle } from '~/components/motion/timing';
 import type {
     ScreenFormat,
     ScreenTheme,
@@ -12,12 +13,17 @@ interface SurfaceProps {
 }
 
 export function Surface({ children, format, theme }: SurfaceProps) {
+    const size: MotionStyle = {
+        '--screen-height': `${format.heightPx}px`,
+        '--screen-width': `${format.widthPx}px`,
+    };
+
     return (
         <div
-            className="relative shrink-0 overflow-hidden bg-kit-ground text-start font-sans text-[20px] leading-[1.5] font-normal tracking-normal text-kit-ink subpixel-antialiased [text-rendering:geometricprecision]"
+            className="relative h-(--screen-height) w-(--screen-width) shrink-0 overflow-hidden bg-kit-ground text-start font-sans text-[20px] leading-[1.5] font-normal tracking-normal text-kit-ink subpixel-antialiased [text-rendering:geometricprecision]"
             data-screen-format={format.key}
             data-screen-theme={theme}
-            style={{ height: format.heightPx, width: format.widthPx }}
+            style={size}
         >
             {children}
         </div>

@@ -96,7 +96,7 @@ export function RequestForm({
                                     id={`${id}-${field.name}`}
                                     onBlur={onBlur}
                                     onChange={onChange}
-                                    value={value ?? ''}
+                                    value={value}
                                 />
                             )}
                         />

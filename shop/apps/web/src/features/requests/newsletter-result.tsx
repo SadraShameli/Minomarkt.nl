@@ -38,7 +38,7 @@ export const RESULT_TEXTS: Readonly<
     },
 };
 
-const LINK_PROBLEMS: readonly ProblemCode[] = new Set([
+const LINK_PROBLEMS: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.DetailsMissing,
     ProblemCode.LinkExpired,
     ProblemCode.LinkUnknown,

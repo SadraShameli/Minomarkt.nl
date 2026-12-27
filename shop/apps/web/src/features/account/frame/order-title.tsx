@@ -19,7 +19,7 @@ export interface OrderTitleText {
 }
 
 function lengthOf(text: string): number {
-    return [...text].length;
+    return Array.from(text).length;
 }
 
 function enumerate(names: readonly string[]): string {

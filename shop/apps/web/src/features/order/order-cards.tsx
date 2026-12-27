@@ -46,7 +46,7 @@ const OWN_ORDERS = {
     url: accountAddress(AccountSection.Orders),
 };
 
-const POINTS: readonly OrderExtra[] = new Set([
+const POINTS: ReadonlySet<OrderExtra> = new Set([
     OrderExtra.PointsEarned,
     OrderExtra.PointsExpected,
     OrderExtra.PointsGivenBack,
@@ -260,7 +260,7 @@ export function OrderCards({
                     {view.receivedAt !== null && (
                         <PageCard title="Bonnen">
                             <ReceiptLinks
-                                accessKey={places.order.key}
+                                orderKey={places.order.key}
                                 order={view}
                             />
                         </PageCard>

@@ -52,7 +52,7 @@ export function askedSearch(asked: AskedParameters): AskedSearch {
     return {
         group: GROUPS.find((group) => KIND_VALUES[group] === kind) ?? null,
         page: Number.isSafeInteger(page) && page > 0 ? page : 1,
-        word: [...word].slice(0, LONGEST_WORD).join(''),
+        word: Array.from(word).slice(0, LONGEST_WORD).join(''),
     };
 }
 

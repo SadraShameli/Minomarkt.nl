@@ -40,7 +40,11 @@ export function ClassicScreen({
     values,
 }: ClassicScreenProps) {
     const picture = values.classic_background_image;
-    const style: MotionStyle = { '--kit-scale': String(scale) };
+    const style: MotionStyle = {
+        '--column-gap': `${COLUMN_GAP}px`,
+        '--kit-scale': String(scale),
+        '--screen-room': `${TOP_ROOM}px ${SIDE_ROOM}px ${BOTTOM_ROOM}px`,
+    };
 
     return (
         <div className="relative isolate flex size-full flex-col bg-kit-ground">
@@ -62,14 +66,10 @@ export function ClassicScreen({
             )}
             <div
                 className={cn(
-                    'relative flex min-h-0 flex-1',
+                    'relative flex min-h-0 flex-1 gap-(--column-gap) p-(--screen-room)',
                     SCALED_SIDE_PRICE,
                 )}
-                style={{
-                    ...style,
-                    gap: COLUMN_GAP,
-                    padding: `${TOP_ROOM}px ${SIDE_ROOM}px ${BOTTOM_ROOM}px`,
-                }}
+                style={style}
             >
                 {columns.map((column, place) => (
                     <div

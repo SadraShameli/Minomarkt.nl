@@ -77,7 +77,7 @@ const PLACE_FOLDERS: Readonly<Record<PlaceKind, string>> = {
     [PlaceKind.Tag]: 'product-tag',
 };
 
-const FIXED_KINDS: readonly PlaceKind[] = new Set([
+const FIXED_KINDS: ReadonlySet<PlaceKind> = new Set([
     PlaceKind.Allergen,
     PlaceKind.Diet,
     PlaceKind.Tag,
@@ -98,7 +98,7 @@ export function splitValues(values: string): string[] {
 }
 
 export function cleanWord(word: string): string {
-    return [...word.trim().replaceAll(/\s+/g, ' ')]
+    return Array.from(word.trim().replaceAll(/\s+/g, ' '))
         .slice(0, LONGEST_WORD)
         .join('');
 }
@@ -179,7 +179,7 @@ function formerCategoriesOf(
     return Object.fromEntries(
         moved.flatMap(({ from, id }) => {
             const now = categories.find((category) => category.id === id);
-            const former = from.split('/').filter(Boolean).at(-1);
+            const former = from.split('/').findLast(Boolean);
             return now && former && from.startsWith(folder)
                 ? [[former, now.address]]
                 : [];

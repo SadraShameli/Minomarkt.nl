@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EntranceEffect } from '~/components/motion/effects';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { SplitTitle } from '~/components/motion/split-title';
+import type { MotionStyle } from '~/components/motion/timing';
 import { Button } from '~/components/ui/button';
 import type { DesignPurpose } from '~/features/menu-designs/designs/design';
 import { word } from '~/features/menu-designs/words';
@@ -15,6 +16,10 @@ import { DesignCard } from './design-card';
 import { cardsPerRow, evenRows, isForTv, MIDDLE_WIDTH } from './screens';
 
 const JUMPS_FROM = 9;
+
+function columnsOf(count: number): MotionStyle {
+    return { '--design-columns': `repeat(${count}, minmax(0, 1fr))` };
+}
 
 export function DesignGroups() {
     const { board, isComplete, wantedDesign } = useBoard();
@@ -101,13 +106,11 @@ export function DesignGroups() {
                                 }),
                             ).map((row) => (
                                 <div
-                                    className="grid gap-[9px] desktop:gap-4"
+                                    className="grid grid-cols-(--design-columns) gap-[9px] desktop:gap-4"
                                     key={row
                                         .map(({ address }) => address)
                                         .join(',')}
-                                    style={{
-                                        gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))`,
-                                    }}
+                                    style={columnsOf(row.length)}
                                 >
                                     {row.map((design) => (
                                         <DesignCard

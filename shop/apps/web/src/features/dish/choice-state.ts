@@ -241,8 +241,9 @@ export function avoidAllergens(
     avoidedIds: AvoidedIds,
 ): ChoiceState {
     const lostGroupIds: Id[] = [];
+    const answers: ChoiceAnswers[number][] = [];
     let hasChanged = false;
-    const answers = state.answers.flatMap((answer) => {
+    for (const answer of state.answers) {
         const group = dish.choiceGroups.find(({ id }) => id === answer.groupId);
         const dropped = (group?.choices ?? []).filter(
             (choice) =>
@@ -250,24 +251,23 @@ export function avoidAllergens(
                 !canBeChosen(choice, avoidedIds),
         );
         if (group === undefined || dropped.length === 0) {
-            return [answer];
+            answers.push(answer);
+            continue;
         }
         hasChanged = true;
         const isOwnChoice = dropped.some(({ startAnswer }) => !startAnswer);
         if (isOwnChoice) {
             lostGroupIds.push(group.id);
         }
-        return needsAnswer(group) && !isOwnChoice
-            ? []
-            : [
-                  {
-                      groupId: group.id,
-                      choiceIds: answer.choiceIds.filter(
-                          (id) => !dropped.some((choice) => choice.id === id),
-                      ),
-                  },
-              ];
-    });
+        if (isOwnChoice || !needsAnswer(group)) {
+            answers.push({
+                groupId: group.id,
+                choiceIds: answer.choiceIds.filter(
+                    (id) => !dropped.some((choice) => choice.id === id),
+                ),
+            });
+        }
+    }
     return hasChanged
         ? settle(
               dish,

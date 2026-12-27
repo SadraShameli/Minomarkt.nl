@@ -5,7 +5,7 @@ import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import {
     createContext,
-    type FormEvent,
+    type SubmitEvent,
     type ReactNode,
     useContext,
     useRef,
@@ -137,7 +137,7 @@ function DirectOrder({
         }
     }
 
-    function submit(event: FormEvent): void {
+    function submit(event: SubmitEvent<HTMLFormElement>): void {
         event.preventDefault();
         if (!isWaiting.current) {
             void order();

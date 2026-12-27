@@ -5,7 +5,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartPackage } from '@minomarkt/shared/shapes/cart';
 import {
-    type FormEvent,
+    type SubmitEvent,
     type RefObject,
     useEffect,
     useLayoutEffect,
@@ -247,7 +247,7 @@ export function PackageWindow({
         }
     }
 
-    function submit(event: FormEvent): void {
+    function submit(event: SubmitEvent<HTMLFormElement>): void {
         event.preventDefault();
         if (isWaiting.current) {
             return;

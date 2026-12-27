@@ -3,7 +3,7 @@ import { startListsAgain } from './list-views';
 import { isPrivateAddress } from './private-address';
 
 const PAGE_NUMBER = '_paged';
-const PAGE_PARAMETERS: readonly string[] = new Set(['s', PAGE_NUMBER]);
+const PAGE_PARAMETERS: ReadonlySet<string> = new Set(['s', PAGE_NUMBER]);
 const METHODS = ['pushState', 'replaceState'] as const;
 
 type ChangeAddress = History['pushState'];
@@ -72,7 +72,7 @@ export function guardPageViews(): void {
         const changeOnce = (given: Parameters<ChangeAddress>): void => {
             if (!isChanged) {
                 isChanged = true;
-                inner.apply(history, given);
+                inner(...given);
             }
         };
         const gate: ChangeAddress = (...given) => {
@@ -103,7 +103,7 @@ export function guardPageViews(): void {
     };
 
     for (const method of METHODS) {
-        const { gate, outers } = gateFor(history[method]);
+        const { gate, outers } = gateFor(history[method].bind(history));
         Object.defineProperty(history, method, {
             configurable: true,
             get: () => gate,

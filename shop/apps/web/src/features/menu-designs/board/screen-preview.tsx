@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
+import type { MotionStyle } from '~/components/motion/timing';
 import { Skeleton } from '~/components/ui/skeleton';
 import { Spinner } from '~/components/ui/spinner';
 import { Surface } from '~/features/menu-designs/kit/surface';
@@ -45,12 +46,16 @@ export function ScreenPreview({
         return () => sizes.disconnect();
     }, [widthPx]);
 
+    const ratio: MotionStyle = {
+        '--screen-ratio': `${widthPx} / ${heightPx}`,
+    };
+
     return (
         <span
             aria-hidden
-            className="relative block w-full overflow-hidden"
+            className="relative block aspect-(--screen-ratio) w-full overflow-hidden"
             ref={frame}
-            style={{ aspectRatio: `${widthPx} / ${heightPx}` }}
+            style={ratio}
         >
             {isShown ? (
                 <span

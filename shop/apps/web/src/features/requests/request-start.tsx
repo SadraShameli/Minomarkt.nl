@@ -23,7 +23,7 @@ interface RequestStartProps {
 
 const { fields: CATERING_FIELDS } = RequestForms[FormKind.Catering];
 const [FIRST_FIELD] = CATERING_FIELDS;
-const START_NAMES: readonly (keyof CateringAnswers)[] = new Set([
+const START_NAMES: ReadonlySet<keyof CateringAnswers> = new Set([
     'date',
     'people',
 ]);

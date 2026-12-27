@@ -7,7 +7,7 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartLine } from '@minomarkt/shared/shapes/cart';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import {
-    type FormEvent,
+    type SubmitEvent,
     type ReactNode,
     type RefObject,
     useEffect,
@@ -162,7 +162,7 @@ export function DishForm(props: DishFormProps) {
         }
     }
 
-    function submit(event: FormEvent): void {
+    function submit(event: SubmitEvent<HTMLFormElement>): void {
         event.preventDefault();
         if (!isWaiting.current) {
             void send();

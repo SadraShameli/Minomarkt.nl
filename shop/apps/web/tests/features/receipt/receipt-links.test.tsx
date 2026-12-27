@@ -12,12 +12,12 @@ function receipt(id: string, kind: DocumentKind) {
 
 function show(
     receipts: Parameters<typeof ReceiptLinks>[0]['order']['receipts'],
-    accessKey: string | null = 'geheim',
+    orderKey: string | null = 'geheim',
     receivedAt: string | null = MADE,
 ): (string | null)[] {
     render(
         <ReceiptLinks
-            accessKey={accessKey}
+            orderKey={orderKey}
             order={{ number: '1234', receipts, receivedAt }}
         />,
     );

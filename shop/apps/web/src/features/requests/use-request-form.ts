@@ -131,7 +131,7 @@ export function useRequestForm({
             setOwnOutcome(next);
         } else if (next.kind === Outcome.Refused) {
             showError(next.text);
-        } else if (next.kind === Outcome.Faults) {
+        } else {
             for (const [name, message] of Object.entries(next.texts)) {
                 setError(name, { message, type: 'fault' });
             }
@@ -164,7 +164,7 @@ export function useRequestForm({
             Object.fromEntries(
                 Object.entries(errors).map(([name, error]) => [
                     name,
-                    String(error?.message ?? ''),
+                    error?.message ?? '',
                 ]),
             ),
         );

@@ -25,7 +25,7 @@ export const NOTHING_ASKED: LinkAnswer = {
     state: LinkState.Asking,
 };
 
-const LINK_PROBLEMS: readonly ProblemCode[] = new Set([
+const LINK_PROBLEMS: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.DetailsMissing,
     ProblemCode.LinkExpired,
     ProblemCode.LinkUnknown,
