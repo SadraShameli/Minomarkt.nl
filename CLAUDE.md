@@ -8,7 +8,7 @@ Every decision of the owner stands in [owner-constraints.md](specs/001-nextjs-sh
 
 1. **Nothing is dropped, postponed or half done.** No TODO, no empty function that pretends to work.
 2. **Existing solutions first**: Medusa, then Payload, Next.js, PostgreSQL, Dokploy or the browser; an official plugin; a widely used library. Own code last, small, and with its reason in the spec of its part. No tool for a tool, no check of a check.
-3. **As in sadra.nl and shiftpilot**: folders, names, tools and how it is built. Look there first.
+3. **As in sadra.nl and shiftpilot**: folders, names, tools and how it is built. Before writing, find the file there that does the same job, and name it in the report. A difference needs a reason: Medusa, Payload or the owner asks for it.
 4. **Write tests with the code, run nothing.** All tests run in one run and all lint in one run, on the owner's word, never on the server.
 5. **Nothing runs by itself** on a commit or a push: no git hooks, no checks at GitHub, no gitleaks.
 6. **Same design as today, in Tailwind.** Page texts stand in Payload, never in the code.
