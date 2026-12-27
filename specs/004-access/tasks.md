@@ -45,7 +45,7 @@ Paths without a folder in front are under `apps/medusa/src/`. `[P]` can run side
 ## Group C: Limits
 
 - [x] **P03-T008** [P] **The table of limits.** `packages/shared/src/limits.ts`, `limits.test.ts`. `LIMITS` with number, period, "without counter", subject, place and text key.
-  - Lines: all 40 in the table "The limits" of [plan.md](plan.md): Cart start, Cart package, Cart coupon, Cart change, Checkout submit, Product review, Site form, Form start, Form mail total, Doubtful form mail, Doubtful newsletter entry, Form receipt, Login ip, Login user, Lost password ip, Lost password identifier, Register ip, Google sign in ip, Reorder, Reorder click, Magic link ip, Magic link email, Email change, Magic link ip day, Account mail total, Staff password mail, Chat webhook volume, Chat webhook auth fail, Product options, Postcode, Newsletter webhook, Newsletter invite, Newsletter invite total, Pickup slots, Admin interaction, Admin personal data, Measuring refusal, Own search, Menu files, Page password
+  - Lines: all 40 in the table "The limits" of [plan.md](plan.md): Cart start, Cart package, Cart coupon, Cart change, Checkout submit, Product review, Site form, Form start, Form mail total, Doubtful form mail, Doubtful newsletter entry, Form receipt, Login ip, Login user, Lost password ip, Lost password identifier, Register ip, Google sign in ip, Reorder, Reorder click, Magic link ip, Magic link email, Email change, Magic link ip day, Account mail total, Staff password mail, Chat webhook volume, Chat webhook auth fail, Product options, Postcode, Newsletter webhook, Newsletter invite, Newsletter invite total, Pickup slots, Admin interaction, Admin personal data, Measuring refusal, Own search, Page password
   - Waits for: nothing
   - Done when: the test compares every number and "without counter" with the inventory
 - [x] **P03-T009** **Visitor and counter.** `api/limits/visitor.ts`, `visitor.test.ts`, `api/limits/count.ts`, `count.test.ts`. `countAttempt`, `isReached`, hashed subjects, IPv6 by its first 64 bits, Redis away as the column says, one report per limit and minute. Without a trusted visitor address the count of that caller stands apart, never in one shared count.
@@ -57,7 +57,7 @@ Paths without a folder in front are under `apps/medusa/src/`. `[P]` can run side
   - Waits for: P03-T005, P03-T009
   - Done when: every address in that column is matched in a test, and a made-up `x-visitor-ip` without the site key changes nothing
 - [x] **P03-T011** [P] **Counting in the work.** `api/limits/README.md` with one line per limit that says "In the work": which part calls it, with which subject, before which step.
-  - Lines: Form mail total, Doubtful form mail, Doubtful newsletter entry, Form receipt, Account mail total, Staff password mail, Newsletter invite, Newsletter invite total, Menu files, Page password; and the second place of Register ip, Admin interaction and Admin personal data
+  - Lines: Form mail total, Doubtful form mail, Doubtful newsletter entry, Form receipt, Account mail total, Staff password mail, Newsletter invite, Newsletter invite total, Page password; and the second place of Register ip, Admin interaction and Admin personal data
   - Waits for: P03-T009
   - Done when: P06, P14, P17, P22, P24 and P28 need no other text to place the call
 

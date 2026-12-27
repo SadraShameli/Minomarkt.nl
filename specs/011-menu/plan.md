@@ -58,7 +58,7 @@ Nothing here was run. Facts about today's shop come from its code, facts about M
 | `menu-dish.tsx` | The price in the colours of that group of the card |
 | `package-steps.tsx` | The element that the shadcn Item becomes, through `render` |
 | `dish-dots.tsx`, `dish-categories.tsx` | Dots and names of the dish show, with the sizes of `dish-room.css` |
-| `screen-viewer.tsx`, `design-card.tsx`, `receipt-line.tsx` | A picture of a menu screen that opens, and the zoom number |
+| `design-card.tsx`, `receipt-line.tsx` | A picture of a menu screen that opens |
 | `sliced-dish.tsx` | The whole drawn dish on the page "not found" |
 
 Next to these, `content/admin/leave.tsx` stands in Payload's own admin and wears its class.

@@ -1,6 +1,7 @@
 'use client';
 
 import { IconName } from '~/components/icons';
+import { designPagePath } from '~/features/menu-designs/files/design-page';
 import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
@@ -12,7 +13,7 @@ import { ProgressMark, ScreenPreview } from './screen-preview';
 import { type ChosenDesign, isWide } from './screens';
 
 export function ReceiptLine({ line }: { readonly line: ChosenDesign }) {
-    const { actions, board, download, printKinds } = useBoard();
+    const { actions, download, printKinds, theme } = useBoard();
     const { design, screens } = line;
     const progress = progressOf(screens, download);
 
@@ -25,21 +26,19 @@ export function ReceiptLine({ line }: { readonly line: ChosenDesign }) {
                 )}
             >
                 {screens.map((screen) => (
-                    <button
+                    <a
                         aria-label={word('screen_view', screen.name)}
-                        className="overflow-hidden rounded-[5px] shadow-[0_1px_5px_color-mix(in_srgb,var(--color-primary-950)_22%,transparent)] focus-visible:rounded-[5px]"
+                        className="block overflow-hidden rounded-[5px] shadow-[0_1px_5px_color-mix(in_srgb,var(--color-primary-950)_22%,transparent)] focus-visible:rounded-[5px]"
+                        href={designPagePath({
+                            address: design.address,
+                            screens: [screen.key],
+                            theme,
+                        })}
                         key={screen.id}
-                        onClick={({ currentTarget }) =>
-                            actions.view({
-                                first: screen,
-                                opener: currentTarget,
-                                screens: board.chosen,
-                            })
-                        }
-                        type="button"
+                        target="_blank"
                     >
                         <ScreenPreview screen={screen} />
-                    </button>
+                    </a>
                 ))}
             </div>
             <div className="grid justify-self-stretch">

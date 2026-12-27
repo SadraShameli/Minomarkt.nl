@@ -29,6 +29,7 @@ const SHOP_ADDRESSES: readonly ShopAddress[] = [
     { isWithoutSlash: true, path: '/internal' },
     { path: '/mail' },
     { isWithoutSlash: true, path: '/menu-bestanden' },
+    { isWithoutSlash: true, path: '/menu-scherm' },
     { path: '/mijn-gegevens' },
     { isInBook: true, path: '/monitoring' },
     { path: '/nieuwsbrief' },

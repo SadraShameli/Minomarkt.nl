@@ -119,7 +119,7 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /me` | Own person, role, second step ready | Staff, also without a second step | P03 |
 | `POST /confirmations/cancel` | Cancels a question, so the log shows it (FR-042) | Staff | P03 |
 | `GET /content-link` | Address of the content admin, for the menu item "Inhoud" | Owner | P03 |
-| `POST /content-link` | Code for the content admin, with the state of the site. Answers the address to go to | Owner | P03 |
+| `POST /content-link` | Code for the sign-in at the site, with the state of the site. Answers the address to go to. Payload itself lets only owners in | Staff | P03 |
 | `GET /settings/:group`, `/settings/:group/versions` | Content without keys; earlier versions | Owner | P03 |
 | `GET /live` | The live connection | Staff | P04 |
 | `GET /photos` | Photos of Payload by name and folder | Owner | P06 |

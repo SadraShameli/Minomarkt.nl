@@ -29,7 +29,6 @@ vi.mock('~/components/messages', () => ({
 const TV = tvDesign('Klassiek', '', '', '');
 const CARD = printDesign('Kaart', '', '');
 const REQUEST: DownloadRequest = {
-    isOneScreen: false,
     printKinds: [FileType.Pdf],
     screens: TV.screens,
     theme: ScreenTheme.Light,
@@ -193,7 +192,7 @@ describe('the download of the menu designs', () => {
     });
 
     it.each([
-        [429, true, FaultReason.Limit],
+        [401, true, FaultReason.SignedOut],
         [500, true, FaultReason.Other],
         [null, true, FaultReason.Other],
         [null, false, FaultReason.Offline],

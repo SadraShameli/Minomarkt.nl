@@ -15,6 +15,7 @@ import {
     CarouselContent,
     CarouselItem,
 } from '~/components/ui/carousel';
+import { designPagePath } from '~/features/menu-designs/files/design-page';
 import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
@@ -26,7 +27,7 @@ import { ScreenMark, ScreenPreview } from './screen-preview';
 import { type BoardDesign, type BoardScreen, isWide } from './screens';
 
 const NEAR = '900px 0px';
-const VIEW_BUTTON = '[data-slot="carousel-item"] > button';
+const VIEW_LINK = '[data-slot="carousel-item"] > a';
 const STEPS: ReadonlyMap<string, number> = new Map([
     ['ArrowLeft', -1],
     ['ArrowRight', 1],
@@ -66,7 +67,7 @@ export function DesignCard({
     readonly design: BoardDesign;
     readonly isLying: boolean;
 }) {
-    const { actions, board } = useBoard();
+    const { actions, board, theme } = useBoard();
     const card = useRef<HTMLDivElement>(null);
     const film = useRef<HTMLDivElement>(null);
     const titleId = useId();
@@ -98,7 +99,7 @@ export function DesignCard({
         event.preventDefault();
         const next = go(step);
         film.current
-            ?.querySelectorAll<HTMLElement>(VIEW_BUTTON)
+            ?.querySelectorAll<HTMLElement>(VIEW_LINK)
             .item(next)
             .focus({ preventScroll: true });
     };
@@ -168,24 +169,23 @@ export function DesignCard({
                             className="flex basis-full items-end justify-center"
                             key={screen.id}
                         >
-                            <button
+                            <a
                                 aria-label={word('screen_view', screen.name)}
                                 className={cn(
-                                    'relative w-full cursor-zoom-in overflow-hidden rounded-[10px] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-transparent focus-visible:rounded-[10px] focus-visible:-outline-offset-4',
+                                    'relative block w-full cursor-zoom-in overflow-hidden rounded-[10px] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-transparent focus-visible:rounded-[10px] focus-visible:-outline-offset-4',
                                     format.page !== null &&
                                         !isWide(format) &&
                                         'w-[76%]',
                                     isWhole && 'after:border-primary-700',
                                 )}
-                                onClick={({ currentTarget }) =>
-                                    actions.view({
-                                        first: screen,
-                                        opener: currentTarget,
-                                        screens,
-                                    })
-                                }
+                                draggable={false}
+                                href={designPagePath({
+                                    address: design.address,
+                                    screens: [screen.key],
+                                    theme,
+                                })}
                                 tabIndex={position === index ? undefined : -1}
-                                type="button"
+                                target="_blank"
                                 {...{
                                     [CURRENT_SCREEN]:
                                         position === index ? '' : undefined,
@@ -199,7 +199,7 @@ export function DesignCard({
                                     screen={screen}
                                 />
                                 <ScreenMark screen={screen} />
-                            </button>
+                            </a>
                         </CarouselItem>
                     ))}
                 </CarouselContent>

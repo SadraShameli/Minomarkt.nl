@@ -46,7 +46,6 @@ export const LimitName = {
     UnknownPayment: 'unknown_payment',
     MeasuringRefusal: 'measuring_refusal',
     OwnSearch: 'own_search',
-    MenuFiles: 'menu_files',
     PagePassword: 'page_password',
     ErrorReports: 'error_reports',
 } as const;
@@ -498,15 +497,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
         subject: LimitSubject.Visitor,
         text: LimitText.General,
         withoutCounter: WithoutCounter.LetThrough,
-    },
-    [LimitName.MenuFiles]: {
-        counts: LimitCounts.Every,
-        number: 120,
-        places: [LimitPlace.Work],
-        seconds: 10 * MINUTE,
-        subject: LimitSubject.Visitor,
-        text: LimitText.General,
-        withoutCounter: WithoutCounter.Refuse,
     },
     [LimitName.PagePassword]: {
         counts: LimitCounts.Wrong,

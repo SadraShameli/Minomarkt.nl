@@ -221,7 +221,6 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 | Unknown payment | 60 in 1 minute | Let through | Visitor | In the work: P11, at Mollie's address, only for a payment number that the shop does not know. Above it Mollie hears 503 and sends again |
 | Measuring refusal | 30 in 1 hour | Let through | Visitor | By address: `refusals` |
 | Own search | 300 in 1 hour | Let through | Visitor | By address: `GET /store/shop/search`, `search/words` |
-| Menu files | 120 in 10 minutes | Refuse | Visitor | In the work: P24, on the site, for `/menu-bestanden/` |
 | Page password | 10 in 15 minutes | Refuse | Visitor | In the work: P06, on the site. Only wrong tries count |
 | Error reports | 200 in 10 minutes | Refuse | Visitor | In the work: P29, on the site, for `/monitoring` |
 

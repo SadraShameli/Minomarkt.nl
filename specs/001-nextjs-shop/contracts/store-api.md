@@ -131,12 +131,11 @@ One moment decides: `keptUntil`, which Medusa writes on the cart itself. The coo
 | `POST /newsletter/confirm` | The link in the mail | P22 | |
 | `POST /refusals` | Stop link of review requests and reminders (P20), refusal of measuring with Google's visitor number (`refuse-measuring` of P26) | P20 | Measuring refusal |
 
-Every limit of the inventory, with its number and what happens without a counter, is one table in `packages/shared/src/limits.ts` (P03), on `rate-limiter-flexible` with Redis. Four limits are new in that table:
+Every limit of the inventory, with its number and what happens without a counter, is one table in `packages/shared/src/limits.ts` (P03), on `rate-limiter-flexible` with Redis. Three limits are new in that table:
 
 | Limit | Number | Without counter | Counts |
 | --- | --- | --- | --- |
 | Page password | 10 in 15 minutes | Refuse | Wrong tries on the site (P06) |
-| Menu files | 120 in 10 minutes | Refuse | `/menu-bestanden/` on the site (P24) |
 | Error reports | 200 in 10 minutes | Refuse | `POST /monitoring` on the site (P29) |
 | Own search | 300 in 1 hour | Let through | `GET /search`, `POST /search/words` (P15) |
 

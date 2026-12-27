@@ -9,20 +9,23 @@ import { BoardProvider } from './board-context';
 import { BoardPanel } from './board-panel';
 import { DesignGroups } from './design-groups';
 import { MenuReceipt } from './menu-receipt';
-import { ScreenViewer } from './screen-viewer';
 
-export function WholeBoard({ loaded }: { readonly loaded: LoadedDesigns }) {
+export interface WholeBoardProps {
+    readonly isStaff: boolean;
+    readonly loaded: LoadedDesigns;
+}
+
+export function WholeBoard({ isStaff, loaded }: WholeBoardProps) {
     const [job] = useState(createDownloadJob);
 
     return (
-        <BoardProvider job={job} loaded={loaded}>
+        <BoardProvider isStaff={isStaff} job={job} loaded={loaded}>
             <aside className="z-12 min-[1001px]:pointer-events-none min-[1001px]:col-start-1 min-[1001px]:row-start-1 min-[1001px]:row-end-3 min-[1001px]:mt-28 min-[1001px]:mr-gutter min-[1001px]:mb-22 min-[1001px]:w-(--receipt-width) min-[1001px]:justify-self-end">
                 <MenuReceipt />
             </aside>
             <BoardPanel>
                 <DesignGroups />
             </BoardPanel>
-            <ScreenViewer />
         </BoardProvider>
     );
 }

@@ -12,7 +12,7 @@ export const ADDRESS_WORDS: ReadonlySet<string> = new Set(
         'hooks hours image import ingredient internal invites invoice jobs join',
         'kennisbank kennisbank-onderwerp layouts leave link live llms.txt log',
         'lost-password loyaliteit mail-events mailbox me measuring media menu',
-        'menu-bestanden menu-book menu-designs menu-tv messages mfa',
+        'menu-bestanden menu-book menu-designs menu-scherm menu-tv messages mfa',
         'mijn-gegevens mino mollie monitoring move moved newsletter nieuwsbrief',
         'notes offers open opnieuw order-pass order-pay order-received',
         'ordering orders over-ons packages pakketten password password-link pay',

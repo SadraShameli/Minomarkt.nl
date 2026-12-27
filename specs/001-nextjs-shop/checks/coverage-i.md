@@ -127,7 +127,6 @@ Compared with every place that writes a cookie or browser storage, and with the 
 | Admin personal data | 20 in 1 minute, per person and screen | Same; a page that refreshes itself is not counted | built |
 | Measuring refusal | 30 in 1 hour | `apps/medusa/src/api/rules/messages.ts` | built |
 | Own search | 300 in 1 hour | `apps/medusa/src/api/rules/search.ts` | built |
-| Menu files | New: 120 in 10 minutes | `apps/web/src/app/(site)/menu-bestanden/[file]/route.ts` | built |
 | Page password | New: 10 in 15 minutes | `apps/web/src/server/page-password.ts` | built, `88561363` |
 
 The numbers stand in `packages/shared/src/limits.ts`. What happens without a counter is for every line the same as in the inventory.

@@ -13,7 +13,6 @@ const SHEET = printDesign('Blad', '');
 
 function filesOf(request: Partial<DownloadRequest>) {
     return filesToMake({
-        isOneScreen: false,
         printKinds: [FileType.Pdf],
         screens: [...TV.screens, ...CARD.screens, ...SHEET.screens],
         theme: ScreenTheme.Light,
@@ -86,18 +85,6 @@ describe('the files of a download', () => {
             'menu-klassiek-2-donker.png',
             'menu-kaart-donker.pdf',
             'menu-blad-donker.pdf',
-        ]);
-    });
-
-    it('names a document of one page from the viewer after that page', () => {
-        expect(
-            filesOf({ isOneScreen: true, screens: CARD.screens.slice(1) }),
-        ).toEqual([
-            {
-                address: '/menu-bestanden/menu-kaart.pdf?screens=2&theme=light',
-                name: 'menu-kaart-2.pdf',
-                pages: '2',
-            },
         ]);
     });
 });

@@ -12,7 +12,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 | After T001, side by side | T003, T004, T005 |
 | After T005 and T006, side by side | T007, T008, T009 |
 | Designs, side by side after T003, T004, T007 to T009 | T010, T011, T012, T013, T014, T015 |
-| Board, after T005 and T006 | T016, then T017, T018, T019 side by side |
+| Board, after T005 and T006 | T016, then T017, T018 side by side |
 | Files, after the designs | T020, then T021, then T022 |
 | Joining | T023, T024 |
 | Last | T025, T026 |
@@ -165,29 +165,22 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: every state of today can be seen with invented results
   - Tests: `board-words.test.ts`: screens and pages together, number of files per kind, each reason of a fault
 
-- [x] **P24-T019 [P] Viewer**
-  - Files: `apps/web/src/features/menu-designs/board/screen-viewer.tsx`
-  - Does: Dialog with film, zoom to 4 times in steps of a half, the click, wheel, drag and keys of the plan's row "Viewer", fit, place, light or dark, on the receipt, and download of this one screen
-  - Lines: `Menu board`, `Light and dark choice on the menu board`, `own settings and downloads as image PDF or bundle`
-  - Waits for: P24-T016
-  - Done when: story 1, scenario 4, holds by mouse, finger, trackpad and keyboard; focus returns to the card
-
 ## Files
 
 - [x] **P24-T020 The page that becomes a file**
-  - Files: `apps/web/src/app/internal/menu-designs/layout.tsx`, `apps/web/src/app/internal/menu-designs/[design]/page.tsx`, `print-sheets.tsx`, `ready-mark.tsx`
+  - Files: `apps/web/src/app/menu-scherm/layout.tsx`, `apps/web/src/app/menu-scherm/[design]/page.tsx`, `print-sheets.tsx`, `ready-mark.tsx`
   - Does: an own root layout with the theme, its fonts and `designs.css` and without the frame; only the asked screens, each on its own sheet with its paper size, in the asked theme; `data-ready` and `data-failed`. For Classic it measures first and then keeps the asked screens
   - Lines: `own settings and downloads as image PDF or bundle`, `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`
   - Waits for: P24-T010, P24-T011, P24-T012, P24-T013, P24-T014, P24-T015
-  - Done when: opened with the internal key, the page of each design prints from a browser to the right number of sheets; without the key it answers 404
+  - Done when: the page of each design prints from a browser to the right number of sheets, and a phone shows its whole width
 
 - [x] **P24-T021 Address of a file**
-  - Files: `apps/web/src/app/(site)/menu-bestanden/[file]/route.ts`, `apps/web/src/features/menu-designs/files/make-file.ts`, `file-names.ts`, `file-store.ts`
-  - Does: the five steps of the plan: name to design, check, render service, answer with the right kind and name; the same file made once; the limit "Menu files" per visitor
+  - Files: `apps/web/src/app/(site)/menu-bestanden/[file]/route.ts`, `apps/web/src/features/menu-designs/files/make-file.ts`, `file-names.ts`
+  - Does: the five steps of the plan: name to design, check, render service, answer with the right kind and name; only for signed-in staff
   - Lines: `own settings and downloads as image PDF or bundle`
-  - Waits for: P24-T020, P01-T007, P03-T008
+  - Waits for: P24-T020, P01-T007
   - Done when: each kind of file can be saved from the address bar on the local shop, with the names of today; a made-up name gives 404 and starts nothing
-  - Tests: `file-names.test.ts`: every design and screen, dark, made-up names; `make-file.test.ts` with a pretend render service: ready, busy, photo missing, gone, two asking at once
+  - Tests: `file-names.test.ts`: every design and screen, dark, made-up names; `make-file.test.ts` with a pretend render service: ready, busy, photo missing, gone
 
 - [x] **P24-T022 Download job in the browser**
   - Files: `apps/web/src/features/menu-designs/files/download-job.ts`, `bundle.ts`, `save-file.ts`, `files-to-make.ts`
@@ -203,7 +196,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `apps/web/src/blocks/menu-board/config.ts`, `menu-board.tsx`, `apps/web/src/features/menu-designs/board/board-page.tsx`
   - Does: the field "Anchor", and the whole page: opening with drawing and the sentence of today, board, receipt beside it, waiting shapes, fault with "Opnieuw proberen", no published design, other blocks below, P05's `NoOrderBar`, `noindex` as today through P25
   - Lines: `Menu board`, `Light and dark choice on the menu board`
-  - Waits for: P24-T017, P24-T018, P24-T019, P24-T022
+  - Waits for: P24-T017, P24-T018, P24-T022
   - Done when: the page of today and the new one lie side by side at 390, 1024 and 1440 pixels without a difference that is not on the list
 
 - [x] **P24-T024 [P] Invented designs**
@@ -215,7 +208,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [x] **P24-T025 Browser tests**
   - Files: `tests/e2e/menu-designs/board.spec.ts`, `files.spec.ts`, `menu-book.spec.ts`
-  - Does: stories 1 to 5 on phone and computer: groups, swipe, viewer, light and dark, receipt, one file, bundle with its content, stop, failed photo, changed price, settings; accessibility tool of P05
+  - Does: stories 1 to 5 on phone and computer: groups, swipe, a screen from close by, light and dark, receipt, one file, bundle with its content, stop, failed photo, changed price, settings; accessibility tool of P05
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`, `own settings and downloads as image PDF or bundle`, `Menu board`, `Menu book`, `Light and dark choice on the menu board`
   - Waits for: P24-T002, P24-T023, P24-T024
   - Done when: each scenario of the spec has a test or a line in the list for looking by hand
@@ -239,6 +232,6 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 | `a grill menu` | T003, T014, T020, T024 to T026 |
 | `a menu card for print` | T004, T015, T020, T024 to T026 |
 | `own settings and downloads as image PDF or bundle` | T001, T003, T004, T016, T018 to T022, T024 to T026 |
-| `Menu board` | T001, T016, T017, T019, T023, T025 |
+| `Menu board` | T001, T016, T017, T023, T025 |
 | `Menu book` | T002, T025 |
-| `Light and dark choice on the menu board` | T006, T016 to T019, T023, T025, T026 |
+| `Light and dark choice on the menu board` | T006, T016 to T018, T023, T025, T026 |

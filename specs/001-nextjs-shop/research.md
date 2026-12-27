@@ -271,7 +271,6 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [react-is](https://www.npmjs.com/package/react-is) | 19.3.1, 2026-10-14 | 2017 | MIT | 251,655 | 2,153,410,250 |
 | [react-resizable-panels](https://www.npmjs.com/package/react-resizable-panels) | 4.28.1, 2026-12-24 | 2022 | MIT | 5,505 | 141,620,704 |
 | [react-router-dom](https://www.npmjs.com/package/react-router-dom) | 7.18.5 chosen, as Medusa's dashboard has it; 7.18.8 is newest, 2026-12-16 | 2016 | MIT | 56,673 | 252,337,147 |
-| [react-zoom-pan-pinch](https://www.npmjs.com/package/react-zoom-pan-pinch) | 4.4.0, 2026-11-19 | 2019 | MIT | 1,980 | 16,960,492 |
 | [recharts](https://www.npmjs.com/package/recharts) | 3.11.3, 2026-11-29 | 2015 | MIT | 27,971 | 302,915,875 |
 | [redis](https://www.npmjs.com/package/redis) | 6.4.0, 2026-11-23 | 2010 | MIT | 17,603 | 100,209,431 |
 | [schema-dts](https://www.npmjs.com/package/schema-dts) | 2.1.0, 2026-10-02 | 2018 | Apache-2.0 | 1,278 | 18,235,131 |
@@ -378,7 +377,7 @@ Not under either line, but with few stars, so named here too: `altcha-lib` (121 
 
 **Programs in their own container:** Uptime Kuma (since 2021, 95,942 stars) is neither young nor little used, but its official image runs on Node.js, not on Bun. The owner allows that on the second server (C39).
 
-Used for one thing: `@payloadcms/plugin-search` sends pages to Algolia, `libphonenumber-js` checks phone numbers, `qrcode` makes the codes on the print menus, `react-zoom-pan-pinch` is the viewer of the menu designs, `simple-icons` has the brand icons of the social links.
+Used for one thing: `@payloadcms/plugin-search` sends pages to Algolia, `libphonenumber-js` checks phone numbers, `qrcode` makes the codes on the print menus, `simple-icons` has the brand icons of the social links.
 
 Official guides, all in [medusajs/examples](https://github.com/medusajs/examples): `product-builder`, `bundled-products`, `first-purchase-discount`, `loyalty-points`, `preorder`, `invoice-generator`, `product-reviews`, `wishlist-plugin`, `re-order`, `restock-notification`, `product-feed`, `phone-auth`, `resend-integration`, `slack-integration`, `mailchimp-integration`, `abandoned-cart`, `algolia-integration`, `payload-integration`, `sentry-integration`, `restaurant-marketplace`, `ticket-booking`. The ones checked are made for Medusa 2.14.0, so each is first brought to the installed version.
 

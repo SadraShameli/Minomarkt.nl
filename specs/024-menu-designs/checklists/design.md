@@ -9,7 +9,7 @@ An item is ticked by a reviewer who did not write this part. A tick means the te
 - [x] CHK003 Does each screen and page of each design have its key, format and rule when it is left out? [plan, Formats]
 - [x] CHK004 Is it clear what happens with a category that has no place, per design? [spec, story 4; plan, Formats]
 - [x] CHK005 Are the rules for shrinking letters and dividing dishes given with numbers? [plan, Own code; tasks T007, T009, T010]
-- [x] CHK006 Is it clear how light and dark work on the page, in the viewer, in a file and in its name? [spec, story 2; plan, Files, step by step]
+- [x] CHK006 Is it clear how light and dark work on the page, in an opened screen, in a file and in its name? [spec, story 2; plan, Files, step by step]
 - [x] CHK007 Is it clear which choice groups the designs know by name, and what happens when one is renamed? [plan, Formats]
 - [x] CHK008 Do header and menu page take their categories from one rule? [plan, The block Menu book]
 - [x] CHK009 Can the owner judge each design next to the current one, also on paper? [tasks T026]

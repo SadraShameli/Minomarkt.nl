@@ -161,6 +161,7 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | An order that was to be paid in the shop and was never picked up no longer counts as "still to receive". The same goes for an amount that was still open after you changed a paid order | That money will not come, so there is no VAT to pay over it |
 | A refund that failed later is no longer counted as paid back, and money taken back by a bank has its own line | Otherwise the figures do not match your bank |
 | The tax report counts from saved amounts and can be compared with Mollie | So a report never changes afterwards. The bookkeeper still has to answer three questions |
+| Only signed-in staff can download the menu designs; looking stays open, and a screen from close by is a plain picture that the browser zooms | Making a file costs the server work, and no visitor needs one |
 | Menu files for print hold real letters instead of a picture, and are made on the server | Sharper on paper, and they come out right on an old phone |
 | Reviews can no longer be switched off for one dish | Every dish on the site has them on today |
 | A product tag such as "Pittig" has no text of its own to fill in. Its page keeps the sentence that the shop makes | The only tag page of today shows that same sentence |

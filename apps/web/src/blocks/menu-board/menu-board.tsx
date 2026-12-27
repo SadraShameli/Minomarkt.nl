@@ -1,4 +1,5 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { headers } from 'next/headers';
 
 import { MenuScreen } from '~/components/drawings/menu-screen';
 import { MovementName } from '~/components/drawings/motions';
@@ -8,6 +9,7 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panels, PanelTone } from '~/components/page/panels';
+import { readStaff } from '~/content/sign-in/medusa-staff';
 import {
     BoardFault,
     BoardPage,
@@ -49,7 +51,10 @@ function ScreenAtEdge() {
 }
 
 async function DesignsOfToday() {
-    const loaded = await loadDesigns();
+    const [loaded, staff] = await Promise.all([
+        loadDesigns(),
+        headers().then((incoming) => readStaff(incoming)),
+    ]);
     if (isProblem(loaded)) {
         return <BoardFault />;
     }
@@ -57,7 +62,7 @@ async function DesignsOfToday() {
     return loaded.designs.length === 0 ? (
         <NoDesigns />
     ) : (
-        <BoardPage loaded={loaded} />
+        <BoardPage isStaff={staff !== null} loaded={loaded} />
     );
 }
 

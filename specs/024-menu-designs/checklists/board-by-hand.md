@@ -7,10 +7,8 @@ A browser test cannot do or judge the lines below. Do them once on the local sho
 | Scenario | Do | Right when | Done |
 | --- | --- | --- | --- |
 | 1.3 | Swipe through the screens of a card with a finger, on a real iPhone and an Android phone | One screen per swipe; scrolling the page up and down still works on top of a card | |
-| 1.4 | In the viewer: two fingers apart and together, a double tap, a single tap, a swipe to the next page | It grows at the fingers up to 4 times; after a double tap it stays large; a tap makes it fit; a swipe goes one page on | |
-| 1.4 | In the viewer on a trackpad: pinch, and swipe sideways with two fingers | The page grows at the pointer; a swipe stops at one page, also after it was enlarged | |
+| 1.4 | Open a screen on a phone and on the television: two fingers apart, and the back button or closing the tab | The whole width shows, the browser zooms, and the board is still there | |
 | 1.4 | Enlarge to 400% on a computer | The letters are sharp after a moment, and moving stays smooth | |
-| 1.4 | Close the viewer with the back button of a phone | The board is still there, at the same place | |
 | 2.1 | Look at all six designs in dark | Every text can be read | |
 | 3.4 | Open a bundle on Windows, a Mac and an iPhone | Every file opens under its own name | |
 | 3.1 | Download everything on a phone | The bundle is saved, and the page does not close by itself | |

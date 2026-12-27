@@ -119,21 +119,48 @@ export function ReceiptExtra({ className }: { readonly className?: string }) {
     );
 }
 
-function DownloadAction() {
+function goToSignIn(): void {
+    const { pathname, search } = window.location;
+    const back = new URLSearchParams({ return: `${pathname}${search}` });
+    window.location.assign(`/staff/start?${back}`);
+}
+
+function SignInButton() {
+    return (
+        <MainButton aria-label={word('download_sign_in')} onClick={goToSignIn}>
+            <span className="max-[1000px]:hidden">
+                {word('download_sign_in')}
+            </span>
+            <span className="min-[1001px]:hidden">
+                {word('download_sign_in_short')}
+            </span>
+        </MainButton>
+    );
+}
+
+function DownloadButton() {
     const { actions, board } = useBoard();
     const { long, short } = downloadTexts(board);
 
     return (
+        <MainButton
+            aria-label={long}
+            disabled={board.screens.length === 0}
+            onClick={actions.download}
+        >
+            <Icon className="size-size-22" name={IconName.Download} />
+            <span className="max-[1000px]:hidden">{long}</span>
+            <span className="min-[1001px]:hidden">{short}</span>
+        </MainButton>
+    );
+}
+
+function DownloadAction() {
+    const { isStaff } = useBoard();
+
+    return (
         <>
-            <MainButton
-                aria-label={long}
-                disabled={board.screens.length === 0}
-                onClick={actions.download}
-            >
-                <Icon className="size-size-22" name={IconName.Download} />
-                <span className="max-[1000px]:hidden">{long}</span>
-                <span className="min-[1001px]:hidden">{short}</span>
-            </MainButton>
+            {isStaff ? <DownloadButton /> : <SignInButton />}
             <ReceiptExtra className="max-[1000px]:hidden" />
         </>
     );

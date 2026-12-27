@@ -6,13 +6,13 @@ All paths are under `shop/`, unless they start with `assets/` or `src/ThirdParty
 
 ## Summary
 
-research.md, section 3, decided it: the current designs and their React code stay, their styling is rewritten in Tailwind. So the 11,000 lines of `assets/scripts/menu-book-tv` move in their parts: menu, designs and board nearly as they are; the 15 files that draw a page into PNG and PDF inside the browser go away. The render service (P01) makes the files from the same page, so a file looks like the screen in every browser. fflate makes the bundle, `react-zoom-pan-pinch` the viewer.
+research.md, section 3, decided it: the current designs and their React code stay, their styling is rewritten in Tailwind. So the 11,000 lines of `assets/scripts/menu-book-tv` move in their parts: menu, designs and board nearly as they are; the 15 files that draw a page into PNG and PDF inside the browser go away. The render service (P01) makes the files from the same page, so a file looks like the screen in every browser. fflate makes the bundle.
 
 ## Technical context
 
 | Subject | Choice |
 | --- | --- |
-| Packages | `qrcode` 1.5.4, `react-zoom-pan-pinch` 4.4.0, fflate 0.8.4, nuqs 2.10.3, as in [research.md](../001-nextjs-shop/research.md), section 5 |
+| Packages | `qrcode` 1.5.4, fflate 0.8.4, nuqs 2.10.3, as in [research.md](../001-nextjs-shop/research.md), section 5 |
 | Data | `GET /menu` and settings through `server/shop.ts`; designs through `server/content.ts` |
 | Files | `puppeteer-core` in `apps/render` (P01) |
 | Tests | Vitest for data, columns, names and the download; `tests/e2e/menu-designs/`. Written, not run |
@@ -25,7 +25,7 @@ research.md, section 3, decided it: the current designs and their React code sta
 | Existing solutions first (C2 to C4) | Own PNG, PDF and ZIP code is replaced; see "Own code, and why" |
 | shadcn (C5) | Table below. The designs themselves are the shop's own and have no ready part |
 | Same design, no red (C11, C27) | Values of `assets/styles/menu-tv` in Tailwind with the theme of P05 |
-| No public secrets | The render service has no public address; the page for it needs the internal key |
+| No public secrets | The render service has no public address, and only signed-in staff can let it make a file |
 | Tests at the end (C6) | No task runs a check |
 
 ## Files
@@ -47,7 +47,7 @@ apps/web/src/
 │   ├── board/                    the page Menu TV
 │   ├── files/                    names, request, bundle, download job
 │   └── designs.css
-├── app/internal/menu-designs/    layout.tsx without the frame, [design]/page.tsx: the page the render service opens
+├── app/menu-scherm/              layout.tsx without the frame, [design]/page.tsx: one or more screens as a plain picture, for everyone and for the render service
 └── app/(site)/menu-bestanden/[file]/route.ts       gives a file to the browser
 tests/e2e/menu-designs/
 ```
@@ -62,9 +62,7 @@ tests/e2e/menu-designs/
 | Groups and jumps between them | Button | Jumps show from 9 designs on, as today |
 | Receipt beside the designs, below them on a phone | Card, Collapsible, Button | The look of a paper receipt |
 | PDF or PNG, light or dark | Toggle Group | |
-| "Op de bon" in the viewer | Checkbox, Field | |
 | Progress of a download | Progress, Spinner | Mark per screen |
-| Viewer | Dialog, Button | Film and zoom by `react-zoom-pan-pinch` |
 | Waiting, fault, nothing there | Skeleton, Empty, Button | |
 | Messages with "Ongedaan maken" | Toast of P05 | |
 | Opening of the page | `PageOpening` of P05 with the drawing of a menu screen | |
@@ -78,7 +76,7 @@ tests/e2e/menu-designs/
 | Dividing dishes over columns and screens | CSS columns | They cannot repeat a heading with "vervolg", keep two dishes together or tell how many screens there are |
 | Download job (one after another, stop, only the failed again) | The browser's own download | It cannot bundle, stop or retry |
 
-Not taken over, because a library or the render service does it: `ScreenCapture`, `PageCopy`, `CaptureImages`, `UsedStyles`, `TiledPng`, `PngStream`, `PngChunk`, `PngImageData`, `Crc32`, `PdfFile`, `PrintDocument`, `DisposableImage`, `releaseBytes`, `whenLoaded`, `ImageMime` (render service), `ZipFile` (fflate) and `ZoomFilm` (`react-zoom-pan-pinch`).
+Not taken over, because a library or the render service does it: `ScreenCapture`, `PageCopy`, `CaptureImages`, `UsedStyles`, `TiledPng`, `PngStream`, `PngChunk`, `PngImageData`, `Crc32`, `PdfFile`, `PrintDocument`, `DisposableImage`, `releaseBytes`, `whenLoaded`, `ImageMime` (render service) and `ZipFile` (fflate). `ZoomFilm` is gone: the browser zooms.
 
 ## The block Menu book
 
@@ -240,17 +238,15 @@ Read from the public Menu TV page on 26 December 2026:
 
 ## Files, step by step
 
-1. The browser asks `GET /menu-bestanden/<name>?screens=<keys>&theme=<light|dark>`, one file at a time. `<name>` is today's file name: `menu-<design>-<screen>.png` or `menu-<design>.pdf`, with `-donker` before the dot when dark.
-2. The site checks design, screens and theme against the published designs. Nothing else from the address is used.
-3. It asks the render service for the page `/internal/menu-designs/<design>?screens=...&theme=...`, as PNG with size and scale, or as PDF with the paper size.
+1. The browser of a signed-in member of staff asks `GET /menu-bestanden/<name>?screens=<keys>&theme=<light|dark>`, one file at a time. `<name>` is today's file name: `menu-<design>-<screen>.png` or `menu-<design>.pdf`, with `-donker` before the dot when dark.
+2. The site asks Medusa who it is, as Payload does, and answers 401 to anybody else. Then it checks design, screens and theme against the published designs. Nothing else from the address is used.
+3. It asks the render service for the page `/menu-scherm/<design>?screens=...&theme=...`, as PNG with size and scale, or as PDF with the paper size.
 4. That page shows only the screens, each on its own sheet. It sets `data-ready` when fonts and photos are there and the letters fit, and `data-failed` with the name of a photo that did not load.
 5. The file goes back with its name. The browser counts, keeps it, and saves one file or a bundle.
 
-When a file is not made, the browser reads the answer like this (`features/menu-designs/files/ask-file.ts`): status 429 is the limit per visitor; another fault has the body of `files/file-fault.ts`, which names the photo that did not load; every other fault is "het bestand kon niet worden gemaakt." A PDF of one page, asked from the viewer, comes from `menu-<design>.pdf?screens=<key>`, and the browser saves it as `menu-<design>-<key>.pdf`, as today.
+When a file is not made, the browser reads the answer like this (`features/menu-designs/files/ask-file.ts`): status 401 says that the member of staff is no longer signed in; another fault has the body of `files/file-fault.ts`, which names the photo that did not load; every other fault is "het bestand kon niet worden gemaakt."
 
 A PDF now holds real letters instead of a picture, so it is sharper and smaller; it looks the same.
-
-The same file for the same menu is made once: the site keeps it in a temporary folder under a fingerprint of design, menu, theme, kind and release, 200 files at most, oldest out first. Two people who ask the same at once wait for the same file.
 
 ## What stays the same on the board
 
@@ -265,7 +261,7 @@ The same file for the same menu is made once: the site keeps it in a temporary f
 | Print files | PDF from the start; at least one kind stays on |
 | Another choice | Light or dark, another kind of file, or a change of the receipt clears the result of the last download. While a download is busy, light and dark cannot be changed |
 | Stopped or failed | Files that were ready are saved in both cases. "Gestopt, er is niets gedownload." shows only when there were none |
-| Viewer | A click or tap makes a page larger at that spot, 2 times on a computer and 3 on a phone, and a second one makes it fit again. A click on the page beside it goes there. Ctrl or Command with the wheel and two fingers zoom at the pointer; a mouse drags an enlarged page. Keys: arrows for another page, plus, minus and 0. The number, such as "150%", is a button that makes it fit. `react-zoom-pan-pinch` gets these values |
+| A screen from close by | Opens in a new tab at `/menu-scherm/<design>`, in its own size; a phone shows the whole width. The browser zooms |
 | Receipt beside the designs | From 1001 pixels; its button then says "Download alles (24)", on a phone "Alles (24)" |
 | Receipt on a phone | Bar at the bottom that folds open, away when the footer is in view |
 | No order bar | The page has none |
@@ -299,17 +295,15 @@ The halal mark uses the letters of Vazirmatn from the theme. The QR code opens t
 | `menu-board/_opening.scss`, `_layout.scss` | P24-T023 |
 | `menu-board/_groups.scss`, `_card.scss` | P24-T017 |
 | `menu-board/_receipt.scss`, `_controls.scss` | P24-T018 |
-| `menu-board/_viewer.scss` | P24-T019 |
 
 ## Reachable for everyone
 
-A preview is a picture for a screen reader: the button says "Bekijk" with name, place and title, and the small screen itself cannot be reached. The content of the menu is on `/menu/` as normal text. Arrow keys go through the screens, the viewer is a Dialog with focus inside, zoom has buttons, the state of a download is read out, and marks have a sign next to their colour.
+A preview is a picture for a screen reader: the link says "Bekijk" with name, place and title, and the small screen itself cannot be reached. The content of the menu is on `/menu/` as normal text. Arrow keys go through the screens, a screen opens as a page that the browser zooms, the state of a download is read out, and marks have a sign next to their colour.
 
 ## Limits and faults
 
 | Fault or limit | What happens |
 | --- | --- |
-| Limit per visitor | 120 files in 10 minutes, then a clear sentence. Without the counter: refuse, because making files costs the server memory. It is the limit "Menu files" of `packages/shared/src/limits.ts`, counted by the site on Redis |
 | Render service busy (one at a time, P01) | The request waits, 20 seconds at most; then this screen counts as failed and can be tried again |
 | Render service gone | Every screen fails with "het bestand kon niet worden gemaakt."; looking at the designs still works |
 | A photo does not load | The file is not given; the receipt names the photo |
@@ -326,12 +320,14 @@ A preview is a picture for a screen reader: the button says "Bekijk" with name, 
 | P05 | Theme with Vazirmatn, opening, messages, Toggle Group and Dialog in our look, the drawing `menu-screen` |
 | P06 | Collection `menu-designs` with order, `shopItems`, a field for choice groups, the designs through `server/content.ts` |
 | P11 | `MenuCard` with its settings type (P11-T029) and its reading of the menu into categories (P11-T026) |
-| Contracts | `/menu-bestanden/<file>` without a slash at the end, `/internal/menu-designs/:design`, and the parameters `view`, `theme`, `print`, `selection`: machine-addresses.md and between-parts.md |
+| Contracts | `/menu-bestanden/<file>` without a slash at the end, `/menu-scherm/:design`, and the parameters `view`, `theme`, `print`, `selection`: machine-addresses.md and between-parts.md |
 
 ## Differences for the owner's list
 
 1. PDF files hold letters instead of a picture.
 2. Files are made on the server, so they also come out right on an old phone.
+3. Only signed-in staff download a design. Looking stays open for everyone.
+4. A screen from close by is a plain picture in a new tab, without own zoom buttons.
 
 ## The settings of the six designs
 

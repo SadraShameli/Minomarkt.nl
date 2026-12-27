@@ -141,9 +141,6 @@ function reasonText({
     reason,
 }: Pick<DownloadFault, 'photo' | 'reason'>): string {
     switch (reason) {
-        case FaultReason.Limit: {
-            return word('failed_limit');
-        }
         case FaultReason.Offline: {
             return word('failed_offline');
         }
@@ -154,6 +151,9 @@ function reasonText({
             return photo
                 ? word('failed_photo_of', photo)
                 : word('failed_photo');
+        }
+        case FaultReason.SignedOut: {
+            return word('failed_signed_out');
         }
     }
 }

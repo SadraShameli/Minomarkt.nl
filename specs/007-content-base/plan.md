@@ -80,9 +80,9 @@ As in content.md. P03 makes Medusa's half (steps 2, 4 and the answer of 6, its t
 
 | Step | Where | Guard |
 | --- | --- | --- |
-| 1. `/admin` without a session goes to `/staff/start` | Payload's own `login` view, replaced by a redirect | A random state in a `__Host-` cookie for 10 minutes |
+| 1. `/admin` without a session goes to `/staff/start` | Payload's own `login` view, replaced by a redirect | A random state in a `__Host-` cookie for 10 minutes, with the page of the site to come back to |
 | 2. The dashboard page `/app/inhoud/<state>` asks Medusa for a code | `POST /admin/shop/content-link` | `requireStaff`, second step done, state of 43 characters |
-| 3. The browser comes back to `/staff/callback` | Site | State equals the cookie |
+| 3. The browser comes back to `/staff/callback` | Site | State equals the cookie; goes on to that page, else to `/admin` |
 | 4. The site gives code and state to Medusa | `POST /internal/staff/exchange` with `x-site-key` | Once, under a lock, within 60 seconds |
 | 5. The site sets `__Host-staff`, `HttpOnly`, `Secure`, `SameSite=Lax`, 10 hours | Site | Holds a random handle, no person |
 | 6. At every request | `POST /internal/staff/check` | Session at Medusa still there, person on, role |
@@ -201,7 +201,7 @@ Read in the source of Next.js 16.5.3 and in every file of `apps/web/src/app`. No
 | Old and unknown addresses (`proxy.ts`) | Every visit | The list of addresses, in memory: renewed behind a visit after 10 seconds, waited for after 60 seconds and after a start. An unknown address asks again at once | 2 minutes, 60 seconds for an unknown address |
 | `/mail/logo.png` | Every visit | Settings as above; the mail program may keep the picture 1 day | 1 day |
 | `/mail/gabarito-latin.woff2` | **At the build** (`force-static`), the only one | Nothing: a file of the image | Until the next version |
-| All other routes: `staff/**`, `api/**`, `/internal/**`, `.well-known`, `wp-admin`, `wp-content`, `voorbeeld`, `bestelling-ontvangen`, `menu-bestanden` | Every visit | Nothing of their own | 0 |
+| All other routes: `staff/**`, `api/**`, `/internal/**`, `.well-known`, `wp-admin`, `wp-content`, `voorbeeld`, `bestelling-ontvangen`, `menu-bestanden`, `menu-scherm` | Every visit | Nothing of their own | 0 |
 | The two fault pages of Next.js itself, `/_not-found` and `/_global-error` | At the build | No data in them | Until the next version |
 
 "Oldest possible" counts while Medusa and Payload answer. When they are silent, the last answer stays until they are back or the site starts again. The settings can be 5 seconds older, because Medusa keeps them that long itself.

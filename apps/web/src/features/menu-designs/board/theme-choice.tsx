@@ -22,13 +22,7 @@ const THEMES = [
     },
 ] as const;
 
-export function ThemeChoice({
-    className,
-    isOnDark = false,
-}: {
-    readonly className?: string;
-    readonly isOnDark?: boolean;
-}) {
+export function ThemeChoice({ className }: { readonly className?: string }) {
     const { actions, download, theme } = useBoard();
 
     return (
@@ -36,7 +30,6 @@ export function ThemeChoice({
             aria-label={word('board_theme')}
             className={cn(
                 'relative isolate grid w-max flex-none grid-cols-2 gap-0 rounded-pill bg-white p-1 before:absolute before:inset-y-1 before:left-1 before:-z-1 before:w-[calc(50%-4px)] before:rounded-pill before:bg-primary-950 data-[theme=dark]:before:translate-x-full motion-safe:before:transition-[translate] motion-safe:before:duration-400 motion-safe:before:ease-soft desktop:gap-0',
-                isOnDark && 'bg-primary-800 before:bg-white',
                 className,
             )}
             data-theme={theme}
@@ -55,11 +48,7 @@ export function ThemeChoice({
         >
             {THEMES.map(({ icon, text, theme: one }) => (
                 <ToggleGroupItem
-                    className={cn(
-                        'pr-space-18 pl-space-14 transition-[background-color,color] duration-200 hover:bg-primary-100 disabled:opacity-100 aria-pressed:bg-transparent aria-pressed:text-white [&>svg]:size-size-20',
-                        isOnDark &&
-                            'hover:bg-primary-700 aria-pressed:text-primary-950',
-                    )}
+                    className="pr-space-18 pl-space-14 transition-[background-color,color] duration-200 hover:bg-primary-100 disabled:opacity-100 aria-pressed:bg-transparent aria-pressed:text-white [&>svg]:size-size-20"
                     key={one}
                     value={one}
                 >

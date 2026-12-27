@@ -10,10 +10,10 @@ import {
     EmptyTitle,
 } from '~/components/ui/empty';
 import { Skeleton } from '~/components/ui/skeleton';
-import type { LoadedDesigns } from '~/features/menu-designs/menu/load-designs';
 import { word } from '~/features/menu-designs/words';
 
 import { BoardPanel } from './board-panel';
+import type { WholeBoardProps } from './whole-board';
 
 const WAITING_CARDS = [1, 2] as const;
 
@@ -88,6 +88,6 @@ export function NoDesigns() {
     );
 }
 
-export function BoardPage({ loaded }: { readonly loaded: LoadedDesigns }) {
-    return <WholeBoard loaded={loaded} />;
+export function BoardPage(props: WholeBoardProps) {
+    return <WholeBoard {...props} />;
 }

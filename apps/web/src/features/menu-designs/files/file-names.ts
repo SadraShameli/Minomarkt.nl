@@ -62,13 +62,13 @@ function wholeDesign(
 
 function oneScreen(
     { name, screens: wished }: FileWish,
-    { address, isPrinted, screens }: KnownDesign,
+    { address, screens }: KnownDesign,
     look: Pick<MenuFile, 'theme' | 'type'>,
 ): MenuFile | null {
     const start = `${START}-${address}-`;
     const ending = endingOf(look);
     if (
-        (look.type === FileType.Pdf && !isPrinted) ||
+        look.type !== FileType.Png ||
         !name.startsWith(start) ||
         !name.endsWith(ending)
     ) {

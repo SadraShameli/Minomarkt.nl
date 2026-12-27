@@ -27,11 +27,10 @@ Every change under `/admin/shop` counts under `AdminInteraction` by itself, exce
 
 ## On the site
 
-The site counts these three itself, on the same Redis and with the same table `LIMITS` of `@minomarkt/shared/limits`. It cannot call the functions of this folder.
+The site counts these two itself, on the same Redis and with the same table `LIMITS` of `@minomarkt/shared/limits`. It cannot call the functions of this folder.
 
 | Limit          | Part                          | Subject | Before which step                                                     |
 | -------------- | ----------------------------- | ------- | --------------------------------------------------------------------- |
-| `MenuFiles`    | P24, `/menu-bestanden/<file>` | Visitor | Before the render service is asked for a file                         |
 | `ErrorReports` | P29, `POST /monitoring`       | Visitor | Before a report goes to Sentry                                        |
 | `PagePassword` | P06, `openPage`               | Visitor | Look before the password is compared, and count only when it is wrong |
 
