@@ -3,6 +3,12 @@ export const MISSING_PART_ID = 'missing-part';
 export const TYPED_FIELD =
     'form :is(input:not([type="checkbox"], [type="radio"], [type="search"]), textarea):is(:user-valid, :user-invalid)';
 
+interface Loss {
+    isPlanned: boolean;
+    readonly scripts: HTMLScriptElement[];
+    times: number;
+}
+
 export interface PressSettings {
     readonly missingPartId: string;
     readonly readyEvent: string;
@@ -21,7 +27,8 @@ export function keepPresses({
     const COUNTING = '[data-slot="button-group"] button';
     const PRESSABLE =
         'a[href], button, input, label, select, summary, textarea';
-    const SITE_SCRIPTS = '/_next/';
+    const SITE_FILES = '/_next/';
+    const STYLES = `link[rel="stylesheet"][href*="${SITE_FILES}"]`;
     const WAITING = '[aria-busy="true"]';
     const LONGEST_WAIT = 20_000;
     const LONGEST_SENDING = 30_000;
@@ -29,9 +36,12 @@ export function keepPresses({
     const REFUSED = 400;
     const HARMLESS = 'pointercancel';
     const ASK_AGAIN = 50;
+    const PAUSES = [1000, 2000, 4000];
 
     const sending = new Set<EventTarget>();
-    const fetchedAgain = new Set<string>();
+    const losses = new Map<string, Loss>();
+    const lostStyles = new Set<HTMLLinkElement>();
+    const timesUnstyled = new Map<string, number>();
     let kept: Element[] = [];
     let halted: Animation[] = [];
     let isReady = false;
@@ -194,51 +204,137 @@ export function keepPresses({
         }
     };
 
-    const loseScript = (lost: HTMLScriptElement): void => {
-        const src = lost.getAttribute('src') ?? lost.src;
-        lost.remove();
-        if (!fetchedAgain.has(src)) {
-            fetchedAgain.add(src);
-            const script = document.createElement('script');
-            script.async = true;
-            script.nonce = lost.nonce;
-            script.src = src;
-            document.head.append(script);
-        } else if (!isReady) {
+    const addressOf = (script: HTMLScriptElement): string =>
+        script.getAttribute('src') ?? script.src;
+
+    const fetchAgain = (src: string, nonce: string): void => {
+        const isThere = [...document.scripts].some(
+            (script) => addressOf(script) === src,
+        );
+        if (isThere) {
+            return;
+        }
+        const script = document.createElement('script');
+        script.async = true;
+        script.nonce = nonce;
+        script.src = src;
+        document.head.append(script);
+    };
+
+    const willComeAgain = (script: HTMLScriptElement): boolean => {
+        const src = addressOf(script);
+        const loss = losses.get(src) ?? {
+            isPlanned: false,
+            scripts: [],
+            times: 0,
+        };
+        losses.set(src, loss);
+        script.remove();
+        const pause = PAUSES[loss.times];
+        if (loss.isPlanned || pause !== undefined) {
+            loss.scripts.push(script);
+        }
+        if (loss.isPlanned) {
+            return true;
+        }
+        if (pause !== undefined) {
+            loss.isPlanned = true;
+            loss.times += 1;
+            window.setTimeout(() => {
+                loss.isPlanned = false;
+                fetchAgain(src, script.nonce);
+            }, pause);
+
+            return true;
+        }
+        for (const hidden of loss.scripts.splice(0)) {
+            hidden.dispatchEvent(new Event('error'));
+        }
+        if (!isReady) {
             isScriptLost = true;
             fail();
             explainShape();
         }
+
+        return false;
     };
 
-    const early = document.querySelectorAll<HTMLScriptElement>(
-        `script[src*="${SITE_SCRIPTS}"]:not([nomodule])`,
-    );
+    const early = [
+        ...document.querySelectorAll<HTMLScriptElement>(
+            `script[src*="${SITE_FILES}"]:not([nomodule])`,
+        ),
+    ];
+    const earlyAddresses = new Set(early.map(addressOf));
 
     const entriesOf = ({ src }: HTMLScriptElement): PerformanceEntryList =>
         performance.getEntriesByName(src, 'resource');
 
-    const hasFailed = (script: HTMLScriptElement): boolean =>
-        entriesOf(script).some(
-            (entry) =>
-                'responseStatus' in entry &&
-                typeof entry.responseStatus === 'number' &&
-                (entry.responseStatus === 0 || entry.responseStatus >= REFUSED),
-        );
+    const isFailure = (entry: PerformanceEntry): boolean =>
+        'responseStatus' in entry &&
+        typeof entry.responseStatus === 'number' &&
+        (entry.responseStatus === 0 || entry.responseStatus >= REFUSED);
 
-    const hasNeverCome = (script: HTMLScriptElement): boolean =>
-        entriesOf(script).length === 0;
+    const hasNothingArrived = (script: HTMLScriptElement): boolean =>
+        entriesOf(script).every(isFailure);
+
+    const hasFailed = (script: HTMLScriptElement): boolean =>
+        entriesOf(script).length > 0 && hasNothingArrived(script);
 
     const lookBack = (isLost: (script: HTMLScriptElement) => boolean): void => {
         for (const script of early) {
             if (script.isConnected && isLost(script)) {
-                loseScript(script);
+                willComeAgain(script);
             }
+        }
+    };
+
+    const fetchStyleAgain = (link: HTMLLinkElement): void => {
+        const times = timesUnstyled.get(link.href) ?? 0;
+        const pause = PAUSES[times];
+        if (pause === undefined || lostStyles.has(link)) {
+            return;
+        }
+        lostStyles.add(link);
+        timesUnstyled.set(link.href, times + 1);
+        window.setTimeout(() => {
+            link.replaceWith(link.cloneNode());
+        }, pause);
+    };
+
+    const hasRules = ({ sheet }: HTMLLinkElement): boolean => {
+        try {
+            return sheet !== null && sheet.cssRules.length > 0;
+        } catch {
+            return false;
+        }
+    };
+
+    const lookBackAtStyles = (): void => {
+        for (const link of document.querySelectorAll<HTMLLinkElement>(STYLES)) {
+            if (!hasRules(link)) {
+                fetchStyleAgain(link);
+            }
+        }
+    };
+
+    const answerLoss = (event: ErrorEvent): void => {
+        const { target } = event;
+        if (target instanceof HTMLLinkElement && target.matches(STYLES)) {
+            fetchStyleAgain(target);
+        }
+        if (
+            target instanceof HTMLScriptElement &&
+            target.src.includes(SITE_FILES) &&
+            (!isReady || earlyAddresses.has(addressOf(target))) &&
+            willComeAgain(target)
+        ) {
+            event.stopImmediatePropagation();
         }
     };
 
     const start = (): void => {
         isReady = true;
+        isMissing = false;
         endsAt = performance.now() + LONGEST_WAIT;
         const message = missingPart();
         if (message) {
@@ -312,20 +408,12 @@ export function keepPresses({
             sending.clear();
         }
     });
-    window.addEventListener(
-        'error',
-        ({ target }) => {
-            if (
-                target instanceof HTMLScriptElement &&
-                target.src.includes(SITE_SCRIPTS)
-            ) {
-                loseScript(target);
-            }
-        },
-        { capture: true },
-    );
+    window.addEventListener('error', answerLoss, { capture: true });
     window.addEventListener('DOMContentLoaded', explainShape);
-    window.addEventListener('load', () => lookBack(hasNeverCome));
+    window.addEventListener('load', () => {
+        lookBack(hasNothingArrived);
+        lookBackAtStyles();
+    });
     lookBack(hasFailed);
     window.setTimeout(fail, LONGEST_WAIT);
 }

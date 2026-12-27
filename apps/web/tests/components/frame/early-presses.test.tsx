@@ -9,6 +9,7 @@ import {
 
 const LONGEST_WAIT = 20_000;
 const LONGEST_SENDING = 30_000;
+const PAUSES = [1000, 2000, 4000];
 
 const SCRIPT = '/_next/static/chunks/page.js';
 const START = {
@@ -250,40 +251,102 @@ describe('on a part that gets its code later than the page', () => {
     });
 });
 
-it('fetches a lost script once more, under the address of the page', () => {
-    const message = document.querySelector<HTMLElement>(`#${MISSING_PART_ID}`);
-    const script = addScript(SCRIPT);
-    script.dispatchEvent(new Event('error'));
-    expect(script.isConnected).toBe(false);
-    expect(fetched).toEqual([SCRIPT]);
-    press(part('<button type="button">Bestellen</button>'));
-    expect(message?.hidden).toBe(true);
-    addScript(SCRIPT).dispatchEvent(new Event('error'));
-    expect(fetched).toEqual([SCRIPT]);
-    expect(message?.hidden).toBe(false);
-});
+describe('a file that got lost on its way', () => {
+    function lose(tellLoader = vi.fn()): HTMLScriptElement {
+        const script = addScript(SCRIPT);
+        script.addEventListener('error', tellLoader);
+        script.dispatchEvent(new Event('error'));
 
-it('fetches again what failed before anybody listened', () => {
-    const states: Record<string, object[]> = {
-        '/_next/cached.js': [{ decodedBodySize: 0, responseStatus: 200 }],
-        '/_next/failed.js': [{ decodedBodySize: 0, responseStatus: 0 }],
-        '/_next/replaced.js': [{ responseStatus: 502 }],
-        '/_next/safari-cached.js': [{ decodedBodySize: 0 }],
-        '/_next/safari-failed.js': [],
-    };
-    for (const src of Object.keys(states)) {
-        addScript(src);
+        return script;
     }
-    const old = addScript('/_next/old-browsers.js');
-    old.noModule = true;
-    vi.spyOn(performance, 'getEntriesByName').mockImplementation(
-        (name) => (states[new URL(name).pathname] ?? []) as PerformanceEntry[],
-    );
-    keepPresses(START);
-    const atOnce = ['/_next/failed.js', '/_next/replaced.js'];
-    expect(fetched).toEqual(atOnce);
-    window.dispatchEvent(new Event('load'));
-    expect(fetched).toEqual([...atOnce, '/_next/safari-failed.js']);
+
+    it('is asked for again with patience, under the address of the page', () => {
+        const script = lose();
+        expect(script.isConnected).toBe(false);
+        vi.advanceTimersByTime(999);
+        expect(fetched).toEqual([]);
+        vi.advanceTimersByTime(1);
+        expect(fetched).toEqual([SCRIPT]);
+    });
+
+    it('is asked for once, however often it was missed meanwhile', () => {
+        lose();
+        lose();
+        vi.advanceTimersByTime(10_000);
+        expect(fetched).toEqual([SCRIPT]);
+    });
+
+    it('is told to the loader and to the visitor after the last try', () => {
+        const message = document.querySelector<HTMLElement>(
+            `#${MISSING_PART_ID}`,
+        );
+        const tellLoader = vi.fn();
+        press(part('<button type="button">Bestellen</button>'));
+        for (const pause of PAUSES) {
+            lose(tellLoader);
+            vi.advanceTimersByTime(pause);
+        }
+        expect(tellLoader).not.toHaveBeenCalled();
+        expect(message?.hidden).toBe(true);
+        lose(tellLoader);
+        expect(tellLoader).toHaveBeenCalledTimes(PAUSES.length + 1);
+        expect(fetched).toHaveLength(PAUSES.length);
+        expect(message?.hidden).toBe(false);
+        makeReady();
+        expect(message?.hidden).toBe(true);
+    });
+
+    it('is left to the part itself once the page is ready', () => {
+        const tellLoader = vi.fn();
+        makeReady();
+        lose(tellLoader);
+        vi.advanceTimersByTime(10_000);
+        expect(tellLoader).toHaveBeenCalledOnce();
+        expect(fetched).toEqual([]);
+    });
+
+    it('comes again in its own place when it is a style', () => {
+        const link = document.createElement('link');
+        link.href = '/_next/static/chunks/page.css';
+        document.body.append(link, document.createElement('hr'));
+        link.rel = 'stylesheet';
+        link.dispatchEvent(new Event('error'));
+        window.dispatchEvent(new Event('load'));
+        vi.advanceTimersByTime(999);
+        expect(link.isConnected).toBe(true);
+        vi.advanceTimersByTime(1);
+        expect(link.isConnected).toBe(false);
+        const styles = document.querySelectorAll('link[rel="stylesheet"]');
+        expect(styles).toHaveLength(1);
+        expect(styles[0]?.nextElementSibling?.tagName).toBe('HR');
+    });
+
+    it('is found when it failed before anybody listened', () => {
+        const states: Record<string, object[]> = {
+            '/_next/cached.js': [{ responseStatus: 200 }],
+            '/_next/failed.js': [{ responseStatus: 0 }],
+            '/_next/later.js': [{ responseStatus: 0 }, { responseStatus: 200 }],
+            '/_next/replaced.js': [{ responseStatus: 502 }],
+            '/_next/safari-cached.js': [{}],
+            '/_next/safari-failed.js': [],
+        };
+        for (const src of Object.keys(states)) {
+            addScript(src);
+        }
+        const old = addScript('/_next/old-browsers.js');
+        old.noModule = true;
+        vi.spyOn(performance, 'getEntriesByName').mockImplementation(
+            (name) =>
+                (states[new URL(name).pathname] ?? []) as PerformanceEntry[],
+        );
+        keepPresses(START);
+        vi.advanceTimersByTime(1000);
+        const atOnce = ['/_next/failed.js', '/_next/replaced.js'];
+        expect(fetched).toEqual(atOnce);
+        window.dispatchEvent(new Event('load'));
+        vi.advanceTimersByTime(1000);
+        expect(fetched).toEqual([...atOnce, '/_next/safari-failed.js']);
+    });
 });
 
 it('says it at the first press when nobody pressed before', () => {
