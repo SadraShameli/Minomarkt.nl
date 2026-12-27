@@ -17,6 +17,7 @@ export function keepPresses({
     const SCRIPTED =
         'button[type="button"], form[method="post" i]:not([action]) [type="submit"], [role="button"], [data-press-waits], [role="checkbox"], [role="radio"], [role="switch"]';
     const FOLLOWERS = 'a[href], [type="submit"]';
+    const OPENERS = '[aria-haspopup], [role="combobox"], [data-press-waits]';
     const COUNTING = '[data-slot="button-group"] button';
     const PRESSABLE =
         'a[href], button, input, label, select, summary, textarea';
@@ -62,7 +63,7 @@ export function keepPresses({
             hasArrived = true;
         };
         control.addEventListener(HARMLESS, arrive, { capture: true });
-        control.dispatchEvent(new PointerEvent(HARMLESS, { bubbles: true }));
+        control.dispatchEvent(new PointerEvent(HARMLESS));
         control.removeEventListener(HARMLESS, arrive, { capture: true });
 
         return hasArrived;
@@ -87,7 +88,13 @@ export function keepPresses({
             (control) => control.isConnected && !isAnswering(control),
         );
         if (!isWaiting) {
-            pressInTurn(takeKept());
+            const opener = kept.findLast((control) => control.matches(OPENERS));
+            pressInTurn(
+                takeKept().filter(
+                    (control) =>
+                        control === opener || !control.matches(OPENERS),
+                ),
+            );
         } else if (performance.now() < endsAt) {
             nextTry = window.setTimeout(answerKept, ASK_AGAIN);
         } else {
@@ -111,10 +118,14 @@ export function keepPresses({
             return;
         }
         const control = controlOf(target);
-        if (
-            !control ||
-            (isReady && (performance.now() > endsAt || isAnswering(control)))
-        ) {
+        if (!control) {
+            return;
+        }
+        if (isReady && (performance.now() > endsAt || isAnswering(control))) {
+            if (control.matches(OPENERS)) {
+                kept = kept.filter((earlier) => !earlier.matches(OPENERS));
+            }
+
             return;
         }
         event.preventDefault();

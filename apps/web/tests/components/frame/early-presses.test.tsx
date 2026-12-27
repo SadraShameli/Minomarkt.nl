@@ -134,6 +134,15 @@ it('follows a link after the press that came before it', () => {
     expect(done.mock.calls.flat()).toEqual(['dish', 'cart']);
 });
 
+it('opens only the last of two windows', () => {
+    const first = part('<a data-press-waits href="#one" id="one">Een</a>');
+    const last = part('<a data-press-waits href="#two" id="two">Twee</a>');
+    press(first);
+    press(last);
+    makeReady();
+    expect(done).toHaveBeenCalledExactlyOnceWith('two');
+});
+
 it('sends a form once in 30 seconds', () => {
     const form = part('<form action="/zoeken/" method="get"></form>');
     expect(submit(form).defaultPrevented).toBe(false);
@@ -152,14 +161,14 @@ it('says after 20 seconds without scripts that a part is missing', () => {
 });
 
 describe('on a part that gets its code later than the page', () => {
-    let isAnswering = false;
+    let answers = (_: EventTarget | null): boolean => false;
 
     beforeEach(() => {
-        isAnswering = false;
+        answers = () => false;
         document.addEventListener(
             'pointercancel',
             (event) => {
-                if (!isAnswering) {
+                if (!answers(event.target)) {
                     event.stopPropagation();
                 }
             },
@@ -172,7 +181,7 @@ describe('on a part that gets its code later than the page', () => {
         makeReady();
         vi.advanceTimersByTime(2000);
         expect(done).not.toHaveBeenCalled();
-        isAnswering = true;
+        answers = () => true;
         vi.advanceTimersByTime(100);
         expect(done).toHaveBeenCalledExactlyOnceWith('dish');
     });
@@ -182,11 +191,29 @@ describe('on a part that gets its code later than the page', () => {
         makeReady();
         expect(press(dish).defaultPrevented).toBe(true);
         expect(done).not.toHaveBeenCalled();
-        isAnswering = true;
+        answers = () => true;
         vi.advanceTimersByTime(100);
         expect(done).toHaveBeenCalledExactlyOnceWith('dish');
         expect(press(dish).defaultPrevented).toBe(false);
         expect(done).toHaveBeenCalledTimes(2);
+    });
+
+    it('opens nothing over what somebody opened meanwhile', () => {
+        const late = part(
+            '<button aria-haspopup="dialog" id="late" type="button">Bestellen</button>',
+        );
+        const heart = part('<button id="heart" type="button">Bewaren</button>');
+        const menu = part(
+            '<button aria-haspopup="dialog" id="menu" type="button">Menu</button>',
+        );
+        answers = (target) => target === menu;
+        makeReady();
+        press(late);
+        press(heart);
+        press(menu);
+        answers = () => true;
+        vi.advanceTimersByTime(100);
+        expect(done.mock.calls.flat()).toEqual(['menu', 'heart']);
     });
 
     it('a press says after 20 seconds that the part is missing', () => {
