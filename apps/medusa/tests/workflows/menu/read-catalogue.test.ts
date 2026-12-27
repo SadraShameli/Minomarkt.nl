@@ -267,6 +267,7 @@ describe('the choices of a dish', () => {
         position: 0,
         choices: [],
         dishes: [],
+        is_size: false,
     };
     const choice: StoredCatalogue['choices'][number] = {
         ...ROW,
@@ -301,6 +302,7 @@ describe('the choices of a dish', () => {
     function readChoice(
         change: Partial<typeof own> | object = {},
         stock: [string, number][] = [],
+        groupChange: Partial<typeof group> = {},
     ) {
         const dish = readOne({
             choices: [choice],
@@ -315,7 +317,7 @@ describe('the choices of a dish', () => {
                     product_id: 'pizza',
                 },
             ],
-            groups: [group],
+            groups: [{ ...group, ...groupChange }],
             prices: new Map([
                 ['pizza-variant', priceOf(1000)],
                 ['garlic-variant', priceOf(75)],
@@ -332,6 +334,15 @@ describe('the choices of a dish', () => {
             priceCents: 75,
             startAnswer: true,
         });
+    });
+
+    it('say that the group holds the sizes, whatever its title is now', () => {
+        const { dish } = readChoice({}, [], { is_size: true, title: 'Boyut' });
+        expect(dish?.choiceGroups[0]).toMatchObject({
+            isSize: true,
+            title: 'Boyut',
+        });
+        expect(readChoice().dish?.choiceGroups[0]?.isSize).toBe(false);
     });
 
     it('take the price and label of the dish, also a price of zero', () => {

@@ -44,6 +44,7 @@ function group(
         choices,
         helpText: '',
         id,
+        isSize: false,
         kind: ChoiceKind.Single,
         maximum: 0,
         minimum: 0,

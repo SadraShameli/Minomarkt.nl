@@ -67,6 +67,7 @@ const sauce: ChoiceGroup = {
     minimum: 0,
     maximum: 0,
     shownWhen: null,
+    isSize: false,
     choices: [
         choice('truffle'),
         choice('garlic', { priceCents: 0 }),

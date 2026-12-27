@@ -38,6 +38,7 @@ import {
     readStoredCatalogue,
     type StoredCatalogue,
     type StoredCategory,
+    type StoredGroup,
     type StoredPackages,
     type StoredProduct,
     type StoredSale,
@@ -48,7 +49,6 @@ const VEGETARIAN_DIET = 'vegetarisch';
 const SPICY_TAG = 'pittig';
 const MOST_BEST_SOLD = 4;
 
-type StoredGroup = StoredSale['groups'][number];
 type StoredItem = StoredPackages['packageItems'][number];
 
 export type SaleDish = Omit<
@@ -205,6 +205,7 @@ function groupsOf(
                           shownWhen: shownWhenOf(group),
                           choices,
                           position,
+                          isSize: group.is_size,
                       },
                   ]
                 : [];

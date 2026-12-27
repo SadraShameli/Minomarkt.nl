@@ -80,6 +80,7 @@ export function makeGroup(
         minimum: 0,
         maximum: 0,
         shownWhen: null,
+        isSize: false,
         choices: [makeChoice(`${id}-1`), makeChoice(`${id}-2`)],
         position: 0,
         ...values,

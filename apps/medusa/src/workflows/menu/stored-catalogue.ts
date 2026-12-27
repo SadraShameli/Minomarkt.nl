@@ -39,6 +39,7 @@ import { isRunning } from './dish-price';
 import { readLastVersions, readRatings } from './menu-history';
 
 const HIDDEN: readonly string[] = Object.values(HiddenProduct);
+const SIZES = 'formaat';
 
 const text = z.string().nullable();
 
@@ -134,6 +135,10 @@ const ChoiceWithTerms = z.object({
     dish_terms: manyOf(WithId),
 });
 
+export type StoredGroup = InferTypeOf<typeof ChoiceGroup> & {
+    readonly is_size: boolean;
+};
+
 export interface StoredCatalogue {
     readonly categories: readonly StoredCategory[];
     readonly choices: readonly InferTypeOf<typeof Choice>[];
@@ -142,7 +147,7 @@ export interface StoredCatalogue {
     readonly dishChoices: readonly InferTypeOf<typeof DishChoice>[];
     readonly dishes: readonly StoredProduct[];
     readonly dishGroups: readonly InferTypeOf<typeof DishChoiceGroup>[];
-    readonly groups: readonly InferTypeOf<typeof ChoiceGroup>[];
+    readonly groups: readonly StoredGroup[];
     readonly packageDetails: readonly InferTypeOf<typeof PackageDetails>[];
     readonly packageItems: readonly InferTypeOf<typeof PackageItem>[];
     readonly packages: readonly StoredProduct[];
@@ -383,7 +388,12 @@ async function readSaleRows(
         dishChoices: allDishChoices.filter(ofDish),
         dishes,
         dishGroups,
-        groups: allGroups.filter(({ id }) => groupIds.has(id)),
+        groups: allGroups
+            .filter(({ id }) => groupIds.has(id))
+            .map((group) => ({
+                ...group,
+                is_size: group.title.trim().toLowerCase() === SIZES,
+            })),
         packages: products.filter(isPackage),
         terms,
     };

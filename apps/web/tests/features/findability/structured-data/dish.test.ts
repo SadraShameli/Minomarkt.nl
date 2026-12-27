@@ -93,6 +93,7 @@ function group(
         })),
         helpText: '',
         id,
+        isSize: false,
         kind: ChoiceKind.Single,
         maximum: 1,
         minimum: 1,

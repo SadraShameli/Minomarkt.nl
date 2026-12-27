@@ -40,6 +40,7 @@ export const ChoiceGroup = z.object({
         .nullable(),
     choices: z.array(Choice),
     position: z.int(),
+    isSize: z.boolean().default(false),
 });
 export type ChoiceGroup = z.infer<typeof ChoiceGroup>;
 

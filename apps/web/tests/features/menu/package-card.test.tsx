@@ -21,6 +21,7 @@ const SAUCE: Dish['choiceGroups'][number] = {
     choices: [],
     helpText: '',
     id: 'sauce',
+    isSize: false,
     kind: ChoiceKind.Single,
     maximum: 1,
     minimum: 1,
