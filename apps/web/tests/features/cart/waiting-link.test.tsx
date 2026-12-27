@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type * as Messages from '~/components/messages';
 import type { CartSnapshot, CartStore } from '~/features/cart/cart-store';
 import { useWaitingLinks } from '~/features/cart/waiting-link';
 
@@ -13,7 +14,7 @@ const { push, showMessage } = vi.hoisted(() => ({
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('~/components/messages', async (original) => ({
-    ...(await original<typeof import('~/components/messages')>()),
+    ...(await original<typeof Messages>()),
     showMessage,
 }));
 

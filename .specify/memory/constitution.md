@@ -2,7 +2,7 @@
 
 `CLAUDE.md` holds the full rules for the code in this repository. This constitution names what every spec, plan and task must pass, also when the code lives in another repository. Where the two disagree, `CLAUDE.md` wins for code in this repository and this file is corrected.
 
-Every spec, plan, task list and review also passes each numbered constraint in the feature's `owner-constraints.md`, with the place that shows it.
+Every spec, plan, task list and review also passes each numbered constraint in [owner-constraints.md](../../specs/001-nextjs-shop/owner-constraints.md), the only list of the owner's decisions, which wins over this file.
 
 ## Core Principles
 
@@ -10,7 +10,7 @@ Every spec, plan, task list and review also passes each numbered constraint in t
 The server calculates every price, discount, deposit, VAT amount and point itself and never trusts an amount from the browser. Amounts are whole cents. A payment message that arrives twice, late or out of order changes an order at most once. Two customers can never take the same last pickup place or the same last portion. When a payment or refund state is unknown, the system asks the payment provider or alerts staff; it never guesses.
 
 ### II. The Live Shop Keeps Working
-A change never costs the shop an order, a customer account, a loyalty point or a web address that people and Google know. Every switch has a tested way back. Deploys happen on the owner's word and outside lunch and dinner time.
+A change never costs the shop an order, a customer account, a loyalty point or a web address that people and Google know. The switch to the new shop happens once, after two green rehearsals (C60). Deploys happen on the owner's word and outside lunch and dinner time.
 
 ### III. Customer Data Stays Private
 Store only what an order, an account or the law needs, with a fixed period for how long. This repository is public: no customer data, secret, server address or sales figure in code, specs, tests or screenshots. Tracking follows the visitor's cookie choice.
@@ -32,9 +32,7 @@ Every choice carries its evidence: what was searched, the candidates with stars,
 The new shop has every part of the current one, also the smallest. A late part moves the launch. No plan offers a smaller scope, a later phase or a half version.
 
 ### VIII. Write First, Test at the Very End (NON-NEGOTIABLE)
-Agents write the code and its new unit and browser tests side by side, and run neither. No test, lint, format, type check or test build runs per task, agent, branch, merge or story, and no automatic check on GitHub or in a commit hook starts one. While anything is still unwritten, agents only write code: no shop, database, container, browser or data move is started, also not to prove one repair. They prove by reading, and report what only a run can show. One round starts only when every line of code of the whole project is written, refactored and merged, and before going live. It runs on the owner's PC and Mac, never on the server, with one heavy run at a time on the Mac; after fixes only the failed parts run again, and then the whole round once more. Only the new tests count, not those of the old shop. Going live without a green round is not allowed.
-
-The rehearsals of the data move come after it, on the owner's word. No image is built on GitHub's machines: Dokploy builds the shop from the repository, and what it builds from the commit that passed the round goes live.
+Tests are written with the code and run in one round, on the owner's word, never per change and never on the server. Nothing starts by itself on a commit or a push. Going live without a green round is not allowed. How, where and when stands in C6, C49, C50 and C53 to C56 of the owner's decisions.
 
 ### IX. Bun Only (NON-NEGOTIABLE)
 Installing packages, running scripts and running the live server use Bun. No Node.js runtime, pnpm, npm or yarn. A vendor that does not document Bun is no reason for another tool.
@@ -50,4 +48,4 @@ Installing packages, running scripts and running the live server use Bun. No Nod
 
 Amend this file in its own commit, with the reason. Every plan fills its Constitution Check from the principles above. A plan that breaks a principle changes; the principle is not explained away. Versioning is semantic: MAJOR for a removed or redefined principle, MINOR for an added one, PATCH for wording.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-26 | **Last Amended**: 2026-12-27
+**Version**: 2.0.1 | **Ratified**: 2026-12-26 | **Last Amended**: 2026-12-27

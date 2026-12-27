@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import path from 'node:path';
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import texts from '~/admin/i18n/index';
 
@@ -33,14 +33,14 @@ function isTexts(value: unknown): value is Texts {
 
 function formalIn(core: Texts, own: Texts, place = ''): string[] {
     return Object.entries(core).flatMap(([name, text]) => {
-        const path = place + name;
+        const address = place + name;
         const ours = own[name];
         if (isTexts(text)) {
-            return CLOSED_PARTS.has(path)
+            return CLOSED_PARTS.has(address)
                 ? []
-                : formalIn(text, isTexts(ours) ? ours : {}, `${path}.`);
+                : formalIn(text, isTexts(ours) ? ours : {}, `${address}.`);
         }
-        return FORMAL.test(String(ours ?? text)) ? [path] : [];
+        return FORMAL.test(String(ours ?? text)) ? [address] : [];
     });
 }
 
@@ -66,14 +66,18 @@ describe('the texts of the dashboard', () => {
     });
 
     it("say je everywhere, also in Medusa's own pages", () => {
-        const folder = dirname(
+        const folder = path.dirname(
             createRequire(__filename).resolve(
                 '@medusajs/dashboard/package.json',
             ),
         );
-        const dutch: Texts = JSON.parse(
-            readFileSync(join(folder, 'src/i18n/translations/nl.json'), 'utf8'),
+        const dutch: unknown = JSON.parse(
+            readFileSync(
+                path.join(folder, 'src/i18n/translations/nl.json'),
+                'utf8',
+            ),
         );
+        assert(isTexts(dutch));
         expect(formalIn(dutch, texts.nl.translation)).toEqual([]);
     });
 

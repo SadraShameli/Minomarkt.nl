@@ -1,3 +1,4 @@
+import { readBody } from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
@@ -13,7 +14,7 @@ const versions = Array.from({ length: 7 }, (_, index) => ({
     time: `2027-01-0${7 - index}T10:00:00.000Z`,
 }));
 
-const restore = vi.fn();
+const restore = vi.fn<(address: string, body: unknown) => unknown>();
 
 beforeEach(() => {
     restore.mockReset().mockReturnValue({
@@ -24,12 +25,10 @@ beforeEach(() => {
 });
 
 function show(): void {
-    showWithShop(
-        <VersionList productId="prod_1" />,
-        (address: string, { body, method }) =>
-            method === 'POST'
-                ? restore(address, JSON.parse(String(body)))
-                : { versions },
+    showWithShop(<VersionList productId="prod_1" />, (address, request) =>
+        request.method === 'POST'
+            ? restore(address, readBody(request))
+            : { versions },
     );
 }
 

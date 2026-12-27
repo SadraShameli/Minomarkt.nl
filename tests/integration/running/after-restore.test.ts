@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { Modules } from '@medusajs/framework/utils';
 import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
@@ -63,12 +63,12 @@ async function nextOrderNumber(): Promise<number> {
     const order = await shop.scope
         .resolve(Modules.ORDER)
         .createOrders({ currency_code: 'eur' });
-    return Number(order.display_id);
+    return order.display_id;
 }
 
 beforeAll(async () => {
     mollie = startMollie({
-        file: join(tmpdir(), `mollie-${randomUUID()}.json`),
+        file: path.join(tmpdir(), `mollie-${randomUUID()}.json`),
         now: () => subHours(new Date(), hoursBack),
         port: 0,
     });

@@ -67,12 +67,11 @@ describe('readProblem', () => {
     });
 
     it('reads a problem that became plain data', () => {
-        const plain: unknown = JSON.parse(
-            JSON.stringify({
-                code: 'shop:already_done',
-                message: JSON.stringify(VALUES),
-            }),
-        );
+        const text = JSON.stringify({
+            code: 'shop:already_done',
+            message: JSON.stringify(VALUES),
+        });
+        const plain: unknown = JSON.parse(text);
         expect(readProblem(plain)).toEqual(PROBLEM);
     });
 

@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import path from 'node:path';
 
 import { OutsideService } from '@minomarkt/shared/mode';
 
@@ -59,20 +59,20 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
 export function findCallers(): string[] {
     return ['apps', 'packages']
         .flatMap((folder) =>
-            readdirSync(join(SHOP_FOLDER, folder)).map((name) =>
-                join(SHOP_FOLDER, folder, name, 'src'),
+            readdirSync(path.join(SHOP_FOLDER, folder)).map((name) =>
+                path.join(SHOP_FOLDER, folder, name, 'src'),
             ),
         )
         .flatMap((folder) =>
             readdirSync(folder, { recursive: true, withFileTypes: true }),
         )
         .filter((entry) => entry.isFile())
-        .map(({ name, parentPath }) => join(parentPath, name))
+        .map(({ name, parentPath }) => path.join(parentPath, name))
         .filter(
-            (path) =>
-                SOURCE.test(relative(SHOP_FOLDER, path)) &&
-                OPENS_A_CALL.test(readFileSync(path, 'utf8')),
+            (file) =>
+                SOURCE.test(path.relative(SHOP_FOLDER, file)) &&
+                OPENS_A_CALL.test(readFileSync(file, 'utf8')),
         )
-        .map((path) => relative(SHOP_FOLDER, path))
+        .map((file) => path.relative(SHOP_FOLDER, file))
         .toSorted();
 }

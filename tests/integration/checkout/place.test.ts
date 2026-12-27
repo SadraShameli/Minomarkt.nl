@@ -172,7 +172,8 @@ async function send(
         },
         method: 'POST',
     });
-    return { answer: await response.json(), status: response.status };
+    const answer: unknown = await response.json();
+    return { answer, status: response.status };
 }
 
 async function refusalOf(cartId: string, changes: object = {}) {

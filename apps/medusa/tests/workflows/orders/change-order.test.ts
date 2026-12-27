@@ -1127,9 +1127,8 @@ describe('the plan that is saved before the confirm', () => {
             oldCents: 2500,
             rows: [{ netCents: -550 }],
         });
-        expect(OpenChange.parse(JSON.parse(JSON.stringify(change)))).toEqual(
-            change,
-        );
+        const text = JSON.stringify(change);
+        expect(OpenChange.parse(JSON.parse(text))).toEqual(change);
     });
 
     it('has no rows for an order that is not sold yet', () => {

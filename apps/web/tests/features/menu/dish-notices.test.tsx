@@ -49,7 +49,7 @@ function noticesOf(dish: Partial<NoticedDish>): string[] {
     render(<DishNotices dish={{ ...DISH, ...dish }} />);
     return screen
         .queryAllByRole('status')
-        .map(({ textContent }) => textContent ?? '');
+        .map(({ textContent }) => textContent);
 }
 
 beforeEach(() => {

@@ -10,7 +10,7 @@ import {
 
 const { showMessage, submitOrderAgain } = vi.hoisted(() => ({
     showMessage: vi.fn(),
-    submitOrderAgain: vi.fn(),
+    submitOrderAgain: vi.fn<(sent: { readonly key: string }) => unknown>(),
 }));
 
 vi.mock('~/components/messages', () => ({ showMessage }));
@@ -22,7 +22,7 @@ const ORDER = { key: null, number: '1042' };
 const ADDED = { kind: 'success', text: '2 producten opnieuw toegevoegd.' };
 
 beforeEach(() => {
-    vi.stubGlobal('location', { ...window.location, assign, replace });
+    vi.stubGlobal('location', { assign, replace });
 });
 
 afterEach(() => {
@@ -57,8 +57,11 @@ it('uses the same key again when no answer came', async () => {
     await waitFor(() => expect(showMessage).toHaveBeenCalledOnce());
     fireEvent.click(screen.getByRole('button'));
     await waitFor(() => expect(assign).toHaveBeenCalledOnce());
-    const [first, second] = submitOrderAgain.mock.calls.map(([sent]) => sent);
-    expect(second.key).toBe(first.key);
+    const [first, second] = submitOrderAgain.mock.calls.map(
+        ([sent]) => sent.key,
+    );
+    expect(second).toBeDefined();
+    expect(second).toBe(first);
 });
 
 it('stays on the page while it is unknown what happened', async () => {

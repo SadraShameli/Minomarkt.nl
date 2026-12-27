@@ -148,7 +148,9 @@ describe('a command that changes something', () => {
         expect(await run(...correct, OWNER, 'confirm')).toBe('gedaan');
         expect(change).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
-                person: expect.objectContaining({ id: 'staff_owner' }),
+                person: expect.objectContaining({
+                    id: 'staff_owner',
+                }) as unknown,
             }),
             { points: 50 },
         );

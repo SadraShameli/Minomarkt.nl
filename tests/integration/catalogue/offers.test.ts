@@ -44,6 +44,8 @@ const Offers = z.object({ offers: z.array(OfferForOwner) });
 const Histories = z.object({ dishes: z.array(DishPriceHistory) });
 const HOUR = 60 * 60 * 1000;
 
+const Variants = z.array(z.object({ id: z.string() }));
+
 let shop: StartedShop;
 let asOwner: Awaited<ReturnType<typeof signIn>>;
 let categoryId: string;
@@ -73,7 +75,8 @@ async function makeDish(name: string): Promise<Dish> {
         fields: ['id'],
         filters: { product_id: result.productId },
     });
-    return { id: result.productId, name, variantId: data[0]?.id ?? '' };
+    const [variant] = Variants.parse(data);
+    return { id: result.productId, name, variantId: variant?.id ?? '' };
 }
 
 function priceFor({ variantId }: Pick<Dish, 'variantId'>, amount = 8) {
@@ -138,7 +141,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('the form of an offer', () => {
@@ -300,7 +303,9 @@ describe("Medusa's own form for a price list", () => {
             create: [priceFor(two)],
         });
         expect(added).toMatchObject({
-            answer: { created: [expect.objectContaining({ amount: 8 })] },
+            answer: {
+                created: [expect.objectContaining({ amount: 8 }) as unknown],
+            },
             status: 200,
         });
         const { id: priceId = '' } = (await offerOf(one)) ?? {};
@@ -512,7 +517,7 @@ describe('an offer that starts and ends', () => {
             shop.scope,
             new Date(start.getTime() + 1000),
         );
-        expect(told).toMatchObject({ dishes: expect.any(Number) });
+        expect(told).toMatchObject({ dishes: expect.any(Number) as unknown });
         expect(Number(told.dishes)).toBeGreaterThanOrEqual(1);
     });
 });

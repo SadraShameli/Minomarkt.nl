@@ -4,6 +4,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PackageLine } from '~/features/cart/page/package-line';
+import type * as Items from '~/features/measuring/items';
+import type * as AmountFields from '~/features/menu/amount-field';
+import type * as OrderLines from '~/features/order/order-lines';
 
 import { samplePackage, samplePackageLine } from '../sample-cart';
 
@@ -22,13 +25,13 @@ vi.mock('~/features/dish', () => ({
     WindowKind: { Package: 'package' },
 }));
 vi.mock('~/features/measuring', async () => ({
-    ...(await vi.importActual<typeof import('~/features/measuring/items')>(
+    ...(await vi.importActual<typeof Items>(
         '~/features/measuring/items',
     )),
 }));
 vi.mock('~/features/menu', async () => ({
     AmountField: (
-        await vi.importActual<typeof import('~/features/menu/amount-field')>(
+        await vi.importActual<typeof AmountFields>(
             '~/features/menu/amount-field',
         )
     ).AmountField,
@@ -36,7 +39,7 @@ vi.mock('~/features/menu', async () => ({
     SaveDish: () => null,
 }));
 vi.mock('~/features/order', async () => ({
-    ...(await vi.importActual<typeof import('~/features/order/order-lines')>(
+    ...(await vi.importActual<typeof OrderLines>(
         '~/features/order/order-lines',
     )),
 }));

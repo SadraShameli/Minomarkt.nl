@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, relative, sep } from 'node:path';
+import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
@@ -22,12 +22,13 @@ function readRoutes(folder: string): readonly string[] {
     return readdirSync(folder, { recursive: true, withFileTypes: true })
         .filter((entry) => entry.isFile() && entry.name === 'route.js')
         .flatMap((entry) => {
-            const address = relative(folder, entry.parentPath)
-                .split(sep)
+            const address = path
+                .relative(folder, entry.parentPath)
+                .split(path.sep)
                 .map((segment) => segment.replace(/^\[(\w+)\]$/, ':$1'))
                 .join('/');
             const code = readFileSync(
-                join(entry.parentPath, entry.name),
+                path.join(entry.parentPath, entry.name),
                 'utf8',
             );
             const methods = [...code.matchAll(HANDLER)].map(
@@ -46,8 +47,8 @@ const medusa = createRequire(__filename).resolve(
 const cloud = createRequire(medusa).resolve('@medusajs/cloud/package.json');
 
 const routes = [
-    ...readRoutes(join(dirname(medusa), 'dist/api')),
-    ...readRoutes(join(dirname(cloud), '.medusa/server/src/api')),
+    ...readRoutes(path.join(path.dirname(medusa), 'dist/api')),
+    ...readRoutes(path.join(path.dirname(cloud), '.medusa/server/src/api')),
 ];
 
 const lists = [medusaAdmin, medusaAuth, medusaStore];

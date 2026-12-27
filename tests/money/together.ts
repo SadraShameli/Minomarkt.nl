@@ -16,12 +16,12 @@ export interface TogetherAnswers<Result> {
 export async function together<Result>(
     works: readonly (() => Promise<Result>)[],
 ): Promise<TogetherAnswers<Result>> {
-    const start = Promise.withResolvers<void>();
+    const start = Promise.withResolvers<null>();
     const started = works.map(async (work) => {
         await start.promise;
         return work();
     });
-    start.resolve();
+    start.resolve(null);
     const done: Result[] = [];
     const refused: ShopProblem[] = [];
     for (const answer of await Promise.allSettled(started)) {

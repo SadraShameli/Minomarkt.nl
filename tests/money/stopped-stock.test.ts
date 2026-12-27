@@ -296,7 +296,7 @@ async function makeFulfillment(orderId: string): Promise<string> {
                     held.find(({ line_item_id }) => line_item_id === item.id)
                         ?.inventory_item_id ?? null,
                 line_item_id: item.id,
-                quantity: Number(item.quantity),
+                quantity: item.quantity,
                 sku: '',
                 title: item.title,
             })),
@@ -322,7 +322,7 @@ async function registerFulfillment(orderId: string): Promise<void> {
     await shop.scope.resolve(Modules.ORDER).registerFulfillment({
         items: items.map((item) => ({
             id: item.id,
-            quantity: Number(item.quantity),
+            quantity: item.quantity,
         })),
         order_id: orderId,
         reference: Modules.FULFILLMENT,
@@ -462,7 +462,7 @@ describe('a step back from ready that stops halfway', () => {
             input: {
                 items: items.map(({ id, quantity }) => ({
                     id,
-                    quantity: Number(quantity),
+                    quantity,
                 })),
                 no_notification: true,
                 order_id: orderId,
@@ -475,6 +475,14 @@ describe('a step back from ready that stops halfway', () => {
     });
 });
 
+const Fulfillments = z.array(
+    z.object({
+        canceled_at: z.coerce.date().nullable(),
+        delivered_at: z.coerce.date().nullable(),
+        id: z.string(),
+    }),
+);
+
 async function readFulfillments(orderId: string) {
     const items = await shop.readItems(orderId);
     const { data } = await shop.scope
@@ -484,7 +492,7 @@ async function readFulfillments(orderId: string) {
             fields: ['canceled_at', 'delivered_at', 'id'],
             filters: { items: { line_item_id: items.map(({ id }) => id) } },
         });
-    return data.filter(({ canceled_at }) => !canceled_at);
+    return Fulfillments.parse(data).filter(({ canceled_at }) => !canceled_at);
 }
 
 describe('a ready that stops halfway', () => {
@@ -545,7 +553,7 @@ describe('a step back from picked up that stops halfway', () => {
             .listCashPayments({ order_id: orderId });
         expect(cash).toHaveLength(1);
         expect(cash[0]).toMatchObject({
-            taken_back_at: expect.any(Date),
+            taken_back_at: expect.any(Date) as unknown,
             taken_back_by: owner.staffId,
             taken_back_reason: NOTE,
         });

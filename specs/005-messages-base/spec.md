@@ -1,8 +1,4 @@
-# Part P04: Messages Base
-
-**Part**: P04 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Date**: 2026-12-26 | **Status**: Ready for review
-
-**Overall spec**: [spec.md](../001-nextjs-shop/spec.md) | **Contract**: [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md)
+# P04 Messages Base
 
 This part is the road that every mail, SMS and Telegram alert takes, plus the events, the timed jobs and the live connection of the dashboard. It writes no text for a customer: those are in [P20](../020-messages/spec.md) and, for Telegram, in P17. It adds and changes no rule of the overall spec.
 
@@ -14,14 +10,6 @@ This part is the road that every mail, SMS and Telegram alert takes, plus the ev
 | Staff | A new order or change is on every open dashboard within seconds. A message that keeps failing gives one alert. An address that does not work is shown |
 | Owner | Every job shows its last run. Silence of a job gives an alert |
 | Other parts | One function to send, one way to listen to an event, one way to write a job |
-
-## Lines from coverage.md
-
-| Line | Part |
-| --- | --- |
-| FR-065 | P04 |
-
-This is the only line that P04 must finish. It also builds the road for these lines of other parts, which finish them: FR-062, FR-063, FR-064 and FR-066 (P20), FR-037 and FR-038 (P17), FR-084 (its own part finishes it) and every line under "Background work".
 
 ## Scenarios
 
@@ -60,7 +48,7 @@ This is the only line that P04 must finish. It also builds the road for these li
 1. **Given** the change to summer or winter time, **When** the morning report is due, **Then** it still arrives at 09:00 Dutch time, once.
 2. **Given** the worker was down at 09:00, **When** it is back at 09:40, **Then** the job still runs. At 10:15 it does not.
 3. **Given** two workers during a release, **When** a turn is due, **Then** one of them runs it.
-4. **Given** the evening of the switch, **When** the setting `running.jobsStopped` is on, **Then** no job runs, and one command runs the daily ones in the order of [switch-plan.md](../001-nextjs-shop/switch-plan.md).
+4. **Given** the evening of the switch, **When** the setting `running.jobsStopped` is on, **Then** no job runs, and the daily ones are run by hand in the order of [switch-plan.md](../001-nextjs-shop/switch-plan.md).
 
 ### 6. An outside service missed something (P1)
 
@@ -75,10 +63,32 @@ This is the only line that P04 must finish. It also builds the road for these li
 - Mail services keep a key for a limited time: Lettermint 24 hours, Bird 3 hours. The last try of a mail is after about 14.6 hours. An SMS that got no answer is not tried again after 3 hours, because it could then arrive twice.
 - A refusal that can never succeed, such as a phone number that does not exist, is not tried five more times.
 - Redis is empty after a fault: open messages are in PostgreSQL, so the job sends them.
-- A test system never reaches a real person. The mode of the shop decides, as [P01](../002-base/plan.md) fixes it: `local` keeps every message on the computer, `test` sends only to the receivers on its own list, and only `live` sends to everyone.
+- A test system never reaches a real person. The mode of the shop decides, as [P01](../002-base/spec.md#what-may-leave-the-shop) fixes it: `local` keeps every message on the computer, `test` sends only to the receivers on its own list, and only `live` sends to everyone.
 - Reports from Lettermint can arrive twice or in another order. The number of the report prevents a second effect.
 - A mail service may skip an address by its own list. That is treated as a blocked address, never as "sent".
 
-## Not in this part
+## What the sources show, and what follows
 
-Texts and designs (P20, P17), the pages "Status" and "Instellingen" (P28), the content of the jobs (each its own part), and the statistics events (P26).
+| Fact | What we do |
+| --- | --- |
+| Medusa writes a notification as `pending`, sends, and then writes `success` or `failure`. With the same key it sends again only after `failure`. A row left on `pending` by a crash is skipped for ever, without an error | Before each try the worker reads the notification by its key. `success`: our row is closed. `pending` and older than our lease: set to `failure`, then sent again with the same key. The service has `updateNotifications` at run time, but its published type does not name it, so one small typed function holds that call |
+| `createNotifications` returns an empty list when nothing had to be sent, also on a second try that succeeded | The result is always read again by key, never taken from the return value |
+| A provider gets the notification without a typed key | We pass the key in `provider_data.key` |
+| Medusa has a field `content` that is handed to the provider, while its table has no column for it | The finished mail goes in `content`, and `data` stays empty. So no link or address text stays behind in Medusa's table, except the receiver |
+| Lettermint answers 409 in three cases: another body with that key, a request that is still busy, or an earlier 5xx with an unknown result | A 409 is not "sent" and not "failed". The provider looks for the message by its tag at Lettermint. Found: sent. Not found: the next try |
+| Lettermint's reports are signed over the unchanged body, and the number of a report stays the same when it is sent again. Medusa reads the body first and does not keep it (`bodyparser.js`) | The rule of this address has `body: { preserveRawBody: true }` (P03). The route takes that raw body, checks with `Webhook.verify`, and saves the number |
+| Lettermint keeps its own list of blocked addresses | Releasing an address also removes it there, with the team key |
+| Bird answers 202 for "accepted". The real result comes later | The job asks for the state of each SMS until it is final, for at most 30 minutes. This needs no extra public address |
+| Medusa loads every file in `src/jobs`, also in folders below it, and stops at the start when one has no `config`. Files that start with `_` and tests are skipped (`resource-files.js`, `job-loader.js`) | Helpers are in `src/lib/`, never in `jobs/` or `subscribers/` |
+| The workflow engine passes a result to other containers only when the workflow has an asynchronous step | The workflow `announce` has exactly one step, marked `async` |
+
+## Own code, and why
+
+| Own code | Reason |
+| --- | --- |
+| Table `message` next to Medusa's notification | Medusa sends at once inside the call. It has no waiting moment, no trying again, no link to the change that caused it, and it skips a row that a crash left behind |
+| Providers `lettermint` and `bird` | Medusa has none. Lettermint's own package is used; Bird's is refused for its age |
+| Provider `telegram-chat` | Medusa has none; the small plugins are refused, with few users. grammY does the transport |
+| `defineJob` with the Dutch clock | The contract asks it: Medusa's schedule does not catch up a missed turn, and nothing about a time zone per job is in its documentation |
+| The table of safety nets | Medusa's bus gives up after its attempts, and an empty Redis loses what waited |
+| `useLive` | Medusa's dashboard has no live connection; the pattern is from its restaurant example |

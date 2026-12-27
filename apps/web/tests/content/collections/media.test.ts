@@ -9,8 +9,8 @@ import { refuseInDutch } from '~/content/hooks/refuse-file';
 const { folder } = await vi.hoisted(async () => {
     const { mkdtempSync } = await import('node:fs');
     const { tmpdir } = await import('node:os');
-    const { join } = await import('node:path');
-    return { folder: mkdtempSync(join(tmpdir(), 'minomarkt-photos-')) };
+    const { default: path } = await import('node:path');
+    return { folder: mkdtempSync(path.join(tmpdir(), 'minomarkt-photos-')) };
 });
 
 vi.mock('~/environment', () => ({ environment: { PHOTOS_FOLDER: folder } }));
@@ -152,16 +152,15 @@ describe('refusing a file', () => {
         ['text', Buffer.from('no photo')],
         ['a drawing', drawing],
     ])('refuses %s that is called .jpg', async (_, data) => {
+        const message: unknown = expect.stringContaining(
+            'Dit bestand kan niet worden gebruikt.',
+        );
         await expect(
             upload('photo.jpg', 'image/jpeg', data),
         ).rejects.toMatchObject({
             data: {
                 errors: [
-                    {
-                        message: expect.stringContaining(
-                            'Dit bestand kan niet worden gebruikt.',
-                        ),
-                    },
+                    { message },
                 ],
             },
         });
@@ -190,10 +189,11 @@ describe('refusing a file', () => {
             error,
             req: { t: (key: string) => key },
         } as unknown as Parameters<typeof refuseInDutch>[0]);
+        const message: unknown = expect.stringContaining('Dit bestand is');
         expect(answer?.response?.errors?.[0]).toMatchObject({
             data: {
                 errors: [
-                    { message: expect.stringContaining('Dit bestand is') },
+                    { message },
                 ],
             },
         });

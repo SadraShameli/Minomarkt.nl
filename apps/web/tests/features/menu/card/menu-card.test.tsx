@@ -10,7 +10,6 @@ import {
     type UrlUpdateEvent,
     withNuqsTestingAdapter,
 } from 'nuqs/adapters/testing';
-import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { cardCategories } from '~/features/menu/card/card-data';
@@ -24,23 +23,8 @@ const { openWindow, searchCard, visitor } = vi.hoisted(() => ({
     visitor: { mayOrder: true },
 }));
 
-vi.mock('next/link', () => ({
-    default: ({
-        onNavigate,
-        prefetch: _prefetch,
-        ...props
-    }: ComponentProps<'a'> & {
-        readonly onNavigate?: (event: { preventDefault: () => void }) => void;
-        readonly prefetch?: boolean;
-    }) => (
-        <a
-            {...props}
-            onClick={(event) => {
-                event.preventDefault();
-                onNavigate?.(event);
-            }}
-        />
-    ),
+vi.mock('next/link', async () => ({
+    default: (await import('@minomarkt/web/tests/pretend-link')).PretendLink,
 }));
 vi.mock('~/features/dish', () => ({
     OPENER_MARK: 'data-order-opener',

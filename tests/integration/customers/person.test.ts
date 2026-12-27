@@ -101,7 +101,7 @@ beforeAll(async () => {
     ]);
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 describe('readPerson', () => {
     it('shows an account with a negative balance', async () => {

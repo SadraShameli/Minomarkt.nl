@@ -336,7 +336,7 @@ describe('the offer of a dish', () => {
                     body: expect.objectContaining({
                         price_cents: 700,
                         seen: 'seen_1',
-                    }),
+                    }) as unknown,
                     method: 'POST',
                 }),
             ),

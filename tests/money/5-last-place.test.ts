@@ -178,7 +178,7 @@ describe('money check 5: the last one', () => {
             const { done, refused } = await placeTogether(inputs);
             const orderId = only(done);
             expect(refused.map(({ code }) => code)).toEqual(
-                Array(PEOPLE - 1).fill(ProblemCode.TimeFull),
+                Array.from({ length: PEOPLE - 1 }, () => ProblemCode.TimeFull),
             );
             const bookings = await bookingsAt(pickup);
             expect(bookings.map((booking) => booking.order_id)).toEqual([
@@ -204,7 +204,9 @@ describe('money check 5: the last one', () => {
             );
             const { done, refused } = await placeTogether(inputs);
             const orderId = only(done);
-            expect(refused).toEqual(Array(PEOPLE - 1).fill(soldOut(dish)));
+            expect(refused).toEqual(
+                Array.from({ length: PEOPLE - 1 }, () => soldOut(dish)),
+            );
             const [reservation, ...others] = await shop.scope
                 .resolve(Modules.INVENTORY)
                 .listReservationItems({

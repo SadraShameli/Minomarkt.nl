@@ -113,7 +113,7 @@ beforeAll(async () => {
     owner = await makeStaff(shop.scope);
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 describe('making a coupon', () => {
     it('keeps every field, and one rule in Medusa', async () => {

@@ -102,8 +102,8 @@ export async function readStockOf(
             throw new Error(`Variant ${variantId} has no stock.`);
         }
         return {
-            held: Number(level.reserved_quantity),
-            stocked: Number(level.stocked_quantity),
+            held: level.reserved_quantity,
+            stocked: level.stocked_quantity,
         };
     });
 }
@@ -157,18 +157,12 @@ export async function orderUpTo(
     );
     const step = () => ({ ...askedBy(staff), orderId });
     for (const state of STEPS.slice(1, STEPS.indexOf(last) + 1)) {
-        switch (state) {
-            case OrderState.Preparing: {
-                await startPreparing(shop.scope).run({ input: step() });
-                break;
-            }
-            case OrderState.Ready: {
-                await makeReady(shop.scope).run({ input: step() });
-                break;
-            }
-            default: {
-                await handOver(shop.scope, step());
-            }
+        if (state === OrderState.Preparing) {
+            await startPreparing(shop.scope).run({ input: step() });
+        } else if (state === OrderState.Ready) {
+            await makeReady(shop.scope).run({ input: step() });
+        } else {
+            await handOver(shop.scope, step());
         }
     }
     expect(await shop.readState(orderId)).toBe(last);

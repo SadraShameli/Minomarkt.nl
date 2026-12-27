@@ -1,8 +1,8 @@
 # Contract: Moving the Old Data
 
-**Rules**: C13, C20, C36 | FR-074 to FR-081 | **Evening**: [switch-plan.md](../switch-plan.md)
+**Rules**: C13, C20, C36 | FR-074 to FR-079 | **Evening**: [switch-plan.md](../switch-plan.md)
 
-The lead does this once, with small scripts. They are kept outside git, next to the private copies, and thrown away after day 8. Nothing of it is part of the shop.
+The lead does this once, with small scripts. They are kept outside git, next to the private copies, and thrown away after the switch. Nothing of it is part of the shop.
 
 ## How
 
@@ -14,14 +14,14 @@ The lead does this once, with small scripts. They are kept outside git, next to 
 
 **What was prepared before the evening.** Each run starts from empty databases, also the real one. Without more care that would wipe what staff and owner set up beforehand. So there is always one **prepared shop**: the newest run that finished, which stays on in the mode `test`. The first is the result of the early run, where the keys and Google are filled in; the last is the result of the second rehearsal, where staff come in. From its database the scripts take over, always with the same encryption keys of the environment, because without those nothing can be read:
 
-| Taken over | From | Written by |
-| --- | --- | --- |
-| Users with the same id, their sign-in identities with the password, and the factors and recovery codes of the second step | Medusa's `user` and `auth` tables | P30-T018 |
-| `staff_member` and `staff_account`, joined with the staff of the old shop on the email address. The prepared row wins for role, name and "on"; nobody stands there twice | Module `staff` | P30-T018 |
-| Google's lasting token and permissions (`google.refreshToken`, `google.permissions`), when they were connected again in the prepared shop. Otherwise they come from the old shop, see [evening.md](../../030-data-move/evening.md#the-connection-with-google). The mark in `permissions.fingerprint` is made again in every run | `setting`, group `google` | P30-T004 |
-| New keys that the old shop does not have: Lettermint, `google.measurementSecret`, and the shop's VAT number. Also those of Bird and Postcode.eu, only when they are there: both parts stay switched off without a key (C45) | `setting`, groups `keys`, `google`, `company` | P30-T004 |
+| Taken over | From |
+| --- | --- |
+| Users with the same id, their sign-in identities with the password, and the factors and recovery codes of the second step | Medusa's `user` and `auth` tables |
+| `staff_member` and `staff_account`, joined with the staff of the old shop on the email address. The prepared row wins for role, name and "on"; nobody stands there twice | Module `staff` |
+| Google's lasting token and permissions (`google.refreshToken`, `google.permissions`), when they were connected again in the prepared shop. Otherwise they come from the old shop, see [evening.md](../../030-data-move/evening.md#the-connection-with-google). The mark in `permissions.fingerprint` is made again in every run | `setting`, group `google` |
+| New keys that the old shop does not have: Lettermint, `google.measurementSecret`, and the shop's VAT number. Also those of Bird and Postcode.eu, only when they are there: both parts stay switched off without a key (C45) | `setting`, groups `keys`, `google`, `company` |
 
-Everything else comes from the old shop. An own query compares the prepared rows with the new ones afterwards. The prepared database is put aside and kept until day 8. Both rehearsals practise this too: the first with the real keys and two invented members of staff, the second with what is there.
+Everything else comes from the old shop. An own query compares the prepared rows with the new ones afterwards. The prepared database is put aside, and deleted after the switch. Both rehearsals practise this too: the first with the real keys and two invented members of staff, the second with what is there.
 
 **Mollie's live key** comes from the old shop. The move writes it encrypted, and in the mode `test` no program may use it: the page refuses to *type* it there, and `mayLeave` refuses to *use* it. It counts from the moment the mode is `live`.
 
@@ -39,7 +39,7 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | 6 | Pages, articles, questions, quotes, menus, designs, redirects, old addresses, search titles | Payload |
 | 7 | Customers, addresses, sign-in methods, message choices, allergens, saved dishes, preferred times | Medusa customers, `people` module. Passwords: the old hash with a small sign-in provider that checks it once and saves a new one. Google's account number per customer. Open undo links with their old hash. The billing address becomes the default address when the address book has none. Addresses are made one after the other in their old order, because the account shows them by their number; saved dishes get rising times in their old order, because `saved_dish` has no place. Allergens move with an empty time of consent; they keep warning, and P14 asks at the next account visit |
 | 8 | Coupons with use per person | Promotions, `coupon_rule`, `coupon_use` |
-| 9 | Orders with notes, history, origin, other collector, order key | Medusa orders with the old number and dates, `orders` module, line amounts from the old order, not calculated again. The old order key becomes the key of the private page. The mark `_mino_account_opt_in` is dropped, so nobody gets an account or a mail they do not expect. The origin moves as its kind; its detail only for orders of the last 90 days. States: see "Order states" in the plan of P30 |
+| 9 | Orders with notes, history, origin, other collector, order key | Medusa orders with the old number and dates, `orders` module, line amounts from the old order, not calculated again. The old order key becomes the key of the private page. The mark `_mino_account_opt_in` is dropped, so nobody gets an account or a mail they do not expect. The origin moves as its kind; its detail only for orders of the last 90 days. States: see [Order states](../../030-data-move/spec.md#order-states) |
 | 10 | Payments, refunds, their numbers at Mollie | Medusa payments, `mollie_payment`, `cash_payment`, `refund_record`, `amount_row` |
 | 11 | Points, also pending ones | `points_entry`; the balance per customer must be equal |
 | 12 | Reviews, review requests, refusals, newsletter consent, open signups, stock alerts | `reviews`, `people`. A review may have no stars. For open signups the hash of `newsletter` followed by the whole old `mino_nieuwsbrief` code is stored, as `hashLinkCode` makes it, made inside the old shop, because the code is signed with WordPress' key. Refusals: the old hash, see `email_key` in data-model.md |
@@ -48,7 +48,7 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | 15 | Print stations and history | `printing`, with station id and key hash unchanged |
 | 16 | "Already sent" marks of messages, prints and statistics | `message` and `outside_copy`, with the same keys the new shop would use |
 | 17 | Receipts | `document` for orders of which a receipt can still be asked. The old shop stores no receipt: it makes one from the order each time. So the document is made from the moved order, with the old amounts |
-| 18 | Counter of order numbers | Past the highest number of all posts and orders, plus 1,000: WordPress numbers both in one row, and the way back must never meet a used number |
+| 18 | Counter of order numbers | Past the highest number of all posts and orders, plus 1,000: WordPress numbers both in one row, and no new order may get a number that was used |
 
 **Nothing to move: refused measuring.** The old shop keeps that choice only in the visitor's own cookie `mino_consent`, not in its database. Someone who refuses only loses the measuring numbers of their orders there, and those orders move without them. The new shop reads the same cookie.
 
@@ -77,7 +77,7 @@ Every row reports: read, written, skipped with the reason. Two customers with th
 
 ### Fields that are easy to miss
 
-Found by the check of every line (L017). Each has its place here, and its writer in the tasks of P30.
+Found by the check of every line. Each has its place here, and its writer in the tasks of P30.
 
 | In the old shop | In the new shop | Rule |
 | --- | --- | --- |
@@ -124,7 +124,7 @@ A redirect that goes through another one is temporary when one of the two is.
 
 ### Addresses on printed QR codes
 
-Printed once and spread, so they must work as long as a bag or flyer is around. The list is `content/qr-codes/2026-10-27/qr-codes.csv`, with the pictures beside it. All six open `/welkom/`, each with `utm_source=qr`, `utm_campaign=welkom` and its own `utm_medium`:
+Printed once and spread, so they must work as long as a bag or flyer is around. The list is the printed set of 27 October 2026. All six open `/welkom/`, each with `utm_source=qr`, `utm_campaign=welkom` and its own `utm_medium`:
 
 | Printed on | `utm_medium` |
 | --- | --- |
@@ -161,7 +161,7 @@ Nothing of them stays behind. A member of staff who also has something as a cust
 
 ### Old dates stay
 
-The sitemap and the menu give Google `updatedAt` of each dish, package and category (P25-T014). It is the newest of the dates below, so one row with the day of the move makes everything look changed. Every program that saves a row also sets its date. So these dates are written as the very last step, with one plain SQL statement per table, after photos, links, prices and choice groups:
+The sitemap and the menu give Google `updatedAt` of each dish, package and category. It is the newest of the dates below, so one row with the day of the move makes everything look changed. Every program that saves a row also sets its date. So these dates are written as the very last step, with one plain SQL statement per table, after photos, links, prices and choice groups:
 
 | Date in the new shop | Filled with |
 | --- | --- |
@@ -221,7 +221,7 @@ Every newsletter request gets its row in `newsletter_signup` with the state of t
 
 ## What was learned with invented orders
 
-60 old orders in, 10 new ones back, both run twice from empty: every total, VAT amount and refund equal to the cent, no mail sent.
+60 old orders, run twice from empty: every total, VAT amount and refund equal to the cent, no mail sent.
 
 - **Number:** Medusa's order module gets the option `generateCustomDisplayId` that returns the given `custom_display_id`. Without it the number reads back empty; the comparison checks this for every order.
 - **Tax day:** `amount_row` gets the tax day that today's rule gives: the day of ordering.
@@ -232,9 +232,8 @@ Every newsletter request gets its row in `newsletter_signup` with the state of t
 - **Payments:** written straight as payment, capture and refund records, so no provider is called.
 - **Passwords:** the old password works once and is then replaced by a new hash. A password that the old shop made by itself (`default_password_nag` of the user is on) does not move: nobody knows it, and with it the customer would be asked to replace a password they never had.
 - **Confirmed address:** `customer_profile.confirmed_email` gets the address in small letters only when all three are true: `mino_confirmed_email` of the user is the same as the user's present address, no password moves with the account, and no Google connection moves with it. In every other case it stays empty. The old shop left a password and a Google connection alone when an address was confirmed, so its mark does not say that they belong to the owner of the address. The first link by mail then removes both and ends every session (P14, scenarios 12 and 13).
-- **Number of a customer in the old shop:** goes to `metadata.old_customer_number` of the customer in Medusa. `erase-person` (P21) copies it to `privacy_request.old_customer_number` before the customer goes, because the way back finds the person in the old shop with it. A customer without this number is found there by `email_key` or `phone_key` only.
+- **Number of a customer in the old shop:** goes to `metadata.old_customer_number` of the customer in Medusa. It stays findable for staff.
 - **Google accounts of customers:** one sign-in identity per connection, with the provider `google`, Google's account number as `entity_id`, `customer_id` in `app_metadata`. `user_metadata` stays empty: the old shop does not keep which address Google had confirmed. So the connection works until a link confirms the customer's address for the first time, and is removed then (P14).
-- **Back to WooCommerce:** all order hooks are switched off during the script, also the one that counts sales per dish (`ProductSales`), or dishes get wrong sales numbers.
 
 The scripts of this try-out are with the private copies, as a start.
 
@@ -242,20 +241,6 @@ The scripts of this try-out are with the private copies, as a start.
 
 Orders that are not finished also get their pickup booking, stock, coupon use, state and, if they are not paid, their payment at Mollie with a Medusa session, so they can be paid, refunded and handed over in the new shop.
 
-## Going back
-
-For 7 days a second small script can write everything that changed in the new shop to the old one, with the same numbers and with its mails off. It is rehearsed with the move.
-
-| Written back | How it is found |
-| --- | --- |
-| New orders, payments, refunds, points, coupon use, refusals, requests, customers, and changed states of older orders | By number; what is there already is not written twice |
-| Newsletter signups and who stopped, reviews with their answer | By `old_id`, or new |
-| Prices, offers, stock numbers and what is off | Every dish and choice by `old_id`, compared with the old shop |
-| Closed days and days with other hours, opening hours, and ordering on or off | Per day |
-| Every erasing that was finished | Each done `privacy_request` of the kind `erase` is done again in the old shop, first of all. The request keeps the old customer number, `email_key` and `phone_key`; these find the person, because name and address are gone in the new shop |
-
-Not written back, and named in the report: changed texts and photos of pages and dishes, packages, choice groups and other settings. The owner gets that list and decides before going back.
-
 ## After the switch
 
-The readable copy of the old order and tax data, with the comparison, goes to the owner's own storage for the legal period (FR-080): locked, in the bucket at Backblaze and on the owner's Mac, see [the kept copy](../../030-data-move/plan.md#the-kept-copy). Then the working copies are deleted, on the owner's word.
+The old orders all stand in the new shop, so nothing of the old one is kept (C60). The working copies are deleted, on the owner's word.

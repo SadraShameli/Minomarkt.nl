@@ -1,4 +1,4 @@
-import { resolve } from 'node:path';
+import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 
 import { z } from 'zod';
@@ -10,7 +10,7 @@ const WAIT_SECONDS = 5;
 const TRY_AGAIN_IN_MS = 5000;
 const LONGEST_ANSWER_IN_MS = 15_000;
 const SECRET_HEADER = 'x-telegram-bot-api-secret-token';
-const PAGE = resolve(import.meta.dirname, 'page.html');
+const PAGE = path.resolve(import.meta.dirname, 'page.html');
 const ALLOWED_TAGS = new Set(['a', 'b', 'blockquote', 'code', 'i']);
 
 const PretendMode = {

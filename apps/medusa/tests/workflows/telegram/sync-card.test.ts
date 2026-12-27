@@ -46,9 +46,7 @@ vi.mock('~/workflows/messages/report-blocked-chat', () => ({
     reportBlockedChat: () => ({ run: report }),
 }));
 vi.mock('~/workflows/staff-orders/read/read-order', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('~/workflows/staff-orders/read/read-order')
-    >()),
+    ...(await importOriginal<object>()),
     readOrder: vi.fn(),
 }));
 
@@ -174,7 +172,7 @@ describe('one card per order and chat', () => {
                     disable_notification: false,
                     message_thread_id: 7,
                     protect_content: true,
-                }),
+                }) as unknown,
             },
         ]);
         expect(cards).toHaveLength(1);

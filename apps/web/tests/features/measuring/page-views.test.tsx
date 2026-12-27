@@ -41,9 +41,9 @@ class PretendBrowser {
         const seen: string[] = [];
         const { history, location } = this;
         for (const method of ['pushState', 'replaceState'] as const) {
-            const before = history[method];
+            const before = history[method].bind(history);
             history[method] = (...given) => {
-                before.apply(history, given);
+                before(...given);
                 seen.push(location.href.slice(SITE.length));
             };
         }

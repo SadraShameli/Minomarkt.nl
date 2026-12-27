@@ -3,12 +3,13 @@ import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-car
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import type * as AvailabilityBadge from '~/features/menu/availability-badge';
 import { CartNotices } from '~/features/cart/page/cart-notices';
 
 vi.mock('~/features/menu', async () => ({
-    ...(await vi.importActual<
-        typeof import('~/features/menu/availability-badge')
-    >('~/features/menu/availability-badge')),
+    ...(await vi.importActual<typeof AvailabilityBadge>(
+        '~/features/menu/availability-badge',
+    )),
 }));
 
 const LOST_COUPON: CartView['changes'][number] = {
@@ -38,7 +39,7 @@ function text(
             toldCoupons={toldCoupons}
         />,
     );
-    return (container.textContent ?? '').replaceAll('\u00A0', ' ');
+    return container.textContent.replaceAll('\u00A0', ' ');
 }
 
 describe('CartNotices', () => {

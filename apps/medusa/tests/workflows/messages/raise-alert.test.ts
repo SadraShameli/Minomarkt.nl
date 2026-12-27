@@ -57,7 +57,7 @@ let shop: Pretend;
 
 function inputOf(kind: AlertKind, more: Partial<AlertInput> = {}): AlertInput {
     const values = alertSamples[kind][0]?.values;
-    if (typeof values !== 'object' || values === null) {
+    if (values === undefined) {
         throw new Error(`No sample for ${kind}`);
     }
     const { alert: _alert, ...rest } = values as Record<string, unknown>;
@@ -125,7 +125,7 @@ describe('raiseAlert', () => {
         await raise(inputOf(AlertKind.RefundFailed));
         expect(shop.rows[0]).toMatchObject({
             channel: 'dashboard',
-            sentAt: expect.any(Date),
+            sentAt: expect.any(Date) as unknown,
             state: 'sent',
             values: null,
         });

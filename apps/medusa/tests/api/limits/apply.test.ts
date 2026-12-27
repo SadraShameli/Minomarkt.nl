@@ -69,16 +69,15 @@ interface Asked {
 }
 
 const fromSite = { 'x-site-key': SITE_KEY, 'x-visitor-ip': VISITOR };
-const kept = new Map<string, object>();
+const kept = new Map<string, string>();
 
 const services: Readonly<Record<string, object>> = {
     [Modules.CACHING]: {
-        get: ({ key }: { key: string }) =>
-            Promise.resolve(kept.get(key) ?? null),
-        set: ({ data, key }: { data: object; key: string }) =>
-            Promise.resolve(
-                void kept.set(key, JSON.parse(JSON.stringify(data))),
-            ),
+        get: async ({ key }: { key: string }): Promise<unknown> =>
+            JSON.parse(kept.get(key) ?? 'null'),
+        set: async ({ data, key }: { data: object; key: string }) => {
+            kept.set(key, JSON.stringify(data));
+        },
     },
     [Modules.CUSTOMER]: {
         retrieveCustomer: () =>
@@ -286,7 +285,7 @@ describe('the limits of every address', () => {
             LIMITS[name].places.includes(LimitPlace.Address),
         );
         const placed = new Set([
-            ...EXPECTED.flatMap(([, , limits]) => limits),
+            ...EXPECTED.flatMap((row) => row[2]),
             ...AUTOMATIC,
         ]);
         expect([...placed].toSorted()).toEqual(byAddress.toSorted());

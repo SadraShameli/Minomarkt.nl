@@ -1,13 +1,17 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { PassedMessage } from '~/components/messages/passed-message';
 import {
     detailsWithoutScripts,
     passwordChangeWithoutScripts,
 } from '~/features/account/details/without-scripts';
 
 const mocks = vi.hoisted(() => ({
-    goWithMessages: vi.fn(),
+    goWithMessages:
+        vi.fn<
+            (address: string, messages: readonly PassedMessage[]) => void
+        >(),
     submitDetails: vi.fn(),
     submitGoogleEnd: vi.fn(),
     submitPasswordChange: vi.fn(),

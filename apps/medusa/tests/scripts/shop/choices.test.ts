@@ -11,7 +11,7 @@ const { checkChoiceStock, findWrongChoices, writeLog } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<typeof import('~/modules/staff/access/log')>()),
+    ...(await load<object>()),
     writeLog,
 }));
 vi.mock('~/workflows/catalogue/check-choice-stock', () => ({
@@ -46,7 +46,9 @@ describe('choices stock', () => {
             lines: ['Nagekeken: 2 bestellingen. Hersteld: 1. Nog fout: 0.'],
         });
         await stock?.run(context, { order: '#1042' });
-        expect(checkChoiceStock.mock.calls.map(([, order]) => order)).toEqual([
+        expect(
+            checkChoiceStock.mock.calls.map(([, order]): unknown => order),
+        ).toEqual([
             null,
             'order_1',
         ]);

@@ -311,7 +311,7 @@ describe('putting a step back', () => {
         expect(order.toCollectCents).toBe(order.amounts.total.netCents);
         expect(order.notes.at(-1)).toMatchObject({
             person: { name: noor.name },
-            text: expect.stringContaining('Verkeerde knop'),
+            text: expect.stringContaining('Verkeerde knop') as unknown,
         });
         expect(await problemOf(correct(orderId, body))).toMatchObject({
             code: ProblemCode.AlreadyDone,

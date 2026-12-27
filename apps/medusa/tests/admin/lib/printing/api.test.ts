@@ -1,3 +1,8 @@
+import {
+    callOf,
+    type PretendFetch,
+    readBody,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
@@ -11,7 +16,7 @@ import {
 } from '~/admin/lib/printing/api';
 import { PrintRefusal } from '~/modules/printing/refusals';
 
-const ask = vi.fn<typeof fetch>();
+const ask = vi.fn<PretendFetch>();
 const Sent = z.object({ orderId: z.string(), requestId: z.string() });
 
 beforeEach(() => {
@@ -21,8 +26,7 @@ beforeEach(() => {
 
 function sentRequests(): string[] {
     return ask.mock.calls.map(
-        ([, request]) =>
-            Sent.parse(JSON.parse(String(request?.body))).requestId,
+        ([, request]) => Sent.parse(readBody(request)).requestId,
     );
 }
 
@@ -96,7 +100,7 @@ describe('the board', () => {
     it('says when it refreshes by itself', async () => {
         ask.mockResolvedValue(new Response(null, { status: 503 }));
         await expect(readPrintBoard(true)).rejects.toThrow('503');
-        expect(ask.mock.calls[0]?.[1]?.headers).toEqual({
+        expect(callOf(ask, 0)[1].headers).toEqual({
             'x-own-refresh': '1',
         });
     });

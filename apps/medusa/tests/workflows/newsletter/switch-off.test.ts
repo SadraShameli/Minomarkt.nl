@@ -156,7 +156,7 @@ describe('switching the newsletter off', () => {
         expect(raiseAlert).toHaveBeenCalledExactlyOnceWith({
             input: expect.objectContaining({
                 values: { customerId: 'cus_1', email: EMAIL, isGivenUp: false },
-            }),
+            }) as unknown,
         });
         expect(signups[0]?.contact).toBe(EMAIL);
     });
@@ -170,7 +170,7 @@ describe('switching the newsletter off', () => {
             input: expect.objectContaining({
                 kind: AlertKind.OptOutFailed,
                 values: { customerId: 'cus_1', email: EMAIL, isGivenUp: true },
-            }),
+            }) as unknown,
         });
         expect(signups[0]?.contact).toBeNull();
     });

@@ -1,6 +1,6 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { PageAction } from '@minomarkt/tests/fakes/mollie/page';
 import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
@@ -48,11 +48,11 @@ let passed: number;
 let mollie: ReturnType<typeof startMollie>;
 
 beforeEach(() => {
-    folder = mkdtempSync(join(tmpdir(), 'mollie-client-'));
+    folder = mkdtempSync(path.join(tmpdir(), 'mollie-client-'));
     passed = 0;
     mollie = startMollie({
         port: 0,
-        file: join(folder, 'state.json'),
+        file: path.join(folder, 'state.json'),
         now: () => new Date(Date.now() + passed),
     });
     place.MOLLIE_API_ENDPOINT = mollie.address;
@@ -87,8 +87,8 @@ function pay(attemptId = 'molpay_1') {
     });
 }
 
-function press(path: string, fields: Record<string, string>) {
-    return fetch(`${mollie.address}${path}`, {
+function press(address: string, fields: Record<string, string>) {
+    return fetch(`${mollie.address}${address}`, {
         method: 'POST',
         body: new URLSearchParams(fields),
         redirect: 'manual',

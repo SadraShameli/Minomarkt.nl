@@ -22,10 +22,9 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
-import { createMollieClient } from '@mollie/api-client';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import type { PretendMollie } from './mollie.ts';
+import { mollieClient, type PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
 import { killWhen, waitFor, whileStopped } from './together.ts';
@@ -81,11 +80,7 @@ async function silenceMollie(isSilent: boolean): Promise<void> {
 }
 
 async function countAtMollie(orderId: string): Promise<number> {
-    const client = createMollieClient({
-        apiEndpoint: mollieEndpoint(),
-        apiKey: shop.mollie.key,
-    });
-    const found = await client.payments.page({ limit: 250 });
+    const found = await mollieClient(shop.mollie).payments.page({ limit: 250 });
     return found.filter(({ metadata }) =>
         JSON.stringify(metadata).includes(orderId),
     ).length;

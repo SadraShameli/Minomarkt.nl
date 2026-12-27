@@ -72,10 +72,13 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { z } from 'zod';
 
 import { inventStaff } from '../integration/money/invented-order.ts';
 import type { StartedShop } from '../integration/start.ts';
 import type { TestMollie } from './mollie.ts';
+
+const StockItems = z.array(z.object({ inventory_item_id: z.string() }));
 
 const MESSAGE_PATH = '/wp-json/mollie/v1/webhook';
 const FIRST_HOUR = 13;
@@ -675,15 +678,15 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
         const [location] = await this.scope
             .resolve(Modules.STOCK_LOCATION)
             .listStockLocations({});
-        const itemId = data[0]?.inventory_item_id;
-        if (!location || !itemId) {
+        const [item] = StockItems.parse(data);
+        if (!location || !item) {
             throw new Error('The new dish has no place for its stock.');
         }
         await createInventoryLevelsWorkflow(this.scope).run({
             input: {
                 inventory_levels: [
                     {
-                        inventory_item_id: itemId,
+                        inventory_item_id: item.inventory_item_id,
                         location_id: location.id,
                         stocked_quantity: stock,
                     },

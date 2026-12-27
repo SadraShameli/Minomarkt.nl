@@ -1,4 +1,5 @@
 import type { SubscriberArgs } from '@medusajs/framework';
+import { sentAddress, sentBody } from '@minomarkt/medusa/tests/sent-request';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import listener, { config } from '~/subscribers/site/refresh';
@@ -10,7 +11,7 @@ vi.mock('~/environment', () => ({
     }),
 }));
 
-const ask = vi.fn();
+const ask = vi.fn<typeof fetch>();
 const DISH = { categoryIds: [], dishIds: ['prod_1'], packageIds: [] };
 
 function hear(name: string, data: unknown): Promise<void> {
@@ -38,13 +39,13 @@ it('listens to dishes and settings', () => {
 
 it('passes the event on to the site', async () => {
     await hear('shop.dish.changed', DISH);
-    const [address, options] = ask.mock.calls[0] ?? [];
-    expect(String(address)).toBe('http://site.example.test/internal/refresh');
-    expect(JSON.parse(options.body)).toEqual({
+    const options = ask.mock.calls[0]?.[1];
+    expect(sentAddress(ask)).toBe('http://site.example.test/internal/refresh');
+    expect(sentBody(ask)).toEqual({
         content: DISH,
         event: 'shop.dish.changed',
     });
-    expect(options.headers['x-site-key']).toBe(
+    expect(new Headers(options?.headers).get('x-site-key')).toBe(
         'invented-key-of-this-test-only-1',
     );
 });

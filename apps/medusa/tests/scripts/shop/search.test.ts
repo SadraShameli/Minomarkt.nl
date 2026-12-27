@@ -17,7 +17,7 @@ const calls = vi.hoisted(() => ({
 }));
 
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<typeof import('~/modules/staff/access/log')>()),
+    ...(await load<object>()),
     writeLog: calls.writeLog,
 }));
 vi.mock('~/lib/outside-copy', () => ({

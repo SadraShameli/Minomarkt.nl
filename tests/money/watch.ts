@@ -160,7 +160,7 @@ export function changedMeanwhile(state: OrderState) {
     return {
         code: ProblemCode.ChangedMeanwhile,
         values: {
-            at: expect.any(String),
+            at: expect.any(String) as unknown,
             person: null,
             start: null,
             state,

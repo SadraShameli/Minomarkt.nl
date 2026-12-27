@@ -265,7 +265,7 @@ describe('an address', () => {
             input: expect.objectContaining({
                 kind: 'message_failed',
                 subject: { event: '2027-01-09', id, type: 'shop_receiver' },
-            }),
+            }) as unknown,
         });
     });
 });
@@ -322,7 +322,7 @@ describe('a message', () => {
         rows[0] = makeRow({ state: 'sent' });
         await handle(early);
         expect(blocks).toHaveLength(1);
-        expect(rows[0]?.state).toBe('failed');
+        expect(rows[0].state).toBe('failed');
     });
 });
 

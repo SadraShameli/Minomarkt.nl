@@ -90,7 +90,8 @@ function nameOf({ block }: PlacedBlock): string {
         case BlockKind.Dish: {
             return block.item.id;
         }
-        default: {
+        case BlockKind.Continued:
+        case BlockKind.Sizes: {
             return block.kind;
         }
     }

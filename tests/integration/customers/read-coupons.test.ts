@@ -64,7 +64,7 @@ beforeAll(async () => {
     couponId = id;
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 describe('reading coupons', () => {
     it('scenario 7: shows who used it, and what was given back', async () => {

@@ -60,7 +60,7 @@ describe('what a guest fills in', () => {
         expect(
             Object.keys(
                 textsFor({ email: '', name: '', stars: undefined, text: '' }),
-            ).sort(),
+            ).toSorted(),
         ).toEqual(['email', 'name', 'stars', 'text']);
     });
 });

@@ -19,7 +19,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 it.each(['', '?word=', '?word=%21%21', `?word=${'a'.repeat(101)}`])(

@@ -28,7 +28,7 @@ collection. Thuisbezorgd and in-store sales need their own reports.
   omits email, which limits review follow-up through the existing email flow.
 - Merchant Center disapproved the standard feed's 115 products for missing shipping. Direct
   orders are pickup-only. The October snapshot documents the same feed issue and the local
-  inventory feed gap. See [Google presence history](seo/google-presence.md#merchant-center-5891586415-and-google-for-woocommerce).
+  inventory feed gap. See [Google presence history](google-presence.md#merchant-center-5891586415-and-google-for-woocommerce).
 
 ## Status on 11 December 2026
 
@@ -68,7 +68,7 @@ hostname and send dev and sandbox activity to a test property.
 | `search` | A shopper types in the search suggestions or the catalogue search and pauses, with the lowercase `search_term`. |
 | `review_submit` | The server accepts a top level product review from a shopper and it is not spam. Reported on the next page through the short-lived cookie. |
 | `login` and `sign_up` | A shopper, not shop staff, signs in or creates an account. A short-lived cookie set on the server after statistics consent carries the event to the next page. |
-| `add_to_cart` | The site confirms a successful cart mutation, including a quantity increase on the cart page and a bundle added from the menu. Reuse the [existing event producer](../assets/scripts/components/cart-analytics.ts). A bundle is reported as one item with the id `bundle_` followed by the bundle id. |
+| `add_to_cart` | The site confirms a successful cart mutation, including a quantity increase on the cart page and a bundle added from the menu. Reuse the existing event producer. A bundle is reported as one item with the id `bundle_` followed by the bundle id. |
 | `begin_checkout` | A shopper opens an actionable checkout with a nonempty cart. Repeated fragment refreshes count as the same checkout. |
 | `add_payment_info` | A shopper submits checkout with a selected payment method. |
 | `checkout_rejected` | Checkout rejects a submitted attempt. Emit one event per attempt with a stable reason such as `invalid_phone`, `pickup_slot_full` or `pickup_slot_not_offered`. |
@@ -80,14 +80,14 @@ hostname and send dev and sandbox activity to a test property.
 | `scroll_depth` | A page is scrolled to 25, 50, 75 and 100 percent, with `percent_scrolled`. Sent by the Tag Manager scroll depth trigger. |
 | `delivery_click` | A shopper follows the Thuisbezorgd link. Include the link placement so the homepage, menu and product catalogue can be compared. |
 
-Use the existing [checkout event bridge](../assets/scripts/components/checkout-events-bridge.ts)
-and [slot validation](../src/ThirdParty/Pickup/SlotValidator.php) to connect displayed errors to
+Use the existing checkout event bridge
+and slot validation to connect displayed errors to
 stable reason codes. Record aggregate rejection counts against submits that reach validation.
 Restrict analytics payloads to approved event fields such as item identifiers, quantity,
 currency, value, payment method and error category. Keep contact details, order keys, notes and
 raw errors within WooCommerce or the operational system that needs them.
 
-Use the [picked-up order transition](../src/Order/OrderHook.php) for one consistent fulfilled
+Use the picked-up order transition for one consistent fulfilled
 purchase across online and cash-at-pickup orders. Use one consent-aware purchase producer with a
 durable order-based deduplication key. Authorizations, customer return pages and WooCommerce's
 paid timestamp are insufficient on their own for reporting collected revenue. Reconcile
@@ -114,13 +114,13 @@ source for total direct order counts and order value.
 1. On the homepage, menu and product catalogue, show **Bestel voor afhalen** for minomarkt.nl
    and **Laat bezorgen via Thuisbezorgd** beside it. Show the earliest available pickup time
    where it helps the customer decide.
-2. On catalogue and category pages, reduce the [mobile hero](../assets/styles/blocks/_hero-header-compact.scss)
+2. On catalogue and category pages, reduce the mobile hero
    and spacing. Keep the title, a short intro and compact filters above the dishes. Move the
-   longer [category description](../views/blocks/product-overview.twig) below the product list.
-3. Use the same order for mobile display and keyboard navigation in [checkout](../views/blocks/checkout.twig).
+   longer category description below the product list.
+3. Use the same order for mobile display and keyboard navigation in checkout.
    Put contact and pickup first, followed by the order summary and payment. Keep the total and coupon controls
    visible, and make long line-item details expandable. Use one summary instance. Preserve the
-   gateway-owned submit button and [checkout fragment updates](../src/ThirdParty/Checkout/CheckoutFragments.php).
+   gateway-owned submit button and checkout fragment updates.
 4. Put the existing [welcome offer](https://minomarkt.nl/welkom/) near the menu choices, with
    its first-order and minimum-basket terms. Review direct food-price differences on best-selling
    pizzas against the same marketplace variants and compare margin after marketplace costs before
@@ -174,7 +174,7 @@ approval or rejection reasons and verify impressions before expanding.
 ### Access and paid Search
 
 Use the existing operator login and explicit account and project selection described in
-[Google access](google-access.md). On 11 December the operator's token refreshed and the
+Google access. On 11 December the operator's token refreshed and the
 project's enabled services could be read. Business Profile Performance and Place Actions were
 disabled. The Business Profile UI can verify and edit preferred order links. For API
 reporting, the existing owner can enable Performance. Enable Place Actions if managing links

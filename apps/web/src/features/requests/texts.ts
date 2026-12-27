@@ -37,7 +37,8 @@ export const Outcome = {
 export type RequestOutcome =
     | { readonly kind: typeof Outcome.Faults; readonly texts: FaultTexts }
     | { readonly kind: typeof Outcome.Refused; readonly text: string }
-    | { readonly kind: typeof Outcome.Sent | typeof Outcome.Waiting };
+    | { readonly kind: typeof Outcome.Sent }
+    | { readonly kind: typeof Outcome.Waiting };
 
 interface ThanksText {
     readonly text: string;

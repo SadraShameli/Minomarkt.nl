@@ -1,11 +1,15 @@
+import {
+    callOf,
+    type PretendFetch,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readReviews } from '~/admin/routes/beoordelingen/parts/read';
 
-const ask = vi.fn();
+const ask = vi.fn<PretendFetch>();
 
 function isMarked(call: number): boolean {
-    return 'x-own-refresh' in ask.mock.calls[call]?.[1].headers;
+    return new Headers(callOf(ask, call)[1].headers).has('x-own-refresh');
 }
 
 beforeEach(() => {

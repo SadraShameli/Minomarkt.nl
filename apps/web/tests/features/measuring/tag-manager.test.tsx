@@ -1,3 +1,4 @@
+import { clearCookies, setCookies } from '@minomarkt/web/tests/cookies';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,10 +19,8 @@ const NO = { marketing: false, statistics: false };
 const send = vi.fn(async () => new Response(null));
 const beacon = vi.fn(() => true);
 
-function clearCookies(): void {
-    for (const entry of document.cookie.split(';')) {
-        document.cookie = `${entry.split('=')[0]?.trim()}=; Max-Age=-1; Path=/`;
-    }
+function clearBrowser(): void {
+    clearCookies();
     Reflect.deleteProperty(window, '_ccRun');
 }
 
@@ -37,9 +36,7 @@ async function open({
     mayLeave = true,
     path = '/',
 } = {}) {
-    for (const cookie of cookies) {
-        document.cookie = `${cookie}; Path=/`;
-    }
+    setCookies(...cookies);
     window.history.replaceState(null, '', path);
     const consent = await import('~/features/consent/consent');
     const { TagManager } = await import('~/features/measuring/tag-manager');
@@ -70,7 +67,7 @@ function isLoaded(): boolean {
 beforeEach(() => {
     vi.resetModules();
     vi.useFakeTimers();
-    clearCookies();
+    clearBrowser();
     vi.stubGlobal('fetch', send);
     Object.defineProperty(navigator, 'sendBeacon', {
         configurable: true,

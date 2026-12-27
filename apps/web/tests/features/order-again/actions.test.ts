@@ -37,9 +37,13 @@ const REFUSED = [
     { kind: 'error', text: 'Bestelling kon niet opnieuw worden geplaatst.' },
 ];
 
+interface Change {
+    readonly send: (cartId: string) => Promise<object>;
+}
+
 beforeEach(() => {
     vi.resetAllMocks();
-    mocks.changeCart.mockImplementation(async ({ send }) => {
+    mocks.changeCart.mockImplementation(async ({ send }: Change) => {
         const answer = await send('cart_old');
         return 'code' in answer
             ? { kept: undefined, problem: answer }

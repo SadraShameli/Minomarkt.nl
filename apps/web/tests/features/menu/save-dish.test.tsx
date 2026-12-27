@@ -2,20 +2,21 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { SaveDishInput } from '@minomarkt/shared/shapes/own-dishes';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, describe, expect, it, vi } from 'vitest';
 
+import type * as Messages from '~/components/messages';
 import type { ScreenMessage } from '~/components/messages';
 import { SaveDish } from '~/features/menu/save-dish';
 
 const { reload, showMessage, submitSavedDish, visitor } = vi.hoisted(() => ({
     reload: vi.fn(),
-    showMessage: vi.fn(),
+    showMessage: vi.fn<(message: ScreenMessage) => void>(),
     submitSavedDish: vi.fn(),
     visitor: { current: {} },
 }));
 
 vi.mock('~/components/messages', async (original) => ({
-    ...(await original<typeof import('~/components/messages')>()),
+    ...(await original<typeof Messages>()),
     replaceMessages: vi.fn(),
     showMessage,
 }));
@@ -62,7 +63,9 @@ function press(place: number): void {
 }
 
 function lastMessage(): ScreenMessage {
-    return showMessage.mock.lastCall?.[0];
+    const [message] = showMessage.mock.lastCall ?? [];
+    assert(message);
+    return message;
 }
 
 const answers = () => act(async () => vi.dynamicImportSettled());

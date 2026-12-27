@@ -81,7 +81,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('a dish that is off until tomorrow', () => {
@@ -91,7 +91,7 @@ describe('a dish that is off until tomorrow', () => {
         const midnight = nextMidnight(new Date());
         expect(await readItem(id)).toMatchObject({
             offBy: staff.name,
-            offSince: expect.any(String),
+            offSince: expect.any(String) as unknown,
             offUntil: midnight.toISOString(),
             state: OffUntilTomorrow,
         });
@@ -129,8 +129,8 @@ describe('a dish that is off until tomorrow', () => {
         expect(emit).toHaveBeenCalledWith(
             expect.objectContaining({
                 data: expect.objectContaining({
-                    dishIds: expect.arrayContaining([id]),
-                }),
+                    dishIds: expect.arrayContaining([id]) as unknown,
+                }) as unknown,
             }),
         );
         emit.mockClear();
@@ -202,7 +202,7 @@ describe('two people with the same button', () => {
             {
                 code: ProblemCode.AlreadyDone,
                 values: {
-                    at: expect.any(String),
+                    at: expect.any(String) as unknown,
                     person: staff.name,
                     state: Off,
                 },
@@ -272,7 +272,9 @@ describe('the address', () => {
             ProblemCode.AlreadyDone,
         );
         expect((await asStaff('GET', path)).answer).toMatchObject({
-            off: expect.arrayContaining([expect.objectContaining({ id })]),
+            off: expect.arrayContaining([
+                expect.objectContaining({ id }),
+            ]) as unknown,
         });
     });
 });

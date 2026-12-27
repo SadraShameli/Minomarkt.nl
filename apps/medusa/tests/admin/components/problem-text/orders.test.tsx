@@ -16,7 +16,7 @@ function Shown({ problem }: { readonly problem: ShopProblem | null }) {
 }
 
 function textOf(problem: ShopProblem | null): string {
-    return render(<Shown problem={problem} />).container.textContent ?? '';
+    return render(<Shown problem={problem} />).container.textContent;
 }
 
 describe('why entering or changing is refused', () => {

@@ -118,7 +118,7 @@ describe('an order for Algolia', () => {
                 {
                     userToken: expect.stringMatching(
                         /^anonymous-[\da-f-]{36}$/,
-                    ),
+                    ) as unknown,
                 },
             ],
         });

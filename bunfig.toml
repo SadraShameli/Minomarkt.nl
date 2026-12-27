@@ -826,6 +826,24 @@ files = ["packages/shared/src/shapes/people.ts"]
 "unicorn/prefer-top-level-await" = "off"
 
 [[lint.overrides]]
+files = ["apps/web/tests/features/measuring/early.test.tsx"]
+
+[lint.overrides.rules]
+"@typescript-eslint/no-implied-eval" = "off"
+
+[[lint.overrides]]
+files = ["packages/observing/tests/sentry.test.ts"]
+
+[lint.overrides.rules]
+"@typescript-eslint/no-deprecated" = "off"
+
+[[lint.overrides]]
+files = ["tests/money/stopped-program.ts"]
+
+[lint.overrides.rules]
+"unicorn/no-process-exit" = "off"
+
+[[lint.overrides]]
 files = ["apps/medusa/src/workflows/catalogue/product-status.ts"]
 
 [lint.overrides.rules]
@@ -840,6 +858,12 @@ excludeFiles = ["apps/medusa/src/admin/**"]
 "unicorn/prefer-top-level-await" = "off"
 
 [[lint.overrides]]
+files = ["apps/medusa/tests/**"]
+
+[lint.overrides.rules]
+"unicorn/prefer-module" = "off"
+
+[[lint.overrides]]
 files = [
     "apps/medusa/src/modules/*/models/**",
     "apps/medusa/src/modules/system/settings/{read,report-unreadable}.ts",
@@ -851,7 +875,7 @@ files = [
 "import/no-cycle" = "off"
 
 [[lint.overrides]]
-files = ["apps/medusa/src/modules/mollie/client.ts"]
+files = ["apps/medusa/src/modules/mollie/client.ts", "tests/money/mollie.ts"]
 
 [lint.overrides.rules]
 "@typescript-eslint/no-deprecated" = "off"

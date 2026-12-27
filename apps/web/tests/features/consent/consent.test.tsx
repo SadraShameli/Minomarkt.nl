@@ -1,6 +1,9 @@
 import { ConsentKind, MeasuringChoice } from '@minomarkt/shared/values/people';
+import { clearCookies, setCookies } from '@minomarkt/web/tests/cookies';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { writeCookie } from '~/features/consent/write-cookie';
 
 const { connectMeasure } = vi.hoisted(() => ({ connectMeasure: vi.fn() }));
 
@@ -10,18 +13,10 @@ const { Marketing, Statistics } = ConsentKind;
 const { NotChosen, Refused, Yes } = MeasuringChoice;
 
 function clearBrowser(): void {
-    for (const entry of document.cookie.split(';')) {
-        document.cookie = `${entry.split('=')[0]?.trim()}=; Max-Age=-1; Path=/`;
-    }
+    clearCookies();
     window.sessionStorage.clear();
     window.localStorage.clear();
     Reflect.deleteProperty(window, '_ccRun');
-}
-
-function setCookies(...cookies: string[]): void {
-    for (const cookie of cookies) {
-        document.cookie = `${cookie}; Path=/`;
-    }
 }
 
 async function loadConsent() {
@@ -237,7 +232,7 @@ describe('who follows the choice', () => {
         document.dispatchEvent(new Event('visibilitychange'));
         expect(changed).not.toHaveBeenCalled();
 
-        document.cookie = 'mino_cookies=; Max-Age=-1; Path=/';
+        writeCookie('mino_cookies', '', -1);
         setCookies('mino_consent=1', '_ga=GA1.1.1.1');
         document.dispatchEvent(new Event('visibilitychange'));
         expect(stopped).toHaveBeenCalledOnce();

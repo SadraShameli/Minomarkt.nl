@@ -19,7 +19,7 @@ const calls = vi.hoisted(() => ({
     logAction: vi.fn(),
     readSettings: vi.fn(),
     softDeleteTelegramChats: vi.fn(),
-    updateTelegramChats: vi.fn(),
+    updateTelegramChats: vi.fn<(chats: readonly object[]) => unknown>(),
 }));
 
 vi.mock('~/modules/system/settings/read', () => ({
@@ -98,8 +98,8 @@ describe('the chats of Telegram', () => {
     it('keeps the topics, but not for another chat number', async () => {
         await save({ ...CHAT, label: 'Balie' });
         const [named] = calls.updateTelegramChats.mock.lastCall ?? [];
-        expect(named[0]).toMatchObject({ id: 'tgchat_1', label: 'Balie' });
-        expect(named[0]).not.toHaveProperty('topics');
+        expect(named?.[0]).toMatchObject({ id: 'tgchat_1', label: 'Balie' });
+        expect(named?.[0]).not.toHaveProperty('topics');
         await save({ ...CHAT, chatId: '-1002' });
         expect(calls.updateTelegramChats.mock.calls[1]?.[0][0]).toMatchObject({
             last_fault: null,
@@ -135,7 +135,7 @@ describe('the chats of Telegram', () => {
     it('refuses a number twice at one bot', async () => {
         await expect(save(CHAT, { ...CHAT, id: null })).rejects.toMatchObject({
             code: 'shop:details_missing',
-            message: expect.stringContaining('1.chatId'),
+            message: expect.stringContaining('1.chatId') as unknown,
         });
         expect(calls.createTelegramChats).not.toHaveBeenCalled();
     });

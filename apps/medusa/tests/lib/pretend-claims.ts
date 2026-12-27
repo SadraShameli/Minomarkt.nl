@@ -8,8 +8,8 @@ interface StoredCopy {
     subject?: unknown;
 }
 
-export function pretendClaims<Row extends StoredCopy>(
-    rows: Row[],
+export function pretendClaims(
+    rows: StoredCopy[],
     create: (copy: Copy) => Promise<unknown>,
 ) {
     const busy = new Map<string, boolean>();

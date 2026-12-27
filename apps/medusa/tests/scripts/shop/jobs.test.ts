@@ -26,7 +26,7 @@ vi.mock('~/lib/jobs/run-job', () => ({
     runJobOnce,
 }));
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<typeof import('~/modules/staff/access/log')>()),
+    ...(await load<object>()),
     writeLog,
 }));
 vi.mock('~/modules/system/settings/read', () => ({
@@ -132,7 +132,9 @@ describe('jobs run', () => {
             context.scope,
             expect.objectContaining({
                 action: 'job.run',
-                person: expect.objectContaining({ staffId: 'staff_owner' }),
+                person: expect.objectContaining({
+                    staffId: 'staff_owner',
+                }) as unknown,
                 result: 'done',
                 subject: 'sync-payments',
             }),

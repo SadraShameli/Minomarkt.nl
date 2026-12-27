@@ -5,7 +5,10 @@ import { readPassed } from '~/components/messages/passed-message';
 
 const { redirect, store } = vi.hoisted(() => ({
     redirect: vi.fn(),
-    store: { get: vi.fn(), set: vi.fn() },
+    store: {
+        get: vi.fn(),
+        set: vi.fn<(cookie: { readonly value: string }) => void>(),
+    },
 }));
 
 vi.mock('next/headers', () => ({ cookies: () => Promise.resolve(store) }));

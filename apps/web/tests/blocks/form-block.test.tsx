@@ -57,7 +57,7 @@ async function show(
         }),
     );
     document.body.innerHTML = await readText(prelude);
-    return document.body.textContent ?? '';
+    return document.body.textContent;
 }
 
 beforeEach(() => {

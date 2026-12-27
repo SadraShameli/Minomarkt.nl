@@ -1,4 +1,8 @@
 import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
+import {
+    type PretendFetch,
+    readBody,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { Settings } from '@minomarkt/shared/settings/groups';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
@@ -6,7 +10,7 @@ import { expect, vi } from 'vitest';
 
 import { GROUP_PAGES } from '~/admin/components/settings/groups/index';
 
-export const ask = vi.fn();
+export const ask = vi.fn<PretendFetch>();
 
 interface Stored {
     readonly answers?: Readonly<Record<string, object>>;
@@ -24,9 +28,9 @@ export async function showGroup(
         throw new Error(`The group ${group} has no page`);
     }
     vi.stubGlobal('fetch', ask);
-    ask.mockImplementation(async (address: string, init?: RequestInit) =>
+    ask.mockImplementation(async (address, { method }) =>
         Response.json(
-            init?.method === 'POST'
+            method === 'POST'
                 ? { isFollowedUp: true, version: 'setver_2' }
                 : (answers[address] ?? {
                       content: Settings[group].parse(content),
@@ -60,8 +64,8 @@ export function press(name: string): void {
 }
 
 function sentBodies(): unknown[] {
-    return ask.mock.calls.flatMap(([, init]) =>
-        init?.method === 'POST' ? [JSON.parse(init.body)] : [],
+    return ask.mock.calls.flatMap(([, request]) =>
+        request.method === 'POST' ? [readBody(request)] : [],
     );
 }
 

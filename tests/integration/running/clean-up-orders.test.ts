@@ -40,10 +40,6 @@ const yearsBefore = new Date(booksStart.getTime() - 400 * 86_400_000);
 let shop: StartedShop;
 let lastNumber = 900_000;
 
-function service<Service>(name: string): Service {
-    return shop.scope.resolve<Service>(name);
-}
-
 async function makeOrder(
     endedAt: Date | null,
     placedAt: Date = yearsBefore,
@@ -56,7 +52,7 @@ async function makeOrder(
     });
     const orderId = order.id;
     lastNumber += 1;
-    const orders = service<OrdersService>(ORDERS_MODULE);
+    const orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
     await orders.createOrderRecords({
         access_key: `key-${orderId}`,
         channel: Channel.Site,
@@ -74,7 +70,7 @@ async function makeOrder(
         order_id: orderId,
         to_state: OrderState.Received,
     });
-    const payment = await service<PaymentsService>(
+    const payment = await shop.scope.resolve<PaymentsService>(
         PAYMENTS_MODULE,
     ).createMolliePayments({
         amount_cents: 550,
@@ -83,7 +79,7 @@ async function makeOrder(
         outcome: PaymentOutcome.Booked,
         state: PaymentState.Paid,
     });
-    await service<LedgerService>(LEDGER_MODULE).createAmountRows({
+    await shop.scope.resolve<LedgerService>(LEDGER_MODULE).createAmountRows({
         base_cents: 505,
         booked_on: '2015-01-05',
         coupon_cents: 0,
@@ -99,7 +95,7 @@ async function makeOrder(
         vat_cents: 45,
         vat_rate: 900,
     });
-    await service<PointsService>(POINTS_MODULE).createPointsEntries({
+    await shop.scope.resolve<PointsService>(POINTS_MODULE).createPointsEntries({
         cause: PointsCause.PickedUp,
         customer_id: CUSTOMER,
         key: `picked-up:${orderId}`,
@@ -113,10 +109,10 @@ async function makeOrder(
 
 async function isThere(orderId: string): Promise<boolean> {
     const [records, rows, orders] = await Promise.all([
-        service<OrdersService>(ORDERS_MODULE).listOrderRecords({
+        shop.scope.resolve<OrdersService>(ORDERS_MODULE).listOrderRecords({
             order_id: orderId,
         }),
-        service<LedgerService>(LEDGER_MODULE).listAmountRows({
+        shop.scope.resolve<LedgerService>(LEDGER_MODULE).listAmountRows({
             order_id: orderId,
         }),
         shop.scope.resolve(Modules.ORDER).listOrders({ id: orderId }),
@@ -130,17 +126,19 @@ function addRefund(
     { orderId, paymentId }: { orderId: string; paymentId: string },
     state: RefundState,
 ) {
-    return service<PaymentsService>(PAYMENTS_MODULE).createRefundRecords({
-        amount_cents: 100,
-        key: `refund-${orderId}`,
-        mollie_payment_id: paymentId,
-        order_id: orderId,
-        purpose: RefundPurpose.Order,
-        requested_at: yearsBefore,
-        source: RefundSource.Staff,
-        state,
-        way: RefundWay.Online,
-    });
+    return shop.scope
+        .resolve<PaymentsService>(PAYMENTS_MODULE)
+        .createRefundRecords({
+            amount_cents: 100,
+            key: `refund-${orderId}`,
+            mollie_payment_id: paymentId,
+            order_id: orderId,
+            purpose: RefundPurpose.Order,
+            requested_at: yearsBefore,
+            source: RefundSource.Staff,
+            state,
+            way: RefundWay.Online,
+        });
 }
 
 beforeAll(async () => {
@@ -175,28 +173,32 @@ describe('the clean-up of orders', () => {
         const refund = await addRefund(order, RefundState.AtMollie);
         await removeOldOrders(shop.scope);
         expect(await isThere(order.orderId)).toBe(true);
-        await service<PaymentsService>(PAYMENTS_MODULE).updateRefundRecords({
-            id: refund.id,
-            state: RefundState.Done,
-        });
+        await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .updateRefundRecords({
+                id: refund.id,
+                state: RefundState.Done,
+            });
         await removeOldOrders(shop.scope);
         expect(await isThere(order.orderId)).toBe(false);
     });
 
     it('waits for a chargeback that is still in the books', async () => {
         const order = await makeOrder(yearsBefore);
-        await service<PaymentsService>(PAYMENTS_MODULE).createChargebacks({
-            amount_cents: 550,
-            charged_back_on: firstDayOfBooks(new Date()),
-            mollie_id: `chb-${order.orderId}`,
-            mollie_payment_id: order.paymentId,
-        });
+        await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .createChargebacks({
+                amount_cents: 550,
+                charged_back_on: firstDayOfBooks(new Date()),
+                mollie_id: `chb-${order.orderId}`,
+                mollie_payment_id: order.paymentId,
+            });
         await removeOldOrders(shop.scope);
         expect(await isThere(order.orderId)).toBe(true);
     });
 
     it('keeps the balance of the customer equal', async () => {
-        const points = service<PointsService>(POINTS_MODULE);
+        const points = shop.scope.resolve<PointsService>(POINTS_MODULE);
         const { orderId } = await makeOrder(yearsBefore);
         const before = await points.readBalance(CUSTOMER);
         await removeOldOrders(shop.scope);

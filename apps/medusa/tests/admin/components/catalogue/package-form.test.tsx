@@ -92,10 +92,10 @@ function field(name: string): HTMLElement {
     return screen.getByLabelText(`catalogue:fields.${name}.label`);
 }
 
-function amounts(): (string | undefined)[] {
+function amounts(): string[] {
     return screen
         .getAllByRole('definition')
-        .map(({ textContent }) => textContent?.replaceAll(/\s/g, ' '));
+        .map(({ textContent }) => textContent.replaceAll(/\s/g, ' '));
 }
 
 beforeEach(() => {
@@ -133,7 +133,7 @@ describe('the price in the package form', () => {
         expect(screen.getByText('packages.price.wait')).toBeDefined();
         await waitFor(() =>
             expect(
-                asked.filter(({ address }) => address === PRICE).at(-1)?.body,
+                asked.findLast(({ address }) => address === PRICE)?.body,
             ).toMatchObject({ items: [{ amount: 3 }] }),
         );
     });

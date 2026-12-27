@@ -33,8 +33,19 @@ export const TelegramSettings = z.object({
 
 export type TelegramSettings = z.infer<typeof TelegramSettings>;
 
-export function botsOn({ bots }: TelegramSettings) {
-    return bots.filter(({ enabled }) => enabled);
+interface KnownBot {
+    readonly enabled: boolean;
+    readonly type: string;
+}
+
+export function botsOn<Bot extends KnownBot>({
+    bots,
+}: {
+    readonly bots: readonly Bot[];
+}): Bot[] {
+    return bots.filter(
+        ({ enabled, type }) => enabled && type === ChatService.Telegram,
+    );
 }
 
 export const TelegramKeys = z.record(

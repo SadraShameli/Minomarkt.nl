@@ -29,7 +29,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('a link that works once', () => {
@@ -50,7 +50,7 @@ describe('a link that works once', () => {
                     ? [readProblem(use.reason)?.code]
                     : [],
             ),
-        ).toEqual(Array(9).fill(ProblemCode.LinkUsed));
+        ).toEqual(Array.from({ length: 9 }, () => ProblemCode.LinkUsed));
     });
 
     it('is not used by looking, and tells its kind', async () => {

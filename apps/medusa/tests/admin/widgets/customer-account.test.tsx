@@ -160,7 +160,7 @@ describe('the block Account', () => {
                         city: 'Andere stad',
                         is_default_shipping: true,
                         seen: 'seen_1',
-                    }),
+                    }) as unknown,
                 }),
             );
         });

@@ -1,6 +1,6 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import {
     createStep,
@@ -107,8 +107,8 @@ async function startOnline(orderId: string) {
 }
 
 beforeAll(async () => {
-    folder = await mkdtemp(join(tmpdir(), 'hand-over-'));
-    mollie = startMollie({ file: join(folder, 'state.json'), port: 0 });
+    folder = await mkdtemp(path.join(tmpdir(), 'hand-over-'));
+    mollie = startMollie({ file: path.join(folder, 'state.json'), port: 0 });
     shop = await startShop({
         settings: { MOLLIE_API_ENDPOINT: mollie.address },
     });

@@ -6,7 +6,7 @@ import {
     saveConnection,
 } from '~/lib/google/connection';
 import { permissionsIn } from '~/lib/google/permissions';
-import type { SystemService } from '~/modules/system/service';
+import type { SettingChange, SystemService } from '~/modules/system/service';
 
 import {
     CLIENT,
@@ -97,7 +97,7 @@ describe('the stored connection', () => {
     });
 
     it('keeps the other settings and encrypts the token', async () => {
-        const changeSetting = vi.fn();
+        const changeSetting = vi.fn<(change: SettingChange) => unknown>();
         await saveConnection({ changeSetting } as unknown as SystemService, {
             fingerprint: 'print',
             given: ['analytics'],
@@ -105,11 +105,11 @@ describe('the stored connection', () => {
             refreshToken: 'refresh',
         });
         const [saved] = changeSetting.mock.calls[0] ?? [];
-        expect(saved.change({ menuEnabled: false })).toEqual({
+        expect(saved?.change({ menuEnabled: false })).toEqual({
             menuEnabled: false,
             permissions: { fingerprint: 'print', given: ['analytics'] },
         });
-        expect(saved.encryptedKeys).toEqual({ refreshToken: 'encrypted' });
+        expect(saved?.encryptedKeys).toEqual({ refreshToken: 'encrypted' });
     });
 
     it('reads the permissions that Google really gave', () => {

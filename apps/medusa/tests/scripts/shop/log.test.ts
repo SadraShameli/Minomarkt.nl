@@ -15,7 +15,7 @@ const { noteLogRead, readLog } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/modules/staff/log-overview', async (load) => ({
-    ...(await load<typeof import('~/modules/staff/log-overview')>()),
+    ...(await load<object>()),
     noteLogRead,
     readLog,
 }));
@@ -102,7 +102,9 @@ describe('the command log', () => {
             context.scope,
             {
                 channel: Channel.System,
-                person: expect.objectContaining({ staffId: 'staff_owner' }),
+                person: expect.objectContaining({
+                    staffId: 'staff_owner',
+                }) as unknown,
             },
             filters,
         );

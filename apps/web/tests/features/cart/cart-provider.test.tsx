@@ -9,6 +9,9 @@ import {
     useCart,
 } from '~/features/cart/cart-provider';
 import { JOIN_MS } from '~/features/cart/change-queue';
+import { writeCookie } from '~/features/consent/write-cookie';
+import type * as CartActions from '~/features/cart/server/cart-actions';
+import type * as MenuOrderActions from '~/features/menu/order-actions';
 import type { OrderActions } from '~/features/menu/order-actions';
 import { useOrderActions } from '~/features/menu/order-actions';
 
@@ -19,7 +22,10 @@ const { actions, address, openPrivatePage } = vi.hoisted(() => ({
     actions: {
         askCart: vi.fn(),
         submitChangedLine: vi.fn(),
-        submitDish: vi.fn(),
+        submitDish:
+            vi.fn<
+                (...sent: Parameters<typeof CartActions.submitDish>) => unknown
+            >(),
         submitDishForm: vi.fn(),
         submitRemovedLine: vi.fn(),
     },
@@ -35,9 +41,9 @@ vi.mock('next/navigation', () => ({
 vi.mock('~/features/cart/measure-cart', () => ({ measureCartEvent: vi.fn() }));
 vi.mock('~/features/measuring', () => ({ openPrivatePage }));
 vi.mock('~/features/menu', async () => {
-    const own = await vi.importActual<
-        typeof import('~/features/menu/order-actions')
-    >('~/features/menu/order-actions');
+    const own = await vi.importActual<typeof MenuOrderActions>(
+        '~/features/menu/order-actions',
+    );
     return { OrderActionsContext: own.OrderActionsContext };
 });
 
@@ -72,7 +78,7 @@ function kept(pieces: number): CartAnswer {
 }
 
 function setCookie(value: string, seconds = 1000): void {
-    document.cookie = `mino_cart_count=${value}; Path=/; Max-Age=${seconds}`;
+    writeCookie('mino_cart_count', value, seconds);
 }
 
 const pass = (milliseconds: number) =>
@@ -322,7 +328,7 @@ describe('CartProvider', () => {
     it('asks again with the same key until the shop answers', async () => {
         await open(1);
         const wish = { choices: [], dishId: 'kapsalon', pieces: 1 };
-        const add = async (dish = wish): Promise<string> => {
+        const add = async (dish = wish): Promise<string | undefined> => {
             act(() => {
                 void order.addDish(dish);
             });

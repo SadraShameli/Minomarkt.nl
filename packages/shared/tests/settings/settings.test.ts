@@ -95,11 +95,11 @@ describe('start values', () => {
 
     it('has a switch for every message and every alert', () => {
         const { kinds, chatAlerts } = Settings.messages.parse({});
-        expect(Object.keys(kinds).sort()).toEqual(
-            Object.values(MessageKind).sort(),
+        expect(Object.keys(kinds).toSorted()).toEqual(
+            Object.values(MessageKind).toSorted(),
         );
-        expect(Object.keys(chatAlerts).sort()).toEqual(
-            Object.values(AlertKind).sort(),
+        expect(Object.keys(chatAlerts).toSorted()).toEqual(
+            Object.values(AlertKind).toSorted(),
         );
     });
 
@@ -206,7 +206,7 @@ describe('the bots that are on', () => {
         const [on, off] = TelegramSettings.parse({
             bots: [{ id: 'on' }, { enabled: false, id: 'off' }],
         }).bots;
-        const other = JSON.parse('{"enabled":true,"id":"x","type":"other"}');
+        const other = { enabled: true, id: 'x', type: 'other' };
         expect(
             botsOn({
                 bots: [on, off, other].filter((bot) => bot !== undefined),

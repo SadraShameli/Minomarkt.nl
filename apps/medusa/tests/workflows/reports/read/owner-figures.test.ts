@@ -48,11 +48,12 @@ const NOW = new Date('2027-01-07T08:00:00.000Z');
 const YESTERDAY = '2027-01-06';
 const SOURCES = [calls.visits, calls.search, calls.profile];
 
-const kept = new Map<string, unknown>();
+const kept = new Map<string, string>();
 const caching = {
-    get: async ({ key }: { key: string }) => kept.get(key) ?? null,
+    get: async ({ key }: { key: string }): Promise<unknown> =>
+        JSON.parse(kept.get(key) ?? 'null'),
     set: async ({ data, key }: { data: unknown; key: string }) => {
-        kept.set(key, JSON.parse(JSON.stringify(data)));
+        kept.set(key, JSON.stringify(data));
     },
 };
 const scope = { resolve: () => caching } as unknown as MedusaContainer;

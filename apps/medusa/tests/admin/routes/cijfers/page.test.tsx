@@ -1,12 +1,14 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { askShop } from '~/admin/components/access/ask-shop';
 import FiguresPage from '~/admin/routes/cijfers/page';
 
 const known = vi.hoisted(() => ({
-    askShop: vi.fn(),
+    askShop: vi.fn<typeof askShop>(),
     fetch: vi.fn(),
     isOwner: true,
 }));
@@ -195,7 +197,7 @@ describe('a file', () => {
     it.each(['working', 'ready', 'failed'])(
         'of the background is shown as %s',
         async (state) => {
-            known.askShop.mockImplementation(async (address: string) => ({
+            known.askShop.mockImplementation(async (address) => ({
                 answer: address.includes('/file?id=') ? { state } : VIEW,
                 isDone: true,
             }));
@@ -208,11 +210,11 @@ describe('a file', () => {
     );
 
     it('of the background can be gone', async () => {
-        known.askShop.mockImplementation(async (address: string) =>
+        known.askShop.mockImplementation(async (address) =>
             address.includes('/file?id=')
                 ? {
                       isDone: false,
-                      problem: { code: 'not_found', values: {} },
+                      problem: { code: ProblemCode.NotFound, values: {} },
                   }
                 : { answer: VIEW, isDone: true },
         );

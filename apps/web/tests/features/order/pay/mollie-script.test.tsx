@@ -8,8 +8,8 @@ type Listener = (change: { error?: string; touched?: boolean }) => void;
 
 const listeners = new Map<string, Listener>();
 const createToken = vi.fn();
-const mount = vi.fn();
-const unmount = vi.fn();
+const mount = vi.fn<(type: string, place: HTMLElement) => void>();
+const unmount = vi.fn<(type: string) => void>();
 const createComponent = vi.fn((type: string, _options: object) => ({
     addEventListener: (_event: string, listener: Listener) => {
         listeners.set(type, listener);

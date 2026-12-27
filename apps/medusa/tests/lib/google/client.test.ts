@@ -3,6 +3,7 @@ import * as z from 'zod';
 
 import { askGoogle, googleClient } from '~/lib/google/client';
 import { readGoogleFault } from '~/lib/google/errors';
+import type { SettingChange } from '~/modules/system/service';
 
 import {
     CLIENT,
@@ -12,9 +13,9 @@ import {
 } from './pretend-connection.ts';
 
 const calls = vi.hoisted(() => ({
-    changeSetting: vi.fn(),
+    changeSetting: vi.fn<(change: SettingChange) => unknown>(),
     logError: vi.fn(),
-    raiseAlert: vi.fn(),
+    raiseAlert: vi.fn<(options: { input: { subject: unknown } }) => unknown>(),
     readKey: vi.fn(),
     readSettings: vi.fn(),
 }));
@@ -106,7 +107,7 @@ describe('the way to Google', () => {
             input: expect.objectContaining({
                 kind: 'keys_unreadable',
                 values: { fault: 'permission_gone', service: 'google' },
-            }),
+            }) as unknown,
         });
     });
 
@@ -140,7 +141,7 @@ describe('the way to Google', () => {
         expect(fault).toMatchObject({ fault: 'ended', status: 400 });
         const [change] = calls.changeSetting.mock.calls[0] ?? [];
         expect(
-            change.change(settingsOf(['business_profile'], 'kept')),
+            change?.change(settingsOf(['business_profile'], 'kept')),
         ).toMatchObject({ permissions: { fingerprint: 'kept', given: [] } });
         expect(calls.raiseAlert).toHaveBeenCalledOnce();
     });

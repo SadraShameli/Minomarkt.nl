@@ -13,7 +13,7 @@ const { makeOwner, planOwner, readStaff } = vi.hoisted(() => ({
 
 vi.mock('~/modules/staff/overview', () => ({ readStaff }));
 vi.mock('~/scripts/make-owner', async (load) => ({
-    ...(await load<typeof import('~/scripts/make-owner')>()),
+    ...(await load<object>()),
     makeOwner,
     planOwner,
 }));
@@ -69,7 +69,9 @@ describe('staff list', () => {
         });
         expect(readStaff).toHaveBeenCalledWith(scope, {
             channel: Channel.System,
-            person: expect.objectContaining({ staffId: 'staff_owner' }),
+            person: expect.objectContaining({
+                staffId: 'staff_owner',
+            }) as unknown,
         });
     });
 

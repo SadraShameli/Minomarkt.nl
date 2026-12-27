@@ -1,4 +1,5 @@
 import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
+import { pretendResizeObserver } from '@minomarkt/medusa/tests/admin/pretend-resize-observer';
 import { FormKind, SignupState } from '@minomarkt/shared/values/requests';
 import { fireEvent, screen } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -16,14 +17,7 @@ import { inventRequest } from './invent-request.ts';
 const onOpen = vi.fn();
 
 beforeAll(() => {
-    vi.stubGlobal(
-        'ResizeObserver',
-        class {
-            disconnect(): void {}
-            observe(): void {}
-            unobserve(): void {}
-        },
-    );
+    pretendResizeObserver();
 });
 
 function show(

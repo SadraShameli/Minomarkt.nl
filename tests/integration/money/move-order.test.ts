@@ -164,7 +164,7 @@ describe('a delay', () => {
                 code: ProblemCode.ChangedMeanwhile,
                 values: expect.objectContaining({
                     start: moved.starts_at.toISOString(),
-                }),
+                }) as unknown,
             }),
         );
         const messages = await shop.scope

@@ -38,7 +38,12 @@ const PERSON = {
 };
 
 const doubles = vi.hoisted(() => ({
-    applyLimits: vi.fn(),
+    applyLimits: vi.fn<
+        (asked: {
+            customerId?: unknown;
+            request: { auth_context?: unknown };
+        }) => unknown
+    >(),
     authenticate: vi.fn(),
     captureException: vi.fn(),
     logView: vi.fn(),
@@ -338,6 +343,9 @@ describe('an address for a guest or a customer', () => {
     async function whoIs(auth: AuthContext | undefined) {
         const answer = await ask('GET', PICKUP, { auth, key: SITE_KEY });
         const [[call] = []] = doubles.applyLimits.mock.calls;
+        if (!call) {
+            throw new Error('No limit was asked.');
+        }
         return {
             auth: call.request.auth_context,
             customerId: call.customerId,

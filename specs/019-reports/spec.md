@@ -1,26 +1,10 @@
-# Part Specification: P19 Reports and VAT
-
-**Part**: P19 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Created**: 2026-12-26 | **Status**: Written, not reviewed
-
-**Overall**: [spec.md](../001-nextjs-shop/spec.md), stories 2 and 6 | **Rules**: [money-rules.md](../001-nextjs-shop/money-rules.md), M6 to M10 | **Constraints**: C1, C2, C13, C20, C25, C27, C29
+# P19 Reports and VAT
 
 ## What this part does
 
 Staff see today's sales. The owner sees every period, the visitors and Google's figures, and downloads the figures for the VAT return. Every amount in the tax report comes from the fixed rows in `amount_row` and nowhere else. The morning and evening report arrive by themselves.
 
 This part reads. It changes no order, payment or point.
-
-## Lines of this part
-
-From [coverage.md](../001-nextjs-shop/coverage.md):
-
-- Requirements: FR-044, FR-045, FR-051, FR-052. Success criterion: SC-012.
-- Staff actions: "Download sales figures", "See sales over a chosen period", "Download the tax report".
-- Background work: "Morning report", "Evening report", "Google figures to the owners, …".
-- Reports: all 26 lines, from "Staff: sales" to "Downloads: image and table file".
-- Also: the words that visitors search for, which Relevanssi's page "User searches" shows today, and the file with all orders, because Medusa's own export stays closed.
-
-The commands in Telegram belong to P17, the points themselves to P21, the workflow that changes a VAT rate to P02 (FR-053), the connection with Google to P27, showing a file as PDF or image to the render container of P01. This part does make the page and the address with which the owner changes a rate.
 
 ## Dates
 
@@ -31,7 +15,7 @@ Every report names its date in its first line (FR-045). There are four, and no r
 | Afhaaldag | The day of the pickup time. After a cancel: the last time the order had | Last row of the order in `pickup_booking`, field day |
 | Besteldag | The day the customer placed the order | `order_record`, placed at, in Dutch time |
 | Boekdag | The day the amount was booked: the sale when the order was received (paid, or placed when paying in the shop), a refund or chargeback on its own day | `amount_row.booked_on` |
-| Btw-dag | The day that counts for VAT: besteldag or afhaaldag, by the setting `ordering.vatDay` (the bookkeeper's answer, FR-053). An order change counts on the later one of the order's tax day and the day of the change. A refund, chargeback or correction counts on its own day | The tax day that is stored with the row, see [plan.md](plan.md), "The tax day" |
+| Btw-dag | The day that counts for VAT: besteldag or afhaaldag, by the setting `ordering.vatDay` (the bookkeeper's answer, FR-053). An order change counts on the later one of the order's tax day and the day of the change. A refund, chargeback or correction counts on its own day | The tax day that is stored with the row, see [The tax day](#the-tax-day), "The tax day" |
 
 Under the date each report says in one line what is in it: "Met statiegeld en btw. Zonder onbetaalde en geannuleerde bestellingen. Terugbetalingen staan apart."
 
@@ -277,15 +261,27 @@ Payments that started in the old shop are in it too, because they were moved to 
 - A cell in a table file that starts with `=`, `+`, `-` or `@` and is text gets a sign in front, so it can never run as a formula.
 - No orders at all in a period: zeros in the tax report, one sentence in the others.
 
-## What is different from today, for the owner's list
+## The tax day
 
-| Subject | Today | New | Why |
-| --- | --- | --- | --- |
-| Cash order that was not picked up | Stays in "Nog te ontvangen" | Not in it any more, still in Bestelwaarde | The ledger takes it back (`reversed`) |
-| Refund that failed later | Stays in "Terugbetaald" | Taken off again | M8 |
-| Owner figures | To every chat | To owners | Inventory: "to the owners"; `/analyse` is for the owner |
-| First and last pickup time | Also of cancelled orders | Only of counting orders | A cancelled order is not picked up |
-| Chargeback | In no report | Own line | FR-027 |
-| File with all orders | WooCommerce's download, straight from the page | Made in the background, 24 hours, owner only | Names and phone numbers are in it |
-| Words that visitors search | Relevanssi's page, all time | "Zoekwoorden", 90 days | The search log is kept 90 days |
-| Tax per rate | WooCommerce's tax report | The stored rows | FR-052. Every difference found is listed for SC-012 |
+FR-053 wants one date for rate and report. `amount_row` holds its own tax day, so a closed quarter never changes when an order moves. P02 writes it by the rules in [data-model.md](../001-nextjs-shop/data-model.md#ledger):
+
+| Row | Tax day |
+| --- | --- |
+| `sale` | The order's tax day by `ordering.vatDay` at the moment of writing |
+| `change` | The later one of the order's tax day and the booked day, so a change never touches a quarter that has passed |
+| `refund`, `refund_failed`, `chargeback`, `chargeback_reversed` | The booked day |
+| `reversed` | The tax day of the sale it takes back when that day is still to come, else the booked day |
+
+When an order moves over a tax day while `ordering.vatDay` is the pickup day, P02 writes `reversed` on the old day and `sale` on the new day. `tax.ts` reads only this column, so with the answer "besteldag" nothing else changes.
+
+## Own code, and why
+
+| Own code | Why |
+| --- | --- |
+| Tax report | Medusa has none and its refunds have no VAT (M8). |
+| Staff figures | Pickup day, kitchen states, cash at pickup: Medusa does not know them |
+| Standard reports | Medusa's dashboard has lists and an order export, no reports |
+| Comparison with Mollie | No plugin; the rules are ours |
+| Turning Google's answers into our figures | Google's packages only fetch them |
+| The file with all orders | Medusa's own export needs its File Module, which puts the file at a public address, and has no pickup time, package, points or VAT per rate |
+| Search words | Algolia's own figures are not in the free plan and miss our own search; the table `search_word` counts both |

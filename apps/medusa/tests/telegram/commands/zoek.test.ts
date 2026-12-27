@@ -20,7 +20,7 @@ import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import { inventShort } from '../invent-short.ts';
 
 vi.mock('~/telegram/access', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('~/telegram/access')>()),
+    ...(await importOriginal<object>()),
     openPersonal: vi.fn(),
 }));
 vi.mock('~/telegram/session-store', () => ({
@@ -39,9 +39,7 @@ vi.mock('~/workflows/staff-orders/read/find-record', () => ({
 vi.mock(
     '~/workflows/staff-orders/read/find-orders',
     async (importOriginal) => ({
-        ...(await importOriginal<
-            typeof import('~/workflows/staff-orders/read/find-orders')
-        >()),
+        ...(await importOriginal<object>()),
         findOrders: vi.fn(),
     }),
 );

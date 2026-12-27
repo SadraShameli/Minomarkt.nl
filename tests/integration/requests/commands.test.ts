@@ -92,7 +92,7 @@ beforeAll(async () => {
         .update({ created_at: subDays(new Date(), 20) });
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 describe('requests', () => {
     it.each([[['recent']], [['show', 'id=formreq_new']]])(

@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 function textOf(element: HTMLElement): string {
-    return (element.textContent ?? '').replaceAll('\u00A0', ' ');
+    return element.textContent.replaceAll('\u00A0', ' ');
 }
 
 describe('the opening status', () => {

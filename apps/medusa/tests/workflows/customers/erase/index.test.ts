@@ -14,7 +14,7 @@ const { asked, captureException, sourceNamed } = vi.hoisted(() => {
     const asked = { calls: [] as string[], failing: new Set<string>() };
     return {
         asked,
-        captureException: vi.fn(),
+        captureException: vi.fn<(error: Error) => unknown>(),
         sourceNamed: (name: string) => ({
             erase: async () => {
                 asked.calls.push(name);
@@ -124,7 +124,8 @@ describe('erasing', () => {
         ]);
         const [[error] = []] = captureException.mock.calls;
         expect(String(error)).not.toContain('noor@example.test');
-        expect(error.cause).toBeUndefined();
+        expect(error).toBeDefined();
+        expect(error?.cause).toBeUndefined();
     });
 
     it('starts again with only what was not done', async () => {

@@ -1,6 +1,4 @@
-# Spec: P06 Content Base
-
-**Overall spec**: [spec.md](../001-nextjs-shop/spec.md) | **Part**: P06 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Plan**: [plan.md](plan.md) | **Tasks**: [tasks.md](tasks.md)
+# P06 Content Base
 
 This file repeats no rule. Where it is shorter than the overall spec, the overall spec counts.
 
@@ -11,20 +9,6 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 **For customers:** pages that come from the cache and are at most one minute behind, with photos in the right size and without hidden location data.
 
 **For other parts:** the only two doors to data for the site, `server/shop.ts` and `server/content.ts`, the one file for a customer's session, `server/session.ts`, the cache names, and folders in which each part adds its own block, global or design without changing a shared file.
-
-## Its lines from coverage.md
-
-| Line | Where it stands there |
-| --- | --- |
-| FR-055 | Requirements |
-| FR-070 | Requirements |
-| Photos | Live values |
-| Smaller copies of new photos | Background work |
-| Menu item | Fields per kind of content |
-| Quote, partner logo, question, article | Fields per kind of content |
-| All content | Fields per kind of content |
-
-FR-055 also names dishes, packages, their import and export (built in P10), opening hours and settings (P28) and reviews (P21). This part finishes the line: its last task checks that every piece has its screen.
 
 ## Scenarios
 
@@ -74,6 +58,40 @@ FR-055 also names dishes, packages, their import and export (built in P10), open
 - Many wrong passwords for a page with a password: the limit on attempts answers.
 - The disk with photos is full: the upload fails with a clear message, and the page keeps its old photo.
 
-## What this part leaves to others
+## When a page is made, and how old it can be
 
-The 26 blocks and their fields, each by its own part; what the pages look like (P23); titles, redirects that make themselves and the sitemap (P25); the choice of a photo in the dashboard (P10); search over pages (P15).
+Read in the source of Next.js 16.5.3 and in every file of `apps/web/src/app`. No page is made at the build. **Every page is made at every visit; what is kept is the data, not the page.** One line in a layout decides that for all pages below it: `await connection()` in `(site)/layout.tsx`, `await headers()` in `(checkout)/layout.tsx`. A page therefore never exports `generateStaticParams`, `dynamic` or `revalidate`: with an empty `generateStaticParams` Next.js calls the page static, and the line in the layout then makes each visit a fault 500, only on a built site. `tests/app/when-made.test.ts` guards this.
+
+| Address | Made | Data kept, and emptied by | Oldest possible |
+| --- | --- | --- | --- |
+| Pages of `(site)`: home, content pages, articles, order page, lists, dishes, packages, search | Every visit, by the layout | Menu, dish, package: `menu`. Settings, status: `settings`, `hours`. Payload: `content` and its own names | 60 seconds. The moment for "open now" is always that of the visit |
+| Search at Algolia | Every visit | Found numbers per word, by time only. Names and prices come from the menu | 10 minutes for which dishes are found, 60 seconds for what they show |
+| `(site)/account/**`, `mijn-gegevens`, `afmelden`, `winkelmail`, `voorraadmelding`, `nieuwsbrief/bevestigd`, `order-received`, the receipt | Every visit, by the layout and by the session or the question | What belongs to the visitor: never. Around it: as above | Own data 0, frame 60 seconds |
+| `(checkout)/**` | Every visit, by the layout (`headers()`) | Cart, order, times: never. Settings: as above | Own data 0, settings 60 seconds |
+| `(preview)/**`, a dish with a preview code | Every visit | The draft: never | 0 |
+| `(payload)/**` | Every visit, by Payload's own layout | Payload keeps nothing here | 0 |
+| `/api/menu/dishes`, `/api/menu/packages` | Every visit | As the dish page; the browser keeps an opened window 60 seconds more | 2 minutes; ordering reads the price again |
+| `sitemap.xml`, `robots.txt` | Every visit, only because each has its own `connection()`: Next.js makes these two at the build otherwise | As the pages | 60 seconds |
+| `feed`, `llms.txt`, `/internal/menu-book`, `search-pages`, `menu-designs` | Every visit; a route with `GET` is never kept by itself | As the pages | 60 seconds |
+| Old and unknown addresses (`proxy.ts`) | Every visit | The list of addresses, in memory: renewed behind a visit after 10 seconds, waited for after 60 seconds and after a start. An unknown address asks again at once | 2 minutes, 60 seconds for an unknown address |
+| `/mail/logo.png` | Every visit | Settings as above; the mail program may keep the picture 1 day | 1 day |
+| `/mail/gabarito-latin.woff2` | **At the build** (`force-static`), the only one | Nothing: a file of the image | Until the next version |
+| All other routes: `staff/**`, `api/**`, `/internal/**`, `.well-known`, `wp-admin`, `wp-content`, `voorbeeld`, `bestelling-ontvangen`, `menu-bestanden` | Every visit | Nothing of their own | 0 |
+| The two fault pages of Next.js itself, `/_not-found` and `/_global-error` | At the build | No data in them | Until the next version |
+
+"Oldest possible" counts while Medusa and Payload answer. When they are silent, the last answer stays until they are back or the site starts again. The settings can be 5 seconds older, because Medusa keeps them that long itself.
+
+The browser keeps no page that was loaded ahead: no link loads a whole page ahead. An answer above 2 MB is not kept at all (Next.js' own limit); the log then says so at every visit.
+
+At the build Next.js tries each page without a part in brackets once, to see whether it is static. So such a page awaits its question, session or `connection()` before it asks for data: there is no Medusa or Payload then.
+
+## Own code, and why
+
+| Own code | Searched | Why not ready |
+| --- | --- | --- |
+| Sign-in strategy | Payload's auth plugins; `payload-totp` (170 stars, refused) | Payload's custom strategy is the official way; the meaning is ours |
+| `make-lists.ts` | Payload docs, "plugin", "blocks", Next.js docs | Nothing reads folders in a config that two programs load |
+| Two folder checks | Payload's `folders/hooks` | Payload allows both |
+| Cleaning SVG in a hook | svgo (22,894 stars, 230 million downloads a month, MIT) does the cleaning; the hook only calls it | Payload refuses but does not clean |
+| `shopItems` field | Payload's relationship field | It only knows Payload's own collections |
+| `replace-photo` | Medusa's `updateProductsWorkflow` does the writing for dishes | It does not know who uses a photo |

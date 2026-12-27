@@ -151,7 +151,12 @@ const EMPTY_CART = {
     welcome: { applied: false, remembered: false },
 };
 
-const ask = vi.fn<typeof fetch>();
+const ask = vi.fn<
+    (
+        address: string | URL,
+        options?: RequestInit & { readonly body?: string },
+    ) => Promise<Response>
+>();
 
 function lastAddress(): string {
     return String(ask.mock.lastCall?.[0]);
@@ -162,7 +167,7 @@ function lastHeaders(): Headers {
 }
 
 function lastBody(): unknown {
-    return JSON.parse(String(ask.mock.lastCall?.[1]?.body));
+    return JSON.parse(ask.mock.lastCall?.[1]?.body ?? '');
 }
 
 beforeEach(() => {
@@ -226,9 +231,10 @@ describe('what everybody may see', () => {
 
     it('follows the settings and the hours in the status', async () => {
         ask.mockResolvedValue(Response.json(STATUS));
+        const now: unknown = expect.any(String);
         await expect(readStatus()).resolves.toEqual({
             ...STATUS,
-            now: expect.any(String),
+            now,
         });
         expect(keepAs).toHaveBeenLastCalledWith({
             revalidate: 60,

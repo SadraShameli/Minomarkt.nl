@@ -121,7 +121,9 @@ describe.each([
                 ? [readProblem(result.reason)?.code]
                 : [],
         );
-        expect(refused).toEqual(Array(19).fill(ProblemCode.TimeFull));
+        expect(refused).toEqual(
+            Array.from({ length: 19 }, () => ProblemCode.TimeFull),
+        );
         expect(await pickup.listPickupBookings({ day })).toHaveLength(1);
     });
 

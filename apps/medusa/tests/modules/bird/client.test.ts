@@ -12,7 +12,9 @@ const SMS = {
     to: '+31600000000',
 };
 
-const answer = vi.fn<(url: string, init: RequestInit) => Promise<Response>>();
+type SentInit = Pick<RequestInit, 'headers' | 'method'> & { body: string };
+
+const answer = vi.fn<(url: string, init: SentInit) => Promise<Response>>();
 
 function problem(
     status: number,

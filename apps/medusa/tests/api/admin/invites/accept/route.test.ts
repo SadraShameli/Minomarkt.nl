@@ -55,7 +55,7 @@ it('uses the invited address, never the one that was sent', async () => {
     expect(flows.accept).toHaveBeenCalledWith({
         input: expect.objectContaining({
             user: { email: 'invited@example.test' },
-        }),
+        }) as unknown,
     });
 });
 

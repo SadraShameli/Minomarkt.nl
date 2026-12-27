@@ -42,7 +42,7 @@ describe('a review', () => {
         expect(run).toHaveBeenCalledWith({
             input: expect.objectContaining({
                 actor: { customerId: 'cus_1', kind: ActorKind.Customer },
-            }),
+            }) as unknown,
         });
     });
 
@@ -50,8 +50,10 @@ describe('a review', () => {
         await post(GUEST);
         expect(run).toHaveBeenCalledWith({
             input: expect.objectContaining({
-                actor: expect.objectContaining({ kind: ActorKind.Guest }),
-            }),
+                actor: expect.objectContaining({
+                    kind: ActorKind.Guest,
+                }) as unknown,
+            }) as unknown,
         });
     });
 

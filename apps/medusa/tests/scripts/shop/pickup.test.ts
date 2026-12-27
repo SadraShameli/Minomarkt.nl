@@ -20,7 +20,7 @@ vi.mock('~/workflows/orders/move-order', () => ({
     moveOrder: () => ({ run: calls.move }),
 }));
 vi.mock('~/workflows/staff-orders/confirm-day', async (load) => ({
-    ...(await load<typeof import('~/workflows/staff-orders/confirm-day')>()),
+    ...(await load<object>()),
     carryOutClosing: calls.carryOutClosing,
     carryOutReopening: calls.carryOutReopening,
     closingLines: calls.closingLines,
@@ -122,7 +122,7 @@ describe('pickup move', () => {
                 pickup: { day: TOMORROW, end: '17:45', start: '17:30' },
                 seenStart: '2027-01-09T17:00:00.000Z',
                 seenState: 'received',
-            }),
+            }) as unknown,
         });
     });
 
@@ -131,7 +131,7 @@ describe('pickup move', () => {
         await expect(move?.run(context, asked)).rejects.toThrow('"full"');
         await move?.run(context, { ...asked, words: ['full'] });
         expect(calls.move).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({ overTheLimit: true }),
+            input: expect.objectContaining({ overTheLimit: true }) as unknown,
         });
     });
 

@@ -19,7 +19,7 @@ vi.mock('~/telegram/access', () => ({
     requireLowestRole: vi.fn(),
 }));
 vi.mock('~/telegram/commands/index', async (load) => ({
-    ...(await load<typeof import('~/telegram/commands/index')>()),
+    ...(await load<object>()),
     readParts: vi.fn(),
 }));
 

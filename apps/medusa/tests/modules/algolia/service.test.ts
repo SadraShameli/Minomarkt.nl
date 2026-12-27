@@ -82,7 +82,9 @@ function makeDefinition(name = LIST): ResolvedSearchIndexDefinition {
         physical_name: name,
         fields: { id: { type: 'keyword' }, title: { type: 'text' } },
         settings: { provider_options: { algolia: ALGOLIA_OPTIONS } },
-        seed: async function* () {},
+        seed: async function* () {
+            yield* [];
+        },
     };
 }
 
@@ -368,7 +370,7 @@ describe('reading', () => {
                 length: 5,
                 analytics: false,
                 clickAnalytics: false,
-            }),
+            }) as unknown,
         });
     });
 

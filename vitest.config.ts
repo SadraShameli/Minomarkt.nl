@@ -11,7 +11,7 @@ function pathOf(name: string): string {
 const config = defineConfig({
     resolve: {
         alias: {
-            'server-only': pathOf('tests/stubs/server-only.ts'),
+            'server-only': pathOf('apps/web/node_modules/server-only/empty.js'),
         },
         tsconfigPaths: true,
     },

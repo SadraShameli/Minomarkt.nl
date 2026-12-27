@@ -44,7 +44,7 @@ const HAS_DRAFTS: Readonly<Record<MovedCollection, boolean>> = {
 const Id = z.union([z.number(), z.string()]);
 type Id = z.infer<typeof Id>;
 
-const MovedId = z.number();
+const Moved = z.object({ id: z.number() });
 const Saved = z.object({ id: Id });
 
 const IdOrRecord = z.union([
@@ -220,7 +220,7 @@ function followMove(collection: MovedCollection): CollectionAfterChangeHook {
             return;
         }
         await switchOff(req, address);
-        const id = MovedId.parse(doc.id);
+        const { id } = Moved.parse(doc);
         const last = req.context[keyOf(collection, id)];
         if (
             typeof last === 'string' &&

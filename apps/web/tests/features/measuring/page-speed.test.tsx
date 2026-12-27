@@ -2,12 +2,13 @@ import { DeviceType, PageType } from '@minomarkt/shared/shapes/measuring';
 import { render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type * as Events from '~/features/measuring/events';
 import { PageSpeed } from '~/features/measuring/page-speed';
 
 const { consentListeners, measureWebVital, page, reporters } = vi.hoisted(
     () => ({
         consentListeners: new Set<() => void>(),
-        measureWebVital: vi.fn(),
+        measureWebVital: vi.fn<typeof Events.measureWebVital>(),
         page: { deviceType: '', isOpen: true, pageType: '' },
         reporters: new Set<(vital: unknown) => void>(),
     }),

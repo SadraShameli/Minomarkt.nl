@@ -4,6 +4,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SettingChange } from '~/modules/system/service';
 import {
     finishConnection,
     type GoogleReturn,
@@ -18,7 +19,7 @@ const { calls, redis, rows } = vi.hoisted(() => {
     return {
         calls: {
             captureException: vi.fn(),
-            changeSetting: vi.fn(),
+            changeSetting: vi.fn<(change: SettingChange) => unknown>(),
             logAction: vi.fn(),
             readKey: vi.fn(),
             readSettings: vi.fn(),
@@ -147,9 +148,12 @@ describe('connecting Google', () => {
     it('saves the connection and writes it down', async () => {
         expect(await finish(await start())).toBe('connected');
         const [saved] = calls.changeSetting.mock.calls[0] ?? [];
-        expect(saved.person).toBe('staff_1');
-        expect(saved.change({}).permissions.given).toHaveLength(4);
-        expect(JSON.stringify(saved.encryptedKeys)).not.toContain('pretend');
+        expect(saved?.person).toBe('staff_1');
+        expect(saved?.change({})).toHaveProperty(
+            'permissions.given.length',
+            4,
+        );
+        expect(JSON.stringify(saved?.encryptedKeys)).not.toContain('pretend');
         expect(calls.logAction).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
                 action: 'google.connect',
@@ -163,7 +167,7 @@ describe('connecting Google', () => {
         const address = await start();
         await finish(address, { code: 'pretend~merchant_center' });
         const [saved] = calls.changeSetting.mock.calls[0] ?? [];
-        expect(saved.change({}).permissions.given).toEqual([
+        expect(saved?.change({})).toHaveProperty('permissions.given', [
             'business_profile',
             'analytics',
             'search_console',

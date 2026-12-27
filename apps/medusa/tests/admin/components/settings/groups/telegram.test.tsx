@@ -1,6 +1,6 @@
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, assert, describe, expect, it } from 'vitest';
 
 import { ask, fill, savedBody, showGroup } from './show-group.tsx';
 
@@ -53,10 +53,11 @@ describe('Telegram', () => {
     it('shows the name of the bot', async () => {
         const shown = showGroup(SettingGroup.Telegram, { content });
         const answer = ask.getMockImplementation();
-        ask.mockImplementation(async (address: string, init?: RequestInit) =>
+        assert(answer);
+        ask.mockImplementation(async (address, request) =>
             address === '/admin/shop/status'
                 ? Response.json(STATUS)
-                : answer?.(address, init),
+                : answer(address, request),
         );
         await shown;
         expect(await screen.findByText('notices.telegram.name')).toBeTruthy();

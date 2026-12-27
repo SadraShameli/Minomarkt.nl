@@ -1,23 +1,8 @@
-# Part Specification: P21 Customers for Staff
-
-**Part**: P21 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Created**: 2026-12-26 | **Status**: Written, not reviewed
-
-**Overall**: [spec.md](../001-nextjs-shop/spec.md), stories 4, 5 and 6 | **Rules**: [money-rules.md](../001-nextjs-shop/money-rules.md), M10, M15, M16 | **Constraints**: C1, C2, C13, C20, C21, C25, C27, C30, C34
+# P21 Customers for Staff
 
 ## What this part does
 
 Staff find a customer or guest, see their orders and points, and can give or erase their data. The owner corrects points and accounts, makes coupons, and approves and answers reviews. All of it is inside Medusa's dashboard, in Dutch. Telegram uses the same functions (P17).
-
-## Lines of this part
-
-From [coverage.md](../001-nextjs-shop/coverage.md):
-
-- Requirements: FR-015, FR-030, FR-031, FR-036.
-- Live values: "Coupons", "Points", "Reviews".
-- Staff actions: "Make a coupon", "Switch off a coupon", "Correct points", "Find or download the data of a customer or guest", "Erase the data of a customer or guest", "Approve or answer a review", "Correct an account or send a password link", "Put a guest's order on an account".
-- Background work: "Points expiry".
-
-Calculating and booking points at an order, and counting coupon use, are P02's. The customer's own pages are P14's, writing a review P11's, the mail that asks for a review P20's, the figures P19's, the settings pages P28's.
 
 ## Finding people
 
@@ -127,7 +112,7 @@ One: 10%, from €15, once per person, not together with another coupon. It is t
 
 ### The page "Kortingscodes"
 
-This is Medusa's own page for promotions, with our Dutch name, our list, our form and our blocks in it ([plan](plan.md#medusas-own-coupon-screens)). Owner only. The list shows code, discount, used and limit, made on, last day, minimum, conditions and state: Actief, Gepland, Verlopen, Limiet bereikt, Uitgeschakeld. Filter "Actieve codes", search on code.
+This is Medusa's own page for promotions, with our Dutch name, our list, our form and our blocks in it ([why](#medusas-own-coupon-screens)). Owner only. The list shows code, discount, used and limit, made on, last day, minimum, conditions and state: Actief, Gepland, Verlopen, Limiet bereikt, Uitgeschakeld. Filter "Actieve codes", search on code.
 
 | Field | Rule |
 | --- | --- |
@@ -228,7 +213,6 @@ Not in it: notes of staff about others, keys, and anything of another person. No
 | Mollie, Google, and Bird when SMS is on | What they hold stays for the period of that service: Mollie must keep payments, Bird a list of sent texts, Google Analytics numbers without a name. The page names them, the same as the privacy page |
 | Sentry | Holds no personal data: P29 takes it out before sending |
 | Backups | Normally go by themselves within 30 days; the page says so |
-| The kept copy of the old shop (FR-080) | The page reminds the owner to erase the names there too, with the numbers of the orders that came from the old shop |
 
 A person with an account and guest orders: both are found by the address and the phone number of the account, and both are shown before confirming, so staff can leave out an order of someone else with the same phone number.
 
@@ -265,18 +249,25 @@ A person with an account and guest orders: both are found by the address and the
 - A review of a dish that no longer exists: shown with its old name; it can be refused, and is on no page.
 - The points programme is switched off: history stays visible, nothing new is earned, and nothing expires.
 
-## What is different from today, for the owner's list
+## Medusa's own coupon screens
 
-| Subject | Today | New | Why |
-| --- | --- | --- | --- |
-| Erasing an account | Leaves the account, staff delete it by hand | The account goes too | FR-030 |
-| Guest with only a phone number | A page in wp-admin for orders only | Same page for everyone, with forms, reviews and messages | FR-030 |
-| Coupon | Can only be made or switched off in the chat; other fields in wp-admin | One page with every field. After the first use the code and discount are fixed | C1, C25 |
-| An order that is on another account already | Staff can move it in wp-admin | Refused. An order of a guest can still be put on an account, by the owner | FR-029: points would move to somebody else by a mistake |
-| Text of a review | Can be changed in wp-admin | Never | FR-022 |
-| Reviews | WordPress' comments | Own page with an answer of the shop | FR-055 |
-| Erasing with an open order | Refused; staff must come back later and start again | The request waits and runs by itself | FR-030 |
-| Who decides about reviews and coupons | Every manager in wp-admin | The owner only; staff read reviews | The list of staff actions |
-| Refusing a review | "Spam" and "prullenbak" next to each other | One state, "Geweigerd", with a way back | FR-022 |
-| Coupon with free shipping | Can be ticked in wp-admin | Not there | Everything is collected |
-| Expiry | Written at the end of the night's row | One row per customer and night with its own key | A second start books nothing |
+Decided per screen, read in the source of the dashboard 2.25.5. The place, the menu item, the address and the zones are Medusa's; we fill in what it lacks. There is no page of our own next to it.
+
+| Medusa's screen | Used | Why not all of it |
+| --- | --- | --- |
+| Menu item and page `/promotions` | Yes. The words "Promoties" become "Kortingscodes" through our own translations, which the dashboard lays over its own (`dashboard-app.tsx`, `deepMerge`) | |
+| List `PromotionListTable` | Hidden through the layout of `promotion.list`; the widget `coupon-list` stands there, with Medusa's `DataTable` | It has three columns, code, method and status, and no place for another one (`use-promotion-table-columns.tsx`). The owner needs discount, use, last day, minimum and "Verlopen" |
+| Page of one coupon `/promotions/:id` | Yes, with the widgets `coupon-details` in `promotion.details`, and `coupon-use` in `promotion.details.side` | Its five sections are hidden (`PromotionGeneralSection`, the three `PromotionConditionsSection` and `CampaignSection`): their buttons open the form below, or change rules and campaigns that are not the owner's: every coupon has exactly one rule, `shop_coupons`, which `save-coupon` writes and P02's hook fills, and Medusa's limits stay empty (M15) |
+| Forms for making and changing | No. "Nieuwe kortingscode" and "Wijzigen" open our `Drawer` | The form cannot be extended: only the forms of products and a few others ask `getFormFields`. It has fields that must stay empty: automatic, a limit of its own, allocation, tax-inclusive, maximum number. It has no minimum, no limit per person over account, email and phone, and no email addresses |
+| Campaigns | Hidden from the menu | Each coupon has one campaign without a budget, made by `save-coupon` |
+
+**Its addresses for writing** (`POST /admin/promotions`, `POST` and `DELETE /admin/promotions/:id`) are ours too: they run `save-coupon` with the fields that it knows, refuse every other one by name, and start nothing without a confirmation. The addresses below them for rules, and those of campaigns, stay refused by `ADMIN_RULES`. So the form that somebody opens by hand cannot go around the rules.
+
+## Own code, and why
+
+| Own code | Why |
+| --- | --- |
+| Pages "Punten", "Beoordelingen", "Klantgegevens" | Medusa has no points or reviews, and no search for guests without an address |
+| List, blocks and form for coupons inside Medusa's page | The table "Medusa's own coupon screens" |
+| `erase-person`, `export-person` | Medusa can delete a customer, but not a person: orders, notes, receipts and services stay |
+| `check-order-points` | Medusa's Loyalty guide stores one total and has no proof that it is right |

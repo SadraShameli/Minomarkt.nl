@@ -4,13 +4,14 @@ import type { RequestListener, Server } from 'node:http';
 import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { configManager } from '@medusajs/framework/config';
 import { ApiLoader } from '@medusajs/framework/http';
 import { bodyRoutes } from '@minomarkt/medusa/src/api/middlewares';
 import { Access, Method } from '@minomarkt/medusa/src/api/rules/types';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { LOCALHOST } from '../places.ts';
 
@@ -21,6 +22,7 @@ type App = LoaderChoices['app'] & {
     use: (handler: RequestListener) => void;
 };
 
+const MakeApp = z.custom<() => App>((value) => typeof value === 'function');
 const LARGE = JSON.stringify({ text: 'x'.repeat(1_000_000) });
 const ODD = '{ "b":1,\n "a" : "\\u00e9é" }';
 const ANSWER =
@@ -33,7 +35,7 @@ function makeApp(): App {
     const fromMedusa = createRequire(
         createRequire(import.meta.url).resolve('@medusajs/medusa/package.json'),
     );
-    return fromMedusa('express')();
+    return MakeApp.parse(fromMedusa('express'))();
 }
 
 async function send(name: string, body: string) {
@@ -43,11 +45,12 @@ async function send(name: string, body: string) {
         headers: { 'content-type': 'application/json' },
         method: 'POST',
     });
-    return { answer: await response.json(), status: response.status };
+    const answer: unknown = await response.json();
+    return { answer, status: response.status };
 }
 
 beforeAll(async () => {
-    folder = await mkdtemp(join(tmpdir(), 'minomarkt-body-'));
+    folder = await mkdtemp(path.join(tmpdir(), 'minomarkt-body-'));
     const rule = { method: Method.Post, role: Access.Open } as const;
     const routes = bodyRoutes([
         { ...rule, address: '/large', body: { sizeLimit: '3mb' } },
@@ -55,18 +58,18 @@ beforeAll(async () => {
         { ...rule, address: '/plain' },
     ]);
     await writeFile(
-        join(folder, 'middlewares.js'),
+        path.join(folder, 'middlewares.js'),
         `exports.default = ${JSON.stringify({ routes })};`,
     );
     for (const name of ['large', 'raw', 'plain']) {
-        await mkdir(join(folder, name));
-        await writeFile(join(folder, name, 'route.js'), ANSWER);
+        await mkdir(path.join(folder, name));
+        await writeFile(path.join(folder, name, 'route.js'), ANSWER);
     }
     configManager.loadConfig({
         baseDir: folder,
         projectConfig: { http: {} },
     } as Parameters<typeof configManager.loadConfig>[0]);
-    const log = { debug: () => {}, error: () => {}, info: () => {} };
+    const log = { debug: vi.fn(), error: vi.fn(), info: vi.fn() };
     const scope = { resolve: () => log };
     const app = makeApp();
     app.use((request, _response, next?: () => void) => {
@@ -83,8 +86,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    server?.close();
-    await rm(folder, { force: true, recursive: true });
+    try {
+        server.close();
+    } finally {
+        await rm(folder, { force: true, recursive: true });
+    }
 });
 
 describe('the body of a call', () => {

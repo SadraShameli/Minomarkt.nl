@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { EmailChanged, EmailUndone } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { SignupState } from '@minomarkt/shared/values/requests';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -81,7 +82,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 beforeEach(async () => {
@@ -159,6 +160,7 @@ describe('confirming another address', () => {
         const { answer } = await confirm(
             await makeCode(LinkKind.EmailChange, newEmail),
         );
+        const { passwordCode } = EmailChanged.parse(answer);
         expect(await accounts.providersOf(customerId)).toEqual([]);
         expect(await accounts.isSignedIn(earlier)).toBe(false);
         expect((await signIn(newEmail)).status).toBe(401);
@@ -166,7 +168,7 @@ describe('confirming another address', () => {
             newEmail,
         );
         const chosen = await accounts.post('account/password/set', {
-            code: answer.passwordCode,
+            code: passwordCode,
             password: 'een nieuw woord',
         });
         expect(chosen.status).toBe(200);
@@ -199,7 +201,7 @@ describe('the newsletter of an account that changes its address', () => {
         ]);
         expect(await accounts.profileOf(customerId)).toMatchObject({
             newsletter_consent: true,
-            newsletter_consent_at: expect.any(Date),
+            newsletter_consent_at: expect.any(Date) as unknown,
         });
     });
 
@@ -222,7 +224,7 @@ describe('the newsletter of an account that changes its address', () => {
         expect((await confirm(code)).status).toBe(200);
         expect(await signupsOf(newEmail)).toEqual([
             expect.objectContaining({
-                next_attempt_at: expect.any(Date),
+                next_attempt_at: expect.any(Date) as unknown,
                 state: SignupState.Pending,
             }),
         ]);
@@ -258,7 +260,8 @@ describe('"this was not me"', () => {
         await accounts.addGoogle(newEmail, randomUUID(), customerId);
         const token = await accounts.tokenOf(customerId);
         const { answer } = await undo(undoCode);
-        expect(answer.result).toBe('put_back');
+        const { passwordCode, result } = EmailUndone.parse(answer);
+        expect(result).toBe('put_back');
         expect(await addressOfAccount()).toBe(oldEmail);
         expect(await accounts.isSignedIn(token)).toBe(false);
         expect(await accounts.providersOf(customerId)).toEqual([]);
@@ -268,7 +271,7 @@ describe('"this was not me"', () => {
             'email_changed',
         );
         const chosen = await accounts.post('account/password/set', {
-            code: answer.passwordCode,
+            code: passwordCode,
             password: 'een nieuw woord',
         });
         expect(chosen.status).toBe(200);
@@ -298,8 +301,9 @@ describe('"this was not me"', () => {
         const undoCode = await makeCode(LinkKind.EmailUndo, oldEmail);
         const code = await makeCode(LinkKind.EmailChange, newEmail);
         const { answer } = await undo(undoCode);
-        expect(answer.result).toBe('cancelled');
-        expect(answer.passwordCode).not.toBeNull();
+        const { passwordCode, result } = EmailUndone.parse(answer);
+        expect(result).toBe('cancelled');
+        expect(passwordCode).not.toBeNull();
         expect(await confirm(code)).toMatchObject({
             answer: { code: 'link_used' },
         });

@@ -191,7 +191,7 @@ describe('the choices of a dish', () => {
                         label: null,
                         price_cents: 200,
                     },
-                ]),
+                ]) as unknown,
                 group_ids: ['sauce', 'size', 'extra'],
             }),
         );

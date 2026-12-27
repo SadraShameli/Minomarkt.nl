@@ -1,5 +1,5 @@
 import { rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import type { Payload } from 'payload';
 import {
@@ -17,7 +17,7 @@ import { countPhotos, makeCopies } from '~/content/tools/photos';
 const { folder } = await vi.hoisted(async () => {
     const files = await import('node:fs');
     const { tmpdir } = await import('node:os');
-    const path = await import('node:path');
+    const { default: path } = await import('node:path');
     return {
         folder: files.mkdtempSync(path.join(tmpdir(), 'minomarkt-copies-')),
     };
@@ -85,8 +85,8 @@ afterAll(() => {
 });
 
 it('counts photos without a file and without a description', async () => {
-    writeFileSync(join(folder, '1.webp'), 'x');
-    writeFileSync(join(folder, '3.webp'), 'x');
+    writeFileSync(path.join(folder, '1.webp'), 'x');
+    writeFileSync(path.join(folder, '3.webp'), 'x');
     photos = [
         photo(1),
         photo(2),

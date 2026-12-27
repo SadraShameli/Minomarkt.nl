@@ -21,7 +21,7 @@ import {
 } from '~/workflows/review-requests/send-review-requests';
 
 const calls = vi.hoisted(() => ({
-    order: vi.fn(),
+    order: vi.fn<(container: unknown, orderId: string) => unknown>(),
     plan: vi.fn(),
     queue: vi.fn(),
     settings: vi.fn(),
@@ -213,7 +213,7 @@ describe('asking for a review', () => {
                 googleUrl: null,
                 stopAddress: '/afmelden/?key=a%2Fb%2Bc',
                 stopAtOnceAddress: '/api/afmelden?key=a%2Fb%2Bc',
-            }),
+            }) as unknown,
         });
         expect(requests[0]).toMatchObject({
             sent_at: NOW,

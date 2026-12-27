@@ -40,7 +40,7 @@ function untilStopped(
     _address: string,
     { signal }: RequestInit,
 ): Promise<Response> {
-    return new Promise((_, reject) => {
+    return new Promise((_resolve, reject) => {
         signal?.addEventListener('abort', () =>
             reject(new DOMException('stopped', 'AbortError')),
         );

@@ -33,7 +33,7 @@ export function fingerprintOf(parts: unknown): string {
 
 async function readKept(fingerprint: string): Promise<FileContent | null> {
     try {
-        return new Uint8Array(await readFile(join(FOLDER, fingerprint)));
+        return new Uint8Array(await readFile(path.join(FOLDER, fingerprint)));
     } catch (error) {
         if (!isNotThere(error)) {
             console.error('A kept menu file could not be read.', error);

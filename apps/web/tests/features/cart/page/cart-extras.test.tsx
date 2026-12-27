@@ -1,5 +1,6 @@
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { render } from '@testing-library/react';
+import type * as Motion from 'motion/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CartExtras, CartFavourites } from '~/features/cart/page/cart-extras';
@@ -7,7 +8,7 @@ import { CartExtras, CartFavourites } from '~/features/cart/page/cart-extras';
 const { isSeen } = vi.hoisted(() => ({ isSeen: vi.fn() }));
 
 vi.mock('motion/react', async (original) => ({
-    ...(await original<typeof import('motion/react')>()),
+    ...(await original<typeof Motion>()),
     useInView: isSeen,
 }));
 vi.mock('~/features/menu', () => ({

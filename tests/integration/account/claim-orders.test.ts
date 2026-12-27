@@ -145,7 +145,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 beforeEach(async () => {
@@ -168,7 +168,7 @@ describe('earlier orders of a guest', () => {
             points: 12,
         });
         expect(await Promise.all(orders.map(ownerOf))).toEqual(
-            Array(3).fill(customerId),
+            Array.from({ length: 3 }, () => customerId),
         );
         expect(await balance()).toMatchObject({ balance: 12, pending: 8 });
         expect(await logRows()).toEqual([]);

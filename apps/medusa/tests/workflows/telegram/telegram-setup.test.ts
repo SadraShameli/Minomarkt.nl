@@ -48,11 +48,13 @@ function run(input: object) {
 beforeEach(() => {
     vi.resetAllMocks();
     calls.readBots.mockResolvedValue([kitchen, office]);
-    calls.setUpBot.mockImplementation(async (_: unknown, { id }) => ({
-        bot: id,
-        chats: [],
-        fault: id === 'office' ? 'key_refused' : null,
-    }));
+    calls.setUpBot.mockImplementation(
+        async (_: unknown, { id }: { id: string }) => ({
+            bot: id,
+            chats: [],
+            fault: id === 'office' ? 'key_refused' : null,
+        }),
+    );
 });
 
 describe('telegram-setup', () => {

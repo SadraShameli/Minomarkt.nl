@@ -1,4 +1,5 @@
 import type { Payload } from 'payload';
+import type * as PayloadModule from 'payload';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { upgradeTables } from '~/content/tools/upgrade-tables';
@@ -6,7 +7,7 @@ import { upgradeTables } from '~/content/tools/upgrade-tables';
 const { files } = vi.hoisted(() => ({ files: vi.fn() }));
 
 vi.mock('payload', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('payload')>()),
+    ...(await importOriginal<typeof PayloadModule>()),
     readMigrationFiles: files,
 }));
 

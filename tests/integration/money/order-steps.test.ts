@@ -89,7 +89,7 @@ describe('preparing and ready', () => {
         expect(problems).toContainEqual({
             code: ProblemCode.AlreadyDone,
             values: {
-                at: expect.any(String),
+                at: expect.any(String) as unknown,
                 person: 'Sam',
                 state: OrderState.Preparing,
             },
