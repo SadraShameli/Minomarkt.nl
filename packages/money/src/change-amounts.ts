@@ -248,12 +248,12 @@ function partsUsedByRefunds(
     );
     const usedParts = new Map<string, number>();
 
-    discounts.forEach((discount, index) => {
+    for (const [index, discount] of discounts.entries()) {
         if (
             discount.kind === DiscountKind.Fixed ||
             discount.maximumPieces === null
         ) {
-            return;
+            continue;
         }
         const { code, maximumPieces } = discount;
         const earlier = discounts.slice(0, index);
@@ -292,7 +292,7 @@ function partsUsedByRefunds(
             sum(perLine.map(({ left }) => left));
         const used = sum(perLine.map(({ refunded }) => refunded));
         usedParts.set(code, Math.max(0, Math.min(used, mostUsed)));
-    });
+    }
     return usedParts;
 }
 
@@ -425,9 +425,9 @@ function bookedPerLine(
                 ),
         );
         if (isSame) {
-            old.forEach(({ lineId }, index) => {
+            for (const [index, { lineId }] of old.entries()) {
                 booked.set(lineId, at(left, index));
-            });
+            }
             continue;
         }
         const divided = divideAmount(
@@ -437,9 +437,9 @@ function bookedPerLine(
                 return line.pieces - (before?.refundedPieces ?? 0);
             }),
         );
-        now.forEach(({ lineId }, index) => {
+        for (const [index, { lineId }] of now.entries()) {
             booked.set(lineId, at(divided, index));
-        });
+        }
     }
     return booked;
 }
@@ -451,7 +451,7 @@ function savingsThatStay(
     const goods = lines.filter(({ part }) => part === AmountPart.Goods);
     const stays = new Map<string, BookedSaving>();
 
-    packages.forEach(({ key, savingCents }, index) => {
+    for (const [index, { key, savingCents }] of packages.entries()) {
         const ofCopy = goods.filter(({ packageKey }) => packageKey === key);
         const refundedCents = refunded[index]?.savingCents ?? 0;
         const isRefunded =
@@ -476,7 +476,7 @@ function savingsThatStay(
                 centsByLine: bookedPerLine(ofCopy, newLines),
             });
         }
-    });
+    }
     return stays;
 }
 
