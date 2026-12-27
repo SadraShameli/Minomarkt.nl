@@ -16,7 +16,7 @@ import { readCustomer } from '~/server/shop';
 export const metadata: Metadata = { title: 'Adressen' };
 
 const ADDRESS = accountAddress(AccountSection.Addresses);
-const KEPT_PARAMETERS = ['add', 'edit', 'delete'] as const;
+const KEPT_PARAMETERS = ['add', 'edit'] as const;
 
 async function OwnAddresses({
     asked,

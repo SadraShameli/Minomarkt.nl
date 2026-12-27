@@ -2,7 +2,6 @@
 
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -33,7 +32,6 @@ const SMALL = 'max-desktop:px-4 max-desktop:text-[15px]';
 
 interface AddressCardProps {
     readonly address: MedusaAddress;
-    readonly isAskedToRemove: boolean;
     readonly isOnly: boolean;
     readonly owner: Id;
     readonly titleId: string;
@@ -55,7 +53,6 @@ function linesOf(address: MedusaAddress): string[] {
 
 export function AddressCard({
     address,
-    isAskedToRemove,
     isOnly,
     owner,
     titleId,
@@ -63,13 +60,12 @@ export function AddressCard({
     const { id, is_default_shipping: isDefault } = address;
     const router = useRouter();
     const questionId = useId();
-    const [isAsking, setIsAsking] = useState(isAskedToRemove);
+    const [isAsking, setIsAsking] = useState(false);
     const { change, isBusy } = useAddressChange();
-    const ask = useRef<HTMLAnchorElement>(null);
-    const keep = useRef<HTMLAnchorElement>(null);
+    const ask = useRef<HTMLButtonElement>(null);
+    const keep = useRef<HTMLButtonElement>(null);
     const lines = linesOf(address);
     const name = address.address_name || (lines[0] ?? '');
-    const query = encodeURIComponent(id);
 
     function toggle(willAsk: boolean): void {
         flushSync(() => {
@@ -125,20 +121,15 @@ export function AddressCard({
                         Standaard
                     </span>
                 )}
-                <Link
+                <button
                     aria-label={`Verwijder adres: ${name}`}
                     className="-mr-space-11-12 ml-auto grid size-size-44-48 flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full [&>svg]:size-size-22-24"
-                    href={`${ADDRESSES}?delete=${query}`}
-                    onNavigate={(event) => {
-                        event.preventDefault();
-                        toggle(true);
-                    }}
-                    prefetch={false}
+                    onClick={() => toggle(true)}
                     ref={ask}
-                    scroll={false}
+                    type="button"
                 >
                     <Icon name={IconName.Trash} />
-                </Link>
+                </button>
             </div>
             <address className="mt-1 mb-4 grid text-[16px] wrap-anywhere desktop:mt-2 desktop:mb-6 desktop:text-[19px]">
                 {lines.map((line, index) => (
@@ -157,21 +148,15 @@ export function AddressCard({
                     >
                         Adres verwijderen?
                     </strong>
-                    <ButtonLink
+                    <Button
                         className={SMALL}
-                        href={ADDRESSES}
-                        onNavigate={(event) => {
-                            event.preventDefault();
-                            toggle(false);
-                        }}
-                        prefetch={false}
+                        onClick={() => toggle(false)}
                         ref={keep}
-                        scroll={false}
                         size="sm"
                         variant="secondary"
                     >
                         Annuleren
-                    </ButtonLink>
+                    </Button>
                     <Button
                         aria-disabled={isBusy}
                         className={SMALL}
@@ -188,7 +173,7 @@ export function AddressCard({
                         aria-label={`Bewerk adres: ${name}`}
                         as={OpeningLink}
                         className={SMALL}
-                        href={`${ADDRESSES}?edit=${query}`}
+                        href={`${ADDRESSES}?edit=${encodeURIComponent(id)}`}
                         size="sm"
                         variant="dark"
                     >

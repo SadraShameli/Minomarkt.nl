@@ -87,12 +87,8 @@ function NoAddresses() {
 }
 
 function Addresses({
-    askedToRemove,
     customer: { addresses, id: owner },
-}: {
-    readonly askedToRemove: string | null;
-    readonly customer: MedusaCustomer;
-}) {
+}: Pick<AddressBookProps, 'customer'>) {
     return (
         <>
             <div className="mb-4 grid gap-4 desktop:mb-8 desktop:flex desktop:items-center desktop:justify-between desktop:gap-6">
@@ -131,7 +127,6 @@ function Addresses({
                     .map((address) => (
                         <AddressCard
                             address={address}
-                            isAskedToRemove={address.id === askedToRemove}
                             isOnly={addresses.length === 1}
                             key={address.id}
                             owner={owner}
@@ -152,17 +147,11 @@ export function AddressBook({
     const { addresses, id: owner } = customer;
     const edited = addresses.find(({ id }) => id === asked.edit) ?? null;
     const hasForm = edited !== null || asked.add !== undefined;
-    const askedToRemove =
-        typeof asked.delete === 'string' ? asked.delete : null;
     const overview =
         addresses.length === 0 ? (
             <NoAddresses key="none" />
         ) : (
-            <Addresses
-                askedToRemove={askedToRemove}
-                customer={customer}
-                key="some"
-            />
+            <Addresses customer={customer} key="some" />
         );
 
     return (
