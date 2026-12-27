@@ -29,7 +29,6 @@ import type { ChoicesService } from '~/modules/choices/service';
 import { logAction } from '../access/log-action.ts';
 import { dishesWithGroups } from './affected-dishes.ts';
 import { dropVariants } from './drop-variants.ts';
-import { addOptionValues } from './option-values.ts';
 import {
     type ChoiceGroupPlan,
     type ChoiceRowPlan,
@@ -208,11 +207,6 @@ export const saveChoiceGroup = createWorkflow(
                 { plan },
                 (data) => data.plan.newVariants.length > 0,
             ).then(() => {
-                addOptionValues({
-                    optionId: plan.optionId,
-                    productId: plan.productId,
-                    values: plan.newChoiceIds,
-                });
                 const made = createProductVariantsWorkflow.runAsStep({
                     input: { product_variants: plan.newVariants },
                 });

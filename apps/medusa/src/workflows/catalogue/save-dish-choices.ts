@@ -21,7 +21,6 @@ import { withCatalogueLock } from '~/lib/locks';
 import { logAction } from '../access/log-action.ts';
 import { requireSubject } from './dish-variant.ts';
 import { dropVariants } from './drop-variants.ts';
-import { addOptionValues } from './option-values.ts';
 import { planDishChoices, withNewVariants } from './plan-dish-choices.ts';
 import { stateOfChoices } from './read/read-dish-choices.ts';
 import { DishChoicesInput } from './schemas.ts';
@@ -77,11 +76,6 @@ export const saveDishChoices = createWorkflow(
                 { plan },
                 (data) => data.plan.newVariants.length > 0,
             ).then(() => {
-                addOptionValues({
-                    optionId: plan.optionId,
-                    productId: input.productId,
-                    values: plan.newVariantFor,
-                });
                 const made = createProductVariantsWorkflow.runAsStep({
                     input: { product_variants: plan.newVariants },
                 });
