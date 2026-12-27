@@ -36,7 +36,7 @@ export interface MarkedPage extends Marked {
     readonly sections: readonly ReadingSection[];
 }
 
-function wordsOf(node: TextNode): string {
+export function wordsOf(node: TextNode): string {
     return typeof node.text === 'string'
         ? node.text
         : (node.children ?? []).map(wordsOf).join('');

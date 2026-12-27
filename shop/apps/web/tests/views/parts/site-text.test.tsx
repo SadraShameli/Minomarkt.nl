@@ -65,6 +65,33 @@ describe('a table in a text', () => {
         expect(within(body).getByRole('cell').textContent).toBe('4');
     });
 
+    it('is a stop for the keyboard with the name of its heading', () => {
+        const plain = table([cell('Pizza', HeaderState.Row)]);
+        const heading = {
+            children: [{ text: 'Bewaartermijnen', type: 'text' }],
+            tag: 'h2',
+            type: 'heading',
+        };
+        render(
+            <>
+                <SiteText text={plain} />
+                <SiteText
+                    text={{
+                        root: {
+                            ...plain.root,
+                            children: [heading, ...(plain.root.children ?? [])],
+                        },
+                    }}
+                />
+            </>,
+        );
+        expect(
+            screen
+                .getAllByRole('region')
+                .map((region) => region.getAttribute('aria-label')),
+        ).toEqual(['Tabel', 'Tabel: Bewaartermijnen']);
+    });
+
     it('stays whole when only its one column holds names', () => {
         render(
             <SiteText
