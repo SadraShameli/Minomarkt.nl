@@ -79,10 +79,10 @@ it.each([Locale.Arabic, Locale.Persian])(
     (locale) => {
         const page = receiptPage(INVOICE, PaperLayout.A4, locale);
         expect(page).toContain(
-            '\u2068Voorbeeldweg 2, 1825 TL Voorbeeldstad\u2069',
+            '\u2066Voorbeeldweg 2, 1825 TL Voorbeeldstad\u2069',
         );
-        expect(page).toContain('\u2068+31600000000\u2069');
-        expect(page).toContain('\u2068#1234\u2069');
+        expect(page).toContain('\u2066+31600000000\u2069');
+        expect(page).toContain('\u2066#1234\u2069');
         expect(page).toContain('\u206617:00\u00A0-\u00A017:15\u2069');
     },
 );

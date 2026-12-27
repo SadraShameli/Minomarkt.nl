@@ -1,5 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
+import { directionOfText } from '@minomarkt/shared/isolated';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { Direction, directionOf } from '@minomarkt/shared/values/locale';
@@ -80,7 +81,9 @@ export function DishChoices({
                     className="me-1 inline-block max-w-full last:me-0"
                     key={`${choice.groupTitle} ${choice.label}`}
                 >
-                    <bdi>{choiceText(choice)}</bdi>
+                    <bdi dir={directionOfText(choiceText(choice))}>
+                        {choiceText(choice)}
+                    </bdi>
                     {choice.priceCents > 0 && (
                         <>
                             {' '}
@@ -139,13 +142,16 @@ function DishRow({
                 >
                     {pieces}×{' '}
                     {address === null ? (
-                        <bdi>{name}</bdi>
+                        <bdi dir={directionOfText(name)}>{name}</bdi>
                     ) : (
                         <PlainLink
                             className="tap-target"
                             href={routes.dish(address)}
                         >
-                            <bdi className="link-line link-line-strong">
+                            <bdi
+                                className="link-line link-line-strong"
+                                dir={directionOfText(name)}
+                            >
                                 {name}
                             </bdi>
                         </PlainLink>
@@ -183,7 +189,7 @@ function PackageRows({ ordered }: { readonly ordered: OrderedCopies }) {
                     <h3
                         className={cn(TITLE, 'text-[19px] desktop:text-[28px]')}
                     >
-                        {copies}× <bdi>{name}</bdi>
+                        {copies}× <bdi dir={directionOfText(name)}>{name}</bdi>
                     </h3>
                     <p className={UNIT}>
                         {amountText(totalCents / copies, { locale })}{' '}

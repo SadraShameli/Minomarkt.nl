@@ -1,11 +1,18 @@
-import { isolated } from '@minomarkt/shared/isolated';
-import { Locale } from '@minomarkt/shared/values/locale';
+import { directionOfText, isolated } from '@minomarkt/shared/isolated';
+import { Direction, Locale } from '@minomarkt/shared/values/locale';
 import { expect, it } from 'vitest';
 
 it('keeps a text in its own order between words from right to left', () => {
     expect(isolated('1825 TL Alkmaar', Locale.Arabic)).toBe(
-        '\u20681825 TL Alkmaar\u2069',
+        '\u20661825 TL Alkmaar\u2069',
     );
     expect(isolated('1825 TL Alkmaar', Locale.German)).toBe('1825 TL Alkmaar');
     expect(isolated('', Locale.Persian)).toBe('');
+});
+
+it('reads a name with both scripts from the right', () => {
+    const cola = 'Coca-Cola 330 میلی‌لیتر';
+    expect(isolated(cola, Locale.Persian)).toBe(`\u2067${cola}\u2069`);
+    expect(directionOfText(cola)).toBe(Direction.RightToLeft);
+    expect(directionOfText('Coca-Cola 330 ml')).toBe(Direction.LeftToRight);
 });
