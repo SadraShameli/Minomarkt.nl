@@ -8,7 +8,11 @@ import { readSubjects, sendDishChanged } from './subjects.ts';
 const SwitchedTable = {
     Dish: { available: 'true', name: 'product_id', table: 'dish_details' },
     Choice: { available: 'true', name: 'group_id', table: 'choice' },
-    ChoiceOfDish: { available: 'null', name: 'product_id', table: 'dish_choice' },
+    ChoiceOfDish: {
+        available: 'null',
+        name: 'product_id',
+        table: 'dish_choice',
+    },
 } as const;
 
 type SwitchedTable = (typeof SwitchedTable)[keyof typeof SwitchedTable];

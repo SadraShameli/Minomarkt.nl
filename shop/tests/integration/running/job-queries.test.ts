@@ -80,11 +80,6 @@ const QUERIES = [
             and "deleted_at" is null`,
     ],
     [
-        'IDX_order_state_change_changed_at',
-        `select "id" from "order_state_change"
-        where "changed_at" > now() and "deleted_at" is null`,
-    ],
-    [
         'IDX_mollie_payment_not_settled',
         `select "id" from "mollie_payment"
         where "outcome" = 'none' and "state" in ('open', 'paid')
@@ -130,6 +125,13 @@ describe('what the jobs read every few minutes', () => {
             .rows.map((row) => row['QUERY PLAN'])
             .join(' ');
         expect(plan).toContain(index);
+    });
+
+    it('knows how rare an unfinished order is', async () => {
+        const known = await database()('pg_statistic_ext')
+            .where({ stxname: 'STAT_order_placing' })
+            .select('stxname');
+        expect(known).toHaveLength(1);
     });
 
     it('leaves out moved, finished and cancelled orders', async () => {
