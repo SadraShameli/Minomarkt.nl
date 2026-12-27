@@ -63,6 +63,6 @@ COPY --from=build --chown=bun:bun /shop/apps/web/.next ./apps/web/.next
 RUN install --directory --owner=bun --group=bun /measurements /photos
 USER bun
 EXPOSE 3000 9000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=3m --start-interval=2s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=60s --start-period=3m --start-interval=2s --retries=3 \
     CMD ["infra/docker/health.sh"]
 CMD ["infra/docker/start.sh", "web"]

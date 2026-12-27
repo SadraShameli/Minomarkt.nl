@@ -26,6 +26,7 @@ const PHOTO_PATH = '/api/media/file/';
 const MAY_BE_EMPTY = [
     'CERTIFICATE_RESOLVER',
     'SENTRY_ORGANIZATION',
+    'SENTRY_PROJECT',
     'SENTRY_READ_KEY',
     'TEST_RECEIVERS',
 ];
@@ -103,7 +104,7 @@ describe('the staff address', () => {
         expect(rules[0]?.[1]).toMatch(/^Host\(`staff\.example\.test`\) && \(/);
         expect(
             medusa.get('traefik.http.routers.invented-staff.middlewares'),
-        ).toBe('invented-staff');
+        ).toBe('invented-staff,invented-staff-retry');
         for (const header of [
             'Strict-Transport-Security',
             'X-Content-Type-Options',
@@ -133,7 +134,9 @@ describe('the addresses of the site', () => {
             .map(([name]) => name.replace(/\.service$/, ''));
         expect(routers).toHaveLength(2);
         for (const router of routers) {
-            expect(web.get(`${router}.middlewares`)).toBe('invented-headers');
+            expect(web.get(`${router}.middlewares`)).toBe(
+                'invented-headers,invented-retry',
+            );
         }
     });
 
@@ -256,6 +259,27 @@ describe('a release', () => {
             .filter(([, { restart }]) => restart === 'no')
             .map(([name]) => name);
         expect(once.sort()).toEqual(['look', 'migrate', 'open-pages', 'save']);
+    });
+});
+
+describe('the token of Sentry', () => {
+    it('reaches only the build, as a secret', () => {
+        expect(composeText.match(/SENTRY_AUTH_TOKEN/g)).toHaveLength(3);
+        for (const { build, environment } of Object.values(services)) {
+            expect(environment).not.toHaveProperty('SENTRY_AUTH_TOKEN');
+            expect(build?.args ?? {}).not.toHaveProperty('SENTRY_AUTH_TOKEN');
+        }
+        expect(findService('web').build?.secrets).toEqual([
+            'SENTRY_AUTH_TOKEN',
+        ]);
+    });
+});
+
+describe('a program that hangs', () => {
+    it('can be ended by its health check', () => {
+        for (const name of ['web', 'medusa', 'worker']) {
+            expect(findService(name).init).toBe(true);
+        }
     });
 });
 

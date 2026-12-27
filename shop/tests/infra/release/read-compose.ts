@@ -4,7 +4,14 @@ import { resolve } from 'node:path';
 import { z } from 'zod';
 
 const serviceSchema = z.object({
-    build: z.object({ context: z.string(), dockerfile: z.string() }).optional(),
+    build: z
+        .object({
+            args: z.record(z.string(), z.string()).optional(),
+            context: z.string(),
+            dockerfile: z.string(),
+            secrets: z.array(z.string()).optional(),
+        })
+        .optional(),
     command: z.array(z.string()).default([]),
     depends_on: z
         .record(z.string(), z.object({ condition: z.string() }))
@@ -16,6 +23,7 @@ const serviceSchema = z.object({
     }),
     environment: z.record(z.string(), z.string()).default({}),
     image: z.string(),
+    init: z.boolean().optional(),
     labels: z.array(z.string()).default([]),
     networks: z.array(z.string()),
     ports: z.array(z.string()).default([]),

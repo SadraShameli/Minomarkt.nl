@@ -21,11 +21,18 @@ x-shop: &shop
     build:
         context: .
         dockerfile: infra/docker/shop.Dockerfile
+        args:
+            SENTRY_ORG: ${SENTRY_ORGANIZATION:-}
+            SENTRY_PROJECT: ${SENTRY_PROJECT:-}
+        secrets:
+            - SENTRY_AUTH_TOKEN
     image: localhost/minomarkt/shop:current
+    init: true
     cap_drop:
         - ALL
 
 x-shared-settings: &shared-settings
+    BUN_CONFIG_DNS_TIME_TO_LIVE_SECONDS: '5'
     REDIS_URL: redis://default:${REDIS_PASSWORD:?set a password of letters and digits only}@redis:6379
     SHOP_MODE: ${SHOP_MODE:?set test or live}
     SITE_KEY: ${SITE_KEY:?set a random secret of at least 32 characters}
@@ -133,6 +140,8 @@ services:
             - traefik.http.middlewares.${APP_NAME}-https.redirectscheme.scheme=https
             - traefik.http.middlewares.${APP_NAME}-https.redirectscheme.permanent=true
             - traefik.http.middlewares.${APP_NAME}-headers.headers.customresponseheaders.x-middleware-rewrite=
+            - traefik.http.middlewares.${APP_NAME}-retry.retry.attempts=4
+            - traefik.http.middlewares.${APP_NAME}-retry.retry.initialinterval=100ms
             - traefik.http.middlewares.${APP_NAME}-www.redirectregex.regex=^https://www\.(.*)
             - traefik.http.middlewares.${APP_NAME}-www.redirectregex.replacement=https://$${1}
             - traefik.http.middlewares.${APP_NAME}-www.redirectregex.permanent=true
@@ -146,7 +155,7 @@ services:
             - traefik.http.routers.${APP_NAME}-web.rule=Host(`${SITE_HOST}`)
             - traefik.http.routers.${APP_NAME}-web.entrypoints=websecure
             - traefik.http.routers.${APP_NAME}-web.tls.certresolver=${CERTIFICATE_RESOLVER:-letsencrypt}
-            - traefik.http.routers.${APP_NAME}-web.middlewares=${APP_NAME}-headers
+            - traefik.http.routers.${APP_NAME}-web.middlewares=${APP_NAME}-headers,${APP_NAME}-retry
             - traefik.http.routers.${APP_NAME}-web.service=${APP_NAME}-web
             - traefik.http.routers.${APP_NAME}-www.rule=Host(`www.${SITE_HOST}`)
             - traefik.http.routers.${APP_NAME}-www.entrypoints=websecure
@@ -161,7 +170,7 @@ services:
             - traefik.http.routers.${APP_NAME}-photos.rule=Host(`${DASHBOARD_HOST}`) && PathPrefix(`/api/media/file/`)
             - traefik.http.routers.${APP_NAME}-photos.entrypoints=websecure
             - traefik.http.routers.${APP_NAME}-photos.tls.certresolver=${CERTIFICATE_RESOLVER:-letsencrypt}
-            - traefik.http.routers.${APP_NAME}-photos.middlewares=${APP_NAME}-headers
+            - traefik.http.routers.${APP_NAME}-photos.middlewares=${APP_NAME}-headers,${APP_NAME}-retry
             - traefik.http.routers.${APP_NAME}-photos.service=${APP_NAME}-web
         deploy:
             resources:
@@ -196,7 +205,9 @@ services:
             - traefik.http.routers.${APP_NAME}-staff.rule=Host(`${DASHBOARD_HOST}`) && (PathPrefix(`/app`) || PathPrefix(`/admin`) || PathPrefix(`/auth/user`) || PathPrefix(`/auth/session`) || PathPrefix(`/auth/token/refresh`) || PathPrefix(`/auth/mfa`) || PathPrefix(`/auth/verification`))
             - traefik.http.routers.${APP_NAME}-staff.entrypoints=websecure
             - traefik.http.routers.${APP_NAME}-staff.tls.certresolver=${CERTIFICATE_RESOLVER:-letsencrypt}
-            - traefik.http.routers.${APP_NAME}-staff.middlewares=${APP_NAME}-staff
+            - traefik.http.middlewares.${APP_NAME}-staff-retry.retry.attempts=4
+            - traefik.http.middlewares.${APP_NAME}-staff-retry.retry.initialinterval=100ms
+            - traefik.http.routers.${APP_NAME}-staff.middlewares=${APP_NAME}-staff,${APP_NAME}-staff-retry
             - traefik.http.routers.${APP_NAME}-staff.service=${APP_NAME}-medusa
         deploy:
             resources:
@@ -361,6 +372,10 @@ services:
                 limits:
                     cpus: '0.5'
                     memory: 768M
+
+secrets:
+    SENTRY_AUTH_TOKEN:
+        environment: SENTRY_AUTH_TOKEN
 
 networks:
     backend:

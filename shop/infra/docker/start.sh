@@ -31,5 +31,6 @@ case $SHOP_PROGRAM in
         ;;
 esac
 
+source "$shop/infra/docker/remember.sh"
 cd "$shop/$folder"
 exec bun --bun "${preloads[@]}" "$shop/$command" start

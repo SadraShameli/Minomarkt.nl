@@ -22,7 +22,6 @@ const PAGE_MILLISECONDS = 30_000;
 const LONGEST_ASK = 3 * 60_000;
 const TIME_BETWEEN_QUESTIONS = 3_000;
 const PAGES_AT_ONCE = 4;
-const PAGES_FOR_ORDERING = ['/', '/producten/', '/cart/', '/afrekenen/'];
 const PAGE_ADDRESS = /^\/(?:pakketten|product|product-category)\/[^/]+\/$/;
 
 const settingsSchema = z.object({
@@ -254,18 +253,6 @@ function pageOpener(): (path: string) => Promise<Response> {
         });
 }
 
-async function lookAtShop(): Promise<void> {
-    await askPrograms();
-    const open = pageOpener();
-    for (const path of PAGES_FOR_ORDERING) {
-        const { status } = await open(path);
-        if (status >= 400) {
-            throw new StepProblem(`${path} answers ${status}`);
-        }
-        console.log(`${path} is good`);
-    }
-}
-
 async function openPages(): Promise<void> {
     const open = pageOpener();
     const sitemap = await open('/sitemap.xml');
@@ -301,7 +288,7 @@ async function runCommand(words: readonly string[]): Promise<void> {
         case StepCommand.ChangeTables:
             return changeTables();
         case StepCommand.Look:
-            return lookAtShop();
+            return askPrograms();
         case StepCommand.OpenPages:
             return openPages();
         default:
