@@ -3,16 +3,14 @@ import type * as Payload from 'payload';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as z from 'zod';
 
-import {
-    readArticle,
-    readArticles,
-    readTopics,
-} from '~/server/content/articles';
+import { readArticle } from '~/server/content/article';
+import { readArticles, readTopics } from '~/server/content/articles';
 import { readDraft } from '~/server/content/draft';
 import { readMenuDesigns } from '~/server/content/menu-designs';
 import { readMenus } from '~/server/content/menus';
 import { readPageLinks } from '~/server/content/page-links';
-import { readPage, readPageById, readPages } from '~/server/content/pages';
+import { readPages } from '~/server/content/page-list';
+import { readPage, readPageById } from '~/server/content/pages';
 import { readQuestions } from '~/server/content/questions';
 import { readSearchPages } from '~/server/content/search-pages';
 import { readGlobal, readSite } from '~/server/content/site';

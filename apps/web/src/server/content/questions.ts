@@ -4,12 +4,8 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import { cache } from 'react';
 import * as z from 'zod';
 
-import {
-    recordFrom,
-    type RecordView,
-    textFrom,
-    type TextView,
-} from '~/server/content-view';
+import { recordFrom, type RecordView } from '~/server/content-parts';
+import { textFrom, type TextView } from '~/server/content-view';
 
 import { BY_HAND, fieldsOfBlock, Key, readLiveRows } from './read';
 

@@ -23,7 +23,9 @@ vi.mock('~/server/content/articles', () => ({
 vi.mock('~/server/content/page-links', () => ({
     readPageLinks: readers.readPageLinks,
 }));
-vi.mock('~/server/content/pages', () => ({ readPages: readers.readPages }));
+vi.mock('~/server/content/page-list', () => ({
+    readPages: readers.readPages,
+}));
 
 const MENU = {
     categories: [{ address: 'kapsalon', id: 'c1' }],

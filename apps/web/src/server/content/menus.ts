@@ -6,7 +6,8 @@ import * as z from 'zod';
 import { MenuPlace } from '~/content/collections/menus';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { CacheName } from '~/server/cache-names';
-import { linkFrom, type LinkView, photoOf } from '~/server/content-view';
+import { photoOf } from '~/server/content-parts';
+import { linkFrom, type LinkView } from '~/server/content-view';
 
 import { readLiveRows, Rows, Tick, Words } from './read';
 

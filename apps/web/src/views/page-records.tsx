@@ -24,12 +24,9 @@ import {
     websiteNode,
 } from '~/features/findability';
 import { cardCategories } from '~/features/menu/card';
-import {
-    type ContentBlock,
-    type ContentValues,
-    plainText,
-} from '~/server/content-view';
-import type { ArticleView } from '~/server/content/articles';
+import { plainText } from '~/server/content-parts';
+import type { ContentBlock, ContentValues } from '~/server/content-view';
+import type { ArticleView } from '~/server/content/article';
 import { readPageLinks } from '~/server/content/page-links';
 import { type OpenPage, readPage } from '~/server/content/pages';
 import { readSite } from '~/server/content/site';

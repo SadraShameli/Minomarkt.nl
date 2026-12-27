@@ -18,7 +18,8 @@ import * as z from 'zod';
 import { blocks } from '~/content/lists/blocks';
 import config from '~/payload.config';
 import { CacheName } from '~/server/cache-names';
-import { type FieldsOfBlock, RECORD_FIELDS } from '~/server/content-view';
+import { RECORD_FIELDS } from '~/server/content-parts';
+import type { FieldsOfBlock } from '~/server/content-view';
 import { showsDrafts } from '~/server/drafts';
 import { keep } from '~/server/keep';
 

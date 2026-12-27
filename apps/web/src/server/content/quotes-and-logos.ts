@@ -5,7 +5,8 @@ import { cache } from 'react';
 import * as z from 'zod';
 
 import type { PhotoView } from '~/content/utilities/photo-from-media';
-import { linkFrom, type LinkView, photoOf } from '~/server/content-view';
+import { photoOf } from '~/server/content-parts';
+import { linkFrom, type LinkView } from '~/server/content-view';
 
 import { BY_HAND, Key, readLiveRows, Words } from './read';
 

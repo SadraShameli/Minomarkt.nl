@@ -16,7 +16,7 @@ import type {
     MetadataFacts,
 } from '~/features/findability';
 import { readInLanguage } from '~/features/findability/read-in-language';
-import type { RecordView } from '~/server/content-view';
+import type { RecordView } from '~/server/content-parts';
 import { readPageLinks } from '~/server/content/page-links';
 import { readSite } from '~/server/content/site';
 import { readMenu, readMenuWithDraft, readSettings } from '~/server/shop';

@@ -23,7 +23,8 @@ import {
     readTopics,
     type TopicView,
 } from '~/server/content/articles';
-import { type OpenPage, readPage, readPages } from '~/server/content/pages';
+import { readPages } from '~/server/content/page-list';
+import { type OpenPage, readPage } from '~/server/content/pages';
 import { readGlobal } from '~/server/content/site';
 import { readPackagesTitleLanguages } from '~/server/content/title-languages';
 import { readMenu } from '~/server/shop';

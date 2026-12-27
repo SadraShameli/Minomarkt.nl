@@ -17,7 +17,8 @@ import { isPrivateAddress } from '~/features/measuring';
 import { addressIn, type PagePaths } from '~/lib/page-paths';
 import { Parameter } from '~/lib/parameters';
 import { routes } from '~/lib/routes';
-import type { ArticleView, TopicView } from '~/server/content/articles';
+import type { ArticleView } from '~/server/content/article';
+import type { TopicView } from '~/server/content/articles';
 import type { OpenPage } from '~/server/content/pages';
 import type { SiteView } from '~/server/content/site';
 
