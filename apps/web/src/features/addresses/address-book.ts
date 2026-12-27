@@ -8,7 +8,6 @@ const LONGEST_KEPT_MS = 60_000;
 
 export const StoredAddressBook = z.object({
     live: z.array(z.string()),
-    oldNumbers: z.array(z.tuple([z.number(), z.string()])),
     redirects: z.array(z.tuple([z.string(), z.string().nullable()])),
     removed: z.array(z.string()).default([]),
     temporary: z.array(z.string()).default([]),
@@ -45,7 +44,6 @@ export function keepAddressBook(
             const stored = StoredAddressBook.parse(await ask(book === null));
             book = {
                 live: new Set(stored.live),
-                oldNumbers: new Map(stored.oldNumbers),
                 redirects: new Map(stored.redirects),
                 removed: new Set(stored.removed),
                 temporary: new Set(stored.temporary),

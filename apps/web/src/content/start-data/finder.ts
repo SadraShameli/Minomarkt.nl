@@ -37,10 +37,6 @@ interface Place {
     readonly value: string;
 }
 
-export function photoAddress(file: string): string {
-    return `/wp-content/uploads/proefkeuken/${file}`;
-}
-
 export function pageAddressOf(address: string): string {
     return address === '/' ? address : address.replaceAll(/^\/|\/$/g, '');
 }
@@ -48,7 +44,7 @@ export function pageAddressOf(address: string): string {
 const PLACES: Readonly<Record<string, ReadonlyMap<string, Place>>> = {
     articles: placesOf(articles, 'address', ({ address }) => address),
     logos: placesOf(partnerLogos, 'name', ({ name }) => name),
-    media: placesOf(photos, 'oldAddress', ({ file }) => photoAddress(file)),
+    media: placesOf(photos, 'filename', ({ file }) => file),
     pages: placesOf(pages, 'address', ({ address }) => pageAddressOf(address)),
     'question-groups': placesOf(questionGroups, 'name', ({ name }) => name),
     questions: placesOf(questions, 'question', ({ question }) => question),

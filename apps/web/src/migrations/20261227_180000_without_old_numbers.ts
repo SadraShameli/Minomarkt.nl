@@ -1,0 +1,94 @@
+import { type MigrateDownArgs, type MigrateUpArgs, sql } from '@payloadcms/db-postgres';
+
+export async function up({ db }: MigrateUpArgs): Promise<void> {
+  await db.execute(sql`
+   ALTER TABLE "redirects" ALTER COLUMN "made_by" SET DATA TYPE text;
+  ALTER TABLE "redirects" ALTER COLUMN "made_by" SET DEFAULT 'owner'::text;
+  UPDATE "redirects" SET "made_by" = 'itself' WHERE "made_by" = 'move';
+  DROP TYPE "public"."enum_redirects_made_by";
+  CREATE TYPE "public"."enum_redirects_made_by" AS ENUM('owner', 'itself');
+  ALTER TABLE "redirects" ALTER COLUMN "made_by" SET DEFAULT 'owner'::"public"."enum_redirects_made_by";
+  ALTER TABLE "redirects" ALTER COLUMN "made_by" SET DATA TYPE "public"."enum_redirects_made_by" USING "made_by"::"public"."enum_redirects_made_by";
+  DROP INDEX "media_old_id_idx";
+  DROP INDEX "media_old_address_idx";
+  DROP INDEX "_menu_designs_v_version_version_old_id_idx";
+  DROP INDEX "menu_designs_old_id_idx";
+  DROP INDEX "_menus_v_version_version_old_id_idx";
+  DROP INDEX "menus_old_id_idx";
+  DROP INDEX "_logos_v_version_version_old_id_idx";
+  DROP INDEX "logos_old_id_idx";
+  DROP INDEX "_quotes_v_version_version_old_id_idx";
+  DROP INDEX "quotes_old_id_idx";
+  DROP INDEX "question_groups_old_id_idx";
+  DROP INDEX "_questions_v_version_version_old_id_idx";
+  DROP INDEX "questions_old_id_idx";
+  DROP INDEX "topics_old_id_idx";
+  DROP INDEX "_articles_v_version_version_old_id_idx";
+  DROP INDEX "articles_old_id_idx";
+  DROP INDEX "_pages_v_version_version_old_id_idx";
+  DROP INDEX "pages_old_id_idx";
+  ALTER TABLE "pages" DROP COLUMN "old_id";
+  ALTER TABLE "_pages_v" DROP COLUMN "version_old_id";
+  ALTER TABLE "articles" DROP COLUMN "old_id";
+  ALTER TABLE "_articles_v" DROP COLUMN "version_old_id";
+  ALTER TABLE "topics" DROP COLUMN "old_id";
+  ALTER TABLE "questions" DROP COLUMN "old_id";
+  ALTER TABLE "_questions_v" DROP COLUMN "version_old_id";
+  ALTER TABLE "question_groups" DROP COLUMN "old_id";
+  ALTER TABLE "quotes" DROP COLUMN "old_id";
+  ALTER TABLE "_quotes_v" DROP COLUMN "version_old_id";
+  ALTER TABLE "logos" DROP COLUMN "old_id";
+  ALTER TABLE "_logos_v" DROP COLUMN "version_old_id";
+  ALTER TABLE "menus" DROP COLUMN "old_id";
+  ALTER TABLE "_menus_v" DROP COLUMN "version_old_id";
+  ALTER TABLE "menu_designs" DROP COLUMN "old_id";
+  ALTER TABLE "_menu_designs_v" DROP COLUMN "version_old_id";
+  ALTER TABLE "media" DROP COLUMN "old_address";
+  ALTER TABLE "media" DROP COLUMN "old_id";`);
+}
+
+export async function down({ db }: MigrateDownArgs): Promise<void> {
+  await db.execute(sql`
+   ALTER TABLE "redirects" ALTER COLUMN "made_by" SET DATA TYPE text;
+  ALTER TABLE "redirects" ALTER COLUMN "made_by" SET DEFAULT 'owner'::text;
+  DROP TYPE "public"."enum_redirects_made_by";
+  CREATE TYPE "public"."enum_redirects_made_by" AS ENUM('owner', 'itself', 'move');
+  ALTER TABLE "redirects" ALTER COLUMN "made_by" SET DEFAULT 'owner'::"public"."enum_redirects_made_by";
+  ALTER TABLE "redirects" ALTER COLUMN "made_by" SET DATA TYPE "public"."enum_redirects_made_by" USING "made_by"::"public"."enum_redirects_made_by";
+  ALTER TABLE "pages" ADD COLUMN "old_id" numeric;
+  ALTER TABLE "_pages_v" ADD COLUMN "version_old_id" numeric;
+  ALTER TABLE "articles" ADD COLUMN "old_id" numeric;
+  ALTER TABLE "_articles_v" ADD COLUMN "version_old_id" numeric;
+  ALTER TABLE "topics" ADD COLUMN "old_id" numeric;
+  ALTER TABLE "questions" ADD COLUMN "old_id" numeric;
+  ALTER TABLE "_questions_v" ADD COLUMN "version_old_id" numeric;
+  ALTER TABLE "question_groups" ADD COLUMN "old_id" numeric;
+  ALTER TABLE "quotes" ADD COLUMN "old_id" numeric;
+  ALTER TABLE "_quotes_v" ADD COLUMN "version_old_id" numeric;
+  ALTER TABLE "logos" ADD COLUMN "old_id" numeric;
+  ALTER TABLE "_logos_v" ADD COLUMN "version_old_id" numeric;
+  ALTER TABLE "menus" ADD COLUMN "old_id" numeric;
+  ALTER TABLE "_menus_v" ADD COLUMN "version_old_id" numeric;
+  ALTER TABLE "menu_designs" ADD COLUMN "old_id" numeric;
+  ALTER TABLE "_menu_designs_v" ADD COLUMN "version_old_id" numeric;
+  ALTER TABLE "media" ADD COLUMN "old_address" varchar;
+  ALTER TABLE "media" ADD COLUMN "old_id" numeric;
+  CREATE UNIQUE INDEX "pages_old_id_idx" ON "pages" USING btree ("old_id");
+  CREATE INDEX "_pages_v_version_version_old_id_idx" ON "_pages_v" USING btree ("version_old_id");
+  CREATE UNIQUE INDEX "articles_old_id_idx" ON "articles" USING btree ("old_id");
+  CREATE INDEX "_articles_v_version_version_old_id_idx" ON "_articles_v" USING btree ("version_old_id");
+  CREATE UNIQUE INDEX "topics_old_id_idx" ON "topics" USING btree ("old_id");
+  CREATE UNIQUE INDEX "questions_old_id_idx" ON "questions" USING btree ("old_id");
+  CREATE INDEX "_questions_v_version_version_old_id_idx" ON "_questions_v" USING btree ("version_old_id");
+  CREATE UNIQUE INDEX "question_groups_old_id_idx" ON "question_groups" USING btree ("old_id");
+  CREATE UNIQUE INDEX "quotes_old_id_idx" ON "quotes" USING btree ("old_id");
+  CREATE INDEX "_quotes_v_version_version_old_id_idx" ON "_quotes_v" USING btree ("version_old_id");
+  CREATE UNIQUE INDEX "logos_old_id_idx" ON "logos" USING btree ("old_id");
+  CREATE INDEX "_logos_v_version_version_old_id_idx" ON "_logos_v" USING btree ("version_old_id");
+  CREATE UNIQUE INDEX "menus_old_id_idx" ON "menus" USING btree ("old_id");
+  CREATE INDEX "_menus_v_version_version_old_id_idx" ON "_menus_v" USING btree ("version_old_id");
+  CREATE UNIQUE INDEX "menu_designs_old_id_idx" ON "menu_designs" USING btree ("old_id");
+  CREATE INDEX "_menu_designs_v_version_version_old_id_idx" ON "_menu_designs_v" USING btree ("version_old_id");
+  CREATE UNIQUE INDEX "media_old_address_idx" ON "media" USING btree ("old_address");
+  CREATE UNIQUE INDEX "media_old_id_idx" ON "media" USING btree ("old_id");`);
+}

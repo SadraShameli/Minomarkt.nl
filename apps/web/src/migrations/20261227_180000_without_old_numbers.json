@@ -5341,12 +5341,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "meta_title": {
           "name": "meta_title",
           "type": "varchar",
@@ -5425,21 +5419,6 @@
           "columns": [
             {
               "expression": "address",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "pages_old_id_idx": {
-          "name": "pages_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -11384,12 +11363,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_old_id": {
-          "name": "version_old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_meta_title": {
           "name": "version_meta_title",
           "type": "varchar",
@@ -11501,21 +11474,6 @@
           "columns": [
             {
               "expression": "version_address",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_pages_v_version_version_old_id_idx": {
-          "name": "_pages_v_version_version_old_id_idx",
-          "columns": [
-            {
-              "expression": "version_old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -12015,12 +11973,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "meta_title": {
           "name": "meta_title",
           "type": "varchar",
@@ -12105,21 +12057,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "articles_old_id_idx": {
-          "name": "articles_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -12262,12 +12199,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_old_id": {
-          "name": "version_old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_meta_title": {
           "name": "version_meta_title",
           "type": "varchar",
@@ -12379,21 +12310,6 @@
           "columns": [
             {
               "expression": "version_topic_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_articles_v_version_version_old_id_idx": {
-          "name": "_articles_v_version_version_old_id_idx",
-          "columns": [
-            {
-              "expression": "version_old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -12570,12 +12486,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "meta_title": {
           "name": "meta_title",
           "type": "varchar",
@@ -12631,21 +12541,6 @@
           "columns": [
             {
               "expression": "address",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "topics_old_id_idx": {
-          "name": "topics_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -12728,12 +12623,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -12784,21 +12673,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "questions_old_id_idx": {
-          "name": "questions_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -12910,12 +12784,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_old_id": {
-          "name": "version_old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_updated_at": {
           "name": "version_updated_at",
           "type": "timestamp(3) with time zone",
@@ -12993,21 +12861,6 @@
           "columns": [
             {
               "expression": "version_group_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_questions_v_version_version_old_id_idx": {
-          "name": "_questions_v_version_version_old_id_idx",
-          "columns": [
-            {
-              "expression": "version_old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -13165,12 +13018,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -13198,21 +13045,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "question_groups_old_id_idx": {
-          "name": "question_groups_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -13295,12 +13127,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -13351,21 +13177,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quotes_old_id_idx": {
-          "name": "quotes_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -13483,12 +13294,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_old_id": {
-          "name": "version_old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_updated_at": {
           "name": "version_updated_at",
           "type": "timestamp(3) with time zone",
@@ -13566,21 +13371,6 @@
           "columns": [
             {
               "expression": "version_photo_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_quotes_v_version_version_old_id_idx": {
-          "name": "_quotes_v_version_version_old_id_idx",
-          "columns": [
-            {
-              "expression": "version_old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -13794,12 +13584,6 @@
           "notNull": false,
           "default": false
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -13880,21 +13664,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "logos_old_id_idx": {
-          "name": "logos_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -14076,12 +13845,6 @@
           "notNull": false,
           "default": false
         },
-        "version_old_id": {
-          "name": "version_old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_updated_at": {
           "name": "version_updated_at",
           "type": "timestamp(3) with time zone",
@@ -14189,21 +13952,6 @@
           "columns": [
             {
               "expression": "version_link_article_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_logos_v_version_version_old_id_idx": {
-          "name": "_logos_v_version_version_old_id_idx",
-          "columns": [
-            {
-              "expression": "version_old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -14871,12 +14619,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -14906,21 +14648,6 @@
           "columns": [
             {
               "expression": "place",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "menus_old_id_idx": {
-          "name": "menus_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -15508,12 +15235,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_old_id": {
-          "name": "version_old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_updated_at": {
           "name": "version_updated_at",
           "type": "timestamp(3) with time zone",
@@ -15576,21 +15297,6 @@
           "columns": [
             {
               "expression": "version_place",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_menus_v_version_version_old_id_idx": {
-          "name": "_menus_v_version_version_old_id_idx",
-          "columns": [
-            {
-              "expression": "version_old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -16280,12 +15986,6 @@
           "notNull": false,
           "default": "'Dönerbox'"
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -16336,21 +16036,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "menu_designs_old_id_idx": {
-          "name": "menu_designs_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -17074,12 +16759,6 @@
           "notNull": false,
           "default": "'Dönerbox'"
         },
-        "version_old_id": {
-          "name": "version_old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_updated_at": {
           "name": "version_updated_at",
           "type": "timestamp(3) with time zone",
@@ -17157,21 +16836,6 @@
           "columns": [
             {
               "expression": "version_classic_classic_background_image_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_menu_designs_v_version_version_old_id_idx": {
-          "name": "_menu_designs_v_version_version_old_id_idx",
-          "columns": [
-            {
-              "expression": "version_old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -17422,18 +17086,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "old_address": {
-          "name": "old_address",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "folder_id": {
           "name": "folder_id",
           "type": "integer",
@@ -17510,36 +17162,6 @@
         }
       },
       "indexes": {
-        "media_old_address_idx": {
-          "name": "media_old_address_idx",
-          "columns": [
-            {
-              "expression": "old_address",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "media_old_id_idx": {
-          "name": "media_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "media_folder_idx": {
           "name": "media_folder_idx",
           "columns": [
@@ -22392,8 +22014,7 @@
       "schema": "public",
       "values": [
         "owner",
-        "itself",
-        "move"
+        "itself"
       ]
     },
     "public.enum_payload_jobs_log_task_slug": {
@@ -22447,6 +22068,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "0d7cece4-6395-4c30-94fe-094b0e3c8cff",
-  "prevId": "00000000-0000-0000-0000-000000000000"
+  "id": "c62078cc-8527-4a10-8816-fb8574d19dfb",
+  "prevId": "0d7cece4-6395-4c30-94fe-094b0e3c8cff"
 }

@@ -59,7 +59,7 @@ describe('the folder of a photo', () => {
                     fields: [
                         { label: 'Folder', name: 'folder' },
                         { label: 'Beschrijving', name: 'alternativeText' },
-                        { name: 'oldId' },
+                        { name: 'changedBy' },
                     ],
                 },
             ],
@@ -68,7 +68,7 @@ describe('the folder of a photo', () => {
         expect(nameFoldersInDutch(config).collections[0]?.fields).toEqual([
             { label: 'Map', name: 'folder' },
             { label: 'Beschrijving', name: 'alternativeText' },
-            { name: 'oldId' },
+            { name: 'changedBy' },
         ]);
     });
 });

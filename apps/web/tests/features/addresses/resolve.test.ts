@@ -19,7 +19,6 @@ const book: AddressBook = {
         '/product/pizza-test/',
         '/producten/',
     ]),
-    oldNumbers: new Map([[12, '/contact/']]),
     redirects: new Map<string, string | null>([
         ['/about/', '/contact/'],
         ['/contact/', '/producten/'],
@@ -89,53 +88,10 @@ describe('resolveAddress', () => {
     });
 
     it.each([
-        ['/category/nieuws/', '/kennisbank/'],
-        ['/tag/pizza/', '/kennisbank/'],
-        ['/2025/', '/kennisbank/'],
-        ['/2025/03/', '/kennisbank/'],
-        ['/2025/03/08', '/kennisbank/'],
-        ['/kennisbank-onderwerp/halal/', '/kennisbank/?_kb_category=halal'],
-        [
-            '/kennisbank-onderwerp/halal/page/2/',
-            '/kennisbank/?_kb_category=halal',
-        ],
-        ['/product-category/eten/kapsalon/', '/product-category/kapsalon/'],
-        ['/product-category/uncategorized/', '/producten/'],
-        ['/producten/page/3/', '/producten/?_paged=3'],
-        ['/producten/page/1/', '/producten/'],
-        [
-            '/product-category/eten/kapsalon/page/2/',
-            '/product-category/kapsalon/?_paged=2',
-        ],
-        ['/contact/page/2/', '/contact/'],
-        ['/comments/feed/', '/feed/'],
-        ['/pakketten/feed/', '/feed/'],
-        ['/product-category/kapsalon/feed/', '/feed/'],
-        ['/kennisbank/wat-is-lahmacun/feed/', '/feed/'],
-        ['/page-sitemap.xml', '/sitemap.xml'],
-        ['/product-sitemap.xml', '/sitemap.xml'],
-        ['/product_cat-sitemap.xml', '/sitemap.xml'],
-        ['/product_tag-sitemap.xml', '/sitemap.xml'],
-        ['/mino_bundle-sitemap.xml', '/sitemap.xml'],
-        ['/mino_knowledge_base-sitemap.xml', '/sitemap.xml'],
-        ['/?p=12', '/contact/'],
-        ['/?page_id=12&utm_source=x', '/contact/?utm_source=x'],
-        ['/?post_type=page&p=12', '/contact/'],
-    ])('knows where %s of WordPress went', (address, target) => {
-        expect(resolveAddress(address, book)).toEqual(moved(target));
-    });
-
-    it.each([
         ['an unknown address', '/bestaat-niet/'],
         ['a target that is not live', '/concept/'],
         ['a circle', '/rond/'],
-        ['an unknown number', '/?p=99'],
         ['an unknown category', '/product-category/niets/'],
-        ['the old admin', '/wp-admin/'],
-        ['the old sign-in', '/wp-login.php'],
-        ['an old program', '/xmlrpc.php'],
-        ['another old address for programs', '/wp-json/wp/v2/posts'],
-        ['an author', '/author/iemand/'],
     ])('gives nothing for %s', (_name, address) => {
         expect(resolveAddress(address, book)).toEqual(gone);
     });
@@ -155,16 +111,13 @@ describe('resolveAddress', () => {
         '/internal/addresses',
         '/account/bestellingen/',
         '/afrekenen/order-received/12/?key=example',
-        '/bestelling-ontvangen/12/',
-        '/wp-content/uploads/2025/03/pizza.jpg',
+        '/onbekend/foto.jpg',
         '/menu-bestanden/menu-classic-1.png',
         '/feed/',
         '/sitemap.xml',
         '/robots.txt',
         '/llms.txt',
         '/.well-known/change-password',
-        '/?mino_auth=example',
-        '/account/?mino_email_link=example',
         '/kapot%/',
     ])('leaves %s to others', (address) => {
         expect(resolveAddress(address, book)).toEqual(untouched);

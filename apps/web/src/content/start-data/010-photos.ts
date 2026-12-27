@@ -4,7 +4,6 @@ import { photoFolders, photos } from '@minomarkt/infra/start-data/data/photos';
 
 import { NO_REFRESH } from '~/content/hooks/refresh';
 
-import { photoAddress } from './finder';
 import { ensure, load } from './tools';
 
 const FOLDERS = 'payload-folders';
@@ -28,10 +27,9 @@ await load(async (payload) => {
         );
     }
     for (const { alternativeText, file, folder } of photos) {
-        const oldAddress = photoAddress(file);
         const { totalDocs } = await payload.count({
             collection: 'media',
-            where: { oldAddress: { equals: oldAddress } },
+            where: { filename: { equals: file } },
         });
         if (totalDocs === 0) {
             await payload.create({
@@ -40,7 +38,6 @@ await load(async (payload) => {
                 data: {
                     alternativeText,
                     folder: folders.get(folder),
-                    oldAddress,
                     onlyDecoration: alternativeText === null,
                 },
                 filePath: path.join(FILES, file),

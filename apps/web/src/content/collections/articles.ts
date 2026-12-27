@@ -3,7 +3,6 @@ import type { CollectionConfig } from 'payload';
 import { CONTENT_ACCESS } from '~/content/access/content';
 import { blocksInText } from '~/content/blocks-in-text';
 import { nameAddress } from '~/content/fields/address';
-import { oldRecord } from '~/content/fields/old-record';
 import { photo } from '~/content/fields/photo';
 import { richText } from '~/content/fields/rich-text';
 import { VERSIONS_WITH_DRAFTS } from '~/content/versions';
@@ -58,7 +57,6 @@ export const articles: CollectionConfig = {
             required: true,
             type: 'date',
         },
-        oldRecord(),
     ],
     labels: { plural: 'Artikelen', singular: 'Artikel' },
     slug: 'articles',

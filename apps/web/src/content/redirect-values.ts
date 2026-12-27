@@ -21,7 +21,6 @@ export type RedirectPeriod =
 export const MadeBy = {
     Owner: 'owner',
     Itself: 'itself',
-    Move: 'move',
 } as const;
 
 export type MadeBy = (typeof MadeBy)[keyof typeof MadeBy];
@@ -42,7 +41,7 @@ function decode(path: string): string {
     }
 }
 
-export function cleanOldAddress(text: string): string {
+export function cleanAddress(text: string): string {
     const path = text
         .trim()
         .replace(/^https?:\/\/[^/?#]*/i, '')

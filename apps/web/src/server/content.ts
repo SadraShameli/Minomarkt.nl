@@ -28,7 +28,7 @@ import { passOnPhoto } from '~/content/hooks/photo-changed';
 import { blocks, designs } from '~/content/lists/made';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 import {
-    cleanOldAddress,
+    cleanAddress,
     MadeBy,
     RedirectPeriod,
     RedirectTarget,
@@ -250,21 +250,11 @@ const DraftRow = z.object({
     updatedAt: z.string(),
 });
 
-const OldRow = z.object({
-    address: z.string(),
-    oldId: z.number().nullish(),
-});
-
 const FoundRow = z.object({
     doc: z.object({
         relationTo: z.enum(SEARCHED_COLLECTIONS),
         value: Key,
     }),
-});
-
-const OldPhotoRow = z.object({
-    oldAddress: z.string().nullish(),
-    oldId: z.number().nullish(),
 });
 
 export interface PageSummary {
@@ -898,39 +888,6 @@ export const readRedirects = cache(async (): Promise<RedirectView[]> => {
     }));
 });
 
-export const readAddressesOfOldRecords = cache(
-    async (): Promise<ReadonlyMap<number, string>> => {
-        const rowsOf = async (collection: 'articles' | 'pages') =>
-            z.array(OldRow).parse(
-                await readKept(`old ${collection}`, [], (payload) =>
-                    findAll(payload, {
-                        collection,
-                        select: { address: true, oldId: true },
-                        showHiddenFields: true,
-                        where: PUBLISHED,
-                    }),
-                ),
-            );
-        const [pages, articles] = await Promise.all([
-            rowsOf('pages'),
-            rowsOf('articles'),
-        ]);
-        const entriesOf = (
-            kind: 'article' | 'page',
-            rows: z.output<typeof OldRow>[],
-        ) =>
-            rows.flatMap(({ address, oldId }) =>
-                typeof oldId === 'number'
-                    ? [[oldId, addressOf(kind, address)] as const]
-                    : [],
-            );
-        return new Map([
-            ...entriesOf('page', pages),
-            ...entriesOf('article', articles),
-        ]);
-    },
-);
-
 function pageAround(question: unknown): OpenPage {
     const record = recordFrom('questions', question);
     return {
@@ -1022,37 +979,6 @@ export async function readDraft(
             wordCount: words.length,
         },
     };
-}
-
-const readOldPhotos = cache(async () => {
-    const photos = await readKept('old photos', [], (payload) =>
-        findAll(payload, {
-            collection: 'media',
-            showHiddenFields: true,
-            where: {
-                or: [
-                    { oldAddress: { exists: true } },
-                    { oldId: { exists: true } },
-                ],
-            },
-        }),
-    );
-    return photos.map((record) => ({
-        ...OldPhotoRow.parse(record),
-        photo: photoOf(record),
-    }));
-});
-
-export async function readOldPhoto(
-    question: { readonly oldAddress: string } | { readonly oldId: number },
-): Promise<PhotoView | null> {
-    const photos = await readOldPhotos();
-    const found = photos.find((one) =>
-        'oldId' in question
-            ? one.oldId === question.oldId
-            : one.oldAddress === question.oldAddress,
-    );
-    return found?.photo ?? null;
 }
 
 export async function noteUnknownAddress(address: string): Promise<void> {
@@ -1294,8 +1220,8 @@ export async function redirectToShopItem({
     oldPath,
 }: MovedAddress): Promise<void> {
     const payload = await getPayload({ config, cron: true });
-    const from = cleanOldAddress(oldPath);
-    const now = cleanOldAddress(newPath);
+    const from = cleanAddress(oldPath);
+    const now = cleanAddress(newPath);
     const atNewAddress = await findRedirectFrom(payload, now);
     if (atNewAddress?.on === true) {
         await payload.update({

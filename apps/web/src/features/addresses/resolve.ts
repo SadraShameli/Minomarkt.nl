@@ -1,7 +1,7 @@
-import { cleanOldAddress } from '~/content/redirect-values';
+import { cleanAddress } from '~/content/redirect-values';
 import { decodePath } from '~/lib/paths';
 
-import { isOwnPath, isWordPressPath, newPlaceOf } from './fixed-addresses';
+import { isOwnPath } from './fixed-addresses';
 import {
     type AddressAnswer,
     AddressAnswerKind,
@@ -10,32 +10,12 @@ import {
 
 const MOST_STEPS = 5;
 const ANY_SITE = 'https://shop.example.test';
-const HOME = '/';
 const FILE_NAME = /\.[^/.]+$/;
-const LINK_IN_MESSAGE = 'mino_';
-const OLD_NUMBERS = ['p', 'page_id'] as const;
-const OLD_KIND = 'post_type';
 
 const GONE = { kind: AddressAnswerKind.Gone } as const;
 const REMOVED = { kind: AddressAnswerKind.Removed } as const;
 const PAGE = { kind: AddressAnswerKind.Page } as const;
 const UNTOUCHED = { kind: AddressAnswerKind.Untouched } as const;
-
-function hasLinkOfMessage(parameters: URLSearchParams): boolean {
-    return [...parameters.keys()].some((name) =>
-        name.startsWith(LINK_IN_MESSAGE),
-    );
-}
-
-function oldNumberOf(parameters: URLSearchParams): number | null {
-    for (const name of OLD_NUMBERS) {
-        const number = parameters.get(name);
-        if (number !== null && /^\d{1,9}$/.test(number)) {
-            return Number(number);
-        }
-    }
-    return null;
-}
 
 function moved(target: URL, isTemporary: boolean): AddressAnswer {
     return {
@@ -60,36 +40,22 @@ function addParameters(target: URL, parameters: URLSearchParams): URL {
 }
 
 export function isForOthers(address: string): boolean {
-    const { pathname, searchParams } = new URL(`${ANY_SITE}${address}`);
-    const path = decodePath(pathname);
-    return path === null || isOwnPath(path) || hasLinkOfMessage(searchParams);
+    const path = decodePath(new URL(`${ANY_SITE}${address}`).pathname);
+    return path === null || isOwnPath(path);
 }
 
 export function resolveAddress(
     address: string,
-    { live, oldNumbers, redirects, removed, temporary }: AddressBook,
+    { live, redirects, removed, temporary }: AddressBook,
 ): AddressAnswer {
     const asked = new URL(`${ANY_SITE}${address}`);
     const askedPath = decodePath(asked.pathname);
     if (askedPath === null || isForOthers(address)) {
         return UNTOUCHED;
     }
-    const start = cleanOldAddress(askedPath);
-    const kept = new URLSearchParams(asked.searchParams);
     let isTemporary = false;
     let place = new URL(ANY_SITE);
-    place.pathname = start;
-    const oldNumber = start === HOME ? oldNumberOf(kept) : null;
-    if (oldNumber !== null) {
-        const found = oldNumbers.get(oldNumber);
-        if (found === undefined) {
-            return GONE;
-        }
-        for (const name of [...OLD_NUMBERS, OLD_KIND]) {
-            kept.delete(name);
-        }
-        place = new URL(found, ANY_SITE);
-    }
+    place.pathname = cleanAddress(askedPath);
     for (let step = 0; step <= MOST_STEPS; step += 1) {
         const path = decodePath(place.pathname);
         if (path === null) {
@@ -98,33 +64,23 @@ export function resolveAddress(
         if (place.origin !== ANY_SITE || live.has(path) || isOwnPath(path)) {
             return path === askedPath && place.origin === ANY_SITE
                 ? PAGE
-                : moved(addParameters(place, kept), isTemporary);
+                : moved(
+                      addParameters(place, asked.searchParams),
+                      isTemporary,
+                  );
         }
         if (removed.has(path)) {
             return REMOVED;
         }
         const goal = redirects.get(path);
+        if (goal === undefined) {
+            return FILE_NAME.test(path) ? UNTOUCHED : GONE;
+        }
         if (goal === null) {
             return GONE;
         }
-        if (goal !== undefined) {
-            isTemporary ||= temporary.has(path);
-            place = addParameters(new URL(goal, ANY_SITE), place.searchParams);
-            continue;
-        }
-        if (isWordPressPath(path)) {
-            return GONE;
-        }
-        const next = newPlaceOf(path);
-        if (next === null) {
-            return FILE_NAME.test(path) ? UNTOUCHED : GONE;
-        }
-        const target = new URL(place);
-        target.pathname = next.path;
-        for (const [name, value] of Object.entries(next.parameters ?? {})) {
-            target.searchParams.set(name, value);
-        }
-        place = target;
+        isTemporary ||= temporary.has(path);
+        place = addParameters(new URL(goal, ANY_SITE), place.searchParams);
     }
     return GONE;
 }

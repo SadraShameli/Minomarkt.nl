@@ -85,8 +85,6 @@ export const media: CollectionConfig = {
             type: 'ui',
         },
         { hidden: true, name: 'changedBy', type: 'text' },
-        { hidden: true, name: 'oldAddress', type: 'text', unique: true },
-        { hidden: true, name: 'oldId', type: 'number', unique: true },
     ],
     folders: true,
     hooks: {

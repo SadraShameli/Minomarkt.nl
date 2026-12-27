@@ -68,16 +68,6 @@ for (const [from, to] of [
         `${PIZZAS}?utm_source=qr&utm_medium=tas`,
     ],
     ['/winkel', '/winkel/'],
-    ['/category/nieuws/', '/kennisbank/'],
-    ['/tag/eten/', '/kennisbank/'],
-    ['/2025/03/', '/kennisbank/'],
-    ['/kennisbank-onderwerp/koken/', '/kennisbank/?_kb_category=koken'],
-    ['/product-category/uncategorized/', '/producten/'],
-    [`/product-category/eten/${categoryOf('pizzas').address}/`, PIZZAS],
-    ['/producten/page/2/', '/producten/?_paged=2'],
-    ['/contact/page/2/', '/contact/'],
-    ['/pakketten/feed/', '/feed/'],
-    ['/page-sitemap.xml', '/sitemap.xml'],
 ] as const) {
     test(`${from} goes to ${to} in one step`, async ({ request }) => {
         await expectOneStep(request, from, to);
