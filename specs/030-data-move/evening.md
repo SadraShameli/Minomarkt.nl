@@ -83,7 +83,7 @@ bun rehearse.ts
 
 `MOVE_PREPARED=none` only in the very first run, when there is no prepared shop. `--from=<step>` goes on after a repair: `databases`, `load`, `every field is known`, `export`, `mollie`, `move`, `compare`, `addresses`.
 
-**Prices of 30 days.** The backups on the old server go back about two weeks, and a "was" price needs 30 days. `bash "$PRIVATE/real.sh" prices` keeps the prices of one day, without anything of a customer. From the owner's yes on it runs once a day; `open` takes them along.
+**Prices of 30 days.** The backups on the old server go back about two weeks, and a "was" price needs 30 days. `bun "$PRIVATE/prices.ts"` reads what every visitor sees: the list of dishes and each dish page, at most three at a time. It keeps one dated file with numbers, names, prices, offers and the prices of choices, and nothing of a customer. The lead runs it every day until the evening. `open` takes the files along, and the move reads them next to the backups. Its report names each dish that no page showed because it was hidden or off.
 
 ## Before the evening
 
@@ -96,7 +96,7 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 | `write/.env-evening`, inside the encrypted place, names `SHOP` as `MOVE_SHOP_FOLDER`; the setting in the window does not count once that file exists. The templates are made from `COMMIT`: `MOVE_SIDE=evening bun write/databases.ts up`, then `templates` | The last line of Payload says that all migrations were carried out, and both templates are there | Lead |
 | The address records were read, and the exact commands of step 16 and their order stand in the private file. A record of the kind `ALIAS` or `CNAME` at the same name may have to go before an `A` is accepted | Read days before, with P30-T029. No rehearsal changes them | Lead |
 | All photos of the old shop were moved once: `write/photos` is filled, and stands on the photo disk of the new server. Never empty `write/photos` | A run copies only new ones | Lead |
-| Prices of the last 30 days are kept: from the backups (`fetch older`) and each day (`real.sh prices`) | The oldest in `copy/older-real` is more than 30 days old, or `write/decisions.json` says why not | Lead |
+| Prices of the last 30 days are kept: from the backups (`fetch older`) and each day from the pages (`prices.ts`) | The oldest in `copy/older-real` is more than 30 days old, or `write/decisions.json` says why not | Lead |
 | Images of `COMMIT` exist | The release looks at it itself, in step 13 | Lead |
 | `SHOP_LIVE` is `false`, and the description of `step` in Dokploy holds no `live` | Read at GitHub and in Dokploy | Lead |
 | Staff know: nobody works in the old dashboard after 20:45, and all tabs of it are closed | Said | **OWNER** |
