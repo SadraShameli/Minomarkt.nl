@@ -48,6 +48,20 @@ describe('the warning above old content', () => {
         expect(isShown()).toBe(true);
     });
 
+    it('does not count the time in a hidden tab', () => {
+        const sight = vi.spyOn(document, 'visibilityState', 'get');
+        sight.mockReturnValue('hidden');
+        show();
+        act(() => {
+            vi.advanceTimersByTime(300_000);
+        });
+        sight.mockRestore();
+        act(() => {
+            vi.advanceTimersByTime(5000);
+        });
+        expect(isShown()).toBe(false);
+    });
+
     it('goes away as soon as new content is there', () => {
         const { rerender } = show();
         act(() => {

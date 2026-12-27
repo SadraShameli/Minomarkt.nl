@@ -47,10 +47,18 @@ export default function PickupPage() {
                         </Tabs.Trigger>
                     ))}
                 </Tabs.List>
-                <Tabs.Content className="pt-4" value="today">
+                <Tabs.Content
+                    className="pt-4"
+                    data-keeps-nothing
+                    value="today"
+                >
                     <Today onOpen={setOpened} />
                 </Tabs.Content>
-                <Tabs.Content className="pt-4" value="open">
+                <Tabs.Content
+                    className="pt-4"
+                    data-keeps-nothing
+                    value="open"
+                >
                     <Open onOpen={setOpened} />
                 </Tabs.Content>
                 <Tabs.Content className="pt-4" value="days">

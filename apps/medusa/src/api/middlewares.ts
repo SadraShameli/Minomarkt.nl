@@ -24,6 +24,7 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { asError } from '~/lib/as-error';
+import { PAGE_PERSON } from '~/lib/page-person';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { throwUnauthorized } from '~/lib/session';
 import {
@@ -290,6 +291,21 @@ async function readGuestOrCustomer(
     return customer ?? {};
 }
 
+async function requireOwnPage(request: Call): Promise<void> {
+    const pageOf = request.get(PAGE_PERSON);
+    if (pageOf === undefined) {
+        return;
+    }
+    const person = await requireStaffSettingUp(
+        request.scope,
+        request.auth_context,
+    );
+    if (person.id !== pageOf) {
+        throwUnauthorized();
+    }
+    noteAdmitted(request.auth_context, person);
+}
+
 async function readCaller(
     request: Call,
     response: MedusaResponse,
@@ -303,6 +319,7 @@ async function readCaller(
             if (!request.auth_context) {
                 await readWho(request, response, STAFF_ACTOR);
             }
+            await requireOwnPage(request);
             const person =
                 rule.role === Role.Owner || rule.role === Role.Staff
                     ? await requireRuleRole(request, address, rule)
