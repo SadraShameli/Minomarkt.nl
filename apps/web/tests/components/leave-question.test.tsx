@@ -128,9 +128,7 @@ describe('Back with typed text', () => {
         await show();
         await goBack();
         await act(async () => press('Toch weggaan'));
-        expect(navigation.traverseTo).toHaveBeenCalledExactlyOnceWith(
-            'before',
-        );
+        expect(navigation.traverseTo).toHaveBeenCalledExactlyOnceWith('before');
         expect(await goBack()).toBe(true);
         await waitFor(() =>
             expect(screen.queryByRole('alertdialog')).toBeNull(),

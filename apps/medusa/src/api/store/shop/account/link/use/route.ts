@@ -13,11 +13,7 @@ export async function POST(
     response: MedusaResponse<SignedInByLink>,
 ): Promise<void> {
     const { code } = readInput(CodeInput, request.body);
-    const visitor = readVisitor(
-        request,
-        request.path,
-        LimitName.RegisterIp,
-    );
+    const visitor = readVisitor(request, request.path, LimitName.RegisterIp);
     const language = languageOf(request);
     response.json(
         await useAccountLink(request.scope, { code, language, visitor }),

@@ -41,10 +41,7 @@ const ordering = {
 } as const;
 
 const cover = {
-    trifold_cover_title: text(
-        'Voorkant · Titel',
-        ({ everyDay }) => everyDay,
-    ),
+    trifold_cover_title: text('Voorkant · Titel', ({ everyDay }) => everyDay),
     trifold_cover_accent: text(
         'Voorkant · Titel accent',
         ({ everyDayAccent }) => everyDayAccent,
@@ -53,10 +50,7 @@ const cover = {
         'Voorkant · Intro',
         ({ servicesInTown }) => servicesInTown,
     ),
-    trifold_cover_tagline: text(
-        'Voorkant · Slogan',
-        ({ slogan }) => slogan,
-    ),
+    trifold_cover_tagline: text('Voorkant · Slogan', ({ slogan }) => slogan),
 } as const;
 
 const insideLeft = {

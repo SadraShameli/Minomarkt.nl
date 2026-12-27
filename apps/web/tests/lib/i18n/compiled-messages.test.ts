@@ -46,8 +46,7 @@ function valuesFor(text: string, count: number, choice: string) {
             (name) =>
                 [
                     name,
-                    (words: unknown) =>
-                        `[${name}: ${[words].flat().join('')}]`,
+                    (words: unknown) => `[${name}: ${[words].flat().join('')}]`,
                 ] as const,
         ),
     ]);

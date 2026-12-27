@@ -37,9 +37,9 @@ it('knows a private page that opens while the recording loads', async () => {
     noteTransition(PRIVATE);
     expect(recording.stopBeforePrivatePage).not.toHaveBeenCalled();
     await vi.waitFor(() =>
-        expect(
-            recording.stopBeforePrivatePage,
-        ).toHaveBeenCalledExactlyOnceWith(PRIVATE),
+        expect(recording.stopBeforePrivatePage).toHaveBeenCalledExactlyOnceWith(
+            PRIVATE,
+        ),
     );
 });
 

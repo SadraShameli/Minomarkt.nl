@@ -110,11 +110,9 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
         );
         switch (problem.code) {
             case ProblemCode.PasswordTooShort: {
-                setError(
-                    'password',
-                    message === null ? {} : { message },
-                    { shouldFocus: true },
-                );
+                setError('password', message === null ? {} : { message }, {
+                    shouldFocus: true,
+                });
                 break;
             }
             case ProblemCode.TooManyAttempts:

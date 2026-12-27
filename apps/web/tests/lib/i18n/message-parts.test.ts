@@ -69,8 +69,7 @@ function partsBehind(start: string): ReadonlySet<string> {
 
 function browserPlaces(starts: readonly string[]): readonly Place[] {
     const around = starts.filter(
-        (file) =>
-            file.endsWith('layout.tsx') && partsSentBy(file).length > 0,
+        (file) => file.endsWith('layout.tsx') && partsSentBy(file).length > 0,
     );
     const found: Place[] = [];
     const seen = new Set<string>();

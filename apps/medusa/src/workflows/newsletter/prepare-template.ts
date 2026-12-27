@@ -153,9 +153,7 @@ export const prepareTemplate = createWorkflow(
         return new WorkflowResponse(
             transform(
                 { saved },
-                ({
-                    saved: { templateId, templateIds },
-                }): PreparedTemplate => ({
+                ({ saved: { templateId, templateIds } }): PreparedTemplate => ({
                     templateId,
                     templateIds,
                 }),

@@ -56,7 +56,7 @@ export function CategoryGroups({
                                     >
                                         {title !== '' && (
                                             <span
-                                                className="text-[length:max(var(--kit-letter-min),calc(var(--kit-kind-size,24px)*var(--kit-fit,1)*var(--kit-scale,1)))] font-bold text-kit-heading"
+                                                className="text-kit-heading text-[length:max(var(--kit-letter-min),calc(var(--kit-kind-size,24px)*var(--kit-fit,1)*var(--kit-scale,1)))] font-bold"
                                                 data-slot="category-name"
                                             >
                                                 {title}

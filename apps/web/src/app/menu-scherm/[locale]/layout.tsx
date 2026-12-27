@@ -39,7 +39,9 @@ export default async function FileLayout({
             </head>
             <body>
                 <NextIntlClientProvider messages={messages}>
-                    <PartMessages parts={['menuSheets']}>{children}</PartMessages>
+                    <PartMessages parts={['menuSheets']}>
+                        {children}
+                    </PartMessages>
                 </NextIntlClientProvider>
             </body>
         </html>

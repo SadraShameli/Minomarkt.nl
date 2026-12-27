@@ -17,11 +17,7 @@ export async function POST(
 ): Promise<void> {
     const asked = readInput(SignInLinkInput, request.body);
     const language = languageOf(request);
-    const visitor = readVisitor(
-        request,
-        request.path,
-        LimitName.RegisterIp,
-    );
+    const visitor = readVisitor(request, request.path, LimitName.RegisterIp);
     await requireRoomForMail(request.scope, MessageKind.SignInLink);
     await answerFirst(response, () =>
         askSignInLink(request.scope, { ...asked, language, visitor }),

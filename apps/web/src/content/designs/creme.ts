@@ -35,10 +35,7 @@ const pizzas = {
 
 const firstTrio = {
     creme_trio_one_title: text('Scherm 3 · Titel (leeg = categorienamen)'),
-    creme_trio_one_eyebrow: text(
-        'Scherm 3 · Bovenregel',
-        ({ halal }) => halal,
-    ),
+    creme_trio_one_eyebrow: text('Scherm 3 · Bovenregel', ({ halal }) => halal),
     creme_trio_one_left_categories: categories(
         'Scherm 3 · Linkerkolom categorieën',
     ),
@@ -52,10 +49,7 @@ const firstTrio = {
 
 const secondTrio = {
     creme_trio_two_title: text('Scherm 4 · Titel (leeg = categorienamen)'),
-    creme_trio_two_eyebrow: text(
-        'Scherm 4 · Bovenregel',
-        ({ halal }) => halal,
-    ),
+    creme_trio_two_eyebrow: text('Scherm 4 · Bovenregel', ({ halal }) => halal),
     creme_trio_two_left_categories: categories(
         'Scherm 4 · Linkerkolom categorieën',
     ),

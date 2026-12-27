@@ -60,9 +60,9 @@ describe('a sheet that fits its letters', () => {
             (element) =>
                 element instanceof HTMLElement &&
                 element.dataset.fitOwn !== undefined &&
-                !element.style.getPropertyValue('--kit-letter-fit').startsWith(
-                    '0',
-                ),
+                !element.style
+                    .getPropertyValue('--kit-letter-fit')
+                    .startsWith('0'),
         );
         const { getByTestId } = render(
             <Sheet>

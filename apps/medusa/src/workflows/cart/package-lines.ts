@@ -50,7 +50,9 @@ function likenessOf({ lines }: PackageCopy): string {
                 [
                     itemId,
                     ...choices
-                        .map(({ choiceId, groupId }) => `${groupId}:${choiceId}`)
+                        .map(
+                            ({ choiceId, groupId }) => `${groupId}:${choiceId}`,
+                        )
                         .toSorted(),
                 ].join(' '),
             )

@@ -18,7 +18,5 @@ export function LateConfirmDialog(props: ComponentProps<typeof ConfirmDialog>) {
     });
     const isReady = useDeferredValue(loaded !== null, false);
 
-    return (
-        loaded && <loaded.ConfirmDialog {...props} open={open && isReady} />
-    );
+    return loaded && <loaded.ConfirmDialog {...props} open={open && isReady} />;
 }

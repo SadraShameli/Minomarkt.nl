@@ -42,9 +42,9 @@ export function useMenuFilter(
     const [hasFailed, setFailed] = useState(false);
     const [isWaiting, setWaiting] = useState(false);
     const [followed, setFollowed] = useState('');
-    const [answers, setAnswers] = useState<
-        ReadonlyMap<string, readonly Id[]>
-    >(new Map());
+    const [answers, setAnswers] = useState<ReadonlyMap<string, readonly Id[]>>(
+        new Map(),
+    );
     const request = useRef(0);
     const pause = useRef<number>(undefined);
 

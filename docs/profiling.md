@@ -10,14 +10,14 @@ bun run profile
 
 Asks the running shop for one page of every kind in its sitemap, and for the cart, checkout, account and search, each ten times with a cart of its own. The slowest stands first.
 
-| Column              | Is                                                                                                                                                             |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Column              | Is                                                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `cache`             | What Next.js says of the page: `HIT` or `STALE` from memory, `MISS` made and kept, `in parts` a start from memory and the rest made, `-` made for this visit |
-| `coldFirst`, `cold` | The first time, in a browser: until the first and until the last byte, in milliseconds                                                                         |
-| `first`             | After that: until the first byte, the middle of all times                                                                                                      |
-| `median`, `p95`     | Until the last byte: the middle one, and the slowest of 20                                                                                                     |
+| `coldFirst`, `cold` | The first time, in a browser: until the first and until the last byte, in milliseconds                                                                       |
+| `first`             | After that: until the first byte, the middle of all times                                                                                                    |
+| `median`, `p95`     | Until the last byte: the middle one, and the slowest of 20                                                                                                   |
 | `coldLCP`, `LCP`    | Until the largest part of the page stands on the screen of a phone, with a processor four times as slow as this one: the first time, and the middle of five  |
-| `kB`                | Size of the page before it is packed                                                                                                                           |
+| `kB`                | Size of the page before it is packed                                                                                                                         |
 
 | Option               | Does                                              |
 | -------------------- | ------------------------------------------------- |

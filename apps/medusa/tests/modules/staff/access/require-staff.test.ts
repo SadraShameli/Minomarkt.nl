@@ -4,14 +4,7 @@ import { MedusaError, Modules } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
-import {
-    afterEach,
-    beforeEach,
-    describe,
-    expect,
-    it,
-    vi,
-} from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readProblem } from '~/lib/problem';
 import {

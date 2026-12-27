@@ -35,7 +35,7 @@ export function BoardFooter({
     return (
         <footer
             className={cn(
-                'flex h-[112px] flex-none items-center justify-between gap-[32px] border-kit-line bg-primary-950 px-[56px] pt-[34px] pb-[48px] text-kit-ink in-data-[screen-theme=dark]:border-t-2',
+                'border-kit-line text-kit-ink flex h-[112px] flex-none items-center justify-between gap-[32px] bg-primary-950 px-[56px] pt-[34px] pb-[48px] in-data-[screen-theme=dark]:border-t-2',
                 className,
             )}
             data-kit-panel
@@ -46,7 +46,7 @@ export function BoardFooter({
                         <KitIcon className="size-[22px]" name={icon} />
                     </span>
                     {label !== '' && (
-                        <span className="text-[22px] font-bold text-kit-heading">
+                        <span className="text-kit-heading text-[22px] font-bold">
                             {label}
                         </span>
                     )}

@@ -66,8 +66,8 @@ function withoutLine(
     stored: Iterable<string>,
     list: readonly RegExp[],
 ): string[] {
-    return [...stored].filter(
-        (name) => list.every((known) => !known.test(name)),
+    return [...stored].filter((name) =>
+        list.every((known) => !known.test(name)),
     );
 }
 

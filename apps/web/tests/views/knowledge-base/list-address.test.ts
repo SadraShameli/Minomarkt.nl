@@ -57,9 +57,11 @@ describe('the address of the list of articles', () => {
                 pagina: '2',
             }),
         ).toEqual({ page: 2, topic: 'koken', word: 'halal' });
-        expect(askedArticles({ zoek: ['a', 'b'], pagina: '-1' })).toEqual(
-            { page: 1, topic: '', word: '' },
-        );
+        expect(askedArticles({ zoek: ['a', 'b'], pagina: '-1' })).toEqual({
+            page: 1,
+            topic: '',
+            word: '',
+        });
     });
 
     it('writes only what is chosen', () => {
@@ -80,9 +82,7 @@ describe('the list of articles', () => {
             total: 7,
         });
         expect(idsOf(listFor({ pagina: '2' }))).toEqual(['6', '7']);
-        expect(listFor({ onderwerp: 'samen-eten' }).isFirstLarge).toBe(
-            false,
-        );
+        expect(listFor({ onderwerp: 'samen-eten' }).isFirstLarge).toBe(false);
     });
 
     it('shows the last page for a page that is too high', () => {
@@ -126,9 +126,7 @@ describe('the list of articles', () => {
             ['Samen eten', false],
             ['Koken', true],
         ]);
-        expect(choices[2]?.url).toBe(
-            `${ADDRESS}?zoek=x&onderwerp=koken`,
-        );
+        expect(choices[2]?.url).toBe(`${ADDRESS}?zoek=x&onderwerp=koken`);
     });
 
     it('says what helps when nothing is found', () => {

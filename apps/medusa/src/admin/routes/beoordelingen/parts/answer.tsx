@@ -20,9 +20,7 @@ export function Answer({ onDone, review }: AnswerProps) {
     const { isRunning, run } = useConfirmedAction();
     const [isWriting, setIsWriting] = useState(false);
     const [text, setText] = useState(review.answer ?? '');
-    const letGo = useLeaveQuestion(
-        isWriting && text !== (review.answer ?? ''),
-    );
+    const letGo = useLeaveQuestion(isWriting && text !== (review.answer ?? ''));
 
     async function save(answer: string | null): Promise<void> {
         const outcome = await run({

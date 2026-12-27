@@ -63,17 +63,20 @@ beforeEach(() => {
     vi.resetAllMocks();
 });
 
-it.each(LOCALES)('asks to sign in first and says why, in %s', async (locale) => {
-    await show(true, locale);
-    const { text, title } = messagesIn(locale).link.signInFirst;
-    expect(mocks.showSignIn).toHaveBeenCalledWith({
-        address: '/account/link/?soort=adres',
-        heading: title,
-        notice: text,
-        returnTo: AccountPlace.Details,
-    });
-    expect(text).not.toContain(EMAIL);
-});
+it.each(LOCALES)(
+    'asks to sign in first and says why, in %s',
+    async (locale) => {
+        await show(true, locale);
+        const { text, title } = messagesIn(locale).link.signInFirst;
+        expect(mocks.showSignIn).toHaveBeenCalledWith({
+            address: '/account/link/?soort=adres',
+            heading: title,
+            notice: text,
+            returnTo: AccountPlace.Details,
+        });
+        expect(text).not.toContain(EMAIL);
+    },
+);
 
 it('shows the button in the browser of the account', async () => {
     await show(false, Locale.Dutch);

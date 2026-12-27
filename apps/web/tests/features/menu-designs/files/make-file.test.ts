@@ -123,11 +123,11 @@ describe('a menu file', () => {
             { ...FILE, locale: Locale.Persian },
             loadedWith('language'),
         );
-        expect(
-            JSON.parse(render.mock.calls[0]?.[1]?.body ?? ''),
-        ).toMatchObject({
-            path: '/menu-scherm/fa/tafelmenu?screens=grill&theme=light',
-        });
+        expect(JSON.parse(render.mock.calls[0]?.[1]?.body ?? '')).toMatchObject(
+            {
+                path: '/menu-scherm/fa/tafelmenu?screens=grill&theme=light',
+            },
+        );
     });
 
     it('for the TV is a picture of twice the size', async () => {

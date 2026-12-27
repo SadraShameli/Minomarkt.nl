@@ -146,9 +146,7 @@ export function DesignCard({
                     {isWhole && (
                         <span className="ms-space-8-9 inline-grid size-size-24-26 place-items-center rounded-full bg-white align-[-3px] text-primary-950 [&>svg]:size-size-14-16 [&>svg]:[stroke-width:3]">
                             <Check />
-                            <span className="sr-only">
-                                {t('onReceipt')}
-                            </span>
+                            <span className="sr-only">{t('onReceipt')}</span>
                         </span>
                     )}
                 </h3>
@@ -301,9 +299,7 @@ export function DesignCard({
                         size="sm"
                         variant={isWhole ? 'outline' : 'secondary'}
                     >
-                        {isWhole
-                            ? t('remove.all')
-                            : addAllText(design, words)}
+                        {isWhole ? t('remove.all') : addAllText(design, words)}
                     </Button>
                     {last > 0 && (
                         <Button

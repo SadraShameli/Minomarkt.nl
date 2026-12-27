@@ -309,9 +309,9 @@ export function ConsentNotice({
                                             <X />
                                         </Button>
                                     ) : (
-                                        !(
-                                            name === START && isCookieDrawn
-                                        ) && <CardDrawing name={name} />
+                                        !(name === START && isCookieDrawn) && (
+                                            <CardDrawing name={name} />
+                                        )
                                     )}
                                 </CardHeader>
                                 <CardDescription
@@ -325,9 +325,7 @@ export function ConsentNotice({
                                         <div className="grid grid-cols-2 gap-2 large-text:grid-cols-1">
                                             <Button
                                                 className={CHOICE_BUTTON}
-                                                onClick={() =>
-                                                    onSave(NOTHING)
-                                                }
+                                                onClick={() => onSave(NOTHING)}
                                                 variant="dark"
                                             >
                                                 {t('refuse')}
@@ -399,10 +397,7 @@ export function ConsentNotice({
                                                 className="min-w-size-96-112 px-space-18-22"
                                                 onClick={
                                                     order === LAST
-                                                        ? () =>
-                                                              onSave(
-                                                                  answers,
-                                                              )
+                                                        ? () => onSave(answers)
                                                         : guarded(goOn)
                                                 }
                                                 size="sm"

@@ -92,10 +92,9 @@ describe('the code that a page loads at once', () => {
     });
 
     it.each(SHOWN_AT_ONCE)('has no heavy package in %s', (file) => {
-        const { packages } = browserCode(
-            [path.join(SOURCE_FOLDER, file)],
-            { withLate: false },
-        );
+        const { packages } = browserCode([path.join(SOURCE_FOLDER, file)], {
+            withLate: false,
+        });
         expect(
             [...packages.keys()].filter((address) =>
                 LATE_OR_ON_THE_SERVER.test(address),

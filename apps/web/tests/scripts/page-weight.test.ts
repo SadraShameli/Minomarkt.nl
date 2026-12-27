@@ -24,15 +24,11 @@ it('lets a page pass that is not over its limit', () => {
 
 it('names a page that is too heavy, of no kind, or no longer there', () => {
     expect(
-        weightProblems(
-            [DISH, { name: 'old', routes: ['/old'] }],
-            LIMITS,
-            [
-                { kilobytes: 500.1, route: '/dish' },
-                { kilobytes: 1, route: '/dish/large' },
-                { kilobytes: 2, route: '/new' },
-            ],
-        ),
+        weightProblems([DISH, { name: 'old', routes: ['/old'] }], LIMITS, [
+            { kilobytes: 500.1, route: '/dish' },
+            { kilobytes: 1, route: '/dish/large' },
+            { kilobytes: 2, route: '/new' },
+        ]),
     ).toEqual([
         '/dish loads 500.1 kB, over the 500 kB of the kind "dish"',
         '/new loads 2.0 kB, and is of no kind',

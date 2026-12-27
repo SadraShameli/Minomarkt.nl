@@ -108,11 +108,7 @@ describe('a command that changes something', () => {
             ['--reference', '--dry-run', ...OWNER_CONFIRMS],
             '--reference',
         ],
-        [
-            'a word stands loose',
-            [...OWNER_CONFIRMS, '1042'],
-            'loose words',
-        ],
+        ['a word stands loose', [...OWNER_CONFIRMS, '1042'], 'loose words'],
     ])('changes nothing when %s', async (_name, flags, fault) => {
         const { exitCode, output } = await runCli(...CORRECT, ...flags);
         expect(exitCode).toBe(1);

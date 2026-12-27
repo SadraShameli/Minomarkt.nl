@@ -123,18 +123,14 @@ describe('the list beside the dishes', () => {
         fireEvent.click(screen.getByRole('link', { name: /Wraps/ }));
         expect(lastAddress()).toBe('/categorie/wraps-en-broodjes/');
         fireEvent.click(screen.getByRole('link', { name: /Pizza’s/ }));
-        expect(lastAddress()).toBe(
-            '/producten/?categorie=pizza,kip-pizza-s',
-        );
+        expect(lastAddress()).toBe('/producten/?categorie=pizza,kip-pizza-s');
     });
 
     it('follows the press at once and keeps a word under way', () => {
         list.asked = '/producten/?zoek=kip';
         show({}, <CategoryList count="2" rows={ROWS} />);
         fireEvent.click(screen.getByRole('link', { name: /Drinken/ }));
-        expect(lastAddress()).toBe(
-            '/categorie/drinken/?zoek=kip',
-        );
+        expect(lastAddress()).toBe('/categorie/drinken/?zoek=kip');
     });
 
     it('waits a moment after typing and then searches everywhere', () => {

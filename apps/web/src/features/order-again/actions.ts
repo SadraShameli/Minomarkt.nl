@@ -157,7 +157,9 @@ export async function submitOrderAgain(
                   answer.again,
                   t,
                   words,
-                  isProblem(menu) ? new Map() : localPathsOf(menu, words.locale),
+                  isProblem(menu)
+                      ? new Map()
+                      : localPathsOf(menu, words.locale),
               ),
         PassedFor.NextVisit,
     );

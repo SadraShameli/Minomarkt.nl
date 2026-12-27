@@ -21,10 +21,7 @@ const weights = new Map(
     await Promise.all(
         [...files].map(
             async (file) =>
-                [
-                    file,
-                    gzipSync(await Bun.file(file).bytes()).length,
-                ] as const,
+                [file, gzipSync(await Bun.file(file).bytes()).length] as const,
         ),
     ),
 );

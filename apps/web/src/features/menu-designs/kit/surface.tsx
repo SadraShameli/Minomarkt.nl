@@ -23,7 +23,7 @@ export function Surface({ children, format, theme }: SurfaceProps) {
 
     return (
         <div
-            className="relative h-(--screen-height) w-(--screen-width) shrink-0 overflow-hidden bg-kit-ground text-start font-sans text-[20px] leading-[1.5] font-normal tracking-normal text-kit-ink subpixel-antialiased [text-rendering:geometricprecision]"
+            className="bg-kit-ground text-kit-ink relative h-(--screen-height) w-(--screen-width) shrink-0 overflow-hidden text-start font-sans text-[20px] leading-[1.5] font-normal tracking-normal subpixel-antialiased [text-rendering:geometricprecision]"
             data-screen-format={format.key}
             data-screen-theme={theme}
             dir={directionOf(locale)}

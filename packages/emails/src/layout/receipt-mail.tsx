@@ -8,13 +8,7 @@ import type { ShopDetails } from '../define.ts';
 import { pageOnSite } from '../lib/addresses.ts';
 import type { ReceiptValues } from '../lib/receipt-values.ts';
 import { textIn } from '../lib/text-in.ts';
-import {
-    Action,
-    Facts,
-    Paragraph,
-    ReplyHelp,
-    Subheading,
-} from './blocks.tsx';
+import { Action, Facts, Paragraph, ReplyHelp, Subheading } from './blocks.tsx';
 import { LeftToRight } from './lines.tsx';
 import { CustomerOrderMail } from './order-mail.tsx';
 

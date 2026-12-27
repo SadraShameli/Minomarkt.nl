@@ -102,7 +102,9 @@ function fileAt(from: string, address: string): string | null {
         (one) => existsSync(one) && statSync(one).isFile(),
     );
     if (file === undefined) {
-        throw new Error(`${from} loads ${address}, which this test cannot find`);
+        throw new Error(
+            `${from} loads ${address}, which this test cannot find`,
+        );
     }
     return CODE.test(file) ? file : null;
 }

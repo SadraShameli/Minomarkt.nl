@@ -1,4 +1,8 @@
-import { Direction, directionOf, type Locale } from '@minomarkt/shared/values/locale';
+import {
+    Direction,
+    directionOf,
+    type Locale,
+} from '@minomarkt/shared/values/locale';
 import { COLORS } from '@minomarkt/theme/colors';
 import { Fragment } from 'react';
 import { Heading, Img, Link, Section, Text } from 'react-email';

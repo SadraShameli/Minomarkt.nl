@@ -8,9 +8,7 @@ const LONGEST_KEY = 200;
 export const KEY_IN_ADDRESS = 'key';
 
 export const AskedOrder = z.object({
-    key: z.nullable(
-        z.string().check(z.minLength(1), z.maxLength(LONGEST_KEY)),
-    ),
+    key: z.nullable(z.string().check(z.minLength(1), z.maxLength(LONGEST_KEY))),
     number: z.string().check(z.regex(/^\d{1,12}$/)),
 });
 export type AskedOrder = z.infer<typeof AskedOrder>;

@@ -47,7 +47,7 @@ export function ClassicScreen({
     };
 
     return (
-        <div className="relative isolate flex size-full flex-col bg-kit-ground">
+        <div className="bg-kit-ground relative isolate flex size-full flex-col">
             {picture && (
                 <>
                     <Image
@@ -60,7 +60,7 @@ export function ClassicScreen({
                     />
                     <div
                         aria-hidden
-                        className="absolute inset-0 hidden bg-kit-ground opacity-94 in-data-[screen-theme=dark]:block"
+                        className="bg-kit-ground absolute inset-0 hidden opacity-94 in-data-[screen-theme=dark]:block"
                     />
                 </>
             )}

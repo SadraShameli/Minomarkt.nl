@@ -54,10 +54,8 @@ function matches(file: string, patterns: readonly string[] = []): boolean {
 
 function browserProjectsOf(file: string) {
     return browser.projects.filter(
-        ({
-            testIgnore = browser.testIgnore,
-            testMatch = browser.testMatch,
-        }) => matches(file, testMatch) && !matches(file, testIgnore),
+        ({ testIgnore = browser.testIgnore, testMatch = browser.testMatch }) =>
+            matches(file, testMatch) && !matches(file, testIgnore),
     );
 }
 
@@ -83,9 +81,9 @@ function timesReached(file: string, command = ''): number {
 async function readTestFiles(): Promise<readonly string[]> {
     const folders = await Promise.all(
         ['apps', 'packages', 'tests'].map(async (folder) =>
-            (
-                await readdir(path.join(SHOP, folder), { recursive: true })
-            ).map((file) => path.join(folder, file)),
+            (await readdir(path.join(SHOP, folder), { recursive: true })).map(
+                (file) => path.join(folder, file),
+            ),
         ),
     );
     return folders
@@ -119,8 +117,9 @@ describe('every test file', () => {
             files.filter((file) => {
                 const found = browserProjectsOf(file);
                 return (
-                    found.some(({ fullyParallel }) => fullyParallel === false) &&
-                    found.length > 1 === isMixed
+                    found.some(
+                        ({ fullyParallel }) => fullyParallel === false,
+                    ) && found.length > 1 === isMixed
                 );
             }),
         );

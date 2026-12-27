@@ -9,15 +9,7 @@ import {
     type Locale,
 } from '@minomarkt/shared/values/locale';
 import type { ReactNode } from 'react';
-import {
-    Column,
-    Heading,
-    Img,
-    Link,
-    Row,
-    Section,
-    Text,
-} from 'react-email';
+import { Column, Heading, Img, Link, Row, Section, Text } from 'react-email';
 
 import { MailButton } from '../base/mail-button.tsx';
 import { Written } from '../base/written.tsx';

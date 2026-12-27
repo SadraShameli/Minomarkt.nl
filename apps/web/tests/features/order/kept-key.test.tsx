@@ -21,8 +21,6 @@ describe('the key of an order', () => {
 
     it('is added to no other page', () => {
         window.history.replaceState(null, '', '/pakketten/?a=1');
-        expect(pageInLanguage(addressWithKey(), 'ar')).toBe(
-            '/ar/deals/?a=1',
-        );
+        expect(pageInLanguage(addressWithKey(), 'ar')).toBe('/ar/deals/?a=1');
     });
 });

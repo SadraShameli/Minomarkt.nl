@@ -191,7 +191,7 @@ export function DishCard({
                 )}
                 <Heading
                     className={cn(
-                        'line-clamp-2 pb-[0.07em] rtl:-mt-[0.16em] rtl:-mb-[0.09em] rtl:pt-[0.16em] rtl:pb-[0.16em] fit-words leading-[1.08] font-extrabold tracking-[-0.02em] text-balance wrap-break-word large-text:block large-text:text-[min(20px,8.6vw)]',
+                        'line-clamp-2 pb-[0.07em] fit-words leading-[1.08] font-extrabold tracking-[-0.02em] text-balance wrap-break-word rtl:-mt-[0.16em] rtl:-mb-[0.09em] rtl:pt-[0.16em] rtl:pb-[0.16em] large-text:block large-text:text-[min(20px,8.6vw)]',
                         look.name,
                     )}
                     style={letters}
@@ -209,7 +209,7 @@ export function DishCard({
                 {dish.text !== '' && (
                     <ShortText
                         className={cn(
-                            'mt-1 line-clamp-2 rtl:-mb-[0.16em] rtl:pb-[0.16em] text-[16px] leading-[1.3] text-primary-900',
+                            'mt-1 line-clamp-2 text-[16px] leading-[1.3] text-primary-900 rtl:-mb-[0.16em] rtl:pb-[0.16em]',
                             look.text,
                         )}
                     >

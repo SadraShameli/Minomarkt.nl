@@ -4,8 +4,7 @@ import type { menuBoard as source } from '~/lib/i18n/messages/nl/menu-board';
 
 export const menuBoard: Translated<typeof source> = {
     add: {
-        all:
-            '{count, plural, =2 {Add both to selection} one {Add to selection} other {Add all {count} to selection}}',
+        all: '{count, plural, =2 {Add both to selection} one {Add to selection} other {Add all {count} to selection}}',
         page: 'Only this page',
         screen: 'Only this screen',
     },
@@ -29,8 +28,7 @@ export const menuBoard: Translated<typeof source> = {
             '{count, plural, one {{count} file} other {{count} files}} downloaded in {name}.',
         failed: 'Not everything worked',
         notMade: 'We couldn’t save this screen as a file.',
-        pages:
-            'Download {count, plural, one {{count} page} other {{count} pages}}',
+        pages: 'Download {count, plural, one {{count} page} other {{count} pages}}',
         retry: 'Try again',
         screens:
             'Download {count, plural, one {{count} screen} other {{count} screens}}',
@@ -73,8 +71,7 @@ export const menuBoard: Translated<typeof source> = {
         count: '{count} chosen',
         empty: 'empty',
         formats: 'Print as',
-        hint:
-            'Nothing selected yet. Choose “{button}” next to a design or download everything at once.',
+        hint: 'Nothing selected yet. Choose “{button}” next to a design or download everything at once.',
         remove: 'Remove {name} from selection',
         removed: '{name} removed from selection',
         title: 'Your selection',
@@ -85,8 +82,7 @@ export const menuBoard: Translated<typeof source> = {
         screen: 'Remove this screen',
     },
     share: {
-        pages:
-            '{chosen} of {count, plural, one {{count} page} other {{count} pages}}',
+        pages: '{chosen} of {count, plural, one {{count} page} other {{count} pages}}',
         screens:
             '{chosen} of {count, plural, one {{count} screen} other {{count} screens}}',
         wholePages:

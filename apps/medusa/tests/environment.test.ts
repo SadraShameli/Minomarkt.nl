@@ -71,9 +71,9 @@ describe('the mode', () => {
     });
 
     it.each(['Live', 'production'])('is refused when it is %s', (mode) => {
-        expect(() =>
-            readEnvironment({ ...complete, SHOP_MODE: mode }),
-        ).toThrow('SHOP_MODE');
+        expect(() => readEnvironment({ ...complete, SHOP_MODE: mode })).toThrow(
+            'SHOP_MODE',
+        );
     });
 });
 

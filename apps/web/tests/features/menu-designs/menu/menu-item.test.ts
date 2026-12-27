@@ -93,12 +93,12 @@ describe('a dish on a design', () => {
             DepositMode.Included,
             menuWordsIn(Locale.Persian),
         );
-        expect(
-            sizesOf(item).map(({ label, price }) => [label, price]),
-        ).toEqual([
-            ['26 cm', '\u2066€16.00\u2069'],
-            ['32 cm', '\u2066€20.00\u2069'],
-        ]);
+        expect(sizesOf(item).map(({ label, price }) => [label, price])).toEqual(
+            [
+                ['26 cm', '\u2066€16.00\u2069'],
+                ['32 cm', '\u2066€20.00\u2069'],
+            ],
+        );
         expect(dearerSides(item)).toHaveLength(1);
         expect(optionLabels([item], KnownGroup.Glaze)).toEqual(['عسل']);
         expect(groupTitle([item], KnownGroup.Glaze)).toBe('سس روکش');
@@ -123,7 +123,9 @@ describe('a dish on a design', () => {
             offer: { endsAt: null, priceCents: 200, wasCents: 250 },
             priceCents: 250,
         });
-        expect(toMenuItem(dish, DepositMode.Separate, DUTCH_MENU).price).toEqual({
+        expect(
+            toMenuItem(dish, DepositMode.Separate, DUTCH_MENU).price,
+        ).toEqual({
             deposit: '+ €0,15 statiegeld',
             now: '€2,00',
             was: '€2,50',
@@ -149,13 +151,11 @@ describe('a dish on a design', () => {
         const dish = sampleDish('schotel', {
             googleName: 'Kipdönerschotel',
             name: 'Тарілка з донером із курки',
-            terms: [
-                { ...ingredient('Донер із курки'), address: 'kipdoner' },
-            ],
+            terms: [{ ...ingredient('Донер із курки'), address: 'kipdoner' }],
         });
-        expect(
-            toMenuItem(dish, DepositMode.Off, DUTCH_MENU).description,
-        ).toBe('');
+        expect(toMenuItem(dish, DepositMode.Off, DUTCH_MENU).description).toBe(
+            '',
+        );
     });
 
     it('keeps a number with the word behind it', () => {

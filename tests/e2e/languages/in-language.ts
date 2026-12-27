@@ -1,4 +1,7 @@
-import { explicitLocalePath, localizedPath } from '@minomarkt/shared/locale-path';
+import {
+    explicitLocalePath,
+    localizedPath,
+} from '@minomarkt/shared/locale-path';
 import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import {
     directionOf,
@@ -101,9 +104,7 @@ export async function openIn(
     locale: Locale,
     address: string,
 ): Promise<number> {
-    const answer = await page.goto(
-        await addressIn(page, locale, address),
-    );
+    const answer = await page.goto(await addressIn(page, locale, address));
     await isIn(page, locale);
     return answer?.status() ?? 0;
 }

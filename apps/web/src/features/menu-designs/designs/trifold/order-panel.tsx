@@ -13,7 +13,8 @@ import type { TrifoldValues } from './inside-layout';
 import { PANEL, TITLE, type TrifoldSideProps } from './trifold-sheet';
 
 const STARS = [1, 2, 3, 4, 5];
-const LABEL = 'text-[length:calc(12px*var(--kit-letter-fit,1))] font-bold text-kit-heading';
+const LABEL =
+    'text-[length:calc(12px*var(--kit-letter-fit,1))] font-bold text-kit-heading';
 
 interface OrderPartProps {
     readonly business: Business;
@@ -51,7 +52,7 @@ function ContactList({ business, values }: OrderPartProps) {
                     className="flex items-start gap-[12px] text-pretty"
                     key={icon}
                 >
-                    <span className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[50%] bg-kit-panel-raised text-primary-300">
+                    <span className="bg-kit-panel-raised inline-flex size-[30px] shrink-0 items-center justify-center rounded-[50%] text-primary-300">
                         <KitIcon className="size-[15px]" name={icon} />
                     </span>
                     <span className="flex flex-col gap-px">
@@ -60,7 +61,7 @@ function ContactList({ business, values }: OrderPartProps) {
                             {value}
                         </span>
                         {note !== '' && (
-                            <span className="text-[length:calc(13px*var(--kit-letter-fit,1))] leading-[1.35] font-medium text-kit-quiet">
+                            <span className="text-kit-quiet text-[length:calc(13px*var(--kit-letter-fit,1))] leading-[1.35] font-medium">
                                 {note}
                             </span>
                         )}
@@ -85,7 +86,7 @@ function DeliveryCard({
     }
 
     return (
-        <div className="flex items-center gap-[16px] rounded-[16px] bg-kit-panel-raised p-[14px]">
+        <div className="bg-kit-panel-raised flex items-center gap-[16px] rounded-[16px] p-[14px]">
             <span className="inline-flex size-[92px] shrink-0 rounded-[10px] bg-white p-[8px] text-primary-950">
                 <QrCode address={deliveryUrl} />
             </span>
@@ -95,7 +96,7 @@ function DeliveryCard({
                     {title}
                 </span>
                 {rating !== '' && (
-                    <span className="flex items-center gap-[6px] text-[length:calc(12px*var(--kit-letter-fit,1))] font-semibold whitespace-nowrap text-kit-quiet">
+                    <span className="text-kit-quiet flex items-center gap-[6px] text-[length:calc(12px*var(--kit-letter-fit,1))] font-semibold whitespace-nowrap">
                         <span className="inline-flex gap-px text-primary-300">
                             {STARS.map((star) => (
                                 <KitIcon
@@ -109,7 +110,7 @@ function DeliveryCard({
                     </span>
                 )}
                 {note !== '' && (
-                    <span className="text-[length:calc(12px*var(--kit-letter-fit,1))] leading-[1.35] font-medium text-kit-quiet">
+                    <span className="text-kit-quiet text-[length:calc(12px*var(--kit-letter-fit,1))] leading-[1.35] font-medium">
                         {note}
                     </span>
                 )}
@@ -125,7 +126,7 @@ export function OrderPanel({ layout, menu, values }: TrifoldSideProps) {
         <section
             className={cn(
                 PANEL,
-                'gap-[calc(18px*var(--kit-fit,1))] bg-kit-panel px-[32px] pt-[40px] pb-[32px] text-kit-ink',
+                'bg-kit-panel text-kit-ink gap-[calc(18px*var(--kit-fit,1))] px-[32px] pt-[40px] pb-[32px]',
             )}
             data-fit-own
             data-kit-panel
@@ -147,7 +148,7 @@ export function OrderPanel({ layout, menu, values }: TrifoldSideProps) {
             <OpeningHours groups={business.openingGroups} />
             {layout.shortLists.map((id) => (
                 <DrinksBox
-                    className="mt-auto bg-kit-panel-raised"
+                    className="bg-kit-panel-raised mt-auto"
                     items={menu.items([id], layout.boxedDishes)}
                     key={id}
                     title={menu.firstName([id])}

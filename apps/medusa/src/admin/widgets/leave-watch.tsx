@@ -22,9 +22,7 @@ function LeaveBlocker() {
     const askToLeave = useAskToLeave();
     const blocker = useBlocker(
         ({ nextLocation: { pathname: next } }) =>
-            typedForms.isAny() &&
-            next !== page &&
-            !next.startsWith(`${page}/`),
+            typedForms.isAny() && next !== page && !next.startsWith(`${page}/`),
     );
 
     const ask = useEffectEvent(async (): Promise<void> => {

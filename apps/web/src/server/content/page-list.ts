@@ -9,7 +9,14 @@ import { LinkKind } from '~/content/fields/link';
 import { mapPaths, type PagePaths } from '~/lib/page-paths';
 import { addressOf } from '~/server/content-address';
 
-import { BY_HAND, findAll, Key, PUBLISHED, readKept, SearchTexts } from './read';
+import {
+    BY_HAND,
+    findAll,
+    Key,
+    PUBLISHED,
+    readKept,
+    SearchTexts,
+} from './read';
 import { readNameFacts } from './title-languages';
 
 export const PageWithPassword = z.looseObject({

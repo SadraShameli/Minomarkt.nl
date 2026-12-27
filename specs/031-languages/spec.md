@@ -33,14 +33,14 @@ The figures by origin are of 2025, from allecijfers.nl on data of CBS. Russian i
 
 sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our spelling:
 
-| Here, in `apps/web/src/lib/i18n/`                                                                                              | sadra.nl                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `packages/shared/src/values/locale.ts`                                                                                         | `Locale.ts`, `localeName.ts`                                               |
-| `request.ts`, `request-locale.ts`, `navigation.ts`, `app-config.d.ts`                                                          | the same names                                                             |
+| Here, in `apps/web/src/lib/i18n/`                                                                    | sadra.nl                                                                   |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `packages/shared/src/values/locale.ts`                                                               | `Locale.ts`, `localeName.ts`                                               |
+| `request.ts`, `request-locale.ts`, `navigation.ts`, `app-config.d.ts`                                | the same names                                                             |
 | `packages/shared/src/locale-path.ts`, `switch-language.ts`, `document-locale.ts`, `locale-header.ts` | `localePath.ts`, `languageSwitchUrl.ts` and so on                          |
-| `messages/<locale>/<part>.ts`, `packages/shared/src/translated.ts`, `message-parts.ts`                                         | `messages/<locale>/<part>.ts`, `messages/Translated.ts`, `messageScope.ts` |
-| `components/frame/language-picker.tsx`                                                                                         | `LanguagePicker.tsx`                                                       |
-| `tests/lib/i18n/messages.test.ts`                                                                                              | `messages.test.ts`                                                         |
+| `messages/<locale>/<part>.ts`, `packages/shared/src/translated.ts`, `message-parts.ts`               | `messages/<locale>/<part>.ts`, `messages/Translated.ts`, `messageScope.ts` |
+| `components/frame/language-picker.tsx`                                                               | `LanguagePicker.tsx`                                                       |
+| `tests/lib/i18n/messages.test.ts`                                                                    | `messages.test.ts`                                                         |
 
 | Difference                                                                       | Reason                                                                                                                                                                                                                  |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -211,12 +211,12 @@ Gabarito has the Latin, Polish and Turkish letters and no Cyrillic or Arabic one
 
 ### Not translated, and why
 
-| What                      | Advice                                                                                                                                                     |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Feed, `/llms.txt`         | Dutch: one source for machines. `/llms.txt` names the other languages                                                                                      |
-| `manifest.ts`             | The name of the shop; it has no other words that a visitor reads                                                                                           |
-| Reviews, notes and names  | As the customer wrote them                                                                                                                                 |
-| Structured data           | In the language of the page                                                                                                                                |
+| What                     | Advice                                                                |
+| ------------------------ | --------------------------------------------------------------------- |
+| Feed, `/llms.txt`        | Dutch: one source for machines. `/llms.txt` names the other languages |
+| `manifest.ts`            | The name of the shop; it has no other words that a visitor reads      |
+| Reviews, notes and names | As the customer wrote them                                            |
+| Structured data          | In the language of the page                                           |
 
 ## Inventory
 

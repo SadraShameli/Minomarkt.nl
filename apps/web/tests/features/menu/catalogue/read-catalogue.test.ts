@@ -68,9 +68,10 @@ it('keeps the order of the search', async () => {
 
 it('knows that a search without an answer is not an empty one', async () => {
     calls.searchSite.mockResolvedValue(null);
-    await expect(
-        read({ asked: { zoek: 'cola' } }),
-    ).resolves.toMatchObject({ found: [], isAnswered: false });
+    await expect(read({ asked: { zoek: 'cola' } })).resolves.toMatchObject({
+        found: [],
+        isAnswered: false,
+    });
 });
 
 it.each([

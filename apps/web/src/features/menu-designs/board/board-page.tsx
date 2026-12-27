@@ -26,9 +26,7 @@ function WaitingBoard() {
             <span className="sr-only noscript:hidden" role="status">
                 {waiting}
             </span>
-            <p className="not-noscript:hidden">
-                {t('withoutScripts')}
-            </p>
+            <p className="not-noscript:hidden">{t('withoutScripts')}</p>
             <div
                 aria-hidden
                 className="grid gap-space-14-16 desktop:grid-cols-2 desktop:pt-13 noscript:hidden"

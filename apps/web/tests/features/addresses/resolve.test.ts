@@ -132,9 +132,9 @@ describe('the word of a dish in a language', () => {
     });
 
     it('is written in one way', () => {
-        expect(
-            resolveIn('/Gerecht/Pizza-Probna', book, Locale.Polish),
-        ).toEqual(moved('/gerecht/pizza-probna/'));
+        expect(resolveIn('/Gerecht/Pizza-Probna', book, Locale.Polish)).toEqual(
+            moved('/gerecht/pizza-probna/'),
+        );
     });
 
     it('may be a fixed word that the owner typed as well', () => {

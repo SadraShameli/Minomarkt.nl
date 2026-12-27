@@ -66,11 +66,9 @@ const FULL = reportWith({
                     ],
                 },
                 type: 'TypeError',
-                value: [
-                    PRIVATE.persian,
-                    PRIVATE.arabic,
-                    PRIVATE.email,
-                ].join(', '),
+                value: [PRIVATE.persian, PRIVATE.arabic, PRIVATE.email].join(
+                    ', ',
+                ),
             },
         ],
     },

@@ -31,19 +31,15 @@ function CardFooter({ business }: { readonly business: Business }) {
     const t = useTranslations('menuSheets');
 
     return (
-        <footer className="flex items-center justify-between gap-[16px] border-t border-kit-line-strong pt-[8px]">
+        <footer className="border-kit-line-strong flex items-center justify-between gap-[16px] border-t pt-[8px]">
             <Legend isFoot />
             <span className="flex items-center gap-[14px]">
                 <ShopLogo
                     business={business}
                     className="block h-[26px] w-auto"
                 />
-                <span className="text-[12px] font-semibold text-kit-quiet">
-                    {withDots([
-                        t('halal'),
-                        business.phone,
-                        business.siteHost,
-                    ])}
+                <span className="text-kit-quiet text-[12px] font-semibold">
+                    {withDots([t('halal'), business.phone, business.siteHost])}
                 </span>
             </span>
         </footer>
@@ -63,7 +59,7 @@ export function CardPage({ aside, business, children, title }: CardPageProps) {
             <header className={cn(TWO_COLUMNS, 'items-end')}>
                 <div className="flex min-w-0 items-end gap-[14px]">
                     <h1
-                        className="overflow-hidden pb-[0.08em] rtl:-mt-[0.16em] rtl:-mb-[0.06em] rtl:pt-[0.16em] rtl:pb-[0.16em] text-[length:calc(44px*var(--kit-title-fit,1))] leading-[0.9] font-bold tracking-[-0.03em] whitespace-nowrap text-kit-ink"
+                        className="text-kit-ink overflow-hidden pb-[0.08em] text-[length:calc(44px*var(--kit-title-fit,1))] leading-[0.9] font-bold tracking-[-0.03em] whitespace-nowrap rtl:-mt-[0.16em] rtl:-mb-[0.06em] rtl:pt-[0.16em] rtl:pb-[0.16em]"
                         data-fit-title
                     >
                         {title}
@@ -96,7 +92,7 @@ export function CardDivider() {
     return (
         <span
             aria-hidden
-            className="border-s border-dotted border-kit-line-strong"
+            className="border-kit-line-strong border-s border-dotted"
         />
     );
 }

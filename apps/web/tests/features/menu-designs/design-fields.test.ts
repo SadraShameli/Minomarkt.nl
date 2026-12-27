@@ -83,7 +83,9 @@ describe('the settings of a design', () => {
     });
 
     it('takes the start value for an empty text only', () => {
-        expect(read({ example_title: '  ' }).example_title).toBe('Dagelijks vers');
+        expect(read({ example_title: '  ' }).example_title).toBe(
+            'Dagelijks vers',
+        );
         expect(read({ example_title: ' Warm ' }).example_title).toBe('Warm');
         expect(read({ example_dark: false }).example_dark).toBe(false);
         expect(read({ example_dark: null }).example_dark).toBe(true);
@@ -98,9 +100,9 @@ describe('the settings of a design', () => {
     });
 
     it('fills a new field in the language of the form', () => {
-        expect(
-            settings.example_title.start({ locale: Locale.Polish }),
-        ).toBe('Codziennie świeże');
+        expect(settings.example_title.start({ locale: Locale.Polish })).toBe(
+            'Codziennie świeże',
+        );
     });
 
     it('skips what is gone and keeps the order', () => {

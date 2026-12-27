@@ -161,9 +161,7 @@ export function packageDescription(
         return dish === undefined ? [] : [`${pieces}× ${dish.name}`];
     });
     return firstWords(
-        contents.length === 0
-            ? name
-            : `${name}: ${nameList(contents, locale)}`,
+        contents.length === 0 ? name : `${name}: ${nameList(contents, locale)}`,
     );
 }
 

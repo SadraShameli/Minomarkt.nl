@@ -5,7 +5,10 @@ import * as z from 'zod';
 
 import { readStaff } from '~/content/sign-in/medusa-staff';
 import { PageQuestion } from '~/features/menu-designs/files/design-page';
-import { type FileFault, NOT_MADE } from '~/features/menu-designs/files/file-fault';
+import {
+    type FileFault,
+    NOT_MADE,
+} from '~/features/menu-designs/files/file-fault';
 import { menuFileName } from '~/features/menu-designs/files/file-names';
 import { makeMenuFile } from '~/features/menu-designs/files/make-file';
 import { FileType } from '~/features/menu-designs/format/screen-format';

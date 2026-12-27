@@ -51,7 +51,7 @@ export function TrifoldInside({ layout, menu, values }: TrifoldSideProps) {
                     />
                     <div className="flex items-center justify-between gap-[12px]">
                         <Legend />
-                        <span className="text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] font-semibold text-kit-quiet">
+                        <span className="text-kit-quiet text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] font-semibold">
                             {values.trifold_left_note}
                         </span>
                     </div>

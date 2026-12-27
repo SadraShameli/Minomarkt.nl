@@ -146,8 +146,8 @@ export class Store {
         }
         const { otherDays } = await this.status();
         const pickup = chooseTime(
-            (await this.freeTimes(cartId)).filter(
-                (time) => otherDays.every(({ day }) => day !== time.day),
+            (await this.freeTimes(cartId)).filter((time) =>
+                otherDays.every(({ day }) => day !== time.day),
             ),
         );
         if (pickup === undefined) {

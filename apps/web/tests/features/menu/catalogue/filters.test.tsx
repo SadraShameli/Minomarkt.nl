@@ -159,10 +159,7 @@ describe('the chosen filters', () => {
         fireEvent.click(
             screen.getByRole('link', { name: 'Verwijder filter kip' }),
         );
-        expect(lastMove()).toEqual([
-            '/producten/?kenmerk=pittig',
-            'new',
-        ]);
+        expect(lastMove()).toEqual(['/producten/?kenmerk=pittig', 'new']);
     });
 
     it('stay away when nothing is chosen', () => {

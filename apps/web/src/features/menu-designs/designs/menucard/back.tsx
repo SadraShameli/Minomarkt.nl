@@ -74,7 +74,7 @@ function WaysToOrder({ menu: { business }, t, values }: CardSource) {
 
     return ways.map(({ icon, note, title }) => (
         <div className="flex items-start gap-[10px]" key={icon}>
-            <span className="mt-px inline-flex text-kit-heading">
+            <span className="text-kit-heading mt-px inline-flex">
                 <KitIcon className="size-[16px]" name={icon} />
             </span>
             <TwoLines note={note} title={title} />
@@ -88,7 +88,7 @@ function BackAside({ menu, t, values }: CardSource) {
 
     return (
         <aside
-            className="flex flex-[0_0_262px] flex-col gap-[calc(22px*var(--kit-fit,1))] overflow-hidden bg-kit-panel ps-[26px] pe-[40px] pt-[42px] pb-[40px] text-kit-ink [--kit-scale:0.45]"
+            className="bg-kit-panel text-kit-ink flex flex-[0_0_262px] flex-col gap-[calc(22px*var(--kit-fit,1))] overflow-hidden ps-[26px] pe-[40px] pt-[42px] pb-[40px] [--kit-scale:0.45]"
             data-fit-own
             data-kit-panel
         >
@@ -127,13 +127,13 @@ function BackAside({ menu, t, values }: CardSource) {
             {values.menucard_extra_note !== '' && (
                 <span className="flex items-center gap-[8px] text-[length:calc(12px*var(--kit-letter-fit,1))] font-semibold">
                     <KitIcon
-                        className="size-[16px] text-kit-heading"
+                        className="text-kit-heading size-[16px]"
                         name={KitIconName.Check}
                     />
                     {values.menucard_extra_note}
                 </span>
             )}
-            <div className="mt-auto flex items-end justify-between gap-[12px] border-t border-kit-line pt-[10px]">
+            <div className="border-kit-line mt-auto flex items-end justify-between gap-[12px] border-t pt-[10px]">
                 <Legend isFoot />
             </div>
         </aside>

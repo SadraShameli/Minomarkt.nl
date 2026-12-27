@@ -25,10 +25,7 @@ function joinNames(names: readonly string[], locale: Locale): string {
     return `${disjunctionText(starts, locale)}${end}`;
 }
 
-function inOneLine(
-    values: readonly FactValue[],
-    locale: Locale,
-): FactValue[] {
+function inOneLine(values: readonly FactValue[], locale: Locale): FactValue[] {
     const free = values.filter(({ surcharge }) => surcharge === '');
     const paid = values.filter(({ surcharge }) => surcharge !== '');
     return free.length === 0
@@ -89,20 +86,20 @@ export function Facts({
                 'items-baseline',
                 isInline
                     ? 'flex gap-[calc(14*var(--kit-fit-unit))]'
-                    : 'mt-auto grid grid-cols-[auto_1fr] gap-x-[calc(20*var(--kit-fit-unit))] gap-y-[calc(14*var(--kit-fit-unit))] rounded-[calc(24*var(--kit-fit-unit))] bg-kit-tint px-[calc(32*var(--kit-fit-unit))] py-[calc(26*var(--kit-fit-unit))]',
+                    : 'bg-kit-tint mt-auto grid grid-cols-[auto_1fr] gap-x-[calc(20*var(--kit-fit-unit))] gap-y-[calc(14*var(--kit-fit-unit))] rounded-[calc(24*var(--kit-fit-unit))] px-[calc(32*var(--kit-fit-unit))] py-[calc(26*var(--kit-fit-unit))]',
             )}
             data-slot="facts"
         >
             {shown.map(({ label, values }) => (
                 <Fragment key={label}>
-                    <span className="text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] font-bold text-kit-heading">
+                    <span className="text-kit-heading text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] font-bold">
                         {label}
                     </span>
                     <span
                         className={cn(
                             isInline
-                                ? 'text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] leading-[1.3] font-semibold text-kit-quiet'
-                                : 'text-[length:max(var(--kit-letter-min),calc(26*var(--kit-fit-unit)))] leading-[1.3] font-medium text-kit-ink',
+                                ? 'text-kit-quiet text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] leading-[1.3] font-semibold'
+                                : 'text-kit-ink text-[length:max(var(--kit-letter-min),calc(26*var(--kit-fit-unit)))] leading-[1.3] font-medium',
                         )}
                     >
                         <FactValues values={inOneLine(values, locale)} />

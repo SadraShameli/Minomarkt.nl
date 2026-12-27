@@ -71,11 +71,7 @@ const ADDRESS =
 const ACROSS = 'col-span-full flex items-center justify-between desktop:block';
 const TILE = 'h-size-44-48 overflow-clip rounded-corner-10-12 bg-white';
 
-function FooterTitle({
-    children,
-    className,
-    ...props
-}: ComponentProps<'h2'>) {
+function FooterTitle({ children, className, ...props }: ComponentProps<'h2'>) {
     return (
         <h2
             className={cn(
@@ -229,7 +225,7 @@ function Socials({ socials }: Pick<CompanyForSite, 'socials'>) {
                 {socials.map(({ icon, name, url }) => (
                     <a
                         aria-label={name}
-                        className="group/social grid size-size-44-48 place-items-center rounded-pill bg-primary-950 text-white transition-[background-color] duration-250 hover:bg-primary-700 focus-visible:rounded-pill [&>svg]:size-size-20-22 [&>svg]:duration-450 [&>svg]:ease-soft [&>svg]:transition-[rotate,scale] motion-safe:hover:[&>svg]:scale-120 motion-safe:hover:[&>svg]:-rotate-10"
+                        className="group/social grid size-size-44-48 place-items-center rounded-pill bg-primary-950 text-white transition-[background-color] duration-250 hover:bg-primary-700 focus-visible:rounded-pill [&>svg]:size-size-20-22 [&>svg]:transition-[rotate,scale] [&>svg]:duration-450 [&>svg]:ease-soft motion-safe:hover:[&>svg]:scale-120 motion-safe:hover:[&>svg]:-rotate-10"
                         href={url}
                         key={url}
                         {...NEW_TAB}
@@ -263,7 +259,7 @@ function Partners({ partners }: Pick<SiteFooterProps, 'partners'>) {
                             className={cn(
                                 'block w-auto max-w-none',
                                 isFilled ? 'h-size-44-48' : 'h-size-20-22',
-                                'duration-450 ease-soft transition-[scale] motion-safe:group-hover/partner:scale-108',
+                                'transition-[scale] duration-450 ease-soft motion-safe:group-hover/partner:scale-108',
                             )}
                             photo={{ ...picture, alternativeText: name }}
                             sizes="160px"

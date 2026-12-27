@@ -109,10 +109,7 @@ function useShownCart(loaded: CartAnswer, customerId: Id | null): ShownCart {
     const first = loaded.kept?.cart ?? null;
     const shown = cart ?? (isUnknown ? first : null);
 
-    useLayoutEffect(
-        () => store.standOnPageOf(customerId),
-        [customerId, store],
-    );
+    useLayoutEffect(() => store.standOnPageOf(customerId), [customerId, store]);
 
     useLayoutEffect(() => {
         store.startWith(start);

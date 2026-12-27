@@ -32,12 +32,15 @@ function textsOf({ menuBoard, menuSheets, menuStarts }: Messages) {
     return flatTexts({ menuBoard, menuSheets, menuStarts });
 }
 
-it.each(OTHERS)('Menu TV and the designs have no Dutch text in %s', (locale) => {
-    const dutch = new Map(textsOf(messagesIn(DEFAULT_LOCALE)));
-    const left = textsOf(messagesIn(locale)).filter(
-        ([key, text]) =>
-            DUTCH_WORD.test(text) ||
-            (dutch.get(key) === text && !SAME_IN_MORE.has(text)),
-    );
-    expect(left).toEqual([]);
-});
+it.each(OTHERS)(
+    'Menu TV and the designs have no Dutch text in %s',
+    (locale) => {
+        const dutch = new Map(textsOf(messagesIn(DEFAULT_LOCALE)));
+        const left = textsOf(messagesIn(locale)).filter(
+            ([key, text]) =>
+                DUTCH_WORD.test(text) ||
+                (dutch.get(key) === text && !SAME_IN_MORE.has(text)),
+        );
+        expect(left).toEqual([]);
+    },
+);

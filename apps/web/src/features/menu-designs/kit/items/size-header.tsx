@@ -24,7 +24,7 @@ export function SizeHeader({
             className={cn(
                 'flex items-center justify-between pb-[calc(6*var(--kit-fit-unit))]',
                 hasLine &&
-                    'mt-[calc(6*var(--kit-fit-unit))] mb-[calc(2*var(--kit-fit-unit))] border-b border-kit-line',
+                    'border-kit-line mt-[calc(6*var(--kit-fit-unit))] mb-[calc(2*var(--kit-fit-unit))] border-b',
             )}
             data-slot="sizes"
         >
@@ -34,7 +34,7 @@ export function SizeHeader({
             <span className="flex gap-(--kit-price-gap)" style={letters}>
                 {columns.map((size) => (
                     <span
-                        className="w-(--kit-price-column) text-end text-[length:min(max(var(--kit-letter-min),calc(var(--kit-size-text,calc(22*var(--kit-unit)))*var(--kit-fit,1))),calc(var(--kit-price-column)/(0.55*var(--size-letters))))] font-bold whitespace-nowrap text-kit-heading"
+                        className="text-kit-heading w-(--kit-price-column) text-end text-[length:min(max(var(--kit-letter-min),calc(var(--kit-size-text,calc(22*var(--kit-unit)))*var(--kit-fit,1))),calc(var(--kit-price-column)/(0.55*var(--size-letters))))] font-bold whitespace-nowrap"
                         data-slot="size"
                         key={size}
                     >

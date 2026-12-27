@@ -22,9 +22,8 @@ const onClose = vi.fn();
 const settle = () => act(() => vi.dynamicImportSettled());
 
 async function show(isOpen: boolean): Promise<void> {
-    const { LateConfirmDialog } = await import(
-        '~/components/late-confirm-dialog'
-    );
+    const { LateConfirmDialog } =
+        await import('~/components/late-confirm-dialog');
     render(
         <LateConfirmDialog
             cancelLabel="Terug"

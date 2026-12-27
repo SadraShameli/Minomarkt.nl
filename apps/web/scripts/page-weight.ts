@@ -55,7 +55,9 @@ export function weightProblems(
     const gone = kinds.flatMap(({ name, routes }) =>
         routes
             .filter((route) => !built.has(route))
-            .map((route) => `${route} of the kind "${name}" is not in the build`),
+            .map(
+                (route) => `${route} of the kind "${name}" is not in the build`,
+            ),
     );
     return [...ofRoutes.filter((problem) => problem !== null), ...gone];
 }

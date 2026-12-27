@@ -41,7 +41,7 @@ function Toaster({ style, ...props }: React.ComponentProps<typeof Sonner>) {
 
     return (
         <Sonner
-            className="[--messages-floor:var(--spacing-above-bar)] [--messages-side:16px] desktop:[--messages-side:24px] in-[body:has([data-no-order-bar]):not(:has([data-page-bar]))]:[--messages-floor:16px] min-[1001px]:in-[body:has([data-no-order-bar])]:[--messages-floor:24px] min-[1240px]:[--messages-floor:24px] print:hidden"
+            className="[--messages-floor:var(--spacing-above-bar)] [--messages-side:16px] in-[body:has([data-no-order-bar]):not(:has([data-page-bar]))]:[--messages-floor:16px] desktop:[--messages-side:24px] min-[1001px]:in-[body:has([data-no-order-bar])]:[--messages-floor:24px] min-[1240px]:[--messages-floor:24px] print:hidden"
             closeButton
             customAriaLabel={t('messages')}
             icons={{

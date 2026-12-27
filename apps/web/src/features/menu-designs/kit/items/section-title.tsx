@@ -32,17 +32,17 @@ export function SectionTitle({
                 {hasLine && (
                     <span
                         aria-hidden
-                        className="h-px flex-[1_1_0%] bg-kit-line"
+                        className="bg-kit-line h-px flex-[1_1_0%]"
                     />
                 )}
                 {aside && (
-                    <span className="ms-auto text-[length:max(var(--kit-letter-min),calc(24*var(--kit-fit-unit)))] text-kit-quiet">
+                    <span className="text-kit-quiet ms-auto text-[length:max(var(--kit-letter-min),calc(24*var(--kit-fit-unit)))]">
                         {aside}
                     </span>
                 )}
             </h2>
             {intro !== '' && (
-                <p className="mt-[calc(10*var(--kit-fit-unit))] text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] leading-[1.3] font-medium text-pretty text-kit-quiet">
+                <p className="text-kit-quiet mt-[calc(10*var(--kit-fit-unit))] text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] leading-[1.3] font-medium text-pretty">
                     {intro}
                 </p>
             )}
@@ -53,7 +53,7 @@ export function SectionTitle({
 export function Subtitle({ text }: { readonly text: string }) {
     return (
         text !== '' && (
-            <p className="text-[length:max(var(--kit-letter-min),calc(var(--kit-subtitle-size,28px)*var(--kit-scale,1)))] leading-[1.2] font-medium text-pretty text-kit-quiet">
+            <p className="text-kit-quiet text-[length:max(var(--kit-letter-min),calc(var(--kit-subtitle-size,28px)*var(--kit-scale,1)))] leading-[1.2] font-medium text-pretty">
                 {text}
             </p>
         )

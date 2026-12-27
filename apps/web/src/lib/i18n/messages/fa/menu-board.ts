@@ -4,8 +4,7 @@ import type { menuBoard as source } from '~/lib/i18n/messages/nl/menu-board';
 
 export const menuBoard: Translated<typeof source> = {
     add: {
-        all:
-            '{count, plural, =2 {افزودن هر دو به رسید} one {افزودن به رسید} other {افزودن هر {count} مورد به رسید}}',
+        all: '{count, plural, =2 {افزودن هر دو به رسید} one {افزودن به رسید} other {افزودن هر {count} مورد به رسید}}',
         page: 'فقط این صفحه',
         screen: 'فقط این نما',
     },
@@ -28,8 +27,7 @@ export const menuBoard: Translated<typeof source> = {
             '{count, plural, one {{count} فایل} other {{count} فایل}} دانلود شد، همه در {name}.',
         failed: 'دانلود بعضی فایل‌ها ناموفق بود',
         notMade: 'ساختن فایل از این نما ممکن نشد.',
-        pages:
-            'دانلود {count, plural, one {{count} صفحه} other {{count} صفحه}}',
+        pages: 'دانلود {count, plural, one {{count} صفحه} other {{count} صفحه}}',
         retry: 'دوباره امتحان کنید',
         screens:
             'دانلود {count, plural, one {{count} نما} other {{count} نما}}',
@@ -72,8 +70,7 @@ export const menuBoard: Translated<typeof source> = {
         count: '{count} مورد انتخاب شده',
         empty: 'خالی',
         formats: 'چاپ به‌صورت',
-        hint:
-            'هنوز خالی است. کنار یک طرح «{button}» را انتخاب کنید یا همه را یک‌جا دانلود کنید.',
+        hint: 'هنوز خالی است. کنار یک طرح «{button}» را انتخاب کنید یا همه را یک‌جا دانلود کنید.',
         remove: 'حذف {name} از رسید',
         removed: '{name} از رسید حذف شد',
         title: 'رسید شما',
@@ -84,8 +81,7 @@ export const menuBoard: Translated<typeof source> = {
         screen: 'حذف این نما',
     },
     share: {
-        pages:
-            '{chosen} از {count, plural, one {{count} صفحه} other {{count} صفحه}}',
+        pages: '{chosen} از {count, plural, one {{count} صفحه} other {{count} صفحه}}',
         screens:
             '{chosen} از {count, plural, one {{count} نما} other {{count} نما}}',
         wholePages:

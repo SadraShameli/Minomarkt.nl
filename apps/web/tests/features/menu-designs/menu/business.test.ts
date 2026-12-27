@@ -17,12 +17,12 @@ const WEEK = Object.values(Weekday);
 
 describe('the opening hours', () => {
     it('are one line when every day is the same', () => {
-        expect(openingRows(
+        expect(
+            openingRows(
                 WEEK.map((day) => open(day)),
                 DUTCH_MENU,
-            )).toEqual([
-            { days: 'dagelijks', hours: '12:00–21:00' },
-        ]);
+            ),
+        ).toEqual([{ days: 'dagelijks', hours: '12:00–21:00' }]);
     });
 
     it('join days that follow each other, whatever their order', () => {

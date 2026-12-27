@@ -19,11 +19,7 @@ export async function POST(
         input: {
             input: checkRequest(request.body, [FormKind.Newsletter]),
             language: languageOf(request),
-            visitor: readVisitor(
-                request,
-                request.path,
-                LimitName.FormStart,
-            ),
+            visitor: readVisitor(request, request.path, LimitName.FormStart),
         },
     });
     const state =

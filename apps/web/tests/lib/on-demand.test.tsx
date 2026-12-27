@@ -1,12 +1,7 @@
 import { act, render, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
-import {
-    type OnDemand,
-    onDemand,
-    useLatePart,
-    usePart,
-} from '~/lib/on-demand';
+import { type OnDemand, onDemand, useLatePart, usePart } from '~/lib/on-demand';
 
 function Shown({ source }: { readonly source: OnDemand<string> }) {
     return usePart(source) ?? 'nog niets';

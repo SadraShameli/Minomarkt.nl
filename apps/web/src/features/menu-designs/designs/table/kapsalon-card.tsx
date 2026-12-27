@@ -36,7 +36,7 @@ export function KapsalonCard({ boxed, source: { menu, values } }: CardProps) {
                 <div className="flex items-end justify-between gap-[20px]">
                     <div className="flex min-w-0 flex-col gap-[6px]">
                         <h1
-                            className="text-[length:calc(50px*var(--kit-title-fit,1))] leading-[0.95] font-bold tracking-[-0.03em] text-kit-ink"
+                            className="text-kit-ink text-[length:calc(50px*var(--kit-title-fit,1))] leading-[0.95] font-bold tracking-[-0.03em]"
                             data-fit-title
                         >
                             {title}

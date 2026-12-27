@@ -19,14 +19,14 @@ export function OpeningHours({ groups, isStacked = false }: OpeningHoursProps) {
 
     return (
         <div className="flex flex-col gap-[calc(20*var(--kit-unit))]">
-            <p className="text-[length:max(var(--kit-letter-min),calc(25*var(--kit-unit)*var(--kit-letter-fit,1)))] font-bold text-kit-heading">
+            <p className="text-kit-heading text-[length:max(var(--kit-letter-min),calc(25*var(--kit-unit)*var(--kit-letter-fit,1)))] font-bold">
                 {t('title')}
             </p>
             <div className="flex flex-col">
                 {groups.map(({ name, rows }) => (
                     <div
                         className={cn(
-                            'grid border-kit-line py-[calc(12*var(--kit-unit))] not-first:border-t',
+                            'border-kit-line grid py-[calc(12*var(--kit-unit))] not-first:border-t',
                             isStacked
                                 ? 'gap-[calc(8*var(--kit-unit))]'
                                 : 'grid-cols-[calc(240*var(--kit-unit))_1fr] gap-[calc(20*var(--kit-unit))]',
@@ -36,7 +36,7 @@ export function OpeningHours({ groups, isStacked = false }: OpeningHoursProps) {
                         <span
                             className={cn(
                                 LETTERS,
-                                'leading-[1.3] font-bold text-kit-ink',
+                                'text-kit-ink leading-[1.3] font-bold',
                             )}
                         >
                             {name}
@@ -53,7 +53,7 @@ export function OpeningHours({ groups, isStacked = false }: OpeningHoursProps) {
                                     <span className="text-kit-quiet">
                                         {days}
                                     </span>
-                                    <span className="font-semibold whitespace-nowrap text-kit-ink">
+                                    <span className="text-kit-ink font-semibold whitespace-nowrap">
                                         {hours}
                                     </span>
                                 </span>

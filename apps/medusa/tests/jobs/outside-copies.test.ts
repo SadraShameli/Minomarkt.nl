@@ -73,12 +73,10 @@ function makeSystem() {
         ...pretendClaims(rows, async (copy) => addRow(copy)),
         addOutsideCopies: async (wanted: WaitingCopies) => {
             const { nextAttemptAt, service, subjects } = wanted;
-            const missing = subjects.filter(
-                (subject) =>
-                    rows.every(
-                        (row) =>
-                            row.service !== service || row.subject !== subject,
-                    ),
+            const missing = subjects.filter((subject) =>
+                rows.every(
+                    (row) => row.service !== service || row.subject !== subject,
+                ),
             );
             for (const subject of missing) {
                 addRow({ next_attempt_at: nextAttemptAt, service, subject });

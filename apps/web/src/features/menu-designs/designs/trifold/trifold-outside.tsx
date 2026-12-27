@@ -13,7 +13,7 @@ function CoverPanel({
         <section
             className={cn(
                 PANEL,
-                'px-[32px] pt-[40px] before:absolute before:inset-x-0 before:bottom-0 before:h-[256px] before:bg-kit-accent',
+                'before:bg-kit-accent px-[32px] pt-[40px] before:absolute before:inset-x-0 before:bottom-0 before:h-[256px]',
             )}
         >
             <ShopLogo
@@ -21,7 +21,7 @@ function CoverPanel({
                 className="relative block h-[78px] w-auto self-start"
             />
             <h1
-                className="relative mt-[34px] text-[length:calc(80px*var(--kit-title-fit,1))] leading-[0.88] font-bold tracking-[-0.035em] text-balance text-kit-ink"
+                className="text-kit-ink relative mt-[34px] text-[length:calc(80px*var(--kit-title-fit,1))] leading-[0.88] font-bold tracking-[-0.035em] text-balance"
                 data-fit-title
             >
                 {values.trifold_cover_title}{' '}
@@ -29,7 +29,7 @@ function CoverPanel({
                     {values.trifold_cover_accent}
                 </span>
             </h1>
-            <p className="relative mt-[16px] max-w-[290px] text-[15px] leading-[1.45] font-medium text-pretty text-kit-quiet">
+            <p className="text-kit-quiet relative mt-[16px] max-w-[290px] text-[15px] leading-[1.45] font-medium text-pretty">
                 {values.trifold_cover_intro}
             </p>
             <PhotoFrame

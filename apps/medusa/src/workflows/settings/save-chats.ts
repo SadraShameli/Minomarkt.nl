@@ -122,8 +122,8 @@ async function checkChats(chats: readonly WantedChat[]): Promise<void> {
     const { bots } = await readSettings(SettingGroup.Telegram, {
         fresh: true,
     });
-    const unknown = chats.findIndex(
-        ({ bot }) => bots.every(({ id }) => id !== bot),
+    const unknown = chats.findIndex(({ bot }) =>
+        bots.every(({ id }) => id !== bot),
     );
     if (unknown !== -1) {
         refuse(`${unknown}.bot`);

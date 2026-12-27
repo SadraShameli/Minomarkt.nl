@@ -86,9 +86,9 @@ describe('reading an address', () => {
         expect(read('/categorie/pizza/').categories).toEqual(['pizza']);
         expect(read('/ingredient/kip/').ingredients).toEqual(['kip']);
         expect(read('/allergeen/gluten/').allergens).toEqual([]);
-        expect(
-            read('/kenmerk/pittig/', { kenmerk: 'pittig' }).labels,
-        ).toEqual([]);
+        expect(read('/kenmerk/pittig/', { kenmerk: 'pittig' }).labels).toEqual(
+            [],
+        );
     });
 
     it('knows no place for an unknown term', () => {
@@ -104,11 +104,7 @@ describe('the one right address', () => {
             { pagina: '2', categorie: 'pizza' },
             '/categorie/pizza/?pagina=2',
         ],
-        [
-            '/producten/',
-            { categorie: 'drinken' },
-            '/categorie/drinken/',
-        ],
+        ['/producten/', { categorie: 'drinken' }, '/categorie/drinken/'],
         [
             '/categorie/pizza/',
             { categorie: 'pizza,drinken' },
@@ -133,10 +129,7 @@ describe('the one right address', () => {
         ['/producten/', {}],
         ['/producten', { zoek: '' }],
         ['/categorie/pizza/', { pagina: '3' }],
-        [
-            '/producten/',
-            { categorie: 'drinken,nagerechten', utm_source: 'qr' },
-        ],
+        ['/producten/', { categorie: 'drinken,nagerechten', utm_source: 'qr' }],
         ['/ingredient/kip/', { kenmerk: 'pittig' }],
         ['/allergeen/gluten/', { categorie: 'pizza' }],
     ])('leaves %s %o alone', (path, parameters) => {

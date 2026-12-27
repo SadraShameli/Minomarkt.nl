@@ -46,8 +46,9 @@ it('keeps the still row when its file fails, and asks again for the next', async
 });
 
 it('keeps the still row for as long as the focus is in it', async () => {
-    const { promise, resolve } =
-        Promise.withResolvers<{ MovingRow: () => string }>();
+    const { promise, resolve } = Promise.withResolvers<{
+        MovingRow: () => string;
+    }>();
     file.ask.mockReturnValueOnce(promise);
     render(await makeRow());
     const link = screen.getByRole('link', { name: 'Kapsalon' });

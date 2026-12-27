@@ -1,8 +1,4 @@
-import {
-    blockOf,
-    NO_SEARCH,
-    openPage,
-} from '@minomarkt/web/tests/views/page';
+import { blockOf, NO_SEARCH, openPage } from '@minomarkt/web/tests/views/page';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { expect, it, vi } from 'vitest';

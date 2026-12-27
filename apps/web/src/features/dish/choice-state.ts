@@ -262,8 +262,8 @@ export function avoidAllergens(
         if (isOwnChoice || !needsAnswer(group)) {
             answers.push({
                 groupId: group.id,
-                choiceIds: answer.choiceIds.filter(
-                    (id) => dropped.every((choice) => choice.id !== id),
+                choiceIds: answer.choiceIds.filter((id) =>
+                    dropped.every((choice) => choice.id !== id),
                 ),
             });
         }

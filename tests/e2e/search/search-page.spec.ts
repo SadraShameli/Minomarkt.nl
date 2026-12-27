@@ -209,7 +209,8 @@ test('many dishes come in pages, and page 9 is the last one', async ({
         'The dishes belong to the whole shop, so one browser makes them.',
     );
     test.setTimeout(4 * LONGEST_FOLLOWING_MS);
-    const word = `proefhap${crypto.randomUUID()
+    const word = `proefhap${crypto
+        .randomUUID()
         .replaceAll(/[^a-f]/g, '')
         .slice(0, 8)}`;
     for (let number = 1; number <= MORE_THAN_A_PAGE; number += 1) {

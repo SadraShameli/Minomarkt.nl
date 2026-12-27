@@ -121,7 +121,8 @@ export const account: Translated<typeof source> = {
         title: 'الحساب',
     },
     frame: {
-        alreadySignedOut: 'سبق أن سُجّل خروجك هنا. أنت الآن مسجّل الدخول بحساب آخر.',
+        alreadySignedOut:
+            'سبق أن سُجّل خروجك هنا. أنت الآن مسجّل الدخول بحساب آخر.',
         everything: 'الكل',
         kind: 'النوع',
         navigation: {

@@ -222,8 +222,9 @@ export class DetailsSaver {
     private async send({ details, key }: Attempt): Promise<CartAnswer> {
         for (let tries = 1; ; tries += 1) {
             const { owner, save } = this.options;
-            const answer = await save({ details, key, owner })
-                .catch(() => NO_ANSWER);
+            const answer = await save({ details, key, owner }).catch(
+                () => NO_ANSWER,
+            );
             const isUnknown = answer.problem?.code === ProblemCode.Busy;
             if (!isUnknown || tries === MOST_TRIES) {
                 return answer;

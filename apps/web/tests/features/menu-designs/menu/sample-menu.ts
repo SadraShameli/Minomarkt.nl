@@ -25,15 +25,18 @@ const BUSINESS: Business = {
 export function sampleMenu(
     lists: Readonly<Record<string, readonly MenuItem[]>>,
 ): MenuIndex {
-    return indexMenu({
-        business: BUSINESS,
-        categories: Object.entries(lists).map(([name, items]) => ({
-            description: '',
-            id: name,
-            image: null,
-            itemIds: items.map(({ id }) => id),
-            name,
-        })),
-        items: Object.values(lists).flat(),
-    }, DUTCH_MENU);
+    return indexMenu(
+        {
+            business: BUSINESS,
+            categories: Object.entries(lists).map(([name, items]) => ({
+                description: '',
+                id: name,
+                image: null,
+                itemIds: items.map(({ id }) => id),
+                name,
+            })),
+            items: Object.values(lists).flat(),
+        },
+        DUTCH_MENU,
+    );
 }

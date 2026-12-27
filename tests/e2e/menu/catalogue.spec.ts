@@ -170,9 +170,7 @@ test('filters without a result can be cleared', async ({ menu, page }) => {
                     dish.terms.every(({ id }) => id !== term.id),
             ),
     );
-    await page.goto(
-        `${categoryPage(category)}?ingredient=${missing?.address}`,
-    );
+    await page.goto(`${categoryPage(category)}?ingredient=${missing?.address}`);
     await expect(
         page.getByText(
             'Probeer minder filters of bekijk een andere categorie.',

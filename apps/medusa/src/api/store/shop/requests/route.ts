@@ -20,11 +20,7 @@ export async function POST(
                 FormKind.Contact,
             ]),
             language: languageOf(request),
-            visitor: readVisitor(
-                request,
-                request.path,
-                LimitName.FormStart,
-            ),
+            visitor: readVisitor(request, request.path, LimitName.FormStart),
         },
     });
     response.status(201).json(RECEIVED);

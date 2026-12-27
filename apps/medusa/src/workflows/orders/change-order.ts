@@ -373,8 +373,8 @@ function choicesToHold(
     ids: Readonly<Record<string, string>>,
     before: readonly DishPieces[],
 ): StockLine[] {
-    const removed = before.filter(
-        ({ lineId }) => lines.every(({ id }) => id !== lineId),
+    const removed = before.filter(({ lineId }) =>
+        lines.every(({ id }) => id !== lineId),
     );
     return [
         ...lines.map((line) => ({

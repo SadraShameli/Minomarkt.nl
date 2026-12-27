@@ -196,8 +196,7 @@ export const orders: PersonSource = {
         const records = await mapInGroups(
             orderIds,
             EXPORTS_AT_ONCE,
-            async (id) =>
-                exportOrder(scope, await readOrder(scope, id), words),
+            async (id) => exportOrder(scope, await readOrder(scope, id), words),
         );
         return part(words.t('file.titles.orders'), records);
     },

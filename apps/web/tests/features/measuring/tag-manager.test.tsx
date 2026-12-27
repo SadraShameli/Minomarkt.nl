@@ -111,8 +111,7 @@ describe('when Tag Manager loads', () => {
         expect(isLoaded()).toBe(loads);
         const started = window.dataLayer?.filter(
             (entry) =>
-                (entry as { event?: string }).event ===
-                'statistics_allowed',
+                (entry as { event?: string }).event === 'statistics_allowed',
         );
         expect(started).toHaveLength(startsClarity ? 1 : 0);
     });
