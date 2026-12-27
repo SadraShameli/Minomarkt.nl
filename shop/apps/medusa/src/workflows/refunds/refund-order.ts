@@ -41,7 +41,7 @@ import { previewRefund } from './preview-refund.ts';
 import { saveRefundRecords } from './save-refund-records.ts';
 import { sendSavedRefunds, type SentRefund } from './send-refund.ts';
 
-const DONE_BEFORE: readonly ProblemCode[] = new Set([
+const DONE_BEFORE: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.AlreadyDone,
     ProblemCode.RefundTooMuch,
 ]);
