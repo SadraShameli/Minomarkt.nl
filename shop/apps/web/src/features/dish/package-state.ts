@@ -1,3 +1,4 @@
+import { mustChoose } from '@minomarkt/shared/choices/must-choose';
 import { priceOfPiece } from '@minomarkt/money';
 import type { Cents, Id } from '@minomarkt/shared/shapes/basics';
 import type { CartPackage, PackageOrder } from '@minomarkt/shared/shapes/cart';
@@ -20,7 +21,6 @@ import {
     startChoices,
     withoutChoices,
 } from './choice-state';
-import { mustChoose } from './package-choices';
 
 export interface PackagePart {
     readonly dish: Dish;

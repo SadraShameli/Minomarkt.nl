@@ -35,6 +35,7 @@ export function samplePackage(
         address: 'samen',
         dishesCents: 3000,
         googleId: '21',
+        hasChoices: false,
         key,
         lines: lineIds.map((id) => sampleLine(id)),
         maximumPieces: 5,
