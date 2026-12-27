@@ -32,9 +32,9 @@ import {
     readChargebacksSince,
     readRefundsSince,
 } from '~/modules/mollie/client';
-import {
-    type ChargebackAtMollie,
-    type RefundAtMollie,
+import type {
+    ChargebackAtMollie,
+    RefundAtMollie,
 } from '~/modules/mollie/schemas';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';

@@ -1,7 +1,7 @@
 'use client';
 
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer';
-import { type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
 import { XIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
