@@ -27,7 +27,6 @@
             "@minomarkt/print/src/*": ["./packages/print/src/*"],
             "@minomarkt/print/tests/*": ["./packages/print/tests/*"],
             "@minomarkt/render/*": ["./apps/render/*"],
-            "@minomarkt/scripts/*": ["./scripts/*"],
             "@minomarkt/shop/package.json": ["./package.json"],
             "@minomarkt/tests/*": ["./tests/*"],
             "@minomarkt/web/*": ["./apps/web/*"],
@@ -41,6 +40,6 @@
         "types": ["bun"],
         "verbatimModuleSyntax": true
     },
-    "include": ["*.ts", "scripts", "tests"],
+    "include": ["*.ts", "tests"],
     "exclude": ["node_modules"]
 }
