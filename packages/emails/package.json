@@ -21,6 +21,7 @@
         "react": "catalog:",
         "react-dom": "catalog:",
         "react-email": "6.11.23",
+        "use-intl": "catalog:",
         "zod": "catalog:"
     },
     "devDependencies": {
