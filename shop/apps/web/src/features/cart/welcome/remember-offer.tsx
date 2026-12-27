@@ -1,9 +1,11 @@
 'use client';
 
+import type { CartDays } from '@minomarkt/shared/cart-days';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { readCookie } from '~/features/consent/choice';
 import { writeCookie } from '~/features/consent/write-cookie';
+import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
 
 import { useCart } from '../cart-provider';
 import { WishKind } from '../cart-wishes';
@@ -19,14 +21,18 @@ function isShown(): boolean {
     return !isLoadedAhead() && document.visibilityState === 'visible';
 }
 
-function keepVisit(daysKept: number): void {
-    if (readCookie(document.cookie, VISIT_COOKIE) === null) {
-        const { secondsKept, value } = newVisit(daysKept);
+function keepVisit(days: CartDays): void {
+    const { cookie } = document;
+    if (readCookie(cookie, VISIT_COOKIE) === null) {
+        const { secondsKept, value } = newVisit(
+            days,
+            readCookie(cookie, SIGNED_IN_MARKER) !== null,
+        );
         writeCookie(VISIT_COOKIE, value, secondsKept);
     }
 }
 
-export function RememberOffer({ daysKept }: { readonly daysKept: number }) {
+export function RememberOffer({ days }: { readonly days: CartDays }) {
     const { store } = useCart();
     const isAsked = useRef(false);
 
@@ -35,7 +41,7 @@ export function RememberOffer({ daysKept }: { readonly daysKept: number }) {
             return;
         }
         isAsked.current = true;
-        keepVisit(daysKept);
+        keepVisit(days);
         await store.settled();
         const { cart } = store.read();
         if (cart && !cart.openOrder) {

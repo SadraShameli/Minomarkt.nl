@@ -5,6 +5,7 @@ import {
 } from 'next/server';
 
 import { readWelcomePage } from '~/features/addresses';
+import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
 
 import { newVisit, VISIT_COOKIE } from './visit-cookie';
 
@@ -40,7 +41,10 @@ export function keepWelcomeVisit(
     if (page?.address !== new URL(request.url).pathname) {
         return;
     }
-    const { secondsKept, value } = newVisit(page.daysKept);
+    const { secondsKept, value } = newVisit(
+        page.days,
+        request.cookies.has(SIGNED_IN_MARKER),
+    );
     response.cookies.set({
         maxAge: secondsKept,
         name: VISIT_COOKIE,

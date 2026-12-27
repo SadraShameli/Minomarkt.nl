@@ -21,7 +21,9 @@ let visibility: DocumentVisibilityState;
 
 async function open(): Promise<void> {
     await act(async () => {
-        render(<RememberOffer daysKept={2} />);
+        render(
+            <RememberOffer days={{ cartDays: 2, cartDaysAccount: 7 }} />,
+        );
         await Promise.resolve();
     });
 }

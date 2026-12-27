@@ -16,6 +16,7 @@ import { sampleLine, samplePackage } from '../sample-cart';
 
 const { cookie, shop } = vi.hoisted(() => ({
     cookie: {
+        endOf: vi.fn(),
         endsSoon: vi.fn(),
         forgetCart: vi.fn(),
         forgetVisit: vi.fn(),
@@ -26,6 +27,7 @@ const { cookie, shop } = vi.hoisted(() => ({
     shop: {
         addDish: vi.fn(),
         changeLine: vi.fn(),
+        keepCartLonger: vi.fn(),
         makeCart: vi.fn(),
         readCart: vi.fn(),
         rememberWelcome: vi.fn(),
@@ -70,6 +72,7 @@ const REOPENED = {
 
 beforeEach(() => {
     cookie.readCartOfVisitor.mockResolvedValue(VISITOR);
+    cookie.endOf.mockReturnValue(100);
     cookie.keepCart.mockResolvedValue(200);
     cookie.readVisit.mockResolvedValue(null);
 });
@@ -102,7 +105,7 @@ describe('a change of the cart', () => {
 
         expect(cookie.keepCart).toHaveBeenCalledWith('cart_9', EXAMPLE_CART);
         expect(shop.addDish).toHaveBeenCalledWith('cart_9', DISH);
-        expect(answer.kept).toEqual({ cart: CHANGED, keptUntil: 200 });
+        expect(answer.kept?.cart).toBe(CHANGED);
         expect(JSON.stringify(answer)).not.toContain('cart_9');
     });
 
@@ -151,6 +154,16 @@ describe('a change of the cart', () => {
         expect(answer.problem?.code).toBe('not_found');
         expect(shop.addDish).not.toHaveBeenCalled();
     });
+});
+
+it('makes the cookie follow every change of the cart', async () => {
+    shop.addDish.mockResolvedValue(CHANGED);
+    cookie.endOf.mockReturnValue(200);
+    expect((await submitDish(DISH)).kept?.keptUntil).toBe(200);
+    expect(cookie.keepCart).toHaveBeenCalledExactlyOnceWith(
+        'cart_1',
+        CHANGED,
+    );
 });
 
 describe('a cart that was ordered', () => {
@@ -322,13 +335,27 @@ describe('a visit to the welcome page', () => {
 });
 
 describe('reading the cart', () => {
-    it('renews the cookies on the last day', async () => {
+    it('lets Medusa keep the cart longer on its last day', async () => {
         cookie.endsSoon.mockReturnValue(true);
-        shop.readCart.mockResolvedValue(CHANGED);
+        shop.readCart.mockResolvedValue(EXAMPLE_CART);
+        shop.keepCartLonger.mockResolvedValue(CHANGED);
+        cookie.endOf.mockReturnValue(200);
         expect(await askCart()).toEqual({
             kept: { cart: CHANGED, keptUntil: 200 },
             problem: null,
         });
+        expect(cookie.keepCart).toHaveBeenCalledExactlyOnceWith(
+            'cart_1',
+            CHANGED,
+        );
+    });
+
+    it('promises nothing longer when Medusa does not answer', async () => {
+        cookie.endsSoon.mockReturnValue(true);
+        shop.readCart.mockResolvedValue(CHANGED);
+        shop.keepCartLonger.mockResolvedValue(BUSY);
+        expect((await askCart()).kept?.keptUntil).toBe(100);
+        expect(cookie.keepCart).not.toHaveBeenCalled();
     });
 
     it.each([

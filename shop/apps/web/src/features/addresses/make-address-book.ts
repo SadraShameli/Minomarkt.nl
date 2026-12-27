@@ -156,7 +156,10 @@ export async function makeAddressBook(): Promise<StoredAddressBook | null> {
             settings.welcome.enabled && links.welcome
                 ? {
                       address: links.welcome.address,
-                      daysKept: settings.ordering.cartDays,
+                      days: {
+                          cartDays: settings.ordering.cartDays,
+                          cartDaysAccount: settings.ordering.cartDaysAccount,
+                      },
                   }
                 : null,
     };

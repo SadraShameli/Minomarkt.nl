@@ -5,9 +5,7 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { cookies } from 'next/headers';
 import * as z from 'zod';
 
-import { readCartDays } from '~/server/cart-days';
-import { readSession } from '~/server/session';
-
+import { isLastDay } from '../cart-answer';
 import { COUNT_COOKIE, countMark } from '../count-cookie';
 import { VISIT_COOKIE } from '../welcome/visit-cookie';
 
@@ -16,7 +14,6 @@ export interface CartOfVisitor {
     readonly keptUntil: number;
 }
 
-const SECONDS_IN_DAY = 86_400;
 const CART_WITH_END = /^([^.]+)\.(\d+)$/;
 
 const CART = {
@@ -40,14 +37,6 @@ function secondsNow(): number {
     return Math.floor(Date.now() / 1000);
 }
 
-async function readDaysKept(): Promise<number> {
-    const [session, { cartDays, cartDaysAccount }] = await Promise.all([
-        readSession(),
-        readCartDays(),
-    ]);
-    return session === null ? cartDays : cartDaysAccount;
-}
-
 export async function readCartOfVisitor(): Promise<CartOfVisitor | null> {
     const store = await cookies();
     const [, id, end] =
@@ -59,13 +48,19 @@ export async function readCartId(): Promise<string | null> {
     return (await readCartOfVisitor())?.id ?? null;
 }
 
-export function endsSoon({ keptUntil }: CartOfVisitor): boolean {
-    return keptUntil - secondsNow() < SECONDS_IN_DAY;
+type Kept = Pick<CartView, 'keptUntil'>;
+
+export function endOf({ keptUntil }: Kept): number {
+    return Math.floor(Date.parse(keptUntil) / 1000);
+}
+
+export function endsSoon(cart: Kept): boolean {
+    return isLastDay(endOf(cart));
 }
 
 export async function keepCart(id: Id, cart: CartView): Promise<number> {
-    const maxAge = (await readDaysKept()) * SECONDS_IN_DAY;
-    const keptUntil = secondsNow() + maxAge;
+    const keptUntil = endOf(cart);
+    const maxAge = Math.max(0, keptUntil - secondsNow());
     const store = await cookies();
     store.set({ ...CART, maxAge, value: `${id}.${keptUntil}` });
     store.set({ ...COUNT, maxAge, value: countMark(cart) });

@@ -70,6 +70,7 @@ export const CartNotes = z.object({
     reviewRefused: z.boolean(),
     measuring: z.enum(MeasuringChoice).nullable(),
     note: z.string().max(LONGEST_NOTE),
+    keptUntil: Moment.nullable(),
 });
 export type CartNotes = z.infer<typeof CartNotes>;
 
@@ -122,6 +123,7 @@ export type CartChange = z.infer<typeof CartChange>;
 
 export const CartView = z.object({
     mark: z.string(),
+    keptUntil: Moment,
     count: z.int().nonnegative(),
     lines: z.array(CartLine),
     packages: z.array(CartPackage),
@@ -256,6 +258,9 @@ export type SetPointsInput = z.infer<typeof SetPointsInput>;
 
 export const RememberWelcomeInput = CartInput;
 export type RememberWelcomeInput = z.infer<typeof RememberWelcomeInput>;
+
+export const KeepCartInput = CartInput;
+export type KeepCartInput = z.infer<typeof KeepCartInput>;
 
 export const JoinCartsInput = ActorInput.extend({
     guestCartId: Id,

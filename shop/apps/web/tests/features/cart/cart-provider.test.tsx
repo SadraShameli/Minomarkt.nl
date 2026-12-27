@@ -64,7 +64,7 @@ function kept(pieces: number): CartAnswer {
     return {
         kept: {
             cart: cartWith(pieces),
-            keptUntil: Date.now() / 1000 + 86_400,
+            keptUntil: Date.now() / 1000 + 172_800,
         },
         problem: null,
     };
@@ -141,7 +141,7 @@ describe('CartProvider', () => {
                     count: 4,
                     packages: [samplePackage('box', ['line_2', 'line_3'])],
                 },
-                keptUntil: Date.now() / 1000 + 86_400,
+                keptUntil: Date.now() / 1000 + 172_800,
             },
             problem: null,
         });
@@ -188,6 +188,27 @@ describe('CartProvider', () => {
         });
         expect(cart.count).toBe(2);
         expect(actions.askCart).not.toHaveBeenCalled();
+    });
+
+    it('asks once more on the last day, so the cart lives longer', async () => {
+        await open(0);
+        setCookie('2.2');
+        actions.askCart.mockResolvedValue(kept(2));
+        const onLastDay = {
+            kept: { cart: cartWith(2), keptUntil: Date.now() / 1000 + 3600 },
+            problem: null,
+        };
+        act(() => {
+            cart.store.startWith(onLastDay);
+        });
+        expect(cart.count).toBe(2);
+        await pass(0);
+        expect(actions.askCart).toHaveBeenCalledOnce();
+        act(() => {
+            cart.store.take(onLastDay);
+        });
+        await pass(0);
+        expect(actions.askCart).toHaveBeenCalledTimes(2);
     });
 
     it('shows a pressed amount at once and sends the last one', async () => {

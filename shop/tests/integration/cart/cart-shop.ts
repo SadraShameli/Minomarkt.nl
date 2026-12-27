@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
+    ContainerRegistrationKeys,
     Modules,
     PriceListStatus,
     PriceListType,
@@ -17,6 +18,7 @@ import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { subHours } from 'date-fns';
 
 import { PACKAGES_MODULE } from '../../../apps/medusa/src/modules/packages/index.ts';
 import type { PackagesService } from '../../../apps/medusa/src/modules/packages/service.ts';
@@ -377,6 +379,26 @@ export class Visitor {
         const body: unknown = await response.json().catch(() => null);
         return { body, status: response.status };
     }
+}
+
+export async function passHours(
+    scope: MedusaContainer,
+    cartId: string,
+    hours: number,
+): Promise<void> {
+    const database = scope.resolve(ContainerRegistrationKeys.PG_CONNECTION);
+    const cart = () => database('cart').where({ id: cartId });
+    const { metadata, updated_at } = await cart().first();
+    await cart().update({
+        metadata: {
+            ...metadata,
+            shop: {
+                ...metadata.shop,
+                keptUntil: subHours(metadata.shop.keptUntil, hours).toISOString(),
+            },
+        },
+        updated_at: subHours(updated_at, hours),
+    });
 }
 
 export async function unpublish(

@@ -1,3 +1,5 @@
+import type { CartDays } from '@minomarkt/shared/cart-days';
+
 export const AddressAnswerKind = {
     Page: 'page',
     Moved: 'moved',
@@ -25,7 +27,7 @@ export type AddressAnswer =
 
 export interface WelcomePage {
     readonly address: string;
-    readonly daysKept: number;
+    readonly days: CartDays;
 }
 
 export interface AddressBook {

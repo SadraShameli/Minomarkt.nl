@@ -51,10 +51,11 @@ const remember = rememberUnknown((address) =>
 
 export function readWelcomePage(): WelcomePage | null {
     const known = keeper.read();
+    const { cartDays, cartDaysAccount } = OrderingSettings.parse({});
     return known === null
         ? {
               address: `/${PAGE_LINKS.welcome.usualAddress}/`,
-              daysKept: OrderingSettings.parse({}).cartDays,
+              days: { cartDays, cartDaysAccount },
           }
         : known.welcome;
 }

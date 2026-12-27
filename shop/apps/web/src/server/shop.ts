@@ -524,6 +524,10 @@ export function removeCoupon(
     return tell(`${OWN}/cart/:id/coupon/remove`, input, CartView, { id });
 }
 
+export function keepCartLonger(id: Id, input: ActionInput) {
+    return tell(`${OWN}/cart/:id/visit`, input, CartView, { id });
+}
+
 export function rememberWelcome(id: Id, input: ActionInput) {
     return tell(`${OWN}/cart/:id/welcome`, input, CartView, { id });
 }

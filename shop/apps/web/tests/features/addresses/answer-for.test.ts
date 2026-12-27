@@ -28,7 +28,10 @@ const BOOK = {
     ],
     removed: ['/voorbij/'],
     temporary: ['/actie/'],
-    welcome: { address: '/hallo/', daysKept: 3 },
+    welcome: {
+        address: '/hallo/',
+        days: { cartDays: 3, cartDaysAccount: 9 },
+    },
 };
 
 const ask = vi.fn<typeof fetch>();
@@ -77,7 +80,7 @@ describe('the welcome page', () => {
         const { readWelcomePage } = await import('~/features/addresses');
         expect(readWelcomePage()).toEqual({
             address: '/welkom/',
-            daysKept: 2,
+            days: { cartDays: 2, cartDaysAccount: 7 },
         });
         await vi.advanceTimersByTimeAsync(0);
         expect(readWelcomePage()).toEqual(BOOK.welcome);

@@ -16,15 +16,19 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { toEuros } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type {
     CartNotes,
     HandledAction,
 } from '@minomarkt/shared/shapes/cart';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { withCartLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
+import { readSettings } from '../../modules/system/settings/read.ts';
 import { CHECKED_LINES } from '../hooks/cart-lines.ts';
+import { laterEndOfCart, readCartStay } from './cart-end.ts';
 import { CHECKED_COUPONS } from './check-coupon.ts';
 import { type AcceptedLine, isSameDish } from './check-line.ts';
 import {
@@ -36,6 +40,7 @@ import {
 import { changeNotes, readNotes, writeNotes } from './write-notes.ts';
 
 const MOST_REMEMBERED = 50;
+const { keptUntil: _, ...EMPTIED_NOTES } = NEW_NOTES;
 
 const StoredLines = z.array(
     z.object({
@@ -224,6 +229,19 @@ const rewriteLines = createStep(
     },
 );
 
+async function readLaterEnd(
+    scope: MedusaContainer,
+    cartId: string,
+): Promise<Moment> {
+    const [stay, days] = await Promise.all([
+        readCartStay(scope, cartId),
+        readSettings(SettingGroup.Ordering),
+    ]);
+    return stay === null
+        ? throwProblem(ProblemCode.NotFound, {})
+        : laterEndOfCart(stay, days, new Date());
+}
+
 const rememberAnswer = createStep(
     'remember-answer',
     async (
@@ -247,6 +265,7 @@ const rememberAnswer = createStep(
                     answer,
                     key,
                 }),
+                keptUntil: await readLaterEnd(container, cartId),
             },
         });
         return new StepResponse(answer, before);
@@ -298,7 +317,7 @@ function saveChange(change: WorkflowData<CartChange | undefined>): void {
             writeNotes(
                 partOf(({ emptiedCartId }) => ({
                     cartId: emptiedCartId ?? '',
-                    notes: NEW_NOTES,
+                    notes: EMPTIED_NOTES,
                 })),
             ).config({ name: 'empty-notes' });
         },

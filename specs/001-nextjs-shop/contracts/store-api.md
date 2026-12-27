@@ -49,6 +49,7 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 | `GET /cart/:id` | `CartView`. When its order is not paid yet, or ended before the shop received it, the same `CartView` with `openOrder`; when its order was received, `cart_already_ordered` with the private address | P12 | P12, P13 | |
 | `POST /cart/:id/dishes`, `/cart/:id/lines/:line`, `/cart/:id/lines/:line/remove`, `/cart/:id/lines/:line/restore` | Lines | P12 | P11, P12 | Ajax cart |
 | `POST /cart/:id/packages`, `/cart/:id/packages/:key`, `/cart/:id/packages/:key/remove` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Ajax bundle for adding, Ajax cart for changing and removing |
+| `POST /cart/:id/visit` | Keeps the cart longer: the visitor looked at it on its last day | P12 | P12, P13 | Ajax cart |
 | `POST /cart/:id/coupon`, `/cart/:id/coupon/remove`, `/cart/:id/welcome` | Coupon and welcome offer | P12 | P12, P13 | Ajax coupon |
 | `POST /cart/:id/points` | Points | P12 | P12, P13 | Ajax cart |
 | `POST /cart/:id/join` | At sign-in | P12 | P14 | |
@@ -57,6 +58,15 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 | `GET /pickup` | Days and times for this cart | P13 | P13 | Pickup slots |
 
 The card token is used once. It is never stored, logged or sent to Sentry.
+
+#### How long a cart lives
+
+One moment decides: `keptUntil`, which Medusa writes on the cart itself. The cookie ends at that moment and the clean-up removes nothing before it, with one hour in between.
+
+- Making a cart and every change of it set the moment to now plus `ordering.cartDays`, or `ordering.cartDaysAccount` for a cart of an account.
+- A look on the last day does the same, through `POST /cart/:id/visit`.
+- The moment never becomes earlier, so fewer days in the settings count for new promises only.
+- A cart with an order goes when that order goes. The cart that opens an unpaid order again is a cart like any other.
 
 **The cart after ordering.** As today, the dishes stay in the cart until the order is received. As long as the order waits for payment or its payment expired, and also when it ended before the shop received it (cancelled, or closed by `reopen-cart` itself), `GET /cart/:id` gives the normal `CartView` with `openOrder`: the private address and until when the time is held. Medusa cannot change a cart that became an order, so a change to it is refused with `cart_already_ordered`, and the site first opens it again through `POST /orders/:id/change`. Only when the order is received does the site empty both cookies.
 
@@ -154,7 +164,7 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 | `POST /stock-alerts/confirm`, `/stock-alerts/stop`, `/mailbox/confirm` | `CodeInput` in `answers.ts` | `Received` |
 | `POST /cart`, `/cart/:id/join` | `ActionInput` | `CartAnswer`: the cart's id with its `CartView`. After joining it can be another id, that of the account's cart: the site puts it in the cookie and goes on with it |
 | `POST /cart/:id/dishes`, `/lines/:line`, `/packages`, `/packages/:key`, `/coupon`, `/coupon/remove`, `/points`, `/details` | `AddDishInput`, `ChangeLineInput`, `AddPackageInput`, `ChangePackageInput`, `AddCouponInput`, `RemoveCouponInput`, `SetPointsInput`, `SetDetailsInput` | `CartView` |
-| `POST /cart/:id/lines/:line/remove`, `/lines/:line/restore`, `/packages/:key/remove`, `/welcome` | `ActionInput` | `CartView` |
+| `POST /cart/:id/lines/:line/remove`, `/lines/:line/restore`, `/packages/:key/remove`, `/welcome`, `/visit` | `ActionInput` | `CartView` |
 | `POST /cart/:id/place` | `PlaceOrderInput` | `PlacedOrder` |
 | `GET /pickup` | `?cart=`, the cart's id | `PickupForCart` in `checkout.ts`: days, the time this cart holds, the time to choose beforehand, and the reason when there is none |
 | `GET /orders/:id` | `?key=` | `OrderView` |
@@ -231,10 +241,10 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 
 | Name | Purpose | Period | Read by scripts | Kind | Part |
 | --- | --- | --- | --- | --- | --- |
-| `__Host-mino_cart` | Which cart belongs to this visitor. Emptied when its order is received | `ordering.cartDays`: 2 days, with an account 7 | No | Functional | P12 |
+| `__Host-mino_cart` | Which cart belongs to this visitor. Emptied when its order is received | Until `CartView.keptUntil`, see [How long a cart lives](#how-long-a-cart-lives) | No | Functional | P12 |
 | `__Host-mino_order_pass` | The owner's own test order while ordering is off | 60 minutes, or until the order exists | No | Functional | P13 |
 | `mino_cart_count` | Number of items and a changing mark, for the header and other tabs | Same | Yes | Functional | P12 |
-| `__Host-mino_welcome` | The visitor opened the welcome page, so the offer goes on their cart. The server sets it with that page itself, not for a robot or a page that is loaded ahead; the script sets it only when a page that was loaded ahead is shown. Its random value is the key of the action, so it counts once | `ordering.cartDays`: 2 days, or until the offer is on the cart | Yes | Functional | P12 |
+| `__Host-mino_welcome` | The visitor opened the welcome page, so the offer goes on their cart. The server sets it with that page itself, not for a robot or a page that is loaded ahead; the script sets it only when a page that was loaded ahead is shown. Its random value is the key of the action, so it counts once | As long as a cart: `ordering.cartDays`, with an account `ordering.cartDaysAccount`, or until the offer is on the cart | Yes | Functional | P12 |
 | `__Host-mino_told_coupons` | The coupons that fell away at signing in and were told then, so the cart does not say it again on that visit | 30 minutes | No | Functional | P12 |
 | `__Host-mino_customer` | Keeps a customer signed in | 14 days with "Ingelogd blijven", otherwise session, at most 2 days | No | Functional | P14, written through `server/session.ts` |
 | `mino_signed_in` | Tells the page that somebody is signed in, so a guest causes no request. Holds only `1` | Same as `__Host-mino_customer` | Yes | Functional | P14, written with it through `server/session.ts` |

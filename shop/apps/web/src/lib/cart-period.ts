@@ -1,9 +1,6 @@
-export interface CartDays {
-    readonly cartDays: number;
-    readonly cartDaysAccount: number;
-}
+import type { CartDays } from '@minomarkt/shared/cart-days';
 
-export function daysText(days: number): string {
+function daysText(days: number): string {
     return days === 1 ? '1 dag' : `${days} dagen`;
 }
 

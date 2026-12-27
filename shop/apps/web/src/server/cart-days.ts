@@ -1,9 +1,8 @@
 import 'server-only';
 
+import type { CartDays } from '@minomarkt/shared/cart-days';
 import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-
-import type { CartDays } from '~/lib/cart-period';
 
 import { readSettings } from './shop';
 

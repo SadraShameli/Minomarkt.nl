@@ -54,6 +54,7 @@ All made by P02. All lock the cart and end with `applyAmounts` (see [hooks.md](h
 | `add-coupon`, `remove-coupon` | Site | Our own checks (M15), then Medusa's `refreshCartItemsWorkflow` with the new list of `promo_codes`. Not `updateCartPromotionsWorkflow` by itself: that one never reaches our amounts step | P02 |
 | `set-points` | Site | How many points to spend; nothing is held yet | P02 |
 | `remember-welcome` | Site, after the welcome page | Puts the offer on the cart when it qualifies and no other coupon and no points are there | P02 |
+| `keep-cart` | Site, at a look on the last day | Changes nothing but the end of the cart, see [How long a cart lives](store-api.md#how-long-a-cart-lives) | P12 |
 | `join-carts` | Site, at sign-in | Guest cart into the account's cart; nothing is lost | P02 |
 | `set-details` | Site | Name, phone, email, note, chosen time, way and method of paying. Survives a reload. When the tax day changes with the chosen day, it refreshes the cart with `force_refresh`, because Medusa keeps the old VAT lines otherwise | P02 |
 
@@ -63,7 +64,7 @@ The cart keeps the order in which coupons and points were added (`discountOrder`
 
 | Workflow | Answers |
 | --- | --- |
-| `make-cart`, `set-details`, `set-points` | `cartId` |
+| `make-cart`, `keep-cart`, `set-details`, `set-points` | `cartId` |
 | `add-dish`, `change-line`, `restore-line` | `lineId`: the line that was made or raised. After restoring a package its first line |
 | `add-package`, `change-package` | `packageKey`: the key of the first copy. Copies with the same choices, price and contents are one row, and the key of any of them means the whole row |
 | `remove-line`, `remove-package` | `removedKey`, for `restore-line` |

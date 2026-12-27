@@ -20,6 +20,7 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { differenceInHours } from 'date-fns';
 import {
     afterAll,
     afterEach,
@@ -48,6 +49,7 @@ import {
     subjectText,
 } from '../../../apps/medusa/src/workflows/messages/person-message.ts';
 import { expireHold } from '../../../apps/medusa/src/workflows/payments/expire-hold.ts';
+import { removeOldCarts } from '../../../apps/medusa/src/workflows/running/clean-up/carts.ts';
 import { startPayment } from '../../../apps/medusa/src/workflows/payments/start-payment.ts';
 import { startMollie } from '../../../infra/local/mollie/server.ts';
 import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
@@ -56,6 +58,7 @@ import {
     makeCoupon,
     makeDish,
     makePackage,
+    passHours,
     saveSetting,
     unpublish,
     Visitor,
@@ -299,6 +302,21 @@ describe('opening the cart of an unpaid order again', () => {
         });
         await expireHold(shop.scope, { orderId: order.orderId });
         expect((await reopened(order)).cart.count).toBe(2);
+    });
+
+    it('stays as long as its new cookie, and the order with it', async () => {
+        const { order, visitor } = await newOrder();
+        await passHours(shop.scope, visitor.cartId, 100);
+        await removeOldCarts(shop.scope);
+        expect((await visitor.read()).openOrder).not.toBeNull();
+        const { cart, cartId } = await reopened(order);
+        const hours = differenceInHours(cart.keptUntil, new Date(), {
+            roundingMethod: 'round',
+        });
+        expect(hours).toBe(48);
+        await passHours(shop.scope, cartId, 47);
+        await removeOldCarts(shop.scope);
+        expect((await readCartView(shop.scope, cartId)).count).toBe(2);
     });
 
     it('gives the order when it was paid meanwhile', async () => {
