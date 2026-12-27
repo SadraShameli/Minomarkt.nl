@@ -13,7 +13,7 @@
     },
     "scripts": {
         "make-files": "bun src/styles/compile.ts",
-        "typecheck": "bun check --no-script --no-pretty --threads 2"
+        "typecheck": "bun check --no-script --no-pretty"
     },
     "dependencies": {
         "@minomarkt/emails": "workspace:*",

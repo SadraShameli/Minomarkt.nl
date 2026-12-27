@@ -16,7 +16,7 @@
         "next": "bunx --bun --no-install next",
         "page-weight": "bun scripts/check-page-weight.ts",
         "start": "./.next/site",
-        "typecheck": "bun --bun payload generate:types --disable-transpile && bun run next typegen && bun check --no-script --no-pretty --threads 2"
+        "typecheck": "bun --bun payload generate:types --disable-transpile && bun run next typegen && bun check --no-script --no-pretty"
     },
     "dependencies": {
         "@base-ui/react": "1.10.0",
