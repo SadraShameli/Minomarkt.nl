@@ -27,6 +27,7 @@ import { DishVersion } from '~/workflows/catalogue/version-shapes';
 import { askShop } from '../access/ask-shop.ts';
 import {
     type ConfirmedAction,
+    type Refuse,
     useConfirmedAction,
 } from '../access/use-confirmed-action.tsx';
 import { readSettings } from '../settings/read-settings.ts';
@@ -308,11 +309,13 @@ export function useCatalogueSave() {
         }
     }
 
-    function explain(problem: ShopProblem | null): void {
+    const explain: Refuse = (problem, isUnanswered) => {
         const general = t('access:problems.general');
         toast.warning(
             problem === null
-                ? general
+                ? isUnanswered
+                    ? t('access:problems.no_answer')
+                    : general
                 : t(
                       [
                           `problems.${problem.code}`,
@@ -321,11 +324,22 @@ export function useCatalogueSave() {
                       { defaultValue: general, names: namesOf(problem) },
                   ),
         );
+    };
+
+    async function readAgain(): Promise<void> {
+        await Promise.all(
+            [CATALOGUE_KEY, ...MEDUSA_KEYS.map((key) => [key])].map(
+                (queryKey) => queryClient.invalidateQueries({ queryKey }),
+            ),
+        );
     }
 
     async function save(action: ConfirmedAction): Promise<SaveOutcome> {
         const outcome = await run({ onRefused: explain, ...action });
         if (!outcome.isDone) {
+            if ('isUnanswered' in outcome) {
+                void readAgain();
+            }
             return {
                 isSaved: false,
                 wrong: wrongFieldsOf(
@@ -333,11 +347,7 @@ export function useCatalogueSave() {
                 ),
             };
         }
-        await Promise.all(
-            [CATALOGUE_KEY, ...MEDUSA_KEYS.map((key) => [key])].map(
-                (queryKey) => queryClient.invalidateQueries({ queryKey }),
-            ),
-        );
+        await readAgain();
         return { answer: outcome.answer, isSaved: true };
     }
 

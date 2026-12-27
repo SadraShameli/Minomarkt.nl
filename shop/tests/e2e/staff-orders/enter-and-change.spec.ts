@@ -123,6 +123,53 @@ test(
     },
 );
 
+test('scenario 21, a lost answer: placing again gives the same order', async ({
+    desk,
+    ownerPage,
+}) => {
+    const { firstName, phone } = inventCustomer(false);
+    const { pickup } = await desk.store.fillCart();
+    await open(ownerPage, '/bestelling-invoeren');
+    await ownerPage.getByLabel('Voornaam').fill(firstName);
+    await ownerPage
+        .getByRole('textbox', { exact: true, name: 'Telefoonnummer' })
+        .fill(phone);
+    await addDish(ownerPage, SALAD_NAME);
+    await ownerPage.getByLabel('Dag', { exact: true }).fill(pickup.day);
+    await ownerPage
+        .getByRole('radio', { name: new RegExp(`^${pickup.start}–`) })
+        .click();
+    await ownerPage
+        .getByRole('button', { name: 'Controleer bestelling' })
+        .click();
+    const place = ownerPage.getByRole('button', {
+        name: 'Bestelling plaatsen',
+    });
+    await place.click();
+    await expect(question(ownerPage)).toBeVisible();
+    await ownerPage.route(
+        '**/admin/shop/orders',
+        async (route) => {
+            await route.fetch();
+            await route.abort('connectionreset');
+        },
+        { times: 1 },
+    );
+    await agree(ownerPage, 'Bestelling plaatsen');
+    await expect(
+        ownerPage.getByText('hij komt er nooit twee keer in'),
+    ).toBeVisible();
+    await place.click();
+    await ownerPage.waitForURL(PLACED);
+    await expect(
+        ownerPage.getByText('Deze bestelling staat er één keer in.'),
+    ).toBeVisible();
+    await open(ownerPage, `/orders?${new URLSearchParams({ words: phone })}`);
+    await expect(
+        ownerPage.getByRole('link', { name: /^Bestelling #\d+ openen$/ }),
+    ).toHaveCount(1);
+});
+
 test('scenario 21, a refusal: what was typed stays', async ({
     desk,
     ownerPage,

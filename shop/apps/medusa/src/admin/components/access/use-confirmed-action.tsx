@@ -10,25 +10,38 @@ import type { ShopAnswer } from './ask-shop.ts';
 
 type Question = ProblemValues<typeof ProblemCode.NeedsConfirmation>;
 
+export type Refuse = (
+    problem: ShopProblem | null,
+    isUnanswered: boolean,
+) => void;
+
 export interface ConfirmedAction {
     readonly address: `/admin/shop/${string}`;
     readonly body?: Readonly<Record<string, unknown>>;
     readonly cancelText?: string;
     readonly confirmText?: string | ((question: Question) => string);
     readonly method?: 'DELETE' | 'POST';
-    readonly onRefused?: (problem: ShopProblem | null) => void;
+    readonly onRefused?: Refuse;
     readonly title: string;
 }
 
 type Outcome =
     | ShopAnswer
-    | { readonly isCancelled: true; readonly isDone: false };
+    | { readonly isCancelled: true; readonly isDone: false }
+    | {
+          readonly isDone: false;
+          readonly isUnanswered: true;
+          readonly problem: null;
+      };
 
 export function useConfirmedAction() {
     const [isRunning, setIsRunning] = useState(false);
     const { t } = useTranslation('access');
 
-    function explain(problem: ShopProblem | null): void {
+    function explain(
+        problem: ShopProblem | null,
+        isUnanswered: boolean,
+    ): void {
         const general = t('problems.general');
         const names =
             problem?.code === ProblemCode.StillUsed
@@ -36,7 +49,7 @@ export function useConfirmedAction() {
                 : '';
         toast.warning(
             problem === null
-                ? general
+                ? t(isUnanswered ? 'problems.no_answer' : 'problems.general')
                 : t(`problems.${problem.code}`, {
                       defaultValue: general,
                       names,
@@ -71,7 +84,7 @@ export function useConfirmedAction() {
             if (!isConfirmed) {
                 await askShop('/admin/shop/confirmations/cancel', {
                     body: { code },
-                });
+                }).catch(() => null);
                 return { isCancelled: true, isDone: false };
             }
             asked = await askShop(address, {
@@ -80,7 +93,7 @@ export function useConfirmedAction() {
             });
         }
         if (!asked.isDone) {
-            onRefused(asked.problem);
+            onRefused(asked.problem, false);
         }
         return asked;
     }
@@ -90,8 +103,8 @@ export function useConfirmedAction() {
         try {
             return await askAndConfirm(action);
         } catch {
-            (action.onRefused ?? explain)(null);
-            return { isDone: false, problem: null };
+            (action.onRefused ?? explain)(null, true);
+            return { isDone: false, isUnanswered: true, problem: null };
         } finally {
             setIsRunning(false);
         }

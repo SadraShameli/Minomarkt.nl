@@ -179,6 +179,8 @@ export const orders = {
         payDifference: 'Hoe betaalt de klant het verschil?',
         pieces: 'Aantal {{name}}',
         place: 'Bestelling plaatsen',
+        placedOnce:
+            'Deze bestelling staat er één keer in. Kijk of alles klopt.',
         points: 'Punten inwisselen (saldo {{balance}})',
         remove: '{{name}} verwijderen',
         save: 'Wijziging opslaan',
@@ -186,6 +188,8 @@ export const orders = {
         search: 'Zoeken',
         searchField: 'Naam, e-mail of telefoonnummer',
         tellCustomer: 'Stuur de klant de nieuwe gegevens',
+        unanswered:
+            'Geen antwoord van de winkel. Misschien staat de bestelling er al. Plaats hem gerust nog eens: hij komt er nooit twee keer in.',
         ways: {
             cash: 'Bij het afhalen',
             online: 'Online, met een betaallink',
@@ -203,7 +207,6 @@ export const orders = {
         closings: 'Er staan geen extra sluitingen gepland.',
     },
     faults: {
-        offline: 'Geen verbinding. Deze lijst is van {{time}}.',
         list: 'Dit overzicht kon niet worden geladen. Probeer het opnieuw.',
         retry: 'Opnieuw proberen',
     },

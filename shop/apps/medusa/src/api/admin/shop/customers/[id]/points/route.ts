@@ -8,8 +8,8 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
+    AskedCorrection,
     type CorrectedPoints,
-    PointsCorrection,
     startCorrectingPoints,
 } from '~/workflows/customers/correct-points';
 import { readAct } from '~/workflows/customers/staff-act';
@@ -25,7 +25,7 @@ export async function POST(
             scope,
             { channel: Channel.Dashboard, person },
             readBody(Id, params.id),
-            readAct(PointsCorrection, body),
+            readAct(AskedCorrection, body),
         ),
     );
 }

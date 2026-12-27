@@ -100,8 +100,25 @@ describe('an action with a question', () => {
         await run();
         expect(warning).toHaveBeenLastCalledWith('problems.not_allowed');
         ask.mockRejectedValueOnce(new Error('no network'));
+        expect(await run()).toEqual({
+            isDone: false,
+            isUnanswered: true,
+            problem: null,
+        });
+        expect(warning).toHaveBeenLastCalledWith('problems.no_answer');
+        answerWith(500, null);
         expect(await run()).toEqual({ isDone: false, problem: null });
         expect(warning).toHaveBeenLastCalledWith('problems.general');
+    });
+
+    it('says that there was no answer after the confirmation', async () => {
+        answerWith(409, QUESTION);
+        ask.mockRejectedValueOnce(new Error('no network'));
+        prompt.mockResolvedValue(true);
+        const onRefused = vi.fn();
+        const { result } = renderHook(() => useConfirmedAction());
+        await act(() => result.current.run({ ...ACTION, onRefused }));
+        expect(onRefused).toHaveBeenCalledExactlyOnceWith(null, true);
     });
 
     it('makes its button from the question and gives a refusal away', async () => {
@@ -124,10 +141,10 @@ describe('an action with a question', () => {
                 confirmText: 'Ja, 2 regels',
             }),
         );
-        expect(onRefused).toHaveBeenCalledWith({
-            code: ProblemCode.Busy,
-            values: {},
-        });
+        expect(onRefused).toHaveBeenCalledWith(
+            { code: ProblemCode.Busy, values: {} },
+            false,
+        );
         expect(warning).not.toHaveBeenCalled();
     });
 });

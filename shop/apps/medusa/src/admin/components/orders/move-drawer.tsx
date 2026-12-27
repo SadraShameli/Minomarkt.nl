@@ -47,8 +47,8 @@ export function MoveDrawer({ onClose, order }: MoveDrawerProps) {
             },
             cancelText: t('cancel.back'),
             confirmText: t('move.confirm'),
-            onRefused: (problem) => {
-                setRefusal(refusalOf(problem));
+            onRefused: (problem, isUnanswered) => {
+                setRefusal(refusalOf(problem, isUnanswered));
                 refresh();
             },
             title: t('move.title', { number }),

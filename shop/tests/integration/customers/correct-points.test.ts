@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { PointsKind } from '@minomarkt/shared/values/order';
@@ -13,7 +15,7 @@ import type { PointsService } from '@minomarkt/medusa/src/modules/points/service
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import {
-    PointsCorrection,
+    AskedCorrection,
     startCorrectingPoints,
 } from '@minomarkt/medusa/src/workflows/customers/correct-points';
 import { type StartedShop, startShop } from '../start.ts';
@@ -31,7 +33,7 @@ function ask(changes: Partial<PointsCorrection>, person = owner) {
         shop.scope,
         { channel: Channel.Dashboard, person },
         customerId,
-        PointsCorrection.parse({ points: 50, reason: 'Verzonnen', ...changes }),
+        AskedCorrection.parse({ points: 50, reason: 'Verzonnen', ...changes }),
     );
 }
 
@@ -99,6 +101,14 @@ describe('correcting points', () => {
             });
         expect(logs).toHaveLength(1);
         expect(logs[0]?.details).toEqual({ balance: 50, points: 50 });
+    });
+
+    it('books once when the answer was lost and it is sent again', async () => {
+        const key = randomUUID();
+        const { code } = await questionOf(ask({ key }));
+        await confirm(code);
+        expect(await ask({ key })).toEqual({ balance: 50 });
+        expect(await rows()).toHaveLength(1);
     });
 
     it('scenario 5: keeps both corrections of two owners at once', async () => {

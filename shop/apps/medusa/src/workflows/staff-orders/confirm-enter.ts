@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { Modules } from '@medusajs/framework/utils';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -19,6 +20,7 @@ import { readProblem, throwProblem } from '~/lib/problem';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
+import { findOrderOfCart } from '../hooks/complete-cart.ts';
 import {
     type EnteredOrderPreview,
     enterOrder,
@@ -51,11 +53,11 @@ export type AskedOrder = z.infer<typeof AskedOrder>;
 
 const OrderToPlace = AskedOrder.extend({
     expectedTotalCents: shape.expectedTotalCents,
+    key: shape.key.default(() => randomUUID()),
 });
 type OrderToPlace = z.infer<typeof OrderToPlace>;
 
 const AgreedOrder = OrderToPlace.extend({
-    key: shape.key,
     overTheLimit: shape.overTheLimit,
 });
 type AgreedOrder = z.infer<typeof AgreedOrder>;
@@ -106,20 +108,32 @@ function requireLinkAddress({
     }
 }
 
+async function isEntered(
+    scope: MedusaContainer,
+    key: string,
+): Promise<boolean> {
+    const [cart] = await scope
+        .resolve(Modules.CART)
+        .listCarts(
+            { metadata: { entered: key } },
+            { select: ['id'], take: 1 },
+        );
+    return cart !== undefined && (await findOrderOfCart(scope, cart.id)) !== null;
+}
+
 async function askToPlace(
     scope: MedusaContainer,
     asker: Asker,
     asked: OrderToPlace,
-): Promise<never> {
+): Promise<PlacedOrder> {
+    const order: AgreedOrder = { ...asked, overTheLimit: false };
+    if (await isEntered(scope, asked.key)) {
+        return enterOrder(scope, inputOf(asker, order));
+    }
     requireLinkAddress(asked);
-    const order: AgreedOrder = {
-        ...asked,
-        key: randomUUID(),
-        overTheLimit: false,
-    };
     const { amounts, pickupState } = await previewEnteredOrder(
         scope,
-        inputOf(asker, order),
+        inputOf(asker, { ...order, key: randomUUID() }),
     );
     const newCents = amounts.total.netCents;
     if (newCents !== asked.expectedTotalCents) {

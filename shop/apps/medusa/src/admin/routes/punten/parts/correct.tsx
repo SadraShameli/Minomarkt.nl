@@ -38,6 +38,7 @@ function CorrectPointsForm({
     const client = useQueryClient();
     const form = useId();
     const { isRunning, run } = useConfirmedAction();
+    const [key, setKey] = useState(() => crypto.randomUUID());
     const [values, setValues] = useState(EMPTY);
     const [faults, setFaults] = useState<readonly string[]>([]);
     const points = WHOLE_NUMBER.test(values.points.trim())
@@ -59,6 +60,7 @@ function CorrectPointsForm({
             address: CUSTOMER_ADDRESSES.points(customerId),
             body: {
                 expiresOn: expiresOn || null,
+                key,
                 order: values.order.trim() || null,
                 points,
                 reason: values.reason,
@@ -97,9 +99,10 @@ function CorrectPointsForm({
                     aria-invalid={isWrong}
                     className={CALM_WHEN_WRONG}
                     id={id}
-                    onChange={({ target }) =>
-                        setValues({ ...values, [name]: target.value })
-                    }
+                    onChange={({ target }) => {
+                        setKey(crypto.randomUUID());
+                        setValues({ ...values, [name]: target.value });
+                    }}
                     value={values[name]}
                     {...input}
                 />

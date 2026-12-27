@@ -112,6 +112,17 @@ describe('entering an order for a guest', () => {
         );
     });
 
+    it('gives the first order again when its answer was lost', async () => {
+        const { body } = await desk.previewed(desk.wanted({ dishes: dishes() }));
+        const draft = { ...body, key: randomUUID() };
+        const orderId = await desk.confirmed(
+            codeOf(await problemOf(desk.send(draft))),
+        );
+        const changed = { ...draft, note: 'Toch zonder ui' };
+        expect((await desk.send(draft)).orderId).toBe(orderId);
+        expect((await desk.send(changed)).orderId).toBe(orderId);
+    });
+
     it('asks a second time for a full time', async () => {
         const pickup = nextTime();
         await fillTime(shop.scope, pickup);

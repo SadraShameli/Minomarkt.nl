@@ -32,7 +32,8 @@ export function useOrderAnswer() {
 
     return {
         refresh,
-        refuse: (problem: ShopProblem | null) => show(refusalOf(problem)),
+        refuse: (problem: ShopProblem | null, isUnanswered = false) =>
+            show(refusalOf(problem, isUnanswered)),
         show,
         take,
         takeAnswer: (answer: unknown): OrderForStaff => {

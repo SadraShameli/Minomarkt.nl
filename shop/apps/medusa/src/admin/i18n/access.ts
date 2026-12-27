@@ -11,6 +11,11 @@ export const access = {
         title: 'Inhoud',
         wait: 'We openen de inhoud van de site.',
     },
+    old: {
+        label: 'Let op',
+        retry: 'Opnieuw proberen',
+        text: 'Geen verbinding. Dit is van {{time}}.',
+    },
     problems: {
         address_in_use: 'Dit e-mailadres is al in gebruik.',
         already_done: 'Dit is al gedaan.',
@@ -27,6 +32,8 @@ export const access = {
             'Er zijn vandaag te veel accountmails verstuurd. Probeer het morgen opnieuw.',
         message_off:
             'Deze mail staat uit in de instellingen. Zet die eerst aan.',
+        no_answer:
+            'Geen antwoord van de winkel. Kijk eerst of het al gelukt is voordat je het opnieuw doet.',
         not_allowed: 'Dit mag je niet doen.',
         not_found: 'Dit bestaat niet meer.',
         not_possible_now: 'Dit kan nu niet meer. Ververs de pagina.',

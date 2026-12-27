@@ -41,8 +41,8 @@ export function ContactDrawer({ onClose, order }: ContactDrawerProps) {
             body: { contact: read.contact, seenState: state, work: 'contact' },
             cancelText: t('cancel.back'),
             confirmText: t('contact.save'),
-            onRefused: (problem) => {
-                setRefusal(refusalOf(problem));
+            onRefused: (problem, isUnanswered) => {
+                setRefusal(refusalOf(problem, isUnanswered));
                 refresh();
             },
             title: t('contact.title', { number }),

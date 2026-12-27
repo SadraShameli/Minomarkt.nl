@@ -158,7 +158,20 @@ function explain(
     }
 }
 
-export function refusalOf(problem: ShopProblem | null): OrderRefusal {
+export const NO_ANSWER: OrderRefusal = {
+    key: 'problems.no_answer',
+    kind: RefusalKind.NoAnswer,
+    problem: null,
+    values: {},
+};
+
+export function refusalOf(
+    problem: ShopProblem | null,
+    isUnanswered = false,
+): OrderRefusal {
+    if (isUnanswered) {
+        return NO_ANSWER;
+    }
     return problem === null
         ? {
               key: 'problems.general',
@@ -193,14 +206,6 @@ export async function askOrders<Content>(
         if (error instanceof z.ZodError) {
             return { outcome: 'refused', refusal: refusalOf(null) };
         }
-        return {
-            outcome: 'refused',
-            refusal: {
-                key: 'problems.no_answer',
-                kind: RefusalKind.NoAnswer,
-                problem: null,
-                values: {},
-            },
-        };
+        return { outcome: 'refused', refusal: NO_ANSWER };
     }
 }
