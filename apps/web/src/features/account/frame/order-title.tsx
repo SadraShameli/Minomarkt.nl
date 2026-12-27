@@ -61,10 +61,11 @@ export function titleOfNames(names: readonly string[]): OrderTitleText {
                 ? full
                 : `${names.slice(0, shown).join(', ')} en nog ${names.length - shown}`;
         const fitsFrom = shown === fewest ? 0 : shortestLine(text);
-        if (fitsFrom < fitsUntil && fitsFrom <= LONGEST_LINE) {
-            variants.push({ fitsFrom, fitsUntil, text });
-            fitsUntil = fitsFrom;
+        if (fitsFrom >= fitsUntil || fitsFrom > LONGEST_LINE) {
+            continue;
         }
+        variants.push({ fitsFrom, fitsUntil, text });
+        fitsUntil = fitsFrom;
     }
     return { full, variants };
 }

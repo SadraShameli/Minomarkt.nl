@@ -219,9 +219,13 @@ export function DishShow({
         );
 
     const loadNear = useEffectEvent(() => {
-        slides
-            .slice(Math.max(0, place - LOAD_BEHIND), place + LOAD_AHEAD + 1)
-            .forEach(({ id }) => load(id));
+        const near = slides.slice(
+            Math.max(0, place - LOAD_BEHIND),
+            place + LOAD_AHEAD + 1,
+        );
+        for (const { id } of near) {
+            load(id);
+        }
     });
     const loadPrepared = useEffectEvent(() => load(prepared?.id));
     const stepAcross = useEffectEvent((direction: number) =>

@@ -100,10 +100,14 @@ describe('whether Algolia may measure', () => {
         const stop = followAlgoliaMeasuring(true, follow);
         expect(follow).toHaveBeenLastCalledWith(null);
         browser.cookie = YES;
-        listeners.forEach((tell) => tell());
+        for (const tell of listeners) {
+            tell();
+        }
         expect(follow.mock.lastCall?.[0]).not.toBeNull();
         browser.cookie = NO;
-        listeners.forEach((tell) => tell());
+        for (const tell of listeners) {
+            tell();
+        }
         expect(follow).toHaveBeenLastCalledWith(null);
         stop();
         expect(listeners.size).toBe(0);

@@ -167,7 +167,7 @@ export function flowBlocks(
     const columns: PlacedBlock[][] = [[]];
     let used = 0;
 
-    blocks.forEach(({ block, height }, index) => {
+    for (const [index, { block, height }] of blocks.entries()) {
         let column = columns.at(-1) ?? [];
         const place = (placed: FlowBlock, gap: number, own: number): void => {
             column.push({ block: placed, gap });
@@ -196,14 +196,14 @@ export function flowBlocks(
             if (block.kind === BlockKind.Dish) {
                 place(block, DISH_GAP * scale, height);
             }
-            return;
+            continue;
         }
         place(
             block,
             column.length === 0 ? 0 : gapBefore(block) * scale,
             height,
         );
-    });
+    }
 
     return Array.from(
         { length: Math.ceil(columns.length / COLUMNS) },

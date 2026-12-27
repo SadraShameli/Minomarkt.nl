@@ -87,7 +87,9 @@ export function useSlideMoves(
             translate: getComputedStyle(photo).translate,
         };
         const wordLooks = words.map((part) => opacityOf(part, before));
-        [photo, ...words].forEach(stop);
+        for (const part of [photo, ...words]) {
+            stop(part);
+        }
         photo.style.removeProperty('translate');
         if (state === SlideState.Hidden) {
             return;
@@ -110,7 +112,7 @@ export function useSlideMoves(
                 : [photoLook, { ...photoLook, opacity: 0 }],
             PHOTO,
         );
-        words.forEach((part, place) => {
+        for (const [place, part] of words.entries()) {
             part.animate(
                 [
                     { opacity: wordLooks[place] ?? '0' },
@@ -118,7 +120,7 @@ export function useSlideMoves(
                 ],
                 isActive ? WORDS_IN : WORDS_OUT,
             );
-        });
+        }
         if (isActive) {
             fadeLate(photo.querySelector('img'));
         } else {

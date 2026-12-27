@@ -595,8 +595,8 @@ export class CartStore {
             orderAddress: this.orderAddress,
             wishedPieces: new Map(this.wishedPieces),
         };
-        this.watchers.forEach((tell) => {
+        for (const tell of this.watchers) {
             tell();
-        });
+        }
     }
 }

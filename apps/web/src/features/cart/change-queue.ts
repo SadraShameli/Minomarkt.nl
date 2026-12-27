@@ -133,9 +133,9 @@ export class ChangeQueue<Answer> {
         this.isWorking = false;
         const waiters = this.waiters;
         this.waiters = [];
-        waiters.forEach((tell) => {
+        for (const tell of waiters) {
             tell(this.refused.size === 0);
-        });
+        }
     }
 
     private finish(entry: Entry<Answer>, answer: Answer): void {
@@ -149,9 +149,9 @@ export class ChangeQueue<Answer> {
         }
         this.steps.answered(answer, newer !== undefined);
         if (newer === undefined) {
-            entry.callers.forEach((tell) => {
+            for (const tell of entry.callers) {
                 tell(answer);
-            });
+            }
         } else {
             newer.callers.push(...entry.callers);
         }
