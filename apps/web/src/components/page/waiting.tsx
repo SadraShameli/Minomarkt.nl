@@ -16,6 +16,7 @@ import {
 
 import { MessageType, showMessage } from '~/components/messages';
 import { hasReducedMotion } from '~/components/motion/reduced';
+import { useSaidWaiting } from '~/lib/moving';
 import { cn } from '~/lib/utils';
 
 export const WaitingLook = {
@@ -155,7 +156,7 @@ export function Waiting({
     ...props
 }: WaitingProps) {
     const isShown = useShownWaiting(isWaiting, longest);
-    const t = useTranslations('common');
+    useSaidWaiting(isShown);
     const fades = look === WaitingLook.Contents;
     const element = useRender({
         defaultTagName: 'div',
@@ -175,14 +176,7 @@ export function Waiting({
         render,
     });
 
-    return (
-        <IsShown value={isShown}>
-            {element}
-            <span className="sr-only" role="status">
-                {isShown && t('wait')}
-            </span>
-        </IsShown>
-    );
+    return <IsShown value={isShown}>{element}</IsShown>;
 }
 
 export interface WaitingPartProps extends useRender.ComponentProps<'span'> {
