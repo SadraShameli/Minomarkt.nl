@@ -23,20 +23,22 @@ const PLACED = {
     payAddress: null,
 };
 
-const { cookie, doors, readSession, readShownOrder, redirect } = vi.hoisted(() => ({
-    redirect: vi.fn(),
-    cookie: { keepCart: vi.fn(), readCartOfVisitor: vi.fn() },
-    doors: {
-        askReviewQuestion: vi.fn(),
-        cancelOrder: vi.fn(),
-        changeWayOfPaying: vi.fn(),
-        readCustomer: vi.fn(),
-        reopenCart: vi.fn(),
-        retryPayment: vi.fn(),
-    },
-    readSession: vi.fn(),
-    readShownOrder: vi.fn(),
-}));
+const { cookie, doors, readSession, readShownOrder, redirect } = vi.hoisted(
+    () => ({
+        redirect: vi.fn(),
+        cookie: { keepCart: vi.fn(), readCartOfVisitor: vi.fn() },
+        doors: {
+            askReviewQuestion: vi.fn(),
+            cancelOrder: vi.fn(),
+            changeWayOfPaying: vi.fn(),
+            readCustomer: vi.fn(),
+            reopenCart: vi.fn(),
+            retryPayment: vi.fn(),
+        },
+        readSession: vi.fn(),
+        readShownOrder: vi.fn(),
+    }),
+);
 
 vi.mock('next/navigation', () => ({ redirect }));
 vi.mock('~/server/session', () => ({ readSession }));
