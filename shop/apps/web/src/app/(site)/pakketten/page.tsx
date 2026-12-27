@@ -41,7 +41,6 @@ const PackagesPageFields = z.object({
 });
 
 async function readPackagesPage(searchParams: Promise<AskedParameters>) {
-    await connection();
     const [asked, fields, menu, settings] = await Promise.all([
         searchParams,
         readGlobal('packages-page', PackagesPageFields),
@@ -73,6 +72,7 @@ async function readPackagesPage(searchParams: Promise<AskedParameters>) {
 export async function generateMetadata({
     searchParams,
 }: PackagesPageProps): Promise<Metadata> {
+    await connection();
     const [{ photo, texts, town, view }, site] = await Promise.all([
         readPackagesPage(searchParams),
         readSite(),
@@ -96,6 +96,7 @@ export async function generateMetadata({
 export default async function PackagesPage({
     searchParams,
 }: PackagesPageProps) {
+    await connection();
     const [{ menu, photo, texts, view }, { orderPage, shop }] =
         await Promise.all([readPackagesPage(searchParams), readPageFacts()]);
     const breadcrumb = breadcrumbOf(
