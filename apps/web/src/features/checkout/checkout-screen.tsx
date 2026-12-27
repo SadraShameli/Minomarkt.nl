@@ -32,11 +32,7 @@ import { redirect } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { readPageLinks } from '~/server/content/page-links';
-import {
-    readCurrentStatus,
-    readPickup,
-    readSettings,
-} from '~/server/shop';
+import { readCurrentStatus, readPickup, readSettings } from '~/server/shop';
 
 import { TEXT_BEAT, TITLE_BEAT } from './beats';
 import type { CheckoutFormProps } from './checkout-form';
