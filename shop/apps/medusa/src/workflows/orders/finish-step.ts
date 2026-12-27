@@ -43,7 +43,7 @@ export const DAYS_TO_LOOK_BACK = 3;
 
 const ORDERS_AT_ONCE = 10;
 
-const STATES_WITH_WORK: readonly OrderState[] = new Set([
+const STATES_WITH_WORK: ReadonlySet<OrderState> = new Set([
     OrderState.Preparing,
     OrderState.Ready,
 ]);
@@ -55,6 +55,10 @@ const Fulfillments = z.array(
         delivered_at: z.coerce.date().nullable(),
         id: z.string(),
     }),
+);
+
+const OrdersWithFulfillments = z.array(
+    z.object({ fulfillments: Fulfillments.nullish() }),
 );
 
 async function readOpenFulfillment(scope: MedusaContainer, orderId: string) {
@@ -71,7 +75,8 @@ async function readOpenFulfillment(scope: MedusaContainer, orderId: string) {
         },
         { throwIfKeyNotFound: true },
     );
-    return Fulfillments.parse(data[0]?.fulfillments ?? []).find(
+    const [order] = OrdersWithFulfillments.parse(data);
+    return (order?.fulfillments ?? []).find(
         ({ canceled_at }) => !canceled_at,
     );
 }
