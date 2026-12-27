@@ -67,7 +67,7 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 | Four programs (`web`, `medusa`, `worker`, `render`) from three images instead of one | Medusa runs apart from its worker, the site is Next.js with Payload, and `render` needs Chromium |
 | `migrate` runs Medusa's and Payload's own commands, with the packages in the image | Both make their own tables, there is no `migrate.js` of Drizzle |
 | The site starts with `next start`, without `output: 'standalone'` and without one compiled program | Not proven with Payload, see below |
-| `medusa` and `worker` get 120 seconds to stop | A payment or message that is under way is finished first |
+| `medusa` and `worker` get 120 seconds to stop | A lock on an order or cart lasts 120 seconds, so work that has started can finish |
 | A disk `photos` | Payload keeps the photos of the owner there |
 | Higher limits for memory | Medusa, Payload and Chromium need more than one site |
 
