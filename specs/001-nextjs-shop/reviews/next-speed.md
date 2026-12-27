@@ -7,7 +7,7 @@ Research of the morning of 27 December 2026, on commit `788ed73ac`, Next.js 16.5
 - A public link loads its page ahead when a pointer rests on it or the keyboard reaches it.
 - Nobody waits for renewed data: the kept answer goes out at once, for at most 1 hour ([Fresh data](../contracts/store-api.md#fresh-data)).
 - A page of Payload loads about 620 kB of compressed JavaScript instead of 845, counted from the build of 27 December 13:29. Of the 620, about 30 more go with change 2; that is worked out, not built yet.
-- Every page is still made again at every visit. That waits for change 3 or 10.
+- Every page is still made again at every visit. Only the branch of change 10 keeps whole pages; it goes live when it measures faster.
 
 ## How sure each number is
 
@@ -167,20 +167,22 @@ Three ways to give the pages their data:
 | Step | State on the branch |
 | --- | --- |
 | 1. Where the build gets its data | Nowhere. It knows only the language `-`, and `lib/i18n/request.ts` stops there |
-| 2. Five minutes in the browser | Not needed: a page is loaded ahead whole. A page loaded ahead still lives 30 seconds |
+| 2. Five minutes in the browser | Not needed: that limit is for `'use cache'`, and our data is kept by `unstable_cache`. A page loaded ahead still lives 30 seconds |
 | 3. Trial with both settings | Written, never built or run |
 | 4. Two old settings | Removed. The letters of the mails are read with `'use cache'` at the build |
 | 5. The admin | `instant = false` and `connection()` in the three files. To be tried by hand |
 | 6. `instant = false` | On the root layouts, which covers every page below |
 | 7. The clock | `lib/present-moment.ts`, as Next.js itself advises (`next/server/node-environment-extensions/date.js:8`) |
 | 8. One page at a time | Home, dish, package, article and most pages of texts are kept, not the order page and the list of the knowledge base, because they read the query. The menu reads its filter only in the browser, or it would be made at every visit |
-| 9. `partialPrefetching` | On |
+| 9. `partialPrefetching` | On, with our own 80 ms of rest for every link. A public page comes whole, also a list that is made per visit, because all its data is kept. A page of one visitor brings only its waiting look: Next.js stops at the first question to Medusa. Its answer is `no-store`. The default of Next.js would load that for every link in view, so `lib/i18n/link.tsx` says `false` until the rest |
 | 10. `when-made.test.ts` | Replaced |
-| 11. Left pages | `template.tsx` empties a left page, so the searches below find nothing. The bar of a page and the footer of the home page take their mark away in the same moment |
+| 11. Left pages | `template.tsx` empties a left page, so the searches below find nothing. The bar of a page and the footer of the home page take their mark away in the same moment. Emptying comes a moment after hiding, so what searches the page while it changes skips what is hidden: `isWindowOpen` for the cookie notice and `features/dish/order-window-place.tsx` |
+| 12. Reports of a fault | `captureRepeated` and the log read the time from `performance`. `Date.now()` stops a page that is being made, and just then Medusa is silent |
+| 13. Typed text that asks before it is lost | Nothing to do: React cleans the effects of a hidden page, so its question, `beforeunload` and the hold on Back are gone. The same for the count of waiting buttons |
 
 ### Styles and searches that reach a left page
 
-**Today a left page is not kept in the document.** Read in Next.js 16.5.3: one page is kept without `cacheComponents` and three with it (`next/client/components/bfcache-state-manager.js:13`), and only then a left page stays in the document, inside a hidden `<Activity>` (`next/client/components/layout-router.js:518-519`). The switch is `config.cacheComponents` (`next/build/define-env.js:55,86`). `next.config.ts` does not set it, and Payload only reads it (`@payloadcms/next/dist/withPayload/withPayload.js:26`). So nothing is wrong now.
+**Without `cacheComponents` a left page is not kept in the document.** Read in Next.js 16.5.3: one page is kept without `cacheComponents` and three with it (`next/client/components/bfcache-state-manager.js:13`), and only then a left page stays in the document, inside a hidden `<Activity>` (`next/client/components/layout-router.js:518-519`). The switch is `config.cacheComponents` (`next/build/define-env.js:55,86`). Payload only reads it (`@payloadcms/next/dist/withPayload/withPayload.js:26`). So this counts for the branch only.
 
 Two corrections. The open page always stands before the left ones (`next/client/components/bfcache-state-manager.js`), so a search for one fixed id already found the right part. And the list misses `data-messages-beside` and the colours of `components/page/panels.tsx:39-43`. All of them are solved by emptying a left page.
 
@@ -189,7 +191,7 @@ With Cache Components these places must change in the same merge. `:has()` and `
 | Mark of a page | Set in | Read in | What goes wrong on the next page |
 | --- | --- | --- | --- |
 | `data-page-bar` | `components/frame/page-bar.tsx:9`, for a dish, a package, the menu, the cart and catering | `components/frame/order-bar.tsx:70`, `packages/theme/src/tokens.css:334` | The order bar is missing, and messages keep room for a bar that is gone |
-| `data-no-order-bar` | `components/frame/page-bar.tsx:13`, for the menu designs | `components/frame/order-bar.tsx:70`, `components/ui/sonner.tsx:44`, `packages/theme/src/tokens.css:339` | The order bar is missing, and messages stand too low |
+| `data-no-order-bar` | `components/frame/no-order-bar.tsx`, for the menu designs and the checkout | `components/frame/order-bar.tsx:70`, `components/ui/sonner.tsx:44`, `packages/theme/src/tokens.css:339` | The order bar is missing, and messages stand too low |
 | `data-messages-above="bar"` | `components/frame/order-bar.tsx:37`, also inside a page through `PageBar` | `packages/theme/src/tokens.css:339`, `lib/focus-in-view.ts:5`, `views/home/use-layers.ts:46,90` | Room for a hidden bar, and the hidden bar is measured |
 | `data-menu-board` | `blocks/menu-board/menu-board.tsx:80` | `components/frame/site-footer.tsx:364` | Too much room under the footer |
 | `data-footer-layer` | `components/frame/footer-edge.tsx:44`, for the home page | `components/frame/site-footer.tsx:59-65` | The footer of every page gets the height and place of the one at home |
@@ -240,7 +242,7 @@ Gains are expectations until a real build is measured. Effort: S is hours, M is 
 | 7 | **Open** | No `loading` file or Suspense on category, packages and search. Change 1 covers a mouse and a keyboard, and hardly a finger. Cache Components asks for the same Suspense, so do it there |
 | 8 | **Partly done, open** | `18ea33408` sends only the shown parts of a dish, `6d0abc425` each drawing once. The structured data still stands in the page twice: as HTML and in what Next.js sends to React |
 | 9 | **Done** | `ed692781f` |
-| 10 | **Open** | On trial in the branch `t3/cache-components-on-a-branch-of-its-own`, not merged |
+| 10 | **Open** | On trial in the branch `t3/the-page-caching-branch-on-todays-shop`, not merged. It holds `t3/cache-components-on-a-branch-of-its-own` on top of the shop of 27 December |
 
 None was refused.
 

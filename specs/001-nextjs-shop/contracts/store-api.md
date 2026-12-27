@@ -255,7 +255,8 @@ This needs `cacheComponents`. A page is either kept whole or made for one visit;
 - **Not complete, not kept.** When Medusa or Payload gives no answer and nothing was kept, the doors `shop.ts` and `content/read.ts` wait for `io()`. That stops a page that is being made to be kept, and does nothing during a visit: the page then misses that part for this visitor only.
 - **The build has no data.** It makes every page once for the language `-`, which no address reaches, and stops there. After a start the memory is empty.
 - **The status.** Next.js sends 200 before a page that is made in parts, so a 404 or a redirect would come too late. `proxy.ts` therefore adds `MinoPerVisit` to the name of the browser for every page that is not kept, and `htmlLimitedBots` in `next.config.ts` makes Next.js finish the start of such a page first.
-- **A page that is left** is emptied by the `template.tsx` of its folder. Every folder below which pages follow each other has one. Nothing typed, opened or private stays in the document.
+- **A page that is left** is emptied by the `template.tsx` of its folder. Every folder below which pages follow each other has one. Nothing typed, opened or private stays in the document. Signing in and out load the page anew, so the browser's memory of pages goes too.
+- **No clock.** While a kept page is made, nothing may read `Date.now()` or `new Date()`, also not a report of a fault: Next.js then stops making it. `lib/present-moment.ts` gives the time.
 
 | What may lag                                           | Why that is safe                                                                                               |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
