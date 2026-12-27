@@ -31,7 +31,7 @@ const { lostCoupons, replaceMessages, saveDetails, snapshot, submitOrder } =
             replaceMessages: vi.fn(),
             saveDetails: vi.fn(),
             snapshot,
-            submitOrder: vi.fn(),
+            submitOrder: vi.fn<(sent: { readonly key: string }) => unknown>(),
         };
     });
 
