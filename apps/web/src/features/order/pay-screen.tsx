@@ -117,7 +117,7 @@ function Layout({
 }) {
     return (
         <Panels>
-            <Panel className="min-h-svh" tone={PanelTone.Light}>
+            <Panel isTall tone={PanelTone.Light}>
                 <PageTitle
                     className="mb-5 desktop:mb-9"
                     title="Betaling afronden"
