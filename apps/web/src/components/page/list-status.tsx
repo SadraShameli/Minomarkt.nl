@@ -1,6 +1,7 @@
 'use client';
 
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { Link } from '~/lib/i18n/navigation';
 import { unbroken } from '~/lib/unbroken';
@@ -18,11 +19,12 @@ export interface ListStatusProps {
 
 export function ListStatus({
     className,
-    clearLabel = 'Wis filters',
+    clearLabel,
     count,
     isClearShown,
     url,
 }: ListStatusProps) {
+    const t = useTranslations('common');
     const { clear, isWaiting } = useList();
 
     return (
@@ -46,7 +48,9 @@ export function ListStatus({
                     prefetch={false}
                     scroll={false}
                 >
-                    <span className="link-line">{clearLabel}</span>
+                    <span className="link-line">
+                        {clearLabel ?? t('clearFilters')}
+                    </span>
                     <X />
                 </Link>
             )}

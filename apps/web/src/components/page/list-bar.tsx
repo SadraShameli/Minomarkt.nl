@@ -1,6 +1,7 @@
 'use client';
 
 import { Search, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import {
     type ComponentProps,
     type ReactNode,
@@ -92,21 +93,27 @@ function withValue(address: string, parameter: string, value: string): string {
 
 function showInRow(row: HTMLElement, choice: HTMLElement): void {
     const { clientWidth, scrollLeft, scrollWidth } = row;
+    const isMirrored = getComputedStyle(row).direction === 'rtl';
     const edge = pixelsOf(getComputedStyle(row).paddingInlineStart);
-    const { offsetLeft, offsetWidth } = choice;
+    const { offsetWidth } = choice;
+    const scrolled = Math.abs(scrollLeft);
+    const start = isMirrored
+        ? clientWidth - choice.offsetLeft - offsetWidth
+        : choice.offsetLeft;
     const isCut =
-        offsetLeft < scrollLeft + edge ||
-        offsetLeft + offsetWidth > scrollLeft + clientWidth - edge;
+        start < scrolled + edge ||
+        start + offsetWidth > scrolled + clientWidth - edge;
     if (scrollWidth <= clientWidth || !isCut) {
         return;
     }
     const end = scrollWidth - clientWidth;
-    const middle = offsetLeft - (clientWidth - offsetWidth) / 2;
+    const middle = start - (clientWidth - offsetWidth) / 2;
     const isNearEnd = end - middle < NEARLY_THERE;
     const isNearStart = middle < NEARLY_THERE;
+    const goal = isNearEnd ? end : isNearStart ? 0 : middle;
     row.scrollTo({
         behavior: hasReducedMotion() ? 'instant' : 'smooth',
-        left: isNearEnd ? end : isNearStart ? 0 : middle,
+        left: isMirrored ? -goal : goal,
     });
 }
 
@@ -260,6 +267,7 @@ export function ListBar({
     search,
     url,
 }: ListBarProps) {
+    const t = useTranslations();
     const { asked, move, setTyping } = useList();
     const form = useRef<HTMLFormElement>(null);
     const input = useRef<HTMLInputElement>(null);
@@ -326,7 +334,7 @@ export function ListBar({
                 <InputGroup className={FIELD}>
                     <InputGroupAddon className="p-0 has-[>button]:ps-0">
                         <InputGroupButton
-                            aria-label="Zoeken"
+                            aria-label={t('frame.search')}
                             className={FIELD_BUTTON}
                             size="icon-xs"
                             type="submit"
@@ -352,7 +360,7 @@ export function ListBar({
                             className="p-0 has-[>button]:pe-0 noscript:hidden"
                         >
                             <InputGroupButton
-                                aria-label="Zoekterm wissen"
+                                aria-label={t('common.clearSearch')}
                                 className={FIELD_BUTTON}
                                 onClick={() => {
                                     if (input.current) {

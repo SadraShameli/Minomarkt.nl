@@ -2,6 +2,7 @@
 
 import { dayOf } from '@minomarkt/shared/dates';
 import type { DayHours } from '@minomarkt/shared/shapes/pickup';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 
 import {
@@ -16,9 +17,6 @@ import {
 import { useClock } from './opening-status';
 import { hoursRows, weekdayOf } from './opening-text';
 
-const PICKUP = 'Eten afhalen';
-const SHOP = 'Winkel en pakketpunt';
-
 interface Props extends Pick<ComponentProps<typeof Table>, 'variant'> {
     readonly now: string;
     readonly pickupHours: readonly DayHours[];
@@ -26,9 +24,13 @@ interface Props extends Pick<ComponentProps<typeof Table>, 'variant'> {
 }
 
 export function OpeningHours({ now, pickupHours, shopHours, variant }: Props) {
+    const locale = useLocale();
+    const t = useTranslations('common.hours');
+    const pickupLabel = useTranslations('opening')('pickup');
+    const shopLabel = t('shop');
     const moment = useClock() ?? new Date(now);
     const today = weekdayOf(dayOf(moment));
-    const rows = hoursRows(pickupHours, shopHours);
+    const rows = hoursRows(pickupHours, shopHours, { locale, t });
     if (rows.length === 0) {
         return null;
     }
@@ -37,9 +39,9 @@ export function OpeningHours({ now, pickupHours, shopHours, variant }: Props) {
         <Table variant={variant}>
             <TableHeader>
                 <TableRow>
-                    <TableHead scope="col">Dag</TableHead>
-                    <TableHead scope="col">{PICKUP}</TableHead>
-                    <TableHead scope="col">{SHOP}</TableHead>
+                    <TableHead scope="col">{t('day')}</TableHead>
+                    <TableHead scope="col">{pickupLabel}</TableHead>
+                    <TableHead scope="col">{shopLabel}</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -51,8 +53,8 @@ export function OpeningHours({ now, pickupHours, shopHours, variant }: Props) {
                         key={label}
                     >
                         <TableHead scope="row">{label}</TableHead>
-                        <TableCell label={PICKUP}>{pickup}</TableCell>
-                        <TableCell label={SHOP}>{shop}</TableCell>
+                        <TableCell label={pickupLabel}>{pickup}</TableCell>
+                        <TableCell label={shopLabel}>{shop}</TableCell>
                     </TableRow>
                 ))}
             </TableBody>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRender } from '@base-ui/react/use-render';
+import { useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -36,12 +37,13 @@ function Heading({
 }
 
 export function ListEmpty({
-    clearLabel = 'Wis filters',
+    clearLabel,
     heading = <h3 />,
     text,
     title,
     url,
 }: ListEmptyProps) {
+    const t = useTranslations('common');
     const { clear } = useList();
 
     return (
@@ -68,7 +70,7 @@ export function ListEmpty({
                     scroll={false}
                     variant="dark"
                 >
-                    {clearLabel}
+                    {clearLabel ?? t('clearFilters')}
                 </ButtonLink>
             </EmptyContent>
         </Enter>

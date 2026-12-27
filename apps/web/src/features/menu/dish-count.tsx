@@ -3,6 +3,7 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { Minus, Plus, Trash2 } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
@@ -27,6 +28,8 @@ export function DishCount({
     readonly className?: string;
     readonly dish: CountedDish;
 }) {
+    const t = useTranslations('common');
+    const locale = useLocale();
     const { amountOf, setAmount } = useOrderActions();
     const [wanted, setWanted] = useState<number | null>(null);
     const [hasPressed, setHasPressed] = useState(false);
@@ -62,7 +65,7 @@ export function DishCount({
     if (amount === 0) {
         return (
             <Button
-                aria-label={`${dish.name} bestellen`}
+                aria-label={t('order.dish', { dish: dish.name })}
                 className={cn(
                     'relative z-1 flex-none focus-visible:rounded-full noscript:hidden',
                     className,
@@ -78,9 +81,9 @@ export function DishCount({
 
     return (
         <div
-            aria-label={`Aantal ${dish.name}`}
+            aria-label={t('amount.ofDish', { dish: dish.name })}
             className={cn(
-                'relative z-1 flex min-h-touch flex-1 origin-right items-center justify-between rounded-pill bg-white noscript:hidden',
+                'relative z-1 flex min-h-touch flex-1 origin-right rtl:origin-left items-center justify-between rounded-pill bg-white noscript:hidden',
                 hasPressed &&
                     'motion-safe:animate-in motion-safe:duration-250 motion-safe:ease-soft motion-safe:zoom-in-75 motion-safe:fade-in',
                 className,
@@ -89,9 +92,7 @@ export function DishCount({
             role="group"
         >
             <Button
-                aria-label={
-                    isLast ? 'Verwijderen uit winkelmandje' : 'Verlagen'
-                }
+                aria-label={t(isLast ? 'amount.remove' : 'amount.less')}
                 className={STEP}
                 onClick={() => void change(-1)}
                 ref={less}
@@ -106,12 +107,12 @@ export function DishCount({
                 </span>
                 {priceCents !== null && (
                     <span className="mt-0.5 text-[14px] font-semibold tracking-[-0.02em]">
-                        {amountText(priceCents)}
+                        {amountText(priceCents, { locale })}
                     </span>
                 )}
             </span>
             <Button
-                aria-label="Verhogen"
+                aria-label={t('amount.more')}
                 className={STEP}
                 onClick={() => void change(1)}
                 ref={more}

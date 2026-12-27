@@ -2,9 +2,12 @@ import { timeOf } from '@minomarkt/shared/dates';
 import { dayWithoutYearText } from '@minomarkt/shared/format';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { Calendar } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { Badge } from '~/components/ui/badge';
+import type { Translator } from '~/lib/i18n/translator';
 import { cn } from '~/lib/utils';
 
 export type DishState = Pick<DishCard, 'availability' | 'preorder'>;
@@ -25,23 +28,24 @@ export function canBeOrdered({
     return ORDERABLE.has(availability);
 }
 
-export function preorderTitle({
-    availability,
-    preorder,
-}: DishState): string | null {
+export function preorderTitle(
+    { availability, preorder }: DishState,
+    t: Translator<'common'>,
+    locale: Locale,
+): string | null {
     if (preorder === null) {
         return null;
     }
-    const day = dayWithoutYearText(preorder.day);
+    const day = dayWithoutYearText(preorder.day, locale);
     switch (availability) {
         case DishAvailability.PreorderOpen: {
-            return `Voorbestelling voor ${day}`;
+            return t('preorder.open', { day });
         }
         case DishAvailability.PreorderFull: {
-            return `Volgeboekt voor ${day}`;
+            return t('preorder.full', { day });
         }
         case DishAvailability.PreorderClosed: {
-            return 'Voorbestellen is gesloten';
+            return t('preorder.closed');
         }
         default: {
             return null;
@@ -49,17 +53,22 @@ export function preorderTitle({
     }
 }
 
-export function orderUntilText({
-    availability,
-    preorder,
-}: DishState): string | null {
+export function orderUntilText(
+    { availability, preorder }: DishState,
+    t: Translator<'common'>,
+    locale: Locale,
+): string | null {
     return preorder !== null && availability === DishAvailability.PreorderOpen
-        ? `Bestel tot ${dayWithoutYearText(preorder.orderUntil)} ${timeOf(new Date(preorder.orderUntil))}`
+        ? t('preorder.until', {
+              day: dayWithoutYearText(preorder.orderUntil, locale),
+              time: timeOf(new Date(preorder.orderUntil)),
+          })
         : null;
 }
 
 export function PreorderBadge({ className, dish }: BadgeProps) {
-    const title = preorderTitle(dish);
+    const t = useTranslations('common');
+    const title = preorderTitle(dish, t, useLocale());
     if (title === null) {
         return null;
     }
@@ -80,12 +89,14 @@ export function PreorderBadge({ className, dish }: BadgeProps) {
 }
 
 export function SoldOutBadge({ className, dish }: BadgeProps) {
+    const t = useTranslations('common.dish');
+
     return dish.availability === DishAvailability.SoldOut ? (
         <span
             className={cn('text-15-16 font-bold', className)}
             data-slot="sold-out"
         >
-            Uitverkocht
+            {t('soldOut')}
         </span>
     ) : null;
 }

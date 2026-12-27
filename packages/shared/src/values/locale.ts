@@ -6,6 +6,7 @@ export const Locale = {
     German: 'de',
     Turkish: 'tr',
     Arabic: 'ar',
+    Persian: 'fa',
     Polish: 'pl',
     Ukrainian: 'uk',
 } as const;
@@ -31,6 +32,11 @@ export const LANGUAGES: Readonly<Record<Locale, Language>> = {
     de: { name: 'Deutsch', tag: 'de-DE' },
     tr: { name: 'Türkçe', tag: 'tr-TR' },
     ar: { direction: Direction.RightToLeft, name: 'العربية', tag: 'ar-MA' },
+    fa: {
+        direction: Direction.RightToLeft,
+        name: 'فارسی',
+        tag: 'fa-IR-u-ca-gregory-nu-latn',
+    },
     pl: { name: 'Polski', tag: 'pl-PL' },
     uk: { name: 'Українська', tag: 'uk-UA' },
 };

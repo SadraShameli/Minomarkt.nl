@@ -19,7 +19,12 @@ export {
 export { DirectOrderField } from './direct-order-field';
 export { DishCard } from './dish-card';
 export { DishLabels } from './dish-labels';
-export { conflictTitle, DishAllergens, DishNotices } from './dish-notices';
+export {
+    conflictNames,
+    conflictTitle,
+    DishAllergens,
+    DishNotices,
+} from './dish-notices';
 export { DishPhoto } from './dish-photo';
 export {
     depositText,

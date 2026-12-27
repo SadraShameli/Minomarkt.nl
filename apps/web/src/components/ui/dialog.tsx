@@ -3,6 +3,7 @@
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { cva } from 'class-variance-authority';
 import { XIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import { useWindowRoot } from '~/lib/use-window-root';
@@ -61,6 +62,8 @@ function DialogContent({
 }: DialogPrimitive.Popup.Props & {
     showCloseButton?: boolean;
 }) {
+    const t = useTranslations('frame');
+
     return (
         <DialogPortal>
             <DialogOverlay />
@@ -77,7 +80,7 @@ function DialogContent({
                 {showCloseButton && (
                     <DialogPrimitive.Close
                         data-slot="dialog-close"
-                        aria-label="Sluiten"
+                        aria-label={t('close')}
                         className={cn(
                             windowCloseVariants(),
                             'end-3.5 top-3.5 desktop:end-7 desktop:top-7',

@@ -1,13 +1,16 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import { cn } from '~/lib/utils';
 
 function Breadcrumb({ className, ...props }: React.ComponentProps<'nav'>) {
+    const t = useTranslations('common');
+
     return (
         <nav
-            aria-label="Kruimelpad"
+            aria-label={t('trail')}
             data-slot="breadcrumb"
             className={cn(
                 'text-[14px] font-bold desktop:text-[16px]',
