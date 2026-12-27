@@ -6,7 +6,7 @@ import { ArrowLink } from '~/components/page/arrow-link';
 import { cn } from '~/lib/utils';
 
 const PHONE =
-    'absolute bottom-3.5 left-1/2 -translate-x-1/2 text-primary-950 [--focus-ring:var(--color-primary-700)] desktop:bottom-8 desktop:left-9 desktop:translate-x-0 desktop:in-[:not(:has(form))]:left-1/2 desktop:in-[:not(:has(form))]:-translate-x-1/2';
+    'absolute bottom-3.5 left-1/2 -translate-x-1/2 text-primary-950 [--focus-ring:var(--color-primary-700)] desktop:bottom-8 desktop:left-9 desktop:translate-x-0 in-[:not(:has(form))]:hidden';
 
 export function FormWithPhone({
     children,
@@ -22,7 +22,7 @@ export function FormWithPhone({
             className={cn(
                 'relative',
                 phone !== '' &&
-                    '[&_[data-slot=card]]:pb-[70px] desktop:[&_[data-slot=card]]:pb-[92px]',
+                    'has-[form]:[&_[data-slot=card]]:pb-[70px] desktop:has-[form]:[&_[data-slot=card]]:pb-[92px]',
                 className,
             )}
             effect={EntranceEffect.Form}
