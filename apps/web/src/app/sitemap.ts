@@ -82,14 +82,12 @@ async function readOpenPages(): Promise<OpenPage[]> {
 function listedPages(pages: readonly OpenPage[]): Listed[] {
     return pages
         .filter(isForSearch)
-        .map(
-            ({ address, blocks, photo, text, titleLanguages, updatedAt }) => ({
-                address,
-                changed: updatedAt,
-                photos: photosIn([photo, blocks, text]),
-                titleLanguages,
-            }),
-        );
+        .map(({ address, blocks, photo, text, titleLanguages, updatedAt }) => ({
+            address,
+            changed: updatedAt,
+            photos: photosIn([photo, blocks, text]),
+            titleLanguages,
+        }));
 }
 
 function listedArticles(articles: readonly ArticleSummary[]): Listed[] {

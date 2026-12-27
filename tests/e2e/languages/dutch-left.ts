@@ -100,8 +100,7 @@ export function dutchLeft(
             text,
         );
         return (
-            inDutch.has(text) &&
-            (rest.match(WORD) ?? []).length >= FEWEST_WORDS
+            inDutch.has(text) && (rest.match(WORD) ?? []).length >= FEWEST_WORDS
         );
     });
 }

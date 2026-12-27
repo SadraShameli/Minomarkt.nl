@@ -16,7 +16,10 @@ function words(
 const ROWS = [
     words('product', 'kapsalon', 'pl', { title: 'Kapsalon' }),
     words('product', 'kapsalon', 'en', { title: 'Kapsalon' }),
-    words('product', 'fries', 'en', { description: 'From potatoes', title: ' ' }),
+    words('product', 'fries', 'en', {
+        description: 'From potatoes',
+        title: ' ',
+    }),
     words('product_category', 'drinks', 'de', { name: 'Getränke' }),
     words('product_tag', 'hot', 'tr', { value: 'Acılı' }),
     words('product_tag', 'new', 'tr', null),

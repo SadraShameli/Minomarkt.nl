@@ -31,7 +31,12 @@ export async function readTitleLanguages(
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({
             entity: 'translations',
-            fields: ['locale_code', 'reference', 'reference_id', 'translations'],
+            fields: [
+                'locale_code',
+                'reference',
+                'reference_id',
+                'translations',
+            ],
             filters: {
                 locale_code: OTHER_LANGUAGES,
                 reference: Object.keys(NAME_FIELDS),

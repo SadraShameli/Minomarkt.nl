@@ -146,10 +146,7 @@ describe('the breadcrumb', () => {
     });
 
     it('is not there on the home page', () => {
-        const breadcrumb = breadcrumbOf(
-            { kind: BreadcrumbKind.Home },
-            start,
-        );
+        const breadcrumb = breadcrumbOf({ kind: BreadcrumbKind.Home }, start);
         expect(breadcrumb).toEqual({ crumbs: [], links: [] });
         expect(breadcrumbNode(breadcrumb, site)).toBeNull();
     });

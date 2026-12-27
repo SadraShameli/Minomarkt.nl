@@ -8,11 +8,7 @@ import { environment } from '~/environment';
 import { apiRoutes, folders, routes } from '~/lib/routes';
 
 const EVERYBODY = '*';
-const CLOSED_PAGES = [
-    routes.cart,
-    routes.checkout.index,
-    routes.account.index,
-];
+const CLOSED_PAGES = [routes.cart, routes.checkout.index, routes.account.index];
 const CLOSED_ADDRESSES = [
     ...LOCALES.flatMap((locale) =>
         CLOSED_PAGES.map((address) => localizedPath(address, locale)),

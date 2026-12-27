@@ -15,8 +15,8 @@ import {
 import {
     categoryTitle,
     dishTitle,
-    LONGEST_TITLE,
     lengthOf,
+    LONGEST_TITLE,
     missingPageTitle,
     pageTitle,
     searchPageTitle,
@@ -114,7 +114,9 @@ describe('titles in every language', () => {
         const page = { name: 'Kapsalon', searchTitle: '' };
         const language = wordsIn(locale);
         expect(dishTitle(page, alkmaar, language)).toBe(`${start}${SUFFIX}`);
-        expect(categoryTitle(page, alkmaar, language)).toBe(`${start}${SUFFIX}`);
+        expect(categoryTitle(page, alkmaar, language)).toBe(
+            `${start}${SUFFIX}`,
+        );
     });
 
     it.each(others)('fit Google and hold nothing Dutch in %s', (locale) => {
@@ -220,11 +222,7 @@ describe('other descriptions', () => {
             'Bekijk ons assortiment Turkse pizza. Bestel online en haal je bestelling op bij Mino Grill & Toast in Voorbeeldstad.',
         );
         expect(
-            categoryDescription(
-                { ...category, name: 'Salades' },
-                place,
-                dutch,
-            ),
+            categoryDescription({ ...category, name: 'Salades' }, place, dutch),
         ).toContain('assortiment salades.');
         expect(tagDescription('Pittig', dutch)).toBe(
             'Deze gerechten zijn pittig.',
@@ -237,10 +235,9 @@ describe('other descriptions', () => {
         [TermKind.Diet, 'Bekijk gerechten die zijn ingedeeld bij melk.'],
     ])('has a sentence for a term: %s', (kind, start) => {
         expect(
-            termDescription(
-                { kind, name: 'Melk', text: '' },
-                dutch,
-            ).startsWith(start),
+            termDescription({ kind, name: 'Melk', text: '' }, dutch).startsWith(
+                start,
+            ),
         ).toBe(true);
         expect(
             termDescription({ kind, name: 'Melk', text: 'Eigen.' }, dutch),
