@@ -20,7 +20,7 @@ import { topicsOf } from '~/modules/telegram/topics';
 import { LineNotes, NEW_NOTES, StoredNotes } from '~/workflows/cart/read-cart';
 import { VersionContent } from '~/workflows/catalogue/version-shapes';
 import { DataFile } from '~/workflows/customers/data-file';
-import { EraseResult, SourceStates } from '~/workflows/customers/erase-person';
+import { SourceStates } from '~/workflows/customers/erase-person';
 import { StoredContactChange } from '~/workflows/orders/follow-contact';
 import { OpenChange } from '~/workflows/orders/open-change';
 import { Placing } from '~/workflows/place/placing';
@@ -289,7 +289,6 @@ const FIRST_STORED: readonly (readonly [string, z.ZodType, object])[] = [
         SourceStates,
         { account: { erased: 1, isDone: true } },
     ],
-    ['result of an erasure', EraseResult, { oldOrders: ['1042'], orders: 1 }],
     [
         "copy of a person's data",
         DataFile,

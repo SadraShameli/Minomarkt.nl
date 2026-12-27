@@ -35,7 +35,6 @@ const PrivacyRequestForStaff = z.object({
     doneAt: Moment.nullable(),
     id: z.string(),
     kind: z.enum(PrivacyKind),
-    oldOrders: z.array(z.string()),
     person: NamedPerson.nullable(),
     sources: z.array(
         z.object({ erased: count, isDone: z.boolean(), name: z.string() }),
