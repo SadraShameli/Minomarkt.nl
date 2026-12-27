@@ -1,5 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import {
+    ContainerRegistrationKeys,
+    Modules,
+} from '@medusajs/framework/utils';
 import {
     createStep,
     StepResponse,
@@ -9,19 +12,40 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import {
     cancelFulfillmentWorkflow,
-    cancelOrderFulfillmentWorkflow,
+    cancelOrderFulfillmentStep,
 } from '@medusajs/medusa/core-flows';
 import { z } from 'zod';
 
-const FulfilledItems = z.array(
-    z.object({
-        detail: z.object({ fulfilled_quantity: z.coerce.number() }),
-    }),
-);
+import {
+    type FulfilledPieces,
+    holdFulfilledStock,
+} from '../stock/fulfilled-stock.ts';
 
-interface OpenFulfillment {
-    readonly fulfillmentId: string | null;
-    readonly orderId: string;
+const OrderWithFulfillments = z.object({
+    fulfillments: z.array(
+        z.object({
+            id: z.string(),
+            items: z.array(
+                z.object({
+                    inventory_item_id: z.string().nullable(),
+                    line_item_id: z.string().nullable(),
+                    quantity: z.coerce.number(),
+                }),
+            ),
+            location_id: z.string(),
+        }),
+    ),
+    items: z.array(
+        z.object({
+            detail: z.object({ fulfilled_quantity: z.coerce.number() }),
+            id: z.string(),
+        }),
+    ),
+});
+
+interface UndoneFulfillment {
+    readonly lines: { id: string; quantity: number }[];
+    readonly pieces: readonly FulfilledPieces[];
 }
 
 export async function findOpenFulfillment(
@@ -44,28 +68,65 @@ export async function findOpenFulfillment(
     return open?.id ?? null;
 }
 
-const readUndoneFulfillment = createStep(
-    'read-undone-fulfillment',
-    async ({ fulfillmentId, orderId }: OpenFulfillment, { container }) => {
+const planUndoneFulfillment = createStep(
+    'plan-undone-fulfillment',
+    async (
+        {
+            fulfillmentId,
+            orderId,
+        }: { fulfillmentId: string | null; orderId: string },
+        { container },
+    ) => {
         if (fulfillmentId === null) {
-            return new StepResponse({ onOrder: null, undone: null });
+            return new StepResponse<UndoneFulfillment>({
+                lines: [],
+                pieces: [],
+            });
         }
         const { data } = await container
             .resolve(ContainerRegistrationKeys.QUERY)
             .graph(
                 {
                     entity: 'order',
-                    fields: ['items.id', 'items.detail.fulfilled_quantity'],
+                    fields: [
+                        'fulfillments.id',
+                        'fulfillments.items.inventory_item_id',
+                        'fulfillments.items.line_item_id',
+                        'fulfillments.items.quantity',
+                        'fulfillments.location_id',
+                        'items.detail.fulfilled_quantity',
+                        'items.id',
+                    ],
                     filters: { id: orderId },
                 },
                 { throwIfKeyNotFound: true },
             );
-        const isUndone = FulfilledItems.parse(data[0]?.items ?? []).every(
-            ({ detail }) => detail.fulfilled_quantity === 0,
-        );
-        return new StepResponse({
-            onOrder: isUndone ? null : fulfillmentId,
-            undone: isUndone ? fulfillmentId : null,
+        const { fulfillments, items } = OrderWithFulfillments.parse(data[0]);
+        const lines = items
+            .map(({ detail, id }) => ({
+                id,
+                quantity: detail.fulfilled_quantity,
+            }))
+            .filter(({ quantity }) => quantity > 0);
+        const open = fulfillments.find(({ id }) => id === fulfillmentId);
+        return new StepResponse<UndoneFulfillment>({
+            lines,
+            pieces:
+                open === undefined || lines.length === 0
+                    ? []
+                    : open.items.flatMap((item) =>
+                          item.inventory_item_id === null ||
+                          item.line_item_id === null
+                              ? []
+                              : [
+                                    {
+                                        itemId: item.inventory_item_id,
+                                        lineId: item.line_item_id,
+                                        locationId: open.location_id,
+                                        pieces: item.quantity,
+                                    },
+                                ],
+                      ),
         });
     },
 );
@@ -74,27 +135,30 @@ export function cancelOpenFulfillment(
     orderId: WorkflowData<string>,
     fulfillmentId: WorkflowData<string | null>,
 ): void {
-    const open = readUndoneFulfillment({ fulfillmentId, orderId });
+    const undone = planUndoneFulfillment({ fulfillmentId, orderId });
+    holdFulfilledStock({ pieces: undone.pieces });
     when(
-        'order-has-open-fulfillment',
-        { open },
-        (given) => given.open.onOrder !== null,
+        'order-is-fulfilled',
+        { undone },
+        (given) => given.undone.lines.length > 0,
     ).then(() => {
-        cancelOrderFulfillmentWorkflow.runAsStep({
-            input: transform({ open, orderId }, (given) => ({
+        cancelOrderFulfillmentStep(
+            transform({ fulfillmentId, orderId, undone }, (given) => ({
+                items: given.undone.lines,
                 order_id: given.orderId,
-                fulfillment_id: given.open.onOrder ?? '',
+                reference: Modules.FULFILLMENT,
+                reference_id: given.fulfillmentId ?? '',
             })),
-        });
+        );
     });
     when(
-        'fulfillment-is-undone-on-the-order',
-        { open },
-        (given) => given.open.undone !== null,
+        'order-has-open-fulfillment',
+        { fulfillmentId },
+        (given) => given.fulfillmentId !== null,
     ).then(() => {
         cancelFulfillmentWorkflow.runAsStep({
-            input: transform({ open }, (given) => ({
-                id: given.open.undone ?? '',
+            input: transform({ fulfillmentId }, (given) => ({
+                id: given.fulfillmentId ?? '',
             })),
         });
     });
