@@ -1,4 +1,10 @@
+import type * as MedusaUi from '@medusajs/ui';
 import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
+import {
+    bodiesTo,
+    type PretendFetch,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
@@ -18,7 +24,7 @@ const { prompt, staff, toast } = vi.hoisted(() => ({
 }));
 
 vi.mock('@medusajs/ui', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@medusajs/ui')>()),
+    ...(await importOriginal<typeof MedusaUi>()),
     toast,
 }));
 
@@ -42,7 +48,7 @@ const today = dayOf(new Date());
 const closedDay = addDays(today, 1);
 const noor = { id: 'staff_noor', name: 'Noor' };
 const onOpen = vi.fn();
-const ask = vi.fn();
+const ask = vi.fn<PretendFetch>();
 let isAway: boolean;
 let isTold: boolean;
 let refusals: { body: unknown; status: number }[];
@@ -110,12 +116,6 @@ function answer(address: string): unknown {
     };
 }
 
-function bodiesTo(end: string): unknown[] {
-    return ask.mock.calls
-        .filter(([address]) => address.endsWith(end))
-        .map(([, { body }]) => JSON.parse(body));
-}
-
 beforeEach(() => {
     vi.resetAllMocks();
     isAway = false;
@@ -124,7 +124,7 @@ beforeEach(() => {
     staff.isOwner = true;
     prompt.mockResolvedValue(true);
     vi.stubGlobal('fetch', ask);
-    ask.mockImplementation(async (address: string) => {
+    ask.mockImplementation(async (address) => {
         if (isAway && address.endsWith('/close')) {
             throw new TypeError('Failed to fetch');
         }
@@ -170,8 +170,8 @@ describe('the days', () => {
             fireEvent.click(told);
         }
         expect(await screen.findAllByText('days.isTold')).toHaveLength(2);
-        expect(bodiesTo('/orders/order_1042/notes')).toEqual([
-            { key: expect.any(String), text: 'days.toldNote' },
+        expect(bodiesTo(ask, '/orders/order_1042/notes')).toEqual([
+            { key: matching(expect.any(String)), text: 'days.toldNote' },
         ]);
     });
 
@@ -212,7 +212,7 @@ describe('the days', () => {
         fireEvent.click(screen.getByRole('button', { name: 'days.close' }));
         expect(await screen.findByText('days.alreadyClosed')).toBeTruthy();
         await waitFor(() =>
-            expect(bodiesTo('/close')).toEqual([{ reason: '' }]),
+            expect(bodiesTo(ask, '/close')).toEqual([{ reason: '' }]),
         );
     });
 
@@ -240,7 +240,7 @@ describe('the days', () => {
             'Vakantie',
         );
         expect(toast.success).not.toHaveBeenCalled();
-        expect(bodiesTo('/close')).toEqual([{ reason: 'Vakantie' }]);
+        expect(bodiesTo(ask, '/close')).toEqual([{ reason: 'Vakantie' }]);
     });
 
     it('says when the ordinary hours are closed as well', async () => {

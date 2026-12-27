@@ -1,3 +1,4 @@
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -62,7 +63,7 @@ describe('correcting points', () => {
                     address: '/admin/shop/customers/cus_1/points',
                     body: {
                         expiresOn: null,
-                        key: expect.any(String),
+                        key: matching(expect.any(String)),
                         order: null,
                         points: -50,
                         reason: 'Verzonnen',

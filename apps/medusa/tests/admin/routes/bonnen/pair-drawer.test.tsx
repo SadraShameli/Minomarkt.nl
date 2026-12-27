@@ -14,7 +14,7 @@ vi.mock('~/admin/components/access/use-confirmed-action', () => ({
 
 beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
     run.mockResolvedValue({
         answer: { key: KEY, station: { id: 'station_1', name: 'Keuken' } },
         isDone: true,

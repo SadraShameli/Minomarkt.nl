@@ -1,3 +1,8 @@
+import {
+    callOf,
+    type PretendFetch,
+    readBody,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Settings } from '@minomarkt/shared/settings/groups';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -18,7 +23,7 @@ import { ListField } from '~/admin/components/settings/list-field';
 import { SettingsForm } from '~/admin/components/settings/settings-form';
 import { differencesOf } from '~/admin/components/settings/versions';
 
-const ask = vi.fn();
+const ask = vi.fn<PretendFetch>();
 
 interface Stored {
     content?: object;
@@ -62,7 +67,7 @@ function save(name = 'form.save') {
 }
 
 function bodyOf(call: number): unknown {
-    return JSON.parse(ask.mock.calls[call]?.[1].body);
+    return readBody(callOf(ask, call)[1]);
 }
 
 const DAYS = 'fields.pickup.daysAhead.label';

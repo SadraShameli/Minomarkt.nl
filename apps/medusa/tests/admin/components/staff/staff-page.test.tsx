@@ -1,3 +1,7 @@
+import {
+    type PretendFetch,
+    readBody,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
@@ -9,7 +13,7 @@ import { worksOf } from '~/admin/components/staff/staff-table';
 
 import { showInDashboard } from '../orders/pretend-dashboard.tsx';
 
-const ask = vi.fn();
+const ask = vi.fn<PretendFetch>();
 const COOK: StaffMember = {
     email: 'cook@example.test',
     id: 'staff_cook',
@@ -42,8 +46,8 @@ const INVITED: StaffMember = {
 let answers: Response[];
 
 function sent(): unknown[] {
-    return ask.mock.calls.flatMap(([address, init]) =>
-        init.method === 'GET' ? [] : [[address, JSON.parse(init.body)]],
+    return ask.mock.calls.flatMap(([address, request]) =>
+        request.method === 'GET' ? [] : [[address, readBody(request)]],
     );
 }
 
@@ -55,7 +59,7 @@ async function show() {
 beforeEach(() => {
     answers = [];
     vi.stubGlobal('fetch', ask);
-    ask.mockImplementation(async (address: string, init: RequestInit) => {
+    ask.mockImplementation(async (address, init) => {
         if (init.method !== 'GET') {
             return answers.shift() ?? Response.json({});
         }

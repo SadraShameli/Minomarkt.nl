@@ -1,3 +1,7 @@
+import {
+    type PretendFetch,
+    readBody,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { SpeedMeasurement } from '@minomarkt/shared/shapes/report';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -12,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Speed } from '~/admin/components/status/speed';
 
-const ask = vi.fn();
+const ask = vi.fn<PretendFetch>();
 const MEASURED: SpeedMeasurement = {
     bytes: 2000,
     endsAt: '2030-01-09T12:15:00.000Z',
@@ -28,8 +32,10 @@ let shown: object;
 let answer: Response;
 
 function sent(): unknown[] {
-    return ask.mock.calls.flatMap(([address, { body, method }]) =>
-        method === 'GET' ? [] : [[method, address, JSON.parse(body)]],
+    return ask.mock.calls.flatMap(([address, request]) =>
+        request.method === 'GET'
+            ? []
+            : [[request.method, address, readBody(request)]],
     );
 }
 
@@ -58,7 +64,7 @@ function type(field: string, value: string): void {
 beforeEach(() => {
     answer = Response.json({});
     vi.stubGlobal('fetch', ask);
-    ask.mockImplementation(async (_address: string, init: RequestInit) =>
+    ask.mockImplementation(async (_address, init) =>
         init.method === 'GET' ? Response.json(shown) : answer,
     );
 });

@@ -1,3 +1,8 @@
+import {
+    callOf,
+    type PretendFetch,
+    readBody,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
@@ -12,7 +17,7 @@ vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-const ask = vi.fn();
+const ask = vi.fn<PretendFetch>();
 const onClose = vi.fn();
 
 function show(): void {
@@ -65,9 +70,9 @@ describe('the window for contact details', () => {
         fill('contact.email', '');
         fireEvent.click(save());
         await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-        const [address, { body }] = ask.mock.calls[0] ?? [];
+        const [address, request] = callOf(ask, 0);
         expect(address).toBe('/admin/shop/orders/order_1/change');
-        expect(JSON.parse(body)).toEqual({
+        expect(readBody(request)).toEqual({
             contact: {
                 email: null,
                 firstName: 'Anna',

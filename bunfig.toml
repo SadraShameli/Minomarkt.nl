@@ -873,6 +873,12 @@ excludeFiles = ["apps/medusa/src/admin/**"]
 "unicorn/prefer-top-level-await" = "off"
 
 [[lint.overrides]]
+files = ["apps/medusa/tests/**"]
+
+[lint.overrides.rules]
+"unicorn/prefer-module" = "off"
+
+[[lint.overrides]]
 files = [
     "apps/medusa/src/modules/*/models/**",
     "apps/medusa/src/modules/system/settings/{read,report-unreadable}.ts",

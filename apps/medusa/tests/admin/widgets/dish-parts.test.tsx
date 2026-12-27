@@ -164,7 +164,7 @@ describe('the widgets at a dish', () => {
 
     it.each(all)('are only for the owner', async (Widget) => {
         const asked = show(Widget, PRODUCT, 'staff');
-        await act(() => new Promise((done) => setTimeout(done, 20)));
+        await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
         expect(screen.queryByRole('heading')).toBeNull();
         expect(asked).toEqual([]);
     });

@@ -1,3 +1,7 @@
+import {
+    bodiesTo,
+    type PretendFetch,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
@@ -11,6 +15,7 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { ByHand } from '~/admin/components/orders/refund-modal/by-hand';
 import { RefundModal } from '~/admin/components/orders/refund-modal/refund-modal';
@@ -31,7 +36,7 @@ vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-const ask = vi.fn();
+const ask = vi.fn<PretendFetch>();
 const onRefunded = vi.fn();
 const order: OrderForStaff = assembleOrder(inventFacts());
 
@@ -88,15 +93,14 @@ const QUESTION = {
     },
 };
 
-type Sent = Record<string, unknown>;
+const Sent = z.record(z.string(), z.unknown());
+type Sent = z.infer<typeof Sent>;
 
 let previews: RefundPreview[];
 let answers: { body: unknown; status: number }[];
 
 function sentTo(end: string): Sent[] {
-    return ask.mock.calls
-        .filter(([address]) => address.endsWith(end))
-        .map(([, { body }]) => JSON.parse(body));
+    return bodiesTo(ask, end).map((body) => Sent.parse(body));
 }
 
 function show(): void {
@@ -130,7 +134,7 @@ beforeEach(() => {
     previews = [];
     answers = [];
     vi.stubGlobal('fetch', ask);
-    ask.mockImplementation(async (address: string, request: RequestInit) => {
+    ask.mockImplementation(async (address, request) => {
         if (address.endsWith('/preview')) {
             const isAll = String(request.body).includes('"all"');
             return Response.json((isAll ? null : previews.shift()) ?? PREVIEW);

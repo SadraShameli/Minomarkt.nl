@@ -93,7 +93,7 @@ describe('the connection with Google in the settings', () => {
     it('goes to the address that the shop gives', async () => {
         const assign = vi
             .spyOn(window.location, 'assign')
-            .mockImplementation(() => {});
+            .mockImplementation(() => undefined);
         answerWith(PermissionState.Never);
         show();
         const address = 'https://accounts.example.test/start';
