@@ -24,11 +24,8 @@ function Pages({ next }: { readonly next: Promise<string> }) {
     );
 }
 
-function pass(milliseconds: number): void {
-    act(() => {
-        vi.advanceTimersByTime(milliseconds);
-    });
-}
+const pass = (milliseconds: number) =>
+    act(() => vi.advanceTimersByTimeAsync(milliseconds));
 
 beforeEach(() => {
     vi.useFakeTimers();
@@ -49,12 +46,14 @@ it('marks the page that is left, and says it when it takes long', async () => {
     const status = screen.getByRole('status');
     expect(dataset.pageLeaving).toBeUndefined();
 
-    fireEvent.click(screen.getByRole('button'));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button'));
+    });
     expect(dataset.pageLeaving).toBe('');
     expect(screen.getByRole('button')).toBeDefined();
-    pass(SAID_AFTER_MS - 1);
+    await pass(SAID_AFTER_MS - 1);
     expect(status.textContent).toBe('');
-    pass(1);
+    await pass(1);
     expect(status.textContent).toBe('Laden…');
 
     await act(async () => {
@@ -71,7 +70,7 @@ function Busy() {
     return null;
 }
 
-it('says that a button takes long, and leaves the page as it is', () => {
+it('says that a button takes long, and leaves the page as it is', async () => {
     const { rerender } = render(
         <MovingProvider>
             <Busy />
@@ -79,9 +78,9 @@ it('says that a button takes long, and leaves the page as it is', () => {
         </MovingProvider>,
     );
     const status = screen.getByRole('status');
-    pass(SAID_AFTER_MS - 1);
+    await pass(SAID_AFTER_MS - 1);
     expect(status.textContent).toBe('');
-    pass(1);
+    await pass(1);
     expect(status.textContent).toBe('Even geduld');
     expect(document.documentElement.dataset.pageLeaving).toBeUndefined();
 

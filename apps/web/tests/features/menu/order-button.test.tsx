@@ -24,6 +24,7 @@ const { addDish, addPackage, openWindow, visitor } = vi.hoisted(() => ({
 
 vi.mock('~/features/dish/open-window', () => ({
     followWindow: vi.fn(),
+    OPENER_MARK: 'data-order-opener',
     openWindow,
     prepareWindow: vi.fn(),
     WindowKind: { Dish: 'dish', Package: 'package' },
