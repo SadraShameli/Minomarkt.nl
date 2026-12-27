@@ -43,7 +43,11 @@ import {
     sum,
     WHOLE_IN_HUNDREDTHS,
 } from './divide.ts';
-import { basicPricesInCopy, type BookedSaving } from './packages.ts';
+import {
+    basicPricesInCopy,
+    type BookedSaving,
+    packageSaving,
+} from './packages.ts';
 import { discountOnOrder } from './points.ts';
 import {
     addCoupons,
@@ -469,9 +473,14 @@ function savingsThatStay(
             ([dishId, pieces]) => (newPieces.get(dishId) ?? 0) >= pieces,
         );
         const copy = newOrder.packages.find((one) => one.key === key);
-        const isIncomplete =
-            copy !== undefined && basicPricesInCopy(newLines, copy) === null;
-        if ((isRefunded || isIncomplete) && isWhole) {
+        const isBookedHigher =
+            copy !== undefined &&
+            savingCents >
+                packageSaving(
+                    sum(basicPricesInCopy(newLines, copy) ?? []),
+                    copy.price,
+                );
+        if ((isRefunded || isBookedHigher) && isWhole) {
             stays.set(key, {
                 savingCents: savingCents - refundedCents,
                 centsByLine: bookedPerLine(ofCopy, newLines),

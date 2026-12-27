@@ -45,7 +45,6 @@ type RandomOrder = {
     lines: ChangedLine[];
     ledger: RateAmounts[];
     chargebacks: { isChanged: boolean; shares: LineAmounts[] }[];
-    gotMoneyBack: boolean;
 };
 
 const OTHER_RATE: ReadonlyMap<number, number> = new Map([
@@ -150,7 +149,7 @@ function giveBackSome(before: RandomOrder, random: Random): RandomOrder {
         ),
     });
     check(
-        isChanged || before.gotMoneyBack || after.rows.length === 0,
+        isChanged || after.rows.length === 0,
         'nothing is owed when no dish was taken off',
         { rows: after.rows, lines },
     );
@@ -168,7 +167,6 @@ function giveBackSome(before: RandomOrder, random: Random): RandomOrder {
             [],
         ),
         chargebacks: chargebacks.filter((one) => one !== chargeback),
-        gotMoneyBack: true,
     };
 }
 
@@ -295,9 +293,9 @@ function changeSome(
     check(
         !onlyAdds ||
             isNothingLeft ||
-            before.gotMoneyBack ||
             before.amounts.packages.every(
                 ({ key, savingCents }) =>
+                    !kept.some(({ packageKey }) => packageKey === key) ||
                     (amounts.packages.find((saving) => saving.key === key)
                         ?.savingCents ?? 0) >= savingCents,
             ),
@@ -326,7 +324,6 @@ export function checkRandomOrder(random: Random): void {
         lines: ordered(amounts, input.lines),
         ledger: amounts.rates,
         chargebacks: [],
-        gotMoneyBack: false,
     };
     checkOrder(current);
     for (const round of [1, 2, 3]) {
