@@ -1,6 +1,7 @@
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
+const MONTH = 31 * DAY;
 
 export const LimitName = {
     CartStart: 'cart_start',
@@ -151,7 +152,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.ProductReview]: {
         counts: LimitCounts.Every,
         number: 5,
-        seconds: HOUR,
+        seconds: DAY,
         subject: LimitSubject.Visitor,
         text: LimitText.Review,
         withoutCounter: WithoutCounter.LetThrough,
@@ -239,7 +240,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.LostPasswordIdentifier]: {
         counts: LimitCounts.Every,
         number: 5,
-        seconds: HOUR,
+        seconds: DAY,
         subject: LimitSubject.VisitorAndAccount,
         text: LimitText.General,
         withoutCounter: WithoutCounter.Refuse,
@@ -247,7 +248,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.LostPasswordIdentifierTotal]: {
         counts: LimitCounts.Every,
         number: 15,
-        seconds: DAY,
+        seconds: MONTH,
         subject: LimitSubject.AccountName,
         text: LimitText.General,
         withoutCounter: WithoutCounter.Refuse,
@@ -287,7 +288,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.MagicLinkEmail]: {
         counts: LimitCounts.Every,
         number: 5,
-        seconds: HOUR,
+        seconds: DAY,
         subject: LimitSubject.VisitorAndEmail,
         text: LimitText.General,
         withoutCounter: WithoutCounter.Refuse,
@@ -295,15 +296,15 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.MagicLinkEmailTotal]: {
         counts: LimitCounts.Every,
         number: 15,
-        seconds: DAY,
+        seconds: MONTH,
         subject: LimitSubject.Email,
         text: LimitText.General,
         withoutCounter: WithoutCounter.Refuse,
     },
     [LimitName.EmailChange]: {
-        counts: LimitCounts.Every,
+        counts: LimitCounts.Accepted,
         number: 5,
-        seconds: DAY,
+        seconds: MONTH,
         subject: LimitSubject.Customer,
         text: LimitText.General,
         withoutCounter: WithoutCounter.Refuse,
@@ -311,7 +312,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.PasswordChange]: {
         counts: LimitCounts.Accepted,
         number: 5,
-        seconds: DAY,
+        seconds: MONTH,
         subject: LimitSubject.Customer,
         text: LimitText.General,
         withoutCounter: WithoutCounter.Refuse,

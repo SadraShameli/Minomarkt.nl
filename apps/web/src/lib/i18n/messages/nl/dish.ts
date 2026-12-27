@@ -82,7 +82,7 @@ export const dish = {
         title: 'Beoordelingen',
         tooLong: 'Gebruik maximaal {maximum} tekens.',
         tooMany:
-            'Je hebt het afgelopen uur al een paar beoordelingen geplaatst. Probeer het later opnieuw.',
+            'Je hebt vandaag al een paar beoordelingen geplaatst. Probeer het morgen opnieuw.',
         unknownName: 'Klant',
         what: 'Wat vond je ervan?',
         write: 'Schrijf een beoordeling',

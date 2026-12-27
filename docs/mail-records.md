@@ -36,15 +36,18 @@ The shop counts the mails of the last 31 days itself, from the stored messages, 
 
 Below the month stand limits of a day, so nobody uses up a part at once:
 
-| Mails                                   | At most in one day | Limit in the code                                    |
-| --------------------------------------- | ------------------ | ---------------------------------------------------- |
-| About an account that exists            | 20                 | `LimitName.AccountMailTotal`                         |
-| To make a new account                   | 10                 | `LimitName.NewAddressMailTotal`                      |
-| About forms                             | 10                 | `LimitName.FormMailTotal`                            |
-| Links that one visitor asks             | 10                 | `LimitName.MagicLinkIpDay`                           |
-| New addresses that one visitor fills in | 5                  | `LimitName.NewAddressMailIp`                         |
-| Links or passwords for one address      | 15 of each         | `MagicLinkEmailTotal`, `LostPasswordIdentifierTotal` |
-| Password links for one staff member     | 5                  | `LimitName.StaffPasswordMail`                        |
+| Mails                                                    | At most in one day | Limit in the code                          |
+| -------------------------------------------------------- | ------------------ | ------------------------------------------ |
+| About an account that exists                             | 20                 | `LimitName.AccountMailTotal`               |
+| To make a new account                                    | 10                 | `LimitName.NewAddressMailTotal`            |
+| About forms                                              | 10                 | `LimitName.FormMailTotal`                  |
+| Links that one visitor asks                              | 10                 | `LimitName.MagicLinkIpDay`                 |
+| New addresses that one visitor fills in                  | 5                  | `LimitName.NewAddressMailIp`               |
+| Links or passwords that one visitor asks for one address | 5 of each          | `MagicLinkEmail`, `LostPasswordIdentifier` |
+| Reviews of one visitor                                   | 5                  | `LimitName.ProductReview`                  |
+| Password links for one staff member                      | 5                  | `LimitName.StaffPasswordMail`              |
+
+And in 31 days, for one person: 15 links and 15 passwords for one address (`MagicLinkEmailTotal`, `LostPasswordIdentifierTotal`), 5 changes of the address and 5 of the password (`EmailChange`, `PasswordChange`). So one known address or one account never uses up the 90.
 
 When Lettermint takes no more mails, every mail waits in the shop and is tried again each hour, for 31 days. The owner hears it by Telegram and on the page "Status", once a day. Lettermint itself also mails the owner of its account at 50, 80 and 100 percent.
 

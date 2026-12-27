@@ -118,7 +118,7 @@ describe('the addresses of an account', () => {
             [LimitName.MagicLinkEmail, LimitName.MagicLinkEmailTotal],
         ],
         ['orders/:id/again', [LimitName.Reorder]],
-        ['privacy', [LimitName.SiteForm]],
+        ['privacy', [LimitName.SiteForm, LimitName.MagicLinkEmailTotal]],
     ])('%s counts what the contract names', (address, limits) => {
         expect(ruleOf('POST', `/store/shop/${address}`)?.limit).toEqual(limits);
     });

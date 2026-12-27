@@ -28,7 +28,7 @@ This file says what the part does, every state and every text. It points to the 
 
 12. **Given** an account whose address was never confirmed and that has a password, **When** a link by mail or a sign-in with a connected Google account proves the address for the first time, **Then** the customer is signed in, that password is removed, the other sessions end, and the customer reads "Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord." and chooses one at once. An account without a password is asked nothing.
 13. **Given** the same account with a Google account, **When** the address is proven for the first time, **Then** that connection is removed and the other sessions end. It stays only when Google confirmed this same address at the connection. The Google account of the owner connects again by itself at the next sign-in with it (scenario 7).
-14. **Given** a stranger who asks five links or passwords for the address of a customer in an hour, **When** the customer asks one, **Then** it is sent. Only after 15 in a day, from at least two visitors, that address has to wait; the links that were sent work.
+14. **Given** a stranger who asks five links or passwords for the address of a customer in a day, **When** the customer asks one, **Then** it is sent. The stranger gets no more that day. Only after 15 in 31 days that address has to wait; the links that were sent work, and so do the password and Google.
 
 ### 2. Password (P1)
 

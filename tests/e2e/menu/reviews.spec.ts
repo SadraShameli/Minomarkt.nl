@@ -15,7 +15,7 @@ import { dishPage, LONGEST_CACHE_MS, ONE_PROJECT } from './shop-data.ts';
 const THANKS =
     'Bedankt voor je beoordeling! We controleren elke beoordeling voordat deze online komt.';
 const TOO_OFTEN =
-    'Je hebt het afgelopen uur al een paar beoordelingen geplaatst. Probeer het later opnieuw.';
+    'Je hebt vandaag al een paar beoordelingen geplaatst. Probeer het morgen opnieuw.';
 const PER_HOUR = 5;
 const LOOK_AGAIN_MS = 5000;
 

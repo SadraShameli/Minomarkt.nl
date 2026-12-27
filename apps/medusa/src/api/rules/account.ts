@@ -70,7 +70,7 @@ export const account: PartRules = {
         },
         {
             address: '/store/shop/privacy',
-            limit: [LimitName.SiteForm],
+            limit: [LimitName.SiteForm, LimitName.MagicLinkEmailTotal],
             method: Method.Post,
             role: Access.Customer,
         },

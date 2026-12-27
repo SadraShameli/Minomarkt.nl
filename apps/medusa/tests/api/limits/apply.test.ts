@@ -177,7 +177,11 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     ['POST', '/store/shop/stock-alerts', [LimitName.SiteForm]],
     ['POST', '/store/shop/stock-alerts/confirm', [LimitName.SiteForm]],
     ['POST', '/store/shop/stock-alerts/stop', [LimitName.SiteForm]],
-    ['POST', '/store/shop/privacy', [LimitName.SiteForm]],
+    [
+        'POST',
+        '/store/shop/privacy',
+        [LimitName.SiteForm, LimitName.MagicLinkEmailTotal],
+    ],
     ['POST', '/store/shop/privacy/confirm', [LimitName.SiteForm]],
     ['POST', '/store/shop/privacy/file', [LimitName.SiteForm]],
     ['POST', '/store/shop/mailbox/confirm', [LimitName.SiteForm]],

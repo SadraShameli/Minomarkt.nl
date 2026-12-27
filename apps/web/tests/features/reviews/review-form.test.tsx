@@ -175,7 +175,7 @@ describe('ReviewForm', () => {
                     code: ProblemCode.TooManyAttempts,
                     values: { limit: 'product_review', waitSeconds: 60 },
                 }),
-            /afgelopen uur/,
+            /morgen opnieuw/,
         ],
         [
             'a lost connection',

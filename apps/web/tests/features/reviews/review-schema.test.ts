@@ -121,7 +121,7 @@ describe('a refusal of the shop', () => {
         expect(
             textOfProblem({ code: ProblemCode.TooManyAttempts }, TEXTS),
         ).toBe(
-            'Je hebt het afgelopen uur al een paar beoordelingen geplaatst. Probeer het later opnieuw.',
+            'Je hebt vandaag al een paar beoordelingen geplaatst. Probeer het morgen opnieuw.',
         );
         expect(textOfProblem({ code: ProblemCode.NotFound }, TEXTS)).toBe(
             TEXTS.fault,
