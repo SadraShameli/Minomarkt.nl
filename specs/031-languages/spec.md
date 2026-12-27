@@ -70,7 +70,7 @@ Step 2 is only for a person who opens a page. It never happens to a search robot
 
 The cookie is written only when the choice differs from what the browser asks for, so most visitors have none. It is functional: the visitor asked for it.
 
-The language menu stands in the header on a computer, in the phone menu and in the footer. It names each language in that language, without flags. It opens the same page with the same filters. The links work without scripts.
+The language menu stands in the header, in the phone menu and in the footer. It names each language in that language, without flags. It opens the same page with the same filters. The links work without scripts.
 
 ### How a language reaches the code
 
