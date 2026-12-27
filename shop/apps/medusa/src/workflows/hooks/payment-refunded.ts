@@ -23,12 +23,12 @@ const RefundsOfPayment = z.object({
     refunds: z.array(
         z.object({
             idempotency_key: z.string().nullish(),
-            status: z.string(),
+            status: z.enum(RefundStatus),
         }),
     ),
 });
 
-const OPEN_STATES: readonly RefundState[] = new Set([
+const OPEN_STATES: ReadonlySet<RefundState> = new Set([
     RefundState.Requested,
     RefundState.Waiting,
 ]);
