@@ -153,5 +153,6 @@ Its start command names a folder of this repository. That folder keeps working a
 | --- | --- |
 | Queue and four addresses | The connector must keep working unchanged; Medusa has no printing |
 | Receipt layouts | Dutch, 80 mm and A4, the same as now; Medusa's guide has one PDF layout made with another library |
+| Receipts and reports on paper through Chromium (`apps/render`), not `@react-pdf/renderer` as in sadra.nl | The menu designs are web pages and need Chromium for paper, so one way for all paper is simpler than two |
 | Numbering | Medusa has none; its guide shows the pattern |
 | Page "Bonnen" | Medusa has no such page |
