@@ -41,7 +41,7 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 
 | # | Line | Built in | See it |
 | --- | --- | --- | --- |
-| 202 | /opgehaald | `M/telegram/commands/opgehaald.ts` | look |
+| 202 | /opgehaald | `M/telegram/screens/hand-over-many.ts` | look |
 | 217 | /coupon | `M/telegram/commands/coupon.ts` | look |
 | 220 | /formulieren | `M/telegram/commands/formulieren.ts` | look |
 | 223 | /reviews | `packages/shared/src/settings/reviews.ts` | look |

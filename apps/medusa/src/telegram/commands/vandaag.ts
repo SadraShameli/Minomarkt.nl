@@ -22,6 +22,7 @@ import {
     countText,
     orderButton,
     orderListLine,
+    refreshButton,
     toScreen,
 } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
@@ -106,12 +107,7 @@ export function todayScreen(
     return {
         back: [
             toScreen(ScreenCode.Home, ButtonText.Back),
-            toScreen(
-                ScreenCode.Today,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                tab,
-                page,
-            ),
+            refreshButton(ScreenCode.Today, tab, page),
         ],
         isPrivate: true,
         isProtected: true,

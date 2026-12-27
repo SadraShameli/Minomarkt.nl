@@ -9,7 +9,8 @@ import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throwProblem } from '~/lib/problem';
-import preorders from '~/telegram/commands/preorders';
+import { joinParts } from '~/telegram/commands/index';
+import reports from '~/telegram/commands/rapporten';
 import statiegeld from '~/telegram/commands/statiegeld';
 import type { ShopContext } from '~/telegram/context';
 import type { TelegramPart } from '~/telegram/part';
@@ -147,7 +148,10 @@ describe('/statiegeld', () => {
 
 describe('/preorders', () => {
     it('shows the report of P19', async () => {
-        const text = await send(preorders);
+        const screen = await joinParts(reports)
+            .commands.get('preorders')
+            ?.open(contextWith(''));
+        const text = screen ? toText(screen) : '';
         expect(text).toContain('Voorbestellingen');
         expect(text).toContain('[Pagina 1/2]');
         expect(text).toContain('[🔄 Vernieuwen]');

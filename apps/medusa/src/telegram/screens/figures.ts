@@ -1,9 +1,4 @@
-import {
-    ActionCode,
-    ButtonKind,
-    ScreenCode,
-    writeButton,
-} from '@minomarkt/emails/chat/buttons';
+import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { Notice, Sign } from '@minomarkt/emails/chat/texts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Channel, Role } from '@minomarkt/shared/values/people';
@@ -33,7 +28,7 @@ import { FiguresBlock } from '~/workflows/reports/read/staff-figures';
 import { withNotice } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { answerFirst, answerShort, deliverFile } from '../deliver.ts';
-import { toScreen } from '../order-list.ts';
+import { toAction, toScreen } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import type { Screen, ScreenButton } from '../screen.ts';
 import { showReport } from './report.ts';
@@ -77,13 +72,10 @@ const DETAILS = {
     title: 'Meer verkoopdetails',
 } as const;
 
-export const FILL_IN_DAYS: ScreenButton = {
-    data: writeButton({
-        code: ActionCode.FiguresPeriod,
-        kind: ButtonKind.Action,
-    }),
-    text: 'Periode…',
-};
+export const FILL_IN_DAYS: ScreenButton = toAction(
+    ActionCode.FiguresPeriod,
+    'Periode…',
+);
 
 function subjectOf(question: PeriodQuestion): string {
     return question.choice === PeriodChoice.Own
@@ -111,14 +103,9 @@ function tabs(chosen: PeriodQuestion): ScreenButton[] {
 }
 
 function fileButtons(subject: string): ScreenButton[] {
-    return FILES.map(({ text, type }) => ({
-        data: writeButton({
-            code: ActionCode.FiguresFile,
-            kind: ButtonKind.Action,
-            subject: [type, subject].join(PIECE),
-        }),
-        text,
-    }));
+    return FILES.map(({ text, type }) =>
+        toAction(ActionCode.FiguresFile, text, [type, subject].join(PIECE)),
+    );
 }
 
 export async function showFigures(

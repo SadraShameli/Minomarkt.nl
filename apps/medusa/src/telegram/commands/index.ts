@@ -121,7 +121,7 @@ export async function readParts(): Promise<Parts> {
     );
     return joinParts(
         loaded
-            .flat()
+            .flat(2)
             .filter((part) => part !== undefined)
             .map((part) => LoadedPart.parse(part)),
     );

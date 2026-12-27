@@ -1,11 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import {
-    ActionCode,
-    ButtonKind,
-    ScreenCode,
-    writeButton,
-} from '@minomarkt/emails/chat/buttons';
+import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import type { Line } from '@minomarkt/emails/chat/markup';
 import { problemText } from '@minomarkt/emails/chat/problems';
 import {
@@ -40,7 +35,7 @@ import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import { readInShort } from '~/workflows/staff-orders/read/order-in-short';
 
 import { openPersonal } from '../access.ts';
-import { HOME_BUTTON } from '../answer.ts';
+import { HOME_BUTTON, orMissing } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import {
     answerFirst,
@@ -48,7 +43,7 @@ import {
     deliverFile,
     isOnScreen,
 } from '../deliver.ts';
-import { orderListLine, toScreen } from '../order-list.ts';
+import { orderListLine, toAction, toScreen } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import type { Screen, ScreenButton } from '../screen.ts';
 import { keyOfUpdate } from './order-actions.ts';
@@ -97,25 +92,15 @@ export function receiptButton(
 }
 
 export function printButton(number: string, text: string): ScreenButton {
-    return {
-        data: writeButton({
-            code: ActionCode.PrintAgain,
-            kind: ButtonKind.Action,
-            subject: number,
-        }),
-        text,
-    };
+    return toAction(ActionCode.PrintAgain, text, number);
 }
 
 function fileButton(number: string, kind: FileKind): ScreenButton {
-    return {
-        data: writeButton({
-            code: ActionCode.ReceiptFile,
-            kind: ButtonKind.Action,
-            subject: `${number}.${kind}`,
-        }),
-        text: `Download ${kind.toUpperCase()}`,
-    };
+    return toAction(
+        ActionCode.ReceiptFile,
+        `Download ${kind.toUpperCase()}`,
+        `${number}.${kind}`,
+    );
 }
 
 export function jobText({
@@ -191,29 +176,27 @@ export async function showReceipt(
     page = 1,
 ): Promise<Screen> {
     const { scope } = shop;
-    try {
-        const record = await findRecord(scope, number);
-        const [[order], { jobs }, details] = await Promise.all([
-            readInShort(scope, [record]),
-            readPrinting(scope, record.order_id),
-            readShopDetails(),
-        ]);
-        if (order === undefined) {
-            return orderNotFound(number);
-        }
-        await openPersonal(shop, ScreenCode.Receipt, order.id);
-        return receiptScreen(
-            order,
-            jobs,
-            inDashboard(DashboardPage.Receipts, details),
-            page,
-        );
-    } catch (error) {
-        if (readProblem(error)?.code !== ProblemCode.NotFound) {
-            throw error;
-        }
-        return orderNotFound(number);
-    }
+    return orMissing(
+        async () => {
+            const record = await findRecord(scope, number);
+            const [[order], { jobs }, details] = await Promise.all([
+                readInShort(scope, [record]),
+                readPrinting(scope, record.order_id),
+                readShopDetails(),
+            ]);
+            if (order === undefined) {
+                return orderNotFound(number);
+            }
+            await openPersonal(shop, ScreenCode.Receipt, order.id);
+            return receiptScreen(
+                order,
+                jobs,
+                inDashboard(DashboardPage.Receipts, details),
+                page,
+            );
+        },
+        () => orderNotFound(number),
+    );
 }
 
 export function requestIdOf(key: string): string {

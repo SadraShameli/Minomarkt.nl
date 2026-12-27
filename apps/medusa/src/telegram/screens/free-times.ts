@@ -1,9 +1,4 @@
-import {
-    ActionCode,
-    ButtonKind,
-    ScreenCode,
-    writeButton,
-} from '@minomarkt/emails/chat/buttons';
+import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import type { Section } from '@minomarkt/emails/chat/markup';
 import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
@@ -32,7 +27,7 @@ import { orQuestion, resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
 import { openForm } from '../forms/base.ts';
 import { moveForm } from '../forms/move.ts';
-import { toScreen } from '../order-list.ts';
+import { refreshButton, toAction, toScreen } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import { pageOf, type Screen, type ScreenButton } from '../screen.ts';
 
@@ -43,14 +38,7 @@ const IN_MS = 1000;
 function toMove(number: string, text: string, startsAt?: string): ScreenButton {
     const start =
         startsAt === undefined ? '' : `.${Date.parse(startsAt) / IN_MS}`;
-    return {
-        data: writeButton({
-            code: ActionCode.OrderMove,
-            kind: ButtonKind.Action,
-            subject: `${number}${start}`,
-        }),
-        text,
-    };
+    return toAction(ActionCode.OrderMove, text, `${number}${start}`);
 }
 
 export function freeTimesScreen(
@@ -90,12 +78,7 @@ export function freeTimesScreen(
     return {
         back: [
             toScreen(ScreenCode.OrderMore, ButtonText.Back, number),
-            toScreen(
-                ScreenCode.FreeTimes,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                subject,
-                page,
-            ),
+            refreshButton(ScreenCode.FreeTimes, subject, page),
         ],
         isPrivate: true,
         isProtected: true,

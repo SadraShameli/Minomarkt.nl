@@ -1,15 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import type { Line } from '@minomarkt/emails/chat/markup';
-import {
-    ButtonText,
-    shortMomentText,
-    Sign,
-} from '@minomarkt/emails/chat/texts';
-import { ProblemCode } from '@minomarkt/shared/problems';
+import { shortMomentText, Sign } from '@minomarkt/emails/chat/texts';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '~/lib/problem';
 import { isActive } from '~/modules/printing/job-machine';
 import { printingOf } from '~/workflows/printing/print-settings';
 import type {
@@ -19,10 +13,10 @@ import type {
 } from '~/workflows/printing/read/board-shape';
 import { readBoard } from '~/workflows/printing/read/printing';
 
-import { HOME_BUTTON } from '../answer.ts';
+import { HOME_BUTTON, orMissing } from '../answer.ts';
 import { resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
-import { readNumbered, toScreen, wordsOf } from '../order-list.ts';
+import { readNumbered, refreshButton, wordsOf } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import { pageOf, type Screen } from '../screen.ts';
 import { orderNotFound } from '../screens/order.ts';
@@ -85,12 +79,7 @@ export function printerScreen({
     const numbers = new Set(jobs.flatMap(({ order }) => order?.number ?? []));
     return {
         back: [
-            toScreen(
-                ScreenCode.Printer,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                '',
-                page,
-            ),
+            refreshButton(ScreenCode.Printer, '', page),
             HOME_BUTTON,
         ],
         isPrivate: true,
@@ -131,17 +120,14 @@ async function printByCommand(
     context: ShopContext,
     number: string,
 ): Promise<Screen> {
-    try {
-        return resultScreen(
-            await askPrint(context, number),
-            receiptButton(number, `Bon #${number}`),
-        );
-    } catch (error) {
-        if (readProblem(error)?.code !== ProblemCode.NotFound) {
-            throw error;
-        }
-        return orderNotFound(number);
-    }
+    return orMissing(
+        async () =>
+            resultScreen(
+                await askPrint(context, number),
+                receiptButton(number, `Bon #${number}`),
+            ),
+        () => orderNotFound(number),
+    );
 }
 
 async function open(context: ShopContext): Promise<Screen> {

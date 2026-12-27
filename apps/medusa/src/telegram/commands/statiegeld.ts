@@ -1,27 +1,20 @@
 import { toHandle } from '@medusajs/framework/utils';
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
-import { reportSections } from '@minomarkt/emails/chat/report';
 import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '~/lib/problem';
 import {
     type Category,
     readCategories,
     readDeposits,
 } from '~/workflows/reports/read/deposits';
 
-import { HOME_BUTTON } from '../answer.ts';
+import { HOME_BUTTON, orMissing } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
-import { toScreen, wordsOf } from '../order-list.ts';
+import { refreshButton, toScreen, wordsOf } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
-import {
-    PAGE_SIZE,
-    pageOf,
-    type Screen,
-    type ScreenButton,
-} from '../screen.ts';
+import { pageOf, type Screen } from '../screen.ts';
+import { reportScreen } from '../screens/report.ts';
 
 const CATEGORIES = 'categories.';
 
@@ -32,15 +25,6 @@ const CATEGORIES_BUTTON = toScreen(
 );
 
 const REPORT_BUTTON = toScreen(ScreenCode.Deposits, ButtonText.Back);
-
-function refreshButton(subject: string, page: number): ScreenButton {
-    return toScreen(
-        ScreenCode.Deposits,
-        `${Sign.Refresh} ${ButtonText.Refresh}`,
-        subject,
-        page,
-    );
-}
 
 function unknownCategory(name: string): Screen {
     return {
@@ -70,7 +54,10 @@ function categoriesScreen(
 ): Screen {
     const { items, page, total } = pageOf(categories, wanted);
     return {
-        back: [REPORT_BUTTON, refreshButton(CATEGORIES, page)],
+        back: [
+            REPORT_BUTTON,
+            refreshButton(ScreenCode.Deposits, CATEGORIES, page),
+        ],
         isPrivate: true,
         isProtected: false,
         items: items.map(({ id, name }) =>
@@ -99,45 +86,20 @@ function categoriesScreen(
 async function showReport(
     { shop: { scope } }: ShopContext,
     category: string,
-    wanted: number,
+    page: number,
 ): Promise<Screen> {
     const view = await readDeposits(scope, {
         category: category || null,
         period: null,
     });
-    const { page, sections, total } = reportSections(view, wanted, PAGE_SIZE);
-    return {
-        back: [
-            category === '' ? HOME_BUTTON : REPORT_BUTTON,
-            refreshButton(category, page),
-        ],
-        isPrivate: true,
-        isProtected: false,
-        pages: {
-            code: ScreenCode.Deposits,
-            page,
-            subject: category,
-            total,
-        },
+    return reportScreen(view, {
+        back: category === '' ? HOME_BUTTON : REPORT_BUTTON,
+        code: ScreenCode.Deposits,
+        page,
         rows: [[CATEGORIES_BUTTON]],
-        sections,
         sign: Sign.Deposit,
-        title: view.title,
-    };
-}
-
-async function orUnknown(
-    name: string,
-    work: () => Promise<Screen>,
-): Promise<Screen> {
-    try {
-        return await work();
-    } catch (error) {
-        if (readProblem(error)?.code !== ProblemCode.NotFound) {
-            throw error;
-        }
-        return unknownCategory(name);
-    }
+        subject: category,
+    });
 }
 
 async function show(
@@ -146,7 +108,10 @@ async function show(
 ): Promise<Screen> {
     return subject === CATEGORIES
         ? categoriesScreen(await readCategories(context.shop.scope), page)
-        : orUnknown('', () => showReport(context, subject, page));
+        : orMissing(
+              () => showReport(context, subject, page),
+              () => unknownCategory(''),
+          );
 }
 
 async function openTyped(context: ShopContext): Promise<Screen> {

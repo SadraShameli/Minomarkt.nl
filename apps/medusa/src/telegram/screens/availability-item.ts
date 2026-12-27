@@ -6,11 +6,7 @@ import {
 } from '@minomarkt/emails/chat/buttons';
 import { type Line, link } from '@minomarkt/emails/chat/markup';
 import { problemText } from '@minomarkt/emails/chat/problems';
-import {
-    ButtonText,
-    shortMomentText,
-    Sign,
-} from '@minomarkt/emails/chat/texts';
+import { shortMomentText, Sign } from '@minomarkt/emails/chat/texts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { Channel, Role } from '@minomarkt/shared/values/people';
@@ -28,9 +24,9 @@ import { startSettingAvailability } from '~/workflows/catalogue/set-availability
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { answerShort, isOnScreen } from '../deliver.ts';
-import { toScreen } from '../order-list.ts';
+import { refreshButton, toScreen } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
-import type { Screen, ScreenButton } from '../screen.ts';
+import { type Screen, type ScreenButton, shorten } from '../screen.ts';
 import { keyOfUpdate } from './order-actions.ts';
 
 const BETWEEN = '.';
@@ -79,10 +75,7 @@ function readSubject<Schema extends z.ZodType>(
 }
 
 export function shortenName(name: string): string {
-    const signs = Array.from(name);
-    return signs.length > LONGEST_NAME
-        ? `${signs.slice(0, LONGEST_NAME - 1).join('')}…`
-        : name;
+    return shorten(name, LONGEST_NAME);
 }
 
 function isForSale({ state, stock }: AvailabilityItem): boolean {
@@ -213,12 +206,7 @@ export function itemScreen(
     return {
         back: [
             toScreen(ScreenCode.Stock, '‹ Terug naar voorraad', list, page),
-            toScreen(
-                ScreenCode.StockItem,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                [id, list].join(BETWEEN),
-                page,
-            ),
+            refreshButton(ScreenCode.StockItem, [id, list].join(BETWEEN), page),
         ],
         isPrivate: true,
         isProtected: false,

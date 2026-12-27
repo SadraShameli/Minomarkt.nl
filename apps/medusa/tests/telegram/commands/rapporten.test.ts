@@ -2,12 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import analyse from '~/telegram/commands/analyse';
-import avond from '~/telegram/commands/avond';
 import { joinParts } from '~/telegram/commands/index';
-import ochtend from '~/telegram/commands/ochtend';
-import preorders from '~/telegram/commands/preorders';
-import reviews from '~/telegram/commands/reviews';
+import reports from '~/telegram/commands/rapporten';
 import type { ShopContext } from '~/telegram/context';
 import { readAskedReport } from '~/workflows/reports/asked-report';
 
@@ -42,13 +38,7 @@ vi.mock('~/workflows/messages/shop-details', () => ({
     }),
 }));
 
-const { commands, screens } = joinParts([
-    analyse,
-    avond,
-    ochtend,
-    preorders,
-    reviews,
-]);
+const { commands, screens } = joinParts(reports);
 const context = {
     shop: { scope: {} as MedusaContainer },
 } as ShopContext;
@@ -65,43 +55,39 @@ describe('the reports in Telegram', () => {
     it.each([
         ['ochtend', 'mr', '', { report: 'morning' }],
         ['avond', 'er', '', { report: 'evening' }],
-        [
-            'analyse',
-            'an',
-            'day',
-            { question: { kind: 'day' }, report: 'owner' },
-        ],
-        [
-            'reviews',
-            'rv',
-            '',
-            { question: { period: null }, report: 'reviews' },
-        ],
-    ] as const)('/%s leads as always', async (name, code, subject, asked) => {
-        const first = await commands.get(name)?.open(context);
-        expect(readAskedReport).toHaveBeenCalledExactlyOnceWith(
-            context.shop.scope,
-            asked,
-            expect.any(Date),
-        );
-        expect(first).toMatchObject({
-            back: [
-                { data: `2:s:${code}:${subject}:`, text: '🔄 Vernieuwen' },
-                HOME,
-            ],
-            isPrivate: true,
-            isProtected: false,
-            pages: { code, page: 1, subject, total: 2 },
-            title: 'Voorbeeldrapport',
-        });
-        const second = await screens
-            .get(code)
-            ?.open(context, { page: 2, subject: '' });
-        expect(second?.back?.[0]).toEqual({
-            data: `2:s:${code}:${subject}:2`,
-            text: '🔄 Vernieuwen',
-        });
-    });
+        ['analyse', 'an', 'day', { question: { kind: 'day' }, report: 'owner' }],
+        ['reviews', 'rv', '', { question: { period: null }, report: 'reviews' }],
+    ] as const)(
+        '/%s asks and leads as always',
+        async (name, code, subject, asked) => {
+            const first = await commands.get(name)?.open(context);
+            expect(readAskedReport).toHaveBeenCalledExactlyOnceWith(
+                context.shop.scope,
+                asked,
+                expect.any(Date),
+            );
+            expect(first).toMatchObject({
+                back: [
+                    {
+                        data: `2:s:${code}:${subject}:`,
+                        text: '🔄 Vernieuwen',
+                    },
+                    HOME,
+                ],
+                isPrivate: true,
+                isProtected: false,
+                pages: { code, page: 1, subject, total: 2 },
+                title: 'Voorbeeldrapport',
+            });
+            const second = await screens
+                .get(code)
+                ?.open(context, { page: 2, subject: '' });
+            expect(second?.back?.[0]).toEqual({
+                data: `2:s:${code}:${subject}:2`,
+                text: '🔄 Vernieuwen',
+            });
+        },
+    );
 
     it('/preorders may not be passed on, and leads back to the day', async () => {
         expect(await commands.get('preorders')?.open(context)).toMatchObject({

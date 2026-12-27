@@ -1,14 +1,8 @@
-import {
-    ActionCode,
-    ButtonKind,
-    ScreenCode,
-    writeButton,
-} from '@minomarkt/emails/chat/buttons';
+import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { italic, type Line } from '@minomarkt/emails/chat/markup';
 import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import { fullName } from '@minomarkt/emails/lib/values';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import {
     HistoryKind,
@@ -21,18 +15,18 @@ import {
 } from '@minomarkt/shared/values/order-steps';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '~/lib/problem';
 import { mayPrint } from '~/modules/printing/job-machine';
 import { readShopDetails } from '~/workflows/messages/shop-details';
 import { readOrder } from '~/workflows/staff-orders/read/read-order';
 
 import { openPersonal } from '../access.ts';
+import { orMissing } from '../answer.ts';
 import { toTimes } from '../ask-new-time.ts';
 import { timingLines } from '../card-lines.ts';
 import { isFinished } from '../card.ts';
 import type { ShopContext } from '../context.ts';
 import { type ListPlace, listPlaceOn, toOrder } from '../list-place.ts';
-import { toScreen } from '../order-list.ts';
+import { toAction, toScreen } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import type { Screen, ScreenButton } from '../screen.ts';
 import { orderNotFound } from './order.ts';
@@ -70,14 +64,11 @@ function changeButtons(
     return [
         ...(canCancel
             ? [
-                  {
-                      data: writeButton({
-                          code: ActionCode.OrderCancel,
-                          kind: ButtonKind.Action,
-                          subject: number,
-                      }),
-                      text: `${Sign.Cancelled} Bestelling annuleren…`,
-                  },
+                  toAction(
+                      ActionCode.OrderCancel,
+                      `${Sign.Cancelled} Bestelling annuleren…`,
+                      number,
+                  ),
               ]
             : []),
         ...(canMove
@@ -158,25 +149,23 @@ async function showMore(
 ): Promise<Screen> {
     const { shop } = context;
     const { person, scope } = shop;
-    try {
-        const order = await readOrder(scope, number);
-        await openPersonal(shop, ScreenCode.OrderMore, order.id);
-        return orderMoreScreen(
-            order,
-            person.role,
-            inDashboard(
-                DashboardPage.Orders,
-                await readShopDetails(),
-                order.id,
-            ),
-            listPlaceOn(context),
-        );
-    } catch (error) {
-        if (readProblem(error)?.code !== ProblemCode.NotFound) {
-            throw error;
-        }
-        return orderNotFound(number);
-    }
+    return orMissing(
+        async () => {
+            const order = await readOrder(scope, number);
+            await openPersonal(shop, ScreenCode.OrderMore, order.id);
+            return orderMoreScreen(
+                order,
+                person.role,
+                inDashboard(
+                    DashboardPage.Orders,
+                    await readShopDetails(),
+                    order.id,
+                ),
+                listPlaceOn(context),
+            );
+        },
+        () => orderNotFound(number),
+    );
 }
 
 const part: TelegramPart = {

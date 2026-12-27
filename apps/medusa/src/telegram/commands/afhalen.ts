@@ -1,9 +1,4 @@
-import {
-    ActionCode,
-    ButtonKind,
-    ScreenCode,
-    writeButton,
-} from '@minomarkt/emails/chat/buttons';
+import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import {
     bold,
     code,
@@ -11,7 +6,7 @@ import {
     type Line,
     type Section,
 } from '@minomarkt/emails/chat/markup';
-import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
+import { shortDayText, Sign } from '@minomarkt/emails/chat/texts';
 import { worthOfPoints } from '@minomarkt/money';
 import { amountText } from '@minomarkt/shared/amounts';
 import { addDays } from '@minomarkt/shared/dates';
@@ -32,7 +27,7 @@ import {
 import { HOME_BUTTON, withNotice } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { readDay } from '../forms/values.ts';
-import { toScreen, wordsOf } from '../order-list.ts';
+import { refreshButton, toAction, toScreen, wordsOf } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import {
     PAGE_SIZE,
@@ -167,12 +162,7 @@ export function pickupScreen(
     return {
         back: [
             HOME_BUTTON,
-            toScreen(
-                ScreenCode.PickupDay,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                day,
-                page,
-            ),
+            refreshButton(ScreenCode.PickupDay, day, page),
         ],
         isPrivate: true,
         isProtected: true,
@@ -200,14 +190,11 @@ export function pickupScreen(
                 ),
                 ...(isOwner && !closed
                     ? [
-                          {
-                              data: writeButton({
-                                  code: ActionCode.PickupClose,
-                                  kind: ButtonKind.Action,
-                                  subject: day,
-                              }),
-                              text: `${Sign.Calendar} Deze dag sluiten…`,
-                          },
+                          toAction(
+                              ActionCode.PickupClose,
+                              `${Sign.Calendar} Deze dag sluiten…`,
+                              day,
+                          ),
                       ]
                     : []),
             ],

@@ -15,6 +15,8 @@ import type {
 } from '@minomarkt/shared/shapes/order';
 import { HistoryKind, WayToPay } from '@minomarkt/shared/values/order';
 
+import { shorten } from './screen.ts';
+
 const MOST_DISHES = 25;
 const LONGEST_NOTE = 300;
 const SHOWN_ACTIVITY = 3;
@@ -22,13 +24,6 @@ const BETWEEN = ' · ';
 
 function join(...parts: readonly (string | null)[]): string {
     return parts.filter(Boolean).join(BETWEEN);
-}
-
-function shorten(text: string): string {
-    const signs = Array.from(text);
-    return signs.length > LONGEST_NOTE
-        ? `${signs.slice(0, LONGEST_NOTE - 1).join('')}…`
-        : text;
 }
 
 export function timingLines({
@@ -93,7 +88,10 @@ export function customerNoteLines({
 }: Pick<OrderForStaff, 'notes'>): Line[] {
     return notes
         .filter(({ fromCustomer, text }) => fromCustomer && text !== '')
-        .map(({ text }) => [`${Sign.Note} `, bold(shorten(text))]);
+        .map(({ text }) => [
+            `${Sign.Note} `,
+            bold(shorten(text, LONGEST_NOTE)),
+        ]);
 }
 
 export function shopNoteLines({ notes }: Pick<OrderForStaff, 'notes'>): Line[] {
@@ -195,7 +193,7 @@ export function historyText(entry: HistoryEntry): string {
             return `Bericht: ${messageName(entry)}`;
         }
         case HistoryKind.Note: {
-            return shorten(entry.text);
+            return shorten(entry.text, LONGEST_NOTE);
         }
         case HistoryKind.Action:
         case HistoryKind.Change:

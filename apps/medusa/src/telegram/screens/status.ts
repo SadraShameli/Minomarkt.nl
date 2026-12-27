@@ -22,7 +22,7 @@ import { readStatus, type ShopHealth } from '~/modules/system/status/collect';
 import type { PrinterStatus } from '~/modules/system/status/printers';
 
 import type { ShopContext } from '../context.ts';
-import { toScreen } from '../order-list.ts';
+import { refreshButton, toScreen } from '../order-list.ts';
 import type { TelegramPart } from '../part.ts';
 import type { Screen } from '../screen.ts';
 
@@ -110,10 +110,7 @@ export function statusScreen(
     return {
         back: [
             toScreen(ScreenCode.Admin, ButtonText.Back),
-            toScreen(
-                ScreenCode.Status,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-            ),
+            refreshButton(ScreenCode.Status),
         ],
         isPrivate: true,
         isProtected: false,
