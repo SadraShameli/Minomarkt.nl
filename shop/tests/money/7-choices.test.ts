@@ -183,7 +183,7 @@ describe('money check 7: choices with a condition, stock and a price', () => {
 
         const orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
         const record = await readRecord(orders, orderId);
-        const { again, cart: view } = await orderAgain(shop.scope, {
+        const { again, cartId } = await orderAgain(shop.scope, {
             actor: { kind: ActorKind.Guest },
             asked: {
                 customerId: null,
@@ -197,7 +197,7 @@ describe('money check 7: choices with a condition, stock and a price', () => {
             },
         });
         expect(again.skipped).toEqual([]);
-        const [line] = (await readCart(shop.scope, view.id)).lines;
+        const [line] = (await readCart(shop.scope, cartId)).lines;
         expect(line?.pieces).toBe(2);
         expect(line?.choices.map(({ choiceId }) => choiceId)).toEqual([
             menuId,

@@ -9,6 +9,7 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { z } from 'zod';
 
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
@@ -16,7 +17,6 @@ import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import {
     AskedCorrection,
-    type PointsCorrection,
     startCorrectingPoints,
 } from '@minomarkt/medusa/src/workflows/customers/correct-points';
 import { type StartedShop, startShop } from '../start.ts';
@@ -29,7 +29,7 @@ let owner: StaffPerson;
 let customerId: string;
 let number = 0;
 
-function ask(changes: Partial<PointsCorrection>, person = owner) {
+function ask(changes: Partial<z.input<typeof AskedCorrection>>, person = owner) {
     return startCorrectingPoints(
         shop.scope,
         { channel: Channel.Dashboard, person },
