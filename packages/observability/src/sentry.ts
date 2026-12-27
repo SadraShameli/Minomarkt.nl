@@ -1,5 +1,5 @@
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
-import { httpIntegration, init } from '@sentry/bun';
+import { expressIntegration, httpIntegration, init } from '@sentry/bun';
 
 import { CHOICES } from './choices.ts';
 import { reportOptions } from './scrub.ts';
@@ -16,7 +16,10 @@ export function startReports(program: string): void {
             ...CHOICES,
             addressHeader: VISITOR_HEADER,
             dsn,
-            integrations: [httpIntegration({ sessions: false })],
+            integrations: [
+                expressIntegration({ shouldHandleError: false }),
+                httpIntegration({ sessions: false }),
+            ],
             program,
         }),
     );

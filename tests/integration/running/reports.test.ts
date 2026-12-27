@@ -131,6 +131,10 @@ describe('the started Medusa and its worker', () => {
                 },
             });
         const before = receiver.errors.length;
+        const ended = await shop.ask(POINTS, {
+            headers: { authorization: 'Bearer invented' },
+        });
+        expect(ended.status).toBe(401);
         await withoutTables(async () => {
             const answers = await Promise.all([
                 ask(POINTS, first),
