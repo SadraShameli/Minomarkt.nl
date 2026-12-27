@@ -2,7 +2,6 @@ import { AmountPart } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
 import {
-    centsPerPiece,
     orderItems,
     type PaidLine,
     paidLines,
@@ -121,16 +120,5 @@ describe('the paid lines', () => {
         ];
         const { totalCents } = await readPaidOrder(order.scope, ORDER);
         expect(totalCents).toBe(2200);
-    });
-});
-
-describe('the price of one piece', () => {
-    it.each([
-        [1000, 3, 333],
-        [2000, 3, 667],
-        [101, 2, 51],
-        [0, 2, 0],
-    ])('is %i cents for %i pieces: %i', (cents, pieces, each) => {
-        expect(centsPerPiece(cents, pieces)).toBe(each);
     });
 });
