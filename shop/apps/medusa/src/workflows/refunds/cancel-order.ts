@@ -44,7 +44,7 @@ const BY_THE_SYSTEM: RefundReason = {
     source: RefundSource.System,
 };
 
-const UNPAID_STATES: readonly OrderState[] = new Set([
+const UNPAID_STATES: ReadonlySet<OrderState> = new Set([
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
 ]);
