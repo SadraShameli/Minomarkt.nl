@@ -1,4 +1,8 @@
 import {
+    Modules,
+    OrderChangeType,
+} from '@medusajs/framework/utils';
+import {
     createWorkflow,
     transform,
     type WorkflowData,
@@ -340,6 +344,20 @@ describe('money check 3: cancelling', () => {
                 await readMessages(shop, orderId, MessageKind.OrderCancelled),
             ).toHaveLength(1);
         }
+        await expectNothingLeft(orderId);
+    });
+
+    it('goes on when Medusa kept half a credit line', async () => {
+        const orderId = await paidOrder();
+        await onlyRequestCancel(shop.scope).run({ input: { orderId } });
+        await shop.scope.resolve(Modules.ORDER).createOrderChange({
+            change_type: OrderChangeType.CREDIT_LINE,
+            order_id: orderId,
+        });
+        await letTimePass(shop, orderId, 2);
+        await syncPayments(shop.scope);
+        expect(await shop.readState(orderId)).toBe(OrderState.Cancelled);
+        expect(await readRefunds(shop, orderId)).toHaveLength(1);
         await expectNothingLeft(orderId);
     });
 
