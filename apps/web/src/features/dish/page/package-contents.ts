@@ -17,6 +17,7 @@ export interface PackedDish {
 export interface DrawnDishes {
     readonly drawing: DrawingName;
     readonly label: string;
+    readonly pieces: number;
 }
 
 interface CountedKind extends DishKind {
@@ -87,19 +88,21 @@ export function drawnDishes(
     packed: readonly PackedDish[],
     categories: readonly Pick<Category, 'id' | 'kind'>[],
 ): DrawnDishes[] {
-    const counts = new Map<CountedKind, number>();
+    const counts = new Map<CountedKind, { count: number; pieces: number }>();
     for (const { dish, pieces } of packed) {
         const kind = kindOf(dish, categories);
         if (kind !== null) {
-            counts.set(
-                kind,
-                (counts.get(kind) ?? 0) + pieces * piecesIn(dish, kind),
-            );
+            const before = counts.get(kind) ?? { count: 0, pieces: 0 };
+            counts.set(kind, {
+                count: before.count + pieces * piecesIn(dish, kind),
+                pieces: before.pieces + pieces,
+            });
         }
     }
-    return Array.from(counts, ([kind, count]) => ({
+    return Array.from(counts, ([kind, { count, pieces }]) => ({
         drawing: kind.drawing,
         label: labelOf(kind, count),
+        pieces,
     }));
 }
 

@@ -1,5 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
+import type { ReactNode } from 'react';
 
 import { Badge } from '~/components/ui/badge';
 import { cn } from '~/lib/utils';
@@ -14,13 +15,22 @@ interface PackagePriceProps {
     readonly offered: PricedPackage;
 }
 
-export function PackageSaving({ className, offered }: PackagePriceProps) {
+interface PackageSavingProps extends PackagePriceProps {
+    readonly icon?: ReactNode;
+}
+
+export function PackageSaving({
+    className,
+    icon,
+    offered,
+}: PackageSavingProps) {
     return offered.savingCents > 0 ? (
         <Badge
             className={cn('px-space-14-16', className)}
             size="lg"
             variant="tint"
         >
+            {icon}
             Je bespaart {amountText(offered.savingCents)}
         </Badge>
     ) : null;

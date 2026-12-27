@@ -100,6 +100,16 @@ describe('the order button', () => {
         expect(openWindow).toHaveBeenCalledOnce();
     });
 
+    it('brings its picture to the package window', async () => {
+        const opener = await press({ offered: PACKAGE, picture: 'tas' });
+        expect(openWindow).toHaveBeenCalledWith({
+            address: 'samen',
+            kind: 'package',
+            opener,
+            picture: 'tas',
+        });
+    });
+
     it('lets the server name the dish that is off', async () => {
         await press({
             offered: { ...PACKAGE, available: false },

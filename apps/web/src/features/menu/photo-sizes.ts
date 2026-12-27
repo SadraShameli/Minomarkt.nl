@@ -17,20 +17,26 @@ export const PHOTO_SIZES = {
         '(max-width: 62.5em) calc(50vw - 60px)',
         'min(25vw - 46px, 312px)',
     ].join(', '),
-    packageInList: [
-        '(max-width: 40em) calc(100vw - 60px)',
-        '(max-width: 50em) calc(50vw - 46px)',
-        'min(50vw - 74px, 642px)',
+    packageTileBig: [
+        '(max-width: 50em) calc(100vw - 40px)',
+        '(max-width: 74.9375em) calc(100vw - 96px)',
+        'min(50vw - 68px, 648px)',
     ].join(', '),
-    packageInListWide: [
-        '(max-width: 40em) calc(100vw - 60px)',
-        '(max-width: 50em) calc(50vw - 46px)',
-        'min(57.4vw - 54px, 768px)',
+    packageTileFull: [
+        '(max-width: 50em) calc(100vw - 40px)',
+        'min(56vw - 54px, 748px)',
     ].join(', '),
-    packageInListWideFlipped: [
-        '(max-width: 40em) calc(100vw - 60px)',
-        '(max-width: 50em) calc(50vw - 46px)',
-        'min(42.7vw - 45px, 565px)',
+    packageTileSlim: [
+        '(max-width: 19.375em) calc(100vw - 40px)',
+        '(max-width: 50em) calc(50vw - 32px)',
+        '(max-width: 74.9375em) calc(50vw - 68px)',
+        'min(25vw - 54px, 304px)',
+    ].join(', '),
+    packageTileWide: [
+        '(max-width: 19.375em) calc(100vw - 40px)',
+        '(max-width: 50em) calc(50vw - 32px)',
+        '(max-width: 74.9375em) calc(50vw - 68px)',
+        'min(23.5vw - 32px, 305px)',
     ].join(', '),
     packageInRow: [
         '(max-width: 29.9375em) calc(90.1vw - 50px)',
@@ -64,7 +70,6 @@ export const PHOTO_SIZES = {
         '700px',
     ].join(', '),
     packagePageDish: '(max-width: 50em) 82px, 142px',
-    packagesPage: 'min(47vw, 480px)',
 } as const;
 
 export type PhotoPlace = keyof typeof PHOTO_SIZES;
