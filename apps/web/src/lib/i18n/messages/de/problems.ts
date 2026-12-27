@@ -55,7 +55,7 @@ export const problems: Translated<typeof source> = {
         off: '{name} ist gerade nicht verfügbar.',
         orderingOff: 'Online bestellen geht gerade nicht.',
         orderingOffUntil:
-            'Online bestellen geht gerade nicht. Ab {day} um {time} Uhr kannst du wieder bestellen.',
+            'Online bestellen geht gerade nicht. Ab {moment} kannst du wieder bestellen.',
         packageGone: 'Dieses Paket gibt es nicht mehr.',
         paymentFailed:
             'Die Zahlung ließ sich nicht starten. Versuch es noch einmal oder wähl eine andere Zahlungsart. Klappt es weiterhin nicht, melde dich bei uns.',

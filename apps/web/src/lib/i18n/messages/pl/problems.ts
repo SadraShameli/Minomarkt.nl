@@ -56,7 +56,7 @@ export const problems: Translated<typeof source> = {
         off: '{name}: teraz niedostępne.',
         orderingOff: 'Zamówienia online są teraz wyłączone.',
         orderingOffUntil:
-            'Zamówienia online są teraz wyłączone. Znów zamówisz od: {day}, {time}.',
+            'Zamówienia online są teraz wyłączone. Znów zamówisz od: {moment}.',
         packageGone: 'Tego zestawu już nie ma.',
         paymentFailed:
             'Nie udało się rozpocząć płatności. Spróbuj ponownie lub wybierz inną metodę. Jeśli to nie pomoże, skontaktuj się z nami.',

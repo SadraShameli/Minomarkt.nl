@@ -55,7 +55,7 @@ export const problems: Translated<typeof source> = {
         off: '{name} şu an yok.',
         orderingOff: 'Online sipariş şu an kapalı.',
         orderingOffUntil:
-            'Online sipariş şu an kapalı. Tekrar sipariş verebileceğin zaman: {day}, {time}.',
+            'Online sipariş şu an kapalı. Tekrar sipariş verebileceğin zaman: {moment}.',
         packageGone: 'Bu fırsat menüsü artık yok.',
         paymentFailed:
             'Ödeme başlatılamadı. Tekrar dene ya da başka bir ödeme yöntemi seç. Sorun sürerse bizimle iletişime geç.',

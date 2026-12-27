@@ -52,7 +52,7 @@ export const problems = {
         off: '{name} is niet beschikbaar.',
         orderingOff: 'Online bestellen staat op dit moment uit.',
         orderingOffUntil:
-            'Online bestellen staat op dit moment uit. Je kunt weer bestellen vanaf {day} om {time}.',
+            'Online bestellen staat op dit moment uit. Je kunt weer bestellen vanaf {moment}.',
         packageGone: 'Dit pakket is niet meer beschikbaar.',
         paymentFailed:
             'Het is niet gelukt om de betaling te starten. Probeer het opnieuw of kies een andere betaalmethode. Neem contact met ons op als het probleem blijft.',

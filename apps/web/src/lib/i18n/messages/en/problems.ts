@@ -56,7 +56,7 @@ export const problems: Translated<typeof source> = {
         off: '{name} isn’t available right now.',
         orderingOff: 'Online ordering is off at the moment.',
         orderingOffUntil:
-            'Online ordering is off at the moment. You can order again from {day} at {time}.',
+            'Online ordering is off at the moment. You can order again from {moment}.',
         packageGone: 'This meal deal is no longer available.',
         paymentFailed:
             'We couldn’t start the payment. Try again or choose another way to pay. Contact us if it keeps happening.',
