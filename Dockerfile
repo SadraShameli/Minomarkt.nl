@@ -14,8 +14,7 @@ ARG NEXT_PUBLIC_SENTRY_DSN
 ARG SENTRY_ORG
 ARG SENTRY_PROJECT
 ENV MEDUSA_DISABLE_TELEMETRY=true \
-    NEXT_TELEMETRY_DISABLED=1 \
-    TURBO_TELEMETRY_DISABLED=1
+    NEXT_TELEMETRY_DISABLED=1
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile
 COPY . .
