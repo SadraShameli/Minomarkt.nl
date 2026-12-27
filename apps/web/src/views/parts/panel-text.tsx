@@ -35,7 +35,7 @@ export function PanelText({
         isFilled(text) && (
             <Enter className={look} effect={EntranceEffect.Rise}>
                 <SiteText
-                    className="typeset-answer [--typeset-flow:var(--spacing-space-12)]"
+                    className="typeset-answer [--typeset-flow:var(--spacing-space-11-12)]"
                     text={text}
                 />
             </Enter>

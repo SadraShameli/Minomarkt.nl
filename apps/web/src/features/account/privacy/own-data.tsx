@@ -65,13 +65,13 @@ export function OwnData() {
     return (
         <AccountPart>
             <PartTitle>Je gegevens</PartTitle>
-            <div aria-busy={isBusy} className="grid gap-space-20">
+            <div aria-busy={isBusy} className="grid gap-space-16-20">
                 <p>
                     Je kunt een kopie van je gegevens krijgen of je account
                     laten verwijderen. Je bevestigt het met een link in je{' '}
                     {wholeEmailWord('e-mail')}.
                 </p>
-                <div className="flex flex-wrap gap-space-12">
+                <div className="flex flex-wrap gap-space-11-12">
                     <Button
                         aria-disabled={isBusy}
                         onClick={() => ask(PrivacyKind.Copy)}

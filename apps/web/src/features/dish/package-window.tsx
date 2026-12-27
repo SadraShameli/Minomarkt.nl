@@ -96,19 +96,19 @@ function StepPart({ avoidedIds, isBackward, onChange, step }: StepPartProps) {
         >
             <OrderWindowHead className="[--head-gap:14px] [--head-photo:0px] [--title-room:100cqi] max-desktop:relative max-desktop:min-h-0 max-desktop:pt-4 max-desktop:pr-(--window-pad) max-desktop:pb-3.5 max-desktop:after:content-none desktop:grid-cols-[var(--head-photo)_minmax(0,1fr)] desktop:gap-(--head-gap) desktop:[--head-gap:24px] desktop:[--head-photo:150px] desktop:[--title-room:calc(100cqi-var(--head-photo)-var(--head-gap))] low:[--head-gap:18px] low:[--head-photo:104px] narrow:[--head-gap:16px] narrow:[--head-photo:96px]">
                 <DishPhoto
-                    className="rounded-corner-28 max-desktop:hidden"
+                    className="rounded-corner-24-28 max-desktop:hidden"
                     photo={dish.photo}
                     sizes={PHOTO_SIZES.packageWindowSmall}
                 />
                 <h3
-                    className="fit-words leading-none font-extrabold tracking-[-0.03em] wrap-break-word outline-none [--fit-room:var(--title-room)] [--fit-size:24px] desktop:leading-[0.96] desktop:[--fit-size:var(--text-36)] narrow:[--fit-size:28px]"
+                    className="fit-words leading-none font-extrabold tracking-[-0.03em] wrap-break-word outline-none [--fit-room:var(--title-room)] [--fit-size:24px] desktop:leading-[0.96] desktop:[--fit-size:var(--text-30-36)] narrow:[--fit-size:28px]"
                     style={letters}
                     tabIndex={-1}
                 >
                     {nameWithPieces(step)}
                 </h3>
             </OrderWindowHead>
-            <div className="grid justify-items-start gap-space-14">
+            <div className="grid justify-items-start gap-space-12-14">
                 <DishNotices dish={dish} />
                 <DishAllergens dish={dish} />
             </div>
@@ -311,7 +311,7 @@ export function PackageWindow({
                                 current > 0 && (
                                     <Button
                                         aria-label="Terug"
-                                        className="relative size-[calc(var(--stepper-size)-8px)] after:absolute after:-inset-1 [&_svg:not([class*='size-'])]:size-size-24"
+                                        className="relative size-[calc(var(--stepper-size)-8px)] after:absolute after:-inset-1 [&_svg:not([class*='size-'])]:size-size-22-24"
                                         onClick={() => {
                                             moveTo(current - 1);
                                         }}
@@ -335,10 +335,10 @@ export function PackageWindow({
                 }
                 side={
                     <>
-                        <OrderWindowTitle className="max-desktop:sticky max-desktop:top-0 max-desktop:z-2 max-desktop:grid max-desktop:min-h-18 max-desktop:content-center max-desktop:justify-start max-desktop:bg-primary-200 max-desktop:pt-3 max-desktop:pr-[66px] max-desktop:pb-2 max-desktop:pl-(--window-pad) max-desktop:[--fit-room:calc(100vw-118px)] max-desktop:[--fit-size:clamp(20px,6vw,25px)] desktop:[--fit-size:var(--text-36)] narrow:[--fit-size:30px]">
+                        <OrderWindowTitle className="max-desktop:sticky max-desktop:top-0 max-desktop:z-2 max-desktop:grid max-desktop:min-h-18 max-desktop:content-center max-desktop:justify-start max-desktop:bg-primary-200 max-desktop:pt-3 max-desktop:pr-[66px] max-desktop:pb-2 max-desktop:pl-(--window-pad) max-desktop:[--fit-room:calc(100vw-118px)] max-desktop:[--fit-size:clamp(20px,6vw,25px)] desktop:[--fit-size:var(--text-30-36)] narrow:[--fit-size:30px]">
                             {offered.name}
                         </OrderWindowTitle>
-                        <div className="-mt-px bg-primary-200 px-(--window-pad) pt-px pb-3.5 text-[16px] leading-[1.35] desktop:mt-0 desktop:px-0 desktop:pt-space-14 desktop:pb-0 desktop:text-18">
+                        <div className="-mt-px bg-primary-200 px-(--window-pad) pt-px pb-3.5 text-[16px] leading-[1.35] desktop:mt-0 desktop:px-0 desktop:pt-space-12-14 desktop:pb-0 desktop:text-16-18">
                             <p>{taskOf(change !== undefined, steps.length)}</p>
                             <PackageSteps onStep={moveTo} state={state} />
                             <PackageRest
@@ -348,7 +348,7 @@ export function PackageWindow({
                         {photo && (
                             <div className="[container-type:size] grid min-h-0 flex-[1_1_0] items-end justify-center max-desktop:hidden">
                                 <DishPhoto
-                                    className="w-[min(100cqw,100cqh-24px,340px)] rounded-corner-28 [@container_(max-height:143px)]:hidden"
+                                    className="w-[min(100cqw,100cqh-24px,340px)] rounded-corner-24-28 [@container_(max-height:143px)]:hidden"
                                     photo={photo}
                                     sizes={PHOTO_SIZES.packageWindow}
                                 />

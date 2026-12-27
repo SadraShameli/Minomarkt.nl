@@ -32,7 +32,7 @@ const ACTION = [
 ].join(' ');
 
 const PLACE = [
-    'order-1 mt-space-16 grid min-h-size-150 flex-[1_1_170px] place-items-center [container-type:size] short:mt-[9px]',
+    'order-1 mt-space-14-16 grid min-h-size-130-150 flex-[1_1_170px] place-items-center [container-type:size] short:mt-[9px]',
     'max-desktop:min-h-0 max-desktop:flex-none max-desktop:justify-items-end max-desktop:[--discount-room:calc((100vw-2*var(--spacing-gutter))*0.73)]',
     'max-desktop:h-[clamp(62px,var(--discount-room),100svh-669px)] max-desktop:[@media(max-height:850px)]:h-[clamp(62px,max(var(--discount-room),100svh-565px),100svh-480px)]',
     'desktop:portrait:mt-10 desktop:landscape:mt-0 desktop:landscape:justify-items-end desktop:landscape:self-stretch',

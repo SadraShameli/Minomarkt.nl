@@ -48,7 +48,7 @@ export function DishWindow({
             side={
                 <div className="relative aspect-square max-h-full min-h-0 w-full min-w-0 [--wishlist-gap:14px]">
                     <DishPhoto
-                        className="size-full rounded-corner-36"
+                        className="size-full rounded-corner-31-36"
                         photo={dish.photo}
                         sizes={PHOTO_SIZES.dishWindow}
                     />
@@ -71,7 +71,7 @@ export function DishWindow({
             >
                 <OrderWindowTitle>{dish.name}</OrderWindowTitle>
             </OrderWindowHead>
-            <div className="grid justify-items-start gap-space-14">
+            <div className="grid justify-items-start gap-space-12-14">
                 <DishNotices dish={dish} />
                 <DishLabels labels={dish.labels} />
                 {text !== '' && (

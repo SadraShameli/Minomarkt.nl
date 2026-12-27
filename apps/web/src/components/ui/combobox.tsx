@@ -176,7 +176,7 @@ function ComboboxLabel({
     return (
         <ComboboxPrimitive.GroupLabel
             data-slot="combobox-label"
-            className={cn('px-space-14 py-2 text-16 font-bold', className)}
+            className={cn('px-space-12-14 py-2 text-15-16 font-bold', className)}
             {...props}
         />
     );
@@ -196,7 +196,7 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
         <ComboboxPrimitive.Empty
             data-slot="combobox-empty"
             className={cn(
-                'hidden w-full justify-center px-space-14 py-space-12 text-center group-data-empty/combobox-content:flex',
+                'hidden w-full justify-center px-space-12-14 py-space-11-12 text-center group-data-empty/combobox-content:flex',
                 className,
             )}
             {...props}
@@ -227,7 +227,7 @@ function ComboboxChips({
             data-slot="combobox-chips"
             className={cn(
                 fieldLook,
-                'flex min-h-[var(--field-height,var(--spacing-size-60))] flex-wrap items-center gap-2 px-space-10 py-1.5 has-focus-visible:field-focus has-aria-invalid:border-3 has-aria-invalid:border-primary-700',
+                'flex min-h-[var(--field-height,var(--spacing-size-52-60))] flex-wrap items-center gap-2 px-space-9-10 py-1.5 has-focus-visible:field-focus has-aria-invalid:border-3 has-aria-invalid:border-primary-700',
                 className,
             )}
             {...props}
@@ -247,7 +247,7 @@ function ComboboxChip({
         <ComboboxPrimitive.Chip
             data-slot="combobox-chip"
             className={cn(
-                'flex h-touch items-center gap-1 rounded-pill bg-primary-200 pl-space-18 text-[16px] font-bold whitespace-nowrap not-has-data-[slot=combobox-chip-remove]:pr-space-18 has-disabled:opacity-45 desktop:text-[18px]',
+                'flex h-touch items-center gap-1 rounded-pill bg-primary-200 pl-space-16-18 text-[16px] font-bold whitespace-nowrap not-has-data-[slot=combobox-chip-remove]:pr-space-16-18 has-disabled:opacity-45 desktop:text-[18px]',
                 className,
             )}
             {...props}
@@ -256,7 +256,7 @@ function ComboboxChip({
             {showRemove && (
                 <ComboboxPrimitive.ChipRemove
                     render={<Button variant="ghost" size="icon-xs" />}
-                    className="hover:bg-primary-300 [&_svg]:size-size-18"
+                    className="hover:bg-primary-300 [&_svg]:size-size-16-18"
                     data-slot="combobox-chip-remove"
                     aria-label="Verwijderen"
                 >
@@ -275,7 +275,7 @@ function ComboboxChipsInput({
         <ComboboxPrimitive.Input
             data-slot="combobox-chip-input"
             className={cn(
-                'min-w-16 flex-1 bg-transparent px-space-10 outline-none',
+                'min-w-16 flex-1 bg-transparent px-space-9-10 outline-none',
                 className,
             )}
             {...props}

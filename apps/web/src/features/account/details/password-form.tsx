@@ -76,7 +76,7 @@ function FirstPassword({ email }: Pick<Account, 'email'>) {
         <AccountPart>
             <PartTitle>Wachtwoord instellen</PartTitle>
             <div>
-                <p className="mb-space-20">
+                <p className="mb-space-16-20">
                     Je hebt nog geen eigen wachtwoord. We mailen je een link om
                     er een te kiezen.
                 </p>
@@ -199,7 +199,7 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                         />
                         <button
                             aria-disabled={link.isAsking}
-                            className="tap-target col-span-full justify-self-start py-space-10 text-left font-bold"
+                            className="tap-target col-span-full justify-self-start py-space-9-10 text-left font-bold"
                             onClick={link.ask}
                             type="button"
                         >

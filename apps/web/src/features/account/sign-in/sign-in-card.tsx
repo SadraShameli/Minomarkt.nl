@@ -103,12 +103,12 @@ export function SignInCard({
     return (
         <>
             {notice && (
-                <Alert className="mb-space-14">{wholeEmailWord(notice)}</Alert>
+                <Alert className="mb-space-12-14">{wholeEmailWord(notice)}</Alert>
             )}
             {googleButton && !isPasswordShown && (
                 <CardPart>
                     {googleButton}
-                    <p className="mt-[calc(8px+var(--account-room)*0.03)] mb-[calc(4px+var(--account-room)*0.03)] text-center text-16 leading-[1.3] smallest:mt-[5px] smallest:mb-0 smallest:text-[14px] lowest:mt-[5px] lowest:mb-0">
+                    <p className="mt-[calc(8px+var(--account-room)*0.03)] mb-[calc(4px+var(--account-room)*0.03)] text-center text-15-16 leading-[1.3] smallest:mt-[5px] smallest:mb-0 smallest:text-[14px] lowest:mt-[5px] lowest:mb-0">
                         {wholeEmailWord('of met je e-mailadres')}
                     </p>
                 </CardPart>
@@ -144,7 +144,7 @@ export function SignInCard({
                         >
                             Ga verder
                         </Button>
-                        <p className="text-16 leading-[1.35] text-pretty">
+                        <p className="text-15-16 leading-[1.35] text-pretty">
                             We mailen je een link om in te loggen of een account
                             te maken.
                         </p>

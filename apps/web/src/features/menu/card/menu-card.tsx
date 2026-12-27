@@ -129,7 +129,7 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
     return (
         <div
             className={cn(
-                'relative z-9 -mt-(--radius-panel) scroll-mt-[calc(var(--menu-top)-var(--radius-panel))] [&_:where(a,button)]:scroll-mt-(--menu-landing) [&_:where(a,button)]:scroll-mb-space-128',
+                'relative z-9 -mt-(--radius-panel) scroll-mt-[calc(var(--menu-top)-var(--radius-panel))] [&_:where(a,button)]:scroll-mt-(--menu-landing) [&_:where(a,button)]:scroll-mb-space-105-128',
                 LINES,
             )}
             data-leaving={isLeaving || undefined}
@@ -184,7 +184,7 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
                     {panels.map(({ categories: own, tone }, index) => (
                         <div
                             className={cn(
-                                'relative z-(--panel-order) -mt-(--radius-panel) rounded-b-panel bg-(--menu-color) pt-[calc(var(--radius-panel)+var(--spacing-space-40))] pr-gutter pb-space-45 pl-(--menu-left) text-(--menu-ink) [--menu-ink:var(--color-primary-950)] [--menu-quiet:var(--color-primary-900)] desktop:pt-[calc(var(--radius-panel)+72px)] desktop:pb-22',
+                                'relative z-(--panel-order) -mt-(--radius-panel) rounded-b-panel bg-(--menu-color) pt-[calc(var(--radius-panel)+var(--spacing-space-33-40))] pr-gutter pb-space-37-45 pl-(--menu-left) text-(--menu-ink) [--menu-ink:var(--color-primary-950)] [--menu-quiet:var(--color-primary-900)] desktop:pt-[calc(var(--radius-panel)+72px)] desktop:pb-22',
                                 TONES[tone],
                                 index === 0 &&
                                     'mt-0 pt-[calc(var(--menu-guide)+26px)] desktop:pt-[calc(var(--menu-guide)+48px)]',
@@ -192,7 +192,7 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
                                     (isFiltered || state.hasFailed) &&
                                     'pt-0 desktop:pt-0',
                                 isFiltered &&
-                                    'grid grid-cols-1 gap-space-48 pb-space-48 desktop:pb-space-48',
+                                    'grid grid-cols-1 gap-space-39-48 pb-space-39-48 desktop:pb-space-39-48',
                                 state.isWaiting && 'opacity-50',
                             )}
                             key={own[0]?.id ?? index}

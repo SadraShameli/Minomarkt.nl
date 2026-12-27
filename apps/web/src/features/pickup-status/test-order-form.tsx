@@ -31,7 +31,7 @@ export function TestOrderForm({ code }: { readonly code: string }) {
         return <p role="alert">{orderingOffText(null)}</p>;
     }
     return (
-        <form action={start} className="grid justify-items-start gap-space-24">
+        <form action={start} className="grid justify-items-start gap-space-20-24">
             <p>Je kunt nu één testbestelling plaatsen.</p>
             <input name="code" type="hidden" value={code} />
             {answer !== null && (

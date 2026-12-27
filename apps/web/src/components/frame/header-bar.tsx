@@ -59,7 +59,7 @@ const BAR =
     'fixed top-2.5 z-46 text-primary-950 desktop:top-4 print:hidden right-3 left-3 desktop:right-[max(16px,calc((100vw-1400px)/2))] desktop:left-[max(16px,calc((100vw-1400px)/2))]';
 
 const ROUND_BUTTON =
-    'relative grid size-touch flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full aria-expanded:bg-primary-950 aria-expanded:text-white desktop:size-13 [&_svg]:size-size-24';
+    'relative grid size-touch flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full aria-expanded:bg-primary-950 aria-expanded:text-white desktop:size-13 [&_svg]:size-size-22-24';
 
 function leaveToBrowser({
     altKey,

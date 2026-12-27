@@ -64,11 +64,11 @@ export function WindowFoot({
 
 export function ClosedFoot({ reason, totalCents }: ClosedFootProps) {
     return (
-        <div className="flex flex-auto flex-wrap items-center justify-between gap-x-space-20 gap-y-2">
-            <p className="min-w-0 text-16 leading-[1.1] font-semibold">
+        <div className="flex flex-auto flex-wrap items-center justify-between gap-x-space-16-20 gap-y-2">
+            <p className="min-w-0 text-15-16 leading-[1.1] font-semibold">
                 {reason}
                 {totalCents !== null && (
-                    <span className="block text-[24px] font-extrabold tracking-[-0.02em] tabular-nums desktop:text-36">
+                    <span className="block text-[24px] font-extrabold tracking-[-0.02em] tabular-nums desktop:text-30-36">
                         {amountText(totalCents)}
                     </span>
                 )}

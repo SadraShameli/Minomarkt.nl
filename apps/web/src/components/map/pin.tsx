@@ -29,7 +29,7 @@ export function Pin({ className, name }: PinProps) {
                     fillRule="evenodd"
                 />
             </svg>
-            <span className="absolute top-[calc(100%+2px)] left-1/2 -translate-x-1/2 text-15 leading-[1.2] font-bold whitespace-nowrap text-primary-950 [-webkit-text-stroke:4px_var(--color-white)] [paint-order:stroke_fill]">
+            <span className="absolute top-[calc(100%+2px)] left-1/2 -translate-x-1/2 text-14-15 leading-[1.2] font-bold whitespace-nowrap text-primary-950 [-webkit-text-stroke:4px_var(--color-white)] [paint-order:stroke_fill]">
                 {name}
             </span>
         </span>

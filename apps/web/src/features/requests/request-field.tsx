@@ -86,7 +86,7 @@ export function RequestField({
                     {...shared}
                     className={cn(
                         !required &&
-                            'min-h-[calc(3lh+2*var(--spacing-space-16)+4px)]',
+                            'min-h-[calc(3lh+2*var(--spacing-space-14-16)+4px)]',
                     )}
                     maxLength={longest ?? undefined}
                     onChange={(event) => {

@@ -71,7 +71,7 @@ function FoundOrders({ around, own, question }: FoundOrdersProps) {
             </Enter>
             <ListResults>
                 {orders.length > 0 ? (
-                    <ul className="grid gap-space-12">
+                    <ul className="grid gap-space-11-12">
                         {orders.map((order) => (
                             <OrderCard
                                 around={around}

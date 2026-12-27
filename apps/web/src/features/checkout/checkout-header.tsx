@@ -23,7 +23,7 @@ export async function CheckoutHeader() {
                     prefetch={false}
                 >
                     {logo === null ? (
-                        <span className="text-22 font-extrabold tracking-[-0.02em]">
+                        <span className="text-20-22 font-extrabold tracking-[-0.02em]">
                             {SITE_NAME}
                         </span>
                     ) : (

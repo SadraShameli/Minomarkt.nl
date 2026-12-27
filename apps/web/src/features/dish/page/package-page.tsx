@@ -80,7 +80,7 @@ const DRAWN_PICTURE =
     'w-[52px] short:hidden max-desktop:group-has-[>:nth-child(5)]/drawings:w-[clamp(38px,14cqi,52px)] desktop:w-[clamp(56px,min(5.6vw,10svh),88px)] narrow:w-[60px] narrow:group-has-[>:nth-child(5)]/drawings:w-[52px] [&_svg]:h-auto [&_svg]:w-full';
 
 const PRICE =
-    'mt-[calc(12px+var(--words-air,0px))] flex flex-wrap items-center gap-x-space-12 gap-y-1 [--price-compare:17px] [--price-size:32px] short:mt-2 short:[--price-size:26px] desktop:mt-6 desktop:mb-5.5 desktop:gap-x-3.5 desktop:[--price-compare:18px] desktop:[--price-size:60px] low:mt-[18px] low:mb-4 low:[--price-size:52px]';
+    'mt-[calc(12px+var(--words-air,0px))] flex flex-wrap items-center gap-x-space-11-12 gap-y-1 [--price-compare:17px] [--price-size:32px] short:mt-2 short:[--price-size:26px] desktop:mt-6 desktop:mb-5.5 desktop:gap-x-3.5 desktop:[--price-compare:18px] desktop:[--price-size:60px] low:mt-[18px] low:mb-4 low:[--price-size:52px]';
 
 const ALL_PACKAGES = {
     title: 'Bekijk alle pakketten',
@@ -138,15 +138,15 @@ function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
             bottom={
                 <PageBar
                     aria-label={offered.name}
-                    className="items-center gap-3.5 pl-space-22 desktop:hidden"
+                    className="items-center gap-3.5 pl-space-18-22 desktop:hidden"
                 >
                     {offered.priceCents !== null && (
-                        <span className="text-24 font-extrabold tabular-nums">
+                        <span className="text-22-24 font-extrabold tabular-nums">
                             {amountText(offered.priceCents)}
                         </span>
                     )}
                     <PackageOrder
-                        className="h-size-52 px-space-30 text-18"
+                        className="h-size-44-52 px-space-25-30 text-16-18"
                         isShort
                         offered={toOrder}
                     />
@@ -250,8 +250,8 @@ function DishInContents({ dish, isAvailable, pieces }: PackedDish) {
                         {dish.text}
                     </p>
                 )}
-                <DishLabels className="mt-space-10" labels={dish.labels} />
-                <div className="mt-space-10 grid gap-2 text-[16px] leading-[1.35]">
+                <DishLabels className="mt-space-9-10" labels={dish.labels} />
+                <div className="mt-space-9-10 grid gap-2 text-[16px] leading-[1.35]">
                     <DishAllergens dish={card} />
                     <DishNotices dish={card} saysSoldOut={false} />
                 </div>
@@ -314,7 +314,7 @@ export function PackagePage({
                 </ul>
                 <PackageReceipt offered={offered} packed={packed}>
                     <PackageOrder
-                        className="mt-space-22 w-full"
+                        className="mt-space-18-22 w-full"
                         offered={toOrder}
                     />
                 </PackageReceipt>
@@ -329,16 +329,16 @@ export function PackagePage({
                     steps={pickupSteps(toOrder.needsChoices, settings)}
                 />
                 <Enter
-                    className="mt-[23px] grid grid-cols-[var(--spacing-size-32)_minmax(0,1fr)] gap-x-space-14 text-17 leading-[1.35] desktop:mt-12"
+                    className="mt-[23px] grid grid-cols-[var(--spacing-size-28-32)_minmax(0,1fr)] gap-x-space-12-14 text-16-17 leading-[1.35] desktop:mt-12"
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
                     <Icon
-                        className="size-size-28 text-primary-700"
+                        className="size-size-26-28 text-primary-700"
                         name={IconName.Check}
                     />
                     <span>
-                        <strong className="mb-0.5 block text-20 font-bold">
+                        <strong className="mb-0.5 block text-18-20 font-bold">
                             100% halal
                         </strong>
                         Al ons vlees is halal en wordt elke dag vers bereid.

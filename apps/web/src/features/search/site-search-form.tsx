@@ -27,7 +27,7 @@ export function SiteSearchForm({
         <form
             action="/"
             className={cn(
-                'flex h-14 items-center gap-1.5 rounded-pill bg-white p-1.5 pl-space-18 text-primary-950 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-primary-700 desktop:h-17 desktop:pl-6 narrow:pl-4.5',
+                'flex h-14 items-center gap-1.5 rounded-pill bg-white p-1.5 pl-space-16-18 text-primary-950 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-primary-700 desktop:h-17 desktop:pl-6 narrow:pl-4.5',
                 className,
             )}
             method="get"
@@ -44,7 +44,7 @@ export function SiteSearchForm({
                 prices={prices}
             />
             <Button
-                className="h-size-50 flex-none px-space-20 text-17 max-[380px]:px-[13px] desktop:h-14 desktop:px-6.5 desktop:text-[18px]"
+                className="h-size-44-50 flex-none px-space-16-20 text-16-17 max-[380px]:px-[13px] desktop:h-14 desktop:px-6.5 desktop:text-[18px]"
                 type="submit"
                 variant="dark"
             >

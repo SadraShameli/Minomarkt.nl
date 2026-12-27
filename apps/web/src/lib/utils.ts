@@ -1,15 +1,15 @@
 import { createCn } from 'cn/config';
 
+const isPixels = (value: string) => /^\d+(?:-\d+)?$/.test(value);
+
 const ownStep =
     (...kinds: readonly string[]) =>
     (value: string) =>
         kinds.some(
             (kind) =>
                 value.startsWith(`${kind}-`) &&
-                /^\d+$/.test(value.slice(kind.length + 1)),
+                isPixels(value.slice(kind.length + 1)),
         );
-
-const isPixels = (value: string) => /^\d+$/.test(value);
 
 export const cn = createCn({
     override: { conflictingClassGroups: { 'font-size': [] } },

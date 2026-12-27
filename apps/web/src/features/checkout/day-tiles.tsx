@@ -28,7 +28,7 @@ export function DayTiles({
     readonly onChoose: (day: Day) => void;
 }) {
     return (
-        <FieldSet className="mb-space-20">
+        <FieldSet className="mb-space-16-20">
             <FieldLegend id="afhaaldag" variant="label">
                 Datum <span aria-hidden>*</span>
             </FieldLegend>
@@ -38,7 +38,7 @@ export function DayTiles({
                 className={cn(
                     'gap-2',
                     days.length === 1
-                        ? 'grid-cols-[minmax(0,var(--spacing-size-160))]'
+                        ? 'grid-cols-[minmax(0,var(--spacing-size-138-160))]'
                         : 'grid-cols-4 desktop:grid-cols-[repeat(auto-fit,minmax(56px,1fr))] large-text:grid-cols-2',
                 )}
                 onValueChange={(day: Day | null) => {
@@ -52,7 +52,7 @@ export function DayTiles({
                     const { date, name, weekday } = dayWords(day);
                     return (
                         <label
-                            className="relative grid min-h-14 cursor-pointer content-center justify-items-center rounded-corner-20 bg-primary-100 py-1 leading-[1.2] transition-[background-color,color] hover:bg-primary-200 has-focus-visible:field-focus has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:hover:bg-primary-950 desktop:min-h-19"
+                            className="relative grid min-h-14 cursor-pointer content-center justify-items-center rounded-corner-17-20 bg-primary-100 py-1 leading-[1.2] transition-[background-color,color] hover:bg-primary-200 has-focus-visible:field-focus has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:hover:bg-primary-950 desktop:min-h-19"
                             key={day}
                         >
                             <RadioGroupItem

@@ -66,7 +66,7 @@ function GoogleStartButton({
 export function GoogleButton(start: GoogleStartInput) {
     return (
         <GoogleStartButton {...start} className="w-full">
-            <GoogleColors className="size-size-24" />
+            <GoogleColors className="size-size-22-24" />
             Doorgaan met Google
         </GoogleStartButton>
     );

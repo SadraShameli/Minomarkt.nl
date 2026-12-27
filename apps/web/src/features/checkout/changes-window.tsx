@@ -74,10 +74,10 @@ export function ChangesWindow({
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 {changed && (
-                    <ul className="grid gap-space-12">
+                    <ul className="grid gap-space-11-12">
                         {changed.changes.map((change) => (
                             <li
-                                className="flex justify-between gap-space-20"
+                                className="flex justify-between gap-space-16-20"
                                 key={keyOf(change)}
                             >
                                 <span className="min-w-0 wrap-anywhere">
@@ -93,7 +93,7 @@ export function ChangesWindow({
                                 />
                             </li>
                         ))}
-                        <li className="flex justify-between gap-space-20 border-t-2 border-primary-200 pt-space-12 font-bold">
+                        <li className="flex justify-between gap-space-16-20 border-t-2 border-primary-200 pt-space-11-12 font-bold">
                             <span>Totaal</span>
                             <OldAndNew
                                 newText={amountText(changed.newCents)}

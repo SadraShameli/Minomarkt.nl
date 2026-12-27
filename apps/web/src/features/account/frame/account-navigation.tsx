@@ -59,7 +59,7 @@ const CHOSEN_LINK =
     'desktop:text-(--account-marker-ink) desktop:hover:bg-transparent';
 
 const TAB =
-    'relative grid h-size-50 place-items-center rounded-pill text-[clamp(15px,4vw,16px)] font-bold tracking-[-0.01em] transition-colors hover:bg-primary-200 focus-visible:rounded-pill desktop:text-[18px]';
+    'relative grid h-size-44-50 place-items-center rounded-pill text-[clamp(15px,4vw,16px)] font-bold tracking-[-0.01em] transition-colors hover:bg-primary-200 focus-visible:rounded-pill desktop:text-[18px]';
 
 interface AccountNavigationProps {
     readonly section: AccountSection;
@@ -107,7 +107,7 @@ export function AccountNavigation({
                                     )}
                                     <span
                                         className={cn(
-                                            'grid h-9 place-items-center transition-colors duration-300 desktop:hidden [&_svg]:size-size-23',
+                                            'grid h-9 place-items-center transition-colors duration-300 desktop:hidden [&_svg]:size-size-20-23',
                                             ICON_WIDTH,
                                             isChosen &&
                                                 'text-(--account-marker-ink)',

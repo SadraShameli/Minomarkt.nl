@@ -20,17 +20,17 @@ const buttonVariants = cva(
             },
             size: {
                 default:
-                    'h-size-60 gap-space-10 px-space-30 text-19 large-text:min-h-size-60',
-                bar: 'h-touch gap-1.25 px-space-24 text-17 desktop:h-14 desktop:px-7 large-text:min-h-touch',
-                nav: 'h-size-52 gap-2 px-space-20 text-19 large-text:min-h-size-52',
-                sm: 'h-size-48 gap-space-10 px-space-24 text-17 large-text:min-h-size-48',
+                    'h-size-52-60 gap-space-9-10 px-space-25-30 text-17-19 large-text:min-h-size-52-60',
+                bar: 'h-touch gap-1.25 px-space-20-24 text-16-17 desktop:h-14 desktop:px-7 large-text:min-h-touch',
+                nav: 'h-size-44-52 gap-2 px-space-16-20 text-17-19 large-text:min-h-size-44-52',
+                sm: 'h-size-44-48 gap-space-9-10 px-space-20-24 text-16-17 large-text:min-h-size-44-48',
                 xs: 'h-touch gap-2 px-4 text-[15px] desktop:h-12 desktop:px-5.5 desktop:text-[17px] large-text:min-h-touch',
-                icon: "size-size-52 [&_svg:not([class*='size-'])]:size-size-22",
+                icon: "size-size-44-52 [&_svg:not([class*='size-'])]:size-size-20-22",
                 'icon-sm':
-                    "size-touch desktop:size-13 [&_svg:not([class*='size-'])]:size-size-24",
+                    "size-touch desktop:size-13 [&_svg:not([class*='size-'])]:size-size-22-24",
                 'icon-xs':
-                    "size-touch [&_svg:not([class*='size-'])]:size-size-22",
-                link: 'min-h-touch gap-[0.5em] text-19',
+                    "size-touch [&_svg:not([class*='size-'])]:size-size-20-22",
+                link: 'min-h-touch gap-[0.5em] text-17-19',
             },
         },
         defaultVariants: {

@@ -45,7 +45,7 @@
 @keyframes entrance-lift {
     from {
         clip-path: inset(
-            100% 0 0 round var(--radius-corner-32) var(--radius-corner-32) 0 0
+            100% 0 0 round var(--radius-corner-28-32) var(--radius-corner-28-32) 0 0
         );
     }
 
@@ -56,41 +56,41 @@
 
 @keyframes entrance-iris {
     from {
-        clip-path: inset(38% 30% round var(--radius-corner-40));
+        clip-path: inset(38% 30% round var(--radius-corner-35-40));
     }
 
     to {
-        clip-path: inset(0 round var(--radius-corner-40));
+        clip-path: inset(0 round var(--radius-corner-35-40));
     }
 }
 
 @keyframes entrance-unroll {
     from {
-        clip-path: inset(0 100% 0 0 round var(--radius-corner-28));
+        clip-path: inset(0 100% 0 0 round var(--radius-corner-24-28));
     }
 
     to {
-        clip-path: inset(0 round var(--radius-corner-28));
+        clip-path: inset(0 round var(--radius-corner-24-28));
     }
 }
 
 @keyframes entrance-stretch {
     from {
-        clip-path: inset(-20px 100% -20px -20px round var(--radius-corner-40));
+        clip-path: inset(-20px 100% -20px -20px round var(--radius-corner-35-40));
     }
 
     to {
-        clip-path: inset(-20px round var(--radius-corner-40));
+        clip-path: inset(-20px round var(--radius-corner-35-40));
     }
 }
 
 @keyframes entrance-aperture {
     from {
-        clip-path: inset(50% round var(--radius-corner-22));
+        clip-path: inset(50% round var(--radius-corner-19-22));
     }
 
     to {
-        clip-path: inset(0 round var(--radius-corner-22));
+        clip-path: inset(0 round var(--radius-corner-19-22));
     }
 }
 

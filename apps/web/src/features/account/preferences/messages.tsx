@@ -41,17 +41,17 @@ export function Messages({ choices, isNewsletterOn, onChoose }: MessagesProps) {
     return (
         <AccountPart>
             <PartTitle>Communicatie</PartTitle>
-            <div className="grid gap-space-24">
+            <div className="grid gap-space-20-24">
                 {SWITCHES.filter(
                     ({ name }) => name !== 'newsletter' || isNewsletterOn,
                 ).map(({ name, text, title }) => (
                     <Field
-                        className="relative items-center gap-space-24"
+                        className="relative items-center gap-space-20-24"
                         key={name}
                         orientation="horizontal"
                     >
                         <FieldContent>
-                            <FieldLabel className="cursor-pointer text-22 group-data-[orientation=horizontal]/field:leading-[1.2] group-data-[orientation=horizontal]/field:font-extrabold after:absolute after:inset-0">
+                            <FieldLabel className="cursor-pointer text-20-22 group-data-[orientation=horizontal]/field:leading-[1.2] group-data-[orientation=horizontal]/field:font-extrabold after:absolute after:inset-0">
                                 {title}
                             </FieldLabel>
                             <FieldDescription className="mt-0 text-[16px] desktop:text-[18px] desktop:leading-[1.45]">

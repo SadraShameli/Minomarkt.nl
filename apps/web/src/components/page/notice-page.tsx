@@ -76,7 +76,7 @@ function OtherPages({ enters }: { readonly enters: boolean }) {
                             >
                                 <Picture className="size-full" />
                             </MovingDrawing>
-                            <span className="flex items-center gap-space-10 text-[21px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[28px]">
+                            <span className="flex items-center gap-space-9-10 text-[21px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[28px]">
                                 {title}
                                 <Icon
                                     className="size-[0.8em] flex-none transition-[translate] duration-450 ease-soft motion-safe:group-hover/notice-link:translate-x-[0.25em]"

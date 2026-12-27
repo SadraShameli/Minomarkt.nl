@@ -43,7 +43,7 @@ export function RatingStars({ label, stars }: RatingStarsProps) {
             {STARS.map((star) => (
                 <Icon
                     className={cn(
-                        'size-size-22',
+                        'size-size-20-22',
                         star <= Math.round(stars)
                             ? 'fill-current text-primary-700'
                             : 'text-primary-300',
@@ -68,10 +68,10 @@ function Summary({ average, count }: NonNullable<Dish['rating']>) {
     const score = scoreText(average);
 
     return (
-        <p className="mb-space-24 flex flex-wrap items-center gap-x-space-14 gap-y-1.5 font-bold">
+        <p className="mb-space-20-24 flex flex-wrap items-center gap-x-space-12-14 gap-y-1.5 font-bold">
             <span
                 aria-hidden
-                className="text-48 leading-none font-extrabold tracking-[-0.02em]"
+                className="text-40-48 leading-none font-extrabold tracking-[-0.02em]"
             >
                 {score}
             </span>
@@ -86,23 +86,23 @@ function Summary({ average, count }: NonNullable<Dish['rating']>) {
 
 function Review({ review }: { readonly review: DishReview }) {
     return (
-        <Card className="block rounded-corner-32 bg-primary-200 px-5 py-4.5 text-primary-950 ring-0 desktop:px-8 desktop:py-7">
+        <Card className="block rounded-corner-28-32 bg-primary-200 px-5 py-4.5 text-primary-950 ring-0 desktop:px-8 desktop:py-7">
             {review.stars !== null && (
                 <RatingStars
                     label={`${review.stars} van 5 sterren`}
                     stars={review.stars}
                 />
             )}
-            <p className="mt-space-10 mb-space-14 text-[17px] leading-[1.3] font-semibold wrap-break-word whitespace-pre-line desktop:text-[22px]">
+            <p className="mt-space-9-10 mb-space-12-14 text-[17px] leading-[1.3] font-semibold wrap-break-word whitespace-pre-line desktop:text-[22px]">
                 {review.text}
             </p>
-            <p className="flex flex-wrap items-center gap-x-space-16 gap-y-1 text-16">
+            <p className="flex flex-wrap items-center gap-x-space-14-16 gap-y-1 text-15-16">
                 <strong className="font-bold">
                     {review.name || UNKNOWN_NAME}
                 </strong>
                 {review.realBuyer && (
                     <span className="inline-flex items-center gap-1.5">
-                        <Icon className="size-size-18" name={IconName.Check} />
+                        <Icon className="size-size-16-18" name={IconName.Check} />
                         Geverifieerde koper
                     </span>
                 )}
@@ -111,7 +111,7 @@ function Review({ review }: { readonly review: DishReview }) {
                 </time>
             </p>
             {review.answer && (
-                <div className="mt-space-16 border-t-2 border-primary-300 pt-space-14 text-17">
+                <div className="mt-space-14-16 border-t-2 border-primary-300 pt-space-12-14 text-16-17">
                     <p className="font-bold">Ons antwoord</p>
                     <p className="wrap-break-word whitespace-pre-line">
                         {review.answer}
@@ -150,12 +150,12 @@ export function DishReviews({
                 )}
                 {reviews.length === 0 ? (
                     <Enter effect="rise">
-                        <p className="mb-space-14">
+                        <p className="mb-space-12-14">
                             Nog geen beoordelingen. Schrijf de eerste.
                         </p>
                     </Enter>
                 ) : (
-                    <ol className="mb-space-14 grid gap-space-14">
+                    <ol className="mb-space-12-14 grid gap-space-12-14">
                         {reviews.map((review) => (
                             <li key={review.id}>
                                 <Enter effect="card">
@@ -166,7 +166,7 @@ export function DishReviews({
                     </ol>
                 )}
                 <Enter effect="rise">
-                    <p className="mb-space-14 text-16">
+                    <p className="mb-space-12-14 text-15-16">
                         Iedereen kan een beoordeling schrijven. We lezen elke
                         beoordeling voordat deze online komt. Staat er
                         ‘Geverifieerde koper’ bij, dan hebben we aan de

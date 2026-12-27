@@ -38,7 +38,7 @@ interface FilterGroupProps {
 const COVERS_TILE =
     'absolute inset-0 my-0 size-full cursor-pointer rounded-[inherit] opacity-0 after:hidden';
 const SIGN =
-    'col-start-1 row-start-1 size-size-20 transition-[opacity,scale] duration-250 ease-soft [stroke-width:2.8] motion-reduce:transition-none';
+    'col-start-1 row-start-1 size-size-18-20 transition-[opacity,scale] duration-250 ease-soft [stroke-width:2.8] motion-reduce:transition-none';
 
 function OptionTile({
     isChecked,
@@ -90,7 +90,7 @@ function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
 
     return (
         <FieldSet className="gap-0">
-            <FieldLegend className="data-[variant=legend]:mb-[11px] data-[variant=legend]:text-[21px] data-[variant=legend]:leading-[1.1] data-[variant=legend]:tracking-[-0.02em] desktop:data-[variant=legend]:mb-space-14 desktop:data-[variant=legend]:text-26">
+            <FieldLegend className="data-[variant=legend]:mb-[11px] data-[variant=legend]:text-[21px] data-[variant=legend]:leading-[1.1] data-[variant=legend]:tracking-[-0.02em] desktop:data-[variant=legend]:mb-space-12-14 desktop:data-[variant=legend]:text-23-26">
                 {label}
             </FieldLegend>
             <div className={TILES} id={id}>
@@ -107,7 +107,7 @@ function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
                 <button
                     aria-controls={id}
                     aria-expanded={isOpen}
-                    className="group/more mt-2 inline-flex min-h-size-48 w-fit items-center gap-2 font-bold"
+                    className="group/more mt-2 inline-flex min-h-size-44-48 w-fit items-center gap-2 font-bold"
                     onClick={() => setIsOpen(!isOpen)}
                     type="button"
                 >
@@ -117,7 +117,7 @@ function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
                             : `Toon alle ${options.length} ingrediënten`}
                     </span>
                     <Icon
-                        className="size-size-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none"
+                        className="size-size-16-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none"
                         name={IconName.Chevron}
                     />
                 </button>
@@ -159,7 +159,7 @@ export function FilterSheet({ count, filters }: FilterSheetProps) {
                     </SheetTitle>
                 </SheetHeader>
                 <SheetBody>
-                    <div className="mt-4 grid grid-cols-1 gap-[23px] desktop:mt-space-28 desktop:gap-space-36">
+                    <div className="mt-4 grid grid-cols-1 gap-[23px] desktop:mt-space-23-28 desktop:gap-space-30-36">
                         {filters.map((filter) => (
                             <FilterGroup
                                 filter={filter}
@@ -180,7 +180,7 @@ export function FilterSheet({ count, filters }: FilterSheetProps) {
                 </SheetBody>
                 <SheetFooter>
                     <button
-                        className="flex min-h-size-48 flex-none items-center px-space-12 font-bold max-[380px]:px-1 large-text:justify-center"
+                        className="flex min-h-size-44-48 flex-none items-center px-space-11-12 font-bold max-[380px]:px-1 large-text:justify-center"
                         onClick={() => change(EVERYTHING)}
                         type="button"
                     >

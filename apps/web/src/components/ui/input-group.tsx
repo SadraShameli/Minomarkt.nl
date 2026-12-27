@@ -10,7 +10,7 @@ import { TextareaControl } from '~/components/ui/textarea';
 import { cn } from '~/lib/utils';
 
 const controlLook =
-    'w-full min-w-0 flex-1 appearance-none bg-transparent px-space-20 outline-none placeholder:text-primary-950 placeholder:opacity-100';
+    'w-full min-w-0 flex-1 appearance-none bg-transparent px-space-16-20 outline-none placeholder:text-primary-950 placeholder:opacity-100';
 
 function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
     return (
@@ -21,7 +21,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
                 'group/input-group relative flex items-center',
                 fieldLook,
                 fieldHeight,
-                'has-[[data-slot=input-group-control]:disabled]:opacity-45 has-[[data-slot=input-group-control]:focus-visible]:field-focus has-[[data-slot=input-group-control][aria-invalid=true]]:border-3 has-[[data-slot=input-group-control][aria-invalid=true]]:border-primary-700 has-[>[data-align^=block]]:h-auto has-[>[data-align^=block]]:flex-col has-[>textarea]:h-auto has-[>[data-align=inline-end]]:[&>input]:pr-space-10 has-[>[data-align=inline-start]]:[&>input]:pl-space-10',
+                'has-[[data-slot=input-group-control]:disabled]:opacity-45 has-[[data-slot=input-group-control]:focus-visible]:field-focus has-[[data-slot=input-group-control][aria-invalid=true]]:border-3 has-[[data-slot=input-group-control][aria-invalid=true]]:border-primary-700 has-[>[data-align^=block]]:h-auto has-[>[data-align^=block]]:flex-col has-[>textarea]:h-auto has-[>[data-align=inline-end]]:[&>input]:pr-space-9-10 has-[>[data-align=inline-start]]:[&>input]:pl-space-9-10',
                 className,
             )}
             {...props}
@@ -30,15 +30,15 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 const inputGroupAddonVariants = cva(
-    "flex shrink-0 cursor-text items-center gap-2 text-17 font-bold select-none [&>svg]:pointer-events-none [&>svg:not([class*='size-'])]:size-size-22",
+    "flex shrink-0 cursor-text items-center gap-2 text-16-17 font-bold select-none [&>svg]:pointer-events-none [&>svg:not([class*='size-'])]:size-size-20-22",
     {
         variants: {
             align: {
-                'inline-start': 'order-first pl-space-16 has-[>button]:pl-1.5',
+                'inline-start': 'order-first pl-space-14-16 has-[>button]:pl-1.5',
                 'inline-end':
-                    'order-last pr-space-16 has-[>button]:pr-[calc((var(--field-height,var(--spacing-size-60))-var(--spacing-touch))/2-2px)]',
-                'block-start': 'order-first w-full px-space-20 pt-space-12',
-                'block-end': 'order-last w-full px-space-20 pb-space-12',
+                    'order-last pr-space-14-16 has-[>button]:pr-[calc((var(--field-height,var(--spacing-size-52-60))-var(--spacing-touch))/2-2px)]',
+                'block-start': 'order-first w-full px-space-16-20 pt-space-11-12',
+                'block-end': 'order-last w-full px-space-16-20 pb-space-11-12',
             },
         },
         defaultVariants: {
@@ -86,7 +86,7 @@ function InputGroupButton({
             size={size}
             className={cn(
                 size === 'sm' &&
-                    'h-touch rounded-corner-13 px-space-14 text-16',
+                    'h-touch rounded-corner-11-13 px-space-12-14 text-15-16',
                 className,
             )}
             {...props}
@@ -99,7 +99,7 @@ function InputGroupText({ className, ...props }: React.ComponentProps<'span'>) {
         <span
             data-slot="input-group-text"
             className={cn(
-                'flex items-center gap-2 text-17 font-bold',
+                'flex items-center gap-2 text-16-17 font-bold',
                 className,
             )}
             {...props}
@@ -129,7 +129,7 @@ function InputGroupTextarea({
             data-slot="input-group-control"
             className={cn(
                 controlLook,
-                'field-sizing-content min-h-size-170 resize-none py-space-16',
+                'field-sizing-content min-h-size-146-170 resize-none py-space-14-16',
                 className,
             )}
             {...props}

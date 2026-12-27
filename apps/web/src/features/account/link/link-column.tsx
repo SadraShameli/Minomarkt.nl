@@ -50,7 +50,7 @@ function LinkDone({ text }: { readonly text: string }) {
     return (
         <>
             <p
-                className="text-19 text-pretty outline-none"
+                className="text-17-19 text-pretty outline-none"
                 ref={place}
                 role="status"
                 tabIndex={-1}
@@ -108,7 +108,7 @@ export function LinkColumn({
                     <>
                         {fault !== null && (
                             <Alert
-                                className="mb-space-14"
+                                className="mb-space-12-14"
                                 variant="destructive"
                             >
                                 {wholeEmailWord(fault)}

@@ -22,13 +22,13 @@ export function MailSent({ children, text }: MailSentProps) {
 
     return (
         <div
-            className="grid justify-items-start gap-space-12 text-19 text-pretty outline-none"
+            className="grid justify-items-start gap-space-11-12 text-17-19 text-pretty outline-none"
             ref={place}
             role="status"
             tabIndex={-1}
         >
             <MovingDrawing
-                className="mb-2 h-size-112"
+                className="mb-2 h-size-96-112"
                 movement={MovementName.Envelope}
             >
                 <Envelope className="h-full w-auto drop-shadow-[0_10px_9px] drop-shadow-primary-950/26" />

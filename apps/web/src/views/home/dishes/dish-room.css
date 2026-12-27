@@ -3,11 +3,11 @@
         --most-dots: 6;
         --stage-height: calc(100svh - var(--layer-peek));
         --price-size: calc(40px * var(--title-scale));
-        --price-line: var(--leading-line-60);
-        --price-gap: var(--spacing-space-12);
-        --order-gap: var(--spacing-space-20);
+        --price-line: var(--leading-line-52-60);
+        --price-gap: var(--spacing-space-11-12);
+        --order-gap: var(--spacing-space-16-20);
         --letter-width: 0.55;
-        --step-size: var(--spacing-size-52);
+        --step-size: var(--spacing-size-44-52);
 
         @media (max-width: 900px), (max-height: 500px) {
             --edge: var(--spacing-gutter);
@@ -16,12 +16,12 @@
             --title-room: calc(1.88 * var(--title-size));
             --title-block: calc(2.05 * var(--title-size));
             --text-size: 16px;
-            --text-line: var(--leading-line-22);
+            --text-line: var(--leading-line-20-22);
             --text-lines: 4;
             --notice-room: 0px;
-            --categories-top: var(--spacing-below-98);
-            --categories-height: var(--spacing-size-46);
-            --photo-gap: var(--spacing-space-28);
+            --categories-top: var(--spacing-below-86-98);
+            --categories-height: var(--spacing-size-44-46);
+            --photo-gap: var(--spacing-space-23-28);
             --categories-end: calc(
                 var(--categories-top) + var(--categories-height) + 4px
             );
@@ -48,7 +48,7 @@
             );
             --photo-width: min(var(--photo-side), var(--photo-room));
             --photo-height: var(--photo-width);
-            --photo-corner: var(--radius-corner-32);
+            --photo-corner: var(--radius-corner-28-32);
             --copy-width: calc(100vw - 2 * var(--edge));
             --copy-left: var(--edge);
             --title-gap: 20px;
@@ -75,9 +75,9 @@
             --title-size: calc(32px * var(--title-scale));
             --text-size: 15px;
             --text-line: 19px;
-            --categories-top: var(--spacing-below-90);
+            --categories-top: var(--spacing-below-79-90);
             --bar-room: 82px;
-            --photo-gap: var(--spacing-space-18);
+            --photo-gap: var(--spacing-space-16-18);
             --price-gap: 12px;
             --title-gap: 16px;
         }
@@ -232,13 +232,13 @@
             --dot-height: 26px;
         }
 
-        --about-gap: var(--spacing-space-10);
+        --about-gap: var(--spacing-space-9-10);
         --words-size: var(--text-size);
         --words-line: var(--text-line);
         --order-top: var(--price-gap);
         --category-height: var(--categories-height);
-        --category-letters: var(--text-17);
-        --category-inset: var(--spacing-space-20);
+        --category-letters: var(--text-16-17);
+        --category-inset: var(--spacing-space-16-20);
 
         @media (max-width: 419px) {
             --category-inset: clamp(12px, (100vw - 232px) / 7, 24px);

@@ -7,10 +7,10 @@ import { fieldHeight, fieldLook } from '~/components/ui/input';
 import { cn } from '~/lib/utils';
 
 const optionListLook =
-    'z-50 max-h-[min(352px,var(--available-height))] w-(--anchor-width) overflow-y-auto overscroll-contain rounded-corner-28 bg-white p-space-10 text-17 font-medium text-primary-950 shadow-popover transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0';
+    'z-50 max-h-[min(352px,var(--available-height))] w-(--anchor-width) overflow-y-auto overscroll-contain rounded-corner-24-28 bg-white p-space-9-10 text-16-17 font-medium text-primary-950 shadow-popover transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0';
 
 const optionLook =
-    'flex min-h-size-48 cursor-pointer items-center gap-2 rounded-corner-16 px-space-14 py-2 outline-none transition-[background-color] select-none not-first:mt-0.5 data-highlighted:bg-primary-100 data-selected:bg-primary-950 data-selected:text-white data-selected:data-highlighted:bg-primary-950 data-disabled:cursor-default data-disabled:not-data-selected:text-primary-400';
+    'flex min-h-size-44-48 cursor-pointer items-center gap-2 rounded-corner-14-16 px-space-12-14 py-2 outline-none transition-[background-color] select-none not-first:mt-0.5 data-highlighted:bg-primary-100 data-selected:bg-primary-950 data-selected:text-white data-selected:data-highlighted:bg-primary-950 data-disabled:cursor-default data-disabled:not-data-selected:text-primary-400';
 
 const Select = SelectPrimitive.Root;
 
@@ -45,13 +45,13 @@ function SelectTrigger({
             className={cn(
                 fieldLook,
                 fieldHeight,
-                'flex cursor-pointer items-center gap-space-10 pr-space-18 pl-space-20 select-none',
+                'flex cursor-pointer items-center gap-space-9-10 pr-space-16-18 pl-space-16-20 select-none',
                 className,
             )}
             {...props}
         >
             {children}
-            <SelectPrimitive.Icon className="shrink-0 transition-[rotate] data-popup-open:rotate-180 [&>svg]:size-size-22">
+            <SelectPrimitive.Icon className="shrink-0 transition-[rotate] data-popup-open:rotate-180 [&>svg]:size-size-20-22">
                 <Icon name={IconName.Chevron} />
             </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
@@ -90,7 +90,7 @@ function SelectLabel({
     return (
         <SelectPrimitive.GroupLabel
             data-slot="select-label"
-            className={cn('px-space-14 py-2 text-16 font-bold', className)}
+            className={cn('px-space-12-14 py-2 text-15-16 font-bold', className)}
             {...props}
         />
     );

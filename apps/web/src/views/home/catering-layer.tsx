@@ -32,7 +32,7 @@ export function CateringLayer({
             className={cn(
                 PANEL,
                 isTextOnly
-                    ? 'max-desktop:justify-center max-desktop:pt-below-112'
+                    ? 'max-desktop:justify-center max-desktop:pt-below-97-112'
                     : 'max-desktop:pt-0',
             )}
         >

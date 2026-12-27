@@ -48,7 +48,7 @@ export function ThemeChoice({ className }: { readonly className?: string }) {
         >
             {THEMES.map(({ icon, text, theme: one }) => (
                 <ToggleGroupItem
-                    className="pr-space-18 pl-space-14 transition-[background-color,color] duration-200 hover:bg-primary-100 disabled:opacity-100 aria-pressed:bg-transparent aria-pressed:text-white [&>svg]:size-size-20"
+                    className="pr-space-16-18 pl-space-12-14 transition-[background-color,color] duration-200 hover:bg-primary-100 disabled:opacity-100 aria-pressed:bg-transparent aria-pressed:text-white [&>svg]:size-size-18-20"
                     key={one}
                     value={one}
                 >

@@ -59,7 +59,7 @@ const COMPANY_PARTS = [
 const OPENING = [
     'min-h-0 desktop:min-h-0 desktop:pb-9 desktop:[@media(min-height:1101px)]:min-h-0 low:pb-6 lowest:pb-3',
     'desktop:[&>[data-slot=opening-content]]:grid desktop:[&>[data-slot=opening-content]]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desktop:[&>[data-slot=opening-content]]:items-start desktop:[&>[data-slot=opening-content]]:gap-x-16 desktop:[&>[data-slot=opening-content]>nav]:col-span-full narrow:[&>[data-slot=opening-content]]:gap-x-8 tablet:[&>[data-slot=opening-content]]:grid-cols-2',
-    '[&_[data-slot=opening-introduction]]:mt-space-12 smallest:[&_[data-slot=opening-introduction]]:mt-2 desktop:[&_[data-slot=opening-introduction]]:mt-2.5',
+    '[&_[data-slot=opening-introduction]]:mt-space-11-12 smallest:[&_[data-slot=opening-introduction]]:mt-2 desktop:[&_[data-slot=opening-introduction]]:mt-2.5',
     'max-[349px]:[@media(max-height:600px)]:[&_[data-slot=opening-text]]:hidden',
 ].join(' ');
 
@@ -163,7 +163,7 @@ async function CompanyPart({ block }: { readonly block: ContentBlock }) {
             {settings && (
                 <Enter effect={EntranceEffect.Rise}>
                     <ContactDetails
-                        className="grid-cols-[max-content_minmax(0,1fr)] gap-x-[clamp(8px,calc(100vw-312px),var(--spacing-space-48))] desktop:flex desktop:flex-wrap desktop:gap-x-[clamp(36px,5vw,80px)] desktop:gap-y-5 desktop:*:w-auto"
+                        className="grid-cols-[max-content_minmax(0,1fr)] gap-x-[clamp(8px,calc(100vw-312px),var(--spacing-space-39-48))] desktop:flex desktop:flex-wrap desktop:gap-x-[clamp(36px,5vw,80px)] desktop:gap-y-5 desktop:*:w-auto"
                         company={settings.company}
                         parts={COMPANY_PARTS}
                     />

@@ -24,7 +24,7 @@ interface DishPhotosProps {
 const CHOICES_BEAT = 10;
 
 const PLACE =
-    'grid justify-items-center gap-space-14 max-desktop:mb-[calc(14px-var(--words-air)/3)] max-desktop:min-h-0 max-desktop:flex-[0_1_var(--photo-height)] max-desktop:justify-items-start max-desktop:[--photo-height:min(100vw-2*var(--spacing-gutter),100svh-var(--photo-room))] max-desktop:[--photo-room:448px] max-desktop:[container-type:size] max-desktop:[place-content:center_start] beside:mb-0 beside:h-[44vw] short:[--photo-room:400px] smallest:[--photo-room:424px] desktop:self-start upright:self-center';
+    'grid justify-items-center gap-space-12-14 max-desktop:mb-[calc(14px-var(--words-air)/3)] max-desktop:min-h-0 max-desktop:flex-[0_1_var(--photo-height)] max-desktop:justify-items-start max-desktop:[--photo-height:min(100vw-2*var(--spacing-gutter),100svh-var(--photo-room))] max-desktop:[--photo-room:448px] max-desktop:[container-type:size] max-desktop:[place-content:center_start] beside:mb-0 beside:h-[44vw] short:[--photo-room:400px] smallest:[--photo-room:424px] desktop:self-start upright:self-center';
 
 const WITH_CHOICES =
     'max-desktop:basis-[calc(var(--photo-height)+66px)] max-desktop:gap-[9px] beside:h-[calc(44vw+66px)]';
@@ -129,7 +129,7 @@ export function DishPhotos({ dish, isLong }: DishPhotosProps) {
             {hasChoices && (
                 <Enter
                     beat={CHOICES_BEAT}
-                    className="justify-center gap-space-10 desktop:gap-space-10 short:group-has-[[data-slot=notices]>:nth-child(2)]/opening:hidden"
+                    className="justify-center gap-space-9-10 desktop:gap-space-9-10 short:group-has-[[data-slot=notices]>:nth-child(2)]/opening:hidden"
                     effect={EntranceEffect.Rise}
                     render={
                         <ToggleGroup

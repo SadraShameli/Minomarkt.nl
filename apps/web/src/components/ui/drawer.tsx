@@ -104,7 +104,7 @@ function DrawerSwipeHandle({
 
 const drawerTones = {
     light: 'rounded-[28px] bg-popover text-popover-foreground [--drawer-inset:max(10px,env(safe-area-inset-top),env(safe-area-inset-bottom))] [--drawer-pad:16px] [--drawer-room:calc(2*var(--drawer-inset))] data-[swipe-axis=y]:mx-2.5 data-[swipe-direction=down]:mb-[calc(var(--drawer-inset)+var(--drawer-keyboard-inset,0px))]',
-    dark: 'bg-primary-950 text-white focus-on-dark [--drawer-pad:var(--spacing-space-24)] [--drawer-room:var(--spacing-below-82)] data-[swipe-axis=y]:mx-auto data-[swipe-axis=y]:[--drawer-content-width:min(100%,560px)] data-[swipe-direction=down]:rounded-t-corner-32 data-[swipe-direction=down]:mb-(--drawer-keyboard-inset,0px) data-[swipe-direction=left]:rounded-r-corner-32 data-[swipe-direction=right]:rounded-l-corner-32 data-[swipe-direction=up]:rounded-b-corner-32',
+    dark: 'bg-primary-950 text-white focus-on-dark [--drawer-pad:var(--spacing-space-20-24)] [--drawer-room:var(--spacing-below-73-82)] data-[swipe-axis=y]:mx-auto data-[swipe-axis=y]:[--drawer-content-width:min(100%,560px)] data-[swipe-direction=down]:rounded-t-corner-28-32 data-[swipe-direction=down]:mb-(--drawer-keyboard-inset,0px) data-[swipe-direction=left]:rounded-r-corner-28-32 data-[swipe-direction=right]:rounded-l-corner-28-32 data-[swipe-direction=up]:rounded-b-corner-28-32',
 } as const;
 
 function DrawerContent({
@@ -173,7 +173,7 @@ function DrawerContent({
                                 className={cn(
                                     windowCloseVariants({ tone }),
                                     tone === 'dark'
-                                        ? 'top-space-16 right-space-14'
+                                        ? 'top-space-14-16 right-space-12-14'
                                         : 'top-3.5 right-3.5',
                                 )}
                             >
@@ -206,7 +206,7 @@ function DrawerBody({ className, ...props }: React.ComponentProps<'div'>) {
             data-slot="drawer-body"
             className={cn(
                 windowBodyStyle,
-                'px-(--drawer-pad) pb-space-28',
+                'px-(--drawer-pad) pb-space-23-28',
                 className,
             )}
             {...props}
@@ -247,7 +247,7 @@ function DrawerDescription({
     return (
         <DrawerPrimitive.Description
             data-slot="drawer-description"
-            className={cn('text-18 text-pretty wrap-break-word', className)}
+            className={cn('text-16-18 text-pretty wrap-break-word', className)}
             {...props}
         />
     );

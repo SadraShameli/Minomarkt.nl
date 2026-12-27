@@ -58,51 +58,51 @@ export const LABELS: Readonly<
 
 const ROW_WITHIN = {
     afterAllergy: {
-        label: 'desktop:@max-[246px]:w-size-30 desktop:@max-[246px]:justify-center desktop:@max-[246px]:p-0',
+        label: 'desktop:@max-[246px]:w-size-28-30 desktop:@max-[246px]:justify-center desktop:@max-[246px]:p-0',
         text: 'desktop:@max-[246px]:sr-only',
     },
     ofThree: {
-        label: 'desktop:@max-[331px]:w-size-30 desktop:@max-[331px]:justify-center desktop:@max-[331px]:p-0',
+        label: 'desktop:@max-[331px]:w-size-28-30 desktop:@max-[331px]:justify-center desktop:@max-[331px]:p-0',
         text: 'desktop:@max-[331px]:sr-only',
     },
     second: {
-        label: 'desktop:@max-[226px]:w-size-30 desktop:@max-[226px]:justify-center desktop:@max-[226px]:p-0',
+        label: 'desktop:@max-[226px]:w-size-28-30 desktop:@max-[226px]:justify-center desktop:@max-[226px]:p-0',
         text: 'desktop:@max-[226px]:sr-only',
     },
 } as const;
 
 const ORDER_PAGE_WITHIN = {
     afterAllergy: {
-        label: 'min-[1001px]:@max-[246px]:w-size-30 min-[1001px]:@max-[246px]:justify-center min-[1001px]:@max-[246px]:p-0',
+        label: 'min-[1001px]:@max-[246px]:w-size-28-30 min-[1001px]:@max-[246px]:justify-center min-[1001px]:@max-[246px]:p-0',
         text: 'min-[1001px]:@max-[246px]:sr-only',
     },
     ofThree: {
-        label: 'min-[1001px]:@max-[331px]:w-size-30 min-[1001px]:@max-[331px]:justify-center min-[1001px]:@max-[331px]:p-0',
+        label: 'min-[1001px]:@max-[331px]:w-size-28-30 min-[1001px]:@max-[331px]:justify-center min-[1001px]:@max-[331px]:p-0',
         text: 'min-[1001px]:@max-[331px]:sr-only',
     },
     second: {
-        label: 'min-[1001px]:@max-[226px]:w-size-30 min-[1001px]:@max-[226px]:justify-center min-[1001px]:@max-[226px]:p-0',
+        label: 'min-[1001px]:@max-[226px]:w-size-28-30 min-[1001px]:@max-[226px]:justify-center min-[1001px]:@max-[226px]:p-0',
         text: 'min-[1001px]:@max-[226px]:sr-only',
     },
 } as const;
 
 const STACKED_WITHIN = {
     later: {
-        label: 'max-[1001px]:@max-[270px]:w-size-28 max-[1001px]:@max-[270px]:justify-center max-[1001px]:@max-[270px]:p-0 max-[1001px]:@min-[200px]:@max-[270px]:w-size-32',
+        label: 'max-[1001px]:@max-[270px]:w-size-26-28 max-[1001px]:@max-[270px]:justify-center max-[1001px]:@max-[270px]:p-0 max-[1001px]:@min-[200px]:@max-[270px]:w-size-28-32',
         text: 'max-[1001px]:@max-[270px]:sr-only',
     },
     followed: {
-        label: 'max-[1001px]:@max-[171px]:w-size-28 max-[1001px]:@max-[171px]:justify-center max-[1001px]:@max-[171px]:p-0',
+        label: 'max-[1001px]:@max-[171px]:w-size-26-28 max-[1001px]:@max-[171px]:justify-center max-[1001px]:@max-[171px]:p-0',
         text: 'max-[1001px]:@max-[171px]:sr-only',
     },
     last: {
-        label: 'max-[1001px]:@max-[131px]:w-size-28 max-[1001px]:@max-[131px]:justify-center max-[1001px]:@max-[131px]:p-0',
+        label: 'max-[1001px]:@max-[131px]:w-size-26-28 max-[1001px]:@max-[131px]:justify-center max-[1001px]:@max-[131px]:p-0',
         text: 'max-[1001px]:@max-[131px]:sr-only',
     },
 } as const;
 
 const STACKED_LABEL =
-    'max-[1001px]:h-size-28 max-[1001px]:gap-1 max-[1001px]:pr-space-10 max-[1001px]:pl-1.5 max-[1001px]:text-[14px] max-[1001px]:@min-[200px]:h-size-32 max-[1001px]:@min-[200px]:gap-1.25 max-[1001px]:@min-[200px]:pr-space-12 max-[1001px]:@min-[200px]:pl-2 max-[1001px]:@min-[200px]:text-15';
+    'max-[1001px]:h-size-26-28 max-[1001px]:gap-1 max-[1001px]:pr-space-9-10 max-[1001px]:pl-1.5 max-[1001px]:text-[14px] max-[1001px]:@min-[200px]:h-size-28-32 max-[1001px]:@min-[200px]:gap-1.25 max-[1001px]:@min-[200px]:pr-space-11-12 max-[1001px]:@min-[200px]:pl-2 max-[1001px]:@min-[200px]:text-14-15';
 
 const LIST_CLASSES: Readonly<Record<LabelPlace, string>> = {
     [LabelPlace.OrderPage]:
@@ -197,9 +197,9 @@ export function PhotoLabels({ hasConflict, labels, place }: PhotoLabelsProps) {
                 return (
                     <li
                         className={cn(
-                            'inline-flex h-size-30 flex-none items-center gap-1.5 rounded-pill bg-white pr-space-11 pl-2 text-15 leading-none font-bold text-primary-950 [&_svg]:size-size-16 [&_svg]:flex-none [&_svg]:text-primary-700',
+                            'inline-flex h-size-28-30 flex-none items-center gap-1.5 rounded-pill bg-white pr-space-10-11 pl-2 text-14-15 leading-none font-bold text-primary-950 [&_svg]:size-size-14-16 [&_svg]:flex-none [&_svg]:text-primary-700',
                             isAllergy &&
-                                'bg-primary-950 text-white [&_svg]:size-size-18 [&_svg]:rounded-full [&_svg]:border-[1.6px] [&_svg]:border-current [&_svg]:stroke-3 [&_svg]:text-primary-300',
+                                'bg-primary-950 text-white [&_svg]:size-size-16-18 [&_svg]:rounded-full [&_svg]:border-[1.6px] [&_svg]:border-current [&_svg]:stroke-3 [&_svg]:text-primary-300',
                             classes.label,
                         )}
                         key={key}

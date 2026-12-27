@@ -34,7 +34,7 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
         <ToastPrimitive.Root
             data-slot="toast"
             className={cn(
-                'group/toast pointer-events-auto absolute inset-x-0 bottom-0 z-[calc(10-var(--toast-index))] h-(--toast-frontmost-height,var(--toast-height)) origin-center touch-pan-y rounded-corner-28 bg-primary-950 text-white shadow-card-pile inset-ring-2 inset-ring-primary-800 select-none focus-on-dark data-[type=error]:bg-white data-[type=error]:text-primary-950 data-[type=error]:inset-ring-3 data-[type=error]:inset-ring-primary-700 data-[type=error]:[--focus-ring:var(--color-primary-700)]',
+                'group/toast pointer-events-auto absolute inset-x-0 bottom-0 z-[calc(10-var(--toast-index))] h-(--toast-frontmost-height,var(--toast-height)) origin-center touch-pan-y rounded-corner-24-28 bg-primary-950 text-white shadow-card-pile inset-ring-2 inset-ring-primary-800 select-none focus-on-dark data-[type=error]:bg-white data-[type=error]:text-primary-950 data-[type=error]:inset-ring-3 data-[type=error]:inset-ring-primary-700 data-[type=error]:[--focus-ring:var(--color-primary-700)]',
                 'transform-[translate(calc(max(var(--stack-x,0px),var(--stack-side,-40px))+var(--toast-swipe-movement-x)),var(--stack-y,0px))_rotate(var(--stack-turn,0deg))] max-desktop:[--stack-side:-7px]',
                 'motion-safe:transition-[transform,opacity,height] motion-safe:duration-500 motion-safe:ease-spring',
                 'data-starting-style:transform-[translateY(14px)] data-starting-style:opacity-0',
@@ -53,7 +53,7 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
         <ToastPrimitive.Content
             data-slot="toast-content"
             className={cn(
-                'flex min-h-size-76 items-center gap-[9px] py-space-12 pr-2 pl-[11px] text-18 leading-[1.25] font-bold motion-safe:transition-opacity desktop:gap-space-14 desktop:pl-space-14',
+                'flex min-h-size-66-76 items-center gap-[9px] py-space-11-12 pr-2 pl-[11px] text-16-18 leading-[1.25] font-bold motion-safe:transition-opacity desktop:gap-space-12-14 desktop:pl-space-12-14',
                 className,
             )}
             {...props}
@@ -77,7 +77,7 @@ function ToastMark({ className, ...props }: React.ComponentProps<'span'>) {
         <span
             data-slot="toast-mark"
             className={cn(
-                'grid size-10 shrink-0 place-items-center rounded-pill bg-primary-700 text-white [&>svg]:size-size-22 [&>svg]:[stroke-width:2.8]',
+                'grid size-10 shrink-0 place-items-center rounded-pill bg-primary-700 text-white [&>svg]:size-size-20-22 [&>svg]:[stroke-width:2.8]',
                 className,
             )}
             {...props}
@@ -86,7 +86,7 @@ function ToastMark({ className, ...props }: React.ComponentProps<'span'>) {
 }
 
 const toastActionLook =
-    '-mt-1 -mb-space-10 gap-space-9 text-[15px] whitespace-nowrap text-primary-200 group-data-[type=error]/toast:text-primary-950 desktop:text-[17px] large-text:mb-0 large-text:whitespace-normal';
+    '-mt-1 -mb-space-9-10 gap-space-8-9 text-[15px] whitespace-nowrap text-primary-200 group-data-[type=error]/toast:text-primary-950 desktop:text-[17px] large-text:mb-0 large-text:whitespace-normal';
 
 function ToastAction({
     className,
@@ -110,7 +110,7 @@ function ToastClose({ className, ...props }: ToastPrimitive.Close.Props) {
             aria-label="Sluiten"
             render={<Button variant="ghost" size="icon-xs" />}
             className={cn(
-                'hover:bg-primary-800 group-data-[type=error]/toast:hover:bg-primary-100 focus-visible:-outline-offset-3 [&_svg]:size-size-20! [&_svg]:[stroke-width:2.8]',
+                'hover:bg-primary-800 group-data-[type=error]/toast:hover:bg-primary-100 focus-visible:-outline-offset-3 [&_svg]:size-size-18-20! [&_svg]:[stroke-width:2.8]',
                 className,
             )}
             {...props}

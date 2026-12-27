@@ -98,12 +98,12 @@ export function DishCount({
                 variant="ghost"
             >
                 <Icon
-                    className="size-size-20"
+                    className="size-size-18-20"
                     name={isLast ? IconName.Trash : IconName.Minus}
                 />
             </Button>
             <span className="grid justify-items-center leading-none font-bold tabular-nums">
-                <span aria-live="polite" className="text-18">
+                <span aria-live="polite" className="text-16-18">
                     {amount}
                 </span>
                 {priceCents !== null && (
@@ -120,7 +120,7 @@ export function DishCount({
                 size="icon-xs"
                 variant="ghost"
             >
-                <Icon className="size-size-20" name={IconName.Plus} />
+                <Icon className="size-size-18-20" name={IconName.Plus} />
             </Button>
         </div>
     );

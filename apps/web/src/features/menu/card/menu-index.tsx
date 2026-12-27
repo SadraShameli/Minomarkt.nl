@@ -60,7 +60,7 @@ export function MenuIndex({
                 showCloseButton={false}
                 side="top"
             >
-                <SheetHeader className="min-h-0 flex-row items-center justify-between px-5 pt-4 pb-space-12 desktop:min-h-0 desktop:px-10 desktop:pt-9 desktop:pb-space-12">
+                <SheetHeader className="min-h-0 flex-row items-center justify-between px-5 pt-4 pb-space-11-12 desktop:min-h-0 desktop:px-10 desktop:pt-9 desktop:pb-space-11-12">
                     <SheetTitle
                         className="text-[24px] outline-none desktop:text-[40px]"
                         ref={title}
@@ -70,9 +70,9 @@ export function MenuIndex({
                     </SheetTitle>
                     <SheetClose
                         aria-label="Sluiten"
-                        className="grid size-size-48 flex-none place-items-center rounded-full bg-primary-300 transition-colors hover:bg-primary-400 focus-visible:rounded-full"
+                        className="grid size-size-44-48 flex-none place-items-center rounded-full bg-primary-300 transition-colors hover:bg-primary-400 focus-visible:rounded-full"
                     >
-                        <Icon className="size-size-22" name={IconName.Close} />
+                        <Icon className="size-size-20-22" name={IconName.Close} />
                     </SheetClose>
                 </SheetHeader>
                 <SheetBody className="px-5 pb-5 desktop:px-10 desktop:pb-10">

@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 
-
 import { AuthCard } from './auth-card';
 import { AUTH_LINK } from './auth-look';
 import { AuthTitle } from './auth-title';
@@ -45,7 +44,7 @@ export function SignInColumn({ heading, intro, ...card }: SignInColumnProps) {
                     </MailSent>
                 ) : (
                     <>
-                        <h2 className="mb-[calc(var(--spacing-space-10)+var(--account-room)*0.034)] text-[clamp(18px,5.2vw,24px)] leading-[1.05] font-extrabold tracking-[-0.02em] text-balance desktop:text-[32px] lowest:mb-2 lowest:text-[28px]">
+                        <h2 className="mb-[calc(var(--spacing-space-9-10)+var(--account-room)*0.034)] text-[clamp(18px,5.2vw,24px)] leading-[1.05] font-extrabold tracking-[-0.02em] text-balance desktop:text-[32px] lowest:mb-2 lowest:text-[28px]">
                             Inloggen of account aanmaken
                         </h2>
                         <SignInCard

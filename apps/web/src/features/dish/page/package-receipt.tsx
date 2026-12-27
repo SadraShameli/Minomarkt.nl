@@ -27,7 +27,7 @@ function ReceiptLine({ amount, className, label }: ReceiptLineProps) {
     return (
         <div
             className={cn(
-                'flex justify-between gap-space-18 py-[5px] leading-[1.3] large-text:flex-wrap large-text:gap-y-0',
+                'flex justify-between gap-space-16-18 py-[5px] leading-[1.3] large-text:flex-wrap large-text:gap-y-0',
                 className,
             )}
         >
@@ -51,7 +51,7 @@ export function PackageReceipt({
             render={<aside aria-labelledby={TITLE_ID} data-bar-rival="" />}
         >
             <h3
-                className="mb-space-18 text-32 leading-none font-extrabold tracking-[-0.02em]"
+                className="mb-space-16-18 text-27-32 leading-none font-extrabold tracking-[-0.02em]"
                 id={TITLE_ID}
             >
                 Prijsoverzicht
@@ -73,7 +73,7 @@ export function PackageReceipt({
                 })}
             </dl>
             {priceCents !== null && (
-                <dl className="mt-space-14 border-t-2 border-primary-300 pt-space-14">
+                <dl className="mt-space-12-14 border-t-2 border-primary-300 pt-space-12-14">
                     {savingCents > 0 && dishesCents !== null && (
                         <>
                             <ReceiptLine
@@ -89,7 +89,7 @@ export function PackageReceipt({
                     )}
                     <ReceiptLine
                         amount={amountText(priceCents)}
-                        className="items-end text-20 font-bold [&>dd]:text-42 [&>dd]:leading-none [&>dd]:font-extrabold [&>dd]:tracking-[-0.02em]"
+                        className="items-end text-18-20 font-bold [&>dd]:text-35-42 [&>dd]:leading-none [&>dd]:font-extrabold [&>dd]:tracking-[-0.02em]"
                         label="Pakketprijs"
                     />
                 </dl>

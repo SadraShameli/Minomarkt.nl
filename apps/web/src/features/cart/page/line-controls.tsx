@@ -31,7 +31,7 @@ export function LineControls({
     return (
         <div
             className={cn(
-                'flex items-center gap-1 [--stepper-size:var(--spacing-size-48)]',
+                'flex items-center gap-1 [--stepper-size:var(--spacing-size-44-48)]',
                 className,
             )}
         >
@@ -43,7 +43,7 @@ export function LineControls({
             />
             <Button
                 aria-label={removeText}
-                className="size-size-48 hover:bg-transparent focus-visible:-outline-offset-3 noscript:hidden [&_svg]:size-size-22"
+                className="size-size-44-48 hover:bg-transparent focus-visible:-outline-offset-3 noscript:hidden [&_svg]:size-size-20-22"
                 onClick={onRemove}
                 size="icon"
                 variant="destructive"

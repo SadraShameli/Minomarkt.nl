@@ -28,7 +28,7 @@ export function ListStatus({
     return (
         <div
             className={cn(
-                'mt-2 mb-[9px] flex min-h-touch flex-wrap items-center gap-x-space-20 gap-y-1 text-[16px] font-bold desktop:mt-4 desktop:mb-6 desktop:text-[18px]',
+                'mt-2 mb-[9px] flex min-h-touch flex-wrap items-center gap-x-space-16-20 gap-y-1 text-[16px] font-bold desktop:mt-4 desktop:mb-6 desktop:text-[18px]',
                 className,
             )}
         >
@@ -37,7 +37,7 @@ export function ListStatus({
             </p>
             {isClearShown && (
                 <Link
-                    className="inline-flex min-h-touch items-center gap-[7px] [&>svg]:size-size-18"
+                    className="inline-flex min-h-touch items-center gap-[7px] [&>svg]:size-size-16-18"
                     href={url}
                     onNavigate={(event) => {
                         event.preventDefault();

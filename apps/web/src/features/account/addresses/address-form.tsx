@@ -126,7 +126,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                     scroll={false}
                 />
                 <PartTitle
-                    className="scroll-mt-below-112 outline-none"
+                    className="scroll-mt-below-97-112 outline-none"
                     id={TITLE_ID}
                     tabIndex={-1}
                 >

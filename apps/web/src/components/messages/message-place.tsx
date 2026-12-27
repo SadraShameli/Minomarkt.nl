@@ -234,7 +234,7 @@ function Message({
         >
             <ToastContent className={cn(isBehind && 'opacity-0')}>
                 {data?.photo ? (
-                    <div className="size-size-52 shrink-0 overflow-clip rounded-corner-14 [&_img]:size-full [&_img]:object-cover">
+                    <div className="size-size-44-52 shrink-0 overflow-clip rounded-corner-12-14 [&_img]:size-full [&_img]:object-cover">
                         {data.photo}
                     </div>
                 ) : (
@@ -431,7 +431,7 @@ function MessageStack({
             <div
                 className={cn(
                     scrolls &&
-                        'pointer-events-auto -mx-space-16 no-scrollbar max-h-(--toast-room) overflow-x-hidden overflow-y-auto overscroll-contain px-space-16',
+                        'pointer-events-auto -mx-space-14-16 no-scrollbar max-h-(--toast-room) overflow-x-hidden overflow-y-auto overscroll-contain px-space-14-16',
                 )}
                 ref={scroller}
                 style={{ '--toast-room': `${place.height}px` } as CSSProperties}
@@ -470,7 +470,7 @@ function MessageStack({
                             ? 'Meldingen inklappen'
                             : `Alle ${active.length} meldingen tonen`
                     }
-                    className="pointer-events-auto absolute bottom-0 -left-1.75 z-20 h-size-28 min-w-size-28 translate-y-(--count-y) px-2 text-16 tabular-nums shadow-float after:absolute after:-inset-2 motion-safe:transition-[translate] motion-safe:duration-420 motion-safe:ease-soft"
+                    className="pointer-events-auto absolute bottom-0 -left-1.75 z-20 h-size-26-28 min-w-size-26-28 translate-y-(--count-y) px-2 text-15-16 tabular-nums shadow-float after:absolute after:-inset-2 motion-safe:transition-[translate] motion-safe:duration-420 motion-safe:ease-soft"
                     onClick={({ detail }) =>
                         setIsFolded(
                             detail === 0 ? !isFolded : wasOpenAtPress.current,

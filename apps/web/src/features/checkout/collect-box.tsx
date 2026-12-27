@@ -28,7 +28,7 @@ export function CollectBox({ privacyUrl }: { readonly privacyUrl: string }) {
                 const fault = fieldState.error?.message;
                 return (
                     <Field
-                        className="mt-space-24"
+                        className="mt-space-20-24"
                         data-invalid={fault !== undefined}
                         orientation="horizontal"
                     >

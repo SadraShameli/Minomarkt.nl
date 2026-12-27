@@ -26,7 +26,7 @@ function Logo({
 }) {
     if (!logo?.width || !logo.height) {
         return (
-            <span className="block text-[clamp(14px,4.4vw,20px)] leading-tight font-extrabold tracking-[-0.03em] wrap-anywhere max-[349px]:text-[12px] desktop:text-22">
+            <span className="block text-[clamp(14px,4.4vw,20px)] leading-tight font-extrabold tracking-[-0.03em] wrap-anywhere max-[349px]:text-[12px] desktop:text-20-22">
                 {shopName}
             </span>
         );

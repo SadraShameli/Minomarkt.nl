@@ -144,7 +144,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
             </div>
             <form
                 aria-busy={isSending}
-                className="grid gap-space-20"
+                className="grid gap-space-16-20"
                 method="post"
                 noValidate
                 onSubmit={save}
@@ -196,7 +196,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                         </Label>
                     ))}
                 </div>
-                <div className="flex flex-wrap items-center gap-space-12">
+                <div className="flex flex-wrap items-center gap-space-11-12">
                     <Button
                         aria-disabled={isSending}
                         type="submit"

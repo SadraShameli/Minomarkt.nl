@@ -24,7 +24,7 @@ const LONG_NAME = 16;
 const SPACE_BEFORE_LAST_WORD = / (?=\S* )/g;
 
 const BUTTON =
-    'h-(--bar-button) flex-none rounded-pill bg-primary-100 text-17 font-bold transition-colors hover:bg-primary-200 focus-visible:rounded-pill max-[359px]:text-[14px]';
+    'h-(--bar-button) flex-none rounded-pill bg-primary-100 text-16-17 font-bold transition-colors hover:bg-primary-200 focus-visible:rounded-pill max-[359px]:text-[14px]';
 
 function useBarName(): string {
     const { book, groups, wished } = useCatalogueWish();
@@ -72,7 +72,7 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
             <PageBar
                 aria-label="Categorie, filters en zoeken"
                 className={cn(
-                    'inset-x-3 bottom-[calc(max(16px,env(safe-area-inset-bottom,0px))+var(--keyboard,0px))] max-w-[calc(100%-24px)] items-center gap-1.5 [--bar-button:var(--spacing-size-54)] desktop:bottom-[calc(max(16px,env(safe-area-inset-bottom,0px))+var(--keyboard,0px))] min-[1001px]:hidden large-text:flex-row large-text:flex-wrap large-text:gap-1.5 large-text:rounded-[32px] [@media(scripting:none)]:hidden',
+                    'inset-x-3 bottom-[calc(max(16px,env(safe-area-inset-bottom,0px))+var(--keyboard,0px))] max-w-[calc(100%-24px)] items-center gap-1.5 [--bar-button:var(--spacing-size-46-54)] desktop:bottom-[calc(max(16px,env(safe-area-inset-bottom,0px))+var(--keyboard,0px))] min-[1001px]:hidden large-text:flex-row large-text:flex-wrap large-text:gap-1.5 large-text:rounded-[32px] [@media(scripting:none)]:hidden',
                     isLong && 'max-[411px]:[--bar-button:56px]',
                 )}
                 role="navigation"
@@ -83,7 +83,7 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                         aria-haspopup="dialog"
                         className={cn(
                             BUTTON,
-                            'grid min-w-0 flex-1 grid-cols-[calc(var(--spacing-size-54)-18px)_minmax(0,1fr)] items-center gap-[7px] pr-space-13 pl-space-9 text-left leading-[1.05] max-[359px]:gap-[5px] max-[359px]:px-1.5 min-[375px]:grid-cols-[calc(var(--spacing-size-54)-18px)_minmax(0,1fr)_var(--spacing-size-18)] min-[600px]:flex-[0_1_340px] large-text:flex-[1_0_100%]',
+                            'grid min-w-0 flex-1 grid-cols-[calc(var(--spacing-size-46-54)-18px)_minmax(0,1fr)] items-center gap-[7px] pr-space-11-13 pl-space-8-9 text-left leading-[1.05] max-[359px]:gap-[5px] max-[359px]:px-1.5 min-[375px]:grid-cols-[calc(var(--spacing-size-46-54)-18px)_minmax(0,1fr)_var(--spacing-size-16-18)] min-[600px]:flex-[0_1_340px] large-text:flex-[1_0_100%]',
                         )}
                         data-drawing-area=""
                         onClick={() => setListOpen(true)}
@@ -91,7 +91,7 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                     >
                         <span
                             aria-hidden
-                            className="grid size-[calc(var(--spacing-size-54)-18px)] place-items-center [&_svg]:size-full"
+                            className="grid size-[calc(var(--spacing-size-46-54)-18px)] place-items-center [&_svg]:size-full"
                         >
                             {drawing}
                         </span>
@@ -106,15 +106,15 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                     <FilterButton
                         className={cn(
                             BUTTON,
-                            'relative gap-[7px] pr-space-16 pl-space-14 max-[359px]:gap-[5px] max-[359px]:px-2.5 large-text:flex-1 large-text:justify-center',
+                            'relative gap-[7px] pr-space-14-16 pl-space-12-14 max-[359px]:gap-[5px] max-[359px]:px-2.5 large-text:flex-1 large-text:justify-center',
                         )}
-                        countClassName="absolute -top-1 right-0 h-size-22 min-w-size-22 px-1.5 text-[14px] leading-(--spacing-size-22)"
+                        countClassName="absolute -top-1 right-0 h-size-20-22 min-w-size-20-22 px-1.5 text-[14px] leading-(--spacing-size-20-22)"
                     />
                     <button
                         aria-label={SEARCH_LABEL}
                         className={cn(
                             BUTTON,
-                            'grid w-(--bar-button) place-items-center [&_svg]:size-size-22',
+                            'grid w-(--bar-button) place-items-center [&_svg]:size-size-20-22',
                         )}
                         onClick={() => {
                             setPressed(true);

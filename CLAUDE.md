@@ -114,7 +114,7 @@ Read "Rules for every workflow" in [workflows.md](specs/001-nextjs-shop/contract
 
 ## Look
 
-- Tailwind with the names of `packages/theme` only. Tailwind's own colours, corners, shadows and text sizes are off. No SCSS, CSS modules, `style` for looks, ID selectors, or values in brackets for a colour.
+- Tailwind with the names of `packages/theme` only. A size carries its pixels on a phone and on a computer, `p-space-20-24`; one number when they are equal. Tailwind's own colours, corners, shadows and text sizes are off. No SCSS, CSS modules, `style` for looks, ID selectors, or values in brackets for a colour.
 - **Colours only from the theme**: no hex, `rgb()` or named colour. See-through with the slash form, `bg-primary-950/40`. A missing value: ask the lead.
 - **Never red**, also not for errors, warnings or removing. Error and warning text is `primary-700`. A bin button stays `primary-950`, without another colour on hover or focus.
 - Order for a part: shadcn block, shadcn component, components together, established library, own component with a written reason. Install with `bunx shadcn@4.24.1 add <name>`; P05 has installed the usual ones. Classes are joined with `cn`.

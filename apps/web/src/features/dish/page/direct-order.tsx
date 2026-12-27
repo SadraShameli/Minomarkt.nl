@@ -165,7 +165,7 @@ function DirectOrder({
             />
             <Button
                 aria-disabled={isSending}
-                className="h-(--stepper-size,var(--spacing-size-60)) px-(--order-room)"
+                className="h-(--stepper-size,var(--spacing-size-52-60)) px-(--order-room)"
                 type="submit"
             >
                 Bestellen

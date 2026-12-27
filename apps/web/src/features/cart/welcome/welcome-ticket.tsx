@@ -75,18 +75,18 @@ function CodeToCopy({ code }: { readonly code: string }) {
     const label = COPY_LABELS[state];
 
     return (
-        <div className="grid grid-cols-[auto_auto] items-center justify-start gap-x-space-16 gap-y-2 desktop:flex">
+        <div className="grid grid-cols-[auto_auto] items-center justify-start gap-x-space-14-16 gap-y-2 desktop:flex">
             <span className="col-span-full text-[16px] desktop:text-[18px]">
                 Of gebruik de code
             </span>
             <strong
-                className="text-28 leading-[1.2] font-extrabold tracking-[0.02em] whitespace-nowrap"
+                className="text-24-28 leading-[1.2] font-extrabold tracking-[0.02em] whitespace-nowrap"
                 ref={value}
             >
                 <Digits>{code}</Digits>
             </strong>
             <Button
-                className="h-touch min-w-size-132 px-space-18 text-17 noscript:hidden"
+                className="h-touch min-w-size-114-132 px-space-16-18 text-16-17 noscript:hidden"
                 onClick={() => void copy()}
                 variant="secondary"
             >
@@ -102,13 +102,13 @@ function CodeToCopy({ code }: { readonly code: string }) {
 function Condition({ children }: { readonly children: string }) {
     return (
         <Enter
-            className="grid grid-cols-[var(--spacing-size-22)_minmax(0,1fr)] gap-space-10 text-pretty"
+            className="grid grid-cols-[var(--spacing-size-20-22)_minmax(0,1fr)] gap-space-9-10 text-pretty"
             effect={EntranceEffect.Item}
             render={<li />}
         >
-            <span className={cn(MARK_POPS, 'h-size-22 text-primary-600')}>
+            <span className={cn(MARK_POPS, 'h-size-20-22 text-primary-600')}>
                 <Icon
-                    className="size-size-22 [stroke-width:2.8]"
+                    className="size-size-20-22 [stroke-width:2.8]"
                     name={IconName.Check}
                 />
             </span>
@@ -168,7 +168,7 @@ export function WelcomeTicket({
                 />
             }
         >
-            <div className="grid justify-items-start gap-space-10">
+            <div className="grid justify-items-start gap-space-9-10">
                 <p className="text-[17px] leading-[1.3] font-bold text-balance desktop:text-[21px]">
                     {MESSAGES[state]}
                 </p>

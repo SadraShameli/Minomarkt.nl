@@ -22,7 +22,7 @@ export function SignOut({ className }: { readonly className?: string }) {
     return (
         <div className={className}>
             <Button
-                className="desktop:text-18"
+                className="desktop:text-16-18"
                 onClick={() => void leave()}
                 size="link"
                 variant="link"
@@ -36,7 +36,7 @@ export function SignOut({ className }: { readonly className?: string }) {
 export function SignOutOnPhone() {
     return (
         <Enter
-            className="mt-space-20 desktop:hidden"
+            className="mt-space-16-20 desktop:hidden"
             effect={EntranceEffect.Rise}
         >
             <SignOut />

@@ -72,7 +72,7 @@ export function PreorderBadge({ className, dish }: BadgeProps) {
     return (
         <Badge
             className={cn(
-                'flex w-auto items-start gap-2 rounded-corner-14 bg-primary-200 py-2 pr-space-12 pl-space-9 text-16 leading-[1.25] font-bold [&>svg]:size-size-20 [&>svg]:stroke-[2.4]',
+                'flex w-auto items-start gap-2 rounded-corner-12-14 bg-primary-200 py-2 pr-space-11-12 pl-space-8-9 text-15-16 leading-[1.25] font-bold [&>svg]:size-size-18-20 [&>svg]:stroke-[2.4]',
                 !canBeOrdered(dish) && 'bg-white',
                 className,
             )}
@@ -87,7 +87,7 @@ export function PreorderBadge({ className, dish }: BadgeProps) {
 export function SoldOutBadge({ className, dish }: BadgeProps) {
     return dish.availability === DishAvailability.SoldOut ? (
         <span
-            className={cn('text-16 font-bold', className)}
+            className={cn('text-15-16 font-bold', className)}
             data-slot="sold-out"
         >
             Uitverkocht

@@ -37,7 +37,7 @@ export function StepButtons({
     return (
         <div
             className={cn(
-                'flex flex-none gap-space-10 noscript:hidden',
+                'flex flex-none gap-space-9-10 noscript:hidden',
                 className,
             )}
             {...props}

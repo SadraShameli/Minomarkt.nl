@@ -82,7 +82,7 @@ export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
         <Card
             aria-busy={isSending}
             aria-labelledby={id}
-            className="mb-space-24 [--focus-ring:var(--color-primary-700)]"
+            className="mb-space-20-24 [--focus-ring:var(--color-primary-700)]"
             role="region"
             size="sm"
         >
@@ -92,7 +92,7 @@ export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
             <CardContent className="max-w-[46em] text-pretty">
                 {text}
             </CardContent>
-            <CardFooter className="grid gap-space-12 min-[481px]:grid-cols-2 desktop:w-fit">
+            <CardFooter className="grid gap-space-11-12 min-[481px]:grid-cols-2 desktop:w-fit">
                 <Button
                     aria-disabled={isSending}
                     onClick={() => answer(yes)}

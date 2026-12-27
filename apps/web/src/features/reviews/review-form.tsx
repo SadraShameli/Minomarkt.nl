@@ -85,7 +85,7 @@ function StarChoice({
                 aria-invalid={error !== undefined}
                 aria-labelledby="review-stars-label"
                 aria-required
-                className="group/stars ml-[calc((38px-var(--spacing-size-52))/2-5px)] flex w-fit gap-0"
+                className="group/stars ml-[calc((38px-var(--spacing-size-44-52))/2-5px)] flex w-fit gap-0"
                 inputRef={inputRef}
                 onBlur={onBlur}
                 onValueChange={onChoose}
@@ -94,7 +94,7 @@ function StarChoice({
                 {STARS.map((star) => (
                     <Label
                         className={cn(
-                            'relative mb-0 grid h-size-48 w-size-52 cursor-pointer place-items-center gap-0 rounded-corner-14 transition-colors group-hover/stars:text-primary-300 hover:text-primary-700 has-focus-visible:outline-3 has-focus-visible:outline-primary-700 has-[~label:hover]:text-primary-700',
+                            'relative mb-0 grid h-size-44-48 w-size-44-52 cursor-pointer place-items-center gap-0 rounded-corner-12-14 transition-colors group-hover/stars:text-primary-300 hover:text-primary-700 has-focus-visible:outline-3 has-focus-visible:outline-primary-700 has-[~label:hover]:text-primary-700',
                             star <= (chosen ?? 0)
                                 ? 'text-primary-700'
                                 : 'text-primary-300',
@@ -156,10 +156,10 @@ function Thanks() {
                 tabIndex={-1}
             >
                 <Enter effect="drawing">
-                    <ReviewDone className="mb-space-24 h-[94px] w-auto desktop:h-[140px]" />
+                    <ReviewDone className="mb-space-20-24 h-[94px] w-auto desktop:h-[140px]" />
                 </Enter>
                 <Enter effect="rise">
-                    <p className="mt-space-12 text-[16px] leading-[1.4] desktop:text-[20px]">
+                    <p className="mt-space-11-12 text-[16px] leading-[1.4] desktop:text-[20px]">
                         Bedankt voor je beoordeling! We controleren elke
                         beoordeling voordat deze online komt.
                     </p>
@@ -253,7 +253,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
             <form
                 aria-busy={isSubmitting}
                 aria-labelledby="review-form-title"
-                className="grid gap-space-20"
+                className="grid gap-space-16-20"
                 method="post"
                 noValidate
                 onSubmit={(event) => {
@@ -288,7 +288,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                         aria-describedby={errors.text && 'review-text-error'}
                         aria-invalid={errors.text !== undefined}
                         aria-required
-                        className="min-h-size-170 resize-none"
+                        className="min-h-size-146-170 resize-none"
                         id="review-text"
                         maxLength={LONGEST_REVIEW}
                     />
@@ -297,7 +297,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                     </FieldError>
                 </Field>
                 {!isSignedIn && (
-                    <div className="grid grid-cols-1 gap-space-20 desktop:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-space-16-20 desktop:grid-cols-2">
                         <TextField
                             {...register(ReviewField.Name)}
                             autoComplete="name"

@@ -34,7 +34,7 @@ export function FoldCards({
 
     return (
         <Accordion
-            className={cn('gap-space-10 border-t-0', className)}
+            className={cn('gap-space-9-10 border-t-0', className)}
             multiple
             onValueChange={enterOpened}
             ref={list}
@@ -74,7 +74,7 @@ export function FoldCard({
             {...props}
         >
             <AccordionTrigger
-                className="mx-0 min-h-14 justify-start gap-space-14 px-4 py-2.75 pr-3.5 text-[16px] leading-[1.2] font-extrabold focus-visible:rounded-[21px] desktop:min-h-19 desktop:gap-space-14 desktop:px-6.5 desktop:py-3.5 desktop:pr-5.5 desktop:text-[21px] desktop:focus-visible:rounded-[28px] large-text:flex-wrap [&>svg]:size-size-22"
+                className="mx-0 min-h-14 justify-start gap-space-12-14 px-4 py-2.75 pr-3.5 text-[16px] leading-[1.2] font-extrabold focus-visible:rounded-[21px] desktop:min-h-19 desktop:gap-space-12-14 desktop:px-6.5 desktop:py-3.5 desktop:pr-5.5 desktop:text-[21px] desktop:focus-visible:rounded-[28px] large-text:flex-wrap [&>svg]:size-size-20-22"
                 data-fold-words=""
             >
                 <span className={cn(note === undefined && 'flex-1')}>

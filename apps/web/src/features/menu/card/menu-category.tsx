@@ -72,7 +72,7 @@ export function MenuCategory({
         <section
             aria-labelledby={titleId}
             className={cn(
-                'scroll-mt-(--menu-landing) [--menu-line:var(--menu-rule,--alpha(var(--menu-ink)_/_20%))] [--menu-soft:var(--menu-tint,--alpha(var(--menu-ink)_/_9%))] desktop:grid desktop:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] desktop:gap-x-18 desktop:max-[1360px]:grid-cols-1 desktop:max-[1360px]:gap-space-28',
+                'scroll-mt-(--menu-landing) [--menu-line:var(--menu-rule,--alpha(var(--menu-ink)_/_20%))] [--menu-soft:var(--menu-tint,--alpha(var(--menu-ink)_/_9%))] desktop:grid desktop:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] desktop:gap-x-18 desktop:max-[1360px]:grid-cols-1 desktop:max-[1360px]:gap-space-23-28',
                 !isFiltered && '[&+&]:mt-[43px] desktop:[&+&]:mt-22',
             )}
             id={anchor}
@@ -136,7 +136,7 @@ export function MenuCategory({
                 {!isFiltered && facts.length > 0 && (
                     <Enter
                         className={cn(
-                            'mt-space-12 grid w-fit gap-2 rounded-corner-20 bg-(--menu-soft) px-space-16 pt-space-13 pb-space-14 text-16 leading-[1.35] desktop:mt-[18px]',
+                            'mt-space-11-12 grid w-fit gap-2 rounded-corner-17-20 bg-(--menu-soft) px-space-14-16 pt-space-11-13 pb-space-12-14 text-15-16 leading-[1.35] desktop:mt-[18px]',
                             !isOpen &&
                                 !facts.some(({ isPaid }) => isPaid) &&
                                 details !== '' &&

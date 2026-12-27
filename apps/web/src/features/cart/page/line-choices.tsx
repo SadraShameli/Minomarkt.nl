@@ -64,12 +64,12 @@ export function Warnings({
     return problems.map((problem) => (
         <p
             className={cn(
-                'mt-2 flex gap-2 text-17 leading-[1.3] font-bold text-primary-700',
+                'mt-2 flex gap-2 text-16-17 leading-[1.3] font-bold text-primary-700',
                 className,
             )}
             key={warningKey(problem)}
         >
-            <span className="mt-px grid size-size-20 flex-none place-items-center rounded-full border-2 border-current [&>svg]:size-3/4">
+            <span className="mt-px grid size-size-18-20 flex-none place-items-center rounded-full border-2 border-current [&>svg]:size-3/4">
                 <Icon name={IconName.Alert} />
             </span>
             {unbroken(warningText(problem))}

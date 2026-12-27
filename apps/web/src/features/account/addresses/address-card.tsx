@@ -27,7 +27,7 @@ import { useAddressChange } from './use-address-change';
 const ADDRESSES = accountAddress(AccountSection.Addresses);
 
 const ACTIONS =
-    'mt-auto flex min-h-size-48 flex-wrap items-center gap-space-10';
+    'mt-auto flex min-h-size-44-48 flex-wrap items-center gap-space-9-10';
 
 const SMALL = 'max-desktop:px-4 max-desktop:text-[15px]';
 
@@ -116,18 +116,18 @@ export function AddressCard({
             effect={EntranceEffect.Card}
             render={<li />}
         >
-            <div className="flex min-h-size-48 items-center gap-space-14">
+            <div className="flex min-h-size-44-48 items-center gap-space-12-14">
                 <h3 className="-mb-[0.12em] line-clamp-2 min-w-0 pb-[0.12em] text-[23px] leading-[1.05] font-extrabold tracking-[-0.02em] wrap-anywhere desktop:text-[28px]">
                     {name}
                 </h3>
                 {isDefault && (
-                    <span className="text-16 font-bold text-primary-700">
+                    <span className="text-15-16 font-bold text-primary-700">
                         Standaard
                     </span>
                 )}
                 <Link
                     aria-label={`Verwijder adres: ${name}`}
-                    className="-mr-space-12 ml-auto grid size-size-48 flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full [&>svg]:size-size-24"
+                    className="-mr-space-11-12 ml-auto grid size-size-44-48 flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full [&>svg]:size-size-22-24"
                     href={`${ADDRESSES}?delete=${query}`}
                     onNavigate={(event) => {
                         event.preventDefault();
@@ -152,7 +152,7 @@ export function AddressCard({
                     role="group"
                 >
                     <strong
-                        className="mr-auto text-20 font-bold max-desktop:w-full"
+                        className="mr-auto text-18-20 font-bold max-desktop:w-full"
                         id={questionId}
                     >
                         Adres verwijderen?

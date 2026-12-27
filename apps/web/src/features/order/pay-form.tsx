@@ -166,7 +166,7 @@ export function PayForm({
                 totalCents={totalCents}
                 ways={ways}
             >
-                <p className="mt-space-24 text-17">
+                <p className="mt-space-20-24 text-16-17">
                     Door verder te gaan ga je akkoord met ons{' '}
                     <a
                         className="link-line-always font-bold"

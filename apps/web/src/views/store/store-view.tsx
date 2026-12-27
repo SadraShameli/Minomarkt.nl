@@ -50,8 +50,8 @@ function Partners({ partners }: { readonly partners: readonly LogoView[] }) {
                         picture && (
                             <span
                                 className={cn(
-                                    'flex h-(--partner-height) items-center overflow-clip rounded-corner-14 bg-white [--partner-height:44px] min-[560px]:[--partner-height:var(--spacing-size-56)] low:[--partner-height:40px]',
-                                    !isFilled && 'px-space-12',
+                                    'flex h-(--partner-height) items-center overflow-clip rounded-corner-12-14 bg-white [--partner-height:44px] min-[560px]:[--partner-height:var(--spacing-size-48-56)] low:[--partner-height:40px]',
+                                    !isFilled && 'px-space-11-12',
                                 )}
                                 key={id}
                             >
@@ -96,7 +96,7 @@ function Picture({
         drawing && (
             <div className="flex h-[46vw] items-center justify-evenly gap-3.5 bg-primary-700 p-4 min-[560px]:max-desktop:h-[36vw] desktop:absolute desktop:inset-[44px_24px_150px] desktop:h-auto desktop:flex-col desktop:justify-center desktop:gap-8 desktop:p-0 low:inset-[24px_24px_120px] low:gap-3.5 narrow:inset-[76px_14px_150px] narrow:gap-4.5">
                 <NamedDrawing
-                    className="h-size-120 min-[560px]:h-size-200 low:h-[110px] narrow:h-[120px] [&_svg]:h-full [&_svg]:w-auto"
+                    className="h-size-104-120 min-[560px]:h-size-172-200 low:h-[110px] narrow:h-[120px] [&_svg]:h-full [&_svg]:w-auto"
                     name={drawing}
                 />
                 {drawing === DrawingName.Parcel && (

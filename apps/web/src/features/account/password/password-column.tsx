@@ -44,7 +44,7 @@ function PasswordSaved() {
 
     return (
         <div
-            className="grid gap-space-20 text-19 outline-none"
+            className="grid gap-space-16-20 text-17-19 outline-none"
             ref={place}
             tabIndex={-1}
         >

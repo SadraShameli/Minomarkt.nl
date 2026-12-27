@@ -47,7 +47,7 @@ const PICTURED: ReadonlySet<PanelLayout> = new Set([
 ]);
 
 const TITLE =
-    '-mx-space-12 px-[11px] py-[17px] text-[23px] leading-none font-extrabold tracking-[-0.02em] focus-visible:-outline-offset-6 desktop:px-3 desktop:py-3.5 desktop:text-[32px] desktop:tracking-[-0.03em] [&>svg]:size-5 desktop:[&>svg]:size-[26px]';
+    '-mx-space-11-12 px-[11px] py-[17px] text-[23px] leading-none font-extrabold tracking-[-0.02em] focus-visible:-outline-offset-6 desktop:px-3 desktop:py-3.5 desktop:text-[32px] desktop:tracking-[-0.03em] [&>svg]:size-5 desktop:[&>svg]:size-[26px]';
 
 const LINK =
     'flex min-h-touch items-center text-[16px] leading-[1.15] font-bold desktop:min-h-12 desktop:text-[21px]';
@@ -105,7 +105,7 @@ function Group({
             <AccordionTrigger className={TITLE}>
                 {unbroken(item.title)}
             </AccordionTrigger>
-            <AccordionContent className="max-w-none pb-space-18 desktop:pr-0 desktop:pb-space-18">
+            <AccordionContent className="max-w-none pb-space-16-18 desktop:pr-0 desktop:pb-space-16-18">
                 <ul>
                     {item.links.map((link) => (
                         <li key={`${link.url} ${link.title}`}>
@@ -150,7 +150,7 @@ function PlainItem({
 }
 
 const BUTTON =
-    "h-size-52 shrink px-space-12 text-17 text-primary-200 desktop:h-14 desktop:text-[18px] [&_svg:not([class*='size-'])]:size-size-22";
+    "h-size-44-52 shrink px-space-11-12 text-16-17 text-primary-200 desktop:h-14 desktop:text-[18px] [&_svg:not([class*='size-'])]:size-size-20-22";
 
 export function PhoneMenu({
     account,
@@ -166,7 +166,7 @@ export function PhoneMenu({
             <SheetTrigger
                 className={cn(
                     buttonVariants({ size: 'nav', variant: 'dark' }),
-                    'ml-[clamp(4px,calc(20vw-49px),11px)] text-17 max-[349px]:px-[13px] desktop:ml-3.5 desktop:px-6 desktop:text-[19px] navigation:hidden noscript:hidden large-text:ml-0 large-text:px-1.5 large-text:text-[15px]',
+                    'ml-[clamp(4px,calc(20vw-49px),11px)] text-16-17 max-[349px]:px-[13px] desktop:ml-3.5 desktop:px-6 desktop:text-[19px] navigation:hidden noscript:hidden large-text:ml-0 large-text:px-1.5 large-text:text-[15px]',
                 )}
             >
                 {isOpen ? 'Sluiten' : 'Menu'}

@@ -137,7 +137,7 @@ function Closed({ problem }: { readonly problem: ShopProblem }) {
             </Alert>
             {isOff && (
                 <ArrowLink
-                    className="mt-space-20"
+                    className="mt-space-16-20"
                     link={{
                         title: 'Naar je bestellingen',
                         url: accountAddress(AccountSection.Orders),
@@ -156,7 +156,7 @@ function Heading({
     readonly title: string;
 }) {
     return (
-        <header className="mb-4 flex flex-wrap items-baseline justify-between gap-x-space-32 gap-y-1 desktop:mb-8">
+        <header className="mb-4 flex flex-wrap items-baseline justify-between gap-x-space-26-32 gap-y-1 desktop:mb-8">
             <ArrowLink className="order-1" isBack link={CART_LINK} />
             <PageTitle title={title} />
             {introduction !== '' && (

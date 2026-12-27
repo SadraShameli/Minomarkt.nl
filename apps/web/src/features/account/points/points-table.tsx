@@ -43,7 +43,7 @@ const CELL =
 const ROW =
     'max-desktop:grid max-desktop:grid-cols-[minmax(0,1fr)_auto] max-desktop:gap-x-[11px] max-desktop:border-b-2 max-desktop:border-primary-200 max-desktop:py-3.5 large-text:py-3.5';
 
-const HEAD = 'text-17! desktop:pt-4! desktop:pb-3.5!';
+const HEAD = 'text-16-17! desktop:pt-4! desktop:pb-3.5!';
 
 const Width = {
     Amount: 'text-right desktop:w-[14%]! narrow:w-[12%]!',
@@ -92,11 +92,11 @@ function PointsRow({
                 role="rowheader"
                 scope="row"
             >
-                <span className="flex items-center gap-space-20 narrow:gap-2.5">
+                <span className="flex items-center gap-space-16-20 narrow:gap-2.5">
                     <span
                         aria-hidden
                         className={cn(
-                            'hidden size-11 flex-none place-items-center rounded-pill desktop:grid narrow:size-9 [&_svg]:size-size-22',
+                            'hidden size-11 flex-none place-items-center rounded-pill desktop:grid narrow:size-9 [&_svg]:size-size-20-22',
                             pending ? 'bg-primary-950 text-white' : 'bg-white',
                         )}
                     >
@@ -158,7 +158,7 @@ export function PointsTable({
             effect={EntranceEffect.Table}
         >
             <Table
-                className="table-fixed text-[15px]! max-desktop:block desktop:text-18!"
+                className="table-fixed text-[15px]! max-desktop:block desktop:text-16-18!"
                 role="table"
             >
                 <TableHeader

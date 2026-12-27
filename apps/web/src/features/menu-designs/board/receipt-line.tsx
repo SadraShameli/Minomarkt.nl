@@ -18,7 +18,7 @@ export function ReceiptLine({ line }: { readonly line: ChosenDesign }) {
     const progress = progressOf(screens, download);
 
     return (
-        <li className="grid grid-cols-[minmax(0,1fr)_44px] items-center justify-items-center gap-x-2 gap-y-space-9 border-b-2 border-primary-300 py-space-12 last:border-b-0 motion-safe:animate-in motion-safe:duration-420 motion-safe:ease-soft motion-safe:slide-in-from-top-5 motion-safe:fade-in">
+        <li className="grid grid-cols-[minmax(0,1fr)_44px] items-center justify-items-center gap-x-2 gap-y-space-8-9 border-b-2 border-primary-300 py-space-11-12 last:border-b-0 motion-safe:animate-in motion-safe:duration-420 motion-safe:ease-soft motion-safe:slide-in-from-top-5 motion-safe:fade-in">
             <div
                 className={cn(
                     'col-span-full grid grid-cols-5 gap-1.25 justify-self-stretch',
@@ -42,11 +42,11 @@ export function ReceiptLine({ line }: { readonly line: ChosenDesign }) {
                 ))}
             </div>
             <div className="grid justify-self-stretch">
-                <strong className="text-18 font-extrabold">
+                <strong className="text-16-18 font-extrabold">
                     {design.name}
                 </strong>
                 <span>{shareText(line)}</span>
-                <span className="text-16 font-bold">
+                <span className="text-15-16 font-bold">
                     {filesText(line, printKinds)}
                 </span>
             </div>

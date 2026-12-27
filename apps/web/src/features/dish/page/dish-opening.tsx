@@ -46,10 +46,10 @@ const LABELS =
     '*:h-7 *:bg-white *:text-[14px] desktop:*:h-9 desktop:*:text-[16px]';
 
 const ORDER =
-    'flex flex-wrap items-center gap-x-space-28 gap-y-2 desktop:mt-[clamp(16px,2.6svh,26px)] desktop:max-[1001px]:gap-x-2.5! narrow:gap-x-3.5';
+    'flex flex-wrap items-center gap-x-space-23-28 gap-y-2 desktop:mt-[clamp(16px,2.6svh,26px)] desktop:max-[1001px]:gap-x-2.5! narrow:gap-x-3.5';
 
 const DIRECT_ORDER =
-    'gap-space-12 [--order-room:var(--spacing-space-30)] [--stepper-color:var(--color-white)] [--stepper-hover:var(--color-primary-100)] max-desktop:hidden narrow:gap-2 narrow:[--order-room:22px] narrow:[--stepper-size:52px] min-[1280px]:[&_[type=submit]]:min-w-[220px]';
+    'gap-space-11-12 [--order-room:var(--spacing-space-25-30)] [--stepper-color:var(--color-white)] [--stepper-hover:var(--color-primary-100)] max-desktop:hidden narrow:gap-2 narrow:[--order-room:22px] narrow:[--stepper-size:52px] min-[1280px]:[&_[type=submit]]:min-w-[220px]';
 
 export function isLongOpening({
     description,
@@ -154,7 +154,7 @@ export function DishOpening({
                 <Enter beat={orderBeat} className={ORDER} effect={Rise}>
                     <PagePrice depositMode={depositMode} dish={shown} />
                     <DishOrder
-                        buttonClassName="min-w-size-220 max-desktop:hidden narrow:min-w-0"
+                        buttonClassName="min-w-size-190-220 max-desktop:hidden narrow:min-w-0"
                         className={DIRECT_ORDER}
                         dish={shown}
                     />

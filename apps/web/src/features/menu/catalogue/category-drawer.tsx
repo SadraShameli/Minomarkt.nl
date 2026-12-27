@@ -40,20 +40,20 @@ export function CategoryDrawer({
     return (
         <Drawer onOpenChange={onOpenChange} open={isOpen}>
             <DrawerContent initialFocus={title} tone="dark">
-                <DrawerHeader className="min-h-[calc(var(--spacing-space-16)+var(--spacing-size-48)+8px)] pt-space-16 pb-2">
+                <DrawerHeader className="min-h-[calc(var(--spacing-space-14-16)+var(--spacing-size-44-48)+8px)] pt-space-14-16 pb-2">
                     <DrawerTitle
-                        className="text-30 leading-[0.88] outline-none"
+                        className="text-25-30 leading-[0.88] outline-none"
                         ref={title}
                         tabIndex={-1}
                     >
                         Categorieën
                     </DrawerTitle>
                 </DrawerHeader>
-                <DrawerBody className="no-scrollbar px-space-14 pb-[calc(var(--spacing-space-18)+env(safe-area-inset-bottom,0px))]">
+                <DrawerBody className="no-scrollbar px-space-12-14 pb-[calc(var(--spacing-space-16-18)+env(safe-area-inset-bottom,0px))]">
                     <nav aria-label="Categorie">
                         <CategoryRows
-                            linkClassName="min-h-size-52 grid-cols-[38px_minmax(0,1fr)_auto] gap-space-14 rounded-corner-16 py-[7px] pr-space-18 pl-space-9 text-19 [&>span:last-child]:text-16 [@media(max-height:700px)]:min-h-size-50"
-                            markerClassName="rounded-corner-16 transition-none"
+                            linkClassName="min-h-size-44-52 grid-cols-[38px_minmax(0,1fr)_auto] gap-space-12-14 rounded-corner-14-16 py-[7px] pr-space-16-18 pl-space-8-9 text-17-19 [&>span:last-child]:text-15-16 [@media(max-height:700px)]:min-h-size-44-50"
+                            markerClassName="rounded-corner-14-16 transition-none"
                             onChoose={closeAfterChoice}
                             rowClassName="transition-[opacity,translate] delay-(--row-wait) duration-420 ease-soft motion-reduce:transition-none starting:translate-y-6 starting:opacity-0"
                             rows={rows}

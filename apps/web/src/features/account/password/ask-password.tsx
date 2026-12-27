@@ -71,7 +71,7 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
     return (
         <CardPart>
             {reason !== null && (
-                <Alert className="mb-space-14" variant="destructive">
+                <Alert className="mb-space-12-14" variant="destructive">
                     {reason}
                 </Alert>
             )}
@@ -103,7 +103,7 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
                     Stuur de link
                 </Button>
             </form>
-            <div className="mt-space-12">
+            <div className="mt-space-11-12">
                 <BackToSignIn />
             </div>
         </CardPart>

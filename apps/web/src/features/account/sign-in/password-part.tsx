@@ -35,7 +35,7 @@ export function PasswordPart({
                 autoComplete="current-password"
                 label="Wachtwoord"
             />
-            <div className="flex flex-wrap items-center justify-between gap-x-space-20">
+            <div className="flex flex-wrap items-center justify-between gap-x-space-16-20">
                 {staySignedIn}
                 <Link className={AUTH_LINK} href={PASSWORD_ADDRESS}>
                     <span className="link-line-always">

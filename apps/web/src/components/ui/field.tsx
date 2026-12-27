@@ -29,7 +29,7 @@ function FieldLegend({
             data-slot="field-legend"
             data-variant={variant}
             className={cn(
-                'data-[variant=label]:mb-1.5 data-[variant=label]:text-17 data-[variant=label]:leading-[1.3] data-[variant=label]:font-bold data-[variant=legend]:mb-space-14 data-[variant=legend]:text-22 data-[variant=legend]:leading-[1.2] data-[variant=legend]:font-extrabold',
+                'data-[variant=label]:mb-1.5 data-[variant=label]:text-16-17 data-[variant=label]:leading-[1.3] data-[variant=label]:font-bold data-[variant=legend]:mb-space-12-14 data-[variant=legend]:text-20-22 data-[variant=legend]:leading-[1.2] data-[variant=legend]:font-extrabold',
                 className,
             )}
             {...props}
@@ -42,7 +42,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="field-group"
             className={cn(
-                'grid w-full grid-cols-1 gap-space-20 max-desktop:min-[350px]:has-data-[width=paired]:grid-cols-2 desktop:grid-cols-2 max-desktop:min-[350px]:has-data-[width=paired]:[&>:not([data-width=paired])]:col-span-full',
+                'grid w-full grid-cols-1 gap-space-16-20 max-desktop:min-[350px]:has-data-[width=paired]:grid-cols-2 desktop:grid-cols-2 max-desktop:min-[350px]:has-data-[width=paired]:[&>:not([data-width=paired])]:col-span-full',
                 className,
             )}
             {...props}
@@ -55,7 +55,7 @@ function FieldActions({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="field-actions"
             className={cn(
-                'col-span-full mt-2 flex flex-col-reverse gap-space-12 desktop:flex-row desktop:justify-end desktop:gap-7',
+                'col-span-full mt-2 flex flex-col-reverse gap-space-11-12 desktop:flex-row desktop:justify-end desktop:gap-7',
                 className,
             )}
             {...props}
@@ -67,7 +67,7 @@ const fieldVariants = cva('group/field flex min-w-0 text-primary-950', {
     variants: {
         orientation: {
             vertical: 'flex-col',
-            horizontal: 'flex-row items-start gap-space-14',
+            horizontal: 'flex-row items-start gap-space-12-14',
         },
         width: {
             half: '',
@@ -138,7 +138,7 @@ function FieldChoice({
         <label
             data-slot="field-choice"
             className={cn(
-                'group/field-choice grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-space-14 rounded-corner-22 border-2 border-transparent bg-primary-100 px-space-18 py-space-14 leading-[1.35] transition-[background-color,border-color] hover:bg-primary-200 has-focus-visible:field-focus has-data-checked:border-primary-700 has-data-checked:bg-primary-100 has-data-checked:hover:bg-primary-100',
+                'group/field-choice grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-space-12-14 rounded-corner-19-22 border-2 border-transparent bg-primary-100 px-space-16-18 py-space-12-14 leading-[1.35] transition-[background-color,border-color] hover:bg-primary-200 has-focus-visible:field-focus has-data-checked:border-primary-700 has-data-checked:bg-primary-100 has-data-checked:hover:bg-primary-100',
                 className,
             )}
             {...props}
@@ -167,7 +167,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<'p'>) {
             render={
                 <p
                     data-slot="field-description"
-                    className={cn('mt-1.5 text-16 leading-[1.35]', className)}
+                    className={cn('mt-1.5 text-15-16 leading-[1.35]', className)}
                     {...props}
                 />
             }
@@ -184,7 +184,7 @@ function FieldSeparator({
         <div
             data-slot="field-separator"
             className={cn(
-                'col-span-full flex items-center gap-space-14 text-16 font-bold',
+                'col-span-full flex items-center gap-space-12-14 text-15-16 font-bold',
                 className,
             )}
             {...props}
@@ -220,7 +220,7 @@ function FieldError({
                     role="alert"
                     data-slot="field-error"
                     className={cn(
-                        'mt-1.5 flex gap-2 text-16 leading-[1.3] font-bold text-balance text-primary-700',
+                        'mt-1.5 flex gap-2 text-15-16 leading-[1.3] font-bold text-balance text-primary-700',
                         className,
                     )}
                     {...props}

@@ -55,7 +55,7 @@ export function AmountLines({
 
     return (
         <Waiting isWaiting={isWaiting}>
-            <dl className="text-19 tabular-nums">
+            <dl className="text-17-19 tabular-nums">
                 <AmountRow label="Subtotaal">
                     <DishAmount cents={goodsCents - total.packageCents} />
                 </AmountRow>

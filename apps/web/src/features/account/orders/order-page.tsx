@@ -52,7 +52,7 @@ const CARD =
     'min-w-0 rounded-[24px] bg-white px-4 pt-[18px] pb-5 has-[>h2:only-child]:hidden desktop:rounded-[32px] desktop:px-8 desktop:pt-7 desktop:pb-8';
 
 const CARD_TITLE =
-    'mb-space-12 text-[23px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[28px]';
+    'mb-space-11-12 text-[23px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[28px]';
 
 const POINTS_LINES: ReadonlySet<OrderExtra> = new Set([
     OrderExtra.PointsEarned,
@@ -174,7 +174,7 @@ function ExtraLines({
         <OrderCard key={kind}>
             <p className="font-bold">{text}</p>
             {buttons.length > 0 && (
-                <div className="mt-space-14">
+                <div className="mt-space-12-14">
                     <OrderButtons
                         access={{ key: null, number: order.number }}
                         buttons={buttons}
@@ -203,7 +203,7 @@ function PickupDetails({
                 <dl>
                     {rows.map(({ label, value }) => (
                         <div
-                            className="flex justify-between gap-space-20 py-[5px]"
+                            className="flex justify-between gap-space-16-20 py-[5px]"
                             key={label}
                         >
                             <dt>{label}</dt>
@@ -231,7 +231,7 @@ function ReviewLinks({
         state === OrderState.PickedUp &&
         dishes.size > 0 && (
             <OrderCard title="Hoe was het?">
-                <p className="mb-space-10">
+                <p className="mb-space-9-10">
                     Schrijf een beoordeling bij je gerecht.
                 </p>
                 <ul>
@@ -254,7 +254,7 @@ function ReviewLinks({
 function PointsLines({ lines }: { readonly lines: readonly OrderExtraLine[] }) {
     return (
         lines.length > 0 && (
-            <div className="mt-space-18 flex items-center gap-space-14 text-17 leading-[1.3]">
+            <div className="mt-space-16-18 flex items-center gap-space-12-14 text-16-17 leading-[1.3]">
                 <AccountDrawing
                     className="flex-none [&_svg]:size-11"
                     name={DrawingName.Coin}
@@ -310,7 +310,7 @@ export function OrderPage({ around, order, showsPoints }: OrderPageProps) {
                             <PointsLines
                                 lines={state.extras.filter(isPoints)}
                             />
-                            <div className="mt-space-20">
+                            <div className="mt-space-16-20">
                                 <OrderButtons
                                     access={access}
                                     buttons={state.buttons}
@@ -355,7 +355,7 @@ export function OrderNotFound({
                     Bekijk en volg de status van je bestellingen.
                 </p>
                 <ButtonLink
-                    className="mt-space-24"
+                    className="mt-space-20-24"
                     href={BACK.url}
                     variant="dark"
                 >
