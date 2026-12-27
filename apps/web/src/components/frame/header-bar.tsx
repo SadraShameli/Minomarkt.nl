@@ -313,6 +313,15 @@ export function HeaderBar({
                             <LanguagePicker className="hidden navigation:inline-flex" />
                             <SearchButton search={search} />
                             <Link
+                                className={ROUND_BUTTON}
+                                href={routes.cart}
+                                prefetch={false}
+                            >
+                                <ShoppingCart />
+                                <span className="sr-only">{t('cart')}</span>
+                                {cartCount}
+                            </Link>
+                            <Link
                                 className={cn(
                                     ROUND_BUTTON,
                                     'hidden navigation:grid',
@@ -321,15 +330,6 @@ export function HeaderBar({
                             >
                                 <User />
                                 <span className="sr-only">{account}</span>
-                            </Link>
-                            <Link
-                                className={ROUND_BUTTON}
-                                href={routes.cart}
-                                prefetch={false}
-                            >
-                                <ShoppingCart />
-                                <span className="sr-only">{t('cart')}</span>
-                                {cartCount}
                             </Link>
                             <PhoneMenu
                                 account={account}
