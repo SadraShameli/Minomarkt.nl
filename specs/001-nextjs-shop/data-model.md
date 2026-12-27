@@ -76,7 +76,7 @@ Each module is a folder in `apps/medusa/src/modules/`.
 
 | Table | Fields |
 | --- | --- |
-| `pickup_booking` | day, starts at, ends at, `cart_id`, `order_id`, `hold_until`, state (`active`, `freed`), over the limit, person, `last_move` (the last delay or move here: which, who, where, both times, the tax day of before; empty for an order from the old shop). Unique while active, per cart and per order |
+| `pickup_booking` | day, starts at, ends at, `cart_id`, `order_id`, `hold_until`, state (`active`, `freed`), over the limit, person, `last_move` (the last delay or move here: which, who, where, both times; empty for an order from the old shop). Unique while active, per cart and per order |
 | `pickup_day` | day, closed, closed_at (stays when the day gets other hours), opens, closes, reason, person |
 
 Weekly hours are a setting. Counting works as in M14: overlapping active bookings, under one lock per day.
