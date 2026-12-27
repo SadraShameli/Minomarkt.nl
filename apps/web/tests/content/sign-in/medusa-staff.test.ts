@@ -1,3 +1,4 @@
+import { logger } from '@minomarkt/observability/logger';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -41,7 +42,7 @@ function headersWithoutPlace(extra: Record<string, string> = {}): Headers {
 
 beforeEach(() => {
     vi.stubGlobal('fetch', ask);
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     ask.mockResolvedValue(Response.json(PERSON));
 });
 

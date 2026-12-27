@@ -138,7 +138,7 @@ Every limit of the inventory, with its number and what happens without a counter
 | Page password | 10 in 15 minutes | Refuse | Wrong tries on the site (P06) |
 | Own search | 300 in 1 hour | Let through | `GET /search`, `POST /search/words` (P15) |
 
-The site counts the first itself, on the same Redis, with the same table and the same `LimitCounters` of `packages/observability`. `POST /monitoring` on the site passes error reports of a browser on to our own address at Sentry, without the address of the visitor. It has no limit of its own: Sentry's tunnel has none, and Sentry limits what our address may send. A refresh that a dashboard page makes by itself is not counted under "Admin personal data": the page sends the header `x-own-refresh: 1`, which counts it under "Admin own refresh" (120 in 1 minute) instead, and never skips the check of the person.
+The site counts the first itself, on the same Redis, with the same table and the same `LimitCounters` of `packages/observability`. `POST /monitoring` on the site passes error reports of a browser on to our own address at Sentry, without the address of the visitor. It refuses a report of more than 1 MB and has no limit per visitor: Sentry's tunnel has none, and Sentry limits what our address may send. A refresh that a dashboard page makes by itself is not counted under "Admin personal data": the page sends the header `x-own-refresh: 1`, which counts it under "Admin own refresh" (120 in 1 minute) instead, and never skips the check of the person.
 
 ### What is sent and answered
 

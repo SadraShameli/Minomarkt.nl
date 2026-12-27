@@ -17,13 +17,16 @@ function envelope(dsn: string): string {
     return `${JSON.stringify({ dsn })}\n{"type":"event"}\n{}`;
 }
 
-function report(body = envelope(OWN)): Promise<Response> {
+function report(
+    body = envelope(OWN),
+    bytes = new TextEncoder().encode(body).length,
+): Promise<Response> {
     return POST(
         new Request('https://shop.example.test/monitoring', {
             body,
             headers: {
                 'cf-connecting-ip': VISITOR,
-                'content-length': String(new TextEncoder().encode(body).length),
+                'content-length': String(bytes),
                 cookie: 'invented=secret',
                 origin: 'https://shop.example.test',
                 referer: 'https://shop.example.test/?key=invented',
@@ -104,5 +107,13 @@ describe('nothing goes to Sentry', () => {
         await register();
         const other = envelope('https://other@errors.example.test/2');
         expect((await report(other)).status).toBe(403);
+    });
+
+    it.each([
+        [0, 411],
+        [1024 ** 2 + 1, 413],
+    ])('with a length of %s', async (bytes, status) => {
+        await register();
+        expect((await report(undefined, bytes)).status).toBe(status);
     });
 });
