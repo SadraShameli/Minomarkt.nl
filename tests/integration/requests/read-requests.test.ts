@@ -61,7 +61,7 @@ beforeAll(async () => {
         }),
         row('catering', {
             answers: {
-                3: 'oud@example.test',
+                Gelegenheid: 'Verzonnen feest',
                 people: 25,
                 wishes: '10% _korting',
             },
@@ -117,7 +117,7 @@ describe('reading requests', () => {
         ['+31 (0)6 12345678'],
         ['345678'],
         ['sem'],
-        ['oud@example'],
+        ['verzonnen feest'],
         ['10% _'],
         ['catering'],
     ])('finds the catering request with %s', async (words) => {
@@ -147,11 +147,11 @@ describe('reading requests', () => {
         expect(found).toMatchObject({ requests: [], total: 4 });
     });
 
-    it('shows old answers with their old name', async () => {
+    it('shows an answer that the form no longer asks under its own name', async () => {
         const { answers } = await readRequest(shop.scope, 'catering');
         expect(answers).toContainEqual({
-            label: 'E-mailadres',
-            value: 'oud@example.test',
+            label: 'Gelegenheid',
+            value: 'Verzonnen feest',
         });
     });
 

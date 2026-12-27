@@ -1,4 +1,3 @@
-export { MessagePlace } from './message-place';
 export {
     MessageSource,
     MessageType,
@@ -6,5 +5,5 @@ export {
     type ScreenMessage,
     showMessage,
     showMissingPart,
+    STACK_POSES,
 } from './messages';
-export { STACK_POSES } from './stack';

@@ -1,4 +1,4 @@
-import { cleanAddress } from '@minomarkt/observing/clean';
+import { cleanAddress } from '@minomarkt/observability/clean';
 import {
     addEventProcessor,
     type Event,

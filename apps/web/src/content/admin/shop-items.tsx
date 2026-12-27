@@ -2,7 +2,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { TextFieldServerProps } from 'payload';
 
 import type { ShopItemKind } from '~/content/fields/shop-items';
-import { readNames } from '~/content/shop-item-names';
+import { readNames } from '~/content/utilities/shop-item-names';
 import { readMenu } from '~/server/shop';
 
 import { ShopItemSelect } from './shop-item-select';

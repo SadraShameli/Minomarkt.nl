@@ -2,7 +2,7 @@ import { ShopEvent } from '@minomarkt/shared/events';
 
 import { FinderJob, listen } from '~/lib/listen';
 import { requirePrivacyRequest } from '~/workflows/customers/export-person';
-import { runRequest } from '~/workflows/customers/release-waiting-requests';
+import { runRequest } from '~/workflows/customers/run-privacy-requests';
 
 const listener = listen(
     ShopEvent.PrivacyConfirmed,

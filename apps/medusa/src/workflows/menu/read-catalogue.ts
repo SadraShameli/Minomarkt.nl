@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { toHandle } from '@medusajs/framework/utils';
 import { packageSaving } from '@minomarkt/money';
 import { choicePriceCents } from '@minomarkt/shared/choices/check-choices';
+import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type {
     Category,
     Dish,
@@ -22,8 +23,7 @@ import {
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
 
-import { textOrNull } from '~/lib/text-or-null';
-
+import { fieldsOfCategory } from '../catalogue/read/read-category.ts';
 import {
     lacksRequiredAnswer,
     orderGroups,
@@ -32,8 +32,6 @@ import {
 } from './dish-choices.ts';
 import { offerNow } from './dish-price.ts';
 import { availabilityOf, isOrderable, preorderOf } from './dish-state.ts';
-import { dishText } from './dish-text.ts';
-import { lastOf, momentsOf } from './last-change.ts';
 import {
     type PhotoFacts,
     readStoredCatalogue,
@@ -61,9 +59,27 @@ export type CardDish = SaleDish & Pick<Dish, 'categoryIds' | 'rating'>;
 
 export type SalePackage = Omit<Package, 'updatedAt'>;
 
+interface TextOfDish {
+    readonly ingredients: readonly string[];
+    readonly name: string;
+    readonly shortText: string;
+}
+
 interface Placed {
     readonly googleId: string;
     readonly position: number;
+}
+
+export function dishText({ ingredients, name, shortText }: TextOfDish): string {
+    const text = shortText.trim();
+    if (text !== '') {
+        return text;
+    }
+    const wholeName = name.toLowerCase();
+    const isInName = ingredients.every((ingredient) =>
+        wholeName.includes(ingredient.toLowerCase()),
+    );
+    return isInName ? '' : ingredients.join(', ');
 }
 
 function inOrder(one: Placed, other: Placed): number {
@@ -197,21 +213,17 @@ function groupsOf(
     );
 }
 
-function choiceMoments(dishId: string, stored: StoredSale): Date[] {
-    const links = stored.dishGroups.filter(
-        ({ product_id }) => product_id === dishId,
-    );
-    const groupIds = new Set(links.map(({ group_id }) => group_id));
-    return momentsOf([
-        ...links,
-        ...stored.groups.filter(({ id }) => groupIds.has(id)),
-        ...stored.choices.filter(({ group_id }) => groupIds.has(group_id)),
-        ...stored.dishChoices.filter(({ product_id }) => product_id === dishId),
-    ]);
+function lastOf(moments: readonly (Date | Moment)[]): Moment {
+    return new Date(
+        Math.max(...moments.map((moment) => new Date(moment).getTime())),
+    ).toISOString();
 }
 
-function knownMoments(...moments: readonly (Date | undefined)[]): Date[] {
-    return moments.filter((moment) => moment !== undefined);
+function lastChangeOf(
+    { id, updated_at }: StoredProduct,
+    { versionMoments }: StoredCatalogue,
+): Moment {
+    return lastOf([updated_at, versionMoments.get(id) ?? updated_at]);
 }
 
 function relatedButtonOf(
@@ -344,21 +356,12 @@ function toDish(
     allTerms: readonly Term[],
     now: Date,
 ): Dish {
-    const termIds = new Set(product.dish_terms.map(({ id }) => id));
-    const variant = variantOf(product, stored.dishChoices);
     return {
         ...toSaleDish(product, stored, allTerms, now),
         categoryIds: categoryIdsOf(product, stored.categories),
         rating: stored.ratings.get(product.id) ?? null,
         vatClass: stored.vatClasses.get(product.id) ?? null,
-        updatedAt: lastOf(product.updated_at, [
-            ...knownMoments(
-                stored.versionMoments.get(product.id),
-                stored.priceMoments.get(variant?.id ?? ''),
-            ),
-            ...momentsOf(stored.terms.filter(({ id }) => termIds.has(id))),
-            ...choiceMoments(product.id, stored),
-        ]),
+        updatedAt: lastChangeOf(product, stored),
     };
 }
 
@@ -477,16 +480,9 @@ function toPackage(
     stored: StoredCatalogue,
     dishes: ReadonlyMap<string, Dish>,
 ): Package {
-    const items = itemsOf(product, stored);
     return {
         ...toSalePackage(product, stored, dishes),
-        updatedAt: lastOf(product.updated_at, [
-            ...knownMoments(stored.versionMoments.get(product.id)),
-            ...momentsOf(items),
-            ...items.flatMap(
-                ({ product_id }) => dishes.get(product_id)?.updatedAt ?? [],
-            ),
-        ]),
+        updatedAt: lastChangeOf(product, stored),
     };
 }
 
@@ -525,7 +521,7 @@ function toCategory(
         parentId: parent_category_id,
         address: handle,
         name,
-        shortName: textOrNull(metadata?.home_name) ?? name,
+        shortName: fieldsOfCategory(metadata ?? null, name).home_name ?? name,
         kind: metadata?.kind ?? null,
         text: description ?? '',
         photo: photoId && photoAddress ? toPhoto(photoId, photoAddress) : null,
@@ -535,12 +531,12 @@ function toCategory(
         bestSoldDishIds: bestSoldIn(id, dishes),
         searchTitle: metadata?.search_title ?? '',
         searchDescription: metadata?.search_description ?? '',
-        updatedAt: lastOf(
+        updatedAt: lastOf([
             updated_at,
-            dishes
+            ...dishes
                 .filter(({ categoryIds }) => categoryIds.includes(id))
                 .map(({ updatedAt }) => updatedAt),
-        ),
+        ]),
     };
 }
 

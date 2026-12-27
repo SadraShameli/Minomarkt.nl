@@ -16,7 +16,10 @@ import type { Context, MiddlewareFn } from 'grammy';
 
 import { countAttempt } from '../api/limits/count.ts';
 import { throwProblem } from '../lib/problem.ts';
-import { LoggedAction } from '../modules/staff/access/log-details.ts';
+import {
+    LoggedAction,
+    TelegramRefusal,
+} from '../modules/staff/access/log-details.ts';
 import {
     actorOf,
     logView,
@@ -25,7 +28,6 @@ import {
 } from '../modules/staff/access/log.ts';
 import { hasRole } from '../modules/staff/access/require-staff.ts';
 import { readTelegramPerson } from '../modules/staff/access/telegram-person.ts';
-import { TelegramRefusal } from '../modules/staff/access/telegram-refusal.ts';
 import { isOwnChat } from './answer.ts';
 import type { ShopContext } from './context.ts';
 import { deliver } from './deliver.ts';

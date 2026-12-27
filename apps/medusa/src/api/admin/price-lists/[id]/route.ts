@@ -8,7 +8,7 @@ import type { AdminUpdatePriceListType } from '@medusajs/medusa/api/admin/price-
 import { Id } from '@minomarkt/shared/shapes/basics';
 
 import { endOffer } from '~/workflows/catalogue/end-offer';
-import { asOfferWork } from '~/workflows/catalogue/price-list-work';
+import { asOfferWork } from '~/workflows/catalogue/offer-rules';
 import { NO_PRICES, setOffer } from '~/workflows/catalogue/set-offer';
 
 export async function POST(

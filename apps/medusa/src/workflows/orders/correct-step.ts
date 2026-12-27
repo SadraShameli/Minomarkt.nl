@@ -30,17 +30,11 @@ import {
     readAllowedStep,
     readStateOfNow,
 } from '../place/change-state.ts';
-import { findOpenFulfillment } from '../refunds/cancel-open-fulfillment.ts';
 import { readLineOfStep } from './log-step.ts';
 import { checkedOrderId, orRefuse } from './staff-step.ts';
 import { takePickupBack } from './take-pickup-back.ts';
 import { undoReady } from './undo-ready.ts';
 import { withWholeOrder } from './whole-order.ts';
-
-interface CorrectionPlan {
-    readonly fulfillmentId: string | null;
-    readonly to: OrderState;
-}
 
 export async function readStepBack(
     scope: MedusaContainer,
@@ -95,11 +89,7 @@ const planCorrection = createStep(
             },
             () => readStepBack(container, input),
         );
-        const plan: CorrectionPlan = {
-            fulfillmentId: await findOpenFulfillment(container, orderId),
-            to,
-        };
-        return new StepResponse(plan);
+        return new StepResponse({ to });
     },
 );
 
@@ -140,18 +130,14 @@ export const correctStep = createWorkflow(
                 { input },
                 (given) => given.input.seenState === OrderState.Ready,
             ).then(() => {
-                undoReady.runAsStep({
-                    input: { fulfillmentId: plan.fulfillmentId, orderId },
-                });
+                undoReady.runAsStep({ input: { orderId } });
             });
             when(
                 'pickup-was-a-mistake',
                 { input },
                 (given) => given.input.seenState === OrderState.PickedUp,
             ).then(() => {
-                takePickupBack.runAsStep({
-                    input: { fulfillmentId: plan.fulfillmentId, orderId },
-                });
+                takePickupBack.runAsStep({ input: { orderId } });
             });
             return step;
         });

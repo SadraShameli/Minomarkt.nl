@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { askForReviews } from '~/jobs/review-requests';
@@ -23,10 +22,8 @@ vi.mock('~/workflows/review-requests/send-review-requests', () => ({
 
 const listOrderRecords = vi.fn();
 const listReviewRequests = vi.fn();
-const graph = vi.fn();
 
 const PARTS: Readonly<Record<string, unknown>> = {
-    [ContainerRegistrationKeys.QUERY]: { graph },
     [ORDERS_MODULE]: { listOrderRecords },
     [REVIEWS_MODULE]: { listReviewRequests },
 };
@@ -43,20 +40,13 @@ beforeEach(() => {
     vi.resetAllMocks();
     send.mockResolvedValue({ sent: 1 });
     listOrderRecords.mockResolvedValue(
-        ['planned', 'lost', 'moved'].map((id) => ({ order_id: id })),
+        ['planned', 'lost'].map((id) => ({ order_id: id })),
     );
     listReviewRequests.mockResolvedValue([{ order_id: 'planned' }]);
-    graph.mockResolvedValue({
-        data: [
-            { id: 'planned', metadata: null },
-            { id: 'lost', metadata: {} },
-            { id: 'moved', metadata: { old_id: 1042 } },
-        ],
-    });
 });
 
 describe('the job review-requests', () => {
-    it('plans a lost order, never one of the old shop', async () => {
+    it('plans an order that was lost, and no other', async () => {
         expect(await askForReviews(scope)).toEqual({ missing: 1, sent: 1 });
         expect(plannedOrders()).toEqual(['lost']);
     });
@@ -70,6 +60,6 @@ describe('the job review-requests', () => {
     it('sends without picked up orders', async () => {
         listOrderRecords.mockResolvedValue([]);
         expect(await askForReviews(scope)).toEqual({ missing: 0, sent: 1 });
-        expect(graph).not.toHaveBeenCalled();
+        expect(listReviewRequests).not.toHaveBeenCalled();
     });
 });

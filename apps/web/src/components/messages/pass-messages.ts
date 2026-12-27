@@ -2,6 +2,8 @@ import 'server-only';
 
 import { cookies } from 'next/headers';
 
+import { privateCookie } from '~/lib/private-cookie';
+
 import {
     MESSAGES_COOKIE,
     type PassedMessage,
@@ -18,12 +20,9 @@ export async function passMessages(
 ): Promise<void> {
     if (messages.length > 0) {
         (await cookies()).set({
+            ...privateCookie(MESSAGES_COOKIE),
             httpOnly: false,
             maxAge,
-            name: MESSAGES_COOKIE,
-            path: '/',
-            sameSite: 'lax',
-            secure: true,
             value: writePassed(messages),
         });
     }

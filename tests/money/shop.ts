@@ -14,7 +14,6 @@ import {
     createInventoryLevelsWorkflow,
     createProductsWorkflow,
 } from '@medusajs/medusa/core-flows';
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
 import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
@@ -72,6 +71,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { z } from 'zod';
 
 import { inventStaff } from '../integration/money/invented-order.ts';
@@ -80,7 +80,7 @@ import type { TestMollie } from './mollie.ts';
 
 const StockItems = z.array(z.object({ inventory_item_id: z.string() }));
 
-const MESSAGE_PATH = '/wp-json/mollie/v1/webhook';
+const MESSAGE_PATH = '/webhooks/mollie';
 const FIRST_HOUR = 13;
 const OFFERED_HOURS = 7;
 const OFFERED_DAYS = 5;
@@ -227,10 +227,12 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
             reference_id: dish.id,
             tax_rate_id: rate.id,
         });
-        await this.scope.resolve<DishService>(DISH_MODULE).createDishDetails({
-            allergens_checked_at: new Date(),
-            deposit_cents: depositCents,
-            product_id: dish.id,
+        await this.scope.resolve<DishService>(DISH_MODULE).updateDishDetails({
+            data: {
+                allergens_checked_at: new Date(),
+                deposit_cents: depositCents,
+            },
+            selector: { product_id: dish.id },
         });
         return dish;
     }
@@ -277,18 +279,15 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
     public async newPackage({ items, price }: NewPackage): Promise<string> {
         const products = this.scope.resolve(Modules.PRODUCT);
         const service = this.scope.resolve<PackagesService>(PACKAGES_MODULE);
-        const [known] = await products.listProductTypes({
+        const [type] = await products.listProductTypes({
             value: PACKAGE_TYPE,
         });
-        const type =
-            known ??
-            (await products.createProductTypes({ value: PACKAGE_TYPE }));
         const name = `pakket-${randomUUID()}`;
         const { id } = await products.createProducts({
             handle: name,
             status: ProductStatus.PUBLISHED,
             title: name,
-            type_id: type.id,
+            type_id: type?.id,
         });
         await service.createPackageDetails({
             price_rule: price.rule,

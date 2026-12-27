@@ -1,5 +1,4 @@
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { endUnpaidOrders } from '@minomarkt/medusa/src/jobs/end-unpaid';
 import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
 import { repairOrders } from '@minomarkt/medusa/src/jobs/repair-orders';
@@ -23,6 +22,7 @@ import {
     readStockItems,
 } from '@minomarkt/medusa/src/workflows/stock/stock-levels';
 import { setVatRate } from '@minomarkt/medusa/src/workflows/vat/set-vat-rate';
+import { sumPerRate } from '@minomarkt/money';
 import { addDays, addMinutes, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
@@ -39,6 +39,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { crashOrder } from '../integration/money/crashed-order.ts';
@@ -517,8 +518,7 @@ describe('a new VAT rate', () => {
             openCents: 0,
             paidCents: DISH_CENTS,
         });
-        const ledger = shop.scope.resolve<LedgerService>(LEDGER_MODULE);
-        const sums = await ledger.readSums(orderId);
+        const sums = sumPerRate(await shop.readLedger(orderId));
         expect(
             sums.map(({ netCents, vatRate }) => [vatRate, netCents]).toSorted(),
         ).toEqual(
@@ -528,7 +528,9 @@ describe('a new VAT rate', () => {
             ].toSorted(),
         );
         const perDay = new Map<Day, number>();
-        for (const row of await ledger.listAmountRows({ order_id: orderId })) {
+        for (const row of await shop.scope
+            .resolve<LedgerService>(LEDGER_MODULE)
+            .listAmountRows({ order_id: orderId })) {
             perDay.set(
                 row.tax_day,
                 (perDay.get(row.tax_day) ?? 0) + row.net_cents,

@@ -3,7 +3,11 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { dayOf } from '@minomarkt/shared/dates';
 import type { PointsSettings } from '@minomarkt/shared/settings/points';
 import type { Day } from '@minomarkt/shared/shapes/basics';
-import { PointsExpiry, PointsState } from '@minomarkt/shared/values/order';
+import {
+    PointsExpiry,
+    PointsFilter,
+    PointsState,
+} from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 import { addDays, subDays } from 'date-fns';
@@ -14,8 +18,6 @@ import { POINTS_MODULE } from '~/modules/points/index';
 import type { NextExpiry } from '~/modules/points/lots';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
-
-import { PointsFilter } from '../points-filter.ts';
 
 const BALANCES_PER_PAGE = 20;
 const CUSTOMERS_AT_ONCE = 10;
@@ -216,4 +218,24 @@ export async function readPointsList(
         sum: rows[0]?.sum ?? 0,
         total: rows[0]?.total ?? 0,
     };
+}
+
+const CUSTOMERS_WITH_POINTS = `
+    select "customer_id" from "points_entry"
+    where "state" = ? and "deleted_at" is null
+    group by "customer_id"
+    having sum("points") > 0
+    order by "customer_id"`;
+
+const CustomerRows = z.object({
+    rows: z.array(z.object({ customer_id: z.string() })),
+});
+
+export async function readCustomersWithPoints(
+    scope: MedusaContainer,
+): Promise<string[]> {
+    const found: unknown = await scope
+        .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+        .raw(CUSTOMERS_WITH_POINTS, [PointsState.Final]);
+    return CustomerRows.parse(found).rows.map((row) => row.customer_id);
 }

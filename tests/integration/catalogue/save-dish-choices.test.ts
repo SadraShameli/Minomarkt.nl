@@ -106,9 +106,6 @@ beforeEach(async () => {
     dishId = (await makeProduct(shop.scope, 9)).productId;
     otherId = (await makeProduct(shop.scope, 8)).productId;
     for (const productId of [dishId, otherId]) {
-        await dishesOf(shop.scope).createDishDetails({
-            product_id: productId,
-        });
         await save(productId, []);
     }
 });

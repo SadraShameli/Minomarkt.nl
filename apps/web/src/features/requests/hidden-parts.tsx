@@ -1,10 +1,9 @@
 import type { FormKind } from '@minomarkt/shared/values/requests';
 import { type Ref, useId } from 'react';
 
-import { Input } from '~/components/ui/input';
-import { Label } from '~/components/ui/label';
+import { TrapField } from '~/components/page/trap-field';
 
-import { FORM_FIELD, TRAP_FIELD } from './field-names';
+import { FORM_FIELD, TRAP_FIELD } from './texts';
 
 const START_ADDRESS = '/api/requests/start';
 
@@ -20,23 +19,7 @@ export function HiddenFields({
     return (
         <>
             <input name={FORM_FIELD} type="hidden" value={form} />
-            <div
-                aria-hidden
-                className="absolute -left-[10000px] size-px overflow-hidden"
-            >
-                <Label htmlFor={id}>Laat dit veld leeg</Label>
-                <Input
-                    autoComplete="off"
-                    data-1p-ignore
-                    data-bwignore="true"
-                    data-form-type="other"
-                    data-lpignore="true"
-                    id={id}
-                    name={TRAP_FIELD}
-                    ref={trap}
-                    tabIndex={-1}
-                />
-            </div>
+            <TrapField id={id} name={TRAP_FIELD} ref={trap} />
         </>
     );
 }

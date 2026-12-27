@@ -3,33 +3,7 @@ import { useRender } from '@base-ui/react/use-render';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
 
-import { Separator } from '~/components/ui/separator';
 import { cn } from '~/lib/utils';
-
-function ItemGroup({ className, ...props }: React.ComponentProps<'div'>) {
-    return (
-        <div
-            role="list"
-            data-slot="item-group"
-            className={cn('flex w-full flex-col gap-space-9-10', className)}
-            {...props}
-        />
-    );
-}
-
-function ItemSeparator({
-    className,
-    ...props
-}: React.ComponentProps<typeof Separator>) {
-    return (
-        <Separator
-            data-slot="item-separator"
-            orientation="horizontal"
-            className={className}
-            {...props}
-        />
-    );
-}
 
 const itemVariants = cva(
     'group/item flex w-full flex-wrap items-center gap-space-12-14 rounded-corner-19-22 text-primary-950 transition-[background-color]',
@@ -134,19 +108,6 @@ function ItemTitle({ className, ...props }: React.ComponentProps<'div'>) {
     );
 }
 
-function ItemDescription({ className, ...props }: React.ComponentProps<'p'>) {
-    return (
-        <p
-            data-slot="item-description"
-            className={cn(
-                'text-15-16 leading-[1.35] [&_a:not([data-slot=button])]:link-line-always [&_a:not([data-slot=button])]:font-bold',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
-
 function ItemActions({ className, ...props }: React.ComponentProps<'div'>) {
     return (
         <div
@@ -157,41 +118,4 @@ function ItemActions({ className, ...props }: React.ComponentProps<'div'>) {
     );
 }
 
-function ItemHeader({ className, ...props }: React.ComponentProps<'div'>) {
-    return (
-        <div
-            data-slot="item-header"
-            className={cn(
-                'flex basis-full items-center justify-between gap-2',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
-
-function ItemFooter({ className, ...props }: React.ComponentProps<'div'>) {
-    return (
-        <div
-            data-slot="item-footer"
-            className={cn(
-                'flex basis-full items-center justify-between gap-2',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
-
-export {
-    Item,
-    ItemMedia,
-    ItemContent,
-    ItemActions,
-    ItemGroup,
-    ItemSeparator,
-    ItemTitle,
-    ItemDescription,
-    ItemHeader,
-    ItemFooter,
-};
+export { Item, ItemMedia, ItemContent, ItemActions, ItemTitle };

@@ -113,9 +113,9 @@ export async function makeDish(
         title,
         ...(weight !== undefined && { weight }),
     });
-    await dishesOf(scope).createDishDetails({
-        product_id: made.productId,
-        ...details,
+    await dishesOf(scope).updateDishDetails({
+        data: { ...details },
+        selector: { product_id: made.productId },
     });
     const taxes = scope.resolve(Modules.TAX);
     const [low] = await taxes.listTaxRates({ code: VatClass.Low });
@@ -158,14 +158,12 @@ export async function makePackage(
     discountCents: number,
 ): Promise<MadePackage> {
     const products = scope.resolve(Modules.PRODUCT);
-    const [known] = await products.listProductTypes({ value: PACKAGE_TYPE });
-    const type =
-        known ?? (await products.createProductTypes({ value: PACKAGE_TYPE }));
+    const [type] = await products.listProductTypes({ value: PACKAGE_TYPE });
     const { id: packageId } = await products.createProducts({
         handle: `pakket-${randomUUID()}`,
         status: ProductStatus.PUBLISHED,
         title: 'Verzonnen pakket',
-        type_id: type.id,
+        type_id: type?.id,
     });
     const packages = scope.resolve<PackagesService>(PACKAGES_MODULE);
     await packages.createPackageDetails({

@@ -24,22 +24,10 @@ This part shows and starts. It owns no rule about money, stock, pickup times or 
 4. Long details stand in a part that folds out (Telegram's `blockquote expandable`), as today: "Meer bestelgegevens" and "Recente activiteit" on an order, the dishes of a finished order, "Meer verkoopdetails" and "Hoe afhalen op de website werkt". Previews of links are off in every message.
 5. A finished or cancelled order shows no name, phone number, collector or customer note, as today.
 6. A text longer than 4,096 characters is cut at a whole word and tag and ends with "…ingekort".
-7. "Bekijk in wp-admin" becomes "Open in het dashboard" and opens the matching page there. Texts that name a place in wp-admin name the page of the new dashboard.
+7. "Open in het dashboard" opens the matching page there. A text that names a place names a page of the dashboard.
 8. All texts are Dutch with "je". Buttons use Telegram's "primary" and "success" styles and never "danger", which is red (C27).
 9. A personal screen that was opened, and every refused, cancelled or expired action, is written in the action log.
 10. An unexpected error gives one general sentence and a button to the menu. The error itself goes to Sentry.
-
-**Where a text of today names wp-admin:**
-
-| Today | New |
-| --- | --- |
-| Bestelling, "Open in wp-admin", "Bekijk de overige producten in wp-admin" | The order page |
-| Notificaties, Notificaties › Beheerders | "Instellingen", tab Telegram; "Medewerkers" |
-| Prices, opening hours, pickup and points rules; "Deze instellingen wijzig je alleen in wp-admin" | "Instellingen", at that group |
-| "wp-admin" behind a day with other hours | "vaste uitzondering" |
-| The product and its tab Voorbestelling | The dish page, "Voorbestelling" |
-| Kortingscodes, beoordelingen, formulieren, volledig log, printtaken | The pages "Kortingscodes", "Beoordelingen", "Aanvragen", "Logboek", "Bonnen" |
-| Forms to choose under Thema-instellingen | "Instellingen", tab Telegram |
 
 ## Who gets an answer
 
@@ -69,7 +57,7 @@ A command that needs more asks one question at a time, in the person's own chat 
 | A file that was asked for | "Bestand verstuurd." or, from a group, "Het bestand staat in je privéchat met de Mino-bot." |
 | The person never opened the own chat | "Open je privéchat met de Mino-bot, tik op Start en probeer opnieuw." |
 
-Every text of today stands in `src/Admin/Interaction`, `src/Admin/Screen`, `src/Admin/Action` and `src/ThirdParty/Notifications/Chat`. It is taken over word by word, except where it names wp-admin or something that this spec changes.
+Every text stands in `packages/emails/src/chat`, except those of a single screen.
 
 ## The commands
 
@@ -152,7 +140,7 @@ Only the forms the owner chose in the settings appear here (FR-056).
 
 ### Other names for a command
 
-The old names keep working and add the hint "Gebruik voortaan /…": `today`, `pending`, `order`, `note`, `notes`, `pickupall`, `uitverkocht`, `dag`, `stats`, `analytics`, `reschedule`, `help`. An unknown command suggests the nearest one that the person may use, when at most two letters differ. When that command needs nothing more, its button stands below.
+Each command has one name. An unknown command suggests the nearest one that the person may use, when at most two letters differ. When that command needs nothing more, its button stands below.
 
 ## The order card
 
@@ -187,7 +175,7 @@ Putting a step back and one step for several orders, besides "Opgehaald", are in
 
 **When a card is posted.** A chat gets a new card at an event it chose: new, preparing, ready, cancelled, picked up. Every other change only updates a card that is already there: delay, move, not picked up, a step that the owner put back, refund, order change, a payment that came in late. An online order gets its first card when it is paid (M12).
 
-**A card of the old shop.** A tap changes nothing. The answer says that the button is old and offers "Open bestelling #n" for the current order (FR-037).
+**A button that the bot does not know**, such as one on a card from before the switch. A tap changes nothing. The answer is "Deze knop of opdracht werkt niet meer. Er is niets veranderd. Open het menu met /menu." (FR-037).
 
 ## The alerts
 
@@ -244,7 +232,7 @@ A group with topics gets five, made by the bot: Bestellingen, Meldingen, Rapport
 8. **Given** a form halfway, **When** the server restarts, **Then** the next answer continues at the same question.
 9. **Given** a form halfway, **When** the person sends "stop" or another command, **Then** the form ends and nothing was changed.
 10. **Given** Telegram is down for ten minutes, **When** it is back, **Then** each card shows the newest state and each alert that is still useful arrives once.
-11. **Given** a card of the old shop, **When** a button is pressed, **Then** nothing changes and the current order can be opened.
+11. **Given** a button that the bot does not know, **When** it is pressed, **Then** nothing changes and the answer says that it no longer works.
 12. **Given** the bot was removed from a group, **When** an order comes in, **Then** the other chats still get it and an alert there says which group lost it.
 13. **Given** an order that was finished 90 days ago, **When** the clean-up runs, **Then** its card holds no personal data as far as Telegram allows a change.
 

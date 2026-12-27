@@ -20,7 +20,7 @@ import { isSmsOn } from '~/modules/system/settings/services-on';
 import { hasOwnSwitch } from '~/workflows/messages/message-switches';
 
 const LIVE_KEY_PREFIX = 'live_';
-const BREVO_PATH = '/wp-json/mino/v1/newsletter/brevo';
+const BREVO_PATH = '/api/webhooks/brevo';
 
 const MollieKey = {
     Live: 'live',

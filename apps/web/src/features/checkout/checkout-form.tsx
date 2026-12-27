@@ -6,7 +6,7 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
-import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
+import { WayToPay } from '@minomarkt/shared/values/order';
 import {
     type SubmitEvent,
     useEffect,
@@ -33,15 +33,15 @@ import {
     openPrivatePage,
 } from '~/features/measuring';
 import {
-    CARD_NOT_POSSIBLE,
     type CardFieldsHandle,
     type CardSettings,
     type ChosenWay,
     lastButtonText,
-    payOptions,
     PayPart,
     PayPlace,
+    readCardToken,
     type Seller,
+    startWay,
     useWaysHere,
     wayOf,
     type WaysThatAreOn,
@@ -49,6 +49,7 @@ import {
 import { holdPress } from '~/lib/press-guard';
 import { useFreshPage } from '~/lib/use-fresh-page';
 
+import { saveDetails, submitOrder } from './actions';
 import { type ChangedTotal, ChangesWindow } from './changes-window';
 import { CheckoutSection, useCheckoutParts } from './checkout-parts';
 import { CollectBox } from './collect-box';
@@ -60,13 +61,7 @@ import {
     newestDetails,
     readDraft,
 } from './draft';
-import { fieldId } from './field-id';
 import { isStillFree, useFreshTimes } from './fresh-times';
-import {
-    measureAnswer,
-    measureRefusal,
-    measureSentOrder,
-} from './measure-checkout';
 import { PickupPart } from './pickup-part';
 import {
     askForOrder,
@@ -75,18 +70,19 @@ import {
     contentOf,
     type EntryField,
     type FieldFault,
+    measureAnswer,
+    measureRefusal,
+    measureSentOrder,
     noAnswerText,
     shownRefusal,
 } from './place-order';
-import { saveDetails } from './save-details';
-import { CheckoutEntry } from './schema';
+import { CheckoutEntry, fieldId } from './schema';
 import {
     type Collector,
     isSameCollector,
     type SavedAddress,
 } from './start-contact';
 import { CheckoutPart, filledParts } from './steps-done';
-import { submitOrder } from './submit-order';
 import { Summary } from './summary';
 
 const CART_PAGE = '/cart/';
@@ -124,14 +120,11 @@ interface Agreed {
     readonly totalCents: number;
 }
 
-function startWay(
-    { method, way }: ReturnType<typeof newestDetails>,
-    ways: WaysThatAreOn,
-): ChosenWay | null {
-    const options = payOptions(ways);
-    const kept = way === WayToPay.Cash ? way : method;
-    const option = options.find((one) => one === kept) ?? options[0];
-    return option === undefined ? null : wayOf(option);
+function keptWay({
+    method,
+    way,
+}: Pick<ReturnType<typeof newestDetails>, 'method' | 'way'>) {
+    return way === WayToPay.Cash ? way : method;
 }
 
 function elementOf(field: EntryField): HTMLElement | null {
@@ -213,7 +206,9 @@ export function CheckoutForm({
     const { control, getValues, handleSubmit, register, setError, setValue } =
         form;
     const { errors } = useFormState({ control });
-    const [wished, setWished] = useState(() => startWay(start, waysOfShop));
+    const [wished, setWished] = useState(() =>
+        startWay(waysOfShop, keptWay(start)),
+    );
     const { chosen, ways } = useWaysHere(waysOfShop, wished);
     const [isSending, setIsSending] = useState(false);
     const [changed, setChanged] = useState<ChangedTotal | null>(null);
@@ -247,7 +242,7 @@ export function CheckoutForm({
         }
         if (way !== undefined) {
             setWished(
-                startWay({ ...start, method: method ?? null, way }, waysOfShop),
+                startWay(waysOfShop, keptWay({ method: method ?? null, way })),
             );
         }
         const missing: Draft = {
@@ -322,18 +317,6 @@ export function CheckoutForm({
         return false;
     }
 
-    async function readCardToken(): Promise<string | null | undefined> {
-        if (chosen?.method !== PayMethod.CreditCard || totalCents === 0) {
-            return null;
-        }
-        const answer = await cardFields.current?.askToken();
-        if (answer?.token) {
-            return answer.token;
-        }
-        showMessages([answer?.fault ?? CARD_NOT_POSSIBLE]);
-        return undefined;
-    }
-
     async function order(
         { pickup: chosenTime, pickupConfirmed }: CheckoutEntry,
         agreed: Agreed,
@@ -347,7 +330,12 @@ export function CheckoutForm({
         saver.close();
         await store.settled();
         const payment = chosen ?? wayOf(WayToPay.Cash);
-        const cardToken = await readCardToken();
+        const cardToken =
+            totalCents === 0
+                ? null
+                : await readCardToken(chosen, cardFields.current, (text) =>
+                      showMessages([text]),
+                  );
         if (chosenTime === null || cardToken === undefined) {
             return false;
         }

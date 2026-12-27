@@ -9,20 +9,16 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 
 import { withCatalogueLock } from '~/lib/locks';
 
-import { logAction } from '../access/log-action.ts';
 import { requireSubject } from './dish-variant.ts';
 import { makeProduct } from './make-product.ts';
 import {
-    asStaff,
     type CatalogueAct,
     CatalogueWork,
+    logCatalogue,
+    runAsStaff,
     staffIdOf,
 } from './staff-work.ts';
 import {
@@ -31,14 +27,9 @@ import {
     readDishChoiceRows,
     writeDishChoices,
 } from './write-dish-choices.ts';
+import { type DishPlan, planDish, writeDish } from './write-dish.ts';
 import {
-    type DishPlan,
-    ensureDishDetails,
-    planDish,
-    writeDish,
-} from './write-dish.ts';
-import {
-    type DishVersion,
+    type DishContent,
     readDishContent,
     writeVersion,
 } from './write-version.ts';
@@ -85,11 +76,9 @@ const planCopy = createStep(
                 variant_id: null,
             })),
         );
-        const wanted: DishVersion = {
+        const wanted: DishContent = {
             ...original,
-            details: original.details
-                ? { ...original.details, publish_at: null }
-                : before.details,
+            details: { ...original.details, publish_at: null },
             handle: before.handle,
             product_number: null,
             status: ProductStatus.DRAFT,
@@ -111,7 +100,6 @@ export const copyDish = createWorkflow('copy-dish', (input: CopyDishInput) =>
         const copyId = makeProduct(
             readOriginal({ productId: input.productId }),
         );
-        ensureDishDetails({ productId: copyId });
         const { plan, rows } = planCopy({
             copyId,
             productId: input.productId,
@@ -124,21 +112,11 @@ export const copyDish = createWorkflow('copy-dish', (input: CopyDishInput) =>
                 productIds: [data.copyId],
             })),
         );
-        logAction(
-            transform({ copyId, input, madeIds }, (data) => ({
-                action: StaffAction.CatalogueEdit,
-                channel: data.input.channel,
-                details: {
-                    items: [data.input.productId],
-                    versionId: data.madeIds[0],
-                    work: CatalogueWork.CopyDish,
-                },
-                key: data.input.key,
-                person: data.input.actor,
-                result: ActionResult.Done,
-                subject: data.copyId,
-            })),
-        );
+        logCatalogue(CatalogueWork.CopyDish, input, {
+            items: [input.productId],
+            subject: copyId,
+            versionIds: madeIds,
+        });
         return new WorkflowResponse(
             transform({ copyId }, (data): CopiedDish => ({
                 productId: data.copyId,
@@ -152,15 +130,9 @@ export function startCopyingDish(
     person: StaffPerson,
     productId: string,
 ): Promise<CopiedDish> {
-    return asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: productId },
-        async (act) => {
-            const { result } = await copyDish(scope).run({
-                input: { ...act, productId },
-            });
-            return result;
-        },
+    return runAsStaff(scope, person, { subject: productId }, (act) =>
+        copyDish(scope).run({
+            input: { ...act, productId },
+        }),
     );
 }

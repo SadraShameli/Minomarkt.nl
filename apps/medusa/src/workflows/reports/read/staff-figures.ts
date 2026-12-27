@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { PAY_METHOD_NAMES, SOURCE_NAMES } from '@minomarkt/emails/lib/names';
+import { sumOf } from '@minomarkt/money';
 import { timeOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
@@ -20,17 +21,11 @@ import {
     type EarlierSold,
     sameTimeTitle,
 } from './compare.ts';
-import {
-    addMoney,
-    addMoneyToCount,
-    type CountedOrder,
-    type OrderWithMoney,
-} from './money-facts.ts';
+import { addMoneyToCount, type CountedOrder } from './money-facts.ts';
 import {
     type OrderQuestion,
     OtherWay,
     readOrdersToCount,
-    readReportOrders,
     ReportDate,
     type WayPaid,
 } from './order-facts.ts';
@@ -52,8 +47,8 @@ import {
     type Figure,
     figure,
     figuresBlock,
+    monthText,
     ORDER_CONTENTS,
-    shortDayText,
     tableBlock,
     text,
     textBlock,
@@ -88,11 +83,6 @@ const PERIOD_WORDS: Readonly<Record<PeriodChoice, string>> = {
     [PeriodChoice.Total]: 'in de bestelgeschiedenis',
     [PeriodChoice.Own]: 'in deze periode',
 };
-
-export interface FiguresOptions {
-    readonly compared?: boolean;
-    readonly now?: Date;
-}
 
 export interface Sold {
     readonly orders: number;
@@ -131,13 +121,6 @@ export interface StaffFigures extends Sold {
     readonly totalOrders: number;
     readonly ways: readonly (readonly [WayPaid, Sold])[];
     readonly withoutTime: number;
-}
-
-function sum<Item>(
-    items: readonly Item[],
-    amountOf: (item: Item) => number,
-): number {
-    return items.reduce((total, item) => total + amountOf(item), 0);
 }
 
 type HourCount = StaffFigures['hours'][number];
@@ -183,7 +166,7 @@ function averageOf({ orders, valueCents }: Sold): number {
 function sold(orders: readonly CountedOrder[]): Sold {
     return {
         orders: orders.length,
-        valueCents: sum(orders, ({ facts }) => facts.valueCents),
+        valueCents: sumOf(orders, ({ facts }) => facts.valueCents),
     };
 }
 
@@ -256,19 +239,19 @@ export function addUpFigures(
     return {
         ...total,
         averageCents: averageOf(total),
-        cashCents: sum(orders, ({ facts }) => facts.cashCents),
-        chargedBackCents: sum(orders, ({ facts }) => facts.chargedBackCents),
+        cashCents: sumOf(orders, ({ facts }) => facts.cashCents),
+        chargedBackCents: sumOf(orders, ({ facts }) => facts.chargedBackCents),
         days: new Map([...perDay].map(([key, own]) => [key, sold(own)])),
         dishes: dishesOf(counting),
         firstTime: times[0] ?? null,
         hours: busiestHours(counting),
         lastTime: times.at(-1) ?? null,
         notes: orders.filter(({ hasNote }) => hasNote).length,
-        openCashCents: sum(
+        openCashCents: sumOf(
             orders.filter(({ facts }) => facts.way === OtherWay.Cash),
             ({ facts }) => facts.openCents,
         ),
-        openCents: sum(orders, ({ facts }) => facts.openCents),
+        openCents: sumOf(orders, ({ facts }) => facts.openCents),
         openOrders: orders.filter(({ record }) =>
             TO_BE_PICKED_UP.includes(record.state),
         ).length,
@@ -276,8 +259,8 @@ export function addUpFigures(
             .map(([origin, own]) => [origin, own.length] as const)
             .toSorted(byMostUsed),
         outcome: outcomeOf(orders, now),
-        paidCents: sum(orders, ({ facts }) => facts.paidCents),
-        refundedCents: sum(orders, ({ facts }) => facts.refundedCents),
+        paidCents: sumOf(orders, ({ facts }) => facts.paidCents),
+        refundedCents: sumOf(orders, ({ facts }) => facts.refundedCents),
         totalOrders: orders.length,
         ways: [...perWay]
             .map(([way, own]) => [way, sold(own)] as const)
@@ -286,103 +269,13 @@ export function addUpFigures(
     };
 }
 
-function addSold(one: Sold, other: Sold): Sold {
-    return {
-        orders: one.orders + other.orders,
-        valueCents: one.valueCents + other.valueCents,
-    };
-}
-
-function joinOn<Key, Value>(
-    lists: readonly Iterable<readonly [Key, Value]>[],
-    add: (one: Value, other: Value) => Value,
-): Map<Key, Value> {
-    const joined = new Map<Key, Value>();
-    for (const [key, value] of lists.flatMap((list) => [...list])) {
-        const known = joined.get(key);
-        joined.set(key, known === undefined ? value : add(known, value));
-    }
-    return joined;
-}
-
-export function joinFigures(parts: readonly StaffFigures[]): StaffFigures {
-    const total = (amountOf: (part: StaffFigures) => number): number =>
-        sum(parts, amountOf);
-    const ofOutcome = (kind: keyof Outcome): number =>
-        total(({ outcome }) => outcome[kind]);
-    const plus = (one: number, other: number): number => one + other;
-    const soldInAll: Sold = {
-        orders: total(({ orders }) => orders),
-        valueCents: total(({ valueCents }) => valueCents),
-    };
-    const times = parts
-        .flatMap(({ firstTime, lastTime }) => [firstTime, lastTime])
-        .filter((time) => time !== null)
-        .toSorted();
-    return {
-        ...soldInAll,
-        averageCents: averageOf(soldInAll),
-        cashCents: total(({ cashCents }) => cashCents),
-        chargedBackCents: total(({ chargedBackCents }) => chargedBackCents),
-        days: joinOn(
-            parts.map(({ days }) => days),
-            addSold,
-        ),
-        dishes: [
-            ...joinOn(
-                parts.map(({ dishes }) => dishes),
-                plus,
-            ),
-        ].toSorted(byMostPieces),
-        firstTime: times[0] ?? null,
-        hours: [
-            ...joinOn(
-                parts.map(({ hours }) => hours),
-                plus,
-            ),
-        ].toSorted(byBusiest),
-        lastTime: times.at(-1) ?? null,
-        notes: total(({ notes }) => notes),
-        openCashCents: total(({ openCashCents }) => openCashCents),
-        openCents: total(({ openCents }) => openCents),
-        openOrders: total(({ openOrders }) => openOrders),
-        origins: [
-            ...joinOn(
-                parts.map(({ origins }) => origins),
-                plus,
-            ),
-        ].toSorted(byMostUsed),
-        outcome: {
-            cancelled: ofOutcome('cancelled'),
-            cancelRequested: ofOutcome('cancelRequested'),
-            notPickedUp: ofOutcome('notPickedUp'),
-            notReadyTooLate: ofOutcome('notReadyTooLate'),
-            pickedUp: ofOutcome('pickedUp'),
-            preparing: ofOutcome('preparing'),
-            ready: ofOutcome('ready'),
-            readyTooLate: ofOutcome('readyTooLate'),
-            received: ofOutcome('received'),
-        },
-        paidCents: total(({ paidCents }) => paidCents),
-        refundedCents: total(({ refundedCents }) => refundedCents),
-        totalOrders: total(({ totalOrders }) => totalOrders),
-        ways: [
-            ...joinOn(
-                parts.map(({ ways }) => ways),
-                addSold,
-            ),
-        ].toSorted(byMostValue),
-        withoutTime: total(({ withoutTime }) => withoutTime),
-    };
-}
-
-export async function readOrdersWithMoney(
+export async function readCountedOrders(
     scope: MedusaContainer,
     question: OrderQuestion,
-): Promise<OrderWithMoney[]> {
-    const orders: OrderWithMoney[] = [];
-    for await (const turn of readReportOrders(scope, question)) {
-        orders.push(...(await addMoney(scope, turn)));
+): Promise<CountedOrder[]> {
+    const orders: CountedOrder[] = [];
+    for await (const turn of readOrdersToCount(scope, question)) {
+        orders.push(...(await addMoneyToCount(scope, turn)));
     }
     return orders;
 }
@@ -393,16 +286,12 @@ export async function readFigures(
     now: Date,
     placedBefore: Date | null = null,
 ): Promise<StaffFigures> {
-    const turns = readOrdersToCount(scope, {
+    const orders = await readCountedOrders(scope, {
         date: ReportDate.PickupDay,
         period,
         placedBefore,
     });
-    const parts: StaffFigures[] = [];
-    for await (const turn of turns) {
-        parts.push(addUpFigures(await addMoneyToCount(scope, turn), now));
-    }
-    return joinFigures(parts);
+    return addUpFigures(orders, now);
 }
 
 export async function readComparison(
@@ -592,9 +481,9 @@ function daysBlock(
             'Per maand',
             ['Maand', 'Bestellingen', 'Bestelwaarde'],
             [...months].map(([month, own]) => [
-                text(shortDayText(`${month}-01`).replace(/^\d+ /, '')),
-                count(sum(own, ([, { orders }]) => orders)),
-                cents(sum(own, ([, { valueCents }]) => valueCents)),
+                text(monthText(`${month}-01`)),
+                count(sumOf(own, ([, { orders }]) => orders)),
+                cents(sumOf(own, ([, { valueCents }]) => valueCents)),
             ]),
         ),
     ];
@@ -638,16 +527,15 @@ function compare(
 export async function readStaffFigures(
     scope: MedusaContainer,
     question: PeriodQuestion,
-    { compared = true, now = new Date() }: FiguresOptions = {},
+    now: Date = new Date(),
 ): Promise<ReportView> {
     const period = periodOf(question, now);
     const figures = await readFigures(scope, period, now);
     const isEmpty = figures.totalOrders === 0;
     const nothing = `Er zijn geen bestellingen ${PERIOD_WORDS[question.choice]}.`;
-    const comparison =
-        isEmpty || !compared
-            ? []
-            : await compare(scope, question, figures, now, period);
+    const comparison = isEmpty
+        ? []
+        : await compare(scope, question, figures, now, period);
     return buildReport({
         blocks: isEmpty
             ? [textBlock('Verkoop', nothing)]

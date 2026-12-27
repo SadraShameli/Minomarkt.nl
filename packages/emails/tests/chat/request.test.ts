@@ -1,9 +1,9 @@
 import { CHAT_MESSAGES } from '@minomarkt/emails/registry';
-import { chatSamples } from '@minomarkt/emails/samples/index';
 import { AlertKind, ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { describe, expect, it } from 'vitest';
 
 import { shop } from '../shop.ts';
+import { chatSamples } from './samples.ts';
 import { writtenAlert } from './written.ts';
 
 const WHY = 'We konden niet automatisch controleren of deze inzending echt is.';

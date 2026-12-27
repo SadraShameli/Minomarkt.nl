@@ -4,7 +4,6 @@ import {
     type AddressEntry,
     CheckedAddress,
     entryOf,
-    faultTextsOf,
     shownPostcode,
 } from '~/features/account/addresses/schema';
 
@@ -18,7 +17,12 @@ const ENTRY: AddressEntry = {
 
 function faultsOf(changes: Partial<AddressEntry>) {
     const checked = CheckedAddress.safeParse({ ...ENTRY, ...changes });
-    return checked.success ? {} : faultTextsOf(checked.error);
+    return Object.fromEntries(
+        (checked.error?.issues ?? []).map(({ message, path }) => [
+            path.join(','),
+            message,
+        ]),
+    );
 }
 
 describe('an address', () => {

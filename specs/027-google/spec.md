@@ -110,7 +110,7 @@ No shipping, because the shop has none. Prices are the basic price of the dish, 
 | Statistics, a package | `bundle_<id>` | The old number of the package, or Medusa's id for a new one |
 | Structured data (P25) | As P25 writes it | Same fields |
 
-`google_id` is the old number. A dish made after the switch gets Medusa's own id there, as P10 fixed, so it can never meet an old number. A dish without it is not sent and raises `google_failed`.
+`google_id` is the old number. A dish made after the switch has none: everywhere Medusa's own id of the dish counts then, so it can never meet an old number.
 
 ## Own code, and why
 

@@ -99,7 +99,7 @@ This is today's division, also in Telegram.
 
 Both can be opened at any time, in Telegram and in the dashboard, and then show the present moment.
 
-On a closed day both reports still come: the morning report says "Vandaag is afhalen gesloten" and the reason when there is one. They come once per chat and day, also after a restart. A report that was missed still comes within one hour after its time, later that day it does not. 09:00 and 21:00 are Dutch times, also on the days the clock changes. On the evening of the switch the old shop sends the evening report before it stops; the next morning report comes from the new shop, by the command of [switch-plan.md](../001-nextjs-shop/switch-plan.md).
+On a closed day both reports still come: the morning report says "Vandaag is afhalen gesloten" and the reason when there is one. They come once per chat and day, also after a restart. A report that was missed still comes within one hour after its time, later that day it does not. 09:00 and 21:00 are Dutch times, also on the days the clock changes. Who sends them around the switch stands in [switch-plan.md](../001-nextjs-shop/switch-plan.md).
 
 ## Owner figures
 
@@ -135,7 +135,7 @@ The reasons for skipping are those of today: not picked up, no usable address, c
 
 ## Standard shop reports
 
-They replace WooCommerce's own reports, with the same columns as its downloads. Every report has a period (today, yesterday, this and last week, month, quarter, year, own), a comparison (period before, same period last year), sorting, columns to hide, and a table file. The date is boekdag, like WooCommerce's "date paid", and can be changed to besteldag or afhaaldag. The chart shows one figure per hour, day, week, month, quarter or year, whichever fits the period.
+Every report has a period (today, yesterday, this and last week, month, quarter, year, own), a comparison (period before, same period last year), sorting, columns to hide, and a table file. The date is boekdag, and can be changed to besteldag or afhaaldag. The chart shows one figure per hour, day, week, month, quarter or year, whichever fits the period.
 
 | Report | Line | Columns | Source |
 | --- | --- | --- | --- |
@@ -191,7 +191,7 @@ Page "Btw", owner only. Period: day, month, quarter or own period. Date: **btw-d
 Rules:
 
 1. Amounts are added in whole cents and never calculated again. No VAT is taken from a total.
-2. The page checks in two ways. First it adds up all rows of the period one by one, per order, and compares that with the totals. Then it checks each order that has a row in the period without looking at the rows: what the order costs now, less what was refunded of it and what the bank took back, with the VAT, must equal all its rows together. For an order that is cancelled or not picked up, the money that was really kept must equal them. The refunds that arrived must equal the rows `refund` and `refund_failed`. Equal: "Klopt: n bestellingen en n terugbetalingen". Not equal: the difference and the orders are shown, the download carries the warning, and the owners get the alert `figures_differ` (FR-052).
+2. The page checks each order that has a row in the period without looking at the rows: what the order costs now, less what was refunded of it and what the bank took back, with the VAT, must equal all its rows together. For an order that is cancelled or not picked up, the money that was really kept must equal them. The refunds that arrived must equal the rows `refund` and `refund_failed`. Equal: "Klopt: n bestellingen en n terugbetalingen". Not equal: the difference and the orders are shown, the download carries the warning, and the owners get the alert `figures_differ` (FR-052).
 3. A rate that changed inside the period gives two rows, one per rate. A refund always has the rate of its sale.
 4. A quarter that has passed gives the same figures every time it is opened, because rows are never changed. A correction is a new row on its own day and is named under "Correcties na afloop" when it belongs to an order of an earlier period.
 5. An order that was erased keeps its amounts (FR-050).
@@ -227,7 +227,7 @@ On the page "Btw", for the same periods. It compares our payments, refunds and c
 | Paid at Mollie and paid back by itself (C33) | "Automatisch terugbetaald", outside the sales |
 | Online sales of the ledger against Mollie's total | The difference, with the reason when it is one of: other day, open refund, money given back by hand |
 
-Payments that started in the old shop are in it too, because they were moved to the same table (M1). A difference opens the order. The comparison is made when the page asks for it and again by "Vernieuwen"; Mollie not answering gives "Mollie antwoordt niet" and no half result.
+Moved payments are in it too, because they stand in the same table (M1). A difference opens the order. The comparison is made when the page asks for it and again by "Vernieuwen"; Mollie not answering gives "Mollie antwoordt niet" and no half result.
 
 ## Scenarios
 

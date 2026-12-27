@@ -141,19 +141,6 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
     );
 }
 
-function SheetDescription({
-    className,
-    ...props
-}: SheetPrimitive.Description.Props) {
-    return (
-        <SheetPrimitive.Description
-            data-slot="sheet-description"
-            className={cn('text-16-18 text-pretty', className)}
-            {...props}
-        />
-    );
-}
-
 export {
     Sheet,
     SheetTrigger,
@@ -163,5 +150,4 @@ export {
     SheetBody,
     SheetFooter,
     SheetTitle,
-    SheetDescription,
 };

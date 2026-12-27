@@ -25,7 +25,6 @@ import type {
 import type { MoveKind } from '~/modules/pickup/stored-move';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { readTaxDayOfOrder } from '../hooks/tax-day.ts';
 import { idOfActor, readStateOfNow } from '../place/change-state.ts';
 
 export interface MovableOrder {
@@ -94,10 +93,9 @@ export async function moveBooking(
     { actor, channel, kind }: MovedBy,
 ): Promise<StepResponse<MovedOrder, BookedPlace>> {
     const { order_id: orderId } = record;
-    const [pickup, hours, taxDayBefore] = await Promise.all([
+    const [pickup, hours] = await Promise.all([
         readSettings(SettingGroup.Pickup, { fresh: true }),
         readSettings(SettingGroup.Hours, { fresh: true }),
-        readTaxDayOfOrder(scope, orderId),
     ]);
     const { day, ends_at, id, last_move, over_limit, person, starts_at } =
         booking;
@@ -111,7 +109,6 @@ export async function moveBooking(
                 id: generateEntityId(undefined, 'move'),
                 kind,
                 person: idOfActor(actor),
-                taxDayBefore,
             },
             orderId,
             pickup,

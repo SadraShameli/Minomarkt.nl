@@ -10,6 +10,7 @@ import { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { useTranslation } from 'react-i18next';
 
 import { momentText } from '~/admin/lib/moment-text';
+import { StaffWork } from '~/workflows/staff/staff-input';
 
 import type { StaffMember } from './read-staff.ts';
 
@@ -22,23 +23,13 @@ const COLUMNS = [
     'lastSignIn',
 ] as const;
 
-export const StaffWork = {
-    Change: 'change',
-    Invite: 'invite',
-    PasswordLink: 'passwordLink',
-    Remove: 'remove',
-    SecondStep: 'secondStep',
-} as const;
-
-export type StaffWork = (typeof StaffWork)[keyof typeof StaffWork];
-
 export function worksOf(
     { id, invitation, on, secondStepDone }: StaffMember,
     ownId: string | null,
 ): StaffWork[] {
     return [
-        StaffWork.Change,
-        ...(invitation !== null && on ? [StaffWork.Invite] : []),
+        StaffWork.Save,
+        ...(invitation !== null && on ? [StaffWork.InviteAgain] : []),
         ...(invitation === null && on ? [StaffWork.PasswordLink] : []),
         ...(secondStepDone && id !== ownId ? [StaffWork.SecondStep] : []),
         ...(id === ownId ? [] : [StaffWork.Remove]),
@@ -150,7 +141,7 @@ export function StaffTable({ onWork, ownId, staff }: StaffTableProps) {
                                                 }
                                             >
                                                 {t(
-                                                    work === StaffWork.Change
+                                                    work === StaffWork.Save
                                                         ? 'staff.change'
                                                         : `staff.work.${work}`,
                                                 )}

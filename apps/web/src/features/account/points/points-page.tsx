@@ -5,7 +5,12 @@ import type {
 } from '@minomarkt/shared/shapes/account';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 
+import {
+    DrawingShadow,
+    NamedDrawing,
+} from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
+import { PointsPizza } from '~/components/drawings/points-pizza';
 import { CountUp } from '~/components/motion/count-up';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -18,20 +23,15 @@ import { OrderPageLink } from '~/components/page/order-page-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Pager } from '~/components/page/pager';
 import { Panel, PanelTone } from '~/components/page/panels';
-import {
-    AccountDrawing,
-    DrawingShadow,
-} from '~/features/account/frame/account-drawing';
 import { AccountEmpty } from '~/features/account/frame/account-empty';
 import {
     ACCOUNT_HEADING,
     ACCOUNT_TEXT,
     AccountFrame,
 } from '~/features/account/frame/account-frame';
-import { AccountListFault } from '~/features/account/frame/list-fault';
+import { AccountListFault } from '~/features/account/frame/faults';
 import { AccountSection } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out';
-import { PointsPizza } from '~/features/account/overview/points-pizza';
 import { cn } from '~/lib/utils';
 
 import { pointsGoal, worthCents } from './goal';
@@ -219,7 +219,7 @@ function PointsSteps({ settings }: { readonly settings: PointsForSite }) {
                     key={title}
                     render={<li />}
                 >
-                    <AccountDrawing
+                    <NamedDrawing
                         className="row-span-2 h-14 justify-self-center desktop:-mt-12 desktop:mb-6 desktop:h-32 desktop:justify-self-auto [&_svg]:h-full [&_svg]:w-auto max-desktop:[&_svg]:max-w-[62px]"
                         name={drawing}
                         shadow={DrawingShadow.Small}

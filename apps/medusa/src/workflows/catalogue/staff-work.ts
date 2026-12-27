@@ -1,17 +1,18 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ProblemCode } from '@minomarkt/shared/problems';
+import { transform } from '@medusajs/framework/workflows-sdk';
 import type { Actor, StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
-    type StaffAction,
+    StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem } from '~/lib/problem';
-import { actorOf, writeLog, writeRefused } from '~/modules/staff/access/log';
+import { actorOf } from '~/modules/staff/access/log';
+import { logFault } from '~/modules/staff/access/log-fault';
 
+import { logAction } from '../access/log-action.ts';
 import type { GonePart } from './gone-parts.ts';
 
 export const CatalogueWork = {
@@ -30,6 +31,7 @@ export const CatalogueWork = {
     SaveOrder: 'save-order',
     SavePackage: 'save-package',
     SaveTerm: 'save-term',
+    SetCategoryDishes: 'set-category-dishes',
     SetOffer: 'set-offer',
 } as const;
 
@@ -47,6 +49,13 @@ export interface CatalogueAct {
     readonly key: string;
 }
 
+interface CatalogueLine {
+    readonly fields?: readonly string[];
+    readonly items?: readonly string[];
+    readonly subject: string | null;
+    readonly versionIds?: readonly string[];
+}
+
 export interface RestorePart {
     readonly earlierVersion: string;
     readonly productId: string;
@@ -62,7 +71,7 @@ export function staffIdOf(actor: Actor): string | null {
     return actor.kind === ActorKind.Staff ? actor.staffId : null;
 }
 
-export async function asStaff<Result>(
+export function asStaff<Result>(
     scope: MedusaContainer,
     person: StaffPerson,
     {
@@ -78,32 +87,51 @@ export async function asStaff<Result>(
     },
     run: (act: CatalogueAct) => Promise<Result>,
 ): Promise<Result> {
-    const act = {
-        actor: actorOf(person),
-        channel,
-        key,
-    };
-    try {
-        return await run(act);
-    } catch (error) {
-        const problem = readProblem(error)?.code;
-        if (problem === ProblemCode.NeedsConfirmation) {
-            throw error;
-        }
-        const entry = {
-            action,
-            channel: act.channel,
-            details: { problem },
-            subject,
-        } as const;
-        await (problem === undefined
-            ? writeLog(scope, {
-                  ...entry,
-                  key: act.key,
-                  person: act.actor,
-                  result: ActionResult.Failed,
-              })
-            : writeRefused(scope, act.actor, entry));
-        throw error;
-    }
+    const act = { actor: actorOf(person), channel, key };
+    return logFault(scope, { channel, person }, { action, key, subject }, () =>
+        run(act),
+    );
+}
+
+export function runAsStaff<Result>(
+    scope: MedusaContainer,
+    person: StaffPerson,
+    about: {
+        readonly action?: CatalogueAction;
+        readonly subject: string | null;
+    },
+    run: (act: CatalogueAct) => Promise<{ readonly result: Result }>,
+): Promise<Result> {
+    return asStaff(
+        scope,
+        person,
+        { action: StaffAction.CatalogueEdit, ...about },
+        async (act) => (await run(act)).result,
+    );
+}
+
+export function logCatalogue(
+    work: CatalogueWork,
+    input: CatalogueAct,
+    line: CatalogueLine,
+): void {
+    logAction(
+        transform({ input, line }, (data) => {
+            const { fields, items, subject, versionIds } = data.line;
+            return {
+                action: StaffAction.CatalogueEdit,
+                channel: data.input.channel,
+                details: {
+                    ...(fields && { fields: [...fields] }),
+                    ...(items && { items: [...items] }),
+                    ...(versionIds && { versionId: versionIds[0] }),
+                    work,
+                },
+                key: data.input.key,
+                person: data.input.actor,
+                result: ActionResult.Done,
+                subject,
+            };
+        }),
+    );
 }

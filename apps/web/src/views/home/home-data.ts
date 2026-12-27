@@ -8,12 +8,12 @@ import * as z from 'zod';
 import { DrawingName } from '~/components/drawings/names';
 import type { PageAction } from '~/components/page/page-actions';
 import type { Step } from '~/components/page/step-list';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 import {
     type ArticleSummary,
     type ContentBlock,
     readArticles,
 } from '~/server/content';
-import type { PhotoView } from '~/server/photo';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
 import { actionOf } from '~/views/parts/actions';
 import {

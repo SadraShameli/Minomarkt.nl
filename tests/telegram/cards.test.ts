@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { Notice } from '@minomarkt/emails/chat/texts';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
@@ -145,32 +146,28 @@ describe('the card of an order', () => {
         });
     });
 
-    it('scenario 11: a button of the old shop changes nothing', async () => {
+    it('scenario 11: a button that nobody knows changes nothing', async () => {
         const { shop, telegram } = telegramShop;
         const order = await telegramShop.order();
-        const old = `mino:prepare:${order.number}:0123abcd`;
+        const unknown = 'invented';
         await telegram.call('7000000001', 'sendMessage', {
             chat_id: FORUM_CHAT,
             reply_markup: {
-                inline_keyboard: [[{ callback_data: old, text: 'Oud' }]],
+                inline_keyboard: [[{ callback_data: unknown, text: 'Oud' }]],
             },
-            text: 'Kaart van de oude winkel',
+            text: 'Verzonnen kaart',
         });
         const message = [...telegram.messages.values()].at(-1);
         if (!message) {
             throw new Error('The old card was not sent');
         }
-        await telegramShop.press(STAFF.id, message, old);
-        const answer = await soon(() => {
-            const found = [...telegram.messages.values()].find(({ text }) =>
-                text.includes('Deze knop is van de oude winkel'),
-            );
-            expect(found).toBeDefined();
-            return found;
+        await telegramShop.press(STAFF.id, message, unknown);
+        await soon(() => {
+            expect(telegram.notices).toContainEqual({
+                text: Notice.ButtonUnknown,
+                userId: STAFF.id,
+            });
         });
-        expect(answer?.buttons.flat()[0]?.callback_data).toBe(
-            `2:s:oc:${order.number}:`,
-        );
         const [record] = await recordsOf(shop).listOrderRecords({
             order_id: order.id,
         });

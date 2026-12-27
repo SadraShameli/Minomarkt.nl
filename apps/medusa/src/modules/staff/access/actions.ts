@@ -1,328 +1,89 @@
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-export const Confirm = {
-    Never: 'never',
-    Sometimes: 'sometimes',
-    Always: 'always',
-} as const;
+const FOR_STAFF: ReadonlySet<StaffAction> = new Set<StaffAction>([
+    StaffAction.AvailabilitySet,
+    StaffAction.OrderCancel,
+    StaffAction.OrderDelay,
+    StaffAction.OrderNote,
+    StaffAction.OrderStep,
+    StaffAction.OrderStepMany,
+    StaffAction.OrderCancelMany,
+    StaffAction.OrderHandOverMany,
+    StaffAction.PrintAgain,
+    StaffAction.ReceiptDownload,
+    StaffAction.FiguresDownload,
+    StaffAction.PersonExport,
+    StaffAction.PersonView,
+    StaffAction.PersonErase,
+    StaffAction.OrderMail,
+    StaffAction.PrintJob,
+]);
 
-export type Confirm = (typeof Confirm)[keyof typeof Confirm];
+const WITHOUT_PERSONAL_DATA: ReadonlySet<StaffAction> = new Set<StaffAction>([
+    StaffAction.AvailabilitySet,
+    StaffAction.SystemRefresh,
+    StaffAction.JobRun,
+    StaffAction.TelegramCommands,
+    StaffAction.TelegramConnect,
+    StaffAction.CouponMake,
+    StaffAction.CouponStop,
+    StaffAction.CouponRemove,
+    StaffAction.OrderDelay,
+    StaffAction.OrderStep,
+    StaffAction.OrderStepMany,
+    StaffAction.OrderHandOverMany,
+    StaffAction.PickupReopen,
+    StaffAction.PickupHours,
+    StaffAction.OrderMove,
+    StaffAction.PrintAgain,
+    StaffAction.FiguresDownload,
+    StaffAction.FiguresPeriod,
+    StaffAction.TaxDownload,
+    StaffAction.TaxRate,
+    StaffAction.OrderingSwitch,
+    StaffAction.OrderingPass,
+    StaffAction.MessageRetry,
+    StaffAction.DishStock,
+    StaffAction.DishChoice,
+    StaffAction.CatalogueEdit,
+    StaffAction.PrintStation,
+    StaffAction.PrintJob,
+    StaffAction.SettingsChange,
+    StaffAction.GoogleConnect,
+]);
 
-export const InTelegram = {
-    None: 'none',
-    Part: 'part',
-    All: 'all',
-} as const;
+const WITHOUT_QUESTION: ReadonlySet<StaffAction> = new Set<StaffAction>([
+    StaffAction.AvailabilitySet,
+    StaffAction.TelegramCommands,
+    StaffAction.TelegramConnect,
+    StaffAction.OrderDelay,
+    StaffAction.OrderNote,
+    StaffAction.OrderStep,
+    StaffAction.PrintAgain,
+    StaffAction.ReceiptDownload,
+    StaffAction.FiguresDownload,
+    StaffAction.FiguresPeriod,
+    StaffAction.TaxDownload,
+    StaffAction.PersonExport,
+    StaffAction.PersonView,
+    StaffAction.OrderMail,
+    StaffAction.MessageRetry,
+    StaffAction.ReviewHandle,
+    StaffAction.DishStock,
+    StaffAction.DishChoice,
+    StaffAction.GoogleConnect,
+    StaffAction.LogView,
+]);
 
-export type InTelegram = (typeof InTelegram)[keyof typeof InTelegram];
-
-export interface StaffActionRule {
-    readonly confirm: Confirm;
-    readonly personalData: boolean;
-    readonly role: Role;
-    readonly telegram: InTelegram;
+export function roleFor(action: StaffAction): Role {
+    return FOR_STAFF.has(action) ? Role.Staff : Role.Owner;
 }
 
-export const STAFF_ACTIONS: Readonly<Record<StaffAction, StaffActionRule>> = {
-    [StaffAction.AvailabilitySet]: {
-        confirm: Confirm.Never,
-        personalData: false,
-        role: Role.Staff,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.SystemRefresh]: {
-        confirm: Confirm.Always,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.JobRun]: {
-        confirm: Confirm.Always,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.TelegramCommands]: {
-        confirm: Confirm.Never,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.TelegramConnect]: {
-        confirm: Confirm.Never,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.CouponMake]: {
-        confirm: Confirm.Always,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.Part,
-    },
-    [StaffAction.CouponStop]: {
-        confirm: Confirm.Always,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.CouponRemove]: {
-        confirm: Confirm.Always,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.RequestHandle]: {
-        confirm: Confirm.Always,
-        personalData: true,
-        role: Role.Owner,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.PointsCorrect]: {
-        confirm: Confirm.Always,
-        personalData: true,
-        role: Role.Owner,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.OrderCancel]: {
-        confirm: Confirm.Always,
-        personalData: true,
-        role: Role.Staff,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.OrderDelay]: {
-        confirm: Confirm.Never,
-        personalData: false,
-        role: Role.Staff,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.OrderNote]: {
-        confirm: Confirm.Never,
-        personalData: true,
-        role: Role.Staff,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.OrderStep]: {
-        confirm: Confirm.Never,
-        personalData: false,
-        role: Role.Staff,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.OrderStepMany]: {
-        confirm: Confirm.Always,
-        personalData: false,
-        role: Role.Staff,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.OrderCorrectStep]: {
-        confirm: Confirm.Always,
-        personalData: true,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.OrderCancelMany]: {
-        confirm: Confirm.Always,
-        personalData: true,
-        role: Role.Staff,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.OrderHandOverMany]: {
-        confirm: Confirm.Always,
-        personalData: false,
-        role: Role.Staff,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.PickupClose]: {
-        confirm: Confirm.Always,
-        personalData: true,
-        role: Role.Owner,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.PickupReopen]: {
-        confirm: Confirm.Always,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.PickupHours]: {
-        confirm: Confirm.Sometimes,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.OrderMove]: {
-        confirm: Confirm.Always,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.PrintAgain]: {
-        confirm: Confirm.Never,
-        personalData: false,
-        role: Role.Staff,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.ReceiptDownload]: {
-        confirm: Confirm.Never,
-        personalData: true,
-        role: Role.Staff,
-        telegram: InTelegram.Part,
-    },
-    [StaffAction.FiguresDownload]: {
-        confirm: Confirm.Never,
-        personalData: false,
-        role: Role.Staff,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.FiguresPeriod]: {
-        confirm: Confirm.Never,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.OrderRefund]: {
-        confirm: Confirm.Always,
-        personalData: true,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.OrderEnter]: {
-        confirm: Confirm.Always,
-        personalData: true,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.OrderChange]: {
-        confirm: Confirm.Always,
-        personalData: true,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.TaxDownload]: {
-        confirm: Confirm.Never,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.TaxRate]: {
-        confirm: Confirm.Always,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.PersonExport]: {
-        confirm: Confirm.Never,
-        personalData: true,
-        role: Role.Staff,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.PersonView]: {
-        confirm: Confirm.Never,
-        personalData: true,
-        role: Role.Staff,
-        telegram: InTelegram.All,
-    },
-    [StaffAction.PersonErase]: {
-        confirm: Confirm.Always,
-        personalData: true,
-        role: Role.Staff,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.OrderingSwitch]: {
-        confirm: Confirm.Always,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.OrderingPass]: {
-        confirm: Confirm.Always,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.OrderMail]: {
-        confirm: Confirm.Never,
-        personalData: true,
-        role: Role.Staff,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.MessageRetry]: {
-        confirm: Confirm.Never,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.ReviewHandle]: {
-        confirm: Confirm.Never,
-        personalData: true,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.CustomerCorrect]: {
-        confirm: Confirm.Always,
-        personalData: true,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.CustomerClaim]: {
-        confirm: Confirm.Always,
-        personalData: true,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.DishStock]: {
-        confirm: Confirm.Never,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.DishChoice]: {
-        confirm: Confirm.Never,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.CatalogueEdit]: {
-        confirm: Confirm.Sometimes,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.PrintStation]: {
-        confirm: Confirm.Always,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.PrintJob]: {
-        confirm: Confirm.Sometimes,
-        personalData: false,
-        role: Role.Staff,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.StaffChange]: {
-        confirm: Confirm.Always,
-        personalData: true,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.SettingsChange]: {
-        confirm: Confirm.Sometimes,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.GoogleConnect]: {
-        confirm: Confirm.Never,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
-    [StaffAction.LogView]: {
-        confirm: Confirm.Never,
-        personalData: true,
-        role: Role.Owner,
-        telegram: InTelegram.Part,
-    },
-};
+export function holdsPersonalData(action: StaffAction): boolean {
+    return !WITHOUT_PERSONAL_DATA.has(action);
+}
+
+export function asksFirst(action: StaffAction): boolean {
+    return !WITHOUT_QUESTION.has(action);
+}

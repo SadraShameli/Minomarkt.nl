@@ -1,7 +1,7 @@
 import { createMedusaContainer } from '@medusajs/framework/utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { runCli } from '@minomarkt/medusa/tests/cli/run-cli';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readRestoredAt } from '~/scripts/after-restore';
 import { afterRestore } from '~/workflows/running/after-restore';
 
 const RESTORED_AT = '2027-01-09T20:30:00.000Z';
@@ -104,23 +104,38 @@ describe('after a restore', () => {
 });
 
 describe('the command', () => {
-    const NOW = new Date('2027-01-09T21:00:00.000Z');
+    const MOMENT = '2027-01-09T21:30:00+01:00';
 
-    it('takes the moment that was put back', () => {
-        expect(
-            readRestoredAt(
-                ['restored=2027-01-09T21:30:00+01:00', 'confirm'],
-                NOW,
-            ),
-        ).toBe(RESTORED_AT);
+    beforeEach(() => {
+        vi.useFakeTimers({
+            now: new Date('2027-01-09T21:00:00.000Z'),
+            toFake: ['Date'],
+        });
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
     });
 
     it.each([
-        [[]],
-        [['restored=yesterday', 'confirm']],
-        [['restored=2027-01-09T21:30:00+01:00']],
-        [['restored=2027-01-10T21:30:00+01:00', 'confirm']],
-    ])('refuses %j', (args) => {
-        expect(() => readRestoredAt(args, NOW)).toThrow('Use:');
+        [['--restored', 'yesterday', '--confirm']],
+        [['--restored', MOMENT]],
+        [['--restored', '2027-01-10T21:30:00+01:00', '--confirm']],
+    ])('does nothing with %j', async (flags) => {
+        const { exitCode } = await runCli('after-restore', ...flags);
+        expect(exitCode).toBe(1);
+        expect(calls.done).toEqual([]);
+    });
+
+    it('only says what it would do with --dry-run', async () => {
+        const { exitCode, output } = await runCli(
+            'after-restore',
+            '--restored',
+            MOMENT,
+            '--dry-run',
+        );
+        expect(exitCode).toBe(0);
+        expect(output).toContain(RESTORED_AT);
+        expect(calls.done).toEqual([]);
     });
 });

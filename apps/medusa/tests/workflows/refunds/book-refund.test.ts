@@ -82,6 +82,8 @@ function refundOf(
         state: RefundState.Requested,
         source: RefundSource.Staff,
         lines,
+        stock_back: null,
+        stock_back_at: null,
         reason: null,
         person: null,
         requested_at: DAY,

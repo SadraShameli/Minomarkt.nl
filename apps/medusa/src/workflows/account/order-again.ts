@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -10,8 +9,8 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { packageSaving } from '@minomarkt/money';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import {
-    type OrderAgainInput,
+import type {
+    OrderAgainInput,
     OrderedAgain,
 } from '@minomarkt/shared/shapes/checkout';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
@@ -20,9 +19,9 @@ import type { OrderAgain, OrderLine } from '@minomarkt/shared/shapes/order';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 
 import { withCartLock } from '~/lib/locks';
+import { makeOnce } from '~/lib/make-once';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
 import { readSettings } from '~/modules/system/settings/read';
@@ -51,7 +50,6 @@ import { AgainBasket } from './again-basket.ts';
 import { rememberLink } from './order-origin.ts';
 
 const PACKAGE_START = 'bundle_';
-const ANSWER_KEPT_SECONDS = 60 * 60;
 
 const CART_IS_FULL: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.PreorderOtherDay,
@@ -309,14 +307,21 @@ async function findCart(
     return startCart(scope, { actor, channel: Channel.Site, key });
 }
 
-async function readKept(
+async function addToCart(
     scope: MedusaContainer,
-    key: string,
-): Promise<OrderedAgain | null> {
-    const kept = OrderedAgain.safeParse(
-        await scope.resolve(Modules.CACHING).get({ key }),
+    request: AskedAgain,
+    orderId: string,
+): Promise<OrderedAgain> {
+    const { fromLink, key } = request.input;
+    const { lines } = await readCustomerOrder(scope, orderId);
+    const cartId = await findCart(scope, request);
+    const { result: again } = await againWhenShort(() =>
+        addAgain(scope).run({ input: { cartId, key, lines } }),
     );
-    return kept.success ? kept.data : null;
+    if (fromLink && again.added.length > 0) {
+        await rememberLink(scope, cartId);
+    }
+    return { again, cart: await readCartView(scope, cartId), cartId };
 }
 
 export async function orderAgain(
@@ -333,32 +338,7 @@ export async function orderAgain(
             reopensAt: comingOpening(ordering),
         });
     }
-    const answerKey = `order-again:${orderId}:${input.key}`;
-    const kept = await readKept(scope, answerKey);
-    if (kept) {
-        return kept;
-    }
-    const { lines } = await readCustomerOrder(scope, orderId);
-    const cartId = await findCart(scope, request);
-    const { result: again } = await againWhenShort(() =>
-        addAgain(scope).run({ input: { cartId, key: input.key, lines } }),
+    return makeOnce(scope, `order-again:${orderId}:${input.key}`, () =>
+        addToCart(scope, request, orderId),
     );
-    if (input.fromLink && again.added.length > 0) {
-        await rememberLink(scope, cartId);
-    }
-    const answer: OrderedAgain = {
-        again,
-        cart: await readCartView(scope, cartId),
-        cartId,
-    };
-    await scope
-        .resolve(Modules.CACHING)
-        .set({
-            data: answer,
-            key: answerKey,
-            tags: [],
-            ttl: ANSWER_KEPT_SECONDS,
-        })
-        .catch(captureException);
-    return answer;
 }

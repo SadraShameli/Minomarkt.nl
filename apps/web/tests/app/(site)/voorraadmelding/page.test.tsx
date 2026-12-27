@@ -22,7 +22,10 @@ vi.mock('~/server/shop', () => ({
 const LINK = { act: AlertAct.Confirm, code: 'invented-code' };
 
 function open() {
-    return StockAlertPage({ searchParams: Promise.resolve(LINK) });
+    return StockAlertPage({
+        params: Promise.resolve({}),
+        searchParams: Promise.resolve(LINK),
+    });
 }
 
 afterEach(() => {

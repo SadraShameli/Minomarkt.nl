@@ -35,7 +35,7 @@ const ROWS_PER_PAGE = 250;
 const BEGINNING = new Date(0);
 const CLOCK_DIFFERENCE_MINUTES = 5;
 const CURRENCY = 'EUR';
-const MESSAGE_PATH = '/wp-json/mollie/v1/webhook';
+const MESSAGE_PATH = '/api/webhooks/mollie';
 
 const HttpStatus = {
     Redirect: 300,

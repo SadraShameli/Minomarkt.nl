@@ -133,7 +133,6 @@ async function planOrder(
             preorderDay: placing.preorderDay,
             reviewNoticeShown: notes.reviewNoticeShown,
             reviewRefused: notes.reviewRefused,
-            pickupConfirmed: notes.pickupConfirmed,
             wantsAccount: false,
             note: notes.note,
         },

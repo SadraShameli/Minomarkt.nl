@@ -1,6 +1,14 @@
+import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import type { ReactNode } from 'react';
+import type * as z from 'zod';
 
-import type { ShopDetails } from '../define.ts';
+import {
+    defineMessage,
+    type MailMessage,
+    MessageGroup,
+    type ShopDetails,
+    type TitledMail,
+} from '../define.ts';
 import type { CustomerOrder, ShopOrder } from '../lib/values.ts';
 import { ContactDetails, Greeting, Paragraph } from './blocks.tsx';
 import { Mail } from './layout.tsx';
@@ -37,6 +45,20 @@ export function CustomerOrderMail({
             {closing}
         </Mail>
     );
+}
+
+export function defineOrderMail<Schema extends z.ZodType>({
+    content,
+    ...about
+}: TitledMail<Schema, Omit<CustomerOrderMailProps, 'shop'>>): MailMessage {
+    return defineMessage({
+        ...about,
+        channel: MessageChannel.Email,
+        group: MessageGroup.Orders,
+        body: (values, shop) => (
+            <CustomerOrderMail {...content(values, shop)} shop={shop} />
+        ),
+    });
 }
 
 interface ShopOrderMailProps {

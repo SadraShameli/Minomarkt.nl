@@ -34,7 +34,7 @@ vi.mock('~/lib/locks', () => ({
     underSmallLock: (_scope: unknown, _lock: string, work: () => unknown) =>
         work(),
 }));
-vi.mock('~/outside-copies/brevo', () => ({
+vi.mock('~/integrations/brevo', () => ({
     default: {},
     optOutSubject: ({ customerId }: { customerId: string }) => customerId,
 }));

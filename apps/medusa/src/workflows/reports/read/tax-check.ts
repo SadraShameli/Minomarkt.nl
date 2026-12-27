@@ -1,5 +1,4 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { sumOf } from '@minomarkt/money';
 import {
     type AmountRowKind,
     OrderState,
@@ -7,7 +6,6 @@ import {
     RefundPurpose,
     RefundState,
 } from '@minomarkt/shared/values/order';
-import { z } from 'zod';
 
 import type { OrderRow } from '~/modules/orders/history';
 import type { StoredRow } from '~/workflows/place/write-amount-rows';
@@ -17,8 +15,7 @@ import {
     type MoneyRows,
 } from '~/workflows/staff-orders/read/order-money';
 
-import { CHARGEBACK_KINDS, REFUND_KINDS } from './money-facts.ts';
-import type { Period } from './period.ts';
+import { CHARGEBACK_KINDS, netOf, REFUND_KINDS } from './money-facts.ts';
 
 const ENDED_WITHOUT_PICKUP: ReadonlySet<OrderState> = new Set([
     OrderState.Cancelled,
@@ -35,28 +32,7 @@ const NOT_ACCEPTED_YET: ReadonlySet<RefundState> = new Set([
     RefundState.Waiting,
 ]);
 
-const SUMS_PER_ORDER = `
-    select "order_id",
-        sum("net_cents")::int as "net_cents",
-        sum("base_cents")::int as "base_cents",
-        sum("vat_cents")::int as "vat_cents"
-    from "amount_row"
-    where "tax_day" between ? and ? and "deleted_at" is null
-    group by "order_id"`;
-
-const Sums = z.object({
-    rows: z.array(
-        z.object({
-            order_id: z.string(),
-            net_cents: z.number(),
-            base_cents: z.number(),
-            vat_cents: z.number(),
-        }),
-    ),
-});
-
 export const CheckedAmount = {
-    Added: 'Optellen van de bedragen',
     Cost: 'Wat de bestelling kost',
     CostVat: 'Btw van de bestelling',
     Kept: 'Wat er echt is ontvangen',
@@ -73,23 +49,15 @@ export interface TaxDifference {
     readonly what: CheckedAmount;
 }
 
-type SumColumn = 'base_cents' | 'net_cents' | 'vat_cents';
-
-function sumOf(rows: readonly StoredRow[], column: SumColumn): number {
-    return rows.reduce((total, row) => total + row[column], 0);
-}
-
 function costOf({ lines, refunds }: MoneyRows, column: 'net' | 'vat'): number {
-    const left = lines.reduce(
-        (total, line) =>
-            total + line[`${column}_cents`] - line[`refunded_${column}_cents`],
-        0,
+    const left = sumOf(
+        lines,
+        (line) => line[`${column}_cents`] - line[`refunded_${column}_cents`],
     );
     const waiting = refunds
         .filter(({ state }) => NOT_ACCEPTED_YET.has(state))
-        .flatMap(sharesOf)
-        .reduce((total, share) => total + share[`${column}Cents`], 0);
-    return left + waiting;
+        .flatMap(sharesOf);
+    return left + sumOf(waiting, (share) => share[`${column}Cents`]);
 }
 
 function promisedDifference({ refunds }: MoneyRows): number {
@@ -137,7 +105,7 @@ export function checkSources(
     const refunded = compare(
         CheckedAmount.Refunded,
         0 - acceptedRefunds(money),
-        sumOf(ofKinds(REFUND_KINDS), 'net_cents'),
+        netOf(ofKinds(REFUND_KINDS)),
     );
     if (ENDED_WITHOUT_PICKUP.has(state)) {
         const { backCents, paidCents } = moneyForStaff(state, money);
@@ -145,7 +113,7 @@ export function checkSources(
             compare(
                 CheckedAmount.Kept,
                 paidCents - backCents - promisedDifference(money),
-                sumOf(ledger, 'net_cents'),
+                netOf(ledger),
             ),
             refunded,
         ];
@@ -155,47 +123,19 @@ export function checkSources(
         .filter(({ reversed_on }) => reversed_on === null)
         .reduce((total, { amount_cents }) => total + amount_cents, 0);
     return [
-        compare(CheckedAmount.Cost, costCents, sumOf(withoutBank, 'net_cents')),
+        compare(CheckedAmount.Cost, costCents, netOf(withoutBank)),
         compare(
             CheckedAmount.CostVat,
             costOf(money, 'vat'),
-            sumOf(withoutBank, 'vat_cents'),
+            sumOf(withoutBank, ({ vat_cents }) => vat_cents),
         ),
         refunded,
         compare(
             CheckedAmount.ChargedBack,
             0 - Math.min(byBank, Math.max(0, costCents)),
-            sumOf(ofKinds(CHARGEBACK_KINDS), 'net_cents'),
+            netOf(ofKinds(CHARGEBACK_KINDS)),
         ),
     ];
-}
-
-export async function checkSums(
-    scope: MedusaContainer,
-    { from, to }: Period,
-    rows: readonly StoredRow[],
-): Promise<TaxDifference[]> {
-    const found: unknown = await scope
-        .resolve(ContainerRegistrationKeys.PG_CONNECTION)
-        .raw(SUMS_PER_ORDER, [from, to]);
-    const inDatabase = new Map(
-        Sums.parse(found).rows.map((row) => [row.order_id, row]),
-    );
-    const inCode = Map.groupBy(rows, ({ order_id }) => order_id);
-    const orderIds = new Set([...inCode.keys(), ...inDatabase.keys()]);
-    const columns: readonly SumColumn[] = [
-        'net_cents',
-        'base_cents',
-        'vat_cents',
-    ];
-    return [...orderIds].flatMap((orderId) =>
-        columns.map((column) => ({
-            expectedCents: inDatabase.get(orderId)?.[column] ?? 0,
-            foundCents: sumOf(inCode.get(orderId) ?? [], column),
-            orderId,
-            what: CheckedAmount.Added,
-        })),
-    );
 }
 
 export function isDifferent({

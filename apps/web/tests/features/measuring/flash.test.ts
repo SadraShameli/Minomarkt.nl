@@ -2,6 +2,7 @@ import {
     BrowserEventName,
     type MeasuredItem,
 } from '@minomarkt/shared/shapes/measuring';
+import { choiceCookie } from '@minomarkt/web/tests/cookies';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -59,7 +60,7 @@ describe('what the server keeps for the next page', () => {
     });
 
     it('is nothing after a refusal, and nothing for staff', () => {
-        const cookies = 'mino_consent=1.marketing';
+        const cookies = choiceCookie(['marketing']);
         expect(flashCookie({ ...asked, cookies })).toBeNull();
         expect(flashCookie({ ...asked, isStaff: true })).toBeNull();
         expect(flashCookie({ ...asked, events: [] })).toBeNull();

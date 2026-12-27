@@ -13,14 +13,19 @@ const CODE = 'ab'.repeat(32);
 
 describe('the code of a link', () => {
     it.each([
-        [LinkKind.SignIn, 'mino_auth'],
-        [LinkKind.EmailChange, 'mino_email_link'],
-        [LinkKind.EmailUndo, 'mino_email_undo'],
-    ])('keeps the hash and name of the old shop for %s', (kind, name) => {
-        expect(hashLinkCode(kind, CODE)).toBe(
-            createHash('sha256').update(`${name}${CODE}`).digest('hex'),
-        );
+        [LinkKind.SignIn, 'inloggen'],
+        [LinkKind.EmailChange, 'adres'],
+        [LinkKind.EmailUndo, 'herstel'],
+        [LinkKind.SetPassword, 'code'],
+    ])('stands in the address of %s under the name %s', (kind, name) => {
         expect(parameterOf(kind)).toBe(name);
+    });
+
+    it('is kept as a hash with its kind', () => {
+        const kind = LinkKind.SignIn;
+        expect(hashLinkCode(kind, CODE)).toBe(
+            createHash('sha256').update(`${kind}${CODE}`).digest('hex'),
+        );
     });
 
     it('has another hash for every kind', () => {

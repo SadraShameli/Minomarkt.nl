@@ -1,4 +1,4 @@
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,18 +7,12 @@ import { readDishWindow, readPackageWindow } from '~/app/api/menu/read-window';
 import { WindowDish } from '~/features/dish/window-shapes';
 
 const shop = vi.hoisted(() => ({
-    readDish: vi.fn(),
     readMenu: vi.fn(),
-    readPackage: vi.fn(),
     readSettings: vi.fn(),
 }));
 
 vi.mock('~/server/shop', () => shop);
 
-const FULL: ShopProblem = {
-    code: ProblemCode.TooManyAttempts,
-    values: { limit: 'product_options', waitSeconds: 60 },
-};
 const COLA = sampleDish('cola');
 const PIZZA = sampleDish('pizza');
 const PACKAGE = samplePackage({
@@ -46,21 +40,14 @@ beforeEach(() => {
 
 describe('the data of a window', () => {
     it('gives the dish with how deposit is shown', async () => {
-        shop.readDish.mockResolvedValue({ dish: PIZZA, related: [] });
         expect(await readDishWindow('pizza')).toEqual({
             depositMode: DepositMode.Separate,
             dish: WindowDish.parse(PIZZA),
             hasStockAlert: false,
         });
-        expect(shop.readMenu).not.toHaveBeenCalled();
     });
 
     it('holds nothing that no window shows', async () => {
-        shop.readDish.mockResolvedValue({ dish: PIZZA, related: [] });
-        shop.readPackage.mockResolvedValue({
-            dishes: [PIZZA],
-            package: PACKAGE,
-        });
         const text = JSON.stringify([
             await readDishWindow('pizza'),
             await readPackageWindow('samen'),
@@ -71,26 +58,24 @@ describe('the data of a window', () => {
         }
     });
 
-    it('takes the menu when the limit is reached', async () => {
-        shop.readDish.mockResolvedValue(FULL);
-        shop.readPackage.mockResolvedValue(FULL);
-        expect(await readDishWindow('cola')).toMatchObject({
-            dish: { id: 'cola' },
-        });
+    it('gives a package with only its own dishes', async () => {
         expect(await readPackageWindow('samen')).toMatchObject({
             dishes: [{ id: 'pizza' }],
             maxItems: 100,
             maxPerDish: 20,
             offered: { id: 'samen', items: PACKAGE.items },
         });
-        expect(await readDishWindow('unknown')).toMatchObject({
-            code: ProblemCode.NotFound,
-        });
     });
 
-    it('passes on another refusal', async () => {
+    it('does not know another address', async () => {
+        const unknown = { code: ProblemCode.NotFound };
+        expect(await readDishWindow('unknown')).toMatchObject(unknown);
+        expect(await readPackageWindow('unknown')).toMatchObject(unknown);
+    });
+
+    it('passes on a refusal', async () => {
         const busy = { code: ProblemCode.Busy, values: {} };
-        shop.readDish.mockResolvedValue(busy);
+        shop.readMenu.mockResolvedValue(busy);
         expect(await readDishWindow('cola')).toEqual(busy);
     });
 });

@@ -3,7 +3,7 @@ import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import type { Metadata } from 'next';
 
-import { AccountOutOfReach } from '~/features/account/frame/out-of-reach';
+import { AccountOutOfReach } from '~/features/account/frame/faults';
 import {
     accountAddress,
     AccountSection,
@@ -13,7 +13,7 @@ import {
     SignedIn,
 } from '~/features/account/frame/signed-in';
 import { PreferencesPage } from '~/features/account/preferences/preferences-page';
-import { readAllergensOnce } from '~/features/account/server/own-allergens';
+import { readAllergensOnce } from '~/features/account/server/own';
 import { readMenu } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Voorkeuren' };

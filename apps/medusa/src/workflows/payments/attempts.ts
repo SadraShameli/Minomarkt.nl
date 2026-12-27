@@ -93,7 +93,6 @@ export function saveAnswerOfMollie(
         state: isReplaced ? PaymentState.Replaced : payment.status,
         method: payment.method ?? attempt.method,
         pay_address: isReplaced ? null : payment.payAddress,
-        can_be_closed: payment.canBeClosed,
         made_at: dateOf(payment.createdAt),
         paid_at: dateOf(payment.paidAt),
         ended_at: isReplaced ? attempt.ended_at : dateOf(payment.endedAt),

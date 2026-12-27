@@ -43,7 +43,6 @@ vi.mock('@minomarkt/emails', async (load) => {
                     isStillUseful: () => true,
                     kind,
                     label: kind,
-                    startsOn: true,
                     text: () => kind,
                     topic: 'alerts',
                     values: ALERT_VALUES[kind],

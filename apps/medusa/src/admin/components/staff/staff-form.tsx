@@ -12,7 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { NewStaff } from '~/workflows/staff/staff-input';
+import { NewStaff, StaffWork } from '~/workflows/staff/staff-input';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import {
@@ -107,7 +107,11 @@ export function StaffForm({ member, onSaved }: StaffFormProps) {
             body:
                 member === null
                     ? wanted
-                    : { ...changesOf(entry, member), seen: member.savedState },
+                    : {
+                          ...changesOf(entry, member),
+                          seen: member.savedState,
+                          work: StaffWork.Save,
+                      },
             title: t(member === null ? 'staff.add' : 'staff.change'),
         });
         if (saved.isDone) {

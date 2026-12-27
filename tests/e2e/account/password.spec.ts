@@ -7,30 +7,27 @@ import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { AccountPage, inventPassword, said } from './account-page.ts';
 
-test(
-    '2.1 a forgotten password is chosen again and signs out elsewhere',
-    async ({ messages, newVisitor, page }) => {
-        const elsewhere = new AccountPage(await newVisitor(), messages);
-        const email = await elsewhere.makeAccount(MessageKind.SignInLinkNew);
-        const account = new AccountPage(page, messages);
-        const password = inventPassword();
-        await account.choosePassword(
-            MessageKind.PasswordReset,
-            email,
-            password,
-        );
-        await account.open();
-        await account.expectSignedIn();
-        await expectAccessible(page);
-        await elsewhere.expectSignedOut();
-        await elsewhere.signIn(email, password);
-        await messages.waitFor({
-            channel: MessageChannel.Email,
-            kind: MessageKind.PasswordChanged,
-            receiver: email,
-        });
-    },
-);
+test('2.1 a forgotten password is chosen again and signs out elsewhere', async ({
+    messages,
+    newVisitor,
+    page,
+}) => {
+    const elsewhere = new AccountPage(await newVisitor(), messages);
+    const email = await elsewhere.makeAccount(MessageKind.SignInLinkNew);
+    const account = new AccountPage(page, messages);
+    const password = inventPassword();
+    await account.choosePassword(MessageKind.PasswordReset, email, password);
+    await account.open();
+    await account.expectSignedIn();
+    await expectAccessible(page);
+    await elsewhere.expectSignedOut();
+    await elsewhere.signIn(email, password);
+    await messages.waitFor({
+        channel: MessageChannel.Email,
+        kind: MessageKind.PasswordChanged,
+        receiver: email,
+    });
+});
 
 test('two different passwords are not saved', async ({ messages, page }) => {
     const account = new AccountPage(page, messages);
@@ -55,21 +52,6 @@ test('two different passwords are not saved', async ({ messages, page }) => {
     await expect(
         page.getByText('Wachtwoorden komen niet overeen.'),
     ).toBeVisible();
-});
-
-test('a link of the old shop asks for a new one', async ({
-    messages,
-    page,
-}) => {
-    const account = new AccountPage(page, messages);
-    await account.open('/account/lost-password/?key=oud&id=7&login=noor');
-    await expect(page).toHaveURL(/\/account\/wachtwoord-vergeten\//);
-    await expect(
-        page.getByText(
-            'Deze link is ongeldig of al gebruikt. Vraag een nieuwe aan.',
-        ),
-    ).toBeVisible();
-    await expect(account.button('Stuur de link')).toBeVisible();
 });
 
 test('2.2 who has no password is mailed a link to choose one', async ({

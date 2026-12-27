@@ -27,8 +27,6 @@ import {
 import type { ChoiceGroupInput, ChoiceInput } from './schemas.ts';
 import { requireSameState } from './state-of.ts';
 
-const CHOICE_OPTION = 'Keuze';
-
 const CURRENCY = 'eur';
 
 type TermLink = {
@@ -67,7 +65,6 @@ export interface ChoiceRowPlan {
 
 interface NewVariant {
     readonly manage_inventory: false;
-    readonly options: Record<string, string>;
     readonly prices: { amount: number; currency_code: string }[];
     readonly product_id: string;
     readonly title: string;
@@ -88,8 +85,6 @@ export interface ChoiceGroupPlan {
     readonly isNew: boolean;
     readonly newChoiceIds: readonly string[];
     readonly newVariants: NewVariant[];
-    readonly optionId: string;
-    readonly productId: string;
     readonly removedIds: readonly string[];
     readonly removedTerms: TermLink[];
     readonly stock: readonly {
@@ -150,22 +145,17 @@ async function requireTerms(
     }
 }
 
-async function readChoiceProduct(
-    scope: MedusaContainer,
-): Promise<Pick<ChoiceGroupPlan, 'optionId' | 'productId'>> {
+async function readChoiceProductId(scope: MedusaContainer): Promise<string> {
     const [product] = await scope
         .resolve(Modules.PRODUCT)
         .listProducts(
             { handle: HiddenProduct.Choices },
-            { relations: ['options'], take: 1 },
+            { select: ['id'], take: 1 },
         );
-    const option = product?.options.find(
-        ({ title }) => title === CHOICE_OPTION,
-    );
-    if (!product || !option) {
+    if (!product) {
         throw new Error('The shop has no product for the prices of choices.');
     }
-    return { optionId: option.id, productId: product.id };
+    return product.id;
 }
 
 export async function ownVariantsOfChoices(
@@ -307,7 +297,7 @@ export async function planChoiceGroup(
         known.filter((group) => group.id !== id),
     );
 
-    const product = await readChoiceProduct(scope);
+    const productId = await readChoiceProductId(scope);
     const choices = input.choices.map((choice, position) => ({
         choice,
         id: choice.id ?? generateEntityId(undefined, 'choice'),
@@ -382,7 +372,6 @@ export async function planChoiceGroup(
     };
     return {
         ...changes,
-        ...product,
         droppedVariantIds: [
             ...removedIds.flatMap(
                 (choiceId) => stored.get(choiceId)?.variant_id ?? [],
@@ -392,11 +381,10 @@ export async function planChoiceGroup(
         fields: changedParts(before, group, changes),
         group,
         isNew: before === null,
-        newVariants: added.map(({ choice, id: choiceId }) => ({
+        newVariants: added.map(({ choice }) => ({
             manage_inventory: false,
-            options: { [CHOICE_OPTION]: choiceId },
             prices: priceOf(choice.price_cents),
-            product_id: product.productId,
+            product_id: productId,
             title: choice.label,
         })),
     };

@@ -6,10 +6,10 @@ import {
 } from '@minomarkt/medusa/src/workflows/printing/handle-print-job';
 import { printFirst } from '@minomarkt/medusa/src/workflows/printing/print-receipt';
 import {
+    ClaimAnswer,
     type ClaimedJob,
-    claimSchema,
-    okSchema,
-} from '@minomarkt/print/src/printing/contracts';
+    DoneAnswer,
+} from '@minomarkt/shared/shapes/print-connector';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { JobState, OrderState } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -48,7 +48,7 @@ beforeAll(async () => {
 afterAll(() => shop.stop());
 
 function call(action: string, body: object = {}, station: Station = kitchen) {
-    return shop.ask(`/wp-json/mino/v1/print/connector/${action}`, {
+    return shop.ask(`/print/connector/${action}`, {
         body: JSON.stringify(body),
         headers: {
             'content-type': 'application/json',
@@ -63,7 +63,7 @@ async function claim(station?: Station): Promise<ClaimedJob | null> {
     const answer = await call('claim', {}, station);
     expect(answer.status).toBe(200);
     expect(answer.headers.get('cache-control')).toBe('no-store, private');
-    return claimSchema.parse(await answer.json()).job;
+    return ClaimAnswer.parse(await answer.json()).job;
 }
 
 function leaseOf({ attempt, id, leaseToken }: ClaimedJob) {
@@ -131,10 +131,10 @@ describe('the connector', () => {
             { message: '' },
             { message: '', ...leaseOf(job) },
         ]) {
-            okSchema.parse(await (await call('heartbeat', body)).json());
+            DoneAnswer.parse(await (await call('heartbeat', body)).json());
         }
-        okSchema.parse(await (await call('begin', leaseOf(job))).json());
-        okSchema.parse(await (await report(job, JobState.Submitted)).json());
+        DoneAnswer.parse(await (await call('begin', leaseOf(job))).json());
+        DoneAnswer.parse(await (await report(job, JobState.Submitted)).json());
         expect((await report(job, JobState.Submitted)).status).toBe(200);
         expect(await stateOf(orderId)).toBe(JobState.Submitted);
         const [saved] = await jobsOf(shop, orderId);

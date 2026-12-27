@@ -12,6 +12,8 @@ import type { DishService } from '~/modules/dish/service';
 import { readPeople } from '../settings/read/owner-settings.ts';
 import { VersionContent } from './write-version.ts';
 
+export const KEPT_VERSIONS = 50;
+
 const NEWEST_FIRST = { number: 'DESC' } as const;
 
 export interface CatalogueVersionForOwner {
@@ -115,7 +117,7 @@ export async function readVersions(
         .resolve<DishService>(DISH_MODULE)
         .listCatalogueVersions(
             { product_id: productId },
-            { order: NEWEST_FIRST },
+            { order: NEWEST_FIRST, take: KEPT_VERSIONS },
         );
     const people = await readPeople(
         scope,

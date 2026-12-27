@@ -1,4 +1,5 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import type { SearchParams } from 'nuqs/server';
 
 import { USUAL_ADDRESSES } from '~/components/frame/page-addresses';
 import { SplitTitle } from '~/components/motion/split-title';
@@ -22,7 +23,6 @@ import { cardsOf } from '~/views/parts/article-cards';
 import { changedOn, readingTime } from '~/views/parts/article-facts';
 import { readArticleBreadcrumb, trailOf } from '~/views/parts/read-trail';
 import { ReadingLine } from '~/views/parts/reading-line';
-import type { SearchParams } from '~/views/types';
 
 import { articleDishes } from './article-dishes';
 import {
@@ -111,7 +111,7 @@ export async function ArticleView({
     searchParams,
 }: {
     readonly article: Article;
-    readonly searchParams: SearchParams;
+    readonly searchParams: Promise<SearchParams>;
 }) {
     const { photo, title } = article;
     const [menu, breadcrumb, related] = await Promise.all([

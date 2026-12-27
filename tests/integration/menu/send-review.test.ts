@@ -13,12 +13,15 @@ import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
 import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
 import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
 import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import {
     type Reviewer,
     sendReview,
 } from '@minomarkt/medusa/src/workflows/menu/send-review';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import {
     ActorKind,
@@ -263,6 +266,16 @@ describe('send-review', () => {
                 name: ShopEvent.ReviewReceived,
             }),
         );
+    });
+
+    it('saves the alert together with the review', async () => {
+        const { reviewId } = await send();
+        const alerts = await shop.scope
+            .resolve<SystemService>(SYSTEM_MODULE)
+            .listMessages({
+                key: `alert:${AlertKind.ReviewNew}:${reviewId}:dashboard`,
+            });
+        expect(alerts).toHaveLength(1);
     });
 
     it('lets the database refuse a second mark on one line', async () => {

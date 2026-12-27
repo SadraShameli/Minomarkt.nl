@@ -14,50 +14,23 @@ import {
     writeProduct,
 } from './product-fields.ts';
 import { changedFields } from './read-version.ts';
-import type { PackageVersion } from './write-version.ts';
+import type { PackageContent } from './write-version.ts';
 
-type PackageDetailsContent = NonNullable<PackageVersion['details']>;
+type PackageDetailsContent = PackageContent['details'];
 
 export interface PackagePlan {
     readonly details: PackageDetailsContent;
     readonly fields: readonly string[];
-    readonly items: PackageVersion['items'];
+    readonly items: PackageContent['items'];
     readonly product: ProductPlan;
 }
-
-export const ensurePackageDetails = createStep(
-    'ensure-package-details',
-    async ({ productId }: { productId: string }, { container }) => {
-        const packages = container.resolve<PackagesService>(PACKAGES_MODULE);
-        const [known] = await packages.listPackageDetails({
-            product_id: productId,
-        });
-        if (known) {
-            return new StepResponse(null, null);
-        }
-        const made = await packages.createPackageDetails({
-            product_id: productId,
-        });
-        return new StepResponse(null, made.id);
-    },
-    async (madeId, { container }) => {
-        if (madeId) {
-            await container
-                .resolve<PackagesService>(PACKAGES_MODULE)
-                .deletePackageDetails(madeId);
-        }
-    },
-);
 
 export async function planPackage(
     scope: MedusaContainer,
     productId: string,
-    before: PackageVersion,
-    after: PackageVersion,
+    before: PackageContent,
+    after: PackageContent,
 ): Promise<PackagePlan> {
-    if (!after.details) {
-        throw new Error('A package is saved without its details.');
-    }
     if (after.status === ProductStatus.PUBLISHED) {
         await requirePublishablePackage(
             scope,
@@ -88,7 +61,7 @@ export async function planPackage(
 async function putItems(
     packages: PackagesService,
     packageId: string,
-    items: PackageVersion['items'],
+    items: PackageContent['items'],
 ): Promise<void> {
     const stored = await packages.listPackageItems(
         { package_id: packageId },
@@ -165,7 +138,7 @@ const writePackageItems = createStep(
         {
             items,
             productId,
-        }: { items: PackageVersion['items']; productId: string },
+        }: { items: PackageContent['items']; productId: string },
         { container },
     ) => {
         const packages = container.resolve<PackagesService>(PACKAGES_MODULE);

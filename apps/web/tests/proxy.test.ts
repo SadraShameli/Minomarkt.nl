@@ -1,4 +1,5 @@
 import { ShopMode } from '@minomarkt/shared/mode';
+import { choiceCookie } from '@minomarkt/web/tests/cookies';
 import {
     getRewrittenUrl,
     unstable_doesMiddlewareMatch,
@@ -95,14 +96,14 @@ describe('the slash at the end', () => {
         '/print/receipt-a4.css',
         '/sitemap.xml',
         '/staff/start',
-        '/wp-json/mino/v1/print/connector/claim',
+        '/api/print/connector/claim',
     ])('leaves %s as it is', async (path) => {
         const response = await ask(path);
         expect(response.status).toBe(200);
         expect(response.headers.has('location')).toBe(false);
     });
 
-    it.each(['/menu', '/monitoring', '/wp-json/mollie/v1/webhook'])(
+    it.each(['/menu', '/monitoring', '/api/webhooks/mollie'])(
         'never sends a POST to %s on',
         async (path) => {
             const response = await ask(path, { method: 'POST' });
@@ -119,19 +120,21 @@ const FROM_OUTSIDE = {
 
 describe('an address for a machine', () => {
     it.each([
-        ['POST', '/wp-json/mollie/v1/webhook'],
-        ['POST', '/wp-json/mino/v1/print/connector/claim'],
-        ['POST', '/wp-json/mino/v1/print/connector/heartbeat'],
-        ['POST', '/wp-json/mino/v1/print/connector/begin'],
-        ['POST', '/wp-json/mino/v1/print/connector/result'],
+        ['POST', '/api/webhooks/mollie'],
+        ['POST', '/api/print/connector/claim'],
+        ['POST', '/api/print/connector/heartbeat'],
+        ['POST', '/api/print/connector/begin'],
+        ['POST', '/api/print/connector/result'],
         ['GET', '/print/receipt-thermal.css'],
         ['GET', '/print/receipt-a4.css'],
-        ['POST', '/wp-json/mino/v1/telegram/webhook/kitchen'],
-        ['POST', '/wp-json/mino/v1/newsletter/brevo?token=invented'],
-        ['POST', '/api/mail-events', '/mail-events'],
-    ])('%s %s goes to Medusa, signed', async (method, path, target = path) => {
+        ['POST', '/api/webhooks/telegram/kitchen'],
+        ['POST', '/api/webhooks/brevo?token=invented'],
+        ['POST', '/api/mail-events'],
+    ])('%s %s goes to Medusa, signed', async (method, path) => {
         const response = await ask(path, { headers: FROM_OUTSIDE, method });
-        expect(getRewrittenUrl(response)).toBe(`${MEDUSA_URL}${target}`);
+        expect(getRewrittenUrl(response)).toBe(
+            `${MEDUSA_URL}${path.replace(/^\/api/, '')}`,
+        );
         expect(response.status).toBe(200);
         expect(response.headers.has('location')).toBe(false);
         expect(passedOn(response, 'x-site-key')).toBe(SITE_KEY);
@@ -150,14 +153,15 @@ describe('an address for a machine', () => {
     });
 
     it.each([
-        ['GET', '/wp-json/mollie/v1/webhook'],
+        ['GET', '/api/webhooks/mollie'],
         ['POST', '/print/receipt-a4.css'],
         ['GET', '/print/receipt-a5.css'],
-        ['POST', '/wp-json/mino/v1/print/connector/other'],
-        ['POST', '/wp-json/mino/v1/telegram/webhook/a/b'],
-        ['POST', '/wp-json/wp/v2/users'],
+        ['POST', '/api/print/connector/other'],
+        ['POST', '/api/webhooks/telegram/a/b'],
+        ['POST', '/api/webhooks/other'],
         ['POST', '/store/shop/cart'],
         ['POST', '/mail-events'],
+        ['POST', '/webhooks/mollie'],
         ['POST', '/monitoring'],
     ])('%s %s does not go to Medusa', async (method, path) => {
         expect(getRewrittenUrl(await ask(path, { method }))).toBeNull();
@@ -181,10 +185,6 @@ describe('what the home address shows', () => {
     it.each([
         ['/?s=pizza&_paged=2', '/zoeken/?s=pizza&_paged=2'],
         ['/?s=', '/zoeken/?s='],
-        ['/?mino_nieuwsbrief=a', '/nieuwsbrief/bevestigd/?mino_nieuwsbrief=a'],
-        ['/?mino_auth=a', '/account/link/open?mino_auth=a'],
-        ['/?mino_email_link=a', '/account/link/open?mino_email_link=a'],
-        ['/?mino_email_undo=a', '/account/link/open?mino_email_undo=a'],
         [
             '/?mino_review_optout=1&key=a',
             '/afmelden/?mino_review_optout=1&key=a',
@@ -195,7 +195,7 @@ describe('what the home address shows', () => {
         expect(response.headers.has('location')).toBe(false);
     });
 
-    it('stops at once for a POST to an old stop link', async () => {
+    it('stops at once for a POST to a link that stops messages', async () => {
         const path = '/?mino_review_optout=1&key=a';
         expect(getRewrittenUrl(await ask(path, { method: 'POST' }))).toBe(
             `${SITE}/api/afmelden?mino_review_optout=1&key=a`,
@@ -216,7 +216,7 @@ describe('a private address', () => {
     it.each([
         '/afrekenen/order-received/1042/?key=a',
         '/account/link/',
-        '/?mino_auth=a',
+        '/account/link/open?inloggen=a',
     ])('tells the next page nothing: %s', async (path) => {
         const { headers } = await ask(path);
         expect(headers.get('referrer-policy')).toBe('strict-origin');
@@ -260,20 +260,17 @@ describe('which scripts may run', () => {
     });
 
     it.each([
-        ['1', ONLY_MOLLIE],
-        ['1.statistics', NO_COOKIES],
-    ])('follows the cookie choice %s', async (choice, wanted) => {
-        const { policy } = await askPolicy(
-            '/afrekenen/',
-            `mino_consent=${choice}`,
-        );
+        [[], ONLY_MOLLIE],
+        [['statistics'] as const, NO_COOKIES],
+    ])('follows the cookie choice %j', async (kinds, wanted) => {
+        const { policy } = await askPolicy('/afrekenen/', choiceCookie(kinds));
         expect(policy).toBe(wanted);
     });
 
     it('lets ads in only after a yes to marketing', async () => {
         const withAds = await askPolicy(
             '/afrekenen/',
-            'mino_consent=1.marketing',
+            choiceCookie(['marketing']),
         );
         expect(withAds.policy).toContain('https://www.googleadservices.com');
         expect(withAds.policy).toContain('https://td.doubleclick.net');
@@ -286,7 +283,7 @@ describe('which scripts may run', () => {
         async (path) => {
             const { policy } = await askPolicy(
                 path,
-                'mino_consent=1.statistics.marketing',
+                choiceCookie(['statistics', 'marketing']),
             );
             expect(policy).toBe(ONLY_MOLLIE);
         },
@@ -408,7 +405,7 @@ describe('an old or unknown address', () => {
     });
 
     it.each([
-        ['POST', '/wp-json/mollie/v1/webhook'],
+        ['POST', '/api/webhooks/mollie'],
         ['GET', '/?s=pizza'],
         ['GET', '/internal/refresh'],
     ])('is never asked for at %s %s', async (method, path) => {

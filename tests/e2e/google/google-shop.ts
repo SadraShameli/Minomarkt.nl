@@ -1,14 +1,3 @@
-import { execFile } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
-
-import {
-    LEFT_OUT,
-    PRETEND_CODE,
-    PRETEND_MENU,
-    PRETEND_PRODUCTS,
-    PRETEND_REFUSALS,
-} from '@minomarkt/tests/fakes/outside/google-names';
 import type { GooglePermission } from '@minomarkt/shared/settings/google';
 import type { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
@@ -16,10 +5,18 @@ import {
     OutsideCopyService,
     SettingGroup,
 } from '@minomarkt/shared/values/staff-actions';
+import {
+    LEFT_OUT,
+    PRETEND_CODE,
+    PRETEND_MENU,
+    PRETEND_PRODUCTS,
+    PRETEND_REFUSALS,
+} from '@minomarkt/tests/fakes/outside/google-names';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { dashboard, inDatabase } from '../access/own-staff.ts';
+import { runJob } from '../access/run-job.ts';
 import type { OwnDish } from '../fixtures/catalogue-maker.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
@@ -38,14 +35,10 @@ export const ARRIVES_WITHIN_MS = 300_000;
 
 const IN_CONTAINER = 'host.docker.internal';
 const JOB = 'google-menu';
-const JOB_TIME = 120_000;
 const RESULT = '{"menu":';
 const MENU = '/admin/shop/google/menu';
 const DISHES = '/admin/shop/dishes';
 const PENDING = 'google-connection:*';
-const SHOP_FOLDER = fileURLToPath(new URL('../../../', import.meta.url));
-
-const execute = promisify(execFile);
 
 const Start = z.object({ address: z.url() });
 
@@ -131,9 +124,7 @@ interface DishChange {
 async function withLocalRedis<Result>(
     work: (redis: Bun.RedisClient) => Promise<Result>,
 ): Promise<Result> {
-    const redis = new Bun.RedisClient(
-        readSetting('REDIS_URL'),
-    );
+    const redis = new Bun.RedisClient(readSetting('REDIS_URL'));
     try {
         return await work(redis);
     } finally {
@@ -240,22 +231,7 @@ export class GoogleShop {
     }
 
     public async runJob(): Promise<JobResult> {
-        await inDatabase(
-            (sql) => sql`delete from "job_run" where "job" = ${JOB}`,
-        );
-        const { stdout } = await execute(
-            process.execPath,
-            [
-                'run',
-                'shop',
-                'jobs',
-                'run',
-                `name=${JOB}`,
-                `person=${this.owner.person.email}`,
-                'confirm',
-            ],
-            { cwd: SHOP_FOLDER, timeout: JOB_TIME },
-        );
+        const stdout = await runJob(JOB, this.owner.person);
         const line = stdout.split('\n').find((one) => one.startsWith(RESULT));
         if (line === undefined) {
             throw new Error(`The job ${JOB} gave no result.`);

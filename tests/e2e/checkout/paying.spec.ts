@@ -1,5 +1,5 @@
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { WayToPay } from '@minomarkt/shared/values/order';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import type { Page } from '@playwright/test';
 
 import { CartPage } from '../cart/cart-page.ts';
@@ -24,31 +24,32 @@ test.afterEach(async () => {
     await store.close();
 });
 
-test(
-    'a failed payment is paid again, and the dishes stay until then',
-    async ({ menu, mollie, page }) => {
-        const checkout = new CheckoutPage(page);
-        const order = new OrderPage(page);
-        const cart = new OrderSteps(page);
-        await checkout.start(await menu.dish());
-        await checkout.fill(Way.Ideal);
-        await checkout.submit.click();
-        await mollie.answer(PaymentChoice.Failed);
-        const number = await checkout.received();
-        await order.says(OrderTitle.Failed);
-        await expect(order.main).toContainText(
-            /We houden je afhaalmoment vast tot \d{2}:\d{2}\./,
-        );
-        await expect.poll(() => cart.count()).toBe(1);
+test('a failed payment is paid again, and the dishes stay until then', async ({
+    menu,
+    mollie,
+    page,
+}) => {
+    const checkout = new CheckoutPage(page);
+    const order = new OrderPage(page);
+    const cart = new OrderSteps(page);
+    await checkout.start(await menu.dish());
+    await checkout.fill(Way.Ideal);
+    await checkout.submit.click();
+    await mollie.answer(PaymentChoice.Failed);
+    const number = await checkout.received();
+    await order.says(OrderTitle.Failed);
+    await expect(order.main).toContainText(
+        /We houden je afhaalmoment vast tot \d{2}:\d{2}\./,
+    );
+    await expect.poll(() => cart.count()).toBe(1);
 
-        await order.link('Opnieuw betalen').click();
-        await order.payWith(Way.Ideal);
-        await mollie.answer(PaymentChoice.Paid);
-        expect(await checkout.received()).toBe(number);
-        await order.says(OrderTitle.Placed);
-        await expect.poll(() => cart.count()).toBe(0);
-    },
-);
+    await order.link('Opnieuw betalen').click();
+    await order.payWith(Way.Ideal);
+    await mollie.answer(PaymentChoice.Paid);
+    expect(await checkout.received()).toBe(number);
+    await order.says(OrderTitle.Placed);
+    await expect.poll(() => cart.count()).toBe(0);
+});
 
 test('a stopped payment is changed to paying in the shop', async ({
     menu,
@@ -164,29 +165,30 @@ test('nothing of the form changes while the order is placed', async ({
     await new OrderPage(page).says(OrderTitle.Placed);
 });
 
-test(
-    '"Bestelling wijzigen" brings everything back to the cart',
-    async ({ menu, mollie, page }) => {
-        const checkout = new CheckoutPage(page);
-        const order = new OrderPage(page);
-        await checkout.start(await menu.dish());
-        await checkout.note.fill('Zonder ui');
-        await checkout.fill(Way.Ideal);
-        await checkout.submit.click();
-        await mollie.answer(PaymentChoice.Failed);
-        const number = await checkout.received();
-        await order.button('Bestelling wijzigen').click();
-        await page.waitForURL('**/cart/');
-        await expect.poll(() => new OrderSteps(page).count()).toBe(1);
-        await checkout.open();
-        await expect(checkout.firstName).toHaveValue('Noor');
-        await expect(checkout.note).toHaveValue('Zonder ui');
-        await checkout.choose(Way.Cash);
-        await checkout.confirm();
-        expect(await checkout.place()).not.toBe(number);
-        await checkout.isReceived();
-    },
-);
+test('"Bestelling wijzigen" brings everything back to the cart', async ({
+    menu,
+    mollie,
+    page,
+}) => {
+    const checkout = new CheckoutPage(page);
+    const order = new OrderPage(page);
+    await checkout.start(await menu.dish());
+    await checkout.note.fill('Zonder ui');
+    await checkout.fill(Way.Ideal);
+    await checkout.submit.click();
+    await mollie.answer(PaymentChoice.Failed);
+    const number = await checkout.received();
+    await order.button('Bestelling wijzigen').click();
+    await page.waitForURL('**/cart/');
+    await expect.poll(() => new OrderSteps(page).count()).toBe(1);
+    await checkout.open();
+    await expect(checkout.firstName).toHaveValue('Noor');
+    await expect(checkout.note).toHaveValue('Zonder ui');
+    await checkout.choose(Way.Cash);
+    await checkout.confirm();
+    expect(await checkout.place()).not.toBe(number);
+    await checkout.isReceived();
+});
 
 test('"Bestelling wijzigen" shows an order that was paid meanwhile', async ({
     newVisitor,
@@ -269,7 +271,7 @@ test(
                 type: 'scenario in another test',
             },
             {
-                description: '3.8: cooling-off-text.test.ts',
+                description: '3.8: order-conditions.test.ts',
                 type: 'scenario in a unit test',
             },
             {

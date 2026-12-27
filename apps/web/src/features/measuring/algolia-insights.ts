@@ -6,9 +6,9 @@ import {
     isAllowed,
     readCookie,
     readJsonCookie,
+    writeCookie,
 } from '~/features/consent/choice';
 import { onConsentChange } from '~/features/consent/consent';
-import { writeCookie } from '~/features/consent/write-cookie';
 
 import { isPrivateAddress } from './private-address';
 

@@ -31,12 +31,7 @@ import { OrderSummary } from './order-summary';
 import { PayForm } from './pay-form';
 import { cardSettingsOf } from './pay/card-settings';
 import { sellerOf } from './pay/seller-details';
-import {
-    type ChosenWay,
-    payOptions,
-    wayOf,
-    type WaysThatAreOn,
-} from './pay/ways-to-pay';
+import { startWay, type WaysThatAreOn } from './pay/ways-to-pay';
 import type { ShopPages } from './shop-pages';
 
 const CLOSED_ROWS: ReadonlySet<OrderRow> = new Set([
@@ -65,16 +60,6 @@ function waysFor(
         payMethods,
         waysToPay: waysToPay.filter((way) => isPossible[way]),
     };
-}
-
-function startOf(
-    { lastAttempt, method }: OrderView,
-    ways: WaysThatAreOn,
-): ChosenWay | null {
-    const options = payOptions(ways);
-    const earlier = lastAttempt?.method ?? method;
-    const option = options.find((one) => one === earlier) ?? options[0];
-    return option === undefined ? null : wayOf(option);
 }
 
 function Closed({
@@ -186,7 +171,10 @@ export function payScreen({
                         pickup={pickup}
                         privacyUrl={pages.privacyUrl}
                         seller={sellerOf(company)}
-                        start={startOf(view, ways)}
+                        start={startWay(
+                            ways,
+                            view.lastAttempt?.method ?? view.method,
+                        )}
                         totalCents={Math.max(0, openCents)}
                         ways={ways}
                     />

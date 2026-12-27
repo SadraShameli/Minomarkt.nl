@@ -30,7 +30,7 @@ interface MovedIds {
     readonly packageKey: (key: Id) => Id;
 }
 
-interface CartCall {
+export interface CartCall {
     readonly cancelsOrder?: boolean;
     readonly key: ActionKey;
     readonly keepsOrder?: boolean;

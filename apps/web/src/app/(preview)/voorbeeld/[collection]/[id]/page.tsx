@@ -7,7 +7,6 @@ import { environment } from '~/environment';
 import { readDraft } from '~/server/content';
 import { ArticleView } from '~/views/article/article-view';
 import { OpenPageView } from '~/views/content-page';
-import type { SearchParams } from '~/views/types';
 
 export const metadata: Metadata = {
     robots: { follow: false, index: false },
@@ -17,10 +16,7 @@ export const metadata: Metadata = {
 export default async function PreviewPage({
     params,
     searchParams,
-}: {
-    readonly params: Promise<{ collection: string; id: string }>;
-    readonly searchParams: SearchParams;
-}) {
+}: PageProps<'/voorbeeld/[collection]/[id]'>) {
     await connection();
     const { collection, id } = await params;
     const draft = await readDraft(collection, id);

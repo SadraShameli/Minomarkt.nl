@@ -11,7 +11,6 @@ import { useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
 import type { CatalogueVersionForOwner } from '~/workflows/catalogue/read-version';
 import type {
     DishForStaff,
@@ -19,6 +18,7 @@ import type {
 } from '~/workflows/catalogue/read/read-dishes';
 import type { ListedTerm } from '~/workflows/catalogue/read/read-terms';
 import type { RestoredVersion } from '~/workflows/catalogue/restore-version';
+import { PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
 import { DishVersion } from '~/workflows/catalogue/version-shapes';
 
 import { askShop } from '../access/ask-shop.ts';

@@ -22,18 +22,15 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { throwProblem } from '~/lib/problem';
 import { refuseOtherState, stateOf } from '~/workflows/catalogue/state-of';
 
+import { type CorrectionBase, logCorrection } from './correct-customer.ts';
 import {
     CorrectionWork,
     type CustomerAddressInput,
 } from './correction-input.ts';
-import { type CorrectionBase, logCorrection } from './correction-line.ts';
 
 const COUNTRY = 'nl';
 
-type StoredAddress = Pick<
-    CustomerAddressDTO,
-    'created_at' | 'id' | 'is_default_shipping'
->;
+type StoredAddress = Pick<CustomerAddressDTO, 'id' | 'is_default_shipping'>;
 
 type AddressFields = Pick<
     CustomerAddressDTO,
@@ -103,7 +100,7 @@ export function requireSeenAddress<
 }
 
 export function isDefaultAfterSaving(
-    addresses: readonly Pick<StoredAddress, 'id' | 'is_default_shipping'>[],
+    addresses: readonly StoredAddress[],
     addressId: string | null,
     isWanted: boolean,
 ): boolean {
@@ -114,16 +111,6 @@ export function isDefaultAfterSaving(
                 isDefault && id !== addressId,
         )
     );
-}
-
-export function nextDefaultAfterRemoving(
-    addresses: readonly Pick<StoredAddress, 'id' | 'is_default_shipping'>[],
-    addressId: string,
-): string | null {
-    const others = addresses.filter(({ id }) => id !== addressId);
-    return others.some(({ is_default_shipping: isDefault }) => isDefault)
-        ? null
-        : (others[0]?.id ?? null);
 }
 
 const planAddressStep = createStep(
@@ -194,38 +181,27 @@ export const correctAddress = createWorkflow(
     },
 );
 
-const planRemovalStep = createStep(
-    'plan-removal-of-address',
+const checkSeenStep = createStep(
+    'check-seen-address',
     async (
         { addressId, customerId, seen }: RemoveAddressInput,
         { container },
     ) => {
-        const addresses = await readAddresses(container, customerId);
-        requireSeenAddress(addresses, addressId, seen);
-        return new StepResponse({
-            nextDefault: nextDefaultAfterRemoving(addresses, addressId),
-        });
+        requireSeenAddress(
+            await readAddresses(container, customerId),
+            addressId,
+            seen,
+        );
+        return new StepResponse(undefined);
     },
 );
 
 export const removeAddress = createWorkflow(
     'remove-customer-address',
     (input: WorkflowData<RemoveAddressInput>) => {
-        const plan = planRemovalStep(input);
+        checkSeenStep(input);
         deleteCustomerAddressesWorkflow.runAsStep({
             input: { ids: [input.addressId] },
-        });
-        when(
-            'another-address-becomes-the-default',
-            { plan },
-            (given) => given.plan.nextDefault !== null,
-        ).then(() => {
-            updateCustomerAddressesWorkflow.runAsStep({
-                input: transform({ plan }, (given) => ({
-                    selector: { id: given.plan.nextDefault ?? '' },
-                    update: { is_default_shipping: true },
-                })),
-            });
         });
         logCorrection(
             input,

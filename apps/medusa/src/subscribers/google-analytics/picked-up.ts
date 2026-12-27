@@ -1,9 +1,9 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
+import googleAnalytics from '~/integrations/google-analytics';
 import { FinderJob, listen } from '~/lib/listen';
 import { sendOutsideCopy } from '~/lib/outside-copy';
 import { OrderEventName } from '~/modules/google-analytics/schemas';
-import googleAnalytics from '~/outside-copies/google-analytics';
 import { orderEventSubject } from '~/workflows/measuring/send-order-event';
 
 const listener = listen(

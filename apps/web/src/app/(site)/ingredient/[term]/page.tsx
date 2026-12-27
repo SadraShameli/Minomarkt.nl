@@ -1,34 +1,8 @@
-import type { Metadata } from 'next';
-
-import { describePlace, PlacePage } from '~/blocks/product-overview/place-page';
+import { placeRoute } from '~/blocks/product-overview/place-page';
 import { PlaceKind } from '~/features/menu/catalogue/selection';
-import type { SearchParams } from '~/views/types';
 
-interface IngredientPageProps {
-    readonly params: Promise<{ readonly term: string }>;
-    readonly searchParams: SearchParams;
-}
+const { describe, Page } = placeRoute(PlaceKind.Ingredient);
 
-export async function generateMetadata({
-    params,
-    searchParams,
-}: IngredientPageProps): Promise<Metadata> {
-    return describePlace({
-        address: decodeURIComponent((await params).term),
-        kind: PlaceKind.Ingredient,
-        searchParams,
-    });
-}
+export const generateMetadata = describe;
 
-export default async function IngredientPage({
-    params,
-    searchParams,
-}: IngredientPageProps) {
-    return (
-        <PlacePage
-            address={decodeURIComponent((await params).term)}
-            kind={PlaceKind.Ingredient}
-            searchParams={searchParams}
-        />
-    );
-}
+export default Page;

@@ -19,7 +19,6 @@ import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,
     choicesOf,
-    dishesOf,
     type MadeGroup,
     makeGroup,
     makeOwner,
@@ -54,7 +53,6 @@ async function makeDish(name = 'Verzonnen gerecht'): Promise<string> {
     await shop.scope
         .resolve(Modules.PRODUCT)
         .updateProducts(productId, { title: name });
-    await dishesOf(shop.scope).createDishDetails({ product_id: productId });
     return productId;
 }
 

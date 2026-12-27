@@ -2,15 +2,9 @@ import type { Metadata } from 'next';
 
 import { describePlace, PlacePage } from '~/blocks/product-overview/place-page';
 import { PlaceKind } from '~/features/menu/catalogue/selection';
-import type { SearchParams } from '~/views/types';
-
-interface CategoryPageProps {
-    readonly params: Promise<{ readonly category: readonly string[] }>;
-    readonly searchParams: SearchParams;
-}
 
 async function readAddresses(
-    params: CategoryPageProps['params'],
+    params: PageProps<'/product-category/[...category]'>['params'],
 ): Promise<{ readonly address: string; readonly path: string }> {
     const segments = (await params).category.map(decodeURIComponent);
     return {
@@ -22,7 +16,7 @@ async function readAddresses(
 export async function generateMetadata({
     params,
     searchParams,
-}: CategoryPageProps): Promise<Metadata> {
+}: PageProps<'/product-category/[...category]'>): Promise<Metadata> {
     const { address } = await readAddresses(params);
     return describePlace({
         address,
@@ -34,7 +28,7 @@ export async function generateMetadata({
 export default async function CategoryPage({
     params,
     searchParams,
-}: CategoryPageProps) {
+}: PageProps<'/product-category/[...category]'>) {
     const { address, path } = await readAddresses(params);
     return (
         <PlacePage

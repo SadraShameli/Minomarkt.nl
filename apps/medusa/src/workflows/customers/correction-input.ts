@@ -15,6 +15,7 @@ export const CorrectionWork = {
     Email: 'email',
     Google: 'google',
     PasswordLink: 'password-link',
+    ReleaseAddress: 'release-address',
     RemoveAddress: 'remove-address',
     SignOut: 'sign-out',
 } as const;
@@ -25,7 +26,7 @@ export type CorrectionWork =
 const optional = z.string().trim().max(LONGEST_NAME);
 const required = optional.min(1);
 
-export const CustomerAddressInput = z.strictObject({
+const CustomerAddressInput = z.strictObject({
     address_1: required,
     address_2: required,
     address_name: optional,
@@ -42,12 +43,6 @@ export const CustomerAddressInput = z.strictObject({
         .transform((typed) => typed.replaceAll(/\s+/g, '').toUpperCase())
         .pipe(z.string().regex(DUTCH_POSTCODE)),
 });
-
-export const ChangedAddressInput = CustomerAddressInput.extend({
-    seen: z.string().min(1),
-});
-
-export const RemovedAddressInput = ChangedAddressInput.pick({ seen: true });
 
 export type CustomerAddressInput = z.infer<typeof CustomerAddressInput>;
 
@@ -86,32 +81,29 @@ const Google = z.strictObject({
     work: z.literal(CorrectionWork.Google),
 });
 
-export const CorrectCustomerInput = z.discriminatedUnion('work', [
-    Details,
-    Email,
-    NewAccount,
-    Google,
-]);
-
-export type CorrectCustomerInput = z.infer<typeof CorrectCustomerInput>;
-
 export const Correction = z.discriminatedUnion('work', [
     Details,
     Email,
     NewAccount,
     Google,
-    z.strictObject({
-        address: CustomerAddressInput,
-        addressId: Id.nullable(),
-        seen: z.string().nullable(),
-        work: z.literal(CorrectionWork.Address),
-    }),
+    z
+        .strictObject({
+            address: CustomerAddressInput,
+            addressId: Id.nullable(),
+            seen: z.string().min(1).nullable(),
+            work: z.literal(CorrectionWork.Address),
+        })
+        .refine(
+            ({ addressId, seen }) => (addressId === null) === (seen === null),
+            { path: ['seen'] },
+        ),
     z.strictObject({
         addressId: Id,
-        seen: z.string(),
+        seen: z.string().min(1),
         work: z.literal(CorrectionWork.RemoveAddress),
     }),
     z.strictObject({ work: z.literal(CorrectionWork.PasswordLink) }),
+    z.strictObject({ work: z.literal(CorrectionWork.ReleaseAddress) }),
     z.strictObject({ work: z.literal(CorrectionWork.SignOut) }),
 ]);
 

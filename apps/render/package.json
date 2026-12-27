@@ -10,7 +10,7 @@
         "typecheck": "bun check --no-script --no-pretty"
     },
     "dependencies": {
-        "@minomarkt/observing": "workspace:*",
+        "@minomarkt/observability": "workspace:*",
         "@minomarkt/shared": "workspace:*",
         "@sentry/bun": "catalog:",
         "puppeteer-core": "catalog:",

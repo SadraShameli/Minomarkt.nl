@@ -8,6 +8,7 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import { cookies } from 'next/headers';
 
 import { environment } from '~/environment';
+import { privateCookie } from '~/lib/private-cookie';
 import { UNKNOWN_VISITOR } from '~/lib/visitor-address';
 
 import {
@@ -72,12 +73,8 @@ export async function openPage(
     await giveBack();
     if (password !== null) {
         (await cookies()).set({
-            httpOnly: true,
+            ...privateCookie(cookieName(page.id)),
             maxAge: OPEN_SECONDS,
-            name: cookieName(page.id),
-            path: '/',
-            sameSite: 'lax',
-            secure: true,
             value: sign(page.id, password),
         });
     }

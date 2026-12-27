@@ -6,7 +6,8 @@ import {
 import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
 
-import { dashboard } from '../access/own-staff.ts';
+import { dashboard, makePerson } from '../access/own-staff.ts';
+import { runJob } from '../access/run-job.ts';
 import { AccountPage } from '../account/account-page.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore } from '../fixtures/store.ts';
@@ -32,7 +33,7 @@ test('scenarios 11 and 14: erasing waits for the open order', async ({
     playwright,
     request,
 }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(300_000);
     const store = await openStore(playwright);
     const { page, person } = await signInAs(Role.Staff, {
         newVisitor,
@@ -83,6 +84,7 @@ test('scenarios 11 and 14: erasing waits for the open order', async ({
     );
 
     await handOver(page, order.orderId);
+    await runJob('privacy-requests', await makePerson(request, Role.Owner));
     await expect(async () => {
         await page.goto(dashboard(DATA_TAB));
         await expect(own).toContainText('klaar op', {

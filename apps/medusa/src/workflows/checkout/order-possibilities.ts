@@ -1,4 +1,4 @@
-import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import type { MedusaContainer } from '@medusajs/framework/types';
 import { pointsSpent } from '@minomarkt/money';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { OrderingSettings } from '@minomarkt/shared/settings/ordering';
@@ -18,8 +18,7 @@ import { readProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
-import type { CouponRule } from '~/modules/coupons/models/coupon-rule';
-import type { CouponsService } from '~/modules/coupons/service';
+import { type CouponsService, isUsedUp } from '~/modules/coupons/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { chosenTimeOf, TimeRule } from '~/modules/pickup/times';
@@ -238,18 +237,6 @@ async function refusalOfPoints(
     return needed > free
         ? { code: ProblemCode.PointsTooFew, values: { balance: free } }
         : null;
-}
-
-function isUsedUp(
-    rule: InferTypeOf<typeof CouponRule>,
-    { byPerson, inTotal }: { byPerson: number; inTotal: number },
-): boolean {
-    const isReached = (limit: number | null, count: number): boolean =>
-        limit !== null && count >= limit;
-    return (
-        isReached(rule.times_per_person, byPerson) ||
-        isReached(rule.times_in_total, inTotal)
-    );
 }
 
 async function refusalOfCoupons(

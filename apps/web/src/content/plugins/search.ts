@@ -41,7 +41,8 @@ export const search = searchPlugin({
         if (!mayBeFound(originalDoc)) {
             throw new Error('A closed page never enters the search.');
         }
-        const { blockFieldsOf } = await import('~/content/block-fields');
+        const { blockFieldsOf } =
+            await import('~/content/utilities/block-fields');
         const collection = Collection.parse(collectionSlug);
         const { id, updatedAt } = Changed.parse(originalDoc);
         const { address, image, summary, text, title, topics } = pageRecord(

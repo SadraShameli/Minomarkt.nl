@@ -11,7 +11,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { updateOrdersStep } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { ClaimedOrders } from '@minomarkt/shared/shapes/account';
+import type { ClaimedOrders } from '@minomarkt/shared/shapes/account';
 import type { ActionKey } from '@minomarkt/shared/shapes/basics';
 import type { ActorInput } from '@minomarkt/shared/shapes/staff';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
@@ -25,10 +25,10 @@ import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
+import { makeOnce } from '~/lib/make-once';
 import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
 import { readRecord } from '~/modules/orders/history';
@@ -40,7 +40,6 @@ import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
 
 import { logAction } from '../access/log-action.ts';
-import { queueMessage } from '../messages/queue-message.ts';
 import {
     readPosition,
     readTarget,
@@ -50,7 +49,7 @@ import { readOrderPoints } from '../orders/read-order-points.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { allowAccountMail } from './allow-mail.ts';
 import { isConfirmed } from './email-address.ts';
-import { makeOneTimeLink } from './one-time-links.ts';
+import { mailLink } from './mail-link.ts';
 
 const OrdersWithCustomer = z.array(
     z.object({
@@ -59,8 +58,6 @@ const OrdersWithCustomer = z.array(
         id: z.string(),
     }),
 );
-
-const ANSWER_KEPT_SECONDS = 60 * 60;
 
 export interface OrderClaim {
     readonly customerId: string;
@@ -261,25 +258,20 @@ const askClaimLink = createWorkflow(
     'ask-claim-link',
     (input: WorkflowData<ClaimLinkInput>) => {
         allowAccountMail(MessageKind.EmailConfirm);
-        const link = makeOneTimeLink({
-            kind: LinkKind.ClaimOrders,
-            subject: input.customerId,
-            target: input.email,
-        });
-        queueMessage(
-            transform({ input, link }, ({ input: given, link: made }) => ({
-                key: `account:${MessageKind.EmailConfirm}:${made.id}`,
-                kind: MessageKind.EmailConfirm,
-                subject: { id: given.customerId, type: 'customer' },
-                values: {
-                    address: made.address,
-                    email: given.email,
-                    expiresAt: made.expiresAt,
-                    firstName: given.firstName,
-                },
-            })),
+        return new WorkflowResponse(
+            mailLink(
+                transform({ input }, ({ input: given }) => ({
+                    customerId: given.customerId,
+                    kind: MessageKind.EmailConfirm,
+                    link: {
+                        kind: LinkKind.ClaimOrders,
+                        subject: given.customerId,
+                        target: given.email,
+                    },
+                    values: { email: given.email, firstName: given.firstName },
+                })),
+            ),
         );
-        return new WorkflowResponse(link.id);
     },
 );
 
@@ -346,24 +338,9 @@ export async function claimOrders(
     if (!emailKey) {
         throw new Error(`Customer ${customerId} has no address.`);
     }
-    return underSmallLock(scope, SmallLock.address(emailKey), async () => {
-        const cache = scope.resolve(Modules.CACHING);
-        const cacheKey = `claim-orders:${customerId}:${key}`;
-        const kept = ClaimedOrders.safeParse(
-            await cache.get({ key: cacheKey }),
-        );
-        if (kept.success) {
-            return kept.data;
-        }
-        const answer = await claimOnce(scope, customerId);
-        await cache
-            .set({
-                data: answer,
-                key: cacheKey,
-                tags: [],
-                ttl: ANSWER_KEPT_SECONDS,
-            })
-            .catch(captureException);
-        return answer;
-    });
+    return underSmallLock(scope, SmallLock.address(emailKey), () =>
+        makeOnce(scope, `claim-orders:${customerId}:${key}`, () =>
+            claimOnce(scope, customerId),
+        ),
+    );
 }

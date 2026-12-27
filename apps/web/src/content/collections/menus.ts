@@ -9,9 +9,8 @@ import * as z from 'zod';
 
 import { CONTENT_ACCESS } from '~/content/access/content';
 import { LinkKind, linkTarget, newTab } from '~/content/fields/link';
-import { oldRecord } from '~/content/fields/old-record';
 import { photo } from '~/content/fields/photo';
-import { VERSIONS_WITH_DRAFTS } from '~/content/versions';
+import { VERSIONS_WITH_DRAFTS } from '~/content/utilities/versions';
 
 export const MenuPlace = {
     Main: 'main',
@@ -177,7 +176,6 @@ export const menus: CollectionConfig = {
             name: 'items',
             type: 'array',
         },
-        oldRecord(),
     ],
     labels: { plural: "Menu's", singular: 'Menu' },
     slug: 'menus',

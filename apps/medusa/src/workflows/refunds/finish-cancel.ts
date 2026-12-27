@@ -53,10 +53,6 @@ import {
     writeAmountRows,
 } from '../place/write-amount-rows.ts';
 import { freeDishStock } from '../stock/dish-stock.ts';
-import {
-    cancelOpenFulfillment,
-    findOpenFulfillment,
-} from './cancel-open-fulfillment.ts';
 
 const OrdersToCheck = z.array(z.object({ canceled_at: z.unknown() }));
 
@@ -71,7 +67,6 @@ export type CancelMessage = (typeof CancelMessage)[keyof typeof CancelMessage];
 interface CancelPlan {
     readonly attemptId: string | null;
     readonly cause: CancelCause | null;
-    readonly fulfillmentId: string | null;
     readonly isCancelled: boolean;
     readonly message: CancelMessage;
     readonly requestId: string;
@@ -163,7 +158,6 @@ const planFinish = createStep(
         const plan: CancelPlan = {
             attemptId: lastAttempt?.id ?? null,
             cause: request.cause,
-            fulfillmentId: await findOpenFulfillment(container, orderId),
             isCancelled,
             message: messageOfCancel(request.cause, record, money),
             requestId: request.id,
@@ -227,7 +221,6 @@ export const finishCancel = createWorkflow(
         withWholeOrder(input.orderId, () => {
             const order = { orderId: input.orderId };
             const plan = planFinish(input);
-            cancelOpenFulfillment(input.orderId, plan.fulfillmentId);
             freeDishStock(order);
             when(
                 'somebody-hears-of-the-cancel',

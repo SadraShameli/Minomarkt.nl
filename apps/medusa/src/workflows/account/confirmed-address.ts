@@ -9,7 +9,6 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
-import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 
@@ -47,10 +46,7 @@ interface ConfirmUndo {
 }
 
 function isPassword(identity: AuthIdentityDTO): boolean {
-    return (
-        isOfProvider(identity, PASSWORD_PROVIDER) ||
-        isOfProvider(identity, OLD_PASSWORD_PROVIDER)
-    );
+    return isOfProvider(identity, PASSWORD_PROVIDER);
 }
 
 function isUnproven(identity: AuthIdentityDTO, email: string): boolean {

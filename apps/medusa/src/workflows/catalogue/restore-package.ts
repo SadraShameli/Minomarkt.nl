@@ -16,7 +16,6 @@ import { onlyLater } from './product-fields.ts';
 import { readEarlierVersion, requireSameVersion } from './read-version.ts';
 import type { RestoredParts, RestorePart } from './staff-work.ts';
 import {
-    ensurePackageDetails,
     type PackagePlan,
     planPackage,
     writePackage,
@@ -45,10 +44,7 @@ const planPackageRestore = createStep(
                 earlier.items.map(({ product_id }) => product_id),
             ),
             photosOfNow(earlier.photos, before.photos),
-            squarePhotoOfNow(
-                details?.square_photo ?? null,
-                before.details?.square_photo ?? null,
-            ),
+            squarePhotoOfNow(details.square_photo, before.details.square_photo),
         ]);
         const goneIds = new Set(gone.map(({ id }) => id));
         const plan: PackagePlan = await planPackage(
@@ -57,7 +53,7 @@ const planPackageRestore = createStep(
             before,
             {
                 ...earlier,
-                details: details && {
+                details: {
                     ...details,
                     publish_at: onlyLater(details.publish_at),
                     square_photo: square.photo,
@@ -78,7 +74,6 @@ const planPackageRestore = createStep(
 export const restorePackage = createWorkflow(
     'restore-package-version',
     (input: RestorePart) => {
-        ensurePackageDetails({ productId: input.productId });
         const planned = planPackageRestore(input);
         writePackage(planned.plan);
         return new WorkflowResponse(

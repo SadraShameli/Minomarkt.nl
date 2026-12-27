@@ -28,6 +28,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+import type { StockBack } from '~/modules/payments/stock-back';
 
 import { readStateOfNow } from '../place/change-state.ts';
 import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
@@ -51,6 +52,7 @@ interface SavedRecords {
 export interface RefundToSave extends SendRefundInput {
     readonly byHandOn?: Day;
     readonly onlyOwed?: true;
+    readonly stockBack?: StockBack;
 }
 
 export interface PaymentToReturn {
@@ -227,7 +229,10 @@ export function recordsOf(
     money: OrderMoney,
 ) {
     const requestedAt = new Date();
-    return parts.map((part) => recordOf(input, part, money, requestedAt));
+    return parts.map((part, place) => ({
+        ...recordOf(input, part, money, requestedAt),
+        stock_back: place === 0 ? (input.stockBack ?? null) : null,
+    }));
 }
 
 async function removeRecords(

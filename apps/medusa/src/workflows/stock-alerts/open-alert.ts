@@ -1,8 +1,14 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import type { LinkAddress } from '@minomarkt/emails/lib/addresses';
+import type { MailDish } from '@minomarkt/emails/lib/values';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { readEnvironment } from '~/environment';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
@@ -12,6 +18,8 @@ import type { PeopleService } from '~/modules/people/service';
 import { readSettings } from '~/modules/system/settings/read';
 
 export const STOCK_ALERT = 'stock_alert';
+const PURPOSE = 'stock-alert-stop:';
+const BETWEEN = '.';
 
 export type StockAlertRow = InferTypeOf<typeof StockAlert>;
 
@@ -50,4 +58,45 @@ export function underAddressLock<Result>(
         throw new Error('A stock alert needs an address');
     }
     return underSmallLock(scope, SmallLock.address(emailKey), work);
+}
+
+export function mailDishOf({
+    id,
+    name,
+    offer,
+    photo,
+    priceCents,
+}: Dish): MailDish {
+    return {
+        choices: [],
+        id,
+        name,
+        photo,
+        priceCents: offer?.priceCents ?? priceCents,
+    };
+}
+
+function signatureOf(alertId: string, key: string): Buffer {
+    return createHmac('sha256', key).update(`${PURPOSE}${alertId}`).digest();
+}
+
+export function stopAddressOf(
+    alertId: string,
+    key: string = readEnvironment().PERSON_KEY,
+): LinkAddress {
+    const signature = signatureOf(alertId, key).toString('base64url');
+    const stop = `${alertId}${BETWEEN}${signature}`;
+    return `/voorraadmelding/?${new URLSearchParams({ stop })}`;
+}
+
+export function readStopCode(
+    code: string,
+    key: string = readEnvironment().PERSON_KEY,
+): string | null {
+    const [alertId = '', signature = ''] = code.split(BETWEEN);
+    const wanted = signatureOf(alertId, key);
+    const given = Buffer.from(signature, 'base64url');
+    return given.length === wanted.length && timingSafeEqual(given, wanted)
+        ? alertId
+        : null;
 }

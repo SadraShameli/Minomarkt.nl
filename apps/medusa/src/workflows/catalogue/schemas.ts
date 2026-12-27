@@ -1,3 +1,4 @@
+import type { ProductStatus } from '@medusajs/framework/utils';
 import { isOwnAddress } from '@minomarkt/shared/own-address';
 import { Cents, Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
 import { PackagePrice, Photo } from '@minomarkt/shared/shapes/catalogue';
@@ -10,7 +11,12 @@ import {
 import { VatClass } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { PRODUCT_STATUS } from './product-status.ts';
+export const PRODUCT_STATUS = {
+    Draft: 'draft' as ProductStatus.DRAFT,
+    Proposed: 'proposed' as ProductStatus.PROPOSED,
+    Published: 'published' as ProductStatus.PUBLISHED,
+    Rejected: 'rejected' as ProductStatus.REJECTED,
+} as const;
 
 const LONGEST_LINE = 255;
 const LONGEST_TEXT = 20_000;

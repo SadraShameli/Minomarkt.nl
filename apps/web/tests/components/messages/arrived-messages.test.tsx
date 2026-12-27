@@ -7,7 +7,6 @@ import { ArrivedMessages } from '~/components/messages/arrived-messages';
 const { showMessage } = vi.hoisted(() => ({ showMessage: vi.fn() }));
 
 vi.mock('~/components/messages', () => ({
-    MessageSource: { Page: 'page' },
     showMessage,
 }));
 
@@ -33,9 +32,7 @@ it('shows every message once', () => {
     render(<ArrivedMessages />);
     render(<ArrivedMessages />);
     expect(showMessage.mock.calls).toEqual(
-        MESSAGES.map((message) => [
-            { ...message, source: 'page', stays: true },
-        ]),
+        MESSAGES.map((message) => [{ ...message, stays: true }]),
     );
     expect(document.cookie).not.toContain('mino_messages');
 });

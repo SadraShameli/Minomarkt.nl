@@ -1,16 +1,12 @@
 [install]
-linker = "isolated"
 publicHoistPattern = ["@medusajs/*"]
-exact = true
 
 [fmt]
 ignorePatterns = [
     "bun.lock",
     "next-env.d.ts",
-    "**/content/lists/made-types.ts",
+    "**/payload-types.ts",
     "**/migrations/",
-    "packages/connector/src/print-connector/",
-    "packages/print/src/printing/",
     "packages/theme/src/colors.css",
 ]
 printWidth = 80
@@ -24,10 +20,8 @@ stylesheet = "./apps/web/src/app/globals.css"
 [lint]
 ignorePatterns = [
     "next-env.d.ts",
-    "**/content/lists/made-types.ts",
+    "**/payload-types.ts",
     "apps/web/src/app/(payload)/",
-    "packages/connector/src/print-connector/",
-    "packages/print/src/printing/",
 ]
 inlineConfig = false
 maxWarnings = 0
@@ -468,7 +462,7 @@ files = ["apps/web/src/**"]
 [[lint.overrides]]
 files = [
     "apps/web/src/server/shop.ts",
-    "apps/web/src/content/ask-shop-about-photo.ts",
+    "apps/web/src/content/utilities/ask-shop-about-photo.ts",
     "apps/web/src/proxy.ts",
     "apps/web/src/environment.ts",
 ]
@@ -527,7 +521,7 @@ files = ["apps/web/src/features/{dish,menu}/**"]
 "import/no-cycle" = ["error", { allowUnsafeDynamicCyclicDependency = true }]
 
 [[lint.overrides]]
-files = ["apps/web/src/features/consent/write-cookie.ts"]
+files = ["apps/web/src/features/consent/choice.ts"]
 
 [lint.overrides.rules]
 "unicorn/no-document-cookie" = "off"
@@ -702,13 +696,15 @@ files = ["apps/medusa/src/subscribers/**"]
 
 [[lint.overrides]]
 files = [
+    ".stylelintrc.js",
     "**/*.config.{mjs,ts}",
     "packages/emails/previews/**",
     "tests/integration/prepare.ts",
     "tests/load/**",
     "apps/medusa/medusa-config.ts",
     "apps/medusa/src/api/middlewares.ts",
-    "apps/medusa/src/{jobs,links,loaders,migration-scripts,scripts,search,subscribers}/**",
+    "apps/medusa/src/cli/index.ts",
+    "apps/medusa/src/{jobs,links,loaders,migration-scripts,search,subscribers}/**",
     "apps/medusa/src/modules/**/{index,service}.ts",
     "apps/medusa/src/modules/**/{loaders,models}/**",
     "apps/medusa/src/admin/routes/**/page.tsx",
@@ -757,7 +753,7 @@ globals = { __ENV = "readonly" }
 
 [[lint.overrides]]
 files = [
-    "apps/medusa/src/{api,jobs,lib,links,modules,outside-copies,scripts,search,subscribers,telegram,workflows}/**",
+    "apps/medusa/src/{api,cli,integrations,jobs,lib,links,modules,search,subscribers,telegram,workflows}/**",
     "apps/medusa/tests/**",
     "tests/**",
 ]
@@ -766,7 +762,7 @@ files = [
 "react/rules-of-hooks" = "off"
 
 [[lint.overrides]]
-files = ["apps/medusa/src/outside-copies/**"]
+files = ["apps/medusa/src/integrations/**"]
 
 [lint.overrides.rules]
 "import/no-default-export" = "off"
@@ -829,7 +825,7 @@ files = ["tests/money/stopped-program.ts"]
 "unicorn/no-process-exit" = "off"
 
 [[lint.overrides]]
-files = ["apps/medusa/src/workflows/catalogue/product-status.ts"]
+files = ["apps/medusa/src/workflows/catalogue/schemas.ts"]
 
 [lint.overrides.rules]
 "@typescript-eslint/no-unsafe-enum-assignment" = "off"

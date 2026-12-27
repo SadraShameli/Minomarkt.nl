@@ -11,7 +11,7 @@ import {
     type PricedLine,
     type UsedParts,
 } from './discounts.ts';
-import { at, divideAmount, sum } from './divide.ts';
+import { at, divideAmount, sum, vatInside } from './divide.ts';
 import {
     type BookedSaving,
     divideSaving,
@@ -27,7 +27,6 @@ import {
     type PointsRules,
     pointsSpent,
 } from './points.ts';
-import { vatInside } from './vat.ts';
 
 export type AmountsLine = {
     lineId: string;

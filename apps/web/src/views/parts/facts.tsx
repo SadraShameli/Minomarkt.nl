@@ -2,12 +2,12 @@ import { useRender } from '@base-ui/react/use-render';
 import type { ReactElement } from 'react';
 import * as z from 'zod';
 
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { Words } from './block-values';
-import { NamedDrawing } from './named-drawing';
 
 export const FactValues = z.array(
     z.object({

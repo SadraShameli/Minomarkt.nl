@@ -3,9 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
 import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
-import { CouponWork } from '@minomarkt/medusa/src/workflows/customers/check-coupon-change';
-import { CouponInput } from '@minomarkt/medusa/src/workflows/customers/coupon-input';
-import { CouponState } from '@minomarkt/medusa/src/workflows/customers/coupon-state';
+import {
+    CouponInput,
+    CouponWork,
+} from '@minomarkt/medusa/src/workflows/customers/coupon-input';
 import {
     CouponQuestion,
     readCoupon,
@@ -13,7 +14,7 @@ import {
 } from '@minomarkt/medusa/src/workflows/customers/read/coupons';
 import { runSaveCoupon } from '@minomarkt/medusa/src/workflows/customers/save-coupon';
 import { DiscountKind } from '@minomarkt/money';
-import { CouponUseState } from '@minomarkt/shared/values/order';
+import { CouponState, CouponUseState } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 

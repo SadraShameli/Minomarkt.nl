@@ -7,16 +7,19 @@ import * as z from 'zod';
 import { ButtonLook } from '~/content/fields/button';
 import { FieldView, LinkKind } from '~/content/fields/link';
 import {
+    photoFromMedia,
+    type PhotoView,
+} from '~/content/utilities/photo-from-media';
+import {
     CART_PERIOD,
     ONLY_WITH_ADDRESS_SEARCH,
     ONLY_WITH_SMS,
-} from '~/content/words-in-text';
+} from '~/content/utilities/words-in-text';
 import { cartPeriod } from '~/lib/cart-period';
 
 import { readCartDays } from './cart-days';
 import { addressOf } from './content-address';
 import { showsDrafts } from './drafts';
-import { photoFromMedia, type PhotoView } from './photo';
 import { readServicesOn } from './services-on';
 import { readMenu } from './shop';
 

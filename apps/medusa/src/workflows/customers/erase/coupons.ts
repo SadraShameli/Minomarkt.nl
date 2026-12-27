@@ -7,7 +7,7 @@ import { textOrNull } from '~/lib/text-or-null';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
 import { encryptText } from '~/modules/system/settings/cipher';
-import { readAllowedEmails } from '~/workflows/cart/check-coupon';
+import { readAllowedEmails } from '~/workflows/cart/stored-coupons';
 
 import { keysOf } from './people.ts';
 import {
@@ -130,8 +130,7 @@ export const coupons: PersonSource = {
             [...onlyForYou, ...uses].map((row) => row.promotion_id),
         );
         const nameOf = (promotionId: string) =>
-            textOrNull(codes.get(promotionId)) ??
-            'Een kortingscode van eerder';
+            textOrNull(codes.get(promotionId)) ?? 'Een kortingscode van eerder';
         return [
             ...part(
                 'Gebruikte kortingscodes',

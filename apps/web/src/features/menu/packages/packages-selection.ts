@@ -10,15 +10,13 @@ import {
     createSerializer,
     parseAsInteger,
     parseAsString,
+    type SearchParams,
 } from 'nuqs/server';
 
 import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import type { ListChoices } from '~/components/page/list-bar';
-import {
-    type AskedParameters,
-    cleanWord,
-    severalValues,
-} from '~/features/menu/catalogue/selection';
+import { cleanWord, severalValues } from '~/features/menu/catalogue/selection';
+import { plainText, plainWords } from '~/lib/plain-words';
 
 export const PackagesParameter = {
     Categories: '_bundle_category',
@@ -27,11 +25,6 @@ export const PackagesParameter = {
 } as const;
 
 const PACKAGES_PER_PAGE = 6;
-const MOST_WORDS = 6;
-const SHORTEST_WORD = 2;
-const MARKS = /\p{Diacritic}/gu;
-const BETWEEN_WORDS = /[\s#]+/u;
-const NUMBER = /^\d+$/;
 const WITHOUT_BURGER = 'Patat en snacks';
 
 const KEYS = {
@@ -64,21 +57,6 @@ export interface PackagesView {
 
 type CategoriesOf = (offered: Package) => readonly Category[];
 
-function plain(text: string): string {
-    return text
-        .normalize('NFD')
-        .replaceAll(MARKS, '')
-        .toLowerCase()
-        .replaceAll('’', "'");
-}
-
-function wordsIn(search: string): string[] {
-    const words = plain(search)
-        .split(BETWEEN_WORDS)
-        .filter((word) => NUMBER.test(word) || word.length >= SHORTEST_WORD);
-    return [...new Set(words)].slice(0, MOST_WORDS);
-}
-
 function dishesOf(
     { items }: Package,
     dishes: ReadonlyMap<string, Dish>,
@@ -94,12 +72,10 @@ function matching(
     if (word === '') {
         return packages;
     }
-    const words = wordsIn(word);
+    const words = plainWords(word);
     const hasAll = (text: string): boolean => {
-        const plainText = plain(text);
-        return (
-            words.length > 0 && words.every((one) => plainText.includes(one))
-        );
+        const plain = plainText(text);
+        return words.length > 0 && words.every((one) => plain.includes(one));
     };
     const byName = packages.filter(({ description, name, subtitle }) =>
         hasAll(`${name} ${subtitle} ${description}`),
@@ -165,7 +141,7 @@ function adviceFor(word: string, active: readonly string[]): string {
         : 'Probeer een ander woord of wis de filters.';
 }
 
-export function packagesView(menu: Menu, asked: AskedParameters): PackagesView {
+export function packagesView(menu: Menu, asked: SearchParams): PackagesView {
     const values = load({ ...asked });
     const word = cleanWord(values.word);
     const dishes = new Map(menu.dishes.map((dish) => [dish.id, dish]));

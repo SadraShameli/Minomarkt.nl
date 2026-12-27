@@ -7,7 +7,7 @@ import {
 import { addHours, addMinutes } from 'date-fns';
 
 import { throwProblem } from '~/lib/problem';
-import { STAFF_ACTIONS } from '~/modules/staff/access/actions';
+import { roleFor } from '~/modules/staff/access/actions';
 import type { StaffActor } from '~/modules/staff/access/log';
 import { hasRole } from '~/modules/staff/access/require-staff';
 import { SYSTEM_MODULE } from '~/modules/system/index';
@@ -19,12 +19,6 @@ import { actionFor } from './asked-report.ts';
 const HOURS_KEPT = 24;
 const MINUTES_TO_WORK = 30;
 const LARGEST_FILE = 50 * 1024 * 1024;
-
-const CONTENT_TYPES = {
-    [ReportFileType.Csv]: 'text/csv; charset=utf-8',
-    [ReportFileType.Pdf]: 'application/pdf',
-    [ReportFileType.Png]: 'image/png',
-} as const satisfies Readonly<Record<ReportFileType, string>>;
 
 export interface MadeFile {
     readonly content: Buffer;
@@ -41,10 +35,6 @@ export interface FileInBackground {
 
 function systemOf(scope: MedusaContainer): SystemService {
     return scope.resolve<SystemService>(SYSTEM_MODULE);
-}
-
-export function contentTypeOf({ type }: Pick<MadeFile, 'type'>): string {
-    return CONTENT_TYPES[type];
 }
 
 export async function keepFile(
@@ -87,7 +77,7 @@ async function findOwnRow(
     const isOpen =
         row?.person === person.staffId &&
         (row.ends_at === null || row.ends_at > new Date()) &&
-        hasRole(person, STAFF_ACTIONS[actionFor(row.kind)].role);
+        hasRole(person, roleFor(actionFor(row.kind)));
     return isOpen ? row : throwProblem(ProblemCode.NotFound, {});
 }
 

@@ -8,7 +8,6 @@ import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { environment } from '~/environment';
 import {
-    readAddressesOfOldRecords,
     readArticles,
     readPageLinks,
     readPages,
@@ -22,7 +21,6 @@ import type { StoredAddressBook } from './address-book';
 
 const ARTICLES_PAGE = '/kennisbank/';
 const TOPICS = 'topics';
-const OLD_NUMBER = /^\d{1,9}$/;
 
 interface Placed {
     readonly address: string;
@@ -92,29 +90,8 @@ function addressOfGoal(goal: RedirectGoal, places: Places): string | null {
     }
 }
 
-function oldNumbersOf(
-    menu: Menu,
-    { dish, package: packages }: Places,
-): [number, string][] {
-    const records = [
-        ...menu.dishes.map(({ googleId }, index) => ({
-            googleId,
-            place: dish[index],
-        })),
-        ...menu.packages.map(({ googleId }, index) => ({
-            googleId,
-            place: packages[index],
-        })),
-    ];
-    return records.flatMap(({ googleId, place }): [number, string][] =>
-        place !== undefined && OLD_NUMBER.test(googleId)
-            ? [[Number(googleId), place.address]]
-            : [],
-    );
-}
-
 export async function makeAddressBook(): Promise<StoredAddressBook | null> {
-    const [menu, settings, links, pages, articles, redirects, oldRecords] =
+    const [menu, settings, links, pages, articles, redirects] =
         await Promise.all([
             readMenu(),
             readSettings(),
@@ -122,7 +99,6 @@ export async function makeAddressBook(): Promise<StoredAddressBook | null> {
             readPages(),
             readArticles(),
             readRedirects(),
-            readAddressesOfOldRecords(),
         ]);
     if (isProblem(menu) || isProblem(settings)) {
         return null;
@@ -139,7 +115,6 @@ export async function makeAddressBook(): Promise<StoredAddressBook | null> {
     ]);
     return {
         live: [...live],
-        oldNumbers: [...oldNumbersOf(menu, places), ...oldRecords],
         redirects: redirects
             .filter(({ goal }) => goal.type !== 'gone')
             .map(({ from, goal }) => [from, addressOfGoal(goal, places)]),

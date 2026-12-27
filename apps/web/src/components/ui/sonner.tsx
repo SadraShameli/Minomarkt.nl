@@ -1,0 +1,70 @@
+'use client';
+
+import type * as React from 'react';
+import { Toaster as Sonner } from 'sonner';
+
+import { Icon, IconName } from '~/components/icons';
+import { buttonVariants } from '~/components/ui/button';
+import { cn } from '~/lib/utils';
+
+const PLACE = {
+    bottom: 'var(--messages-floor)',
+    left: 'var(--messages-side)',
+    right: 'var(--messages-side)',
+} as const;
+
+const toastStyle = { '--width': '25rem' } satisfies Record<string, string>;
+
+const toastActionStyle =
+    'col-start-2 row-start-2 -mt-1 -mb-space-9-10 gap-space-8-9 justify-self-start text-[15px] whitespace-nowrap text-primary-200 group-data-[type=error]/toast:text-primary-950 desktop:text-[17px] large-text:mb-0 large-text:whitespace-normal';
+
+function ToastMark({ name }: { readonly name: IconName }) {
+    return (
+        <span className="grid size-10 place-items-center rounded-pill bg-primary-700 text-white [&>svg]:size-size-20-22 [&>svg]:[stroke-width:2.8]">
+            <Icon name={name} />
+        </span>
+    );
+}
+
+function Toaster({ style, ...props }: React.ComponentProps<typeof Sonner>) {
+    return (
+        <Sonner
+            className="[--messages-floor:var(--spacing-above-bar)] [--messages-side:16px] desktop:[--messages-side:24px] min-[1001px]:in-[body:has([data-no-order-bar])]:[--messages-floor:24px] min-[1001px]:in-[body:has([data-no-order-bar])]:[--messages-side:calc(100vw-25rem-24px)] 2xl:[--messages-floor:24px] print:hidden"
+            closeButton
+            customAriaLabel="Meldingen"
+            icons={{
+                close: <Icon name={IconName.Close} />,
+                error: <ToastMark name={IconName.Alert} />,
+                info: <ToastMark name={IconName.Info} />,
+                success: <ToastMark name={IconName.Check} />,
+            }}
+            mobileOffset={PLACE}
+            offset={PLACE}
+            position="bottom-right"
+            style={{ ...toastStyle, ...style }}
+            swipeDirections={['left', 'right']}
+            toastOptions={{
+                classNames: {
+                    actionButton: cn(
+                        buttonVariants({ size: 'link', variant: 'link' }),
+                        toastActionStyle,
+                    ),
+                    closeButton: cn(
+                        buttonVariants({ size: 'icon-xs', variant: 'ghost' }),
+                        'col-start-3 row-span-2 row-start-1 group-data-[type=error]/toast:hover:bg-primary-100 hover:bg-primary-800 focus-visible:-outline-offset-3 [&_svg]:size-size-18-20! [&_svg]:[stroke-width:2.8]',
+                    ),
+                    content: 'col-start-2 row-start-1',
+                    icon: 'col-start-1 row-span-2 row-start-1',
+                    title: 'grid gap-2',
+                    toast: 'group/toast grid min-h-size-66-76 w-(--width) grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[1fr_auto] items-center gap-x-[9px] rounded-corner-24-28 bg-primary-950 py-space-11-12 pr-2 pl-[11px] font-sans text-16-18 leading-[1.25] font-bold text-white shadow-card-pile inset-ring-2 inset-ring-primary-800 select-none focus-on-dark focus-visible:outline-3! focus-visible:outline-offset-3! focus-visible:outline-primary-700! data-[expanded=false]:data-[front=false]:*:invisible data-[expanded=false]:data-[front=false]:*:opacity-0 data-[type=error]:bg-white data-[type=error]:text-primary-950 data-[type=error]:inset-ring-3 data-[type=error]:inset-ring-primary-700 data-[type=error]:[--focus-ring:var(--color-primary-700)] desktop:gap-x-space-12-14 desktop:pl-space-12-14',
+                },
+                closeButtonAriaLabel: 'Sluiten',
+                unstyled: true,
+            }}
+            visibleToasts={4}
+            {...props}
+        />
+    );
+}
+
+export { Toaster, toastActionStyle };

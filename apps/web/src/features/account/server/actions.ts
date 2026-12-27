@@ -1,0 +1,196 @@
+'use server';
+
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type {
+    ClaimedOrders,
+    DetailsInput,
+} from '@minomarkt/shared/shapes/account';
+import {
+    ActionInput,
+    isProblem,
+    type Received,
+    type Refusal,
+} from '@minomarkt/shared/shapes/answers';
+import { Id } from '@minomarkt/shared/shapes/basics';
+import {
+    type OwnAllergens,
+    SaveAllergensInput,
+} from '@minomarkt/shared/shapes/own-dishes';
+import {
+    type PrivacyAsked,
+    PrivacyInput,
+} from '@minomarkt/shared/shapes/privacy';
+import { ChangePasswordInput } from '@minomarkt/shared/shapes/sign-in';
+import * as z from 'zod';
+
+import {
+    checkedDetails,
+    DetailsEntry,
+    isSameEmail,
+} from '~/features/account/details/schema';
+import { forgetCart } from '~/features/cart/server/cart-cookie';
+import { clearSession, readSession } from '~/server/session';
+import {
+    addAddress,
+    askEmailChange,
+    askPrivacy,
+    changeAddress,
+    changePassword,
+    claimOrders,
+    disconnectGoogle,
+    endCustomerSession,
+    readAddresses,
+    saveAllergens,
+    saveDetails,
+} from '~/server/shop';
+
+import { readAccountOf } from './own';
+import { keepSession } from './start-session';
+
+const SentDetails = z.object({ entry: DetailsEntry, owner: Id });
+
+const WRONG_DETAILS: Refusal = {
+    code: ProblemCode.DetailsMissing,
+    values: { fields: [] },
+};
+
+interface SavedDetails {
+    readonly emailProblem: Refusal | null;
+    readonly newEmail: string | null;
+}
+
+async function saveDefaultAddress(
+    { address_1, address_2, city, company, phone, postal_code }: DetailsEntry,
+    { firstName, lastName }: DetailsInput,
+): Promise<object | Refusal | null> {
+    const parts = {
+        address_1,
+        address_2,
+        city,
+        company,
+        phone,
+        postal_code,
+    };
+    if (Object.values(parts).every((part) => part === '')) {
+        return null;
+    }
+    const known = await readAddresses();
+    if (isProblem(known)) {
+        return known;
+    }
+    const stored = known.addresses.find(
+        ({ is_default_shipping: isDefault }) => isDefault,
+    );
+    return stored
+        ? changeAddress(stored.id, parts)
+        : addAddress({
+              ...parts,
+              address_name: '',
+              country_code: 'nl',
+              first_name: firstName,
+              is_default_shipping: true,
+              last_name: lastName,
+          });
+}
+
+export async function submitDetails(
+    sent: z.infer<typeof SentDetails>,
+): Promise<Refusal | SavedDetails> {
+    const parsed = SentDetails.safeParse(sent);
+    if (!parsed.success) {
+        return WRONG_DETAILS;
+    }
+    const account = await readAccountOf(parsed.data.owner);
+    if (isProblem(account)) {
+        return account;
+    }
+    const checked = checkedDetails(account).safeParse(parsed.data.entry);
+    if (!checked.success) {
+        return { emailProblem: WRONG_DETAILS, newEmail: null };
+    }
+    const { currentPassword, displayName, email, firstName, lastName } =
+        checked.data;
+    const names = { displayName, firstName, lastName };
+    const saved = await saveDetails(names);
+    if (isProblem(saved)) {
+        return saved;
+    }
+    const address = await saveDefaultAddress(checked.data, names);
+    if (address !== null && isProblem(address)) {
+        return address;
+    }
+    if (isSameEmail(email, account.email)) {
+        return { emailProblem: null, newEmail: null };
+    }
+    const asked = await askEmailChange({
+        currentPassword: currentPassword || null,
+        email,
+    });
+    return {
+        emailProblem: isProblem(asked) ? asked : null,
+        newEmail: email,
+    };
+}
+
+export async function submitPasswordChange(
+    entry: ChangePasswordInput,
+    owner: Id,
+): Promise<Received | Refusal> {
+    const input = ChangePasswordInput.safeParse(entry);
+    if (!input.success) {
+        return { code: ProblemCode.WrongPassword, values: {} };
+    }
+    const account = await readAccountOf(owner);
+    if (isProblem(account)) {
+        return account;
+    }
+    const answer = await changePassword(input.data);
+    if (isProblem(answer)) {
+        return answer;
+    }
+    await keepSession(answer);
+    return { received: true };
+}
+
+export async function submitGoogleEnd(owner: Id): Promise<Received | Refusal> {
+    const account = await readAccountOf(owner);
+    return isProblem(account) ? account : disconnectGoogle();
+}
+
+export async function submitAllergens(
+    wish: SaveAllergensInput,
+): Promise<OwnAllergens | Refusal> {
+    const input = SaveAllergensInput.safeParse(wish);
+    if (!input.success) {
+        return { code: ProblemCode.DetailsMissing, values: { fields: [] } };
+    }
+    return (await readSession()) === null
+        ? { code: ProblemCode.NotAllowed, values: {} }
+        : saveAllergens(input.data);
+}
+
+export async function submitClaim(
+    claim: ActionInput,
+): Promise<ClaimedOrders | Refusal> {
+    const input = ActionInput.safeParse(claim);
+    return input.success
+        ? claimOrders(input.data)
+        : { code: ProblemCode.Busy, values: {} };
+}
+
+export async function submitPrivacy(
+    asked: PrivacyInput,
+): Promise<PrivacyAsked | Refusal> {
+    const input = PrivacyInput.safeParse(asked);
+    return input.success
+        ? askPrivacy(input.data)
+        : { code: ProblemCode.NotFound, values: {} };
+}
+
+export async function endSession(): Promise<void> {
+    if ((await readSession()) !== null) {
+        await endCustomerSession();
+    }
+    await clearSession();
+    await forgetCart();
+}

@@ -1,6 +1,6 @@
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import { fireEvent, render, screen } from '@testing-library/react';
-import type { MouseEvent, PropsWithChildren, Ref } from 'react';
+import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AddressCard } from '~/features/account/addresses/address-card';
@@ -15,24 +15,6 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ refresh: mocks.refresh, replace: mocks.replace }),
-}));
-vi.mock('next/link', () => ({
-    default: ({
-        children,
-        href,
-        onNavigate,
-        ref,
-        'aria-label': label,
-    }: PropsWithChildren<{
-        'aria-label'?: string;
-        href: string;
-        onNavigate?: (event: MouseEvent) => void;
-        ref?: Ref<HTMLAnchorElement>;
-    }>) => (
-        <a aria-label={label} href={href} onClick={onNavigate} ref={ref}>
-            {children}
-        </a>
-    ),
 }));
 vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Info: 'info', Success: 'success' },
@@ -65,7 +47,6 @@ function show(changes: Partial<MedusaAddress> = {}): void {
     render(
         <AddressCard
             address={{ ...ADDRESS, ...changes }}
-            isAskedToRemove={false}
             isOnly={false}
             owner="cus_1"
             titleId="title"
@@ -73,11 +54,11 @@ function show(changes: Partial<MedusaAddress> = {}): void {
     );
 }
 
-const trash = () => screen.getByRole('link', { name: /^Verwijder adres/ });
+const trash = () => screen.getByRole('button', { name: /^Verwijder adres/ });
 
 beforeEach(() => {
-    mocks.submitDefault.mockResolvedValue({ result: 'done' });
-    mocks.submitRemoval.mockResolvedValue({ result: 'done' });
+    mocks.submitDefault.mockResolvedValue({ received: true });
+    mocks.submitRemoval.mockResolvedValue({ received: true });
 });
 
 afterEach(() => {
@@ -89,7 +70,7 @@ describe('AddressCard', () => {
         show();
         fireEvent.click(trash());
 
-        const keep = screen.getByRole('link', { name: 'Annuleren' });
+        const keep = screen.getByRole('button', { name: 'Annuleren' });
         expect(
             screen.getByRole('group', { name: 'Adres verwijderen?' }),
         ).toBeTruthy();
@@ -141,7 +122,7 @@ describe('AddressCard', () => {
         expect(
             screen.getByRole('heading', { name: 'Noor Verzonnen' }),
         ).toBeTruthy();
-        expect(screen.queryByRole('button')).toBeNull();
+        expect(screen.queryByRole('button', { name: /^Maak/ })).toBeNull();
         expect(screen.getByText('1234 AB Voorbeeldstad')).toBeTruthy();
     });
 });

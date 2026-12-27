@@ -59,7 +59,7 @@ beforeEach(() => {
         city: 'Voorbeeldstad',
         street: 'Voorbeeldstraat',
     });
-    mocks.submitAddress.mockResolvedValue({ result: 'done' });
+    mocks.submitAddress.mockResolvedValue({ received: true });
     mocks.takeDraft.mockReturnValue(null);
     vi.stubGlobal('location', { reload });
 });
@@ -152,7 +152,10 @@ describe('AddressForm', () => {
 
     it('keeps what was typed when the shop is silent', async () => {
         show();
-        mocks.submitAddress.mockResolvedValue({ result: 'refused' });
+        mocks.submitAddress.mockResolvedValue({
+            code: ProblemCode.Busy,
+            values: {},
+        });
         type(/^Postcode/, '1234AB');
         type(/^Nummer/, '1');
         type(/^Straat/, 'Voorbeeldstraat');
@@ -170,7 +173,10 @@ describe('AddressForm', () => {
 
     it('keeps what was typed for after signing in again', async () => {
         show();
-        mocks.submitAddress.mockResolvedValue({ result: 'signed-out' });
+        mocks.submitAddress.mockResolvedValue({
+            code: ProblemCode.NotAllowed,
+            values: {},
+        });
         type(/^Postcode/, '1234AB');
         type(/^Nummer/, '1');
         type(/^Straat/, 'Voorbeeldstraat');

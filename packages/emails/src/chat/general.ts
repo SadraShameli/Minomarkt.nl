@@ -4,19 +4,88 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { ChatAudience, type ChatMessage } from '../define.ts';
 import { DashboardPage } from '../lib/addresses.ts';
-import { setupText, technicalText } from '../lib/alert-texts.ts';
+import {
+    messageFailedText,
+    settingsOfService,
+    setupText,
+    technicalText,
+    telegramText,
+    type TelegramValues,
+} from '../lib/alert-texts.ts';
 import { momentText } from '../lib/dutch.ts';
 import { PAY_METHOD_NAMES } from '../lib/names.ts';
 import { untilExpired } from '../lib/useful.ts';
 import {
     defineAlert,
     toCustomer,
+    type Told,
     toOrder,
     toPage,
+    toReviews,
     toSettings,
 } from './alert.ts';
+import { ButtonText, Sign } from './texts.ts';
+
+function tellBot(values: TelegramValues): Told {
+    return {
+        ...telegramText(values),
+        links: [toSettings(SettingGroup.Telegram)],
+    };
+}
 
 export const generalAlerts: readonly ChatMessage[] = [
+    defineAlert(AlertKind.ReviewNew, {
+        isPersonal: true,
+        isSilent: true,
+        label: 'Nieuwe beoordeling',
+        tell: ({ dish, name, realBuyer, stars, text }) => ({
+            links: [toReviews()],
+            paragraphs: [
+                `${stars} van 5 sterren van ${name || 'een bezoeker'}, ${
+                    realBuyer ? 'een echte koper' : 'niet als koper herkend'
+                }.`,
+                ...(text === '' ? [] : [text]),
+                'Keur de beoordeling goed of af.',
+            ],
+            sign: Sign.Review,
+            title: `Nieuwe beoordeling: ${dish.name}`,
+        }),
+    }),
+    defineAlert(AlertKind.MessageFailed, {
+        label: 'Bericht blijft mislukken',
+        tell: (values) => ({
+            ...messageFailedText(values),
+            links: [toPage(DashboardPage.Status)],
+        }),
+    }),
+    defineAlert(AlertKind.BotRemoved, {
+        label: 'Bot verwijderd uit een chat',
+        tell: tellBot,
+    }),
+    defineAlert(AlertKind.BotBlocked, {
+        label: 'Bot geblokkeerd',
+        tell: tellBot,
+    }),
+    defineAlert(AlertKind.BotPromoted, {
+        label: 'Bot is beheerder van een chat',
+        tell: tellBot,
+    }),
+    defineAlert(AlertKind.ChatRenumbered, {
+        label: 'Groep heeft een nieuw nummer',
+        tell: tellBot,
+    }),
+    defineAlert(AlertKind.KeysUnreadable, {
+        label: 'Koppeling werkt niet',
+        tell: (values) => ({
+            ...setupText(values),
+            links: [
+                toSettings(
+                    settingsOfService(values.service),
+                    ButtonText.OpenDashboard,
+                ),
+            ],
+        }),
+    }),
     defineAlert(AlertKind.OrderNew, {
         label: 'Nieuwe bestelling',
         tell: ({ order }) => ({

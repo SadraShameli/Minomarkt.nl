@@ -7,11 +7,9 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-    DELETE,
     GET as GET_ONE,
     POST as CHANGE,
 } from '~/api/admin/shop/coupons/[id]/route';
-import { POST as STOP } from '~/api/admin/shop/coupons/[id]/stop/route';
 import { GET, POST } from '~/api/admin/shop/coupons/route';
 import { readProblem } from '~/lib/problem';
 
@@ -20,9 +18,7 @@ const calls = vi.hoisted(() => ({
     readCoupons: vi.fn(),
     requireStaff: vi.fn(),
     startChangingCoupon: vi.fn(),
-    startDeletingCoupon: vi.fn(),
     startMakingCoupon: vi.fn(),
-    startStoppingCoupon: vi.fn(),
 }));
 
 vi.mock('~/modules/staff/access/require-staff', () => ({
@@ -41,13 +37,11 @@ vi.mock(
     async (importOriginal) => ({
         ...(await importOriginal()),
         startChangingCoupon: calls.startChangingCoupon,
-        startDeletingCoupon: calls.startDeletingCoupon,
         startMakingCoupon: calls.startMakingCoupon,
-        startStoppingCoupon: calls.startStoppingCoupon,
     }),
 );
 
-type Handler = typeof GET | typeof STOP;
+type Handler = typeof GET | typeof POST;
 
 const OWNER = { id: 'staff_1' };
 const ACT = { channel: 'dashboard', person: OWNER };
@@ -77,16 +71,15 @@ describe('the addresses of coupons', () => {
     it.each([
         ['list', GET, StaffAction.CouponMake],
         ['one', GET_ONE, StaffAction.CouponMake],
-        ['stop', STOP, StaffAction.CouponStop],
-        ['delete', DELETE, StaffAction.CouponRemove],
+        ['change', CHANGE, StaffAction.CouponMake],
     ])('ask who it is: %s', async (_name, handler, action) => {
-        await ask(handler);
+        await ask(handler, { body: { work: 'stop' } });
         expect(calls.requireStaff).toHaveBeenCalledWith({}, undefined, action);
     });
 
     it('do nothing for somebody who may not', async () => {
         calls.requireStaff.mockRejectedValue(new Error('not allowed'));
-        for (const handler of [GET, GET_ONE, POST, CHANGE, STOP, DELETE]) {
+        for (const handler of [GET, GET_ONE, POST, CHANGE]) {
             await expect(ask(handler)).rejects.toThrow('not allowed');
         }
         const { requireStaff: _, ...work } = calls;
@@ -119,14 +112,20 @@ describe('the addresses of coupons', () => {
             coupon: inventStored(),
             seen: 'seen_1',
             switchOn: true,
+            work: 'change',
         };
         await ask(CHANGE, { body });
+        await ask(CHANGE, { body: { work: 'delete' } });
         await ask(CHANGE, { body: { confirmation: 'invented-code' } });
         expect(
-            calls.startChangingCoupon.mock.calls.map(
-                (given): unknown => given.at(-1),
+            calls.startChangingCoupon.mock.calls.map((given): unknown =>
+                given.at(-1),
             ),
-        ).toEqual([body, { confirmation: 'invented-code' }]);
+        ).toEqual([
+            body,
+            { work: 'delete' },
+            { confirmation: 'invented-code' },
+        ]);
     });
 
     it('name the wrong field', async () => {

@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events';
 
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { Modules } from '@medusajs/framework/utils';
-import { LimitName, LimitPlace, LIMITS } from '@minomarkt/shared/limits';
+import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { applyLimits, limitsOf } from '~/api/limits/apply';
@@ -221,14 +221,10 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     ],
     [
         'POST',
-        '/wp-json/mino/v1/telegram/webhook/orders',
+        '/webhooks/telegram/orders',
         [LimitName.ChatWebhookVolume, LimitName.ChatWebhookAuthFail],
     ],
-    [
-        'POST',
-        '/wp-json/mino/v1/newsletter/brevo',
-        [LimitName.NewsletterWebhook],
-    ],
+    ['POST', '/webhooks/brevo', [LimitName.NewsletterWebhook]],
     ['GET', '/store/shop/dishes/one', [LimitName.ProductOptions]],
     ['GET', '/store/shop/packages/one', [LimitName.ProductOptions]],
     ['GET', '/store/shop/postcode', [LimitName.Postcode]],
@@ -262,6 +258,20 @@ const AUTOMATIC: readonly LimitName[] = [
     LimitName.CounterView,
 ];
 
+const COUNTED_IN_THE_WORK: readonly LimitName[] = [
+    LimitName.AccountMailTotal,
+    LimitName.DoubtfulFormMail,
+    LimitName.DoubtfulNewsletterEntry,
+    LimitName.ErrorReports,
+    LimitName.FormMailTotal,
+    LimitName.FormReceipt,
+    LimitName.NewsletterInvite,
+    LimitName.NewsletterInviteTotal,
+    LimitName.PagePassword,
+    LimitName.StaffPasswordMail,
+    LimitName.UnknownPayment,
+];
+
 describe('the limits of every address', () => {
     it.each(EXPECTED)('%s %s has %j', (method, address, limits) => {
         expect(
@@ -269,15 +279,15 @@ describe('the limits of every address', () => {
         ).toEqual([...limits].toSorted());
     });
 
-    it('has a place for each of the 33 limits that count by address', () => {
-        const byAddress = Object.values(LimitName).filter((name) =>
-            LIMITS[name].places.includes(LimitPlace.Address),
-        );
-        const placed = new Set([
+    it('uses every limit that the work does not count itself', () => {
+        const used = new Set([
             ...EXPECTED.flatMap((row) => row[2]),
             ...AUTOMATIC,
         ]);
-        expect([...placed].toSorted()).toEqual(byAddress.toSorted());
+        const others = Object.values(LimitName).filter(
+            (name) => !used.has(name),
+        );
+        expect(others.toSorted()).toEqual(COUNTED_IN_THE_WORK.toSorted());
     });
 
     it('has no rule with a limit that is not in the table', () => {
@@ -502,7 +512,7 @@ describe('placing an order', () => {
 describe('a machine address', () => {
     const secret = 'x-telegram-bot-api-secret-token';
     const rule: Rule = {
-        address: '/wp-json/mino/v1/telegram/webhook/:channel',
+        address: '/webhooks/telegram/:channel',
         limit: [LimitName.ChatWebhookVolume, LimitName.ChatWebhookAuthFail],
         method: Method.Post,
         proof: { name: secret, place: ProofPlace.Header },

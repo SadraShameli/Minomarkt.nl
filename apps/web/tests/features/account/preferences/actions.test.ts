@@ -52,7 +52,6 @@ describe('saving the preferences', () => {
             }),
         ).toEqual({
             newsletterChange: null,
-            result: 'done',
             saved: { ...MESSAGES, pickupTime: '18:00' },
         });
         expect(shop.saveMessages).not.toHaveBeenCalled();
@@ -88,7 +87,7 @@ describe('saving the preferences', () => {
                 changes: { pickupTime: '18:00', reminder: false },
                 owner: 'cus_2',
             }),
-        ).toEqual({ result: 'other-customer' });
+        ).toMatchObject({ code: ProblemCode.ChangedMeanwhile });
         expect(shop.saveMessages).not.toHaveBeenCalled();
         expect(shop.savePickupTime).not.toHaveBeenCalled();
     });
@@ -96,8 +95,8 @@ describe('saving the preferences', () => {
     it('tells that the session has ended', async () => {
         const sent = { changes: { reminder: false }, owner: 'cus_1' };
         shop.saveMessages.mockResolvedValue(SIGNED_OUT);
-        expect(await submitPreferences(sent)).toEqual({ result: 'signed-out' });
+        expect(await submitPreferences(sent)).toEqual(SIGNED_OUT);
         shop.readAccount.mockResolvedValue(SIGNED_OUT);
-        expect(await submitPreferences(sent)).toEqual({ result: 'signed-out' });
+        expect(await submitPreferences(sent)).toEqual(SIGNED_OUT);
     });
 });

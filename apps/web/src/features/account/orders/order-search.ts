@@ -3,6 +3,7 @@ import {
     type OwnOrders,
     OwnOrdersQuestion,
 } from '@minomarkt/shared/shapes/account';
+import type { SearchParams } from 'nuqs/server';
 
 import type { ListChoice } from '~/components/page/list-bar';
 import {
@@ -32,8 +33,6 @@ const KINDS = [
         value: 'geannuleerd',
     },
 ] as const;
-
-type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
 
 export function kindWord(kind: OwnOrdersQuestion['kind']): string {
     return KINDS.find((one) => one.kind === kind)?.value ?? '';

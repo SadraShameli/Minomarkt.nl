@@ -214,7 +214,6 @@ describe('downloading', () => {
             content: Buffer.from('pdf'),
             kind: 'pdf',
             name: 'bon-1042.pdf',
-            type: 'application/pdf',
         });
         await press(ActionCode.ReceiptFile, '1042.pdf');
         expect(answerFirst).toHaveBeenCalledBefore(vi.mocked(downloadReceipt));

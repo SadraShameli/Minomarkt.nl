@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import * as z from 'zod';
 
-import { SCREEN_BLOCKS } from '~/content/screen-blocks';
+import { SCREEN_BLOCKS } from '~/content/utilities/screen-blocks';
 import { cn } from '~/lib/utils';
 import type { ContentBlock } from '~/server/content';
 

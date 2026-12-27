@@ -3,6 +3,8 @@ import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import { LONGEST_NAME } from '@minomarkt/shared/shapes/basics';
 import * as z from 'zod';
 
+import type { PassedMessage } from '~/components/messages/passed-message';
+import { wholeEmailWord } from '~/components/page/title-measure';
 import {
     AddressEntry,
     type AddressText,
@@ -48,8 +50,6 @@ export const DetailsEntry = AddressEntry.extend({
     lastName: z.string(),
 });
 export type DetailsEntry = z.infer<typeof DetailsEntry>;
-
-export type DetailsField = keyof DetailsEntry;
 
 export const DetailsDraft = DetailsEntry.partial();
 
@@ -106,3 +106,14 @@ export const PasswordChange = z.intersection(
     }),
 );
 export type PasswordChange = z.infer<typeof PasswordChange>;
+
+export function savedMessage(newEmail: string | null): PassedMessage {
+    return newEmail === null
+        ? { kind: 'success', text: 'Je gegevens zijn opgeslagen.' }
+        : {
+              kind: 'info',
+              text: `Je gegevens zijn opgeslagen. Klik op de link in de ${wholeEmailWord('e-mail')} aan ${newEmail} om je nieuwe ${wholeEmailWord('e-mailadres')} te bevestigen. Tot die tijd blijft je oude adres gelden.`,
+          };
+}
+
+export const GOOGLE_DISCONNECTED = 'Google-account ontkoppeld.';

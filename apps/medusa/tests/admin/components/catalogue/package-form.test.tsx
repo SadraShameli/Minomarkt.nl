@@ -6,8 +6,8 @@ import {
     PackageForm,
     valuesOf,
 } from '~/admin/components/catalogue/package-form';
-import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
 import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
+import { PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
 
 import { showWithShop } from '../coupons/show.tsx';
 

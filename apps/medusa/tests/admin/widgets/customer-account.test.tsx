@@ -155,12 +155,16 @@ describe('the block Account', () => {
         await waitFor(() => {
             expect(run).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    address: '/admin/shop/customers/cus_1/addresses/cuaddr_1',
-                    body: expect.objectContaining({
-                        city: 'Andere stad',
-                        is_default_shipping: true,
+                    address: '/admin/shop/customers/cus_1',
+                    body: {
+                        address: expect.objectContaining({
+                            city: 'Andere stad',
+                            is_default_shipping: true,
+                        }) as unknown,
+                        addressId: 'cuaddr_1',
                         seen: 'seen_1',
-                    }) as unknown,
+                        work: 'address',
+                    },
                 }),
             );
         });
@@ -204,8 +208,11 @@ describe('the block Account', () => {
         });
         expect(run).toHaveBeenCalledWith(
             expect.objectContaining({
-                body: { seen: 'seen_1' },
-                method: 'DELETE',
+                body: {
+                    addressId: 'cuaddr_1',
+                    seen: 'seen_1',
+                    work: 'remove-address',
+                },
             }),
         );
     });

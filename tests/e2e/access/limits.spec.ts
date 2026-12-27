@@ -100,7 +100,7 @@ test('wrong secrets of one caller leave Telegram alone', async ({
     const [bot] = content.bots;
     test.skip(bot === undefined, 'This shop has no bot.');
     const address = new URL(
-        `/wp-json/mino/v1/telegram/webhook/${bot?.id}`,
+        `/api/webhooks/telegram/${bot?.id}`,
         readSetting('SITE_ADDRESS'),
     ).href;
     const call = async (from: string) => {

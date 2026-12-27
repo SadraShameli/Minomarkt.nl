@@ -11,17 +11,12 @@ import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 
-import { logAction } from '../access/log-action.ts';
 import { dishesWithGroups } from './affected-dishes.ts';
 import { refuseField } from './product-fields.ts';
 import {
@@ -30,9 +25,14 @@ import {
     type StoredTerm,
 } from './read/read-terms.ts';
 import { TermInput } from './schemas.ts';
-import { asStaff, type CatalogueAct, CatalogueWork } from './staff-work.ts';
+import {
+    type CatalogueAct,
+    CatalogueWork,
+    logCatalogue,
+    runAsStaff,
+} from './staff-work.ts';
 import { requireSameState } from './state-of.ts';
-import { tellDishesChanged } from './tell-dishes.ts';
+import { tellDishesChanged } from './subjects.ts';
 
 export const NewTermBody = TermInput.extend({ kind: z.enum(TermKind) });
 export type NewTermBody = z.infer<typeof NewTermBody>;
@@ -199,20 +199,10 @@ export const saveTerm = createWorkflow('save-term', (input: SaveTermInput) =>
         ).then(() => {
             const productIds = findDishes({ termId: saved.termId });
             tellDishesChanged({ productIds });
-            logAction(
-                transform({ input, saved }, (data) => ({
-                    action: StaffAction.CatalogueEdit,
-                    channel: data.input.channel,
-                    details: {
-                        fields: [...data.saved.fields],
-                        work: CatalogueWork.SaveTerm,
-                    },
-                    key: data.input.key,
-                    person: data.input.actor,
-                    result: ActionResult.Done,
-                    subject: data.saved.termId,
-                })),
-            );
+            logCatalogue(CatalogueWork.SaveTerm, input, {
+                fields: saved.fields,
+                subject: saved.termId,
+            });
         });
         when('address-changed', { moved }, (data) => data.moved !== null).then(
             () => {
@@ -231,15 +221,9 @@ export function startSavingTerm(
     person: StaffPerson,
     { target, wanted }: Pick<SaveTermInput, 'target' | 'wanted'>,
 ): Promise<SavedTerm> {
-    return asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: target.termId },
-        async (act) => {
-            const { result } = await saveTerm(scope).run({
-                input: { ...act, target, wanted },
-            });
-            return result;
-        },
+    return runAsStaff(scope, person, { subject: target.termId }, (act) =>
+        saveTerm(scope).run({
+            input: { ...act, target, wanted },
+        }),
     );
 }

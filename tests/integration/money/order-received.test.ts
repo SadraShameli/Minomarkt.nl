@@ -8,8 +8,6 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
-import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
-import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
@@ -23,6 +21,8 @@ import {
 import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
 import { saveLineAmounts } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';
 import { saveOrderRecord } from '@minomarkt/medusa/src/workflows/place/save-order-record';
+import { readLedger } from '@minomarkt/medusa/src/workflows/place/write-amount-rows';
+import { sumPerRate } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     BookingState,
@@ -64,7 +64,6 @@ const placeInvented = createWorkflow(
                 preorderDay: null,
                 reviewNoticeShown: false,
                 reviewRefused: false,
-                pickupConfirmed: true,
                 wantsAccount: false,
                 note: 'Zonder ui',
             })),
@@ -202,9 +201,7 @@ describe('order-received', () => {
         await receive();
         expect(await readState()).toBe(OrderState.Received);
         expect((await readBooking())?.hold_until).toBeNull();
-        const sums = await shop.scope
-            .resolve<LedgerService>(LEDGER_MODULE)
-            .readSums(orderId);
+        const sums = sumPerRate(await readLedger(shop.scope, orderId));
         expect(sums).toEqual([
             expect.objectContaining({ netCents: 550, vatCents: 45 }),
         ]);

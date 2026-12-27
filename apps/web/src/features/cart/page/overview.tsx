@@ -11,7 +11,7 @@ import { Enter } from '~/components/motion/enter';
 import { ButtonLink } from '~/components/page/button-link';
 import { orderingOffText } from '~/components/problem-text/checkout';
 import { Button } from '~/components/ui/button';
-import { closedText } from '~/features/cart/refusal-text';
+import { closedText } from '~/features/cart/cart-texts';
 import { CHECKOUT_ADDRESS, WaitingLink } from '~/features/cart/waiting-link';
 import { useVisitor } from '~/features/menu';
 import { preorderDayText, startText } from '~/lib/dutch';

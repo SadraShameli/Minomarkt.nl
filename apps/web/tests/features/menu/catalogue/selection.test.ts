@@ -1,9 +1,9 @@
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
+import type { SearchParams } from 'nuqs/server';
 import { describe, expect, it } from 'vitest';
 
 import {
     addressOfSelection,
-    type AskedParameters,
     EVERYTHING,
     inCategories,
     placeOfPath,
@@ -15,13 +15,13 @@ import {
 
 import { BOOK } from './examples';
 
-function read(path: string, parameters: AskedParameters = {}): Selection {
+function read(path: string, parameters: SearchParams = {}): Selection {
     return selectionOf(parameters, placeOfPath(path, BOOK), BOOK);
 }
 
 function correct(
     path: string,
-    parameters: AskedParameters,
+    parameters: SearchParams,
     pages = 9,
 ): string | null {
     const right = rightAddress(
@@ -34,7 +34,7 @@ function correct(
 }
 
 describe('reading an address', () => {
-    it.each<[string, AskedParameters, Partial<Selection>]>([
+    it.each<[string, SearchParams, Partial<Selection>]>([
         ['/producten/', {}, {}],
         [
             '/producten/',
@@ -86,7 +86,7 @@ describe('reading an address', () => {
 });
 
 describe('the one right address', () => {
-    it.each<[string, AskedParameters, string]>([
+    it.each<[string, SearchParams, string]>([
         [
             '/producten/',
             { _paged: '2', _product_category: 'pizza' },
@@ -117,7 +117,7 @@ describe('the one right address', () => {
         expect(correct(path, parameters)).toBe(expected);
     });
 
-    it.each<[string, AskedParameters]>([
+    it.each<[string, SearchParams]>([
         ['/producten/', {}],
         ['/producten', { _product_search: '' }],
         ['/product-category/pizza/', { _paged: '3' }],

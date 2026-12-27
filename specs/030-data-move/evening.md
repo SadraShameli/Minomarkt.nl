@@ -14,30 +14,30 @@ The 24 steps of switch-plan.md under the same numbers, with their commands. Foll
 
 Real values stand only in `evening/evening-private.md` of the private folder. It is one block that sets these names in the shell. Load it in every new window, and never show it on a shared screen.
 
-| Name | Holds |
-| --- | --- |
-| `PRIVATE` | The private folder of the move, with the scripts and the invented shop |
-| `MOVE` | The encrypted place that `real.sh open` makes, with the same scripts and the real copy. Everything made from customer data stays in it |
-| `OLD_BACKUPS` | The folder with the backups on the old server |
-| `REPO`, `SHOP` | A clean checkout of exactly `COMMIT` |
-| `COMMIT` | The whole commit that passed all checks |
-| `APP` | The name that Dokploy gave the Compose service of the live shop. Containers, networks and disks begin with it |
-| `BRANCH` | The branch of the new shop at GitHub, from which Dokploy builds until step 24 |
-| `GITHUB_REPO` | The repository at GitHub, as `owner/name` |
-| `SITE`, `STAFF` | Host names of the shop and of the staff address |
-| `OLD`, `OLD_SITE`, `OLD_MOVE` | SSH name of the old server, the folder of the old site, and a folder outside that site for the five files |
-| `OLD_IP`, `OLD_USER` | Address of the old server, and the name with which the lead signs in at the old dashboard |
-| `NEW`, `NEW_IP`, `NEW_IP6` | SSH name of the new server, and its addresses. `NEW_IP6` is empty when it has none |
-| `RESOLVERS` | Three public name servers of different companies |
-| `OWNER` | The address with which the owner signs in |
-| `OPENS`, `OPENS_UTC` | The promised hour of opening, in Dutch time as `2027-01-10 11:00` and in UTC as `2027-01-10T10:00:00Z` |
+| Name                          | Holds                                                                                                                                  |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `PRIVATE`                     | The private folder of the move, with the scripts and the invented shop                                                                 |
+| `MOVE`                        | The encrypted place that `real.sh open` makes, with the same scripts and the real copy. Everything made from customer data stays in it |
+| `OLD_BACKUPS`                 | The folder with the backups on the old server                                                                                          |
+| `REPO`, `SHOP`                | A clean checkout of exactly `COMMIT`                                                                                                   |
+| `COMMIT`                      | The whole commit that passed all checks                                                                                                |
+| `APP`                         | The name that Dokploy gave the Compose service of the live shop. Containers, networks and disks begin with it                          |
+| `BRANCH`                      | The branch of the new shop at GitHub, from which Dokploy builds until step 24                                                          |
+| `GITHUB_REPO`                 | The repository at GitHub, as `owner/name`                                                                                              |
+| `SITE`, `STAFF`               | Host names of the shop and of the staff address                                                                                        |
+| `OLD`, `OLD_SITE`, `OLD_MOVE` | SSH name of the old server, the folder of the old site, and a folder outside that site for the five files                              |
+| `OLD_IP`, `OLD_USER`          | Address of the old server, and the name with which the lead signs in at the old dashboard                                              |
+| `NEW`, `NEW_IP`, `NEW_IP6`    | SSH name of the new server, and its addresses. `NEW_IP6` is empty when it has none                                                     |
+| `RESOLVERS`                   | Three public name servers of different companies                                                                                       |
+| `OWNER`                       | The address with which the owner signs in                                                                                              |
+| `OPENS`, `OPENS_UTC`          | The promised hour of opening, in Dutch time as `2027-01-10 11:00` and in UTC as `2027-01-10T10:00:00Z`                                 |
 
 And these short forms:
 
 ```bash
 old() { ssh -n "$OLD" "cd '$OLD_SITE' && MINO_MOVE=1 wp $*"; }
 inside() { local program=$1; shift; ssh "$NEW" "docker exec -i \$(docker ps --quiet --filter label=com.docker.compose.project=$APP --filter label=com.docker.compose.service=$program) $*"; }
-shop() { inside medusa "bash -c 'cd /shop/apps/medusa/.medusa/server && bun --bun /shop/apps/medusa/node_modules/.bin/medusa exec ./src/scripts/$*'"; }
+cli() { inside medusa "bash -c 'cd /shop/apps/medusa/.medusa/server && bun run cli $*'"; }
 unseen() { curl --silent --show-error --max-time 30 --resolve "$SITE:443:$NEW_IP" "$@"; }
 ask() { inside database "psql --username=minomarkt --set=ON_ERROR_STOP=1 --tuples-only --no-align --dbname=$1"; }
 photos() { ssh "$NEW" "docker run --rm --interactive --volume ${APP}_photos:/photos --workdir /photos --entrypoint bash postgres:19.0-alpine -c '$*'"; }
@@ -49,7 +49,7 @@ move_settings() {
 here() { docker exec -i "$(docker ps --quiet --filter name=minomarkt-data-move-evening-postgres)" "$@"; }
 ```
 
-`shop` starts a command of the shop. `unseen` asks the new server for the shop before the address records point to it. `ask` reads its SQL from what is put into it. `photos` does something on the photo disk of the new server. `here` does something in the PostgreSQL of the move on this computer.
+`cli` starts a command of the shop. `unseen` asks the new server for the shop before the address records point to it. `ask` reads its SQL from what is put into it. `photos` does something on the photo disk of the new server. `here` does something in the PostgreSQL of the move on this computer.
 
 `move_settings` sets what the scripts of the move ask for. Start it in every new window. **The moment of the copy is never set by hand:** `load` writes it beside the copy, every script takes it from there, and one of an older copy in the window is refused.
 
@@ -76,13 +76,13 @@ cd "$MOVE"
 bash real.sh fetch
 ```
 
-| Part of `fetch` | What it does on the old server | What comes here |
-| --- | --- | --- |
-| `database` | `wp db export -` with `--single-transaction`: no table is locked, and no file is made there | `copy/real/old-shop.sql.gz`, and the moment at which it began in `copy/real/moment` |
-| `keys` | `wp config list` of the eight keys and salts and the start of the table names. Its database password and other keys are not read | `copy/real/keys.json` |
-| `site` | `rsync` reads the program: WordPress, plugins, theme, languages. Never `wp-config.php` | `copy/site` |
-| `photos` | `rsync` reads `uploads`, without smaller copies and logs | `copy/site/wp-content/uploads` |
-| `older` | `rsync` reads the backups | Only the prices of dishes and choices, in `copy/older-real`. The backups themselves are thrown away at once |
+| Part of `fetch` | What it does on the old server                                                                                                   | What comes here                                                                                             |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `database`      | `wp db export -` with `--single-transaction`: no table is locked, and no file is made there                                      | `copy/real/old-shop.sql.gz`, and the moment at which it began in `copy/real/moment`                         |
+| `keys`          | `wp config list` of the eight keys and salts and the start of the table names. Its database password and other keys are not read | `copy/real/keys.json`                                                                                       |
+| `site`          | `rsync` reads the program: WordPress, plugins, theme, languages. Never `wp-config.php`                                           | `copy/site`                                                                                                 |
+| `photos`        | `rsync` reads `uploads`, without smaller copies and logs                                                                         | `copy/site/wp-content/uploads`                                                                              |
+| `older`         | `rsync` reads the backups                                                                                                        | Only the prices of dishes and choices, in `copy/older-real`. The backups themselves are thrown away at once |
 
 - **On the way** everything goes through SSH. **Here** it stands in one encrypted image (AES-256) that only this account can open; its key is in the keychain and in no file. It is left out of Time Machine and of the search of this computer. The databases of the move run only on `127.0.0.1`.
 - **The loader** `bun copy/shop.ts load` puts the copy in a database of its own, with the keys of the old shop, and stops when a locked key does not open. In that copy no mail, no call to the outside and no job can start: the program runs in a sandbox that reaches this computer only. The one exception is the question to Mollie, only reading, and only with `MOVE_ASK_MOLLIE=1`.
@@ -112,28 +112,28 @@ It begins with numbers only: how many old cases this copy holds, such as orders 
 
 All of "Before the evening" in switch-plan.md is done. In particular these, because a step below depends on them:
 
-| What | Good when | Done by |
-| --- | --- | --- |
-| **The keys of the move are those of the new server.** In `write/.env-evening`: `SETTINGS_KEY`, `MFA_ENCRYPTION_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `ALTCHA_SECRET`, `PAYLOAD_SECRET` and `MEDUSA_PUBLISHABLE_KEY` as in Dokploy. Made keys of the script itself make every taken-over key and second step unreadable | The query at the end of step 9 is good in the rehearsal | Lead |
-| **`PERSON_KEY` in Dokploy is the key of the old shop**, as export 01 gives it (`data.environment`). Without it no refusal counts any more | The hash of a known refusal is equal in both shops (`compare 12`) | Lead |
-| `write/.env-evening`, inside the encrypted place, names `SHOP` as `MOVE_SHOP_FOLDER`; the setting in the window does not count once that file exists. The file is made by the first `bun write/databases.ts up`, with keys of its own: **replace them (the row above) before the first run**. The day before the evening the templates are made from `COMMIT`: `move_settings`, `bun write/databases.ts up`, then `bun write/databases.ts templates` | The last line of Payload says that all migrations were carried out, and both templates are there | Lead |
-| The address records were read, and the exact commands of step 16 and their order stand in the private file. A record of the kind `ALIAS` or `CNAME` at the same name may have to go before an `A` is accepted | Read days before. No rehearsal changes them | Lead |
-| All photos of the old shop were moved once: `write/photos` is filled, and stands on the photo disk of the new server. Never empty `write/photos` | A run copies only new ones | Lead |
-| Prices of the last 30 days are kept: from the backups (`fetch older`) and each day from the pages (`prices.ts`) | The oldest in `copy/older-real` is more than 30 days old, or `write/decisions.json` says why not | Lead |
-| **The new server has room**, because it also runs other projects of the owner: 10 GB of memory, room for a build beside it, and 20 GB of disk that are free. The place `test` is stopped before `live` starts | `ssh -n "$NEW" 'free -g; df -h /'`. Cleaning that disk is the owner's word, because it touches the other projects | Lead; **OWNER** for cleaning |
-| **The Compose service of the live shop stands in Dokploy**, by [deployment.md](../../docs/deployment.md): `BRANCH`, the field "Command", all settings also in the owner's store, "Isolated Deployments" on and **"Auto Deploy" off**. It is done before the early run, because its first deploy is an empty shop until data is in: see "The first data of the new server" below | The second "Deploy", in the mode `test` and with data, is green. After the last rehearsal the same with `COMMIT` | Lead |
-| **Certificates for `www` too**: the shop's address, `www` in front of it, the staff address and the second domain | Each is seen on the new server, days before | Lead |
-| The day before: a whole new copy, `bash real.sh fetch`, and a green `bun rehearse.ts` on it. So on the evening only the database, new photos and small changes have to come | `GREEN`, and the time of each step is written down | Lead, on the owner's yes for that copy |
-| **A small pull request to `release`, some days before**: it brings `go-back.sh` and `restore-database.sh` of `COMMIT` to the old server, which refuse while the shop is closed for the move. It is a real deploy of the old shop. See "The small pull request" below | Both files on the server name "closed for the move" | Lead; **OWNER** says yes to the merge and its hour |
-| **Traefik on the new server is 3.3.6 or newer.** Since that version it cleans `/../` and double slashes out of an address before it chooses a program; an older one can be led past the closed paths of the staff address | `ssh -n "$NEW" 'docker exec dokploy-traefik traefik version'` | Lead |
-| **Dokploy's copies work on the live place itself**: started by hand once, for both databases and the photos | Tabs "Backups" and "Volume Backups": each last run is good, and the files are there | Lead |
-| Dokploy's notifications to Telegram are on | A copy that was started by hand gives a message | **OWNER**, once |
-| `BRANCH` at GitHub stands on `COMMIT`, and nobody pushes to it any more until step 24 | `git ls-remote origin "$BRANCH"` names `COMMIT` | Lead |
-| The time of a whole build on the new server is known. Dokploy's own daily cleaning can throw the kept layers away just before the evening, so count on a whole one in step 13 | Measured in both rehearsals, with the other projects of the server still answering | Lead |
-| Staff know: nobody works in the old dashboard after 20:45, and all tabs of it are closed | Said | **OWNER** |
-| The owner is signed in at Google Merchant Center, GitHub and the staff address in the browser that is used on the evening | Each page opens without a password | **OWNER**, once, before the evening |
-| **Google goes over without the owner.** Export 01 has to read today's connection inside the old shop, and writer 01 has to lock it again with the new `SETTINGS_KEY`; both are private and were not looked at when this was written. See "The connection with Google" below | "Status" in the prepared shop shows all four permissions as working | Lead |
-| The hour that visitors read (`OPENS`) is chosen. Planned opening is 09:45, and 11:15 is the latest of the plan, so best not earlier than 11:15 | In writing | **OWNER** |
+| What                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Good when                                                                                                         | Done by                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| **The keys of the move are those of the new server.** In `write/.env-evening`: `SETTINGS_KEY`, `MFA_ENCRYPTION_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `ALTCHA_SECRET`, `PAYLOAD_SECRET` and `MEDUSA_PUBLISHABLE_KEY` as in Dokploy. Made keys of the script itself make every taken-over key and second step unreadable                                                                                                                                | The query at the end of step 9 is good in the rehearsal                                                           | Lead                                               |
+| **`PERSON_KEY` in Dokploy is the key of the old shop**, as export 01 gives it (`data.environment`). Without it no refusal counts any more                                                                                                                                                                                                                                                                                                            | The hash of a known refusal is equal in both shops (`compare 12`)                                                 | Lead                                               |
+| `write/.env-evening`, inside the encrypted place, names `SHOP` as `MOVE_SHOP_FOLDER`; the setting in the window does not count once that file exists. The file is made by the first `bun write/databases.ts up`, with keys of its own: **replace them (the row above) before the first run**. The day before the evening the templates are made from `COMMIT`: `move_settings`, `bun write/databases.ts up`, then `bun write/databases.ts templates` | The last line of Payload says that all migrations were carried out, and both templates are there                  | Lead                                               |
+| The address records were read, and the exact commands of step 16 and their order stand in the private file. A record of the kind `ALIAS` or `CNAME` at the same name may have to go before an `A` is accepted                                                                                                                                                                                                                                        | Read days before. No rehearsal changes them                                                                       | Lead                                               |
+| All photos of the old shop were moved once: `write/photos` is filled, and stands on the photo disk of the new server. Never empty `write/photos`                                                                                                                                                                                                                                                                                                     | A run copies only new ones                                                                                        | Lead                                               |
+| Prices of the last 30 days are kept: from the backups (`fetch older`) and each day from the pages (`prices.ts`)                                                                                                                                                                                                                                                                                                                                      | The oldest in `copy/older-real` is more than 30 days old, or `write/decisions.json` says why not                  | Lead                                               |
+| **The new server has room**, because it also runs other projects of the owner: 10 GB of memory, room for a build beside it, and 20 GB of disk that are free. The place `test` is stopped before `live` starts                                                                                                                                                                                                                                        | `ssh -n "$NEW" 'free -g; df -h /'`. Cleaning that disk is the owner's word, because it touches the other projects | Lead; **OWNER** for cleaning                       |
+| **The Compose service of the live shop stands in Dokploy**, by [deployment.md](../../docs/deployment.md): `BRANCH`, the field "Command", all settings also in the owner's store, "Isolated Deployments" on and **"Auto Deploy" off**. It is done before the early run, because its first deploy is an empty shop until data is in: see "The first data of the new server" below                                                                      | The second "Deploy", in the mode `test` and with data, is green. After the last rehearsal the same with `COMMIT`  | Lead                                               |
+| **Certificates for `www` too**: the shop's address, `www` in front of it, the staff address and the second domain                                                                                                                                                                                                                                                                                                                                    | Each is seen on the new server, days before                                                                       | Lead                                               |
+| The day before: a whole new copy, `bash real.sh fetch`, and a green `bun rehearse.ts` on it. So on the evening only the database, new photos and small changes have to come                                                                                                                                                                                                                                                                          | `GREEN`, and the time of each step is written down                                                                | Lead, on the owner's yes for that copy             |
+| **A small pull request to `release`, some days before**: it brings `go-back.sh` and `restore-database.sh` of `COMMIT` to the old server, which refuse while the shop is closed for the move. It is a real deploy of the old shop. See "The small pull request" below                                                                                                                                                                                 | Both files on the server name "closed for the move"                                                               | Lead; **OWNER** says yes to the merge and its hour |
+| **Traefik on the new server is 3.3.6 or newer.** Since that version it cleans `/../` and double slashes out of an address before it chooses a program; an older one can be led past the closed paths of the staff address                                                                                                                                                                                                                            | `ssh -n "$NEW" 'docker exec dokploy-traefik traefik version'`                                                     | Lead                                               |
+| **Dokploy's copies work on the live place itself**: started by hand once, for both databases and the photos                                                                                                                                                                                                                                                                                                                                          | Tabs "Backups" and "Volume Backups": each last run is good, and the files are there                               | Lead                                               |
+| Dokploy's notifications to Telegram are on                                                                                                                                                                                                                                                                                                                                                                                                           | A copy that was started by hand gives a message                                                                   | **OWNER**, once                                    |
+| `BRANCH` at GitHub stands on `COMMIT`, and nobody pushes to it any more until step 24                                                                                                                                                                                                                                                                                                                                                                | `git ls-remote origin "$BRANCH"` names `COMMIT`                                                                   | Lead                                               |
+| The time of a whole build on the new server is known. Dokploy's own daily cleaning can throw the kept layers away just before the evening, so count on a whole one in step 13                                                                                                                                                                                                                                                                        | Measured in both rehearsals, with the other projects of the server still answering                                | Lead                                               |
+| Staff know: nobody works in the old dashboard after 20:45, and all tabs of it are closed                                                                                                                                                                                                                                                                                                                                                             | Said                                                                                                              | **OWNER**                                          |
+| The owner is signed in at Google Merchant Center, GitHub and the staff address in the browser that is used on the evening                                                                                                                                                                                                                                                                                                                            | Each page opens without a password                                                                                | **OWNER**, once, before the evening                |
+| **Google goes over without the owner.** Export 01 has to read today's connection inside the old shop, and writer 01 has to lock it again with the new `SETTINGS_KEY`; both are private and were not looked at when this was written. See "The connection with Google" below                                                                                                                                                                          | "Status" in the prepared shop shows all four permissions as working                                               | Lead                                               |
+| The hour that visitors read (`OPENS`) is chosen. Planned opening is 09:45, and 11:15 is the latest of the plan, so best not earlier than 11:15                                                                                                                                                                                                                                                                                                       | In writing                                                                                                        | **OWNER**                                          |
 
 ### The first data of the new server
 
@@ -143,12 +143,12 @@ Once, after the early run of the move is green on this computer. In this order:
 2. "Stop" at `web`, `worker`, `medusa` and `render` under "Containers". `database` and `redis` stay on.
 3. The empty databases go. **Only here, and only when both are empty**, so look first: `ask medusa <<<'SELECT count(*) FROM "order"'` says `0`.
 
-   ```bash
-   inside database 'psql --username=minomarkt --dbname=postgres --set=ON_ERROR_STOP=1' <<'SQL'
-   DROP DATABASE medusa;
-   DROP DATABASE payload;
-   SQL
-   ```
+    ```bash
+    inside database 'psql --username=minomarkt --dbname=postgres --set=ON_ERROR_STOP=1' <<'SQL'
+    DROP DATABASE medusa;
+    DROP DATABASE payload;
+    SQL
+    ```
 
 4. The result of the run goes in with the commands of step 10, from `CREATE DATABASE` up to and including the comparison of the rows and photos.
 5. "Deploy" again. `https://$STAFF/app` opens. This is the first prepared shop.
@@ -159,13 +159,13 @@ Every later run finds a prepared shop. Then steps 8 to 13 count as they stand, w
 
 Read on 27 December 2026, in the old shop and in Google's console: customers sign in, and the shop reads its own services, through **one and the same Google client**. Today's lasting token has all four permissions of the new shop: business profile, Analytics, Search Console and Merchant Center. A lasting token belongs to the client and the account, not to an address to return to. So the new shop can go on with it, and the owner does not connect again.
 
-| What | From the old shop | To the group `google` |
-| --- | --- | --- |
-| Client for the shop's own services | `google_oauth_client_id`, `google_oauth_client_secret` | `clientId`, key `clientSecret` |
-| Client for customers | `nsl_google`, with its secret unlocked by the old shop itself | `customerClientId`, key `customerClientSecret` |
-| Lasting token | `mino_google_oauth_connection`, unlocked by the old shop itself | Key `refreshToken` |
-| Permissions | The scopes that stand with it, only the four that the new shop knows | `permissions.given` |
-| Mark of the client | Not taken over: made in the new shop with `fingerprintOfClient`, in the place where it runs | `permissions.fingerprint` |
+| What                               | From the old shop                                                                           | To the group `google`                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Client for the shop's own services | `google_oauth_client_id`, `google_oauth_client_secret`                                      | `clientId`, key `clientSecret`                 |
+| Client for customers               | `nsl_google`, with its secret unlocked by the old shop itself                               | `customerClientId`, key `customerClientSecret` |
+| Lasting token                      | `mino_google_oauth_connection`, unlocked by the old shop itself                             | Key `refreshToken`                             |
+| Permissions                        | The scopes that stand with it, only the four that the new shop knows                        | `permissions.given`                            |
+| Mark of the client                 | Not taken over: made in the new shop with `fingerprintOfClient`, in the place where it runs | `permissions.fingerprint`                      |
 
 - **The mark holds the staff address.** With the mark of another place the connection counts as ended. So the writer makes it again in every run, also when the row comes from the prepared shop.
 - **Nobody withdraws the token**, not on the evening and not afterwards: both shops use the same one, so "withdrawn" for the old shop also ends the new one.
@@ -530,8 +530,8 @@ open -na 'Google Chrome' --args --user-data-dir="$MOVE/evening/out/browser" --ho
 What was made in `test` goes first:
 
 ```bash
-shop "shop.js refresh person=$OWNER confirm"
-shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
+cli "refresh --person $OWNER --confirm"
+cli "jobs run --name refresh-search --person $OWNER --confirm"
 ```
 
 | Look | Command or act | Good when |
@@ -542,7 +542,7 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 | Mollie's live key, and every other service | "Status", block "Verbindingen" | Mollie answers. No key of Bird or Postcode.eu is no fault (C45) |
 | Ordering | Home page, menu and checkout in that browser | Each says that ordering is off, with the hour of `OPENS` |
 | Search | `/zoeken/` in that browser; and the number of records at Algolia | A known dish is found. The number of records is that of the dishes, packages, pages and articles that may be found |
-| Mail | `shop "shop.js mails send to=$OWNER only=password_reset person=$OWNER confirm"` (its names: `shop "shop.js mails list"`) | **OWNER** has it, not in spam. It is a test text with an invented link |
+| Mail | `cli "mails send --to $OWNER --only password_reset --confirm"` (its names: `cli "mails list"`) | **OWNER** has it, not in spam. It is a test text with an invented link |
 | SMS | "Status" | "Bird (sms)" says "Uit". The shop has no account for text messages (C45), so nobody gets one and nothing waits for it |
 | Staff | **OWNER** opens the staff address and signs in with the password and second step of before | The page "Bestellingen" opens |
 | Quiet | "Status" and Instellingen, "Automatische taken" and "Online bestellen" | "Alle taken stoppen" is on. Ordering is off, with the hour of `OPENS`. No key is unreadable, and none is missing except those of text messages and addresses (C45) |
@@ -602,12 +602,12 @@ Planned 02:35 | at most 20 min | ready by 09:20 | measured: – | decides: lead
 One connection that fails stops nothing. Telegram or the printer must work before step 22.
 
 | Connection | Do | Good when |
-| --- | --- | --- |
-| **Telegram** | `shop "shop.js telegram connect person=$OWNER test"` shows the plan, then the same with `confirm`. It gives every bot the new secret and the commands; the address stays the same, and the old shop's secret ends with it | `shop 'shop.js telegram status'` shows every bot connected. **OWNER** sends a command, such as `/vandaag`, and gets an answer |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Telegram**             | `cli "telegram connect --person $OWNER --dry-run"` shows the plan, then the same with `--confirm`. It gives every bot the new address (`https://$SITE/api/webhooks/telegram/<bot>`), the new secret and the commands, and the old shop's secret ends with it                                                                                                                                                        | `cli 'telegram status'` shows every bot connected. **OWNER** sends a command, such as `/vandaag`, and gets an answer |
 | **Merchant Center, off** | In Merchant Center, end the source and the connection of the old plugin. The lead does it in the browser where the owner is signed in. **OWNER** only when Google asks to sign in | The old source is gone |
-| **Merchant Center, on** | `shop "shop.js jobs run name=google-menu person=$OWNER confirm"`: it also sends the dishes that Google does not have yet | One source, and a known dish stands there **once**, with the same id |
-| **Brevo** | Nothing: address and key stay the same | "Status" shows it connected |
-| **Print connectors** | Nothing: address and key stay the same | "Status" shows each paired station online. A computer that is off at night comes in step 18 |
+| **Merchant Center, on** | `cli "jobs run --name google-menu --person $OWNER --confirm"`: it also sends the dishes that Google does not have yet | One source, and a known dish stands there **once**, with the same id |
+| **Brevo**                | **By hand, there is no command for it:** Brevo still tells somebody's unsubscribing to the address of the old shop. Copy the new one at Instellingen, "Nieuwsbrief" (`https://$SITE/api/webhooks/brevo?token=…`; never show it, the token is a secret). At Brevo, under the webhooks for marketing mail, put it in the place of the old address; the event stays "unsubscribed". The key and the list stay the same | A test address that unsubscribes at Brevo is off in the shop within a minute, and "Status" shows Brevo connected              |
+| **Print connectors**     | On each computer of the shop, by `apps/print-connector/README.md`, "Een gekoppelde computer bijwerken": the new version was put there days before; now stop the old task and start the new one. `--site`, `--station` and `--printer` stay, and so does the pairing. **An old program prints nothing any more**, because its address is gone. Whoever is not there at night does it in step 18, before line 11      | "Bonnen" says "Printer verbonden" for each station within 45 seconds                                                           |
 
 **Pause until 08:00**, when the time allows it. Nothing watches from outside (C47), so before the pause and once an hour the lead opens the home page.
 
@@ -617,20 +617,20 @@ Planned 08:00 | at most 30 min | ready by 09:50 | measured: – | decides: lead,
 
 On a phone without Wi-Fi and on a computer, each time in a new private window. The lead does the lines without a name.
 
-| # | Look | Good when |
-| --- | --- | --- |
-| 1 | Home page and menu | Photos, prices and "weer open op" are there |
-| 2 | A dish with choices, and a package | Price changes with the choices. Allergens are there |
-| 3 | Cart and checkout | It says that ordering is off, and until when. Nothing can be paid |
-| 4 | **OWNER** or staff sign in to an own customer account with the old password | Old orders and the balance of points are there. Take also one of somebody who works here and orders as a customer: orders and points come along for them too. |
-| 5 | A sign-in with Google | The same account |
-| 6 | Old addresses: a dish, a category, an article, a printed QR code, and an order link from an old mail | The page itself or one redirect |
-| 7 | `robots.txt`, `sitemap.xml` and the second domain | The sitemap has only addresses of the shop; the second domain leads to it |
-| 8 | **Staff** sign in at the staff address, each with their own password and second step | Everybody gets in |
-| 9 | Board "Afhalen" | The orders for today and later stand there, with time and dishes. **Look first for each number of `paid-at-mollie.txt`**: when its time is today or already over, staff call the customer now |
-| 10 | Telegram: **staff** open the list of orders | The same orders |
-| 11 | **Staff** print a test receipt at each station | Paper comes out |
-| 12 | "Status" | Nothing under "Hier moet je naar kijken" that is not explained |
+| #   | Look                                                                                                                                                             | Good when                                                                                                                                                                                                                                  |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Home page and menu                                                                                                                                               | Photos, prices and "weer open op" are there                                                                                                                                                                                                |
+| 2   | A dish with choices, and a package                                                                                                                               | Price changes with the choices. Allergens are there                                                                                                                                                                                        |
+| 3   | Cart and checkout                                                                                                                                                | It says that ordering is off, and until when. Nothing can be paid                                                                                                                                                                          |
+| 4   | **OWNER** or staff sign in to an own customer account with a link by mail, and choose a password at "Gegevens"                                                   | Old orders and the balance of points are there. The old password is refused, and the text names the link by mail and Google. Take also one of somebody who works here and orders as a customer: orders and points come along for them too. |
+| 5   | A sign-in with Google                                                                                                                                            | The same account                                                                                                                                                                                                                           |
+| 6   | Old addresses: a dish, a category, an article, a topic, a printed QR code, the link to stop messages from an old mail, and the link to an order from an old mail | The page itself or one redirect. The link to an order works because its number and key moved with it                                                                                                                                       |
+| 7   | `robots.txt`, `sitemap.xml` and the second domain                                                                                                                | The sitemap has only addresses of the shop; the second domain leads to it                                                                                                                                                                  |
+| 8   | **Staff** sign in at the staff address, each with their own password and second step                                                                             | Everybody gets in                                                                                                                                                                                                                          |
+| 9   | Board "Afhalen"                                                                                                                                                  | The orders for today and later stand there, with time and dishes. **Look first for each number of `paid-at-mollie.txt`**: when its time is today or already over, staff call the customer now                                              |
+| 10  | Telegram: **staff** open the list of orders                                                                                                                      | The same orders                                                                                                                                                                                                                            |
+| 11  | **Staff** print a test receipt at each station                                                                                                                   | Paper comes out                                                                                                                                                                                                                            |
+| 12  | "Status"                                                                                                                                                         | Nothing under "Hier moet je naar kijken" that is not explained                                                                                                                                                                             |
 
 - **When it fails:** a small fault is repaired or noted. Something that ordering needs: repair it, "Deploy", and look again. Ordering stays closed.
 
@@ -639,7 +639,7 @@ On a phone without Wi-Fi and on a computer, each time in a new private window. T
 Planned 08:30 | at most 15 min | ready by 10:05 | measured: – | decides: lead
 
 ```bash
-shop "shop.js jobs run name=sync-payments person=$OWNER confirm"
+cli "jobs run --name sync-payments --person $OWNER --confirm"
 ask medusa <<<"SELECT r.visible_number, r.state FROM order_record r WHERE r.state = 'waiting_for_payment' AND r.deleted_at IS NULL ORDER BY 1"
 ```
 
@@ -658,7 +658,7 @@ Planned 08:45 | at most 30 min | ready by 10:35 | measured: – | decides and do
 4. Look at the order before the refund: paid; on the board "Afhalen"; in Telegram; on paper; the confirmation reached the owner.
 5. **OWNER** opens the order in the dashboard and refunds everything.
 
-Messages go out while the jobs are stopped, because each one is sent at the moment it is made. Only trying again waits for step 22. A message that stays behind: `shop "shop.js jobs run name=messages person=$OWNER confirm"`.
+Messages go out while the jobs are stopped, because each one is sent at the moment it is made. Only trying again waits for step 22. A message that stays behind: `cli "jobs run --name messages --person $OWNER --confirm"`.
 
 - **Good:** all of 4, and after the refund: the order is cancelled, its time is free again, and **Mollie accepted the refund**. The money is on the account some days later.
 - **When it fails:** paying: read the state at Mollie, repair, and make a new link. The refund is refused: record it by hand in the dashboard, and pay it back in Mollie's screens. Not solved at 10:35: ordering stays closed, and the owner fills in a later hour at "Online bestellen".
@@ -670,12 +670,12 @@ Planned 09:15 | at most 30 min | ready by 11:05 | measured: – | decides: lead
 One by one, in this order:
 
 ```bash
-shop "shop.js jobs run name=expire-points person=$OWNER confirm"
-shop "shop.js jobs run name=best-sellers person=$OWNER confirm"
-shop "shop.js jobs run name=clean-up person=$OWNER confirm"
-shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
-shop "shop.js jobs run name=morning-report person=$OWNER confirm"
-shop "shop.js jobs run name=google-figures person=$OWNER confirm"
+cli "jobs run --name expire-points --person $OWNER --confirm"
+cli "jobs run --name best-sellers --person $OWNER --confirm"
+cli "jobs run --name clean-up --person $OWNER --confirm"
+cli "jobs run --name refresh-search --person $OWNER --confirm"
+cli "jobs run --name morning-report --person $OWNER --confirm"
+cli "jobs run --name google-figures --person $OWNER --confirm"
 ```
 
 - **Good:** each one ran. That it ran already is good for `refresh-search`, which ran at step 14. The morning report stands in the chats.
@@ -699,7 +699,13 @@ Planned 09:55 | at most 45 min | measured: – | decides: **OWNER**
 - **Good:** the first order of a customer is on the board, in Telegram and on paper, and the customer's confirmation went out ("Status", messages).
 - **When it fails:** "Bestellen stoppen", repair, and "Bestellen weer aanzetten". Orders that are in stay.
 
+**Orders that are still open** (`cli "orders open --person $OWNER"` lists them). Their customers have a mail of the old shop. Its link to the order works, but its links to the account and to order again do not, and its photos are gone. So each of them gets the confirmation once more, with the new links. **There is no command for it:** `shop.js mails send` only sends tests to staff. Staff open each order, block "Berichten", "Bericht sturen", choose the confirmation, "Versturen". Whoever has no address that works is called. It can wait until the first quiet moment, and an order for today comes first.
+
 **Staff**, as soon as ordering is open, for each number of `paid-at-mollie.txt`: open the order, block "Berichten", "Bericht sturen", choose the confirmation of the order, "Versturen". It then says "Verstuurd". Whoever has no address that works is called.
+
+**Customers and their password.** Nobody has one after the switch. Whoever signs in reads how: a link by mail, or Google. The shop sends no mail about it by itself. A mail to every customer with an account is possible, for example through Brevo to who wants the newsletter; **only on the OWNER's word**, and not on this evening.
+
+**The limit for account mails.** All customers together get at most 300 links by mail in one day (`LimitName.AccountMailTotal`), enough for the first days, when many choose a new password.
 
 ### 24. The code goes to `release`
 
@@ -732,31 +738,31 @@ gh run list --repo "$GITHUB_REPO" --limit 5
 
 The second reader ticks each line, and keeps the list all evening.
 
-| What | Old shop off | New shop on | When we stop for the night |
-| --- | --- | --- | --- |
-| Taking orders | 4 | 20 for one order, 22 for everybody | Old on |
-| Jobs | 5 | 21 once, 22 for good | Old on; new were never on |
-| Mail | 5 | 14 to the owner, 20 for one order, 22 | Old on |
-| Mollie's messages | 4 (503) | 16, because the address leads there | Old on: Mollie repeats them |
-| Telegram | 5; its secret ends in 17 | 17 | Nothing changed |
-| Merchant Center | 17 | 17 | Nothing changed |
-| Google's menu, search and Brevo | 5 | 14 search, 17 Google, 20 Brevo | Old on |
-| Printers | 5 | 16, with the address | Old on |
-| Releases | 2 (push), the button stays | 13 by hand, 24 by a merge | Push on again |
+| What                            | Old shop off                        | New shop on                           | When we stop for the night  |
+| ------------------------------- | ----------------------------------- | ------------------------------------- | --------------------------- |
+| Taking orders                   | 4                                   | 20 for one order, 22 for everybody    | Old on                      |
+| Jobs                            | 5                                   | 21 once, 22 for good                  | Old on; new were never on   |
+| Mail                            | 5                                   | 14 to the owner, 20 for one order, 22 | Old on                      |
+| Mollie's messages               | 4 (503)                             | 16, because the address leads there   | Old on: Mollie repeats them |
+| Telegram                        | 5; its secret and address end in 17 | 17                                    | Nothing changed             |
+| Merchant Center                 | 17                                  | 17                                    | Nothing changed             |
+| Google's menu, search and Brevo | 5                                   | 14 search, 17 Google, 20 Brevo        | Old on                      |
+| Printers                        | 5                                   | 16, with the address                  | Old on                      |
+| Releases                        | 2 (push), the button stays          | 13 by hand, 24 by a merge             | Push on again               |
 
 ## Stopping for the night
 
 **OWNER decides, always.** From step 5 up to step 15 | at most 15 min | measured: –
 
-| # | Do | Good when |
-| --- | --- | --- |
-| 1 | From step 12 on: `SHOP_MODE` back to `test` under "Environment". Then "Stop" at `web`, `worker`, `medusa` and `render` under "Containers" | `docker ps` on the new server shows of the shop only `database` and `redis` |
-| 2 | `ssh "$OLD" "bash '$OLD_MOVE/open-old.sh' '$OLD_SITE'"`: closed page away, and mail, jobs, Telegram, Google and Brevo go on | "The old shop is open, and its jobs run again." |
-| 3 | `open-old.sh` empties both caches and looks at the home page itself. Only when it says that one was not emptied: `old cache flush` or `old litespeed-purge all` | It ends without a warning |
-| 4 | Open home page, menu, cart and checkout, and put a dish in the cart | A free time can be chosen |
-| 5 | Payments that Mollie reported meanwhile come by themselves, because Mollie repeats its message. For each payment that step 6 or Mollie's screens show as paid and the old shop as open, once: `old "eval 'App\\ThirdParty\\Mollie\\MollieWebhook::deliver(\"<number of the payment>\");'"` | No paid order is open |
-| 6 | Turn the merge of step 2 back: `git revert -m 1 <merge commit>` on a branch, pull request, **OWNER says yes to the merge**. It changes only `.github/`, so it starts no deploy | `push:` stands in `deploy-theme.yml` on `release` again |
-| 7 | When step 10 already loaded the new server: the prepared shop comes back, see below. Without this the next evening takes the failed move for the prepared shop | Staff sign in at the staff address again |
+| #   | Do                                                                                                                                                                                                                                                                                         | Good when                                                                   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| 1   | From step 12 on: `SHOP_MODE` back to `test` under "Environment". Then "Stop" at `web`, `worker`, `medusa` and `render` under "Containers"                                                                                                                                                  | `docker ps` on the new server shows of the shop only `database` and `redis` |
+| 2   | `ssh "$OLD" "bash '$OLD_MOVE/open-old.sh' '$OLD_SITE'"`: closed page away, and mail, jobs, Telegram, Google and Brevo go on                                                                                                                                                                | "The old shop is open, and its jobs run again."                             |
+| 3   | `open-old.sh` empties both caches and looks at the home page itself. Only when it says that one was not emptied: `old cache flush` or `old litespeed-purge all`                                                                                                                            | It ends without a warning                                                   |
+| 4   | Open home page, menu, cart and checkout, and put a dish in the cart                                                                                                                                                                                                                        | A free time can be chosen                                                   |
+| 5   | Payments that Mollie reported meanwhile come by themselves, because Mollie repeats its message. For each payment that step 6 or Mollie's screens show as paid and the old shop as open, once: `old "eval 'App\\ThirdParty\\Mollie\\MollieWebhook::deliver(\"<number of the payment>\");'"` | No paid order is open                                                       |
+| 6   | Turn the merge of step 2 back: `git revert -m 1 <merge commit>` on a branch, pull request, **OWNER says yes to the merge**. It changes only `.github/`, so it starts no deploy                                                                                                             | `push:` stands in `deploy-theme.yml` on `release` again                     |
+| 7   | When step 10 already loaded the new server: the prepared shop comes back, see below. Without this the next evening takes the failed move for the prepared shop                                                                                                                             | Staff sign in at the staff address again                                    |
 
 Part 7 has no hurry: the old shop is open already. Look first with `\l` that `prepared_medusa` and `prepared_payload` are there. The databases of this evening go away:
 
@@ -776,35 +782,35 @@ Press "Deploy", in the mode `test`; the four programs were stopped in part 1. It
 
 ## What the owner does or says
 
-| Step | What |
-| --- | --- |
-| Before | Switch Dokploy's notifications to Telegram on; yes to every copy of the live shop; yes to the small pull request to `release` and its hour, some days before; sign in at Merchant Center, GitHub and the staff address in the browser of the evening; tell staff; choose the hour that visitors read |
-| 1 | "Go", and whether 11 and 15 may go on by themselves when all is green |
-| 2 | Yes to the merge that takes the start by a push away |
-| 3 | Say that the evening report arrived |
-| 4 | "Close" |
-| 9 | Only when asked: a decision about one customer or order |
-| 11 | "Go on", after reading the comparison |
-| 14 | Look for one mail; sign in at the staff address with the second step |
-| 15 | "Yes": after it there is only forward |
-| 16 | Yes to the change of the address records |
-| 17 | Send one command to the bot; sign in at Google only when it asks |
-| 18 | Sign in as a customer; staff sign in and print |
-| 20 | One real order with iDEAL, and its refund |
-| 22 | Jobs on, ordering on |
-| 23 | Decide when the first order does not arrive; staff send the confirmations that were never sent |
-| 24 | Yes to the merge into `release` |
-| Stopping for the night | The word for it, and the merge that gives the old deploy its start back |
-| Cleaning up | That the switch is done, and that everything of the old shop may go |
+| Step                   | What                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Before                 | Switch Dokploy's notifications to Telegram on; yes to every copy of the live shop; yes to the small pull request to `release` and its hour, some days before; sign in at Merchant Center, GitHub and the staff address in the browser of the evening; tell staff; choose the hour that visitors read |
+| 1                      | "Go", and whether 11 and 15 may go on by themselves when all is green                                                                                                                                                                                                                                                                                                                                       |
+| 2                      | Yes to the merge that takes the start by a push away                                                                                                                                                                                                                                                                                                                                                        |
+| 3                      | Say that the evening report arrived                                                                                                                                                                                                                                                                                                                                                                         |
+| 4                      | "Close"                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 9                      | Only when asked: a decision about one customer or order                                                                                                                                                                                                                                                                                                                                                     |
+| 11                     | "Go on", after reading the comparison                                                                                                                                                                                                                                                                                                                                                                       |
+| 14                     | Look for one mail; sign in at the staff address with the second step                                                                                                                                                                                                                                                                                                                                        |
+| 15                     | "Yes": after it there is only forward                                                                                                                                                                                                                                                                                                                                                                       |
+| 16                     | Yes to the change of the address records                                                                                                                                                                                                                                                                                                                                                                    |
+| 17                     | Send one command to the bot; sign in at Google only when it asks                                                                                                                                                                                                                                                                                                                                            |
+| 18                     | Sign in as a customer; staff sign in and print                                                                                                                                                                                                                                                                                                                                                              |
+| 20                     | One real order with iDEAL, and its refund                                                                                                                                                                                                                                                                                                                                                                   |
+| 22                     | Jobs on, ordering on                                                                                                                                                                                                                                                                                                                                                                                        |
+| 23                     | Decide when the first order does not arrive; staff send the confirmations that were never sent                                                                                                                                                                                                                                                                                                              |
+| 24                     | Yes to the merge into `release`                                                                                                                                                                                                                                                                                                                                                                             |
+| Stopping for the night | The word for it, and the merge that gives the old deploy its start back                                                                                                                                                                                                                                                                                                                                     |
+| Cleaning up            | That the switch is done, and that everything of the old shop may go                                                                                                                                                                                                                                                                                                                                         |
 
 ## Cleaning up
 
 On the owner's word, when the switch is done. The old orders all stand in the new shop, so nothing is kept.
 
-| # | Do | Good when |
-| --- | --- | --- |
-| 1 | `bash "$PRIVATE/real.sh" throw-away` | "Thrown away", and it names what it cannot remove |
-| 2 | **By hand, on the new server**: `DROP DATABASE prepared_medusa; DROP DATABASE prepared_payload;`, after a look with `\l` that `medusa` and `payload` are other ones. Dumps of the prepared shop that stand there go too | Only `medusa`, `payload` and `postgres` are left |
-| 3 | **By hand, on the old server**: the files of the move in `OLD_MOVE`. Look first with `ssh -n "$OLD" "ls -A '$OLD_MOVE'"` | That folder is empty |
-| 4 | The old shop's connections to Telegram and Brevo, and its return addresses at the Google client. **Never withdraw the token itself** | The new shop still says that Google is connected |
-| 5 | The private folder of the move, and what somebody copied out of the place by hand | Nothing is left |
+| #   | Do                                                                                                                                                                                                                      | Good when                                         |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| 1   | `bash "$PRIVATE/real.sh" throw-away`                                                                                                                                                                                    | "Thrown away", and it names what it cannot remove |
+| 2   | **By hand, on the new server**: `DROP DATABASE prepared_medusa; DROP DATABASE prepared_payload;`, after a look with `\l` that `medusa` and `payload` are other ones. Dumps of the prepared shop that stand there go too | Only `medusa`, `payload` and `postgres` are left  |
+| 3   | **By hand, on the old server**: the files of the move in `OLD_MOVE`. Look first with `ssh -n "$OLD" "ls -A '$OLD_MOVE'"`                                                                                                | That folder is empty                              |
+| 4   | The old shop's connections to Telegram and Brevo, and its return addresses at the Google client. **Never withdraw the token itself**                                                                                    | The new shop still says that Google is connected  |
+| 5   | The private folder of the move, and what somebody copied out of the place by hand                                                                                                                                       | Nothing is left                                   |

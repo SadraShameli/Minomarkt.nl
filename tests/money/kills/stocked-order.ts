@@ -46,12 +46,12 @@ const GIVEN_BACK: ReadonlySet<RefundState> = new Set([
     RefundState.Done,
 ]);
 
-export interface StockSeen {
+interface StockSeen {
     readonly held: number;
     readonly stocked: number;
 }
 
-export interface StockedCart {
+interface StockedCart {
     readonly cart: NewCart;
     readonly readStock: () => Promise<StockSeen[]>;
 }

@@ -3,24 +3,21 @@ import { redirect } from 'next/navigation';
 
 import { searchMetadata } from '~/features/findability';
 import {
-    type AskedParameters,
     askedSearch,
     searchAddress,
     SearchParameter,
 } from '~/features/search/page/search-address';
 import { SearchScreen } from '~/features/search/page/search-screen';
 
-interface SearchPageProps {
-    readonly searchParams: Promise<AskedParameters>;
-}
-
 export async function generateMetadata({
     searchParams,
-}: SearchPageProps): Promise<Metadata> {
+}: PageProps<'/zoeken'>): Promise<Metadata> {
     return searchMetadata(askedSearch(await searchParams).word);
 }
 
-export default async function SearchPage({ searchParams }: SearchPageProps) {
+export default async function SearchPage({
+    searchParams,
+}: PageProps<'/zoeken'>) {
     const asked = await searchParams;
     if (asked[SearchParameter.Word] === undefined) {
         redirect(searchAddress({ word: '' }));

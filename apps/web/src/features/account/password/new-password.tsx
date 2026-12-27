@@ -2,7 +2,6 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { wholeEmailWord } from '~/components/page/title-measure';
@@ -37,7 +36,6 @@ export function NewPasswordForm({
     onDeadLink,
     onSaved,
 }: NewPasswordProps) {
-    const id = useId();
     const { formState, handleSubmit, register, setError } =
         useForm<NewPasswordEntry>({
             resolver: zodResolver(NewPasswordEntry),
@@ -92,7 +90,6 @@ export function NewPasswordForm({
                     {...register('password')}
                     autoComplete="new-password"
                     error={errors.password?.message}
-                    id={`${id}-password`}
                     label="Nieuw wachtwoord"
                     minLength={LEAST_LETTERS}
                 />
@@ -100,7 +97,6 @@ export function NewPasswordForm({
                     {...register('repeated')}
                     autoComplete="new-password"
                     error={errors.repeated?.message}
-                    id={`${id}-repeated`}
                     label="Bevestig nieuw wachtwoord"
                     minLength={LEAST_LETTERS}
                 />

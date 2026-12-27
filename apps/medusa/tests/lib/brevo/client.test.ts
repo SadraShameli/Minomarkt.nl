@@ -138,13 +138,14 @@ describe('a call to Brevo', () => {
         answerWith(201, {});
         const answer = await brevo.invite(
             { email: EMAIL },
-            'https://example.test/?mino_nieuwsbrief=invented',
+            'https://example.test/nieuwsbrief/bevestigd/?code=invented',
         );
         expect(answer.result).toBe(BrevoResult.Invited);
         expect(sentBody(send)).toEqual({
             email: EMAIL,
             includeListIds: [7],
-            redirectionUrl: 'https://example.test/?mino_nieuwsbrief=invented',
+            redirectionUrl:
+                'https://example.test/nieuwsbrief/bevestigd/?code=invented',
             templateId: 3,
         });
     });

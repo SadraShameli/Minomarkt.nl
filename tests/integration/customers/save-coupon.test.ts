@@ -6,18 +6,16 @@ import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/servi
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { SHOP_COUPONS } from '@minomarkt/medusa/src/workflows/cart/check-coupon';
-import { CouponInput } from '@minomarkt/medusa/src/workflows/customers/coupon-input';
 import {
-    askMedusaCoupon,
-    askMedusaCouponChange,
-} from '@minomarkt/medusa/src/workflows/customers/medusa-coupon';
+    CouponInput,
+    CouponWork,
+} from '@minomarkt/medusa/src/workflows/customers/coupon-input';
 import { findCouponRow } from '@minomarkt/medusa/src/workflows/customers/read/coupon-rows';
 import { readCoupon } from '@minomarkt/medusa/src/workflows/customers/read/coupons';
 import {
+    type ChangeCouponInput,
     startChangingCoupon,
-    startDeletingCoupon,
     startMakingCoupon,
-    startStoppingCoupon,
 } from '@minomarkt/medusa/src/workflows/customers/start-coupon';
 import { DiscountKind } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -89,6 +87,7 @@ async function change(id: string, coupon: CouponInput, switchOn = false) {
             coupon,
             seen: await seenOf(id),
             switchOn,
+            work: CouponWork.Change,
         }),
     );
     return startChangingCoupon(shop.scope, act(), id, { confirmation: code });
@@ -96,9 +95,11 @@ async function change(id: string, coupon: CouponInput, switchOn = false) {
 
 async function stop(id: string) {
     const { code } = await questionOf(
-        startStoppingCoupon(shop.scope, act(), id, {}),
+        startChangingCoupon(shop.scope, act(), id, {
+            work: CouponWork.Stop,
+        }),
     );
-    return startStoppingCoupon(shop.scope, act(), id, { confirmation: code });
+    return startChangingCoupon(shop.scope, act(), id, { confirmation: code });
 }
 
 function promotions(code: string) {
@@ -232,6 +233,7 @@ describe('changing a coupon', () => {
                 },
                 seen: await seenOf(id),
                 switchOn: false,
+                work: CouponWork.Change,
             }),
         );
         expect(problem).toMatchObject({
@@ -251,10 +253,11 @@ describe('changing a coupon', () => {
         const coupon = couponOf();
         const id = await make(coupon);
         const seen = await seenOf(id);
-        const withNote = (note: string) => ({
+        const withNote = (note: string): ChangeCouponInput => ({
             coupon: { ...coupon, note },
             seen,
             switchOn: false,
+            work: CouponWork.Change,
         });
         const { code } = await questionOf(
             startChangingCoupon(shop.scope, act(), id, withNote('Mijn')),
@@ -286,7 +289,9 @@ describe('changing a coupon', () => {
         const [stopped] = await promotions(coupon.code);
         expect(stopped?.status).toBe(PromotionStatus.INACTIVE);
         const again = await problemOf(
-            startStoppingCoupon(shop.scope, act(), id, {}),
+            startChangingCoupon(shop.scope, act(), id, {
+                work: CouponWork.Stop,
+            }),
         );
         expect(again?.code).toBe(ProblemCode.AlreadyDone);
         await change(id, coupon, true);
@@ -296,9 +301,11 @@ describe('changing a coupon', () => {
     it('deletes only a coupon that nobody used', async () => {
         const id = await make(couponOf());
         const { code } = await questionOf(
-            startDeletingCoupon(shop.scope, act(), id, {}),
+            startChangingCoupon(shop.scope, act(), id, {
+                work: CouponWork.Delete,
+            }),
         );
-        await startDeletingCoupon(shop.scope, act(), id, {
+        await startChangingCoupon(shop.scope, act(), id, {
             confirmation: code,
         });
         expect(await findCouponRow(shop.scope, id)).toBeNull();
@@ -319,45 +326,10 @@ describe('changing a coupon', () => {
             state: CouponUseState.GivenBack,
         });
         const problem = await problemOf(
-            startDeletingCoupon(shop.scope, act(), used, {}),
-        );
-        expect(problem?.code).toBe(ProblemCode.NotPossibleNow);
-    });
-});
-
-describe("Medusa's own address", () => {
-    it('changes nothing without our confirmation', async () => {
-        const code = newCode();
-        const body = {
-            application_method: {
-                allocation: 'across',
-                currency_code: 'eur',
-                target_type: 'items',
-                type: 'percentage',
-                value: 10,
-            },
-            code,
-            type: 'standard',
-        };
-        await questionOf(askMedusaCoupon(shop.scope, act(), body));
-        expect(await promotions(code)).toEqual([]);
-        const problem = await problemOf(
-            askMedusaCoupon(shop.scope, act(), { ...body, limit: 3 }),
-        );
-        expect(problem).toMatchObject({
-            values: { fields: [{ field: 'limit' }] },
-        });
-    });
-
-    it('keeps the conditions when only the state changes', async () => {
-        const coupon = couponOf();
-        const id = await make(coupon);
-        const { lines } = await questionOf(
-            askMedusaCouponChange(shop.scope, act(), id, {
-                status: 'inactive',
+            startChangingCoupon(shop.scope, act(), used, {
+                work: CouponWork.Delete,
             }),
         );
-        expect(lines[0]).toBe(`Code: ${coupon.code}.`);
-        expect((await findCouponRow(shop.scope, id))?.isOn).toBe(true);
+        expect(problem?.code).toBe(ProblemCode.NotPossibleNow);
     });
 });

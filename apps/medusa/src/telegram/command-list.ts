@@ -15,7 +15,6 @@ interface About {
     readonly description: string;
     readonly group: CommandGroup;
     readonly name: string;
-    readonly oldNames?: readonly string[];
     readonly role: Role;
     readonly usage: string;
 }
@@ -32,7 +31,6 @@ export const COMMANDS = [
         description: 'Bekijk de bestellingen die vandaag worden afgehaald.',
         group: CommandGroup.Orders,
         name: 'vandaag',
-        oldNames: ['today'],
         role: Role.Staff,
         usage: '/vandaag',
     },
@@ -40,7 +38,6 @@ export const COMMANDS = [
         description: 'Bekijk bestellingen die nog niet zijn afgehandeld.',
         group: CommandGroup.Orders,
         name: 'open',
-        oldNames: ['pending'],
         role: Role.Staff,
         usage: '/open',
     },
@@ -49,7 +46,6 @@ export const COMMANDS = [
             'Kies een bestelling uit de lijst of open die met het bestelnummer.',
         group: CommandGroup.Orders,
         name: 'bestelling',
-        oldNames: ['order'],
         role: Role.Staff,
         usage: '/bestelling [nummer]',
     },
@@ -65,7 +61,6 @@ export const COMMANDS = [
         description: 'Voeg een interne notitie toe aan een bestelling.',
         group: CommandGroup.Orders,
         name: 'notitie',
-        oldNames: ['note'],
         role: Role.Staff,
         usage: '/notitie nummer tekst',
     },
@@ -74,7 +69,6 @@ export const COMMANDS = [
             'Kies een bestelling om de notities te lezen of stuur een bestelnummer mee.',
         group: CommandGroup.Orders,
         name: 'notities',
-        oldNames: ['notes'],
         role: Role.Staff,
         usage: '/notities [nummer]',
     },
@@ -83,7 +77,6 @@ export const COMMANDS = [
             'Selecteer de bestellingen die je hebt meegegeven en bevestig je selectie.',
         group: CommandGroup.Orders,
         name: 'opgehaald',
-        oldNames: ['pickupall'],
         role: Role.Staff,
         usage: '/opgehaald',
     },
@@ -91,7 +84,6 @@ export const COMMANDS = [
         description: 'Bekijk welke producten en opties uitstaan op de website.',
         group: CommandGroup.Stock,
         name: 'voorraad',
-        oldNames: ['uitverkocht'],
         role: Role.Staff,
         usage: '/voorraad',
     },
@@ -116,7 +108,6 @@ export const COMMANDS = [
             'Bekijk de planning van vandaag en wat uitstaat op de website.',
         group: CommandGroup.Reports,
         name: 'ochtend',
-        oldNames: ['dag'],
         role: Role.Staff,
         usage: '/ochtend',
     },
@@ -133,7 +124,6 @@ export const COMMANDS = [
             'Bekijk omzet en bestelcijfers over de beschikbare periodes.',
         group: CommandGroup.Reports,
         name: 'cijfers',
-        oldNames: ['stats'],
         role: Role.Staff,
         usage: '/cijfers [van tot]',
     },
@@ -142,7 +132,6 @@ export const COMMANDS = [
             'Bekijk bestellingen, websitebezoek, Google zoeken en het bedrijfsprofiel per dag, week of maand.',
         group: CommandGroup.Reports,
         name: 'analyse',
-        oldNames: ['analytics'],
         role: Role.Owner,
         usage: '/analyse',
     },
@@ -211,7 +200,6 @@ export const COMMANDS = [
             'Verplaats het afhaalmoment van een bestelling naar een andere dag of tijd.',
         group: CommandGroup.Management,
         name: 'verzet',
-        oldNames: ['reschedule'],
         role: Role.Owner,
         usage: '/verzet nummer [datum] [tijd]',
     },
@@ -284,7 +272,6 @@ export const COMMANDS = [
             'Bekijk welke opdrachten je kunt gebruiken en wat ze doen.',
         group: CommandGroup.Other,
         name: 'hulp',
-        oldNames: ['help'],
         role: Role.Staff,
         usage: '/hulp',
     },

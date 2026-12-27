@@ -58,7 +58,7 @@ describe('what a settings page knows besides the settings', () => {
             SettingGroup.Newsletter,
         );
         expect(brevoAddress).toBe(
-            'https://example.test/wp-json/mino/v1/newsletter/brevo?token=invented',
+            'https://example.test/api/webhooks/brevo?token=invented',
         );
         calls.readKey.mockClear();
         const other = await readOwnerFacts(scope, SettingGroup.Hours);

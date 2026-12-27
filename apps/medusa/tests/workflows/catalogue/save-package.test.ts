@@ -8,9 +8,9 @@ import {
     withPackageChange,
 } from '~/workflows/catalogue/save-package';
 import { PackageChange } from '~/workflows/catalogue/schemas';
-import type { PackageVersion } from '~/workflows/catalogue/write-version';
+import type { PackageContent } from '~/workflows/catalogue/write-version';
 
-const pack: PackageVersion = {
+const pack: PackageContent = {
     description: null,
     details: {
         position: 3,

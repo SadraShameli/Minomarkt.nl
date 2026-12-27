@@ -31,10 +31,11 @@ import { findMember } from '~/modules/staff/access/staff-person';
 
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
+import { changeProfile } from './change-profile.ts';
 import { codeForNewPassword, confirmAddress } from './confirmed-address.ts';
-import { customerIdOf } from './customer-of-identity.ts';
 import { startSession } from './customer-token.ts';
 import { cleanAddress, isConfirmed, isUsable } from './email-address.ts';
+import { customerIdOf } from './password-identity.ts';
 
 const OfStaff = z.object({ user_id: z.string().min(1) });
 
@@ -171,41 +172,6 @@ const countNewAccount = createStep(
     },
 );
 
-export const keepProfile = createStep(
-    'keep-profile-of-customer',
-    async (customerId: string, { container }) => {
-        await container
-            .resolve<PeopleService>(PEOPLE_MODULE)
-            .changeProfile(customerId, {});
-        return new StepResponse(undefined);
-    },
-);
-
-const noteSignInStep = createStep(
-    'note-sign-in-of-customer',
-    async (customerId: string, { container }) => {
-        const before = await container
-            .resolve<PeopleService>(PEOPLE_MODULE)
-            .changeProfile(customerId, { last_sign_in_at: new Date() });
-        return new StepResponse(undefined, {
-            customerId,
-            lastSignInAt: before.last_sign_in_at?.toISOString() ?? null,
-        });
-    },
-    async (undo, { container }) => {
-        if (undo) {
-            await container
-                .resolve<PeopleService>(PEOPLE_MODULE)
-                .changeProfile(undo.customerId, {
-                    last_sign_in_at:
-                        undo.lastSignInAt === null
-                            ? null
-                            : new Date(undo.lastSignInAt),
-                });
-        }
-    },
-);
-
 export function makeAccount(
     account: WorkflowData<NewAccount>,
 ): WorkflowData<string> {
@@ -301,7 +267,12 @@ export const finishSignIn = createWorkflow(
                 })),
             );
         });
-        noteSignInStep(customerId);
+        changeProfile({
+            change: transform({}, () => ({
+                last_sign_in_at: new Date().toISOString(),
+            })),
+            customerId,
+        });
         const session = startSession({
             customerId,
             staySignedIn: input.staySignedIn,

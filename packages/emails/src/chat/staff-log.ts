@@ -128,7 +128,6 @@ export const staffLog = defineChatMessage({
     isStillUseful: always,
     kind: MessageKind.StaffLog,
     label: 'Regel in het onderwerp Log',
-    startsOn: true,
     text: (values) =>
         writeHtml([
             {

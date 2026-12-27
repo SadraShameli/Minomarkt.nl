@@ -14,11 +14,9 @@ export const NewsletterSignup = model
         last_answer: model.text().nullable(),
         consent_text: model.text().nullable(),
         consent_at: model.dateTime().nullable(),
-        old_id: model.text().nullable(),
     })
     .indexes([
         { on: ['request_id'] },
         { on: ['email_key'] },
         { on: ['state', 'next_attempt_at'] },
-        { on: ['old_id'], unique: true, where: 'old_id IS NOT NULL' },
     ]);

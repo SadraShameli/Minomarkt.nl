@@ -3,6 +3,7 @@ import type { PersonForStaff } from '@minomarkt/shared/shapes/people';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
 import { textOrNull } from '~/lib/text-or-null';
+import { escapeLike } from '~/lib/typed-words';
 
 import {
     DIGITS_OF_PHONE,
@@ -58,10 +59,6 @@ export function phoneDigitsOf(words: string): string | null {
         : null;
 }
 
-function likeText(word: string): string {
-    return `%${word.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`;
-}
-
 function matchPeople(
     inOrder: MatchedPeople,
     inCustomer: MatchedPeople,
@@ -88,7 +85,7 @@ function matchPhone(digits: string): MatchedPeople {
 }
 
 function matchWords(words: string): MatchedPeople {
-    const tokens = words.split(/\s+/).map(likeText);
+    const tokens = words.split(/\s+/).map((word) => `%${escapeLike(word)}%`);
     const every = (named: string, columns: number): MatchedPeople => ({
         sql: tokens.map(() => named).join(' and '),
         values: tokens.flatMap((token) =>
@@ -163,4 +160,22 @@ export async function findPeople(
             ? await findNewestAccounts(scope)
             : await findRows(scope, wanted);
     return rows.map(toFoundPerson);
+}
+
+const CUSTOMER_ID = /^cus_\w{1,60}$/;
+
+export async function findAccountId(
+    scope: MedusaContainer,
+    idOrEmail: string,
+): Promise<string | null> {
+    if (CUSTOMER_ID.test(idOrEmail)) {
+        return idOrEmail;
+    }
+    const wanted = idOrEmail.toLowerCase();
+    const person = (await findPeople(scope, idOrEmail)).find(
+        ({ contact, kind }) =>
+            kind === ActorKind.Customer &&
+            contact.email?.toLowerCase() === wanted,
+    );
+    return person?.customerId ?? null;
 }

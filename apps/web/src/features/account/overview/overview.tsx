@@ -12,7 +12,7 @@ import { AccountSection } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out';
 import type { KnownCustomer } from '~/features/account/frame/signed-in';
 import { aroundCustomer } from '~/features/account/orders/order-summary';
-import type { OwnLists } from '~/features/account/server/own-lists';
+import type { OwnLists } from '~/features/account/server/own';
 import { cn } from '~/lib/utils';
 
 import { ClaimOrders } from './claim-orders';

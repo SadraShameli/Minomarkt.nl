@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { maySendPasswordLink } from '~/workflows/staff/may-send-password-link';
+import { maySendPasswordLink } from '~/workflows/staff/staff-rules';
 
 const { countAttempt, findMember } = vi.hoisted(() => ({
     countAttempt: vi.fn(),

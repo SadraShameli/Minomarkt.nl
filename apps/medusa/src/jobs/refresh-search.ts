@@ -1,6 +1,6 @@
+import algolia, { FULL_REBUILD } from '../integrations/algolia.ts';
 import { defineJob } from '../lib/jobs/run-job.ts';
 import { sendOutsideCopy, SendResult } from '../lib/outside-copy.ts';
-import algolia, { FULL_REBUILD } from '../outside-copies/algolia.ts';
 
 const refreshSearchLists = defineJob({
     name: 'refresh-search',

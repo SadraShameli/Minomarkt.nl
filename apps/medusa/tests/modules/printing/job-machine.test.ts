@@ -26,12 +26,12 @@ function inState(state: JobState, changes: Partial<Job> = {}): Job {
     return {
         attempt: state === JobState.Held || state === JobState.Queued ? 0 : 1,
         fingerprint: 'content',
-        leaseHash: 'lease',
-        leaseUntil: SOON,
+        lease_hash: 'lease',
+        lease_until: SOON,
         message: '',
-        printerNumber: '',
+        printer_number: '',
         state,
-        stationId: 'station',
+        station_id: 'station',
         ...changes,
     };
 }
@@ -207,7 +207,7 @@ describe.each(TABLE)('%s', (_name, step, outcomes) => {
 });
 
 describe('the time of a lease', () => {
-    const atTheEnd = inState(JobState.Claimed, { leaseUntil: NOW });
+    const atTheEnd = inState(JobState.Claimed, { lease_until: NOW });
 
     it('is over at second 120', () => {
         const last = new Date(NOW.getTime() - 1);
@@ -225,7 +225,7 @@ describe('the time of a lease', () => {
 
     it('starts again with every sign of life', () => {
         const step = extend(inState(JobState.Submitting), NOW);
-        expect(step.ok && step.job.leaseUntil).toEqual(
+        expect(step.ok && step.job.lease_until).toEqual(
             new Date(NOW.getTime() + LEASE_SECONDS * 1000),
         );
     });
@@ -270,7 +270,11 @@ describe('a job', () => {
             ...wanted,
         });
         expect(step).toMatchObject({
-            job: { ...wanted, state: JobState.Queued },
+            job: {
+                fingerprint: wanted.fingerprint,
+                state: JobState.Queued,
+                station_id: wanted.stationId,
+            },
             ok: true,
         });
     });
@@ -285,7 +289,7 @@ describe('a job', () => {
     });
 
     it('hears the same result twice and writes it once', () => {
-        const sent = inState(JobState.Submitted, { printerNumber: '7' });
+        const sent = inState(JobState.Submitted, { printer_number: '7' });
         expect(finishAs(JobState.Submitted)(sent)).toEqual({
             event: null,
             job: sent,
@@ -303,7 +307,7 @@ describe('a job', () => {
         expect(authorize(job, { ...own, leaseHash: 'other' })).toBe(
             JobRefusal.LeaseInvalid,
         );
-        expect(authorize({ ...job, leaseHash: null }, own)).toBe(
+        expect(authorize({ ...job, lease_hash: null }, own)).toBe(
             JobRefusal.LeaseInvalid,
         );
     });

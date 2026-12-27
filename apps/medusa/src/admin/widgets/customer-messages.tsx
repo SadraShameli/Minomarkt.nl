@@ -9,6 +9,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
+import { CorrectionWork } from '~/workflows/customers/correction-input';
+
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import { useConfirmedAction } from '../components/access/use-confirmed-action.tsx';
 import { Line, PersonBlock, Row } from '../components/customers/block.tsx';
@@ -22,7 +24,7 @@ import {
 const KINDS = ['newsletter', 'reviewRequest', 'reminder'] as const;
 
 const Released = z.object({
-    result: z.enum(['held_back', 'in_review', 'released']),
+    released: z.enum(['held_back', 'in_review', 'released']),
 });
 
 function useChoiceText() {
@@ -52,18 +54,19 @@ function BlockedAddress({
 
     async function release(): Promise<void> {
         const outcome = await run({
-            address: CUSTOMER_ADDRESSES.block(customerId),
+            address: CUSTOMER_ADDRESSES.customer(customerId),
+            body: { work: CorrectionWork.ReleaseAddress },
             confirmText: t('blocked.release'),
             title: t('blocked.question'),
         });
         if (!outcome.isDone) {
             return;
         }
-        const { result } = Released.parse(outcome.answer);
-        if (result === 'released') {
+        const { released } = Released.parse(outcome.answer);
+        if (released === 'released') {
             toast.success(t('blocked.results.released'));
         } else {
-            toast.info(t(`blocked.results.${result}`));
+            toast.info(t(`blocked.results.${released}`));
         }
         await client.invalidateQueries({ queryKey: CUSTOMERS_KEY });
     }

@@ -2,6 +2,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
+import type { SearchParams } from 'nuqs/server';
 
 import { environment } from '~/environment';
 import { readPageFacts } from '~/features/dish/page/page-facts';
@@ -31,15 +32,15 @@ import {
 import { readPageById, readPageLinks, readSite } from '~/server/content';
 import { readSettings } from '~/server/shop';
 import { Blocks } from '~/views/render-blocks';
-import type { PageContent, SearchParams } from '~/views/types';
+import type { PageContent } from '~/views/types';
 
 import { OrderPage } from './order-page';
 
-export interface PlacePageProps {
+interface PlacePageProps {
     readonly address: string;
     readonly kind: PlaceKind;
     readonly path?: string;
-    readonly searchParams: SearchParams;
+    readonly searchParams: Promise<SearchParams>;
 }
 
 async function readPlace(kind: PlaceKind, address: string) {
@@ -155,4 +156,27 @@ export async function PlacePage({
             />
         </main>
     );
+}
+
+interface PlaceRouteProps {
+    readonly params: Promise<Readonly<Record<string, string>>>;
+    readonly searchParams: Promise<SearchParams>;
+}
+
+export function placeRoute(kind: PlaceKind) {
+    async function propsOf({
+        params,
+        searchParams,
+    }: PlaceRouteProps): Promise<PlacePageProps> {
+        const [address = ''] = Object.values(await params);
+        return { address: decodeURIComponent(address), kind, searchParams };
+    }
+
+    return {
+        describe: async (props: PlaceRouteProps) =>
+            describePlace(await propsOf(props)),
+        Page: async (props: PlaceRouteProps) => (
+            <PlacePage {...await propsOf(props)} />
+        ),
+    };
 }

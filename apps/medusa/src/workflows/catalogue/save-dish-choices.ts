@@ -21,11 +21,10 @@ import { withCatalogueLock } from '~/lib/locks';
 import { logAction } from '../access/log-action.ts';
 import { requireSubject } from './dish-variant.ts';
 import { dropVariants } from './drop-variants.ts';
-import { addOptionValues } from './option-values.ts';
 import { planDishChoices, withNewVariants } from './plan-dish-choices.ts';
 import { stateOfChoices } from './read/read-dish-choices.ts';
 import { DishChoicesInput } from './schemas.ts';
-import { asStaff, type CatalogueAct, staffIdOf } from './staff-work.ts';
+import { type CatalogueAct, runAsStaff, staffIdOf } from './staff-work.ts';
 import { refuseOtherState } from './state-of.ts';
 import { writeVariantStock } from './variant-stock.ts';
 import { readDishChoiceRows, writeDishChoices } from './write-dish-choices.ts';
@@ -77,11 +76,6 @@ export const saveDishChoices = createWorkflow(
                 { plan },
                 (data) => data.plan.newVariants.length > 0,
             ).then(() => {
-                addOptionValues({
-                    optionId: plan.optionId,
-                    productId: input.productId,
-                    values: plan.newVariantFor,
-                });
                 const made = createProductVariantsWorkflow.runAsStep({
                     input: { product_variants: plan.newVariants },
                 });
@@ -154,15 +148,13 @@ export function startSavingDishChoices(
     productId: string,
     { state, ...wanted }: SaveDishChoicesBody,
 ): Promise<SavedDishChoices> {
-    return asStaff(
+    return runAsStaff(
         scope,
         person,
         { action: StaffAction.DishChoice, subject: productId },
-        async (act) => {
-            const { result } = await saveDishChoices(scope).run({
+        (act) =>
+            saveDishChoices(scope).run({
                 input: { ...act, productId, state, wanted },
-            });
-            return result;
-        },
+            }),
     );
 }

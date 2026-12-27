@@ -1,4 +1,3 @@
-import { finishReceipt } from '@minomarkt/print/receipt/build-receipt';
 import {
     documentFingerprint,
     printFingerprint,
@@ -54,9 +53,9 @@ describe('the fingerprint of a print', () => {
     const receipt = inventReceipt();
 
     it.each([...PRESENT, ...FIXED])('changes with %o', (change) => {
-        expect(
-            printFingerprint(finishReceipt({ ...receipt, ...change })),
-        ).not.toBe(printFingerprint(receipt));
+        expect(printFingerprint({ ...receipt, ...change })).not.toBe(
+            printFingerprint(receipt),
+        );
     });
 
     it('is the same for other places of the same fields', () => {

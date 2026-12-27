@@ -193,7 +193,7 @@ describe('ordering again', () => {
         expect(change.added).toEqual([]);
     });
 
-    it('names a dish of the old shop that is gone', async () => {
+    it('names a dish that is gone', async () => {
         const { again } = await planAgain(
             cartWith([]),
             [ordered('soup', 1, { address: null, dishId: null })],

@@ -10,6 +10,7 @@ import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { refundByHand } from '@minomarkt/medusa/src/workflows/refunds/refund-by-hand';
+import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
 import { openScope } from '@minomarkt/medusa/tests/open-scope';
 
 import { MEDUSA_FOLDER } from '../integration/places.ts';
@@ -98,6 +99,10 @@ async function carryOut(
         }
         case StoppedAction.RefundByHand: {
             await refundByHand(scope, asked.input);
+            break;
+        }
+        case StoppedAction.RefundOrder: {
+            await refundOrder(scope, asked.input);
             break;
         }
     }

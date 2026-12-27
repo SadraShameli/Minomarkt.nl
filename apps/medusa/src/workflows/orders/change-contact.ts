@@ -15,17 +15,15 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ChangeContactInput } from '@minomarkt/shared/shapes/order';
 import type { ContactInput } from '@minomarkt/shared/shapes/people';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { ActorKind, Role } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem, throwProblem } from '~/lib/problem';
+import { throwProblem } from '~/lib/problem';
 import { readLastChange, readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-import { writeRefused } from '~/modules/staff/access/log';
 
 import { logAction } from '../access/log-action.ts';
 import { idOfActor, readStateOfNow } from '../place/change-state.ts';
@@ -35,6 +33,7 @@ import {
     readContact,
     type StoredContactChange,
 } from './follow-contact.ts';
+import { orRefuse } from './staff-step.ts';
 import { withWholeOrder } from './whole-order.ts';
 
 function changedFields(before: ContactInput, after: ContactInput): string[] {
@@ -48,9 +47,6 @@ const planContact = createStep(
         { actor, channel, contact, orderId }: ChangeContactInput,
         { container },
     ) => {
-        if (actor.kind !== ActorKind.Staff || actor.role !== Role.Owner) {
-            throwProblem(ProblemCode.NotAllowed, {});
-        }
         if (cleanPhone(contact.phone) === null) {
             throwProblem(ProblemCode.InvalidPhone, {});
         }
@@ -140,19 +136,15 @@ export async function changeContact(
     scope: MedusaContainer,
     input: ChangeContactInput,
 ): Promise<string[]> {
-    try {
-        const { result } = await saveContact(scope).run({ input });
-        return result;
-    } catch (error) {
-        const problem = readProblem(error);
-        if (problem) {
-            await writeRefused(scope, input.actor, {
-                action: StaffAction.OrderChange,
-                channel: input.channel,
-                details: { problem: problem.code },
-                subject: input.orderId,
-            });
-        }
-        throw error;
-    }
+    const { result } = await orRefuse(
+        scope,
+        {
+            action: StaffAction.OrderChange,
+            actor: input.actor,
+            channel: input.channel,
+            subject: input.orderId,
+        },
+        () => saveContact(scope).run({ input }),
+    );
+    return result;
 }

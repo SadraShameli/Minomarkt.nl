@@ -5,8 +5,15 @@ import {
     createProductsWorkflow,
     updateProductsWorkflow,
 } from '@medusajs/medusa/core-flows';
+import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { PACKAGES_MODULE } from '~/modules/packages/index';
+import type { PackagesService } from '~/modules/packages/service';
+
+import { readSubjects } from '../catalogue/subjects.ts';
 import { keepPrices, takeBackPrices } from '../catalogue/write-price-change.ts';
 import type { WrittenPrices } from '../catalogue/write-price-change.ts';
 import { keepVersions, takeBackVersions } from '../catalogue/write-version.ts';
@@ -33,10 +40,61 @@ interface Written {
     readonly versions: WrittenVersions | null;
 }
 
+interface MadeDetails {
+    readonly dishes: string[];
+    readonly packages: string[];
+}
+
+interface MadeProducts {
+    readonly details: MadeDetails;
+    readonly written: Written;
+}
+
+function servicesOf(container: MedusaContainer) {
+    return {
+        dishes: container.resolve<DishService>(DISH_MODULE),
+        packages: container.resolve<PackagesService>(PACKAGES_MODULE),
+    };
+}
+
+async function makeDetails(
+    container: MedusaContainer,
+    products: ChangedProducts['products'],
+): Promise<MadeDetails> {
+    const { dishes, packages } = servicesOf(container);
+    const subjects = await readSubjects(
+        container,
+        products.map(({ id }) => id),
+    );
+    const rowsOf = (wanted: VersionSubject) =>
+        subjects
+            .filter(({ subject }) => subject === wanted)
+            .map(({ productId }) => ({ product_id: productId }));
+    const ofDishes = await dishes.createDishDetails(
+        rowsOf(VersionSubject.Dish),
+    );
+    const ofPackages = await packages.createPackageDetails(
+        rowsOf(VersionSubject.Package),
+    );
+    return {
+        dishes: ofDishes.map(({ id }) => id),
+        packages: ofPackages.map(({ id }) => id),
+    };
+}
+
+async function removeDetails(
+    container: MedusaContainer,
+    made: MadeDetails,
+): Promise<void> {
+    const { dishes, packages } = servicesOf(container);
+    await dishes.deleteDishDetails(made.dishes);
+    await packages.deletePackageDetails(made.packages);
+}
+
 async function writeProducts(
     { additional_data, products }: ChangedProducts,
     { container, eventGroupId }: HookContext,
-): Promise<StepResponse<null, Written>> {
+): Promise<Written> {
     const productIds = products.map(({ id }) => id);
     const { data } = await container
         .resolve(ContainerRegistrationKeys.QUERY)
@@ -48,7 +106,7 @@ async function writeProducts(
     const variantIds = StoredVariants.parse(data).map(({ id }) => id);
     const prices = await keepPrices(container, variantIds, eventGroupId);
     if (VersionFollows.safeParse(additional_data).success) {
-        return new StepResponse(null, { prices, versions: null });
+        return { prices, versions: null };
     }
     try {
         const versions = await keepVersions(
@@ -57,7 +115,7 @@ async function writeProducts(
             null,
             eventGroupId,
         );
-        return new StepResponse(null, { prices, versions });
+        return { prices, versions };
     } catch (error) {
         await takeBackPrices(container, prices);
         throw error;
@@ -65,17 +123,43 @@ async function writeProducts(
 }
 
 async function undoProducts(
-    written: Written | undefined,
-    { container }: HookContext,
+    container: MedusaContainer,
+    { prices, versions }: Written,
 ): Promise<void> {
-    if (!written) {
-        return;
+    if (versions) {
+        await takeBackVersions(container, versions);
     }
-    if (written.versions) {
-        await takeBackVersions(container, written.versions);
-    }
-    await takeBackPrices(container, written.prices);
+    await takeBackPrices(container, prices);
 }
 
-createProductsWorkflow.hooks.productsCreated(writeProducts, undoProducts);
-updateProductsWorkflow.hooks.productsUpdated(writeProducts, undoProducts);
+createProductsWorkflow.hooks.productsCreated(
+    async (created: ChangedProducts, context: HookContext) => {
+        const { container } = context;
+        const details = await makeDetails(container, created.products);
+        try {
+            const written = await writeProducts(created, context);
+            return new StepResponse<null, MadeProducts>(null, {
+                details,
+                written,
+            });
+        } catch (error) {
+            await removeDetails(container, details);
+            throw error;
+        }
+    },
+    async (made: MadeProducts | undefined, { container }: HookContext) => {
+        if (made) {
+            await undoProducts(container, made.written);
+            await removeDetails(container, made.details);
+        }
+    },
+);
+updateProductsWorkflow.hooks.productsUpdated(
+    async (updated: ChangedProducts, context: HookContext) =>
+        new StepResponse(null, await writeProducts(updated, context)),
+    async (written: Written | undefined, { container }: HookContext) => {
+        if (written) {
+            await undoProducts(container, written);
+        }
+    },
+);

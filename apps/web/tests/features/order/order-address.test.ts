@@ -1,3 +1,4 @@
+import type { SearchParams } from 'nuqs/server';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -8,10 +9,7 @@ import {
 
 const KEY = 'invented-key-1';
 
-function ask(
-    number: string,
-    words: Readonly<Record<string, string | string[] | undefined>> = {},
-) {
+function ask(number: string, words: SearchParams = {}) {
     return readAskedOrder({
         params: Promise.resolve({ number }),
         searchParams: Promise.resolve(words),

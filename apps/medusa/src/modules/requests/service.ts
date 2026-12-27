@@ -5,6 +5,7 @@ import type { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 import { inTransaction } from '~/lib/in-transaction';
 import { databaseLockedTransaction } from '~/lib/locked-transaction';
 import type { SmallLock } from '~/lib/locks';
+import { escapeLike } from '~/lib/typed-words';
 
 import { FormRequest } from './models/form-request';
 import { FormRequestEvent } from './models/form-request-event';
@@ -45,10 +46,6 @@ const WITH_WORDS = `(
     )
 )`;
 
-function likeText(words: string): string {
-    return `%${words.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`;
-}
-
 function conditionsOf({
     box,
     form,
@@ -58,7 +55,7 @@ function conditionsOf({
     since,
     words,
 }: RequestSearch) {
-    const like = likeText(words);
+    const like = `%${escapeLike(words)}%`;
     const wanted: readonly (readonly [string, readonly unknown[]] | null)[] = [
         ['"deleted_at" is null', []],
         ['"box" = ?', [box]],

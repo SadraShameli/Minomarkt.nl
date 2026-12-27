@@ -5,12 +5,17 @@ import type {
 import { Modules } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
-import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
-import { trimPassword } from '~/modules/old-password/wordpress-hash';
 
-import { customerIdOf } from './customer-of-identity.ts';
+const OfCustomer = z.object({ customer_id: z.string().min(1) });
+
+export function customerIdOf(
+    metadata: Record<string, unknown> | null | undefined,
+): string | null {
+    return OfCustomer.safeParse(metadata).data?.customer_id ?? null;
+}
 
 export const PASSWORD_PROVIDER = 'emailpass';
 
@@ -19,19 +24,12 @@ const SHORTEST_PASSWORD = 8;
 export interface RightPassword {
     readonly authIdentityId: string;
     readonly customerId: string | null;
-    readonly isOld: boolean;
 }
 
 interface OwnPassword {
     readonly customerId: string;
     readonly email: string;
     readonly password: string;
-}
-
-interface MovingPassword {
-    readonly email: string;
-    readonly password: string;
-    readonly right: RightPassword;
 }
 
 interface KnownPassword {
@@ -44,11 +42,10 @@ interface KnownPassword {
 interface PasswordUndo {
     readonly known: KnownPassword | null;
     readonly madeId: string | null;
-    readonly old: AuthIdentityDTO[];
 }
 
 export function requireNewPassword(typed: string): string {
-    const password = trimPassword(typed);
+    const password = typed.trim();
     return password.length < SHORTEST_PASSWORD
         ? throwProblem(ProblemCode.PasswordTooShort, {
               minimum: SHORTEST_PASSWORD,
@@ -56,37 +53,22 @@ export function requireNewPassword(typed: string): string {
         : password;
 }
 
-function rightPassword(
-    { app_metadata, id }: AuthIdentityDTO,
-    isOld: boolean,
-): RightPassword {
-    return {
-        authIdentityId: id,
-        customerId: customerIdOf(app_metadata),
-        isOld,
-    };
-}
-
 export async function findPassword(
     scope: MedusaContainer,
     email: string,
     typed: string,
 ): Promise<RightPassword | null> {
-    const auth = scope.resolve(Modules.AUTH);
-    const body = { email, password: trimPassword(typed) };
-    const [own, old] = await Promise.all([
-        auth.authenticate(PASSWORD_PROVIDER, { body }),
-        auth.authenticate(OLD_PASSWORD_PROVIDER, { body }),
-    ]);
-    const ownIdentity = own.success ? own.authIdentity : undefined;
-    const oldIdentity = old.success ? old.authIdentity : undefined;
-    if (
-        ownIdentity &&
-        (customerIdOf(ownIdentity.app_metadata) !== null || !oldIdentity)
-    ) {
-        return rightPassword(ownIdentity, false);
-    }
-    return oldIdentity ? rightPassword(oldIdentity, true) : null;
+    const { authIdentity, success } = await scope
+        .resolve(Modules.AUTH)
+        .authenticate(PASSWORD_PROVIDER, {
+            body: { email, password: typed.trim() },
+        });
+    return success && authIdentity
+        ? {
+              authIdentityId: authIdentity.id,
+              customerId: customerIdOf(authIdentity.app_metadata),
+          }
+        : null;
 }
 
 export async function readIdentitiesOf(
@@ -152,46 +134,6 @@ async function register(
     return authIdentity.id;
 }
 
-async function removeOldPasswords(
-    scope: MedusaContainer,
-    customerId: string,
-): Promise<AuthIdentityDTO[]> {
-    const old = (await readIdentitiesOf(scope, customerId)).filter((one) =>
-        isOfProvider(one, OLD_PASSWORD_PROVIDER),
-    );
-    await scope
-        .resolve(Modules.AUTH)
-        .deleteAuthIdentities(old.map(({ id }) => id));
-    return old;
-}
-
-export const moveOldPassword = createStep(
-    'move-old-password',
-    async ({ email, password, right }: MovingPassword, { container }) => {
-        const { authIdentityId, customerId, isOld } = right;
-        const madeId =
-            isOld && customerId !== null
-                ? await register(container, {
-                      customerId,
-                      email,
-                      password: trimPassword(password),
-                  })
-                : null;
-        if (madeId === null || customerId === null) {
-            return new StepResponse(authIdentityId, null);
-        }
-        const old = await removeOldPasswords(container, customerId);
-        return new StepResponse(madeId, { madeId, old });
-    },
-    async (undo, { container }) => {
-        if (undo) {
-            const auth = container.resolve(Modules.AUTH);
-            await auth.createAuthIdentities(undo.old);
-            await auth.deleteAuthIdentities([undo.madeId]);
-        }
-    },
-);
-
 export const savePassword = createStep(
     'save-password',
     async (own: OwnPassword, { container }) => {
@@ -208,8 +150,7 @@ export const savePassword = createStep(
                     `The password of customer ${customerId} was not saved.`,
                 );
             }
-            const old = await removeOldPasswords(container, customerId);
-            const made: PasswordUndo = { known: null, madeId, old };
+            const made: PasswordUndo = { known: null, madeId };
             return new StepResponse(undefined, made);
         }
         const identity = await auth.retrieveAuthIdentity(
@@ -234,7 +175,6 @@ export const savePassword = createStep(
             app_metadata: { customer_id: customerId },
             id: identity.id,
         });
-        const old = await removeOldPasswords(container, customerId);
         const changed: PasswordUndo = {
             known: {
                 identityId: identity.id,
@@ -243,7 +183,6 @@ export const savePassword = createStep(
                 rowId: known.id,
             },
             madeId: null,
-            old,
         };
         return new StepResponse(undefined, changed);
     },
@@ -252,7 +191,6 @@ export const savePassword = createStep(
             return;
         }
         const auth = container.resolve(Modules.AUTH);
-        await auth.createAuthIdentities(undo.old);
         if (undo.known) {
             const { identityId, linkedId, metadata, rowId } = undo.known;
             await auth.updateProviderIdentities([

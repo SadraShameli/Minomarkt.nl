@@ -6,7 +6,7 @@ import { AllergenConsent } from '@minomarkt/shared/shapes/own-dishes';
 import { AllergenConsentCard } from '~/features/account/preferences/allergen-consent';
 import { readSession } from '~/server/session';
 
-import { readAllergensOnce } from './own-allergens';
+import { readAllergensOnce } from './own';
 
 export async function AllergenQuestion() {
     if ((await readSession()) === null) {

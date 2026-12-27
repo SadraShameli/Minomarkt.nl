@@ -157,10 +157,10 @@ test('6.4 without a default the checkout uses the first address', async ({
     await account.makeAccount(MessageKind.SignInLinkNew);
     await addAddress(account, HOME, false);
     await addAddress(account, WORK, true);
-    await page.getByRole('link', { name: 'Verwijder adres: Werk' }).click();
+    await page.getByRole('button', { name: 'Verwijder adres: Werk' }).click();
     const card = cardOf(page, WORK);
     await expect(card.getByText('Adres verwijderen?')).toBeVisible();
-    await expect(card.getByRole('link', { name: 'Annuleren' })).toBeFocused();
+    await expect(card.getByRole('button', { name: 'Annuleren' })).toBeFocused();
     await card.getByRole('button', { name: 'Verwijderen' }).click();
     await expect(page.getByText('Adres verwijderd.').first()).toBeVisible();
     await expect(card).toHaveCount(0);

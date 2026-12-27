@@ -10,6 +10,7 @@ import {
 } from '@minomarkt/shared/shapes/measuring';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { FormKind } from '@minomarkt/shared/values/requests';
+import { choiceCookie } from '@minomarkt/web/tests/cookies';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as events from '~/features/measuring/events';
@@ -317,7 +318,7 @@ describe('the other events', () => {
 
 describe('when nothing may be sent', () => {
     it.each([
-        ['a refusal', '/menu/', 'mino_consent=1.marketing'],
+        ['a refusal', '/menu/', choiceCookie(['marketing'])],
         ['a private page', '/afmelden/', ''],
         ['a private part of the address', '/?key=invented', ''],
     ])('stays silent with %s', (_, path, cookie) => {
@@ -329,7 +330,7 @@ describe('when nothing may be sent', () => {
 
     it('sends before a choice and after a yes', () => {
         events.measureCouponApplied();
-        visit('/menu/', 'mino_consent=1.statistics');
+        visit('/menu/', choiceCookie(['statistics']));
         events.measureCouponApplied();
         expect(measure).toHaveBeenCalledTimes(2);
     });

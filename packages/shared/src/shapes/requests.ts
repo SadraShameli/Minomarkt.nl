@@ -24,23 +24,16 @@ export interface RequestField {
     readonly hint: string;
     readonly autofill: string | null;
     readonly labelHidden: boolean;
-    readonly oldNumber: number;
 }
 
 export interface RequestFormFields {
     readonly title: string;
-    readonly number: number;
     readonly fields: readonly RequestField[];
-    readonly oldFields: readonly {
-        readonly oldNumber: number;
-        readonly label: string;
-    }[];
 }
 
 export const RequestForms = {
     [FormKind.Catering]: {
         title: 'Cateringaanvraag',
-        number: 1,
         fields: [
             {
                 name: 'name',
@@ -51,7 +44,6 @@ export const RequestForms = {
                 hint: '',
                 autofill: 'name',
                 labelHidden: false,
-                oldNumber: 1,
             },
             {
                 name: 'phone',
@@ -62,7 +54,6 @@ export const RequestForms = {
                 hint: '',
                 autofill: 'tel',
                 labelHidden: false,
-                oldNumber: 2,
             },
             {
                 name: 'date',
@@ -73,7 +64,6 @@ export const RequestForms = {
                 hint: 'dd/mm/jjjj',
                 autofill: null,
                 labelHidden: false,
-                oldNumber: 4,
             },
             {
                 name: 'people',
@@ -84,7 +74,6 @@ export const RequestForms = {
                 hint: '',
                 autofill: null,
                 labelHidden: false,
-                oldNumber: 6,
             },
             {
                 name: 'wishes',
@@ -95,19 +84,11 @@ export const RequestForms = {
                 hint: 'Bijv. tijd, gerechten, allergieën',
                 autofill: null,
                 labelHidden: false,
-                oldNumber: 8,
             },
-        ],
-        oldFields: [
-            { oldNumber: 3, label: 'E-mailadres' },
-            { oldNumber: 5, label: 'Tijd ophalen' },
-            { oldNumber: 7, label: 'Gelegenheid' },
-            { oldNumber: 9, label: 'Privacy' },
         ],
     },
     [FormKind.Contact]: {
         title: 'Contact',
-        number: 2,
         fields: [
             {
                 name: 'name',
@@ -118,7 +99,6 @@ export const RequestForms = {
                 hint: '',
                 autofill: 'name',
                 labelHidden: false,
-                oldNumber: 1,
             },
             {
                 name: 'email',
@@ -129,7 +109,6 @@ export const RequestForms = {
                 hint: '',
                 autofill: 'email',
                 labelHidden: false,
-                oldNumber: 2,
             },
             {
                 name: 'message',
@@ -140,17 +119,11 @@ export const RequestForms = {
                 hint: '',
                 autofill: null,
                 labelHidden: false,
-                oldNumber: 4,
             },
-        ],
-        oldFields: [
-            { oldNumber: 3, label: 'Telefoon' },
-            { oldNumber: 5, label: 'Privacy' },
         ],
     },
     [FormKind.Newsletter]: {
         title: 'Nieuwsbrief',
-        number: 3,
         fields: [
             {
                 name: 'email',
@@ -161,10 +134,8 @@ export const RequestForms = {
                 hint: 'Je e-mailadres',
                 autofill: 'email',
                 labelHidden: true,
-                oldNumber: 1,
             },
         ],
-        oldFields: [],
     },
 } as const satisfies Readonly<Record<FormKind, RequestFormFields>>;
 

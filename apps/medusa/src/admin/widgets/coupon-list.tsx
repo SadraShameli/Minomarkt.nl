@@ -11,12 +11,11 @@ import {
 } from '@medusajs/ui';
 import { dateText, dayText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
+import { CouponState } from '@minomarkt/shared/values/order';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-
-import { CouponState } from '~/workflows/customers/coupon-state';
 
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import { CouponDrawer } from '../components/coupons/form.tsx';

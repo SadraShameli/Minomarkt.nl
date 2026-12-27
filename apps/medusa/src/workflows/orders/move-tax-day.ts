@@ -1,37 +1,47 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
+    ContainerRegistrationKeys,
+    generateEntityId,
+} from '@medusajs/framework/utils';
+import {
     createStep,
     StepResponse,
-    transform,
     when,
-    type WorkflowData,
 } from '@medusajs/framework/workflows-sdk';
 import { updateOrderTaxLinesWorkflow } from '@medusajs/medusa/core-flows';
-import {
-    type MoveAmounts,
-    moveAmounts,
-    type OrderedLine,
-} from '@minomarkt/money';
+import { moveAmounts, type OrderedLine } from '@minomarkt/money';
 import type { Day } from '@minomarkt/shared/shapes/basics';
-import { AmountRowKind, VatClass } from '@minomarkt/shared/values/order';
+import {
+    AmountRowKind,
+    OrderState,
+    VatClass,
+} from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { z } from 'zod';
 
+import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 
 import { readTaxDayOfOrder, readVatOfOrder } from '../hooks/tax-day.ts';
-import { readLines } from '../place/save-line-amounts.ts';
+import { orderedLineOf, readLineRows } from '../place/save-line-amounts.ts';
 import {
-    type NewAmountRows,
+    columnsOfRows,
+    lastSaleOf,
+    planRows,
     readLedger,
-    writeAmountRows,
+    readRows,
+    type StoredRow,
+    undoneRows,
+    type WrittenRows,
 } from '../place/write-amount-rows.ts';
 
-interface TaxDayMove {
-    readonly moveId: string;
-    readonly orderId: string;
-    readonly taxDayBefore: Day | null;
-}
+const SOLD: ReadonlySet<OrderState> = new Set([
+    ...TO_BE_PICKED_UP,
+    OrderState.PickedUp,
+]);
+
+type BookedSale = Pick<StoredRow, 'booked_on' | 'tax_day'>;
 
 interface MovedLine {
     readonly id: string;
@@ -39,9 +49,14 @@ interface MovedLine {
     readonly vat_rate: number;
 }
 
-interface NewTaxLines {
-    readonly moveId: string;
+interface BookedTaxDay {
+    readonly before: readonly MovedLine[];
+    readonly written: readonly WrittenRows[];
+}
+
+interface NewTaxDay {
     readonly orderId: string;
+    readonly sourceId: string;
     readonly taxLines: unknown;
 }
 
@@ -65,120 +80,135 @@ export function newRates(
     ]);
 }
 
+export function isBookedOn(
+    { booked_on: bookedOn, tax_day: taxDay }: BookedSale,
+    day: Day,
+): boolean {
+    return taxDay === day || (bookedOn > day && taxDay === bookedOn);
+}
+
 const readTaxDay = createStep(
     'read-tax-day',
-    async ({ orderId }: { orderId: string }, { container }) =>
-        new StepResponse(await readTaxDayOfOrder(container, orderId)),
-);
-
-const planTaxDayMove = createStep(
-    'plan-tax-day-move',
-    async ({ moveId, orderId, taxLines }: NewTaxLines, { container }) => {
-        const [lines, { rates }, rows] = await Promise.all([
-            readLines(container, orderId),
-            readVatOfOrder(container, orderId),
-            readLedger(container, orderId),
+    async ({ orderId }: { orderId: string }, { container }) => {
+        const [day, rows, { state }] = await Promise.all([
+            readTaxDayOfOrder(container, orderId),
+            readRows(container, orderId),
+            readRecord(
+                container.resolve<OrdersService>(ORDERS_MODULE),
+                orderId,
+            ),
         ]);
-        return new StepResponse(
-            moveAmounts({
-                lines,
-                newVatRates: newRates(lines, TaxLines.parse(taxLines), rates),
-                rows: rows.filter(
-                    ({ sourceId }) => !sourceId.startsWith(moveId),
-                ),
-            }),
-        );
+        const sale = lastSaleOf(rows);
+        return new StepResponse({
+            isBooked:
+                !SOLD.has(state) ||
+                (sale !== undefined && isBookedOn(sale, day)),
+            sourceId: `move:${sale?.id ?? orderId}`,
+        });
     },
 );
 
-async function saveVat(
+async function saveTogether(
     scope: MedusaContainer,
+    rows: readonly WrittenRows[],
     lines: readonly MovedLine[],
 ): Promise<void> {
     await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .updateOrderLineAmounts([...lines]);
+        .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+        .transaction(async (database) => {
+            const now = database.raw('clock_timestamp()');
+            for (const booking of rows) {
+                await database('amount_row').insert(
+                    columnsOfRows(booking).map((row) => ({
+                        ...row,
+                        created_at: now,
+                        id: generateEntityId(undefined, 'amrow'),
+                    })),
+                );
+            }
+            for (const { id, ...vat } of lines) {
+                await database('order_line_amount')
+                    .where({ id })
+                    .update({ ...vat, updated_at: now });
+            }
+        });
 }
 
-const saveMovedLines = createStep(
-    'save-moved-lines',
-    async (
-        { lines, orderId }: Pick<MoveAmounts, 'lines'> & { orderId: string },
-        { container },
-    ) => {
-        const rows = await container
-            .resolve<OrdersService>(ORDERS_MODULE)
-            .listOrderLineAmounts({ order_id: orderId });
-        const before = rows.map(({ id, vat_cents, vat_rate }) => ({
-            id,
-            vat_cents,
-            vat_rate,
-        }));
-        const after = rows.map((row) => {
-            const line = lines.find(
-                ({ lineId, part }) =>
-                    lineId === row.line_item_id && part === row.part,
-            );
-            if (!line) {
-                throw new Error(`Line ${row.line_item_id} has no new VAT.`);
-            }
-            return {
-                id: row.id,
-                vat_cents: line.vatCents,
-                vat_rate: line.vatRate,
-            };
+const bookTaxDay = createStep(
+    'book-tax-day',
+    async ({ orderId, sourceId, taxLines }: NewTaxDay, { container }) => {
+        const [lineRows, { rates }, ledger] = await Promise.all([
+            readLineRows(container, orderId),
+            readVatOfOrder(container, orderId),
+            readLedger(container, orderId),
+        ]);
+        const lines = lineRows.map(orderedLineOf);
+        const moved = moveAmounts({
+            lines,
+            newVatRates: newRates(lines, TaxLines.parse(taxLines), rates),
+            rows: ledger,
         });
-        await saveVat(container, after);
-        return new StepResponse(undefined, before);
+        const booking = {
+            bookedOn: null,
+            orderId,
+            paidAfterHold: false,
+            sourceId,
+        };
+        const written = await Promise.all([
+            planRows(container, {
+                ...booking,
+                kind: AmountRowKind.Reversed,
+                rows: moved.reversedRows,
+            }),
+            planRows(container, {
+                ...booking,
+                kind: AmountRowKind.Sale,
+                rows: moved.saleRows,
+            }),
+        ]);
+        const after = lineRows.map(({ id }, place): MovedLine => {
+            const line = moved.lines[place];
+            if (!line) {
+                throw new Error(`Line ${id} has no new VAT.`);
+            }
+            return { id, vat_cents: line.vatCents, vat_rate: line.vatRate };
+        });
+        const booked: BookedTaxDay = {
+            before: lineRows.map(({ id, vat_cents, vat_rate }) => ({
+                id,
+                vat_cents,
+                vat_rate,
+            })),
+            written: written.filter((rows) => rows !== null),
+        };
+        await saveTogether(container, booked.written, after);
+        return new StepResponse(undefined, booked);
     },
-    async (before, { container }) => {
-        if (before) {
-            await saveVat(container, before);
+    async (booked, { container }) => {
+        if (booked) {
+            await saveTogether(
+                container,
+                undoneRows(booked.written),
+                booked.before,
+            );
         }
     },
 );
 
-export function followTaxDay(input: WorkflowData<TaxDayMove>): void {
-    const { orderId } = input;
-    const taxDay = readTaxDay({ orderId }).config({
-        name: 'read-tax-day-after-move',
-    });
+export function followTaxDay(orderId: string): void {
+    const taxDay = readTaxDay({ orderId });
     when(
-        'move-changes-tax-day',
-        { input, taxDay },
-        ({ input: { taxDayBefore }, taxDay: now }) =>
-            taxDayBefore !== null && now !== taxDayBefore,
+        'tax-day-is-not-booked',
+        { taxDay },
+        (given) => !given.taxDay.isBooked,
     ).then(() => {
         const taxLines = updateOrderTaxLinesWorkflow.runAsStep({
             input: { order_id: orderId, force_tax_calculation: true },
         });
-        const plan = planTaxDayMove({
-            moveId: input.moveId,
+        bookTaxDay({
             orderId,
+            sourceId: taxDay.sourceId,
             taxLines: taxLines.itemTaxLines,
         });
-        writeAmountRows(
-            transform({ input, plan }, (given): NewAmountRows[] => {
-                const move = {
-                    bookedOn: null,
-                    orderId: given.input.orderId,
-                    paidAfterHold: false,
-                    sourceId: given.input.moveId,
-                };
-                return [
-                    {
-                        ...move,
-                        kind: AmountRowKind.Reversed,
-                        rows: given.plan.reversedRows,
-                    },
-                    {
-                        ...move,
-                        kind: AmountRowKind.Sale,
-                        rows: given.plan.saleRows,
-                    },
-                ];
-            }),
-        );
-        saveMovedLines({ lines: plan.lines, orderId });
     });
 }

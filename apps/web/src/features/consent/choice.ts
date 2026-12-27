@@ -3,9 +3,6 @@ import * as z from 'zod';
 
 export const CHOICE_COOKIE = 'mino_cookies';
 export const CHOICE_REVISION = 1;
-export const OLD_CHOICE_COOKIE = 'mino_consent';
-export const OLD_CHOICE_VERSION = '1';
-export const OLD_CHOICE_SEPARATOR = '.';
 export const MAP_COOKIE = 'mino_map';
 export const MAP_ALLOWED = '1';
 
@@ -73,17 +70,7 @@ function choiceOf(kinds: readonly string[]): Choice {
     };
 }
 
-export function readOldChoice(cookies: string): Choice | null {
-    const [version, ...kinds] =
-        readCookie(cookies, OLD_CHOICE_COOKIE)?.split(OLD_CHOICE_SEPARATOR) ??
-        [];
-    return version === OLD_CHOICE_VERSION ? choiceOf(kinds) : null;
-}
-
 export function readChoice(cookies: string): Choice | null {
-    if (readCookie(cookies, CHOICE_COOKIE) === null) {
-        return readOldChoice(cookies);
-    }
     const saved = SavedChoice.safeParse(readJsonCookie(cookies, CHOICE_COOKIE));
     return saved.success ? choiceOf(saved.data.categories) : null;
 }
@@ -132,4 +119,17 @@ export function isAllowed(
 
 export function isMapAllowed(consent: Consent = currentConsent()): boolean {
     return consent.map || isAllowed(ConsentKind.Marketing, consent);
+}
+
+export const UNTIL_BROWSER_CLOSES = null;
+
+export function writeCookie(
+    name: string,
+    value: string,
+    secondsKept: number | typeof UNTIL_BROWSER_CLOSES,
+): void {
+    const period =
+        secondsKept === UNTIL_BROWSER_CLOSES ? '' : `; Max-Age=${secondsKept}`;
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${name}=${value}${period}; Path=/; SameSite=Lax${secure}`;
 }

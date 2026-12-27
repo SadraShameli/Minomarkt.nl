@@ -1,4 +1,4 @@
-import type { PhotoView } from '~/server/photo';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
 
 const WIDTH = 1200;
 const QUALITY = 75;

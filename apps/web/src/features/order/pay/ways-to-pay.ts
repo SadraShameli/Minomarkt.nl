@@ -49,6 +49,15 @@ export function wayOf(option: PayOption): ChosenWay {
         : { method: option, way: WayToPay.Online };
 }
 
+export function startWay(
+    ways: WaysThatAreOn,
+    earlier: PayOption | null,
+): ChosenWay | null {
+    const options = payOptions(ways);
+    const option = options.find((one) => one === earlier) ?? options[0];
+    return option === undefined ? null : wayOf(option);
+}
+
 export function wayInSentence(chosen: ChosenWay): string {
     return IN_SENTENCE[optionOf(chosen)];
 }

@@ -4,9 +4,9 @@ import { showMessage } from '~/components/messages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { Button } from '~/components/ui/button';
+import { endSession } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { endSession } from './actions';
 import { accountAddress, AccountSection } from './sections';
 
 async function leave(): Promise<void> {

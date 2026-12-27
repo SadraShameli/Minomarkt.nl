@@ -13,15 +13,9 @@ export const metadata: Metadata = {
     title: 'Opnieuw bestellen',
 };
 
-interface OrderAgainPageProps {
-    readonly searchParams: Promise<
-        Readonly<Record<string, string | string[] | undefined>>
-    >;
-}
-
 export default async function OrderAgainPage({
     searchParams,
-}: OrderAgainPageProps) {
+}: PageProps<'/account/opnieuw'>) {
     const { [Parameter.Key]: key, [Parameter.Order]: number } =
         await searchParams;
     if (typeof number !== 'string' || number === '') {

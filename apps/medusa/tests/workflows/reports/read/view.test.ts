@@ -46,14 +46,9 @@ describe('a report', () => {
         );
     });
 
-    it.each([
-        { date: '' as DateName },
-        { date: 'Dag' as DateName },
-        { contents: '' },
-        { contents: '  ' },
-    ])('cannot be built with %o', (missing) => {
-        expect(() => buildReport({ ...PARTS, ...missing })).toThrow(
-            'does not name its date',
+    it.each(['', '  '])('cannot be built with %o as contents', (contents) => {
+        expect(() => buildReport({ ...PARTS, contents })).toThrow(
+            'does not say what is in it',
         );
     });
 

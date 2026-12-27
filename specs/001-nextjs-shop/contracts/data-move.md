@@ -37,12 +37,12 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | 4 | Choice groups and their use per dish | `choices` module, products "Keuzes" |
 | 5 | Packages | Products of the type "pakket" with the old number in `metadata.google_id`, `packages` module. Their old dates stay, too |
 | 6 | Pages, articles, questions, quotes, menus, designs, redirects, old addresses, search titles | Payload |
-| 7 | Customers, addresses, sign-in methods, message choices, allergens, saved dishes, preferred times | Medusa customers, `people` module. Passwords: the old hash with a small sign-in provider that checks it once and saves a new one. Google's account number per customer. Open undo links with their old hash. The billing address becomes the default address when the address book has none. Addresses are made one after the other in their old order, because the account shows them by their number; saved dishes get rising times in their old order, because `saved_dish` has no place. Allergens move with an empty time of consent; they keep warning, and P14 asks at the next account visit |
+| 7 | Customers, addresses, sign-in methods, message choices, allergens, saved dishes, preferred times | Medusa customers, `people` module. Passwords do not move, and neither do open links to undo a change of address. Google's account number per customer. The billing address becomes the default address when the address book has none. Addresses are made one after the other in their old order, because the account shows them by their number; saved dishes get rising times in their old order, because `saved_dish` has no place. Allergens move with an empty time of consent; they keep warning, and P14 asks at the next account visit |
 | 8 | Coupons with use per person | Promotions, `coupon_rule`, `coupon_use` |
 | 9 | Orders with notes, history, origin, other collector, order key | Medusa orders with the old number and dates, `orders` module, line amounts from the old order, not calculated again. The old order key becomes the key of the private page. The mark `_mino_account_opt_in` is dropped, so nobody gets an account or a mail they do not expect. The origin moves as its kind; its detail only for orders of the last 90 days. States: see [Order states](../../030-data-move/spec.md#order-states) |
 | 10 | Payments, refunds, their numbers at Mollie | Medusa payments, `mollie_payment`, `cash_payment`, `refund_record`, `amount_row` |
 | 11 | Points, also pending ones | `points_entry`; the balance per customer must be equal |
-| 12 | Reviews, review requests, refusals, newsletter consent, open signups, stock alerts | `reviews`, `people`. A review may have no stars. For open signups the hash of `newsletter` followed by the whole old `mino_nieuwsbrief` code is stored, as `hashLinkCode` makes it, made inside the old shop, because the code is signed with WordPress' key. Refusals: the old hash, see `email_key` in data-model.md |
+| 12 | Reviews, review requests, refusals, newsletter consent, open signups, stock alerts | `reviews`, `people`. A review may have no stars. Open signups keep their state, without a link: the one in the old mail opens the home page. Refusals: the old hash, see `email_key` in data-model.md |
 | 13 | Form requests | `requests`. See "Form requests and newsletter signups" |
 | 14 | Staff, Telegram accounts and chats, action log | Medusa users, `staff`, `telegram` |
 | 15 | Print stations and history | `printing`, with station id and key hash unchanged |
@@ -50,7 +50,7 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | 17 | Receipts | `document` for orders of which a receipt can still be asked. The old shop stores no receipt: it makes one from the order each time. So the document is made from the moved order, with the old amounts |
 | 18 | Counter of order numbers | Past the highest number of all posts and orders, plus 1,000: WordPress numbers both in one row, and no new order may get a number that was used |
 
-**Nothing to move: refused measuring.** The old shop keeps that choice only in the visitor's own cookie `mino_consent`, not in its database. Someone who refuses only loses the measuring numbers of their orders there, and those orders move without them. The new shop reads that cookie once and removes it.
+**Nothing to move: refused measuring.** The old shop keeps that choice only in the visitor's own cookie `mino_consent`, not in its database. Orders of somebody who refused move without measuring numbers. The new shop does not read that cookie: every visitor is asked once more.
 
 **Logos and social links.** The header and the footer show two different drawings, both files of the theme in `assets/images/logos/`:
 
@@ -62,7 +62,7 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 
 An empty `largeLogo` shows the logo of the header.
 
-**The short name of a category.** Whoever writes `metadata.home_name` writes the name of the category in `metadata.home_name_of` as well; without it the first new name does not empty the short name. A field that is empty in the old shop is left out of the `metadata`, not written as `null`: else `category-upkeep` writes the row again, and with it `updated_at`.
+**The short name of a category.** Whoever writes `metadata.home_name` writes the name of the category in `metadata.home_name_of` as well; the short name counts only while the category still has that name. A field that is empty in the old shop is left out of the `metadata`, not written as `null`. Categories are made in the order of the list: the hook of [hooks.md](hooks.md) puts a new one that asks for the first place under another category at the end.
 
 **The two legal texts** do not come from the old shop. They stand with the private scripts, in `write/legal`, and the move puts them into Payload once, as the rich text of the pages that the old shop chose for privacy and cookies (C57). The converter stands there too. From then on the owner edits them in Payload, and no release writes them again:
 
@@ -142,7 +142,7 @@ Printed once and spread, so they must work as long as a bag or flyer is around. 
 
 ### Staff who are a customer too
 
-Nothing of them stays behind. A member of staff who also has something as a customer becomes a customer beside the staff account, moved like every other one, with the same old password. "Something" is: an order, a points entry, a saved dish, an address in the address book, the newsletter choice, a Google sign-in, allergens, or a preferred pickup time. Staff without any of that get no customer account. The report names the number of each one, and why.
+Nothing of them stays behind. A member of staff who also has something as a customer becomes a customer beside the staff account, moved like every other one, without a password. "Something" is: an order, a points entry, a saved dish, an address in the address book, the newsletter choice, a Google sign-in, allergens, or a preferred pickup time. Staff without any of that get no customer account. The report names the number of each one, and why.
 
 ### Ordinary old cases with an agreed result
 
@@ -161,7 +161,7 @@ Nothing of them stays behind. A member of staff who also has something as a cust
 
 ### Old dates stay
 
-The sitemap and the menu give Google `updatedAt` of each dish, package and category. It is the newest of the dates below, so one row with the day of the move makes everything look changed. Every program that saves a row also sets its date. So these dates are written as the very last step, with one plain SQL statement per table, after photos, links, prices and choice groups:
+The sitemap and the menu give Google `updatedAt` of each dish, package and category. Of a dish or package it is the later of `product.updated_at` and its last version, of a category the newest of its own and those of its dishes, so one row with the day of the move makes them look changed. Every program that saves a row also sets its date. So these dates are written as the very last step, with one plain SQL statement per table, after photos, links, prices and choice groups:
 
 | Date in the new shop | Filled with |
 | --- | --- |
@@ -186,7 +186,7 @@ The job `reminders` and the job `order-alerts` look at every order that is still
 | `_mino_staff_prep_alerted` | `alert:order_due:<id>:dashboard` | `order_due`, `dashboard`, `dashboard` |
 | `_mino_staff_overdue_alerted` | `alert:order_overdue:<id>:<start of the pickup time, as toISOString() writes it>:dashboard` | `order_overdue`, `dashboard`, `dashboard` |
 
-`subject` is `order:<id>`; `sent_at` and `due_at` are the moment in the mark; `values`, `receiver` and `person` stay empty. When the action log moves too, and it has an `order.move` of this order with `newStart` more than 4 hours after its own time (60 minutes for `order_due`), the id of the last such row stands in the place of `first`, and between `<id>` and `dashboard` for `order_due`. No row is needed for review requests: `send-review-requests` leaves an order without a row in `review_request` alone when it has `metadata.old_id`.
+`subject` is `order:<id>`; `sent_at` and `due_at` are the moment in the mark; `values`, `receiver` and `person` stay empty. When the action log moves too, and it has an `order.move` of this order with `newStart` more than 4 hours after its own time (60 minutes for `order_due`), the id of the last such row stands in the place of `first`, and between `<id>` and `dashboard` for `order_due`. Every order that was picked up before the move and has no row in `review_request` gets one with the state `stopped`: the job `review-requests` asks for each picked up order without a row, and cannot tell a moved order from another one.
 
 ### Marks that were already sent
 
@@ -214,10 +214,10 @@ The new shop compares these fields with new forms (P22), so P30 fills them for e
 | --- | --- |
 | `repeat_key` | `personKeys` of `lib/person-key.ts`: the phone number for `catering`, the email address for `contact` and `newsletter`. Without it an address that signed up before counts as new |
 | `email`, `phone` | The address without spaces and in small letters; the number through `cleanPhone`. Also from fields that are no longer asked, so a person is found by them |
-| `answers` | Under the new `name` of the field. A field that only old requests have keeps its old number as name, such as `"3"`; `RequestForms` has its label |
+| `answers` | Under the new `name` of the field. An answer that the form no longer asks stands under its label, such as `"Gelegenheid"` |
 | `created_at`, `last_touched_at` | The moments of the old shop |
 
-Every newsletter request gets its row in `newsletter_signup` with the state of the old shop, also the ones that ended. An invitation of an account that was not confirmed yet becomes a signup without a request. The subject of every moved `newsletter` link is the id of its signup, and its `code_hash` is made with `hashLinkCode('newsletter', <whole old code>)`. No event is written for a moved request, because the job `newsletter-signups` takes a request with a fresh event and without a signup for a lost one, and would send a mail.
+Every newsletter request gets its row in `newsletter_signup` with the state of the old shop, also the ones that ended. An invitation of an account that was not confirmed yet becomes a signup without a request. No event is written for a moved request, because the job `newsletter-signups` takes a request with a fresh event and without a signup for a lost one, and would send a mail.
 
 ## What was learned with invented orders
 
@@ -230,9 +230,9 @@ Every newsletter request gets its row in `newsletter_signup` with the state of t
 - **Refunded orders:** Medusa lowers an order's total after a refund. The comparison therefore counts the refund back.
 - **Received:** `order_record.received_at` is filled for every old order that the old shop received, also when it was cancelled later: the moment it was paid, or placed when it was to be paid in the shop. Without it a cancelled order is missing in "Totaal" of the reports, because it then looks like one that was never received. It stays empty for an order that was never paid and never received.
 - **Payments:** written straight as payment, capture and refund records, so no provider is called.
-- **Passwords:** the old password works once and is then replaced by a new hash. A password that the old shop made by itself (`default_password_nag` of the user is on) does not move: nobody knows it, and with it the customer would be asked to replace a password they never had.
-- **Confirmed address:** `customer_profile.confirmed_email` gets the address in small letters only when all three are true: `mino_confirmed_email` of the user is the same as the user's present address, no password moves with the account, and no Google connection moves with it. In every other case it stays empty. The old shop left a password and a Google connection alone when an address was confirmed, so its mark does not say that they belong to the owner of the address. The first link by mail then removes both and ends every session (P14, scenarios 12 and 13).
-- **Number of a customer in the old shop:** goes to `metadata.old_customer_number` of the customer in Medusa.
+- **Passwords:** none moves (27 December 2026). A customer signs in with a link by mail or with Google, and can choose a password in the account or through "Wachtwoord vergeten".
+- **Confirmed address:** `customer_profile.confirmed_email` gets the address in small letters only when both are true: `mino_confirmed_email` of the user is the same as the user's present address, and no Google connection moves with it. In every other case it stays empty. The old shop left a Google connection alone when an address was confirmed, so its mark does not say that it belongs to the owner of the address. The first link by mail then removes it and ends every session (P14, scenario 13).
+- **Old numbers:** the shop keeps none. The scripts keep a list of old and new numbers in the private folder, and the comparison reads that. An order keeps its number as `visible_number`, a dish its number at Google as `metadata.google_id`.
 - **Google accounts of customers:** one sign-in identity per connection, with the provider `google`, Google's account number as `entity_id`, `customer_id` in `app_metadata`. `user_metadata` stays empty: the old shop does not keep which address Google had confirmed. So the connection works until a link confirms the customer's address for the first time, and is removed then (P14).
 
 The scripts of this try-out are with the private copies, as a start.

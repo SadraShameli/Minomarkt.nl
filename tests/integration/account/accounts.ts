@@ -10,10 +10,7 @@ import { makeSession } from '@minomarkt/medusa/src/workflows/account/customer-to
 
 import type { StartedShop } from '../start.ts';
 
-export const OLD_PASSWORD = 'geheim-woord';
-const OLD_HASH =
-    '$wp$2y$04$H4uWTDmo1E2W024siEQPQ./Vxi/yh0U1PjhsryUy9dOVTYYGUN9ZG';
-
+export const PASSWORD = 'geheim-woord';
 export function newAddress(): string {
     return `noor-${randomUUID()}@example.test`;
 }
@@ -58,18 +55,6 @@ export function accountsOf(shop: StartedShop) {
             });
             return response.status === 200;
         },
-        async addOldPassword(email: string, customerId: string) {
-            await auth.createAuthIdentities({
-                app_metadata: { customer_id: customerId },
-                provider_identities: [
-                    {
-                        entity_id: email,
-                        provider: 'old-password',
-                        provider_metadata: { password: OLD_HASH },
-                    },
-                ],
-            });
-        },
         async addPassword(email: string, customerId: string, password: string) {
             const { authIdentity } = await auth.register('emailpass', {
                 body: { email, password },
@@ -83,7 +68,7 @@ export function accountsOf(shop: StartedShop) {
             email: string,
             number: string,
             customerId?: string,
-            isFromOldShop = false,
+            isWithoutAddress = false,
         ) {
             return auth.createAuthIdentities({
                 app_metadata: customerId ? { customer_id: customerId } : {},
@@ -91,7 +76,7 @@ export function accountsOf(shop: StartedShop) {
                     {
                         entity_id: number,
                         provider: 'google',
-                        user_metadata: isFromOldShop
+                        user_metadata: isWithoutAddress
                             ? {}
                             : { email, given_name: 'Noor' },
                     },

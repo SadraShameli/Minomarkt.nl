@@ -99,7 +99,7 @@ describe('the job reminders', () => {
         expect(calls.refund).not.toHaveBeenCalled();
     });
 
-    it('leaves refunds of the old shop alone', async () => {
+    it('leaves a refund alone from before the mails began', async () => {
         listRefundRecords.mockResolvedValue([
             refund('refrec_1', { requested_at: subDays(AT, 2) }),
         ]);

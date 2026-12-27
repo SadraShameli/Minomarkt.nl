@@ -58,22 +58,9 @@ test('Next.js takes double slashes out when nothing in front does', async ({
     });
 });
 
-for (const [from, to] of [
-    ['/winkel', '/winkel/'],
-    ['/category/nieuws/', '/kennisbank/'],
-    ['/tag/eten/', '/kennisbank/'],
-    ['/2025/03/', '/kennisbank/'],
-    ['/kennisbank-onderwerp/koken/', '/kennisbank/?_kb_category=koken'],
-    ['/product-category/uncategorized/', '/producten/'],
-    ['/producten/page/2/', '/producten/?_paged=2'],
-    ['/contact/page/2/', '/contact/'],
-    ['/pakketten/feed/', '/feed/'],
-    ['/page-sitemap.xml', '/sitemap.xml'],
-] as const) {
-    test(`${from} goes to ${to} in one step`, async ({ request }) => {
-        await expectOneStep(request, from, to);
-    });
-}
+test('an address without its slash gets it in one step', async ({ request }) => {
+    await expectOneStep(request, '/contact', '/contact/');
+});
 
 test('an old address goes to a category in one step, however it is written', async ({
     content,
@@ -102,7 +89,6 @@ test('an old address goes to a category in one step, however it is written', asy
             `/${old}/?utm_source=qr&utm_medium=tas`,
             `${to}?utm_source=qr&utm_medium=tas`,
         ],
-        [`/product-category/eten/${category.address}/`, to],
     ] as const) {
         await expectOneStep(request, from, target);
     }

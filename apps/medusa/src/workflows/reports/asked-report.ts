@@ -1,11 +1,18 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { addDays, dayOf } from '@minomarkt/shared/dates';
+import {
+    createWorkflow,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { sumOf } from '@minomarkt/money';
+import { dayOf } from '@minomarkt/shared/dates';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readCheckedTax } from './make-tax-report.ts';
+import { type AlertInput, raiseAlert } from '../messages/raise-alert.ts';
 import { readDeposits } from './read/deposits.ts';
 import { readEveningReport } from './read/evening.ts';
 import { readMorningReport } from './read/morning.ts';
@@ -14,6 +21,7 @@ import { readOwnerFigures } from './read/owner-figures.ts';
 import {
     ClosedKind,
     closedPeriod,
+    lastDays,
     OwnPeriod,
     type Period,
     periodAllowed,
@@ -32,11 +40,12 @@ import {
 } from './read/standard/question.ts';
 import { readStandardReport } from './read/standard/read.ts';
 import { readTaxLinesReport } from './read/tax-lines.ts';
+import { readTax, type TaxReport } from './read/tax.ts';
 
 const REVIEW_DAYS = 30;
 
 const TAX_WARNING =
-    'Let op: twee manieren van optellen geven niet hetzelfde bedrag. Gebruik deze cijfers nog niet voor de aangifte.';
+    'Let op: de btw klopt niet met de bestellingen, betalingen en terugbetalingen. Gebruik deze cijfers nog niet voor de aangifte.';
 
 export const ReportName = {
     Figures: 'figures',
@@ -157,11 +166,6 @@ export function actionFor(kind: string): StaffAction {
         : StaffAction.FiguresPeriod;
 }
 
-function lastDays(days: number, now: Date): Period {
-    const today = dayOf(now);
-    return { from: addDays(today, 1 - days), to: today };
-}
-
 export function periodAsked(asked: AskedReport, now: Date): Period | null {
     switch (asked.report) {
         case ReportName.Figures: {
@@ -172,10 +176,10 @@ export function periodAsked(asked: AskedReport, now: Date): Period | null {
         }
         case ReportName.Points:
         case ReportName.SearchWords: {
-            return lastDays(asked.question.days, now);
+            return lastDays(asked.question.days, dayOf(now));
         }
         case ReportName.Reviews: {
-            return asked.question.period ?? lastDays(REVIEW_DAYS, now);
+            return asked.question.period ?? lastDays(REVIEW_DAYS, dayOf(now));
         }
         case ReportName.Standard: {
             return standardPeriodOf(asked.question.period, now);
@@ -189,7 +193,7 @@ export function periodAsked(asked: AskedReport, now: Date): Period | null {
         case ReportName.Evening:
         case ReportName.Morning:
         case ReportName.Preorders: {
-            return lastDays(1, now);
+            return lastDays(1, dayOf(now));
         }
     }
 }
@@ -201,7 +205,7 @@ async function readView(
 ): Promise<ReportView> {
     switch (asked.report) {
         case ReportName.Figures: {
-            return readStaffFigures(scope, asked.question, { now });
+            return readStaffFigures(scope, asked.question, now);
         }
         case ReportName.Morning: {
             return readMorningReport(scope, now);
@@ -224,7 +228,7 @@ async function readView(
         case ReportName.Reviews: {
             return readReviewFigures(
                 scope,
-                asked.question.period ?? lastDays(REVIEW_DAYS, now),
+                asked.question.period ?? lastDays(REVIEW_DAYS, dayOf(now)),
                 now,
             );
         }
@@ -238,6 +242,45 @@ async function readView(
             return readTaxLinesReport(scope, asked.question.period, now);
         }
     }
+}
+
+type FiguresDiffer = Pick<AlertInput, 'subject' | 'values'>;
+
+const raiseFiguresDiffer = createWorkflow(
+    'make-tax-report',
+    ({ subject, values }: WorkflowData<FiguresDiffer>) =>
+        new WorkflowResponse(
+            raiseAlert(AlertKind.FiguresDiffer, subject, values),
+        ),
+);
+
+export async function readCheckedTax(
+    scope: MedusaContainer,
+    period: Period,
+    now: Date = new Date(),
+): Promise<TaxReport> {
+    const tax = await readTax(scope, period, now);
+    const differenceCents = sumOf(
+        tax.differences,
+        ({ expectedCents, foundCents }) => Math.abs(foundCents - expectedCents),
+    );
+    if (differenceCents > 0) {
+        await raiseFiguresDiffer(scope).run({
+            input: {
+                subject: {
+                    event: String(differenceCents),
+                    id: `${period.from}:${period.to}`,
+                    type: 'tax',
+                },
+                values: {
+                    differenceCents,
+                    from: period.from,
+                    until: period.to,
+                },
+            },
+        });
+    }
+    return tax;
 }
 
 export async function readAskedReport(

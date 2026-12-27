@@ -3,7 +3,7 @@ import { AmountPart, VatClass } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
 import { closedDay, reopenedDay } from '~/workflows/orders/change-pickup-day';
-import { newRates } from '~/workflows/orders/move-tax-day';
+import { isBookedOn, newRates } from '~/workflows/orders/move-tax-day';
 
 const DAY = '2027-01-02';
 const RATES = { [VatClass.Low]: 1000, [VatClass.High]: 2100 };
@@ -61,6 +61,19 @@ describe('newRates', () => {
 
     it('invents no percentage for a line that still has money', () => {
         expect(newRates([line('dish')], [], RATES).has('dish')).toBe(false);
+    });
+});
+
+describe('isBookedOn', () => {
+    it.each([
+        ['the present pickup day', '2027-01-02', '2027-01-01', true],
+        ['an earlier pickup day', '2027-01-01', '2027-01-01', false],
+        ['a later pickup day', '2027-01-03', '2027-01-01', false],
+        ['the day of a payment after pickup', '2027-01-04', '2027-01-04', true],
+    ])('knows %s', (_, taxDay, bookedOn, isBooked) => {
+        expect(isBookedOn({ booked_on: bookedOn, tax_day: taxDay }, DAY)).toBe(
+            isBooked,
+        );
     });
 });
 

@@ -4,17 +4,12 @@ import { connection } from 'next/server';
 
 import { readPage } from '~/server/content';
 import { describeContentPage, OpenPageView } from '~/views/content-page';
-import type { SearchParams } from '~/views/types';
 
 const ADDRESS = '/afrekenen/';
 
-interface CheckoutPageProps {
-    readonly searchParams: SearchParams;
-}
-
 export async function generateMetadata({
     searchParams,
-}: CheckoutPageProps): Promise<Metadata> {
+}: PageProps<'/afrekenen'>): Promise<Metadata> {
     await searchParams;
     return {
         ...(await describeContentPage(ADDRESS, searchParams)),
@@ -24,7 +19,7 @@ export async function generateMetadata({
 
 export default async function CheckoutPage({
     searchParams,
-}: CheckoutPageProps) {
+}: PageProps<'/afrekenen'>) {
     await connection();
     const page = await readPage(ADDRESS);
     if (page === null || page.needsPassword) {

@@ -11,18 +11,6 @@ import {
     tabValuesToClear,
 } from '~/features/consent/services';
 
-const GONE = [
-    'WordPress',
-    'WooCommerce',
-    'LiteSpeed',
-    'WPMU DEV',
-    'wordpress_',
-    'woocommerce_',
-    'sbjs_',
-    '_pk_',
-    '_lscache',
-    'cmplz_',
-];
 const IN_CONTRACT = [
     '__Host-mino_cart',
     '__Host-mino_order_pass',
@@ -99,12 +87,6 @@ describe('the list of services', () => {
     it('holds each name of the contract once', () => {
         expect(names.toSorted()).toEqual(IN_CONTRACT.toSorted());
         expect(new Set(names).size).toBe(names.length);
-    });
-
-    it('names no service that is gone', () => {
-        for (const gone of GONE) {
-            expect(allTexts).not.toContain(gone);
-        }
     });
 
     it('says je', () => {

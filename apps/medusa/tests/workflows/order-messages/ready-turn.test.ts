@@ -73,7 +73,7 @@ describe('the key of the message that an order is ready', () => {
         ).toBe('order:order_1:order_ready:ordstch_6');
     });
 
-    it('is a new one when the old shop made the order ready', async () => {
+    it('is a new one when nothing says how the order became ready', async () => {
         expect(await keyAfter([change('ordstch_1', Ready, Preparing)])).toBe(
             'order:order_1:order_ready:ordstch_1',
         );

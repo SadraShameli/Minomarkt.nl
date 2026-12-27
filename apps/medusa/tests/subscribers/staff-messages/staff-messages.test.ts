@@ -18,7 +18,7 @@ const calls = vi.hoisted(() => ({
 vi.mock('~/modules/staff/access/staff-person', () => ({
     findMember: calls.findMember,
 }));
-vi.mock('~/workflows/staff/may-send-password-link', () => ({
+vi.mock('~/workflows/staff/staff-rules', () => ({
     maySendPasswordLink: calls.maySendPasswordLink,
 }));
 vi.mock('~/workflows/staff-messages/queue-staff-message', () => ({

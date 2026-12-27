@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, expect, it } from 'vitest';
 
-import { loadNamedFiles } from '~/lib/load-folder';
+import { loadFolder } from '~/lib/load-folder';
 
 let folder: string;
 
@@ -20,8 +20,5 @@ it('loads a file without a default export as nothing', async () => {
         'exports.default = { seven: 7 };',
     );
     await writeFile(path.join(folder, 'helper.js'), 'exports.help = 1;');
-    expect(await loadNamedFiles(folder)).toEqual([
-        { name: 'helper', value: undefined },
-        { name: 'part', value: { seven: 7 } },
-    ]);
+    expect(await loadFolder(folder)).toEqual([undefined, { seven: 7 }]);
 });

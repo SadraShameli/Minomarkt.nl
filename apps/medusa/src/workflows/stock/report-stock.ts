@@ -1,16 +1,6 @@
-import type {
-    MedusaContainer,
-    WorkflowTransaction,
-} from '@medusajs/framework/types';
+import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    transform,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
+import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -19,7 +9,11 @@ import { z } from 'zod';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { readDishPhotos } from '../messages/dish-photos.ts';
-import { raiseAlert } from '../messages/raise-alert.ts';
+import {
+    type OrderAlert,
+    sendAlerts,
+    takeAlertsBack,
+} from '../orders/alerts.ts';
 import type { StockChange } from './stock-levels.ts';
 
 const NumberedOrders = z.array(
@@ -34,7 +28,7 @@ type StockAlert =
     | typeof AlertKind.StockOut
     | typeof AlertKind.StockBelow;
 
-export interface StockReport {
+interface StockReport {
     readonly changes: readonly StockChange[];
     readonly orderId: string;
 }
@@ -46,15 +40,11 @@ interface StockNotice {
     readonly photo: Photo | null;
 }
 
-interface SentAlert {
-    readonly kind: StockAlert;
-    readonly transaction: WorkflowTransaction;
-}
-
-function valuesOf(
+function alertOf(
     kind: StockAlert,
     { change, orderId, orderNumber, photo }: StockNotice,
-): object {
+): OrderAlert {
+    const subject = { event: orderId, id: change.variantId, type: 'variant' };
     const dish = {
         choices: [],
         id: change.dishId,
@@ -64,48 +54,25 @@ function valuesOf(
     };
     switch (kind) {
         case AlertKind.StockLow: {
-            return { dish, left: change.after };
+            return { kind, subject, values: { dish, left: change.after } };
         }
         case AlertKind.StockOut: {
-            return { dish };
+            return { kind, subject, values: { dish } };
         }
         case AlertKind.StockBelow: {
             return {
-                dish,
-                number: orderNumber,
-                orderId,
-                short: Math.abs(change.after),
+                kind,
+                subject,
+                values: {
+                    dish,
+                    number: orderNumber,
+                    orderId,
+                    short: Math.abs(change.after),
+                },
             };
         }
     }
 }
-
-function alertWorkflow(kind: StockAlert) {
-    return createWorkflow(
-        `raise-${kind.replaceAll('_', '-')}`,
-        (notice: WorkflowData<StockNotice>) => {
-            const subject = transform(
-                { notice },
-                ({ notice: { change, orderId } }) => ({
-                    event: orderId,
-                    id: change.variantId,
-                    type: 'variant',
-                }),
-            );
-            const values = transform({ notice }, (given) =>
-                valuesOf(kind, given.notice),
-            );
-            raiseAlert(kind, subject, values);
-            return new WorkflowResponse(subject);
-        },
-    );
-}
-
-const ALERT_WORKFLOWS = {
-    [AlertKind.StockLow]: alertWorkflow(AlertKind.StockLow),
-    [AlertKind.StockOut]: alertWorkflow(AlertKind.StockOut),
-    [AlertKind.StockBelow]: alertWorkflow(AlertKind.StockBelow),
-} as const satisfies Readonly<Record<StockAlert, unknown>>;
 
 export function stockAlerts(
     { after, before, lowAt }: Pick<StockChange, 'after' | 'before' | 'lowAt'>,
@@ -157,67 +124,45 @@ async function readOrderNumber(
     return String(order?.custom_display_id ?? order?.display_id);
 }
 
-async function takeAlertsBack(
+async function readAlerts(
     scope: MedusaContainer,
-    sent: readonly SentAlert[],
-): Promise<void> {
-    for (const { kind, transaction } of sent.toReversed()) {
-        await ALERT_WORKFLOWS[kind](scope).cancel({ transaction });
+    { changes, orderId }: StockReport,
+): Promise<OrderAlert[]> {
+    if (changes.length === 0) {
+        return [];
     }
+    const { lowStockAt } = await readSettings(SettingGroup.Ordering);
+    const alerts = mergeChanges(changes).flatMap((change) =>
+        stockAlerts(change, lowStockAt).map((kind) => ({ change, kind })),
+    );
+    if (alerts.length === 0) {
+        return [];
+    }
+    const [orderNumber, photos] = await Promise.all([
+        readOrderNumber(scope, orderId),
+        readDishPhotos(
+            scope,
+            alerts.map(({ change }) => change.dishId),
+        ),
+    ]);
+    return alerts.map(({ change, kind }) =>
+        alertOf(kind, {
+            change,
+            orderId,
+            orderNumber,
+            photo: photos.get(change.dishId) ?? null,
+        }),
+    );
 }
 
 export const reportStock = createStep(
     'report-stock',
-    async (
-        { changes, orderId }: StockReport,
-        { container, context, idempotencyKey },
-    ) => {
-        if (changes.length === 0) {
-            return new StepResponse<StockAlert[], SentAlert[]>([], []);
-        }
-        const { lowStockAt } = await readSettings(SettingGroup.Ordering);
-        const alerts = mergeChanges(changes).flatMap((change) =>
-            stockAlerts(change, lowStockAt).map((kind) => ({ change, kind })),
+    async (report: StockReport, step) => {
+        const sent = await sendAlerts(
+            step.container,
+            await readAlerts(step.container, report),
+            step,
         );
-        if (alerts.length === 0) {
-            return new StepResponse<StockAlert[], SentAlert[]>([], []);
-        }
-        const [orderNumber, photos] = await Promise.all([
-            readOrderNumber(container, orderId),
-            readDishPhotos(
-                container,
-                alerts.map(({ change }) => change.dishId),
-            ),
-        ]);
-        const sent: SentAlert[] = [];
-        try {
-            for (const { change, kind } of alerts) {
-                const { transaction } = await ALERT_WORKFLOWS[kind](
-                    container,
-                ).run({
-                    context: {
-                        ...context,
-                        parentStepIdempotencyKey: idempotencyKey,
-                        preventReleaseEvents: true,
-                        transactionId: [
-                            idempotencyKey,
-                            kind,
-                            change.variantId,
-                        ].join(':'),
-                    },
-                    input: {
-                        change,
-                        orderId,
-                        orderNumber,
-                        photo: photos.get(change.dishId) ?? null,
-                    },
-                });
-                sent.push({ kind, transaction });
-            }
-        } catch (error) {
-            await takeAlertsBack(container, sent);
-            throw error;
-        }
         return new StepResponse(
             sent.map(({ kind }) => kind),
             sent,

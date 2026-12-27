@@ -97,7 +97,7 @@ Every state has "Bonvoorbeeld". The owner's extra rights on this page are the st
 9. **Given** an order whose job still waits, **When** staff ask to print again, **Then** no second job comes. A waiting or failed one is released when automatic release is on; an uncertain one is refused with the way to check it.
 10. **Given** a wrong or withdrawn key, **When** the connector calls, **Then** it gets 401 and learns nothing.
 11. **Given** two stations, **When** one asks for work, **Then** it never sees a job of the other.
-12. **Given** a station that was paired with the old shop, **When** the new shop is open on the same address, **Then** it prints without pairing again.
+12. **Given** a paired station whose program is brought up to date, **When** it starts, **Then** it prints without pairing again.
 13. **Given** the owner, **When** they pair a station with a name and paper and confirm, **Then** the station number and key are shown once. The name has at most 80 characters. The key is hidden behind dots with "Sleutel tonen", "Sleutel verbergen" and "Sleutel kopiëren"; when copying fails the page says to copy it by hand. After closing, the key can never be seen again.
 14. **Given** a lost computer, **When** the owner withdraws the station and confirms, **Then** its key stops at once. If it was the default, there is no default any more and automatic release stops.
 15. **Given** another default paper, **When** the owner chooses it, **Then** only stations with that paper can be the default, and the old choice is cleared.
@@ -125,7 +125,7 @@ Three answers change a setting and not this part's code.
 
 The connector's code moves unchanged. A station keeps working when three things stay the same: the address of the shop, the station's number and its key. The key is in the safe store of Windows or macOS, bound to that address and number.
 
-Its start command names a folder of this repository. That folder keeps working as long as the old shop's code is there. Before that code is removed, the start command on each computer is changed to the new folder; pairing stays. The guide says how, for Windows and macOS, with the way to start by itself after signing in.
+Its start command names a folder of this repository. The program and the shop belong together: an older program asks at an address that no longer exists. So each computer is brought up to date on the evening of the switch; pairing stays. The guide says how, for Windows and macOS, with the way to start by itself after signing in.
 
 ## Edge cases
 
@@ -138,7 +138,7 @@ Its start command names a folder of this repository. That folder keeps working a
 | A line that is wider than the 48 characters of a text printer, such as the address | Cut at a space into two lines by the shop, because the connector only cuts dishes and the note |
 | The computer has an old Chrome or Edge | The guide names the oldest version that draws the receipt; the page "Bonnen" shows the connector's fault |
 | The event of a refund or a pickup was lost | A job finds it within 15 minutes and still makes the refund receipt or sends the receipt mail, once |
-| A job from the old shop is tried again | The receipt has more lines now, so it counts as changed: cancel it and make a new job |
+| A job that moved along is tried again | The receipt has more lines now, so it counts as changed: cancel it and make a new job |
 | Personal data was erased | Documents keep amounts, VAT and dishes; name and contact say "Verwijderd" |
 | Content of print jobs after 90 days | Removed; the steps stay as long as the order |
 | A dish name with an emoji or a sign the printer does not know | The connector's own rules, unchanged |
@@ -153,5 +153,6 @@ Its start command names a folder of this repository. That folder keeps working a
 | --- | --- |
 | Queue and four addresses | The connector must keep working unchanged; Medusa has no printing |
 | Receipt layouts | Dutch, 80 mm and A4, the same as now; Medusa's guide has one PDF layout made with another library |
+| Receipts and reports on paper through Chromium (`apps/render`), not `@react-pdf/renderer` as in sadra.nl | The menu designs are web pages and need Chromium for paper, so one way for all paper is simpler than two |
 | Numbering | Medusa has none; its guide shows the pattern |
 | Page "Bonnen" | Medusa has no such page |

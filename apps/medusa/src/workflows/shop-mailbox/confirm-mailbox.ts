@@ -21,7 +21,7 @@ import {
 
 import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService } from '~/modules/people/service';
+import type { PeopleService, UsedLink } from '~/modules/people/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import {
     type SavedSetting,
@@ -31,6 +31,7 @@ import {
 import { forgetSettings } from '~/modules/system/settings/read';
 
 import { logAction } from '../access/log-action.ts';
+import { useOneTimeLink } from '../account/one-time-links.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 
 const FIELDS = ['shopMailbox'];
@@ -47,34 +48,24 @@ interface WrittenMailbox {
 
 type UndoMailbox = Pick<SavedSetting, 'previous' | 'version'>;
 
-const useLinkStep = createStep(
-    'use-mailbox-link',
-    async ({ code }: CodeInput, { container }) => {
-        const people = container.resolve<PeopleService>(PEOPLE_MODULE);
-        const link = await people.useLink({
-            code,
-            kind: LinkKind.ShopMailbox,
-        });
-        const [newest] = await people.listOneTimeLinks(
-            { kind: LinkKind.ShopMailbox },
-            { order: { created_at: 'DESC', id: 'DESC' }, take: 1 },
-        );
-        if (link.target === null || newest?.id !== link.id) {
+const requireNewestStep = createStep(
+    'require-newest-mailbox-link',
+    async ({ id, subject, target }: UsedLink, { container }) => {
+        const [newest] = await container
+            .resolve<PeopleService>(PEOPLE_MODULE)
+            .listOneTimeLinks(
+                { kind: LinkKind.ShopMailbox },
+                { order: { created_at: 'DESC', id: 'DESC' }, take: 1 },
+            );
+        if (target === null || newest?.id !== id) {
             return throwProblem(ProblemCode.LinkExpired, {});
         }
         const confirmed: ConfirmedMailbox = {
-            address: link.target,
-            linkId: link.id,
-            person: link.subject,
+            address: target,
+            linkId: id,
+            person: subject,
         };
-        return new StepResponse(confirmed, link.id);
-    },
-    async (id, { container }) => {
-        if (id) {
-            await container
-                .resolve<PeopleService>(PEOPLE_MODULE)
-                .updateOneTimeLinks({ id, used_at: null });
-        }
+        return new StepResponse(confirmed);
     },
 );
 
@@ -112,7 +103,9 @@ const writeMailboxStep = createStep(
 export const confirmMailbox = createWorkflow(
     'confirm-mailbox',
     (input: WorkflowData<CodeInput>) => {
-        const confirmed = useLinkStep(input);
+        const confirmed = requireNewestStep(
+            useOneTimeLink({ code: input.code, kind: LinkKind.ShopMailbox }),
+        );
         const alert = transform(
             { confirmed },
             ({ confirmed: { address, linkId } }) => ({

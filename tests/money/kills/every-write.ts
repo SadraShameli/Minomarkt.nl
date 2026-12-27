@@ -1,3 +1,4 @@
+import { repairOrders } from '@minomarkt/medusa/src/jobs/repair-orders';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 
 import type { MoneyShop } from '../shop.ts';
@@ -44,7 +45,10 @@ async function runJobs(
     for (let turn = 0; turn < TURNS_OF_THE_JOB; turn += 1) {
         await letTimePass(shop, orderId, MINUTES_BETWEEN_TURNS);
         const answers = await Promise.allSettled(
-            Array.from({ length: atOnce }, () => syncPayments(shop.scope)),
+            Array.from({ length: atOnce }, async () => {
+                await syncPayments(shop.scope);
+                await repairOrders(shop.scope);
+            }),
         );
         const failed = answers.find(({ status }) => status === 'rejected');
         if (failed?.status === 'rejected' && !mayFail()) {

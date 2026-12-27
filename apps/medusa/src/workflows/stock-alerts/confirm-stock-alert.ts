@@ -16,18 +16,18 @@ import { LinkKind } from '@minomarkt/shared/values/people';
 import { throwProblem } from '~/lib/problem';
 import { hashLinkCode } from '~/modules/people/link-code';
 
-import { readMenu } from '../menu/read-menu.ts';
+import { readCatalogue } from '../menu/read-catalogue.ts';
 import { queueMessage } from '../messages/queue-message.ts';
-import { mailDishOf } from './alert-dish.ts';
 import {
     findAlert,
+    mailDishOf,
     peopleOf,
     requireStockAlerts,
     STOCK_ALERT,
     type StockAlertRow,
+    stopAddressOf,
     underAddressLock,
 } from './open-alert.ts';
-import { stopAddressOf } from './stop-code.ts';
 
 interface Confirmed {
     readonly alertId: string;
@@ -120,7 +120,7 @@ const writeConfirmedStep = createStep(
         if (confirmed === null || alert === null) {
             return new StepResponse(null);
         }
-        const { dishes } = await readMenu(container);
+        const { dishes } = await readCatalogue(container);
         const dish = dishes.find(({ id }) => id === alert.dish_id);
         if (!dish) {
             return new StepResponse(null);

@@ -2,6 +2,10 @@ import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import type { ReactNode } from 'react';
 
+import {
+    DrawingShadow,
+    NamedDrawing,
+} from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { ShopMap } from '~/components/map/shop-map';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -23,7 +27,6 @@ import {
     type UsableButton,
     usableButtons,
 } from './order-buttons';
-import { OrderDrawing } from './order-drawing';
 import { OrderLines } from './order-lines';
 import { OrderLink, type OrderPlaces, shoppingLink } from './order-links';
 import {
@@ -53,9 +56,6 @@ const POINTS: ReadonlySet<OrderExtra> = new Set([
     OrderExtra.PointsInvitation,
     OrderExtra.PointsTakenOff,
 ]);
-
-const COIN =
-    'size-size-44-52 drop-shadow-[0_10px_9px] drop-shadow-primary-950/26';
 
 interface OrderCardsProps {
     readonly buttons: readonly UsableButton[];
@@ -167,12 +167,11 @@ function PointsCard({
                             <p key={kind}>{unbroken(text)}</p>
                         ))}
                     </div>
-                    <span aria-hidden>
-                        <OrderDrawing
-                            className={COIN}
-                            name={DrawingName.Coin}
-                        />
-                    </span>
+                    <NamedDrawing
+                        className="[&>svg]:size-size-44-52"
+                        name={DrawingName.Coin}
+                        shadow={DrawingShadow.Small}
+                    />
                 </div>
                 <OrderButtonItems
                     buttons={usableButtons(

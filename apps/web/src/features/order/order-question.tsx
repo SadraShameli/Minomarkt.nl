@@ -15,19 +15,27 @@ import {
 import { Button, buttonVariants } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
+import {
+    cancelWithoutScripts,
+    changeWithoutScripts,
+    submitCancel,
+    submitChange,
+    submitWithdrawal,
+    withdrawWithoutScripts,
+} from './actions';
 import type { AskedOrder } from './order-address';
 import type { PressAnswer } from './press-answer';
 import { PressForm, type PressWithoutScripts } from './press-form';
 import { type OrderPress, useOrderPress } from './use-order-press';
 
-export interface OrderQuestionButtonProps extends Pick<
+interface OrderButtonProps extends Pick<
     ComponentProps<typeof Button>,
     'children' | 'size' | 'variant'
 > {
     readonly order: AskedOrder;
 }
 
-interface OrderQuestionProps extends OrderQuestionButtonProps {
+interface OrderQuestionProps extends OrderButtonProps {
     readonly description: string;
     readonly submit: (press: OrderPress) => Promise<PressAnswer>;
     readonly submitWithoutScripts: PressWithoutScripts;
@@ -35,7 +43,7 @@ interface OrderQuestionProps extends OrderQuestionButtonProps {
     readonly yes: string;
 }
 
-export function OrderQuestion({
+function OrderQuestion({
     children,
     description,
     order,
@@ -109,5 +117,47 @@ export function OrderQuestion({
                 </AlertDialogContent>
             </AlertDialog>
         </>
+    );
+}
+
+export function CancelOrder(props: OrderButtonProps) {
+    return (
+        <OrderQuestion
+            description="We maken je bestelling dan niet klaar en je afhaalmoment komt vrij."
+            submit={submitCancel}
+            submitWithoutScripts={cancelWithoutScripts}
+            title="Bestelling annuleren?"
+            yes="Bestelling annuleren"
+            {...props}
+        />
+    );
+}
+
+export function WithdrawOrder(props: OrderButtonProps) {
+    return (
+        <OrderQuestion
+            description="We krijgen dan je verzoek om deze bestelling te herroepen, en nemen contact met je op."
+            submit={submitWithdrawal}
+            submitWithoutScripts={withdrawWithoutScripts}
+            title="Bestelling herroepen?"
+            yes="Verzoek versturen"
+            {...props}
+        />
+    );
+}
+
+export function ChangeOrder({ order, ...button }: OrderButtonProps) {
+    const { isBusy, press } = useOrderPress(order, submitChange);
+
+    return (
+        <PressForm
+            onPress={() => {
+                void press();
+            }}
+            order={order}
+            submit={changeWithoutScripts}
+        >
+            <Button aria-disabled={isBusy} type="submit" {...button} />
+        </PressForm>
     );
 }

@@ -13,7 +13,7 @@ export {
     OrderTone,
 } from './order-state';
 export { OrderSteps } from './order-steps';
-export { CARD_NOT_POSSIBLE, type CardFieldsHandle } from './pay/card-fields';
+export { type CardFieldsHandle, readCardToken } from './pay/card-fields';
 export type { CardSettings } from './pay/mollie-script';
 export { PayPart } from './pay/pay-part';
 export { type Seller, sellerOf } from './pay/seller-details';
@@ -23,6 +23,7 @@ export {
     lastButtonText,
     payOptions,
     PayPlace,
+    startWay,
     wayInSentence,
     wayOf,
     type WaysThatAreOn,

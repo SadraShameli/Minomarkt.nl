@@ -12,9 +12,8 @@ import {
 } from '~/components/problem-text/cart';
 import { DishPhoto, PHOTO_SIZES } from '~/features/menu';
 
-import { addedText } from './added-text';
+import { addedText, refusalText } from './cart-texts';
 import { type CartEvent, type CartWish, WishKind } from './cart-wishes';
-import { refusalText } from './refusal-text';
 import { CART_ADDRESS } from './waiting-link';
 
 export interface MessageFacts {

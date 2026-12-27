@@ -2,8 +2,8 @@ import { MeasuringChoice } from '@minomarkt/shared/values/people';
 import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import algoliaOrders from '~/integrations/algolia-orders';
 import { sendOutsideCopy, SendResult } from '~/lib/outside-copy';
-import algoliaOrders from '~/outside-copies/algolia-orders';
 import { algoliaEvents } from '~/workflows/measuring/send-algolia-order';
 
 import {

@@ -1,4 +1,8 @@
-import { PointsKind, PointsState } from '@minomarkt/shared/values/order';
+import {
+    PointsFilter,
+    PointsKind,
+    PointsState,
+} from '@minomarkt/shared/values/order';
 import {
     BlockReason,
     PrivacyKind,
@@ -6,8 +10,6 @@ import {
     ReviewState,
     SignInWay,
 } from '@minomarkt/shared/values/people';
-
-import { PointsFilter } from '~/workflows/customers/points-filter';
 
 export const customers = {
     failed: 'Dit kan nu niet worden geladen.',

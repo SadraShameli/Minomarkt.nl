@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { link, LinkKind } from '~/content/fields/link';
 import { ShopItemKind, shopItems } from '~/content/fields/shop-items';
 import { findMissing } from '~/content/hooks/missing-shop-items';
-import type { ShopItemNames } from '~/content/shop-item-names';
+import type { ShopItemNames } from '~/content/utilities/shop-item-names';
 
 const DISHES = shopItems({
     kind: ShopItemKind.Dish,

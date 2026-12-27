@@ -1,4 +1,5 @@
 import type { JSXConverterArgs } from '@payloadcms/richtext-lexical/react';
+import type { SearchParams } from 'nuqs/server';
 import {
     cloneElement,
     isValidElement,
@@ -19,7 +20,7 @@ import { FoldCard, FoldCards } from '~/components/page/fold-cards';
 import { unbroken } from '~/lib/unbroken';
 import { type AdaptConverters, SiteText } from '~/views/parts/site-text';
 import { Blocks } from '~/views/render-blocks';
-import type { PageContent, SearchParams } from '~/views/types';
+import type { PageContent } from '~/views/types';
 
 const FOLD_BLOCK = 'accordion';
 
@@ -131,7 +132,7 @@ export async function LegalText({
     searchParams,
 }: {
     readonly page: PageContent;
-    readonly searchParams: SearchParams;
+    readonly searchParams: Promise<SearchParams>;
 }) {
     const blocksInText = (page.text?.root.children ?? []).flatMap((node) => {
         const block = BlockNode.safeParse(node).data?.fields;

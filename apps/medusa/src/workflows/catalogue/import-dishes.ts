@@ -11,15 +11,10 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { holdCatalogueLonger, withCatalogueLock } from '~/lib/locks';
 
-import { logAction } from '../access/log-action.ts';
 import { ImportFile, type ImportRow, planImport } from './look-at-import.ts';
 import { readLastVersionId } from './read-version.ts';
 import { readDishChoices } from './read/read-dish-choices.ts';
@@ -27,7 +22,12 @@ import { saveDishChoices } from './save-dish-choices.ts';
 import { saveDish } from './save-dish.ts';
 import type { DishChoicesInput } from './schemas.ts';
 import { setDishStock } from './set-dish-stock.ts';
-import { asStaff, type CatalogueAct, CatalogueWork } from './staff-work.ts';
+import {
+    type CatalogueAct,
+    CatalogueWork,
+    logCatalogue,
+    runAsStaff,
+} from './staff-work.ts';
 import { refuseOtherState } from './state-of.ts';
 
 export const ImportDishesBody = ImportFile.extend({
@@ -258,17 +258,7 @@ export const importDishes = createWorkflow(
                     rows: data.rows,
                 })),
             );
-            logAction(
-                transform({ input }, (data) => ({
-                    action: StaffAction.CatalogueEdit,
-                    channel: data.input.channel,
-                    details: { work: CatalogueWork.ImportDishes },
-                    key: data.input.key,
-                    person: data.input.actor,
-                    result: ActionResult.Done,
-                    subject: null,
-                })),
-            );
+            logCatalogue(CatalogueWork.ImportDishes, input, { subject: null });
             return new WorkflowResponse(imported);
         }),
 );
@@ -278,15 +268,9 @@ export function startImportingDishes(
     person: StaffPerson,
     { file, key: lookKey }: ImportDishesBody,
 ): Promise<ImportedDishes> {
-    return asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: null },
-        async (act) => {
-            const { result } = await importDishes(scope).run({
-                input: { ...act, file, lookKey },
-            });
-            return result;
-        },
+    return runAsStaff(scope, person, { subject: null }, (act) =>
+        importDishes(scope).run({
+            input: { ...act, file, lookKey },
+        }),
     );
 }

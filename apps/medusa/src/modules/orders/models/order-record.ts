@@ -23,7 +23,6 @@ export const OrderRecord = model
         preorder_day: model.text().nullable(),
         review_notice: model.boolean().default(false),
         review_objection: model.boolean().default(false),
-        pickup_confirmed: model.boolean().default(false),
         handed_over_together: model.boolean().default(false),
         measuring: model.json().nullable(),
         google_review_asked_at: model.dateTime().nullable(),

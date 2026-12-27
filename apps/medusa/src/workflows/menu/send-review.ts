@@ -21,6 +21,7 @@ import { ActorKind, ReviewState } from '@minomarkt/shared/values/people';
 import { subHours } from 'date-fns';
 import { z } from 'zod';
 
+import { filled } from '~/lib/filled';
 import { idsOf } from '~/lib/ids-of';
 import { SmallLock, underSmallLock, withOrderLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
@@ -32,6 +33,8 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
+
+import { tellNewReview } from '../customers/tell-new-review.ts';
 
 const NamedCustomers = z.array(z.object({ first_name: z.string().nullish() }));
 
@@ -141,9 +144,7 @@ async function findFreeLine(
     const bought = orderIds.flatMap((orderId) =>
         (orders.find(({ id }) => id === orderId)?.items ?? []).flatMap(
             (item) =>
-                item !== null &&
-                item.product_id === dishId &&
-                item.quantity > 0
+                item !== null && item.product_id === dishId && item.quantity > 0
                     ? [{ lineId: item.id, orderId }]
                     : [],
         ),
@@ -316,13 +317,14 @@ export const sendReview = createWorkflow(
             (both) => both.fromBuyer ?? both.fromOther,
         );
         const received = transform({ saved }, (work) => ({
-            reviewId: work.saved?.reviewId,
+            reviewId: filled(work.saved ?? null).reviewId,
         }));
         when(
             'the-review-is-new',
             { saved },
             (work) => work.saved?.isNew === true,
         ).then(() => {
+            tellNewReview(received.reviewId);
             emitEventStep({
                 eventName: ShopEvent.ReviewReceived,
                 data: received,

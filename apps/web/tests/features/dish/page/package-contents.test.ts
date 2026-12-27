@@ -45,6 +45,20 @@ describe('the drawings of a package', () => {
             'dish-wrap: 2 wraps of broodjes',
         ],
         ['iets-anders', 'other', 2, 'dish-platter: 2 gerechten'],
+        [
+            'lahmacun',
+            CategoryKind.TurkishPizza,
+            2,
+            'turkish-pizza: 2 Turkse pizza’s',
+        ],
+        ['kipschotel', CategoryKind.Platters, 1, 'dish-platter: 1 schotel'],
+        ['salade-kip', CategoryKind.Salads, 2, 'salad: 2 salades'],
+        [
+            'baklava-4-st',
+            CategoryKind.Desserts,
+            1,
+            'dish-baklava: 4 porties baklava',
+        ],
     ])('draws %s', (address, category, pieces, expected) => {
         expect(drawn(address, category, pieces)).toEqual([expected]);
     });
@@ -58,8 +72,27 @@ describe('the drawings of a package', () => {
         ]);
     });
 
-    it('leaves out a dish that has no drawing', () => {
-        expect(drawn('calzone', CategoryKind.Calzone)).toEqual([]);
+    it.each([
+        ['calzone', CategoryKind.Calzone],
+        ['kumpir-kip', CategoryKind.Kumpir],
+        ['kaassouffle', CategoryKind.Burgers],
+        ['dubbele-kapsalon', CategoryKind.Kapsalon],
+        ['rijst', CategoryKind.Platters],
+        ['ijsje', CategoryKind.Desserts],
+    ])('leaves out %s, which has no drawing', (address, category) => {
+        expect(drawn(address, category)).toEqual([]);
+    });
+
+    it('counts a calzone that is also a pizza as a pizza', () => {
+        const dish = sampleDish('calzone', {
+            categoryIds: [CategoryKind.Calzone, CategoryKind.Pizza],
+        });
+        expect(
+            drawnDishes(
+                [{ dish, id: 'item', isAvailable: true, pieces: 1 }],
+                CATEGORIES,
+            ),
+        ).toEqual([{ drawing: 'dish-pizza', label: '1 pizza' }]);
     });
 
     it('adds up dishes of one kind', () => {

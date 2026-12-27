@@ -7,7 +7,7 @@ import { confirmStockAlert } from '~/workflows/stock-alerts/confirm-stock-alert'
 import {
     readStopCode,
     stopAddressOf,
-} from '~/workflows/stock-alerts/stop-code';
+} from '~/workflows/stock-alerts/open-alert';
 import { stopStockAlert } from '~/workflows/stock-alerts/stop-stock-alert';
 
 import { makeDish } from '../menu/examples.ts';
@@ -29,8 +29,8 @@ vi.mock('~/environment', () => ({
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.readSettings,
 }));
-vi.mock('~/workflows/menu/read-menu', () => ({
-    readMenu: async () => ({ dishes: [makeDish('dish')] }),
+vi.mock('~/workflows/menu/read-catalogue', () => ({
+    readCatalogue: async () => ({ dishes: [makeDish('dish')] }),
 }));
 vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');

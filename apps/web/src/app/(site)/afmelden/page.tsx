@@ -9,13 +9,9 @@ export const metadata: Metadata = {
     title: 'Afmelden',
 };
 
-interface StopPageProps {
-    readonly searchParams: Promise<
-        Readonly<Record<string, string | string[] | undefined>>
-    >;
-}
-
-export default async function StopPage({ searchParams }: StopPageProps) {
+export default async function StopPage({
+    searchParams,
+}: PageProps<'/afmelden'>) {
     const link = StopLink.safeParse(await searchParams);
     return (
         <main>

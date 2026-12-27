@@ -6,25 +6,24 @@ import {
     createStep,
     createWorkflow,
     StepResponse,
-    transform,
     when,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
 
-import { logAction } from '../access/log-action.ts';
 import { dishesLinkedTo } from './affected-dishes.ts';
 import { mergedMetadata } from './category-metadata.ts';
 import { readStoredCategory } from './read/read-category.ts';
 import { CategoryInput } from './schemas.ts';
-import { asStaff, type CatalogueAct, CatalogueWork } from './staff-work.ts';
+import {
+    type CatalogueAct,
+    CatalogueWork,
+    logCatalogue,
+    runAsStaff,
+} from './staff-work.ts';
 import { requireSameState } from './state-of.ts';
 import { readSubjects, sendDishChanged } from './subjects.ts';
 
@@ -87,7 +86,7 @@ const writeCategory = createStep(
     },
 );
 
-export const tellCategoryChanged = createStep(
+const tellCategoryChanged = createStep(
     'tell-category-changed',
     async (
         { categoryId }: { categoryId: string },
@@ -119,20 +118,10 @@ export const saveCategory = createWorkflow(
                 (data) => data.saved.fields.length > 0,
             ).then(() => {
                 tellCategoryChanged({ categoryId: input.categoryId });
-                logAction(
-                    transform({ input, saved }, (data) => ({
-                        action: StaffAction.CatalogueEdit,
-                        channel: data.input.channel,
-                        details: {
-                            fields: [...data.saved.fields],
-                            work: CatalogueWork.SaveCategory,
-                        },
-                        key: data.input.key,
-                        person: data.input.actor,
-                        result: ActionResult.Done,
-                        subject: data.input.categoryId,
-                    })),
-                );
+                logCatalogue(CatalogueWork.SaveCategory, input, {
+                    fields: saved.fields,
+                    subject: input.categoryId,
+                });
             });
             return new WorkflowResponse(saved);
         }),
@@ -144,15 +133,9 @@ export function startSavingCategory(
     categoryId: string,
     body: SaveCategoryBody,
 ): Promise<SavedCategory> {
-    return asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: categoryId },
-        async (act) => {
-            const { result } = await saveCategory(scope).run({
-                input: { ...act, ...body, categoryId },
-            });
-            return result;
-        },
+    return runAsStaff(scope, person, { subject: categoryId }, (act) =>
+        saveCategory(scope).run({
+            input: { ...act, ...body, categoryId },
+        }),
     );
 }

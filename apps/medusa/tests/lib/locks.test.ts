@@ -20,6 +20,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     holdCatalogueLonger,
     SmallLock,
+    underCatalogueLock,
     underSmallLock,
     withCartLock,
     withCatalogueLock,
@@ -260,6 +261,15 @@ describe('withCatalogueLock', () => {
         expect(result).toBe('held');
         expect(locks.holders.size).toBe(0);
     });
+});
+
+it('holds the catalogue for a job as long as for a workflow', async () => {
+    expect(await underCatalogueLock(scope, async () => 7)).toBe(7);
+    expect(locks.execute).toHaveBeenCalledWith(
+        'catalogue',
+        expect.any(Function),
+        { timeout: 30, expire: 120 },
+    );
 });
 
 describe('underSmallLock', () => {

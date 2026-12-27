@@ -3,6 +3,10 @@ import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import { LONGEST_NAME } from '@minomarkt/shared/shapes/basics';
 import * as z from 'zod';
 
+export const ADDRESS_REMOVED = 'Adres verwijderd.';
+export const ADDRESS_SAVED = 'Adres opgeslagen.';
+export const DEFAULT_CHANGED = 'Standaardadres bijgewerkt.';
+
 export const ADDRESS_LABELS = {
     address_1: 'Straat',
     address_2: 'Nummer en toevoeging',
@@ -16,8 +20,6 @@ export const ADDRESS_LABELS = {
 } as const;
 
 export type AddressText = keyof typeof ADDRESS_LABELS;
-
-export type FaultTexts = Partial<Readonly<Record<AddressText, string>>>;
 
 const DUTCH_POSTCODE = /^\d{4}[A-Z]{2}$/;
 const SPACES = /\s+/g;
@@ -112,17 +114,6 @@ function isAddressText(name: unknown): name is AddressText {
 export const ADDRESS_TEXTS: readonly AddressText[] =
     Object.keys(ADDRESS_LABELS).filter(isAddressText);
 
-export function faultTextsOf(error: z.ZodError): FaultTexts {
-    const texts: Partial<Record<AddressText, string>> = {};
-    for (const { message, path } of error.issues) {
-        const [name] = path;
-        if (isAddressText(name)) {
-            texts[name] ??= message;
-        }
-    }
-    return texts;
-}
-
 export function entryOf(address: MedusaAddress | null): AddressEntry {
     return {
         address_1: address?.address_1 ?? '',
@@ -136,4 +127,46 @@ export function entryOf(address: MedusaAddress | null): AddressEntry {
         phone: address?.phone ?? '',
         postal_code: shownPostcode(address?.postal_code ?? ''),
     };
+}
+
+const STREET_WITH_NUMBER =
+    /^(.*[^\s,])[\s,]+(\d{1,5}(?:\s*[-/]\s*\d+)?\s*[a-z]{0,4})$/i;
+const NUMBER_WITH_ADDITION = /^(\d{1,5})[\s/-]*(.*)$/;
+const FILLED_IN_BY_BROWSER = 'insertReplacementText';
+
+interface StreetAndNumber {
+    readonly number: string;
+    readonly street: string;
+}
+
+interface NumberParts {
+    readonly addition: string;
+    readonly number: string;
+}
+
+export function isTyped(event: Event): boolean {
+    return (
+        event instanceof InputEvent &&
+        event.inputType !== '' &&
+        event.inputType !== FILLED_IN_BY_BROWSER
+    );
+}
+
+export function splitStreet({
+    number,
+    street,
+}: StreetAndNumber): StreetAndNumber | null {
+    const [, name, found] = STREET_WITH_NUMBER.exec(street.trim()) ?? [];
+    const known = number.trim();
+    return name === undefined ||
+        found === undefined ||
+        (known !== '' && known !== found)
+        ? null
+        : { number: found, street: name };
+}
+
+export function splitNumber(typed: string): NumberParts | null {
+    const [, number, addition = ''] =
+        NUMBER_WITH_ADDITION.exec(typed.trim()) ?? [];
+    return number === undefined ? null : { addition, number };
 }

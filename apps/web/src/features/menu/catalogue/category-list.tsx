@@ -1,13 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { type ComponentProps, type ReactNode, useEffect, useRef } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import type { MotionStyle } from '~/components/motion/timing';
 import { useList, WAITING_FADE } from '~/components/page/list';
 import { ScrollArea } from '~/components/ui/scroll-area';
 import { toggleVariants } from '~/components/ui/toggle';
-import { showInside } from '~/features/menu/show-inside';
+import {
+    GLIDE_AREA,
+    GLIDES_FROM,
+    GLIDING_MARKER,
+    useChosenInView,
+} from '~/features/menu/chosen-in-view';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -20,7 +25,6 @@ import {
     shortKindName,
 } from './category-rows';
 import { FilterButton } from './filter-parts';
-import { GLIDE_AREA, GLIDES_FROM, GLIDING_MARKER } from './gliding';
 import { CatalogueSearch } from './search-field';
 import {
     addressOfSelection,
@@ -44,24 +48,8 @@ interface CategoryRowsProps {
     readonly rows: readonly ShownCategoryRow[];
 }
 
-const ACTIVE = '[aria-current]';
 const FIRST_ROW_MS = 60;
 const NEXT_ROW_MS = 22;
-
-function useChosenInView(active: string) {
-    const rows = useRef<HTMLUListElement>(null);
-    const hasShown = useRef(false);
-
-    useEffect(() => {
-        const chosen = rows.current?.querySelector<HTMLElement>(ACTIVE);
-        if (chosen) {
-            showInside(chosen, hasShown.current);
-        }
-        hasShown.current = true;
-    }, [active]);
-
-    return rows;
-}
 
 function CategoryLink({
     onChoose,

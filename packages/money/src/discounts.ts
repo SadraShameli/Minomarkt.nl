@@ -1,5 +1,4 @@
-import { at, Rounding, shareOf, sum } from './divide.ts';
-import { WHOLE_IN_HUNDREDTHS } from './vat.ts';
+import { at, Rounding, shareOf, sum, WHOLE_IN_HUNDREDTHS } from './divide.ts';
 
 export const DiscountKind = {
     PerProduct: 'per_product',

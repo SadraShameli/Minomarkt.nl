@@ -9,16 +9,12 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ReportDate } from '~/workflows/reports/read/order-facts';
 import {
     PeriodChoice,
     type PeriodQuestion,
 } from '~/workflows/reports/read/period';
 import {
-    addUpFigures,
-    joinFigures,
     readFigures,
-    readOrdersWithMoney,
     readStaffFigures,
 } from '~/workflows/reports/read/staff-figures';
 
@@ -131,9 +127,7 @@ function report(
     orders: readonly PretendOrder[],
     question: PeriodQuestion = TODAY,
 ) {
-    return readStaffFigures(pretendShop(tablesOf(orders)), question, {
-        now: NOW,
-    });
+    return readStaffFigures(pretendShop(tablesOf(orders)), question, NOW);
 }
 
 describe('the figures of a day with every state', () => {
@@ -368,23 +362,65 @@ describe('the total of all orders', () => {
         })),
     );
 
-    it('is the same per month as in one time', async () => {
+    it('adds the orders of every month up once', async () => {
         const scope = pretendShop(tablesOf(ORDERS));
-        const inOneTime = addUpFigures(
-            await readOrdersWithMoney(scope, {
-                date: ReportDate.OrderDay,
-                period: { from: '2020-01-01', to: '2030-01-01' },
-                placedBefore: null,
-            }),
-            NOW,
-        );
-        const perMonth = await readFigures(scope, null, NOW);
-        expect(perMonth).toEqual(inOneTime);
-        expect(perMonth.totalOrders).toBe(10 * PLACED.length);
-        expect(perMonth.refundedCents).toBe(2200 * PLACED.length);
+        expect(await readFigures(scope, null, NOW)).toMatchObject({
+            averageCents: 1000,
+            cashCents: 4800,
+            chargedBackCents: 6000,
+            days: new Map([[DAY, { orders: 42, valueCents: 42_000 }]]),
+            dishes: [
+                ['Pizza', 18],
+                ['Ayran', 12],
+            ],
+            firstTime: '17:00',
+            hours: [
+                ['17:00 tot 18:00', 30],
+                ['18:00 tot 19:00', 6],
+                ['19:00 tot 20:00', 6],
+            ],
+            lastTime: '19:00',
+            notes: 12,
+            openCashCents: 12_000,
+            openCents: 12_000,
+            orders: 42,
+            origins: [
+                [OrderSource.Direct, 24],
+                [OrderSource.GoogleBusiness, 12],
+                [OrderSource.Unknown, 6],
+            ],
+            outcome: {
+                cancelled: 6,
+                cancelRequested: 6,
+                notPickedUp: 6,
+                notReadyTooLate: 6,
+                pickedUp: 18,
+                preparing: 6,
+                ready: 6,
+                readyTooLate: 6,
+                received: 6,
+            },
+            paidCents: 42_000,
+            refundedCents: 13_200,
+            totalOrders: 60,
+            valueCents: 42_000,
+            ways: [
+                [WayToPay.Cash, { orders: 24, valueCents: 24_000 }],
+                [PayMethod.Ideal, { orders: 18, valueCents: 18_000 }],
+            ],
+            withoutTime: 0,
+        });
     });
 
-    it('is nothing without parts', () => {
-        expect(joinFigures([])).toEqual(addUpFigures([], NOW));
+    it('is nothing without orders', async () => {
+        const figures = await readFigures(pretendShop({}), null, NOW);
+        expect(figures).toMatchObject({
+            averageCents: 0,
+            firstTime: null,
+            lastTime: null,
+            orders: 0,
+            totalOrders: 0,
+            valueCents: 0,
+        });
     });
 });

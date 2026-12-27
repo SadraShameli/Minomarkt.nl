@@ -10,18 +10,11 @@ import {
 import { SignedIn } from '~/features/account/frame/signed-in';
 import { askedPoints } from '~/features/account/points/points-list';
 import { PointsOff, PointsPage } from '~/features/account/points/points-page';
-import { readShownPoints } from '~/features/account/server/own-points';
-import { whenSignedIn } from '~/features/account/server/when-signed-in';
+import { readShownPoints, whenSignedIn } from '~/features/account/server/own';
 
 export const metadata: Metadata = { title: 'Mino Punten' };
 
 const ADDRESS = accountAddress(AccountSection.Points);
-
-interface OwnPointsPageProps {
-    readonly searchParams: Promise<
-        Readonly<Record<string, string | string[] | undefined>>
-    >;
-}
 
 async function OwnPoints({
     balance,
@@ -47,7 +40,7 @@ async function OwnPoints({
 
 export default async function OwnPointsPage({
     searchParams,
-}: OwnPointsPageProps) {
+}: PageProps<'/account/loyaliteit'>) {
     const question = askedPoints(await searchParams);
     const reading = whenSignedIn(() => readShownPoints(question));
 

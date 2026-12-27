@@ -5,13 +5,20 @@ import {
     ContainerRegistrationKeys,
     generateJwtToken,
 } from '@medusajs/framework/utils';
-import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
+import {
+    createStep,
+    StepResponse,
+    transform,
+    type WorkflowData,
+} from '@medusajs/framework/workflows-sdk';
 import type { Session } from '@minomarkt/shared/shapes/sign-in';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+
+import { changeProfile } from './change-profile.ts';
 
 const SECONDS_PER_DAY = 24 * 60 * 60;
 const SHORT_SECONDS = 2 * SECONDS_PER_DAY;
@@ -83,27 +90,11 @@ export const startSession = createStep(
         new StepResponse(await makeSession(container, input)),
 );
 
-export const endSessions = createStep(
-    'end-customer-sessions',
-    async (customerId: string, { container }) => {
-        const before = await container
-            .resolve<PeopleService>(PEOPLE_MODULE)
-            .changeProfile(customerId, { sessions_valid_after: new Date() });
-        return new StepResponse(undefined, {
-            customerId,
-            validAfter: before.sessions_valid_after?.toISOString() ?? null,
-        });
-    },
-    async (undo, { container }) => {
-        if (undo) {
-            await container
-                .resolve<PeopleService>(PEOPLE_MODULE)
-                .changeProfile(undo.customerId, {
-                    sessions_valid_after:
-                        undo.validAfter === null
-                            ? null
-                            : new Date(undo.validAfter),
-                });
-        }
-    },
-);
+export function endSessions(customerId: string | WorkflowData<string>): void {
+    changeProfile({
+        change: transform({}, () => ({
+            sessions_valid_after: new Date().toISOString(),
+        })),
+        customerId,
+    });
+}

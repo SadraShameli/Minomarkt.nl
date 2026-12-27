@@ -1,13 +1,13 @@
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type * as Measuring from '~/features/measuring';
-import type * as Items from '~/features/measuring/items';
 import type { CartEvent, CartWish } from '~/features/cart/cart-wishes';
 import {
     measureCartEvent,
     measureCartPage,
 } from '~/features/cart/measure-cart';
+import type * as Measuring from '~/features/measuring';
+import type * as Items from '~/features/measuring/items';
 
 import { EXAMPLE_CART } from '../checkout/example-cart';
 import { sampleLine, samplePackage } from './sample-cart';
@@ -18,19 +18,15 @@ const { measuring } = vi.hoisted(() => ({
         measureCouponApplied: vi.fn(),
         measureCouponRejected: vi.fn(),
         measureOrderedAgain: vi.fn(),
-        measureRemoveFromCart:
-            vi.fn<typeof Measuring.measureRemoveFromCart>(),
+        measureRemoveFromCart: vi.fn<typeof Measuring.measureRemoveFromCart>(),
         measureViewCart: vi.fn(),
     },
 }));
 
-vi.mock('~/features/cart/server/cart-actions', () => ({}));
 vi.mock('~/features/measuring', async () => ({
     ...measuring,
     cartItems: (
-        await vi.importActual<typeof Items>(
-            '~/features/measuring/items',
-        )
+        await vi.importActual<typeof Items>('~/features/measuring/items')
     ).cartItems,
 }));
 

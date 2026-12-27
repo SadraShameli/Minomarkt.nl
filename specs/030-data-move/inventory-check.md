@@ -20,7 +20,7 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 | 138 | Reviews | `packages/shared/src/settings/reviews.ts` | look |
 | 139 | Pages | `W/views/pick-view.ts` | rehearsal |
 | 140 | Photos | `W/content/collections/media.ts` | rehearsal |
-| 141 | Passwords | `M/modules/old-password/wordpress-hash.ts` | rehearsal |
+| 141 | Passwords | They do not move: `M/workflows/account/passwords.ts` makes a new one | rehearsal |
 | 142 | Staff | `packages/shared/src/settings/telegram.ts` | rehearsal |
 | 143 | Printing | `packages/shared/src/settings/printing.ts` | look |
 | 145 | SMS | `packages/shared/src/settings/keys.ts` | look |
@@ -72,7 +72,7 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 | 321 | Points: Punten inwisselen | `M/admin/components/settings/groups/points.tsx` | look |
 | 323 | Points: Minimum punten om in te wisselen | `M/admin/components/settings/groups/points.tsx`, `M/workflows/cart/set-points.ts` | look |
 | 326 | Points: Vervaldatum | `M/admin/components/settings/groups/points.tsx` | look |
-| 332 | Newsletter: Webhook secret | `M/admin/components/settings/groups/newsletter.tsx`, `M/api/wp-json/mino/v1/newsletter/brevo/route.ts` | look |
+| 332 | Newsletter: Webhook secret | `M/admin/components/settings/groups/newsletter.tsx`, `M/api/webhooks/brevo/route.ts` | look |
 | 334 | Telegram and staff: Notificaties | `M/admin/components/settings/groups/telegram.tsx` | look |
 | 349 | Telegram and staff: Naam | `M/admin/components/staff/staff-form.tsx`, `M/modules/staff/access/staff-person.ts` | look |
 | 352 | Telegram and staff: Platform | `M/admin/components/staff/staff-form.tsx` | look |
@@ -155,7 +155,7 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 | 612 | default printer and paper size | `M/admin/routes/bonnen/print-settings.tsx` | look |
 | 614 | preview | `M/admin/routes/bonnen/receipt-preview.tsx` | look |
 | 615 | test receipt | `M/api/admin/shop/printing/test/route.ts` | look |
-| 621 | The connector's code and the pairing of the computers in the shop | `packages/connector/src/print-connector/main.ts` | look |
+| 621 | The connector's code and the pairing of the computers in the shop | `apps/print-connector/src/main.ts` | look |
 
 ## Form requests
 
@@ -266,14 +266,14 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 
 ## Tools for maintenance
 
-**To look at in the round:** Run the command with `test`: it says what it would do and changes nothing.
+**To look at in the round:** Run the command with `--dry-run`: it says what it would do and changes nothing.
 
 | # | Line | Built in | See it |
 | --- | --- | --- | --- |
 | 840 | Commands for: content upgrade | `W/content/tools/command.ts` | look |
-| 842 | Commands for: customer lookup | `M/scripts/shop/customers.ts` | look |
-| 845 | Commands for: forms | `M/scripts/shop/requests.ts` | look |
-| 848 | Commands for: points correction | `M/scripts/shop/points.ts` | look |
-| 849 | Commands for: expiry and figures | `M/scripts/shop/points.ts` | look |
-| 851 | Commands for: newsletter signups and template | `M/scripts/shop/newsletter.ts` | look |
+| 842 | Commands for: customer lookup | `M/cli/commands/customers/` | look |
+| 845 | Commands for: forms | `M/cli/commands/requests/` | look |
+| 848 | Commands for: points correction | `M/cli/commands/points/correct/` | look |
+| 849 | Commands for: expiry and figures | `M/cli/commands/points/` | look |
+| 851 | Commands for: newsletter signups and template | `M/cli/commands/newsletter/` | look |
 | 854 | Commands for: photos | `W/content/tools/command.ts` | look |

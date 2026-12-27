@@ -11,7 +11,7 @@ const PHONE_KEY =
 
 describe('personKeys', () => {
     it.each(['gast@example.test', '  Gast@Example.TEST\n'])(
-        'gives %j the hash of the old shop',
+        'gives %j the hash of its clean form',
         (email) => {
             expect(personKeys({ email }, KEY)).toEqual({ emailKey: EMAIL_KEY });
         },

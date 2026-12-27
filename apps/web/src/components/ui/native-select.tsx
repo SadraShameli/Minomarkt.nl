@@ -64,17 +64,4 @@ function NativeSelectOption({
     );
 }
 
-function NativeSelectOptGroup({
-    className,
-    ...props
-}: React.ComponentProps<'optgroup'>) {
-    return (
-        <optgroup
-            data-slot="native-select-optgroup"
-            className={cn('bg-white font-bold text-primary-950', className)}
-            {...props}
-        />
-    );
-}
-
-export { NativeSelect, NativeSelectOptGroup, NativeSelectOption };
+export { NativeSelect, NativeSelectOption };

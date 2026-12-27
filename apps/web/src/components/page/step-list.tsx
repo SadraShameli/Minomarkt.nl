@@ -1,8 +1,8 @@
 import { useRender } from '@base-ui/react/use-render';
 import type { ReactElement } from 'react';
 
-import { type DrawingName, DRAWINGS } from '~/components/drawings';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
+import type { DrawingName } from '~/components/drawings';
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -24,22 +24,6 @@ const ITEM =
 const DRAWING =
     'col-start-2 row-span-2 row-start-1 h-(--step-drawing) self-center justify-self-center desktop:mt-[calc(var(--step-drawing)*-0.36)] desktop:mb-2 desktop:self-start low:mb-1 [&_svg]:h-full [&_svg]:w-auto [&_svg]:drop-shadow-[0_14px_12px] [&_svg]:drop-shadow-primary-950/28';
 
-function StepDrawing({ name }: { readonly name: DrawingName }) {
-    const { movement, Picture } = DRAWINGS[name];
-
-    return (
-        <div className={DRAWING} data-drawing="">
-            {movement === null ? (
-                <Picture />
-            ) : (
-                <MovingDrawing className="h-full" movement={movement}>
-                    <Picture />
-                </MovingDrawing>
-            )}
-        </div>
-    );
-}
-
 function StepItem({
     item,
     step: { drawing, text, title },
@@ -52,7 +36,9 @@ function StepItem({
         props: {
             children: (
                 <>
-                    <StepDrawing name={drawing} />
+                    <div className={DRAWING} data-drawing="">
+                        <NamedDrawing className="h-full" name={drawing} />
+                    </div>
                     <h3 className="col-start-1 text-[23px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[clamp(24px,14.6cqi,34px)] low:text-[clamp(22px,14.6cqi,28px)]">
                         {unbroken(title)}
                     </h3>

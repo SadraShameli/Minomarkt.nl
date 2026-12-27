@@ -6,8 +6,8 @@ import type { TelegramService } from '~/modules/telegram/service';
 
 import { STAFF_MODULE } from '../index.ts';
 import type { StaffService } from '../service.ts';
+import { TelegramRefusal } from './log-details.ts';
 import { findMember, toStaffPerson } from './staff-person.ts';
-import { TelegramRefusal } from './telegram-refusal.ts';
 
 export type TelegramAnswer =
     | { readonly person: StaffPerson; readonly refusal: null }

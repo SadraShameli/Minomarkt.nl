@@ -4,11 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import listener, { config } from '~/subscribers/catalogue/changed';
 
 const doubles = vi.hoisted(() => ({
-    dishesInPriceList: vi.fn(),
     dishesLinkedTo: vi.fn(),
-    dishesWithPriceSets: vi.fn(),
     dishesWithStockLevel: vi.fn(),
-    dishesWithVariants: vi.fn(),
     readSubjects: vi.fn(),
     sendDishChanged: vi.fn(),
 }));
@@ -32,35 +29,18 @@ beforeEach(() => {
         async (_scope: unknown, ids: readonly string[]) =>
             ids.map((productId) => ({ productId, subject: 'dish' })),
     );
-    for (const find of [
-        doubles.dishesInPriceList,
-        doubles.dishesLinkedTo,
-        doubles.dishesWithPriceSets,
-        doubles.dishesWithStockLevel,
-        doubles.dishesWithVariants,
-    ]) {
-        find.mockResolvedValue(['prod_found']);
-    }
+    doubles.dishesLinkedTo.mockResolvedValue(['prod_found']);
+    doubles.dishesWithStockLevel.mockResolvedValue(['prod_found']);
 });
 
 describe('a change in the catalogue', () => {
     it.each([
-        ['product.created', 'one', []],
         ['product.updated', 'one', []],
         ['product.deleted', 'one', []],
-        ['product-variant.created', 'prod_found', []],
-        ['product-variant.updated', 'prod_found', []],
-        ['product-variant.deleted', 'prod_found', []],
         ['product-tag.updated', 'prod_found', []],
         ['product-category.created', 'prod_found', ['one']],
         ['product-category.updated', 'prod_found', ['one']],
         ['product-category.deleted', 'prod_found', ['one']],
-        ['price-list.created', 'prod_found', []],
-        ['price-list.updated', 'prod_found', []],
-        ['price-list.deleted', 'prod_found', []],
-        ['price-list.prices_added', 'prod_found', []],
-        ['price-list.prices_updated', 'prod_found', []],
-        ['price-list.prices_removed', 'prod_found', []],
         ['inventory.inventory-level.created', 'prod_found', []],
         ['inventory.inventory-level.updated', 'prod_found', []],
         ['inventory.inventory-level.deleted', 'prod_found', []],
@@ -81,16 +61,5 @@ describe('a change in the catalogue', () => {
         expect(doubles.readSubjects).toHaveBeenCalledWith(scope, ['one'], {
             withDeleted: true,
         });
-    });
-
-    it('takes the prices that Medusa names', async () => {
-        await hear('price-list.prices_removed', {
-            id: 'one',
-            price_set_ids: ['pset_1'],
-        });
-        expect(doubles.dishesWithPriceSets).toHaveBeenCalledWith(scope, [
-            'pset_1',
-        ]);
-        expect(doubles.dishesInPriceList).not.toHaveBeenCalled();
     });
 });

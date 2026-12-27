@@ -1,12 +1,8 @@
 import { JobState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import {
-    claimFor,
-    columnsOf,
-    jobOf,
-    type StoredJob,
-} from '~/modules/printing/claim';
+import { claimFor, jobOf, type StoredJob } from '~/modules/printing/claim';
+import { finish } from '~/modules/printing/job-machine';
 
 const NOW = new Date('2027-01-09T16:00:00.000Z');
 
@@ -34,7 +30,7 @@ describe('giving out a job', () => {
         expect(claimFor(REQUEST, [], QUEUED)).toMatchObject({
             job: {
                 attempt: 1,
-                leaseHash: 'lease',
+                lease_hash: 'lease',
                 state: JobState.Claimed,
             },
             ok: true,
@@ -64,8 +60,30 @@ describe('giving out a job', () => {
         });
     });
 
-    it('stores and reads the same job', () => {
-        const job = jobOf(QUEUED);
-        expect(jobOf(columnsOf(job))).toEqual(job);
+    it('takes only its own columns of a stored row', () => {
+        const row = {
+            ...QUEUED,
+            id: 'job',
+            message: null,
+            receipt: { note: 'Zonder ui' },
+            updated_at: NOW,
+        };
+        expect(jobOf(row)).toEqual({
+            ...QUEUED,
+            message: '',
+            printer_number: '',
+        });
+    });
+
+    it('hears a fault without a number of the printer twice', () => {
+        const failed = jobOf({ ...QUEUED, state: JobState.Failed });
+        expect(
+            finish(failed, {
+                message: 'Klaar',
+                now: NOW,
+                printerNumber: '',
+                state: JobState.Failed,
+            }),
+        ).toEqual({ event: null, job: failed, ok: true });
     });
 });

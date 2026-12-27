@@ -6,7 +6,7 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { CartSubject } from '@minomarkt/shared/values/order';
 
 import { removedCouponText } from '~/components/problem-text/cart';
-import { refusalText } from '~/features/cart/refusal-text';
+import { refusalText } from '~/features/cart/cart-texts';
 import { joinCarts, makeCart } from '~/server/shop';
 
 import {

@@ -2,6 +2,7 @@ import { timeOf } from '@minomarkt/shared/dates';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { ReactNode } from 'react';
 
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
@@ -12,7 +13,6 @@ import { cn } from '~/lib/utils';
 
 import type { AskedOrder } from './order-address';
 import { OrderButtonItems, type UsableButton } from './order-buttons';
-import { OrderDrawing } from './order-drawing';
 import { OrderExtra, type OrderStateView, OrderTone } from './order-state';
 
 export const OPENING_TEXT =
@@ -34,7 +34,7 @@ const DRAWING =
     'absolute right-gutter -bottom-[34px] z-1 desktop:static desktop:mb-[calc(-48px-var(--opening-foot))] desktop:grid desktop:place-items-center desktop:self-end';
 
 const PICTURE =
-    'h-[62px] w-auto desktop:h-auto desktop:w-[clamp(150px,min(19vw,32svh),280px)]';
+    '[&>svg]:h-[62px] [&>svg]:w-auto desktop:[&>svg]:h-auto desktop:[&>svg]:w-[clamp(150px,min(19vw,32svh),280px)]';
 
 const [TITLE_BEAT, TEXT_BEAT, ACTIONS_BEAT, FACTS_BEAT, DRAWING_BEAT] = beatsOf(
     [
@@ -157,7 +157,7 @@ export function OrderOpening({
                 effect={EntranceEffect.Drawing}
                 key={drawing}
             >
-                <OrderDrawing className={PICTURE} name={drawing} />
+                <NamedDrawing className={PICTURE} name={drawing} />
             </Enter>
         </Panel>
     );

@@ -7,8 +7,7 @@ import { BrevoResult } from '~/lib/brevo/answers';
 import { mayAskBrevo, openBrevo } from '~/lib/brevo/client';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import type { SentCopy } from '~/lib/outside-copy';
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService } from '~/modules/people/service';
+import { peopleOf } from '~/modules/people/people-of';
 
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { findCustomers } from './account-consent.ts';
@@ -22,10 +21,6 @@ export interface OptOut {
 interface KeptAddress {
     readonly email: string;
     readonly emailKey: string;
-}
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
 }
 
 export function keepOptOutAddress(

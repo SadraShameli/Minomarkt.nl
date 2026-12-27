@@ -6,14 +6,14 @@ import { CONTENT_ACCESS } from '~/content/access/content';
 import { ownAddress } from '~/content/fields/link';
 import { shopItem } from '~/content/fields/shop-items';
 import {
-    cleanOldAddress,
+    cleanAddress,
     MadeBy,
     REDIRECT_SHOP_ITEMS,
     RedirectPeriod,
     RedirectTarget,
-} from '~/content/redirect-values';
+} from '~/content/utilities/redirect-values';
 
-const NO_OLD_ADDRESS =
+const NO_ADDRESS =
     'Vul het oude adres in, bijvoorbeeld /oude-pagina/. De homepage kan geen doorverwijzing zijn.';
 
 const Saved = z.object({ from: z.string(), on: z.boolean().nullish() });
@@ -119,7 +119,7 @@ export const redirects = redirectsPlugin({
                     beforeValidate: [
                         ({ value }): unknown =>
                             typeof value === 'string'
-                                ? cleanOldAddress(value)
+                                ? cleanAddress(value)
                                 : value,
                     ],
                 },
@@ -131,8 +131,8 @@ export const redirects = redirectsPlugin({
                 unique: true,
                 validate: (value: unknown) =>
                     (typeof value === 'string' &&
-                        cleanOldAddress(value) !== '/') ||
-                    NO_OLD_ADDRESS,
+                        cleanAddress(value) !== '/') ||
+                    NO_ADDRESS,
             },
             { fields: target, label: false, name: 'to', type: 'group' },
             ...defaultFields.filter(
@@ -157,7 +157,6 @@ export const redirects = redirectsPlugin({
                 options: [
                     { label: 'Eigenaar', value: MadeBy.Owner },
                     { label: 'Vanzelf', value: MadeBy.Itself },
-                    { label: 'Verhuizing', value: MadeBy.Move },
                 ],
                 required: true,
                 type: 'select',

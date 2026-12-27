@@ -1,6 +1,5 @@
 import { DOCUMENTS_MODULE } from '@minomarkt/medusa/src/modules/documents/index';
 import type { DocumentsService } from '@minomarkt/medusa/src/modules/documents/service';
-import { finishReceipt } from '@minomarkt/print/receipt/build-receipt';
 import { inventReceipt } from '@minomarkt/print/tests/samples';
 import { DocumentKind } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -30,7 +29,7 @@ function make(orderId: string, fails = false) {
             if (fails) {
                 throw new Error('This invented invoice fails.');
             }
-            return finishReceipt({ ...content, ...paper });
+            return { ...content, ...paper };
         },
     });
 }

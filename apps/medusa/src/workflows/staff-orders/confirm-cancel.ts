@@ -37,7 +37,7 @@ import { readSettings } from '~/modules/system/settings/read';
 import { isSmsOn } from '~/modules/system/settings/services-on';
 
 import { orRefuse } from '../orders/staff-step.ts';
-import { finishBeforeAction } from '../payments/stopped-work.ts';
+import { finishStoppedChange } from '../orders/stopped-change.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { continueCancel, startCancel } from '../refunds/cancel-order.ts';
@@ -126,7 +126,7 @@ async function requireCancellable(
     seen: OrderState | undefined,
 ): Promise<OrderState> {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    await finishBeforeAction(scope, orderId);
+    await finishStoppedChange(scope, orderId);
     const { state } = await findRecord(scope, orderId);
     const isPossible =
         state === OrderState.CancelRequested ||

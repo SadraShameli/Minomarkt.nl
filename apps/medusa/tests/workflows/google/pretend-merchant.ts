@@ -15,17 +15,14 @@ export function dishesFor(
     {
         readAt = new Date(),
         values = {},
-        withoutNumber = [],
     }: {
         readonly readAt?: Date;
         readonly values?: Readonly<Record<string, Partial<Dish>>>;
-        readonly withoutNumber?: readonly string[];
     } = {},
 ): DishesForGoogle {
     return {
         dishes: new Map(
             ids.map((id) => {
-                const googleId = withoutNumber.includes(id) ? null : id;
                 const dish = makeDish(id, values[id]);
                 return [
                     id,
@@ -34,14 +31,14 @@ export function dishesFor(
                             buildProduct({
                                 categories: [],
                                 dish,
-                                googleId,
+                                googleId: id,
                                 now: readAt,
                                 offers: [],
                                 siteAddress: 'https://example.test',
                             }),
                         id,
                         name: dish.name,
-                        offerId: googleId && `gla_${googleId}`,
+                        offerId: `gla_${id}`,
                     },
                 ];
             }),

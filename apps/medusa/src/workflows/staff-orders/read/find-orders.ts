@@ -7,6 +7,7 @@ import { OrderState, PayState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
 import { personKeys } from '~/lib/person-key';
+import { phoneDigitsIn } from '~/lib/typed-words';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 
@@ -24,11 +25,8 @@ import {
 const ORDERS_PER_PAGE = 20;
 
 const LONGEST_WORDS = 200;
-const FEWEST_DIGITS = 4;
 const START_OF_DAY = '00:00';
 const ORDER_NUMBER = /^#?(\d{1,9})$/;
-const PHONE_CHARACTERS = /^\+?[\d\s()./-]+$/;
-const COUNTRY_OR_ZERO = /^(?:\+31|0031)0?|^0/;
 
 const words = z.string().trim().max(LONGEST_WORDS).default('');
 
@@ -49,18 +47,6 @@ export interface FoundOrders {
     readonly page: number;
     readonly perPage: number;
     readonly total: number;
-}
-
-export function phoneDigitsOf(text: string): string | null {
-    if (!PHONE_CHARACTERS.test(text)) {
-        return null;
-    }
-    const digits = text
-        .replace('(0)', '')
-        .replaceAll(/[^\d+]/g, '')
-        .replace(COUNTRY_OR_ZERO, '')
-        .replaceAll(/\D/g, '');
-    return digits.length >= FEWEST_DIGITS ? digits : null;
 }
 
 function ordersOf(scope: MedusaContainer): OrdersService {
@@ -99,7 +85,7 @@ async function filterByWords(
     return [
         ORDER_NUMBER.test(text) && known.length > 0
             ? byIds(known)
-            : byContact(text, phoneDigitsOf(text), known),
+            : byContact(text, phoneDigitsIn(text), known),
     ];
 }
 

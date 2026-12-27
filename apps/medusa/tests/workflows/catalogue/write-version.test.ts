@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-import { VersionSubject } from '@minomarkt/shared/values/catalogue';
+import type { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,7 +9,6 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import {
     keepVersions,
-    KEPT_VERSIONS,
     takeBackVersions,
     VersionContent,
 } from '~/workflows/catalogue/write-version';
@@ -72,8 +71,6 @@ const DETAILS = {
     sales_rank: 3,
 };
 
-type NewRow = Omit<Row, 'id'> & Partial<Pick<Row, 'id'>>;
-
 function asStored(content: unknown): unknown {
     const text = JSON.stringify(content);
     return JSON.parse(text);
@@ -104,7 +101,14 @@ function makeScope(): MedusaContainer {
         },
         [Modules.EVENT_BUS]: { emit },
         [Modules.PRICING]: {
-            listPrices: async () => [{ price_set_id: 'pset_1', amount: 5.5 }],
+            listPrices: async () => [
+                {
+                    amount: 5.5,
+                    currency_code: 'eur',
+                    id: 'price_1',
+                    price_set_id: 'pset_1',
+                },
+            ],
         },
         [Modules.TAX]: {
             listTaxRateRules: async () => [
@@ -129,14 +133,14 @@ function makeScope(): MedusaContainer {
             listDishDetails: async () => [details],
             listCatalogueVersions: async () =>
                 rows.toSorted((one, other) => other.number - one.number),
-            createCatalogueVersions: async (made: NewRow | NewRow[]) => {
-                const all = [made].flat().map((row) => ({
-                    ...row,
-                    id: row.id ?? `version_${row.number}`,
-                    content: asStored(row.content),
-                }));
-                rows.push(...all);
-                return all[0];
+            createCatalogueVersions: async (made: Omit<Row, 'id'>) => {
+                const row = {
+                    ...made,
+                    content: asStored(made.content),
+                    id: `version_${made.number}`,
+                };
+                rows.push(row);
+                return row;
             },
             deleteCatalogueVersions: async (ids: string[]) => {
                 rows = rows.filter(({ id }) => !ids.includes(id));
@@ -213,24 +217,14 @@ describe('a version of a dish', () => {
         expect(rows.map(({ number }) => number)).toEqual([1, 2]);
     });
 
-    it('keeps the last 50, and an undo brings the oldest back', async () => {
-        rows = Array.from({ length: KEPT_VERSIONS }, (_, index) => ({
-            id: `old_${index + 1}`,
-            content: { old: index },
-            number: index + 1,
-            person: null,
-            product_id: 'prod_1',
-            subject: VersionSubject.Dish,
-        }));
+    it('is one more, and an undo takes only that one away', async () => {
+        await keepVersions(scope, ['prod_1'], null);
         const before = structuredClone(rows);
+        details = { ...DETAILS, hidden: true };
         const written = await keepVersions(scope, ['prod_1'], null);
-        expect(rows).toHaveLength(KEPT_VERSIONS);
-        expect(rows.some(({ id }) => id === 'old_1')).toBe(false);
-        expect(rows.at(-1)?.number).toBe(KEPT_VERSIONS + 1);
+        expect(rows).toHaveLength(2);
         await takeBackVersions(scope, written);
-        expect(
-            rows.toSorted((one, other) => one.number - other.number),
-        ).toEqual(before);
+        expect(rows).toEqual(before);
     });
 
     it('is taken back when the event cannot be sent', async () => {

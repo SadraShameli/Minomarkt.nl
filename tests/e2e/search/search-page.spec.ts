@@ -65,7 +65,7 @@ test('a chosen kind stands alone, and in the address', async ({
     await page.goto(`/?s=${word}`);
     const kinds = page.getByRole('group', { name: 'Soort' });
     await kinds.getByRole('link', { name: 'Kennisbank' }).click();
-    await expect(page).toHaveURL(/_site_type=mino_knowledge_base/);
+    await expect(page).toHaveURL(/_site_type=article/);
     await expect(page.getByRole('region', { name: 'Gerechten' })).toHaveCount(
         0,
     );

@@ -20,9 +20,8 @@ import type { ActorKind } from '@minomarkt/shared/values/people';
 import { throwProblem } from '~/lib/problem';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
-import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { SavedDish } from '~/modules/people/models/saved-dish';
-import type { PeopleService } from '~/modules/people/service';
+import { peopleOf } from '~/modules/people/people-of';
 
 type SavedRow = Pick<
     InferTypeOf<typeof SavedDish>,
@@ -80,10 +79,6 @@ export function roomAt(
         moved.push({ created_at: border, id });
     }
     return { at, moved };
-}
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
 }
 
 function listRows(

@@ -5,8 +5,8 @@ import { shopItem, ShopItemKind } from '~/content/fields/shop-items';
 import {
     PackagesText,
     USUAL_PACKAGES_TEXTS,
-} from '~/content/packages-page-texts';
-import { GLOBAL_VERSIONS } from '~/content/versions';
+} from '~/content/utilities/packages-page-texts';
+import { GLOBAL_VERSIONS } from '~/content/utilities/versions';
 
 export const packagesPage: GlobalConfig = {
     access: GLOBAL_ACCESS,

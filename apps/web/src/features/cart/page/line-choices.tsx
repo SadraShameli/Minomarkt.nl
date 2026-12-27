@@ -5,7 +5,7 @@ import type { CartLine } from '@minomarkt/shared/shapes/cart';
 
 import { Icon, IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
-import { refusalText } from '~/features/cart/refusal-text';
+import { refusalText } from '~/features/cart/cart-texts';
 import { DishChoices } from '~/features/order';
 import { preorderDayText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';

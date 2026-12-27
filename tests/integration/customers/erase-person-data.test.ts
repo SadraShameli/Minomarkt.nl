@@ -15,7 +15,7 @@ import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/servi
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
-import { readAllowedEmails } from '@minomarkt/medusa/src/workflows/cart/check-coupon';
+import { readAllowedEmails } from '@minomarkt/medusa/src/workflows/cart/stored-coupons';
 import {
     erasePersonData,
     exportPersonData,

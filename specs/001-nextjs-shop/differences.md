@@ -71,13 +71,17 @@ These sentences are not in the shop today.
 
 | What | Why |
 | --- | --- |
-| Everyone may have to sign in once more after the switch. Passwords stay the same | The new shop cannot take over open sessions |
-| A customer with a password from the old shop who signs in with a link from a mail or with Google, or confirms another address, for the first time chooses a new password at once, and reads that the old one stopped working. A Google account from the old shop connects again by itself at the next sign-in with it | The old password or the Google connection may be of somebody else who once used that address |
+| Klanten met een account kiezen één keer een nieuw wachtwoord, via een link in hun mail, of gaan verder met Google. Account, orders, points and saved dishes are all there. Somebody who types the old password reads that a link by mail or Google also works | The new shop holds nothing of the old one, also not the way it kept passwords. You decided this on 27 December 2026. Who connected Google before goes on with it at once; who never did first uses a link by mail |
+| Somebody who made an account with a password but never proved the address, and later proves it with a link from a mail or with Google, chooses a new password at once and reads that the old one stopped working | The old password may be of somebody else who once used that address |
+| In mails from before the switch, some links to the account ("Mijn bestellingen" at its older address, a new password), and those to order again, to sign in, to undo another email address and to confirm the newsletter no longer work. They open the home page, the account or the page "niet gevonden". The link to see or pay an order still works, and so does the link to stop messages | The new shop knows no addresses of the old one. The link to an order works because the order moved with its number and key; the link to stop must work by law |
+| The question about cookies comes once more, also for who answered it before. Somebody who refused statistics before counts as a new visitor until the new answer | The new shop does not read the cookie of the old one |
+| Photos in old mails, and links to a photo at its old address, no longer show. Google finds the photos again at their new address | The same reason |
+| Who asked for the newsletter just before the switch and did not click yet, asks once more | The link in that mail belongs to the old shop |
 | A cart that is open on the evening of the switch may be lost | Accounts, orders and saved dishes do move; open carts cannot |
 | In a browser without scripts, buttons that need a script are left out, such as "Menu" on a phone and "Bestellen" on a card. The magnifier and the main menu lead to their page | Today those buttons stand there and do nothing. The page of a dish, the order bar and the links at the bottom still work |
 | Signing in and a new password go by email address only, no longer by user name | New accounts have no user name |
 | Staff who ask for a new password on the site get no mail there, unless they are also a customer | The dashboard has its own link for a new password |
-| The mail that welcomes a new customer always goes out | Today it is left out once the 30 account mails of the day are used |
+| The mail that welcomes a new customer always goes out | Today it is left out once the account mails of the day are used |
 | A customer can ask for a copy of all data, or remove the account, in the account itself | The law gives that right; today staff have to start it |
 | The cookie cards start empty, and "refuse" and "accept" are equally large on the first card | Today everything is on beforehand, which is not allowed. Fewer people may say yes, so Clarity and Algolia will show fewer visits |
 | Changing only "marketing" no longer counts as a yes for statistics | They are two different questions |
@@ -125,6 +129,7 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | Work is done in the new dashboard on its own address, not in WordPress | WordPress stops |
 | Everyone gets an invitation, chooses a new password and sets up a second step on the phone | An account of staff opens customer data |
 | Each person is "owner" or "staff" everywhere | Today WordPress knows only one kind of staff |
+| Buttons on Telegram cards from before the switch no longer work, and say so. A command has one name: `/vandaag`, no longer also `/today` | The new shop knows no buttons and names of the old bot. `/menu` leads to everything |
 | Buttons under an order in Telegram keep working for longer | Today they stop after one to two days, too soon for a preorder |
 | Buttons under orders from before the switch do nothing and point to the order | They belong to the old shop |
 | An order that is already on an account cannot be moved to another account. You can put a guest's order on an account | Otherwise points and private details could go to the wrong person |

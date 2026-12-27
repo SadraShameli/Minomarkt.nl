@@ -7,11 +7,11 @@ import {
     updateProductsWorkflow,
     updateProductVariantsWorkflow,
 } from '@medusajs/medusa/core-flows';
-import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
 import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
 import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
 import {
+    KEPT_VERSIONS,
     readLastVersionId,
     readVersions,
 } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
@@ -21,6 +21,7 @@ import {
     readDishContent,
     readPackageContent,
 } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
+import { removeOldVersions } from '@minomarkt/medusa/src/workflows/running/clean-up/technical';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { PriceRule, VersionSubject } from '@minomarkt/shared/values/catalogue';
@@ -37,6 +38,7 @@ import {
     makeOwner,
     makeProduct,
     makeTerm,
+    packageTypeId,
     problemOf,
 } from './catalogue.ts';
 
@@ -163,9 +165,10 @@ describe('restoring a dish', () => {
         const sauces = await makeGroup(scope, [0.5, 0.75]);
         const drinks = await makeGroup(scope, [2]);
         const [sauce = '', otherSauce = ''] = sauces.choiceIds;
-        const [details] = await dishesOf(scope).createDishDetails([
-            { product_id: productId, usage_text: 'Warm serveren' },
-        ]);
+        const [details] = await dishesOf(scope).updateDishDetails({
+            data: { usage_text: 'Warm serveren' },
+            selector: { product_id: productId },
+        });
         await changeProduct(productId, 'Eerste naam', '1');
         await link.create(linkTo(productId, first));
         await choicesOf(scope).createDishChoiceGroups({
@@ -327,13 +330,13 @@ describe('restoring a dish', () => {
 
     it('forgets a planned moment that has passed', async () => {
         const { productId } = await makeProduct(shop.scope, 6);
-        const details = await dishesOf(shop.scope).createDishDetails({
-            product_id: productId,
-            publish_at: new Date('2026-01-09T10:00:00Z'),
+        const [details] = await dishesOf(shop.scope).updateDishDetails({
+            data: { publish_at: new Date('2026-01-09T10:00:00Z') },
+            selector: { product_id: productId },
         });
         const earlier = await keep(productId);
         await dishesOf(shop.scope).updateDishDetails({
-            id: details.id,
+            id: details?.id,
             publish_at: null,
             usage_text: 'Later',
         });
@@ -353,10 +356,12 @@ describe('restoring a dish', () => {
         await scope
             .resolve(ContainerRegistrationKeys.LINK)
             .create(linkTo(productId, termId));
-        await dishesOf(scope).createDishDetails({
-            allergens_checked_at: new Date(),
-            allergens_checked_by: owner.id,
-            product_id: productId,
+        await dishesOf(scope).updateDishDetails({
+            data: {
+                allergens_checked_at: new Date(),
+                allergens_checked_by: owner.id,
+            },
+            selector: { product_id: productId },
         });
         const earlier = await keep(productId);
         await changeProduct(productId, 'Andere naam', '8');
@@ -407,22 +412,17 @@ describe('restoring a dish', () => {
 describe('restoring a package', () => {
     it('puts the rule, the dishes and the photos back', async () => {
         const { scope } = shop;
-        const products = scope.resolve(Modules.PRODUCT);
         const packages = scope.resolve<PackagesService>(PACKAGES_MODULE);
-        const type = await products.createProductTypes({
-            value: PACKAGE_TYPE,
-        });
         const { productId } = await makeProduct(scope, 1, {
-            type_id: type.id,
+            type_id: await packageTypeId(scope),
         });
         const [pizza, drink] = [
             await makeProduct(scope, 9),
             await makeProduct(scope, 2),
         ];
-        const details = await packages.createPackageDetails({
-            price_rule: PriceRule.Percent,
-            product_id: productId,
-            value: 1000,
+        const [details] = await packages.updatePackageDetails({
+            data: { price_rule: PriceRule.Percent, value: 1000 },
+            selector: { product_id: productId },
         });
         const [pizzas, drinks] = await packages.createPackageItems([
             { amount: 2, package_id: productId, product_id: pizza.productId },
@@ -438,7 +438,7 @@ describe('restoring a package', () => {
         const before = await readPackageContent(scope, productId);
 
         await packages.updatePackageDetails({
-            id: details.id,
+            id: details?.id,
             price_rule: PriceRule.FixedPrice,
             value: 1500,
         });
@@ -459,4 +459,29 @@ describe('restoring a package', () => {
             ],
         });
     });
+});
+
+it('shows the last versions, and the clean-up removes the others', async () => {
+    const { scope } = shop;
+    const { productId } = await makeProduct(scope, 8);
+    const [first] = await dishesOf(scope).listCatalogueVersions({
+        product_id: productId,
+    });
+    await dishesOf(scope).createCatalogueVersions(
+        Array.from({ length: KEPT_VERSIONS + 1 }, (_, index) => ({
+            content: first?.content ?? {},
+            number: index + 2,
+            product_id: productId,
+            saved_at: new Date(),
+            subject: VersionSubject.Dish,
+        })),
+    );
+    expect(await readVersions(scope, productId)).toHaveLength(KEPT_VERSIONS);
+    expect(await removeOldVersions(scope)).toBe(2);
+    const left = await dishesOf(scope).listCatalogueVersions(
+        { product_id: productId },
+        { order: { number: 'ASC' } },
+    );
+    expect(left).toHaveLength(KEPT_VERSIONS);
+    expect(left[0]?.number).toBe(3);
 });

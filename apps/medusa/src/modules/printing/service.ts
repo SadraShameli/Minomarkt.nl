@@ -13,13 +13,7 @@ import { forgetPersonOf } from '@minomarkt/print/receipt/build-receipt';
 import { Receipt } from '@minomarkt/shared/shapes/receipt';
 import { JobState } from '@minomarkt/shared/values/order';
 
-import {
-    claimFor,
-    type ClaimRequest,
-    columnsOf,
-    eventColumns,
-    jobOf,
-} from './claim.ts';
+import { claimFor, type ClaimRequest, jobOf } from './claim.ts';
 import {
     ACTIVE_STATES,
     DONE_STATES,
@@ -416,7 +410,7 @@ export class PrintingService extends MedusaService({
         receipt?: Receipt,
     ): Promise<void> {
         await this.updatePrintJobs(
-            { id, ...columnsOf(job), ...(receipt ? { receipt } : {}) },
+            { id, ...job, ...(receipt ? { receipt } : {}) },
             context,
         );
         if (event) {
@@ -431,7 +425,7 @@ export class PrintingService extends MedusaService({
         context: Context,
     ): Promise<void> {
         await this.createPrintJobEvents(
-            { job_id: jobId, ...eventColumns(event, person) },
+            { job_id: jobId, person, ...event },
             context,
         );
     }

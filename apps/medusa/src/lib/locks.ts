@@ -81,6 +81,16 @@ export function withCatalogueLock<Result>(
     return withLock(LockKind.Catalogue, LockKind.Catalogue, steps);
 }
 
+export function underCatalogueLock<Result>(
+    scope: MedusaContainer,
+    work: () => Promise<Result>,
+): Promise<Result> {
+    return scope.resolve(Modules.LOCKING).execute(LockKind.Catalogue, work, {
+        timeout: WAIT_SECONDS,
+        expire: HOLD_SECONDS,
+    });
+}
+
 export function holdCatalogueLonger(
     scope: MedusaContainer,
     ownerId: string,

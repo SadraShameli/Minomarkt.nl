@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
+import { connectorData } from '@minomarkt/print/receipt/connector-data';
+import { ClaimAnswer } from '@minomarkt/shared/shapes/print-connector';
 import { describe, expect, it } from 'vitest';
-
-import { claimSchema } from '~/printing/contracts.ts';
 
 import { inventOrder, inventReceipt, PAPER, SOUP } from '../samples.ts';
 
@@ -13,7 +13,7 @@ function printedLines(rows: readonly (readonly [string, string])[]) {
 }
 
 function printed(receipt = inventReceipt()): string[] {
-    const { fees, rows } = receipt.data;
+    const { fees, rows } = connectorData(receipt);
     return printedLines([
         ...rows.map(({ label, value }) => [label, value] as const),
         ...fees.map(({ amount, label }) => [label, amount] as const),
@@ -28,7 +28,7 @@ function withStreet(street: string) {
 
 describe('the data for the connector', () => {
     it('is accepted by the schema of the connector', () => {
-        const { data } = inventReceipt();
+        const data = connectorData(inventReceipt());
         const answer = {
             job: {
                 id: randomUUID(),
@@ -42,7 +42,7 @@ describe('the data for the connector', () => {
                 data,
             },
         };
-        expect(claimSchema.parse(answer)).toEqual(answer);
+        expect(ClaimAnswer.parse(answer)).toEqual(answer);
     });
 
     it('cuts a line of 49 characters at a space', () => {

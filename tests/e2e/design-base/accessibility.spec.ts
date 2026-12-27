@@ -22,9 +22,7 @@ function barOf(page: Page): Locator {
 }
 
 function messagesOf(page: Page): Locator {
-    return page.locator(
-        '[data-slot="toast-viewport"] [data-slot="toast"]:not([data-ending-style])',
-    );
+    return page.locator('[data-sonner-toast][data-removed=false]');
 }
 
 async function openFilters(page: Page): Promise<void> {

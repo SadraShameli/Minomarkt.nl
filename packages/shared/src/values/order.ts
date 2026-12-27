@@ -366,3 +366,22 @@ export const CartSubject = {
 } as const;
 
 export type CartSubject = (typeof CartSubject)[keyof typeof CartSubject];
+
+export const PointsFilter = {
+    All: 'all',
+    Negative: 'negative',
+    Expiring: 'expiring',
+    Pending: 'pending',
+} as const;
+
+export type PointsFilter = (typeof PointsFilter)[keyof typeof PointsFilter];
+
+export const CouponState = {
+    Active: 'active',
+    Planned: 'planned',
+    Expired: 'expired',
+    LimitReached: 'limit_reached',
+    Off: 'off',
+} as const;
+
+export type CouponState = (typeof CouponState)[keyof typeof CouponState];

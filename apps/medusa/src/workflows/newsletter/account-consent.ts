@@ -2,8 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { RefusalKind } from '@minomarkt/shared/values/people';
 
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService } from '~/modules/people/service';
+import { peopleOf } from '~/modules/people/people-of';
 
 export const ConsentText = {
     Account: 'Nieuwsbrief aangezet bij de voorkeuren van het account',
@@ -15,10 +14,6 @@ export type ConsentText = (typeof ConsentText)[keyof typeof ConsentText];
 export interface Consent {
     readonly at: Date;
     readonly text: ConsentText;
-}
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
 }
 
 export async function findCustomers(

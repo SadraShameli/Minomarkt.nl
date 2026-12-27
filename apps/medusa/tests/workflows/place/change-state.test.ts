@@ -34,7 +34,6 @@ const RECORD: OrderRow = {
     preorder_day: null,
     review_notice: false,
     review_objection: false,
-    pickup_confirmed: true,
     handed_over_together: false,
     measuring: null,
     google_review_asked_at: null,

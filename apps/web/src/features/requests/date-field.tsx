@@ -9,10 +9,12 @@ import { type ComponentProps, useRef, useState } from 'react';
 import { Icon, IconName } from '~/components/icons';
 import { Calendar } from '~/components/ui/calendar';
 import { Input } from '~/components/ui/input';
-import { popoverStyle } from '~/components/ui/popover';
 import { cn } from '~/lib/utils';
 
 import { isQuietFocus } from './quiet-focus';
+
+const popoverStyle =
+    'origin-(--transform-origin) rounded-corner-24-28 bg-popover text-16-17 font-medium text-popover-foreground shadow-popover outline-none transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none';
 
 const GAP = 8;
 const EDGE = 12;

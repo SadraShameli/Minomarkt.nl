@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto';
-
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
 import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
@@ -94,20 +92,6 @@ describe('a link that works once', () => {
         expect(await problemOf(people.useLink({ code, kind }))).toBe(
             ProblemCode.LinkExpired,
         );
-    });
-
-    it('keeps an undo link of the old shop working', async () => {
-        const code = 'cd'.repeat(32);
-        const kind = LinkKind.EmailUndo;
-        await people.createOneTimeLinks({
-            code_hash: createHash('sha256')
-                .update(`mino_email_undo${code}`)
-                .digest('hex'),
-            expires_at: addMinutes(new Date(), 60),
-            kind,
-            ...ABOUT,
-        });
-        expect(await people.useLink({ code, kind })).toMatchObject(ABOUT);
     });
 
     it('is open for good for the newsletter', async () => {

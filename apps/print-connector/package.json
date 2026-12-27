@@ -1,0 +1,21 @@
+{
+    "name": "@minomarkt/print-connector",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "description": "The print connector that runs in the shop.",
+    "scripts": {
+        "typecheck": "bun check --no-script --no-pretty"
+    },
+    "dependencies": {
+        "@minomarkt/shared": "workspace:*",
+        "@napi-rs/keyring": "2.1.3",
+        "iconv-lite": "catalog:",
+        "puppeteer-core": "catalog:",
+        "zod": "catalog:"
+    },
+    "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:"
+    }
+}

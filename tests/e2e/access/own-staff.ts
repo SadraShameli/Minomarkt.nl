@@ -158,9 +158,8 @@ export async function askQuestion(
     page: Page,
     address: string,
     data: object = {},
-    method: 'delete' | 'post' = 'post',
 ): Promise<z.infer<typeof Question>['values']> {
-    const response = await page.request[method](dashboard(address), { data });
+    const response = await page.request.post(dashboard(address), { data });
     expect(response.status()).toBe(409);
     return Question.parse(await response.json()).values;
 }
@@ -169,10 +168,9 @@ export async function doConfirmed(
     page: Page,
     address: string,
     data: object = {},
-    method: 'delete' | 'post' = 'post',
 ): Promise<void> {
-    const { code } = await askQuestion(page, address, data, method);
-    const response = await page.request[method](dashboard(address), {
+    const { code } = await askQuestion(page, address, data);
+    const response = await page.request.post(dashboard(address), {
         data: { confirmation: code },
     });
     expect(response.ok()).toBe(true);
@@ -183,7 +181,9 @@ export function readLog({ id }: OwnPerson) {
         z
             .array(LogRow)
             .parse([
-                ...(await sql<unknown[]>`select "action", "result" from "action_log" where "person" = ${id} order by "time"`),
+                ...(await sql<
+                    unknown[]
+                >`select "action", "result" from "action_log" where "person" = ${id} order by "time"`),
             ]),
     );
 }

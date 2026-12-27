@@ -6,7 +6,7 @@ import {
     measureAnswer,
     measureRefusal,
     measureSentOrder,
-} from '~/features/checkout/measure-checkout';
+} from '~/features/checkout/place-order';
 
 import { EXAMPLE_CART } from './example-cart';
 

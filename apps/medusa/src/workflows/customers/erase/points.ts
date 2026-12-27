@@ -3,10 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { POINTS_BOOKING_NAMES } from '@minomarkt/emails/lib/names';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
+import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
 
-import { readNumbers } from '../read/points-history.ts';
 import {
     done,
     lines,
@@ -51,7 +51,10 @@ export const points: PersonSource = {
             ),
             Promise.all(customerIds.map((id) => service.readBalance(id))),
         ]);
-        const numbers = await readNumbers(scope, entries);
+        const numbers = await readOrderNumbers(
+            scope,
+            entries.map((entry) => entry.order_id),
+        );
         const balance = balances.reduce((sum, one) => sum + one.balance, 0);
         return entries.length === 0
             ? []

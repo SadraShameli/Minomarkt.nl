@@ -17,7 +17,7 @@ This file says what the part does, every state and every text. It points to the 
 1. **Given** an address with an account, **When** the customer asks for a link, opens it within 15 minutes and presses "Inloggen", **Then** they are signed in, and the same link says it was used.
 2. **Given** an address without an account, **When** the same is done, **Then** the page says "Account aanmaken", and one press makes the account and signs in.
 3. **Given** any address, known or not, **When** a link or a new password is asked, **Then** page and answer are the same.
-4. **Given** a customer with a password from the old shop, **When** they sign in with it, **Then** they reach the same account, and the next time the new kind of password is checked.
+4. **Given** a customer whose account has no password, **When** they type one, **Then** they read "Dit e-mailadres of wachtwoord klopt niet. Je kunt ook inloggen met een link per e-mail of met Google." The answer is the same for a wrong password and for an address without an account.
 5. **Given** five wrong passwords for one address in 15 minutes, **When** the right one follows, **Then** it is refused with the text about too many tries, and a link by mail still works.
 6. **Given** a Google account that is connected, **When** the customer chooses "Doorgaan met Google", **Then** they are signed in without a password.
 7. **Given** a Google account with an address that has an account and was confirmed, **When** they sign in with Google, **Then** Google is connected to it by itself.
@@ -26,8 +26,8 @@ This file says what the part does, every state and every text. It points to the 
 10. **Given** a visitor who signs in from the checkout, **When** they are signed in, **Then** they are back at the checkout, and the dishes of both carts are there (P12).
 11. **Given** "Ingelogd blijven", **When** the browser is closed and opened after a week, **Then** the customer is still signed in. Without it they are not.
 
-12. **Given** an account whose address was never confirmed and that has a password, made here or in the old shop, **When** a link by mail or a sign-in with a connected Google account proves the address for the first time, **Then** the customer is signed in, that password is removed, the other sessions end, and the customer reads "Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord." and chooses one at once. An account without a password is asked nothing.
-13. **Given** the same account with a Google account, connected here or in the old shop, **When** the address is proven for the first time, **Then** that connection is removed and the other sessions end. It stays only when Google confirmed this same address at the connection. The Google account of the owner connects again by itself at the next sign-in with it (scenario 7).
+12. **Given** an account whose address was never confirmed and that has a password, **When** a link by mail or a sign-in with a connected Google account proves the address for the first time, **Then** the customer is signed in, that password is removed, the other sessions end, and the customer reads "Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord." and chooses one at once. An account without a password is asked nothing.
+13. **Given** the same account with a Google account, **When** the address is proven for the first time, **Then** that connection is removed and the other sessions end. It stays only when Google confirmed this same address at the connection. The Google account of the owner connects again by itself at the next sign-in with it (scenario 7).
 
 ### 2. Password (P1)
 
@@ -73,7 +73,7 @@ This file says what the part does, every state and every text. It points to the 
 4. **Given** the default address is removed, **When** others are left, **Then** none is the default until the customer chooses, and the checkout uses the first.
 5. **Given** a preferred time of 18:00, **When** the checkout opens, **Then** the first day that has 18:00 free is selected (P13).
 6. **Given** the newsletter is switched off while Brevo gives no answer, **When** it is saved, **Then** it is off in the shop, and staff get the alert to do it at Brevo.
-7. **Given** a customer whose allergens moved from the old shop without consent, **When** they open any page of the account, **Then** they read which allergens are kept and are asked whether that may stay. Until they answer, the shop keeps warning.
+7. **Given** a customer whose allergens are kept without consent, **When** they open any page of the account, **Then** they read which allergens are kept and are asked whether that may stay. Until they answer, the shop keeps warning.
 8. **Given** that question, **When** they answer "Nee, verwijder ze", **Then** the list is deleted at once and no dish warns any more. With "Ja, bewaar ze" it stays, with the time and the text of the consent, and the question never comes back.
 
 ### 7. Points and saved dishes (P2)
@@ -100,7 +100,7 @@ This file says what the part does, every state and every text. It points to the 
 | Mail sent | "E-mail verzonden", "Je ontvangt binnen een minuut een e-mail met een link. Klik daarop om verder te gaan.", "Terug naar inloggen" |
 | Mail sent, from the checkout | Back at the checkout: "Je ontvangt binnen een minuut een e-mail met een link. Open de link in deze browser, dan blijft je winkelmandje bewaard." |
 | Address empty, wrong, longer than 100 | "E-mailadres is een verplicht veld.", "Vul een geldig e-mailadres in.", "Dit e-mailadres is te lang. Gebruik een adres van maximaal 100 tekens." |
-| Password refused | "Dit e-mailadres of wachtwoord klopt niet." (new; the old text speaks of a user name) |
+| Password refused | "Dit e-mailadres of wachtwoord klopt niet. Je kunt ook inloggen met een link per e-mail of met Google." |
 | Below the card | "Met een account": Mino Punten, Verlanglijst, Adressen, as today. Points only when the programme is on |
 
 ### After a link, `/account/link/`
@@ -131,7 +131,7 @@ This file says what the part does, every state and every text. It points to the 
 | New password | "Nieuw wachtwoord instellen", two fields, "Gebruik minimaal 8 tekens.", "Wachtwoorden komen niet overeen.", button "Wachtwoord opslaan", then "Je wachtwoord is gewijzigd." |
 | Dead link, also every old one from before the switch | "Deze link is ongeldig of al gebruikt. Vraag een nieuwe aan." above the form to ask one |
 
-Somebody who types the user name of an old account reads that an email address is needed. User names do not move.
+Somebody who types a user name reads that an email address is needed.
 
 ### Frame
 
@@ -219,19 +219,9 @@ Fields: Label, Voornaam, Achternaam, Telefoon, Bedrijf, Postcode, Nummer en toev
 | Voorkeur afhaaltijd | "Geen voorkeur", or a time from the first opening to the last closing of the week. "Bij het afrekenen selecteren we deze afhaaltijd als die beschikbaar is." |
 | Save | "Voorkeuren opgeslagen." Newsletter on, not yet confirmed: "Voorkeuren opgeslagen. Klik op de link in de e-mail die we je sturen om je aan te melden voor de nieuwsbrief." Daily limit: "Je voorkeuren zijn opgeslagen, behalve de nieuwsbrief. We kunnen vandaag geen bevestigingsmails versturen. Zet de nieuwsbrief morgen opnieuw aan." Failed: "Je voorkeuren zijn opgeslagen, maar aanmelden voor de nieuwsbrief is niet gelukt. Probeer het later opnieuw." |
 
-## Links in old messages
+## Links in mails
 
-| Link | After the switch |
-| --- | --- |
-| `/?mino_auth=`, `/?mino_email_link=` | At most 15 minutes and 1 hour old, so they are over: the text for an invalid link, and the form to ask a new one |
-| `/?mino_email_undo=` | Works for the rest of its 7 days when its row was moved (P30). Otherwise "Neem contact op" |
-| `/account/lost-password/?key=&id=&login=` | Invalid, with the form to ask a new one |
-| `/account/bestelgegevens/<number>/`, `/account/view-order/<number>/` | The order, after signing in |
-| `/account/orders/`, `/edit-account/`, `/edit-address/`, `/customer-logout/` | One step to the page that replaces it; the last one signs out after a press |
-| `/wp-admin/admin-post.php?action=mino_reorder&order_id=&key=` | Orders again, as before |
-| `/.well-known/change-password` | `/account/bewerken/` |
-
-New mails keep the names `mino_auth`, `mino_email_link` and `mino_email_undo`, so there is one way to read both.
+A link in a mail opens `/account/link/open` with its code under the name `inloggen`, `adres`, `herstel` or `code`. The name says which page explains a link that is over. `/.well-known/change-password` goes to `/account/bewerken/`.
 
 ## Edge cases
 
@@ -253,12 +243,11 @@ Read on 26 December 2026 in the published packages `@medusajs/medusa`, `auth`, `
 | Way | Medusa 2.25.5 does this itself | Ours, and why |
 | --- | --- | --- |
 | Password | Provider `emailpass`: scrypt hash, one answer for "unknown address" and "wrong password", equal time for both | The limits "Login ip" and "Login user": Medusa counts nothing here. Making the address small letters without spaces: the provider looks it up exactly as typed. Then our own token |
-| Old password | Nothing | Provider `old-password`: checks the one old kind (`$wp`: SHA-384 with key `wp-sha384`, in base64, then bcrypt) without a package: Bun's own crypto makes the SHA-384, `$wp` goes off the front, and `Bun.password.verify` checks the bcrypt hash that is left, `$2y$`. Read in the source of 1.5.0: `PasswordObject.rs` takes everything that starts with `$2` for bcrypt, and `pwhash.rs` says that the check ignores the letter behind it (`$2a`, `$2b`, `$2x`, `$2y`). The text it gets is always 64 signs, below the 72 that bcrypt reads. Spaces are taken off both ends first, as WordPress did. A provider can only write identities of its own name, so the workflow `sign-in-with-password` saves the new `emailpass` hash and then deletes the old identity |
-| Link by email | Nothing for signing in. Its verification codes need an identity that already exists, and there is none for a new visitor. The official `phone-auth` example keeps its code as a signed text in the identity and does not stop two uses at the same moment | `one_time_link` with kind `sign_in`: hash of the code, 15 minutes, used once by one update that only one request can win. Provider `sign-in-link` only finds or makes the identity of an address after the link was used. Asked through Medusa's own address it always refuses |
+| Link by email | Nothing for signing in. Its verification codes need an identity that already exists, and there is none for a new visitor. The official `phone-auth` example keeps its code as a signed text in the identity and does not stop two uses at the same moment | `one_time_link` with kind `sign_in`: hash of the code, 15 minutes, used once by one update that only one request can win. After the link was used, `use-sign-in-link` finds or makes an identity under the name `sign-in-link` in Medusa's auth module. No provider has that name, so Medusa's own address always refuses it |
 | Google | Provider `google`: address to go to, state that works once, exchange of the code, check of signature, receiver and "email verified". Workflow `validateAuthCallbackWorkflow` | Medusa's state is not tied to the browser, so somebody could finish a sign-in that another browser started. The site keeps the state in a cookie and compares it. Medusa makes a separate identity per way and refuses a second account with the same address, so linking is ours. The return address is always our own fixed one; `callback_url` from outside is never passed on |
 | Connect and disconnect Google | `setAuthAppMetadataWorkflow` puts a customer on an identity; `deleteAuthIdentities` removes one | The rules: who may connect, and what happens when that Google account belongs to somebody else |
 | New account | `createCustomerAccountWorkflow`: makes the customer, checks that the address is that of the identity, refuses a second account | Making `customer_profile` and noting the confirmed address |
-| Forgotten or first password | Reset only for an address that already has an `emailpass` identity. Fixed at 15 minutes. For any other address it does nothing and still answers 201 | `one_time_link` with kind `set_password`, 24 hours as today. Customers who came by link, by Google or with an old password have no `emailpass` identity, so Medusa's reset would never reach them. One way for everybody |
+| Forgotten or first password | Reset only for an address that already has an `emailpass` identity. Fixed at 15 minutes. For any other address it does nothing and still answers 201 | `one_time_link` with kind `set_password`, 24 hours as today. Customers who came by link or by Google, or whose account was moved, have no `emailpass` identity, so Medusa's reset would never reach them. One way for everybody |
 | Change of password | `updateProvider` of the auth module saves the new hash | Asking the current password, and signing out the other devices |
 | Change of email address | `updateCustomersWorkflow` accepts `email` (read in its types). Only the store address `POST /store/customers/me` has no field for it | `email_change` and `email_undo` links around that workflow; customer and `emailpass` identity change together, under a lock on the address |
 | Signing out everywhere | Only for server sessions, and only after a password change. A token in a cookie stays valid until it ends: `authenticate` does not compare it with the change | A moment per customer, `sessions_valid_after`, the same idea as P03 has for staff. A token made before it is refused |
@@ -277,7 +266,7 @@ Every way ends in the workflow `finish-sign-in`. So the limits, the linking and 
 5. Note the confirmed address, except after signing in with a password. Choosing a password through a link notes it too, because the link came by mail.
 6. Make the token and return it with its end.
 
-**A password or Google account from before the address was proven.** Only the step `confirm-address` (`workflows/account/confirmed-address.ts`) writes that an address is confirmed. When that is the first time, the same step removes the password, also one from the old shop, and ends every session. Every proof uses it: a link to sign in, a sign-in with Google, a link for earlier orders, a link for a password, and a change of address and its undo. A change of address counts as the first time only when the old address was never confirmed either. So somebody who once made an account with another person's address keeps no way in. `SignedInByLink`, `GoogleFinished` and `EmailChanged` then hold `passwordCode`, a link of the kind `set_password` that is not mailed: the site keeps it in the cookie and opens the page for a new password. It does not matter whether the password was made here or in the old shop. An account of the old shop that has a password or a Google connection counts as never confirmed, also when the old shop had confirmed the address: confirming there took no way in away. A Google account goes at the same moment, wherever it was connected, because its owner need not be the owner of the address. It stays only when the address that Google confirmed at the connection is the address of the account. Removing only Google gives no `passwordCode`. A `set_password` link proves the address too, so it removes the same. `addedOrders` tells how many earlier orders a `claim_orders` link added.
+**A password or Google account from before the address was proven.** Only the step `confirm-address` (`workflows/account/confirmed-address.ts`) writes that an address is confirmed. When that is the first time, the same step removes the password and ends every session. Every proof uses it: a link to sign in, a sign-in with Google, a link for earlier orders, a link for a password, and a change of address and its undo. A change of address counts as the first time only when the old address was never confirmed either. So somebody who once made an account with another person's address keeps no way in. `SignedInByLink`, `GoogleFinished` and `EmailChanged` then hold `passwordCode`, a link of the kind `set_password` that is not mailed: the site keeps it in the cookie and opens the page for a new password. A Google account goes at the same moment, wherever it was connected, because its owner need not be the owner of the address. It stays only when the address that Google confirmed at the connection is the address of the account. Removing only Google gives no `passwordCode`. A `set_password` link proves the address too, so it removes the same. `addedOrders` tells how many earlier orders a `claim_orders` link added.
 
 ## Own components, and why
 
@@ -293,9 +282,8 @@ shadcn's component list (65 parts) was read on 26 December 2026.
 
 | Own code | Reason |
 | --- | --- |
-| Own routes around the auth module | Medusa's routes have no limits, no old password, no linking and one length of token for everybody |
-| `old-password` | Nobody else reads WordPress' newest hash; the checked packages are for older kinds |
-| `sign-in-link` and links | Medusa has none; the example is a pattern for a text message with a code |
+| Own routes around the auth module | Medusa's routes have no limits, no linking and one length of token for everybody |
+| Links by email | Medusa has none; the example is a pattern for a text message with a code |
 | Email change with undo | Medusa's `updateCustomersWorkflow` changes the address of the customer and is used. Confirming in the new mailbox, the sign-in identity that must follow, and "this was not me" are not in it |
 | `sessions_valid_after` for customers | Medusa does not end a token before its time |
 | `order-again`, `claim-orders` | The shop's own rules on packages, choices and points |

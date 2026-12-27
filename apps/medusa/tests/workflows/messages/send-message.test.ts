@@ -65,7 +65,6 @@ vi.mock('@minomarkt/emails', async (load) => {
                 isStillUseful: () => true,
                 kind: 'refund_failed',
                 label: 'Terugbetaling mislukt',
-                startsOn: true,
                 text: () => 'Terugbetaling mislukt',
                 topic: 'alerts',
                 values: z.object({}),

@@ -21,6 +21,10 @@ import {
     SignupState,
 } from '@minomarkt/shared/values/requests';
 
+export const FORM_FIELD = 'form';
+export const TRAP_FIELD = 'mino_website';
+export const NEWSLETTER_ANCHOR = 'footer-newsletter';
+
 export type RequestEntry = Record<string, string>;
 
 export type RequestAnswer = NewsletterAnswer | Received | Refusal;

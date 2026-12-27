@@ -15,7 +15,7 @@ vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Info: 'info', Success: 'success' },
     showMessage,
 }));
-vi.mock('~/features/account/overview/actions', () => ({ submitClaim }));
+vi.mock('~/features/account/server/actions', () => ({ submitClaim }));
 
 const reload = vi.fn();
 
@@ -72,9 +72,7 @@ describe('adding earlier orders', () => {
         });
         showClaim(true);
         fireEvent.click(screen.getByRole('button'));
-        await waitFor(() =>
-            expect(reload).toHaveBeenCalledOnce(),
-        );
+        await waitFor(() => expect(reload).toHaveBeenCalledOnce());
         expect(showMessage).not.toHaveBeenCalled();
     });
 

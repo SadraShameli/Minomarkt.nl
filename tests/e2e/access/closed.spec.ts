@@ -159,7 +159,7 @@ test.describe('what is closed', () => {
     }) => {
         const ask = async (station: string, key: string) => {
             const answer = await request.post(
-                '/wp-json/mino/v1/print/connector/heartbeat',
+                '/api/print/connector/heartbeat',
                 {
                     data: {},
                     headers: {

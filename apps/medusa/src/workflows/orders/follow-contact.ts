@@ -20,7 +20,6 @@ import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { subDays } from 'date-fns';
 import { z } from 'zod';
 
 import { personKeys } from '~/lib/person-key';
@@ -33,7 +32,6 @@ import { findUnlogged } from '~/modules/staff/access/log';
 
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { readActorOfChange } from '../place/change-state.ts';
-import { DAYS_TO_LOOK_BACK } from './finish-step.ts';
 
 interface OwnOrder {
     readonly orderId: string;
@@ -142,36 +140,34 @@ function lineOfChange(orderId: string, { id }: StoredContactChange) {
     };
 }
 
-export async function findUnfollowedContacts(
+async function findUnfollowed(
     scope: MedusaContainer,
     orderIds: readonly string[],
 ): Promise<string[]> {
     if (orderIds.length === 0) {
         return [];
     }
-    const since = subDays(new Date(), DAYS_TO_LOOK_BACK);
     const lines = [...(await readNotes(scope, orderIds))].flatMap(
         ([orderId, notes]) => {
             const { contact_change: change } = WithChange.parse(notes);
-            return change !== undefined && new Date(change.at) >= since
-                ? [lineOfChange(orderId, change)]
-                : [];
+            return change === undefined ? [] : [lineOfChange(orderId, change)];
         },
     );
     return (await findUnlogged(scope, lines)).map(({ subject }) => subject);
 }
 
-export async function readChangedContacts(
+export async function findUnfollowedContacts(
     scope: MedusaContainer,
+    since: Date,
     settled: Date,
 ): Promise<string[]> {
     const found: unknown = await scope
         .resolve(ContainerRegistrationKeys.PG_CONNECTION)
-        .raw(CHANGED_CONTACTS, [
-            subDays(new Date(), DAYS_TO_LOOK_BACK),
-            settled,
-        ]);
-    return Rows.parse(found).rows.map(({ id }) => id);
+        .raw(CHANGED_CONTACTS, [since, settled]);
+    return findUnfollowed(
+        scope,
+        Rows.parse(found).rows.map(({ id }) => id),
+    );
 }
 
 const readContactToFollow = createStep(
@@ -305,3 +301,12 @@ export const followContact = createWorkflow(
         return new WorkflowResponse(orderId);
     },
 );
+
+export async function finishContact(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<void> {
+    if ((await findUnfollowed(scope, [orderId])).length > 0) {
+        await followContact(scope).run({ input: { orderId } });
+    }
+}

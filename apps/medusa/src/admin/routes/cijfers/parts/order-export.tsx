@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { useFile } from '~/admin/components/reports/downloads';
 import { Choice, DayField } from '~/admin/components/reports/fields';
 import { OwnPeriod } from '~/workflows/reports/read/period';
-import { ReportDate } from '~/workflows/reports/read/report-date';
+import { ReportDate } from '~/workflows/reports/read/standard/choices';
 
 const RECEIVED_STATES = [
     OrderState.Received,

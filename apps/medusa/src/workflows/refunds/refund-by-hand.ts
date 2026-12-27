@@ -22,22 +22,22 @@ import {
     RefundSource,
     RefundWay,
 } from '@minomarkt/shared/values/order';
-import { ActorKind, Role } from '@minomarkt/shared/values/people';
+import { ActorKind } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
-import { readProblem, throwProblem } from '~/lib/problem';
+import { throwProblem } from '~/lib/problem';
 import { readLastChange, readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
-import { writeRefused } from '~/modules/staff/access/log';
 
 import { logAction } from '../access/log-action.ts';
+import { orRefuse } from '../orders/staff-step.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
@@ -277,39 +277,24 @@ async function finishWaitingCancel(
     }
 }
 
-async function saveByOwner(
-    scope: MedusaContainer,
-    input: RefundByHandInput,
-): Promise<string[]> {
-    const { actor, channel, orderId } = input;
-    try {
-        if (actor.kind !== ActorKind.Staff || actor.role !== Role.Owner) {
-            throwProblem(ProblemCode.NotAllowed, {});
-        }
-        const { result } = await recordRefund(scope).run({ input });
-        return result;
-    } catch (error) {
-        const problem = readProblem(error);
-        if (problem) {
-            await writeRefused(scope, actor, {
-                action: StaffAction.OrderRefund,
-                channel,
-                details: { problem: problem.code },
-                subject: orderId,
-            });
-        }
-        throw error;
-    }
-}
-
 export async function refundByHand(
     scope: MedusaContainer,
     input: RefundByHandInput,
 ): Promise<string[]> {
-    const refundIds = await saveByOwner(scope, input);
+    const { actor, channel, orderId } = input;
+    const { result: refundIds } = await orRefuse(
+        scope,
+        {
+            action: StaffAction.OrderRefund,
+            actor,
+            channel,
+            subject: orderId,
+        },
+        () => recordRefund(scope).run({ input }),
+    );
     for (const refundId of refundIds) {
         try {
-            await tellMedusa(scope, { orderId: input.orderId, refundId });
+            await tellMedusa(scope, { orderId, refundId });
         } catch (error) {
             captureException(
                 new Error('Medusa did not take a refund by hand', {
@@ -318,6 +303,6 @@ export async function refundByHand(
             );
         }
     }
-    await finishWaitingCancel(scope, input.orderId);
+    await finishWaitingCancel(scope, orderId);
     return refundIds;
 }

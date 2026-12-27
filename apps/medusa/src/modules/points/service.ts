@@ -392,6 +392,19 @@ export class PointsService extends MedusaService({ PointsEntry }) {
         });
     }
 
+    takeBack(
+        scope: MedusaContainer,
+        { customerId, key }: Pick<Booking, 'customerId' | 'key'>,
+    ): Promise<void> {
+        return this.change(scope, customerId, async (entries, context) => {
+            const booked = entries.filter((entry) => entry.key === key);
+            await this.deletePointsEntries(
+                booked.map(({ id }) => id),
+                context,
+            );
+        });
+    }
+
     private change<Result>(
         scope: MedusaContainer,
         customerId: string,

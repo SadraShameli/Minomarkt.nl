@@ -1,6 +1,6 @@
 'use client';
 
-import { type MouseEvent, useEffect, useRef } from 'react';
+import type { MouseEvent } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -11,8 +11,8 @@ import {
     GLIDE_AREA,
     GLIDES_FROM,
     GLIDING_MARKER,
-} from '~/features/menu/catalogue/gliding';
-import { showInside } from '~/features/menu/show-inside';
+    useChosenInView,
+} from '~/features/menu/chosen-in-view';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -30,7 +30,6 @@ interface MenuGuideProps extends GuideProps {
 }
 
 const LABEL = 'Menusecties';
-const ACTIVE = '[aria-current]';
 
 const TONES: Readonly<Record<PanelTone, string>> = {
     [PanelTone.Dark]:
@@ -51,21 +50,6 @@ export function isPlainClick({
     shiftKey,
 }: MouseEvent): boolean {
     return !(altKey || ctrlKey || metaKey || shiftKey);
-}
-
-function useActiveInView(active: string | null) {
-    const row = useRef<HTMLUListElement>(null);
-    const hasShown = useRef(false);
-
-    useEffect(() => {
-        const link = row.current?.querySelector<HTMLElement>(ACTIVE);
-        if (link) {
-            showInside(link, hasShown.current);
-        }
-        hasShown.current = true;
-    }, [active]);
-
-    return row;
 }
 
 function GuideLink({
@@ -108,7 +92,7 @@ function GuideLink({
 }
 
 export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
-    const row = useActiveInView(guide.active);
+    const row = useChosenInView(guide.active);
 
     return (
         <nav
@@ -166,7 +150,7 @@ export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
 }
 
 export function MenuSide({ categories, guide }: GuideProps) {
-    const rows = useActiveInView(guide.active);
+    const rows = useChosenInView(guide.active);
     const isDark = guide.sideTone === PanelTone.Dark;
 
     return (

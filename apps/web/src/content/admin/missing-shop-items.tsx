@@ -3,7 +3,7 @@ import { Banner } from '@payloadcms/ui';
 import type { ServerProps } from 'payload';
 
 import { findPlacesWithMissingItems } from '~/content/hooks/missing-shop-items';
-import { readNames } from '~/content/shop-item-names';
+import { readNames } from '~/content/utilities/shop-item-names';
 import { readMenu } from '~/server/shop';
 
 const NO_ANSWER =

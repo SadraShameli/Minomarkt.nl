@@ -116,7 +116,7 @@ function firstQuestion(forms: readonly Form[], name: string | null): string {
 }
 
 export function findAsked(typed: string): CommandAbout | null {
-    return findCommand(typed.replace(/^\//, '').toLowerCase())?.about ?? null;
+    return findCommand(typed.replace(/^\//, '').toLowerCase());
 }
 
 export async function readAsText(

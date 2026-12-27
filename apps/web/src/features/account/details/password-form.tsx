@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
-import { useId, useTransition } from 'react';
+import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { MessageType, showMessage } from '~/components/messages';
@@ -23,15 +23,15 @@ import {
 } from '~/features/account/account-part';
 import { submitPasswordLink } from '~/features/account/password/actions';
 import {
+    LEAST_LETTERS,
     LINK_SENT,
     LINK_SENT_BEFORE,
     PASSWORD_CHANGED,
-} from '~/features/account/password/link-texts';
-import { LEAST_LETTERS } from '~/features/account/password/schema';
+} from '~/features/account/password/schema';
+import { submitPasswordChange } from '~/features/account/server/actions';
 import { PasswordField } from '~/features/account/sign-in/password-field';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { submitPasswordChange } from './actions';
 import { followRefusal, showFault } from './follow-refusal';
 import { PasswordChange } from './schema';
 
@@ -93,7 +93,6 @@ function FirstPassword({ email }: Pick<Account, 'email'>) {
 }
 
 function OtherPassword({ customerId, email }: PasswordFormProps) {
-    const id = useId();
     const link = usePasswordLink(email);
     const { formState, handleSubmit, register, reset, setError } =
         useForm<PasswordChange>({
@@ -178,14 +177,12 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                             {...register('currentPassword')}
                             autoComplete="current-password"
                             error={errors.currentPassword?.message}
-                            id={`${id}-current`}
                             label="Huidig wachtwoord"
                         />
                         <PasswordField
                             {...register('password')}
                             autoComplete="new-password"
                             error={errors.password?.message}
-                            id={`${id}-new`}
                             label="Nieuw wachtwoord"
                             minLength={LEAST_LETTERS}
                         />
@@ -193,7 +190,6 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                             {...register('repeated')}
                             autoComplete="new-password"
                             error={errors.repeated?.message}
-                            id={`${id}-repeated`}
                             label="Bevestig nieuw wachtwoord"
                             minLength={LEAST_LETTERS}
                         />

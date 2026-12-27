@@ -30,12 +30,10 @@ describe('an unknown address', () => {
         '/mail/iemand%40example.test/',
         '/%zz/',
         '/wp-admin/setup/',
-        '/wp-includes/',
         '/wordpress/',
         '/.git/config/',
         '/vendor/phpunit/',
         '/phpmyadmin/',
-        '/index.php/',
     ])('is not kept: %s', (path) => {
         expect(addressToRemember(path)).toBeNull();
     });

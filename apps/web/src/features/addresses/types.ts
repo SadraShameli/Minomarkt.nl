@@ -32,7 +32,6 @@ export interface WelcomePage {
 
 export interface AddressBook {
     readonly live: ReadonlySet<string>;
-    readonly oldNumbers: ReadonlyMap<number, string>;
     readonly redirects: ReadonlyMap<string, string | null>;
     readonly removed: ReadonlySet<string>;
     readonly temporary: ReadonlySet<string>;

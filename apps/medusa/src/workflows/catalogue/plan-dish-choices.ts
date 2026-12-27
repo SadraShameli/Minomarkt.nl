@@ -15,7 +15,6 @@ import {
 
 interface OwnVariant {
     readonly manage_inventory: false;
-    readonly options: Record<string, string>;
     readonly prices: never[];
     readonly product_id: string;
     readonly title: string;
@@ -27,7 +26,6 @@ export interface DishChoicesPlan {
     readonly droppedVariantIds: readonly string[];
     readonly newVariantFor: readonly string[];
     readonly newVariants: OwnVariant[];
-    readonly optionId: string;
     readonly rows: DishChoiceRows;
     readonly stock: readonly {
         readonly choiceId: string;
@@ -120,12 +118,8 @@ export async function planDishChoices(
         readLabels(scope, wanted),
         scope
             .resolve(Modules.PRODUCT)
-            .retrieveProduct(productId, { relations: ['options'] }),
+            .retrieveProduct(productId, { select: ['id', 'title'] }),
     ]);
-    const [option] = product.options;
-    if (!option) {
-        throw new Error('This dish has no option for its variants.');
-    }
     const storedOf = (choiceId: string): DishChoiceRow | undefined =>
         before.choices.find(({ choice_id }) => choice_id === choiceId);
     const rows = wanted.choices.map((choice) =>
@@ -178,12 +172,10 @@ export async function planDishChoices(
         newVariantFor,
         newVariants: newVariantFor.map((choiceId) => ({
             manage_inventory: false,
-            options: { [option.title]: choiceId },
             prices: [],
             product_id: productId,
             title: labels.get(choiceId) ?? choiceId,
         })),
-        optionId: option.id,
         rows: {
             choices: rows,
             groups: wanted.group_ids.map((group_id, position) => ({

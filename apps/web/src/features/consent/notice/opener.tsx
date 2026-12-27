@@ -5,8 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
-import { CONSENT_OPENER_MARK } from './opener-mark';
-import { NOTICE_TEXTS } from './texts';
+import { CONSENT_OPENER_MARK, NOTICE_TEXTS } from './texts';
 import { followLayout, isOpenerAside } from './use-place';
 
 export function ConsentOpener() {
@@ -27,7 +26,7 @@ export function ConsentOpener() {
         <Button
             aria-haspopup="dialog"
             className={cn(
-                'mt-5.75 transition-[background-color,opacity,visibility] duration-250 desktop:fixed desktop:right-6 desktop:bottom-[max(24px,var(--toast-floor,0px))] desktop:z-54 desktop:mt-0 desktop:bg-white desktop:shadow-float desktop:hover:bg-primary-200 print:hidden noscript:hidden [:root:has([data-consent-notice])_&]:hidden',
+                'mt-5.75 transition-[background-color,opacity,visibility] duration-250 desktop:fixed desktop:right-6 desktop:bottom-6 desktop:z-54 desktop:mt-0 desktop:bg-white desktop:shadow-float desktop:hover:bg-primary-200 print:hidden noscript:hidden desktop:max-2xl:with-bar:bottom-above-bar [:root:has([data-consent-notice])_&]:hidden',
                 isAside && 'desktop:invisible desktop:opacity-0',
             )}
             ref={button}

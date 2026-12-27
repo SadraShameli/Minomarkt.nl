@@ -9,7 +9,6 @@ import {
     useEffect,
     useRef,
     useState,
-    useSyncExternalStore,
 } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
@@ -24,6 +23,7 @@ import {
 } from '~/components/ui/navigation-menu';
 import { unbroken } from '~/lib/unbroken';
 import { useBackCloses } from '~/lib/use-back-closes';
+import { useInBrowser } from '~/lib/use-in-browser';
 import { cn } from '~/lib/utils';
 
 import { HeaderPanel, PANEL_BOX, type ShopVisit } from './header-panel';
@@ -70,20 +70,8 @@ function leaveToBrowser({
     return altKey || ctrlKey || metaKey || shiftKey;
 }
 
-function neverChanges(): () => void {
-    return () => undefined;
-}
-
-function useHasScripts(): boolean {
-    return useSyncExternalStore(
-        neverChanges,
-        () => true,
-        () => false,
-    );
-}
-
 function OpeningLink({ children, ...props }: ComponentProps<'a'>) {
-    const hasScripts = useHasScripts();
+    const hasScripts = useInBrowser();
     return (
         <a data-press-waits="" {...props} {...(hasScripts ? {} : PLAIN_LINK)}>
             {children}

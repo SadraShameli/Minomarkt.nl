@@ -3,6 +3,7 @@ import {
     PointsQuestion,
 } from '@minomarkt/shared/shapes/account';
 import { PointsKind } from '@minomarkt/shared/values/order';
+import type { SearchParams } from 'nuqs/server';
 
 import type { ListChoice } from '~/components/page/list-bar';
 import {
@@ -19,8 +20,6 @@ const KINDS = [
     { kind: PointsKind.Earned, label: 'Gespaard', value: 'gespaard' },
     { kind: PointsKind.Redeemed, label: 'Ingewisseld', value: 'ingewisseld' },
 ] as const;
-
-type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
 
 export function askedPoints(params: SearchParams): PointsQuestion {
     const kind = KINDS.find(

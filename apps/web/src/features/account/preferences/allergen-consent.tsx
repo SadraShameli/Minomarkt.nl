@@ -9,10 +9,10 @@ import { useId, useState, useTransition } from 'react';
 import { MessageType, showMessage } from '~/components/messages';
 import { Button } from '~/components/ui/button';
 import { Card, CardContent, CardFooter, CardTitle } from '~/components/ui/card';
+import { submitAllergens } from '~/features/account/server/actions';
 import { useVisitor } from '~/features/menu';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { submitAllergens } from './allergen-action';
 import { refusalText } from './allergen-texts';
 
 const TITLE = 'Mogen we je allergenen bewaren?';

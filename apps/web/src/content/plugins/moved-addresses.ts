@@ -12,11 +12,11 @@ import * as z from 'zod';
 import { HOME_ADDRESS } from '~/content/fields/address';
 import { LinkKind } from '~/content/fields/link';
 import {
-    cleanOldAddress,
+    cleanAddress,
     MadeBy,
     RedirectPeriod,
     RedirectTarget,
-} from '~/content/redirect-values';
+} from '~/content/utilities/redirect-values';
 import { environment } from '~/environment';
 import { addressOf } from '~/server/content-address';
 
@@ -25,21 +25,20 @@ const AFTER_THE_REDIRECTS = 1;
 const MOST_STEPS = 5;
 const PUBLISHED = 'published';
 const ARTICLE_FOLDER = /^\/kennisbank\/([^/]+)\/$/;
-const TOPIC_FOLDER = /^\/kennisbank-onderwerp\/([^/]+)\/$/;
 
 const MovedCollection = {
     Pages: 'pages',
     Articles: 'articles',
-    Topics: 'topics',
 } as const;
 
 type MovedCollection = (typeof MovedCollection)[keyof typeof MovedCollection];
 
-const HAS_DRAFTS: Readonly<Record<MovedCollection, boolean>> = {
-    [MovedCollection.Pages]: true,
-    [MovedCollection.Articles]: true,
-    [MovedCollection.Topics]: false,
-};
+const TOPICS = 'topics';
+
+const LINK_KINDS = {
+    [MovedCollection.Pages]: LinkKind.Page,
+    [MovedCollection.Articles]: LinkKind.Article,
+} as const satisfies Readonly<Record<MovedCollection, LinkKind>>;
 
 const Id = z.union([z.number(), z.string()]);
 type Id = z.infer<typeof Id>;
@@ -63,7 +62,10 @@ const Redirect = z.object({
     on: z.boolean().nullish(),
     to: z.object({
         reference: z
-            .object({ relationTo: z.enum(MovedCollection), value: IdOrRecord })
+            .object({
+                relationTo: z.enum({ ...MovedCollection, Topics: TOPICS }),
+                value: IdOrRecord,
+            })
             .nullish(),
         type: z.enum(RedirectTarget),
         url: z.string().nullish(),
@@ -78,17 +80,7 @@ const REFUSALS = {
 } as const;
 
 function fullAddress(collection: MovedCollection, address: string): string {
-    switch (collection) {
-        case MovedCollection.Pages: {
-            return addressOf(LinkKind.Page, address);
-        }
-        case MovedCollection.Articles: {
-            return addressOf(LinkKind.Article, address);
-        }
-        case MovedCollection.Topics: {
-            return `/kennisbank-onderwerp/${address}/`;
-        }
-    }
+    return addressOf(LINK_KINDS[collection], address);
 }
 
 function readLiveAddress(
@@ -100,9 +92,7 @@ function readLiveAddress(
         return null;
     }
     const { _status, address } = read.data;
-    return HAS_DRAFTS[collection] && _status !== PUBLISHED
-        ? null
-        : fullAddress(collection, address);
+    return _status === PUBLISHED ? fullAddress(collection, address) : null;
 }
 
 async function findLastLiveAddress(
@@ -120,7 +110,7 @@ async function findLastLiveAddress(
             req,
         }),
     );
-    if (current !== null || !HAS_DRAFTS[collection]) {
+    if (current !== null) {
         return current;
     }
     const { docs } = await req.payload.findVersions({
@@ -200,8 +190,7 @@ function rememberLastAddress(
     collection: MovedCollection,
 ): CollectionBeforeChangeHook {
     return async ({ data, operation, originalDoc, req }) => {
-        const goesLive = !HAS_DRAFTS[collection] || data._status === PUBLISHED;
-        if (operation === 'update' && goesLive) {
+        if (operation === 'update' && data._status === PUBLISHED) {
             const { id } = Saved.parse(originalDoc);
             req.context[keyOf(collection, id)] = await findLastLiveAddress(
                 req,
@@ -234,19 +223,16 @@ function followMove(collection: MovedCollection): CollectionAfterChangeHook {
 
 async function isLive(req: PayloadRequest, path: string): Promise<boolean> {
     const article = ARTICLE_FOLDER.exec(path)?.[1];
-    const topic = TOPIC_FOLDER.exec(path)?.[1];
     const [collection, address] =
         article === undefined
-            ? topic === undefined
-                ? [MovedCollection.Pages, path.replaceAll(/^\/|\/$/g, '')]
-                : [MovedCollection.Topics, topic]
+            ? [MovedCollection.Pages, path.replaceAll(/^\/|\/$/g, '')]
             : [MovedCollection.Articles, article];
     const { totalDocs } = await req.payload.count({
         collection,
         req,
         where: {
+            _status: { equals: PUBLISHED },
             address: { equals: address },
-            ...(HAS_DRAFTS[collection] && { _status: { equals: PUBLISHED } }),
         },
     });
     return totalDocs > 0;
@@ -255,7 +241,7 @@ async function isLive(req: PayloadRequest, path: string): Promise<boolean> {
 function ownPath(url: string): string | null {
     const site = new URL(environment.SITE_ADDRESS);
     const goal = URL.parse(url, site);
-    return goal?.host === site.host ? cleanOldAddress(goal.pathname) : null;
+    return goal?.host === site.host ? cleanAddress(goal.pathname) : null;
 }
 
 async function goalOf(
@@ -269,6 +255,9 @@ async function goalOf(
         return null;
     }
     const { relationTo, value } = reference;
+    if (relationTo === TOPICS) {
+        return null;
+    }
     const record = Record.safeParse(
         await req.payload.findByID({
             collection: relationTo,
@@ -287,7 +276,7 @@ async function findRefusal(
     req: PayloadRequest,
     redirect: Redirect,
 ): Promise<string | null> {
-    const from = cleanOldAddress(redirect.from);
+    const from = cleanAddress(redirect.from);
     let goal = await goalOf(req, redirect.to);
     for (let step = 1; goal !== null; step += 1) {
         if (goal === from) {

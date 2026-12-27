@@ -1,27 +1,22 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import type { Metadata } from 'next';
+import type { SearchParams } from 'nuqs/server';
 
 import { AddressBook } from '~/features/account/addresses/address-book';
-import { AccountOutOfReach } from '~/features/account/frame/out-of-reach';
+import { AccountOutOfReach } from '~/features/account/frame/faults';
 import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
 import { SignedIn } from '~/features/account/frame/signed-in';
-import { whenSignedIn } from '~/features/account/server/when-signed-in';
+import { whenSignedIn } from '~/features/account/server/own';
 import { readCustomer } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Adressen' };
 
 const ADDRESS = accountAddress(AccountSection.Addresses);
-const KEPT_PARAMETERS = ['add', 'edit', 'delete'] as const;
-
-type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
-
-interface AddressesPageProps {
-    readonly searchParams: Promise<SearchParams>;
-}
+const KEPT_PARAMETERS = ['add', 'edit'] as const;
 
 async function OwnAddresses({
     asked,
@@ -60,7 +55,7 @@ function sameAddress(asked: SearchParams): string {
 
 export default async function AddressesPage({
     searchParams,
-}: AddressesPageProps) {
+}: PageProps<'/account/adres'>) {
     const asked = await searchParams;
     const reading = whenSignedIn(readCustomer);
 

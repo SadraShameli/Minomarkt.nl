@@ -9,6 +9,7 @@ import {
     createLinksWorkflow,
     createLocationFulfillmentSetWorkflow,
     createProductsWorkflow,
+    createProductTypesWorkflow,
     createRegionsWorkflow,
     createServiceZonesWorkflow,
     createShippingOptionsWorkflow,
@@ -25,7 +26,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { readEnvironment } from '../environment.ts';
-import { HiddenProduct } from '../lib/hidden-products.ts';
+import { HiddenProduct, PACKAGE_TYPE } from '../lib/hidden-products.ts';
 import { MOLLIE_PROVIDER_ID } from '../modules/mollie/index.ts';
 import { readSettings } from '../modules/system/settings/read.ts';
 
@@ -242,6 +243,18 @@ async function makePickup(
     return profileId;
 }
 
+async function makePackageType(container: MedusaContainer): Promise<void> {
+    await findOrMake(
+        await container
+            .resolve(Modules.PRODUCT)
+            .listProductTypes({ value: PACKAGE_TYPE }),
+        () =>
+            createProductTypesWorkflow(container).run({
+                input: { product_types: [{ value: PACKAGE_TYPE }] },
+            }),
+    );
+}
+
 async function makeHiddenProducts(
     container: MedusaContainer,
     profileId: string,
@@ -320,6 +333,7 @@ export default async function makeShopBase({
         store.default_sales_channel_id,
     );
     const profileId = await makePickup(container, locationId);
+    await makePackageType(container);
     await makeHiddenProducts(container, profileId);
     await updateStoresWorkflow(container).run({
         input: {

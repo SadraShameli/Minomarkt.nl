@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -11,36 +10,31 @@ import {
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { PriceRule, VersionSubject } from '@minomarkt/shared/values/catalogue';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { PACKAGE_TYPE } from '~/lib/hidden-products';
 import { withCatalogueLock } from '~/lib/locks';
 
-import { logAction } from '../access/log-action.ts';
 import { requireSubject } from './dish-variant.ts';
 import { makeProduct } from './make-product.ts';
 import { refuseField } from './product-fields.ts';
 import { requireSameVersion } from './read-version.ts';
 import { PackageChange, ReadVersion } from './schemas.ts';
 import {
-    asStaff,
     type CatalogueAct,
     CatalogueWork,
+    logCatalogue,
+    runAsStaff,
     staffIdOf,
 } from './staff-work.ts';
 import { readSubjects } from './subjects.ts';
 import {
-    ensurePackageDetails,
     type PackagePlan,
     planPackage,
     writePackage,
 } from './write-package.ts';
 import {
-    type PackageVersion,
+    type PackageContent,
     readPackageContent,
     writeVersion,
 } from './write-version.ts';
@@ -86,7 +80,7 @@ function storedValueOf(price: PackagePrice): number {
 }
 
 export function withPackageChange(
-    before: PackageVersion,
+    before: PackageContent,
     {
         description,
         handle,
@@ -97,10 +91,7 @@ export function withPackageChange(
         title,
         ...details
     }: PackageChange,
-): PackageVersion {
-    if (!before.details) {
-        throw new Error('A package is changed without its details.');
-    }
+): PackageContent {
     return {
         ...before,
         ...(description !== undefined && { description }),
@@ -139,31 +130,6 @@ async function requireDishes(
     }
 }
 
-const ensurePackageType = createStep(
-    'ensure-package-type',
-    async (_input: undefined, { container }) => {
-        const products = container.resolve(Modules.PRODUCT);
-        const [known] = await products.listProductTypes(
-            { value: PACKAGE_TYPE },
-            { select: ['id'], take: 1 },
-        );
-        if (known) {
-            return new StepResponse(known.id, null);
-        }
-        const made = await products.createProductTypes({
-            value: PACKAGE_TYPE,
-        });
-        return new StepResponse(made.id, made.id);
-    },
-    async (madeId, { container }) => {
-        if (madeId) {
-            await container
-                .resolve(Modules.PRODUCT)
-                .deleteProductTypes([madeId]);
-        }
-    },
-);
-
 const planPackageChange = createStep(
     'plan-package-change',
     async (
@@ -197,21 +163,19 @@ export const savePackage = createWorkflow(
                 'new-package',
                 { input },
                 (data) => data.input.productId === null,
-            ).then(() => {
-                const typeId = ensurePackageType();
-                return makeProduct(
-                    transform({ input, typeId }, (data) => ({
-                        handle: data.input.change.handle,
-                        title: data.input.change.title ?? '',
-                        type_id: data.typeId,
+            ).then(() =>
+                makeProduct(
+                    transform({ input }, ({ input: { change } }) => ({
+                        handle: change.handle,
+                        title: change.title ?? '',
+                        type: PACKAGE_TYPE,
                     })),
-                );
-            });
+                ),
+            );
             const productId = transform(
                 { input, madeId },
                 (data): string => data.input.productId ?? data.madeId ?? '',
             );
-            ensurePackageDetails({ productId });
             const plan = planPackageChange({ input, productId });
             writePackage(plan);
             const madeIds = writeVersion(
@@ -227,21 +191,11 @@ export const savePackage = createWorkflow(
                     data.input.productId === null ||
                     data.plan.fields.length > 0,
             ).then(() => {
-                logAction(
-                    transform({ input, madeIds, plan, productId }, (data) => ({
-                        action: StaffAction.CatalogueEdit,
-                        channel: data.input.channel,
-                        details: {
-                            fields: [...data.plan.fields],
-                            versionId: data.madeIds[0],
-                            work: CatalogueWork.SavePackage,
-                        },
-                        key: data.input.key,
-                        person: data.input.actor,
-                        result: ActionResult.Done,
-                        subject: data.productId,
-                    })),
-                );
+                logCatalogue(CatalogueWork.SavePackage, input, {
+                    fields: plan.fields,
+                    subject: productId,
+                    versionIds: madeIds,
+                });
             });
             return new WorkflowResponse(
                 transform({ plan, productId }, (data): SavedPackage => ({
@@ -257,16 +211,10 @@ function startSaving(
     person: StaffPerson,
     question: Pick<SavePackageInput, 'change' | 'productId' | 'version'>,
 ): Promise<SavedPackage> {
-    return asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: question.productId },
-        async (act) => {
-            const { result } = await savePackage(scope).run({
-                input: { ...act, ...question },
-            });
-            return result;
-        },
+    return runAsStaff(scope, person, { subject: question.productId }, (act) =>
+        savePackage(scope).run({
+            input: { ...act, ...question },
+        }),
     );
 }
 

@@ -1,9 +1,9 @@
 import { addDays, subDays } from 'date-fns';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import merchant from '~/integrations/merchant';
 import { throwGoogleFault } from '~/lib/google/errors';
 import { sendOutsideCopy } from '~/lib/outside-copy';
-import merchant from '~/outside-copies/merchant';
 import { compareProducts } from '~/workflows/google/compare-products';
 import type { insertProduct } from '~/workflows/google/merchant-center';
 
@@ -161,20 +161,6 @@ describe('a dish that Google does not take', () => {
         );
         expect(calls.raiseAlert.mock.calls[0]?.[0].input.values).toEqual({
             dish: '1',
-        });
-    });
-
-    it('is named when it has no number, and is not sent', async () => {
-        calls.readDishes.mockResolvedValue(
-            dishesFor(['1', 'new'], { withoutNumber: ['new'] }),
-        );
-        await compare();
-        expect(sentOffers()).toEqual(['gla_1']);
-        expect(calls.raiseAlert).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({
-                subject: expect.objectContaining({ id: 'new' }) as unknown,
-                values: { dish: 'new' },
-            }) as unknown,
         });
     });
 

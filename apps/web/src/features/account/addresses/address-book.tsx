@@ -1,5 +1,10 @@
 import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
+import type { SearchParams } from 'nuqs/server';
 
+import {
+    DrawingShadow,
+    NamedDrawing,
+} from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -7,10 +12,6 @@ import { SplitTitle } from '~/components/motion/split-title';
 import { ButtonLink } from '~/components/page/button-link';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { PART_TEXT, PART_TITLE } from '~/features/account/account-part';
-import {
-    AccountDrawing,
-    DrawingShadow,
-} from '~/features/account/frame/account-drawing';
 import {
     ACCOUNT_HEADING,
     ACCOUNT_TEXT,
@@ -31,8 +32,6 @@ const TITLE_ID = 'addresses-title';
 const WHY = 'Bewaar meerdere adressen om sneller af te rekenen.';
 const NEW_ADDRESS = `${accountAddress(AccountSection.Addresses)}?add=1`;
 const FOCUSED = 'scroll-mt-below-97-112 outline-none';
-
-type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
 
 interface AddressBookProps {
     readonly asked: SearchParams;
@@ -77,7 +76,7 @@ function NoAddresses() {
                 className="w-[min(60%,220px)] justify-self-center desktop:w-[min(100%,480px)] desktop:justify-self-start"
                 effect={EntranceEffect.Rise}
             >
-                <AccountDrawing
+                <NamedDrawing
                     className="[&_svg]:h-auto [&_svg]:w-full"
                     name={DrawingName.Envelope}
                     shadow={DrawingShadow.Large}
@@ -88,12 +87,8 @@ function NoAddresses() {
 }
 
 function Addresses({
-    askedToRemove,
     customer: { addresses, id: owner },
-}: {
-    readonly askedToRemove: string | null;
-    readonly customer: MedusaCustomer;
-}) {
+}: Pick<AddressBookProps, 'customer'>) {
     return (
         <>
             <div className="mb-4 grid gap-4 desktop:mb-8 desktop:flex desktop:items-center desktop:justify-between desktop:gap-6">
@@ -132,7 +127,6 @@ function Addresses({
                     .map((address) => (
                         <AddressCard
                             address={address}
-                            isAskedToRemove={address.id === askedToRemove}
                             isOnly={addresses.length === 1}
                             key={address.id}
                             owner={owner}
@@ -153,17 +147,11 @@ export function AddressBook({
     const { addresses, id: owner } = customer;
     const edited = addresses.find(({ id }) => id === asked.edit) ?? null;
     const hasForm = edited !== null || asked.add !== undefined;
-    const askedToRemove =
-        typeof asked.delete === 'string' ? asked.delete : null;
     const overview =
         addresses.length === 0 ? (
             <NoAddresses key="none" />
         ) : (
-            <Addresses
-                askedToRemove={askedToRemove}
-                customer={customer}
-                key="some"
-            />
+            <Addresses customer={customer} key="some" />
         );
 
     return (

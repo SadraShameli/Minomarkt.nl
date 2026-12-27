@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -12,7 +12,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     type CartNotes,
     POINTS_DISCOUNT,
-    ReopenedCart,
+    type ReopenedCart,
 } from '@minomarkt/shared/shapes/cart';
 import type {
     ChangedOrder,
@@ -31,6 +31,7 @@ import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { withCartLock } from '~/lib/locks';
+import { makeOnce } from '~/lib/make-once';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
 import { readSettings } from '~/modules/system/settings/read';
@@ -76,8 +77,6 @@ import {
 } from './read-order-view.ts';
 
 const CartLinks = z.array(z.object({ cart_id: z.string() }));
-
-const ANSWER_KEPT_SECONDS = 60 * 60;
 
 const ENDED_ATTEMPTS: ReadonlySet<PaymentState> = new Set([
     PaymentState.Canceled,
@@ -463,16 +462,6 @@ async function requireOrdering(
     }
 }
 
-async function readKept(
-    scope: MedusaContainer,
-    key: string,
-): Promise<ReopenedCart | null> {
-    const kept = ReopenedCart.safeParse(
-        await scope.resolve(Modules.CACHING).get({ key }),
-    );
-    return kept.success ? kept.data : null;
-}
-
 async function mayReopen(
     scope: MedusaContainer,
     orderId: string,
@@ -493,17 +482,12 @@ async function answerFrom(
     };
 }
 
-export async function reopenCart(
+async function reopenOnce(
     scope: MedusaContainer,
     request: AskedToReopen,
+    orderId: string,
 ): Promise<ChangedOrder> {
-    const { actor, asked, input } = request;
-    const orderId = await findAskedOrder(scope, asked);
-    const answerKey = `reopen-cart:${orderId}:${input.key}`;
-    const kept = await readKept(scope, answerKey);
-    if (kept) {
-        return kept;
-    }
+    const { actor, input } = request;
     await askMollie(scope, orderId);
     const view = await viewOfOrder(scope, orderId);
     if (!(await mayReopen(scope, orderId))) {
@@ -532,15 +516,15 @@ export async function reopenCart(
     await addOldDiscounts(scope)
         .run({ input: reopening })
         .catch(captureException);
-    const answer = await answerFrom(scope, reopening);
-    await scope
-        .resolve(Modules.CACHING)
-        .set({
-            data: answer,
-            key: answerKey,
-            tags: [],
-            ttl: ANSWER_KEPT_SECONDS,
-        })
-        .catch(captureException);
-    return answer;
+    return answerFrom(scope, reopening);
+}
+
+export async function reopenCart(
+    scope: MedusaContainer,
+    request: AskedToReopen,
+): Promise<ChangedOrder> {
+    const orderId = await findAskedOrder(scope, request.asked);
+    return makeOnce(scope, `reopen-cart:${orderId}:${request.input.key}`, () =>
+        reopenOnce(scope, request, orderId),
+    );
 }

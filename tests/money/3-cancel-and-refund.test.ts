@@ -9,10 +9,6 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import {
-    PaymentChoice,
-    RefundAnswer,
-} from '@minomarkt/tests/fakes/mollie/store';
 import { withOrderLock } from '@minomarkt/medusa/src/lib/locks';
 import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
 import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
@@ -51,12 +47,12 @@ import {
     RefundAnswer as SentAnswer,
     sendRefund,
 } from '@minomarkt/medusa/src/workflows/refunds/send-refund';
-import { ReportDate } from '@minomarkt/medusa/src/workflows/reports/read/report-date';
 import {
     addUpFigures,
+    readCountedOrders,
     readFigures,
-    readOrdersWithMoney,
 } from '@minomarkt/medusa/src/workflows/reports/read/staff-figures';
+import { ReportDate } from '@minomarkt/medusa/src/workflows/reports/read/standard/choices';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { addMinutes, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -82,6 +78,10 @@ import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
+import {
+    PaymentChoice,
+    RefundAnswer,
+} from '@minomarkt/tests/fakes/mollie/store';
 import { subDays } from 'date-fns';
 import {
     afterAll,
@@ -1082,7 +1082,7 @@ describe('the figures of all these orders', () => {
         );
         const now = new Date();
         const inOneTime = addUpFigures(
-            await readOrdersWithMoney(shop.scope, {
+            await readCountedOrders(shop.scope, {
                 date: ReportDate.OrderDay,
                 period: { from: '2020-01-01', to: dayOf(now) },
                 placedBefore: null,

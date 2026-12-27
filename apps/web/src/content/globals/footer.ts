@@ -2,7 +2,7 @@ import type { Field, GlobalConfig } from 'payload';
 
 import { GLOBAL_ACCESS } from '~/content/access/global';
 import { photo } from '~/content/fields/photo';
-import { GLOBAL_VERSIONS } from '~/content/versions';
+import { GLOBAL_VERSIONS } from '~/content/utilities/versions';
 
 function switchField(
     name: string,

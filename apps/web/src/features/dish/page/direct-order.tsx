@@ -2,7 +2,7 @@
 
 import { amountText } from '@minomarkt/shared/amounts';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
-import type { DepositMode } from '@minomarkt/shared/values/order';
+import { DepositMode } from '@minomarkt/shared/values/order';
 import {
     createContext,
     type ReactNode,
@@ -12,6 +12,7 @@ import {
     useState,
 } from 'react';
 
+import { PageBar } from '~/components/frame/page-bar';
 import { OrderPageLink } from '~/components/page/order-page-link';
 import { Button } from '~/components/ui/button';
 import {
@@ -32,13 +33,13 @@ import { cn } from '~/lib/utils';
 
 import type { PageDish } from './page-dish';
 
-export const DishAction = {
+const DishAction = {
     Browse: 'browse',
     Direct: 'direct',
     Window: 'window',
 } as const;
 
-export type DishAction = (typeof DishAction)[keyof typeof DishAction];
+type DishAction = (typeof DishAction)[keyof typeof DishAction];
 
 interface ChosenPieces {
     readonly pieces: number;
@@ -73,7 +74,7 @@ function useDishPieces(): ChosenPieces {
     return chosen;
 }
 
-export function useDishAction(dish: PageDish): DishAction {
+function useDishAction(dish: PageDish): DishAction {
     const { conflictsOf, mayOrder } = useVisitor();
     if (!mayOrder || !canBeOrdered(dish) || conflictsOf(dish).length > 0) {
         return DishAction.Browse;
@@ -206,4 +207,32 @@ export function DishOrder({
             return <OrderButton className={buttonClassName} dish={dish} />;
         }
     }
+}
+
+export function DishBar({ dish }: { readonly dish: PageDish }) {
+    const isDirect = useDishAction(dish) === DishAction.Direct;
+
+    return (
+        <PageBar
+            aria-label={dish.name}
+            className={cn(
+                'items-center gap-3.5 desktop:hidden',
+                isDirect ? 'pl-1.5' : 'pl-space-18-22',
+            )}
+        >
+            {!isDirect && (
+                <DishPrice
+                    className="text-22-24 leading-[1.05] font-extrabold [&_del]:block [&_del]:text-14-15 [&_del]:font-semibold"
+                    depositMode={DepositMode.Off}
+                    dish={dish}
+                />
+            )}
+            <DishOrder
+                buttonClassName="h-size-44-52 px-space-25-30 text-16-18"
+                className="gap-2 [--order-room:var(--spacing-space-20-24)] [--stepper-color:var(--color-primary-100)] [--stepper-hover:var(--color-primary-200)] [--stepper-size:var(--spacing-size-44-52)] max-[380px]:gap-1.5 max-[380px]:[--order-room:14px] max-[380px]:[--stepper-number:28px] [&_[type=submit]]:text-16-18 max-[380px]:[&_[type=submit]]:gap-[7px] max-[380px]:[&_[type=submit]]:text-[16px]"
+                dish={dish}
+                showsTotal
+            />
+        </PageBar>
+    );
 }

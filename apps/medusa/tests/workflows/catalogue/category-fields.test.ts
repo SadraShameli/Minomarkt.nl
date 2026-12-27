@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { keptMetadata } from '~/workflows/catalogue/keep-category';
 import { fieldsOfCategory } from '~/workflows/catalogue/read/read-category';
 import { CategoryInput } from '~/workflows/catalogue/schemas';
 
@@ -36,25 +35,5 @@ describe('the fields of a category', () => {
             false,
             false,
         ]);
-    });
-});
-
-describe('the upkeep of a category', () => {
-    it('empties the short name after a new name, and nothing else', () => {
-        expect(
-            keptMetadata({
-                metadata: { ...NAMED, kind: 'pizza' },
-                name: 'Nieuwe pizza’s',
-            }),
-        ).toEqual({ kind: 'pizza' });
-    });
-
-    it('remembers for which name a moved short name was made', () => {
-        expect(
-            keptMetadata({
-                metadata: { home_name: 'Pizza' },
-                name: 'Verzonnen pizza’s',
-            }),
-        ).toEqual(NAMED);
     });
 });

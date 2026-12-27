@@ -43,9 +43,7 @@ function order(
 }
 
 function report(orders: readonly PretendOrder[], question: PeriodQuestion) {
-    return readStaffFigures(pretendShop(tablesOf(orders)), question, {
-        now: NOW,
-    });
+    return readStaffFigures(pretendShop(tablesOf(orders)), question, NOW);
 }
 
 describe('the figures of today', () => {
@@ -66,15 +64,6 @@ describe('the figures of today', () => {
             ['Vorige zaterdag', 1, 0, 2000, -25],
             ['Vorig jaar, zaterdag 10 jan 2026', 0, 1, 0, null],
         ]);
-    });
-
-    it('can be read without a comparison', async () => {
-        const today = await readStaffFigures(
-            pretendShop(tablesOf([TODAY])),
-            { choice: PeriodChoice.Today },
-            { compared: false, now: NOW },
-        );
-        expect(titlesOf(today)).not.toContain(SAME_TIME);
     });
 });
 

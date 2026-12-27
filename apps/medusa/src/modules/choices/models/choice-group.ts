@@ -17,7 +17,6 @@ export const ChoiceGroup = model
         shown_when_group_id: model.text().nullable(),
         shown_when_choice_ids: model.array().default([]),
         position: model.number().default(0),
-        old_id: model.text().nullable(),
         choices: model.hasMany(() => Choice, { mappedBy: 'group' }),
         dishes: model.hasMany(() => DishChoiceGroup, { mappedBy: 'group' }),
     })

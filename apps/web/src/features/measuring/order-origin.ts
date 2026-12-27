@@ -11,12 +11,10 @@ import {
     readCookie,
     readJsonCookie,
     runsUntilRefused,
-} from '~/features/consent/choice';
-import { onConsentChange } from '~/features/consent/consent';
-import {
     UNTIL_BROWSER_CLOSES,
     writeCookie,
-} from '~/features/consent/write-cookie';
+} from '~/features/consent/choice';
+import { onConsentChange } from '~/features/consent/consent';
 
 import { isPrivateAddress } from './private-address';
 

@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
@@ -91,3 +92,18 @@ export async function sendDishChanged(
         metadata: eventGroupId === undefined ? {} : { eventGroupId },
     });
 }
+
+export const tellDishesChanged = createStep(
+    'tell-dishes-changed',
+    async (
+        { productIds }: { productIds: readonly string[] },
+        { container, eventGroupId },
+    ) => {
+        await sendDishChanged(
+            container,
+            await readSubjects(container, productIds),
+            eventGroupId,
+        );
+        return new StepResponse(null);
+    },
+);

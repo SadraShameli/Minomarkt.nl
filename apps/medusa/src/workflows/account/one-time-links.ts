@@ -6,6 +6,7 @@ import { parameterOf } from '~/modules/people/link-code';
 import type { NewLink, PeopleService } from '~/modules/people/service';
 
 const OPEN_LINK = '/account/link/open';
+const CONFIRM_MAILBOX = '/winkelmail/';
 
 export type AccountLinkKind =
     | typeof LinkKind.ClaimOrders
@@ -13,10 +14,12 @@ export type AccountLinkKind =
     | typeof LinkKind.EmailUndo
     | typeof LinkKind.Privacy
     | typeof LinkKind.SetPassword
+    | typeof LinkKind.ShopMailbox
     | typeof LinkKind.SignIn;
 
 export function linkAddress(kind: AccountLinkKind, code: string): string {
-    return `${OPEN_LINK}?${new URLSearchParams({ [parameterOf(kind)]: code })}`;
+    const page = kind === LinkKind.ShopMailbox ? CONFIRM_MAILBOX : OPEN_LINK;
+    return `${page}?${new URLSearchParams({ [parameterOf(kind)]: code })}`;
 }
 
 export const makeOneTimeLink = createStep(

@@ -1,6 +1,11 @@
 'use client';
 
-import type { Account } from '@minomarkt/shared/shapes/account';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import {
+    type Account,
+    NewsletterChange,
+} from '@minomarkt/shared/shapes/account';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { useRouter } from 'next/navigation';
 import {
     type SubmitEvent,
@@ -11,14 +16,14 @@ import {
 } from 'react';
 
 import { showMessage } from '~/components/messages';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
+import type { PassedMessage } from '~/components/messages/passed-message';
+import { wholeEmailWord } from '~/components/page/title-measure';
 import { Button } from '~/components/ui/button';
 import { PARTS, SaveRow } from '~/features/account/account-part';
 import {
-    AddressResult,
-    OTHER_CUSTOMER,
-} from '~/features/account/addresses/answers';
-import { showFault } from '~/features/account/details/follow-refusal';
+    followRefusal,
+    showFault,
+} from '~/features/account/details/follow-refusal';
 import { keepDraft, takeDraft } from '~/features/account/form-draft';
 import {
     accountAddress,
@@ -29,13 +34,43 @@ import { answerInTime } from '~/lib/answer-in-time';
 import { submitPreferences } from './actions';
 import { Messages } from './messages';
 import { PickupTime } from './pickup-time';
-import { resultMessage } from './result-message';
 import {
     changesBetween,
     type Preferences,
     PreferencesDraft,
     preferencesOf,
 } from './schema';
+
+interface Message extends PassedMessage {
+    readonly stays?: boolean;
+}
+
+const SAVED: Message = {
+    kind: 'success',
+    text: 'Voorkeuren opgeslagen.',
+};
+
+const RESULTS: Readonly<Record<NewsletterChange, Message>> = {
+    [NewsletterChange.Busy]: {
+        kind: 'info',
+        stays: true,
+        text: 'Je voorkeuren zijn opgeslagen, behalve de nieuwsbrief. We kunnen vandaag geen bevestigingsmails versturen. Zet de nieuwsbrief morgen opnieuw aan.',
+    },
+    [NewsletterChange.Failed]: {
+        kind: 'error',
+        text: 'Je voorkeuren zijn opgeslagen, maar aanmelden voor de nieuwsbrief is niet gelukt. Probeer het later opnieuw.',
+    },
+    [NewsletterChange.Invited]: {
+        kind: 'info',
+        stays: true,
+        text: `Voorkeuren opgeslagen. Klik op de link in de ${wholeEmailWord('e-mail')} die we je sturen om je aan te melden voor de nieuwsbrief.`,
+    },
+    [NewsletterChange.On]: SAVED,
+};
+
+function resultMessage(change: NewsletterChange | null): Message {
+    return change === null ? SAVED : RESULTS[change];
+}
 
 const NO_TIME = '';
 
@@ -93,34 +128,25 @@ export function PreferencesForm({
             showFault(answer);
             return;
         }
-        switch (answer.result) {
-            case AddressResult.Done: {
-                setStored(answer.saved);
-                setChosen(answer.saved);
-                showMessage(resultMessage(answer.newsletterChange));
-                router.refresh();
-                break;
-            }
-            case AddressResult.OtherCustomer: {
-                showFault(OTHER_CUSTOMER);
-                router.refresh();
-                break;
-            }
-            case AddressResult.Refused: {
-                showFault(GENERAL_FAULT);
-                break;
-            }
-            case AddressResult.SignedOut: {
-                const { pickupTime, ...messages } = changes;
-                keepDraft(draftOwner, {
-                    ...messages,
-                    ...(pickupTime !== undefined && {
-                        pickupTime: pickupTime ?? NO_TIME,
-                    }),
-                });
-                window.location.reload();
-                break;
-            }
+        if (!isProblem(answer)) {
+            setStored(answer.saved);
+            setChosen(answer.saved);
+            showMessage(resultMessage(answer.newsletterChange));
+            router.refresh();
+            return;
+        }
+        if (answer.code === ProblemCode.NotAllowed) {
+            const { pickupTime, ...messages } = changes;
+            keepDraft(draftOwner, {
+                ...messages,
+                ...(pickupTime !== undefined && {
+                    pickupTime: pickupTime ?? NO_TIME,
+                }),
+            });
+        }
+        followRefusal(answer);
+        if (answer.code === ProblemCode.ChangedMeanwhile) {
+            router.refresh();
         }
     }
 

@@ -9,11 +9,13 @@ import {
     type ReportView,
 } from '@minomarkt/shared/shapes/report';
 import type { ReactNode } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 
+import { toPage } from '../layout/render.tsx';
 import { momentText } from '../receipt/texts.ts';
 
 const BAR_WIDTH = 100;
+const BODY =
+    'font-sheet m-0 bg-white p-[14mm] text-[10pt]/[1.4] text-black print:p-0';
 const CELL =
     'border-b border-dark-50 px-[2mm] py-[1.5mm] align-top wrap-break-word';
 const HEADING = `${CELL} text-left text-[9pt] font-semibold text-dark-450`;
@@ -193,16 +195,5 @@ function ReportSheet({
 }
 
 export function reportPage(view: ReportView, frame: FileFrame): string {
-    const page = renderToStaticMarkup(
-        <html lang="nl">
-            <head>
-                <meta charSet="utf-8" />
-                <title>{view.title}</title>
-            </head>
-            <body className="font-sheet m-0 bg-white p-[14mm] text-[10pt]/[1.4] text-black print:p-0">
-                <ReportSheet view={view} {...frame} />
-            </body>
-        </html>,
-    );
-    return `<!DOCTYPE html>${page}`;
+    return toPage(view.title, BODY, <ReportSheet view={view} {...frame} />);
 }

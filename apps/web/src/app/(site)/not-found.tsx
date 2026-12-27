@@ -1,7 +1,7 @@
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
-import { USUAL_NOT_FOUND } from '~/content/error-page-texts';
 import { HOME_ADDRESS } from '~/content/fields/address';
+import { USUAL_NOT_FOUND } from '~/content/utilities/error-page-texts';
 
 export default function NotFound() {
     return (

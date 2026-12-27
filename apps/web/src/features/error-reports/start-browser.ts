@@ -1,4 +1,4 @@
-import { makeReportOptions } from '@minomarkt/observing/report-options';
+import { makeReportOptions } from '@minomarkt/observability/report-options';
 import { ConsentKind } from '@minomarkt/shared/values/people';
 import {
     captureException,

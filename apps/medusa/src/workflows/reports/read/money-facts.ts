@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { sumOf } from '@minomarkt/money';
 import { AmountRowKind } from '@minomarkt/shared/values/order';
 
 import {
@@ -71,7 +72,7 @@ export interface CountedOrder extends ReportOrder<FigureRecord> {
 }
 
 export function netOf(rows: readonly Pick<StoredRow, 'net_cents'>[]): number {
-    return rows.reduce((total, { net_cents }) => total + net_cents, 0);
+    return sumOf(rows, ({ net_cents }) => net_cents);
 }
 
 export function splitRows<Row extends CountedRow>(
@@ -111,13 +112,10 @@ export function moneyFactsOf(
     const valueCents = netOf(sales);
     const refundedCents = 0 - netOf(refunds);
     return {
-        cashCents: paymentsNewestFirst
-            .filter(({ isOnline }) => !isOnline)
-            .reduce(
-                (total, payment) =>
-                    total + payment.paidCents - payment.refundedCents,
-                0,
-            ),
+        cashCents: sumOf(
+            paymentsNewestFirst.filter(({ isOnline }) => !isOnline),
+            (payment) => payment.paidCents - payment.refundedCents,
+        ),
         chargedBackCents: 0 - netOf(chargebacks),
         isRefunded: refundedCents > 0 && refundedCents >= valueCents,
         openCents: Math.max(0, openCents),

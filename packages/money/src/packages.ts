@@ -2,8 +2,15 @@ import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 
 import type { PricedLine } from './discounts.ts';
-import { at, divideAmount, Rounding, shareOf, sum } from './divide.ts';
-import { vatInside, WHOLE_IN_HUNDREDTHS } from './vat.ts';
+import {
+    at,
+    divideAmount,
+    Rounding,
+    shareOf,
+    sum,
+    vatInside,
+    WHOLE_IN_HUNDREDTHS,
+} from './divide.ts';
 
 export type PackageCopy = {
     key: string;

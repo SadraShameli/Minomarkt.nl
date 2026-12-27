@@ -32,7 +32,7 @@ import {
 } from '../stock/dish-stock.ts';
 import { readMessageOrderStep, smsValuesOf } from './order-messages.ts';
 
-const OrderedPieces = z.array(
+export const OrderedPieces = z.array(
     z.object({
         id: z.string(),
         quantity: z.coerce.number(),
@@ -40,10 +40,12 @@ const OrderedPieces = z.array(
     }),
 );
 
+const FoundFulfillments = z.array(
+    z.object({ canceled_at: z.unknown(), id: z.string() }).nullish(),
+);
+
 const OrderToFulfil = z.object({
-    fulfillments: z.array(
-        z.object({ canceled_at: z.unknown(), id: z.string() }),
-    ),
+    fulfillments: FoundFulfillments.nullish(),
     items: OrderedPieces,
 });
 
@@ -70,19 +72,10 @@ const PickupOption = z.object({
     }),
 });
 
-const FoundFulfillments = z.array(
-    z.object({ canceled_at: z.unknown(), id: z.string() }),
-);
-
 interface FulfilledSoFar {
     readonly fulfillmentId: string | null;
     readonly isLinked: boolean;
     readonly lines: { id: string; quantity: number }[];
-}
-
-interface FulfilledOrder extends FulfilledSoFar {
-    readonly hasPieces: boolean;
-    readonly lineIds: string[];
 }
 
 export function linesToFulfil(
@@ -94,50 +87,6 @@ export function linesToFulfil(
             quantity: quantity - detail.fulfilled_quantity,
         }))
         .filter(({ quantity }) => quantity > 0);
-}
-
-async function readFulfilled(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<FulfilledOrder> {
-    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
-        {
-            entity: 'order',
-            fields: [
-                'fulfillments.canceled_at',
-                'fulfillments.id',
-                'items.detail.fulfilled_quantity',
-                'items.id',
-                'items.quantity',
-            ],
-            filters: { id: orderId },
-        },
-        { throwIfKeyNotFound: true },
-    );
-    const { fulfillments, items } = OrderToFulfil.parse(data[0]);
-    const linked = fulfillments.find(({ canceled_at }) => !canceled_at);
-    return {
-        fulfillmentId: linked?.id ?? null,
-        hasPieces: items.some(({ quantity }) => quantity > 0),
-        isLinked: linked !== undefined,
-        lineIds: items.map(({ id }) => id),
-        lines: linesToFulfil(items),
-    };
-}
-
-export async function isReadyComplete(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<boolean> {
-    const { hasPieces, isLinked, lineIds, lines } = await readFulfilled(
-        scope,
-        orderId,
-    );
-    const held = await readReservations(
-        scope,
-        lineIds.map((lineId) => ({ lineId })),
-    );
-    return !hasPieces || (isLinked && lines.length === 0 && held.length === 0);
 }
 
 async function findUnlinked(
@@ -152,7 +101,7 @@ async function findUnlinked(
             filters: { items: { line_item_id: lineIds } },
         });
     const open = FoundFulfillments.parse(data).find(
-        ({ canceled_at }) => !canceled_at,
+        (one) => one && !one.canceled_at,
     );
     return open?.id ?? null;
 }
@@ -160,15 +109,33 @@ async function findUnlinked(
 const findFulfilled = createStep(
     'find-fulfilled',
     async ({ orderId }: { orderId: string }, { container }) => {
-        const { fulfillmentId, isLinked, lineIds, lines } = await readFulfilled(
-            container,
-            orderId,
-        );
+        const { data } = await container
+            .resolve(ContainerRegistrationKeys.QUERY)
+            .graph(
+                {
+                    entity: 'order',
+                    fields: [
+                        'fulfillments.canceled_at',
+                        'fulfillments.id',
+                        'items.detail.fulfilled_quantity',
+                        'items.id',
+                        'items.quantity',
+                    ],
+                    filters: { id: orderId },
+                },
+                { throwIfKeyNotFound: true },
+            );
+        const { fulfillments, items } = OrderToFulfil.parse(data[0]);
+        const linked = fulfillments?.find((one) => one && !one.canceled_at);
         return new StepResponse<FulfilledSoFar>({
             fulfillmentId:
-                fulfillmentId ?? (await findUnlinked(container, lineIds)),
-            isLinked,
-            lines,
+                linked?.id ??
+                (await findUnlinked(
+                    container,
+                    items.map(({ id }) => id),
+                )),
+            isLinked: Boolean(linked),
+            lines: linesToFulfil(items),
         });
     },
 );

@@ -2,6 +2,7 @@ import type { Dish, Menu, Photo } from '@minomarkt/shared/shapes/catalogue';
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 
 import { DrawingName } from '~/components/drawings/names';
+import { DISH_KINDS } from '~/features/menu/dish-kinds';
 
 import { chosenCategories, LABEL_NAMES } from './filter-dishes';
 import {
@@ -62,20 +63,19 @@ const EVERYTHING_DRAWN = [
     DrawingName.Burger,
 ] as const;
 
-const DRAWINGS_OF_KIND: Readonly<Record<CategoryKind, readonly DrawingName[]>> =
-    {
-        [CategoryKind.Pizza]: [DrawingName.DishPizza],
-        [CategoryKind.Calzone]: [DrawingName.Calzone],
-        [CategoryKind.Kumpir]: [DrawingName.Kumpir],
-        [CategoryKind.TurkishPizza]: [DrawingName.TurkishPizza],
-        [CategoryKind.Wraps]: [DrawingName.DishWrap],
-        [CategoryKind.Kapsalon]: [DrawingName.Kapsalon],
-        [CategoryKind.Platters]: [DrawingName.DishPlatter],
-        [CategoryKind.Burgers]: [DrawingName.Burger],
-        [CategoryKind.Salads]: [DrawingName.Salad],
-        [CategoryKind.Drinks]: [DrawingName.Can, DrawingName.Ayran],
-        [CategoryKind.Desserts]: [DrawingName.DishBaklava],
-    };
+const OWN_DRAWINGS: Partial<
+    Readonly<Record<CategoryKind, readonly DrawingName[]>>
+> = {
+    [CategoryKind.Burgers]: [DrawingName.Burger],
+    [CategoryKind.Drinks]: [DrawingName.Can, DrawingName.Ayran],
+};
+
+function drawingsOfKind(kind: CategoryKind): readonly DrawingName[] {
+    return (
+        OWN_DRAWINGS[kind] ??
+        DISH_KINDS[kind].slice(0, 1).map(({ drawing }) => drawing)
+    );
+}
 
 function drawingsOf(
     chosen: readonly string[],
@@ -91,12 +91,12 @@ function drawingsOf(
         return [];
     }
     if (kinds.every((kind) => kind === CategoryKind.Pizza)) {
-        return DRAWINGS_OF_KIND[CategoryKind.Pizza];
+        return drawingsOfKind(CategoryKind.Pizza);
     }
     if (kinds.length > 1) {
         return [];
     }
-    return first === null ? [DrawingName.DishPlatter] : DRAWINGS_OF_KIND[first];
+    return first === null ? [DrawingName.DishPlatter] : drawingsOfKind(first);
 }
 
 function drawingOf(

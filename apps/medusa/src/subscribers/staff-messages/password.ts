@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { listen } from '~/lib/listen';
 import { findStaff } from '~/workflows/staff-messages/find-staff';
 import { queueStaffMessage } from '~/workflows/staff-messages/queue-staff-message';
-import { maySendPasswordLink } from '~/workflows/staff/may-send-password-link';
+import { maySendPasswordLink } from '~/workflows/staff/staff-rules';
 
 const STAFF_ACTOR = 'user';
 

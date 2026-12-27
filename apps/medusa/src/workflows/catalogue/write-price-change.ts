@@ -1,7 +1,6 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
-    Modules,
     PriceListStatus,
     PriceListType,
 } from '@medusajs/framework/utils';
@@ -13,6 +12,7 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { PriceChange } from '~/modules/dish/models/price-change';
 import type { DishService } from '~/modules/dish/service';
 
+import { isOver, readPrices, type StoredPrice } from './offer-rows.ts';
 import { readSubjects, sendDishChanged } from './subjects.ts';
 
 const CURRENCY = 'eur';
@@ -24,8 +24,6 @@ type NewPriceRow = Pick<
 
 export type PriceRow = NewPriceRow &
     Pick<InferTypeOf<typeof PriceChange>, 'created_at'>;
-
-type VariantRow = NewPriceRow & { variant_id: string };
 
 export interface Price {
     readonly offerCents: number | null;
@@ -48,8 +46,8 @@ export interface PriceOfVariant extends MedusaPrice {
 }
 
 export interface WrittenPrices {
+    readonly madeIds: readonly string[];
     readonly productIds: readonly string[];
-    readonly undo: readonly VariantRow[];
 }
 
 const StoredVariant = z.object({
@@ -58,49 +56,24 @@ const StoredVariant = z.object({
     price_set: z.object({ id: z.string() }).nullish(),
 });
 
-const StoredPrice = z.object({
-    price_set_id: z.string(),
-    amount: z.union([z.number(), z.string()]),
-    min_quantity: z.unknown().optional(),
-    max_quantity: z.unknown().optional(),
-    price_rules: z.array(z.unknown()).default([]),
-    price_list: z
-        .object({
-            type: z.enum(PriceListType),
-            status: z.enum(PriceListStatus),
-            starts_at: z.coerce.date().nullable(),
-            ends_at: z.coerce.date().nullable(),
-        })
-        .nullish(),
-});
-type StoredPrice = z.infer<typeof StoredPrice>;
-
-function countsForEverybody(price: StoredPrice): boolean {
-    return (
-        price.price_rules.length === 0 &&
-        (price.min_quantity ?? null) === null &&
-        (price.max_quantity ?? null) === null
-    );
-}
-
 function toMedusaPrice(
     prices: readonly StoredPrice[],
     now: Date,
 ): MedusaPrice | null {
-    const normal = prices.find(({ price_list }) => !price_list);
+    const normal = prices.find(({ list }) => list === null);
     if (!normal) {
         return null;
     }
     const priceCents = toCents(normal.amount);
-    const offers = prices.flatMap(({ amount, price_list: list }): Offer[] => {
+    const offers = prices.flatMap(({ amount, list }): Offer[] => {
         const offerCents = toCents(amount);
         const counts =
             list?.type === PriceListType.SALE &&
             list.status === PriceListStatus.ACTIVE &&
-            (list.ends_at === null || list.ends_at > now) &&
+            !isOver(list, now) &&
             offerCents < priceCents;
         return counts
-            ? [{ from: list.starts_at, offerCents, to: list.ends_at }]
+            ? [{ from: list.startsAt, offerCents, to: list.endsAt }]
             : [];
     });
     return { offers, priceCents };
@@ -119,26 +92,18 @@ export async function readMedusaPrices(
             filters: { id: [...variantIds] },
         });
     const variants = z.array(StoredVariant).parse(data);
-    const stored = await scope.resolve(Modules.PRICING).listPrices(
-        {
-            currency_code: CURRENCY,
-            price_set_id: variants.flatMap(({ price_set }) =>
-                price_set ? [price_set.id] : [],
-            ),
-        },
-        { relations: ['price_list', 'price_rules'] },
-    );
-    const prices = z
-        .array(StoredPrice)
-        .parse(stored)
-        .filter(countsForEverybody);
+    const stored = await readPrices(scope, {
+        currency_code: CURRENCY,
+        price_set_id: variants.flatMap(({ price_set }) =>
+            price_set ? [price_set.id] : [],
+        ),
+    });
+    const prices = stored.filter(({ hasLimits }) => !hasLimits);
     return new Map(
         variants.flatMap((variant): [string, PriceOfVariant][] => {
             const { id, price_set, product_id } = variant;
             const price = toMedusaPrice(
-                prices.filter(
-                    ({ price_set_id }) => price_set_id === price_set?.id,
-                ),
+                prices.filter(({ priceSetId }) => priceSetId === price_set?.id),
                 now,
             );
             return price ? [[id, { ...price, productId: product_id }]] : [];
@@ -208,26 +173,6 @@ export function findNewRows(
     return [[], offerRows].find(givesTheSame) ?? all;
 }
 
-export function findUndoRows(
-    history: readonly PriceRow[],
-    now: Date,
-): NewPriceRow[] {
-    const rows = history.toSorted(inWrittenOrder);
-    const lastNormal = rows.findLastIndex(
-        ({ offer_cents, valid_from, valid_to }) =>
-            offer_cents === null && valid_to === null && valid_from <= now,
-    );
-    return rows
-        .slice(Math.max(lastNormal, 0))
-        .filter(({ valid_to }) => valid_to === null || valid_to > now)
-        .map(({ offer_cents, price_cents, valid_from, valid_to }) => ({
-            offer_cents,
-            price_cents,
-            valid_from: laterOf(valid_from, now),
-            valid_to,
-        }));
-}
-
 async function recordPrices(
     scope: MedusaContainer,
     variantIds: readonly string[],
@@ -240,39 +185,30 @@ async function recordPrices(
         ({ variant_id }) => variant_id,
     );
     const changes = [...prices].flatMap(([variantId, price]) => {
-        const before = history.get(variantId) ?? [];
-        const rows = findNewRows(before, price, now);
-        const ofVariant = (row: NewPriceRow): VariantRow => ({
-            ...row,
-            variant_id: variantId,
-        });
-        return rows.length === 0
-            ? []
-            : [
-                  {
-                      productId: price.productId,
-                      rows: rows.map(ofVariant),
-                      undo: findUndoRows(before, now).map(ofVariant),
-                  },
-              ];
+        const rows = findNewRows(history.get(variantId) ?? [], price, now);
+        return rows.map((row) => ({
+            productId: price.productId,
+            row: { ...row, variant_id: variantId },
+        }));
     });
-    if (changes.length > 0) {
-        await dishes.createPriceChanges(changes.flatMap(({ rows }) => rows));
-    }
+    const made =
+        changes.length === 0
+            ? []
+            : await dishes.createPriceChanges(changes.map(({ row }) => row));
     return {
+        madeIds: made.map(({ id }) => id),
         productIds: [...new Set(changes.map(({ productId }) => productId))],
-        undo: changes.flatMap(({ undo }) => undo),
     };
 }
 
 export async function takeBackPrices(
     scope: MedusaContainer,
-    { undo }: WrittenPrices,
+    { madeIds }: WrittenPrices,
 ): Promise<void> {
-    if (undo.length > 0) {
+    if (madeIds.length > 0) {
         await scope
             .resolve<DishService>(DISH_MODULE)
-            .createPriceChanges([...undo]);
+            .deletePriceChanges([...madeIds]);
     }
 }
 

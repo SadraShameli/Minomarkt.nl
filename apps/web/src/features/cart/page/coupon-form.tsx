@@ -3,25 +3,23 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
-import { AnimatePresence, motion } from 'motion/react';
-import { type RefObject, useId, useRef, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
+import { type RefObject, useRef, useState } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
-import { useReducedMotion } from '~/components/motion/reduced';
-import { Easing } from '~/components/motion/timing';
 import { Waiting, WaitingPart } from '~/components/page/waiting';
 import { Badge } from '~/components/ui/badge';
 import { Button } from '~/components/ui/button';
 import { Field, FieldError, FieldLabel } from '~/components/ui/field';
 import { Input } from '~/components/ui/input';
 import { useCart } from '~/features/cart/cart-provider';
+import { refusalText } from '~/features/cart/cart-texts';
 import { type CartWish, WishKind } from '~/features/cart/cart-wishes';
-import { refusalText } from '~/features/cart/refusal-text';
 import { holdPress } from '~/lib/press-guard';
 
+import { FoldingItem } from './folding-item';
+
 const LONGEST_CODE = 100;
-const FOLDED = { height: 0, opacity: 0 };
-const OPEN = { height: 'auto', opacity: 1 };
 const TAKE_OFF_MARK = 'data-takes-off';
 const POINTS_NAME = 'Mino Punten';
 
@@ -65,7 +63,6 @@ function Discounts({
     readonly list: RefObject<HTMLUListElement | null>;
     readonly onTakeOff: (wish: CartWish) => void;
 }) {
-    const isStill = useReducedMotion();
     const { isWaiting } = useCart();
 
     return (
@@ -73,17 +70,7 @@ function Discounts({
             <ul aria-label="Kortingscode" ref={list}>
                 <AnimatePresence initial={false}>
                     {discounts.map(({ cents, id, name, takesOff }) => (
-                        <motion.li
-                            animate={OPEN}
-                            className="overflow-clip"
-                            exit={FOLDED}
-                            initial={FOLDED}
-                            key={id}
-                            transition={{
-                                duration: isStill ? 0 : 0.42,
-                                ease: Easing.Soft,
-                            }}
-                        >
+                        <FoldingItem key={id}>
                             <Badge
                                 className="mb-2 flex w-full gap-space-11-12 bg-primary-800 py-0.5 pr-0.5 pl-space-16-20 text-16-18 font-bold text-white max-[359px]:grid max-[359px]:grid-cols-[minmax(0,1fr)_auto] max-[359px]:gap-x-1.5 max-[359px]:gap-y-0 max-[359px]:rounded-[19px] max-[359px]:py-2 max-[359px]:pr-1.5 max-[359px]:pl-3.5 max-[359px]:text-[15px] desktop:py-0 desktop:pr-1.5"
                                 render={<div />}
@@ -109,7 +96,7 @@ function Discounts({
                                     <Icon name={IconName.Close} />
                                 </Button>
                             </Badge>
-                        </motion.li>
+                        </FoldingItem>
                     ))}
                 </AnimatePresence>
             </ul>
@@ -119,7 +106,6 @@ function Discounts({
 
 export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
     const { store } = useCart();
-    const id = useId();
     const [code, setCode] = useState('');
     const [fault, setFault] = useState<string | null>(null);
     const [isSending, setIsSending] = useState(false);
@@ -183,14 +169,9 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                 <FieldLabel className="sr-only">Kortingscode</FieldLabel>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 large-text:grid-cols-1">
                     <Input
-                        aria-describedby={
-                            fault === null ? undefined : `${id}-fault`
-                        }
-                        aria-invalid={fault !== null}
                         autoCapitalize="characters"
                         autoComplete="off"
                         enterKeyHint="done"
-                        id={id}
                         maxLength={LONGEST_CODE}
                         onChange={({ target }) => {
                             setCode(target.value);
@@ -223,10 +204,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                         Toepassen
                     </Button>
                 </div>
-                <FieldError
-                    className="mt-space-9-10 text-16-17 leading-[1.35] font-semibold text-white"
-                    id={`${id}-fault`}
-                >
+                <FieldError className="mt-space-9-10 text-16-17 leading-[1.35] font-semibold text-white">
                     {fault}
                 </FieldError>
             </Field>

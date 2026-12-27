@@ -9,8 +9,12 @@ import * as z from 'zod';
 
 import { sendRequest, signUpForNewsletter } from '~/server/shop';
 
-import { FORM_FIELD, TRAP_FIELD } from './field-names';
-import type { RequestAnswer, RequestEntry } from './texts';
+import {
+    FORM_FIELD,
+    type RequestAnswer,
+    type RequestEntry,
+    TRAP_FIELD,
+} from './texts';
 
 const SentForm = z.object({
     answers: z.record(z.string(), z.string()),

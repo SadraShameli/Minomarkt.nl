@@ -1,8 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { subDays } from 'date-fns';
-import { z } from 'zod';
 
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { ORDERS_MODULE } from '../modules/orders/index.ts';
@@ -12,13 +10,6 @@ import type { ReviewsService } from '../modules/reviews/service.ts';
 import { DAYS_AFTER_PICKUP } from '../workflows/review-requests/judge.ts';
 import { planReviewRequest } from '../workflows/review-requests/plan-review-request.ts';
 import { sendReviewRequests } from '../workflows/review-requests/send-review-requests.ts';
-
-const StoredOrders = z.array(
-    z.object({
-        id: z.string(),
-        metadata: z.object({ old_id: z.unknown() }).partial().nullish(),
-    }),
-);
 
 async function findUnplanned(scope: MedusaContainer): Promise<string[]> {
     const pickedUp = await scope
@@ -34,23 +25,11 @@ async function findUnplanned(scope: MedusaContainer): Promise<string[]> {
     if (ids.length === 0) {
         return [];
     }
-    const [requests, { data }] = await Promise.all([
-        scope
-            .resolve<ReviewsService>(REVIEWS_MODULE)
-            .listReviewRequests({ order_id: ids }, { select: ['order_id'] }),
-        scope.resolve(ContainerRegistrationKeys.QUERY).graph({
-            entity: 'order',
-            fields: ['id', 'metadata'],
-            filters: { id: ids },
-        }),
-    ]);
+    const requests = await scope
+        .resolve<ReviewsService>(REVIEWS_MODULE)
+        .listReviewRequests({ order_id: ids }, { select: ['order_id'] });
     const planned = new Set(requests.map((request) => request.order_id));
-    const madeHere = new Set(
-        StoredOrders.parse(data)
-            .filter(({ metadata }) => metadata?.old_id === undefined)
-            .map(({ id }) => id),
-    );
-    return ids.filter((id) => !planned.has(id) && madeHere.has(id));
+    return ids.filter((id) => !planned.has(id));
 }
 
 export async function askForReviews(

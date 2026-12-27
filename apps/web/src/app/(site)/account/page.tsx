@@ -5,13 +5,10 @@ import {
 } from '~/features/account/frame/sections';
 import { readPage } from '~/server/content';
 import { OpenPageView } from '~/views/content-page';
-import type { SearchParams } from '~/views/types';
 
-interface AccountPageProps {
-    readonly searchParams: SearchParams;
-}
-
-export default async function AccountPage({ searchParams }: AccountPageProps) {
+export default async function AccountPage({
+    searchParams,
+}: PageProps<'/account'>) {
     await searchParams;
     const page = await readPage(accountAddress(AccountSection.Overview));
 

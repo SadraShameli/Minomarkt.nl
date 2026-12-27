@@ -32,11 +32,8 @@ import {
 } from './contact.ts';
 import { endSessions, startSession } from './customer-token.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
-import {
-    endOpenLinks,
-    makeOneTimeLink,
-    useOneTimeLink,
-} from './one-time-links.ts';
+import { mailLink } from './mail-link.ts';
+import { endOpenLinks, useOneTimeLink } from './one-time-links.ts';
 import {
     findPassword,
     requireNewPassword,
@@ -62,24 +59,20 @@ const sendPasswordLink = createWorkflow(
     'ask-password-link',
     (account: WorkflowData<AccountContact>) => {
         countAccountMail(MessageKind.PasswordReset);
-        const link = makeOneTimeLink({
-            kind: LinkKind.SetPassword,
-            subject: account.customerId,
-            target: account.email,
-        });
-        queueMessage(
-            transform({ account, link }, ({ account: given, link: made }) => ({
-                key: `account:${MessageKind.PasswordReset}:${made.id}`,
-                kind: MessageKind.PasswordReset,
-                subject: { id: given.customerId, type: ActorKind.Customer },
-                values: {
-                    address: made.address,
-                    expiresAt: made.expiresAt,
-                    firstName: given.firstName,
-                },
-            })),
+        return new WorkflowResponse(
+            mailLink(
+                transform({ account }, ({ account: given }) => ({
+                    customerId: given.customerId,
+                    kind: MessageKind.PasswordReset,
+                    link: {
+                        kind: LinkKind.SetPassword,
+                        subject: given.customerId,
+                        target: given.email,
+                    },
+                    values: { firstName: given.firstName },
+                })),
+            ),
         );
-        return new WorkflowResponse(link.id);
     },
 );
 

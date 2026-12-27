@@ -22,18 +22,13 @@ import { readDishVariantId, requireSubject } from './dish-variant.ts';
 import { requireSameVersion } from './read-version.ts';
 import { withChange } from './save-dish.ts';
 import { ReadVersion } from './schemas.ts';
-import { asStaff, type CatalogueAct, staffIdOf } from './staff-work.ts';
+import { type CatalogueAct, runAsStaff, staffIdOf } from './staff-work.ts';
 import {
     countedStock,
     readVariantStock,
     writeVariantStock,
 } from './variant-stock.ts';
-import {
-    type DishPlan,
-    ensureDishDetails,
-    planDish,
-    writeDish,
-} from './write-dish.ts';
+import { type DishPlan, planDish, writeDish } from './write-dish.ts';
 import { readDishContent, writeVersion } from './write-version.ts';
 
 const HIGHEST_NUMBER = 1_000_000;
@@ -153,7 +148,6 @@ export const setDishStock = createWorkflow(
     'set-dish-stock',
     (input: SetDishStockInput) =>
         withCatalogueLock(() => {
-            ensureDishDetails({ productId: input.productId });
             const planned = planDishStock(input);
             writeDish(planned.plan);
             writeVariantStock({ wishes: planned.wishes });
@@ -199,15 +193,13 @@ export function startSettingDishStock(
     productId: string,
     stock: DishStockBody,
 ): Promise<SavedDishStock> {
-    return asStaff(
+    return runAsStaff(
         scope,
         person,
         { action: StaffAction.DishStock, subject: productId },
-        async (act) => {
-            const { result } = await setDishStock(scope).run({
+        (act) =>
+            setDishStock(scope).run({
                 input: { ...act, productId, stock },
-            });
-            return result;
-        },
+            }),
     );
 }

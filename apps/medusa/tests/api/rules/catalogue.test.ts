@@ -13,7 +13,7 @@ import { findRule } from '~/api/rules/index';
 import { Access } from '~/api/rules/types';
 import { readProblem } from '~/lib/problem';
 import { throwUnauthorized } from '~/lib/session';
-import { STAFF_ACTIONS } from '~/modules/staff/access/actions';
+import { roleFor } from '~/modules/staff/access/actions';
 import { layoutFor } from '~/modules/staff/access/layouts';
 
 const SIGNED_IN: AuthContext = {
@@ -170,7 +170,7 @@ describe('the addresses of the catalogue', () => {
     it('ask the role of their action', () => {
         for (const rule of catalogue.rules) {
             if ('action' in rule && rule.action !== undefined) {
-                expect(rule.role).toBe(STAFF_ACTIONS[rule.action].role);
+                expect(rule.role).toBe(roleFor(rule.action));
             }
         }
     });

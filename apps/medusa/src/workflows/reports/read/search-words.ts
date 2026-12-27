@@ -1,5 +1,5 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
-import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { dayOf } from '@minomarkt/shared/dates';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import { z } from 'zod';
 
@@ -7,6 +7,7 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SearchWord } from '~/modules/system/models/search-word';
 import type { SystemService } from '~/modules/system/service';
 
+import { lastDays } from './period.ts';
 import {
     buildReport,
     count,
@@ -74,8 +75,7 @@ export async function readSearchWords(
     { days }: SearchWordsQuestion,
     now: Date = new Date(),
 ): Promise<ReportView> {
-    const today = dayOf(now);
-    const period = { from: addDays(today, 1 - days), to: today };
+    const period = lastDays(days, dayOf(now));
     const rows = await scope
         .resolve<SystemService>(SYSTEM_MODULE)
         .listSearchWords(

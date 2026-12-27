@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { addDays } from 'date-fns';
 
@@ -11,9 +10,8 @@ import {
     type SentCopy,
 } from '~/lib/outside-copy';
 
-import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { InsertResult } from './merchant-center.ts';
-import type { DishesForGoogle, DishForGoogle } from './read-products.ts';
+import type { DishesForGoogle } from './read-products.ts';
 import { removeProduct } from './remove-product.ts';
 import { sendProduct } from './send-product.ts';
 
@@ -26,19 +24,6 @@ export function isRemoved({
     fingerprint,
 }: Pick<OutsideCopyRow, 'error' | 'fingerprint'>): boolean {
     return fingerprint === null && error === null;
-}
-
-async function tellNoNumber(
-    scope: MedusaContainer,
-    { id, name }: DishForGoogle,
-): Promise<void> {
-    await raiseAlertAlone(scope).run({
-        input: {
-            kind: AlertKind.GoogleFailed,
-            subject: { event: 'number', id, type: 'dish' },
-            values: { dish: name },
-        },
-    });
 }
 
 async function takeAway(
@@ -66,9 +51,6 @@ export async function syncProduct(
     const dish = dishes.get(dishId);
     if (!dish) {
         return takeAway(scope, dishId);
-    }
-    if (dish.offerId === null) {
-        await tellNoNumber(scope, dish);
     }
     const product = dish.build();
     const fingerprint = fingerprintOf(product);

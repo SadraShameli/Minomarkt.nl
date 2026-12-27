@@ -10,6 +10,5 @@ export const DishTerm = model
         description: model.text().nullable(),
         position: model.number().default(0),
         reported_address: model.text().nullable(),
-        old_id: model.text().nullable(),
     })
     .indexes([{ on: ['kind', 'address'], unique: true }]);

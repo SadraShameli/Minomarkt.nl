@@ -2,6 +2,7 @@ import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -11,7 +12,6 @@ import { Photo } from '~/components/photo/photo';
 import { DishRow, RowTitle } from '~/features/menu';
 import type { SearchCategory } from '~/features/search/search-data';
 import { unbroken } from '~/lib/unbroken';
-import { NamedDrawing } from '~/views/parts/named-drawing';
 
 const CATEGORY_PHOTO_SIZES = '(max-width: 599px) 44px, 76px';
 const CATEGORIES_TITLE = 'search-categories';

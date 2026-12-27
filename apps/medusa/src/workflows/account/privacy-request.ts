@@ -38,10 +38,10 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
 import type { PeopleService } from '~/modules/people/service';
 
-import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { allowAccountMail } from './allow-mail.ts';
-import { makeOneTimeLink, useOneTimeLink } from './one-time-links.ts';
+import { mailLink } from './mail-link.ts';
+import { useOneTimeLink } from './one-time-links.ts';
 
 type RequestRow = InferTypeOf<typeof PrivacyRequest>;
 
@@ -73,7 +73,7 @@ const NOT_ANSWERED: readonly PrivacyState[] = [
     PrivacyState.Working,
 ];
 
-export const NOT_FINISHED: readonly OrderState[] = [
+const NOT_FINISHED: readonly OrderState[] = [
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
     OrderState.Received,
@@ -82,7 +82,7 @@ export const NOT_FINISHED: readonly OrderState[] = [
     OrderState.CancelRequested,
 ];
 
-export const REFUND_ENDED: readonly RefundState[] = [
+const REFUND_ENDED: readonly RefundState[] = [
     RefundState.Done,
     RefundState.Failed,
 ];
@@ -110,6 +110,31 @@ async function readOrderIdsOfAccount(
     return idsOf(data);
 }
 
+export async function readOpenOrderIds(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+): Promise<ReadonlySet<string>> {
+    if (orderIds.length === 0) {
+        return new Set();
+    }
+    const [records, refunds] = await Promise.all([
+        scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .listOrderRecords(
+                { order_id: [...orderIds], state: [...NOT_FINISHED] },
+                { select: ['id', 'order_id'] },
+            ),
+        scope.resolve<PaymentsService>(PAYMENTS_MODULE).listRefundRecords(
+            {
+                order_id: [...orderIds],
+                state: { $nin: [...REFUND_ENDED] },
+            },
+            { select: ['id', 'order_id'] },
+        ),
+    ]);
+    return new Set([...records, ...refunds].map((row) => row.order_id));
+}
+
 async function hasOpenOrders(
     scope: MedusaContainer,
     email: string,
@@ -123,21 +148,13 @@ async function hasOpenOrders(
                     { order_id: await readOrderIdsOfAccount(scope, email) },
                 ],
             },
-            { select: ['order_id', 'state'] },
+            { select: ['id', 'order_id'] },
         );
-    if (orders.some(({ state }) => NOT_FINISHED.includes(state))) {
-        return true;
-    }
-    const [refund] = await scope
-        .resolve<PaymentsService>(PAYMENTS_MODULE)
-        .listRefundRecords(
-            {
-                order_id: orders.map(({ order_id }) => order_id),
-                state: { $nin: [...REFUND_ENDED] },
-            },
-            { select: ['id'], take: 1 },
-        );
-    return refund !== undefined;
+    const open = await readOpenOrderIds(
+        scope,
+        orders.map(({ order_id }) => order_id),
+    );
+    return open.size > 0;
 }
 
 function emailKeyOf(email: string): string {
@@ -305,23 +322,16 @@ export const askPrivacy = createWorkflow(
                 (given) => CONFIRM_MAILS[given.request.kind],
             );
             allowAccountMail(mail);
-            const link = makeOneTimeLink(
-                transform({ request }, (given) => ({
-                    kind: LinkKind.Privacy,
-                    subject: given.request.id,
-                    target: given.request.email,
-                })),
-            );
-            queueMessage(
-                transform({ input, link, mail, request }, (given) => ({
-                    key: `account:${given.mail}:${given.link.id}`,
+            mailLink(
+                transform({ input, mail, request }, (given) => ({
+                    customerId: given.input.customerId,
                     kind: given.mail,
-                    receiver: given.request.email,
-                    subject: { id: given.input.customerId, type: 'customer' },
-                    values: {
-                        address: given.link.address,
-                        expiresAt: given.link.expiresAt,
+                    link: {
+                        kind: LinkKind.Privacy,
+                        subject: given.request.id,
+                        target: given.request.email,
                     },
+                    receiver: given.request.email,
                 })),
             );
         });

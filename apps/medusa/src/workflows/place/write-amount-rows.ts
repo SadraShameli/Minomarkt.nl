@@ -34,7 +34,7 @@ interface TaxDayQuestion {
     readonly paidAfterHold: boolean;
 }
 
-interface WrittenRows {
+export interface WrittenRows {
     readonly orderId: string;
     readonly kind: AmountRowKind;
     readonly sourceId: string;
@@ -144,31 +144,48 @@ function nextSource(
     return used.size === 0 ? sourceId : `${sourceId}:${used.size}`;
 }
 
+export function columnsOfRows({
+    orderId,
+    kind,
+    sourceId,
+    rows,
+    bookedOn,
+    taxDay,
+}: WrittenRows) {
+    return rows.map((row) => ({
+        order_id: orderId,
+        kind,
+        source_id: sourceId,
+        vat_rate: row.vatRate,
+        part: row.part,
+        gross_cents: row.grossCents,
+        package_cents: row.packageCents,
+        coupon_cents: row.couponCents,
+        points_cents: row.pointsCents,
+        net_cents: row.netCents,
+        base_cents: row.baseCents,
+        vat_cents: row.vatCents,
+        booked_on: bookedOn,
+        tax_day: taxDay,
+    }));
+}
+
 async function insertRows(
     scope: MedusaContainer,
-    { orderId, kind, sourceId, rows, bookedOn, taxDay }: WrittenRows,
+    rows: WrittenRows,
 ): Promise<void> {
-    await scope.resolve<LedgerService>(LEDGER_MODULE).createAmountRows(
-        rows.map((row) => ({
-            order_id: orderId,
-            kind,
-            source_id: sourceId,
-            vat_rate: row.vatRate,
-            part: row.part,
-            gross_cents: row.grossCents,
-            package_cents: row.packageCents,
-            coupon_cents: row.couponCents,
-            points_cents: row.pointsCents,
-            net_cents: row.netCents,
-            base_cents: row.baseCents,
-            vat_cents: row.vatCents,
-            booked_on: bookedOn,
-            tax_day: taxDay,
-        })),
+    await scope
+        .resolve<LedgerService>(LEDGER_MODULE)
+        .createAmountRows(columnsOfRows(rows));
+}
+
+export function lastSaleOf(rows: readonly StoredRow[]): StoredRow | undefined {
+    return standingRows(rows).findLast(
+        ({ kind }) => kind === AmountRowKind.Sale,
     );
 }
 
-async function writeRows(
+export async function planRows(
     scope: MedusaContainer,
     input: NewAmountRows,
 ): Promise<WrittenRows | null> {
@@ -179,10 +196,7 @@ async function writeRows(
         return null;
     }
     const bookedOn = input.bookedOn ?? dayOf(new Date());
-    const lastSale = standingRows(stored).findLast(
-        (row) => row.kind === AmountRowKind.Sale,
-    );
-    const written: WrittenRows = {
+    return {
         orderId,
         kind,
         sourceId: nextSource(stored, kind, sourceId),
@@ -192,12 +206,10 @@ async function writeRows(
             kind,
             bookedOn,
             dayOfOrder: await readTaxDayOfOrder(scope, orderId),
-            dayOfSale: lastSale?.tax_day ?? null,
+            dayOfSale: lastSaleOf(stored)?.tax_day ?? null,
             paidAfterHold,
         }),
     };
-    await insertRows(scope, written);
-    return written;
 }
 
 export async function readLedger(
@@ -228,16 +240,20 @@ export const readFirstSale = createStep(
     },
 );
 
+export function undoneRows(written: readonly WrittenRows[]): WrittenRows[] {
+    return written.toReversed().map((rows) => ({
+        ...rows,
+        sourceId: `${rows.sourceId}${UNDONE}`,
+        rows: oppositeRows(rows.rows),
+    }));
+}
+
 async function takeRowsBack(
     scope: MedusaContainer,
     written: readonly WrittenRows[],
 ): Promise<void> {
-    for (const rows of written.toReversed()) {
-        await insertRows(scope, {
-            ...rows,
-            sourceId: `${rows.sourceId}${UNDONE}`,
-            rows: oppositeRows(rows.rows),
-        });
+    for (const rows of undoneRows(written)) {
+        await insertRows(scope, rows);
     }
 }
 
@@ -247,8 +263,9 @@ export const writeAmountRows = createStep(
         const written: WrittenRows[] = [];
         try {
             for (const booking of bookings) {
-                const rows = await writeRows(container, booking);
+                const rows = await planRows(container, booking);
                 if (rows) {
+                    await insertRows(container, rows);
                     written.push(rows);
                 }
             }

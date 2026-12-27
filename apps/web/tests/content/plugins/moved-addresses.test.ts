@@ -140,7 +140,7 @@ function byOwner(from: string, url: string, on = true): Data {
 beforeEach(async () => {
     live = {};
     versions = [];
-    const names = ['pages', 'articles', 'topics', 'menus', 'redirects'];
+    const names = ['pages', 'articles', 'menus', 'redirects'];
     config = await movedAddresses({
         collections: names.map((slug): CollectionConfig => ({
             fields: [],
@@ -214,16 +214,13 @@ describe('a page that gets another address', () => {
     });
 });
 
-describe('articles and topics', () => {
+describe('articles', () => {
     it('use their own folder', async () => {
         const live = { _status: 'published' };
         await save('articles', 5, { ...live, address: 'deeg' });
         await save('articles', 5, { ...live, address: 'pizzadeeg' });
-        await save('topics', 6, { address: 'tips' });
-        await save('topics', 6, { address: 'raad' });
         expect(redirects()).toEqual([
             { from: '/kennisbank/deeg/', on: true, to: 5 },
-            { from: '/kennisbank-onderwerp/tips/', on: true, to: 6 },
         ]);
     });
 });

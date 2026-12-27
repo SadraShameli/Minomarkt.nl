@@ -18,7 +18,7 @@ import { throwProblem } from '~/lib/problem';
 
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import { finishSignIn } from './finish-sign-in.ts';
-import { findPassword, moveOldPassword } from './password-identity.ts';
+import { findPassword } from './password-identity.ts';
 
 const checkPasswordStep = createStep(
     'check-password-of-sign-in',
@@ -34,14 +34,9 @@ const signIn = createWorkflow(
     'sign-in-with-password',
     (input: WorkflowData<PasswordSignInInput>) => {
         const right = checkPasswordStep(input);
-        const authIdentityId = moveOldPassword({
-            email: input.email,
-            password: input.password,
-            right,
-        });
         const signedIn = finishSignIn.runAsStep({
-            input: transform({ authIdentityId, input }, (given) => ({
-                authIdentityId: given.authIdentityId,
+            input: transform({ input, right }, (given) => ({
+                authIdentityId: given.right.authIdentityId,
                 email: given.input.email,
                 firstName: '',
                 lastName: '',

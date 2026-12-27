@@ -1,21 +1,19 @@
-import { cleanOldAddress } from '~/content/redirect-values';
+import { cleanAddress } from '~/content/utilities/redirect-values';
 import { decodePath } from '~/lib/paths';
-
-import { isWordPressPath } from './fixed-addresses';
 
 const LONGEST_ADDRESS = 300;
 const MOST_IN_A_MINUTE = 60;
 const MINUTE_MS = 60_000;
-const ATTACK_NAMES =
-    /\/(?:\.|cgi-bin|phpmyadmin|pma|vendor|wordpress|wp|wp-[^/]*)(?:\/|$)|\.(?:asp|aspx|bak|cgi|env|git|jsp|php|sql)(?:\/|$)/;
+const ASKED_BY_ATTACKERS =
+    /\/(?:\.|(?:cgi-bin|phpmyadmin|pma|vendor|wordpress|wp(?:-[^/]*)?)\/)/;
 
 export function addressToRemember(pathname: string): string | null {
     const decoded = decodePath(pathname);
     if (decoded === null || decoded.includes('@')) {
         return null;
     }
-    const path = cleanOldAddress(decoded);
-    return isWordPressPath(path) || ATTACK_NAMES.test(path)
+    const path = cleanAddress(decoded);
+    return ASKED_BY_ATTACKERS.test(path)
         ? null
         : path.slice(0, LONGEST_ADDRESS);
 }

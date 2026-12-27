@@ -81,7 +81,9 @@ test('one button stops the requests, opening the link does not', async ({
     expect(notes.filter(({ text }) => text === NOTE)).toHaveLength(1);
 });
 
-test('the old stop link opens the same page', async ({ page }) => {
+test('a stop link on the home address opens the same page', async ({
+    page,
+}) => {
     await page.goto('/?mino_review_optout=1&key=verzonnen');
     await page.getByRole('button', { exact: true, name: 'Afmelden' }).click();
     await expect(

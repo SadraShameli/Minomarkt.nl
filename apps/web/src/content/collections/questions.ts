@@ -1,9 +1,8 @@
 import type { CollectionConfig } from 'payload';
 
 import { CONTENT_ACCESS } from '~/content/access/content';
-import { oldRecord } from '~/content/fields/old-record';
 import { richText } from '~/content/fields/rich-text';
-import { VERSIONS_WITH_DRAFTS } from '~/content/versions';
+import { VERSIONS_WITH_DRAFTS } from '~/content/utilities/versions';
 
 export const questions: CollectionConfig = {
     access: CONTENT_ACCESS,
@@ -21,7 +20,6 @@ export const questions: CollectionConfig = {
             relationTo: 'question-groups',
             type: 'relationship',
         },
-        oldRecord(),
     ],
     labels: { plural: 'Vragen', singular: 'Vraag' },
     orderable: true,

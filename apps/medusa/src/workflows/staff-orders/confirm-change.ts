@@ -23,7 +23,7 @@ import { changeContact } from '../orders/change-contact.ts';
 import { changeOrder } from '../orders/change-order.ts';
 import { previewChange } from '../orders/preview-change.ts';
 import { orRefuse } from '../orders/staff-step.ts';
-import { finishBeforeAction } from '../payments/stopped-work.ts';
+import { finishStoppedChange } from '../orders/stopped-change.ts';
 import {
     changeMoneyText,
     lostPackageTexts,
@@ -96,7 +96,7 @@ export async function startChangePreview(
 ): Promise<ChangePreview> {
     return orRefuse(scope, changeOf(asker, orderId), async () => {
         await findRecord(scope, orderId);
-        await finishBeforeAction(scope, orderId);
+        await finishStoppedChange(scope, orderId);
         return previewChange(scope, {
             ...change,
             actor: actorOf(asker.person),
@@ -111,7 +111,7 @@ async function linesOf(
     change: StoredChange,
 ): Promise<string[]> {
     const { orderId } = change;
-    await finishBeforeAction(scope, orderId);
+    await finishStoppedChange(scope, orderId);
     const { state } = await findRecord(scope, orderId);
     if (state === OrderState.Cancelled) {
         return refuseNow(scope, orderId, ProblemCode.NotPossibleNow);

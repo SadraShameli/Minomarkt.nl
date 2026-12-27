@@ -16,9 +16,9 @@ import {
     followRefusal,
     showFault,
 } from '~/features/account/details/follow-refusal';
+import { submitClaim } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { submitClaim } from './actions';
 import { claimedText, LINK_SENT } from './claim-text';
 
 const FOUND =

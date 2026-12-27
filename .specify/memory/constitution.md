@@ -1,6 +1,6 @@
 # Minomarkt Constitution
 
-`CLAUDE.md` holds the full rules for the code in this repository. This constitution names what every spec, plan and task must pass, also when the code lives in another repository. Where the two disagree, `CLAUDE.md` wins for code in this repository and this file is corrected.
+`AGENTS.md` holds the full rules for the code in this repository. This constitution names what every spec, plan and task must pass, also when the code lives in another repository. Where the two disagree, `AGENTS.md` wins for code in this repository and this file is corrected.
 
 Every spec, plan, task list and review also passes each numbered constraint in [owner-constraints.md](../../specs/001-nextjs-shop/owner-constraints.md), the only list of the owner's decisions, which wins over this file.
 

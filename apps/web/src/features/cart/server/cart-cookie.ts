@@ -8,6 +8,7 @@ import * as z from 'zod';
 import { isLastDay } from '~/features/cart/cart-answer';
 import { COUNT_COOKIE, countMark } from '~/features/cart/count-cookie';
 import { VISIT_COOKIE } from '~/features/cart/welcome/visit-cookie';
+import { privateCookie } from '~/lib/private-cookie';
 
 export interface CartOfVisitor {
     readonly id: Id;
@@ -16,15 +17,9 @@ export interface CartOfVisitor {
 
 const CART_WITH_END = /^([^.]+)\.(\d+)$/;
 
-const CART = {
-    httpOnly: true,
-    name: '__Host-mino_cart',
-    path: '/',
-    sameSite: 'lax',
-    secure: true,
-} as const;
+const CART = privateCookie('__Host-mino_cart');
 
-const TOLD = { ...CART, name: '__Host-mino_told_coupons' } as const;
+const TOLD = privateCookie('__Host-mino_told_coupons');
 const SECONDS_OF_VISIT = 1800;
 
 const Codes = z.array(z.string());

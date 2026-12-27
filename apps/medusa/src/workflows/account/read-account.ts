@@ -7,7 +7,6 @@ import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { textOrNull } from '~/lib/text-or-null';
-import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
@@ -137,9 +136,7 @@ export async function readAccount(
         emailConfirmed,
         firstName: first_name ?? '',
         googleConnected: providers.has(GOOGLE_PROVIDER),
-        hasPassword:
-            providers.has(PASSWORD_PROVIDER) ||
-            providers.has(OLD_PASSWORD_PROVIDER),
+        hasPassword: providers.has(PASSWORD_PROVIDER),
         lastName: last_name ?? '',
         lastOrders,
         messages,

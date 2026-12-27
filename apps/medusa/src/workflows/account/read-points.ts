@@ -10,8 +10,7 @@ import { PointsState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { idsOf } from '~/lib/ids-of';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsEntry } from '~/modules/points/models/points-entry';
 import type { PointsService } from '~/modules/points/service';
@@ -63,15 +62,7 @@ async function readNumbers(
             fields: ['id'],
             filters: { customer_id: customerId, id: asked },
         });
-    const records = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords({ order_id: idsOf(own) });
-    return new Map(
-        records.map(({ order_id, visible_number }) => [
-            order_id,
-            String(visible_number),
-        ]),
-    );
+    return readOrderNumbers(scope, idsOf(own));
 }
 
 export async function readPoints(
