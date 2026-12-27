@@ -16,6 +16,7 @@ import type { OrderAround } from '~/features/order';
 
 import { AccountEmpty } from '../frame/account-empty';
 import { AccountFrame } from '../frame/account-frame';
+import { AccountListFault } from '../frame/list-fault';
 import { AccountSection } from '../frame/sections';
 import { SignOutOnPhone } from '../frame/sign-out';
 import { clearLabel, emptyAdvice } from '../saved/saved-list';
@@ -106,25 +107,36 @@ function FoundOrders({ around, own, question }: FoundOrdersProps) {
     );
 }
 
-interface OrderListProps extends FoundOrdersProps {
+interface OrderListProps extends Omit<FoundOrdersProps, 'own'> {
+    readonly own: OwnOrders | null;
     readonly showsPoints: boolean;
 }
 
-export function OrderList({ showsPoints, ...found }: OrderListProps) {
-    const { own, question } = found;
+export function OrderList({
+    around,
+    own,
+    question,
+    showsPoints,
+}: OrderListProps) {
     const hasNone =
-        own.total === 0 && question.kind === null && question.search === '';
+        own?.total === 0 && question.kind === null && question.search === '';
 
     return (
         <AccountFrame section={AccountSection.Orders} showsPoints={showsPoints}>
             <Panel tone={PanelTone.Light}>
-                {hasNone ? (
+                {own === null ? (
+                    <AccountListFault address={ordersListAddress(question)} />
+                ) : hasNone ? (
                     <AccountEmpty
                         drawing={DrawingName.AccountBurger}
                         title="Nog geen bestellingen"
                     />
                 ) : (
-                    <FoundOrders {...found} />
+                    <FoundOrders
+                        around={around}
+                        own={own}
+                        question={question}
+                    />
                 )}
                 <SignOutOnPhone />
             </Panel>

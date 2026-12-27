@@ -164,7 +164,7 @@ export async function CatalogueScreen({
             : fittingPackages(menu, packages.ids, selection);
 
     return (
-        <List className="contents">
+        <List className="contents" hasFailed={!isAnswered}>
             <CatalogueWishProvider
                 book={book}
                 groups={groups}

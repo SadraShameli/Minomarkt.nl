@@ -2,7 +2,6 @@ import type { OwnOrdersQuestion } from '@minomarkt/shared/shapes/account';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
 
-import { AccountOutOfReach } from '~/features/account/frame/out-of-reach';
 import {
     type KnownCustomer,
     SignedIn,
@@ -30,11 +29,9 @@ async function OwnOrders({
 }: KnownCustomer & { readonly question: OwnOrdersQuestion }) {
     const shown = await readShownOrders(question);
 
-    return isProblem(shown) ? (
-        <AccountOutOfReach address={ordersListAddress(question)} />
-    ) : (
+    return (
         <OrderList
-            {...shown}
+            {...(isProblem(shown) ? { own: null, question } : shown)}
             around={aroundCustomer(settings)}
             showsPoints={account.points !== null}
         />

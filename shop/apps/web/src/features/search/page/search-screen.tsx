@@ -293,7 +293,11 @@ export async function SearchScreen({ asked }: { asked: AskedSearch }) {
                 }}
                 results={searchAddress({ ...asked, group: chosen })}
             />
-            <List className={LIST_IS_PANELS} data-slot="panels">
+            <List
+                className={LIST_IS_PANELS}
+                data-slot="panels"
+                hasFailed={isUnanswered}
+            >
                 <SearchOpening
                     drawing={drawingFor(findings, total)}
                     drawings={drawings}

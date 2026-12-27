@@ -27,6 +27,7 @@ import {
     ACCOUNT_TEXT,
     AccountFrame,
 } from '../frame/account-frame';
+import { AccountListFault } from '../frame/list-fault';
 import { AccountSection } from '../frame/sections';
 import { SignOutOnPhone } from '../frame/sign-out';
 import { PointsPizza } from '../overview/points-pizza';
@@ -55,6 +56,7 @@ const [TITLE_BEAT, VALUE_BEAT, GOAL_BEAT, EARNING_BEAT, ORDER_BEAT, PIZZA_BEAT] 
         EntranceEffect.Rise,
     ]);
 
+const LIST = 'mt-4 desktop:mt-10';
 const NEGATIVE = 'Dit verrekenen we met je volgende punten.';
 
 interface PointsOpeningProps {
@@ -159,7 +161,7 @@ function PointsHistory({
     const everything = pointsListAddress({ kind: null, page: 1 });
 
     return (
-        <List className="mt-4 desktop:mt-10">
+        <List className={LIST}>
             <Enter effect={EntranceEffect.Rise}>
                 <ListBar
                     choices={{
@@ -252,14 +254,21 @@ export function PointsOff() {
 }
 
 interface PointsPageProps {
-    readonly own: OwnPoints;
+    readonly balance: number;
+    readonly own: OwnPoints | null;
     readonly question: PointsQuestion;
     readonly settings: PointsForSite;
 }
 
-export function PointsPage({ own, question, settings }: PointsPageProps) {
-    const { balance, nextExpiry, total } = own;
-    const hasHistory = total > 0 || question.kind !== null;
+export function PointsPage({
+    balance: knownBalance,
+    own,
+    question,
+    settings,
+}: PointsPageProps) {
+    const balance = own?.balance ?? knownBalance;
+    const hasHistory =
+        own !== null && (own.total > 0 || question.kind !== null);
 
     return (
         <AccountFrame
@@ -274,7 +283,12 @@ export function PointsPage({ own, question, settings }: PointsPageProps) {
                 >
                     Puntenoverzicht
                 </SplitTitle>
-                {hasHistory ? (
+                {own === null ? (
+                    <AccountListFault
+                        address={pointsListAddress(question)}
+                        className={LIST}
+                    />
+                ) : hasHistory ? (
                     <PointsHistory
                         balance={balance}
                         own={own}
@@ -301,7 +315,7 @@ export function PointsPage({ own, question, settings }: PointsPageProps) {
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    {conditionsText(settings, nextExpiry)}
+                    {conditionsText(settings, own?.nextExpiry ?? null)}
                 </Enter>
                 <SignOutOnPhone />
             </Panel>

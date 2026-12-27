@@ -13,6 +13,7 @@ import { Panel, PanelTone } from '~/components/page/panels';
 
 import { AccountEmpty } from '../frame/account-empty';
 import { AccountFrame } from '../frame/account-frame';
+import { AccountListFault } from '../frame/list-fault';
 import { AccountSection } from '../frame/sections';
 import { SignOutOnPhone } from '../frame/sign-out';
 import {
@@ -40,7 +41,7 @@ function SavedResults({
     const { choices, dishes, pages, question, total } = list;
 
     return (
-        <List>
+        <>
             <Enter effect={EntranceEffect.Rise}>
                 <ListBar
                     choices={{
@@ -84,7 +85,7 @@ function SavedResults({
                     label="Paginering van je verlanglijst"
                 />
             </ListResults>
-        </List>
+        </>
     );
 }
 
@@ -104,13 +105,29 @@ export function SavedPage({
     return (
         <AccountFrame section={AccountSection.Saved} showsPoints={showsPoints}>
             <Panel tone={PanelTone.Light}>
-                <SavedPlace dishIds={dishIds} empty={empty}>
-                    {list.isEmpty ? (
-                        empty
-                    ) : (
-                        <SavedResults depositMode={depositMode} list={list} />
-                    )}
-                </SavedPlace>
+                <List>
+                    <SavedPlace dishIds={dishIds} empty={empty}>
+                        {list.isEmpty ? (
+                            empty
+                        ) : (
+                            <SavedResults depositMode={depositMode} list={list} />
+                        )}
+                    </SavedPlace>
+                </List>
+                <SignOutOnPhone />
+            </Panel>
+        </AccountFrame>
+    );
+}
+
+export function SavedPageFault({
+    address,
+    showsPoints,
+}: Pick<SavedPageProps, 'showsPoints'> & { readonly address: string }) {
+    return (
+        <AccountFrame section={AccountSection.Saved} showsPoints={showsPoints}>
+            <Panel tone={PanelTone.Light}>
+                <AccountListFault address={address} />
                 <SignOutOnPhone />
             </Panel>
         </AccountFrame>
