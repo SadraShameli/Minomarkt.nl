@@ -15,6 +15,7 @@ import { EarlyScript } from '~/features/measuring/early-script';
 import { VisitorPlace } from '~/features/menu/visitor-place';
 import { LETTERS } from '~/fonts/fonts';
 import { PARTS_OF_EVERY_PAGE, pickParts } from '~/lib/i18n/message-parts';
+import { MovingProvider } from '~/lib/moving';
 import { cn } from '~/lib/utils';
 
 import { EarlyPresses, EarlyPressesAnswer } from './early-presses';
@@ -49,18 +50,20 @@ export async function PageBase({
                 <NextIntlClientProvider messages={messages}>
                     <DirectionProvider direction={direction}>
                         <NuqsAdapter>
-                            <VisitorPlace>
-                                <CartProvider>
-                                    {children}
-                                    <MessagesPlace />
-                                    <PlaceBoundary>
-                                        <CartMessagesPlace />
-                                    </PlaceBoundary>
-                                    <PlaceBoundary>
-                                        <ConsentPlace nonce={nonce} />
-                                    </PlaceBoundary>
-                                </CartProvider>
-                            </VisitorPlace>
+                            <MovingProvider>
+                                <VisitorPlace>
+                                    <CartProvider>
+                                        {children}
+                                        <MessagesPlace />
+                                        <PlaceBoundary>
+                                            <CartMessagesPlace />
+                                        </PlaceBoundary>
+                                        <PlaceBoundary>
+                                            <ConsentPlace nonce={nonce} />
+                                        </PlaceBoundary>
+                                    </CartProvider>
+                                </VisitorPlace>
+                            </MovingProvider>
                         </NuqsAdapter>
                     </DirectionProvider>
                 </NextIntlClientProvider>

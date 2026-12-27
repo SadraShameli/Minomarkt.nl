@@ -1,0 +1,66 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { use, useState } from 'react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { MovingProvider, useMove } from '~/lib/moving';
+
+const SAID_AFTER_MS = 700;
+
+function Pages({ next }: { readonly next: Promise<string> }) {
+    const move = useMove();
+    const [isNext, setIsNext] = useState(false);
+    return isNext ? (
+        <h1>{use(next)}</h1>
+    ) : (
+        <button onClick={() => move(() => setIsNext(true))} type="button">
+            Verder
+        </button>
+    );
+}
+
+function pass(milliseconds: number): void {
+    act(() => {
+        vi.advanceTimersByTime(milliseconds);
+    });
+}
+
+beforeEach(() => {
+    vi.useFakeTimers();
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+});
+
+it('marks the page that is left, and says it when it takes long', async () => {
+    const { dataset } = document.documentElement;
+    const { promise, resolve } = Promise.withResolvers<string>();
+    render(
+        <MovingProvider>
+            <Pages next={promise} />
+        </MovingProvider>,
+    );
+    const status = screen.getByRole('status');
+    expect(dataset.pageLeaving).toBeUndefined();
+
+    fireEvent.click(screen.getByRole('button'));
+    expect(dataset.pageLeaving).toBe('');
+    expect(screen.getByRole('button')).toBeDefined();
+    pass(SAID_AFTER_MS - 1);
+    expect(status.textContent).toBe('');
+    pass(1);
+    expect(status.textContent).toBe('Laden…');
+
+    await act(async () => {
+        resolve('Contact');
+        await promise;
+    });
+    expect(screen.getByRole('heading').textContent).toBe('Contact');
+    expect(dataset.pageLeaving).toBeUndefined();
+    expect(status.textContent).toBe('');
+});
+
+it('goes on without the provider', () => {
+    render(<Pages next={Promise.resolve('Contact')} />);
+    expect(() => fireEvent.click(screen.getByRole('button'))).not.toThrow();
+});
