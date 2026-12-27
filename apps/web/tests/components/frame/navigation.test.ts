@@ -70,6 +70,7 @@ function category(id: string, changes: Partial<Category> = {}): Category {
         searchTitle: '',
         shortName: '',
         text: '',
+        titleLanguages: [],
         updatedAt: '2027-01-02T09:00:00.000Z',
         ...changes,
     };

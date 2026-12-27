@@ -37,6 +37,7 @@ const CLOSED = {
     isOutOfGoogle: false,
     needsPassword: true,
     title: 'Besloten',
+    titleLanguages: [],
     updatedAt: '2027-01-09T12:00:00.000Z',
 } as const;
 const OPEN = { ...CLOSED, blocks: [], needsPassword: false };

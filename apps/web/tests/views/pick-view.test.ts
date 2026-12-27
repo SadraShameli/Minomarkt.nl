@@ -89,6 +89,7 @@ describe('pickView', () => {
             isOutOfGoogle,
             needsPassword: true,
             title,
+            titleLanguages: [],
             updatedAt,
         } as const;
         for (const address of ['/', '/geheim/']) {

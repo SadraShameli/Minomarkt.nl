@@ -264,10 +264,12 @@ describe('the sitemap', () => {
             searchTitle: 'Alles over deeg',
             titleLanguages: ['en', 'pl'],
         };
-        showPages({
-            ...screen('/kennisbank/', 'knowledge-base'),
-            titleLanguages: ['pl'],
-        });
+        showPages(
+            page('/kennisbank/', {
+                blocks: [{ blockType: 'knowledge-base', id: 'knowledge-base' }],
+                titleLanguages: ['pl'],
+            }),
+        );
         readers.readTopics.mockResolvedValue([
             topic,
             { ...topic, address: 'gewoon', searchTitle: '' },
