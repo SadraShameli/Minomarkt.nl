@@ -49,24 +49,19 @@ function effectsOf(order: OrderForStaff): string[] {
     const cashCents = order.cash
         .filter(({ takenBackAt }) => takenBackAt === null)
         .reduce((sum, { amountCents }) => sum + amountCents, 0);
-    switch (order.state) {
-        case OrderState.PickedUp: {
-            return [
-                ...(cashCents > 0
-                    ? [`Weer te ontvangen: ${amountText(cashCents)}.`]
-                    : []),
-                ...((order.points?.earned ?? 0) > 0
-                    ? ['De verdiende punten gaan eraf tot het afhalen.']
-                    : []),
-            ];
-        }
-        case OrderState.Ready: {
-            return ['De gebruikte voorraad wordt weer vastgehouden.'];
-        }
-        default: {
-            return ['Alleen de status verandert.'];
-        }
+    if (order.state === OrderState.PickedUp) {
+        return [
+            ...(cashCents > 0
+                ? [`Weer te ontvangen: ${amountText(cashCents)}.`]
+                : []),
+            ...((order.points?.earned ?? 0) > 0
+                ? ['De verdiende punten gaan eraf tot het afhalen.']
+                : []),
+        ];
     }
+    return order.state === OrderState.Ready
+        ? ['De gebruikte voorraad wordt weer vastgehouden.']
+        : ['Alleen de status verandert.'];
 }
 
 export async function startCorrecting(
