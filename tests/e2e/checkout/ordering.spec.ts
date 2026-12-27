@@ -99,9 +99,6 @@ test(
         const link = await page
             .getByText(/^https?:\/\/\S+\/order-received\/\d+\/\?key=\S+$/)
             .innerText();
-        await expect(
-            page.getByRole('button', { name: 'Pagina printen' }),
-        ).toBeVisible();
         await page.context().clearCookies();
         await page.goto(link);
         await checkout.isReceived();

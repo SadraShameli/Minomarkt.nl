@@ -19,22 +19,6 @@ vi.mock('~/features/order/pay/card-fields', () => ({
 }));
 vi.mock('~/lib/hold-place', () => ({ holdPlace: vi.fn() }));
 
-const SELLER = {
-    address: {
-        city: 'Voorbeeldstad',
-        latitude: null,
-        locality: '',
-        longitude: null,
-        postcode: '1000 AA',
-        street: 'Voorbeeldstraat 1',
-    },
-    email: 'winkel@example.test',
-    kvk: '00000000',
-    legalName: 'Voorbeeld B.V.',
-    phone: '020 000 1042',
-    vat: '',
-};
-
 const onChoose = vi.fn();
 
 function show(changes: Partial<ComponentProps<typeof PayPart>> = {}) {
@@ -43,12 +27,9 @@ function show(changes: Partial<ComponentProps<typeof PayPart>> = {}) {
             card={{ profileId: 'pfl_example', testMode: true }}
             cardRef={null}
             chosen={wayOf(PayMethod.Ideal)}
-            coolingOff={{ answer: 'part', dishes: ['Cola'] }}
             isSending={false}
             onChoose={onChoose}
-            pickup={{ day: '2027-01-09', end: '18:15', start: '18:00' }}
             place="checkout"
-            seller={SELLER}
             totalCents={2500}
             ways={{
                 payMethods: [PayMethod.Ideal, PayMethod.CreditCard],
@@ -81,7 +62,6 @@ describe('choosing a way to pay', () => {
         expect(
             screen.getByRole('button', { name: 'Bestelling plaatsen' }),
         ).toBeDefined();
-        expect(screen.queryByText(/Je betaalt/)).toBeNull();
     });
 
     it('says that no way is left, and does not send', () => {
@@ -108,34 +88,10 @@ describe('choosing a way to pay', () => {
 });
 
 describe('what stands with the last button', () => {
-    it('is the total, the time, the way and the cooling-off period', () => {
+    it('is the total and nothing below it', () => {
         show();
         expect(screen.getByText('€25,00')).toBeDefined();
-        expect(
-            screen.getByText('Afhalen op zaterdag 9 januari, 18:00–18:15.'),
-        ).toBeDefined();
-        expect(screen.getByText('Je betaalt met iDEAL of Wero.')).toBeDefined();
-        expect(screen.getByText(/Voor Cola heb je/)).toBeDefined();
-        expect(
-            screen.getByRole('link', { name: 'Bel' }).getAttribute('href'),
-        ).toBe('tel:0200001042');
-        expect(
-            screen.getByRole('link', { name: 'mail' }).getAttribute('href'),
-        ).toBe('mailto:winkel@example.test');
-    });
-
-    it('leaves out a detail of the seller that is missing', () => {
-        const { container } = show();
-        const labels = [...container.querySelectorAll('dt')].map(
-            ({ textContent }) => textContent,
-        );
-        expect(labels).toEqual([
-            'Naam:',
-            'Adres:',
-            'Telefoon:',
-            'E-mailadres:',
-            'KvK-nummer:',
-        ]);
+        expect(screen.queryByText(/bedenktijd|verkoper|Afhalen op/)).toBeNull();
     });
 
     it('does not send twice', () => {

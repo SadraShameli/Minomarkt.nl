@@ -40,7 +40,6 @@ import {
     PayPart,
     PayPlace,
     readCardToken,
-    type Seller,
     startWay,
     useWaysHere,
     wayOf,
@@ -110,7 +109,6 @@ export interface CheckoutFormProps {
     readonly firstPickup: PickupForCart;
     readonly loaded: CartAnswer;
     readonly privacyUrl: string;
-    readonly seller: Seller;
     readonly ways: WaysThatAreOn;
     readonly waysToConfirm: ConfirmationWays;
 }
@@ -165,7 +163,6 @@ export function CheckoutForm({
     firstPickup,
     loaded,
     privacyUrl,
-    seller,
     ways: waysOfShop,
     waysToConfirm,
 }: CheckoutFormProps) {
@@ -497,13 +494,10 @@ export function CheckoutForm({
                         card={card}
                         cardRef={cardFields}
                         chosen={chosen}
-                        coolingOff={cart.coolingOff}
                         isBlocked={cannotOrder}
                         isSending={isSending}
                         onChoose={chooseWay}
-                        pickup={hasTime ? time : null}
                         place={PayPlace.Checkout}
-                        seller={seller}
                         totalCents={totalCents}
                         ways={ways}
                     >

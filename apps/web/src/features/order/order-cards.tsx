@@ -20,6 +20,7 @@ import { ReceiptLinks } from '~/features/receipt';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
+import { CoolingOffNote } from './cooling-off-note';
 import { KeepLink } from './keep-link';
 import { OrderAmounts } from './order-amounts';
 import {
@@ -35,7 +36,6 @@ import {
     type OrderStateView,
 } from './order-state';
 import { OrderSteps } from './order-steps';
-import { CoolingOffNote } from './pay/order-conditions';
 
 const GAP = 'grid grid-cols-[minmax(0,1fr)] gap-3.5 desktop:gap-6';
 

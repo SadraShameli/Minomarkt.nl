@@ -27,10 +27,7 @@ describe('CheckoutEntry', () => {
 
     it.each([
         [{ firstName: ' ' }, 'Voornaam is een verplicht veld.'],
-        [
-            { phone: '123' },
-            'Vul een geldig telefoonnummer in, zodat we je over je afhaalbestelling kunnen bereiken.',
-        ],
+        [{ phone: '123' }, 'Vul een geldig telefoonnummer in.'],
         [{ email: 'gast@' }, 'Vul een geldig e-mailadres in.'],
         [{ firstName: 'a'.repeat(101) }, 'Gebruik maximaal 100 tekens.'],
         [{ lastName: 'a'.repeat(101) }, 'Gebruik maximaal 100 tekens.'],

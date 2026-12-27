@@ -16,10 +16,6 @@ import { type CheckoutEntry, EmailEntry, fieldId } from './schema';
 import type { Collector, SavedAddress } from './start-contact';
 import { CheckoutPart } from './steps-done';
 
-const SMS_INSTEAD = 'Laat je dit leeg, dan krijg je een sms.';
-const NO_MESSAGES =
-    'Laat je dit leeg, dan krijg je geen berichten van ons. Bewaar dan na het bestellen de link naar je bestelling.';
-
 type TypedField = 'email' | 'firstName' | 'lastName' | 'phone';
 
 interface DetailsPartProps {
@@ -29,16 +25,6 @@ interface DetailsPartProps {
     readonly mayAskReview: boolean;
     readonly saver: Pick<DetailsSaver, 'choose' | 'saveNow' | 'type'>;
     readonly waysToConfirm: ConfirmationWays;
-}
-
-function emailHint({
-    confirmsByMail,
-    confirmsBySms,
-}: ConfirmationWays): string {
-    const purpose = confirmsByMail
-        ? 'Voor je bevestiging.'
-        : 'Voor berichten over je bestelling.';
-    return `${purpose} ${confirmsBySms ? SMS_INSTEAD : NO_MESSAGES}`;
 }
 
 interface DetailFieldProps extends Omit<
@@ -152,7 +138,6 @@ export function DetailsPart({
                         autoCapitalize="none"
                         autoComplete="email"
                         field={CheckoutField.Email}
-                        hint={emailHint(waysToConfirm)}
                         label="E-mailadres"
                         onLeave={save}
                         onType={(value) => saver.type({ email: value })}

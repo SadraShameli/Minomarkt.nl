@@ -15,11 +15,6 @@ import { cn } from '~/lib/utils';
 import { isCurrent, type NavigationItem, PanelLayout } from './navigation';
 import { PanelPictures, usePanelPictures } from './panel-pictures';
 
-export interface ShopVisit {
-    readonly address: string;
-    readonly hours: string;
-}
-
 export const PANEL_BOX =
     'max-h-[calc(100dvh-64px-max(122px,var(--keyboard,0px)+24px)-var(--list-cut,0px))] overflow-x-hidden overflow-y-auto overscroll-contain px-[23px] pt-3 pb-[23px] [scrollbar-color:currentColor_transparent] [scrollbar-gutter:stable_both-edges] [scrollbar-width:thin] desktop:max-h-[calc(100dvh-120px-var(--keyboard,0px)-var(--list-cut,0px))] desktop:px-12 desktop:py-11 desktop:[@media(max-height:499px)]:pt-5 desktop:[@media(max-height:499px)]:pb-6';
 
@@ -47,13 +42,7 @@ const DARK_LAYOUTS: ReadonlySet<PanelLayout> = new Set([
 const DARK =
     'bg-primary-950 text-primary-200 [--focus-ring:var(--color-primary-200)]';
 
-export function HeaderPanel({
-    item,
-    visit,
-}: {
-    readonly item: NavigationItem;
-    readonly visit: ShopVisit | null;
-}) {
+export function HeaderPanel({ item }: { readonly item: NavigationItem }) {
     const pathname = usePathname();
     const { layout, links, overview } = item;
     const photos = [
@@ -63,7 +52,7 @@ export function HeaderPanel({
             ),
         ).values(),
     ];
-    const { follow, place } = usePanelPictures(photos[0]?.id ?? null);
+    const { follow, startIn } = usePanelPictures(photos[0]?.id ?? null);
 
     return (
         <NavigationMenuContent
@@ -110,7 +99,7 @@ export function HeaderPanel({
                             </li>
                         ))}
                     </ul>
-                    <div className="mt-space-20-24 flex items-center justify-between gap-space-33-40">
+                    <div className="mt-space-20-24">
                         <NavigationMenuAction
                             render={
                                 <ArrowLink
@@ -118,22 +107,11 @@ export function HeaderPanel({
                                 />
                             }
                         />
-                        {layout === PanelLayout.Shop && visit && (
-                            <p className="text-16-17 leading-[1.3]">
-                                {unbroken(visit.address)}
-                                {visit.hours && (
-                                    <>
-                                        <br />
-                                        {unbroken(visit.hours)}
-                                    </>
-                                )}
-                            </p>
-                        )}
                     </div>
                 </div>
                 <div>
                     {photos.length > 0 && (
-                        <PanelPictures photos={photos} place={place} />
+                        <PanelPictures photos={photos} startIn={startIn} />
                     )}
                 </div>
             </div>

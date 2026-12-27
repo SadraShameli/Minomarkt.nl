@@ -56,7 +56,7 @@ function NativeSelectOption({
         <option
             data-slot="native-select-option"
             className={cn(
-                'flex min-h-size-44-48 cursor-pointer items-center rounded-corner-14-16 bg-white px-space-12-14 py-2 text-primary-950 transition-[background-color] not-first:mt-0.5 checked:bg-primary-950 checked:text-white hover:bg-primary-100 focus-visible:bg-primary-100 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:not-checked:cursor-default disabled:not-checked:text-primary-400 [&::checkmark]:hidden',
+                'flex min-h-size-44-48 cursor-pointer items-center rounded-corner-14-16 bg-white px-space-12-14 py-2 text-primary-950 transition-[background-color] not-first:mt-0.5 checked:bg-primary-950 checked:text-white not-checked:hover:bg-primary-100 focus-visible:outline-2 focus-visible:-outline-offset-2 not-checked:focus-visible:bg-primary-100 disabled:not-checked:cursor-default disabled:not-checked:text-primary-400 [&::checkmark]:hidden',
                 className,
             )}
             {...props}

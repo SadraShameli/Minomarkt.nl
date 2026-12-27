@@ -6,7 +6,6 @@ import {
     hoursRows,
     openingAt,
     openingOfDay,
-    pickupSummary,
 } from '~/components/page/opening-text';
 
 const FIXED_SPACE = /\u00A0/g;
@@ -84,27 +83,6 @@ describe('openingOfDay', () => {
             (moment) => openingOfDay({ days: EVERY_DAY }, new Date(moment)),
         );
         expect(new Set(texts).size).toBe(1);
-    });
-});
-
-describe('pickupSummary', () => {
-    it('is short when every day is the same', () => {
-        expect(pickupSummary(EVERY_DAY)).toBe(
-            'Elke dag eten afhalen van 12:00 tot 21:00',
-        );
-    });
-
-    it('names the open days when they differ', () => {
-        expect(
-            pickupSummary([
-                hours(Weekday.Monday),
-                { ...hours(Weekday.Tuesday), closed: true },
-                hours(Weekday.Friday, '14:00'),
-            ]),
-        ).toBe(
-            'Eten afhalen: maandag van 12:00 tot 21:00, vrijdag van 14:00 tot 21:00',
-        );
-        expect(pickupSummary([])).toBe('');
     });
 });
 

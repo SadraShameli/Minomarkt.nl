@@ -10,7 +10,7 @@ import { PlaceBoundary } from './place-boundary';
 
 export interface SiteHeaderProps extends Pick<
     HeaderBarProps,
-    'contactUrl' | 'items' | 'shopName' | 'visit'
+    'contactUrl' | 'items' | 'shopName'
 > {
     readonly logo: PhotoView | null;
 }
@@ -47,7 +47,6 @@ export function SiteHeader({
     items,
     logo,
     shopName,
-    visit,
 }: SiteHeaderProps) {
     return (
         <HeaderBar
@@ -70,7 +69,6 @@ export function SiteHeader({
                 </PlaceBoundary>
             }
             shopName={shopName}
-            visit={visit}
         />
     );
 }

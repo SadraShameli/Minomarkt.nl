@@ -12,7 +12,6 @@ import * as z from 'zod';
 
 import { readMenuSections } from '~/blocks/menu-book/sections';
 import { routeAddress } from '~/components/map/shop-map';
-import { pickupSummary } from '~/components/page/opening-text';
 import { MenuPlace } from '~/content/collections/menus';
 import { LinkKind } from '~/content/fields/link';
 import { addressOf } from '~/server/content-address';
@@ -239,10 +238,6 @@ export const readFrame = cache(async (): Promise<FrameData> => {
                 sections: sections ?? [],
             }),
             shopName: SHOP_NAME,
-            visit: company && {
-                address: `${company.address.street} in ${company.address.city}`,
-                hours: pickupSummary(hours?.days ?? []),
-            },
         },
         pages,
     };

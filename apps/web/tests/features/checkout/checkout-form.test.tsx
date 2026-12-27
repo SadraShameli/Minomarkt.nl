@@ -65,21 +65,6 @@ vi.mock('~/components/messages', () => ({
 const CART = { ...EXAMPLE_CART, count: 1 };
 const KEPT = { cart: CART, keptUntil: 1 };
 const LOADED = { kept: KEPT, problem: null };
-const SELLER = {
-    address: {
-        city: 'Voorbeeldstad',
-        latitude: null,
-        locality: '',
-        longitude: null,
-        postcode: '1234 AB',
-        street: 'Voorbeeldstraat 1',
-    },
-    email: 'winkel@example.test',
-    kvk: '12345678',
-    legalName: 'Voorbeeldwinkel',
-    phone: '0200001234',
-    vat: 'NL000000000B00',
-};
 
 function refuse(problem: ShopProblem): void {
     submitOrder.mockResolvedValue({ kept: KEPT, problem });
@@ -104,7 +89,6 @@ function openCheckout({
             loaded={LOADED}
             contactUrl="/bezoek/"
             privacyUrl="/privacybeleid/"
-            seller={SELLER}
             waysToConfirm={{ confirmsByMail: true, confirmsBySms: false }}
             ways={ways}
         />,

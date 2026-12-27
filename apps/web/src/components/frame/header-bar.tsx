@@ -26,7 +26,7 @@ import { useBackCloses } from '~/lib/use-back-closes';
 import { useInBrowser } from '~/lib/use-in-browser';
 import { cn } from '~/lib/utils';
 
-import { HeaderPanel, PANEL_BOX, type ShopVisit } from './header-panel';
+import { HeaderPanel, PANEL_BOX } from './header-panel';
 import type { NavigationItem } from './navigation';
 import { PhoneMenu } from './phone-menu';
 
@@ -38,7 +38,6 @@ export interface HeaderBarProps {
     readonly logo: ReactNode;
     readonly search: ReactNode;
     readonly shopName: string;
-    readonly visit: ShopVisit | null;
 }
 
 type ChangeValue = NonNullable<
@@ -102,13 +101,7 @@ function useStillPage(isOpen: boolean): void {
     }, [isOpen]);
 }
 
-function MainItem({
-    item,
-    visit,
-}: {
-    readonly item: NavigationItem;
-    readonly visit: ShopVisit | null;
-}) {
+function MainItem({ item }: { readonly item: NavigationItem }) {
     const title = unbroken(item.title);
     if (item.links.length === 0) {
         return (
@@ -132,7 +125,7 @@ function MainItem({
             >
                 {title}
             </NavigationMenuTrigger>
-            <HeaderPanel item={item} visit={visit} />
+            <HeaderPanel item={item} />
         </NavigationMenuItem>
     );
 }
@@ -186,7 +179,6 @@ export function HeaderBar({
     logo,
     search,
     shopName,
-    visit,
 }: HeaderBarProps) {
     const bar = useRef<HTMLDivElement>(null);
     const [panel, setPanel] = useState<string | null>(null);
@@ -275,11 +267,7 @@ export function HeaderBar({
                         >
                             <NavigationMenuList>
                                 {items.map((item) => (
-                                    <MainItem
-                                        item={item}
-                                        key={item.id}
-                                        visit={visit}
-                                    />
+                                    <MainItem item={item} key={item.id} />
                                 ))}
                             </NavigationMenuList>
                         </nav>

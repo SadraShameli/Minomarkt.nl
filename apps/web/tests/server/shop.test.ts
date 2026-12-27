@@ -2,7 +2,6 @@ import { logger } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import {
-    CoolingOff,
     OrderSource,
     PayMethod,
     WayToPay,
@@ -128,7 +127,6 @@ const EMPTY_CART = {
     },
     changes: [],
     contact: {},
-    coolingOff: { answer: CoolingOff.None, dishes: [] },
     count: 0,
     coupons: [],
     extras: [],

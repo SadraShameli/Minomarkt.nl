@@ -30,14 +30,13 @@ export function KeepLink({ address }: { readonly address: string }) {
             >
                 {address}
             </p>
-            <div className="flex flex-wrap gap-2 print:hidden noscript:hidden">
-                <Button onClick={() => void copy()} variant="dark">
-                    {LABELS[state]}
-                </Button>
-                <Button onClick={() => window.print()} variant="secondary">
-                    Pagina printen
-                </Button>
-            </div>
+            <Button
+                className="justify-self-start print:hidden noscript:hidden"
+                onClick={() => void copy()}
+                variant="dark"
+            >
+                {LABELS[state]}
+            </Button>
             <span className="sr-only" role="status">
                 {state === CopyState.Ready ? '' : LABELS[state]}
             </span>

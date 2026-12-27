@@ -120,26 +120,6 @@ function rangeOf(hours: DayHours | undefined): string {
     return times ? `${times.opens}–${times.closes}` : CLOSED;
 }
 
-export function pickupSummary(days: readonly DayHours[]): string {
-    const open = WEEKDAYS.flatMap((weekday) => {
-        const times = openTimes(days.find((day) => day.weekday === weekday));
-        return times
-            ? [{ name: DAY_NAMES[weekday], range: rangeText(times) }]
-            : [];
-    });
-    const [first] = open;
-    if (!first) {
-        return '';
-    }
-    const isDaily =
-        open.length === WEEKDAYS.length &&
-        open.every(({ range }) => range === first.range);
-
-    return isDaily
-        ? `Elke dag eten afhalen ${first.range}`
-        : `Eten afhalen: ${open.map(({ name, range }) => `${name} ${range}`).join(', ')}`;
-}
-
 function labelOf(weekdays: readonly Weekday[]): string {
     const [first] = weekdays;
     const last = weekdays.at(-1);

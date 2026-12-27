@@ -1,12 +1,7 @@
 import { conjunctionText } from '@minomarkt/shared/format';
 import type { CoolingOffAnswer } from '@minomarkt/shared/shapes/cart';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { CoolingOff } from '@minomarkt/shared/values/order';
-
-import { pickupText } from '~/lib/dutch';
-
-import type { Seller } from './seller-details';
-import { type ChosenWay, wayInSentence } from './ways-to-pay';
 
 interface CoolingOffText {
     readonly hasPeriod: boolean;
@@ -38,8 +33,6 @@ export function coolingOffText({
     }
 }
 
-type SellerContact = Pick<Seller, 'email' | 'phone'>;
-
 const NOT_DIALED = /[^\d+]/g;
 const LINK = 'font-bold link-line-always';
 
@@ -48,7 +41,7 @@ export function CoolingOffNote({
     contact: { email, phone },
 }: {
     readonly answer: CoolingOffAnswer;
-    readonly contact: SellerContact;
+    readonly contact: Pick<CompanyForSite, 'email' | 'phone'>;
 }) {
     const { hasPeriod, text } = coolingOffText(answer);
     return (
@@ -72,29 +65,5 @@ export function CoolingOffNote({
                 </>
             )}
         </p>
-    );
-}
-
-export function OrderConditions({
-    chosen,
-    contact,
-    coolingOff,
-    pickup,
-    totalCents,
-}: {
-    readonly chosen: ChosenWay | null;
-    readonly contact: SellerContact;
-    readonly coolingOff: CoolingOffAnswer;
-    readonly pickup: ChosenTime | null;
-    readonly totalCents: number;
-}) {
-    return (
-        <div className="mt-space-16-20 grid gap-1.5 text-16-17 leading-[1.4]">
-            {pickup !== null && <p>Afhalen op {pickupText(pickup)}.</p>}
-            {totalCents > 0 && chosen !== null && (
-                <p>Je betaalt {wayInSentence(chosen)}.</p>
-            )}
-            <CoolingOffNote answer={coolingOff} contact={contact} />
-        </div>
     );
 }

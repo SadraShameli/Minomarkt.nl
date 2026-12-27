@@ -1,8 +1,4 @@
 import { addDays, dayOf } from '@minomarkt/shared/dates';
-import {
-    CategoryKind,
-    DishAvailability,
-} from '@minomarkt/shared/values/catalogue';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
@@ -10,7 +6,6 @@ import { z } from 'zod';
 
 import { dashboard, inDatabase } from '../access/own-staff.ts';
 import { CartPage } from '../cart/cart-page.ts';
-import { CheckoutPage } from '../checkout/checkout-page.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { openStore } from '../fixtures/store.ts';
 import {
@@ -33,8 +28,6 @@ const STOCK = 'Voorraad en beschikbaarheid';
 const ALERT_WITHIN_MS = 60_000;
 const ORDER_AGAIN_MS = 10_000;
 const ORDER_WITHIN_MS = 120_000;
-const FRESH = 'Voor vers eten geldt geen wettelijke bedenktijd.';
-const SEALED = 'Je hebt na het afhalen 14 dagen bedenktijd.';
 
 changeWholeShop();
 
@@ -270,16 +263,14 @@ test('scenario 16: a copy is a draft of its own', async ({ make, owner }) => {
     expect(copy.stock.number).toBeNull();
 });
 
-for (const [answer, sentence] of [
-    ['Ja', SEALED],
-    ['Nee', FRESH],
-    ['Volgens de categorie', FRESH],
+for (const [answer, packaged] of [
+    ['Ja', true],
+    ['Nee', false],
+    ['Volgens de categorie', null],
 ] as const) {
-    test(`scenario 31: the checkout follows "Verzegeld of verpakt": ${answer}`, async ({
+    test(`scenario 31: the dish keeps "Verzegeld of verpakt": ${answer}`, async ({
         make,
-        onSite,
         owner,
-        page,
     }) => {
         const dish = await make.dish({
             details: { packaged: answer === 'Ja' ? null : true },
@@ -289,35 +280,11 @@ for (const [answer, sentence] of [
         await owner.choose(terms, 'Verzegeld of verpakt', answer);
         await owner.save(terms);
         await owner.isSaved(terms);
-        await (await onSite(sitePage(dish))).canBeOrdered(true);
-        await (await orderOnSite(page, dish)).holds(1);
-        const checkout = new CheckoutPage(page);
-        await checkout.open();
-        await expect(checkout.form).toContainText(sentence);
+        expect((await make.readDish(dish.id)).dish).toMatchObject({
+            details: { packaged },
+        });
     });
 }
-
-test('scenario 31: a drink counts as sealed when nothing is chosen', async ({
-    menu,
-    page,
-}) => {
-    const { categories, dishes } = await menu.read();
-    const drinks = categories.find(({ kind }) => kind === CategoryKind.Drinks);
-    const drink = dishes.find(
-        ({ availability, categoryIds, hasChoices, packaged }) =>
-            availability === DishAvailability.Available &&
-            packaged === null &&
-            !hasChoices &&
-            categoryIds.includes(drinks?.id ?? ''),
-    );
-    if (drink === undefined) {
-        throw new Error('The menu has no drink that follows its category.');
-    }
-    await new CartPage(page).addDish(drink);
-    const checkout = new CheckoutPage(page);
-    await checkout.open();
-    await expect(checkout.form).toContainText(SEALED);
-});
 
 test('scenario 32: the cart keeps one of a dish that is once per order', async ({
     make,

@@ -170,7 +170,6 @@ export const CartView = z.object({
             neededForCents: Cents,
         })
         .nullable(),
-    coolingOff: CoolingOffAnswer,
     changes: z.array(CartChange),
     openOrder: z
         .object({ address: z.string(), heldUntil: Moment.nullable() })

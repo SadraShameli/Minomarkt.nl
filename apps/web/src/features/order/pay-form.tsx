@@ -1,7 +1,5 @@
 'use client';
 
-import type { CoolingOffAnswer } from '@minomarkt/shared/shapes/cart';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { type SubmitEvent, useRef, useState } from 'react';
 
 import { MessageSource, replaceMessages } from '~/components/messages';
@@ -14,7 +12,6 @@ import type { AskedOrder } from './order-address';
 import { type CardFieldsHandle, readCardToken } from './pay/card-fields';
 import type { CardSettings } from './pay/mollie-script';
 import { PayPart } from './pay/pay-part';
-import type { Seller } from './pay/seller-details';
 import { useWaysHere } from './pay/use-ways-here';
 import {
     type ChosenWay,
@@ -27,11 +24,8 @@ import { AfterPaying, sendPayment } from './send-payment';
 
 interface PayFormProps {
     readonly card: CardSettings | null;
-    readonly coolingOff: CoolingOffAnswer;
     readonly order: AskedOrder;
-    readonly pickup: ChosenTime | null;
     readonly privacyUrl: string;
-    readonly seller: Seller;
     readonly start: ChosenWay | null;
     readonly totalCents: number;
     readonly ways: WaysThatAreOn;
@@ -51,11 +45,8 @@ function showFault(text: string | null): void {
 
 export function PayForm({
     card,
-    coolingOff,
     order,
-    pickup,
     privacyUrl,
-    seller,
     start,
     totalCents,
     ways: waysOfShop,
@@ -145,13 +136,10 @@ export function PayForm({
                 card={card}
                 cardRef={cardFields}
                 chosen={chosen}
-                coolingOff={coolingOff}
                 isBlocked={chosen === null}
                 isSending={isSending}
                 onChoose={setWished}
-                pickup={pickup}
                 place={PayPlace.Order}
-                seller={seller}
                 totalCents={totalCents}
                 ways={ways}
             >

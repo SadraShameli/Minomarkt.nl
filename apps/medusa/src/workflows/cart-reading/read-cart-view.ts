@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { coolingOff } from '@minomarkt/shared/cooling-off';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { CartView, POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
@@ -193,26 +192,6 @@ function firstFreeTime(pickup: PickupForCart | null): ChosenTime | null {
     return null;
 }
 
-function coolingOffOf(
-    { lines }: ShopCart,
-    { categories, dishes }: MenuForExtras,
-): CartView['coolingOff'] {
-    const kinds = new Map(categories.map(({ id, kind }) => [id, kind]));
-    const dishesById = new Map(dishes.map((dish) => [dish.id, dish]));
-    return coolingOff(
-        lines.map(({ dishId, name }) => {
-            const dish = dishesById.get(dishId);
-            return {
-                name,
-                packaged: dish?.packaged ?? null,
-                categoryKinds: (dish?.categoryIds ?? []).map(
-                    (id) => kinds.get(id) ?? null,
-                ),
-            };
-        }),
-    );
-}
-
 async function readCartNow(
     scope: MedusaContainer,
     cartId: string,
@@ -337,7 +316,6 @@ export async function readCartView(
             free: isHeld ? free + amounts.pointsSpent : free,
             settings: pointsSettings,
         }),
-        coolingOff: coolingOffOf(cart, menu),
         changes: [
             ...changesOf({ lines, packages }, lost),
             ...(lost.some(({ code }) => code === POINTS_DISCOUNT)

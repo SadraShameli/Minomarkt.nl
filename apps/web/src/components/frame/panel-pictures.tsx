@@ -1,7 +1,7 @@
 'use client';
 
 import type { Photo as PhotoView } from '@minomarkt/shared/shapes/catalogue';
-import { type RefObject, useRef } from 'react';
+import { type RefCallback, useCallback, useRef } from 'react';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { Easing } from '~/components/motion/timing';
@@ -54,6 +54,15 @@ export function usePanelPictures(firstPhotoId: string | null) {
     const place = useRef<HTMLDivElement>(null);
     const layer = useRef(1);
     const shown = useRef<Shown>({ link: null, photoId: firstPhotoId });
+
+    const startIn = useCallback(
+        (element: HTMLDivElement | null): void => {
+            place.current = element;
+            layer.current = 1;
+            shown.current = { link: null, photoId: firstPhotoId };
+        },
+        [firstPhotoId],
+    );
 
     const pictureOf = (photoId: string | null) =>
         [
@@ -124,20 +133,20 @@ export function usePanelPictures(firstPhotoId: string | null) {
         }
     };
 
-    return { follow, place };
+    return { follow, startIn };
 }
 
 export function PanelPictures({
     photos,
-    place,
+    startIn,
 }: {
     readonly photos: readonly PhotoView[];
-    readonly place: RefObject<HTMLDivElement | null>;
+    readonly startIn: RefCallback<HTMLDivElement>;
 }) {
     return (
         <div
             className="relative isolate aspect-square overflow-clip rounded-corner-28-32"
-            ref={place}
+            ref={startIn}
         >
             {photos.map((photo, order) => (
                 <div

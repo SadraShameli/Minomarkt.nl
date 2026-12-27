@@ -80,19 +80,6 @@ describe('DetailsPart', () => {
         expect([email.type, email.autocomplete]).toEqual(['email', 'email']);
     });
 
-    it.each([
-        [true, false, /^Voor je bevestiging\..*geen berichten.*de link/],
-        [true, true, /^Voor je bevestiging\..*dan krijg je een sms/],
-        [false, true, /^Voor berichten over je bestelling\..*een sms/],
-    ])('promises only what goes out: %s, %s', (byMail, bySms, words) => {
-        const waysToConfirm = {
-            confirmsByMail: byMail,
-            confirmsBySms: bySms,
-        };
-        render(<Part waysToConfirm={waysToConfirm} />);
-        expect(screen.getByText(words)).toBeTruthy();
-    });
-
     it('keeps a letter at once and saves when the field is left', async () => {
         render(<Part />);
         const phone = screen.getByLabelText(/Telefoon/);
@@ -123,6 +110,19 @@ describe('DetailsPart', () => {
         render(<Part accountEmail="noor@example.test" />);
         expect(screen.queryByLabelText(/E-mailadres/)).toBeNull();
         expect(screen.getByText('noor@example.test')).toBeTruthy();
+        expect(screen.getByText(/^Je bevestiging gaat naar/)).toBeTruthy();
+    });
+
+    it('promises no confirmation to an account when none goes out', () => {
+        render(
+            <Part
+                accountEmail="noor@example.test"
+                waysToConfirm={{ confirmsByMail: false, confirmsBySms: false }}
+            />,
+        );
+        expect(
+            screen.getByText(/^Berichten over je bestelling gaan naar/),
+        ).toBeTruthy();
     });
 
     it('chooses the address that is filled in and can empty it', async () => {

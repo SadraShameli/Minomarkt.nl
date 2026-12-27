@@ -1,8 +1,6 @@
 'use client';
 
 import { amountText } from '@minomarkt/shared/amounts';
-import type { CoolingOffAnswer } from '@minomarkt/shared/shapes/cart';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import type { ReactNode, Ref } from 'react';
 
 import { Button } from '~/components/ui/button';
@@ -10,9 +8,7 @@ import { Spinner } from '~/components/ui/spinner';
 
 import type { CardFieldsHandle } from './card-fields';
 import type { CardSettings } from './mollie-script';
-import { OrderConditions } from './order-conditions';
 import { PayChoice } from './pay-choice';
-import { type Seller, SellerDetails } from './seller-details';
 import {
     type ChosenWay,
     lastButtonText,
@@ -70,13 +66,10 @@ interface PayPartProps {
     readonly cardRef: Ref<CardFieldsHandle>;
     readonly children?: ReactNode;
     readonly chosen: ChosenWay | null;
-    readonly coolingOff: CoolingOffAnswer;
     readonly isBlocked?: boolean;
     readonly isSending: boolean;
     readonly onChoose: (chosen: ChosenWay) => void;
-    readonly pickup: ChosenTime | null;
     readonly place: PayPlace;
-    readonly seller: Seller;
     readonly totalCents: number;
     readonly ways: WaysThatAreOn;
 }
@@ -86,13 +79,10 @@ export function PayPart({
     cardRef,
     children,
     chosen,
-    coolingOff,
     isBlocked = false,
     isSending,
     onChoose,
-    pickup,
     place,
-    seller,
     totalCents,
     ways,
 }: PayPartProps) {
@@ -118,14 +108,6 @@ export function PayPart({
                 place={place}
                 totalCents={totalCents}
             />
-            <OrderConditions
-                chosen={chosen}
-                contact={seller}
-                coolingOff={coolingOff}
-                pickup={pickup}
-                totalCents={totalCents}
-            />
-            <SellerDetails seller={seller} />
         </>
     );
 }

@@ -45,8 +45,7 @@ type MissingDetail = ProblemValues<
     typeof ProblemCode.DetailsMissing
 >['fields'][number];
 
-const INVALID_PHONE =
-    'Vul een geldig telefoonnummer in, zodat we je over je afhaalbestelling kunnen bereiken.';
+const INVALID_PHONE = 'Vul een geldig telefoonnummer in.';
 const INVALID_EMAIL = 'Vul een geldig e-mailadres in.';
 const CHECK_DETAILS = 'Controleer je gegevens en probeer het opnieuw.';
 const TIME_NOT_AVAILABLE =

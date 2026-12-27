@@ -31,7 +31,6 @@ import { OrderRow, orderState } from './order-state';
 import { OrderSummary } from './order-summary';
 import { PayForm } from './pay-form';
 import { cardSettingsOf } from './pay/card-settings';
-import { sellerOf } from './pay/seller-details';
 import { startWay, type WaysThatAreOn } from './pay/ways-to-pay';
 import type { ShopPages } from './shop-pages';
 
@@ -145,7 +144,7 @@ export function payScreen({
     settings: { company, keys, messages, ordering, points, reviews },
     view,
 }: PayScreenProps): ReactNode {
-    const { coolingOff, openCents, pickup, possible } = view;
+    const { openCents, pickup, possible } = view;
     const { buttons, row, text } = orderState(view, {
         isSignedIn: false,
         phone: phoneInGroups(company.phone),
@@ -167,11 +166,8 @@ export function payScreen({
                     </p>
                     <PayForm
                         card={cardSettingsOf(keys)}
-                        coolingOff={coolingOff}
                         order={order}
-                        pickup={pickup}
                         privacyUrl={pages.privacyUrl}
-                        seller={sellerOf(company)}
                         start={startWay(
                             ways,
                             view.lastAttempt?.method ?? view.method,

@@ -50,7 +50,7 @@ function Calendar({
                 weekday: 'p-0 text-center font-bold',
                 day: 'group/day p-0 pb-0.5',
                 day_button:
-                    'mx-auto grid aspect-square w-[min(44px,100%)] cursor-pointer place-items-center rounded-pill transition-[background-color] group-data-today/day:inset-ring-2 group-data-today/day:inset-ring-primary-500 hover:bg-primary-100 focus-visible:outline-offset-0 disabled:cursor-default disabled:bg-transparent disabled:text-primary-300 group-data-selected/day:bg-primary-950 group-data-selected/day:text-white group-data-selected/day:inset-ring-0',
+                    'mx-auto grid aspect-square w-[min(44px,100%)] cursor-pointer place-items-center rounded-pill transition-[background-color] group-data-today/day:inset-ring-2 group-data-today/day:inset-ring-primary-500 hover:bg-primary-100 focus-visible:outline-offset-0 disabled:cursor-default disabled:bg-transparent disabled:text-primary-300 group-data-selected/day:bg-primary-950 group-data-selected/day:hover:bg-primary-950 group-data-selected/day:text-white group-data-selected/day:inset-ring-0',
                 hidden: 'invisible',
                 ...classNames,
             }}

@@ -6,7 +6,6 @@ import { KeepLink } from '~/features/order/keep-link';
 const ADDRESS =
     'https://shop.example.test/afrekenen/order-received/1001/?key=invented';
 
-const print = vi.fn();
 const writeText = vi.fn();
 
 async function pressCopy(): Promise<void> {
@@ -19,7 +18,6 @@ async function pressCopy(): Promise<void> {
 beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal('navigator', { clipboard: { writeText } });
-    vi.stubGlobal('print', print);
     writeText.mockResolvedValue(undefined);
     render(<KeepLink address={ADDRESS} />);
 });
@@ -43,10 +41,5 @@ describe('KeepLink', () => {
         await pressCopy();
         expect(window.getSelection()?.toString()).toBe(ADDRESS);
         expect(screen.getByRole('status').textContent).toBe('Geselecteerd');
-    });
-
-    it('prints the page', () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Pagina printen' }));
-        expect(print).toHaveBeenCalledOnce();
     });
 });

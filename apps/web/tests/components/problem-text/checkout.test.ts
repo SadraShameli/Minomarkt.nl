@@ -8,8 +8,7 @@ const dish = { id: 'prod_1', name: 'Feestschotel' };
 
 const NOT_AVAILABLE =
     'Dit afhaalmoment is niet beschikbaar. Kies een ander tijdstip.';
-const PHONE =
-    'Vul een geldig telefoonnummer in, zodat we je over je afhaalbestelling kunnen bereiken.';
+const PHONE = 'Vul een geldig telefoonnummer in.';
 const EMAIL = 'Vul een geldig e-mailadres in.';
 
 const TEXTS: readonly [ShopProblem, object][] = [

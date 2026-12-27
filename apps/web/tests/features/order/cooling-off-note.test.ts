@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { coolingOffText } from '~/features/order/pay/order-conditions';
+import { coolingOffText } from '~/features/order/cooling-off-note';
 
 const FRESH = 'Voor vers eten geldt geen wettelijke bedenktijd.';
 

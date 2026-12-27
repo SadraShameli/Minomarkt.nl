@@ -198,7 +198,7 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 
 ## Cooling-off period
 
-FR-022 asks for a text that is right per kind of dish. The rule stands once, in `coolingOff(lines)` in `packages/shared` (P02), and `CartView` and `OrderView` hold its answer.
+FR-022 asks for a text that is right per kind of dish. The rule stands once, in `coolingOff(lines)` in `packages/shared` (P02), and `OrderView` holds its answer.
 
 | Dish                                                                                   | Answer                                            |
 | -------------------------------------------------------------------------------------- | ------------------------------------------------- |

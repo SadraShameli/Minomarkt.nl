@@ -21,7 +21,6 @@ import {
 } from '~/features/account/frame/sections';
 import { readCartId } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
-import { sellerOf } from '~/features/order';
 import { cardSettingsOf } from '~/features/order/pay/card-settings';
 import { readPassCode } from '~/features/pickup-status/pass-cookie';
 import { unbroken } from '~/lib/unbroken';
@@ -94,7 +93,7 @@ function formStartOf(
     if (isProblem(pickup)) {
         return pickup;
     }
-    const { company, keys, messages, ordering } = settings;
+    const { keys, messages, ordering } = settings;
     const addresses = savedAddressesOf(account?.addresses ?? []);
     const { firstName = '', lastName = '', phone = '' } = cart.contact;
     return {
@@ -113,7 +112,6 @@ function formStartOf(
         contactUrl,
         firstPickup: pickup,
         privacyUrl,
-        seller: sellerOf(company),
         ways: {
             payMethods: ordering.payMethods,
             waysToPay: ordering.waysToPay,
