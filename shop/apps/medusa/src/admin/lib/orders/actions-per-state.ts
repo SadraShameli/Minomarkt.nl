@@ -43,7 +43,7 @@ const ACTION_OF_STEP: Readonly<Partial<Record<OrderState, OrderAction>>> = {
     [OrderState.NotPickedUp]: OrderAction.NotPickedUp,
 };
 
-const DELAYED_IN: readonly OrderState[] = new Set([
+const DELAYED_IN: ReadonlySet<OrderState> = new Set([
     OrderState.Received,
     OrderState.Preparing,
 ]);
@@ -165,7 +165,17 @@ export function whyNotNow(
                         : 'notNow.nothingToRefund',
             };
         }
-        default: {
+        case OrderAction.Prepare:
+        case OrderAction.MakeReady:
+        case OrderAction.HandOver:
+        case OrderAction.HandOverAfterAll:
+        case OrderAction.Cancel:
+        case OrderAction.CancelAgain:
+        case OrderAction.Change:
+        case OrderAction.ChangeContact:
+        case OrderAction.CorrectStep:
+        case OrderAction.RefundAgain:
+        case OrderAction.RecordRefund: {
             return null;
         }
     }
