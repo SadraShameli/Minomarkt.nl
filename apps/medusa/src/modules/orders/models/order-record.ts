@@ -26,7 +26,6 @@ export const OrderRecord = model
         handed_over_together: model.boolean().default(false),
         measuring: model.json().nullable(),
         google_review_asked_at: model.dateTime().nullable(),
-        wants_account: model.boolean().default(false),
         language: model.text().default(DEFAULT_LOCALE),
         placed_at: model.dateTime(),
         received_at: model.dateTime().nullable(),
@@ -42,9 +41,4 @@ export const OrderRecord = model
         { on: ['picked_up_at'], where: 'picked_up_at IS NOT NULL' },
         { on: ['ended_at'], where: 'ended_at IS NOT NULL' },
         { on: ['updated_at'] },
-        {
-            name: 'IDX_order_record_asked_account',
-            on: ['received_at'],
-            where: 'wants_account AND received_at IS NOT NULL',
-        },
     ]);

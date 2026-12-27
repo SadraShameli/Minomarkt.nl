@@ -241,7 +241,6 @@ const status = {
         'morning-report': 'Ochtendrapport',
         'newsletter-signups': 'Aanmeldingen voor de nieuwsbrief',
         offers: 'Aanbiedingen',
-        'order-accounts': 'Accounts bij bestellingen',
         'order-alerts': 'Meldingen over bestellingen',
         'ordering-reopens': 'Herinnering dat bestellen nog uit staat',
         'outside-copies': 'Diensten bijwerken',

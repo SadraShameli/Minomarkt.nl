@@ -26,7 +26,6 @@ export const MessageKind = {
     OrderNoteSms: 'order_note_sms',
     SignInLink: 'sign_in_link',
     SignInLinkNew: 'sign_in_link_new',
-    SignInLinkCheckout: 'sign_in_link_checkout',
     PasswordReset: 'password_reset',
     EmailConfirm: 'email_confirm',
     EmailChangeConfirm: 'email_change_confirm',

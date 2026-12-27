@@ -8,7 +8,5 @@ export const signIn = {
         'Welkom! Klik op de knop hieronder om je account aan te maken. Je bent dan meteen ingelogd.',
     newTitle: 'Maak je account aan',
     text: 'Klik op de knop hieronder om in te loggen op je account bij {shop}.',
-    textAfterOrder:
-        'Welkom! We hebben een account voor je aangemaakt. Klik op de knop hieronder om in te loggen.',
     title: 'Je inloglink',
 };

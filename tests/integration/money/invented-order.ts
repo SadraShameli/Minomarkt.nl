@@ -72,7 +72,6 @@ const receiveSoup = createWorkflow(
                 holdUntil: null,
                 placedAt: new Date(),
                 preorderDay: order.preorderDay,
-                wantsAccount: false,
                 note: '',
                 language: Locale.Dutch,
             })),

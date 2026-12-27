@@ -136,7 +136,6 @@ export const privacy: Translated<typeof source> = {
             receipt_refunded: 'رسید، پول برگشت داده شد',
             review_request: 'درخواست نظر',
             sign_in_link: 'لینک ورود',
-            sign_in_link_checkout: 'لینک ورود بعد از سفارش',
             sign_in_link_new: 'حساب خود را بسازید',
             sign_in_link_staff: 'ورود به حساب شما',
             stock_alert_back: 'دوباره موجود شد',

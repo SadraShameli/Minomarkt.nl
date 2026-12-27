@@ -49,7 +49,6 @@ export const PART_OF_MAIL: Readonly<Record<MessageKind, MailPart | null>> = {
     [MessageKind.OrderNoteSms]: null,
     [MessageKind.SignInLink]: MailMonth.Accounts,
     [MessageKind.SignInLinkNew]: MailMonth.Strangers,
-    [MessageKind.SignInLinkCheckout]: null,
     [MessageKind.PasswordReset]: MailMonth.Accounts,
     [MessageKind.EmailConfirm]: MailMonth.Accounts,
     [MessageKind.EmailChangeConfirm]: MailMonth.Accounts,

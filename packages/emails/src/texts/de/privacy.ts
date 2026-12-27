@@ -137,7 +137,6 @@ export const privacy: Translated<typeof source> = {
             receipt_refunded: 'Kassenbon, erstattet',
             review_request: 'Bitte um Bewertung',
             sign_in_link: 'Anmeldelink',
-            sign_in_link_checkout: 'Anmeldelink nach der Bestellung',
             sign_in_link_new: 'Erstell dein Konto',
             sign_in_link_staff: 'Anmelden bei deinem Konto',
             stock_alert_back: 'Wieder bestellbar',

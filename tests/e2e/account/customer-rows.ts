@@ -10,13 +10,6 @@ const KeptAllergens = z.object({
 
 const Count = z.object({ count: z.coerce.number() });
 
-const Account = z.object({
-    first_name: z.string().nullable(),
-    phone: z.string().nullable(),
-});
-
-const Mark = z.object({ wants_account: z.boolean() });
-
 export function unconfirmEmail(email: string) {
     return inDatabase(
         (sql) =>
@@ -43,37 +36,12 @@ export function readAllergens(email: string) {
     });
 }
 
-export function askForAccount(orderId: string) {
-    return inDatabase(
-        (sql) =>
-            sql`update "order_record" set "wants_account" = true where "order_id" = ${orderId}`,
-    );
-}
-
-export function stillAsksForAccount(orderId: string): Promise<boolean> {
-    return inDatabase(async (sql) => {
-        const [row] = await sql<
-            unknown[]
-        >`select "wants_account" from "order_record" where "order_id" = ${orderId}`;
-        return Mark.parse(row).wants_account;
-    });
-}
-
 export function countAccounts(email: string): Promise<number> {
     return inDatabase(async (sql) => {
         const [row] = await sql<
             unknown[]
         >`select count(*) as "count" from "customer" where "email" = ${email} and "has_account" and "deleted_at" is null`;
         return Count.parse(row).count;
-    });
-}
-
-export function readAccount(email: string) {
-    return inDatabase(async (sql) => {
-        const [row] = await sql<
-            unknown[]
-        >`select "first_name", "phone" from "customer" where "email" = ${email} and "has_account" and "deleted_at" is null`;
-        return Account.parse(row);
     });
 }
 

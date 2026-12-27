@@ -11,7 +11,5 @@ export const signIn: Translated<typeof source> = {
         'Witaj! Kliknij przycisk poniżej, aby założyć konto. Od razu zalogujemy Cię na konto.',
     newTitle: 'Załóż konto',
     text: 'Kliknij przycisk poniżej, aby zalogować się na swoje konto w {shop}.',
-    textAfterOrder:
-        'Witaj! Założyliśmy Ci konto. Kliknij przycisk poniżej, aby się zalogować.',
     title: 'Twój link do logowania',
 };

@@ -85,7 +85,6 @@ import {
 } from './shop-order.tsx';
 import {
     signInLink,
-    signInLinkCheckout,
     signInLinkNew,
     signInLinkStaff,
 } from './sign-in.tsx';
@@ -139,7 +138,6 @@ export const messages: readonly (MailMessage | SmsMessage)[] = [
     privacyErased,
     reviewRequest,
     signInLink,
-    signInLinkCheckout,
     signInLinkNew,
     signInLinkStaff,
     stockAlertConfirm,

@@ -50,7 +50,6 @@ export const customerSamples: Samples<MailOrSmsKind> = {
     ],
     [MessageKind.SignInLink]: usual(link),
     [MessageKind.SignInLinkNew]: usual(link),
-    [MessageKind.SignInLinkCheckout]: usual(link),
     [MessageKind.SignInLinkStaff]: usual({}),
     [MessageKind.PasswordReset]: usual(personalLink),
     [MessageKind.EmailConfirm]: usual({

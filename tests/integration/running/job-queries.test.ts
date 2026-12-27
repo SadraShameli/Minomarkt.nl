@@ -23,12 +23,6 @@ const QUERIES = [
         order by "updated_at" desc limit 50`,
     ],
     [
-        'IDX_order_record_asked_account',
-        `select "id" from "order_record"
-        where "wants_account" = true and "received_at" < now()
-            and "deleted_at" is null`,
-    ],
-    [
         'IDX_reservation_item_held',
         `select "id" from "reservation_item"
         where "quantity" > 0 and "external_id" like 'ordli_%:%'

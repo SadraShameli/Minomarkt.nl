@@ -74,7 +74,6 @@ describe('the room for a mail', () => {
         for (const kind of [
             MessageKind.OrderConfirmed,
             MessageKind.ShopOrderNew,
-            MessageKind.SignInLinkCheckout,
         ]) {
             expect(await findUsedUp(scope, kind)).toBeNull();
         }

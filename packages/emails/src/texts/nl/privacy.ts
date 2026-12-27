@@ -134,7 +134,6 @@ export const privacy = {
             receipt_refunded: 'Kassabon, terugbetaald',
             review_request: 'Beoordeling vragen',
             sign_in_link: 'Inloglink',
-            sign_in_link_checkout: 'Inloglink na afrekenen',
             sign_in_link_new: 'Maak je account aan',
             sign_in_link_staff: 'Inloggen op je account',
             stock_alert_back: 'Weer op voorraad',
