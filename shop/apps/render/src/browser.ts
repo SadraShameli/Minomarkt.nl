@@ -16,6 +16,7 @@ import {
     requireImageSide,
     requirePaperHeight,
 } from './schemas.ts';
+import { trimPaper } from './trim-paper.ts';
 
 const PIXELS_PER_MILLIMETRE = 96 / 25.4;
 const PRINT_SCALE = 300 / 96;
@@ -60,13 +61,16 @@ export class PageBrowser {
         };
         return this.#withPage(request.source, look, signal, async (page) => {
             const height = heightMm ?? (await fitPaper(page, widthMm));
-            return page.pdf({
+            const pdf = await page.pdf({
                 height: `${height}mm`,
                 preferCSSPageSize: heightMm === undefined,
                 printBackground: true,
                 timeout: 0,
                 width: `${widthMm}mm`,
             });
+            return request.source.kind === 'path' && heightMm !== undefined
+                ? trimPaper(pdf, { heightMm, widthMm })
+                : pdf;
         });
     }
 

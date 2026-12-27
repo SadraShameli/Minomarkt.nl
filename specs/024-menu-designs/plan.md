@@ -310,7 +310,7 @@ A preview is a picture for a screen reader: the button says "Bekijk" with name, 
 | Fault or limit | What happens |
 | --- | --- |
 | Limit per visitor | 120 files in 10 minutes, then a clear sentence. Without the counter: refuse, because making files costs the server memory. It is the limit "Menu files" of `packages/shared/src/limits.ts`, counted by the site on Redis |
-| Render service busy (2 at a time, P01) | The request waits, 20 seconds at most; then this screen counts as failed and can be tried again |
+| Render service busy (one at a time, P01) | The request waits, 20 seconds at most; then this screen counts as failed and can be tried again |
 | Render service gone | Every screen fails with "het bestand kon niet worden gemaakt."; looking at the designs still works |
 | A photo does not load | The file is not given; the receipt names the photo |
 | Design with a kind we do not know | Left out, error to Sentry |
