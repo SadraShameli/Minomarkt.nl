@@ -2,6 +2,8 @@
 
 import { type RefObject, useEffect, useRef } from 'react';
 
+import { followPage, onNextFrame } from '~/lib/follow-page';
+
 import { READING_TEXT_MARK } from './reading-mark';
 
 const EYES = 0.6;
@@ -30,12 +32,16 @@ function followReading(
             line.current.style.scale = `${share} 1`;
         }
     };
+    const updating = onNextFrame(update);
+    const stopFollowing = followPage({
+        hear: updating.plan,
+        hearsInside: false,
+        moves: ['scroll', 'resize'],
+    });
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
     return () => {
-        window.removeEventListener('scroll', update);
-        window.removeEventListener('resize', update);
+        stopFollowing();
+        updating.cancel();
     };
 }
 
