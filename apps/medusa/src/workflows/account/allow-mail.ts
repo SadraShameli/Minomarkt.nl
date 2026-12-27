@@ -43,9 +43,11 @@ async function hasRoom(
 
 async function requireRoom(
     scope: MedusaContainer,
+    kind: MessageKind,
     answer: LimitAnswer,
 ): Promise<void> {
     if (!(await hasRoom(scope, LimitName.AccountMailTotal, answer))) {
+        await requireMonthRoom(scope, kind);
         throwProblem(ProblemCode.MailLimit, { period: MailLimitPeriod.Day });
     }
 }
@@ -56,7 +58,7 @@ export async function requireRoomForMail(
 ): Promise<void> {
     await requireSwitchedOn(kind);
     await requireMonthRoom(scope, kind);
-    await requireRoom(scope, await isReached(LimitName.AccountMailTotal));
+    await requireRoom(scope, kind, await isReached(LimitName.AccountMailTotal));
 }
 
 export async function mayMailNewAddress(
@@ -83,6 +85,7 @@ export const countAccountMail = createStep(
     async (kind: MessageKind, { container }) => {
         await requireRoom(
             container,
+            kind,
             await countAttempt(LimitName.AccountMailTotal),
         );
         return new StepResponse(kind, true);
@@ -96,6 +99,7 @@ export const allowAccountMail = createStep(
         await requireSwitchedOn(kind);
         await requireRoom(
             container,
+            kind,
             await countAttempt(LimitName.AccountMailTotal),
         );
         return new StepResponse(kind, true);

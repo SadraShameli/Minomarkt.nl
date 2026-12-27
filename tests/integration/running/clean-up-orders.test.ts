@@ -1,18 +1,26 @@
 import { Modules } from '@medusajs/framework/utils';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
 import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
 import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import {
     PointsCause,
     type PointsService,
 } from '@minomarkt/medusa/src/modules/points/service';
+import { TELEGRAM_MODULE } from '@minomarkt/medusa/src/modules/telegram/index';
+import type { TelegramService } from '@minomarkt/medusa/src/modules/telegram/service';
+import { FORGOTTEN_MARK } from '@minomarkt/medusa/src/telegram/card';
 import { removeOldOrders } from '@minomarkt/medusa/src/workflows/running/clean-up/orders';
 import { firstDayOfBooks } from '@minomarkt/medusa/src/workflows/running/clean-up/periods';
-import { momentOf } from '@minomarkt/shared/dates';
+import { addMinutes, dayOf, momentOf } from '@minomarkt/shared/dates';
 import {
     AmountPart,
     AmountRowKind,
@@ -27,7 +35,11 @@ import {
     RefundWay,
     WayToPay,
 } from '@minomarkt/shared/values/order';
-import { Channel } from '@minomarkt/shared/values/people';
+import {
+    Channel,
+    PrivacyKind,
+    PrivacyState,
+} from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -161,10 +173,109 @@ describe('the clean-up of orders', () => {
         expect(await isThere(orderId)).toBe(true);
     });
 
-    it('never removes an order that has no end', async () => {
-        const { orderId } = await makeOrder(null);
-        await removeOldOrders(shop.scope);
-        expect(await isThere(orderId)).toBe(true);
+    describe('without an end', () => {
+        function bookPickup(orderId: string, startsAt: Date) {
+            return shop.scope
+                .resolve<PickupService>(PICKUP_MODULE)
+                .createPickupBookings({
+                    day: dayOf(startsAt),
+                    ends_at: addMinutes(startsAt, 15),
+                    order_id: orderId,
+                    starts_at: startsAt,
+                });
+        }
+
+        it('removes it from the year in which it was placed', async () => {
+            const old = await makeOrder(null, lastMomentOfOldYear);
+            const kept = await makeOrder(null, booksStart);
+            await removeOldOrders(shop.scope);
+            expect(await isThere(old.orderId)).toBe(false);
+            expect(await isThere(kept.orderId)).toBe(true);
+        });
+
+        it('counts from the pickup day when it has one', async () => {
+            const old = await makeOrder(null);
+            const kept = await makeOrder(null);
+            await bookPickup(old.orderId, lastMomentOfOldYear);
+            await bookPickup(kept.orderId, booksStart);
+            await removeOldOrders(shop.scope);
+            expect(await isThere(old.orderId)).toBe(false);
+            expect(await isThere(kept.orderId)).toBe(true);
+        });
+
+        it('leaves no points on their way', async () => {
+            const points = shop.scope.resolve<PointsService>(POINTS_MODULE);
+            const { orderId } = await makeOrder(null);
+            await points.createPointsEntries({
+                cause: PointsCause.Received,
+                customer_id: CUSTOMER,
+                key: `placed:${orderId}`,
+                kind: PointsKind.Earned,
+                order_id: orderId,
+                points: 7,
+                state: PointsState.Pending,
+            });
+            const before = await points.readBalance(CUSTOMER);
+            await removeOldOrders(shop.scope);
+            expect(await points.readBalance(CUSTOMER)).toEqual({
+                ...before,
+                pending: before.pending - 7,
+            });
+        });
+
+        it('stays while a chat still shows its person', async () => {
+            const telegram =
+                shop.scope.resolve<TelegramService>(TELEGRAM_MODULE);
+            const { orderId } = await makeOrder(null);
+            const chat = await telegram.createTelegramChats({
+                bot: 'without-a-key',
+                chat_id: '-1000000000001',
+                events: [],
+                forms: [],
+                label: 'Verzonnen groep',
+            });
+            const card = await telegram.createTelegramCards({
+                chat_id: chat.id,
+                message_id: 1,
+                order_id: orderId,
+            });
+            await expect(removeOldOrders(shop.scope)).rejects.toThrow(
+                '1 rows were not removed',
+            );
+            expect(await isThere(orderId)).toBe(true);
+            await telegram.updateTelegramCards({
+                fingerprint: FORGOTTEN_MARK,
+                id: card.id,
+            });
+            await removeOldOrders(shop.scope);
+            expect(await isThere(orderId)).toBe(false);
+        });
+
+        it('goes although somebody waits for it to erase their data', async () => {
+            const { orderId } = await makeOrder(null);
+            const { emailKey = '' } = personKeys({
+                email: `klant-${orderId}@example.test`,
+            });
+            const orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
+            const [record] = await orders.listOrderRecords({
+                order_id: orderId,
+            });
+            await orders.updateOrderRecords({
+                email_key: emailKey,
+                id: record?.id ?? '',
+            });
+            await shop.scope
+                .resolve<PeopleService>(PEOPLE_MODULE)
+                .createPrivacyRequests({
+                    contact: `klant-${orderId}@example.test`,
+                    email_key: emailKey,
+                    kind: PrivacyKind.Erase,
+                    state: PrivacyState.Waiting,
+                    waits_for_orders: true,
+                });
+            await removeOldOrders(shop.scope);
+            expect(await isThere(orderId)).toBe(false);
+        });
     });
 
     it('waits for an open refund', async () => {

@@ -2,16 +2,26 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import robots from '~/app/robots';
 
-const { SITE } = vi.hoisted(() => ({ SITE: 'https://shop.example.test' }));
+const { SITE, startContent } = vi.hoisted(() => ({
+    SITE: 'https://shop.example.test',
+    startContent: vi.fn(),
+}));
 
 vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
 vi.mock('~/environment', () => ({ environment: { SITE_ADDRESS: SITE } }));
+vi.mock('~/server/content/start', () => ({ startContent }));
 
 afterEach(() => {
     vi.unstubAllEnvs();
 });
 
 describe('the robots file', () => {
+    it('starts the content without waiting for it', async () => {
+        startContent.mockReturnValueOnce(new Promise(() => undefined));
+        await expect(robots()).resolves.toBeDefined();
+        expect(startContent).toHaveBeenCalledOnce();
+    });
+
     it('closes the private addresses and names the sitemap', async () => {
         vi.stubEnv('SHOP_MODE', 'live');
         expect(await robots()).toEqual({

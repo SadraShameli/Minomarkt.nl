@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 import { savedStateOfMember } from '~/modules/staff/overview';
@@ -11,6 +12,7 @@ import {
 } from '~/workflows/staff/change-staff';
 import {
     type NewStaff,
+    NoMail,
     type StaffRequest,
     StaffWork,
 } from '~/workflows/staff/staff-input';
@@ -22,7 +24,11 @@ const calls = vi.hoisted(() => ({
     askConfirmation: vi.fn(),
     inviteStaff: vi.fn(),
     inviteStaffAgain: vi.fn(),
+    readBlockedEmails: vi.fn(),
+    readNoMail: vi.fn(),
+    releaseAddress: vi.fn<(run: object) => Promise<unknown>>(),
     removeStaff: vi.fn(),
+    requireStaffMail: vi.fn(),
     resetSecondStep: vi.fn(),
     saveStaff: vi.fn(),
     sendPasswordLink: vi.fn(),
@@ -54,6 +60,21 @@ vi.mock('~/modules/staff/access/log', () => ({
 vi.mock('~/workflows/access/reset-second-step', () => ({
     resetSecondStep: () => ({ run: calls.resetSecondStep }),
 }));
+vi.mock('~/modules/lettermint/service', () => ({
+    ReleaseResult: {
+        HeldBack: 'held_back',
+        InReview: 'in_review',
+        Released: 'released',
+    },
+}));
+vi.mock('~/workflows/messages/release-address', () => ({
+    releaseAddress: () => ({ run: calls.releaseAddress }),
+}));
+vi.mock('~/workflows/staff/staff-mail', () => ({
+    readBlockedEmails: calls.readBlockedEmails,
+    readNoMail: calls.readNoMail,
+    requireStaffMail: calls.requireStaffMail,
+}));
 vi.mock('~/workflows/staff/invite-staff', () => ({
     inviteStaff: () => ({ run: calls.inviteStaff }),
 }));
@@ -83,6 +104,8 @@ let scope: MedusaContainer;
 
 beforeEach(() => {
     vi.resetAllMocks();
+    calls.readNoMail.mockResolvedValue(null);
+    calls.readBlockedEmails.mockResolvedValue([]);
     ({ scope } = pretendStaff([
         memberRow(OWNER.id, { role: Role.Owner }),
         memberRow('staff_cook'),
@@ -165,6 +188,8 @@ describe('a change of staff', () => {
         });
         expect(await startInviting(scope, OWNER, CODE)).toEqual({
             link: 'https://dashboard.example.test/app/invite?token=invented',
+            noMail: null,
+            released: null,
             waitsForEmail: false,
         });
     });
@@ -182,5 +207,103 @@ describe('a change of staff', () => {
         ).rejects.toMatchObject({ code: 'shop:not_allowed' });
         expect(calls.writeRefused).toHaveBeenCalledOnce();
         expect(calls.writeLog).not.toHaveBeenCalled();
+    });
+});
+
+function askedLines(): string {
+    return z
+        .array(z.string())
+        .parse(calls.askConfirmation.mock.calls[0]?.[4])
+        .join(' ');
+}
+
+describe('a mail to staff that does not go out', () => {
+    it.each([
+        [NoMail.Blocked, 'want dat adres is geblokkeerd'],
+        [NoMail.Off, 'want die staat uit bij de instellingen'],
+    ])('gives the owner the link of an invitation: %s', async (why, words) => {
+        calls.readNoMail.mockResolvedValue(why);
+        await startInviting(scope, OWNER, NEW);
+        expect(askedLines()).toContain(words);
+        expect(askedLines()).toContain('Geef die zelf door.');
+        expect(askedLines()).not.toContain('krijgt een uitnodiging');
+        calls.useConfirmation.mockResolvedValue({ wanted: NEW });
+        calls.inviteStaff.mockResolvedValue({
+            result: { address: '/invite?token=invented', staffId: 'staff_new' },
+        });
+        expect(await startInviting(scope, OWNER, CODE)).toMatchObject({
+            noMail: why,
+        });
+    });
+
+    it('says what to do with a new address that is blocked', async () => {
+        calls.readNoMail.mockResolvedValue(NoMail.Blocked);
+        const request: StaffRequest = {
+            email: 'asked@example.test',
+            seen: savedStateOfMember(await requireMember(scope, 'staff_cook')),
+            work: StaffWork.Save,
+        };
+        await startChangingStaff(scope, OWNER, 'staff_cook', request);
+        expect(askedLines()).toContain('Er gaat geen mail naar asked@');
+        expect(askedLines()).toContain('vul een ander adres in');
+        calls.useConfirmation.mockResolvedValue({
+            request,
+            staffId: 'staff_cook',
+        });
+        calls.saveStaff.mockResolvedValue({ result: { waitsForEmail: true } });
+        expect(
+            await startChangingStaff(scope, OWNER, 'staff_cook', CODE),
+        ).toMatchObject({ noMail: NoMail.Blocked, waitsForEmail: true });
+    });
+
+    it('refuses a password link before the question', async () => {
+        calls.requireStaffMail.mockImplementation(async () =>
+            throwProblem(ProblemCode.AddressBlocked, {}),
+        );
+        await expect(
+            startChangingStaff(scope, OWNER, 'staff_cook', {
+                work: StaffWork.PasswordLink,
+            }),
+        ).rejects.toMatchObject({ code: 'shop:address_blocked' });
+        expect(calls.askConfirmation).not.toHaveBeenCalled();
+    });
+});
+
+describe('releasing the address of staff', () => {
+    const RELEASE: StaffRequest = { work: StaffWork.ReleaseAddress };
+    const ADDRESSES = ['staff_cook@example.test', 'asked@example.test'];
+
+    it('names the addresses and asks to be sure', async () => {
+        calls.readBlockedEmails.mockResolvedValue(ADDRESSES);
+        await startChangingStaff(scope, OWNER, 'staff_cook', RELEASE);
+        expect(askedLines()).toContain(ADDRESSES.join(' en '));
+        expect(askedLines()).toContain('dat het adres weer werkt');
+    });
+
+    it('frees each one, and tells when one still waits', async () => {
+        calls.readBlockedEmails.mockResolvedValue(ADDRESSES);
+        calls.useConfirmation.mockResolvedValue({
+            request: RELEASE,
+            staffId: 'staff_cook',
+        });
+        calls.releaseAddress
+            .mockResolvedValueOnce({ result: 'in_review' })
+            .mockResolvedValueOnce({ result: 'released' });
+        expect(
+            await startChangingStaff(scope, OWNER, 'staff_cook', CODE),
+        ).toMatchObject({ released: 'in_review' });
+        expect(
+            calls.releaseAddress.mock.calls.map(([given]) => given),
+        ).toMatchObject(
+            ADDRESSES.map((email) => ({
+                input: { action: 'staff.change', email, subject: 'staff_cook' },
+            })),
+        );
+    });
+
+    it('is refused when nothing is blocked', async () => {
+        await expect(
+            startChangingStaff(scope, OWNER, 'staff_cook', RELEASE),
+        ).rejects.toMatchObject({ code: 'shop:already_done' });
     });
 });

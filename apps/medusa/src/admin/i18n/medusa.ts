@@ -174,12 +174,12 @@ export const medusaTexts = {
     },
     resetPassword: {
         expiredTokenTitle: 'Je resettoken is verlopen',
-        hint: 'Voer hieronder je e-mail in en we sturen je instructies om je wachtwoord te resetten.',
+        hint: 'Vul je e-mailadres in en vraag een link aan om een nieuw wachtwoord te kiezen.',
         invalidLinkHint: 'Probeer je wachtwoord opnieuw te resetten.',
         invalidLinkTitle: 'Je resetlink is ongeldig',
         invalidTokenTitle: 'Je resettoken is ongeldig',
         successfulRequest:
-            'We hebben je een e-mail gestuurd die je kunt gebruiken om je wachtwoord te resetten. Controleer je spamfolder als je deze niet binnen een paar minuten hebt ontvangen.',
-        successfulRequestTitle: 'We hebben je een e-mail gestuurd',
+            'Klik op de link in de e-mail om een nieuw wachtwoord te kiezen. Geen e-mail gekregen? Kijk bij je spam of vraag het de eigenaar.',
+        successfulRequestTitle: 'Kijk in je e-mail',
     },
 };

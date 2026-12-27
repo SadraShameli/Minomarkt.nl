@@ -66,6 +66,7 @@ export const ProblemCode = {
     WrongPassword: 'wrong_password',
     PasswordTooShort: 'password_too_short',
     AddressInUse: 'address_in_use',
+    AddressBlocked: 'address_blocked',
     GoogleInUse: 'google_in_use',
     GoogleUnconfirmed: 'google_unconfirmed',
     SecondStepNeeded: 'second_step_needed',

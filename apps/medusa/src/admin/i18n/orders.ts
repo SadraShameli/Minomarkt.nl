@@ -427,8 +427,11 @@ export const orders = {
         notPickedUp: 'Niet opgehaald',
         cancel: 'Annuleren…',
         done: '{{count}} bestellingen bijgewerkt.',
+        noName: 'zonder naam',
+        noPhone: 'geen telefoonnummer',
         skipped: 'Overgeslagen',
         running: 'Annuleren loopt. Kijk bij de bestelling wat je kunt doen.',
+        toCall: 'Bel deze klanten zelf, ze krijgen geen bericht',
         close: 'Sluiten',
     },
     refundStates: {

@@ -4,12 +4,14 @@ import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
 import { readFromShop } from '~/admin/components/access/read-shop';
+import { NoMail } from '~/workflows/staff/staff-input';
 
 export const STAFF_LIST = '/admin/shop/staff';
 export const STAFF_LIST_KEY = ['shop', 'staff'] as const;
 
 const StaffMember = z.object({
     askedEmail: z.string().nullable(),
+    blockedEmails: z.array(z.string()),
     email: z.string(),
     id: z.string(),
     invitation: z
@@ -35,6 +37,8 @@ const StaffList = z.object({ staff: z.array(StaffMember) });
 
 export const StaffAnswer = z.object({
     link: z.string().nullable(),
+    noMail: z.enum(NoMail).nullable(),
+    released: z.enum(['held_back', 'in_review', 'released']).nullable(),
     waitsForEmail: z.boolean(),
 });
 

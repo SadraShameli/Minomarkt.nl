@@ -54,6 +54,8 @@ The two rows with keys and signing in are there because the owner and staff prep
 
 **The health check** of a container asks only whether the program runs: `/health` of Medusa and render, and `/robots.txt` of the site. It never asks the database or Redis: a short restart of the database would otherwise make every program unhealthy.
 
+`/robots.txt` also starts Payload, and its answer does not wait for that (`startContent` in `apps/web/src/server/content/start.ts`). Whoever opens Payload first starts its timer of the jobs, and that timer keeps the visit it was started in for its error reports. Payload's own admin opens it inside the visit of a member of staff. Traefik sends nobody to a container before its health check is good, so the health check is always first, and it starts Payload for nobody.
+
 **State of the worker.** Medusa loads no routes in the mode `worker` (read in `dist/loaders/index.js` of 2.25.5: `loadEntrypoints` stops there), so only `/health` answers. The job `worker-state` writes the worker's commit and mode in Redis every minute, with an end after 3 minutes. It is the only job without P04's `defineJob`, because it must also run while `running.jobsStopped` is on.
 
 ## Own code, and why
