@@ -11,7 +11,6 @@ shop/apps/medusa/        instrument.ts, src/workflows/running/, src/jobs/clean-u
                          src/scripts/measure.ts, src/scripts/after-restore.ts
 shop/apps/web/           src/instrumentation.ts, src/instrumentation-client.ts, src/app/global-error.tsx
 shop/infra/
-├── secrets/             gitleaks.toml, search.sh
 ├── release/             step.ts, publishable-key.ts
 ├── legal/               services.ts, privacybeleid.html, cookiebeleid.html
 └── running.md           the guide for release, way back, restore and alarms
@@ -31,7 +30,7 @@ shop/docker-compose.dokploy.yml, shop/docker-compose.production.yml
 | Errors and speed | `@sentry/bun` in Medusa, worker and render, `@sentry/nextjs` in the site, 11.29.0 | Pyroscope: needs its own server (research.md) |
 | Slow functions | Bun's own `node:inspector` profiler, which can start and stop while the program runs and gives a `.cpuprofile` for Chrome or speedscope | Excimer, SPX: PHP only |
 | Figures per address | Sentry's official address "Query Explore Events in Table Format" | Prometheus and Grafana as now: two more programs to host for the same figures |
-| Secrets | gitleaks 8.30.1 and GitHub's push protection | TruffleHog (research.md) |
+| Secrets | GitHub's push protection | TruffleHog (research.md) |
 
 Patterns taken from the owner's projects, all from sadra.nl: the two compose files, `migrate` before the programs, addresses as labels, the inside network, the copies through Dokploy, one user for the database, and the health check in Bash. Not taken: own machines as GitHub runners, because this repository is public.
 
@@ -203,17 +202,16 @@ The mode of P01 decides what may leave. This part checks that every outgoing cal
 | Missing payments | Only this shop knows which payments have an order |
 | Clean-up | Neither Medusa nor Payload has periods |
 | Cleaning error reports | Sentry's own settings leave out fields, not a phone number inside a text |
-| Rules for gitleaks | Its own rules know keys, not phone numbers, server names or exports |
 
 ## Constraints that this part must show
 
 | Constraint | Where |
 | --- | --- |
-| C6, C37 | Nothing is run while building except the search for secrets. A bad version, putting a copy back and a day under load are part 13 of the final round |
+| C6, C37 | Nothing is run while building. A bad version, putting a copy back and a day under load are part 13 of the final round |
 | C16, FR-082 | No file of the current shop changes. Everything stands in `shop/` and `.github/`, which its deploy ignores |
 | C20 | "Clean-up" |
 | C26 | Own programs and scripts on Bun or Bash |
 | C40, C47 | Copies as the owner's other projects make them, by Dokploy; no second server |
-| C27, C32 | gitleaks before the push; history stays |
+| C27, C32 | Only invented values in the repository; history stays |
 | C27, decision on "je" | The privacy and cookie texts of T021 say "je". The cookie notice and the cookie list are P26's, also in "je" |
 | C31 | The checks send no statistics |

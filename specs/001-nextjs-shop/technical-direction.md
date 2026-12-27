@@ -29,7 +29,7 @@ Input for `/speckit-plan`. "Decided" was chosen by the owner. "Proposed" was rec
 | App | Next.js 16.5, React 19.3, TypeScript, Bun workspaces and Turborepo, laid out like Medusa's own starter | Bun is the owner's choice (C26), as in the other projects. On 26 December Bun installed Medusa 2.25.5, Payload 3.97 and Next.js 16.5.3 together with Bun 1.5.0 |
 | Database | One PostgreSQL 18 with a database for Medusa and one for Payload | Each system owns and migrates its own data. Version 18 is documented by the backup tool |
 | Backup | Dokploy's own: both databases every hour and every night, the photos every night, to the place that the owner's other projects use. Redis saves to disk and never throws running work away | The owner wants no second server (C47). It loses at most one hour, where pgBackRest lost minutes |
-| Limits, spam, secrets | rate-limiter-flexible, ALTCHA, GitHub push protection with gitleaks | Medusa limits only wrong second-step codes |
+| Limits, spam, secrets | rate-limiter-flexible, ALTCHA, GitHub push protection | Medusa limits only wrong second-step codes |
 | Watching the shop | The shop's own alerts, health checks, and Dokploy's notifications | The owner wants nothing that watches from outside (C47) |
 | Redis | For Medusa's sessions, events, locks and workflows | Needed by Medusa in production |
 | Customer sign-in | Medusa's customer accounts with password and Google; the link by email is an own provider | One customer record, next to the orders |

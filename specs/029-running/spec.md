@@ -2,7 +2,7 @@
 
 **Part of**: [the overall spec](../001-nextjs-shop/spec.md) | **Roadmap**: [P29](../001-nextjs-shop/roadmap.md) | **Date**: 2026-12-26
 
-This part keeps the shop running and its data safe: saving and putting back, watching, error reports, releases with a way back, the search for secrets, and removing old personal data. Customers notice it only when it fails. Staff get an alert before a customer calls.
+This part keeps the shop running and its data safe: saving and putting back, watching, error reports, releases with a way back, and removing old personal data. Customers notice it only when it fails. Staff get an alert before a customer calls.
 
 ## Lines of this part
 

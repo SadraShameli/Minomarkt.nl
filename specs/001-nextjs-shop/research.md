@@ -101,7 +101,7 @@ Most of the 38,756 script lines and 34,025 style lines are replaced or disappear
 | Backup, 5 minutes at most | pgBackRest (4,565 stars) to storage outside the server | Dokploy's backup: a timed copy only; WAL-G: equal | A database image and a restore test |
 | Is the shop up | Uptime Kuma (95,942 stars), with its push monitors for the jobs, and a small browser check, on another machine of the owner. It runs on Node.js in its own container, so the owner is asked (C26) | Checkly ($24 to $64 a month); Healthchecks.io: Uptime Kuma does the same | One check address |
 | Limits on attempts | rate-limiter-flexible (22.8 million downloads) | Medusa has none, except on the second sign-in step | The table of limits |
-| Leaked secrets | GitHub's push protection (on, checked) and gitleaks (32,154 stars) | TruffleHog | Rules for server addresses |
+| Leaked secrets | GitHub's push protection (on, checked) | TruffleHog | Rules for server addresses |
 | Errors and slow pages | Errors through `@sentry/bun` with preload, and Payload's and Next.js' own parts. Speed tracing works on Bun with Sentry 11; the share of traces can change while running, a new key needs a restart | Pyroscope: needs its own server | Removing personal data |
 | Tests | Vitest, Playwright, k6 for many orders at once. Modules and workflows are tested with Vitest against a started Medusa | Medusa's own test kit: only for Jest, and it did not start on Bun after several tries | The tests |
 
@@ -307,7 +307,7 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [babel-plugin-react-compiler](https://www.npmjs.com/package/babel-plugin-react-compiler) | 1.0.0, 2025-10-07 | 2024 | MIT | Part of React | 139,038,363 |
 | [@types/qrcode](https://www.npmjs.com/package/@types/qrcode) | 1.5.6, 2025-10-24 | 2016 | MIT | 51,546 | 123,824,796 |
 
-Services and programs: pgBackRest (4,565 stars, MIT), restic (38,229, BSD-2-Clause), Uptime Kuma (95,942, MIT), gitleaks (32,154, MIT), k6 (32,624, AGPL), PostgreSQL 18, Redis 8, Dokploy.
+Services and programs: pgBackRest (4,565 stars, MIT), restic (38,229, BSD-2-Clause), Uptime Kuma (95,942, MIT), k6 (32,624, AGPL), PostgreSQL 18, Redis 8, Dokploy.
 
 What the added packages are for:
 

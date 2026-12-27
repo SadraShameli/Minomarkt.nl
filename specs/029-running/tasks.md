@@ -2,30 +2,13 @@
 
 **Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md)
 
-Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, lint, format, type check or build; the search for secrets may run (C6). Nothing on a server happens without the owner's word. `[P]` means: can run side by side with the other `[P]` tasks whose waits are met. T001 to T004 and T021 wait for no other part. The exact waits are in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits).
+Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, lint, format, type check or build. Nothing on a server happens without the owner's word. `[P]` means: can run side by side with the other `[P]` tasks whose waits are met. T001 to T004 and T021 wait for no other part. The exact waits are in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits).
 
 **Changed on 27 December 2026 (C47)**: T005 to T007, T009 and T012 to T014 were built and taken out again, with what the other tasks held of them: no second server, no image for PostgreSQL, no check of the shop. Dokploy makes the copies. The texts below stay as they were built; what counts is [plan.md](plan.md).
 
 ## Keeping things private
 
-- [x] **P29-T001** [P] Write the rules of the search for secrets.
-  - Files: `infra/secrets/gitleaks.toml`, `infra/secrets/README.md`
-  - Holds: gitleaks' own rules; private network names and internet addresses; SSH targets; Dutch phone numbers and email addresses outside a short list (`example.test`, the shop's public ones); export files (SQL, dumps, table files) and order lists; amounts next to words for turnover. The file never holds a real private value: those come from a list outside the repository, `SHOP_PRIVATE_WORDS`
-  - Lines: FR-073
-  - Waits for: nothing
-  - Done when: each kind named in FR-073 has a rule with an invented example that it catches
-- [x] **P29-T002** Stop a push that holds something private.
-  - Files: `infra/secrets/search.sh`, run by hand (C55)
-  - Holds: the hook searches only the commits that are being pushed, for the whole repository; install puts the hook and its rules in the shared git folder, because branches such as `release` have no `shop/`, so every branch and worktree is covered; the workflow also goes to `release` with an own pull request, which deploys nothing; the workflow does the same on every push, with values hidden, because Actions logs are public; actions pinned to their commit
-  - Lines: FR-073
-  - Waits for: P29-T001
-  - Done when: from every branch, a push with an invented phone number is refused with file and line only, and no other check runs in the workflow
-- [x] **P29-T003** Search the files that are in the repository now.
-  - Files: `infra/secrets/gitleaks.toml` (exceptions, each with its reason in the pull request)
-  - Holds: one run over all files, not over the history (C32); a list of findings for the lead outside git. A real secret is replaced at its service first. A change in a file of the current shop goes to the owner as an emergency change (C16)
-  - Lines: FR-073
-  - Waits for: P29-T002
-  - Done when: a second run finds nothing that is not a named exception
+- [x] **P29-T001 to T003** Taken out again on 27 December 2026: no gitleaks and no other search for secrets of our own (C56). GitHub refuses a push with a real key by itself.
 - [x] **P29-T004** [P] Check that work on the new shop deploys nothing.
   - Files: `infra/running.md` (section "The current shop")
   - Holds: read `deploy-theme.yml`: it ignores `shop/**`, `specs/**`, `.github/**` and hides `/shop/` and `/specs/` from the server; the rule that no other new root file may be made; what a mixed merge does

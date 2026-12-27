@@ -34,7 +34,7 @@ The new shop has every part of the current one, also the smallest. A late part m
 ### VIII. Write First, Test at the Very End (NON-NEGOTIABLE)
 Agents write the code and its new unit and browser tests side by side, and run neither. No test, lint, format, type check or test build runs per task, agent, branch, merge or story, and no automatic check on GitHub or in a commit hook starts one. While anything is still unwritten, agents only write code: no shop, database, container, browser or data move is started, also not to prove one repair. They prove by reading, and report what only a run can show. One round starts only when every line of code of the whole project is written, refactored and merged, and before going live. It runs on the owner's PC and Mac, never on the server, with one heavy run at a time on the Mac; after fixes only the failed parts run again, and then the whole round once more. Only the new tests count, not those of the old shop. Going live without a green round is not allowed.
 
-The quick search for secrets before a push is not part of this round. The rehearsals of the data move come after it, on the owner's word. No image is built on GitHub's machines: Dokploy builds the shop from the repository, and what it builds from the commit that passed the round goes live.
+The rehearsals of the data move come after it, on the owner's word. No image is built on GitHub's machines: Dokploy builds the shop from the repository, and what it builds from the commit that passed the round goes live.
 
 ### IX. Bun Only (NON-NEGOTIABLE)
 Installing packages, running scripts and running the live server use Bun. No Node.js runtime, pnpm, npm or yarn. A vendor that does not document Bun is no reason for another tool.

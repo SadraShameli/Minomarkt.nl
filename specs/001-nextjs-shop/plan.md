@@ -87,7 +87,7 @@ Checked before writing and again after the contracts.
 | C2, C4 | "Own code"; research.md |
 | C3 | research.md, section 5: one complete table of every young or little used package with its reason, for which the owner gives one yes at the go; no package outside section 5 |
 | C5 | technical-direction.md, "shadcn first"; `components/ui` holds shadcn's parts only |
-| C6, C7 | quickstart.md; tasks.md, "The one test round"; the hook in `.claude/hooks`; no automatic check on GitHub besides the search for secrets |
+| C6, C7 | quickstart.md; tasks.md, "The one test round"; the hook in `.claude/hooks`; no automatic check on GitHub |
 | C8 | "Who builds what"; roadmap.md, with the exact waits, the build branch that keeps nobody waiting, and at most 20 agents per wave |
 | C9 | The order of building below; no date is a reason to leave something out |
 | C10 | "How it fits together" |
@@ -106,7 +106,7 @@ Checked before writing and again after the contracts.
 | C23, C24 | The questions for the owner are only the two lists under "What only the owner can give", asked in one go |
 | C25 | admin-api.md; pages and widgets inside Medusa's dashboard |
 | C26 | Bun images, `bunfig.toml`; no tool of the shop needs Node.js. Vitest, k6 and Playwright with Chromium ran on Bun on 26 December; Playwright's WebKit did not get that far, see "Not proven yet". |
-| C27 | `shop/CLAUDE.md`; gitleaks before every push. All texts say "je", also the legal pages, the cookie notice and the cookie list |
+| C27 | `shop/CLAUDE.md`; only invented values. All texts say "je", also the legal pages, the cookie notice and the cookie list |
 | C28 | Four consent signals to Tag Manager; no link between Analytics and Ads |
 | C29, C37 | No trials; the money checks open the final round, and "Not proven yet" names the rest |
 | C30 | `review`, with the order line for a real buyer |
@@ -216,7 +216,7 @@ F3, F10 and F11 run next to F2 to F9. The second reading starts when F7 is done;
 | FR-046 to FR-054 orders, refunds, tax | Refund and change workflows, `ledger`, `documents` |
 | FR-055 to FR-061 content and Google | content.md, machine-addresses.md; features consent and measuring; subscribers Google and Algolia |
 | FR-062 to FR-066 messages | events-and-messages.md, `packages/emails` |
-| FR-067 to FR-073 security and privacy | Limits, `requireStaff`, erase and clean-up, gitleaks |
+| FR-067 to FR-073 security and privacy | Limits, `requireStaff`, erase and clean-up, only invented values in the repository |
 | FR-074 to FR-081 moving | data-move.md, switch-plan.md |
 | FR-082 to FR-088 running | `infra/`, jobs, Dokploy's backup, deploy rules of the current shop |
 | FR-089 tests | `tests/`, quickstart.md |

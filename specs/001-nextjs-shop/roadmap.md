@@ -49,7 +49,7 @@ This file divides the shop into parts. It is not a list of phases: **all parts a
 | P26 Cookies and measuring | `026-measuring` | Cookie notice, Tag Manager, browser and server events, order origin, map permission, "half a card in view" | P02, P03, P04, P05, P06 |
 | P27 Google services | `027-google` | Google menu, Merchant Center, connection with Google | P02, P03, P04, P06, P24-T002 |
 | P28 Settings and status | `028-settings` | Settings pages, staff, log, status of jobs and connections, the block "Snelheidsmeting", the owner's own test order, tools | P03, P04; the commands (T032 to T037) also the parts whose work they start |
-| P29 Running | `029-running` | Backup and restore, watching, error reports, the first release, release and way back, what the staff address lets through, search for secrets, clean-up of old data | T001 to T004 and T021 nothing; the rest P01, P04 and per task more |
+| P29 Running | `029-running` | Backup and restore, watching, error reports, the first release, release and way back, what the staff address lets through, clean-up of old data | T001 to T004 and T021 nothing; the rest P01, P04 and per task more |
 | P30 Moving the data | `030-data-move` | The lead's throwaway scripts, what is taken over from the prepared shop, rehearsals, comparison, way back | Tables of P02, fields of P06, and the saving of P03, P10 and P14 |
 
 The final round and the evening of the switch are in the overall `tasks.md` of this folder.
