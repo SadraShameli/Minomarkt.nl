@@ -49,6 +49,7 @@ export function Photo({
             })}
             src={address}
             style={{
+                maxWidth: '100%',
                 objectFit: fillsBox ? 'cover' : undefined,
                 objectPosition: focus && `${focus.x}% ${focus.y}%`,
             }}
