@@ -17,10 +17,12 @@ function readAnswer(text: string): unknown {
 export async function askShop(
     address: `/admin/shop/${string}`,
     {
+        actionKey,
         body,
         isOwnRefresh = false,
         method = body === undefined ? 'GET' : 'POST',
     }: {
+        readonly actionKey?: string;
         readonly body?: Readonly<Record<string, unknown>>;
         readonly isOwnRefresh?: boolean;
         readonly method?: 'DELETE' | 'GET' | 'POST';
@@ -31,6 +33,7 @@ export async function askShop(
         credentials: 'include',
         headers: {
             ...(body !== undefined && { 'content-type': 'application/json' }),
+            ...(actionKey !== undefined && { 'x-action-key': actionKey }),
             ...(isOwnRefresh && { 'x-own-refresh': '1' }),
         },
         method,

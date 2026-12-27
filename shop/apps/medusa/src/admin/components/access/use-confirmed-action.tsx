@@ -16,6 +16,7 @@ export type Refuse = (
 ) => void;
 
 export interface ConfirmedAction {
+    readonly actionKey?: string;
     readonly address: `/admin/shop/${string}`;
     readonly body?: Readonly<Record<string, unknown>>;
     readonly cancelText?: string;
@@ -58,6 +59,7 @@ export function useConfirmedAction() {
     }
 
     async function askAndConfirm({
+        actionKey,
         address,
         body = {},
         cancelText,
@@ -66,7 +68,7 @@ export function useConfirmedAction() {
         onRefused = explain,
         title,
     }: ConfirmedAction): Promise<Outcome> {
-        let asked = await askShop(address, { body, method });
+        let asked = await askShop(address, { actionKey, body, method });
         while (
             !asked.isDone &&
             asked.problem?.code === ProblemCode.NeedsConfirmation
@@ -88,6 +90,7 @@ export function useConfirmedAction() {
                 return { isCancelled: true, isDone: false };
             }
             asked = await askShop(address, {
+                actionKey,
                 body: { confirmation: code },
                 method,
             });

@@ -11,7 +11,7 @@ import {
     useQuery,
     useQueryClient,
 } from '@tanstack/react-query';
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -278,10 +278,16 @@ export type SaveOutcome =
     | { readonly answer: unknown; readonly isSaved: true }
     | { readonly isSaved: false; readonly wrong: readonly WrongField[] };
 
+interface UnansweredWork {
+    readonly asked: string;
+    readonly key: string;
+}
+
 export function useCatalogueSave() {
     const { t } = useTranslation('catalogue');
     const { isRunning, run } = useConfirmedAction();
     const queryClient = useQueryClient();
+    const unanswered = useRef<UnansweredWork | null>(null);
 
     function namesOf(problem: ShopProblem): string {
         switch (problem.code) {
@@ -335,9 +341,19 @@ export function useCatalogueSave() {
     }
 
     async function save(action: ConfirmedAction): Promise<SaveOutcome> {
-        const outcome = await run({ onRefused: explain, ...action });
+        const asked = JSON.stringify([action.address, action.body]);
+        const { current: before } = unanswered;
+        const actionKey =
+            before?.asked === asked ? before.key : crypto.randomUUID();
+        const outcome = await run({
+            actionKey,
+            onRefused: explain,
+            ...action,
+        });
+        unanswered.current = null;
         if (!outcome.isDone) {
             if ('isUnanswered' in outcome) {
+                unanswered.current = { asked, key: actionKey };
                 void readAgain();
             }
             return {
