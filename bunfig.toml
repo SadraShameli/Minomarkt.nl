@@ -757,12 +757,7 @@ files = ["**/tests/**", "packages/theme/**", "lint/**"]
 ]
 
 [[lint.overrides]]
-files = [
-    "apps/medusa/src/start-data/**",
-    "apps/web/src/content/start-data/**",
-    "infra/**",
-    "tests/**",
-]
+files = ["infra/**"]
 
 [lint.overrides.rules]
 "import/no-relative-packages" = "off"
@@ -790,7 +785,7 @@ files = [
 ]
 
 [lint.overrides.rules]
-"react-hooks/rules-of-hooks" = "off"
+"react/rules-of-hooks" = "off"
 
 [[lint.overrides]]
 files = [
@@ -903,15 +898,20 @@ files = ["apps/medusa/tests/**"]
 "unicorn/prefer-module" = "off"
 
 [[lint.overrides]]
+files = ["apps/medusa/src/modules/*/models/**"]
+
+[lint.overrides.rules]
+"import/no-cycle" = "off"
+
+[[lint.overrides]]
 files = [
-    "apps/medusa/src/modules/*/models/**",
     "apps/medusa/src/modules/system/settings/{read,report-unreadable}.ts",
     "apps/medusa/src/workflows/messages/{open-chats,raise-alert,shop-details}.ts",
     "apps/medusa/src/workflows/settings/report-unreadable-key.ts",
 ]
 
 [lint.overrides.rules]
-"import/no-cycle" = "off"
+"import/no-cycle" = ["error", { allowUnsafeDynamicCyclicDependency = true }]
 
 [[lint.overrides]]
 files = ["apps/medusa/src/modules/mollie/client.ts", "tests/money/mollie.ts"]
