@@ -305,6 +305,17 @@ export function PackageWindow({
     return (
         <form method="post" noValidate onSubmit={submit} ref={form}>
             <OrderWindowLayout
+                alsoFits={steps
+                    .filter((other) => other !== step)
+                    .map((other) => (
+                        <StepPart
+                            avoidedIds={avoidedIds}
+                            isBackward={false}
+                            key={other.item.id}
+                            onChange={() => undefined}
+                            step={other}
+                        />
+                    ))}
                 foot={
                     isOpen && packageCents !== null ? (
                         <WindowFoot
