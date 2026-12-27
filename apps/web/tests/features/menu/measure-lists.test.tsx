@@ -1,4 +1,4 @@
-import { FilterName } from '@minomarkt/shared/shapes/measuring';
+import { FilterName } from '@minomarkt/shared/values/measuring';
 import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

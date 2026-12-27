@@ -1,4 +1,4 @@
-import type { ShopProblem } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
 import { describe, expect, it } from 'vitest';

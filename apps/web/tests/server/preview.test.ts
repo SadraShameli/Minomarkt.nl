@@ -5,11 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '~/app/voorbeeld/route';
 import { readPreviewCode } from '~/server/preview';
 
-const { draft, jar, readDish, readPackage } = vi.hoisted(() => ({
+const { draft, jar, readMenuWithDraft } = vi.hoisted(() => ({
     draft: { isEnabled: false },
     jar: new Map<string, { maxAge?: number; value: string }>(),
-    readDish: vi.fn(),
-    readPackage: vi.fn(),
+    readMenuWithDraft: vi.fn(),
 }));
 
 vi.mock('~/environment', () => ({
@@ -30,7 +29,7 @@ vi.mock('next/headers', () => ({
             isEnabled: draft.isEnabled,
         }),
 }));
-vi.mock('~/server/shop', () => ({ readDish, readPackage }));
+vi.mock('~/server/shop', () => ({ readMenuWithDraft }));
 
 const QUESTION = 'code=geheim&kind=dish&address=kebab';
 
@@ -44,8 +43,10 @@ beforeEach(() => {
     vi.resetAllMocks();
     jar.clear();
     draft.isEnabled = false;
-    readDish.mockResolvedValue({ dish: {} });
-    readPackage.mockResolvedValue({ package: {} });
+    readMenuWithDraft.mockResolvedValue({
+        dishes: [{ address: 'kebab' }],
+        packages: [{ address: 'avond-thuis' }],
+    });
 });
 
 describe('the preview of a dish', () => {
@@ -61,14 +62,26 @@ describe('the preview of a dish', () => {
         await expect(readPreviewCode('dish', 'kebab')).resolves.toBe('geheim');
     });
 
+    it('opens a package', async () => {
+        const answer = await open(
+            'code=geheim&kind=package&address=avond-thuis',
+        );
+        expect(answer.headers.get('location')).toBe(
+            'https://shop.example.test/pakketten/avond-thuis/',
+        );
+    });
+
     it('gives the code to that dish only', async () => {
         await open(QUESTION);
         await expect(readPreviewCode('dish', 'pizza')).resolves.toBeNull();
         await expect(readPreviewCode('package', 'kebab')).resolves.toBeNull();
     });
 
-    it('opens nothing when Medusa refuses the code', async () => {
-        readDish.mockResolvedValue({ code: ProblemCode.NotFound, values: {} });
+    it.each([
+        ['has no such dish', { dishes: [], packages: [] }],
+        ['gives no answer', { code: ProblemCode.Busy, values: {} }],
+    ])('opens nothing when Medusa %s', async (_, answer) => {
+        readMenuWithDraft.mockResolvedValue(answer);
         expect((await open(QUESTION)).status).toBe(404);
         expect(draft.isEnabled).toBe(false);
         expect(jar.size).toBe(0);
@@ -81,7 +94,7 @@ describe('the preview of a dish', () => {
         'code=geheim&kind=page&address=kebab',
     ])('refuses the question %o', async (question) => {
         expect((await open(question)).status).toBe(404);
-        expect(readDish).not.toHaveBeenCalled();
+        expect(readMenuWithDraft).not.toHaveBeenCalled();
     });
 
     it('gives no code without the preview, or from a broken cookie', async () => {

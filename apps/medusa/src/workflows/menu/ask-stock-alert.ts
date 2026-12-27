@@ -99,7 +99,7 @@ const saveAlertStep = createStep(
             const isOther = known.language !== language;
             if (hasEnded || isOther) {
                 await people.updateStockAlerts({
-                    ...(hasEnded ? NOT_CONFIRMED : {}),
+                    ...(hasEnded && NOT_CONFIRMED),
                     id,
                     language,
                 });

@@ -1,4 +1,4 @@
-import { DeliveryPlace } from '@minomarkt/shared/shapes/measuring';
+import { DeliveryPlace } from '@minomarkt/shared/values/measuring';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

@@ -1,10 +1,11 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import { useTranslations } from 'next-intl';
@@ -63,6 +64,7 @@ import {
     newestDetails,
     readDraft,
 } from './draft';
+import { filledParts } from './filled-parts';
 import { isStillFree, useFreshTimes } from './fresh-times';
 import { PickupPart } from './pickup-part';
 import {
@@ -84,7 +86,7 @@ import {
     isSameCollector,
     type SavedAddress,
 } from './start-contact';
-import { CheckoutPart, filledParts } from './steps-done';
+import { CheckoutPart } from './steps-done';
 import { Summary } from './summary';
 
 const GRID =
@@ -247,10 +249,10 @@ export function CheckoutForm({
             );
         }
         const missing: Draft = {
-            ...(isSameCollector(collector, start) ? {} : collector),
-            ...(start.pickup === null && firstPickup.start !== null
-                ? { pickup: firstPickup.start }
-                : {}),
+            ...(!isSameCollector(collector, start) && collector),
+            ...(start.pickup === null && firstPickup.start !== null && {
+                pickup: firstPickup.start,
+            }),
         };
         saver.choose({ ...missing, ...draft });
     });

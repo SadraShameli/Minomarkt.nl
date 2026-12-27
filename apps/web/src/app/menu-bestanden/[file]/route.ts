@@ -21,11 +21,16 @@ const TYPES: Readonly<Record<FileType, string>> = {
     [FileType.Png]: 'image/png',
 };
 
-const Question = PageQuestion.extend({
-    design: z.string().min(1),
-    language: z.enum(Locale).default(DEFAULT_LOCALE),
-    type: z.enum(FileType),
-}).refine(({ screens, type }) => type === FileType.Pdf || screens.length === 1);
+const Question = z
+    .object({
+        ...PageQuestion.shape,
+        design: z.string().min(1),
+        language: z.enum(Locale).default(DEFAULT_LOCALE),
+        type: z.enum(FileType),
+    })
+    .refine(
+        ({ screens, type }) => type === FileType.Pdf || screens.length === 1,
+    );
 
 function refuse(fault: FileFault, status: number): Response {
     return Response.json(fault, { headers: HEADERS, status });

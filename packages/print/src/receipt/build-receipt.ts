@@ -3,7 +3,6 @@ import type {
     LineAmounts,
     RateAmounts,
 } from '@minomarkt/shared/shapes/amounts';
-import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import type { OrderLine, OrderView } from '@minomarkt/shared/shapes/order';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
@@ -11,6 +10,7 @@ import {
     AmountPart,
     DocumentKind,
     PayState,
+    POINTS_DISCOUNT,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 
@@ -266,7 +266,7 @@ export function withPresent(receipt: Receipt, order: ReceiptOrder): Receipt {
     return {
         ...receipt,
         ...presentOf(order),
-        ...(isErased ? { customer: receipt.customer, note: receipt.note } : {}),
+        ...(isErased && { customer: receipt.customer, note: receipt.note }),
     };
 }
 

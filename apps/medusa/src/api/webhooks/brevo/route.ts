@@ -1,6 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { captureError } from '@minomarkt/observability/logger';
-import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_EMAIL } from '@minomarkt/shared/values/lengths';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 

@@ -6,10 +6,8 @@ import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import { shortMomentText } from '@minomarkt/shared/format';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    RequestForms,
-    type RequestForStaff,
-} from '@minomarkt/shared/shapes/requests';
+import { RequestForms } from '@minomarkt/shared/request-forms';
+import type { RequestForStaff } from '@minomarkt/shared/shapes/requests';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import {

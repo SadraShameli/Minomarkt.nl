@@ -105,7 +105,7 @@ function SwappedPicture({
     return (
         <span
             className={cn(
-                'absolute inset-[11.36%] transition-[rotate,translate] duration-620 ease-soft motion-reduce:transition-none',
+                'absolute inset-[11.36%] transition-[rotate,translate] duration-620 ease-soft',
                 slidesIn &&
                     'starting:translate-x-[calc(140%*var(--forward))] starting:rotate-[calc(24deg*var(--forward))]',
                 isLeaving &&
@@ -142,7 +142,7 @@ export function Magnifier({ name, shakes }: MagnifierProps) {
     return (
         <div
             aria-hidden
-            className="relative mt-3.5 -mb-7 aspect-square w-full origin-[80%_80%] self-end drop-shadow-[0_22px_20px] drop-shadow-primary-950/34 transition-[opacity,translate,rotate] duration-1700 ease-glide motion-reduce:transition-none desktop:mt-0 desktop:-mb-[46px] starting:translate-x-[calc(-55vw*var(--forward))] starting:translate-y-[46px] starting:rotate-[calc(-32deg*var(--forward))] starting:opacity-0 smallest:-mb-4"
+            className="relative mt-3.5 -mb-7 aspect-square w-full origin-[80%_80%] self-end drop-shadow-[0_22px_20px] drop-shadow-primary-950/34 transition-[opacity,translate,rotate] duration-1700 ease-glide desktop:mt-0 desktop:-mb-[46px] starting:translate-x-[calc(-55vw*var(--forward))] starting:translate-y-[46px] starting:rotate-[calc(-32deg*var(--forward))] starting:opacity-0 smallest:-mb-4"
             ref={element}
         >
             <Handle className="size-full" />

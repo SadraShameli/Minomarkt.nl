@@ -1,5 +1,6 @@
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { OrderingSettings } from '@minomarkt/shared/settings/ordering';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 
 const GRAMS_PER_KILO = 1000;
 

@@ -2,7 +2,7 @@ import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
 } from '@medusajs/framework/http';
-import { CodeInput, type Received } from '@minomarkt/shared/shapes/answers';
+import { CodeInput, type Received } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 
 import { requireStaff } from '~/modules/staff/access/require-staff';

@@ -1,5 +1,5 @@
 import { dayText, dayWithoutYearText } from '@minomarkt/shared/format';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { Locale } from '@minomarkt/shared/values/locale';
 
 export function pickupText(

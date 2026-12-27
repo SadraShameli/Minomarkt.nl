@@ -1,4 +1,5 @@
-import { ListGroup, SearchPage } from '@minomarkt/shared/shapes/search';
+import { SearchPage } from '@minomarkt/shared/shapes/search';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import type { FlattenedField } from 'payload';
 import * as z from 'zod';
 
@@ -101,8 +102,8 @@ export function mayBeFound(document: unknown): boolean {
     const { blocks, password } = Reach.parse(document);
     return (
         password === '' &&
-        !blocks.some((block) =>
-            PRIVATE_BLOCKS.includes(String(block.blockType)),
+        blocks.every(
+            (block) => !PRIVATE_BLOCKS.includes(String(block.blockType)),
         )
     );
 }

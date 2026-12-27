@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import type { Channel } from '@minomarkt/shared/values/people';
 import type { StaffAction } from '@minomarkt/shared/values/staff-actions';

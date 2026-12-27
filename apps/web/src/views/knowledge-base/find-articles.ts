@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { ListGroup } from '@minomarkt/shared/shapes/search';
+import { ListGroup } from '@minomarkt/shared/values/search';
 
 import { searchSite } from '~/features/search/server';
 import type { ArticleSummary } from '~/server/content/articles';

@@ -34,8 +34,8 @@ import { readLedger } from '@minomarkt/medusa/src/workflows/place/write-amount-r
 import { sumPerRate } from '@minomarkt/money';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { MoveOrderInput } from '@minomarkt/shared/shapes/order';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
     AmountRowKind,
     BookingState,

@@ -113,7 +113,7 @@ The proxy decides once, from the address, and shows the page below `app/[locale]
 | Route handler below `[locale]`, such as the link in a mail and the receipt        | The same header                                                                                   | The same                                                                                                                               |
 | Route handler without a language, such as `/api/menu/dishes/`                     | The same header, sent by our own script with `documentLocale()`. Without a known language: Dutch  | The same                                                                                                                               |
 | The page that is not there (404)                                                  | The proxy shows `/<locale>/~/`, so also the address                                               | `getLocale()`                                                                                                                          |
-| `global-error.tsx`                                                                | `<html lang>` of the page that broke                                                              | `documentLocale()` and `faultsIn()`                                                                                                    |
+| `global-error.tsx`                                                                | The page that broke, or Dutch before a page stood                                                 | `pageFaults()`: `HoldFaults` in `page-base.tsx` puts the texts of the page there                                                       |
 | `/voorbeeld/<locale>/<collection>/<id>/`, the preview of a page in Payload        | The part `[locale]`, which Payload fills with the language of the form                            | `getLocale()`                                                                                                                          |
 | `/menu-scherm/<locale>/<design>`, a screen of a menu design                       | The part `[locale]`. Without it, a rewrite in `next.config.ts` shows Dutch                        | `getLocale()`, as in a page                                                                                                            |
 | `/admin`                                                                          | None: it does not stand below `[locale]`                                                          | Dutch                                                                                                                                  |
@@ -156,7 +156,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 - The Google texts of a category and its short name on the home page stand in Medusa's `metadata`, which the module cannot translate. Another language uses the translated name, and the page its own standard text.
 - The module cannot hold an address: `handle` is not a field it translates, its settings refuse it, and it leaves unknown fields out when it reads. So addresses have a table of their own.
 - `migration-scripts/shop-languages.ts` gives the shop its languages. A saved translation counts as a changed dish, so the site and the search lists follow.
-- `Menu`, `DishPage` and `PackagePage` are asked with `?locale=`, which Medusa's own middleware reads into `request.locale`.
+- `Menu` is asked with `?locale=`, which Medusa's own middleware reads into `request.locale`.
 - **Medusa's own `locale` of a cart and an order is never set.** With it, Medusa writes the translated name over the name of the line, and the kitchen, Telegram and the reports get Arabic or Ukrainian names (read in `add-to-cart.js` and `create-order.js`).
 - The names in a refusal are changed at the edge, in `answerWithCart` and `answerError` (`workflows/menu/problem-in-language.ts`): the workflows stay Dutch.
 - The name of a line stays Dutch. `place-order` keeps next to it the name and choices as the customer read them, in that language. They stand in `LineNotes.words`, and `workflows/orders/read/as-customer-read.ts` puts them in for the order page, the receipt and the mails; a line that staff add later is translated when it is read. The kept receipt stays Dutch, and so do staff and the kitchen.
@@ -205,7 +205,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 
 ### Letters
 
-Gabarito has the Latin, Polish and Turkish letters and no Cyrillic or Arabic ones. Rubik carries Ukrainian, and Baloo Bhaijaan 2 Arabic and Persian (the owner's choice between eight fonts, 27 December 2026), both under the same free licence and as round as Gabarito. A browser loads them only on a page with those letters.
+Gabarito has the Latin, Polish and Turkish letters and no Cyrillic or Arabic ones. Rubik carries Ukrainian, and Baloo Bhaijaan 2 Arabic and Persian (the owner's choice between eight fonts, 27 December 2026), both under the same free licence and as round as Gabarito. A page loads ahead the letters of its own language, beside the Latin ones that prices and names need everywhere. The others come only when a page shows one.
 
 ### Not translated, and why
 

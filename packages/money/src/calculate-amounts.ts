@@ -1,6 +1,9 @@
 import type { Amounts, LineAmounts } from '@minomarkt/shared/shapes/amounts';
-import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
-import { AmountPart, DepositMode } from '@minomarkt/shared/values/order';
+import {
+    AmountPart,
+    DepositMode,
+    POINTS_DISCOUNT,
+} from '@minomarkt/shared/values/order';
 
 import { NO_AMOUNTS, sumColumns, sumPerRate } from './columns.ts';
 import {

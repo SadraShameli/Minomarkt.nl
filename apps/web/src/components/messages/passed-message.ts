@@ -1,21 +1,22 @@
-import * as z from 'zod';
+import * as z from 'zod/mini';
 
 export const MESSAGES_COOKIE = 'mino_messages';
 
 export const PassedMessage = z.object({
     kind: z.enum(['error', 'info', 'success']),
-    link: z.object({ address: z.string(), text: z.string() }).optional(),
+    link: z.optional(z.object({ address: z.string(), text: z.string() })),
     text: z.string(),
 });
 export type PassedMessage = z.infer<typeof PassedMessage>;
 
-const Sentence = z
-    .string()
-    .min(1)
-    .max(1000)
-    .transform((text): PassedMessage => ({ kind: 'info', text }));
+const Sentence = z.pipe(
+    z.string().check(z.minLength(1), z.maxLength(1000)),
+    z.transform((text: string): PassedMessage => ({ kind: 'info', text })),
+);
 
-const PassedMessages = z.array(z.union([PassedMessage, Sentence])).max(50);
+const PassedMessages = z
+    .array(z.union([PassedMessage, Sentence]))
+    .check(z.maxLength(50));
 
 const MOST_LETTERS = 3000;
 

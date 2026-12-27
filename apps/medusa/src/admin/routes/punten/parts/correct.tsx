@@ -1,6 +1,6 @@
 import { Button, Drawer, Input, Label, Text, toast } from '@medusajs/ui';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_SHORT_REASON } from '@minomarkt/shared/values/lengths';
 import { useQueryClient } from '@tanstack/react-query';
 import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';

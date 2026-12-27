@@ -1,5 +1,5 @@
 import type { Locale } from '@minomarkt/shared/values/locale';
-import * as z from 'zod';
+import * as z from 'zod/mini';
 
 import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
 import { routes } from '~/lib/routes';
@@ -23,12 +23,15 @@ export interface AskedPage {
     readonly theme: ScreenTheme;
 }
 
-const AskedScreens = z
-    .string()
-    .transform((keys) => [
-        ...new Set(keys.split(BETWEEN_SCREENS).filter(Boolean)),
-    ])
-    .pipe(z.array(z.string()).min(1));
+const AskedScreens = z.pipe(
+    z.pipe(
+        z.string(),
+        z.transform((keys: string) => [
+            ...new Set(keys.split(BETWEEN_SCREENS).filter(Boolean)),
+        ]),
+    ),
+    z.array(z.string()).check(z.minLength(1)),
+);
 
 export const PageQuestion = z.object({
     screens: AskedScreens,

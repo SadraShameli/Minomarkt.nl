@@ -13,6 +13,10 @@ const HANDLER = /export async function (GET|POST|DELETE)\(/g;
 const EXPECTED: Readonly<
     Record<string, readonly [Access, readonly LimitName[]]>
 > = {
+    'GET /store/shop/cart/:id/checkout': [
+        Access.GuestOrCustomer,
+        [LimitName.PickupSlots],
+    ],
     'GET /store/shop/orders/:id': [Access.GuestOrCustomer, []],
     'GET /store/shop/pickup': [Access.GuestOrCustomer, [LimitName.PickupSlots]],
     'GET /store/shop/status': [Access.Site, []],
@@ -51,6 +55,7 @@ const EXPECTED: Readonly<
 const OF_OTHER_PARTS = new Set(['/orders/:id/again', '/orders/:id/receipt']);
 
 const FOLDERS = [
+    'cart/[id]/checkout',
     'cart/[id]/details',
     'cart/[id]/place',
     'orders',

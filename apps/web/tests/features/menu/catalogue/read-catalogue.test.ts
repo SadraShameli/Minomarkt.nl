@@ -9,7 +9,6 @@ import {
 import { MENU } from './examples';
 
 const calls = vi.hoisted(() => ({
-    permanentRedirect: vi.fn(),
     readMenu: vi.fn(),
     readMenus: vi.fn(),
     readPageLinks: vi.fn(),
@@ -18,10 +17,7 @@ const calls = vi.hoisted(() => ({
 }));
 
 vi.mock('server-only', () => ({}));
-vi.mock('next/navigation', () => ({
-    permanentRedirect: calls.permanentRedirect,
-    redirect: calls.redirect,
-}));
+vi.mock('next/navigation', () => ({ redirect: calls.redirect }));
 vi.mock('react', async (original) => ({
     ...(await original<object>()),
     cache: (read: unknown) => read,
@@ -47,9 +43,6 @@ beforeEach(() => {
     calls.readMenu.mockResolvedValue(MENU);
     calls.readMenus.mockResolvedValue({ main: [] });
     calls.readPageLinks.mockResolvedValue({ order: null });
-    calls.permanentRedirect.mockImplementation((address: string) => {
-        throw new Error(`permanent ${address}`);
-    });
     calls.redirect.mockImplementation((address: string) => {
         throw new Error(`temporary ${address}`);
     });
@@ -81,7 +74,7 @@ it('knows that a search without an answer is not an empty one', async () => {
 });
 
 it.each([
-    [{ categorie: 'drinken' }, 'permanent /categorie/drinken/'],
+    [{ categorie: 'drinken' }, 'temporary /categorie/drinken/'],
     [{ pagina: '9' }, 'temporary /producten/'],
 ])('sends %o to its right address', async (asked, expected) => {
     await expect(read({ asked })).rejects.toThrow(expected);

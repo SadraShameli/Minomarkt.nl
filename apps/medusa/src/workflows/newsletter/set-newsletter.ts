@@ -8,7 +8,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { LimitName } from '@minomarkt/shared/limits';
-import { NewsletterChange } from '@minomarkt/shared/shapes/account';
+import { NewsletterChange } from '@minomarkt/shared/values/people';
 import { SignupState } from '@minomarkt/shared/values/requests';
 
 import { isReached } from '~/api/limits/count';

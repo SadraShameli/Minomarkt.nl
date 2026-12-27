@@ -60,7 +60,7 @@ beforeEach(() => {
             (type: string, listener: unknown, options?: unknown) => {
                 if (typeof listener === 'function') {
                     listen(type, listener as EventListener, {
-                        ...(typeof options === 'object' ? options : {}),
+                        ...(typeof options === 'object' && options),
                         signal: listeners.signal,
                     });
                 }

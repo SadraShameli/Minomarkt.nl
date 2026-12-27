@@ -29,7 +29,8 @@ import {
 } from '@minomarkt/emails/lib/values';
 import { keptTogether } from '@minomarkt/shared/amounts';
 import { dateText, momentText } from '@minomarkt/shared/format';
-import { LONGEST_NOTE, Moment } from '@minomarkt/shared/shapes/basics';
+import { Moment } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     MessageChannel,

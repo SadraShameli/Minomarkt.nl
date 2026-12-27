@@ -4,10 +4,8 @@ import type {
     MedusaContainer,
 } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    RequestForms,
-    type RequestInput,
-} from '@minomarkt/shared/shapes/requests';
+import { RequestForms } from '@minomarkt/shared/request-forms';
+import type { RequestInput } from '@minomarkt/shared/shapes/requests';
 import {
     FormKind,
     RequestBox,

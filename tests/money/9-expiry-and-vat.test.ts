@@ -26,7 +26,7 @@ import { sumPerRate } from '@minomarkt/money';
 import { addDays, addMinutes, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
@@ -135,7 +135,7 @@ async function ratesOf(orderId: string): Promise<number[]> {
 async function expiredOrder(chosen?: ChosenTime) {
     const { orderId } = await shop.order({
         dishes: dishes(),
-        ...(chosen ? { pickup: chosen } : {}),
+        ...(chosen && { pickup: chosen }),
     });
     checked.push(orderId);
     const { pay_address: payAddress } = await shop.newestPayment(orderId);

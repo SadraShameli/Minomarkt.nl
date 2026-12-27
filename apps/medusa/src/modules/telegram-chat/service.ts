@@ -77,7 +77,7 @@ interface Target {
 function openChat(token: string, apiRoot: string | undefined): Api {
     const api = new Api(token, {
         timeoutSeconds: LONGEST_ANSWER_SECONDS,
-        ...(apiRoot === undefined ? {} : { apiRoot }),
+        ...(apiRoot !== undefined && { apiRoot }),
     });
     api.config.use(
         autoRetry({

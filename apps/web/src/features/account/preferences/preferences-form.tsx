@@ -1,11 +1,9 @@
 'use client';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    type Account,
-    NewsletterChange,
-} from '@minomarkt/shared/shapes/account';
+import type { Account } from '@minomarkt/shared/shapes/account';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { NewsletterChange } from '@minomarkt/shared/values/people';
 import { useTranslations } from 'next-intl';
 import {
     type SubmitEvent,

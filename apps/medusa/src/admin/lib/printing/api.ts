@@ -1,4 +1,5 @@
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { PaperLayout } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
@@ -33,8 +34,8 @@ function fileQuery({
     return new URLSearchParams({
         kind,
         paper,
-        ...(documentId === undefined ? {} : { document: documentId }),
-        ...(prints ? { print: '1' } : {}),
+        ...(documentId !== undefined && { document: documentId }),
+        ...(prints && { print: '1' }),
     });
 }
 

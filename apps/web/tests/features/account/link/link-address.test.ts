@@ -1,11 +1,8 @@
 import { expect, it } from 'vitest';
 
 import { AccountMoment } from '~/components/problem-text/account';
-import {
-    askedMoment,
-    linkPageOf,
-    readMailLink,
-} from '~/features/account/link/link-address';
+import { askedMoment, linkPageOf } from '~/features/account/link/link-address';
+import { readMailLink } from '~/features/account/link/mail-link';
 
 const SITE = 'https://shop.example.test';
 

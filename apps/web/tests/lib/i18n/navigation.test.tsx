@@ -6,20 +6,19 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type * as Navigation from '~/lib/i18n/navigation';
 
 const next = vi.hoisted(() => ({
-    permanentRedirect: vi.fn(),
     push: vi.fn(),
     redirect: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
-    permanentRedirect: next.permanentRedirect,
     redirect: next.redirect,
     usePathname: () => '/tr/hesap/siparislerim/',
     useRouter: () => ({ push: next.push }),
 }));
 
-const { Link, permanentRedirect, redirect, usePathname, useRouter } =
-    await vi.importActual<typeof Navigation>('~/lib/i18n/navigation');
+const { Link, redirect, usePathname, useRouter } = await vi.importActual<
+    typeof Navigation
+>('~/lib/i18n/navigation');
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -56,8 +55,4 @@ it('opens and redirects in the words of the language', () => {
         redirect({ href: '/winkelmandje/', locale: 'pl' }),
     ).not.toThrow();
     expect(next.redirect).toHaveBeenCalledWith('/pl/koszyk/');
-    expect(() =>
-        permanentRedirect({ href: '/winkelmandje/?a=1', locale: 'nl' }),
-    ).not.toThrow();
-    expect(next.permanentRedirect).toHaveBeenCalledWith('/winkelmandje/?a=1');
 });

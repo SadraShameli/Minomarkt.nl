@@ -1,5 +1,4 @@
-import type { ShopProblem } from '@minomarkt/shared/problems';
-import { ActionInput } from '@minomarkt/shared/shapes/answers';
+import { ActionInput } from '@minomarkt/shared/shapes/basics';
 import {
     AddCouponInput,
     type CartView,
@@ -13,24 +12,10 @@ import {
     RestoreLineInput,
     SetPointsInput,
 } from '@minomarkt/shared/shapes/cart';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import * as z from 'zod';
 
-export const WishKind = {
-    AddCoupon: 'add_coupon',
-    AddDish: 'add_dish',
-    AddPackage: 'add_package',
-    ChangeLine: 'change_line',
-    ChangePackage: 'change_package',
-    OpenOrder: 'open_order',
-    RememberWelcome: 'remember_welcome',
-    RemoveCoupon: 'remove_coupon',
-    RemoveLine: 'remove_line',
-    RemovePackage: 'remove_package',
-    Restore: 'restore',
-    SetPoints: 'set_points',
-} as const;
-
-export type WishKind = (typeof WishKind)[keyof typeof WishKind];
+import { WishKind } from './wish-kind';
 
 export const CartWish = z.discriminatedUnion('kind', [
     AddCouponInput.pick({ code: true }).extend({

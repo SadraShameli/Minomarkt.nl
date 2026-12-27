@@ -1,11 +1,8 @@
 'use server';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    CodeInput,
-    isProblem,
-    type Refusal,
-} from '@minomarkt/shared/shapes/answers';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import { CodeInput } from '@minomarkt/shared/shapes/basics';
 import * as z from 'zod';
 
 import { OwnDataKind } from '~/lib/own-data-kind';

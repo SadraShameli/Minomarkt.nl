@@ -3,7 +3,7 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 import type { ClaimedOrders } from '@minomarkt/shared/shapes/account';
-import { ActionInput } from '@minomarkt/shared/shapes/answers';
+import { ActionInput } from '@minomarkt/shared/shapes/basics';
 
 import { readInput } from '~/api/read-input';
 import { languageOf } from '~/api/store/shop/visitor';

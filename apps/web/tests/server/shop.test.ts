@@ -23,8 +23,9 @@ import {
     placeOrder,
     readCart,
     readCurrentStatus,
-    readDish,
+    readDishReviews,
     readMenu,
+    readMenuWithDraft,
     readOrder,
     readPrivacyFile,
     readReceipt,
@@ -198,6 +199,18 @@ describe('what everybody may see', () => {
         expect(lastHeaders().get('x-publishable-api-key')).toBe(KEY);
     });
 
+    it('keeps the reviews of a dish once for all languages', async () => {
+        ask.mockResolvedValue(Response.json({ reviews: [] }));
+        await expect(readDishReviews('prod_1')).resolves.toEqual({
+            reviews: [],
+        });
+        expect(lastAddress()).toBe(`${PLACE}/reviews?dish=prod_1`);
+        expect(keepAs).toHaveBeenLastCalledWith({
+            revalidate: 60,
+            tags: ['menu'],
+        });
+    });
+
     it('holds nothing of a visitor', async () => {
         ask.mockResolvedValue(Response.json(MENU));
         await readMenu();
@@ -326,11 +339,10 @@ describe('what belongs to one visitor', () => {
         expect(ask.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' });
     });
 
-    it('asks a dish with a preview code afresh', async () => {
-        await readDish('kapsalon', 'signed');
-        expect(lastAddress()).toBe(
-            `${PLACE}/dishes/kapsalon?code=signed&locale=nl`,
-        );
+    it('asks the menu with a preview code afresh', async () => {
+        ask.mockResolvedValue(Response.json(MENU));
+        await expect(readMenuWithDraft('signed')).resolves.toEqual(MENU);
+        expect(lastAddress()).toBe(`${PLACE}/menu?code=signed&locale=nl`);
         expect(ask.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' });
     });
 });

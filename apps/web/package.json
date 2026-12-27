@@ -14,6 +14,7 @@
         "content:upgrade": "bun --bun payload run --disable-transpile ./src/content/tools/command.ts upgrade",
         "dev": "bun run next dev",
         "next": "bunx --bun --no-install next",
+        "page-weight": "bun scripts/check-page-weight.ts",
         "start": "./.next/site",
         "typecheck": "bun --bun payload generate:types --disable-transpile && bun run next typegen && bun check --no-script --no-pretty"
     },
@@ -76,7 +77,6 @@
         "@types/node": "26.6.12",
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",
-        "babel-plugin-react-compiler": "1.0.0",
         "postcss": "catalog:",
         "shadcn": "4.24.1",
         "tailwindcss": "catalog:",

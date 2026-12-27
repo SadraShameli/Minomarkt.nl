@@ -143,7 +143,7 @@ function describe(
             article === undefined
                 ? {
                       ...openGraph,
-                      ...(isDish ? {} : { type: 'website' as const }),
+                      ...(!isDish && { type: 'website' as const }),
                   }
                 : {
                       ...openGraph,
@@ -151,7 +151,7 @@ function describe(
                       publishedTime: article.made,
                       type: 'article',
                   },
-        ...(isInSearch ? {} : { robots: OUT_OF_SEARCH }),
+        ...(!isInSearch && { robots: OUT_OF_SEARCH }),
         title: { absolute: title },
         twitter: { ...shared, card: 'summary_large_image' },
     };

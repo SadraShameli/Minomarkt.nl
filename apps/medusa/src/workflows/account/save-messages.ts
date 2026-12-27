@@ -104,7 +104,7 @@ const saveRefusalsStep = createStep(
         );
         const refused = OWN_KINDS.filter((wanted) => {
             const isAllowed = choices[CHOICE_OF[wanted]];
-            return !isAllowed && !rows.some(({ kind }) => kind === wanted);
+            return !isAllowed && rows.every(({ kind }) => kind !== wanted);
         });
         const added = await people.createMessageRefusals(
             refused.map((kind) => ({

@@ -149,9 +149,9 @@ function doneWhenMissing(answer: BrevoAnswer): BrevoAnswer {
 
 function attributesOf({ firstName, lastOrderDay, orderCount }: BrevoContact) {
     const attributes = {
-        ...(firstName ? { FIRSTNAME: firstName } : {}),
-        ...(lastOrderDay === undefined ? {} : { LAST_ORDER_AT: lastOrderDay }),
-        ...(orderCount === undefined ? {} : { ORDER_COUNT: orderCount }),
+        ...(firstName && { FIRSTNAME: firstName }),
+        ...(lastOrderDay !== undefined && { LAST_ORDER_AT: lastOrderDay }),
+        ...(orderCount !== undefined && { ORDER_COUNT: orderCount }),
     };
     return Object.keys(attributes).length === 0 ? {} : { attributes };
 }

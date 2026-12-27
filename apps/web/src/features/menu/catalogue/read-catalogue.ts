@@ -4,13 +4,13 @@ import 'server-only';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
-import { ListGroup } from '@minomarkt/shared/shapes/search';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { searchSite } from '~/features/search/server';
-import { permanentRedirect, redirect } from '~/lib/i18n/navigation';
+import { redirect } from '~/lib/i18n/navigation';
 import { type MenuItemView, readMenus } from '~/server/content/menus';
 import { readPageLinks } from '~/server/content/page-links';
 import { readMenu } from '~/server/shop';
@@ -121,10 +121,7 @@ export async function readCatalogue({
         slice.pages,
     );
     if (right !== null) {
-        if (page > slice.pages) {
-            redirect({ href: right, locale: await getLocale() });
-        }
-        permanentRedirect({ href: right, locale: await getLocale() });
+        redirect({ href: right, locale: await getLocale() });
     }
 
     return {

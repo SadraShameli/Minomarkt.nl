@@ -72,6 +72,18 @@ describe('what the site keeps', () => {
         await expect(keep(MENU, read)).resolves.toBe('later');
     });
 
+    it('names a fault when it was made old before its time', async () => {
+        for (const [key, { value }] of stored) {
+            stored.set(key, { isOld: true, value });
+        }
+        read.mockRejectedValue(new TypeError('fetch failed'));
+        await expect(keep(MENU, read)).resolves.toBe('evening');
+        await vi.advanceTimersByTimeAsync(0);
+        expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+            'What is kept of shop was not renewed: TypeError',
+        );
+    });
+
     it('stays after its time when its source gives no answer', async () => {
         letTimePass(3599);
         read.mockRejectedValue(new TypeError('fetch failed'));

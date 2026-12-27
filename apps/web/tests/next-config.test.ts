@@ -3,6 +3,17 @@ import { existsSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const TOKEN = 'invented-token';
+const GIGABYTE = 1024 ** 3;
+
+const machine = vi.hoisted(() => ({
+    availableParallelism: vi.fn(() => 4),
+    totalmem: vi.fn(() => 0),
+}));
+
+vi.mock('node:os', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    ...machine,
+}));
 
 async function loadConfig() {
     const { default: whole } = await import('../next.config');
@@ -61,6 +72,11 @@ describe('the settings of Next.js', () => {
         expect(existsSync(whole.cacheHandler ?? '')).toBe(true);
     });
 
+    it('keep the menu of every language in memory', async () => {
+        const { cacheMaxMemorySize = 0 } = await loadConfig();
+        expect(cacheMaxMemorySize).toBeGreaterThan(100 * 1024 ** 2);
+    });
+
     it('leave the caches to Next.js in the development server', async () => {
         const whole = await loadConfig();
         expect(whole.output).toBeUndefined();
@@ -69,11 +85,43 @@ describe('the settings of Next.js', () => {
     });
 
     it.each([undefined, '1'])(
-        'keep a page that was loaded ahead for one minute',
+        'keep a page that was loaded ahead for half a minute',
         async (isAotBuild) => {
             vi.stubEnv('SITE_AOT', isAotBuild);
             const whole = await loadConfig();
-            expect(whole.experimental?.staleTimes?.static).toBe(60);
+            expect(whole.experimental?.staleTimes?.static).toBe(30);
+        },
+    );
+
+    it.each(['development', 'production'])(
+        'use the React Compiler in %s, without Babel',
+        async (place) => {
+            vi.stubEnv('NODE_ENV', place);
+            const whole = await loadConfig();
+            expect(whole.reactCompiler).toBe(true);
+            expect(whole.experimental?.turbopackRustReactCompiler).toBe(true);
+        },
+    );
+
+    it('build in processes of their own, whatever Sentry prefers', async () => {
+        vi.stubEnv('NODE_ENV', 'production');
+        const whole = await loadConfig();
+        expect(whole.experimental?.turbopackPluginRuntimeStrategy).toBe(
+            'childProcesses',
+        );
+    });
+
+    it.each([
+        { cores: 16, gigabytes: 32, workers: 8 },
+        { cores: 4, gigabytes: 64, workers: 4 },
+        { cores: 4, gigabytes: 2, workers: 1 },
+    ])(
+        'build with $workers workers on $cores cores and $gigabytes GB',
+        async ({ cores, gigabytes, workers }) => {
+            machine.availableParallelism.mockReturnValue(cores);
+            machine.totalmem.mockReturnValue(gigabytes * GIGABYTE);
+            const whole = await loadConfig();
+            expect(whole.experimental?.cpus).toBe(workers);
         },
     );
 

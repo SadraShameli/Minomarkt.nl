@@ -12,8 +12,7 @@ import {
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { CodeInput } from '@minomarkt/shared/shapes/answers';
-import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { CodeInput, Id } from '@minomarkt/shared/shapes/basics';
 import type {
     PrivacyAsked,
     PrivacyInput,

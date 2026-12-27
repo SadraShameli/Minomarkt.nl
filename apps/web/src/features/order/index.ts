@@ -1,4 +1,5 @@
-export { AmountRow, OrderAmounts, TotalRow, VatRow } from './order-amounts';
+export { AmountRow, TotalRow, VatRow } from './amount-rows';
+export { OrderAmounts } from './order-amounts';
 export { vatPerRate } from './order-contents';
 export { DishChoices, OrderLines } from './order-lines';
 export {

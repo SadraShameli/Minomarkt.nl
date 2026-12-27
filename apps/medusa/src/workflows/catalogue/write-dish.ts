@@ -120,19 +120,17 @@ async function planVariant(
         allow_backorder: after.allow_backorder,
         id,
         sku: after.product_number,
-        ...(hasNewPrice
-            ? {
-                  prices:
-                      after.price_cents === null
-                          ? []
-                          : [
-                                {
-                                    amount: Number(toEuros(after.price_cents)),
-                                    currency_code: CURRENCY,
-                                },
-                            ],
-              }
-            : {}),
+        ...(hasNewPrice && {
+            prices:
+                after.price_cents === null
+                    ? []
+                    : [
+                          {
+                              amount: Number(toEuros(after.price_cents)),
+                              currency_code: CURRENCY,
+                          },
+                      ],
+        }),
     };
 }
 

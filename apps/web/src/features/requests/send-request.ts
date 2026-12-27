@@ -3,19 +3,16 @@
 import { cleanPhone } from '@minomarkt/shared/phone';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { requestFaults } from '@minomarkt/shared/request-faults';
-import { RequestForms, RequestInput } from '@minomarkt/shared/shapes/requests';
+import { RequestForms } from '@minomarkt/shared/request-forms';
+import { RequestInput } from '@minomarkt/shared/shapes/requests';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { headers } from 'next/headers';
 import * as z from 'zod';
 
 import { sendRequest, signUpForNewsletter } from '~/server/shop';
 
-import {
-    FORM_FIELD,
-    type RequestAnswer,
-    type RequestEntry,
-    TRAP_FIELD,
-} from './texts';
+import { FORM_FIELD, type FormState, TRAP_FIELD } from './form-names';
+import type { RequestAnswer, RequestEntry } from './texts';
 
 const SentForm = z.object({
     answers: z.record(z.string(), z.string()),
@@ -25,11 +22,6 @@ const SentForm = z.object({
 });
 
 export type SentForm = z.infer<typeof SentForm>;
-
-export interface FormState {
-    readonly answer: RequestAnswer | null;
-    readonly answers: RequestEntry;
-}
 
 function refuse(field: string): RequestAnswer {
     return {

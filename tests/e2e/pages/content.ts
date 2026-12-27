@@ -86,7 +86,15 @@ export class ContentAdmin {
             `/${collection}${isDraft ? '?draft=true' : ''}`,
             data,
         );
-        return this.keep(collection, answer);
+        const record = await this.keep(collection, answer);
+        if (
+            collection === 'pages' &&
+            '_status' in data &&
+            data._status === 'published'
+        ) {
+            await this.waitUntilLive(`/${String(record.address)}/`);
+        }
+        return record;
     }
 
     public async change(
@@ -135,6 +143,14 @@ export class ContentAdmin {
         for (const { collection, id } of this.made.toReversed()) {
             await this.ask('DELETE', `/${collection}/${id}`);
         }
+    }
+
+    private async waitUntilLive(path: string): Promise<void> {
+        await expect
+            .poll(async () =>
+                (await this.page.request.get(siteAddress(path))).status(),
+            )
+            .toBe(200);
     }
 
     private ownOrigin(): { origin: string } {

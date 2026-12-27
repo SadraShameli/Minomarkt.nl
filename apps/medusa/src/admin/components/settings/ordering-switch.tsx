@@ -9,7 +9,7 @@ import {
 } from '@medusajs/ui';
 import { momentText } from '@minomarkt/shared/format';
 import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
-import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_SHORT_REASON } from '@minomarkt/shared/values/lengths';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';

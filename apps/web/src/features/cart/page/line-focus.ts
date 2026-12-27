@@ -4,7 +4,8 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import { useEffect, useEffectEvent } from 'react';
 
 import { useCart } from '~/features/cart/cart-provider';
-import { type CartEvent, WishKind } from '~/features/cart/cart-wishes';
+import type { CartEvent } from '~/features/cart/cart-wishes';
+import { WishKind } from '~/features/cart/wish-kind';
 
 import { neighbourOf, restoredEntry } from './cart-entries';
 import { BIN_MARK } from './line-controls';

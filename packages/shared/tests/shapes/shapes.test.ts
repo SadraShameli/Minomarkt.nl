@@ -1,8 +1,10 @@
+import { RequestForms } from '@minomarkt/shared/request-forms';
 import {
     Amounts,
     LineAmounts,
     RateAmounts,
 } from '@minomarkt/shared/shapes/amounts';
+import { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import { CouponConditions } from '@minomarkt/shared/shapes/coupon';
 import {
@@ -15,10 +17,9 @@ import {
     PlaceOrderInput,
 } from '@minomarkt/shared/shapes/order';
 import { CustomerReview, GuestReview } from '@minomarkt/shared/shapes/people';
-import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { receiptDataSchema } from '@minomarkt/shared/shapes/receipt';
 import { SendRefundInput } from '@minomarkt/shared/shapes/refund';
-import { RequestForms, RequestInput } from '@minomarkt/shared/shapes/requests';
+import { RequestInput } from '@minomarkt/shared/shapes/requests';
 import { describe, expect, it } from 'vitest';
 
 const noConditions = {

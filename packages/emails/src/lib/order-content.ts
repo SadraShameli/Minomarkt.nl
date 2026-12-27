@@ -1,6 +1,5 @@
 import { amountText, keptTogether } from '@minomarkt/shared/amounts';
 import { dateText, momentText, percentText } from '@minomarkt/shared/format';
-import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
@@ -9,6 +8,7 @@ import {
     OrderState,
     PayMethod,
     PayState,
+    POINTS_DISCOUNT,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 

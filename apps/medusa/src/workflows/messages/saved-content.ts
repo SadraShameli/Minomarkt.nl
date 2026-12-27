@@ -1,5 +1,5 @@
 import { ShopDetails } from '@minomarkt/emails';
-import { StoredLocale } from '@minomarkt/shared/values/locale';
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import { z } from 'zod';
 
 import { decryptText, encryptText } from '~/modules/system/settings/cipher';

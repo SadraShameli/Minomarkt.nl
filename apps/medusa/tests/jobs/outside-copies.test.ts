@@ -73,9 +73,9 @@ function makeSystem() {
             const { nextAttemptAt, service, subjects } = wanted;
             const missing = subjects.filter(
                 (subject) =>
-                    !rows.some(
+                    rows.every(
                         (row) =>
-                            row.service === service && row.subject === subject,
+                            row.service !== service || row.subject !== subject,
                     ),
             );
             for (const subject of missing) {

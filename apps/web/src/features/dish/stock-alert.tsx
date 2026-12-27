@@ -3,14 +3,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
-import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
-import { StockAlertInput } from '@minomarkt/shared/shapes/own-dishes';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import { LONGEST_EMAIL } from '@minomarkt/shared/values/lengths';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import type * as z from 'zod';
+import * as z from 'zod/mini';
 
 import { FormTextField } from '~/components/form-fields';
 import { Button } from '~/components/ui/button';
@@ -19,7 +18,12 @@ import type { Translator } from '~/lib/i18n/translator';
 
 import { submitStockAlert } from './stock-alert-action';
 
-const StockAlertEntry = StockAlertInput.pick({ email: true });
+const StockAlertEntry = z.object({
+    email: z.pipe(
+        z.string().check(z.trim(), z.maxLength(LONGEST_EMAIL)),
+        z.email(),
+    ),
+});
 type StockAlertEntry = z.infer<typeof StockAlertEntry>;
 
 interface StockAlertProps {

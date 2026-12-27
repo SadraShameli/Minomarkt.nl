@@ -136,7 +136,7 @@ async function sendInGroup(
         ...placeOf(context),
         ephemeral_message_parameters: {
             receiver_user_id: userId,
-            ...(callbackQuery ? { callback_query_id: callbackQuery.id } : {}),
+            ...(callbackQuery && { callback_query_id: callbackQuery.id }),
         },
         protect_content: isProtected,
     });

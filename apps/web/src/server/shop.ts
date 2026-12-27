@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { logger } from '@minomarkt/observability/logger';
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     Account,
     ClaimedOrders,
@@ -22,14 +22,13 @@ import {
     type PostcodeQuestion,
     RemovedAddress,
 } from '@minomarkt/shared/shapes/addresses';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import {
     type ActionInput,
     type CodeInput,
-    isProblem,
+    type Id,
     Received,
-    type Refusal,
-} from '@minomarkt/shared/shapes/answers';
-import type { Id } from '@minomarkt/shared/shapes/basics';
+} from '@minomarkt/shared/shapes/basics';
 import {
     type AddCouponInput,
     type AddDishInput,
@@ -42,13 +41,10 @@ import {
     type SetDetailsInput,
     type SetPointsInput,
 } from '@minomarkt/shared/shapes/cart';
-import {
-    DishPage,
-    Menu,
-    PackagePage,
-} from '@minomarkt/shared/shapes/catalogue';
+import { DishReviews, Menu } from '@minomarkt/shared/shapes/catalogue';
 import {
     ChangedOrder,
+    CheckoutCart,
     type OrderAgainInput,
     OrderedAgain,
     OrderPassState,
@@ -85,6 +81,7 @@ import {
     PrivacyAsked,
     type PrivacyInput,
 } from '@minomarkt/shared/shapes/privacy';
+import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { RefusalInput } from '@minomarkt/shared/shapes/refusals';
 import type { RequestInput } from '@minomarkt/shared/shapes/requests';
 import {
@@ -266,13 +263,13 @@ async function askMedusa<Result>(
         }
         const response = await fetch(place, {
             cache: 'no-store',
-            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+            ...(body !== undefined && { body: JSON.stringify(body) }),
             headers: {
                 ...ofVisitor,
                 ...own,
-                ...(body === undefined
-                    ? {}
-                    : { 'content-type': 'application/json' }),
+                ...(body !== undefined && {
+                    'content-type': 'application/json',
+                }),
                 'x-publishable-api-key': environment.MEDUSA_PUBLISHABLE_KEY,
                 'x-site-key': environment.SITE_KEY,
             },
@@ -346,8 +343,8 @@ async function readAskingOfVisitor(): Promise<Asking> {
     return {
         headers: {
             'x-medusa-locale': locale,
-            ...(visitor === null ? {} : { 'x-visitor-ip': visitor }),
-            ...(token === null ? {} : { authorization: `Bearer ${token}` }),
+            ...(visitor !== null && { 'x-visitor-ip': visitor }),
+            ...(token !== null && { authorization: `Bearer ${token}` }),
         },
     };
 }
@@ -426,6 +423,20 @@ export const readMenu = cache(async (): ShopAnswer<Menu> => {
     return isProblem(menu) ? menu : withLocalLinks(menu, locale);
 });
 
+export const readMenuWithDraft = cache(
+    async (previewCode: string): ShopAnswer<Menu> => {
+        const locale = await getLocale();
+        const menu = await askForVisitor(
+            {
+                address: `${OWN}/menu`,
+                query: { code: previewCode, locale },
+            },
+            Menu,
+        );
+        return isProblem(menu) ? menu : withLocalLinks(menu, locale);
+    },
+);
+
 async function withCentreInWords(
     settings: SiteSettings,
 ): Promise<SiteSettings> {
@@ -454,31 +465,13 @@ export const readSettings = cache(async (): ShopAnswer<SiteSettings> => {
     return isProblem(settings) ? settings : withCentreInWords(settings);
 });
 
-export const readDish = cache(
-    async (address: string, previewCode: string | null = null) => {
-        const question = {
-            address: `${OWN}/dishes/:address`,
-            parts: { address },
-            query: { code: previewCode, locale: await getLocale() },
-        };
-        return previewCode === null
-            ? askForEverybody(question, DishPage, [CacheName.Menu])
-            : askForVisitor(question, DishPage);
-    },
-);
-
-export const readPackage = cache(
-    async (address: string, previewCode: string | null = null) => {
-        const question = {
-            address: `${OWN}/packages/:address`,
-            parts: { address },
-            query: { code: previewCode, locale: await getLocale() },
-        };
-        return previewCode === null
-            ? askForEverybody(question, PackagePage, [CacheName.Menu])
-            : askForVisitor(question, PackagePage);
-    },
-);
+export function readDishReviews(dishId: Id): ShopAnswer<DishReviews> {
+    return askForEverybody(
+        { address: `${OWN}/reviews`, query: { dish: dishId } },
+        DishReviews,
+        [CacheName.Menu],
+    );
+}
 
 export const readStatus = cache(async (): ShopAnswer<ShopStatus> => {
     const status = await askForEverybody({ address: STATUS }, ShopStatus, [
@@ -537,6 +530,13 @@ export function readCart(id: Id) {
     return askForVisitor(
         { address: `${OWN}/cart/:id`, parts: { id } },
         CartView,
+    );
+}
+
+export function readCheckoutCart(id: Id) {
+    return askForVisitor(
+        { address: `${OWN}/cart/:id/checkout`, parts: { id } },
+        CheckoutCart,
     );
 }
 

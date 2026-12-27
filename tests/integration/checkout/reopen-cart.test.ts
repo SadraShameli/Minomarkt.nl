@@ -28,9 +28,10 @@ import { expireHold } from '@minomarkt/medusa/src/workflows/payments/expire-hold
 import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
 import { removeOldCarts } from '@minomarkt/medusa/src/workflows/running/clean-up/carts';
 import { addMinutes } from '@minomarkt/shared/dates';
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { ReopenedCart } from '@minomarkt/shared/shapes/cart';
 import { ChangedOrder } from '@minomarkt/shared/shapes/checkout';
+import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import {

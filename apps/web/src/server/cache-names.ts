@@ -11,27 +11,15 @@ export const CacheName = {
 
 export type CacheName = (typeof CacheName)[keyof typeof CacheName];
 
-export function dishCacheName(id: Id): string {
-    return `dish:${id}`;
-}
-
-export function packageCacheName(id: Id): string {
-    return `package:${id}`;
-}
-
-export function categoryCacheName(id: Id): string {
-    return `category:${id}`;
-}
-
 export function pageCacheName(id: Id): string {
     return `page:${id}`;
 }
 
-const ONE_RECORD = /^(?:category|dish|package|page):.+$/;
+const ONE_PAGE = /^page:.+$/;
 
 export function isCacheName(text: string): boolean {
     return (
         Object.values(CacheName).some((name) => name === text) ||
-        ONE_RECORD.test(text)
+        ONE_PAGE.test(text)
     );
 }

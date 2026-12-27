@@ -3,7 +3,7 @@ import { countParts, MOST_PARTS } from '@minomarkt/emails/lib/sms-text';
 import { MESSAGES } from '@minomarkt/emails/registry';
 import { samples } from '@minomarkt/emails/samples/index';
 import { shop as example } from '@minomarkt/emails/tests/shop';
-import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import {
     MessageChannel,
     MessageKind,

@@ -1,7 +1,7 @@
 import 'server-only';
 
-import { BrowserEventName } from '@minomarkt/shared/shapes/measuring';
 import type { Session, SignedIn } from '@minomarkt/shared/shapes/sign-in';
+import { BrowserEventName } from '@minomarkt/shared/values/measuring';
 import { cookies, headers } from 'next/headers';
 
 import { PassedFor, passMessages } from '~/components/messages/pass-messages';

@@ -1,7 +1,5 @@
-import type {
-    ListName,
-    MeasuredItem,
-} from '@minomarkt/shared/shapes/measuring';
+import type { MeasuredItem } from '@minomarkt/shared/shapes/measuring';
+import type { ListName } from '@minomarkt/shared/values/measuring';
 
 import type { ListedItem } from './events';
 import { measureSelectItem, measureViewItemList } from './events';

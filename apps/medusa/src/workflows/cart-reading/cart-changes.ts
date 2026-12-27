@@ -1,12 +1,12 @@
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import {
-    type CartChange,
-    type CartLine,
-    type CartNotes,
-    type CartPackage,
-    POINTS_DISCOUNT,
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type {
+    CartChange,
+    CartLine,
+    CartNotes,
+    CartPackage,
 } from '@minomarkt/shared/shapes/cart';
-import { CartSubject } from '@minomarkt/shared/values/order';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
+import { CartSubject, POINTS_DISCOUNT } from '@minomarkt/shared/values/order';
 
 import { type CheckedCoupon, staysOnCart } from '~/workflows/cart/check-coupon';
 

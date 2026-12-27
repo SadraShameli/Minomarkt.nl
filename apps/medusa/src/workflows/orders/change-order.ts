@@ -113,7 +113,7 @@ export function leftOnRemovedLines(
     lines: readonly { readonly id: string }[],
 ): number {
     return amounts
-        .filter(({ lineId }) => !lines.some(({ id }) => id === lineId))
+        .filter(({ lineId }) => lines.every(({ id }) => id !== lineId))
         .reduce((sum, { netCents }) => sum + netCents, 0);
 }
 
@@ -374,7 +374,7 @@ function choicesToHold(
     before: readonly DishPieces[],
 ): StockLine[] {
     const removed = before.filter(
-        ({ lineId }) => !lines.some(({ id }) => id === lineId),
+        ({ lineId }) => lines.every(({ id }) => id !== lineId),
     );
     return [
         ...lines.map((line) => ({

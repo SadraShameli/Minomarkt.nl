@@ -1,9 +1,9 @@
-import { ListName } from '@minomarkt/shared/shapes/measuring';
 import {
     DishAvailability,
     DishLabel,
 } from '@minomarkt/shared/values/catalogue';
 import { LOCALES } from '@minomarkt/shared/values/locale';
+import { ListName } from '@minomarkt/shared/values/measuring';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 import { withMessages } from '@minomarkt/web/tests/with-messages';

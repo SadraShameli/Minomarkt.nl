@@ -1,10 +1,7 @@
 import { amountText } from '@minomarkt/shared/amounts';
-import {
-    CouponMoment,
-    ProblemCode,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
-import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
+import { CouponMoment, ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
+import { POINTS_DISCOUNT } from '@minomarkt/shared/values/order';
 
 import { nameList } from '~/lib/name-list';
 

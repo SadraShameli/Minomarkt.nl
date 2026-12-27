@@ -4,7 +4,7 @@ import { type Ref, useId } from 'react';
 import { TrapField } from '~/components/page/trap-field';
 import { apiRoutes } from '~/lib/routes';
 
-import { FORM_FIELD, TRAP_FIELD } from './texts';
+import { FORM_FIELD, TRAP_FIELD } from './form-names';
 
 export function HiddenFields({
     form,

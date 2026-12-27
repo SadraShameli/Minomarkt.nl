@@ -1,12 +1,8 @@
 import * as z from 'zod';
 
-export const LONGEST_NAME = 100;
-export const LONGEST_EMAIL = 100;
-export const LONGEST_NOTE = 1000;
-export const LONGEST_SHORT_REASON = 120;
-export const LONGEST_REASON = 200;
+import { LONGEST_ID, LONGEST_REASON } from '../values/lengths.ts';
 
-export const Id = z.string().trim().min(1).max(200);
+export const Id = z.string().trim().min(1).max(LONGEST_ID);
 export type Id = z.infer<typeof Id>;
 
 export const ActionKey = z.string().trim().min(8).max(200);
@@ -35,3 +31,12 @@ export type ClockTime = z.infer<typeof ClockTime>;
 
 export const Reason = z.string().trim().min(1).max(LONGEST_REASON);
 export type Reason = z.infer<typeof Reason>;
+
+export const Received = z.object({ received: z.literal(true) });
+export type Received = z.infer<typeof Received>;
+
+export const CodeInput = z.object({ code: z.string().min(1).max(500) });
+export type CodeInput = z.infer<typeof CodeInput>;
+
+export const ActionInput = z.object({ key: ActionKey });
+export type ActionInput = z.infer<typeof ActionInput>;

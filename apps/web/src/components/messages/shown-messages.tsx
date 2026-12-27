@@ -6,8 +6,7 @@ import { toast } from 'sonner';
 import { TYPED_FIELD } from '~/components/frame/keep-presses';
 import { ButtonLink } from '~/components/page/button-link';
 import { toastActionStyle } from '~/components/ui/sonner';
-import { documentLocale } from '~/lib/i18n/document-locale';
-import { faultsIn } from '~/lib/i18n/faults-in';
+import { pageFaults } from '~/lib/i18n/page-faults';
 import { holdPress } from '~/lib/press-guard';
 import { unbroken } from '~/lib/unbroken';
 
@@ -120,7 +119,7 @@ export function showMessage(message: ScreenMessage): void {
     const { undo } = message;
     put(
         message,
-        undo && { run: undo.run, text: faultsIn(documentLocale()).undo },
+        undo && { run: undo.run, text: pageFaults().undo },
     );
 }
 
@@ -135,7 +134,7 @@ export function replaceMessages(
         ),
     );
     for (const message of messages) {
-        if (!standing.some(({ key }) => key === keyOf(message))) {
+        if (standing.every(({ key }) => key !== keyOf(message))) {
             showMessage({ ...message, source });
         }
     }
@@ -146,8 +145,7 @@ function hasTyped(): boolean {
 }
 
 export function showMissingPart(): void {
-    const { missingPart, reload, reloadAnyway, typedIsLost } =
-        faultsIn(documentLocale());
+    const { missingPart, reload, reloadAnyway, typedIsLost } = pageFaults();
     const missing = { kind: MessageType.Error, text: missingPart } as const;
     const load = (): void => window.location.reload();
     if (standing.some(({ key }) => key === keyOf(missing))) {

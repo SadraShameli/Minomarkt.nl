@@ -1,18 +1,12 @@
 import * as z from 'zod';
 
-import { Id, LONGEST_EMAIL } from './basics.ts';
+import { LONGEST_EMAIL } from '../values/lengths.ts';
+import { AllergenConsent } from '../values/people.ts';
+import { Id } from './basics.ts';
 import { Term } from './choices.ts';
 
 const count = z.int().nonnegative();
 const email = z.string().trim().max(LONGEST_EMAIL).pipe(z.email());
-
-export const AllergenConsent = {
-    None: 'none',
-    Given: 'given',
-    ToAsk: 'to_ask',
-} as const;
-export type AllergenConsent =
-    (typeof AllergenConsent)[keyof typeof AllergenConsent];
 
 export const SavedDishes = z.object({ dishIds: z.array(Id) });
 export type SavedDishes = z.infer<typeof SavedDishes>;

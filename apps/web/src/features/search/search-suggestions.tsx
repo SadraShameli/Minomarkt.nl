@@ -1,6 +1,6 @@
 'use client';
 
-import { ListGroup } from '@minomarkt/shared/shapes/search';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import { useTranslations } from 'next-intl';
 import {
     type RefObject,

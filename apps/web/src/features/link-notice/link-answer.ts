@@ -1,9 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    isProblem,
-    type Received,
-    type Refusal,
-} from '@minomarkt/shared/shapes/answers';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import type { Received } from '@minomarkt/shared/shapes/basics';
 
 export const LinkState = {
     Asking: 'asking',

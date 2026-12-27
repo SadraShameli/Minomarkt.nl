@@ -1,7 +1,7 @@
 import { setTimeout as wait } from 'node:timers/promises';
 
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
-import type { ShopProblem } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 
 import type { Program } from '../integration/program.ts';
 

@@ -17,9 +17,9 @@ import {
     readStockItems,
 } from '@minomarkt/medusa/src/workflows/stock/stock-levels';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import type { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
     BookingState,
     CancelCause,

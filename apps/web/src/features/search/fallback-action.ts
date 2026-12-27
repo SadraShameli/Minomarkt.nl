@@ -3,10 +3,10 @@
 import { logger } from '@minomarkt/observability/logger';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import {
-    ListGroup,
     type SearchPage,
     SearchQuestion,
 } from '@minomarkt/shared/shapes/search';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import * as z from 'zod';
 
 import { routes } from '~/lib/routes';

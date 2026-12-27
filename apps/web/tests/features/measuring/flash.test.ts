@@ -1,7 +1,5 @@
-import {
-    BrowserEventName,
-    type MeasuredItem,
-} from '@minomarkt/shared/shapes/measuring';
+import type { MeasuredItem } from '@minomarkt/shared/shapes/measuring';
+import { BrowserEventName } from '@minomarkt/shared/values/measuring';
 import { choiceCookie } from '@minomarkt/web/tests/cookies';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

@@ -2,16 +2,16 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { priceOfPiece } from '@minomarkt/money';
 import { checkChoices } from '@minomarkt/shared/choices/check-choices';
-import {
-    ProblemCode,
-    type ProblemValues,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PackageLine } from '@minomarkt/shared/shapes/catalogue';
 import type {
     ChoiceAnswers,
     LineChoices,
 } from '@minomarkt/shared/shapes/choices';
+import type {
+    ProblemValues,
+    ShopProblem,
+} from '@minomarkt/shared/shapes/problem';
 import { DishAvailability, TermKind } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 

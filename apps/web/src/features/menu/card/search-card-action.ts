@@ -1,7 +1,7 @@
 'use server';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import { ListGroup } from '@minomarkt/shared/shapes/search';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import * as z from 'zod';
 
 import { cleanWord } from '~/features/menu/catalogue/selection';

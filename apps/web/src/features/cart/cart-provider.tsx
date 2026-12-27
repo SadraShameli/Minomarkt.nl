@@ -15,11 +15,11 @@ import { type OrderActions, OrderActionsContext } from '~/features/menu';
 import { usePathname } from '~/lib/i18n/navigation';
 
 import { type CartSnapshot, CartStore } from './cart-store';
-import { WishKind } from './cart-wishes';
 import { measureCartEvent } from './measure-cart';
 import { submitDishForm } from './server/cart-actions';
 import { UnpaidOrderPlace } from './unpaid-order-place';
 import { useWaitingLinks } from './waiting-link';
+import { WishKind } from './wish-kind';
 
 export interface Cart extends CartSnapshot {
     readonly store: CartStore;

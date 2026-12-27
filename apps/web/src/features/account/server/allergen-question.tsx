@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { AllergenConsent } from '@minomarkt/shared/shapes/own-dishes';
+import { AllergenConsent } from '@minomarkt/shared/values/people';
 
 import { PartMessages } from '~/components/part-messages';
 import { AllergenConsentCard } from '~/features/account/preferences/allergen-consent';

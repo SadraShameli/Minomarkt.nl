@@ -13,7 +13,7 @@ import { setDetails } from '@minomarkt/medusa/src/workflows/cart/set-details';
 import type { OrderCartInput } from '@minomarkt/medusa/src/workflows/place/check-before-order';
 import { placeOrder } from '@minomarkt/medusa/src/workflows/place/place-order';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';

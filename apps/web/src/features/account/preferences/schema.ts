@@ -1,20 +1,20 @@
-import { type Account, MessageChoices } from '@minomarkt/shared/shapes/account';
-import { ClockTime, Id } from '@minomarkt/shared/shapes/basics';
-import * as z from 'zod';
+import type { Account, MessageChoices } from '@minomarkt/shared/shapes/account';
+import * as z from 'zod/mini';
 
-export const Preferences = MessageChoices.extend({
-    pickupTime: ClockTime.nullable(),
+const CHOICES = {
+    newsletter: z.boolean(),
+    reminder: z.boolean(),
+    reviewRequest: z.boolean(),
+} satisfies Record<keyof MessageChoices, z.ZodMiniBoolean<boolean>>;
+
+export const Preferences = z.object({
+    ...CHOICES,
+    pickupTime: z.nullable(z.iso.time({ precision: -1 })),
 });
 export type Preferences = z.infer<typeof Preferences>;
 
-export const PreferencesDraft = Preferences.partial();
+export const PreferencesDraft = z.partial(Preferences);
 export type PreferencesDraft = z.infer<typeof PreferencesDraft>;
-
-export const SentPreferences = z.object({
-    changes: PreferencesDraft,
-    owner: Id,
-});
-export type SentPreferences = z.infer<typeof SentPreferences>;
 
 export function preferencesOf({
     messages,
@@ -29,7 +29,8 @@ export function changesBetween(
 ): PreferencesDraft {
     return PreferencesDraft.parse(
         Object.fromEntries(
-            Preferences.keyof()
+            z
+                .keyof(Preferences)
                 .options.filter((name) => stored[name] !== chosen[name])
                 .map((name) => [name, chosen[name]]),
         ),

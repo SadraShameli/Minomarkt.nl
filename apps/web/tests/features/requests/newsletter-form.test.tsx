@@ -4,6 +4,7 @@ import { type Ref, useImperativeHandle } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NewsletterForm } from '~/features/requests';
+import { TRAP_FIELD } from '~/features/requests/form-names';
 import type { SpamCheckHandle } from '~/features/requests/spam-check';
 
 const mocks = vi.hoisted(() => ({
@@ -54,6 +55,20 @@ afterEach(() => {
 });
 
 describe('NewsletterForm', () => {
+    it('keeps the letters and the focus when the rest of it arrives', async () => {
+        render(<NewsletterForm />);
+        const plain = field();
+        plain.focus();
+        fireEvent.change(plain, { target: { value: 'gast' } });
+
+        await vi.waitFor(() => {
+            expect(field()).not.toBe(plain);
+        });
+        expect(field().value).toBe('gast');
+        expect(document.activeElement).toBe(field());
+        expect(mocks.submitRequest).not.toHaveBeenCalled();
+    });
+
     it('sends the address and says that a mail follows', async () => {
         signUp('gast@example.test');
 
@@ -67,6 +82,24 @@ describe('NewsletterForm', () => {
         expect(mocks.measureGenerateLead).toHaveBeenCalledExactlyOnceWith({
             form: 'newsletter',
             title: 'newsletter',
+        });
+    });
+
+    it('sends what a robot filled in before the rest arrived', async () => {
+        const { container } = render(<NewsletterForm />);
+        const trap = container.querySelector<HTMLInputElement>(
+            `[name="${TRAP_FIELD}"]`,
+        );
+        fireEvent.change(field(), { target: { value: 'gast@example.test' } });
+        if (trap) {
+            trap.value = 'https://spam.example.test';
+        }
+        fireEvent.click(screen.getByRole('button', { name: 'Aanmelden' }));
+
+        await vi.waitFor(() => {
+            expect(mocks.submitRequest).toHaveBeenCalledWith(
+                expect.objectContaining({ trap: 'https://spam.example.test' }),
+            );
         });
     });
 

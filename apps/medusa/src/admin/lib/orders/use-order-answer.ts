@@ -1,6 +1,7 @@
 import { toast } from '@medusajs/ui';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderForStaff } from '@minomarkt/shared/shapes/order';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 

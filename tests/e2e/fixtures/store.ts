@@ -1,18 +1,14 @@
 import { randomInt, randomUUID } from 'node:crypto';
 
-import {
-    CartAnswer,
-    type CartDetails,
-    CartView,
-} from '@minomarkt/shared/shapes/cart';
+import { CartAnswer, CartView } from '@minomarkt/shared/shapes/cart';
+import type {
+    CartDetails,
+    ChosenTime,
+} from '@minomarkt/shared/shapes/cart-details';
 import { type Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import { PlacedOrder } from '@minomarkt/shared/shapes/order';
-import {
-    type ChosenTime,
-    type PickupDay,
-    ShopStatus,
-} from '@minomarkt/shared/shapes/pickup';
+import { type PickupDay, ShopStatus } from '@minomarkt/shared/shapes/pickup';
 import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { DishAvailability, DishUnit } from '@minomarkt/shared/values/catalogue';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
@@ -151,7 +147,7 @@ export class Store {
         const { otherDays } = await this.status();
         const pickup = chooseTime(
             (await this.freeTimes(cartId)).filter(
-                (time) => !otherDays.some(({ day }) => day === time.day),
+                (time) => otherDays.every(({ day }) => day !== time.day),
             ),
         );
         if (pickup === undefined) {

@@ -2,15 +2,10 @@
 
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { TotalChange } from '@minomarkt/shared/shapes/amounts';
-import {
-    ActionInput,
-    isProblem,
-    type Refusal,
-} from '@minomarkt/shared/shapes/answers';
-import { Cents } from '@minomarkt/shared/shapes/basics';
-import { CartDetails } from '@minomarkt/shared/shapes/cart';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import { ActionInput, Cents } from '@minomarkt/shared/shapes/basics';
+import { CartDetails, ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
-import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { headers } from 'next/headers';
 import * as z from 'zod';

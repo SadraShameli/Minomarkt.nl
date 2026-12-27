@@ -1,8 +1,6 @@
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
-import {
-    BrowserEventName,
-    type MeasuredItem,
-} from '@minomarkt/shared/shapes/measuring';
+import type { MeasuredItem } from '@minomarkt/shared/shapes/measuring';
+import { BrowserEventName } from '@minomarkt/shared/values/measuring';
 import { ConsentKind } from '@minomarkt/shared/values/people';
 
 import {

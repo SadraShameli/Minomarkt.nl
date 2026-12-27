@@ -341,7 +341,7 @@ function lineOf(
         details: {
             action,
             form,
-            ...(assignTo === null ? {} : { assignedTo: assignTo }),
+            ...(assignTo !== null && { assignedTo: assignTo }),
         },
         key: `${StaffAction.RequestHandle}:${requestId}:${revision}:${action}`,
         person: actorOf(person),

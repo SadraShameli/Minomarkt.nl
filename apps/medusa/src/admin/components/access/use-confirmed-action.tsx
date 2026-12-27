@@ -1,5 +1,5 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { ProblemValues } from '@minomarkt/shared/problems';
+import type { ProblemValues } from '@minomarkt/shared/shapes/problem';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

@@ -1,6 +1,7 @@
 'use server';
 
-import { CodeInput, isProblem } from '@minomarkt/shared/shapes/answers';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { CodeInput } from '@minomarkt/shared/shapes/basics';
 
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { readPageLinks } from '~/server/content/page-links';

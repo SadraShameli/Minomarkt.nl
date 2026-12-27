@@ -1,7 +1,9 @@
 'use server';
 
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import { ActionInput, isProblem } from '@minomarkt/shared/shapes/answers';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { ActionInput } from '@minomarkt/shared/shapes/basics';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { getLocale, getTranslations } from 'next-intl/server';
 import * as z from 'zod';

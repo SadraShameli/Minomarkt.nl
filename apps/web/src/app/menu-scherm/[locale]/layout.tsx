@@ -8,6 +8,7 @@ import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { LETTERS } from '~/fonts/fonts';
+import { OtherLetters } from '~/fonts/other-letters';
 import { pickParts } from '~/lib/i18n/message-parts';
 
 export const metadata: Metadata = {
@@ -26,6 +27,9 @@ export default async function FileLayout({
 
     return (
         <html className={LETTERS} dir={directionOf(locale)} lang={locale}>
+            <head>
+                <OtherLetters locale={locale} />
+            </head>
             <body>
                 <NextIntlClientProvider messages={messages}>
                     {children}

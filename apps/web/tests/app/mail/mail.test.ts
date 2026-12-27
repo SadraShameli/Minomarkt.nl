@@ -13,8 +13,9 @@ import { GET as readLogo } from '~/app/mail/logo.png/route';
 const DRAWING =
     '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200"><rect width="300" height="200"/></svg>';
 
-const { folder, readSettings } = vi.hoisted(() => ({
+const { folder, keepAs, readSettings } = vi.hoisted(() => ({
     folder: { path: '' },
+    keepAs: vi.fn(),
     readSettings: vi.fn(),
 }));
 
@@ -25,6 +26,16 @@ vi.mock('~/environment', () => ({
         get MEDIA_FOLDER() {
             return folder.path;
         },
+    },
+}));
+vi.mock('next/cache', () => ({
+    unstable_cache: (
+        read: () => Promise<unknown>,
+        name: string[],
+        keeping: object,
+    ) => {
+        keepAs(name, keeping);
+        return read;
     },
 }));
 vi.mock('~/server/shop', () => ({ readSettings }));
@@ -57,6 +68,10 @@ describe('the logo of the mails', () => {
             hasAlpha: true,
             width: 300,
         });
+        expect(keepAs).toHaveBeenLastCalledWith(
+            ['logo of the mails', '/api/media/file/het%20logo.svg'],
+            { revalidate: 86_400, tags: ['content'] },
+        );
     });
 
     it('is not there without a logo in the settings', async () => {

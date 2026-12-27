@@ -1,5 +1,5 @@
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 
@@ -19,10 +19,10 @@ function faultOf(issue: z.core.$ZodIssue) {
 }
 
 export function readInput<Input>(
-    schema: z.ZodType<Input>,
+    schema: z.core.$ZodType<Input>,
     body: unknown,
 ): Input {
-    const input = schema.safeParse(body);
+    const input = z.safeParse(schema, body);
     return input.success
         ? input.data
         : throwProblem(ProblemCode.DetailsMissing, {

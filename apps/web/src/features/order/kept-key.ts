@@ -1,4 +1,4 @@
-import * as z from 'zod';
+import * as z from 'zod/mini';
 
 import { hasPrivateParameter } from '~/features/measuring/private-address';
 
@@ -6,7 +6,9 @@ import { KEY_IN_ADDRESS } from './order-address';
 
 const KEPT_KEY = 'minoOrderKey';
 
-const EntryWithKey = z.looseObject({ [KEPT_KEY]: z.string().min(1) });
+const EntryWithKey = z.looseObject({
+    [KEPT_KEY]: z.string().check(z.minLength(1)),
+});
 const AnyEntry = z.looseObject({});
 
 function readKeptKey(): string | null {
@@ -35,7 +37,7 @@ export function keepKey(key: string | null): void {
     }
     const entry = AnyEntry.safeParse(window.history.state);
     window.history.replaceState(
-        { ...(entry.success ? entry.data : {}), [KEPT_KEY]: key },
+        { ...(entry.success && entry.data), [KEPT_KEY]: key },
         '',
     );
 }

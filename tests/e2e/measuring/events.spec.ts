@@ -1,5 +1,5 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
-import { BrowserEventName } from '@minomarkt/shared/shapes/measuring';
+import { BrowserEventName } from '@minomarkt/shared/values/measuring';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Locator, Page } from '@playwright/test';
 

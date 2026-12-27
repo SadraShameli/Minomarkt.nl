@@ -1,4 +1,5 @@
-import { CodeInput, isProblem } from '@minomarkt/shared/shapes/answers';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { CodeInput } from '@minomarkt/shared/shapes/basics';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';

@@ -5,7 +5,7 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 import { updateUsersWorkflow } from '@medusajs/medusa/core-flows';
-import { LONGEST_NAME } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_NAME } from '@minomarkt/shared/values/lengths';
 import { Channel } from '@minomarkt/shared/values/people';
 import {
     ActionResult,

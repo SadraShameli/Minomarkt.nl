@@ -184,8 +184,8 @@ export function useBarRoom(
         );
         if (!holds) {
             const view = readView(edge?.heldHeight() ?? 0);
-            const isFree = !operated.current.some(
-                ({ from, to }) => from < scrollY && to > scrollY,
+            const isFree = operated.current.every(
+                ({ from, to }) => from >= scrollY || to <= scrollY,
             );
             retreat.current = nextRetreat(
                 retreat.current ?? startRetreat(view),

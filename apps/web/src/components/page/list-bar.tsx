@@ -152,7 +152,7 @@ const GLIDING_GROUND =
     'supports-[anchor-scope:--choice]:[anchor-name:--choice] supports-[anchor-scope:--choice]:before:bg-(--list-field) supports-[anchor-scope:--choice]:[&[href]:hover]:before:bg-(--list-field-hover)';
 
 const MARKER =
-    'absolute top-[anchor(top)] left-[anchor(left)] -z-1 hidden h-[anchor-size(height)] w-[anchor-size(width)] rounded-pill bg-primary-950 transition-[left,top,width] duration-450 ease-soft [position-anchor:--choice] motion-reduce:transition-none supports-[anchor-scope:--choice]:block';
+    'absolute top-[anchor(top)] left-[anchor(left)] -z-1 hidden h-[anchor-size(height)] w-[anchor-size(width)] rounded-pill bg-primary-950 transition-[left,top,width] duration-450 ease-soft [position-anchor:--choice] supports-[anchor-scope:--choice]:block';
 
 function Choices({
     choices,

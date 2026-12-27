@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { logger } from '@minomarkt/observability/logger';
-import { ListGroup } from '@minomarkt/shared/shapes/search';
+import { ListGroup } from '@minomarkt/shared/values/search';
 
 import {
     type FoundDocument,

@@ -1,4 +1,4 @@
-import { PageType } from '@minomarkt/shared/shapes/measuring';
+import { PageType } from '@minomarkt/shared/values/measuring';
 import { type RefObject, useEffect, useState } from 'react';
 
 import { readCookie } from '~/features/consent/choice';

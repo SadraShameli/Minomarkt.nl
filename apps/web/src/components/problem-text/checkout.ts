@@ -1,12 +1,11 @@
 import { timeOf } from '@minomarkt/shared/dates';
 import { dayWithoutYearText } from '@minomarkt/shared/format';
-import {
-    DetailFault,
-    ProblemCode,
-    type ProblemValues,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
+import type {
+    ProblemValues,
+    ShopProblem,
+} from '@minomarkt/shared/shapes/problem';
 
 import type { ShopWords } from './shop-words';
 

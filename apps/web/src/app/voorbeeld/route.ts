@@ -5,7 +5,12 @@ import { LinkKind } from '~/content/fields/link';
 import { environment } from '~/environment';
 import { routes } from '~/lib/routes';
 import { Preview, startPreview } from '~/server/preview';
-import { readDish, readPackage } from '~/server/shop';
+import { readMenuWithDraft } from '~/server/shop';
+
+const LISTS = {
+    [LinkKind.Dish]: 'dishes',
+    [LinkKind.Package]: 'packages',
+} as const;
 
 const HEADERS = {
     'cache-control': 'no-store',
@@ -20,10 +25,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         return new NextResponse(null, { headers: HEADERS, status: 404 });
     }
     const { address, code, kind } = preview.data;
-    const answer = await (kind === LinkKind.Dish
-        ? readDish(address, code)
-        : readPackage(address, code));
-    if (isProblem(answer)) {
+    const menu = await readMenuWithDraft(code);
+    if (
+        isProblem(menu) ||
+        !menu[LISTS[kind]].some((placed) => placed.address === address)
+    ) {
         return new NextResponse(null, { headers: HEADERS, status: 404 });
     }
     await startPreview(preview.data);

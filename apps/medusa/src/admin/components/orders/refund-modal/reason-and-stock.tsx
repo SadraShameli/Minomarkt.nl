@@ -1,9 +1,9 @@
 import { Label, RadioGroup, Text, Textarea } from '@medusajs/ui';
-import { LONGEST_REASON } from '@minomarkt/shared/shapes/basics';
 import type {
     RefundPreview,
     StockAnswer,
 } from '@minomarkt/shared/shapes/refund';
+import { LONGEST_REASON } from '@minomarkt/shared/values/lengths';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 

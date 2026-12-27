@@ -1,11 +1,11 @@
 import * as z from 'zod';
 
-import { ShopProblem } from '../problems.ts';
-import { ActionInput } from './answers.ts';
-import { Id, Moment } from './basics.ts';
-import { CartAnswer, ReopenedCart } from './cart.ts';
+import { ActionInput, Id, Moment } from './basics.ts';
+import { ChosenTime } from './cart-details.ts';
+import { CartAnswer, CartView, ReopenedCart } from './cart.ts';
 import { OrderAgain, OrderView } from './order.ts';
-import { ChosenTime, PickupDay } from './pickup.ts';
+import { PickupDay } from './pickup.ts';
+import { ShopProblem } from './problem.ts';
 
 export const OrderPassState = z.discriminatedUnion('works', [
     z.object({ works: z.literal(true), until: Moment }),
@@ -15,11 +15,17 @@ export type OrderPassState = z.infer<typeof OrderPassState>;
 
 export const PickupForCart = z.object({
     days: z.array(PickupDay),
-    held: ChosenTime.nullable(),
-    start: ChosenTime.nullable(),
+    held: z.nullable(ChosenTime),
+    start: z.nullable(ChosenTime),
     problem: ShopProblem.nullable(),
 });
 export type PickupForCart = z.infer<typeof PickupForCart>;
+
+export const CheckoutCart = z.object({
+    cart: CartView,
+    pickup: PickupForCart.nullable(),
+});
+export type CheckoutCart = z.infer<typeof CheckoutCart>;
 
 export const ReopenCartInput = ActionInput.extend({
     cancelsOrder: z.boolean(),

@@ -51,8 +51,6 @@ vi.mock('~/lib/i18n/navigation', async () => {
     const navigation = await import('next/navigation');
     return {
         Link,
-        permanentRedirect: ({ href }: { readonly href: string }) =>
-            navigation.permanentRedirect(href),
         redirect: ({ href }: { readonly href: string }) =>
             navigation.redirect(href),
         usePathname: () => navigation.usePathname(),

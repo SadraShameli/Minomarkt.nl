@@ -76,7 +76,7 @@ function OfferBlock() {
     } = useSettingsPlace();
     const chosen = useSettingValue('promotionId');
     const isGone =
-        chosen !== null && !welcomeCoupons.some(({ id }) => id === chosen);
+        chosen !== null && welcomeCoupons.every(({ id }) => id !== chosen);
     return (
         <Block name="welcome.offer">
             <Notice isWarning name="gone" when={isGone} />

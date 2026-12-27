@@ -210,8 +210,9 @@ export function categoryGroups(
             : [];
     for (const { address, text } of links) {
         const categories = choicesOf(linkedCategories(address, book));
-        const isNew = !groups.some((group) =>
-            isSameList(addressesOf(group), addressesOf({ categories })),
+        const isNew = groups.every(
+            (group) =>
+                !isSameList(addressesOf(group), addressesOf({ categories })),
         );
         if (categories.length > 1 && isNew) {
             groups.push({

@@ -10,7 +10,8 @@ import {
     setAvailability,
 } from '@minomarkt/medusa/src/workflows/catalogue/set-availability';
 import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';

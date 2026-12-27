@@ -1,10 +1,11 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { EmailUndoResult } from '@minomarkt/shared/shapes/sign-in';
+import { Locale } from '@minomarkt/shared/values/locale';
 import {
     AccountPlace,
-    EmailUndoResult,
-} from '@minomarkt/shared/shapes/sign-in';
-import { Locale } from '@minomarkt/shared/values/locale';
-import { LinkKind, PrivacyKind } from '@minomarkt/shared/values/people';
+    LinkKind,
+    PrivacyKind,
+} from '@minomarkt/shared/values/people';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { beforeEach, expect, it, vi } from 'vitest';
 

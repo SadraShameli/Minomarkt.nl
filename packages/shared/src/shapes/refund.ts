@@ -1,5 +1,6 @@
 import * as z from 'zod';
 
+import { LONGEST_REASON } from '../values/lengths.ts';
 import { MessageKind } from '../values/message-kinds.ts';
 import {
     CancelCause,
@@ -15,7 +16,6 @@ import {
     Cents,
     Day,
     Id,
-    LONGEST_REASON,
     Moment,
     Pieces,
     Reason,

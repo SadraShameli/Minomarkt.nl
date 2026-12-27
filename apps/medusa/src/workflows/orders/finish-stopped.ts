@@ -80,7 +80,7 @@ function halfStepOf(
         lines.every(({ quantity }) => quantity === 0) ||
         (Boolean(open) &&
             linesToFulfil(lines).length === 0 &&
-            !lines.some(({ id }) => heldLines.has(id)));
+            lines.every(({ id }) => !heldLines.has(id)));
     return isWhole ? null : HalfStep.Ready;
 }
 

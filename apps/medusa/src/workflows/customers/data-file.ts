@@ -1,11 +1,8 @@
 import { textIn } from '@minomarkt/emails/lib/text-in';
 import { dateText } from '@minomarkt/shared/format';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
-import {
-    directionOf,
-    type Locale,
-    StoredLocale,
-} from '@minomarkt/shared/values/locale';
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
+import { directionOf, type Locale } from '@minomarkt/shared/values/locale';
 import { z } from 'zod';
 
 const ENTITIES: Readonly<Record<string, string>> = {

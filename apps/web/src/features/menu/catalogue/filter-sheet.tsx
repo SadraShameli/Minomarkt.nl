@@ -40,7 +40,7 @@ interface FilterGroupProps {
 const COVERS_TILE =
     'absolute inset-0 my-0 size-full cursor-pointer rounded-[inherit] opacity-0 after:hidden';
 const SIGN =
-    'col-start-1 row-start-1 size-size-18-20 transition-[opacity,scale] duration-250 ease-soft [stroke-width:2.8] motion-reduce:transition-none';
+    'col-start-1 row-start-1 size-size-18-20 transition-[opacity,scale] duration-250 ease-soft [stroke-width:2.8]';
 
 function OptionTile({
     isChecked,
@@ -118,7 +118,7 @@ function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
                             ? t('fewerIngredients')
                             : t('allIngredients', { count: options.length })}
                     </span>
-                    <ChevronDown className="size-size-16-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none" />
+                    <ChevronDown className="size-size-16-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180" />
                 </Button>
             )}
         </FieldSet>

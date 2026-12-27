@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { LONGEST_EMAIL } from '../shapes/basics.ts';
+import { LONGEST_EMAIL } from '../values/lengths.ts';
 import { AlertKind, MessageKind } from '../values/message-kinds.ts';
 import { orEmpty } from './fields.ts';
 

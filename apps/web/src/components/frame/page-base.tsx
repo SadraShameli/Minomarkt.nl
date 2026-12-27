@@ -14,11 +14,13 @@ import { ConsentPlace } from '~/features/consent/consent-place';
 import { EarlyScript } from '~/features/measuring/early-script';
 import { VisitorPlace } from '~/features/menu/visitor-place';
 import { LETTERS } from '~/fonts/fonts';
+import { OtherLetters } from '~/fonts/other-letters';
 import { PARTS_OF_EVERY_PAGE, pickParts } from '~/lib/i18n/message-parts';
 import { MovingProvider } from '~/lib/moving';
 import { cn } from '~/lib/utils';
 
 import { EarlyPresses, EarlyPressesAnswer } from './early-presses';
+import { HoldFaults } from './hold-faults';
 import { PlaceBoundary } from './place-boundary';
 
 export async function PageBase({
@@ -43,11 +45,13 @@ export async function PageBase({
             lang={locale}
         >
             <head>
+                <OtherLetters locale={locale} />
                 <EarlyScript nonce={nonce} />
                 <EarlyPresses nonce={nonce} />
             </head>
             <body className="overflow-x-visible">
                 <NextIntlClientProvider messages={messages}>
+                    <HoldFaults />
                     <DirectionProvider direction={direction}>
                         <NuqsAdapter>
                             <MovingProvider>

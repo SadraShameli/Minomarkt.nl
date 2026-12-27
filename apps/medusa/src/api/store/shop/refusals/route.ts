@@ -1,5 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
-import type { Received } from '@minomarkt/shared/shapes/answers';
+import type { Received } from '@minomarkt/shared/shapes/basics';
 import {
     MEASURING_REFUSAL,
     RefusalInput,

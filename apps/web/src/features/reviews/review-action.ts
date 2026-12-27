@@ -1,7 +1,8 @@
 'use server';
 
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { GuestReview } from '@minomarkt/shared/shapes/people';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { cookies } from 'next/headers';
 import * as z from 'zod';
 

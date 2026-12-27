@@ -18,7 +18,7 @@ import {
 } from '@minomarkt/emails/lib/values';
 import { keptTogether } from '@minomarkt/shared/amounts';
 import { LINK_MINUTES } from '@minomarkt/shared/link-validity';
-import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_EMAIL } from '@minomarkt/shared/values/lengths';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     MessageChannel,

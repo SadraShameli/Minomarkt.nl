@@ -12,8 +12,9 @@ import { usePathname } from '~/lib/i18n/navigation';
 import { folders, routes } from '~/lib/routes';
 
 import { useCart } from './cart-provider';
-import { type CartEvent, WishKind } from './cart-wishes';
+import type { CartEvent } from './cart-wishes';
 import { type MessageFacts, messagesOf } from './messages-of';
+import { WishKind } from './wish-kind';
 
 const CART_PAGES: ReadonlySet<string> = new Set([folders.cart, routes.cart]);
 

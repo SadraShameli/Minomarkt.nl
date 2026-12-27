@@ -85,7 +85,7 @@ export function DishCount({
             className={cn(
                 'relative z-1 flex min-h-touch flex-1 origin-right items-center justify-between rounded-pill bg-white rtl:origin-left noscript:hidden',
                 hasPressed &&
-                    'motion-safe:animate-in motion-safe:duration-250 motion-safe:ease-soft motion-safe:zoom-in-75 motion-safe:fade-in',
+                    'animate-in duration-250 ease-soft zoom-in-75 fade-in',
                 className,
             )}
             data-count="filled"

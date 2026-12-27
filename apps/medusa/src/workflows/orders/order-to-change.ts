@@ -13,7 +13,7 @@ import {
 } from '@minomarkt/money';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
 import type { Day } from '@minomarkt/shared/shapes/basics';
-import { CartNotes, POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
+import { CartNotes } from '@minomarkt/shared/shapes/cart';
 import {
     OrderedPackage,
     type PackageLine,
@@ -27,6 +27,7 @@ import {
     AmountPart,
     BookingState,
     DepositMode,
+    POINTS_DISCOUNT,
     RefundPurpose,
 } from '@minomarkt/shared/values/order';
 import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';

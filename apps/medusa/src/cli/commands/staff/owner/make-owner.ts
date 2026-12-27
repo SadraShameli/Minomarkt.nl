@@ -6,7 +6,7 @@ import {
 } from '@medusajs/core-flows';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_EMAIL } from '@minomarkt/shared/values/lengths';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import {
     ActionResult,

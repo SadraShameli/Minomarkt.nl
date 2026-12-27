@@ -1,6 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import { FilterName } from '@minomarkt/shared/shapes/measuring';
+import { FilterName } from '@minomarkt/shared/values/measuring';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 

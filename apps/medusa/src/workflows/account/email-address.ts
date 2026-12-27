@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_EMAIL } from '@minomarkt/shared/values/lengths';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { personKeys } from '~/lib/person-key';

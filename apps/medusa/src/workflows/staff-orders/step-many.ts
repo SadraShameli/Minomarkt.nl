@@ -4,12 +4,12 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
 import { captureError } from '@minomarkt/observability/logger';
 import { amountText } from '@minomarkt/shared/amounts';
-import type { ShopProblem } from '@minomarkt/shared/problems';
 import { ActionKey } from '@minomarkt/shared/shapes/basics';
 import type {
     OrderInShort,
     OrderStepInput,
 } from '@minomarkt/shared/shapes/order';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { OrderState } from '@minomarkt/shared/values/order';
 import {
     ActionResult,

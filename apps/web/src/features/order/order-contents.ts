@@ -162,8 +162,8 @@ export function orderSums(view: OrderView): OrderSums {
         coupons: amounts.coupons,
         deposit: {
             cents: depositCents,
-            isInside: !amounts.lines.some(
-                ({ part }) => part === AmountPart.Deposit,
+            isInside: amounts.lines.every(
+                ({ part }) => part !== AmountPart.Deposit,
             ),
         },
         looseSavingCents: total.packageCents - savedInPackages,

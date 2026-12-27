@@ -1,9 +1,9 @@
 import 'server-only';
 
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
-import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
-import { LinkKind } from '@minomarkt/shared/values/people';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
+import { AccountPlace, LinkKind } from '@minomarkt/shared/values/people';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { wholeEmailWord } from '~/components/page/title-measure';

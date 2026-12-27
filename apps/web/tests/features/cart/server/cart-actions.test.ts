@@ -6,13 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CartAnswer } from '~/features/cart/cart-answer';
 import { refusalText } from '~/features/cart/cart-texts';
-import { type CartWish, WishKind } from '~/features/cart/cart-wishes';
+import type { CartWish } from '~/features/cart/cart-wishes';
 import {
     askCart,
     submitDishForm,
     submitWish,
 } from '~/features/cart/server/cart-actions';
 import { loadCart } from '~/features/cart/server/load-cart';
+import { WishKind } from '~/features/cart/wish-kind';
 import { DirectOrderField } from '~/features/menu/direct-order-field';
 
 import { sampleLine, samplePackage } from '../sample-cart';
@@ -37,6 +38,7 @@ const { cookie, passMessages, redirect, shop } = vi.hoisted(() => ({
         keepCartLonger: vi.fn(),
         makeCart: vi.fn(),
         readCart: vi.fn(),
+        readCheckoutCart: vi.fn(),
         rememberWelcome: vi.fn(),
         removeCoupon: vi.fn(),
         removeLine: vi.fn(),

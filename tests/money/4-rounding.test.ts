@@ -195,7 +195,7 @@ async function changeExample(orderId: string, { items, order }: ExampleChange) {
         newDishes: await Promise.all(
             now
                 .filter(
-                    ({ dish }) => !before.some((line) => line.dish === dish),
+                    ({ dish }) => before.every((line) => line.dish !== dish),
                 )
                 .map((line) => examples.dishOrder(cart, line)),
         ),

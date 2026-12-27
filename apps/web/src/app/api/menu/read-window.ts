@@ -1,7 +1,8 @@
 import 'server-only';
 
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 
 import { DishForWindow, PackageForWindow } from '~/features/dish/window-shapes';
 import { readMenu, readSettings } from '~/server/shop';

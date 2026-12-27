@@ -1,5 +1,3 @@
-import * as z from 'zod';
-
 export const Locale = {
     Dutch: 'nl',
     English: 'en',
@@ -44,11 +42,6 @@ export const LANGUAGES: Readonly<Record<Locale, Language>> = {
 export const DEFAULT_LOCALE = Locale.Dutch;
 
 export const LOCALES: readonly Locale[] = Object.values(Locale);
-
-export const StoredLocale = z
-    .enum(Locale)
-    .default(DEFAULT_LOCALE)
-    .catch(DEFAULT_LOCALE);
 
 export function isLocale(value: unknown): value is Locale {
     return LOCALES.some((locale) => locale === value);

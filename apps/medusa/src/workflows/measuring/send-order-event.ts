@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { toEuros } from '@minomarkt/money';
-import { PaymentType } from '@minomarkt/shared/shapes/measuring';
+import { PaymentType } from '@minomarkt/shared/values/measuring';
 import {
     OrderState,
     PaymentPurpose,

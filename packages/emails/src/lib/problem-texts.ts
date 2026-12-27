@@ -1,12 +1,11 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { timeOf } from '@minomarkt/shared/dates';
 import { shortMomentText } from '@minomarkt/shared/format';
-import {
-    MailLimitPeriod,
-    ProblemCode,
-    type ProblemValues,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
+import { MailLimitPeriod, ProblemCode } from '@minomarkt/shared/problems';
+import type {
+    ProblemValues,
+    ShopProblem,
+} from '@minomarkt/shared/shapes/problem';
 import { parseISO } from 'date-fns';
 
 import { ORDER_STATE_NAMES } from './names.ts';

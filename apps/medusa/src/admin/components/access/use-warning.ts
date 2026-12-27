@@ -1,5 +1,6 @@
 import { toast } from '@medusajs/ui';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { useTranslation } from 'react-i18next';
 
 export type Refuse = (

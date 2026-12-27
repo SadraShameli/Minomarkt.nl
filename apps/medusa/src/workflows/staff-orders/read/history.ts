@@ -1,6 +1,6 @@
 import { momentOf } from '@minomarkt/shared/dates';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { HistoryEntry } from '@minomarkt/shared/shapes/order';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import {
     AlertKind,

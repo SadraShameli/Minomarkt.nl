@@ -1,5 +1,5 @@
+import { BrowserEvent } from '@minomarkt/shared/shapes/measuring';
 import {
-    BrowserEvent,
     BrowserEventName,
     DeliveryPlace,
     DeviceType,
@@ -11,7 +11,7 @@ import {
     RejectReason,
     VitalRating,
     WebVital,
-} from '@minomarkt/shared/shapes/measuring';
+} from '@minomarkt/shared/values/measuring';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

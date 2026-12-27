@@ -1,6 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ActionKey, Id } from '@minomarkt/shared/shapes/basics';
-import { type CartView, LONGEST_AMOUNT } from '@minomarkt/shared/shapes/cart';
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { LONGEST_AMOUNT } from '@minomarkt/shared/values/lengths';
 
 import { readCookie, writeCookie } from '~/features/consent/choice';
 import { openPrivatePage } from '~/features/measuring';
@@ -8,11 +9,12 @@ import type { OrderAnswer, SeenLine } from '~/features/menu';
 import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
 
 import { type CartAnswer, isLastDay, type KeptCart } from './cart-answer';
-import { type CartEvent, type CartWish, WishKind } from './cart-wishes';
+import type { CartEvent, CartWish } from './cart-wishes';
 import { ChangeQueue } from './change-queue';
 import { COUNT_COOKIE, countIn, countMark } from './count-cookie';
 import { type PendingWish, provisionalCart } from './provisional-cart';
 import { askCart, submitWish } from './server/cart-actions';
+import { WishKind } from './wish-kind';
 
 export const OrderChoice = {
     Cancel: 'cancel',

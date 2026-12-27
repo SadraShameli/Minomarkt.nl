@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Alert, Button, Container, Heading, Text, toast } from '@medusajs/ui';
 import { momentText } from '@minomarkt/shared/format';
-import { ProblemCode, type ProblemValues } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { SettingKeys, Settings } from '@minomarkt/shared/settings/groups';
+import type { ProblemValues } from '@minomarkt/shared/shapes/problem';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { type QueryKey, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useMemo, useState } from 'react';

@@ -45,6 +45,7 @@ import { MISSING_PAGE } from '~/lib/missing-page';
 import { decodePath, isUnder } from '~/lib/paths';
 import { isPersonOpeningPage, isReading } from '~/lib/requests';
 import { apiRoutes, folders, routes } from '~/lib/routes';
+import { SITE_POLICY } from '~/lib/site-policy';
 import { visitorAddress } from '~/lib/visitor-address';
 
 import { environment } from './environment';
@@ -345,6 +346,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     const response = await answer(request, asked);
     keepLanguage(asked, response);
     keepWelcomeVisit(asked.plain, response);
+    if (hasLanguage(asked.path) && !response.headers.has(POLICY_HEADER)) {
+        response.headers.set(POLICY_HEADER, SITE_POLICY);
+    }
     if (isPrivateAddress(request.url)) {
         response.headers.set('Referrer-Policy', 'strict-origin');
     }

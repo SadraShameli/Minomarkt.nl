@@ -14,7 +14,7 @@ import { cn } from '~/lib/utils';
 import { isQuietFocus } from './quiet-focus';
 
 const popoverStyle =
-    'origin-(--transform-origin) rounded-corner-24-28 bg-popover text-16-17 font-medium text-popover-foreground shadow-popover outline-none transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none';
+    'origin-(--transform-origin) rounded-corner-24-28 bg-popover text-16-17 font-medium text-popover-foreground shadow-popover outline-none transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0';
 
 const GAP = 8;
 const EDGE = 12;

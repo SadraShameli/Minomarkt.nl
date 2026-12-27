@@ -8,9 +8,9 @@ import {
 } from '@minomarkt/medusa/src/workflows/account/ask-sign-in-link';
 import { SIGN_IN_LINK_PROVIDER } from '@minomarkt/medusa/src/workflows/account/move-identities';
 import { openContent } from '@minomarkt/medusa/src/workflows/messages/saved-content';
-import { AccountPlace, SignedInByLink } from '@minomarkt/shared/shapes/sign-in';
+import { SignedInByLink } from '@minomarkt/shared/shapes/sign-in';
 import { Locale } from '@minomarkt/shared/values/locale';
-import { LinkKind } from '@minomarkt/shared/values/people';
+import { AccountPlace, LinkKind } from '@minomarkt/shared/values/people';
 import {
     afterAll,
     beforeAll,
@@ -131,7 +131,7 @@ describe('asking a sign-in link', () => {
             headers: {
                 'content-type': 'application/json',
                 'x-visitor-ip': visitor,
-                ...(asked === undefined ? {} : { 'x-medusa-locale': asked }),
+                ...(asked !== undefined && { 'x-medusa-locale': asked }),
             },
             method: 'POST',
         });

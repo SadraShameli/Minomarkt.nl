@@ -1,5 +1,5 @@
 import { momentText } from '@minomarkt/shared/format';
-import { RequestForms } from '@minomarkt/shared/shapes/requests';
+import { RequestForms } from '@minomarkt/shared/request-forms';
 import { AlertKind, ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 

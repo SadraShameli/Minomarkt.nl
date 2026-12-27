@@ -66,7 +66,7 @@ export function Sheet({ isShown, isSmallScreen, order, sheet }: SheetProps) {
         >
             <div
                 className={cn(
-                    'absolute inset-0 origin-bottom overflow-clip rounded-[28px] bg-primary-100 shadow-card-pile transition-[opacity,rotate,translate] motion-reduce:transition-[opacity] desktop:rounded-2xl starting:[translate:none] starting:[rotate:none] starting:opacity-0',
+                    'absolute inset-0 origin-bottom overflow-clip rounded-[28px] bg-primary-100 shadow-card-pile transition-[opacity,rotate,translate] desktop:rounded-2xl starting:[translate:none] starting:[rotate:none] starting:opacity-0',
                     isShown
                         ? '[translate:calc(var(--pose-x)*var(--forward))_var(--pose-y)] [rotate:calc(var(--pose-rotate)*var(--forward))]'
                         : 'opacity-0',
@@ -97,7 +97,7 @@ export function Words({ children, isCurrent, isPassed, label }: WordsProps) {
             aria-describedby={`${label}-text`}
             aria-labelledby={`${label}-title`}
             className={cn(
-                'transition-[opacity,translate] [grid-area:1/1] motion-reduce:transition-[opacity]',
+                'transition-[opacity,translate] [grid-area:1/1]',
                 isCurrent
                     ? 'delay-126 duration-174 ease-[cubic-bezier(0.33,1,0.68,1)]'
                     : 'opacity-0 duration-120 ease-[ease-in-out]',
@@ -114,7 +114,7 @@ export function Words({ children, isCurrent, isPassed, label }: WordsProps) {
                 className={cn(
                     'flex h-full translate-x-(--card-drag) flex-col',
                     isCurrent &&
-                        'transition-[translate] duration-250 ease-[ease-in-out] in-data-dragged:transition-none motion-reduce:transition-none',
+                        'transition-[translate] duration-250 ease-[ease-in-out] in-data-dragged:transition-none',
                 )}
             >
                 {children}

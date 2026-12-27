@@ -20,8 +20,10 @@ const settings = {
 } as const;
 
 const reports = vi.hoisted(() => ({ startReports: vi.fn() }));
+const photos = vi.hoisted(() => ({ checkPhotoLibrary: vi.fn() }));
 
 vi.mock('@minomarkt/observability/sentry', () => reports);
+vi.mock('~/features/error-reports/photo-library', () => photos);
 
 async function start(): Promise<void> {
     const { register } = await import('~/instrumentation');
@@ -48,6 +50,13 @@ it('starts the reports when every setting is there', async () => {
     await start();
     expect(reports.startReports).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ program: 'web' }),
+    );
+});
+
+it('checks the library for photos once reports have started', async () => {
+    await start();
+    expect(photos.checkPhotoLibrary).toHaveBeenCalledAfter(
+        reports.startReports,
     );
 });
 

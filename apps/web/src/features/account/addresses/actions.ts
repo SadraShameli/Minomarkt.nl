@@ -8,12 +8,8 @@ import {
     type MedusaCustomer,
     PostcodeQuestion,
 } from '@minomarkt/shared/shapes/addresses';
-import {
-    isProblem,
-    type Received,
-    type Refusal,
-} from '@minomarkt/shared/shapes/answers';
-import { Id } from '@minomarkt/shared/shapes/basics';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import { Id, type Received } from '@minomarkt/shared/shapes/basics';
 import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 

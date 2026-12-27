@@ -13,7 +13,7 @@ import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
 import { always } from '@minomarkt/emails/lib/useful';
 import type { MailRequest } from '@minomarkt/emails/lib/values';
 import { momentText } from '@minomarkt/shared/format';
-import { RequestForms } from '@minomarkt/shared/shapes/requests';
+import { RequestForms } from '@minomarkt/shared/request-forms';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 

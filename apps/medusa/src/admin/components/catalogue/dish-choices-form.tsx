@@ -91,7 +91,7 @@ function ChoiceGroups({
         try {
             const group =
                 known.find((one) => one.id === id) ?? (await readGroup(id));
-            if (!stored.some((one) => one.id === id)) {
+            if (stored.every((one) => one.id !== id)) {
                 setValue(
                     `own.${id}`,
                     Object.fromEntries(

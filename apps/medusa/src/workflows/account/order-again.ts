@@ -8,7 +8,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { packageSaving } from '@minomarkt/money';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type {
     OrderAgainInput,
     OrderedAgain,
@@ -16,6 +16,7 @@ import type {
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import type { MeasuredItem } from '@minomarkt/shared/shapes/measuring';
 import type { OrderAgain, OrderLine } from '@minomarkt/shared/shapes/order';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';

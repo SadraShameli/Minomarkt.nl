@@ -37,8 +37,8 @@ export default function ReviewsPage() {
     const question = new URLSearchParams({
         page: String(page),
         state,
-        ...(dish === '' ? {} : { dish }),
-        ...(stars === '' ? {} : { stars }),
+        ...(dish !== '' && { dish }),
+        ...(stars !== '' && { stars }),
     });
     const query = useQuery({
         queryFn: (context) =>
