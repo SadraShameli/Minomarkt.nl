@@ -504,7 +504,7 @@ export const catalogue = {
         wait: 'We lezen het bestand. Dit kan even duren.',
         wrong: {
             columns: 'Deze kolommen kennen we niet: {{names}}.',
-            file: 'Dit bestand is leeg of groter dan 2 MB.',
+            file: 'Dit bestand is leeg, groter dan 2 MB of niet goed te lezen.',
             rows: 'Dit bestand heeft meer dan 1000 rijen.',
         },
     },
