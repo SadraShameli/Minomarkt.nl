@@ -134,7 +134,6 @@ const EMPTY_CART = {
     keptUntil: '2027-01-11T12:00:00.000Z',
     lines: [],
     mark: 'mark',
-    mayAskReview: true,
     method: null,
     note: '',
     openOrder: null,
@@ -144,7 +143,6 @@ const EMPTY_CART = {
     preorder: null,
     problems: [],
     removed: [],
-    reviewRefused: false,
     way: null,
     welcome: { applied: false, remembered: false },
 };

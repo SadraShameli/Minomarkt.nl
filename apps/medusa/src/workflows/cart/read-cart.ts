@@ -38,8 +38,6 @@ export const NEW_NOTES: CartNotes = {
     removedLines: [],
     handledActions: [],
     pickupConfirmed: false,
-    reviewNoticeShown: false,
-    reviewRefused: false,
     measuring: null,
     note: '',
     keptUntil: null,

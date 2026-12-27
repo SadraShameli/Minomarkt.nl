@@ -194,7 +194,6 @@ export function CheckoutForm({
             note: start.note,
             pickup: start.pickup ?? firstPickup.start,
             pickupConfirmed: false,
-            reviewRefused: start.reviewRefused,
         },
         mode: 'onTouched',
         resolver: zodResolver(CheckoutEntry),
@@ -455,7 +454,6 @@ export function CheckoutForm({
                         accountEmail={accountEmail}
                         addresses={addresses}
                         className="min-[1001px]:col-start-1"
-                        mayAskReview={cart.mayAskReview}
                         saver={saver}
                         waysToConfirm={waysToConfirm}
                     />

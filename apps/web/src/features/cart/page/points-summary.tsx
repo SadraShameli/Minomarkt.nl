@@ -3,7 +3,7 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
-import { type ReactNode, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Waiting, WaitingPart } from '~/components/page/waiting';
@@ -24,36 +24,33 @@ function pointsText(points: number): string {
     return `${points} Mino ${points === 1 ? 'Punt' : 'Punten'}`;
 }
 
-function memberEarnsText({ earned, earnedCents }: Points): string {
-    return `Met deze bestelling spaar je ${pointsText(earned)} (${amountText(earnedCents)}).`;
+function Changing({ children }: { readonly children: string }) {
+    return <WaitingPart>{unbroken(children)}</WaitingPart>;
 }
 
-function guestEarnsText({ earned, earnedCents }: Points): string {
-    return earned > 0
-        ? `Met een account spaar je ${pointsText(earned)} (${amountText(earnedCents)}) met deze bestelling.`
-        : 'Met een account spaar je Mino Punten bij elke bestelling.';
-}
-
-function neededText({ needed, neededForCents }: Points): string {
-    return `Nog ${needed} ${needed === 1 ? 'punt' : 'punten'} tot ${amountText(neededForCents)} korting`;
-}
-
-function spendText({ balance, spendableCents }: Points): string {
-    return `Je hebt ${pointsText(balance)}. Wissel ${balance === 1 ? 'het' : 'ze'} in voor ${amountText(spendableCents)} korting.`;
-}
-
-function Text({ children }: { readonly children: ReactNode }) {
+function Earns({ earned, earnedCents }: Points) {
     return (
-        <p>
-            <WaitingPart>{children}</WaitingPart>
-        </p>
+        <>
+            <Changing>{String(earned)}</Changing> Mino{' '}
+            {earned === 1 ? 'Punt' : 'Punten'} (
+            <Changing>{amountText(earnedCents)}</Changing>)
+        </>
     );
 }
 
 function Guest({ points }: { readonly points: Points }) {
     return (
         <>
-            <Text>{unbroken(guestEarnsText(points))}</Text>
+            <p>
+                {points.earned > 0 ? (
+                    <>
+                        Met een account spaar je <Earns {...points} /> met deze
+                        bestelling.
+                    </>
+                ) : (
+                    'Met een account spaar je Mino Punten bij elke bestelling.'
+                )}
+            </p>
             <ArrowLink
                 className="relative mt-space-11-12 min-h-0 text-16-17 after:absolute after:inset-x-0 after:-inset-y-3 max-[379px]:text-[15px]"
                 link={{
@@ -72,12 +69,24 @@ function Member({
     readonly onSpend: () => void;
     readonly points: Points;
 }) {
-    const { balance, earned, needed, spendable, spent } = points;
+    const {
+        balance,
+        earned,
+        needed,
+        neededForCents,
+        spendable,
+        spendableCents,
+        spent,
+    } = points;
     const goal = Math.max(0, balance) + needed;
 
     return (
         <>
-            {earned > 0 && <Text>{unbroken(memberEarnsText(points))}</Text>}
+            {earned > 0 && (
+                <p>
+                    Met deze bestelling spaar je <Earns {...points} />.
+                </p>
+            )}
             {needed > 0 && spent === 0 && (
                 <>
                     <Progress
@@ -87,12 +96,22 @@ function Member({
                         max={goal}
                         value={Math.max(0, balance)}
                     />
-                    <Text>{unbroken(neededText(points))}</Text>
+                    <p>
+                        Nog <Changing>{String(needed)}</Changing>{' '}
+                        {needed === 1 ? 'punt' : 'punten'} tot{' '}
+                        <Changing>{amountText(neededForCents)}</Changing>{' '}
+                        korting
+                    </p>
                 </>
             )}
             {spendable > 0 && spent === 0 && (
                 <div className="not-first:mt-1.5">
-                    <Text>{unbroken(spendText(points))}</Text>
+                    <p>
+                        Je hebt {pointsText(balance)}. Wissel{' '}
+                        {balance === 1 ? 'het' : 'ze'} in voor{' '}
+                        <Changing>{amountText(spendableCents)}</Changing>{' '}
+                        korting.
+                    </p>
                     <Button
                         className="mt-space-11-12"
                         onClick={onSpend}

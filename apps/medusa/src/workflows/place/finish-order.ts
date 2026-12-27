@@ -131,8 +131,6 @@ async function planOrder(
             holdUntil,
             placedAt: order.created_at.toISOString(),
             preorderDay: placing.preorderDay,
-            reviewNoticeShown: notes.reviewNoticeShown,
-            reviewRefused: notes.reviewRefused,
             wantsAccount: false,
             note: notes.note,
         },

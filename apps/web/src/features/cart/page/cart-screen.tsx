@@ -199,9 +199,10 @@ function Heading({
                 >
                     <Waiting isWaiting={changesDishes} render={<span />}>
                         <WaitingPart>
-                            <GlidingNumber>{countText(count)}</GlidingNumber>
+                            <GlidingNumber>{String(count)}</GlidingNumber>
                         </WaitingPart>
-                    </Waiting>
+                    </Waiting>{' '}
+                    {count === 1 ? 'product' : 'producten'}
                 </Enter>
             )}
             {introduction !== '' && (

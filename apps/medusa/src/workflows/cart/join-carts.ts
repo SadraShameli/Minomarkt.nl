@@ -84,8 +84,6 @@ export function joinNotes(
             })),
         ],
         pickupConfirmed: false,
-        reviewNoticeShown: guest.reviewNoticeShown || account.reviewNoticeShown,
-        reviewRefused: guest.reviewRefused || account.reviewRefused,
         measuring: guest.measuring ?? account.measuring,
         note: guest.note || account.note,
     };

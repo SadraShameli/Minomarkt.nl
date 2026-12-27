@@ -52,7 +52,6 @@ import {
 } from './cart-lines';
 import { pointsOf, readFreePoints } from './cart-points';
 import { limitProblems } from './cart-problems';
-import { mayAskReview } from './may-ask-review';
 import { type OpenOrder, readOpenOrder } from './open-order';
 import { type MenuForExtras, readExtras } from './read-extras';
 
@@ -61,7 +60,6 @@ interface CartNow {
     readonly calculated: CalculatedCart;
     readonly cart: ShopCart;
     readonly free: number;
-    readonly mayAsk: boolean;
     readonly pickup: PickupForCart | null;
 }
 
@@ -198,31 +196,26 @@ async function readCartNow(
     turn: Turn,
 ): Promise<CartNow> {
     const cart = await readCart(scope, cartId, turn);
-    const [allergenIdsToAvoid, calculated, free, pickup, mayAsk] =
-        await Promise.all([
-            turn(() => readAllergensToAvoid(scope, cart)),
-            turn(() => calculateCart(scope, cart)),
-            turn(() => readFreePoints(scope, cart)),
-            cart.lines.length === 0
-                ? null
-                : offerPickup(
-                      scope,
-                      {
-                          cartId,
-                          customerId: cart.customer?.id ?? null,
-                          dishNames: new Map(
-                              cart.lines.map(({ dishId, name }) => [
-                                  dishId,
-                                  name,
-                              ]),
-                          ),
-                          onCart: cart.notes.pickup,
-                      },
-                      turn,
-                  ),
-            turn(() => mayAskReview(scope, cart)),
-        ]);
-    return { allergenIdsToAvoid, calculated, cart, free, mayAsk, pickup };
+    const [allergenIdsToAvoid, calculated, free, pickup] = await Promise.all([
+        turn(() => readAllergensToAvoid(scope, cart)),
+        turn(() => calculateCart(scope, cart)),
+        turn(() => readFreePoints(scope, cart)),
+        cart.lines.length === 0
+            ? null
+            : offerPickup(
+                  scope,
+                  {
+                      cartId,
+                      customerId: cart.customer?.id ?? null,
+                      dishNames: new Map(
+                          cart.lines.map(({ dishId, name }) => [dishId, name]),
+                      ),
+                      onCart: cart.notes.pickup,
+                  },
+                  turn,
+              ),
+    ]);
+    return { allergenIdsToAvoid, calculated, cart, free, pickup };
 }
 
 export async function readCartView(
@@ -233,7 +226,7 @@ export async function readCartView(
     const now = new Date();
     const turn = takeTurns();
     const [
-        { allergenIdsToAvoid, calculated, cart, free, mayAsk, pickup },
+        { allergenIdsToAvoid, calculated, cart, free, pickup },
         order,
         stored,
         contents,
@@ -299,8 +292,6 @@ export async function readCartView(
         ),
         contact: contactOf(cart),
         note: cart.notes.note,
-        mayAskReview: mayAsk,
-        reviewRefused: cart.notes.reviewRefused,
         way: cart.notes.way,
         method: cart.notes.method,
         pickup: cart.notes.pickup,

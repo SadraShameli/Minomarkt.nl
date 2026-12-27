@@ -34,7 +34,6 @@ import {
 } from '~/workflows/orders/read-order-points';
 
 import { changeState, checkState } from './change-state';
-import { keepReviewRefusal } from './keep-review-refusal';
 import { readFirstSale, writeAmountRows } from './write-amount-rows';
 
 export interface OrderReceivedInput {
@@ -209,7 +208,6 @@ export function orderReceived(input: WorkflowData<OrderReceivedInput>): void {
     }));
     checkState(step);
     keepHolds({ orderId: input.orderId });
-    keepReviewRefusal({ orderId: input.orderId });
     settlePointsOf(
         transform({ input }, ({ input: { orderId, paidAfterHold } }) => ({
             cause: paidAfterHold

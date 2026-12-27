@@ -10,7 +10,6 @@ const FILLED_IN = {
     phone: '020 000 1234',
     pickup: { day: '2027-01-13', end: '18:15', start: '18:00' },
     pickupConfirmed: true,
-    reviewRefused: false,
 };
 
 function faultsOf(changes: object): string[] {

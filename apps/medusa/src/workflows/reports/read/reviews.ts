@@ -31,7 +31,7 @@ export const SKIP_NAMES = {
     [ReviewSkip.NotPickedUp]: 'Niet opgehaald',
     [ReviewSkip.NoAddress]: 'Geen bruikbaar e-mailadres',
     [ReviewSkip.HandedOverTogether]: 'Samen met andere afgesloten',
-    [ReviewSkip.NoConsent]: 'Geen melding gezien of bezwaar gemaakt',
+    [ReviewSkip.NoConsent]: 'Bezwaar gemaakt',
     [ReviewSkip.Stopped]: 'Afgemeld',
     [ReviewSkip.AskedRecently]: 'Onlangs al gevraagd',
     [ReviewSkip.NothingToAsk]: 'Niets om te beoordelen',

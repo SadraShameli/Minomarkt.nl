@@ -48,7 +48,6 @@ function Part({
             phone: '0200001234',
             pickup: null,
             pickupConfirmed: false,
-            reviewRefused: false,
         },
         mode: 'onTouched',
         resolver: zodResolver(CheckoutEntry),
@@ -58,7 +57,6 @@ function Part({
             <DetailsPart
                 accountEmail={accountEmail}
                 addresses={addresses}
-                mayAskReview
                 saver={saver}
                 waysToConfirm={waysToConfirm}
             />
@@ -91,19 +89,6 @@ describe('DetailsPart', () => {
         const alert = await screen.findByRole('alert');
         expect(alert.textContent).toContain('geldig telefoonnummer');
         expect(phone.getAttribute('aria-describedby')).toContain(alert.id);
-    });
-
-    it('shows the review notice only with an address that is right', async () => {
-        render(<Part />);
-        expect(screen.queryByText(/beoordeling/)).toBeNull();
-        await act(async () => {
-            fireEvent.change(screen.getByLabelText(/E-mailadres/), {
-                target: { value: 'gast@example.test' },
-            });
-        });
-        expect(saver.choose).toHaveBeenCalledWith({ reviewNoticeShown: true });
-        fireEvent.click(screen.getByRole('checkbox', { name: 'Liever niet' }));
-        expect(saver.choose).toHaveBeenCalledWith({ reviewRefused: true });
     });
 
     it('names the address of an account instead of a field', () => {

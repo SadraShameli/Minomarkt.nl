@@ -102,7 +102,6 @@ describe('the notes of two carts', () => {
             ...NEW_NOTES,
             note: 'Nieuw',
             rememberedWelcome: true,
-            reviewRefused: true,
             way: 'cash',
         };
         expect(joinNotes(account, guest, 0)).toMatchObject({
@@ -111,7 +110,6 @@ describe('the notes of two carts', () => {
             pickup: PICKUP,
             pointsWanted: 60,
             rememberedWelcome: true,
-            reviewRefused: true,
             way: 'cash',
         });
         expect(joinNotes(account, NEW_NOTES, 0)).toMatchObject({

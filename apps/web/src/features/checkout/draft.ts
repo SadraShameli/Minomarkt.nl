@@ -22,8 +22,6 @@ const Draft = z
         note: z.string(),
         phone: z.string(),
         pickup: ChosenTime,
-        reviewNoticeShown: z.boolean(),
-        reviewRefused: z.boolean(),
         way: z.enum(WayToPay),
     })
     .partial();
@@ -76,7 +74,7 @@ export function forgetDraft(): void {
 }
 
 export function newestDetails(cart: CartView, draft: Draft) {
-    const { contact, method, note, pickup, reviewRefused, way } = cart;
+    const { contact, method, note, pickup, way } = cart;
     return {
         email: contact.email ?? '',
         firstName: contact.firstName ?? '',
@@ -85,7 +83,6 @@ export function newestDetails(cart: CartView, draft: Draft) {
         note,
         phone: contact.phone ?? '',
         pickup,
-        reviewRefused,
         way,
         ...draft,
     };

@@ -74,7 +74,6 @@ export const CheckoutEntry = z.object({
             (isConfirmed) => isConfirmed,
             textOf({ code: ProblemCode.PickupNotConfirmed, values: {} }),
         ),
-    reviewRefused: z.boolean(),
 });
 export type CheckoutEntry = z.input<typeof CheckoutEntry>;
 

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
-import { type ComponentProps, useEffect, useEffectEvent } from 'react';
+import type { ComponentProps } from 'react';
 import { useFormContext, useFormState, useWatch } from 'react-hook-form';
 
 import { FormTextField } from '~/components/form-fields';
@@ -10,9 +10,8 @@ import { FieldGroup } from '~/components/ui/field';
 
 import { CheckoutSection } from './checkout-parts';
 import type { DetailsSaver } from './draft';
-import { ReviewNotice } from './review-notice';
 import { SavedAddresses } from './saved-addresses';
-import { type CheckoutEntry, EmailEntry, fieldId } from './schema';
+import { type CheckoutEntry, fieldId } from './schema';
 import type { Collector, SavedAddress } from './start-contact';
 import { CheckoutPart } from './steps-done';
 
@@ -22,7 +21,6 @@ interface DetailsPartProps {
     readonly accountEmail: string | null;
     readonly addresses: readonly SavedAddress[];
     readonly className?: string;
-    readonly mayAskReview: boolean;
     readonly saver: Pick<DetailsSaver, 'choose' | 'saveNow' | 'type'>;
     readonly waysToConfirm: ConfirmationWays;
 }
@@ -58,29 +56,14 @@ export function DetailsPart({
     accountEmail,
     addresses,
     className,
-    mayAskReview,
     saver,
     waysToConfirm,
 }: DetailsPartProps) {
     const { control, setValue } = useFormContext<CheckoutEntry>();
-    const [email, firstName, lastName, phone, isReviewRefused] = useWatch({
+    const [firstName, lastName, phone] = useWatch({
         control,
-        name: ['email', 'firstName', 'lastName', 'phone', 'reviewRefused'],
+        name: ['firstName', 'lastName', 'phone'],
     });
-    const address = accountEmail ?? email.trim();
-    const showsReviewNotice =
-        mayAskReview && address !== '' && EmailEntry.safeParse(address).success;
-
-    const noteReviewNotice = useEffectEvent(() => {
-        saver.choose({ reviewNoticeShown: true });
-    });
-
-    useEffect(() => {
-        if (showsReviewNotice) {
-            noteReviewNotice();
-        }
-    }, [showsReviewNotice]);
-
     const save = () => {
         void saver.saveNow();
     };
@@ -150,15 +133,6 @@ export function DetailsPart({
                             : 'Berichten over je bestelling gaan naar'}{' '}
                         <strong className="font-bold">{accountEmail}</strong>.
                     </p>
-                )}
-                {showsReviewNotice && (
-                    <ReviewNotice
-                        isRefused={isReviewRefused}
-                        onRefuse={(isRefused) => {
-                            setValue('reviewRefused', isRefused);
-                            saver.choose({ reviewRefused: isRefused });
-                        }}
-                    />
                 )}
             </FieldGroup>
         </CheckoutSection>

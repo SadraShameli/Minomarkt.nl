@@ -55,8 +55,6 @@ export const CartNotes = z.object({
     removedLines: z.array(RemovedLine),
     handledActions: z.array(HandledAction),
     pickupConfirmed: z.boolean(),
-    reviewNoticeShown: z.boolean(),
-    reviewRefused: z.boolean(),
     measuring: z.enum(MeasuringChoice).nullable(),
     note: z.string().max(LONGEST_NOTE),
     keptUntil: Moment.nullable(),
@@ -139,8 +137,6 @@ export const CartView = z.object({
     extras: z.array(DishCard).max(6),
     contact: Contact.partial(),
     note: z.string(),
-    mayAskReview: z.boolean(),
-    reviewRefused: z.boolean(),
     way: z.enum(WayToPay).nullable(),
     method: z.enum(PayMethod).nullable(),
     pickup: ChosenTime.nullable(),
@@ -264,8 +260,6 @@ export const CartDetails = z
         pickup: ChosenTime,
         way: z.enum(WayToPay),
         method: z.enum(PayMethod).nullable(),
-        reviewNoticeShown: z.boolean(),
-        reviewRefused: z.boolean(),
     })
     .partial();
 export type CartDetails = z.infer<typeof CartDetails>;

@@ -29,7 +29,6 @@ export const EXAMPLE_CART: CartView = {
     keptUntil: '2027-01-11T12:00:00.000Z',
     lines: [],
     mark: 'one',
-    mayAskReview: true,
     method: null,
     note: '',
     openOrder: null,
@@ -39,7 +38,6 @@ export const EXAMPLE_CART: CartView = {
     preorder: null,
     problems: [],
     removed: [],
-    reviewRefused: false,
     way: null,
     welcome: { applied: false, remembered: false },
 };

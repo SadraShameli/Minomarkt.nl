@@ -125,7 +125,7 @@ export async function judgeOrder(
     if (record.handed_over_together) {
         return ReviewSkip.HandedOverTogether;
     }
-    if (!record.review_notice || record.review_objection) {
+    if (record.review_objection) {
         return ReviewSkip.NoConsent;
     }
     if (await refusesReviews(scope, record.email_key)) {

@@ -32,7 +32,6 @@ const RECORD: OrderRow = {
     origin_detail: null,
     hold_until: HOLD_END,
     preorder_day: null,
-    review_notice: false,
     review_objection: false,
     handed_over_together: false,
     measuring: null,
