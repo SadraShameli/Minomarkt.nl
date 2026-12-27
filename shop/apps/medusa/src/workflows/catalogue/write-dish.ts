@@ -42,10 +42,10 @@ interface VariantUpdate {
     readonly sku: string | null;
 }
 
-interface TermLink {
+type TermLink = {
     readonly [Modules.PRODUCT]: { product_id: string };
     readonly [DISH_MODULE]: { dish_term_id: string };
-}
+};
 
 export interface DishPlan {
     readonly addedTerms: TermLink[];
@@ -307,7 +307,7 @@ const writeDishDetails = createStep(
     },
 );
 
-export function writeDish(plan: WorkflowData<DishPlan>): void {
+export function writeDish(plan: DishPlan | WorkflowData<DishPlan>): void {
     writeProduct(plan.product);
     when('variant-changed', { plan }, (data) => data.plan.variant !== null).then(
         () => {

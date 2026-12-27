@@ -56,8 +56,8 @@ async function eraseLinks(
         await database('one_time_link')
             .where((links) =>
                 links
-                    .whereIn(database.raw('lower("target")'), emails)
-                    .orWhereIn(database.raw('lower("subject")'), emails)
+                    .whereRaw('lower("target") = any(?)', [[...emails]])
+                    .orWhereRaw('lower("subject") = any(?)', [[...emails]])
                     .orWhereIn('subject', [
                         ...customerIds,
                         ...orderIds,

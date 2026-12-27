@@ -174,9 +174,22 @@ async function contentOf(
     }
 }
 
+interface CustomerNote {
+    readonly id: string;
+    readonly text: string;
+}
+
+interface PreparedMessage {
+    readonly message: QueueMessageInput;
+    readonly note: CustomerNote | null;
+}
+
 const prepareOrderMessage = createStep(
     'prepare-order-message',
-    async (input: SendOrderMessageInput, { container }) => {
+    async (
+        input: SendOrderMessageInput,
+        { container },
+    ): Promise<StepResponse<PreparedMessage>> => {
         const { key, orderId } = input;
         await findRecord(container, orderId);
         const facts = await readOrderFacts(container, orderId);
@@ -222,7 +235,7 @@ const prepareOrderMessage = createStep(
 
 interface NoteToSave {
     readonly input: SendOrderMessageInput;
-    readonly note: { readonly id: string; readonly text: string } | null;
+    readonly note: CustomerNote | null;
 }
 
 const saveCustomerNote = createStep(

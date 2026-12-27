@@ -44,6 +44,12 @@ interface ConfirmedMailbox {
     readonly person: string | null;
 }
 
+interface WrittenMailbox {
+    readonly version: string | null;
+}
+
+type UndoMailbox = Pick<SavedSetting, 'previous' | 'version'>;
+
 const useLinkStep = createStep(
     'use-mailbox-link',
     async ({ code }: CodeInput, { container }) => {
@@ -77,7 +83,10 @@ const useLinkStep = createStep(
 
 const writeMailboxStep = createStep(
     'write-shop-mailbox',
-    async ({ address, person }: ConfirmedMailbox, { container }) => {
+    async (
+        { address, person }: ConfirmedMailbox,
+        { container },
+    ): Promise<StepResponse<WrittenMailbox, UndoMailbox | null>> => {
         const result = await container
             .resolve<SystemService>(SYSTEM_MODULE)
             .changeSetting({
@@ -89,11 +98,8 @@ const writeMailboxStep = createStep(
             return new StepResponse({ version: null }, null);
         }
         forgetSettings(SettingGroup.Messages);
-        const undo: Pick<SavedSetting, 'previous' | 'version'> = {
-            previous: result.previous,
-            version: result.version,
-        };
-        return new StepResponse({ version: result.version }, undo);
+        const { previous, version } = result;
+        return new StepResponse({ version }, { previous, version });
     },
     async (undo, { container }) => {
         if (!undo) {
