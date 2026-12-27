@@ -189,7 +189,7 @@ export function GoogleMenuPreview() {
                     type="button"
                     variant="secondary"
                 >
-                    {isAsked ? t('menu.again') : t('menu.show')}
+                    {t(isAsked ? 'menu.again' : 'menu.show')}
                 </Button>
             </div>
             {isError && (

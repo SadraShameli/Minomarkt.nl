@@ -71,11 +71,13 @@ type Check<Group extends SettingGroup> = (
 
 function refuse(fault: DetailFault, ...fields: readonly string[]): never {
     return throwProblem(ProblemCode.DetailsMissing, {
-        fields: fields.map((field) =>
-            fault === DetailFault.Required
-                ? { field, fault: DetailFault.Required }
-                : { field, fault: DetailFault.Invalid },
-        ),
+        fields: fields.map((field) => ({
+            field,
+            fault:
+                fault === DetailFault.Required
+                    ? DetailFault.Required
+                    : DetailFault.Invalid,
+        })),
     });
 }
 

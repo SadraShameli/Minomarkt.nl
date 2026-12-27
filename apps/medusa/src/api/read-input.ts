@@ -9,9 +9,13 @@ function faultOf(issue: z.core.$ZodIssue) {
         const maximum = Number(issue.maximum);
         return { fault: DetailFault.TooLong, field, maximum };
     }
-    return issue.code === 'invalid_format'
-        ? { fault: DetailFault.Invalid, field }
-        : { fault: DetailFault.Required, field };
+    return {
+        fault:
+            issue.code === 'invalid_format'
+                ? DetailFault.Invalid
+                : DetailFault.Required,
+        field,
+    };
 }
 
 export function readInput<Input>(

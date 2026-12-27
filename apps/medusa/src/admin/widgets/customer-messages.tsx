@@ -116,9 +116,11 @@ export default function CustomerMessages({
                                 </Row>
                             ))}
                             <Row label={t('messages.measuring')}>
-                                {account.refusedMeasuring
-                                    ? t('messages.measuringRefused')
-                                    : t('messages.measuringNotRefused')}
+                                {t(
+                                    account.refusedMeasuring
+                                        ? 'messages.measuringRefused'
+                                        : 'messages.measuringNotRefused',
+                                )}
                             </Row>
                         </dl>
                     )}

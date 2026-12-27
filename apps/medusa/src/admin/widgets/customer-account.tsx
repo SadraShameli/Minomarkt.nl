@@ -39,9 +39,11 @@ function Facts({ person }: { readonly person: Person }) {
                           .join(', ')}
             </Row>
             <Row label={t('account.email')}>
-                {person.emailConfirmed
-                    ? t('account.confirmed')
-                    : t('account.unconfirmed')}
+                {t(
+                    person.emailConfirmed
+                        ? 'account.confirmed'
+                        : 'account.unconfirmed',
+                )}
             </Row>
             <Row label={t('account.lastSignIn')}>
                 {lastSignInAt

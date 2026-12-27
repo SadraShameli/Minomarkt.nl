@@ -242,15 +242,14 @@ export class PretendServices {
             route.request().resourceType() === 'script' && service !== null
                 ? SCRIPTS.get(service)
                 : undefined;
-        await (script === undefined
-            ? route.fulfill({
-                  headers: { 'access-control-allow-origin': '*' },
-                  json: {},
-              })
-            : route.fulfill({
-                  body: script,
-                  contentType: 'text/javascript',
-              }));
+        await route.fulfill(
+            script === undefined
+                ? {
+                      headers: { 'access-control-allow-origin': '*' },
+                      json: {},
+                  }
+                : { body: script, contentType: 'text/javascript' },
+        );
     }
 
     private async answerSearch(route: Route): Promise<void> {

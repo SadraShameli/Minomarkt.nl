@@ -43,9 +43,11 @@ function Result({
                         {name || t('people.noName')}
                     </Text>
                     <Badge size="2xsmall">
-                        {kind === ActorKind.Customer
-                            ? t('people.account')
-                            : t('people.guest')}
+                        {t(
+                            kind === ActorKind.Customer
+                                ? 'people.account'
+                                : 'people.guest',
+                        )}
                     </Badge>
                     {sameEmailAsAnother && (
                         <Badge size="2xsmall">{t('people.sameEmail')}</Badge>

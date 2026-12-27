@@ -291,9 +291,9 @@ export async function readDeposits(
             ]),
             amountsBlock(withDeposit),
             dishesTable('Gerechten met statiegeld', withDeposit),
-            ...(category === null
-                ? [categoriesBlock(categories, all)]
-                : [dishesTable('Gerechten zonder statiegeld', without)]),
+            category === null
+                ? categoriesBlock(categories, all)
+                : dishesTable('Gerechten zonder statiegeld', without),
             ...(booked === null ? [] : [booked]),
         ],
         contents: [
