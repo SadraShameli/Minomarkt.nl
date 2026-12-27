@@ -447,6 +447,49 @@ describe('a text', () => {
         ]);
     });
 
+    it.each([
+        ['only-with-sms', { addressSearch: true, sms: false }],
+        ['only-with-address-search', { addressSearch: false, sms: true }],
+    ])('names a service only while it is on: %s', async (mark, services) => {
+        const line = (blockType: string, text: string) => ({
+            children: [
+                { fields: { blockType, id: 'a' }, type: 'inlineBlock' },
+                { text, type: 'text' },
+            ],
+            type: 'listitem',
+        });
+        const list = {
+            children: [
+                { children: [{ text: 'Altijd', type: 'text' }], type: 'listitem' },
+                line(mark, 'Soms'),
+            ],
+            type: 'list',
+        };
+        const always = {
+            children: [{ text: 'Altijd', type: 'text' }],
+            type: 'listitem',
+        };
+        readSettings.mockResolvedValue({ services });
+        await expect(answerWith(list)).resolves.toEqual([
+            { children: [always], type: 'list' },
+        ]);
+        readSettings.mockResolvedValue({
+            services: { addressSearch: true, sms: true },
+        });
+        await expect(answerWith(list)).resolves.toEqual([
+            {
+                children: [
+                    always,
+                    {
+                        children: [{ text: 'Soms', type: 'text' }],
+                        type: 'listitem',
+                    },
+                ],
+                type: 'list',
+            },
+        ]);
+    });
+
     it('leaves out a photo that is gone', async () => {
         await expect(
             answerWith(

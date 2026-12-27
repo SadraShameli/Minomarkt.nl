@@ -13,7 +13,7 @@ Only the lead's own work. The parts have their own `tasks.md`; the data move is 
   - Waits for: Nothing
   - Result: 26 December 2026. What is found while building is fixed there
 - [ ] **L005** Ask the owner everything in one go
-  - Does: The two lists of [plan.md](plan.md#what-only-the-owner-can-give), word for word. **At the go**, in writing: the three cases in which an amount is not the same as today (a package that is sometimes 1 cent cheaper, the other division of the VAT in rare orders such as 84 and 85, and the rare orders in which the amount to pay differs); the lines with "Your choice" in differences.md; one yes for the list of young or little used packages; Uptime Kuma on Node.js. **Later**, each with its date: the bookkeeper's three answers, the VAT number, the keys of Bird and Postcode.eu, Google connected once more, and the word for the server, DNS, live data, deploys and the date
+  - Does: The two lists of [plan.md](plan.md#what-only-the-owner-can-give), word for word. **At the go**, in writing: the three cases in which an amount is not the same as today (a package that is sometimes 1 cent cheaper, the other division of the VAT in rare orders such as 84 and 85, and the rare orders in which the amount to pay differs); the lines with "Your choice" in differences.md; one yes for the list of young or little used packages; Uptime Kuma on Node.js. **Later**, each with its date: the bookkeeper's three answers, the VAT number, Google connected once more, and the word for the server, DNS, live data, deploys and the date
   - Waits for: Nothing
   - Done when: Every point of the first list has an answer, and every point of the second an answer or a date. Until the bookkeeper answers, today's rules count
   - Result so far: 26 December 2026, the first list is answered with yes (C39). The second list is still open
@@ -161,7 +161,7 @@ Starts on the owner's word, after every line is written, refactored and merged (
   - Waits for: L030
   - Done when: Fully green in one go. The number of the image is written down
 - [ ] **L032** Looked at by people
-  - Does: Every mail and SMS on a real phone, light and dark; a day of test orders by staff (SC-009); signing in once with a real Google account; Tag Manager in preview; Safari on a real iPhone and Mac; a real receipt from the shop's printer
+  - Does: Every mail on a real phone, light and dark; a day of test orders by staff (SC-009); signing in once with a real Google account; Tag Manager in preview; Safari on a real iPhone and Mac; a real receipt from the shop's printer
   - Waits for: L031
   - Done when: Each is approved by the one named in quickstart.md
 
@@ -199,7 +199,7 @@ The work is in P30; these tasks are what the lead decides and joins around it. E
   - Waits for: L037
   - Done when: Everything is equal to the cent. If not, the old shop opens again
 - [ ] **L052** From `test` to `live`, and the first release (steps 12 to 15)
-  - Does: `SHOP_MODE=live` on every program; the first release of P29-T016, which looks at the new server's own address; cache and search list made again; robots file, Mollie's live key, one mail and one SMS to the owner, signing in with the prepared account. Then the last moment to go back without loss
+  - Does: `SHOP_MODE=live` on every program; the first release of P29-T016, which looks at the new server's own address; cache and search list made again; robots file, Mollie's live key, one mail to the owner, signing in with the prepared account. Then the last moment to go back without loss
   - Waits for: L038
   - Done when: Every program answers with the same commit and with `live`, ordering is still off, and the owner said "go on"
 - [ ] **L039** Point the addresses to the new shop (steps 16 to 19)

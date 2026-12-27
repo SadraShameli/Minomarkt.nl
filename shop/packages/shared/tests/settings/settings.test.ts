@@ -235,6 +235,10 @@ describe('keys', () => {
         ).toBe(false);
     });
 
+    it('sends no SMS until the owner asks for it', () => {
+        expect(Settings.keys.parse({}).smsEnabled).toBe(false);
+    });
+
     it('knows the form of the keys of Mollie and Bird', () => {
         const { mollieKey, birdKey } = SettingKeys.keys.shape;
         expect(mollieKey.safeParse('test_invented').success).toBe(true);

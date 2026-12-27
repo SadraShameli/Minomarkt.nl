@@ -14,12 +14,14 @@ import { PasswordForm } from './password-form';
 interface DetailsPageProps {
     readonly account: Account;
     readonly address: MedusaAddress | null;
+    readonly hasSearch: boolean;
     readonly isGoogleOn: boolean;
 }
 
 export function DetailsPage({
     account,
     address,
+    hasSearch,
     isGoogleOn,
 }: DetailsPageProps) {
     const { customerId, email, googleConnected, hasPassword, points } = account;
@@ -40,6 +42,7 @@ export function DetailsPage({
                     <DetailsForm
                         account={account}
                         address={address}
+                        hasSearch={hasSearch}
                         key={`${customerId}:${email}`}
                     />
                     <PasswordForm

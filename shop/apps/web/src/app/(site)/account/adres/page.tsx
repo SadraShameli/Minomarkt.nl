@@ -24,9 +24,11 @@ interface AddressesPageProps {
 
 async function OwnAddresses({
     asked,
+    hasSearch,
     showsPoints,
 }: {
     readonly asked: SearchParams;
+    readonly hasSearch: boolean;
     readonly showsPoints: boolean;
 }) {
     const answer = await readCustomer();
@@ -37,6 +39,7 @@ async function OwnAddresses({
         <AddressBook
             asked={asked}
             customer={answer.customer}
+            hasSearch={hasSearch}
             showsPoints={showsPoints}
         />
     );
@@ -62,9 +65,10 @@ export default async function AddressesPage({
             address={sameAddress(asked)}
             returnTo={AccountPlace.Addresses}
         >
-            {({ account }) => (
+            {({ account, settings }) => (
                 <OwnAddresses
                     asked={asked}
+                    hasSearch={settings.services.addressSearch}
                     showsPoints={account.points !== null}
                 />
             )}

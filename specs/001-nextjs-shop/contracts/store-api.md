@@ -188,7 +188,7 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 | `GET` and `POST /me/allergens` | `POST`: `SaveAllergensInput` in `own-dishes.ts` | `OwnAllergens` in `own-dishes.ts` |
 | `GET /postcode` | `?postcode=&number=&addition=`, `PostcodeQuestion` in `addresses.ts` | `FoundAddress` in `addresses.ts` |
 | `POST /privacy`, `/privacy/confirm` | `PrivacyInput` in `privacy.ts`, `CodeInput` | `PrivacyAsked` in `privacy.ts` |
-| `POST /privacy/file` | `CodeInput` | The file, as HTML or JSON |
+| `POST /privacy/file` | `CodeInput` | The file, as HTML or JSON: the kind that `accept` names |
 | `GET /requests/challenge`, `POST /requests/start` | Nothing | `SpamChallenge` in `spam-check.ts`, `Received` |
 | `POST /requests`, `/newsletter` | `RequestInput` in `requests.ts` | `Received`, `NewsletterAnswer` in `newsletter.ts` |
 | `POST /newsletter/confirm` | `CodeInput` | `NewsletterAnswer` |
@@ -218,11 +218,12 @@ The answer for a cart or order is `none`, `part` with the names of the dishes, o
 | `ordering` | On or off, when it opens again (`reopensAt`), limits, ways and methods of paying, deposit mode, pickup note, saved addresses, withdrawal, how many days a cart is kept (`cartDays`) and with an account (`cartDaysAccount`) |
 | `welcome` | On or off, minimum, percentage or amount, end date, and the code as it is typed. The code is public on the welcome page. It is absent when the offer is off, expired or without a coupon |
 | `reviews` | Google's review link |
-| `newsletter`, `messages` | Whether the newsletter is on; whether `stock_alert_confirm` is on |
+| `newsletter`, `messages` | Whether the newsletter is on; whether `stock_alert_confirm` is on, and whether the confirmation of an order goes out by mail (`confirmsByMail`) and by SMS (`confirmsBySms`: that message is on **and** SMS works). The checkout and the order page name only what goes out |
 | `google` | Tag Manager id, measurement id, customers' client id, Merchant Center number |
 | `search` | On or off, application id, search key, **name of the list that is in use now** |
 | `errors` | Browser address, shares, environment |
 | `keys` | Google Maps key, place and place name; Mollie's profile number and whether Mollie is in test mode |
+| `services` | Whether SMS works (`sms`: switched on and the key of Bird is filled in) and whether the address search works (`addressSearch`: both keys of Postcode.eu are filled in). Never a key (C45) |
 
 ## Fresh data
 

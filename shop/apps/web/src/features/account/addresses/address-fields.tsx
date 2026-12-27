@@ -69,7 +69,7 @@ function questionOf(
         : null;
 }
 
-function useAddressSearch() {
+function useAddressSearch(isOn: boolean) {
     const { getValues, setValue } = useFormContext<AddressEntry>();
     const [fault, setFault] = useState<string | null>(null);
     const clock = useRef(0);
@@ -111,6 +111,9 @@ function useAddressSearch() {
     return {
         fault,
         searchSoon: () => {
+            if (!isOn) {
+                return;
+            }
             window.clearTimeout(clock.current);
             clock.current = window.setTimeout(() => {
                 void search();
@@ -121,19 +124,21 @@ function useAddressSearch() {
 
 interface AddressFieldsProps {
     readonly faults?: FaultTexts;
+    readonly hasSearch: boolean;
     readonly names: readonly AddressText[];
     readonly requiredNames?: readonly AddressText[];
 }
 
 export function AddressFields({
     faults = {},
+    hasSearch,
     names,
     requiredNames = [],
 }: AddressFieldsProps) {
     const id = useId();
     const { formState, getValues, register, setValue } =
         useFormContext<AddressEntry>();
-    const { fault: searchText, searchSoon } = useAddressSearch();
+    const { fault: searchText, searchSoon } = useAddressSearch(hasSearch);
 
     function moveNumber(): void {
         const split = splitStreet({
@@ -191,7 +196,7 @@ export function AddressFields({
                     }}
                 />
                 <FieldError id={`${id}-${name}-error`}>{error}</FieldError>
-                {name === 'postal_code' && (
+                {hasSearch && name === 'postal_code' && (
                     <div role="status">
                         {note && (
                             <FieldDescription id={`${id}-${name}-note`}>

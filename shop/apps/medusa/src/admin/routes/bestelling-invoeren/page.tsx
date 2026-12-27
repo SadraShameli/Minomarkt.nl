@@ -101,14 +101,29 @@ function Part({
     );
 }
 
+function confirmationFor(
+    { texts: { email } }: Draft['customer'],
+    { way }: Draft['payment'],
+    { confirmsByMail, confirmsBySms }: EnteredPreview,
+) {
+    if (way === WayToPay.Online) {
+        return 'getsLink';
+    }
+    if (email.trim() !== '') {
+        return confirmsByMail ? 'getsMail' : 'getsNothing';
+    }
+    return confirmsBySms ? 'getsSms' : 'getsNothing';
+}
+
 function PreviewOf({
     draft: { customer, payment, pickup },
-    preview: { amounts, lines, pickupState },
+    preview,
 }: {
     readonly draft: Draft;
     readonly preview: EnteredPreview;
 }) {
     const { t } = useTranslation('orders');
+    const { amounts, lines, pickupState } = preview;
     return (
         <>
             <ul className="flex flex-col gap-y-2">
@@ -136,13 +151,7 @@ function PreviewOf({
             )}
             <Text size="small">{t(`entry.ways.${payment.way}`)}</Text>
             <Text size="small">
-                {t(
-                    payment.way === WayToPay.Online
-                        ? 'entry.getsLink'
-                        : customer.texts.email.trim() === ''
-                          ? 'entry.getsSms'
-                          : 'entry.getsMail',
-                )}
+                {t(`entry.${confirmationFor(customer, payment, preview)}`)}
             </Text>
             <Text className="text-ui-fg-subtle" size="small">
                 {t('entry.holdsNothing')}

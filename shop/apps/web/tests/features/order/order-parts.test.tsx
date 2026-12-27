@@ -17,7 +17,7 @@ vi.mock('~/components/drawings/moving-drawing', () => ({
 function stepsOf(state: OrderState) {
     return orderState(
         { ...mixedOrder(), state },
-        { isSignedIn: false, phone: '', pointsAreOn: false },
+        { isSignedIn: false, phone: '', pointsAreOn: false, ways: { confirmsByMail: true, confirmsBySms: false } },
     ).steps;
 }
 

@@ -143,6 +143,12 @@ export const OrderingForSite = z.object({
 });
 export type OrderingForSite = z.infer<typeof OrderingForSite>;
 
+export const ConfirmationWays = z.object({
+    confirmsByMail: z.boolean(),
+    confirmsBySms: z.boolean(),
+});
+export type ConfirmationWays = z.infer<typeof ConfirmationWays>;
+
 const share = z.number().min(0).max(1);
 
 export const SiteSettings = z.object({
@@ -165,7 +171,7 @@ export const SiteSettings = z.object({
     ]),
     reviews: z.object({ googleUrl: z.string() }),
     newsletter: z.object({ enabled: z.boolean() }),
-    messages: z.object({ stockAlertConfirm: z.boolean() }),
+    messages: ConfirmationWays.extend({ stockAlertConfirm: z.boolean() }),
     google: z.object({
         tagManagerId: z.string(),
         measurementId: z.string(),
@@ -192,5 +198,6 @@ export const SiteSettings = z.object({
         mollieProfileId: z.string(),
         mollieTestMode: z.boolean(),
     }),
+    services: z.object({ addressSearch: z.boolean(), sms: z.boolean() }),
 });
 export type SiteSettings = z.infer<typeof SiteSettings>;

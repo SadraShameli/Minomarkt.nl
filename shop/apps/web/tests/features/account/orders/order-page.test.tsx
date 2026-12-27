@@ -22,7 +22,12 @@ vi.mock('~/features/account/frame/actions', () => ({
     signOut: vi.fn(),
 }));
 
-const around = { isSignedIn: true, phone: '020 000 1042', pointsAreOn: true };
+const around = {
+    isSignedIn: true,
+    phone: '020 000 1042',
+    pointsAreOn: true,
+    ways: { confirmsByMail: true, confirmsBySms: false },
+};
 
 describe.each(ORDER_EXAMPLES)('$name', ({ view }) => {
     it('shows the title, text and buttons of the private page', () => {

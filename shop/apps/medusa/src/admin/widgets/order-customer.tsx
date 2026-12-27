@@ -51,7 +51,9 @@ function Customer({ order }: { readonly order: OrderForStaff }) {
         collector,
         contact: { email, firstName, lastName, phone },
         customerId,
+        endedAt,
         enteredBy,
+        getsMessages,
         marketingRefused,
         origin,
     } = order;
@@ -91,6 +93,11 @@ function Customer({ order }: { readonly order: OrderForStaff }) {
                     text={t('order.mail')}
                     value={email}
                 />
+            )}
+            {!getsMessages && endedAt === null && (
+                <Text size="small" weight="plus">
+                    {t('order.noMessages')}
+                </Text>
             )}
             {customerId === null ? (
                 <Text size="small">{t('order.guest')}</Text>

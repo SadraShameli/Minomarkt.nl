@@ -146,6 +146,16 @@ export function contactLine({
     return join(`${firstName} ${lastName}`.trim(), phone);
 }
 
+export function noMessagesLines({
+    getsMessages,
+}: Pick<OrderForStaff, 'getsMessages'>): Line[] {
+    return getsMessages
+        ? []
+        : [
+              `${Sign.Warning} De klant krijgt geen berichten. Bel zelf als de bestelling later klaar is of niet doorgaat.`,
+          ];
+}
+
 export function extraLines({
     collector,
     method,

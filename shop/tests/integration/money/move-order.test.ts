@@ -28,6 +28,7 @@ import {
     forgetSettings,
     readSettings,
 } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { encryptKeys } from '@minomarkt/medusa/src/modules/system/settings/change';
 import { closeDay } from '@minomarkt/medusa/src/workflows/orders/close-day';
 import { delayOrder } from '@minomarkt/medusa/src/workflows/orders/delay-order';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
@@ -106,9 +107,11 @@ function move(...given: Parameters<typeof moveInput>) {
 async function changeSettings(
     group: SettingGroup,
     fields: Readonly<Record<string, unknown>>,
+    keys: Readonly<Record<string, string>> = {},
 ): Promise<void> {
     await shop.scope.resolve<SystemService>(SYSTEM_MODULE).changeSetting({
         change: (stored) => ({ ...stored, ...fields }),
+        encryptedKeys: encryptKeys(keys),
         group,
         person: null,
     });
@@ -173,17 +176,17 @@ describe('a delay', () => {
     });
 
     it.each([
-        [true, true],
-        [false, false],
-    ])('tells whether a text message goes out: %s', async (smsEnabled, isTold) => {
-        const start = smsEnabled ? '16:00' : '16:30';
+        ['without a key', true, {}, false, '15:30'],
+        ['with a key', true, { birdKey: 'bk_eu1_invented' }, true, '16:00'],
+        ['switched off', false, {}, false, '16:30'],
+    ])('tells about SMS %s', async (_, smsEnabled, keys, isTold, start) => {
         const orderId = await inventOrder(shop.scope, dish, {
             day,
-            end: smsEnabled ? '16:15' : '16:45',
+            end: start.replace(/00$/, '15').replace(/30$/, '45'),
             start,
         });
         const { starts_at } = await bookingOf(orderId);
-        await changeSettings(SettingGroup.Keys, { smsEnabled });
+        await changeSettings(SettingGroup.Keys, { smsEnabled }, keys);
         const { result } = await delayOrder(shop.scope).run({
             input: {
                 ...askedBy(sam),

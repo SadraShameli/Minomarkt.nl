@@ -10,7 +10,7 @@ This part makes every mail and SMS of the shop: text, look, moment and condition
 
 | For | What they get |
 | --- | --- |
-| Customers | The same messages as today, in the same look, readable on a phone, in dark mode and as plain text. Guests without an address get the important ones by SMS |
+| Customers | The same messages as today, in the same look, readable on a phone, in dark mode and as plain text. Guests without an address get the important ones by SMS, once there is a key of Bird (C45) |
 | Staff | The same mails in the shop's mailbox. A button to send an order mail again, or to write a note to the customer |
 | Owner | A switch for each message, and one command that shows or sends every message as a test |
 
@@ -35,7 +35,7 @@ All 124 lines of P20. Each stands by its name in [tasks.md](tasks.md) or in a ta
 ### 1. Order messages (P1)
 
 1. **Given** a paid order with an email address, **When** it is received, **Then** one confirmation arrives with pickup moment, address, dishes with choices and photos, amounts and points.
-2. **Given** a guest without an address, **When** the order is received, **Then** one SMS arrives with the number, the pickup moment and the link to the private page.
+2. **Given** a guest without an address and SMS that is on, **When** the order is received, **Then** one SMS arrives with the number, the pickup moment and the link to the private page.
 3. **Given** an order that is marked ready, **When** that is saved, **Then** the customer gets the mail and the SMS, also with an address, as now.
 4. **Given** a delay of 15 minutes, **When** it is saved, **Then** an SMS names the new time. A second delay gives a second SMS.
 5. **Given** a paid order that is cancelled, **When** the refund is accepted, **Then** the customer gets one mail that it is cancelled and one that the money goes back.
@@ -74,6 +74,7 @@ All 124 lines of P20. Each stands by its name in [tasks.md](tasks.md) or in a ta
 - A dish, choice or photo that no longer exists: the mail shows the name and price of the order, without a photo.
 - A package shows its name, what it saves and its dishes below it.
 - A refunded dish shows the old amount crossed out and the new one next to it.
+- Without a key of Bird SMS is off (C45): nothing is queued, tried again or warned about, and the order tells staff that this customer must be called.
 - An order without an email address and with an SMS that cannot be sent: staff get the alert "call the customer".
 - A name with special letters makes an SMS longer. The text is written to fit one part with an ordinary name and may be two parts, never more than three.
 - A refund that is divided over two payments gives one mail.

@@ -3,6 +3,7 @@ import { timeOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Cents, Moment } from '@minomarkt/shared/shapes/basics';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
+import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import {
     LatePayment,
     OrderState,
@@ -111,6 +112,7 @@ export interface OrderAround {
     readonly isSignedIn: boolean;
     readonly phone: string;
     readonly pointsAreOn: boolean;
+    readonly ways: ConfirmationWays;
 }
 
 export interface OrderStateView {
@@ -327,15 +329,31 @@ function payInShopText({ openCents }: OrderView): string {
     return `Je betaalt ${amountText(openCents)} als je je bestelling ophaalt.`;
 }
 
-function receivedText({ contact }: OrderView): string {
-    const confirmation = contact.email
-        ? 'Je ontvangt een bevestiging per e-mail.'
-        : 'Je ontvangt een sms met een link naar deze pagina.';
-    return `We hebben je bestelling ontvangen en gaan ermee aan de slag. ${confirmation}`;
+export function isConfirmed(
+    { contact }: Pick<OrderView, 'contact'>,
+    { confirmsByMail, confirmsBySms }: ConfirmationWays,
+): boolean {
+    return contact.email ? confirmsByMail : confirmsBySms;
 }
 
-function openPaymentText({ contact }: OrderView): string {
-    return contact.email
+function confirmationText(view: OrderView, ways: ConfirmationWays): string {
+    if (!isConfirmed(view, ways)) {
+        return 'Je krijgt hiervan geen bevestiging per e-mail of sms. Deze pagina is je bewijs, dus bewaar de link.';
+    }
+    return view.contact.email
+        ? 'Je ontvangt een bevestiging per e-mail.'
+        : 'Je ontvangt een sms met een link naar deze pagina.';
+}
+
+function receivedText(view: OrderView, { ways }: OrderAround): string {
+    return `We hebben je bestelling ontvangen en gaan ermee aan de slag. ${confirmationText(view, ways)}`;
+}
+
+function openPaymentText(
+    { contact }: OrderView,
+    { ways }: OrderAround,
+): string {
+    return contact.email && ways.confirmsByMail
         ? 'Zodra je betaling binnen is, sturen we een bevestiging per e-mail. Dit duurt meestal minder dan een minuut.'
         : 'Zodra je betaling binnen is, bevestigen we je bestelling op deze pagina.';
 }
@@ -361,12 +379,15 @@ function readyText(view: OrderView): string {
     return isToPayInShop(view) ? `${ready} ${payInShopText(view)}` : ready;
 }
 
-function notPickedUpText(_view: OrderView, phone: string): string {
+function notPickedUpText(
+    _view: OrderView,
+    { phone }: OrderAround,
+): string {
     return `Je hebt deze bestelling niet opgehaald. Bel ons op ${phone} als je vragen hebt.`;
 }
 
 const TEXTS: Readonly<
-    Record<OrderRow, (view: OrderView, phone: string) => string>
+    Record<OrderRow, (view: OrderView, around: OrderAround) => string>
 > = {
     [OrderRow.PaymentBeingMade]: () =>
         'We maken je betaling klaar. Dit duurt een paar seconden.',
@@ -374,27 +395,27 @@ const TEXTS: Readonly<
     [OrderRow.PaymentFailed]: failedText,
     [OrderRow.ExpiredStillFree]: () =>
         'Je afhaalmoment wordt niet meer vastgehouden, maar is nog vrij.',
-    [OrderRow.ExpiredTimeOver]: (_view, phone) =>
+    [OrderRow.ExpiredTimeOver]: (_view, { phone }) =>
         `Betalen kan niet: je afhaalmoment is voorbij. Bestel opnieuw om een nieuw moment te kiezen. Al betaald? Bel ons eerst op ${phone}.`,
-    [OrderRow.ExpiredTimeGone]: (_view, phone) =>
+    [OrderRow.ExpiredTimeGone]: (_view, { phone }) =>
         `Betalen kan niet: je afhaalmoment is niet beschikbaar. Bestel opnieuw om een nieuw moment te kiezen. Al betaald? Bel ons eerst op ${phone}.`,
     [OrderRow.ExpiredPartsGone]: goneText,
-    [OrderRow.ExpiredBankChecks]: (_view, phone) =>
+    [OrderRow.ExpiredBankChecks]: (_view, { phone }) =>
         `Je afhaalmoment is voorbij en je betaling is niet bevestigd. Is er geld afgeschreven? Bel ons op ${phone}. Zo niet, bestel dan opnieuw.`,
     [OrderRow.ReceivedPaid]: receivedText,
     [OrderRow.ReceivedNothingToPay]: receivedText,
-    [OrderRow.ReceivedToPayInShop]: (view) =>
-        `${receivedText(view)} ${payInShopText(view)}`,
-    [OrderRow.PaidAfterTime]: (_view, phone) =>
+    [OrderRow.ReceivedToPayInShop]: (view, around) =>
+        `${receivedText(view, around)} ${payInShopText(view)}`,
+    [OrderRow.PaidAfterTime]: (_view, { phone }) =>
         `Je betaling is binnen, maar je afhaalmoment was toen al voorbij. Bel ons op ${phone}, dan spreken we een nieuw moment af.`,
-    [OrderRow.PaidWhenFull]: (_view, phone) =>
+    [OrderRow.PaidWhenFull]: (_view, { phone }) =>
         `Je betaling is binnen, maar je afhaalmoment was intussen vol. We bellen je voor een ander moment. Wil je liever je geld terug? Bel ons op ${phone}.`,
     [OrderRow.Preparing]: () => 'We zijn je bestelling aan het klaarmaken.',
     [OrderRow.Ready]: readyText,
     [OrderRow.PickedUp]: () => 'Eet smakelijk!',
     [OrderRow.NotPickedUpPaid]: notPickedUpText,
     [OrderRow.NotPickedUpUnpaid]: notPickedUpText,
-    [OrderRow.CancelRequested]: (_view, phone) =>
+    [OrderRow.CancelRequested]: (_view, { phone }) =>
         `Deze bestelling wordt niet klaargemaakt. We regelen de terugbetaling. Vragen? Bel ons op ${phone}.`,
     [OrderRow.CancelledUnpaid]: () =>
         'Deze bestelling wordt niet klaargemaakt. Je kunt dezelfde bestelling met één klik opnieuw plaatsen.',
@@ -402,7 +423,7 @@ const TEXTS: Readonly<
         `Deze bestelling wordt niet klaargemaakt. Je krijgt ${amountText(refundSums(view).left)} terug. Dat staat meestal binnen een paar werkdagen op je rekening.`,
     [OrderRow.CancelledMoneyBack]: () =>
         'Het bedrag van deze bestelling is terugbetaald.',
-    [OrderRow.CancelledRefundFailed]: (_view, phone) =>
+    [OrderRow.CancelledRefundFailed]: (_view, { phone }) =>
         `Je geld terugbetalen is nog niet gelukt. Wij zijn ermee bezig. Vragen? Bel ons op ${phone}.`,
 };
 
@@ -698,7 +719,7 @@ export function orderState(
         momentLabel: isSure ? 'Afhaalmoment' : 'Gekozen afhaalmoment',
         row,
         steps: hasSteps(row) ? stepsOf(view) : [],
-        text: TEXTS[row](view, around.phone),
+        text: TEXTS[row](view, around),
         title: TITLES[row],
         tone: isSure ? OrderTone.Dark : OrderTone.Sand,
     };

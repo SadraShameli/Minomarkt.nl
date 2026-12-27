@@ -19,7 +19,7 @@ This file says what the part does, every state and every text. It points to the 
 | FR-028 | Every way to sign in, connecting Google, resetting a password, changing the address with undo |
 | FR-029 | Orders, details, addresses, messages, points, saved dishes, ordering again, adding guest orders |
 | Passwords | Every old password works once more and is then saved in the new way |
-| Address by postcode | Works again, once the key is there |
+| Address by postcode | Off without a key: the form does not search and says nothing about it (C45). Works again, once the key is there |
 | Account dashboard | The page block with Heading and Intro tekst |
 | Address of a customer | All fields of an address |
 | Preferred pickup time in the account, chosen beforehand at the checkout | Choosing and storing it, and giving it to the checkout. The checkout (P13) selects it |
@@ -82,7 +82,7 @@ Others finish lines that this part helps with: limits (P03), mail texts (P20), e
 
 ### 6. Details, addresses, preferences (P2)
 
-1. **Given** a postcode and house number, **When** both are filled in, **Then** street and place are filled in and can be changed. When the search does not work, the fields stay open to type.
+1. **Given** a postcode and house number, and the key of the address search, **When** both are filled in, **Then** street and place are filled in and can be changed. When the search does not work, the fields stay open to type.
 2. **Given** a street filled in by the browser with its number, **When** the number field is empty, **Then** the number moves to its own field.
 3. **Given** several addresses, **When** another becomes the default, **Then** exactly one is.
 4. **Given** the default address is removed, **When** others are left, **Then** none is the default until the customer chooses, and the checkout uses the first.

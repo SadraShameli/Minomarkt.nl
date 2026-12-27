@@ -115,8 +115,8 @@ Start values stand in `packages/shared/src/settings/`. "Built" means that the st
 | Staff | `M/modules/staff/`, `telegram.ts` | open | Roles, chats, events and forms are built. The three people and chats come with P30-T018 |
 | Printing | `printing.ts` | built | No station, receipts wait for a release by hand |
 | Newsletter, search, Google menu, error reports | `newsletter.ts`, `search.ts`, `google.ts`, `errors.ts` | built | All on. Without their keys they do nothing |
-| SMS | `keys.ts` | built | On. The key of Bird must be filled in before the switch |
-| Address by postcode | `keys.ts` | built | The key of Postcode.eu must be filled in before the switch |
+| SMS | `keys.ts` | built | Off until the key of Bird is filled in; no text promises an SMS (C45) |
+| Address by postcode | `keys.ts` | built | Off until the key of Postcode.eu is filled in; the form does not search (C45) |
 | VAT number of the shop | `company.ts` | open | Empty; the owner has to give it |
 
 ## Catering, order page and menu, read by another reader

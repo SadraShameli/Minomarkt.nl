@@ -36,8 +36,8 @@ A function that is not used today is still built (C1). This list says with which
 
 **Not working today, and must work in the new shop:**
 
-- **SMS:** switched on, but there is no key for Bird, so no customer gets an SMS. C18 needs it.
-- **Address by postcode:** no key for Postcode.eu.
+- **SMS:** switched on, but there is no key for Bird, so no customer gets an SMS. It stays off until there is a key (C45).
+- **Address by postcode:** no key for Postcode.eu. It stays off until there is a key (C45).
 - **VAT number of the shop:** empty, while every receipt needs it (FR-054).
 
 **Settings that nothing uses any more**, left over from older versions, so nothing is lost without them: halal certificate fields with test values, a fixed star rating for Google, header buttons, "news", "agenda" and "people" pages, a second set of opening times and coordinates. A check in the code on 26 December 2026 found none of these fields in use. The opening hours and coordinates that the shop does use are the ones in the settings below.

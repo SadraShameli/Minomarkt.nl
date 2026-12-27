@@ -26,7 +26,7 @@ import type { Screen } from '../screen.ts';
 import { showOrder } from './order.ts';
 
 const CALL_CUSTOMER =
-    'De klant krijgt geen sms. Bel de klant om de nieuwe tijd door te geven.';
+    'De klant krijgt geen bericht. Bel de klant om de nieuwe tijd door te geven.';
 
 const VisibleNumber = z.string().regex(/^\d{1,9}$/);
 

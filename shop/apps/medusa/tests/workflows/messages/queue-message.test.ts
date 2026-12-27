@@ -18,17 +18,19 @@ import { CHATS, makePretend, type Pretend } from './pretend-scope.ts';
 import {
     KEY,
     pretendEnvironment,
+    pretendKey,
     pretendSettings,
 } from './pretend-settings.ts';
 
 const { state } = vi.hoisted(() => ({
-    state: { settings: {} as Record<string, unknown> },
+    state: { hasKey: true, settings: {} as Record<string, unknown> },
 }));
 
 vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
 vi.mock('~/modules/system/settings/read', () => ({
+    readKey: async () => pretendKey(state.hasKey),
     readSettings: async (group: string) => state.settings[group],
 }));
 
@@ -82,6 +84,7 @@ async function run(message: QueueMessageInput, fails = false) {
 }
 
 beforeEach(() => {
+    state.hasKey = true;
     state.settings = pretendSettings();
     shop = makePretend();
 });
@@ -263,8 +266,12 @@ describe('queueMessage', () => {
         });
     });
 
-    it('sends no SMS at all when SMS is off, also by hand', async () => {
-        state.settings = pretendSettings({}, false);
+    it.each([
+        ['is off', false, true],
+        ['has no key', true, false],
+    ])('sends no SMS and no alert when SMS %s', async (_, isOn, hasKey) => {
+        state.settings = pretendSettings({}, isOn);
+        state.hasKey = hasKey;
         expect(await run({ ...READY_SMS, byHand: true })).toBe('off');
         shop.contact.email = null;
         expect(await run(CONFIRMED)).toBe('no_address');

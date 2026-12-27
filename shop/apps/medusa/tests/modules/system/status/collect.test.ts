@@ -94,7 +94,9 @@ beforeEach(() => {
                   ? { appId: 'APP', searchKey: 'key' }
                   : group === 'errors'
                     ? { serverDsn: 'https://errors.example.test/1' }
-                    : {},
+                    : group === 'keys'
+                      ? { smsEnabled: true }
+                      : {},
         ),
     );
     calls.readTelegramStatus.mockResolvedValue({ bots: [], chats: [] });

@@ -17,6 +17,7 @@ import {
     signInAs,
     type SignedIn,
 } from './settings-page.ts';
+import { switchSmsOff, switchSmsOn } from './sms-switch.ts';
 
 const FRESH_WITHIN_MS = 60_000;
 const LONGEST_READING_MS = 15_000;
@@ -194,6 +195,19 @@ test.describe('the page Status', () => {
         }
     });
 
+    test('says that a service without a key is off, and asks nothing', async () => {
+        const { page } = owner;
+        await openStatus(page);
+        for (const name of ['Bird', 'Postcode.eu']) {
+            await expect(
+                page.getByRole('listitem').filter({ hasText: name }),
+            ).toContainText(/uit/i);
+            await expect(
+                page.getByText(`Geen sleutel voor ${name}`),
+            ).toHaveCount(0);
+        }
+    });
+
     test('lets the owner send a failed message again', async ({
         messages,
         newVisitor,
@@ -202,6 +216,7 @@ test.describe('the page Status', () => {
     }) => {
         const { page } = owner;
         const store = await openStore(playwright);
+        await switchSmsOn(page);
         await breakSms();
         try {
             const { orderId } = await store.order();
@@ -249,6 +264,7 @@ test.describe('the page Status', () => {
                 .toBe(true);
         } finally {
             await repairSms();
+            await switchSmsOff();
             await store.close();
         }
     });

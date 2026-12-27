@@ -39,6 +39,7 @@ import {
     dishLines,
     extraLines,
     moneyLine,
+    noMessagesLines,
     shopNoteLines,
     timingLines,
 } from './card-lines.ts';
@@ -189,7 +190,13 @@ function openSections(order: OrderForStaff): Section[] {
         ...(notes.length === 0
             ? []
             : [{ heading: 'Opmerking van de klant', lines: notes }]),
-        { lines: [contactLine(order), moneyLine(order)] },
+        {
+            lines: [
+                contactLine(order),
+                ...noMessagesLines(order),
+                moneyLine(order),
+            ],
+        },
         {
             foldsOut: true,
             heading: 'Meer bestelgegevens',

@@ -52,6 +52,11 @@ const settings = {
         mollieProfileId: '',
         mollieTestMode: true,
     },
+    messages: {
+        confirmsByMail: true,
+        confirmsBySms: false,
+        stockAlertConfirm: true,
+    },
     restaurant: {
         acceptsReservations: false,
         alternateNames: ['Voorbeeldgrill', 'Minomarkt'],
@@ -66,7 +71,11 @@ const settings = {
         },
         priceRange: '€€',
     },
-} satisfies Pick<SiteSettings, 'company' | 'keys' | 'restaurant'>;
+    services: { addressSearch: false, sms: false },
+} satisfies Pick<
+    SiteSettings,
+    'company' | 'keys' | 'messages' | 'restaurant' | 'services'
+>;
 
 export const facts: ShopFacts = {
     icon: {

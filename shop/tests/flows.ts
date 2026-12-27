@@ -55,7 +55,7 @@ export const FLOWS: readonly Flow[] = [
     },
     {
         number: 2,
-        story: 'The same with paying in the shop, without an email address: the SMS is queued.',
+        story: 'The same with paying in the shop, without an email address: the page says that no message comes and gives the link to keep, and staff read that they must call.',
         tag: FlowTag.PayInTheShop,
         writtenIn: [Home.Checkout, Home.Messages],
     },

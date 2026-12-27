@@ -48,11 +48,16 @@ export function stepToTake({ possible, state }: OrderView): OrderStepToTake {
         : OrderStepToTake.Look;
 }
 
-export function aroundCustomer({ company, points }: SiteSettings): OrderAround {
+export function aroundCustomer({
+    company,
+    messages,
+    points,
+}: SiteSettings): OrderAround {
     return {
         isSignedIn: true,
         phone: company.phone,
         pointsAreOn: points.enabled,
+        ways: messages,
     };
 }
 

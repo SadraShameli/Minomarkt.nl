@@ -1,7 +1,3 @@
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
 import type { Page } from '@playwright/test';
 
 import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
@@ -84,11 +80,14 @@ test(
         },
         tag: FlowTag.PayInTheShop,
     },
-    async ({ messages, page }) => {
+    async ({ page }) => {
         const checkout = new CheckoutPage(page);
         const phone = inventPhone();
         await checkout.start(DISH);
         await expect(checkout.time).not.toHaveValue('');
+        await expect(
+            page.getByText(/dan krijg je geen berichten van ons/),
+        ).toBeVisible();
         await checkout.fill();
         await expectAccessible(page);
         await checkout.phone.fill(phone);
@@ -97,14 +96,18 @@ test(
         await expect(page.getByRole('main')).toContainText(number);
         await expectAccessible(page);
         await expect(page.getByRole('main')).toContainText(
-            'Je ontvangt een sms met een link naar deze pagina.',
+            'Deze pagina is je bewijs, dus bewaar de link.',
         );
-        await messages.waitFor({
-            channel: MessageChannel.Sms,
-            kind: MessageKind.OrderConfirmedSms,
-            receiver: `+31${phone.slice(1)}`,
-        });
         await expect.poll(() => new OrderSteps(page).count()).toBe(0);
+        const link = await page
+            .getByText(/^https?:\/\/\S+\/order-received\/\d+\/\?key=\S+$/)
+            .innerText();
+        await expect(
+            page.getByRole('button', { name: 'Pagina printen' }),
+        ).toBeVisible();
+        await page.context().clearCookies();
+        await page.goto(link);
+        await checkout.isReceived();
     },
 );
 

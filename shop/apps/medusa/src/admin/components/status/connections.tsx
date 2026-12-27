@@ -27,6 +27,15 @@ export function stateOf({ answer, isOn, key }: ServiceStatus): ServiceState {
     return answer === 'refused' || answer === 'unknown' ? answer : 'good';
 }
 
+const COLORS = {
+    good: 'green',
+    missing: 'orange',
+    off: 'grey',
+    refused: 'orange',
+    unknown: 'orange',
+    unreadable: 'orange',
+} as const satisfies Readonly<Record<ServiceState, string>>;
+
 function Service({ service }: { readonly service: ServiceStatus }) {
     const { t } = useTranslation('settings');
     const momentText = useMomentText();
@@ -37,7 +46,7 @@ function Service({ service }: { readonly service: ServiceStatus }) {
             <Text size="small" weight="plus">
                 {SERVICE_NAMES[service.service]}
             </Text>
-            <StatusBadge color={state === 'good' ? 'green' : 'orange'}>
+            <StatusBadge color={COLORS[state]}>
                 {t(`status.services.${state}`)}
             </StatusBadge>
             {isTest && <Text size="small">{t('status.testKey')}</Text>}

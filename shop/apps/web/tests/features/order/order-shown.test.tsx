@@ -55,12 +55,16 @@ function exampleOf(row: OrderRow): OrderView {
     return example.view;
 }
 
-function show(view: OrderView, isSignedIn = false) {
+function show(
+    view: OrderView,
+    isSignedIn = false,
+    settings = EXAMPLE_SETTINGS,
+) {
     const shown = showOrder({
         isSignedIn,
         order: ORDER,
         pages: EXAMPLE_PAGES,
-        settings: EXAMPLE_SETTINGS,
+        settings,
         view,
     });
     render(shown.content);
@@ -86,6 +90,20 @@ describe('the order on its page', () => {
             1,
         );
         expect(isReceived).toBe(row >= OrderRow.ReceivedPaid);
+    });
+
+    it('gives the private link to keep only when no message comes', () => {
+        const view = exampleOf(OrderRow.ReceivedPaid);
+        const link = `https://shop.example.test${PRIVATE_PAGE}`;
+        const guest = { ...view, contact: { ...view.contact, email: null } };
+        show(view);
+        show(guest, false, {
+            ...EXAMPLE_SETTINGS,
+            messages: { ...EXAMPLE_SETTINGS.messages, confirmsBySms: true },
+        });
+        expect(screen.queryByText(link)).toBeNull();
+        show(guest);
+        expect(screen.getByText(link)).toBeDefined();
     });
 
     it('goes to the pay page with the key', () => {

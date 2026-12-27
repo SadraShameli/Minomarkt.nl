@@ -118,7 +118,6 @@ describe('preparing and ready', () => {
             .listMessages({ key: { $like: `order:${orderId}:order_ready%` } });
         expect(messages.map(({ key }) => key).toSorted()).toEqual([
             `order:${orderId}:order_ready`,
-            `order:${orderId}:order_ready_sms`,
         ]);
     });
 });

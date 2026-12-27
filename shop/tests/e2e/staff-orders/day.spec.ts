@@ -55,7 +55,7 @@ test(
     'scenarios 1 and 2: an order is prepared and made ready, and the customer hears it once',
     { tag: FlowTag.OrderSteps },
     async ({ desk, messages, ownerPage, staffPage }) => {
-        const order = await desk.order();
+        const order = await desk.order({ hasEmail: true });
         const inbox = new Inbox(messages, order.customer);
         const status = await openOrder(staffPage, order);
         const elsewhere = await openOrder(ownerPage, order);
@@ -76,7 +76,7 @@ test(
         await expect(
             status.getByRole('button', { exact: true, name: 'Opgehaald' }),
         ).toBeVisible();
-        await inbox.oneSms(MessageKind.OrderReadySms);
+        await inbox.oneMail(MessageKind.OrderReady);
         expect((await desk.read(order)).state).toBe(OrderState.Ready);
     },
 );
@@ -114,7 +114,7 @@ test('scenario 4: a note shows with name and time, and stays in the team', async
     messages,
     staffPage,
 }) => {
-    const order = await desk.order();
+    const order = await desk.order({ hasEmail: true });
     const inbox = new Inbox(messages, order.customer);
     await openOrder(staffPage, order);
     const notes = section(staffPage, 'Notities');
@@ -131,8 +131,8 @@ test('scenario 4: a note shows with name and time, and stays in the team', async
     );
 
     await desk.ready(order);
-    await inbox.oneSms(MessageKind.OrderReadySms);
-    expect(await inbox.sms(MessageKind.OrderNoteSms)).toEqual([]);
+    await inbox.oneMail(MessageKind.OrderReady);
+    expect(await inbox.mails(MessageKind.OrderNote)).toEqual([]);
 });
 
 test('scenario 5: "Niet opgehaald" waits for the end of the pickup time', async ({
@@ -209,16 +209,16 @@ test('scenario 7: a customer who comes after all still gets the order', async ({
 test(
     'scenario 8: a delay moves the order by 15 minutes, unless that time is full',
     { tag: FlowTag.OrderSteps },
-    async ({ desk, messages, staffPage }) => {
+    async ({ desk, staffPage }) => {
         const order = await desk.order({ chooseTime: withTimeAfter });
-        const inbox = new Inbox(messages, order.customer);
         const later = order.pickup.end;
         const status = await openOrder(staffPage, order);
         await status.getByRole('button', { name: '15 min later' }).click();
         await expect(status.getByText(new RegExp(`${later}–`))).toBeVisible();
         expect((await desk.read(order)).pickup?.start).toBe(later);
-        const told = await inbox.oneSms(MessageKind.OrderDelayedSms);
-        expect(told.text).toContain(later);
+        await expect(
+            staffPage.getByText(/^De klant krijgt geen bericht\. Bel de klant/),
+        ).toBeVisible();
 
         const { pickup } = await desk.read(order);
         const full = pickup?.end ?? '';
@@ -362,10 +362,10 @@ test(
     'scenario 28: the owner puts "Opgehaald" back',
     { tag: FlowTag.OrderSteps },
     async ({ desk, messages, ownerPage }) => {
-        const order = await desk.order();
+        const order = await desk.order({ hasEmail: true });
         const inbox = new Inbox(messages, order.customer);
         await desk.ready(order);
-        await inbox.oneSms(MessageKind.OrderReadySms);
+        await inbox.oneMail(MessageKind.OrderReady);
         const { toCollectCents } = await desk.read(order);
         await desk.step(order, OrderState.PickedUp);
 
@@ -392,7 +392,7 @@ test(
         const history = section(ownerPage, 'Geschiedenis');
         await expect(history).toContainText('Opgehaald');
         await expect(history).toContainText(OWNER_NAME);
-        expect(await inbox.sms(MessageKind.OrderReadySms)).toHaveLength(1);
+        expect(await inbox.mails(MessageKind.OrderReady)).toHaveLength(1);
     },
 );
 

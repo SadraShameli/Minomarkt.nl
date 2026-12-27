@@ -79,8 +79,7 @@ test('staff send the order details again, once per press', async ({
     ).toBeVisible();
 });
 
-test('a note reaches a customer without an address by SMS', async ({
-    messages,
+test('a note to a customer who cannot be reached asks to call', async ({
     staffPage,
 }) => {
     const order = await findOrder(
@@ -88,28 +87,9 @@ test('a note reaches a customer without an address by SMS', async ({
         ({ contact, state }) =>
             state === OrderState.Received && contact.email === null,
     );
-    const note = `Je kunt ook achterom, nummer ${Date.now()}.`;
     await openMessages(staffPage, order);
     await staffPage.getByRole('button', { name: 'Notitie sturen' }).click();
     const panel = staffPage.getByRole('dialog');
-    const field = panel.getByLabel('Notitie voor de klant');
-    await field.fill('Een lange tekst. '.repeat(40));
-    await expect(panel.getByText(/te lang voor een sms/)).toBeVisible();
-    await field.fill(note);
-    await expect(panel.getByText(/te lang voor een sms/)).toBeHidden();
-    await panel.getByRole('button', { name: 'Versturen' }).click();
-    await expect(panel).toBeHidden();
-    await expect
-        .poll(
-            async () => {
-                const sent = await messages.find({
-                    channel: MessageChannel.Sms,
-                    kind: MessageKind.OrderNoteSms,
-                    receiver: order.contact.phone,
-                });
-                return sent.some(({ text }) => text.includes(note));
-            },
-            { timeout: 90_000 },
-        )
-        .toBe(true);
+    await expect(panel.getByText(/Bel de klant\.$/)).toBeVisible();
+    await expect(panel.getByRole('textbox')).toHaveCount(0);
 });

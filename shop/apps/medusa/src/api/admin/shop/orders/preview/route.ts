@@ -6,16 +6,16 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { requireStaff } from '~/modules/staff/access/require-staff';
-import type { EnteredOrderPreview } from '~/workflows/orders/enter-order';
 import { readBody } from '~/workflows/settings/input';
 import {
     AskedOrder,
     startEntryPreview,
 } from '~/workflows/staff-orders/confirm-enter';
+import type { EnteredPreview } from '~/workflows/staff-orders/shapes';
 
 export async function POST(
     { auth_context: auth, body, scope }: AuthenticatedMedusaRequest,
-    response: MedusaResponse<EnteredOrderPreview>,
+    response: MedusaResponse<EnteredPreview>,
 ): Promise<void> {
     const person = await requireStaff(scope, auth, StaffAction.OrderEnter);
     response.json(

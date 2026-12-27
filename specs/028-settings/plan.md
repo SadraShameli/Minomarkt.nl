@@ -111,9 +111,9 @@ Every page has "Eerdere versies". Every group is one file, so two people can bui
 | Google Maps Place Name | Naam op Google Maps | `keys.googleMapsPlaceName` | Text | Same as now |
 | Postcode.eu API Key | Postcode.eu-sleutel | `keys.postcodeKey` | Key | Empty today; the owner gives it |
 | Postcode.eu API Secret | Postcode.eu-geheim | `keys.postcodeSecret` | Key; both or none | Empty today; the owner gives it |
-| Bird API Key | Bird-sleutel | `keys.birdKey` | Key that starts with `bk_eu1_` or `bk_us1_`. Empty: a warning that no customer gets an SMS | Empty today (C35) |
+| Bird API Key | Bird-sleutel | `keys.birdKey` | Key that starts with `bk_eu1_` or `bk_us1_`. Empty: SMS is off, and the field says so (C45) | Empty today |
 | Bird afzender | Bird-afzender | `keys.birdSender` | 3 to 11 letters, digits, spaces, `-`, `_` or `.`, with a letter; or a number of Bird | `MinoMarkt` |
-| SMS naar klanten | Sms naar klanten | `keys.smsEnabled` | On or off, for every SMS | On |
+| SMS naar klanten | Sms naar klanten | `keys.smsEnabled` | On or off, for every SMS. Starts off; also with the switch on, no key means off (C45) | On, without a key: off |
 | Shop | Bestellen | Page of group `ordering` | | |
 | Shopping | Online bestellen | Block on that page | | |
 | Enable Shopping | Online bestellen staat aan | `ordering.enabled` | Changes only through `stop-ordering` and `start-ordering`, with confirmation (FR-023). A normal save cannot touch it | On |
@@ -429,4 +429,4 @@ Not taken over: copying old form entries (P30 moves them once) and the queue for
 | C14 | `test`, `confirm` and roles go through the same functions as dashboard and Telegram |
 | C27 | Dutch, no red, no real value in this file |
 | C34 | Start values from "Live values" |
-| C35 | The Bird key has its field and its warning |
+| C35, C45 | The Bird key has its field; empty means off, without a warning |

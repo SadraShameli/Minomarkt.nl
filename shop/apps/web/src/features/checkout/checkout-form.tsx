@@ -5,6 +5,7 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import {
     type SubmitEvent,
@@ -112,6 +113,7 @@ export interface CheckoutFormProps {
     readonly privacyUrl: string;
     readonly seller: Seller;
     readonly ways: WaysThatAreOn;
+    readonly waysToConfirm: ConfirmationWays;
 }
 
 interface Agreed {
@@ -169,6 +171,7 @@ export function CheckoutForm({
     privacyUrl,
     seller,
     ways,
+    waysToConfirm,
 }: CheckoutFormProps) {
     const { cart: kept, isWaiting, orderAddress, store } = useCart();
     const cart = kept ?? firstCart;

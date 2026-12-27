@@ -41,6 +41,7 @@ import type { OrdersService } from '~/modules/orders/service';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
+import { isSmsOn } from '~/modules/system/settings/services-on';
 import { orRefuse } from '../orders/staff-step.ts';
 import { finishBeforeAction } from '../payments/stopped-work.ts';
 import { readStateOfNow } from '../place/change-state.ts';
@@ -239,9 +240,9 @@ async function linesOfOne(
 ): Promise<string[]> {
     const { order } = facts;
     const { amounts, contact, id, number, pickup } = order;
-    const [{ kinds }, { smsEnabled }, { pointsGivenBack }] = await Promise.all([
+    const [{ kinds }, maySms, { pointsGivenBack }] = await Promise.all([
         readSettings(SettingGroup.Messages),
-        readSettings(SettingGroup.Keys),
+        isSmsOn(),
         readPointsChange(scope, id, 0, true),
     ]);
     const isWaiting = order.state === OrderState.CancelRequested;
@@ -265,7 +266,7 @@ async function linesOfOne(
         ...(isWaiting || pickup === null
             ? []
             : ['De afhaalplaats komt weer vrij.']),
-        messageText(order, kinds, smsEnabled),
+        messageText(order, kinds, maySms),
         'Je kunt dit niet terugdraaien.',
     ];
 }

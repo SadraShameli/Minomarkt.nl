@@ -12,6 +12,7 @@ import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
 import { useVisitor } from '~/features/menu';
 import { unbroken } from '~/lib/unbroken';
+import { CopyState, useCopy } from '~/lib/use-copy';
 import { cn } from '~/lib/utils';
 
 import { useCart } from '../cart-provider';
@@ -24,15 +25,11 @@ import {
     welcomeState,
 } from './welcome-state';
 
-const LABEL_MS = 2500;
-
-const CopyLabel = {
-    Copied: 'Gekopieerd',
-    Copy: 'Kopieer',
-    Selected: 'Geselecteerd',
-} as const;
-
-type CopyLabel = (typeof CopyLabel)[keyof typeof CopyLabel];
+const COPY_LABELS: Readonly<Record<CopyState, string>> = {
+    [CopyState.Copied]: 'Gekopieerd',
+    [CopyState.Ready]: 'Kopieer',
+    [CopyState.Selected]: 'Geselecteerd',
+};
 
 const MESSAGES: Readonly<Record<WelcomeState, string>> = {
     [WelcomeState.Applied]: 'De welkomstkorting zit al in je winkelmandje.',
@@ -73,40 +70,10 @@ function useWelcomeState(): WelcomeState {
     });
 }
 
-async function copy(text: string): Promise<boolean> {
-    try {
-        await navigator.clipboard.writeText(text);
-        return true;
-    } catch {
-        return false;
-    }
-}
-
 function CodeToCopy({ code }: { readonly code: string }) {
-    const [label, setLabel] = useState<CopyLabel>(CopyLabel.Copy);
     const value = useRef<HTMLElement>(null);
-    const clock = useRef<number>(undefined);
-
-    useEffect(
-        () => () => {
-            window.clearTimeout(clock.current);
-        },
-        [],
-    );
-
-    async function press(): Promise<void> {
-        const isCopied = await copy(code);
-        if (!isCopied && value.current) {
-            window.getSelection()?.selectAllChildren(value.current);
-        }
-        setLabel(isCopied ? CopyLabel.Copied : CopyLabel.Selected);
-        window.clearTimeout(clock.current);
-        clock.current = window.setTimeout(
-            setLabel,
-            LABEL_MS,
-            CopyLabel.Copy,
-        );
-    }
+    const { copy, state } = useCopy(code, value);
+    const label = COPY_LABELS[state];
 
     return (
         <div className="grid grid-cols-[auto_auto] items-center justify-start gap-x-space-16 gap-y-2 desktop:flex">
@@ -121,13 +88,13 @@ function CodeToCopy({ code }: { readonly code: string }) {
             </strong>
             <Button
                 className="h-touch min-w-size-132 px-space-18 text-17 noscript:hidden"
-                onClick={() => void press()}
+                onClick={() => void copy()}
                 variant="secondary"
             >
                 {label}
             </Button>
             <span className="sr-only" role="status">
-                {label === CopyLabel.Copy ? '' : label}
+                {state === CopyState.Ready ? '' : label}
             </span>
         </div>
     );

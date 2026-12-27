@@ -131,7 +131,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the local shop starts, and an invented order gives a mail in the pretend mail service
 
 - [x] **P04-T014 Browser test of the road and own reading**
-  - Files: `tests/e2e/messages-base/queue.spec.ts`
+  - Files: `tests/e2e/messages/sms.spec.ts` (with a key of Bird) and `tests/e2e/messages/order-messages.spec.ts` (without)
   - Does: writes the test "guest without an address: the SMS is queued" and "the mail service is down: ordering goes on, the message waits and is shown". Then reads all files of this part against the contract and the spec, and fixes what is found
   - Lines: FR-065
   - Waits for: P04-T001 to P04-T013, P04-T015

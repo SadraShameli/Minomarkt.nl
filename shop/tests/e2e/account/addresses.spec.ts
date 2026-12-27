@@ -8,8 +8,6 @@ import { CALZONE, expect, test } from './customer-orders.ts';
 import { heldByUnitTests } from './unit-tests.ts';
 
 const ADDRESSES = '/account/adres/';
-const NO_SEARCH =
-    'Adressen zoeken werkt nu niet. Vul je straat en plaats zelf in.';
 const SHORT_WAIT_MS = 1000;
 const HOME = {
     label: 'Thuis',
@@ -90,7 +88,7 @@ async function addAddress(
     await expect(cardOf(page, address)).toBeVisible();
 }
 
-test('6.1 without the search the fields stay open to type', async ({
+test('6.1 without a key nothing searches, and the fields are typed', async ({
     account,
     page,
 }) => {
@@ -105,8 +103,8 @@ test('6.1 without the search the fields stay open to type', async ({
         .click();
     await field(page, 'Postcode').fill(HOME.postcode);
     await field(page, 'Nummer en toevoeging').fill(HOME.number);
-    await expect(page.getByText(NO_SEARCH)).toBeVisible();
     await fillIn(page, HOME);
+    await expect(page.getByText(/Adressen zoeken/)).toHaveCount(0);
     await account.button('Adres opslaan').click();
     await expect(page.getByText('Adres opgeslagen.').first()).toBeVisible();
     const card = cardOf(page, HOME);

@@ -30,8 +30,10 @@ Everything else is meant to stay as it is today. If you notice something that is
 | --- | --- |
 | The last button says that ordering means paying, for example with "betalen" in it | The law asks for it |
 | Around the button stand the total, the pickup time, the way to pay, the details of the shop, and per kind of dish whether an order can be undone later | The law asks for it. Fresh food cannot be returned; for sealed drinks and packaged goods other words apply |
-| The checkout has a field for an email address, which may stay empty | You chose email, or else a text message. Today a guest cannot give an address there |
-| Without an email address a customer gets a text message with a link to the order | You asked for it; today texts are switched on but never go out, because the key is missing |
+| The checkout has a field for an email address, which may stay empty | So a guest can get a confirmation. Today a guest cannot give an address there. The field says that without an address no message comes |
+| Text messages are off, and nothing on the site promises one. A guest without an email address reads that no message comes, and can copy or print the private link of the order. That page is the proof | You want no account at Bird (27 December 2026). Today texts are switched on but never go out, because the key is missing. Fill in a key and switch them on in the settings, and the texts follow by themselves |
+| Staff read at an order without an email address that this customer gets no messages, and must be called when the order is later or cancelled | Otherwise nobody would tell the customer |
+| Searching a street by postcode in the account stays off, and the form does not try it | You want no account at Postcode.eu. Today it does not work either, because the key is missing. With a key it starts by itself |
 | The checkout says that a request for a review follows, with a box "Liever niet" | You asked for a way to refuse |
 | A changed price or sold out dish opens a window with old and new, and the customer must agree | Nobody pays an amount they did not see |
 | When you change which dishes are in a package, its discount ends in a cart that already holds it. The cart names the package, and the customer sees the new total before ordering | Today the discount stays when you take a dish out, although the customer no longer orders the package you offer. When you add a dish, it ends today too |

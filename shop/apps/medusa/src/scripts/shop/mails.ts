@@ -20,7 +20,6 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import {
-    SettingGroup,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
@@ -28,7 +27,7 @@ import { z } from 'zod';
 import { readSendFault, SendFaultName } from '~/lib/sending';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
-import { readSettings } from '~/modules/system/settings/read';
+import { isSmsOn } from '~/modules/system/settings/services-on';
 import { readShopDetails } from '~/workflows/messages/shop-details';
 import { sendTestMail } from '~/workflows/messages/test-mail';
 import {
@@ -135,12 +134,9 @@ function findSms(kind: string): TestSms {
 }
 
 async function requireSmsOn(): Promise<void> {
-    const { smsEnabled } = await readSettings(SettingGroup.Keys, {
-        fresh: true,
-    });
-    if (!smsEnabled) {
+    if (!(await isSmsOn({ fresh: true }))) {
         throw new Error(
-            'Sms staat uit bij de instellingen, dus ook klanten krijgen geen sms.',
+            'Sms staat uit: de Bird-sleutel ontbreekt of de schakelaar staat uit. Klanten krijgen ook geen sms.',
         );
     }
 }

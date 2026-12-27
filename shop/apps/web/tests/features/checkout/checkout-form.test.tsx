@@ -90,6 +90,7 @@ function openCheckout(): void {
             contactUrl="/bezoek/"
             privacyUrl="/privacybeleid/"
             seller={SELLER}
+            waysToConfirm={{ confirmsByMail: true, confirmsBySms: false }}
             ways={{
                 payMethods: [PayMethod.Ideal],
                 waysToPay: [WayToPay.Online, WayToPay.Cash],

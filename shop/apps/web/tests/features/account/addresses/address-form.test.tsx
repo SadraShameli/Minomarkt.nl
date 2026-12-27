@@ -61,8 +61,13 @@ beforeEach(() => {
     mocks.submitAddress.mockResolvedValue({ result: 'done' });
     mocks.takeDraft.mockReturnValue(null);
     vi.stubGlobal('location', { ...window.location, reload: vi.fn() });
-    render(<AddressForm address={null} owner="cus_1" />);
 });
+
+function show(hasSearch = true): void {
+    render(
+        <AddressForm address={null} hasSearch={hasSearch} owner="cus_1" />,
+    );
+}
 
 afterEach(() => {
     vi.useRealTimers();
@@ -71,7 +76,17 @@ afterEach(() => {
 });
 
 describe('AddressForm', () => {
+    it('does not search, and says nothing, while the search is off', async () => {
+        show(false);
+        type(/^Postcode/, '1234AB');
+        type(/^Nummer/, '1');
+        await wait(SEARCH_PAUSE);
+        expect(mocks.searchAddress).not.toHaveBeenCalled();
+        expect(screen.queryByRole('status')).toBeNull();
+    });
+
     it('fills in street and place, which can be changed', async () => {
+        show();
         type(/^Postcode/, '1234 ab');
         type(/^Nummer/, '12 A');
         await wait(SEARCH_PAUSE);
@@ -87,6 +102,7 @@ describe('AddressForm', () => {
     });
 
     it('stays open to type when the search does not work', async () => {
+        show();
         mocks.searchAddress.mockResolvedValue({
             code: ProblemCode.PostcodeUnavailable,
             values: {},
@@ -114,6 +130,7 @@ describe('AddressForm', () => {
     });
 
     it('moves a number that the browser filled in with the street', async () => {
+        show();
         fireEvent.input(input(/^Straat/), {
             target: { value: 'Voorbeeldstraat 12' },
         });
@@ -124,6 +141,7 @@ describe('AddressForm', () => {
     });
 
     it('explains mistakes and goes to the first', async () => {
+        show();
         fireEvent.click(screen.getByRole('button', { name: 'Adres opslaan' }));
         await wait(0);
 
@@ -134,6 +152,7 @@ describe('AddressForm', () => {
     });
 
     it('keeps what was typed when the shop is silent', async () => {
+        show();
         mocks.submitAddress.mockResolvedValue({ result: 'refused' });
         type(/^Postcode/, '1234AB');
         type(/^Nummer/, '1');
@@ -151,6 +170,7 @@ describe('AddressForm', () => {
     });
 
     it('keeps what was typed for after signing in again', async () => {
+        show();
         mocks.submitAddress.mockResolvedValue({ result: 'signed-out' });
         type(/^Postcode/, '1234AB');
         type(/^Nummer/, '1');

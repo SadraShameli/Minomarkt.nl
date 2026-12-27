@@ -150,6 +150,7 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
             detail: record.origin_detail ?? '',
         },
         marketingRefused: record.review_objection,
+        getsMessages: facts.getsMessages,
         allergensToAvoid: [...facts.allergensToAvoid],
         linesToAvoid: lines
             .filter(({ allergens }) =>

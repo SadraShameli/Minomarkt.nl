@@ -59,9 +59,6 @@ test('1.1 and 1.3 a paid order is followed until it is picked up', async ({
     expect(textOf(await inbox.oneMail(MessageKind.OrderReady))).toContain(
         'je bestelling staat klaar om opgehaald te worden',
     );
-    expect(textOf(await inbox.oneSms(MessageKind.OrderReadySms))).toContain(
-        `Je bestelling ${number}`,
-    );
 
     await order.step(OrderState.PickedUp);
     expect((await order.read()).state).toBe(OrderState.PickedUp);
@@ -71,37 +68,30 @@ test('1.1 and 1.3 a paid order is followed until it is picked up', async ({
 });
 
 test(
-    '1.2 and 1.4 without an address everything comes by SMS',
+    '1.2 and 1.4 without an address and without SMS nothing is promised or sent',
     { tag: FlowTag.PayInTheShop },
     async ({ messages, page, staffPage }) => {
         const customer = inventCustomer(false);
         const inbox = new Inbox(messages, customer);
         const number = await orderInCash(page, customer);
-        const confirmed = await inbox.oneSms(MessageKind.OrderConfirmedSms);
-        expect(textOf(confirmed)).toContain(`Bestelling ${number}`);
-        expect(confirmed.text).toMatch(PRIVATE_PAGE);
-
         const order = new StaffOrder(staffPage, number);
-        const first = await order.delay();
-        const second = await order.delay();
-        expect(second).not.toBe(first);
-        await expect
-            .poll(
-                async () => {
-                    const sent = await inbox.sms(MessageKind.OrderDelayedSms);
-                    return sent
-                        .map(({ text }) => /afhaaltijd: (\d\d:\d\d)/.exec(text))
-                        .map((found) => found?.[1])
-                        .toSorted();
-                },
-                { timeout: 90_000 },
-            )
-            .toEqual([first, second].toSorted());
-
+        await order.delay();
+        const { id } = await order.read();
+        await staffPage.goto(`/app/orders/${id}`);
+        await expect(
+            staffPage.getByText(/^Deze klant krijgt geen berichten\. Bel zelf/),
+        ).toBeVisible();
+        await expect(
+            staffPage.getByRole('row', { name: /Geen e-mailadres/ }),
+        ).toHaveCount(1);
         await order.cancel();
-        expect(
-            textOf(await inbox.oneSms(MessageKind.OrderCancelledSms)),
-        ).toContain(`Bestelling ${number}`);
+        for (const kind of [
+            MessageKind.OrderConfirmedSms,
+            MessageKind.OrderDelayedSms,
+            MessageKind.OrderCancelledSms,
+        ]) {
+            expect(await inbox.sms(kind)).toEqual([]);
+        }
     },
 );
 

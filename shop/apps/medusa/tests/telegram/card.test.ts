@@ -62,6 +62,15 @@ function buttonsOf(state: OrderState, now = BEFORE): string[] {
 }
 
 describe('the card of an open order', () => {
+    it('says that a customer who gets no messages must be called', () => {
+        const textFor = (getsMessages: boolean) =>
+            toText(
+                cardOf(orderIn(OrderState.Received, { getsMessages }), BEFORE),
+            );
+        expect(textFor(false)).toContain('De klant krijgt geen berichten.');
+        expect(textFor(true)).not.toContain('krijgt geen berichten');
+    });
+
     it('shows what the kitchen needs', () => {
         const text = toText(cardOf(orderIn(OrderState.Received), BEFORE));
         expect(text).toMatch(/^📥 Bestelling #1042 · Ontvangen\n/);

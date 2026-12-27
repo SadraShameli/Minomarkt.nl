@@ -42,13 +42,18 @@ import type { StaffService } from '~/modules/staff/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { Message } from '~/modules/system/models/message';
 import type { SystemService } from '~/modules/system/service';
+import { isSmsOn } from '~/modules/system/settings/services-on';
 import { lineAllergens } from '~/workflows/menu/line-allergens';
 import { toTerm } from '~/workflows/menu/read-catalogue';
 import {
     type MessageForStaff,
     readMessagesOfOrder,
 } from '~/workflows/messages/message-overview';
-import { SubjectType, subjectText } from '~/workflows/messages/person-message';
+import {
+    readUsable,
+    SubjectType,
+    subjectText,
+} from '~/workflows/messages/person-message';
 import { AlertPlace } from '~/workflows/messages/raise-alert';
 import { AddressNotes } from '~/workflows/orders/read/collector';
 import { readCustomerOf } from '~/workflows/orders/read-order-points';
@@ -146,6 +151,7 @@ export interface OrderFacts {
         InferTypeOf<typeof Document>,
         'id' | 'kind' | 'made_on' | 'number'
     >[];
+    readonly getsMessages: boolean;
     readonly logs: readonly LogRow[];
     readonly messages: readonly MessageForStaff[];
     readonly money: MoneyRows;
@@ -289,6 +295,17 @@ async function readAlerts(
     );
 }
 
+async function readGetsMessages(
+    scope: MedusaContainer,
+    { email, shipping_address: address }: MedusaOrder,
+): Promise<boolean> {
+    const usable = await readUsable(scope, { email, phone: address?.phone });
+    return (
+        usable.email !== null ||
+        (usable.phone !== null && (await isSmsOn()))
+    );
+}
+
 async function readPrints(
     scope: MedusaContainer,
     orderId: string,
@@ -383,6 +400,7 @@ export async function readOrderFacts(
         changes,
         coupons,
         documents,
+        getsMessages,
         logs,
         messages,
         notes,
@@ -404,6 +422,7 @@ export async function readOrderFacts(
                 order: { made_on: 'ASC', id: 'ASC' },
                 select: ['id', 'kind', 'made_on', 'number'],
             }),
+        readGetsMessages(scope, order),
         scope.resolve<StaffService>(STAFF_MODULE).listActionLogs(
             {
                 action: { $ne: LoggedAction.PersonView },
@@ -440,6 +459,7 @@ export async function readOrderFacts(
         coupons,
         customerId,
         documents,
+        getsMessages,
         logs,
         messages,
         money,
