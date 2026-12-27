@@ -1,4 +1,4 @@
-.PHONY: help install up down restart reset logs status dev build clean
+.PHONY: help install up down restart reset pgadmin logs status dev build clean
 
 help:
 	@echo "Mino Grill & Toast Docker & Development Commands"
@@ -10,7 +10,8 @@ help:
 	@echo "  make up                - Start containers + dev server"
 	@echo "  make down              - Stop containers"
 	@echo "  make restart           - Restart containers"
-	@echo "  make reset             - Delete database and restart (wipes all data, also the moved data)"
+	@echo "  make reset             - Delete the databases and restart, after a question (also the moved data)"
+	@echo "  make pgadmin           - Start pgAdmin to look into the databases"
 	@echo "  make logs              - View PostgreSQL logs"
 	@echo "  make status            - Show container status"
 	@echo ""
@@ -29,13 +30,18 @@ up:
 	docker compose up -d --wait && bun run dev
 
 down:
-	docker compose down
+	docker compose --profile tools down
 
 restart:
-	docker compose down && docker compose up -d --wait
+	docker compose --profile tools down && docker compose up -d --wait
 
 reset:
-	docker compose down -v && docker compose up -d --wait && bun run db:migrate
+	@printf 'This deletes the local databases and Redis, also the moved data. Type yes to go on: '; \
+	read answer; test "$$answer" = yes || { echo 'Nothing was deleted.'; exit 1; }
+	docker compose --profile tools down -v && docker compose up -d --wait && bun run db:migrate
+
+pgadmin:
+	docker compose --profile tools up -d pgadmin
 
 logs:
 	docker compose logs -f postgres

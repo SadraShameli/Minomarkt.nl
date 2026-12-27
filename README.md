@@ -4,7 +4,7 @@ The web shop of a restaurant in Alkmaar: the site for customers (Next.js, with P
 
 ## Start
 
-Needed: Bun 1.5.0, Make and Docker.
+Needed: Bun 1.5.0, Make, Docker and Google Chrome, which draws receipts, reports and menu files. Another Chromium goes in `CHROMIUM_PATH` of `.env`.
 
 ```sh
 make install
@@ -12,16 +12,20 @@ bun run fakes
 bun run dev
 ```
 
-`make install` makes `.env` with keys of its own, installs the packages, starts PostgreSQL and Redis and makes the tables. `bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. The shop starts empty. Its data comes from the move and nothing else: [030-data-move](specs/030-data-move/spec.md). pgAdmin shows the databases at http://localhost:5050, with `admin@example.com` and `admin_password`. Use `make down` to stop the containers. The [Makefile](Makefile) has the other local targets.
+`make install` makes `.env` with keys of its own, installs the packages, starts PostgreSQL and Redis and makes the tables. `bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. The shop starts empty. Its data comes from the move and nothing else: [030-data-move](specs/030-data-move/spec.md). `make pgadmin` shows the databases at http://localhost:5051, with `admin@example.com` and `admin_password`; the server in it is `postgres`, with `minomarkt` as name and password. Use `make down` to stop the containers. The [Makefile](Makefile) has the other local targets.
 
 | Address                   | Is                                                                                                               |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| http://localhost:3000     | The site                                                                                                         |
+| http://localhost:3300     | The site                                                                                                         |
 | http://localhost:9000/app | The dashboard. The first owner: `bun run cli staff owner --email <address> --name <name> --confirm` gives a link |
 | http://localhost:4100     | The pretend Mollie                                                                                               |
 | http://localhost:4200     | The pretend Telegram                                                                                             |
 
-Every program answers only this computer. No message leaves it: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data.
+Every program answers only this computer. No message leaves it: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data, and asks first.
+
+**A second checkout beside this one** gets a `COMPOSE_PROJECT_NAME` of its own in its `.env`, and with it databases of its own, and other numbers at the seven ports there and in the addresses of the pretend services.
+
+**A `.env` from before 27 December 2026** still names the ports 3000, 5432 and 6379. Take over the ports and the addresses with a port from [.env.example](.env.example); the keys and the local databases stay as they are.
 
 ## Commands
 

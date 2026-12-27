@@ -33,7 +33,7 @@ if (process.env.SHOP_MODE === 'live') {
     throw new Error('The pages of the live shop are never measured like this.');
 }
 
-const site = process.env.SITE_ADDRESS ?? 'http://localhost:3000';
+const site = process.env.SITE_ADDRESS ?? 'http://localhost:3300';
 
 async function readSitemap(): Promise<string[]> {
     const response = await fetch(new URL('/sitemap.xml', site));
