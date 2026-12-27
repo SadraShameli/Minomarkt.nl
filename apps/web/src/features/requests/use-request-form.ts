@@ -11,7 +11,7 @@ import {
     replaceMessages,
     showMessage,
 } from '~/components/messages';
-import { TOO_SLOW } from '~/components/problem-text/general';
+import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { measureFormError, measureGenerateLead } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';
 import { holdPress } from '~/lib/press-guard';
@@ -154,7 +154,7 @@ export function useRequestForm({
         if (typeof answer === 'string') {
             follow({
                 kind: Outcome.Refused,
-                text: answer === TOO_SLOW ? TOO_SLOW : NOT_SENT,
+                text: answer === GENERAL_FAULT ? NOT_SENT : answer,
             });
         } else {
             follow(outcomeOf(form, answers, answer));

@@ -85,6 +85,8 @@ export const importMap = {
         HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
     '@payloadcms/richtext-lexical/client#ParagraphFeatureClient':
         ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+    '/content/admin/page-lock#PageLock':
+        PageLock_7f89fe1c86e2adee3302ef2dfed31202,
     '@payloadcms/plugin-seo/client#MetaTitleComponent':
         MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
     '@payloadcms/ui#FieldDescription':
@@ -102,8 +104,6 @@ export const importMap = {
     '/content/admin/make-redirect#MakeRedirect':
         MakeRedirect_43c691a3597004ff1db9631101808924,
     '/content/admin/leave#Leave': Leave_fa585bf85aa414bd488afeaa7de48f6c,
-    '/content/admin/page-lock#PageLock':
-        PageLock_7f89fe1c86e2adee3302ef2dfed31202,
     '/content/admin/missing-shop-items#MissingShopItems':
         MissingShopItems_48069c252fbcdfba9aa9cc2c5747aee1,
     '/content/admin/to-staff-address#ToStaffAddress':

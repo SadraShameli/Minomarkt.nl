@@ -31,6 +31,9 @@ describe('cleanPhone', () => {
         '061234567',
         '06123456789',
         'bel 0612345678',
+        '0900 1234',
+        '0800 1234',
+        '09455642',
     ])('refuses "%s"', (input) => {
         expect(cleanPhone(input)).toBeNull();
     });

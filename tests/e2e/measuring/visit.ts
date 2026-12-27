@@ -93,10 +93,8 @@ export async function chooseInNotice(
     await press(card, 'Verder');
     await expect(card).toContainText('2 van 3');
     await answer(statistics);
-    await press(card, 'Verder');
     await expect(card).toContainText('3 van 3');
     await answer(marketing);
-    await press(card, 'Keuze bewaren');
     await expect(noticeOf(page)).toHaveCount(0);
 }
 

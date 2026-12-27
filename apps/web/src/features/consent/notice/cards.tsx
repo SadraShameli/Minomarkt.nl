@@ -110,33 +110,36 @@ export function ConsentNotice({
     const { isAside, isBesideOrder, isShown } = usePlace(notice, isManaged);
     const [position, setPosition] = useState(0);
     const [answers, setAnswers] = useState<Answers>(present ?? UNANSWERED);
-    const [isMissing, setIsMissing] = useState(false);
     const hold = useMotionValue(0);
     const leanX = useSpring(0, LEANING);
     const leanY = useSpring(0, LEANING);
     const card = CARDS[position] ?? START;
 
     const goTo = (goal: number): void => {
-        setIsMissing(false);
         setPosition(Math.min(Math.max(goal, 0), LAST));
     };
 
-    const hasAnswer = (): boolean => {
-        const isAnswered = !isAsked(card) || answers[card] !== null;
-        setIsMissing(!isAnswered);
-        return isAnswered;
-    };
+    const isAnswered = !isAsked(card) || answers[card] !== null;
 
     const goOn = (): void => {
-        if (hasAnswer()) {
+        if (isAnswered) {
             goTo(position + 1);
         }
     };
 
-    const save = (): void => {
-        const { marketing, statistics } = answers;
-        if (hasAnswer() && marketing !== null && statistics !== null) {
+    const save = ({ marketing, statistics }: Answers): void => {
+        if (marketing !== null && statistics !== null) {
             onSave({ marketing, statistics });
+        }
+    };
+
+    const answerWith = (kind: AskedKind, answer: boolean): void => {
+        const answered = { ...answers, [kind]: answer };
+        setAnswers(answered);
+        if (position === LAST) {
+            save(answered);
+        } else {
+            goTo(position + 1);
         }
     };
 
@@ -353,16 +356,9 @@ export function ConsentNotice({
                                         {isAsked(name) && (
                                             <KindChoice
                                                 answer={answers[name]}
-                                                isMissing={
-                                                    isMissing && name === card
-                                                }
                                                 labelledBy={`${id}-${name}-title`}
                                                 onAnswer={(answer) => {
-                                                    setIsMissing(false);
-                                                    setAnswers({
-                                                        ...answers,
-                                                        [name]: answer,
-                                                    });
+                                                    answerWith(name, answer);
                                                 }}
                                             />
                                         )}
@@ -407,20 +403,26 @@ export function ConsentNotice({
                                                     <ArrowLeft />
                                                 </Button>
                                                 <Steps step={order} />
-                                                <Button
-                                                    className="min-w-size-96-112 px-space-18-22"
-                                                    onClick={
-                                                        order === LAST
-                                                            ? save
-                                                            : guarded(goOn)
-                                                    }
-                                                    size="sm"
-                                                    variant="dark"
-                                                >
-                                                    {order === LAST
-                                                        ? NOTICE_TEXTS.save
-                                                        : NOTICE_TEXTS.next}
-                                                </Button>
+                                                {isAnswered && (
+                                                    <Button
+                                                        className="min-w-size-96-112 px-space-18-22"
+                                                        onClick={
+                                                            order === LAST
+                                                                ? () => {
+                                                                      save(
+                                                                          answers,
+                                                                      );
+                                                                  }
+                                                                : guarded(goOn)
+                                                        }
+                                                        size="sm"
+                                                        variant="dark"
+                                                    >
+                                                        {order === LAST
+                                                            ? NOTICE_TEXTS.save
+                                                            : NOTICE_TEXTS.next}
+                                                    </Button>
+                                                )}
                                             </>
                                         )}
                                     </CardFooter>

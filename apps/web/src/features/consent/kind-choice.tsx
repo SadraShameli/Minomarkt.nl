@@ -14,7 +14,7 @@ export type Answers = Readonly<Record<AskedKind, boolean | null>>;
 
 type Props = {
     readonly answer: boolean | null;
-    readonly isMissing: boolean;
+    readonly isMissing?: boolean;
     readonly labelledBy: string;
     readonly onAnswer: (answer: boolean) => void;
 };
@@ -23,7 +23,12 @@ function valueOf(answer: boolean | null): string[] {
     return answer === null ? [] : [answer ? Answer.On : Answer.Off];
 }
 
-export function KindChoice({ answer, isMissing, labelledBy, onAnswer }: Props) {
+export function KindChoice({
+    answer,
+    isMissing = false,
+    labelledBy,
+    onAnswer,
+}: Props) {
     const messageId = useId();
 
     return (

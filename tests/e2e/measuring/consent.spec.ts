@@ -109,9 +109,9 @@ test.describe('the notice', () => {
         await expect(card).toContainText('Altijd aan');
         await expect(card).toContainText('1 van 3');
         await press(card, 'Verder');
-        for (const { button, step, title } of [
-            { button: 'Verder', step: '2 van 3', title: 'Statistieken' },
-            { button: 'Keuze bewaren', step: '3 van 3', title: 'Marketing' },
+        for (const { step, title } of [
+            { step: '2 van 3', title: 'Statistieken' },
+            { step: '3 van 3', title: 'Marketing' },
         ]) {
             await expect(card).toContainText(step);
             await expect(
@@ -122,14 +122,8 @@ test.describe('the notice', () => {
                     card.getByRole('button', { exact: true, name }),
                 ).toHaveAttribute('aria-pressed', 'false');
             }
-            await press(card, button);
-            await expect(card.getByRole('alert')).toHaveText(
-                'Kies eerst "Aan" of "Uit".',
-            );
-            await expect(card).toContainText(step);
             expect(await cookieNames(context)).not.toContain(CHOICE_COOKIE);
             await press(card, 'Uit');
-            await press(card, button);
         }
         await expect(noticeOf(page)).toHaveCount(0);
         expect(await cookieNames(context)).toContain(CHOICE_COOKIE);

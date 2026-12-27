@@ -214,7 +214,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     },
     [LimitName.LostPasswordIp]: {
         counts: LimitCounts.Every,
-        number: 5,
+        number: 20,
         seconds: HOUR,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -230,7 +230,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     },
     [LimitName.RegisterIp]: {
         counts: LimitCounts.Every,
-        number: 10,
+        number: 30,
         seconds: HOUR,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -254,7 +254,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     },
     [LimitName.MagicLinkIp]: {
         counts: LimitCounts.Every,
-        number: 10,
+        number: 30,
         seconds: HOUR,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -278,7 +278,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     },
     [LimitName.MagicLinkIpDay]: {
         counts: LimitCounts.Every,
-        number: 10,
+        number: 100,
         seconds: DAY,
         subject: LimitSubject.Visitor,
         text: LimitText.General,

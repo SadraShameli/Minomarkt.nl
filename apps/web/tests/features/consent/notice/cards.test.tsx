@@ -91,7 +91,7 @@ describe('the first card', () => {
 });
 
 describe('choosing per kind', () => {
-    it('chooses nothing beforehand and asks for a missing answer', () => {
+    it('chooses nothing beforehand and goes on with every answer', () => {
         show();
         press('Kies per soort');
         expect(title()).toBe('Functioneel');
@@ -99,18 +99,10 @@ describe('choosing per kind', () => {
         expect(title()).toBe('Statistieken');
         expect(pressedAnswers()).toBe(0);
 
-        press('Verder');
-        expect(title()).toBe('Statistieken');
-        expect(screen.getByRole('alert').textContent).toContain('Kies eerst');
-
         press('Aan');
-        expect(screen.queryByRole('alert')).toBeNull();
-        press('Verder');
         expect(title()).toBe('Marketing');
-        press('Keuze bewaren');
         expect(onSave).not.toHaveBeenCalled();
         press('Uit');
-        press('Keuze bewaren');
         expect(onSave).toHaveBeenCalledExactlyOnceWith({
             marketing: false,
             statistics: true,
