@@ -25,7 +25,7 @@ beforeEach(() => {
     vi.resetModules();
     vi.stubEnv('SITE_AOT', undefined);
     vi.stubEnv('TURBOPACK', '1');
-    vi.stubEnv('NEXT_DEPLOYMENT_ID', '0123abc');
+    vi.stubEnv('SENTRY_RELEASE', '0123abc');
     vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', DSN);
     vi.stubEnv('SENTRY_AUTH_TOKEN', TOKEN);
     vi.stubEnv('SENTRY_ORG', 'invented-shop');
