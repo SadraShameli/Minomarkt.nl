@@ -1,4 +1,4 @@
-import { join, parse } from 'node:path';
+import path from 'node:path';
 
 import {
     dynamicImport,
@@ -26,9 +26,9 @@ export async function loadNamedFiles(folder: string): Promise<NamedFile[]> {
         .toSorted();
     const loaded: NamedFile[] = [];
     for (const name of names) {
-        const file: unknown = await dynamicImport(join(folder, name));
+        const file: unknown = await dynamicImport(path.join(folder, name));
         loaded.push({
-            name: parse(name).name,
+            name: path.parse(name).name,
             value: LoadedFile.parse(file).default,
         });
     }

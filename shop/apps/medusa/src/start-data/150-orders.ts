@@ -35,6 +35,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { z } from 'zod';
 
 import { ORDERS_MODULE } from '../modules/orders';
 import { readRecord } from '../modules/orders/history';
@@ -88,6 +89,8 @@ import {
     mollieAnswers,
     setRefundAnswer,
 } from './pretend-mollie';
+
+const CartsFound = z.array(z.object({ id: z.string() }));
 
 type Container = ExecArgs['container'];
 
@@ -297,14 +300,15 @@ async function findCart(
     container: Container,
     key: string,
 ): Promise<{ cartId: string; orderId: string | null } | null> {
-    const {
-        data: [cart],
-    } = await container.resolve(ContainerRegistrationKeys.QUERY).graph({
-        entity: 'cart',
-        fields: ['id'],
-        filters: { metadata: { entered: key } },
-        pagination: { take: 1 },
-    });
+    const { data } = await container
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'cart',
+            fields: ['id'],
+            filters: { metadata: { entered: key } },
+            pagination: { take: 1 },
+        });
+    const [cart] = CartsFound.parse(data);
     return cart
         ? {
               cartId: cart.id,

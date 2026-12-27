@@ -1,6 +1,5 @@
 import { BrevoClient, BrevoError } from '@getbrevo/brevo';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
-import { NewsletterProvider } from '@minomarkt/shared/settings/newsletter';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
@@ -352,9 +351,7 @@ export async function openBrevo(): Promise<Brevo | null> {
         readKey(SettingGroup.Newsletter, 'brevoKey'),
     ]);
     const listId = idOf(settings.brevoListId);
-    return settings.provider === NewsletterProvider.Brevo &&
-        key.ok &&
-        listId !== null
+    return key.ok && listId !== null
         ? connectBrevo({
               enabled: settings.enabled,
               key: key.value,

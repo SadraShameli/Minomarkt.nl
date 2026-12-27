@@ -50,7 +50,7 @@ const NewCoupon = z
         until: z.string().optional(),
     })
     .transform(
-        ({ amount, code, kind, limit, minimum, until }, { addIssue }) => {
+        ({ amount, code, kind, limit, minimum, until }, context) => {
             const now = new Date();
             const read = (
                 name: string,
@@ -59,7 +59,7 @@ const NewCoupon = z
             ): FieldValue | null => {
                 const answer = readAnswer(field, typed, now);
                 if (!answer.isValid) {
-                    addIssue({ code: 'custom', path: [name] });
+                    context.addIssue({ code: 'custom', path: [name] });
                     return null;
                 }
                 return answer.value;
@@ -134,7 +134,9 @@ async function rowOf(
         gebruikt: used,
         welkomstaanbieding: isWelcomeNow,
         'alleen voor zoveel adressen':
-            coupon.conditions.allowedEmails.length || null,
+            coupon.conditions.allowedEmails.length > 0
+                ? coupon.conditions.allowedEmails.length
+                : null,
         voorwaarden: (await conditionsOf(context, coupon)) || null,
     };
 }

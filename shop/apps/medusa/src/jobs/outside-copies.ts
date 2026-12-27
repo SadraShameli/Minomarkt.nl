@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import path from 'node:path';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
@@ -15,7 +15,7 @@ import {
 import { SYSTEM_MODULE } from '../modules/system/index.ts';
 import type { SystemService } from '../modules/system/service.ts';
 
-const SENDERS_FOLDER = join(__dirname, '../outside-copies');
+const SENDERS_FOLDER = path.join(__dirname, '../outside-copies');
 const DAYS_BACK = 3;
 const COPIES_PER_TURN = 200;
 

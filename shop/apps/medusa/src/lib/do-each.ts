@@ -27,11 +27,11 @@ export async function doTogether<Name extends string>(
     if (faults.length > 0) {
         throw new AggregateError(faults, 'Not every part of the job was done');
     }
-    return Object.fromEntries(
-        done.map((part, index) => [
-            names[index],
-            part.status === 'fulfilled' ? part.value : null,
-        ]),
+    return Object.fromEntries<unknown>(
+        names.map((name, index) => {
+            const part = done[index];
+            return [name, part?.status === 'fulfilled' ? part.value : null];
+        }),
     );
 }
 

@@ -2,7 +2,7 @@ import * as z from 'zod';
 
 const FAULT_NAME = 'GoogleFault';
 const ENDED_TOKEN = 'invalid_grant';
-const WRONG_CLIENTS: readonly string[] = new Set([
+const WRONG_CLIENTS: ReadonlySet<string> = new Set([
     'invalid_client',
     'unauthorized_client',
 ]);
@@ -27,7 +27,7 @@ export const GoogleFault = {
 
 export type GoogleFault = (typeof GoogleFault)[keyof typeof GoogleFault];
 
-const WITHOUT_CONNECTION: readonly GoogleFault[] = new Set([
+const WITHOUT_CONNECTION: ReadonlySet<GoogleFault> = new Set([
     GoogleFault.ClientChanged,
     GoogleFault.ClientMissing,
     GoogleFault.ClientRefused,

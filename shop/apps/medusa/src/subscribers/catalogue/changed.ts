@@ -30,7 +30,7 @@ type FindProducts = (
     changed: Changed,
 ) => Promise<string[]>;
 
-const CATEGORY_EVENTS: readonly string[] = new Set([
+const CATEGORY_EVENTS: ReadonlySet<string> = new Set([
     ProductCategoryWorkflowEvents.CREATED,
     ProductCategoryWorkflowEvents.DELETED,
     ProductCategoryWorkflowEvents.UPDATED,

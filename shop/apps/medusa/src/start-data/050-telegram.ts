@@ -57,7 +57,7 @@ async function linkStaff(container: Container): Promise<void> {
             { email },
             { relations: ['accounts'], take: 1 },
         );
-        if (number !== null && member && member.accounts.length === 0) {
+        if (number !== null && member?.accounts.length === 0) {
             await service.createStaffAccounts({
                 staff_member_id: member.id,
                 telegram_user_id: number,

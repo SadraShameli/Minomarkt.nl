@@ -41,22 +41,22 @@ const FULL = 'full';
 const FROM_HERE = { channel: Channel.System };
 const DAY_AND_TIME = /^(.+)\s+(\S+)$/;
 
-const DayAhead = z.string().transform((typed, { addIssue }) => {
+const DayAhead = z.string().transform((typed, context) => {
     const day = readDay(typed, new Date());
     if (day === null) {
-        addIssue({ code: 'custom' });
+        context.addIssue({ code: 'custom' });
         return z.NEVER;
     }
     return day;
 });
 
-const Moment = z.string().transform((typed, { addIssue }) => {
+const Moment = z.string().transform((typed, context) => {
     const [, dayTyped = '', timeTyped = ''] =
         DAY_AND_TIME.exec(typed.trim()) ?? [];
     const day = readDay(dayTyped, new Date());
     const start = readTime(timeTyped);
     if (day === null || start === null) {
-        addIssue({ code: 'custom' });
+        context.addIssue({ code: 'custom' });
         return z.NEVER;
     }
     return { day, start };

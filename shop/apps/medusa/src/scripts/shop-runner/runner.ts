@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import path from 'node:path';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { problemText } from '@minomarkt/emails/lib/problem-texts';
@@ -22,7 +22,7 @@ import {
 } from './define-command.ts';
 import { Format, printAnswer } from './print-table.ts';
 
-const COMMANDS_FOLDER = join(__dirname, '../shop');
+const COMMANDS_FOLDER = path.join(__dirname, '../shop');
 
 const Word = {
     Confirm: 'confirm',

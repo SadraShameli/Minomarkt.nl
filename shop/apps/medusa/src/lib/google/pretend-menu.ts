@@ -30,5 +30,7 @@ export async function answerMenu(request: Request): Promise<object | null> {
         return { menus, name };
     }
     const kept = await withRedis((redis) => redis.get(PRETEND_MENU));
-    return kept === null ? { name } : { menus: JSON.parse(kept), name };
+    return kept === null
+        ? { name }
+        : { menus: Menus.shape.menus.parse(JSON.parse(kept)), name };
 }

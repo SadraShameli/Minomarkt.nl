@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import path from 'node:path';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
@@ -24,7 +24,7 @@ import {
     turnByHand,
 } from './dutch-clock.ts';
 
-const JOBS_FOLDER = join(__dirname, '../../jobs');
+const JOBS_FOLDER = path.join(__dirname, '../../jobs');
 const FAILURES_BEFORE_ALERT = 3;
 const LOCK_WAIT_SECONDS = 1;
 const LOCK_SECONDS = 60;
@@ -34,7 +34,9 @@ export type JobResult = Readonly<Record<string, unknown>>;
 export interface JobInput {
     readonly name: string;
     readonly times: string;
-    readonly work: (scope: MedusaContainer) => Promise<JobResult | void>;
+    readonly work: (
+        scope: MedusaContainer,
+    ) => Promise<JobResult> | Promise<void>;
 }
 
 export const JobOutcome = {
@@ -169,10 +171,10 @@ async function runTurn(
     }
     let result: JobResult | null;
     try {
-        result = (await measureJob(job, () => work(scope))) ?? null;
-    } catch (fault) {
-        const error = await noteFailure(scope, { id, job, times, turn }, fault);
-        return { outcome: JobOutcome.Failed, error };
+        result = await measureJob(job, async () => (await work(scope)) ?? null);
+    } catch (error) {
+        const text = await noteFailure(scope, { id, job, times, turn }, error);
+        return { outcome: JobOutcome.Failed, error: text };
     }
     await system.updateJobRuns({
         id,
@@ -188,18 +190,18 @@ async function runAlone(
     input: JobInput,
     turn: WantedTurn,
 ): Promise<JobAnswer> {
-    let hasStarted = false;
+    const run = { hasStarted: false };
     try {
         return await scope.resolve(Modules.LOCKING).execute(
             `job:${input.name}`,
             () => {
-                hasStarted = true;
+                run.hasStarted = true;
                 return runTurn(scope, input, turn);
             },
             { expire: LOCK_SECONDS, timeout: LOCK_WAIT_SECONDS },
         );
     } catch (error) {
-        if (!hasStarted && readProblem(error)?.code === ProblemCode.Busy) {
+        if (!run.hasStarted && readProblem(error)?.code === ProblemCode.Busy) {
             return { outcome: JobOutcome.AlreadyRan };
         }
         throw error;
