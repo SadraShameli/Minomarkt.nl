@@ -34,7 +34,6 @@ const config = defineConfig({
             {
                 extends: true,
                 test: {
-                    env: { __NEXT_MANUAL_TRAILING_SLASH: 'true' },
                     environment: 'happy-dom',
                     include: ['{apps,packages}/*/tests/**/*.test.tsx'],
                     name: 'dom',
