@@ -45,13 +45,16 @@
 
 @keyframes missing-dish-travel {
     from {
-        translate: calc(var(--missing-dish) * var(--dish-turns)) 0;
+        translate: calc(
+                var(--missing-dish) * var(--dish-turns) * var(--forward)
+            )
+            0;
     }
 }
 
 @keyframes missing-dish-roll {
     from {
-        rotate: calc(var(--dish-turns) * 114.592deg);
+        rotate: calc(var(--dish-turns) * 114.592deg * var(--forward));
     }
 }
 

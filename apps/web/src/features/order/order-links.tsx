@@ -16,8 +16,6 @@ import { OrderAction, type OrderButton, type OrderWords } from './order-state';
 import { trustedPayAddress } from './pay/pay-address';
 import type { ShopPages } from './shop-pages';
 
-export const ARROW_TURNS = 'rtl:[--arrow-shift:-0.25em]';
-
 export interface OrderPlaces {
     readonly googleUrl: string;
     readonly order: AskedOrder;
@@ -79,13 +77,7 @@ export function ArrowLabel({ children }: { readonly children: string }) {
 
 export function OrderLink({ link }: { readonly link: PageLink }) {
     return (
-        <ButtonLink
-            as="a"
-            className={ARROW_TURNS}
-            size="link"
-            variant="link"
-            {...linkTarget(link)}
-        >
+        <ButtonLink as="a" size="link" variant="link" {...linkTarget(link)}>
             <ArrowLabel>{link.title}</ArrowLabel>
         </ButtonLink>
     );

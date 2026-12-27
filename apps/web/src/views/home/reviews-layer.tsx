@@ -29,10 +29,10 @@ const PHOTO =
     'relative h-[78vw] w-full overflow-clip rounded-corner-35-40 entering:animate-[enter-iris_1200ms_var(--ease-soft)_backwards] desktop:h-[min(66svh,620px)] desktop:w-[calc(100%-48px)] desktop:justify-self-center desktop:[grid-area:1/2/3/3] narrow:aspect-4/5 narrow:h-auto narrow:w-[calc(100%-28px)] low:h-[56svh] upright:aspect-3/4 upright:h-auto upright:w-full upright:[grid-area:1/1/3/2]';
 
 const ITEM = [
-    'relative w-[90%] origin-bottom-left rounded-corner-28-32 bg-white px-[18px] py-4 text-primary-950 [--review-drawing:58px] max-desktop:even:justify-self-end desktop:w-auto desktop:px-7 desktop:py-6 desktop:[--review-drawing:var(--spacing-size-74-86)] low:rounded-[26px] low:px-5 low:py-4 low:[--review-drawing:66px] upright:px-7 upright:py-8',
-    'nth-1:bg-primary-200 desktop:nth-1:origin-bottom-right desktop:nth-1:rounded-ee-[6px] desktop:nth-1:[grid-area:1/1] upright:nth-1:origin-bottom-left upright:nth-1:self-start upright:nth-1:rounded-ee-[32px] upright:nth-1:rounded-es-[6px] upright:nth-1:[grid-area:2/2]',
-    'desktop:nth-2:rounded-es-[6px] desktop:nth-2:[grid-area:1/3] upright:nth-2:origin-top-right upright:nth-2:self-stretch upright:nth-2:rounded-se-[6px] upright:nth-2:rounded-es-[32px] upright:nth-2:[grid-area:3/1]',
-    'desktop:nth-3:origin-right desktop:nth-3:rounded-se-[6px] desktop:nth-3:[grid-area:2/1] upright:nth-3:origin-top-left upright:nth-3:self-stretch upright:nth-3:rounded-ss-[6px] upright:nth-3:rounded-se-[32px] upright:nth-3:[grid-area:3/2]',
+    'relative w-[90%] origin-bottom-left rtl:origin-bottom-right rounded-corner-28-32 bg-white px-[18px] py-4 text-primary-950 [--review-drawing:58px] max-desktop:even:justify-self-end desktop:w-auto desktop:px-7 desktop:py-6 desktop:[--review-drawing:var(--spacing-size-74-86)] low:rounded-[26px] low:px-5 low:py-4 low:[--review-drawing:66px] upright:px-7 upright:py-8',
+    'nth-1:bg-primary-200 desktop:nth-1:origin-bottom-right desktop:rtl:nth-1:origin-bottom-left desktop:nth-1:rounded-ee-[6px] desktop:nth-1:[grid-area:1/1] upright:nth-1:origin-bottom-left upright:rtl:nth-1:origin-bottom-right upright:nth-1:self-start upright:nth-1:rounded-ee-[32px] upright:nth-1:rounded-es-[6px] upright:nth-1:[grid-area:2/2]',
+    'desktop:nth-2:rounded-es-[6px] desktop:nth-2:[grid-area:1/3] upright:nth-2:origin-top-right upright:rtl:nth-2:origin-top-left upright:nth-2:self-stretch upright:nth-2:rounded-se-[6px] upright:nth-2:rounded-es-[32px] upright:nth-2:[grid-area:3/1]',
+    'desktop:nth-3:origin-right desktop:rtl:nth-3:origin-left desktop:nth-3:rounded-se-[6px] desktop:nth-3:[grid-area:2/1] upright:nth-3:origin-top-left upright:rtl:nth-3:origin-top-right upright:nth-3:self-stretch upright:nth-3:rounded-ss-[6px] upright:nth-3:rounded-se-[32px] upright:nth-3:[grid-area:3/2]',
     'entering:animate-reveal-drawing [--drawing-from:scale(0.5)] nth-2:[--drawing-wait:160ms]',
     DRAWING_POPS,
     '[&_[data-movement]>svg]:[--drawing-wait:150ms]',

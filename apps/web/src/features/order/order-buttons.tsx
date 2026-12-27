@@ -10,7 +10,6 @@ import { readSettings } from '~/server/shop';
 
 import type { AskedOrder } from './order-address';
 import {
-    ARROW_TURNS,
     ArrowLabel,
     OrderButtonLink,
     OrderLink,
@@ -38,7 +37,6 @@ export interface UsableButton {
 }
 
 const AS_TEXT: ButtonLook = {
-    className: ARROW_TURNS,
     size: 'link',
     variant: 'link',
 };

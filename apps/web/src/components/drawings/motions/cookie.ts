@@ -29,11 +29,15 @@ function rollIn(drawing: SVGSVGElement, delay: number): Animation[] {
     return moveWhole(
         drawing,
         [
-            { transform: 'translateX(125%) rotate(145deg)' },
+            {
+                transform:
+                    'translateX(calc(125% * var(--forward))) rotate(calc(145deg * var(--forward)))',
+            },
             {
                 easing: 'ease-in-out',
                 offset: 0.8,
-                transform: 'translateX(-10px) rotate(-6deg)',
+                transform:
+                    'translateX(calc(-10px * var(--forward))) rotate(calc(-6deg * var(--forward)))',
             },
             { transform: 'none' },
         ],

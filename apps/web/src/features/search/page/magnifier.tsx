@@ -106,8 +106,10 @@ function SwappedPicture({
         <span
             className={cn(
                 'absolute inset-[11.36%] transition-[rotate,translate] duration-620 ease-soft motion-reduce:transition-none',
-                slidesIn && 'starting:translate-x-[140%] starting:rotate-24',
-                isLeaving && '-translate-x-[140%] -rotate-24',
+                slidesIn &&
+                    'starting:translate-x-[calc(140%*var(--forward))] starting:rotate-[calc(24deg*var(--forward))]',
+                isLeaving &&
+                    'translate-x-[calc(-140%*var(--forward))] rotate-[calc(-24deg*var(--forward))]',
             )}
             ref={picture}
         >
