@@ -58,7 +58,7 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 
 The card token is used once. It is never stored, logged or sent to Sentry.
 
-**The cart after ordering.** As today, the dishes stay in the cart until the order is received. As long as the order waits for payment or its payment expired, and also when it ended before the shop received it (cancelled, or closed by `reopen-cart` itself), `GET /cart/:id` gives the normal `CartView` with `openOrder`: the private address and until when the time is held. Medusa cannot change a cart that became an order, so a change to it is refused with `cart_already_ordered`, and the site first opens it again through `POST /orders/:id/change`. Only when the order is received does the site empty both cookies.
+**The cart after ordering.** As today, the dishes stay in the cart until the order is received. As long as the order waits for payment or its payment expired, and also when it ended before the shop received it (cancelled, or closed by `reopen-cart` itself), `GET /cart/:id` gives the normal `CartView` with `openOrder`: the private address and until when the time is held. Medusa cannot change a cart that became an order, so a change to it is refused with `cart_already_ordered`, and the site first opens it again through `POST /orders/:id/change`. It does that by itself only when nobody is paying any more: the last attempt failed, was cancelled or expired, or the time to pay is over. While the payment is still open, also in another tab or on another device, `reopen-cart` refuses with `cart_already_ordered` unless `cancelsOrder` is true, and the site sends that only after the customer said yes to "Je hebt een bestelling die je nog niet hebt betaald. Wil je die annuleren en je winkelmandje aanpassen?" or pressed "Bestelling wijzigen". From the press on the order button the checkout saves nothing of the form any more. Only when the order is received does the site empty both cookies.
 
 **Ordering is off.** Cart, checkout and account stay open and say so. Changing the cart works; `place` answers `ordering_off`.
 
@@ -161,7 +161,7 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 | `POST /orders/:id/pay`, `/way` | `RetryPaymentInput`, `ChangeWayOfPayingInput` | `PlacedOrder` |
 | `POST /orders/:id/cancel`, `/withdraw` | `ActionInput` | `OrderView` |
 | `POST /orders/:id/returned` | Nothing | `OrderView` |
-| `POST /orders/:id/change` | `ReopenCartInput` in `checkout.ts` | `ChangedOrder` in `checkout.ts`: `ReopenedCart`, or `OrderView` when it was paid meanwhile |
+| `POST /orders/:id/change` | `ReopenCartInput` in `checkout.ts`: `cancelsOrder` is the yes of the customer | `ChangedOrder` in `checkout.ts`: `ReopenedCart`, or `OrderView` when it was paid meanwhile |
 | `POST /orders/:id/review-question` | Nothing | `ReviewQuestion` in `checkout.ts` |
 | `POST /orders/:id/again` | `OrderAgainInput` in `checkout.ts` | `OrderedAgain` in `checkout.ts` |
 | `GET /orders/:id/receipt` | `?key=&document=`, the id of an `OrderReceipt`; without it the newest receipt | PDF |
