@@ -16,6 +16,7 @@ import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import {
     AskedCorrection,
+    type PointsCorrection,
     startCorrectingPoints,
 } from '@minomarkt/medusa/src/workflows/customers/correct-points';
 import { type StartedShop, startShop } from '../start.ts';

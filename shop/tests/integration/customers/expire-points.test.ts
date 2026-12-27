@@ -33,13 +33,11 @@ let customerId: string;
 
 async function useExpiry(expiry: PointsExpiry): Promise<void> {
     const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
-    const [row] = await system.listSettings({ group: SettingGroup.Points });
     await system.changeSetting({
         change: (stored) => ({ ...stored, expiry, expiryDays: DAYS }),
         encryptedKeys: {},
         group: SettingGroup.Points,
         person: 'staff_invented',
-        version: row?.version ?? null,
     });
     forgetSettings(SettingGroup.Points);
 }
