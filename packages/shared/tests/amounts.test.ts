@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { AmountLook, amountText } from '../src/amounts.ts';
+import { Locale } from '../src/values/locale.ts';
 
 describe('amounts as the shop writes them', () => {
     it.each([
@@ -30,5 +31,20 @@ describe('amounts as the shop writes them', () => {
 
     it('writes another currency in the same way', () => {
         expect(amountText(2000, { currency: 'GBP' })).toBe('£20,00');
+    });
+
+    it.each([
+        [Locale.English, '€16.00'],
+        [Locale.Turkish, '€16,00'],
+        [Locale.Polish, '€16,00'],
+        [Locale.Russian, '€16,00'],
+    ])('keeps the sign in front in %s', (locale, text) => {
+        expect(amountText(1600, { locale })).toBe(text);
+    });
+
+    it('keeps an amount together between Arabic words', () => {
+        expect(amountText(-1150, { locale: Locale.Arabic })).toBe(
+            '\u2066-€11,50\u2069',
+        );
     });
 });

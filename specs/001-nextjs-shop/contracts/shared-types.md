@@ -18,7 +18,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 
 | Name                                              | Values                                                                                                                                                                                    |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Locale` | `nl`, `en`, `tr`, `pl`, `ar`, `ru`. With `DEFAULT_LOCALE` (`nl`), `LOCALES`, `isLocale`, `localeOr`, `localeName`, `directionOf`, `LOCALE_TAGS`, and `StoredLocale` for every stored place: an absent or unknown value is `nl` |
+| `Locale` | `nl`, `en`, `tr`, `pl`, `ar`, `ru`. With `DEFAULT_LOCALE` (`nl`), `LOCALES`, `isLocale`, `localeOr`, `directionOf`, `LOCALE_NAMES`, `LOCALE_TAGS`, and `StoredLocale` for every stored place: an absent or unknown value is `nl` |
 | `ShopMode` (P01)                                  | `local`, `test`, `live`. Without a value it is `test`. Every call to the outside first asks `mayLeave`                                                                                    |
 | `OrderState`                                      | `waiting_for_payment`, `payment_expired`, `received`, `preparing`, `ready`, `picked_up`, `not_picked_up`, `cancel_requested`, `cancelled`                                                 |
 | `PayState`                                        | `to_pay`, `paid`, `part_refunded`, `refunded`, `charged_back`. Calculated, never stored                                                                                                   |

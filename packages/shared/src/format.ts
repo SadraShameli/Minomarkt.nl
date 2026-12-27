@@ -1,13 +1,19 @@
 import { tz } from '@date-fns/tz';
-import { format, type Locale } from 'date-fns';
+import { format, type Locale as DateLocale } from 'date-fns';
+import { arMA } from 'date-fns/locale/ar-MA';
+import { enGB } from 'date-fns/locale/en-GB';
 import { nl } from 'date-fns/locale/nl';
+import { pl } from 'date-fns/locale/pl';
+import { ru } from 'date-fns/locale/ru';
+import { tr } from 'date-fns/locale/tr';
 
 import { SHOP_TIME_ZONE } from './dates.ts';
+import { DEFAULT_LOCALE, Locale, LOCALE_TAGS } from './values/locale.ts';
 
-const LANGUAGE = 'nl-NL';
-const HUNDREDTHS = 100;
+const HUNDREDTHS_IN_WHOLE = 10_000;
+const PERCENT_DECIMALS = 2;
 
-const DUTCH_DATES: Locale = {
+const DUTCH_DATES: DateLocale = {
     ...nl,
     localize: {
         ...nl.localize,
@@ -15,21 +21,45 @@ const DUTCH_DATES: Locale = {
     },
 };
 
-const inShop = { in: tz(SHOP_TIME_ZONE), locale: DUTCH_DATES };
+const DATE_LOCALES: Readonly<Record<Locale, DateLocale>> = {
+    [Locale.Dutch]: DUTCH_DATES,
+    [Locale.English]: enGB,
+    [Locale.Turkish]: tr,
+    [Locale.Polish]: pl,
+    [Locale.Arabic]: arMA,
+    [Locale.Russian]: ru,
+};
 
-const conjunction = new Intl.ListFormat(LANGUAGE, { type: 'conjunction' });
-const disjunction = new Intl.ListFormat(LANGUAGE, { type: 'disjunction' });
+const inShop = tz(SHOP_TIME_ZONE);
 
-function dateIn(pattern: string) {
-    return (value: Date | string): string => format(value, pattern, inShop);
+function withWeekday(date: string): Readonly<Record<Locale, string>> {
+    return {
+        [Locale.Dutch]: `EEEE ${date}`,
+        [Locale.English]: `EEEE ${date}`,
+        [Locale.Turkish]: `${date} EEEE`,
+        [Locale.Polish]: `EEEE, ${date}`,
+        [Locale.Arabic]: `EEEE ${date}`,
+        [Locale.Russian]: `EEEE, ${date}`,
+    };
+}
+
+function dateIn(pattern: Readonly<Record<Locale, string>> | string) {
+    return (
+        value: Date | string,
+        locale: Locale = DEFAULT_LOCALE,
+    ): string =>
+        format(value, typeof pattern === 'string' ? pattern : pattern[locale], {
+            in: inShop,
+            locale: DATE_LOCALES[locale],
+        });
 }
 
 export const dateText = dateIn('d MMMM yyyy');
-export const dayText = dateIn('EEEE d MMMM yyyy');
-export const dayWithoutYearText = dateIn('EEEE d MMMM');
+export const dayText = dateIn(withWeekday('d MMMM yyyy'));
+export const dayWithoutYearText = dateIn(withWeekday('d MMMM'));
 export const dayMonthText = dateIn('d MMMM');
 export const momentText = dateIn('d MMMM yyyy · HH:mm');
-export const monthText = dateIn('MMM yyyy');
+export const monthText = dateIn('LLL yyyy');
 export const shortDayText = dateIn('d MMM yyyy');
 export const shortDayMonthText = dateIn('d MMM');
 export const shortMomentText = dateIn('d MMM yyyy HH:mm');
@@ -39,18 +69,29 @@ export const shortWeekdayText = dateIn('EEEEEE');
 export function numberText(
     value: number,
     options?: Intl.NumberFormatOptions,
+    locale: Locale = DEFAULT_LOCALE,
 ): string {
-    return new Intl.NumberFormat(LANGUAGE, options).format(value);
+    return new Intl.NumberFormat(LOCALE_TAGS[locale], options).format(value);
 }
 
-export function percentText(hundredths: number): string {
-    return `${numberText(hundredths / HUNDREDTHS)}%`;
+export function percentText(
+    hundredths: number,
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    return numberText(
+        hundredths / HUNDREDTHS_IN_WHOLE,
+        { maximumFractionDigits: PERCENT_DECIMALS, style: 'percent' },
+        locale,
+    );
 }
 
-export function conjunctionText(names: Iterable<string>): string {
-    return conjunction.format(names);
+function listText(type: Intl.ListFormatType) {
+    return (
+        names: Iterable<string>,
+        locale: Locale = DEFAULT_LOCALE,
+    ): string =>
+        new Intl.ListFormat(LOCALE_TAGS[locale], { type }).format(names);
 }
 
-export function disjunctionText(names: Iterable<string>): string {
-    return disjunction.format(names);
-}
+export const conjunctionText = listText('conjunction');
+export const disjunctionText = listText('disjunction');

@@ -15,6 +15,7 @@ import {
     shortWeekdayText,
     weekdayText,
 } from '@minomarkt/shared/format';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 const DAY = '2027-01-09';
@@ -100,5 +101,44 @@ describe('names in one sentence', () => {
     ])('are joined: %j', (names, all, one) => {
         expect(conjunctionText(names)).toBe(all);
         expect(disjunctionText(names)).toBe(one);
+    });
+});
+
+describe('the other languages', () => {
+    it.each([
+        [Locale.English, 'Saturday 9 January 2027', '9 January 2027'],
+        [Locale.Turkish, '9 Ocak 2027 Cumartesi', '9 Ocak 2027'],
+        [Locale.Polish, 'sobota, 9 stycznia 2027', '9 stycznia 2027'],
+        [Locale.Russian, 'суббота, 9 января 2027', '9 января 2027'],
+        [Locale.Arabic, 'السبت 9 يناير 2027', '9 يناير 2027'],
+    ])('write a day in %s', (locale, day, date) => {
+        expect(dayText(DAY, locale)).toBe(day);
+        expect(dateText(DAY, locale)).toBe(date);
+    });
+
+    it('name a month on its own in its own form', () => {
+        expect(monthText('2027-05-09', Locale.Russian)).toBe('май 2027');
+        expect(monthText('2027-05-09', Locale.Polish)).toBe('maj 2027');
+    });
+
+    it.each([
+        [Locale.English, '1,234.5', '9.5%'],
+        [Locale.Turkish, '1.234,5', '%9,5'],
+        [Locale.Polish, '1234,5', '9,5%'],
+    ])('write a number in %s', (locale, number, percent) => {
+        expect(numberText(1234.5, {}, locale)).toBe(number);
+        expect(percentText(950, locale)).toBe(percent);
+    });
+
+    it('use the digits 0 to 9 in Arabic', () => {
+        expect(numberText(1234.5, {}, Locale.Arabic)).toMatch(/^[\d.,]+$/);
+        expect(momentText(LATE, Locale.Arabic)).toContain('00:30');
+    });
+
+    it('join names with their own word', () => {
+        const names = ['a', 'b'];
+        expect(disjunctionText(names, Locale.Turkish)).toBe('a veya b');
+        expect(conjunctionText(names, Locale.Polish)).toBe('a i b');
+        expect(conjunctionText(names, Locale.Russian)).toBe('a и b');
     });
 });
