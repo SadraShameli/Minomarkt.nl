@@ -867,10 +867,7 @@ export function readCustomer() {
 export function readCustomerOfSession(token: string) {
     return askMedusa(
         { address: CUSTOMER, waitMs: LONGEST_WAIT_FOR_REPORT_MS },
-        {
-            cache: 'no-store',
-            headers: { authorization: `Bearer ${token}` },
-        },
+        { headers: { authorization: `Bearer ${token}` } },
         readAs(CustomerAnswer),
     );
 }

@@ -92,16 +92,12 @@ function withoutDates<Row extends { created_at: unknown }>({
     return row;
 }
 
-function oldChoice(
-    row: InferTypeOf<typeof Choice>,
-): Partial<InferTypeOf<typeof Choice>> {
+function oldChoice(row: InferTypeOf<typeof Choice>) {
     const { deleted_at, dishes, group, updated_at, ...kept } = row;
     return withoutDates(kept);
 }
 
-function oldGroup(
-    row: InferTypeOf<typeof ChoiceGroup>,
-): Partial<InferTypeOf<typeof ChoiceGroup>> {
+function oldGroup(row: InferTypeOf<typeof ChoiceGroup>) {
     const { choices, deleted_at, dishes, updated_at, ...kept } = row;
     return withoutDates(kept);
 }

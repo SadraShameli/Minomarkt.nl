@@ -76,7 +76,7 @@ export function savedStateOfOffer({ cents, list }: StoredOffer): string {
 }
 
 type PriceFilter =
-    | { readonly id: string }
+    | { readonly id: string[] }
     | { readonly price_list_id: string[] }
     | { readonly price_set_id: string[] };
 
@@ -171,7 +171,7 @@ export async function readOffer(
     scope: MedusaContainer,
     priceId: string,
 ): Promise<StoredOffer> {
-    const [offer] = await readPrices(scope, { id: priceId });
+    const [offer] = await readPrices(scope, { id: [priceId] });
     return offer ?? throwProblem(ProblemCode.NotFound, {});
 }
 

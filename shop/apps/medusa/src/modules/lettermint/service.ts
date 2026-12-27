@@ -178,9 +178,9 @@ async function sendMail(
 }
 
 export class LettermintService extends AbstractNotificationProviderService {
-    static identifier = 'lettermint';
+    static override identifier = 'lettermint';
 
-    async send(
+    override async send(
         notification: ProviderSendNotificationDTO,
     ): Promise<ProviderSendNotificationResultsDTO> {
         const parsed = MailNotification.parse(notification);

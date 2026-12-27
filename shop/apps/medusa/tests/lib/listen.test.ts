@@ -113,6 +113,20 @@ describe('listen', () => {
         expect(handler).not.toHaveBeenCalled();
     });
 
+    it('refuses an event it does not listen to', async () => {
+        const handler = vi.fn(async () => {});
+        const listener = listen(
+            ShopEvent.OrderReceived,
+            'printing/order-received',
+            handler,
+            { foundBy: { none: 'invented reason' } },
+        );
+        await expect(
+            listener(start('user.created', { id: 'user_1' })),
+        ).rejects.toThrow('does not listen to user.created');
+        expect(handler).not.toHaveBeenCalled();
+    });
+
     it.each([
         [FinderJob.SyncPayments, 'The job sync-payments finds'],
         [{ none: 'the person asks again' }, 'the person asks again'],
