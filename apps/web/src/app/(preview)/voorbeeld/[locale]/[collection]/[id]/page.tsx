@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function PreviewPage({
     params,
     searchParams,
-}: PageProps<'/voorbeeld/[collection]/[id]'>) {
+}: PageProps<'/voorbeeld/[locale]/[collection]/[id]'>) {
     await connection();
     const { collection, id } = await params;
     const draft = await readDraft(collection, id);

@@ -27,7 +27,7 @@ describe('private addresses', () => {
         '/voorraadmelding/',
         '/winkelmail/',
         '/mijn-gegevens/',
-        '/voorbeeld/pages/1/',
+        '/voorbeeld/nl/pages/1/',
         'https://shop.example.test/afmelden/',
     ])('keeps %s private', (address) => {
         expect(isPrivateAddress(address)).toBe(true);

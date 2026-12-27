@@ -8,7 +8,7 @@ import { openDrafts } from '~/server/drafts';
 
 import { articleOfDraft, type ArticleView } from './articles';
 import { type OpenPage, pageOfDraft, readPage } from './pages';
-import { openPayload } from './read';
+import { openPayload, wordsOfVisitor } from './read';
 
 const DraftQuestion = z.object({
     collection: z.enum(['articles', 'menus', 'pages', 'questions']),
@@ -59,6 +59,7 @@ export async function readDraft(
     }
     const payload = await openPayload();
     const found = await payload.findByID({
+        ...(await wordsOfVisitor()),
         collection: wanted.data.collection,
         depth: 1,
         disableErrors: true,

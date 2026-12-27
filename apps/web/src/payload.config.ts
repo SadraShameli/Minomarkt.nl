@@ -86,9 +86,13 @@ const built = buildConfig({
                 questions.slug,
                 menus.slug,
             ],
-            url: ({ collectionConfig, data }) =>
+            url: ({ collectionConfig, data, locale }) =>
                 collectionConfig && data.id
-                    ? routes.preview(collectionConfig.slug, `${data.id}`)
+                    ? routes.preview(
+                          locale.code,
+                          collectionConfig.slug,
+                          `${data.id}`,
+                      )
                     : null,
         },
         meta: { defaultOGImageType: 'off', titleSuffix: ' - Minomarkt' },

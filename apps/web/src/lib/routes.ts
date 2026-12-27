@@ -76,8 +76,8 @@ export const routes = {
     ownData: `${folders.ownData}/`,
     package: (address: string) => `${folders.package}/${address}/` as const,
     packages: `${folders.package}/`,
-    preview: (collection: string, id: string) =>
-        `${folders.preview}/${collection}/${id}/` as const,
+    preview: (locale: string, collection: string, id: string) =>
+        `${folders.preview}/${locale}/${collection}/${id}/` as const,
     search: '/?s=',
     searchPage: `${folders.search}/`,
     shopMailbox: `${folders.shopMailbox}/`,
