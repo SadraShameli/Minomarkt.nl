@@ -15,8 +15,6 @@ import { dutchMessages } from '~/lib/i18n/messages/nl';
 
 const PARTS: ReadonlySet<string> = new Set(Object.keys(dutchMessages));
 const EVERY_PAGE: readonly string[] = PARTS_OF_EVERY_PAGE;
-const CHECKOUT_FORM = 'src/features/checkout/on-demand.tsx';
-const CHECKOUT_LAYOUT = 'src/app/[locale]/(checkout)/layout.tsx';
 
 const SENT = /<PartMessages\b[^>]*?\bparts=\{\[([^\]]*)\]\}/g;
 const ASKED = /\buseTranslations\(/g;
@@ -111,16 +109,9 @@ const pages = sitePages().map(({ name, starts }) => ({
     places: browserPlaces(starts),
 }));
 
-function isDrawn({ file, senders }: Place): boolean {
-    return (
-        shortName(file) !== CHECKOUT_FORM ||
-        senders.some((sender) => shortName(sender) === CHECKOUT_LAYOUT)
-    );
-}
-
 describe('the texts that go to the browser with a page', () => {
     it.each(pages)('are all that $name shows', ({ places }) => {
-        const missing = places.filter(isDrawn).flatMap(({ file, senders }) => {
+        const missing = places.flatMap(({ file, senders }) => {
             const sent = new Set([
                 ...EVERY_PAGE,
                 ...senders.flatMap(partsSentBy),

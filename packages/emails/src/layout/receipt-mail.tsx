@@ -1,5 +1,6 @@
-import { amountText, keptTogether } from '@minomarkt/shared/amounts';
+import { amountText } from '@minomarkt/shared/amounts';
 import { dateText, percentText } from '@minomarkt/shared/format';
+import { isolated } from '@minomarkt/shared/isolated';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import { AmountPart, DocumentKind } from '@minomarkt/shared/values/order';
 
@@ -59,7 +60,7 @@ export function ReceiptMail({
                                             ? 'vatOnDeposit'
                                             : 'vat',
                                         {
-                                            rate: keptTogether(
+                                            rate: isolated(
                                                 percentText(vatRate, locale),
                                                 locale,
                                             ),

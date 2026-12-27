@@ -1,4 +1,4 @@
-import { keptTogether } from '@minomarkt/shared/amounts';
+import { isolated } from '@minomarkt/shared/isolated';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import { LONGEST_NAME } from '@minomarkt/shared/values/lengths';
@@ -136,7 +136,7 @@ export function savedMessage(
               kind: 'info',
               text: wholeEmailWord(
                   t('details.savedConfirmEmail', {
-                      email: keptTogether(newEmail, locale),
+                      email: isolated(newEmail, locale),
                   }),
               ),
           };

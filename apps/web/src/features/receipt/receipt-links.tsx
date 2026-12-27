@@ -1,4 +1,4 @@
-import { keptTogether } from '@minomarkt/shared/amounts';
+import { isolated } from '@minomarkt/shared/isolated';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { DocumentKind } from '@minomarkt/shared/values/order';
 import { useLocale, useTranslations } from 'next-intl';
@@ -80,7 +80,7 @@ export function ReceiptLinks({
                         variant="secondary"
                     >
                         {t(name)}
-                        {shown !== null && ` (${keptTogether(shown, locale)})`}
+                        {shown !== null && ` (${isolated(shown, locale)})`}
                         <span className="sr-only"> {t('newTab')}</span>
                     </ButtonLink>
                 </li>
