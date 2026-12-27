@@ -102,62 +102,60 @@ function hasText(code: string): code is keyof typeof orders.problems {
 }
 
 function explain(problem: ShopProblem): Pick<OrderRefusal, 'key' | 'values'> {
-    switch (problem.code) {
-        case ProblemCode.AlreadyDone: {
-            const values = stateText(problem.values);
-            const isKnown = 'person' in values && 'time' in values;
-            return {
-                key: isKnown
-                    ? 'problems.already_done_by'
-                    : 'problems.already_done',
-                values,
-            };
-        }
-        case ProblemCode.NotPossibleNow:
-        case ProblemCode.ChangedMeanwhile: {
-            if ('start' in problem.values && problem.values.start !== null) {
-                return {
-                    key: 'problems.changed_meanwhile_start',
-                    values: { start: timeOf(new Date(problem.values.start)) },
-                };
-            }
-            const values = stateText(problem.values);
-            return {
-                key:
-                    'state' in values
-                        ? `problems.${problem.code}_state`
-                        : `problems.${problem.code}`,
-                values,
-            };
-        }
-        case ProblemCode.RefundTooMuch: {
-            return {
-                key: 'problems.refund_too_much',
-                values: { amount: amountText(problem.values.maximumCents) },
-            };
-        }
-        case ProblemCode.TimeFull:
-        case ProblemCode.TimeNotOffered: {
-            return {
-                key: `problems.${problem.code}`,
-                values: { start: problem.values.start },
-            };
-        }
-        case ProblemCode.TooManyAttempts: {
-            return {
-                key: 'problems.too_many_attempts',
-                values: { seconds: problem.values.waitSeconds },
-            };
-        }
-        default: {
-            return {
-                key: hasText(problem.code)
-                    ? `problems.${problem.code}`
-                    : 'problems.general',
-                values: {},
-            };
-        }
+    if (problem.code === ProblemCode.AlreadyDone) {
+        const values = stateText(problem.values);
+        const isKnown = 'person' in values && 'time' in values;
+        return {
+            key: isKnown ? 'problems.already_done_by' : 'problems.already_done',
+            values,
+        };
     }
+    if (
+        problem.code === ProblemCode.NotPossibleNow ||
+        problem.code === ProblemCode.ChangedMeanwhile
+    ) {
+        if ('start' in problem.values && problem.values.start !== null) {
+            return {
+                key: 'problems.changed_meanwhile_start',
+                values: { start: timeOf(new Date(problem.values.start)) },
+            };
+        }
+        const values = stateText(problem.values);
+        return {
+            key:
+                'state' in values
+                    ? `problems.${problem.code}_state`
+                    : `problems.${problem.code}`,
+            values,
+        };
+    }
+    if (problem.code === ProblemCode.RefundTooMuch) {
+        return {
+            key: 'problems.refund_too_much',
+            values: { amount: amountText(problem.values.maximumCents) },
+        };
+    }
+    if (
+        problem.code === ProblemCode.TimeFull ||
+        problem.code === ProblemCode.TimeNotOffered
+    ) {
+        return {
+            key: `problems.${problem.code}`,
+            values: { start: problem.values.start },
+        };
+    }
+    if (problem.code === ProblemCode.TooManyAttempts) {
+        return {
+            key: 'problems.too_many_attempts',
+            values: { seconds: problem.values.waitSeconds },
+        };
+    }
+    return {
+        key: hasText(problem.code)
+            ? `problems.${problem.code}`
+            : 'problems.general',
+        values: {},
+    };
 }
 
 const NO_ANSWER: OrderRefusal = {
