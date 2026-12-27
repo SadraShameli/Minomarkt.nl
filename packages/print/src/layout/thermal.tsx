@@ -13,9 +13,7 @@ import {
     totalLabel,
 } from '../receipt/connector-data.ts';
 import { momentText, RECEIPT_TEXTS } from '../receipt/texts.ts';
-import { InvoiceHeading } from './invoice.tsx';
-import { RefundHeading } from './refund.tsx';
-import { VatTable } from './vat-table.tsx';
+import { InvoiceHeading, RefundHeading, VatTable } from './parts.tsx';
 
 export const THERMAL_BODY =
     'm-0 w-[80mm] bg-white p-[4mm] font-thermal text-[12px]/[1.35] wrap-anywhere text-black';

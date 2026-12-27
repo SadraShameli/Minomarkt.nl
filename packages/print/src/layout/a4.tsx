@@ -12,9 +12,7 @@ import {
     totalLabel,
 } from '../receipt/connector-data.ts';
 import { momentText, RECEIPT_TEXTS } from '../receipt/texts.ts';
-import { InvoiceHeading } from './invoice.tsx';
-import { RefundHeading } from './refund.tsx';
-import { VatTable } from './vat-table.tsx';
+import { InvoiceHeading, RefundHeading, VatTable } from './parts.tsx';
 
 const CELL =
     'border-b border-dark-50 px-[2mm] py-[3mm] align-top wrap-anywhere';
