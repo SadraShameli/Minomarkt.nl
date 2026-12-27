@@ -14,12 +14,12 @@ import { PassedFor, passMessages } from '~/components/messages/pass-messages';
 import { readShopWords } from '~/components/problem-text/read-shop-words';
 import { refusalForOther } from '~/features/account/server/own';
 import { localPathsOf } from '~/features/addresses/menu-places';
+import { refusalText } from '~/features/cart/cart-texts';
 import { changeCart } from '~/features/cart/server/cart-calls';
 import {
     keepCart,
     readCartOfVisitor,
 } from '~/features/cart/server/cart-cookie';
-import { refusalText } from '~/features/cart/cart-texts';
 import {
     type AddedPieces,
     cartLineItem,
