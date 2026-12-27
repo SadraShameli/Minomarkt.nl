@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { readSetting } from '../fixtures/settings.ts';
 import { addDish } from '../measuring/visit.ts';
@@ -9,12 +9,10 @@ const NO_INTERNET = 'Er is geen internet. Probeer het zo nog eens.';
 
 type Passed = typeof ERROR;
 
-function partsOf(page: Page) {
-    const place = page.locator('[data-slot="toast-viewport"]');
-    return {
-        messages: place.locator('[data-slot="toast"]:not([data-ending-style])'),
-        place,
-    };
+function messagesOf(page: Page): Locator {
+    return page
+        .getByRole('region', { name: 'Meldingen' })
+        .locator('[data-sonner-toast][data-removed=false]');
 }
 
 async function openWith(
@@ -32,25 +30,25 @@ async function openWith(
 }
 
 test('keeps an error until it is closed', async ({ context, page }) => {
-    const { messages } = partsOf(page);
+    const messages = messagesOf(page);
     await page.goto('/kennisbank/');
     await context.setOffline(true);
     await page.getByRole('link', { exact: true, name: 'Koken' }).click();
     await expect(messages).toContainText(NO_INTERNET);
     await page.waitForTimeout(7000);
-    await messages.locator('[data-slot="toast-close"]').click();
+    await messages.getByRole('button', { name: 'Sluiten' }).click();
     await expect(messages).toHaveCount(0);
 });
 
 test('shows the same message once, in front', async ({ page }) => {
-    const { messages } = partsOf(page);
+    const messages = messagesOf(page);
     await openWith(page, [ERROR, DONE, ERROR]);
     await expect(messages).toHaveCount(2);
     await expect(messages.first()).toContainText(ERROR.text);
 });
 
 test('goes away when it is swiped', async ({ page }) => {
-    const { messages } = partsOf(page);
+    const messages = messagesOf(page);
     await openWith(page, [ERROR]);
     await expect(messages).toHaveCSS('opacity', '1');
     const box = await messages.boundingBox();
@@ -66,35 +64,19 @@ test('goes away when it is swiped', async ({ page }) => {
     await expect(messages).toHaveCount(0);
 });
 
-test('opens with F6 and closes the front one with Escape', async ({ page }) => {
-    const { messages, place } = partsOf(page);
+test('opens the stack under the mouse', async ({ page }) => {
+    const messages = messagesOf(page);
     await openWith(page, [ERROR, DONE]);
     await expect(messages).toHaveCount(2);
-    await page.keyboard.press('F6');
-    await expect(
-        place.getByRole('button', { name: 'Meldingen inklappen' }),
-    ).toHaveAttribute('aria-expanded', 'true');
-    await page.keyboard.press('Escape');
+    await messages.first().hover();
+    await expect(messages.last()).toHaveAttribute('data-expanded', 'true');
+    await messages.last().getByRole('button', { name: 'Sluiten' }).click();
     await expect(messages).toHaveCount(1);
-    await expect(messages).toContainText(ERROR.text);
-});
-
-test('opens and folds with the round button', async ({ page }) => {
-    const { place } = partsOf(page);
-    await openWith(page, [ERROR, DONE]);
-    const count = place.locator('> button');
-    await expect(count).toHaveAccessibleName('Alle 2 meldingen tonen');
-    await page.keyboard.press('F6');
-    await count.focus();
-    await expect(count).toHaveAttribute('aria-expanded', 'true');
-    await page.keyboard.press('Enter');
-    await expect(count).toHaveAttribute('aria-expanded', 'false');
-    await page.keyboard.press('Enter');
-    await expect(count).toHaveAttribute('aria-expanded', 'true');
+    await expect(messages).toContainText(DONE.text);
 });
 
 test('stands off every bar', async ({ page }) => {
-    const { messages } = partsOf(page);
+    const messages = messagesOf(page);
     await addDish(page);
     await expect(messages).toHaveCSS('opacity', '1');
     const message = await messages.boundingBox();
@@ -102,7 +84,7 @@ test('stands off every bar', async ({ page }) => {
         throw new Error('The message has no place on the screen');
     }
     for (const bar of await page
-        .locator('[data-messages-above]')
+        .locator('[data-messages-above=bar]')
         .filter({ visible: true })
         .all()) {
         const standing = await bar.boundingBox();
@@ -116,8 +98,8 @@ test('stands off every bar', async ({ page }) => {
     }
 });
 
-test('takes an error into a window', async ({ context, page }) => {
-    const { messages, place } = partsOf(page);
+test('keeps an error above a window', async ({ context, page }) => {
+    const messages = messagesOf(page);
     await page.goto('/producten/');
     await context.setOffline(true);
     await page.getByRole('link', { exact: true, name: 'Pagina 2' }).click();
@@ -129,7 +111,9 @@ test('takes an error into a window', async ({ context, page }) => {
         .filter({ visible: true })
         .click();
     const opened = page.getByRole('dialog', { name: 'Filters' });
-    await expect(opened.locator(place)).toHaveCount(1);
-    await expect(messages).toHaveCount(1);
+    await expect(opened).toBeVisible();
     await expect(messages).toContainText(NO_INTERNET);
+    await messages.getByRole('button', { name: 'Sluiten' }).click();
+    await expect(messages).toHaveCount(0);
+    await expect(opened).toBeVisible();
 });

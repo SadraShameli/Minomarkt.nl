@@ -4,12 +4,9 @@ import { focusInView } from '~/lib/focus-in-view';
 import type * as FollowPage from '~/lib/follow-page';
 
 const { room } = vi.hoisted(() => ({
-    room: { bars: 0, keyboard: 0, reduced: false },
+    room: { keyboard: 0, reduced: false },
 }));
 
-vi.mock('~/components/messages/place', () => ({
-    floorOfBars: () => room.bars,
-}));
 vi.mock('~/lib/follow-page', async (load) => ({
     ...(await load<typeof FollowPage>()),
     keyboardHeight: () => room.keyboard,
@@ -26,14 +23,22 @@ function place(element: Element | null, top: number, height: number): void {
     );
 }
 
-function focusFieldAt(top: number): void {
+function focusFieldAt(top: number, barTop = 800): void {
     document.body.innerHTML =
-        '<header></header>' + '<div data-slot="field"><input /></div>';
-    const header = document.querySelector<HTMLElement>('header');
-    if (header) {
-        header.checkVisibility = () => true;
+        '<header></header><div data-slot="field"><input /></div>' +
+        '<div data-messages-above="bar"></div>';
+    const header = document.querySelector('header');
+    const bar = document.querySelector('[data-messages-above="bar"]');
+    for (const part of [header, bar]) {
+        if (part) {
+            part.checkVisibility = () => true;
+        }
     }
     place(header, 0, 80);
+    place(bar, barTop, 56);
+    if (bar) {
+        Object.defineProperty(bar, 'offsetTop', { value: barTop });
+    }
     place(document.querySelector('[data-slot="field"]'), top, 100);
     const input = document.querySelector('input');
     if (input) {
@@ -46,7 +51,7 @@ beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal('innerHeight', 800);
     vi.stubGlobal('scrollBy', scrollBy);
-    Object.assign(room, { bars: 0, keyboard: 0, reduced: false });
+    Object.assign(room, { keyboard: 0, reduced: false });
 });
 
 afterEach(() => {
@@ -64,12 +69,12 @@ describe('a field that gets the focus after a mistake', () => {
     });
 
     it.each([
-        ['the header', 40, {}, -56],
-        ['the order bar', 650, { bars: 100 }, 66],
-        ['the keyboard', 500, { keyboard: 300 }, 116],
+        ['the header', 40, { barTop: 800, keyboard: 0 }, -56],
+        ['the order bar', 650, { barTop: 700, keyboard: 0 }, 66],
+        ['the keyboard', 500, { barTop: 800, keyboard: 300 }, 116],
     ])('comes out from under %s', (_name, top, own, distance) => {
-        Object.assign(room, own);
-        focusFieldAt(top);
+        room.keyboard = own.keyboard;
+        focusFieldAt(top, own.barTop);
         expect(scrollBy).toHaveBeenCalledWith({
             behavior: 'smooth',
             top: distance,

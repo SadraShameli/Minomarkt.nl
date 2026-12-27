@@ -178,7 +178,6 @@ export function ReceiptAction() {
                 (isBusy || isFailed) &&
                     'max-[1000px]:col-span-full max-[1000px]:grid-cols-[minmax(0,1fr)_auto] max-[1000px]:pb-1.5',
             )}
-            data-messages-above
         >
             {isBusy && <BusyAction />}
             {isFailed && <FailedAction />}

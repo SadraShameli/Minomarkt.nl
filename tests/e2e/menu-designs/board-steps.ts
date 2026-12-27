@@ -120,7 +120,7 @@ export class BoardSteps {
 
     public message(text: RegExp | string): Locator {
         return this.page
-            .locator('[data-slot="toast"]:not([data-ending-style])')
+            .locator('[data-sonner-toast][data-removed=false]')
             .filter({ hasText: text });
     }
 

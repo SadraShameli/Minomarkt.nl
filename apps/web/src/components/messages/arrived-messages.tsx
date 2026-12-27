@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-import { MessageSource, showMessage } from '~/components/messages';
+import { showMessage } from '~/components/messages';
 import { decodeCookie, readCookie } from '~/features/consent/choice';
 import { writeCookie } from '~/features/consent/write-cookie';
 
@@ -24,11 +24,7 @@ function takeMessages(): readonly PassedMessage[] {
 export function ArrivedMessages() {
     useEffect(() => {
         for (const message of takeMessages()) {
-            showMessage({
-                ...message,
-                source: MessageSource.Page,
-                stays: true,
-            });
+            showMessage({ ...message, stays: true });
         }
     }, []);
 

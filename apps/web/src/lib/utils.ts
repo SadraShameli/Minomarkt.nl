@@ -21,6 +21,7 @@ export const cn = createCn({
             radius: ['panel', 'pill', ownStep('corner')],
             shadow: ['card-pile', 'float', 'popover'],
             spacing: [
+                'above-bar',
                 'gutter',
                 'panel',
                 'touch',

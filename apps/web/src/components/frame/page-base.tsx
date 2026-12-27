@@ -4,7 +4,7 @@ import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
 import { preload } from 'react-dom';
 
-import { MessagePlace } from '~/components/messages';
+import { Toaster } from '~/components/ui/sonner';
 import { CartProvider } from '~/features/cart';
 import { CartMessagesPlace } from '~/features/cart/cart-messages-place';
 import { ConsentPlace } from '~/features/consent/consent-place';
@@ -47,7 +47,7 @@ export function PageBase({
                     <VisitorPlace>
                         <CartProvider>
                             {children}
-                            <MessagePlace />
+                            <Toaster />
                             <PlaceBoundary>
                                 <CartMessagesPlace />
                             </PlaceBoundary>

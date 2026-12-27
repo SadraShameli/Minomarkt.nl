@@ -42,6 +42,9 @@
     --spacing-gutter: max(36px, (100vw - 1360px) / 2);
     --spacing-panel: 88px;
     --spacing-touch: 44px;
+    --spacing-above-bar: calc(
+        104px + max(24px, env(safe-area-inset-bottom, 0px))
+    );
 
     --spacing-space-8-9: 9px;
     --spacing-space-9-10: 10px;
@@ -311,6 +314,21 @@
         --text-35-42: 35px;
         --text-37-44: 37px;
         --text-40-48: 40px;
+        --spacing-above-bar: calc(
+            84px + max(16px, env(safe-area-inset-bottom, 0px))
+        );
+    }
+
+    @media (width <= 310px) {
+        --spacing-above-bar: calc(
+            128px + max(16px, env(safe-area-inset-bottom, 0px))
+        );
+    }
+}
+
+@custom-variant with-bar {
+    :root:has([data-messages-above='bar']):not(:has([data-no-order-bar])) & {
+        @slot;
     }
 }
 

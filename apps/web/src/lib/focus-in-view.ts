@@ -1,8 +1,8 @@
-import { floorOfBars } from '~/components/messages/place';
 import { hasReducedMotion } from '~/components/motion/reduced';
 
 import { HEADER, keyboardHeight, partsOf, sharesColumn } from './follow-page';
 
+const BARS = '[data-messages-above="bar"]';
 const ROW = '[data-slot="field"]';
 const GAP = 16;
 const KEYBOARD_ARRIVES_MS = 1000;
@@ -18,6 +18,16 @@ function headerBottom(column: DOMRect): number {
             (header, box) =>
                 header.checkVisibility() && sharesColumn(box, column),
         ).map((header) => header.getBoundingClientRect().bottom),
+    );
+}
+
+function heightOfBars(column: DOMRect): number {
+    return Math.max(
+        0,
+        ...partsOf(
+            BARS,
+            (bar, box) => bar.checkVisibility() && sharesColumn(box, column),
+        ).map((bar) => window.innerHeight - bar.offsetTop),
     );
 }
 
@@ -49,7 +59,7 @@ function bringIntoView(
     const box = row.getBoundingClientRect();
     const top = headerBottom(box) + GAP;
     const bottom =
-        window.innerHeight - Math.max(floorOfBars(row), keyboardHeight()) - GAP;
+        window.innerHeight - Math.max(heightOfBars(box), keyboardHeight()) - GAP;
     if (box.top >= top && box.bottom <= bottom) {
         return;
     }
