@@ -512,7 +512,6 @@ function afterRefund(
         lines: allLines,
         owedCents: 0,
         paymentsNewestFirst: [{ leftCents: 100_000, paymentId: 'payment' }],
-        points: { earned: 0, spent: 0 },
         target,
     });
     const shareOf = (lineId: string) =>

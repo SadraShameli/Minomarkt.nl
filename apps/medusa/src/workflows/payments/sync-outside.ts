@@ -7,13 +7,14 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { type OrderedLine, refundAmounts } from '@minomarkt/money';
+import {
+    type OrderedLine,
+    refundAmounts,
+    shareOfLines,
+} from '@minomarkt/money';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    type BookChargebackInput,
-    RefundWhat,
-} from '@minomarkt/shared/shapes/refund';
+import type { BookChargebackInput } from '@minomarkt/shared/shapes/refund';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
     PaymentOutcome,
@@ -100,21 +101,7 @@ export function splitOutsideRefund(
     if (orderCents > 0) {
         pieces.push({
             amountCents: orderCents,
-            lines:
-                sharedCents === 0
-                    ? []
-                    : refundAmounts({
-                          lines,
-                          target: {
-                              what: RefundWhat.Amount,
-                              amountCents: sharedCents,
-                          },
-                          owedCents: 0,
-                          paymentsNewestFirst: [
-                              { paymentId: '', leftCents: sharedCents },
-                          ],
-                          points: { earned: 0, spent: 0 },
-                      }).lines,
+            lines: shareOfLines(lines, sharedCents),
             purpose: RefundPurpose.Order,
         });
     }

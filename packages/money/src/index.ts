@@ -48,5 +48,6 @@ export {
     refundAmounts,
     type RefundInput,
     type RefundPart,
+    shareOfLines,
 } from './refund-amounts.ts';
 export { vatInside } from './vat.ts';

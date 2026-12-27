@@ -88,7 +88,6 @@ export function refundOf(
         target: { what: 'all' },
         owedCents: 0,
         paymentsNewestFirst: [paid(1_000_000)],
-        points: { earned: 0, spent: 0 },
         ...changes,
     };
 }

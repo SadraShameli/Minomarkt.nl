@@ -632,7 +632,6 @@ function refundsAfter(
         lines: [],
         owedCents,
         paymentsNewestFirst: money.paymentsNewestFirst,
-        points: { earned: 0, spent: 0 },
         target: { amountCents: owedCents, what: RefundWhat.Amount },
     });
     return parts.map(({ amountCents, paymentId }) => ({

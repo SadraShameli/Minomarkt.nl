@@ -52,7 +52,6 @@ function partOf(
         target,
         owedCents,
         paymentsNewestFirst: [paid(2500)],
-        points: { earned: 0, spent: 0 },
     });
     const [part] = parts;
     if (!part) {

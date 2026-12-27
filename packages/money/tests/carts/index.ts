@@ -5,10 +5,11 @@ import {
     type ChangedLine,
     type Discount,
     DiscountKind as MoneyDiscount,
+    pointsAfterRefund,
     type PointsRules,
     readPointsRules,
-    type RefundAmounts,
     refundAmounts,
+    type RefundAmounts,
     type SpentPoints,
 } from '@minomarkt/money';
 import type {
@@ -453,12 +454,26 @@ function answerOf(refund: ExampleRefund): RefundAmounts {
                     refunded.reduce((sum, { netCents }) => sum + netCents, 0),
             },
         ],
-        points: { earned: amounts.pointsEarned, spent: amounts.pointsSpent },
     });
 }
 
 export function newRefund(refund: ExampleRefund): ExampleRefund['expected'] {
     const answer = answerOf(refund);
+    const { pointsEarned: earned, pointsSpent, total } = amountsOf(
+        cartOf(refund.order),
+    );
+    const beforeCents = refundedBefore(refund).reduce(
+        (sum, { netCents }) => sum + netCents,
+        0,
+    );
+    const pointsAt = (refundedCents: number) =>
+        pointsAfterRefund(
+            { earned, spent: pointsSpent },
+            total.netCents,
+            refundedCents,
+        );
+    const before = pointsAt(beforeCents);
+    const after = pointsAt(beforeCents + answer.amountCents);
     return {
         lines: answer.lines
             .filter(({ part }) => part === AmountPart.Goods)
@@ -468,8 +483,8 @@ export function newRefund(refund: ExampleRefund): ExampleRefund['expected'] {
             }))
             .toSorted((a, b) => a.line - b.line),
         rows: rowsOf(AmountRowKind.Refund, answer.rates, -1),
-        pointsTakenOff: answer.pointsTakenOff,
-        pointsGivenBack: answer.pointsGivenBack,
+        pointsTakenOff: before.earned - after.earned,
+        pointsGivenBack: before.spent - after.spent,
     };
 }
 

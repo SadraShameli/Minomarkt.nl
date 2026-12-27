@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { calculateAmounts } from '../src/calculate-amounts.ts';
 import { oppositeRows, subtractRows } from '../src/columns.ts';
 import { sum } from '../src/divide.ts';
-import { refundAmounts } from '../src/refund-amounts.ts';
+import { refundAmounts, shareOfLines } from '../src/refund-amounts.ts';
 import {
     cart,
     firstPackage,
@@ -25,14 +25,12 @@ const packageOrder = calculateAmounts(
 
 describe('refund of pieces', () => {
     const lines = ordered(packageOrder);
-    const points = { earned: 18, spent: 50 };
     const first = refundAmounts(
         refundOf(lines, {
             target: {
                 what: 'lines',
                 lines: [{ lineId: 'p1-mint', pieces: 1 }],
             },
-            points,
         }),
     );
 
@@ -50,17 +48,11 @@ describe('refund of pieces', () => {
                 vatCents: -15,
             },
         ]);
-        expect(first.pointsTakenOff).toBe(2);
-        expect(first.pointsGivenBack).toBe(5);
     });
 
     it('leaves exactly the rest for the next refund', () => {
-        const rest = refundAmounts(
-            refundOf(afterRefund(lines, first), { points }),
-        );
+        const rest = refundAmounts(refundOf(afterRefund(lines, first)));
         expect(rest.amountCents).toBe(1681);
-        expect(rest.pointsTakenOff).toBe(16);
-        expect(rest.pointsGivenBack).toBe(45);
         expect(subtractRows(first.rates, oppositeRows(rest.rates))).toEqual(
             packageOrder.rates,
         );
@@ -143,7 +135,6 @@ describe('refund of an amount', () => {
         const refund = refundAmounts(
             refundOf(ordered(amounts), {
                 target: { what: 'amount', amountCents: 300 },
-                points: { earned: 8, spent: 0 },
             }),
         );
         expect(refund.rates).toMatchObject([
@@ -151,7 +142,15 @@ describe('refund of an amount', () => {
             { grossCents: 134, couponCents: 13, netCents: 121, vatCents: 21 },
         ]);
         expect(refund.lines.map(({ pieces }) => pieces)).toEqual([0, 0]);
-        expect(refund.pointsTakenOff).toBe(3);
+    });
+
+    it('gives the same share without a payment', () => {
+        const lines = ordered(PATH_ORDER);
+        const target = { what: 'amount', amountCents: 300 } as const;
+        expect(shareOfLines(lines, 300)).toEqual(
+            refundAmounts(refundOf(lines, { target })).lines,
+        );
+        expect(shareOfLines(lines, 0)).toEqual([]);
     });
 
     it('refuses more than is left, and more than was paid', () => {

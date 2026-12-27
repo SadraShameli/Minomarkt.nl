@@ -185,7 +185,6 @@ class PathOrder {
             target,
             owedCents: owedDifferenceCents,
             paymentsNewestFirst,
-            points: { earned: 0, spent: 0 },
         });
         this.lines = afterRefund(this.lines, amounts);
         const requested = amounts.parts.map((part, index) => {
@@ -244,7 +243,6 @@ class PathOrder {
             target: amountOf(amountCents),
             owedCents: 0,
             paymentsNewestFirst: [{ paymentId, leftCents: amountCents }],
-            points: { earned: 0, spent: 0 },
         });
         this.#chargebacks.push({
             amount_cents: amountCents,

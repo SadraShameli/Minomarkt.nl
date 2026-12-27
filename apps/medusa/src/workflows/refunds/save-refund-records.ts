@@ -94,7 +94,6 @@ export function divideRefund(
             target,
             owedCents: money.owedDifferenceCents,
             paymentsNewestFirst: money.paymentsNewestFirst,
-            points: { earned: 0, spent: 0 },
         });
     } catch (error) {
         if (error instanceof RangeError) {

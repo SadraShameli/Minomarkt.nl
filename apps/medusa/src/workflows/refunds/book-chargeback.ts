@@ -7,18 +7,10 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
-import {
-    oppositeRows,
-    type OrderedLine,
-    refundAmounts,
-} from '@minomarkt/money';
+import { oppositeRows, type OrderedLine, shareOfLines } from '@minomarkt/money';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { RateAmounts } from '@minomarkt/shared/shapes/amounts';
-import {
-    type BookChargebackInput,
-    RefundWhat,
-} from '@minomarkt/shared/shapes/refund';
+import type { BookChargebackInput } from '@minomarkt/shared/shapes/refund';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
     AmountRowKind,
@@ -47,21 +39,6 @@ import {
 } from '../place/write-amount-rows.ts';
 
 type ChargebackRow = InferTypeOf<typeof Chargeback>;
-
-function shareOfOrder(
-    lines: readonly OrderedLine[],
-    amountCents: number,
-): RateAmounts[] {
-    return refundAmounts({
-        lines,
-        target: { what: RefundWhat.Amount, amountCents },
-        owedCents: 0,
-        paymentsNewestFirst: [
-            { paymentId: AmountRowKind.Chargeback, leftCents: amountCents },
-        ],
-        points: { earned: 0, spent: 0 },
-    }).parts.flatMap(({ rows }) => rows);
-}
 
 export function rowsOfChargeback(
     chargeback: ChargebackRow,
@@ -98,7 +75,7 @@ export function rowsOfChargeback(
     return {
         ...booking,
         kind: AmountRowKind.Chargeback,
-        rows: amountCents === 0 ? [] : shareOfOrder(lines, amountCents),
+        rows: oppositeRows(shareOfLines(lines, amountCents)),
         bookedOn: chargeback.charged_back_on,
     };
 }
