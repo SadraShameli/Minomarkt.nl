@@ -174,9 +174,9 @@ Three ways to give the pages their data:
 | 6. `instant = false` | On the root layouts, which covers every page below |
 | 7. The clock | `lib/present-moment.ts`, as Next.js itself advises (`next/server/node-environment-extensions/date.js:8`) |
 | 8. One page at a time | Home, dish, package, article and most pages of texts are kept, not the order page and the list of the knowledge base, because they read the query. The menu reads its filter only in the browser, or it would be made at every visit |
-| 9. `partialPrefetching` | On, with our own 80 ms of rest for every link. A public page comes whole, also a list that is made per visit, because all its data is kept. A page of one visitor brings only its waiting look: Next.js stops at the first question to Medusa. Its answer is `no-store`. The default of Next.js would load that for every link in view, so `lib/i18n/link.tsx` says `false` until the rest |
+| 9. `partialPrefetching` | On, with our own 80 ms of rest for every link. A public page should come whole, also a list that is made per visit, because all its data is kept: to be measured. A page of one visitor brings only its waiting look: Next.js stops at the first question to Medusa. Its answer is `no-store`. The default of Next.js would load that for every link in view, so `lib/i18n/link.tsx` says `false` until the rest. The other side: a short tap on a link of the account has nothing loaded yet, so the old page stays until the server answers |
 | 10. `when-made.test.ts` | Replaced |
-| 11. Left pages | `template.tsx` empties a left page, so the searches below find nothing. The bar of a page and the footer of the home page take their mark away in the same moment. Emptying comes a moment after hiding, so what searches the page while it changes skips what is hidden: `isWindowOpen` for the cookie notice and `features/dish/order-window-place.tsx` |
+| 11. Left pages | `template.tsx` empties a left page, so the searches below find nothing. The bar of a page and the footer of the home page take their mark away in the same moment. Emptying comes a moment after hiding, so what searches the page while it changes skips what is hidden: `isWindowOpen` for the cookie notice and `features/dish/order-window-place.tsx`. Another query in the same address hides nothing: the page stays the same one |
 | 12. Reports of a fault | `captureRepeated` and the log read the time from `performance`. `Date.now()` stops a page that is being made, and just then Medusa is silent |
 | 13. Typed text that asks before it is lost | Nothing to do: React cleans the effects of a hidden page, so its question, `beforeunload` and the hold on Back are gone. The same for the count of waiting buttons |
 
@@ -235,7 +235,7 @@ Gains are expectations until a real build is measured. Effort: S is hours, M is 
 | --- | --- | --- |
 | 1 | **Done** | `f6858d451`, `28e81fa41`: after 80 ms of rest, only public pages (`lib/i18n/link.tsx`). A page loaded ahead is used for 30 seconds (`staleTimes` in `next.config.ts`). On a phone only a touch longer than that counts: links in view load nothing ahead |
 | 2 | **Done**, about 30 kB instead of 200 | `61499fe85` for the cart, the menu, the order page, the checkout, signing in and the dishes of the home page; `17d43bf36` for what was left and worth it. See below |
-| 3 | **Open** | `connection()` still stands in the layout, and `when-made.test.ts` guards it. Way A does not fit Cache Components, so first decide about 10 |
+| 3 | **Replaced by 10** | On the branch of 10 these pages are kept after the first visit, and `connection()` is out of the layout. Without that branch it still stands there |
 | 4 | **Done** | `4684247e6`, `cfcd8a6a9`; the owner agreed (C83) |
 | 5 | **Done** | `d4cd3166a`, `1a3db8b5b`, `bfeecac77` |
 | 6 | **Done** | `113242253` |
