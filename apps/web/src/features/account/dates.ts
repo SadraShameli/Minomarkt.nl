@@ -22,12 +22,11 @@ export function pickupDayTexts(
     sentence: (day: string) => string = (text) => text,
 ): PickupDayTexts {
     const text = dayWithoutYearText(day, locale);
+    const first = text.charAt(0).toLocaleUpperCase(LANGUAGES[locale].tag);
     return {
         day,
         now: new Date().toISOString(),
-        other: sentence(
-            `${text.charAt(0).toLocaleUpperCase(LANGUAGES[locale].tag)}${text.slice(1)}`,
-        ),
+        other: sentence(`${first}${text.slice(1)}`),
         today: sentence(t('orders.today')),
     };
 }
