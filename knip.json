@@ -46,9 +46,10 @@
             "entry": [
                 "src/migrations/*.ts",
                 "src/content/admin/*.tsx",
-                "src/content/tools/command.ts"
+                "src/content/tools/command.ts",
+                "src/server/image-cache.ts"
             ],
-            "project": ["{src,tests}/**/*.{ts,tsx}", "*.ts"]
+            "project": ["{scripts,src,tests}/**/*.{ts,tsx}", "*.ts"]
         },
         "packages/emails": {
             "entry": ["previews/*.tsx"],

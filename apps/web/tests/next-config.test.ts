@@ -1,20 +1,17 @@
-import {
-    PHASE_PRODUCTION_BUILD,
-    PHASE_PRODUCTION_SERVER,
-} from 'next/constants.js';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { existsSync } from 'node:fs';
 
-vi.mock('~/environment', () => ({}));
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const TOKEN = 'invented-token';
 
-async function loadConfig(phase: string) {
-    const { default: readConfig } = await import('../next.config');
-    return readConfig(phase);
+async function loadConfig() {
+    const { default: whole } = await import('../next.config');
+    return whole;
 }
 
 beforeEach(() => {
     vi.resetModules();
+    vi.stubEnv('SITE_AOT', undefined);
     vi.stubEnv('TURBOPACK', '1');
     vi.stubEnv('NEXT_DEPLOYMENT_ID', '0123abc');
     vi.stubEnv('SENTRY_AUTH_TOKEN', TOKEN);
@@ -28,7 +25,7 @@ afterEach(() => {
 
 describe('the settings of Next.js', () => {
     it('make source maps and have work that sends and deletes them', async () => {
-        const whole = await loadConfig(PHASE_PRODUCTION_BUILD);
+        const whole = await loadConfig();
         expect(whole.productionBrowserSourceMaps).toBe(true);
         expect(whole.compiler?.runAfterProductionCompile).toBeTypeOf(
             'function',
@@ -38,17 +35,33 @@ describe('the settings of Next.js', () => {
 
     it('make no source maps for the browser without a token', async () => {
         vi.stubEnv('SENTRY_AUTH_TOKEN', undefined);
-        const whole = await loadConfig(PHASE_PRODUCTION_BUILD);
+        const whole = await loadConfig();
         expect(whole.productionBrowserSourceMaps).toBeUndefined();
     });
 
     it('keep the folder of the workspace', async () => {
-        const whole = await loadConfig(PHASE_PRODUCTION_SERVER);
+        const whole = await loadConfig();
         expect(whole.turbopack?.root).toBe(whole.outputFileTracingRoot);
     });
 
+    it('write nothing in the files of the compiled site', async () => {
+        vi.stubEnv('SITE_AOT', '1');
+        const whole = await loadConfig();
+        expect(whole.output).toBe('standalone');
+        expect(whole.experimental?.isrFlushToDisk).toBe(false);
+        expect(whole.images?.customCacheHandler).toBe(true);
+        expect(existsSync(whole.cacheHandler ?? '')).toBe(true);
+    });
+
+    it('leave the caches to Next.js in the development server', async () => {
+        const whole = await loadConfig();
+        expect(whole.output).toBeUndefined();
+        expect(whole.cacheHandler).toBeUndefined();
+        expect(whole.images?.customCacheHandler).toBe(false);
+    });
+
     it('ask Chrome to load only the content admin again', async () => {
-        const { headers } = await loadConfig('another-phase');
+        const { headers } = await loadConfig();
         const rules = (await headers?.()) ?? [];
         const reloading = rules.filter((rule) =>
             rule.headers.some(({ key }) => key === 'Critical-CH'),
@@ -60,7 +73,7 @@ describe('the settings of Next.js', () => {
     });
 
     it('ask for no camera, microphone or place, and never touch paying', async () => {
-        const { headers } = await loadConfig('another-phase');
+        const { headers } = await loadConfig();
         const everywhere = ((await headers?.()) ?? [])
             .filter(({ source }) => source === '/:path*')
             .flatMap((rule) => rule.headers);
@@ -75,7 +88,7 @@ describe('the settings of Next.js', () => {
     });
 
     it('keep the private answers silent, after the rule for all pages', async () => {
-        const { headers } = await loadConfig('another-phase');
+        const { headers } = await loadConfig();
         const policies = ((await headers?.()) ?? []).flatMap((rule) =>
             rule.headers
                 .filter(({ key }) => key === 'Referrer-Policy')

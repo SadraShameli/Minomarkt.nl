@@ -15,14 +15,14 @@ Medusa worker: jobs, messages, Telegram, Google, Algolia ──> render (PDF, im
 
 | Program    | Runs                                                                                                                               |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `web`      | Next.js with Payload                                                                                                               |
+| `web`      | Next.js with Payload, compiled to one program with Bun AOT (C80)                                                                   |
 | `medusa`   | Medusa server with dashboard                                                                                                       |
 | `worker`   | Medusa worker: events, jobs, messages                                                                                              |
 | `render`   | Bun with `puppeteer-core` and Chromium; inside only                                                                                |
 | `database` | PostgreSQL 19 with two databases, copied by Dokploy's own backup (C47). Only Medusa writes `medusa`, only Payload writes `payload` |
 | `redis`    | Events, workflows, locks, sessions and limits. It saves to disk and never throws work away                                         |
 
-Dokploy builds all of it from the repository on the owner's server, set up as sadra.nl (C46, C51, C61). Everything runs on Bun (C26). How to deploy stands in `docs/deployment.md`.
+Dokploy builds all of it from the repository on the owner's server, set up as sadra.nl (C46, C51, C61). Everything runs on Bun (C26). Only the site is compiled: why the others are not, and how to deploy, stands in `docs/deployment.md`.
 
 **Speed.** Cart and checkout answer in at most 0.32 seconds where the old cart took 0.64 to 0.81 (SC-004), Google's three page measures are "good" on a phone (SC-005), and 50 people can order at once (SC-006).
 
@@ -131,3 +131,4 @@ Per part it stands in the spec of that part. The large pieces:
 | Print queue                                    | The connector in the shop must keep working unchanged                                                                                                   |
 | Versions of dishes and packages                | Medusa keeps none, and FR-055 asks to restore                                                                                                           |
 | Page blocks, menu designs, drawings            | The shop's own design                                                                                                                                   |
+| Copies of photos on disk (`image-cache.ts`)    | Next.js keeps them in its own folder, and the compiled site cannot write there. Next.js has this official place for it                                  |

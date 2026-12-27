@@ -31,11 +31,14 @@ No message leaves the computer: each one is kept in `.local/messages`. `make res
 | `bun run verify`                     | Repairs first, then the checks that `fix` does not do                    |
 | `bun run test`, `bun run test:watch` | The unit tests. All others: [testing.md](docs/testing.md)                |
 | `bun run build`                      | Makes the generated files, then Medusa and the site                      |
+| `bun run --cwd=apps/web start`       | Starts the site that `build` compiled, with the settings of the terminal |
 | `bun run profile`                    | Which pages are slow, slowest first: [profiling.md](docs/profiling.md)   |
 | `bun run make-files`                 | The colours of the theme first, then the styles for paper that read them |
 | `bun run ncu`                        | Shows newer versions of all packages, to choose from                     |
 | `bun run emails`                     | Shows the mails at http://localhost:3001                                 |
 | `bun run cli`                        | The commands of the shop. `--help` works at every level                  |
+
+**The real site** is one program, `apps/web/.next/site`, made with Bun's experimental AOT compiler as in sadra.nl. Build it on the system it must run on. How it differs from development: [deployment.md](docs/deployment.md#the-compiled-site).
 
 A version that two packages use stands once, in `catalog` of the root `package.json`. sadra.nl is one package and does not need it; here two versions of React or Zod side by side would break the shop.
 
