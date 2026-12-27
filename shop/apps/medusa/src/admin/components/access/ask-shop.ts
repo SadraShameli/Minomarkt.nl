@@ -4,7 +4,7 @@ export type ShopAnswer =
     | { readonly answer: unknown; readonly isDone: true }
     | { readonly isDone: false; readonly problem: ShopProblem | null };
 
-const NO_SHOP_BEHIND: readonly number[] = new Set([502, 503, 504]);
+const NO_SHOP_BEHIND: ReadonlySet<number> = new Set([502, 503, 504]);
 
 function readAnswer(text: string): unknown {
     try {

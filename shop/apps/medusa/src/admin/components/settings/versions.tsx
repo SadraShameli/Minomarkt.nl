@@ -20,9 +20,9 @@ type Translate = ReturnType<typeof useTranslation<'settings'>>['t'];
 type Leaf = readonly [path: string, value: unknown];
 
 interface Difference {
+    readonly before: unknown;
     readonly now: unknown;
     readonly path: string;
-    readonly then: unknown;
 }
 
 function leavesOf(value: unknown, path = ''): Leaf[] {
@@ -35,21 +35,21 @@ function leavesOf(value: unknown, path = ''): Leaf[] {
 }
 
 export function differencesOf(
-    then: Readonly<Record<string, unknown>>,
+    earlier: Readonly<Record<string, unknown>>,
     now: Readonly<Record<string, unknown>>,
 ): Difference[] {
     const stored = Object.fromEntries(
-        Object.entries(now).filter(([field]) => Object.hasOwn(then, field)),
+        Object.entries(now).filter(([field]) => Object.hasOwn(earlier, field)),
     );
-    const before = new Map(leavesOf(then));
+    const before = new Map(leavesOf(earlier));
     const after = new Map(leavesOf(stored));
     return [...new Set([...before.keys(), ...after.keys()])]
         .map((path) => ({
+            before: before.get(path),
             now: after.get(path),
             path,
-            then: before.get(path),
         }))
-        .filter((one) => one.now !== one.then);
+        .filter((one) => one.now !== one.before);
 }
 
 function wordsOf(value: unknown, textKey: string, t: Translate): string {
@@ -59,7 +59,7 @@ function wordsOf(value: unknown, textKey: string, t: Translate): string {
     if (value === null || value === undefined || value === '') {
         return t('versions.empty');
     }
-    const text = String(value);
+    const text = typeof value === 'string' ? value : JSON.stringify(value);
     return t(`${textKey}.choices.${text}`, { defaultValue: text });
 }
 
@@ -82,7 +82,7 @@ function VersionDetails({
         <Text size="small">{t('versions.same')}</Text>
     ) : (
         <dl className="flex flex-col gap-y-2">
-            {differences.map(({ now, path, then }) => {
+            {differences.map(({ before, now, path }) => {
                 const textKey = textKeyOf(group, path);
                 return (
                     <div key={path}>
@@ -94,8 +94,8 @@ function VersionDetails({
                         <Text asChild size="small">
                             <dd>
                                 {t('versions.thenAndNow', {
+                                    before: wordsOf(before, textKey, t),
                                     now: wordsOf(now, textKey, t),
-                                    then: wordsOf(then, textKey, t),
                                 })}
                             </dd>
                         </Text>

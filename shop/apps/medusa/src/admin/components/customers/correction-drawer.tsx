@@ -2,7 +2,7 @@ import { Button, Drawer, Input, Label, Text, toast } from '@medusajs/ui';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { LONGEST_NAME } from '@minomarkt/shared/shapes/basics';
 import { useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, type ReactNode, useId, useState } from 'react';
+import { type ReactNode, type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
@@ -41,7 +41,7 @@ function CorrectionForm({ initial, onDone, send, title }: CorrectionFormProps) {
     const [values, setValues] = useState(initial);
     const [faults, setFaults] = useState<readonly string[]>([]);
 
-    async function save(event: FormEvent): Promise<void> {
+    async function save(event: SubmitEvent): Promise<void> {
         event.preventDefault();
         setFaults([]);
         const outcome = await run({ ...send(values), title });

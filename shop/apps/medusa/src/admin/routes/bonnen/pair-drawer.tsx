@@ -1,6 +1,6 @@
 import { Alert, Button, Code, Drawer, Input, Label, Text } from '@medusajs/ui';
 import { PaperLayout } from '@minomarkt/shared/values/order';
-import { type FormEvent, useId, useState } from 'react';
+import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
@@ -81,7 +81,7 @@ export function PairDrawer({
     const [paper, setPaper] = useState<PaperLayout>(PaperLayout.Thermal);
     const [paired, setPaired] = useState<PairedStation | null>(null);
 
-    async function pair(event: FormEvent): Promise<void> {
+    async function pair(event: SubmitEvent): Promise<void> {
         event.preventDefault();
         const outcome = await run({
             address: PRINT_ADDRESSES.stations,

@@ -167,7 +167,7 @@ function ChoiceGroups({
                     </div>
                 )}
             </OrderList>
-            <Combobox
+            <Combobox<string>
                 aria-label={t('dishChoices.add')}
                 disabled={isAdding}
                 onChange={(id) => {

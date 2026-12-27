@@ -27,7 +27,7 @@ const COLORS = {
     [PrivacyState.Working]: 'blue',
 } as const satisfies Readonly<Record<PrivacyState, string>>;
 
-const RUNNING: readonly PrivacyState[] = new Set([
+const RUNNING: ReadonlySet<PrivacyState> = new Set([
     PrivacyState.Confirmed,
     PrivacyState.Working,
 ]);

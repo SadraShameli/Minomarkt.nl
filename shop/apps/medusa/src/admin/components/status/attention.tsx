@@ -51,7 +51,9 @@ export function placeOf({ concern, subject }: Concern): string | null {
                 ? `${SETTINGS}/${GROUP_OF_SERVICE[subject]}`
                 : SETTINGS;
         }
-        default: {
+        case 'job_failed':
+        case 'job_late':
+        case 'messages_failed': {
             return null;
         }
     }
@@ -74,7 +76,16 @@ function useNameOf() {
             case 'google_permission': {
                 return tGoogle(`permissions.${subject}.name`);
             }
-            default: {
+            case 'bot_disconnected':
+            case 'company_name_missing':
+            case 'jobs_stopped':
+            case 'key_missing':
+            case 'key_refused':
+            case 'key_unreadable':
+            case 'messages_failed':
+            case 'printer_silent':
+            case 'prints_uncertain':
+            case 'vat_missing': {
                 return isService(subject) ? SERVICE_NAMES[subject] : subject;
             }
         }

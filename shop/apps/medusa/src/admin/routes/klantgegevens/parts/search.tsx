@@ -9,7 +9,7 @@ import {
 } from '@medusajs/ui';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { useQuery } from '@tanstack/react-query';
-import { type FormEvent, useState } from 'react';
+import { type SubmitEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Fault, Line } from '~/admin/components/customers/block';
@@ -85,7 +85,7 @@ export function PeopleSearch({ onOpen, onSearch, words }: PeopleSearchProps) {
     });
     const isTooShort = typed.trim().length < FEWEST_LETTERS;
 
-    function search(event: FormEvent): void {
+    function search(event: SubmitEvent): void {
         event.preventDefault();
         if (isTooShort) {
             return;

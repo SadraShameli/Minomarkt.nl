@@ -549,7 +549,7 @@ const versions = {
     same: 'Gelijk aan wat er nu staat.',
     see: 'Bekijken',
     shop: 'De winkel zelf',
-    thenAndNow: 'Toen: {{then}}. Nu: {{now}}.',
+    thenAndNow: 'Toen: {{before}}. Nu: {{now}}.',
     title: 'Eerdere versies',
 };
 
