@@ -1,4 +1,8 @@
-import { divideAmount, pricesOfPieces } from '@minomarkt/money';
+import {
+    divideAmount,
+    lowestPrice,
+    pricesOfPieces,
+} from '@minomarkt/money';
 import type {
     CartLine,
     CartPackage,
@@ -11,7 +15,12 @@ const PACKAGE_START = 'bundle_';
 
 type MeasuredDish = Pick<
     DishCard,
-    'googleId' | 'googleName' | 'name' | 'offer' | 'priceCents'
+    | 'googleId'
+    | 'googleName'
+    | 'name'
+    | 'offer'
+    | 'priceCents'
+    | 'requiredCents'
 >;
 type MeasuredLine = Pick<
     CartLine,
@@ -37,7 +46,7 @@ export function dishItem(dish: MeasuredDish, quantity = 1): MeasuredItem {
     return {
         googleId: dish.googleId,
         name: dish.googleName ?? dish.name,
-        priceCents: dish.offer?.priceCents ?? dish.priceCents ?? 0,
+        priceCents: lowestPrice(dish) ?? 0,
         quantity,
     };
 }

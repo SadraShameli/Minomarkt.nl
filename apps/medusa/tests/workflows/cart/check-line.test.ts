@@ -88,6 +88,7 @@ function dish(id: string, changes: Partial<Dish> = {}): Dish {
         categoryIds: [],
         priceCents: 550,
         priceFrom: false,
+        requiredCents: 0,
         offer: null,
         unit: 'piece',
         depositCents: 0,

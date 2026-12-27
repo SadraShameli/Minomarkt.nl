@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import type { LinkAddress } from '@minomarkt/emails/lib/addresses';
 import type { MailDish } from '@minomarkt/emails/lib/values';
+import { lowestPrice } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
@@ -60,19 +61,14 @@ export function underAddressLock<Result>(
     return underSmallLock(scope, SmallLock.address(emailKey), work);
 }
 
-export function mailDishOf({
-    id,
-    name,
-    offer,
-    photo,
-    priceCents,
-}: Dish): MailDish {
+export function mailDishOf(dish: Dish): MailDish {
+    const { id, name, photo } = dish;
     return {
         choices: [],
         id,
         name,
         photo,
-        priceCents: offer?.priceCents ?? priceCents,
+        priceCents: lowestPrice(dish),
     };
 }
 

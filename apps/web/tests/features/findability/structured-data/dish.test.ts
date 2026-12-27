@@ -3,10 +3,8 @@ import type {
     DishReview,
     Package,
 } from '@minomarkt/shared/shapes/catalogue';
-import type { ChoiceGroup } from '@minomarkt/shared/shapes/choices';
 import {
     CategoryKind,
-    ChoiceKind,
     DishAvailability,
     DishUnit,
     PriceRule,
@@ -15,7 +13,6 @@ import { Locale } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 import { dishNode } from '~/features/findability/structured-data/dish';
-import { lowestPrice } from '~/features/findability/structured-data/offer';
 import { packageNode } from '~/features/findability/structured-data/package';
 
 import { facts as place, factsIn, SITE } from './facts';
@@ -54,6 +51,7 @@ const dish: Dish = {
     preorder: null,
     priceCents: 950,
     priceFrom: false,
+    requiredCents: 0,
     productNumber: null,
     rating: null,
     relatedButton: null,
@@ -75,38 +73,6 @@ const dish: Dish = {
     vatClass: null,
     weightGrams: 450,
 };
-
-function group(
-    id: string,
-    prices: readonly (readonly [string, number, boolean])[],
-    changes: Partial<ChoiceGroup> = {},
-): ChoiceGroup {
-    return {
-        choices: prices.map(([choiceId, priceCents, available], position) => ({
-            allergens: [],
-            available,
-            id: choiceId,
-            ingredientId: null,
-            label: choiceId,
-            position,
-            priceCents,
-            startAnswer: false,
-            stock: null,
-            text: '',
-        })),
-        helpText: '',
-        id,
-        isSize: false,
-        kind: ChoiceKind.Single,
-        maximum: 1,
-        minimum: 1,
-        position: 0,
-        required: true,
-        shownWhen: null,
-        title: id,
-        ...changes,
-    };
-}
 
 function review(number: number, stars: DishReview['stars'] = 4): DishReview {
     return {
@@ -259,74 +225,6 @@ describe('a dish in another language', () => {
     });
 });
 
-describe('the lowest price of a dish', () => {
-    it.each<readonly [string, Partial<Dish>, number | null]>([
-        ['without choices', {}, 950],
-        [
-            'with an offer',
-            { offer: { endsAt: null, priceCents: 800, wasCents: 950 } },
-            800,
-        ],
-        [
-            'with the cheapest size that is there',
-            {
-                choiceGroups: [
-                    group('size', [
-                        ['small', 100, false],
-                        ['large', 300, true],
-                        ['family', 600, true],
-                    ]),
-                ],
-            },
-            1250,
-        ],
-        [
-            'without what is optional',
-            {
-                choiceGroups: [
-                    group('sauce', [['garlic', 50, true]], { required: false }),
-                ],
-            },
-            950,
-        ],
-        [
-            'with two required answers',
-            {
-                choiceGroups: [
-                    group(
-                        'sides',
-                        [
-                            ['a', 200, true],
-                            ['b', 100, true],
-                            ['c', 150, true],
-                        ],
-                        { kind: ChoiceKind.Multiple, maximum: 2, minimum: 2 },
-                    ),
-                ],
-            },
-            1200,
-        ],
-        [
-            'around a group that only follows a cheap answer',
-            {
-                choiceGroups: [
-                    group('style', [
-                        ['menu', 100, true],
-                        ['single', 200, true],
-                    ]),
-                    group('drink', [['cola', 250, true]], {
-                        shownWhen: { choiceIds: ['menu'], groupId: 'style' },
-                    }),
-                ],
-            },
-            1150,
-        ],
-        ['without a price', { priceCents: null }, null],
-    ])('is right %s', (_name, changes, cents) => {
-        expect(lowestPrice({ ...dish, ...changes })).toBe(cents);
-    });
-});
-
 describe('a package for search engines', () => {
     const box: Package = {
         address: 'familiebox',
@@ -381,8 +279,7 @@ describe('a package for search engines', () => {
     });
 
     it('adds required choices for each piece to both prices', () => {
-        const choiceGroups = [group('size', [['large', 100, true]])];
-        expect(packageOf({}, [{ ...dish, choiceGroups }])).toMatchObject({
+        expect(packageOf({}, [{ ...dish, requiredCents: 100 }])).toMatchObject({
             offers: { price: '18.00', priceSpecification: { price: '21.00' } },
         });
     });

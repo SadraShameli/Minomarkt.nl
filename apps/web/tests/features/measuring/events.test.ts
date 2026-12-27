@@ -59,6 +59,7 @@ const dish = {
     name: 'Pizza Margherita',
     offer: null,
     priceCents: 1050,
+    requiredCents: 0,
 };
 const measuredDish = {
     googleId: '101',

@@ -104,6 +104,14 @@ describe('a dish for Merchant Center', () => {
         expect(attributesOf({ availability }).availability).toBe(expected);
     });
 
+    it('counts a required choice that costs money, as the page does', () => {
+        const offers = [{ from: null, offerCents: 750, to: null }];
+        expect(attributesOf({ requiredCents: 100 }, { offers })).toMatchObject({
+            price: { amountMicros: '11000000' },
+            salePrice: { amountMicros: '8500000' },
+        });
+    });
+
     it('sends a planned offer with its dates', () => {
         const offers = [{ from: START, offerCents: 750, to: END }];
         expect(attributesOf({}, { offers })).toMatchObject({

@@ -1,3 +1,4 @@
+import { lowestPrice } from '@minomarkt/money';
 import { amountText } from '@minomarkt/shared/amounts';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
@@ -20,7 +21,12 @@ export type PriceLook = (typeof PriceLook)[keyof typeof PriceLook];
 
 export type PricedDish = Pick<
     DishCard,
-    'depositCents' | 'offer' | 'priceCents' | 'priceFrom' | 'unit'
+    | 'depositCents'
+    | 'offer'
+    | 'priceCents'
+    | 'priceFrom'
+    | 'requiredCents'
+    | 'unit'
 >;
 
 interface DishPriceProps {
@@ -103,11 +109,13 @@ export function DishPrice({
 }: DishPriceProps) {
     const t = useTranslations('common.price');
     const locale = useLocale();
-    const nowCents = priceNow(dish);
+    const nowCents = lowestPrice(dish);
     if (nowCents === null) {
         return null;
     }
     const wasCents = dish.offer?.wasCents ?? null;
+    const shownWasCents =
+        wasCents === null ? null : wasCents + dish.requiredCents;
     const deposit = depositText(dish.depositCents, depositMode, t, locale);
 
     return (
@@ -119,11 +127,11 @@ export function DishPrice({
                     </span>{' '}
                 </>
             )}
-            {wasCents !== null && (
+            {shownWasCents !== null && (
                 <>
                     <del className={wasVariants({ look })}>
                         <span className="sr-only">{t('was')} </span>
-                        {amountText(wasCents * pieces, { locale })}
+                        {amountText(shownWasCents * pieces, { locale })}
                     </del>{' '}
                 </>
             )}
