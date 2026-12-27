@@ -33,6 +33,19 @@ interface MovingPassword {
     readonly right: RightPassword;
 }
 
+interface KnownPassword {
+    readonly identityId: string;
+    readonly linkedId: string | null;
+    readonly metadata: Record<string, unknown> | undefined;
+    readonly rowId: string;
+}
+
+interface PasswordUndo {
+    readonly known: KnownPassword | null;
+    readonly madeId: string | null;
+    readonly old: AuthIdentityDTO[];
+}
+
 export function requireNewPassword(typed: string): string {
     const password = trimPassword(typed);
     return password.length < SHORTEST_PASSWORD
@@ -207,7 +220,8 @@ export const savePassword = createStep(
                 );
             }
             const old = await removeOldPasswords(container, customerId);
-            return new StepResponse(undefined, { known: null, madeId, old });
+            const made: PasswordUndo = { known: null, madeId, old };
+            return new StepResponse(undefined, made);
         }
         const identity = await auth.retrieveAuthIdentity(
             known.auth_identity_id,
@@ -232,7 +246,7 @@ export const savePassword = createStep(
             id: identity.id,
         });
         const old = await removeOldPasswords(container, customerId);
-        return new StepResponse(undefined, {
+        const changed: PasswordUndo = {
             known: {
                 identityId: identity.id,
                 linkedId,
@@ -241,7 +255,8 @@ export const savePassword = createStep(
             },
             madeId: null,
             old,
-        });
+        };
+        return new StepResponse(undefined, changed);
     },
     async (undo, { container }) => {
         if (!undo) {

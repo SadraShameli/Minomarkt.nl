@@ -5,7 +5,7 @@ import { checkPreviewCode } from '../workflows/catalogue/preview-code.ts';
 
 export function readDraftId(
     { query }: MedusaRequest,
-    response: MedusaResponse,
+    response: MedusaResponse<never>,
 ): string | null {
     const question = CodeInput.safeParse(query);
     if (!question.success) {

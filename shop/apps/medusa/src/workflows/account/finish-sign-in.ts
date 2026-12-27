@@ -263,7 +263,7 @@ export function makeAccount(
         },
     }));
     raiseAlert(AlertKind.AccountNew, alert.subject, alert.values);
-    return customer.id;
+    return transform({ customer }, (given) => given.customer.id);
 }
 
 export const finishSignIn = createWorkflow(

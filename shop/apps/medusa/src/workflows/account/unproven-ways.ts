@@ -88,7 +88,7 @@ export const dropWays = createStep(
 );
 
 export function dropUnprovenWays(
-    email: WorkflowData<string>,
+    email: string,
 ): WorkflowData<string | null> {
     dropLoosePasswordsStep(email);
     const dropped = dropWays(email);
