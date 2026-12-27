@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import { WorkerMode } from '@minomarkt/medusa/src/environment';
 import { readMode, ShopMode } from '@minomarkt/shared/mode';
-import { outsideSettings } from '@minomarkt/tests/fakes/outside/server';
+import { outsideSettings } from '@minomarkt/tests/fakes/outside/settings';
 import type { PlaywrightTestConfig } from '@playwright/test';
 
 import { MEDUSA_BUILD } from './settings.ts';
