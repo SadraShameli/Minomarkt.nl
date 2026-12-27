@@ -19,8 +19,8 @@ import {
 } from '~/features/account/frame/sections';
 import { readCartId } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
+import { sellerOf } from '~/features/order';
 import { cardSettingsOf } from '~/features/order/pay/card-settings';
-import { sellerOf } from '~/features/order/pay/seller-details';
 import { readPassCode } from '~/features/pickup-status/pass-cookie';
 import { unbroken } from '~/lib/unbroken';
 import { readPageLinks } from '~/server/content';
