@@ -41,6 +41,11 @@ interface LinkToUse {
     readonly visitor: string | null;
 }
 
+interface AskedLook {
+    readonly code: string;
+    readonly customerId: string | null;
+}
+
 interface SignInByLink extends LinkToUse {
     readonly email: string;
 }
@@ -64,7 +69,7 @@ async function readPrivacyKind(
 
 export async function lookAtAccountLink(
     scope: MedusaContainer,
-    code: string,
+    { code, customerId: signedInId }: AskedLook,
 ): Promise<LinkView> {
     const { kind, subject, target } = await peopleOf(scope).lookAtLink({
         code,
@@ -72,6 +77,7 @@ export async function lookAtAccountLink(
     const view: LinkView = {
         email: target,
         kind,
+        needsSignIn: false,
         newAccount: false,
         privacyKind: null,
     };
@@ -84,9 +90,11 @@ export async function lookAtAccountLink(
             return { ...view, email, newAccount: customerId === null };
         }
         case LinkKind.ClaimOrders:
-        case LinkKind.EmailChange:
         case LinkKind.SetPassword: {
             return view;
+        }
+        case LinkKind.EmailChange: {
+            return { ...view, needsSignIn: subject !== signedInId };
         }
         case LinkKind.EmailUndo: {
             return { ...view, email: null };

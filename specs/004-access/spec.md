@@ -33,10 +33,10 @@ It is part of the foundation. The pages for settings, staff and the log are P28.
 
 ### Story 3: Limits that stop guessing, not customers (P1)
 
-1. **Given** five wrong passwords for one account, **When** a sixth try comes, also from another address, **Then** it is refused for the rest of the 15 minutes, with the sentence of today.
+1. **Given** five wrong passwords of one visitor for one account, **When** that visitor tries a sixth time, **Then** it is refused for the rest of the 15 minutes, also with the right password, with the sentence of today. Somebody else, such as the customer, still signs in. From all visitors together one account gets 100 wrong tries in 15 minutes: that takes at least twenty visitors at once. Staff count apart from customers, also when both sit in the shop on the same network.
 2. **Given** a customer who signs in correctly many times, **When** they do it again, **Then** nothing is refused, because only wrong tries count.
 3. **Given** Redis does not answer, **When** someone signs in, **Then** it is refused; **When** someone changes the cart, **Then** it goes through. Each limit follows its own column in the inventory.
-4. **Given** a visitor with an IPv6 address, **When** they change the last half of it, **Then** they still count as the same visitor.
+4. **Given** a visitor with an IPv6 address, **When** they use another address of their own network, **Then** they still count as the same visitor. One home can have a whole /48, so every limit against guessing and against mails counts a /48 as one visitor. A limit that lets through without its counter only slows shopping, and counts a /56: phones of one provider can share a /48, and they may not stop each other from ordering. `visitorOf` of `packages/observability` is the only place that makes this key, also for the site.
 5. **Given** a visitor who sends a made-up `x-visitor-ip` from the internet, **When** it reaches Medusa, **Then** it is ignored.
 6. **Given** ten calls to Telegram's address with a wrong secret, **When** Telegram itself calls next, **Then** its message still comes in.
 

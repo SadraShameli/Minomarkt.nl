@@ -27,6 +27,11 @@ vi.mock('~/workflows/access/log-action', async () => ({
         await import('@minomarkt/medusa/tests/workflows/staff/pretend-flows')
     ).logAction,
 }));
+vi.mock('~/workflows/messages/raise-alert', async () => ({
+    raiseAlert: (
+        await import('@minomarkt/medusa/tests/workflows/staff/pretend-flows')
+    ).raiseAlert,
+}));
 
 let shop: PretendStaff;
 
@@ -138,7 +143,11 @@ describe('another email address', () => {
             entity_id: 'new@example.test',
             entity_type: 'email',
         });
-        expect(memberOf('staff_cook')?.email).toBe('staff_cook@example.test');
+        expect(memberOf('staff_cook')).toMatchObject({
+            asked_email: 'new@example.test',
+            email: 'staff_cook@example.test',
+        });
+        expect(flows.raiseAlert).not.toHaveBeenCalled();
     });
 
     it('counts at once when it was confirmed before', async () => {
@@ -151,8 +160,25 @@ describe('another email address', () => {
             verified_at: '2026-12-26T12:00:00.000Z',
         });
         await save('staff_cook', { email: 'before@example.test' });
-        expect(memberOf('staff_cook')?.email).toBe('before@example.test');
+        expect(memberOf('staff_cook')).toMatchObject({
+            asked_email: null,
+            email: 'before@example.test',
+        });
         expect(shop.ways[0]?.entity_id).toBe('before@example.test');
+        expect(flows.raiseAlert).toHaveBeenCalledExactlyOnceWith({
+            kind: 'staff_email_changed',
+            subject: {
+                event: ACT.key,
+                id: 'staff_cook',
+                type: 'staff_member',
+            },
+            values: {
+                name: 'Invented Person',
+                newEmail: 'before@example.test',
+                oldEmail: 'staff_cook@example.test',
+                staffId: 'staff_cook',
+            },
+        });
     });
 
     it('is refused when somebody uses it', async () => {

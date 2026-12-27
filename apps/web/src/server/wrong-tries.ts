@@ -7,6 +7,7 @@ import {
     secondsToWait,
 } from '@minomarkt/observability/limit-counters';
 import { logger } from '@minomarkt/observability/logger';
+import { visitorOf } from '@minomarkt/observability/visitor';
 import { type LimitName, LIMITS } from '@minomarkt/shared/limits';
 
 import { environment } from '~/environment';
@@ -25,7 +26,7 @@ const counters = new LimitCounters(() => ({
 
 function keyOf(name: LimitName, visitor: string): string {
     return createHmac('sha256', environment.PAYLOAD_SECRET)
-        .update(`${name}:${visitor}`)
+        .update(`${name}:${visitorOf(visitor, name) ?? visitor}`)
         .digest('hex');
 }
 

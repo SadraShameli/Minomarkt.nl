@@ -197,7 +197,7 @@ services:
             - traefik.enable=${TRAEFIK_ENABLE:-true}
             - traefik.docker.network=${APP_NAME}
             - traefik.http.services.${APP_NAME}-staff.loadbalancer.server.port=9000
-            - traefik.http.routers.${APP_NAME}-staff.rule=Host(`${DASHBOARD_HOST}`) && (PathPrefix(`/app`) || PathPrefix(`/admin`) || PathPrefix(`/api/media/file/`) || PathPrefix(`/auth/user`) || PathPrefix(`/auth/session`) || PathPrefix(`/auth/token/refresh`) || PathPrefix(`/auth/mfa`) || PathPrefix(`/auth/verification`))
+            - traefik.http.routers.${APP_NAME}-staff.rule=Host(`${DASHBOARD_HOST}`) && (PathPrefix(`/app`) || PathPrefix(`/admin`) || PathPrefix(`/api/media/file/`) || PathPrefix(`/auth/user`) || PathPrefix(`/auth/session`) || PathPrefix(`/auth/token/refresh`) || PathPrefix(`/auth/mfa`))
             - traefik.http.routers.${APP_NAME}-staff.entrypoints=websecure
             - traefik.http.routers.${APP_NAME}-staff.tls.certresolver=letsencrypt
             - traefik.http.routers.${APP_NAME}-staff.middlewares=${APP_NAME}-staff

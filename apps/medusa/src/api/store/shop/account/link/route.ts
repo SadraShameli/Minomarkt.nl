@@ -1,4 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
+import { LimitName } from '@minomarkt/shared/limits';
 import type { Received } from '@minomarkt/shared/shapes/basics';
 import { SignInLinkInput } from '@minomarkt/shared/shapes/sign-in';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
@@ -16,7 +17,11 @@ export async function POST(
 ): Promise<void> {
     const asked = readInput(SignInLinkInput, request.body);
     const language = languageOf(request);
-    const visitor = readVisitor(request, request.path);
+    const visitor = readVisitor(
+        request,
+        request.path,
+        LimitName.RegisterIp,
+    );
     await requireRoomForMail(MessageKind.SignInLink);
     await answerFirst(response, () =>
         askSignInLink(request.scope, { ...asked, language, visitor }),

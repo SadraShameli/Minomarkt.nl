@@ -1,4 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
+import { LimitName } from '@minomarkt/shared/limits';
 import { FormKind } from '@minomarkt/shared/values/requests';
 
 import { readVisitor } from '~/api/limits/visitor';
@@ -19,7 +20,11 @@ export async function POST(
                 FormKind.Contact,
             ]),
             language: languageOf(request),
-            visitor: readVisitor(request, request.path),
+            visitor: readVisitor(
+                request,
+                request.path,
+                LimitName.FormStart,
+            ),
         },
     });
     response.status(201).json(RECEIVED);

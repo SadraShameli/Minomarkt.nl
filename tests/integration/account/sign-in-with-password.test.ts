@@ -10,7 +10,11 @@ let email: string;
 let customerId: string;
 let lastVisitor = 0;
 
-async function signIn(password: string, address = email) {
+async function signIn(
+    password: string,
+    address = email,
+    visitor = `198.51.100.${lastVisitor}`,
+) {
     const response = await shop.ask('/store/shop/account/sign-in', {
         body: JSON.stringify({
             email: address,
@@ -19,7 +23,7 @@ async function signIn(password: string, address = email) {
         }),
         headers: {
             'content-type': 'application/json',
-            'x-visitor-ip': `198.51.100.${lastVisitor}`,
+            'x-visitor-ip': visitor,
         },
         method: 'POST',
     });
@@ -68,7 +72,7 @@ describe('signing in with a password', () => {
         expect(await signIn(PASSWORD, newAddress())).toEqual(wrong);
     });
 
-    it('refuses the right one after five wrong ones', async () => {
+    it('refuses the right one after five wrong ones of one visitor', async () => {
         await accounts.addPassword(email, customerId, PASSWORD);
         for (let wrong = 0; wrong < 5; wrong += 1) {
             expect((await signIn('ander-woord')).status).toBe(401);
@@ -80,6 +84,7 @@ describe('signing in with a password', () => {
             },
             status: 429,
         });
+        expect((await signIn(PASSWORD, email, '203.0.113.9')).status).toBe(200);
     });
 
     it('does not count the right one', async () => {

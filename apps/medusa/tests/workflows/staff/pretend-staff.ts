@@ -7,6 +7,8 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import { STAFF_MODULE } from '~/modules/staff/index';
 
+import { flows } from './pretend-flows';
+
 type Row = Record<string, unknown> & { id: string };
 type Filter = Readonly<Record<string, unknown>>;
 
@@ -59,6 +61,7 @@ export const ACT = {
 
 export function memberRow(id: string, more: object = {}): Row {
     return {
+        asked_email: null,
         email: `${id}@example.test`,
         id,
         name: 'Invented Person',
@@ -153,6 +156,7 @@ export function pretendStaff(members: Row[]): PretendStaff {
     scope.register(
         Modules.AUTH,
         asValue({
+            confirmAuthVerification: flows.confirmVerification,
             listAuthIdentities: async () => [
                 { id: 'authid_1', provider_identities: ways },
             ],

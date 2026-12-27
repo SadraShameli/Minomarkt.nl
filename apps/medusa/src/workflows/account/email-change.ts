@@ -215,13 +215,19 @@ const confirmChange = createWorkflow(
 
 export async function confirmEmailChange(
     scope: MedusaContainer,
-    code: string,
+    {
+        code,
+        customerId,
+    }: { readonly code: string; readonly customerId: string | null },
 ): Promise<EmailChanged> {
     const { kind, subject, target } = await scope
         .resolve<PeopleService>(PEOPLE_MODULE)
         .lookAtLink({ code });
     if (kind !== LinkKind.EmailChange || subject === null) {
         return throwProblem(ProblemCode.LinkUnknown, {});
+    }
+    if (subject !== customerId) {
+        return throwProblem(ProblemCode.NotAllowed, {});
     }
     const newEmail = cleanAddress(target);
     const { email: oldEmail } = await readContact(scope, subject);

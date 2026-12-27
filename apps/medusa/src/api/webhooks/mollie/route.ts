@@ -31,8 +31,9 @@ async function mayBeSaved(
     if (known) {
         return true;
     }
-    const visitor = readVisitor(request, ADDRESS) ?? ADDRESS;
-    return (await countAttempt(LimitName.UnknownPayment, visitor)).allowed;
+    const limit = LimitName.UnknownPayment;
+    const visitor = readVisitor(request, ADDRESS, limit) ?? ADDRESS;
+    return (await countAttempt(limit, visitor)).allowed;
 }
 
 export async function POST(

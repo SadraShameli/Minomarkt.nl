@@ -43,6 +43,14 @@ it('lets ten wrong tries through and then gives the time to wait', async () => {
     expect((await tryOnce('192.0.2.2')).waitSeconds).toBe(0);
 });
 
+it('counts all addresses of one IPv6 network as one visitor', async () => {
+    for (let count = 0; count < number; count += 1) {
+        await tryOnce(`2001:db8:1:${count}::1`);
+    }
+    expect((await tryOnce('2001:db8:1:ffff::1')).waitSeconds).toBe(seconds);
+    expect((await tryOnce('2001:db8:2::1')).waitSeconds).toBe(0);
+});
+
 it('does not count a try that is given back', async () => {
     for (let count = 0; count < 2 * number; count += 1) {
         const { giveBack, waitSeconds } = await tryOnce();

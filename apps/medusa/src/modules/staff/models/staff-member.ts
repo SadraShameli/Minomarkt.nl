@@ -8,6 +8,7 @@ export const StaffMember = model
         id: model.id({ prefix: 'staff' }).primaryKey(),
         user_id: model.text().nullable(),
         email: model.text(),
+        asked_email: model.text().nullable(),
         role: model.enum(Role),
         name: model.text(),
         on: model.boolean().default(true),

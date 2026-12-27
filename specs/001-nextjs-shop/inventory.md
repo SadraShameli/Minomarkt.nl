@@ -218,7 +218,7 @@ The newsletter itself is written and sent in Brevo, with the shop's template the
 
 - **Also sent today, missing in the test list (3):** Maak je account aan; Inloggen op je account; E-mailadres handmatig terugzetten
 
-"Maak je account aan" goes to a new address that asks for a sign-in link, "Inloggen op je account" to a staff member who asks for one, and "E-mailadres handmatig terugzetten" to the shop's mailbox when an address could not be put back by itself.
+"Maak je account aan" goes to a new address that asks for a sign-in link, "Inloggen op je account" to a staff member who asks for one, "E-mailadres handmatig terugzetten" to the shop's mailbox when an address could not be put back by itself, and "Inlogadres van een medewerker gewijzigd" to the same mailbox.
 
 "Inloglink na afrekenen" can only start for an order with the mark "make an account" (`src/ThirdParty/Checkout/GuestCheckout.php`). No screen in today's code sets that mark, so no new order sends it. The mail and its moment are still built (C1): when an order with that mark is received or paid, a new customer is made and gets the link.
 
@@ -385,12 +385,19 @@ The names are the ones in the code. The last column is what happens when the cou
 
 **New in the new shop.** Today nothing limits these. The first two are added because one starts a browser on the server and the other can be guessed. The last two take the work of a busy evening out of "Admin interaction" and "Admin personal data", which today count only in Telegram: they only stop a program that runs wild:
 
-| New limit     | Limit             | Without counter |
-| ------------- | ----------------- | --------------- |
-| Menu files    | 120 in 10 minutes | Refuse          |
-| Page password | 10 in 15 minutes  | Refuse          |
-| Counter work  | 300 in 1 minute   | Let through     |
-| Counter view  | 300 in 1 minute   | Let through     |
+| New limit              | Limit             | Without counter |
+| ---------------------- | ----------------- | --------------- |
+| Menu files             | 120 in 10 minutes | Refuse          |
+| Page password          | 10 in 15 minutes  | Refuse          |
+| Counter work           | 300 in 1 minute   | Let through     |
+| Counter view           | 300 in 1 minute   | Let through     |
+| New address mail ip    | 20 in 1 day       | Refuse          |
+| New address mail total | 100 in 1 day      | Refuse          |
+| Login user total       | 100 in 15 minutes | Refuse          |
+
+"Account mail total" is 300 in 1 day and counts only mails about an account that exists, and the one that tells a staff member where to sign in. The two limits "New address mail" count the link to make an account, so a stranger who types invented addresses never uses the room of customers. An order mail counts in none of them.
+
+"Login user" counts one account for one visitor, "Login user total" one account for all visitors. Both count staff apart from customers.
 
 A page that refreshes itself is not counted by "Admin personal data", so two open pages of the dashboard never block each other.
 
