@@ -53,6 +53,12 @@ describe('a dish for Merchant Center', () => {
         });
     });
 
+    it('is known by its id, not its name, when it has no price', () => {
+        expect(() => attributesOf({ priceCents: null })).toThrow(
+            /^Dish dish_1 has no price for Google$/,
+        );
+    });
+
     it('takes the short text without a long one', () => {
         expect(attributesOf({ text: 'kaas, tomaat' }).description).toBe(
             'kaas, tomaat',
