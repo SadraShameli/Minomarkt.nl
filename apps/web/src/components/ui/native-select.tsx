@@ -30,7 +30,7 @@ function NativeSelect({
                         className={cn(
                             fieldLook,
                             fieldHeight,
-                            'peer flex cursor-pointer appearance-none items-center pr-space-43-52 pl-space-16-20 supports-[appearance:base-select]:[appearance:base-select] [&::picker-icon]:hidden',
+                            'peer flex cursor-pointer appearance-none items-center pe-space-43-52 ps-space-16-20 supports-[appearance:base-select]:[appearance:base-select] [&::picker-icon]:hidden',
                             '[&::picker(select)]:my-2 [&::picker(select)]:max-h-88 [&::picker(select)]:[appearance:base-select] [&::picker(select)]:rounded-corner-24-28 [&::picker(select)]:border-0 [&::picker(select)]:bg-white [&::picker(select)]:p-space-9-10 [&::picker(select)]:text-16-17 [&::picker(select)]:font-medium [&::picker(select)]:text-primary-950 [&::picker(select)]:shadow-popover',
                             className,
                         )}
@@ -40,7 +40,7 @@ function NativeSelect({
             />
             <span
                 data-slot="native-select-icon"
-                className="pointer-events-none absolute top-1/2 right-space-16-18 -translate-y-1/2 transition-[rotate] peer-open:rotate-180 [&>svg]:size-size-20-22"
+                className="pointer-events-none absolute top-1/2 end-space-16-18 -translate-y-1/2 transition-[rotate] peer-open:rotate-180 [&>svg]:size-size-20-22"
             >
                 <ChevronDownIcon />
             </span>

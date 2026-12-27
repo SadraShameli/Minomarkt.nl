@@ -99,7 +99,7 @@ function Review({ review }: { readonly review: DishReview }) {
                         Geverifieerde koper
                     </span>
                 )}
-                <time className="ml-auto" dateTime={review.at}>
+                <time className="ms-auto" dateTime={review.at}>
                     {dateText(review.at)}
                 </time>
             </p>

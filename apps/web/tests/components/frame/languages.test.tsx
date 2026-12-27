@@ -42,7 +42,11 @@ describe('the links to other languages', () => {
     it('keep the filters of the page with scripts', () => {
         render(withMessages('de', <LanguageLinks />));
         fireEvent.click(linkTo('tr'));
-        expect(switchLanguage).toHaveBeenCalledExactlyOnceWith('de', 'tr');
+        expect(switchLanguage).toHaveBeenCalledExactlyOnceWith(
+            'de',
+            'tr',
+            expect.any(URL),
+        );
     });
 
     it('leave a new tab to the browser', () => {

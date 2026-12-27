@@ -6,7 +6,7 @@ import { OrderBagBack } from '~/components/drawings/order-bag-back';
 import { OrderBagFront } from '~/components/drawings/order-bag-front';
 import { cn } from '~/lib/utils';
 
-const PLACES = ['left-[26%]', 'left-[12%]', 'left-[40.5%]'] as const;
+const PLACES = ['start-[26%]', 'start-[12%]', 'start-[40.5%]'] as const;
 const WINDOW_OPENS_MS = 300;
 const EACH_DISH_MS = 180;
 

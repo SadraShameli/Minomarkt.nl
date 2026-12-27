@@ -39,13 +39,13 @@ const LARGE_TITLE =
     'text-[34px] leading-[0.95] tracking-[-0.03em] desktop:text-[clamp(40px,3.9vw,56px)] [&_svg]:size-[0.62em] [&_svg]:align-baseline';
 
 const SMALL_DRAWING =
-    'h-11 flex-[0_0_58px] desktop:absolute desktop:top-7 desktop:right-7 desktop:h-22 narrow:top-5 narrow:right-5 narrow:h-16 [&_svg]:mx-auto [&_svg]:h-full [&_svg]:w-auto max-desktop:[&_svg]:max-w-full';
+    'h-11 flex-[0_0_58px] desktop:absolute desktop:top-7 desktop:end-7 desktop:h-22 narrow:top-5 narrow:end-5 narrow:h-16 [&_svg]:mx-auto [&_svg]:h-full [&_svg]:w-auto max-desktop:[&_svg]:max-w-full';
 
 const POINTS_DRAWING =
-    'absolute top-[78px] -right-[88px] w-[250px] max-[380px]:top-0 max-[380px]:-right-14 max-[380px]:w-[138px] desktop:top-1/2 desktop:-right-[90px] desktop:w-[430px] desktop:-translate-y-1/2 narrow:top-[28%] narrow:w-[250px] [@media(min-width:801px)_and_(max-width:900px)]:-right-19! [@media(min-width:801px)_and_(max-width:900px)]:w-[210px]!';
+    'absolute top-[78px] -end-[88px] w-[250px] max-[380px]:top-0 max-[380px]:-end-14 max-[380px]:w-[138px] desktop:top-1/2 desktop:-end-[90px] desktop:w-[430px] desktop:-translate-y-1/2 narrow:top-[28%] narrow:w-[250px] [@media(min-width:801px)_and_(max-width:900px)]:-end-19! [@media(min-width:801px)_and_(max-width:900px)]:w-[210px]!';
 
 const SAVED_DRAWING =
-    'absolute top-1.5 -right-4 w-[122px] -rotate-13 desktop:top-1 desktop:-right-[30px] desktop:w-[264px] narrow:w-[210px] [&_svg]:h-auto [&_svg]:w-full';
+    'absolute top-1.5 -end-4 w-[122px] -rotate-13 desktop:top-1 desktop:-end-[30px] desktop:w-[264px] narrow:w-[210px] [&_svg]:h-auto [&_svg]:w-full';
 
 interface TileProps {
     readonly bodyClass?: string;
@@ -82,7 +82,7 @@ function TileTitle({
             )}
             <span className="whitespace-nowrap">
                 {words.at(-1)}
-                <ArrowRight className="ml-[0.3em] inline size-[0.95em] align-[-0.08em] transition-[translate] duration-450 ease-soft motion-safe:group-hover/tile:translate-x-[0.25em]" />
+                <ArrowRight className="ms-[0.3em] inline size-[0.95em] align-[-0.08em] transition-[translate] duration-450 ease-soft motion-safe:group-hover/tile:translate-x-[0.25em]" />
             </span>
         </strong>
     );

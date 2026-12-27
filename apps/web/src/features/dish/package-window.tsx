@@ -105,7 +105,7 @@ function StepPart({ avoidedIds, isBackward, onChange, step }: StepPartProps) {
                     : 'motion-safe:slide-in-from-right-9',
             )}
         >
-            <OrderWindowHead className="[--head-gap:14px] [--head-photo:0px] [--title-room:100cqi] max-desktop:relative max-desktop:min-h-0 max-desktop:pt-4 max-desktop:pr-(--window-pad) max-desktop:pb-3.5 max-desktop:after:content-none desktop:grid-cols-[var(--head-photo)_minmax(0,1fr)] desktop:gap-(--head-gap) desktop:[--head-gap:24px] desktop:[--head-photo:150px] desktop:[--title-room:calc(100cqi-var(--head-photo)-var(--head-gap))] low:[--head-gap:18px] low:[--head-photo:104px] narrow:[--head-gap:16px] narrow:[--head-photo:96px]">
+            <OrderWindowHead className="[--head-gap:14px] [--head-photo:0px] [--title-room:100cqi] max-desktop:relative max-desktop:min-h-0 max-desktop:pt-4 max-desktop:pe-(--window-pad) max-desktop:pb-3.5 max-desktop:after:content-none desktop:grid-cols-[var(--head-photo)_minmax(0,1fr)] desktop:gap-(--head-gap) desktop:[--head-gap:24px] desktop:[--head-photo:150px] desktop:[--title-room:calc(100cqi-var(--head-photo)-var(--head-gap))] low:[--head-gap:18px] low:[--head-photo:104px] narrow:[--head-gap:16px] narrow:[--head-photo:96px]">
                 <DishPhoto
                     className="rounded-corner-24-28 max-desktop:hidden"
                     photo={dish.photo}
@@ -362,7 +362,7 @@ export function PackageWindow({
                 }
                 side={
                     <>
-                        <OrderWindowTitle className="max-desktop:sticky max-desktop:top-0 max-desktop:z-2 max-desktop:grid max-desktop:min-h-18 max-desktop:content-center max-desktop:justify-start max-desktop:bg-primary-200 max-desktop:pt-3 max-desktop:pr-[66px] max-desktop:pb-2 max-desktop:pl-(--window-pad) max-desktop:[--fit-room:calc(100vw-118px)] max-desktop:[--fit-size:clamp(20px,6vw,25px)] desktop:[--fit-size:var(--text-30-36)] narrow:[--fit-size:30px]">
+                        <OrderWindowTitle className="max-desktop:sticky max-desktop:top-0 max-desktop:z-2 max-desktop:grid max-desktop:min-h-18 max-desktop:content-center max-desktop:justify-start max-desktop:bg-primary-200 max-desktop:pt-3 max-desktop:pe-[66px] max-desktop:pb-2 max-desktop:ps-(--window-pad) max-desktop:[--fit-room:calc(100vw-118px)] max-desktop:[--fit-size:clamp(20px,6vw,25px)] desktop:[--fit-size:var(--text-30-36)] narrow:[--fit-size:30px]">
                             {offered.name}
                         </OrderWindowTitle>
                         <div className="-mt-px bg-primary-200 px-(--window-pad) pt-px pb-3.5 text-[16px] leading-[1.35] desktop:mt-0 desktop:px-0 desktop:pt-space-12-14 desktop:pb-0 desktop:text-16-18">

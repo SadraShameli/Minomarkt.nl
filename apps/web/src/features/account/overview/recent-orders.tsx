@@ -26,7 +26,7 @@ const MOST_PHOTOS = 2;
 const PHOTO_SIZES = '(max-width: 50em) 66px, (max-width: 73.75em) 130px, 210px';
 
 const ORDER =
-    'relative grid grid-cols-[66px_minmax(0,1fr)] grid-rows-[auto_auto_1fr] gap-x-space-14-16 rounded-[24px] bg-primary-100 py-3 pr-4 pl-3 has-[h3_a:focus-visible]:outline-3 has-[h3_a:focus-visible]:outline-offset-3 has-[h3_a:focus-visible]:outline-primary-700 desktop:grid-cols-[260px_minmax(0,1fr)] desktop:gap-x-6 desktop:rounded-[36px] desktop:py-4 desktop:pr-6 desktop:pl-4 min-[1181px]:flex min-[1181px]:flex-col min-[1181px]:px-7 min-[1181px]:pt-3.5 min-[1181px]:pb-7';
+    'relative grid grid-cols-[66px_minmax(0,1fr)] grid-rows-[auto_auto_1fr] gap-x-space-14-16 rounded-[24px] bg-primary-100 py-3 pe-4 ps-3 has-[h3_a:focus-visible]:outline-3 has-[h3_a:focus-visible]:outline-offset-3 has-[h3_a:focus-visible]:outline-primary-700 desktop:grid-cols-[260px_minmax(0,1fr)] desktop:gap-x-6 desktop:rounded-[36px] desktop:py-4 desktop:pe-6 desktop:ps-4 min-[1181px]:flex min-[1181px]:flex-col min-[1181px]:px-7 min-[1181px]:pt-3.5 min-[1181px]:pb-7';
 
 const PHOTOS =
     'col-start-1 row-span-3 row-start-1 grid content-start gap-2 desktop:grid-cols-2 desktop:self-center min-[1181px]:-mx-3.5 min-[1181px]:mb-[22px] min-[1181px]:self-auto';

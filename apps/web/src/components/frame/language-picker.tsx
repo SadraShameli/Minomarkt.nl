@@ -12,6 +12,7 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu';
+import { addressWithKey } from '~/features/order/kept-key';
 import { switchLanguage } from '~/lib/i18n/switch-language';
 import { cn } from '~/lib/utils';
 
@@ -38,7 +39,13 @@ export function LanguagePicker({ className }: { readonly className?: string }) {
                         <DropdownMenuRadioItem
                             key={option}
                             lang={option}
-                            onClick={() => switchLanguage(locale, option)}
+                            onClick={() => {
+                                switchLanguage(
+                                    locale,
+                                    option,
+                                    addressWithKey(),
+                                );
+                            }}
                             value={option}
                         >
                             {LANGUAGES[option].name}

@@ -66,14 +66,14 @@ interface PhotoLook {
 const PHOTO_LOOKS: Readonly<Record<QuestionsLook, PhotoLook>> = {
     [QuestionsLook.Catering]: {
         content: 'desktop:col-start-2',
-        frame: '-mx-gutter mb-[33px] h-[clamp(260px,48.2vw,378px)] rounded-b-[28px] desktop:absolute desktop:top-[calc(var(--spacing-panel)+var(--radius-panel))] desktop:left-0 desktop:m-0 desktop:h-[calc(100%-2*var(--spacing-panel)-var(--radius-panel))] desktop:w-[calc(50vw-36px)] desktop:rounded-none desktop:rounded-r-[44px]',
+        frame: '-mx-gutter mb-[33px] h-[clamp(260px,48.2vw,378px)] rounded-b-[28px] desktop:absolute desktop:top-[calc(var(--spacing-panel)+var(--radius-panel))] desktop:start-0 desktop:m-0 desktop:h-[calc(100%-2*var(--spacing-panel)-var(--radius-panel))] desktop:w-[calc(50vw-36px)] desktop:rounded-none desktop:rounded-e-[44px]',
         link: 'mt-space-16-20',
         list: 'mt-5 desktop:mt-7',
         panel: 'max-desktop:pt-0 desktop:grid desktop:min-h-[760px] desktop:grid-cols-2 desktop:items-center desktop:gap-x-18 narrow:gap-x-11',
         sizes: '(max-width: 50em) 100vw, max(50vw - 36px, 749px)',
     },
     [QuestionsLook.Contact]: {
-        frame: '-mx-gutter mb-[23px] h-[calc(56vw+var(--radius-panel))] rounded-b-[28px] desktop:mr-0 desktop:mb-0 desktop:h-auto desktop:min-h-[640px] desktop:self-stretch desktop:rounded-none desktop:rounded-r-[44px] narrow:-mr-gutter narrow:mb-10 narrow:h-[calc(340px+var(--radius-panel))] narrow:min-h-0 narrow:rounded-none narrow:rounded-b-[44px]',
+        frame: '-mx-gutter mb-[23px] h-[calc(56vw+var(--radius-panel))] rounded-b-[28px] desktop:me-0 desktop:mb-0 desktop:h-auto desktop:min-h-[640px] desktop:self-stretch desktop:rounded-none desktop:rounded-e-[44px] narrow:-me-gutter narrow:mb-10 narrow:h-[calc(340px+var(--radius-panel))] narrow:min-h-0 narrow:rounded-none narrow:rounded-b-[44px]',
         image: 'object-[50%_30%]!',
         list: 'mt-4 desktop:mt-8',
         panel: 'max-desktop:pt-0 [--questions-line:var(--color-primary-300)] desktop:grid desktop:grid-cols-2 desktop:items-center desktop:gap-x-16 narrow:grid-cols-[minmax(0,1fr)] narrow:pt-0',

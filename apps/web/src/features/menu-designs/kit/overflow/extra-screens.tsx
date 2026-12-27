@@ -71,7 +71,7 @@ function ExtraSheet({
             </div>
             <footer className="mt-[16px] flex flex-none items-center justify-between gap-[16px] border-t border-kit-line pt-[10px]">
                 <Legend />
-                <span className="text-right text-[12px] leading-[1.4] font-medium text-kit-quiet">
+                <span className="text-end text-[12px] leading-[1.4] font-medium text-kit-quiet">
                     {withDots([business.addressLine, business.phone])}
                 </span>
             </footer>

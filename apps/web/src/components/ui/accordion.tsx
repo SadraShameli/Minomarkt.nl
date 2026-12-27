@@ -46,7 +46,7 @@ function AccordionTrigger({
             <AccordionPrimitive.Trigger
                 data-slot="accordion-trigger"
                 className={cn(
-                    'group/accordion-trigger -mx-space-12-14 flex flex-1 items-center justify-between gap-3.5 px-3 py-4 text-left text-[18px] leading-[1.15] font-bold tracking-[-0.01em] text-balance focus-visible:rounded-corner-17-20 focus-visible:-outline-offset-7 aria-disabled:cursor-default aria-disabled:opacity-45 desktop:gap-6 desktop:px-3.5 desktop:py-6 desktop:text-[24px] [&>svg]:size-size-22-24 [&>svg]:flex-none [&>svg]:transition-[rotate] [&>svg]:duration-350 [&>svg]:ease-soft aria-expanded:[&>svg]:rotate-180 motion-reduce:[&>svg]:transition-none noscript:[&>svg]:hidden',
+                    'group/accordion-trigger -mx-space-12-14 flex flex-1 items-center justify-between gap-3.5 px-3 py-4 text-start text-[18px] leading-[1.15] font-bold tracking-[-0.01em] text-balance focus-visible:rounded-corner-17-20 focus-visible:-outline-offset-7 aria-disabled:cursor-default aria-disabled:opacity-45 desktop:gap-6 desktop:px-3.5 desktop:py-6 desktop:text-[24px] [&>svg]:size-size-22-24 [&>svg]:flex-none [&>svg]:transition-[rotate] [&>svg]:duration-350 [&>svg]:ease-soft aria-expanded:[&>svg]:rotate-180 motion-reduce:[&>svg]:transition-none noscript:[&>svg]:hidden',
                     className,
                 )}
                 onClick={(event) => {
@@ -85,7 +85,7 @@ function AccordionContent({
         >
             <div
                 className={cn(
-                    'max-w-[38em] pb-[18px] text-pretty desktop:pr-12 desktop:pb-7 [&_a:not([class])]:link-line-always [&_a:not([class])]:font-bold [&_p+p]:mt-space-9-10',
+                    'max-w-[38em] pb-[18px] text-pretty desktop:pe-12 desktop:pb-7 [&_a:not([class])]:link-line-always [&_a:not([class])]:font-bold [&_p+p]:mt-space-9-10',
                     className,
                 )}
             >

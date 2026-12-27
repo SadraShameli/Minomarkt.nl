@@ -182,7 +182,7 @@ export function MenuDish({ dish, layout }: MenuDishProps) {
                     ))}
                 </div>
             ) : (
-                <p className="text-15-16 leading-[1.2] font-semibold text-(--menu-quiet) max-desktop:col-span-full desktop:max-w-[12ch] desktop:text-right">
+                <p className="text-15-16 leading-[1.2] font-semibold text-(--menu-quiet) max-desktop:col-span-full desktop:max-w-[12ch] desktop:text-end">
                     Tijdelijk niet beschikbaar
                 </p>
             )}

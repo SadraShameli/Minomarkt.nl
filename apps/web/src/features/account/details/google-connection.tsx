@@ -69,7 +69,7 @@ export function GoogleConnection({
                             ? 'Google-account ontkoppelen'
                             : 'Google-account koppelen'
                     }
-                    className="ml-auto max-desktop:px-4 max-desktop:text-[15px]"
+                    className="ms-auto max-desktop:px-4 max-desktop:text-[15px]"
                     onClick={() => {
                         if (!isBusy) {
                             startWork(isConnected ? disconnect : connect);

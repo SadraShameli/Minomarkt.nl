@@ -188,7 +188,7 @@
         }
 
         &:where(li)::before {
-            left: 4px;
+            inset-inline-start: 4px;
             position: absolute;
         }
 
@@ -344,7 +344,7 @@
 
             > :where(h2) {
                 clear: both;
-                float: left;
+                float: inline-start;
                 margin-inline-start: 0;
                 max-width: none;
                 width: 36%;

@@ -84,7 +84,7 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                         aria-haspopup="dialog"
                         className={cn(
                             BUTTON,
-                            "grid min-w-0 flex-1 grid-cols-[calc(var(--spacing-size-46-54)-18px)_minmax(0,1fr)] gap-[7px] pr-space-11-13 pl-space-8-9 text-left leading-[1.05] whitespace-normal max-[359px]:gap-[5px] max-[359px]:px-1.5 min-[375px]:grid-cols-[calc(var(--spacing-size-46-54)-18px)_minmax(0,1fr)_var(--spacing-size-16-18)] min-[600px]:flex-[0_1_340px] large-text:flex-[1_0_100%] large-text:text-left [&_svg:not([class*='size-'])]:size-full",
+                            "grid min-w-0 flex-1 grid-cols-[calc(var(--spacing-size-46-54)-18px)_minmax(0,1fr)] gap-[7px] pe-space-11-13 ps-space-8-9 text-start leading-[1.05] whitespace-normal max-[359px]:gap-[5px] max-[359px]:px-1.5 min-[375px]:grid-cols-[calc(var(--spacing-size-46-54)-18px)_minmax(0,1fr)_var(--spacing-size-16-18)] min-[600px]:flex-[0_1_340px] large-text:flex-[1_0_100%] large-text:text-start [&_svg:not([class*='size-'])]:size-full",
                         )}
                         data-drawing-area=""
                         onClick={() => setListOpen(true)}
@@ -105,9 +105,9 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                     <FilterButton
                         className={cn(
                             BUTTON,
-                            'relative gap-[7px] pr-space-14-16 pl-space-12-14 max-[359px]:gap-[5px] max-[359px]:px-2.5 large-text:flex-1 large-text:justify-center',
+                            'relative gap-[7px] pe-space-14-16 ps-space-12-14 max-[359px]:gap-[5px] max-[359px]:px-2.5 large-text:flex-1 large-text:justify-center',
                         )}
-                        countClassName="absolute -top-1 right-0 h-size-20-22 min-w-size-20-22 px-1.5 text-[14px] leading-(--spacing-size-20-22)"
+                        countClassName="absolute -top-1 end-0 h-size-20-22 min-w-size-20-22 px-1.5 text-[14px] leading-(--spacing-size-20-22)"
                     />
                     <Button
                         aria-label={SEARCH_LABEL}

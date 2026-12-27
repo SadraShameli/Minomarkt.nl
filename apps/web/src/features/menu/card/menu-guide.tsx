@@ -106,7 +106,7 @@ export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
         >
             <Enter
                 className={cn(
-                    'relative flex h-full items-center gap-0.5 pl-[11px] transition-[opacity,visibility] desktop:gap-1.5 desktop:pl-gutter',
+                    'relative flex h-full items-center gap-0.5 ps-[11px] transition-[opacity,visibility] desktop:gap-1.5 desktop:ps-gutter',
                     guide.isLeaving && 'invisible opacity-0',
                 )}
                 effect={EntranceEffect.Row}
@@ -123,7 +123,7 @@ export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
                 </Button>
                 <ul
                     className={cn(
-                        'no-scrollbar flex min-w-0 snap-x snap-mandatory scroll-pl-1 gap-1 overflow-x-auto overscroll-x-contain py-2 pr-space-16-20 pl-1 desktop:scroll-pl-0 desktop:pr-gutter desktop:pl-0',
+                        'no-scrollbar flex min-w-0 snap-x snap-mandatory scroll-ps-1 gap-1 overflow-x-auto overscroll-x-contain py-2 pe-space-16-20 ps-1 desktop:scroll-ps-0 desktop:pe-gutter desktop:ps-0',
                         GLIDE_AREA,
                         CALM_FADE,
                     )}
@@ -156,7 +156,7 @@ export function MenuSide({ categories, guide }: GuideProps) {
     const isDark = guide.sideTone === PanelTone.Dark;
 
     return (
-        <aside className="pointer-events-none absolute top-[calc(var(--radius-panel)+48px)] bottom-22 left-(--side-edge) z-21 hidden w-(--side-width) navigation:block">
+        <aside className="pointer-events-none absolute top-[calc(var(--radius-panel)+48px)] bottom-22 start-(--side-edge) z-21 hidden w-(--side-width) navigation:block">
             <div
                 className={cn(
                     'pointer-events-auto sticky top-28 flex max-h-[calc(100svh-128px)] flex-col overflow-clip rounded-corner-26-30 bg-primary-950 p-space-12-14 text-white shadow-[0_18px_20px] shadow-primary-950/26 transition-[background-color,opacity] duration-[300ms,800ms] ease-soft focus-on-dark motion-reduce:transition-none starting:opacity-0',

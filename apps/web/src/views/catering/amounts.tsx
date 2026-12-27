@@ -57,7 +57,7 @@ export function Amounts({ article, portions, title }: PortionsView) {
             {article && (
                 <Enter effect={EntranceEffect.Rise}>
                     <ArrowLink
-                        className="max-desktop:inline-block max-desktop:leading-[1.35] max-desktop:[&>svg]:ml-[0.4em] max-desktop:[&>svg]:inline-block max-desktop:[&>svg]:align-[-0.12em]"
+                        className="max-desktop:inline-block max-desktop:leading-[1.35] max-desktop:[&>svg]:ms-[0.4em] max-desktop:[&>svg]:inline-block max-desktop:[&>svg]:align-[-0.12em]"
                         link={article}
                     />
                 </Enter>

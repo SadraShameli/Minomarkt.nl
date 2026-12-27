@@ -276,7 +276,7 @@ export function SignInCard({
                         size="none"
                         variant="plain"
                     >
-                        <span className="link-line-always text-left">
+                        <span className="link-line-always text-start">
                             {wholeEmailWord(
                                 isPasswordShown
                                     ? 'Liever een link per e-mail?'

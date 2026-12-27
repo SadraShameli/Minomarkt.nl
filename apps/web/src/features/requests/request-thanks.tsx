@@ -44,7 +44,7 @@ export function RequestThanks({ form, isWaiting }: RequestThanksProps) {
         return (
             <div
                 className={cn(
-                    'flex items-center gap-[11px] rounded-[19px] bg-white py-3 pr-3.5 pl-3 text-left text-balance text-primary-950 outline-none desktop:gap-space-14-16 desktop:rounded-corner-21-24 desktop:py-space-14-16 desktop:pr-space-18-22 desktop:pl-space-14-16',
+                    'flex items-center gap-[11px] rounded-[19px] bg-white py-3 pe-3.5 ps-3 text-start text-balance text-primary-950 outline-none desktop:gap-space-14-16 desktop:rounded-corner-21-24 desktop:py-space-14-16 desktop:pe-space-18-22 desktop:ps-space-14-16',
                     isWaiting && 'inset-ring-2 inset-ring-primary-300',
                 )}
                 ref={place}

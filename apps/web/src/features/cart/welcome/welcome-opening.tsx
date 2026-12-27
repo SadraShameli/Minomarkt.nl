@@ -58,12 +58,12 @@ function Discount({ amount }: { readonly amount: string | null }) {
             >
                 {amount !== null && (
                     <p
-                        className="absolute right-0 bottom-[calc(100%-1.16em)] grid justify-items-end whitespace-nowrap text-primary-200"
+                        className="absolute end-0 bottom-[calc(100%-1.16em)] grid justify-items-end whitespace-nowrap text-primary-200"
                         style={length}
                     >
                         <Enter
                             beat={0}
-                            className="mr-[0.05em] block text-[length:min(1em,3.4em/var(--discount-length))] leading-[0.78] font-extrabold tracking-[-0.05em]"
+                            className="me-[0.05em] block text-[length:min(1em,3.4em/var(--discount-length))] leading-[0.78] font-extrabold tracking-[-0.05em]"
                             effect={EntranceEffect.Rise}
                             render={<strong />}
                         >
@@ -81,7 +81,7 @@ function Discount({ amount }: { readonly amount: string | null }) {
                 <Enter
                     aria-hidden
                     beat={0}
-                    className="absolute bottom-0 left-0 w-[0.906em] [&_svg]:block [&_svg]:h-auto [&_svg]:w-full [&_svg]:drop-shadow-[0_28px_24px] [&_svg]:drop-shadow-primary-950/45"
+                    className="absolute bottom-0 start-0 w-[0.906em] [&_svg]:block [&_svg]:h-auto [&_svg]:w-full [&_svg]:drop-shadow-[0_28px_24px] [&_svg]:drop-shadow-primary-950/45"
                     data-drawing-area=""
                     effect={EntranceEffect.Drawing}
                 >

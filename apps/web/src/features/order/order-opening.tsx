@@ -32,7 +32,7 @@ const MOMENT =
     'text-[clamp(21px,6.2vw,27px)] smallest:text-[20px] desktop:text-[min(clamp(28px,3.2vw,46px),5.5svh)]';
 
 const DRAWING =
-    'absolute right-gutter -bottom-[34px] z-1 desktop:static desktop:mb-[calc(-48px-var(--opening-foot))] desktop:grid desktop:place-items-center desktop:self-end';
+    'absolute end-gutter -bottom-[34px] z-1 desktop:static desktop:mb-[calc(-48px-var(--opening-foot))] desktop:grid desktop:place-items-center desktop:self-end';
 
 const PICTURE =
     '[&>svg]:h-[62px] [&>svg]:w-auto desktop:[&>svg]:h-auto desktop:[&>svg]:w-[clamp(150px,min(19vw,32svh),280px)]';

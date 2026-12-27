@@ -20,7 +20,7 @@ import {
 export const FILTER_BUTTON_MARK = 'data-filter-button';
 
 export const TILE =
-    'group/option relative mb-0 flex min-h-size-44-48 cursor-pointer items-center gap-2 rounded-corner-21-24 bg-primary-100 py-1.5 pr-space-16-18 pl-space-11-12 text-16-18 leading-[1.2] font-bold transition-colors hover:bg-primary-300 has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-primary-700 has-checked:bg-primary-950 has-checked:text-white has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:hover:bg-primary-950';
+    'group/option relative mb-0 flex min-h-size-44-48 cursor-pointer items-center gap-2 rounded-corner-21-24 bg-primary-100 py-1.5 pe-space-16-18 ps-space-11-12 text-16-18 leading-[1.2] font-bold transition-colors hover:bg-primary-300 has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-primary-700 has-checked:bg-primary-950 has-checked:text-white has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:hover:bg-primary-950';
 export const TILES = 'flex flex-wrap gap-2 desktop:gap-space-9-10';
 
 interface FilterButtonProps {

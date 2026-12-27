@@ -122,7 +122,7 @@ export function AddressCard({
                 )}
                 <Button
                     aria-label={`Verwijder adres: ${name}`}
-                    className="-mr-space-11-12 ml-auto size-size-44-48 large-text:min-h-size-44-48"
+                    className="-me-space-11-12 ms-auto size-size-44-48 large-text:min-h-size-44-48"
                     onClick={() => toggle(true)}
                     ref={ask}
                     size="icon"
@@ -143,7 +143,7 @@ export function AddressCard({
                     role="group"
                 >
                     <strong
-                        className="mr-auto text-18-20 font-bold max-desktop:w-full"
+                        className="me-auto text-18-20 font-bold max-desktop:w-full"
                         id={questionId}
                     >
                         Adres verwijderen?

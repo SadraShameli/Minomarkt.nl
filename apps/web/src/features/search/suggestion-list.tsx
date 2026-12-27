@@ -46,7 +46,7 @@ const LOOKS = {
         photo: 'size-11 rounded-md desktop:size-14 desktop:rounded-lg',
         photoSizes: '(max-width: 50em) 44px, 56px',
         price: 'text-[16px] @max-[440px]:w-min max-md:w-min desktop:text-17-19',
-        row: 'min-h-[58px] gap-space-12-14 rounded-corner-19-22 py-[7px] pr-space-12-14 pl-2 text-[16px] leading-[1.2] font-normal desktop:min-h-[70px] desktop:text-[19px] @max-[440px]:gap-2.5 @max-[440px]:pr-2 @max-[440px]:text-[16px] data-highlighted:bg-primary-100',
+        row: 'min-h-[58px] gap-space-12-14 rounded-corner-19-22 py-[7px] pe-space-12-14 ps-2 text-[16px] leading-[1.2] font-normal desktop:min-h-[70px] desktop:text-[19px] @max-[440px]:gap-2.5 @max-[440px]:pe-2 @max-[440px]:text-[16px] data-highlighted:bg-primary-100',
         title: 'px-space-11-12 pt-2 pb-1 text-16-18 font-bold',
     },
     panel: {
@@ -58,8 +58,8 @@ const LOOKS = {
         name: 'text-[length:max(12px,min(1em,200cqi/(0.55*max(1,var(--letters)))))]',
         photo: 'size-12 rounded-lg desktop:size-20 desktop:rounded-corner-17-20',
         photoSizes: '(max-width: 50em) 48px, 80px',
-        price: 'max-md:w-min large-text:w-auto large-text:text-left',
-        row: '-mx-[11px] min-h-0 gap-3 rounded-xl py-[7px] pr-3.5 pl-[11px] text-[16px] leading-[1.1] font-bold desktop:-mx-3.5 desktop:gap-5 desktop:rounded-[34px] desktop:py-3 desktop:pr-6 desktop:pl-3.5 desktop:text-[22px] data-highlighted:bg-primary-950 data-highlighted:text-primary-200 large-text:flex-wrap',
+        price: 'max-md:w-min large-text:w-auto large-text:text-start',
+        row: '-mx-[11px] min-h-0 gap-3 rounded-xl py-[7px] pe-3.5 ps-[11px] text-[16px] leading-[1.1] font-bold desktop:-mx-3.5 desktop:gap-5 desktop:rounded-[34px] desktop:py-3 desktop:pe-6 desktop:ps-3.5 desktop:text-[22px] data-highlighted:bg-primary-950 data-highlighted:text-primary-200 large-text:flex-wrap',
         title: 'mb-1 p-0 text-[16px] font-extrabold tracking-[-0.02em] desktop:text-[26px]',
     },
 } as const satisfies Record<SuggestionLook, object>;
@@ -141,7 +141,7 @@ function SuggestionRow({
             {price !== undefined && (
                 <b
                     className={cn(
-                        'flex-none text-right font-bold tabular-nums',
+                        'flex-none text-end font-bold tabular-nums',
                         looks.price,
                     )}
                 >

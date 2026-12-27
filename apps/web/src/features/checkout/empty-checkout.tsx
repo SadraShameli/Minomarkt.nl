@@ -40,7 +40,7 @@ export function EmptyCheckout({ orderUrl }: { readonly orderUrl: string }) {
             >
                 <div data-drawing="">
                     <MovingDrawing
-                        className="[&_svg]:h-auto [&_svg]:w-[calc(clamp(130px,19vw,260px)*var(--drawing-scale))] desktop:[&_svg]:mr-[4vw]"
+                        className="[&_svg]:h-auto [&_svg]:w-[calc(clamp(130px,19vw,260px)*var(--drawing-scale))] desktop:[&_svg]:me-[4vw]"
                         movement={MovementName.Takeaway}
                     >
                         <Takeaway />

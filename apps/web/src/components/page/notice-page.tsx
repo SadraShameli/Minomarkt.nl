@@ -39,7 +39,7 @@ const LINKS = [
 ] as const;
 
 const TRAIL = [
-    'short:mb-0 desktop:absolute desktop:top-[148px] desktop:left-gutter desktop:mb-0 desktop:max-w-[32%]',
+    'short:mb-0 desktop:absolute desktop:top-[148px] desktop:start-gutter desktop:mb-0 desktop:max-w-[32%]',
     'desktop:[&_[data-slot=breadcrumb-list]]:flex-nowrap desktop:[&_[data-slot=breadcrumb-item]]:max-w-full desktop:[&_[data-slot=breadcrumb-item]]:flex-none desktop:[&_[data-slot=breadcrumb-item]:last-child]:min-w-0 desktop:[&_[data-slot=breadcrumb-item]:last-child]:flex-initial',
     'desktop:[&_[data-slot=breadcrumb-page]]:block desktop:[&_[data-slot=breadcrumb-page]]:truncate desktop:[&_[data-slot=breadcrumb-page]]:leading-8',
 ].join(' ');

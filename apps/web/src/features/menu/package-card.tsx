@@ -130,7 +130,7 @@ function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
                     {pieces > 1 && (
                         <PhotoMark
                             className={cn(
-                                'absolute -top-[7px] -right-2 grid h-[max(var(--spacing-size-22-24),1.4em)] min-w-size-26-28 place-items-center rounded-pill bg-primary-700 px-1.5 text-[14px] leading-none font-extrabold text-white',
+                                'absolute -top-[7px] -end-2 grid h-[max(var(--spacing-size-22-24),1.4em)] min-w-size-26-28 place-items-center rounded-pill bg-primary-700 px-1.5 text-[14px] leading-none font-extrabold text-white',
                                 tone === PackageTone.Terra && 'bg-primary-950',
                             )}
                             order={order}
@@ -180,7 +180,7 @@ export function PackageCard({ dishes, look, offered }: PackageCardProps) {
                 className={cn(
                     'block p-[9px] pb-0 desktop:p-3.5 desktop:pb-0',
                     isWide &&
-                        "desktop:grid desktop:self-stretch desktop:pr-0 desktop:pb-3.5 desktop:before:pt-[calc(100%/1.5)] desktop:before:content-[''] desktop:before:[grid-area:1/1]",
+                        "desktop:grid desktop:self-stretch desktop:pe-0 desktop:pb-3.5 desktop:before:pt-[calc(100%/1.5)] desktop:before:content-[''] desktop:before:[grid-area:1/1]",
                     isAlone && 'desktop:before:pt-[100%]',
                 )}
                 href={address}

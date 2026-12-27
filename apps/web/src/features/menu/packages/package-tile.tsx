@@ -82,7 +82,7 @@ const SHAPES: Readonly<Record<TileShape, ShapeLook>> = {
         photoPlace: 'packageTileFull',
         photoShape: 1.27,
         price: 'desktop:[--price-size:52px]',
-        text: 'px-3 pt-3.5 pb-2.5 desktop:py-8 desktop:pr-7 desktop:pl-11',
+        text: 'px-3 pt-3.5 pb-2.5 desktop:py-8 desktop:pe-7 desktop:ps-11',
         title: '[--fit-size:31px] desktop:[--fit-size:60px]',
     },
     [TileShape.Slim]: {
@@ -101,7 +101,7 @@ const SHAPES: Readonly<Record<TileShape, ShapeLook>> = {
         photo: cn(SMALL_PHOTO, 'xl:flex-[0_0_47%]'),
         photoPlace: 'packageTileWide',
         photoShape: 1.12,
-        text: 'px-2 pt-3 pb-1.5 desktop:min-h-[250px] desktop:flex-none desktop:pt-4 xl:min-h-0 xl:flex-1 xl:pt-3 xl:pr-2.5 xl:pb-2 xl:pl-[22px]',
+        text: 'px-2 pt-3 pb-1.5 desktop:min-h-[250px] desktop:flex-none desktop:pt-4 xl:min-h-0 xl:flex-1 xl:pt-3 xl:pe-2.5 xl:pb-2 xl:ps-[22px]',
         title: '[--fit-size:20px] desktop:[--fit-size:27px]',
     },
 };
@@ -177,11 +177,11 @@ export function PackageTile({
                     />
                 </Link>
                 <span
-                    className="pointer-events-none absolute top-1.5 left-1.5 desktop:top-2.5 desktop:left-2.5"
+                    className="pointer-events-none absolute top-1.5 start-1.5 desktop:top-2.5 desktop:start-2.5"
                     data-saving=""
                 >
                     <PackageSaving
-                        className="h-auto gap-1.5 bg-primary-950 py-[5px] text-[14px] leading-[1.2] font-semibold text-white has-[>svg]:pr-[9px] has-[>svg]:pl-2 max-[380px]:has-[>svg]:px-[7px] desktop:py-[7px] desktop:text-[15px] desktop:has-[>svg]:pr-3.5 desktop:has-[>svg]:pl-[11px] max-[380px]:[&>svg]:hidden"
+                        className="h-auto gap-1.5 bg-primary-950 py-[5px] text-[14px] leading-[1.2] font-semibold text-white has-[>svg]:pe-[9px] has-[>svg]:ps-2 max-[380px]:has-[>svg]:px-[7px] desktop:py-[7px] desktop:text-[15px] desktop:has-[>svg]:pe-3.5 desktop:has-[>svg]:ps-[11px] max-[380px]:[&>svg]:hidden"
                         icon={<Tag />}
                         offered={offered}
                     />
@@ -242,7 +242,7 @@ export function PackageTile({
                                         {pieces > 1 && (
                                             <span
                                                 className={cn(
-                                                    'absolute -right-1 -bottom-[3px] min-w-[21px] rounded-pill px-[5px] text-center text-[14px] leading-[21px] font-bold',
+                                                    'absolute -end-1 -bottom-[3px] min-w-[21px] rounded-pill px-[5px] text-center text-[14px] leading-[21px] font-bold',
                                                     tone.count,
                                                 )}
                                             >

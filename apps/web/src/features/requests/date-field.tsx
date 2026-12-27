@@ -119,7 +119,7 @@ export function DateField({
                     {...input}
                     aria-haspopup="dialog"
                     autoComplete="off"
-                    className="cursor-pointer pr-space-43-52 max-desktop:pr-10!"
+                    className="cursor-pointer pe-space-43-52 max-desktop:pe-10!"
                     onBlur={(event) => {
                         input.onBlur?.(event);
                         if (
@@ -159,7 +159,7 @@ export function DateField({
                     type="text"
                     value={value}
                 />
-                <CalendarIcon className="pointer-events-none absolute top-[calc((var(--field-height,var(--spacing-size-52-60))-var(--spacing-size-20-22))/2)] right-3 size-size-20-22 desktop:right-space-16-18" />
+                <CalendarIcon className="pointer-events-none absolute top-[calc((var(--field-height,var(--spacing-size-52-60))-var(--spacing-size-20-22))/2)] end-3 size-size-20-22 desktop:end-space-16-18" />
             </div>
             <Popover.Portal>
                 <Popover.Positioner

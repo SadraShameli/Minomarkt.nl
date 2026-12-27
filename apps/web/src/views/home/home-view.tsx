@@ -41,7 +41,7 @@ async function BlocksWithoutPlace({
 
     return (
         blocks.length > 0 && (
-            <div className="fixed bottom-4 left-4 z-40 print:hidden">
+            <div className="fixed bottom-4 start-4 z-40 print:hidden">
                 <Alert variant="info">
                     <AlertContent>
                         {blocks.map(({ blockType, id }) => (

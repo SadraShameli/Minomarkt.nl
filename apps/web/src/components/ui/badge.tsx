@@ -20,7 +20,7 @@ const badgeVariants = cva(
                 default:
                     'gap-1.5 px-space-9-10 py-2 text-[0.85rem] leading-none [&>svg]:size-3.5',
                 sm: 'gap-1 px-2 py-1.25 text-14-12 leading-none [&>svg]:size-3',
-                lg: 'h-9 gap-1.5 px-space-14-16 text-15-16 leading-none whitespace-nowrap has-[>svg]:pr-space-12-14 has-[>svg]:pl-space-9-10 [&>svg]:size-size-16-18',
+                lg: 'h-9 gap-1.5 px-space-14-16 text-15-16 leading-none whitespace-nowrap has-[>svg]:pe-space-12-14 has-[>svg]:ps-space-9-10 [&>svg]:size-size-16-18',
             },
         },
         defaultVariants: {

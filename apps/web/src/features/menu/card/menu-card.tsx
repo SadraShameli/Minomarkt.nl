@@ -184,7 +184,7 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
                     {panels.map(({ categories: own, tone }, index) => (
                         <div
                             className={cn(
-                                'relative z-(--panel-order) -mt-(--radius-panel) rounded-b-panel bg-(--menu-color) pt-[calc(var(--radius-panel)+var(--spacing-space-33-40))] pr-gutter pb-space-37-45 pl-(--menu-left) text-(--menu-ink) [--menu-ink:var(--color-primary-950)] [--menu-quiet:var(--color-primary-900)] desktop:pt-[calc(var(--radius-panel)+72px)] desktop:pb-22',
+                                'relative z-(--panel-order) -mt-(--radius-panel) rounded-b-panel bg-(--menu-color) pt-[calc(var(--radius-panel)+var(--spacing-space-33-40))] pe-gutter pb-space-37-45 ps-(--menu-left) text-(--menu-ink) [--menu-ink:var(--color-primary-950)] [--menu-quiet:var(--color-primary-900)] desktop:pt-[calc(var(--radius-panel)+72px)] desktop:pb-22',
                                 TONES[tone],
                                 index === 0 &&
                                     'mt-0 pt-[calc(var(--menu-guide)+26px)] desktop:pt-[calc(var(--menu-guide)+48px)]',

@@ -142,8 +142,8 @@ function DrawerContent({
                                 className={cn(
                                     windowCloseVariants({ tone }),
                                     tone === 'dark'
-                                        ? 'top-space-14-16 right-space-12-14'
-                                        : 'top-3.5 right-3.5',
+                                        ? 'top-space-14-16 end-space-12-14'
+                                        : 'top-3.5 end-3.5',
                                 )}
                             >
                                 <XIcon />
@@ -161,7 +161,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="drawer-header"
             className={cn(
-                'flex min-h-18 flex-none flex-col justify-center gap-2 py-3 pr-[66px] pl-(--drawer-pad)',
+                'flex min-h-18 flex-none flex-col justify-center gap-2 py-3 pe-[66px] ps-(--drawer-pad)',
                 className,
             )}
             {...props}

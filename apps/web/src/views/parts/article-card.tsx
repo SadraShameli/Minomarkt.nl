@@ -61,10 +61,10 @@ const ALONE: CardParts = {
 };
 
 const LARGE: CardParts = {
-    card: 'flex flex-col gap-2 rounded-[28px] bg-primary-200 pb-space-20-24 [--fit-room:calc(100cqi-36px)] desktop:col-span-2 desktop:grid desktop:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] desktop:grid-rows-[1fr_auto_auto_auto_1fr] desktop:gap-x-10 desktop:gap-y-3 desktop:rounded-[44px] desktop:pr-10 desktop:pb-0 desktop:[--fit-room:calc((100cqi-40px)*0.56)]',
+    card: 'flex flex-col gap-2 rounded-[28px] bg-primary-200 pb-space-20-24 [--fit-room:calc(100cqi-36px)] desktop:col-span-2 desktop:grid desktop:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] desktop:grid-rows-[1fr_auto_auto_auto_1fr] desktop:gap-x-10 desktop:gap-y-3 desktop:rounded-[44px] desktop:pe-10 desktop:pb-0 desktop:[--fit-room:calc((100cqi-40px)*0.56)]',
     date: 'mx-[18px] text-[14px] desktop:row-start-2 desktop:mx-0',
     link: 'after:rounded-[28px] desktop:after:rounded-[44px]',
-    photo: 'mb-space-9-10 aspect-square rounded-t-[28px] desktop:row-span-full desktop:m-0 desktop:aspect-auto desktop:h-full desktop:min-h-[400px] desktop:rounded-l-[44px] desktop:rounded-tr-none',
+    photo: 'mb-space-9-10 aspect-square rounded-t-[28px] desktop:row-span-full desktop:m-0 desktop:aspect-auto desktop:h-full desktop:min-h-[400px] desktop:rounded-s-[44px] desktop:rounded-se-none',
     summary: 'mx-[18px] desktop:row-start-4 desktop:mx-0 desktop:text-[19px]',
     title: 'mx-[18px] leading-[1.08] tracking-[-0.01em] [--fit-size:23px] desktop:row-start-3 desktop:mx-0 desktop:leading-[1.02] desktop:tracking-[-0.02em] desktop:[--fit-size:clamp(28px,2.7vw,40px)]',
 };

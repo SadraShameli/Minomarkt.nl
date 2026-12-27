@@ -31,17 +31,17 @@ const RECEIPT =
 const SLOT =
     'relative z-1 hidden h-size-24-26 rounded-pill bg-primary-700 after:absolute after:inset-x-3.5 after:inset-y-[9px] after:rounded-pill after:bg-primary-950 min-[1001px]:block';
 const PAPER =
-    'grid max-h-[calc(100dvh-120px)] grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)] rounded-corner-26-30 bg-primary-100 py-1.5 pr-2 pl-space-16-20 shadow-[0_18px_40px_color-mix(in_srgb,var(--color-primary-950)_26%,transparent)] min-[1001px]:mx-space-14-16 min-[1001px]:-mt-[13px] min-[1001px]:flex min-[1001px]:max-h-[max(350px,calc(100dvh-160px))] min-[1001px]:flex-col min-[1001px]:rounded-t-none min-[1001px]:rounded-b-corner-23-26 min-[1001px]:bg-primary-200 min-[1001px]:px-space-16-18 min-[1001px]:pt-space-26-32 min-[1001px]:pb-space-16-18';
+    'grid max-h-[calc(100dvh-120px)] grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)] rounded-corner-26-30 bg-primary-100 py-1.5 pe-2 ps-space-16-20 shadow-[0_18px_40px_color-mix(in_srgb,var(--color-primary-950)_26%,transparent)] min-[1001px]:mx-space-14-16 min-[1001px]:-mt-[13px] min-[1001px]:flex min-[1001px]:max-h-[max(350px,calc(100dvh-160px))] min-[1001px]:flex-col min-[1001px]:rounded-t-none min-[1001px]:rounded-b-corner-23-26 min-[1001px]:bg-primary-200 min-[1001px]:px-space-16-18 min-[1001px]:pt-space-26-32 min-[1001px]:pb-space-16-18';
 const LOW_FOLD =
     '[@media(min-width:1001px)_and_(max-height:760px)]:overflow-x-hidden [@media(min-width:1001px)_and_(max-height:760px)]:overflow-y-auto [@media(min-width:1001px)_and_(max-height:760px)]:overscroll-contain [@media(min-width:1001px)_and_(max-height:760px)]:[scrollbar-color:var(--color-primary-500)_transparent] [@media(min-width:1001px)_and_(max-height:760px)]:[scrollbar-width:thin]';
 const FOLD =
     'max-[1000px]:col-span-full max-[1000px]:row-start-1 max-[1000px]:min-h-0 max-[1000px]:w-0 max-[1000px]:min-w-full min-[1001px]:flex min-[1001px]:h-auto min-[1001px]:min-h-0 min-[1001px]:flex-col min-[1001px]:overflow-visible min-[1001px]:transition-none';
 const DETAILS =
-    'flex min-h-0 flex-col max-[1000px]:max-h-[calc(100dvh-210px)] max-[1000px]:overflow-hidden max-[1000px]:pt-space-11-12 max-[1000px]:pr-space-11-12 [@media(min-width:1001px)_and_(max-height:760px)]:flex-none';
+    'flex min-h-0 flex-col max-[1000px]:max-h-[calc(100dvh-210px)] max-[1000px]:overflow-hidden max-[1000px]:pt-space-11-12 max-[1000px]:pe-space-11-12 [@media(min-width:1001px)_and_(max-height:760px)]:flex-none';
 const LINES =
     'mt-1 mb-space-11-12 min-h-size-56-64 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-color:var(--color-primary-500)_transparent] [scrollbar-width:thin] [@media(min-width:1001px)_and_(max-height:760px)]:flex-none [@media(min-width:1001px)_and_(max-height:760px)]:overflow-visible';
 const PRINT_KIND =
-    'gap-1.75 bg-white px-space-14-16 hover:bg-primary-200 min-[1001px]:hover:bg-primary-100 aria-pressed:hover:bg-primary-950 [&>svg]:-mr-1.75 [&>svg]:w-0 [&>svg]:opacity-0 [&>svg]:[stroke-width:3] motion-safe:[&>svg]:transition-[margin,opacity,width] aria-pressed:[&>svg]:mr-0 aria-pressed:[&>svg]:w-size-16-18 aria-pressed:[&>svg]:opacity-100';
+    'gap-1.75 bg-white px-space-14-16 hover:bg-primary-200 min-[1001px]:hover:bg-primary-100 aria-pressed:hover:bg-primary-950 [&>svg]:-me-1.75 [&>svg]:w-0 [&>svg]:opacity-0 [&>svg]:[stroke-width:3] motion-safe:[&>svg]:transition-[margin,opacity,width] aria-pressed:[&>svg]:me-0 aria-pressed:[&>svg]:w-size-16-18 aria-pressed:[&>svg]:opacity-100';
 
 function followBeside(change: () => void): () => void {
     const query = window.matchMedia(BESIDE_QUERY);
@@ -99,7 +99,7 @@ function PrintKinds() {
 
     return (
         <div className="mb-space-11-12 flex flex-none items-center gap-1.5 font-bold">
-            <span className="mr-auto" id={labelId}>
+            <span className="me-auto" id={labelId}>
                 {word('receipt_formats')}
             </span>
             <ToggleGroup
@@ -170,13 +170,13 @@ export function MenuReceipt() {
                     </h2>
                 ) : (
                     <CollapsibleTrigger
-                        className="flex min-h-touch items-center gap-space-9-10 text-left min-[1001px]:hidden"
+                        className="flex min-h-touch items-center gap-space-9-10 text-start min-[1001px]:hidden"
                         {...TARGET}
                     >
                         {title}
                         <ChevronDown
                             className={cn(
-                                'mr-space-9-10 size-size-20-22 flex-none rotate-180 motion-safe:transition-[rotate] motion-safe:duration-350',
+                                'me-space-9-10 size-size-20-22 flex-none rotate-180 motion-safe:transition-[rotate] motion-safe:duration-350',
                                 isOpen && 'rotate-0',
                             )}
                         />

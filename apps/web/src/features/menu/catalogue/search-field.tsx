@@ -126,10 +126,10 @@ export function BarSearch({
             ref={place}
             role="presentation"
         >
-            <CatalogueSearch className="block flex-auto [&_[data-align=inline-end]]:hidden [&_[data-slot=input-group]]:h-(--bar-button) [&_[data-slot=input-group]]:pr-12" />
+            <CatalogueSearch className="block flex-auto [&_[data-align=inline-end]]:hidden [&_[data-slot=input-group]]:h-(--bar-button) [&_[data-slot=input-group]]:pe-12" />
             <Button
                 aria-label="Zoeken sluiten"
-                className="absolute right-2 hover:bg-primary-200 large-text:min-h-touch"
+                className="absolute end-2 hover:bg-primary-200 large-text:min-h-touch"
                 onClick={({ detail }) => close(detail === 0)}
                 size="icon-xs"
                 variant="ghost"

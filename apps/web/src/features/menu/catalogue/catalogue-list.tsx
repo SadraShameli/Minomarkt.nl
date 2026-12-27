@@ -70,7 +70,7 @@ export function CatalogueList({
     return (
         <Panel
             aria-label="Gerechten"
-            className="pt-[calc(var(--radius-panel)+23px)] desktop:pt-[calc(var(--radius-panel)+44px)] min-[1001px]:col-start-1 min-[1001px]:row-start-2 min-[1001px]:pl-(--side-room)"
+            className="pt-[calc(var(--radius-panel)+23px)] desktop:pt-[calc(var(--radius-panel)+44px)] min-[1001px]:col-start-1 min-[1001px]:row-start-2 min-[1001px]:ps-(--side-room)"
             id={DISHES_ANCHOR}
         >
             <ListStatus

@@ -155,7 +155,7 @@ export function ReviewSlider({
                 </PanelTitle>
                 {hasSteps && (
                     <StepButtons
-                        className="ml-auto max-desktop:hidden"
+                        className="ms-auto max-desktop:hidden"
                         hasNext={current < quotes.length - 1}
                         hasPrevious={current > 0}
                         names={NAMES}

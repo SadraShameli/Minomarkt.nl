@@ -74,14 +74,14 @@ export function FoldCard({
             {...props}
         >
             <AccordionTrigger
-                className="mx-0 min-h-14 justify-start gap-space-12-14 px-4 py-2.75 pr-3.5 text-[16px] leading-[1.2] font-extrabold focus-visible:rounded-[21px] desktop:min-h-19 desktop:gap-space-12-14 desktop:px-6.5 desktop:py-3.5 desktop:pr-5.5 desktop:text-[21px] desktop:focus-visible:rounded-[28px] large-text:flex-wrap [&>svg]:size-size-20-22"
+                className="mx-0 min-h-14 justify-start gap-space-12-14 px-4 py-2.75 pe-3.5 text-[16px] leading-[1.2] font-extrabold focus-visible:rounded-[21px] desktop:min-h-19 desktop:gap-space-12-14 desktop:px-6.5 desktop:py-3.5 desktop:pe-5.5 desktop:text-[21px] desktop:focus-visible:rounded-[28px] large-text:flex-wrap [&>svg]:size-size-20-22"
                 data-fold-words=""
             >
                 <span className={cn(note === undefined && 'flex-1')}>
                     {name}
                 </span>
                 {note !== undefined && (
-                    <span className="ml-auto text-[14px] font-medium tracking-normal desktop:text-[16px] large-text:ml-0">
+                    <span className="ms-auto text-[14px] font-medium tracking-normal desktop:text-[16px] large-text:ms-0">
                         {note}
                     </span>
                 )}

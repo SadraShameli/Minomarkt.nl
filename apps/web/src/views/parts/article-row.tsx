@@ -13,7 +13,7 @@ const PHOTO_SIZES =
     '(max-width: 29.9375em) calc(85.5vw - 31px), (max-width: 50em) calc(62.5vw - 27px), (max-width: 73.75em) calc(41.7vw - 39px), clamp(96px, 14svh, 164px)';
 
 const ROW =
-    '[&_[data-slot=carousel-content]]:-my-2 [&_[data-slot=carousel-content]]:py-2 desktop:[&_[data-slot=carousel-content]]:-ml-2 desktop:[&_[data-slot=carousel-content]]:pl-2';
+    '[&_[data-slot=carousel-content]]:-my-2 [&_[data-slot=carousel-content]]:py-2 desktop:[&_[data-slot=carousel-content]]:-ms-2 desktop:[&_[data-slot=carousel-content]]:ps-2';
 
 const CARD =
     'w-[calc((100vw-var(--spacing-gutter))/1.17-14px)] min-[480px]:max-desktop:w-[calc((100vw-var(--spacing-gutter))/1.6-14px)] min-[640px]:max-desktop:w-[calc((100vw-var(--spacing-gutter))/2.3-14px)] desktop:w-[calc((100%-24px)/2)] min-[1400px]:w-[calc((100%-48px)/3)] narrow:[@media(max-aspect-ratio:3/4)]:w-[calc((100vw-var(--spacing-gutter))/2.4-24px)]';

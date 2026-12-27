@@ -9,6 +9,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import type { MouseEvent } from 'react';
 
+import { addressWithKey } from '~/features/order/kept-key';
 import { usePathname } from '~/lib/i18n/navigation';
 import { switchLanguage } from '~/lib/i18n/switch-language';
 import { cn } from '~/lib/utils';
@@ -25,7 +26,7 @@ export function LanguageLinks({ className }: { readonly className?: string }) {
     const choose = (event: MouseEvent, next: Locale): void => {
         if (isPlain(event)) {
             event.preventDefault();
-            switchLanguage(locale, next);
+            switchLanguage(locale, next, addressWithKey());
         }
     };
 

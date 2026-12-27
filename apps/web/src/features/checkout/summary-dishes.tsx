@@ -10,7 +10,7 @@ import { cn } from '~/lib/utils';
 
 const PHOTO_SIZES = '(max-width: 50em) 48px, 56px';
 const NAME = 'text-16-18 font-bold wrap-break-word max-[349px]:text-[14px]';
-const TOTAL = 'text-right text-16-18 font-bold tabular-nums';
+const TOTAL = 'text-end text-16-18 font-bold tabular-nums';
 
 export interface SummaryDish extends Pick<
     CartLine,

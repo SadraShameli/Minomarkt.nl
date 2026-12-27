@@ -64,7 +64,7 @@ const FIELD_COLORS =
     '[--list-field-hover:var(--color-primary-200)] [--list-field:var(--color-primary-100)] in-data-[tone=light]:[--list-field:var(--color-white)] in-data-[tone=sand]:[--list-field:var(--color-white)]';
 
 const FIELD =
-    'h-12 rounded-pill border-0 has-[>[data-align=inline-end]]:[&>input]:pr-0 has-[>[data-align=inline-start]]:[&>input]:pl-0 bg-(--list-field) px-0.5 has-[[data-slot=input-group-control]:focus-visible]:shadow-[0_0_0_2px_var(--color-primary-600)] has-[[data-slot=input-group-control]:focus-visible]:outline-offset-2 desktop:h-14 desktop:flex-[0_1_var(--list-search,340px)] desktop:px-1.5';
+    'h-12 rounded-pill border-0 has-[>[data-align=inline-end]]:[&>input]:pe-0 has-[>[data-align=inline-start]]:[&>input]:ps-0 bg-(--list-field) px-0.5 has-[[data-slot=input-group-control]:focus-visible]:shadow-[0_0_0_2px_var(--color-primary-600)] has-[[data-slot=input-group-control]:focus-visible]:outline-offset-2 desktop:h-14 desktop:flex-[0_1_var(--list-search,340px)] desktop:px-1.5';
 
 const FIELD_BUTTON =
     'rounded-full hover:bg-(--list-field-hover) focus-visible:rounded-full focus-visible:-outline-offset-3';
@@ -214,7 +214,7 @@ function Choices({
                                 {picture}
                                 {unbroken(choice.label)}
                                 {count !== undefined && (
-                                    <span className="ml-2 tabular-nums">
+                                    <span className="ms-2 tabular-nums">
                                         {count}
                                     </span>
                                 )}
@@ -324,7 +324,7 @@ export function ListBar({
             ))}
             {search && (
                 <InputGroup className={FIELD}>
-                    <InputGroupAddon className="p-0 has-[>button]:pl-0">
+                    <InputGroupAddon className="p-0 has-[>button]:ps-0">
                         <InputGroupButton
                             aria-label="Zoeken"
                             className={FIELD_BUTTON}
@@ -349,7 +349,7 @@ export function ListBar({
                     {word !== '' && (
                         <InputGroupAddon
                             align="inline-end"
-                            className="p-0 has-[>button]:pr-0 noscript:hidden"
+                            className="p-0 has-[>button]:pe-0 noscript:hidden"
                         >
                             <InputGroupButton
                                 aria-label="Zoekterm wissen"

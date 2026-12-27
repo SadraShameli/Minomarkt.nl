@@ -75,7 +75,7 @@ export function DishChoices({
         >
             {choices.map((choice, place) => (
                 <li
-                    className="mr-1 inline-block max-w-full last:mr-0"
+                    className="me-1 inline-block max-w-full last:me-0"
                     key={`${choice.groupTitle} ${choice.label}`}
                 >
                     {choiceText(choice)}

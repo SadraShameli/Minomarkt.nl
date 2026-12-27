@@ -36,7 +36,7 @@ export function SectionTitle({
                     />
                 )}
                 {aside && (
-                    <span className="ml-auto text-[length:max(var(--kit-letter-min),calc(24*var(--kit-fit-unit)))] text-kit-quiet">
+                    <span className="ms-auto text-[length:max(var(--kit-letter-min),calc(24*var(--kit-fit-unit)))] text-kit-quiet">
                         {aside}
                     </span>
                 )}

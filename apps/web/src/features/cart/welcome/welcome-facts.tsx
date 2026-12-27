@@ -22,10 +22,10 @@ const PHOTO_SIZES =
     '(max-width: 50em) 100vw, (max-width: 73.75em) 47.5vw, 716px';
 
 const WITH_PHOTO =
-    'max-desktop:pt-0 desktop:grid desktop:min-h-[760px] desktop:items-center desktop:pr-[calc(42vw+64px)] narrow:pr-[calc(38vw+40px)]';
+    'max-desktop:pt-0 desktop:grid desktop:min-h-[760px] desktop:items-center desktop:pe-[calc(42vw+64px)] narrow:pe-[calc(38vw+40px)]';
 
 const PHOTO =
-    '-mx-gutter mb-6.5 h-[clamp(260px,65.4vw,447px)] overflow-clip rounded-b-[28px] desktop:absolute desktop:top-[calc(var(--spacing-panel)+var(--radius-panel))] desktop:right-0 desktop:mx-0 desktop:mb-0 desktop:h-[calc(100%-2*var(--spacing-panel)-var(--radius-panel))] desktop:w-[42vw] desktop:rounded-l-[44px] desktop:rounded-r-none narrow:inset-y-0 narrow:my-auto narrow:h-[47.5vw] narrow:w-[38vw]';
+    '-mx-gutter mb-6.5 h-[clamp(260px,65.4vw,447px)] overflow-clip rounded-b-[28px] desktop:absolute desktop:top-[calc(var(--spacing-panel)+var(--radius-panel))] desktop:end-0 desktop:mx-0 desktop:mb-0 desktop:h-[calc(100%-2*var(--spacing-panel)-var(--radius-panel))] desktop:w-[42vw] desktop:rounded-s-[44px] desktop:rounded-e-none narrow:inset-y-0 narrow:my-auto narrow:h-[47.5vw] narrow:w-[38vw]';
 
 interface WelcomeFactsProps {
     readonly deliveryUrl: string;

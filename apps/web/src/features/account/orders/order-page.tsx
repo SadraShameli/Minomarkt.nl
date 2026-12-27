@@ -206,7 +206,7 @@ function PickupDetails({
                             key={label}
                         >
                             <dt>{label}</dt>
-                            <dd className="min-w-0 text-right font-bold wrap-anywhere">
+                            <dd className="min-w-0 text-end font-bold wrap-anywhere">
                                 {value}
                             </dd>
                         </div>

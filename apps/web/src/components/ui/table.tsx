@@ -77,7 +77,7 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
 }
 
 const cellLook =
-    'h-13 p-1.5 text-left align-middle leading-[1.2] first:pl-4 last:pr-[11px] last:pl-3.5 max-desktop:first:w-[34%] max-desktop:first:pr-0 desktop:h-14.5 desktop:px-2.5 desktop:py-0 desktop:first:pl-6.5 desktop:last:pr-5.5 narrow:first:pl-4.5 narrow:last:pr-3 tablet:px-1.5 tablet:first:w-[36%] tablet:first:pr-0 low:h-11 lowest:h-10 lowest:narrow:h-11.5 large-text:block large-text:h-auto large-text:w-auto large-text:px-4 large-text:py-1';
+    'h-13 p-1.5 text-start align-middle leading-[1.2] first:ps-4 last:pe-[11px] last:ps-3.5 max-desktop:first:w-[34%] max-desktop:first:pe-0 desktop:h-14.5 desktop:px-2.5 desktop:py-0 desktop:first:ps-6.5 desktop:last:pe-5.5 narrow:first:ps-4.5 narrow:last:pe-3 tablet:px-1.5 tablet:first:w-[36%] tablet:first:pe-0 low:h-11 lowest:h-10 lowest:narrow:h-11.5 large-text:block large-text:h-auto large-text:w-auto large-text:px-4 large-text:py-1';
 
 function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     return (

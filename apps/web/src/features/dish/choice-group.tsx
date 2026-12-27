@@ -51,7 +51,7 @@ const COVERS_TILE =
 const TILE =
     'group/choice relative mb-0 flex cursor-pointer bg-primary-100 text-16-18 leading-[1.2] font-bold transition-colors hover:bg-primary-300 has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-primary-700 has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:hover:bg-primary-950 has-data-disabled:cursor-not-allowed has-data-disabled:bg-transparent has-data-disabled:inset-ring-2 has-data-disabled:inset-ring-primary-300';
 const PILL =
-    'min-h-size-44-48 items-center gap-2 rounded-corner-21-24 py-1.5 pr-space-16-18 pl-space-11-12';
+    'min-h-size-44-48 items-center gap-2 rounded-corner-21-24 py-1.5 pe-space-16-18 ps-space-11-12';
 const BLOCK =
     'min-h-[52px] flex-col justify-center gap-0.5 rounded-[17px] px-3 py-[9px] desktop:min-h-size-58-68 desktop:rounded-corner-19-22 desktop:px-space-16-18 desktop:py-space-11-12';
 const BLOCK_IN_ROW =
@@ -367,7 +367,7 @@ function ChoiceGroup({ avoidedIds, group, onPress, state }: ChoiceGroupProps) {
             )}
             <Field>
                 <FieldError
-                    className="mt-space-11-12 w-fit items-center gap-space-9-10 rounded-corner-19-22 bg-primary-700 py-space-9-10 pr-space-16-18 pl-space-11-12 leading-[1.25] text-white [&>span]:first:border-2 [&>span]:first:border-current"
+                    className="mt-space-11-12 w-fit items-center gap-space-9-10 rounded-corner-19-22 bg-primary-700 py-space-9-10 pe-space-16-18 ps-space-11-12 leading-[1.25] text-white [&>span]:first:border-2 [&>span]:first:border-current"
                     id={`${id}-error`}
                 >
                     {text}

@@ -80,7 +80,7 @@ function StarChoice({
                 aria-invalid={error !== undefined}
                 aria-labelledby="review-stars-label"
                 aria-required
-                className="group/stars ml-[calc((38px-var(--spacing-size-44-52))/2-5px)] flex w-fit gap-0"
+                className="group/stars ms-[calc((38px-var(--spacing-size-44-52))/2-5px)] flex w-fit gap-0"
                 inputRef={inputRef}
                 onBlur={onBlur}
                 onValueChange={onChoose}

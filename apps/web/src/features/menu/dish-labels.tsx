@@ -103,7 +103,7 @@ const STACKED_WITHIN = {
 } as const;
 
 const STACKED_LABEL =
-    'max-[1001px]:h-size-26-28 max-[1001px]:gap-1 max-[1001px]:pr-space-9-10 max-[1001px]:pl-1.5 max-[1001px]:text-[14px] max-[1001px]:@min-[200px]:h-size-28-32 max-[1001px]:@min-[200px]:gap-1.25 max-[1001px]:@min-[200px]:pr-space-11-12 max-[1001px]:@min-[200px]:pl-2 max-[1001px]:@min-[200px]:text-14-15';
+    'max-[1001px]:h-size-26-28 max-[1001px]:gap-1 max-[1001px]:pe-space-9-10 max-[1001px]:ps-1.5 max-[1001px]:text-[14px] max-[1001px]:@min-[200px]:h-size-28-32 max-[1001px]:@min-[200px]:gap-1.25 max-[1001px]:@min-[200px]:pe-space-11-12 max-[1001px]:@min-[200px]:ps-2 max-[1001px]:@min-[200px]:text-14-15';
 
 const LIST_CLASSES: Readonly<Record<LabelPlace, string>> = {
     [LabelPlace.OrderPage]:
@@ -198,7 +198,7 @@ export function PhotoLabels({ hasConflict, labels, place }: PhotoLabelsProps) {
                 return (
                     <li
                         className={cn(
-                            'inline-flex h-size-28-30 flex-none items-center gap-1.5 rounded-pill bg-white pr-space-10-11 pl-2 text-14-15 leading-none font-bold text-primary-950 [&_svg]:size-size-14-16 [&_svg]:flex-none [&_svg]:text-primary-700',
+                            'inline-flex h-size-28-30 flex-none items-center gap-1.5 rounded-pill bg-white pe-space-10-11 ps-2 text-14-15 leading-none font-bold text-primary-950 [&_svg]:size-size-14-16 [&_svg]:flex-none [&_svg]:text-primary-700',
                             isAllergy &&
                                 'bg-primary-950 text-white [&_svg]:size-size-16-18 [&_svg]:rounded-full [&_svg]:border-[1.6px] [&_svg]:border-current [&_svg]:stroke-3 [&_svg]:text-primary-300',
                             classes.label,

@@ -127,7 +127,7 @@ function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
             bottom={
                 <PageBar
                     aria-label={offered.name}
-                    className="items-center gap-3.5 pl-space-18-22 desktop:hidden"
+                    className="items-center gap-3.5 ps-space-18-22 desktop:hidden"
                 >
                     {offered.priceCents !== null && (
                         <span className="text-22-24 font-extrabold tabular-nums">

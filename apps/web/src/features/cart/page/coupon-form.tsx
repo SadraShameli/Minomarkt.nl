@@ -72,13 +72,13 @@ function Discounts({
                     {discounts.map(({ cents, id, name, takesOff }) => (
                         <FoldingItem key={id}>
                             <Badge
-                                className="mb-2 flex w-full gap-space-11-12 bg-primary-800 py-0.5 pr-0.5 pl-space-16-20 text-16-18 font-bold text-white max-[359px]:grid max-[359px]:grid-cols-[minmax(0,1fr)_auto] max-[359px]:gap-x-1.5 max-[359px]:gap-y-0 max-[359px]:rounded-[19px] max-[359px]:py-2 max-[359px]:pr-1.5 max-[359px]:pl-3.5 max-[359px]:text-[15px] desktop:py-0 desktop:pr-1.5"
+                                className="mb-2 flex w-full gap-space-11-12 bg-primary-800 py-0.5 pe-0.5 ps-space-16-20 text-16-18 font-bold text-white max-[359px]:grid max-[359px]:grid-cols-[minmax(0,1fr)_auto] max-[359px]:gap-x-1.5 max-[359px]:gap-y-0 max-[359px]:rounded-[19px] max-[359px]:py-2 max-[359px]:pe-1.5 max-[359px]:ps-3.5 max-[359px]:text-[15px] desktop:py-0 desktop:pe-1.5"
                                 render={<div />}
                             >
                                 <span className="min-w-0 leading-[1.3] wrap-anywhere">
                                     {name}
                                 </span>
-                                <span className="ml-auto flex-none tabular-nums max-[359px]:row-start-2 max-[359px]:ml-0">
+                                <span className="ms-auto flex-none tabular-nums max-[359px]:row-start-2 max-[359px]:ms-0">
                                     <WaitingPart>
                                         {`-${amountText(cents)}`}
                                     </WaitingPart>

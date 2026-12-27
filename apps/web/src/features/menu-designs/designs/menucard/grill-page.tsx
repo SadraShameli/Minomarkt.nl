@@ -26,7 +26,7 @@ export function GrillPage({ menu, values }: CardSource) {
         <CardPage
             aside={
                 <div className="flex items-center gap-[12px]">
-                    <span className="flex flex-col gap-[3px] text-right">
+                    <span className="flex flex-col gap-[3px] text-end">
                         <span className={LABEL}>
                             {values.menucard_halal_title}
                         </span>
@@ -63,7 +63,7 @@ export function GrillPage({ menu, values }: CardSource) {
                             item={dish}
                         />
                         <PriceBadge
-                            className="absolute right-[4px] -bottom-[14px] z-2 [--kit-scale:0.38]"
+                            className="absolute end-[4px] -bottom-[14px] z-2 [--kit-scale:0.38]"
                             item={dish}
                         />
                     </div>
