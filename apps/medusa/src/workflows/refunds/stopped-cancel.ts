@@ -3,6 +3,7 @@ import { Modules, OrderStatus } from '@medusajs/framework/utils';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { subDays } from 'date-fns';
 
+import { readCancelRequest } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
@@ -56,11 +57,10 @@ async function finish(scope: MedusaContainer, orderId: string): Promise<void> {
     if (!(await freeAndAskMollie(scope, orderId))) {
         return;
     }
-    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    const [[request], refunds, money] = await Promise.all([
-        orders.listOrderStateChanges(
-            { order_id: orderId, to_state: OrderState.CancelRequested },
-            { order: { changed_at: 'DESC' }, take: 1 },
+    const [request, refunds, money] = await Promise.all([
+        readCancelRequest(
+            scope.resolve<OrdersService>(ORDERS_MODULE),
+            orderId,
         ),
         scope
             .resolve<PaymentsService>(PAYMENTS_MODULE)

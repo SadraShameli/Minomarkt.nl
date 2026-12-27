@@ -21,13 +21,12 @@ import {
     RefundSource,
     WayToPay,
 } from '@minomarkt/shared/values/order';
-import { ActorKind } from '@minomarkt/shared/values/people';
 
 import {
     findOpenCollection,
     readCollections,
 } from '../payments/medusa-payments.ts';
-import { readOrderRecord } from '../place/change-state.ts';
+import { personOfActor, readOrderRecord } from '../place/change-state.ts';
 import { receiveOrder } from '../place/finish-order.ts';
 import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
 import { saveRefundRecords } from '../refunds/save-refund-records.ts';
@@ -199,10 +198,7 @@ function refundOfDifference(
         amountCents,
         changeId,
         orderId,
-        person:
-            actor.kind === ActorKind.Staff
-                ? { id: actor.staffId, name: actor.name }
-                : null,
+        person: personOfActor(actor),
         reason: '',
         source: RefundSource.Staff,
     };

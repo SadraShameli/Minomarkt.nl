@@ -21,7 +21,6 @@ import {
     RefundSource,
     RefundWay,
 } from '@minomarkt/shared/values/order';
-import { ActorKind } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     StaffAction,
@@ -34,16 +33,20 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { logAction } from '../access/log-action.ts';
 import { orRefuse } from '../orders/staff-step.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
-import { readOrderRecord, refuseOrder } from '../place/change-state.ts';
+import {
+    personOfActor,
+    readOrderRecord,
+    refuseOrder,
+} from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookRefund, takeBookingsBack } from './book-refund.ts';
 import { continueCancel } from './cancel-order.ts';
+import { readRefundRecord } from './refund-shares.ts';
 import { type RefundToSave, saveRefundRecords } from './save-refund-records.ts';
 import {
     leftAtMedusa,
     type MedusaRefund,
     readAtMedusa,
-    readRefund,
     readRefundAtMedusa,
     writeRefundTransaction,
 } from './send-refund.ts';
@@ -103,13 +106,7 @@ const recordRefund = createWorkflow(
                     orderId: given.orderId,
                     amountCents: given.amountCents,
                     source: RefundSource.Staff,
-                    person:
-                        given.actor.kind === ActorKind.Staff
-                            ? {
-                                  id: given.actor.staffId,
-                                  name: given.actor.name,
-                              }
-                            : null,
+                    person: personOfActor(given.actor),
                     reason: given.reason,
                     retryOf: given.triesAgain ?? undefined,
                     byHandOn: given.day,
@@ -145,7 +142,7 @@ async function planAtMedusa(
     scope: MedusaContainer,
     refundId: string,
 ): Promise<MedusaRefund | null> {
-    const refund = await readRefund(scope, refundId);
+    const refund = await readRefundRecord(scope, refundId);
     const [cash] =
         refund.cash_payment_id === null || refund.refund_id !== null
             ? []
@@ -205,7 +202,10 @@ const refundAtMedusa = createWorkflow(
 const saveMedusaId = createStep(
     'save-medusa-refund',
     async ({ refundId }: OwnRefund, { container }) => {
-        const { refund_id: before } = await readRefund(container, refundId);
+        const { refund_id: before } = await readRefundRecord(
+            container,
+            refundId,
+        );
         const known = await readRefundAtMedusa(container, refundId);
         if (known !== null) {
             await container

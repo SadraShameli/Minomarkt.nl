@@ -8,18 +8,15 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { SentBackCause } from '@minomarkt/emails/lib/alerts';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 
-import { throwProblem } from '~/lib/problem';
-import { PAYMENTS_MODULE } from '~/modules/payments/index';
-import type { PaymentsService } from '~/modules/payments/service';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { readMessageOrder } from '../orders/order-messages.ts';
+import { readRefundRecord } from '../refunds/refund-shares.ts';
 import type { PaymentToReturn } from '../refunds/save-refund-records.ts';
 import {
     RefundAnswer,
@@ -30,12 +27,7 @@ import {
 const readReturn = createStep(
     'read-returned-payment',
     async ({ orderId, refundId }: ReturnToTell, { container }) => {
-        const [refund] = await container
-            .resolve<PaymentsService>(PAYMENTS_MODULE)
-            .listRefundRecords({ id: refundId }, { take: 1 });
-        if (!refund) {
-            return throwProblem(ProblemCode.NotFound, {});
-        }
+        const refund = await readRefundRecord(container, refundId);
         const { customer } = await readMessageOrder(container, orderId);
         const alert: OrderAlert = {
             kind: AlertKind.PaymentSentBack,

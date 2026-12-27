@@ -47,6 +47,7 @@ import { bookRefund } from '../refunds/book-refund.ts';
 import { tellMedusa } from '../refunds/refund-by-hand.ts';
 import {
     areSharesRight,
+    readRefundRecord,
     type RefundRow,
     sharesOf,
 } from '../refunds/refund-shares.ts';
@@ -127,13 +128,9 @@ export function endOfRefund(status: RefundStatus): RefundEnd['state'] | null {
 const planEndAlert = createStep(
     'plan-alert-of-failed-refund',
     async ({ orderId, refundId, state }: RefundEnd, { container }) => {
-        const [refund] = await paymentsOf(container).listRefundRecords(
-            { id: refundId },
-            { take: 1 },
-        );
+        const refund = await readRefundRecord(container, refundId);
         if (
             state !== RefundState.Failed ||
-            !refund ||
             !CAN_HAVE_FAILED.has(refund.state)
         ) {
             return new StepResponse<OrderAlert[]>([]);
@@ -149,11 +146,8 @@ const saveEnd = createStep(
     'save-end-of-refund',
     async ({ refundId, state }: RefundEnd, { container }) => {
         const payments = paymentsOf(container);
-        const [refund] = await payments.listRefundRecords(
-            { id: refundId },
-            { take: 1 },
-        );
-        if (refund?.state !== RefundState.AtMollie) {
+        const { state: before } = await readRefundRecord(container, refundId);
+        if (before !== RefundState.AtMollie) {
             return new StepResponse<null, string | null>(null, null);
         }
         const now = new Date();
@@ -217,12 +211,9 @@ async function tellNoAnswer(
     scope: MedusaContainer,
     refundId: string,
 ): Promise<void> {
-    const [refund] = await paymentsOf(scope).listRefundRecords(
-        { id: refundId },
-        { take: 1 },
-    );
+    const refund = await readRefundRecord(scope, refundId);
     if (
-        refund?.state !== RefundState.Requested ||
+        refund.state !== RefundState.Requested ||
         addMinutes(new Date(refund.requested_at), TELL_NO_ANSWER_MINUTES) >
             new Date()
     ) {

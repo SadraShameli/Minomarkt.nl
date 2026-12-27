@@ -10,13 +10,14 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
-import { BookingState, OrderState } from '@minomarkt/shared/values/order';
+import { BookingState } from '@minomarkt/shared/values/order';
 import { CANCELLED_STATES } from '@minomarkt/shared/values/order-steps';
 import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
+import { readCancelRequest } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
@@ -55,12 +56,10 @@ async function lineOfCancel(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<LogActionInput> {
-    const [request] = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderStateChanges(
-            { order_id: orderId, to_state: OrderState.CancelRequested },
-            { order: { changed_at: 'DESC' }, take: 1 },
-        );
+    const request = await readCancelRequest(
+        scope.resolve<OrdersService>(ORDERS_MODULE),
+        orderId,
+    );
     if (!request) {
         throw new Error(`Nobody asked to cancel order ${orderId}.`);
     }

@@ -28,7 +28,7 @@ import { writeRefused } from '~/modules/staff/access/log';
 
 import { logAction } from '../access/log-action.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
-import { refuseOrder } from '../place/change-state.ts';
+import { personOfActor, refuseOrder } from '../place/change-state.ts';
 import { giveBackStock } from '../stock/dish-stock.ts';
 import { startCancel } from './cancel-order.ts';
 import { previewRefund } from './preview-refund.ts';
@@ -77,10 +77,7 @@ export function refundToSave(
             ? { lines: target.lines }
             : { amountCents }),
         source: RefundSource.Staff,
-        person:
-            actor.kind === ActorKind.Staff
-                ? { id: actor.staffId, name: actor.name }
-                : null,
+        person: personOfActor(actor),
         reason,
     };
 }

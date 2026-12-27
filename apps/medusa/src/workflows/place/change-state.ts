@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
-import type { Actor } from '@minomarkt/shared/shapes/staff';
+import type { Actor, NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { type CancelCause, OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
@@ -60,6 +60,12 @@ export function idOfActor(actor: Actor): string | null {
             return null;
         }
     }
+}
+
+export function personOfActor(actor: Actor): NamedPerson | null {
+    return actor.kind === ActorKind.Staff
+        ? { id: actor.staffId, name: actor.name }
+        : null;
 }
 
 export async function readStateOfNow(

@@ -1,3 +1,4 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { isDeepStrictEqual } from 'node:util';
 
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
@@ -10,6 +11,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
+import { throwProblem } from '~/lib/problem';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
@@ -35,6 +37,16 @@ type RefundedColumns = Pick<
 >;
 
 export type SharedColumns = RefundedColumns & Pick<LineRow, 'vat_cents'>;
+
+export async function readRefundRecord(
+    scope: MedusaContainer,
+    refundId: string,
+): Promise<RefundRow> {
+    const [refund] = await scope
+        .resolve<PaymentsService>(PAYMENTS_MODULE)
+        .listRefundRecords({ id: refundId }, { take: 1 });
+    return refund ?? throwProblem(ProblemCode.NotFound, {});
+}
 
 export function sharesOf({ lines, purpose }: RefundRow): LineAmounts[] {
     return purpose === RefundPurpose.Order

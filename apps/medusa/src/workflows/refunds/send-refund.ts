@@ -44,7 +44,7 @@ import { withMoneyFirst } from '../orders/whole-order.ts';
 import { readOrderRecord } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookRefund } from './book-refund.ts';
-import type { RefundRow } from './refund-shares.ts';
+import { readRefundRecord, type RefundRow } from './refund-shares.ts';
 import {
     type PaymentToReturn,
     type RefundToSave,
@@ -118,16 +118,6 @@ const KnownRefund = z.object({
 });
 type KnownRefund = z.infer<typeof KnownRefund>;
 
-export async function readRefund(
-    scope: MedusaContainer,
-    refundId: string,
-): Promise<RefundRow> {
-    const [refund] = await scope
-        .resolve<PaymentsService>(PAYMENTS_MODULE)
-        .listRefundRecords({ id: refundId }, { take: 1 });
-    return refund ?? throwProblem(ProblemCode.NotFound, {});
-}
-
 async function readPayments(scope: MedusaContainer, refund: RefundRow) {
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
     if (refund.mollie_payment_id !== null) {
@@ -179,7 +169,7 @@ export async function readRefundAtMedusa(
     scope: MedusaContainer,
     refundId: string,
 ): Promise<KnownRefund | null> {
-    const { key } = await readRefund(scope, refundId);
+    const { key } = await readRefundRecord(scope, refundId);
     const { data } = await scope
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({
@@ -271,7 +261,7 @@ export function equalRefundWaitsUntil(
 const prepareRefund = createStep(
     'prepare-refund',
     async ({ refundId, route }: RefundToSend, { container }) => {
-        const refund = await readRefund(container, refundId);
+        const refund = await readRefundRecord(container, refundId);
         const { medusaId, mollieId } = await readPayments(container, refund);
         const isOpen = OPEN_REFUNDS.includes(refund.state);
         if (route === RefundRoute.Mollie && mollieId === null) {
@@ -436,7 +426,7 @@ export function reasonOfFailure({
 const planRefusalAlert = createStep(
     'plan-refusal-alert',
     async ({ answer, orderId, refundId }: AnswerToSave, { container }) => {
-        const refund = await readRefund(container, refundId);
+        const refund = await readRefundRecord(container, refundId);
         if (
             answer !== RefundAnswer.Refused ||
             !OPEN_REFUNDS.includes(refund.state)
@@ -462,7 +452,7 @@ const saveAnswer = createStep(
         { container },
     ) => {
         const payments = container.resolve<PaymentsService>(PAYMENTS_MODULE);
-        const refund = await readRefund(container, refundId);
+        const refund = await readRefundRecord(container, refundId);
         if (!OPEN_REFUNDS.includes(refund.state)) {
             return new StepResponse<null, RefundRow | null>(null, null);
         }
@@ -659,7 +649,7 @@ export async function sendSavedRefunds(
 ): Promise<SentRefund[]> {
     const refunds: { refund: RefundRow; route: RefundRoute }[] = [];
     for (const refundId of refundIds) {
-        const refund = await readRefund(scope, refundId);
+        const refund = await readRefundRecord(scope, refundId);
         refunds.push({ refund, route: await chooseRoute(scope, refund) });
     }
     const sent: SentRefund[] = [];

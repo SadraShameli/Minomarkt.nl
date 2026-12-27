@@ -13,6 +13,7 @@ import { readRefundedInFull } from '~/modules/payments/refunded-in-full';
 import type { PaymentsService } from '~/modules/payments/service';
 
 import { readOrderRecord } from '../place/change-state.ts';
+import { readRefundRecord } from '../refunds/refund-shares.ts';
 
 const FREED_ALREADY: ReadonlySet<OrderState> = new Set([
     OrderState.CancelRequested,
@@ -43,11 +44,8 @@ async function wantedState(
     if (refunded.has(orderId)) {
         return CouponUseState.GivenBack;
     }
-    const [refund] = await payments.listRefundRecords(
-        { id: refundId },
-        { take: 1 },
-    );
-    return refund?.state === RefundState.Failed ? CouponUseState.Used : null;
+    const refund = await readRefundRecord(scope, refundId);
+    return refund.state === RefundState.Failed ? CouponUseState.Used : null;
 }
 
 export async function settleUses(
