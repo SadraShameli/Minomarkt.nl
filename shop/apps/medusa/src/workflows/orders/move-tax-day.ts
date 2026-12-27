@@ -29,7 +29,7 @@ import {
 interface TaxDayMove {
     readonly moveId: string;
     readonly orderId: string;
-    readonly taxDayBefore: Day;
+    readonly taxDayBefore: Day | null;
 }
 
 interface MovedLine {
@@ -145,7 +145,8 @@ export function followTaxDay(input: WorkflowData<TaxDayMove>): void {
     when(
         'move-changes-tax-day',
         { input, taxDay },
-        (given) => given.taxDay !== given.input.taxDayBefore,
+        ({ input: { taxDayBefore }, taxDay: now }) =>
+            taxDayBefore !== null && now !== taxDayBefore,
     ).then(() => {
         const taxLines = updateOrderTaxLinesWorkflow.runAsStep({
             input: { order_id: orderId, force_tax_calculation: true },
