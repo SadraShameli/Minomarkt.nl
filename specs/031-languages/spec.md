@@ -35,7 +35,7 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 | Here, in `apps/web/src/lib/i18n/`                                                                                        | sadra.nl                                                                               |
 | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | `packages/shared/src/values/locale.ts`                                                                                   | `Locale.ts`, `localeName.ts`                                                           |
-| `routing.ts`, `request.ts`, `navigation.ts`, `app-config.d.ts`                                                           | the same names                                                                         |
+| `routing.ts`, `request.ts`, `request-locale.ts`, `navigation.ts`, `app-config.d.ts`                                      | the same names                                                                         |
 | `packages/shared/src/locale-path.ts`, `language-switch-url.ts`, `switch-language.ts`, `document-locale.ts`, `locale-header.ts` | `localePath.ts`, `languageSwitchUrl.ts` and so on                                      |
 | `messages/<locale>/<part>.ts`, `packages/shared/src/translated.ts`, `message-parts.ts`                                              | `messages/<locale>/<part>.ts`, `messages/Translated.ts`, `messageScope.ts`             |
 | `components/frame/language-picker.tsx`                                                                                   | `LanguagePicker.tsx`                                                                   |
@@ -44,8 +44,8 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 | Difference                                                                    | Reason                                                                                                                                                                                                                                                    |
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `proxy.ts` chooses the language itself, in `lib/i18n/choose-locale.ts`         | next-intl's middleware makes its answer from the headers that came in, so our nonce and the removed headers are lost, and it takes the slash from the end of a redirect (read in `middleware.js` and `shared/utils.js`). Its routing settings are used |
-| The language of a request comes from next-intl's header, not `next/root-params` | The shop works with Server Actions and route handlers, which have no root parameters. Every page is made per request anyway                                                                                                                                 |
-| No `generateStaticParams`                                                     | A build has no Medusa and no database                                                                                                                                                                                                                     |
+| `request.ts` finds the language of a Server Action and a route handler by itself | At sadra.nl each action passes it on. Here pages and actions share the same readers of Medusa and Payload |
+| No `generateStaticParams` yet | A build has no Medusa and no database. The addresses are ready for it: see [How a language reaches the code](#how-a-language-reaches-the-code) |
 | The list of languages stands in `packages/shared`                             | Medusa and the mails need it too                                                                                                                                                                                                                          |
 | Dutch is the default and the source of the types                              | sadra.nl has English                                                                                                                                                                                                                                      |
 
@@ -70,6 +70,26 @@ Step 2 is only for a person who opens a page. It never happens to a search robot
 The cookie is written only when the choice differs from what the browser asks for, so most visitors have none. It is functional: the visitor asked for it.
 
 The language menu stands in the header on a computer, in the phone menu and in the footer. It names each language in that language, without flags. It opens the same page with the same filters. The links work without scripts.
+
+### How a language reaches the code
+
+The proxy decides once, from the address, and shows the page below `app/[locale]/`: `/cart/` is `/nl/cart/` inside, without a visitor seeing it. From there on **the address is the only source**. No page, layout or shared part reads a header or a cookie to learn the language, so a page can be made once and kept.
+
+| Where | From | How |
+| ----- | ---- | --- |
+| Page, layout, `generateMetadata`, every Server Component and the readers they use | The part `[locale]` of the address | `getLocale()`, `getTranslations()` or `useTranslations()`. `lib/i18n/request.ts` asks `locale()` of `next/root-params`, as in sadra.nl |
+| Client Component | The provider in `components/frame/page-base.tsx` | `useLocale()`, `useTranslations()` |
+| Browser code outside React | `<html lang>` | `documentLocale()` |
+| Server Action | The header `x-next-intl-locale`, which the proxy writes from the address of the page that sent it | The same `getLocale()`. Next.js has no root parameters in an action, so `request.ts` asks `requestLocale()` there |
+| Route handler below `[locale]`, such as the link in a mail and the receipt | The same header | The same |
+| Route handler without a language, such as `/api/menu/dishes/` | The same header, sent by our own script with `documentLocale()`. Without a known language: Dutch | The same |
+| The page that is not there (404) | The proxy shows `/<locale>/~/`, so also the address | `getLocale()` |
+| `global-error.tsx` | `<html lang>` of the page that broke | `documentLocale()` and `faultsIn()` |
+| `/voorbeeld`, `/menu-scherm`, `/admin` | None: they do not stand below `[locale]` | Dutch |
+
+The header from outside is thrown away for every address that has a language. `request.test.ts` guards that no other file reads it.
+
+What still makes every page anew is `await connection()` in the layouts and the parts of one visitor, not the language. That belongs to the work on speed.
 
 ### Texts
 
