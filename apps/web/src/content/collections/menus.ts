@@ -54,16 +54,6 @@ function itemFields(): Field[] {
         { label: 'Tekst', name: 'text', required: true, type: 'text' },
         ...linkTarget(true),
         newTab(),
-        {
-            admin: {
-                condition: inMainMenu,
-                description:
-                    'Deze zin wordt bewaard, maar staat nu nergens op de site.',
-            },
-            label: 'Beschrijving',
-            name: 'description',
-            type: 'textarea',
-        },
         photo({
             condition: inMainMenu,
             description:

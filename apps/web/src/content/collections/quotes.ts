@@ -9,6 +9,8 @@ export const quotes: CollectionConfig = {
     access: CONTENT_ACCESS,
     admin: {
         defaultColumns: ['name', 'role', '_status'],
+        description:
+            'Gekozen zinnen van gasten voor op de site. De echte beoordelingen staan in het dashboard onder Beoordelingen.',
         useAsTitle: 'name',
     },
     fields: [
@@ -18,7 +20,7 @@ export const quotes: CollectionConfig = {
         photo(),
         oldRecord(),
     ],
-    labels: { plural: 'Beoordelingen', singular: 'Beoordeling' },
+    labels: { plural: 'Uitgelichte quotes', singular: 'Uitgelichte quote' },
     orderable: true,
     slug: 'quotes',
     versions: VERSIONS_WITH_DRAFTS,

@@ -85,7 +85,6 @@ describe('the place of a menu', () => {
 describe('the fields of an item', () => {
     it.each([
         'photo',
-        'description',
         'overviewText',
         'showPackages',
         'children',

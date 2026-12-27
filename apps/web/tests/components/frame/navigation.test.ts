@@ -27,7 +27,6 @@ function link(
 ): MenuLinkView {
     return {
         atBottom,
-        description: '',
         link: {
             address,
             id: null,

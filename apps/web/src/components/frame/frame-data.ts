@@ -80,7 +80,6 @@ const NO_MENU: HeaderMenu = {
 function fixedItem(text: string, address: string): MenuItemView {
     return {
         children: [],
-        description: '',
         link: {
             address,
             id: null,
