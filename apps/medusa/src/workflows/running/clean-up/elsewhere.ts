@@ -62,10 +62,11 @@ export async function cleanUpSite(): Promise<number> {
         longestMs: LONGEST_ANSWER_MS,
         method: 'POST',
     });
-    const { finishedJobs, photosPassedOn, photosWaiting, unknownAddresses } =
-        SiteCleanUp.parse(await answer.json());
+    const { finishedJobs, photosPassedOn, photosWaiting } = SiteCleanUp.parse(
+        await answer.json(),
+    );
     if (photosWaiting > 0) {
         throw new Error(`${photosWaiting} photos still have to be passed on.`);
     }
-    return finishedJobs + photosPassedOn + unknownAddresses;
+    return finishedJobs + photosPassedOn;
 }

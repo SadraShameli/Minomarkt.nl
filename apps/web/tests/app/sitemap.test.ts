@@ -354,7 +354,7 @@ describe('the sitemap', () => {
             }),
         );
         showMenu({
-            addresses: { current: { friet: { pl: 'frytki' } }, former: [] },
+            addresses: { current: { friet: { pl: 'frytki' } } },
             dishes: [sampleDish('friet', { titleLanguages: ['en', 'pl'] })],
         });
         expect(await addresses()).toEqual([

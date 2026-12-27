@@ -1,7 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { ShopItemKind } from '~/content/fields/shop-items';
 import {
     type CatalogueQuestion,
     readCatalogue,
@@ -14,7 +13,6 @@ const calls = vi.hoisted(() => ({
     readMenu: vi.fn(),
     readMenus: vi.fn(),
     readPageLinks: vi.fn(),
-    readRedirects: vi.fn(),
     redirect: vi.fn(),
     searchSite: vi.fn(),
 }));
@@ -33,9 +31,6 @@ vi.mock('~/server/content/menus', () => ({ readMenus: calls.readMenus }));
 vi.mock('~/server/content/page-links', () => ({
     readPageLinks: calls.readPageLinks,
 }));
-vi.mock('~/server/content/redirects', () => ({
-    readRedirects: calls.readRedirects,
-}));
 vi.mock('~/server/shop', () => ({ readMenu: calls.readMenu }));
 
 function read(change: Partial<CatalogueQuestion> = {}) {
@@ -52,16 +47,6 @@ beforeEach(() => {
     calls.readMenu.mockResolvedValue(MENU);
     calls.readMenus.mockResolvedValue({ main: [] });
     calls.readPageLinks.mockResolvedValue({ order: null });
-    calls.readRedirects.mockResolvedValue([
-        {
-            from: '/categorie/dranken/',
-            goal: {
-                id: 'drinken',
-                kind: ShopItemKind.Category,
-                type: 'shop',
-            },
-        },
-    ]);
     calls.permanentRedirect.mockImplementation((address: string) => {
         throw new Error(`permanent ${address}`);
     });
@@ -96,7 +81,7 @@ it('knows that a search without an answer is not an empty one', async () => {
 });
 
 it.each([
-    [{ categorie: 'dranken' }, 'permanent /categorie/drinken/'],
+    [{ categorie: 'drinken' }, 'permanent /categorie/drinken/'],
     [{ pagina: '9' }, 'temporary /producten/'],
 ])('sends %o to its right address', async (asked, expected) => {
     await expect(read({ asked })).rejects.toThrow(expected);

@@ -28,8 +28,6 @@ const NAMES: ShopItemNames = {
     [ShopItemKind.ChoiceGroup]: new Map(),
     [ShopItemKind.Dish]: new Map([['kebab', 'Kebab']]),
     [ShopItemKind.Package]: new Map(),
-    [ShopItemKind.Tag]: new Map(),
-    [ShopItemKind.Term]: new Map(),
 };
 
 function missingIn(fields: Field[], data: object): string[] {

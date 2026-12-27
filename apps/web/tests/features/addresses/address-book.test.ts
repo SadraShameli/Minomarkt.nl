@@ -8,12 +8,8 @@ import {
 
 function bookOf(...live: string[]): StoredAddressBook {
     return {
-        former: [],
         live,
         local: [['/gerecht/friet/', { en: '/gerecht/fries/' }]],
-        redirects: [],
-        removed: ['/voorbij/'],
-        temporary: ['/actie/'],
         welcome: null,
     };
 }
@@ -45,7 +41,7 @@ describe('the list of addresses', () => {
         expect(book?.local.get('/gerecht/friet/')).toEqual({
             en: '/gerecht/fries/',
         });
-        ask.mockResolvedValueOnce({ live: ['/'], redirects: [] });
+        ask.mockResolvedValueOnce({ live: ['/'] });
         expect((await keepAddressBook(ask).open())?.local.size).toBe(0);
     });
 
@@ -110,16 +106,7 @@ describe('the list of addresses', () => {
         await vi.advanceTimersByTimeAsync(0);
         const book = keeper.read();
         expect(addressesOf(book)).toEqual(['/']);
-        expect(book?.removed.has('/voorbij/')).toBe(true);
-        expect(book?.temporary.has('/actie/')).toBe(true);
         expect(ask).toHaveBeenCalledTimes(1);
-    });
-
-    it('is good without the two newest lists, as an older site gives it', async () => {
-        ask.mockResolvedValue({ live: ['/'], redirects: [] });
-        const book = await keepAddressBook(ask).readAgain();
-        expect(addressesOf(book)).toEqual(['/']);
-        expect(book?.removed.size).toBe(0);
     });
 
     it('is taken again after ten seconds, for new and removed pages', async () => {

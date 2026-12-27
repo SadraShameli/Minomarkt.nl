@@ -398,12 +398,12 @@ describe('the headers', () => {
     });
 });
 
-describe('an old or unknown address', () => {
+describe('an address that is written another way', () => {
     it('is asked for before the slash, without the own headers', async () => {
         answerFor.mockResolvedValue(
             NextResponse.redirect(`${SITE}/contact/`, 308),
         );
-        const response = await ask('/about', { headers: FROM_OUTSIDE });
+        const response = await ask('/contact', { headers: FROM_OUTSIDE });
         expect(response.headers.get('location')).toBe(`${SITE}/contact/`);
         expect(response.headers.get('x-robots-tag')).toBe('noindex');
         const headers = answerFor.mock.calls[0]?.[1];

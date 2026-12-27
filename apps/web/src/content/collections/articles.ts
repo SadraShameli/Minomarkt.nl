@@ -4,11 +4,6 @@ import { CONTENT_ACCESS } from '~/content/access';
 import { articleAddress } from '~/content/fields/address';
 import { photo } from '~/content/fields/photo';
 import { richText } from '~/content/fields/rich-text';
-import {
-    followMove,
-    MovedCollection,
-    rememberLastAddress,
-} from '~/content/hooks/moved-addresses';
 import { blocksInText } from '~/content/lists/blocks';
 import { VERSIONS_WITH_DRAFTS } from '~/content/utilities/versions';
 
@@ -70,10 +65,6 @@ export const articles: CollectionConfig = {
             type: 'date',
         },
     ],
-    hooks: {
-        afterChange: [followMove(MovedCollection.Articles)],
-        beforeChange: [rememberLastAddress(MovedCollection.Articles)],
-    },
     labels: { plural: 'Artikelen', singular: 'Artikel' },
     slug: 'articles',
     versions: VERSIONS_WITH_DRAFTS,

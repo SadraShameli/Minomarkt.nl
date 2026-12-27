@@ -3,7 +3,6 @@ import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 import { describe, expect, it } from 'vitest';
 
-import type { RedirectView } from '~/server/content/redirects';
 import { articleDishes } from '~/views/article/article-dishes';
 
 function category(id: string, ...bestSoldDishIds: string[]): Category {
@@ -37,16 +36,8 @@ function linksTo(...urls: string[]) {
     };
 }
 
-function shown(urls: string[], redirects: RedirectView[] = []): string[] {
-    return articleDishes(linksTo(...urls), menu, redirects).map(({ id }) => id);
-}
-
-function redirect(from: string, kind: 'category' | 'dish', id: string) {
-    return {
-        from,
-        goal: { id, kind, type: 'shop' },
-        madeBy: 'itself',
-    } as RedirectView;
+function shown(urls: string[]): string[] {
+    return articleDishes(linksTo(...urls), menu).map(({ id }) => id);
 }
 
 describe('the dishes below an article', () => {
@@ -73,7 +64,7 @@ describe('the dishes below an article', () => {
             ),
         };
         expect(
-            articleDishes(linksTo(url), local, []).map(({ id }) => id),
+            articleDishes(linksTo(url), local).map(({ id }) => id),
         ).toEqual(['cola']);
         expect(shown(['/pl/kategoria/kapsalon/'])).toEqual(['k1', 'k2']);
     });
@@ -105,20 +96,8 @@ describe('the dishes below an article', () => {
         ).toEqual(['cola']);
     });
 
-    it('know the former address of a category and a dish', () => {
-        expect(
-            shown(
-                ['/categorie/oud/', '/gerecht/oude-cola/'],
-                [
-                    redirect('/categorie/oud/', 'category', 'kapsalon'),
-                    redirect('/gerecht/oude-cola/', 'dish', 'cola'),
-                ],
-            ),
-        ).toEqual(['cola', 'k1', 'k2']);
-    });
-
     it('are not there without links or text', () => {
         expect(shown(['/contact/'])).toEqual([]);
-        expect(articleDishes(null, menu, [])).toEqual([]);
+        expect(articleDishes(null, menu)).toEqual([]);
     });
 });

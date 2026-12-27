@@ -60,7 +60,7 @@ describe('reading an address', () => {
         ],
         [
             '/producten/',
-            { categorie: 'dranken' },
+            { categorie: 'drinken,weg' },
             { categories: ['drinken'] },
         ],
         [
@@ -106,7 +106,7 @@ describe('the one right address', () => {
         ],
         [
             '/producten/',
-            { categorie: 'dranken' },
+            { categorie: 'drinken' },
             '/categorie/drinken/',
         ],
         [

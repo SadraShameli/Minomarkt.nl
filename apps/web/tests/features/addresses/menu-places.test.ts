@@ -8,10 +8,10 @@ import {
     withLocalLinks,
 } from '~/features/addresses/menu-places';
 
-import { sampleDish } from '../../sample-dish';
+import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 
 const MENU: Menu = {
-    addresses: { current: { friet: { pl: 'frytki' } }, former: [] },
+    addresses: { current: { friet: { pl: 'frytki' } } },
     categories: [
         {
             address: 'snacks',

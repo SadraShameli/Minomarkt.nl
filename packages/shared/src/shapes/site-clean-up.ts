@@ -6,7 +6,6 @@ export const SiteCleanUp = z.object({
     finishedJobs: Count,
     photosPassedOn: Count,
     photosWaiting: Count,
-    unknownAddresses: Count,
 });
 
 export type SiteCleanUp = z.infer<typeof SiteCleanUp>;

@@ -46,7 +46,6 @@ export interface Named extends Placed {
 }
 
 export interface CatalogueBook {
-    readonly formerCategories: Readonly<Record<string, string>>;
     readonly orderPage: string;
     readonly places: Readonly<Record<PlaceKind, readonly Named[]>>;
 }
@@ -58,11 +57,6 @@ export interface Selection {
     readonly labels: readonly DishLabel[];
     readonly place: CataloguePlace | null;
     readonly word: string;
-}
-
-export interface FormerAddress {
-    readonly from: string;
-    readonly id: string;
 }
 
 const SEPARATOR = ',';
@@ -147,25 +141,8 @@ function tagsOf(dishes: readonly Dish[], locale: Locale): Named[] {
     );
 }
 
-function formerCategoriesOf(
-    { categories }: Menu,
-    moved: readonly FormerAddress[],
-): Record<string, string> {
-    const folder = `${folders.category}/`;
-    return Object.fromEntries(
-        moved.flatMap(({ from, id }) => {
-            const now = categories.find((category) => category.id === id);
-            const former = from.split('/').findLast(Boolean);
-            return now && former && from.startsWith(folder)
-                ? [[former, now.address]]
-                : [];
-        }),
-    );
-}
-
 export function catalogueBook(
     menu: Menu,
-    moved: readonly FormerAddress[],
     orderPage: string,
     locale: Locale,
 ): CatalogueBook {
@@ -178,7 +155,6 @@ export function catalogueBook(
                 name,
             }));
     return {
-        formerCategories: formerCategoriesOf(menu, moved),
         orderPage,
         places: {
             [PlaceKind.Allergen]: termsOf(TermKind.Allergen),
@@ -217,17 +193,9 @@ export function currentCategories(
     book: CatalogueBook,
     addresses: readonly string[],
 ): string[] {
-    const { formerCategories } = book;
-    return [
-        ...new Set(
-            addresses.map((address) =>
-                isKnown(book, { address, kind: PlaceKind.Category }) ||
-                !Object.hasOwn(formerCategories, address)
-                    ? address
-                    : (formerCategories[address] ?? address),
-            ),
-        ),
-    ].filter((address) => isKnown(book, { address, kind: PlaceKind.Category }));
+    return [...new Set(addresses)].filter((address) =>
+        isKnown(book, { address, kind: PlaceKind.Category }),
+    );
 }
 
 export function pathOfPlace(
