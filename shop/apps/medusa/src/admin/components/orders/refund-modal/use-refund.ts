@@ -139,13 +139,15 @@ export function useRefund(
             setStep(RefundStep.Check);
         } else if (asked.outcome === 'refused') {
             const { problem } = asked.refusal;
-            await (problem?.code === ProblemCode.ChangedMeanwhile
-                ? startAgain({
-                      ...asked.refusal,
-                      key: 'refund.newPreview',
-                      values: {},
-                  })
-                : setRefusal(asked.refusal));
+            if (problem?.code === ProblemCode.ChangedMeanwhile) {
+                await startAgain({
+                    ...asked.refusal,
+                    key: 'refund.newPreview',
+                    values: {},
+                });
+            } else {
+                setRefusal(asked.refusal);
+            }
         }
     }
 
@@ -164,9 +166,11 @@ export function useRefund(
                 kind === RefusalKind.AskAgain ||
                 kind === RefusalKind.AtField ||
                 problem?.code === ProblemCode.ChangedMeanwhile;
-            await (isStale
-                ? startAgain(asked.refusal)
-                : setRefusal(asked.refusal));
+            if (isStale) {
+                await startAgain(asked.refusal);
+            } else {
+                setRefusal(asked.refusal);
+            }
         }
     }
 
