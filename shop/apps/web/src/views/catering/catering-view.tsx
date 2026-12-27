@@ -4,7 +4,7 @@ import * as z from 'zod';
 
 import { readPrivacyUrl } from '~/blocks/form/form';
 import { readPortions } from '~/blocks/form/portions';
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 import { TurningDrawing } from '~/components/drawings/turning-drawing';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';

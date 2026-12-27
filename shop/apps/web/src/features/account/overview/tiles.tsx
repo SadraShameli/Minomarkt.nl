@@ -4,7 +4,7 @@ import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 import { Icon, IconName } from '~/components/icons';
 import { CountUp } from '~/components/motion/count-up';
 import { EntranceEffect } from '~/components/motion/effects';

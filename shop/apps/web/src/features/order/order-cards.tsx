@@ -2,7 +2,7 @@ import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import type { ReactNode } from 'react';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 import { ShopMap } from '~/components/map/shop-map';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';

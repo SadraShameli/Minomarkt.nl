@@ -3,7 +3,7 @@ import type {
     OwnOrdersQuestion,
 } from '@minomarkt/shared/shapes/account';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { List, ListResults } from '~/components/page/list';

@@ -9,7 +9,7 @@ import {
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { after } from 'next/server';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 import { List } from '~/components/page/list';
 import { ListBar, type ListChoice } from '~/components/page/list-bar';
 import { PanelTone } from '~/components/page/panels';

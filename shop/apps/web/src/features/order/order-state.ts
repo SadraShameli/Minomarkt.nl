@@ -14,7 +14,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 
 export const OrderRow = {
     PaymentBeingMade: 1,
@@ -95,7 +95,7 @@ export interface OrderExtraLine {
 }
 
 export interface OrderStep {
-    readonly drawing: DrawingName;
+    readonly drawing: (typeof STEPS)[number]['drawing'];
     readonly isCurrent: boolean;
     readonly isDone: boolean;
     readonly label: string;

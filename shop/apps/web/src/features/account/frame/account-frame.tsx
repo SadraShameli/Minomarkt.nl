@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { DrawingName } from '~/components/drawings';
+import type { DrawingName } from '~/components/drawings/names';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
