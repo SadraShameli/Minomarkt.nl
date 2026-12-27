@@ -132,7 +132,3 @@ Doe dit op elke computer voordat de oude map wordt verwijderd. Opnieuw koppelen 
 | "De bon kon niet als PDF worden voorbereid."     | Werk Chrome of Edge bij, of geef het pad op met `--browser`                                                                 |
 
 Verwijder nooit het lijstje van het programma om een bon nog eens te laten afdrukken: het voorkomt dubbele bonnen. "Verzonden" betekent dat de printer de bon heeft gekregen, niet dat er papier uit kwam.
-
-## Proberen zonder printer
-
-`bun run printer` start een nep-printer en noemt de adressen voor `--printer`. Voor de winkel op je eigen computer zet je `NODE_EXTRA_CA_CERTS` op het bestand met het certificaat.

@@ -96,7 +96,7 @@ export async function readTelegramStatus(
     const system = scope.resolve<SystemService>(SYSTEM_MODULE);
     const [{ bots }, chats] = await Promise.all([
         readSettings(SettingGroup.Telegram, { fresh: true }),
-        telegram.listTelegramChats({}, { order: { label: 'ASC' }, take: null }),
+        telegram.listTelegramChats({}, { take: null }),
     ]);
     const botStatus = bots.map(async (bot): Promise<BotStatus> => {
         const [webhook, [update]] = await Promise.all([
@@ -116,7 +116,10 @@ export async function readTelegramStatus(
                 : null,
         };
     });
-    const chatStatus = chats.map(async (chat): Promise<ChatStatus> => {
+    const inOrder = chats.toSorted((one, other) =>
+        one.label.localeCompare(other.label, 'nl'),
+    );
+    const chatStatus = inOrder.map(async (chat): Promise<ChatStatus> => {
         const [sent] = await system.listMessages(
             {
                 channel: MessageChannel.Telegram,

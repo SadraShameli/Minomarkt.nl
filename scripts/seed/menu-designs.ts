@@ -7,7 +7,12 @@ export interface InventedDesign {
     readonly design: MenuDesignKind;
     readonly name: string;
     readonly settings: Readonly<
-        Record<string, boolean | string | readonly (CategoryKey | DishKey | typeof GONE_DISH)[]>
+        Record<
+            string,
+            | boolean
+            | string
+            | readonly (CategoryKey | DishKey | typeof GONE_DISH)[]
+        >
     >;
 }
 

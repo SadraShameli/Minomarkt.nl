@@ -1,5 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
@@ -40,7 +40,7 @@ async function readKept(): Promise<readonly KeptMessage[]> {
             .filter((file) => file.endsWith('.json'))
             .map(async (file) =>
                 keptMessageSchema.parse(
-                    JSON.parse(await readFile(join(KEPT_FOLDER, file), 'utf8')),
+                    JSON.parse(await readFile(path.join(KEPT_FOLDER, file), 'utf8')),
                 ),
             ),
     );

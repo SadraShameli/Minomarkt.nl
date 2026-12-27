@@ -1206,7 +1206,6 @@ export async function readPhotoList(
             collection: FOLDERS,
             depth: 0,
             pagination: false,
-            sort: 'name',
         }),
     ]);
     return {
@@ -1217,7 +1216,8 @@ export async function readPhotoList(
                 id,
                 name,
                 parentId: folder ?? null,
-            })),
+            }))
+            .toSorted((one, other) => one.name.localeCompare(other.name, 'nl')),
         pages: media.totalPages,
         photos: media.docs.flatMap((record) => {
             const photo = photoOf(record);

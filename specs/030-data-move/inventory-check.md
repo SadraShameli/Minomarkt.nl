@@ -123,7 +123,7 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 
 ## Every email
 
-**To look at in the round:** The same mails in `bun run mails`: look, words and plain text.
+**To look at in the round:** The same mails in `bun run emails`: look, words and plain text.
 
 | # | Line | Built in | See it |
 | --- | --- | --- | --- |

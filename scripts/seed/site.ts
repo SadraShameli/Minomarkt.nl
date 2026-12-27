@@ -284,7 +284,14 @@ async function makeMenus(): Promise<void> {
     for (const { items, place } of menus) {
         const rows = [];
         for (const item of items) {
-            const { bottomLink, items: below, photo, text, to, ...shown } = item;
+            const {
+                bottomLink,
+                items: below,
+                photo,
+                text,
+                to,
+                ...shown
+            } = item;
             const links = [
                 ...(below ?? []),
                 ...(bottomLink ? [{ ...bottomLink, atBottom: true }] : []),

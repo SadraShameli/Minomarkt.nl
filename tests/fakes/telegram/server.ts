@@ -146,7 +146,7 @@ function read<Schema extends z.ZodType>(
     return result.data;
 }
 
-export function checkText(html: string): void {
+function checkText(html: string): void {
     const open: string[] = [];
     for (const [, slash, tag = ''] of html.matchAll(/<(\/?)([a-z-]+)[^>]*>/g)) {
         if (!ALLOWED_TAGS.has(tag) || (slash && open.pop() !== tag)) {

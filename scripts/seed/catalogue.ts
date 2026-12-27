@@ -279,7 +279,7 @@ const termList = [
 ] as const satisfies readonly (Omit<Term, 'address'> &
     Partial<Term>)[];
 
-export type TermKey = (typeof termList)[number]['key'];
+type TermKey = (typeof termList)[number]['key'];
 
 export const terms: readonly (Term & { readonly key: TermKey })[] =
     termList.map((term) => ({ address: term.key, ...term }));
@@ -579,7 +579,7 @@ const groupList = [
     },
 ] as const satisfies readonly ChoiceGroup[];
 
-export type ChoiceGroupKey = (typeof groupList)[number]['key'];
+type ChoiceGroupKey = (typeof groupList)[number]['key'];
 export type ChoiceKey = (typeof groupList)[number]['choices'][number]['key'];
 
 export const choiceGroups: readonly ChoiceGroup[] = groupList;

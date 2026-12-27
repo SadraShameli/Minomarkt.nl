@@ -778,7 +778,9 @@ async function makeCoupons(
                 endsOn: null,
                 isWelcome: coupon.isWelcomeOffer ?? false,
                 note: coupon.note,
-                startsOn: coupon.isOver ? addDays(dayOf(new Date()), -40) : null,
+                startsOn: coupon.isOver
+                    ? addDays(dayOf(new Date()), -40)
+                    : null,
             }),
             promotionId: null,
             work: CouponWork.Make,

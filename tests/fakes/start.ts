@@ -7,7 +7,7 @@ import { startMollie } from './mollie/server.ts';
 import { startOutside } from './outside/server.ts';
 import { startTelegram } from './telegram/server.ts';
 
-const { GOOGLE_API_ROOT, MOLLIE_API_ENDPOINT, REDIS_URL, TELEGRAM_API_ROOT } = z
+const settings = z
     .object({
         GOOGLE_API_ROOT: z.url(),
         MOLLIE_API_ENDPOINT: z.url(),
@@ -18,14 +18,14 @@ const { GOOGLE_API_ROOT, MOLLIE_API_ENDPOINT, REDIS_URL, TELEGRAM_API_ROOT } = z
 
 const mollie = startMollie({
     file: path.join(tmpdir(), 'minomarkt-mollie.json'),
-    port: Number(new URL(MOLLIE_API_ENDPOINT).port),
+    port: Number(new URL(settings.MOLLIE_API_ENDPOINT).port),
 });
 const outside = startOutside({
-    port: Number(new URL(GOOGLE_API_ROOT).port),
-    redisAddress: REDIS_URL,
+    port: Number(new URL(settings.GOOGLE_API_ROOT).port),
+    redisAddress: settings.REDIS_URL,
 });
 const telegram = startTelegram({
-    port: Number(new URL(TELEGRAM_API_ROOT).port),
+    port: Number(new URL(settings.TELEGRAM_API_ROOT).port),
 });
 console.log(`Pretend Mollie: ${mollie.address}`);
 console.log(`Pretend Google and Brevo: ${outside.address}`);

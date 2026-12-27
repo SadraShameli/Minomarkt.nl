@@ -31,7 +31,10 @@ function welcomeCoupon() {
     if (offer?.discount.kind !== 'percent') {
         throw new Error('The invented data has no welcome offer in percent.');
     }
-    return { code: offer.code, percent: offer.discount.percentHundredths / 100 };
+    return {
+        code: offer.code,
+        percent: offer.discount.percentHundredths / 100,
+    };
 }
 
 const { code: CODE, percent: PERCENT } = welcomeCoupon();

@@ -269,9 +269,11 @@ export async function readAssignees(
         .resolve<StaffService>(STAFF_MODULE)
         .listStaffMembers(
             { on: true, removed_at: null },
-            { order: { name: 'ASC' }, select: ['id', 'name'] },
+            { select: ['id', 'name'] },
         );
-    return members.map(({ id, name }) => ({ id, name }));
+    return members
+        .map(({ id, name }) => ({ id, name }))
+        .toSorted((one, other) => one.name.localeCompare(other.name, 'nl'));
 }
 
 export async function readRequest(

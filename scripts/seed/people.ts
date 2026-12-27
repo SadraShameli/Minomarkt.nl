@@ -35,8 +35,6 @@ export const staff = [
     },
 ] as const;
 
-export type StaffKey = (typeof staff)[number]['key'];
-
 export const customers = [
     {
         key: 'noor',
@@ -118,7 +116,7 @@ export const customers = [
     },
 ] as const;
 
-export type CustomerKey = (typeof customers)[number]['key'];
+type CustomerKey = (typeof customers)[number]['key'];
 
 export const settings = {
     company: {

@@ -18,7 +18,7 @@ export type ContentLink =
     | { readonly kind: 'package'; readonly package: PackageKey }
     | { readonly kind: 'page'; readonly page: string };
 
-export interface PageBlock {
+interface PageBlock {
     readonly [field: string]: unknown;
     readonly block: string;
 }

@@ -166,13 +166,16 @@ export async function readBoard(
     asked: Promise<JobsForBoard>,
 ): Promise<PrintBoard> {
     const printing = printingOf(scope);
-    const [stations, settings, { vat }, found] = await Promise.all([
-        printing.listPrintStations({ on: true }, { order: { name: 'ASC' } }),
+    const [known, settings, { vat }, found] = await Promise.all([
+        printing.listPrintStations({ on: true }),
         readSettings(SettingGroup.Printing),
         readSettings(SettingGroup.Company),
         asked,
     ]);
     const { jobs } = found;
+    const stations = known.toSorted((one, other) =>
+        one.name.localeCompare(other.name, 'nl'),
+    );
     const [orders, people, papers] = await Promise.all([
         readOrders(scope, [...new Set(jobs.map(({ order_id }) => order_id))]),
         readPeople(scope, jobs),
