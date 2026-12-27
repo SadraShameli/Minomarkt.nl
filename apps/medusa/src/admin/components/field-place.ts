@@ -38,7 +38,7 @@ export function useField(
         emptyText,
         frame: {
             hint,
-            isEmpty: value === '' || value === null || value === undefined,
+            isEmpty: (value ?? '') === '',
             isWrong: fieldState.invalid,
             textKey: textKeyOf(textName),
         },

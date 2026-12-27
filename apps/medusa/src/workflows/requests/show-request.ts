@@ -17,11 +17,10 @@ function shownAnswers(form: FormKind, answers: RequestRow['answers']) {
     return [
         ...fields.map(({ label, name }) => ({ label, value: answers[name] })),
         ...others.map((name) => ({ label: name, value: answers[name] })),
-    ].flatMap(({ label, value }) =>
-        value === undefined || value === null || value === ''
-            ? []
-            : [{ label, value: Answer.parse(value) }],
-    );
+    ].flatMap(({ label, value }) => {
+        const answer = value ?? '';
+        return answer === '' ? [] : [{ label, value: Answer.parse(answer) }];
+    });
 }
 
 export function showRequest({
