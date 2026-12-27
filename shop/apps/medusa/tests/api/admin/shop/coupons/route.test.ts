@@ -116,7 +116,11 @@ describe('the addresses of coupons', () => {
     });
 
     it('take a change, or only the answer to the question', async () => {
-        const body = { coupon: inventStored(), switchOn: true };
+        const body = {
+            coupon: inventStored(),
+            seen: 'seen_1',
+            switchOn: true,
+        };
         await ask(CHANGE, { body });
         await ask(CHANGE, { body: { confirmation: 'invented-code' } });
         expect(

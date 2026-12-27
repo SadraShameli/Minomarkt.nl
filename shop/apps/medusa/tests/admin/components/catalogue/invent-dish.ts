@@ -92,6 +92,7 @@ export function inventOffer(
         offerCents: 750,
         otherDishes: [],
         priceCents: 950,
+        savedState: 'seen_1',
         startsAt: '2027-02-01T10:00:00.000Z',
         state: 'planned',
         wasCents: 950,

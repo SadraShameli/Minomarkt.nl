@@ -23,6 +23,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
+import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
 import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
@@ -46,17 +47,26 @@ export const WantedChat = z.strictObject({
 
 export type WantedChat = z.infer<typeof WantedChat>;
 
-export const ChatsBody = z.strictObject({ chats: z.array(WantedChat) });
+export const ChatsBody = z.strictObject({
+    chats: z.array(WantedChat),
+    seen: z.string().min(1),
+});
 
 export interface SavedChat extends WantedChat {
     readonly id: string;
     readonly topics: number;
 }
 
+export interface ChatsForOwner {
+    readonly chats: readonly SavedChat[];
+    readonly savedState: string;
+}
+
 export interface SaveChatsInput {
     readonly chats: readonly WantedChat[];
     readonly key: string;
     readonly person: StaffPerson;
+    readonly seen: string;
 }
 
 function telegramOf(scope: MedusaContainer): TelegramService {
@@ -85,6 +95,19 @@ export async function readChats(scope: MedusaContainer): Promise<SavedChat[]> {
         silent: row.silent,
         topics: Object.keys(row.topics ?? {}).length,
     }));
+}
+
+function contentOf(chats: readonly SavedChat[]) {
+    return chats
+        .map(({ topics: _topics, ...chat }) => chat)
+        .toSorted((one, other) => one.id.localeCompare(other.id, 'en'));
+}
+
+export async function readChatsForOwner(
+    scope: MedusaContainer,
+): Promise<ChatsForOwner> {
+    const chats = await readChats(scope);
+    return { chats, savedState: stateOf(contentOf(chats)) };
 }
 
 async function checkChats(chats: readonly WantedChat[]): Promise<void> {
@@ -128,7 +151,8 @@ function rowOf({ bot, chatId, events, forms, label, on, silent }: WantedChat) {
 
 const saveChatsStep = createStep(
     'save-telegram-chats',
-    async ({ chats }: SaveChatsInput, { container }) => {
+    async ({ chats, seen }: SaveChatsInput, { container }) => {
+        requireSameState(contentOf(await readChats(container)), seen);
         await checkChats(chats);
         const telegram = telegramOf(container);
         const before = await telegram.listTelegramChats({}, { take: null });
