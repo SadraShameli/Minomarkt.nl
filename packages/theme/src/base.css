@@ -28,6 +28,10 @@
         text-align: end;
     }
 
+    [dir='rtl'] p[dir='auto'] {
+        text-align: right;
+    }
+
     body {
         background-color: var(--color-white);
         color: var(--color-primary-950);
