@@ -287,7 +287,7 @@ test.describe('from the render service', () => {
         await board.open(`?selection=${address}:grill,${address}:kapsalon`);
         const download = await saved(
             board.page,
-            () => board.downloadButton("Download 2 pagina's").click(),
+            () => board.downloadButton('Download 2 pagina’s').click(),
             REAL_FILE_MS,
         );
         expect(download.suggestedFilename()).toBe(`menu-${address}.pdf`);

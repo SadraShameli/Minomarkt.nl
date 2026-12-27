@@ -1,8 +1,11 @@
 import { conjunctionText } from '@minomarkt/shared/format';
+import { isolated } from '@minomarkt/shared/isolated';
+import type { Locale } from '@minomarkt/shared/values/locale';
+import { useLocale, useTranslations } from 'next-intl';
 
-import { DesignPurpose } from '~/features/menu-designs/designs/design';
 import { FileType } from '~/features/menu-designs/format/screen-format';
-import { countWord, type Word, word } from '~/features/menu-designs/words';
+import type { Translator } from '~/lib/i18n/translator';
+import { inSentence } from '~/lib/in-sentence';
 
 import { type DownloadFault, FaultReason } from './board-state';
 import {
@@ -14,160 +17,179 @@ import {
     isForTv,
 } from './screens';
 
-const GROUP_WORDS: Readonly<Record<DesignPurpose, Word>> = {
-    [DesignPurpose.Fold]: 'group_fold',
-    [DesignPurpose.Print]: 'group_print',
-    [DesignPurpose.Tv]: 'group_tv',
-};
+const DUTCH_AND = ' en ';
 
-const SCREENS = { many: 'screen_many', one: 'screen_one' } as const;
-const PAGES = { many: 'page_many', one: 'page_one' } as const;
-
-function joined(parts: readonly string[]): string {
-    return parts.join(` ${word('day_and')} `);
+export interface BoardWords {
+    readonly locale: Locale;
+    readonly t: Translator<'menuBoard'>;
 }
 
-export function groupName(purpose: DesignPurpose): string {
-    return word(GROUP_WORDS[purpose]);
+export function useBoardWords(): BoardWords {
+    return { locale: useLocale(), t: useTranslations('menuBoard') };
 }
 
-export function countOf(screens: readonly BoardScreen[]): string {
+export function countOf(
+    screens: readonly BoardScreen[],
+    { t }: BoardWords,
+): string {
     const forTv = screens.filter(({ design }) => isForTv(design)).length;
     const pages = screens.length - forTv;
+    if (forTv === 0) {
+        return t('count.pages', { count: pages });
+    }
+    const tvText = t('count.screens', { count: forTv });
 
-    return joined([
-        ...(forTv > 0 ? [countWord(forTv, SCREENS)] : []),
-        ...(pages > 0 ? [countWord(pages, PAGES)] : []),
-    ]);
+    return pages === 0
+        ? tvText
+        : t('count.both', {
+              pages: t('count.pages', { count: pages }),
+              screens: tvText,
+          });
 }
 
-export function sizeParts({
-    screens,
-    sizeWord,
-}: BoardDesign): readonly [string, string] {
-    return [`${countOf(screens)},`, word(sizeWord)];
-}
-
-export function kindsText({
-    onlyKinds,
-}: Pick<DesignFacts, 'onlyKinds'>): string {
+export function kindsText(
+    { onlyKinds }: Pick<DesignFacts, 'onlyKinds'>,
+    { locale, t }: BoardWords,
+): string {
     if (onlyKinds.length === 0) {
-        return word('card_whole');
+        return t('contents.whole');
     }
     const names = onlyKinds.flatMap((name) =>
-        name.toLocaleLowerCase('nl').split(` ${word('day_and')} `),
+        inSentence(name, locale).split(DUTCH_AND),
     );
 
-    return word('card_only', conjunctionText(names));
+    return t('contents.only', { names: conjunctionText(names, locale) });
 }
 
-export function addAllText({
-    screens: { length },
-}: Pick<BoardDesign, 'screens'>): string {
-    if (length === 1) {
-        return word('card_add');
-    }
-
-    return length === 2 ? word('card_add_both') : word('card_add_all', length);
+export function addAllText(
+    { screens }: Pick<BoardDesign, 'screens'>,
+    { t }: BoardWords,
+): string {
+    return t('add.all', { count: screens.length });
 }
 
-export function oneText(design: DesignFacts, isChosen: boolean): string {
+export function oneText(
+    design: DesignFacts,
+    isChosen: boolean,
+    { t }: BoardWords,
+): string {
+    const kind = isForTv(design) ? 'screen' : 'page';
+
+    return isChosen ? t(`remove.${kind}`) : t(`add.${kind}`);
+}
+
+export function hintText(
+    [first]: readonly BoardDesign[],
+    { t }: BoardWords,
+): string {
+    return t('receipt.hint', {
+        button: t('add.all', { count: first?.screens.length ?? 1 }),
+    });
+}
+
+export function shareText(
+    { design, screens }: ChosenDesign,
+    { t }: BoardWords,
+): string {
+    const count = design.screens.length;
+    const chosen = screens.length;
     if (isForTv(design)) {
-        return word(isChosen ? 'card_remove_screen' : 'card_add_screen');
+        return chosen < count
+            ? t('share.screens', { chosen, count })
+            : t('share.wholeScreens', { count });
     }
 
-    return word(isChosen ? 'card_remove_page' : 'card_add_page');
-}
-
-export function hintText([first]: readonly BoardDesign[]): string {
-    return word(
-        'receipt_hint',
-        first === undefined ? word('card_add') : addAllText(first),
-    );
-}
-
-export function shareText({ design, screens }: ChosenDesign): string {
-    const total = design.screens.length;
-    if (screens.length < total) {
-        return word('receipt_part', screens.length, countOf(design.screens));
-    }
-
-    return total === 1
-        ? countOf(screens)
-        : word('receipt_whole', countOf(screens));
+    return chosen < count
+        ? t('share.pages', { chosen, count })
+        : t('share.wholePages', { count });
 }
 
 export function filesText(
     { design, screens }: ChosenDesign,
     printKinds: readonly FileType[],
+    { t }: BoardWords,
 ): string {
     const kinds = isForTv(design) ? [FileType.Png] : printKinds;
-
-    return joined(
-        kinds.map((kind) => {
-            const count = kind === FileType.Pdf ? 1 : screens.length;
-
-            return `${count} ${fileKindName(kind)}`;
+    const [first = '', last] = kinds.map((kind) =>
+        t('files.ofKind', {
+            count: kind === FileType.Pdf ? 1 : screens.length,
+            kind: fileKindName(kind),
         }),
     );
+
+    return last === undefined ? first : t('files.both', { first, last });
 }
 
 export function fileKindName(kind: FileType): string {
     return kind.toUpperCase();
 }
 
-export function downloadTexts({
-    chosen,
-    screens,
-}: Pick<Board, 'chosen' | 'screens'>): {
+export function downloadTexts(
+    { chosen, screens }: Pick<Board, 'chosen' | 'screens'>,
+    { t }: BoardWords,
+): {
     readonly long: string;
     readonly short: string;
 } {
     if (chosen.length === 0) {
+        const count = screens.length;
         return {
-            long: word('download_all', screens.length),
-            short: word('download_all_short', screens.length),
+            long: t('download.all', { count }),
+            short: t('download.allShort', { count }),
         };
     }
-    const isMixed =
-        new Set(chosen.map(({ design }) => isForTv(design))).size > 1;
+    const count = chosen.length;
+    const short = t('download.some', { count });
+    const forTv = chosen.filter(({ design }) => isForTv(design)).length;
+    if (forTv === count) {
+        return { long: t('download.screens', { count }), short };
+    }
 
     return {
-        long: word('download_some', isMixed ? chosen.length : countOf(chosen)),
-        short: word('download_some', chosen.length),
+        long: forTv === 0 ? t('download.pages', { count }) : short,
+        short,
     };
 }
 
-function reasonText({
-    photo,
-    reason,
-}: Pick<DownloadFault, 'photo' | 'reason'>): string {
+function reasonText(
+    { photo, reason }: Pick<DownloadFault, 'photo' | 'reason'>,
+    { locale, t }: BoardWords,
+): string {
     switch (reason) {
         case FaultReason.Offline: {
-            return word('failed_offline');
+            return t('faults.offline');
         }
         case FaultReason.Other: {
-            return word('failed_other');
+            return t('faults.other');
         }
         case FaultReason.Photo: {
             return photo
-                ? word('failed_photo_of', photo)
-                : word('failed_photo');
+                ? t('faults.photoOf', { photo: isolated(photo, locale) })
+                : t('faults.photo');
         }
         case FaultReason.SignedOut: {
-            return word('failed_signed_out');
+            return t('faults.signedOut');
         }
     }
 }
 
-function namesOf(screens: readonly BoardScreen[]): string {
+function namesOf(
+    screens: readonly BoardScreen[],
+    { locale }: BoardWords,
+): string {
     const names = screens.map(({ design, place }) =>
         screens.length === 1 ? `${design.name} ${place}` : design.name,
     );
 
-    return [...new Set(names)].join(', ');
+    return [...new Set(names)].map((name) => isolated(name, locale)).join(', ');
 }
 
-export function faultText({ photo, reason, screens }: DownloadFault): string {
-    return `${namesOf(screens)}: ${reasonText({ photo, reason })}`;
+export function faultText(
+    { photo, reason, screens }: DownloadFault,
+    words: BoardWords,
+): string {
+    return words.t('faults.line', {
+        reason: reasonText({ photo, reason }, words),
+        screens: namesOf(screens, words),
+    });
 }

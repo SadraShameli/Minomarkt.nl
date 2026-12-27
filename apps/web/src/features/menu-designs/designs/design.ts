@@ -6,7 +6,8 @@ import type {
 } from '~/features/menu-designs/design-fields';
 import type { ScreenFormat } from '~/features/menu-designs/format/screen-format';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
-import type { Word } from '~/features/menu-designs/words';
+import type { SheetTranslator } from '~/features/menu-designs/menu/menu-words';
+import type { Messages } from '~/lib/i18n/messages';
 
 export const DesignKey = {
     Classic: 'classic',
@@ -27,6 +28,8 @@ export const DesignPurpose = {
 
 export type DesignPurpose = (typeof DesignPurpose)[keyof typeof DesignPurpose];
 
+export type DesignSize = keyof Messages['menuBoard']['sizes'];
+
 export interface DesignScreen {
     readonly content: ReactNode;
     readonly key: string;
@@ -35,6 +38,7 @@ export interface DesignScreen {
 
 export interface DesignSource<Settings extends DesignSettings> {
     readonly menu: MenuIndex;
+    readonly t: SheetTranslator;
     readonly values: DesignValues<Settings>;
 }
 
@@ -48,7 +52,7 @@ interface DesignFacts<Settings extends DesignSettings> {
     readonly key: DesignKey;
     readonly onlyKinds?: (source: DesignSource<Settings>) => readonly string[];
     readonly purpose: DesignPurpose;
-    readonly sizeWord: Word;
+    readonly size: DesignSize;
 }
 
 interface KnownScreens<Settings extends DesignSettings> {

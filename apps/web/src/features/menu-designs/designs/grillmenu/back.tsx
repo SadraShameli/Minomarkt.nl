@@ -1,5 +1,4 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
-
 import type { grillmenuSettings } from '~/content/designs/grillmenu';
 import type { DesignSource } from '~/features/menu-designs/designs/design';
 import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
@@ -20,7 +19,6 @@ import { Sheet } from '~/features/menu-designs/kit/sheet';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 import { sectionsOf } from '~/features/menu-designs/menu/sections';
-import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 import { LABEL, LINE, SHEET, STRONG } from './looks';
@@ -83,6 +81,7 @@ function idsOf(...items: readonly (MenuItem | null)[]): ReadonlySet<Id> {
 
 export function GrillMenuBack({
     menu,
+    t,
     values,
 }: DesignSource<typeof grillmenuSettings>) {
     const { business } = menu;
@@ -143,13 +142,15 @@ export function GrillMenuBack({
                     <span className={DETAIL}>{business.locality}</span>
                 </div>
                 <div className="flex min-w-0 flex-col gap-[6px]">
-                    <span className={LABEL}>{word('order_and_pickup')}</span>
+                    <span className={LABEL}>{t('orderAndPickUp')}</span>
                     <span className="text-[26px] leading-none font-bold tracking-[-0.01em] text-kit-ink tabular-nums">
                         {business.phone}
                     </span>
                     <span className={STRONG}>{business.siteHost}</span>
                     <span className={DETAIL}>
-                        {word('order_via_delivery')} {business.deliveryService}
+                        {t('orOrderVia', {
+                            service: business.deliveryService,
+                        })}
                     </span>
                 </div>
                 <OpeningHours groups={business.openingGroups} isStacked />

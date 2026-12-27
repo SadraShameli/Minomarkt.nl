@@ -1,15 +1,14 @@
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
+
 import type { DownloadRequest } from '~/features/menu-designs/board/board-state';
 import {
     type BoardScreen,
     isForTv,
 } from '~/features/menu-designs/board/screens';
-import {
-    FileType,
-    type ScreenTheme,
-} from '~/features/menu-designs/format/screen-format';
+import { FileType } from '~/features/menu-designs/format/screen-format';
 import { routes } from '~/lib/routes';
 
-import { menuFileName } from './file-names';
+import { type MenuFile, menuFileName } from './file-names';
 
 export interface FileToMake {
     readonly address: string;
@@ -18,15 +17,15 @@ export interface FileToMake {
 }
 
 function fileOf(
-    address: string,
     screens: readonly BoardScreen[],
-    theme: ScreenTheme,
-    type: FileType,
+    asked: Omit<MenuFile, 'screens'>,
 ): FileToMake {
+    const { address, locale, theme, type } = asked;
     const keys = screens.map(({ key }) => key);
-    const name = menuFileName({ address, screens: keys, theme, type });
+    const name = menuFileName({ ...asked, screens: keys });
     const question = new URLSearchParams({
         design: address,
+        ...(locale === DEFAULT_LOCALE ? {} : { language: locale }),
         screens: keys.join(','),
         theme,
         type,
@@ -39,11 +38,10 @@ function fileOf(
     };
 }
 
-export function filesToMake({
-    printKinds,
-    screens,
-    theme,
-}: DownloadRequest): FileToMake[] {
+export function filesToMake(
+    { printKinds, screens, theme }: DownloadRequest,
+    locale: Locale,
+): FileToMake[] {
     const pictures = screens.filter(
         ({ design }) => isForTv(design) || printKinds.includes(FileType.Png),
     );
@@ -54,10 +52,15 @@ export function filesToMake({
 
     return [
         ...pictures.map((screen) =>
-            fileOf(screen.design.address, [screen], theme, FileType.Png),
+            fileOf([screen], {
+                address: screen.design.address,
+                locale,
+                theme,
+                type: FileType.Png,
+            }),
         ),
         ...Array.from(documents, ([address, own]) =>
-            fileOf(address, own, theme, FileType.Pdf),
+            fileOf(own, { address, locale, theme, type: FileType.Pdf }),
         ),
     ];
 }

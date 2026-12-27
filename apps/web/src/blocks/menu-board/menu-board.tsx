@@ -1,4 +1,5 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { getTranslations } from 'next-intl/server';
 import { headers } from 'next/headers';
 
 import { MenuScreen } from '~/components/drawings/menu-screen';
@@ -9,6 +10,7 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panels, PanelTone } from '~/components/page/panels';
+import { PartMessages } from '~/components/part-messages';
 import { readStaff } from '~/content/sign-in/medusa-staff';
 import {
     BoardFault,
@@ -16,7 +18,6 @@ import {
     NoDesigns,
 } from '~/features/menu-designs/board/board-page';
 import { loadDesigns } from '~/features/menu-designs/menu/load-designs';
-import { word } from '~/features/menu-designs/words';
 import { readPageBreadcrumb, trailOf } from '~/views/parts/read-trail';
 import { RestPanel } from '~/views/parts/rest-panel';
 import type { OuterBlockProps } from '~/views/types';
@@ -72,6 +73,7 @@ export async function MenuBoard({
     page,
     searchParams,
 }: OuterBlockProps) {
+    const t = await getTranslations('menuBoard');
     const trail = trailOf(await readPageBreadcrumb(page));
 
     return (
@@ -82,12 +84,14 @@ export async function MenuBoard({
                     bottom={<ScreenAtEdge />}
                     className={`${OPENING} ${WORDS_BESIDE_DRAWING} ${INTRODUCTION} ${TEXT}`}
                     layout={OpeningLayout.Plain}
-                    text={word('board_introduction')}
+                    text={t('introduction')}
                     title={page.title}
                     tone={PanelTone.Dark}
                     trail={trail}
                 />
-                <DesignsOfToday />
+                <PartMessages parts={['menuBoard', 'menuSheets']}>
+                    <DesignsOfToday />
+                </PartMessages>
                 <RestPanel
                     Blocks={Blocks}
                     blocks={page.blocks.filter(({ id }) => id !== block.id)}

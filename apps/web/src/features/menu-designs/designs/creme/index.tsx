@@ -13,5 +13,5 @@ export const creme = defineDesign<typeof cremeSettings>({
     key: DesignKey.Creme,
     purpose: DesignPurpose.Tv,
     screens: cremeScreens,
-    sizeWord: 'size_tv',
+    size: 'tv',
 });

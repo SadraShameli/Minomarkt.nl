@@ -1,3 +1,5 @@
+import { isolated } from '@minomarkt/shared/isolated';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import type { ReactNode } from 'react';
 
 import type { DesignSettings } from '~/features/menu-designs/design-fields';
@@ -5,11 +7,12 @@ import {
     type Design,
     DesignPurpose,
     type DesignScreen,
+    type DesignSize,
     type DesignSource,
 } from '~/features/menu-designs/designs/design';
 import type { ScreenFormat } from '~/features/menu-designs/format/screen-format';
 import type { LoadedDesign } from '~/features/menu-designs/menu/load-designs';
-import type { Word } from '~/features/menu-designs/words';
+import { withDots } from '~/features/menu-designs/words';
 
 export interface DesignFacts {
     readonly address: string;
@@ -17,7 +20,7 @@ export interface DesignFacts {
     readonly name: string;
     readonly onlyKinds: readonly string[];
     readonly purpose: DesignPurpose;
-    readonly sizeWord: Word;
+    readonly size: DesignSize;
 }
 
 export interface BoardScreen {
@@ -76,9 +79,10 @@ export function isWide({ heightPx, widthPx }: ScreenFormat): boolean {
 
 export function toBoardDesign(
     { address, name }: Pick<LoadedDesign, 'address' | 'name'>,
-    { format, onlyKinds, purpose, sizeWord }: Design,
+    { format, onlyKinds, purpose, size }: Design,
     source: DesignSource<DesignSettings>,
     drafts: readonly DesignScreen[],
+    locale: Locale,
 ): BoardDesign {
     const design: DesignFacts = {
         address,
@@ -86,7 +90,7 @@ export function toBoardDesign(
         name,
         onlyKinds: onlyKinds?.(source) ?? [],
         purpose,
-        sizeWord,
+        size,
     };
     const total = drafts.length;
 
@@ -95,14 +99,13 @@ export function toBoardDesign(
         screens: drafts.map(({ content, key, title }, index) => {
             const position = index + 1;
             const place = `${position}/${total}`;
-            const placed = `${name} ${place}`;
 
             return {
                 content,
                 design,
                 id: `${address}:${key}`,
                 key,
-                name: title === '' ? placed : `${placed} · ${title}`,
+                name: withDots([isolated(`${name} ${place}`, locale), title]),
                 place,
                 position,
                 title,

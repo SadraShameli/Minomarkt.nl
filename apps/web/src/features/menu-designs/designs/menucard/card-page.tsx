@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import type { menucardSettings } from '~/content/designs/menucard';
@@ -6,7 +7,7 @@ import { Legend } from '~/features/menu-designs/kit/items/index';
 import { ShopLogo } from '~/features/menu-designs/kit/photos';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import type { Business } from '~/features/menu-designs/menu/business';
-import { withDots, word } from '~/features/menu-designs/words';
+import { withDots } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 export type CardSource = DesignSource<typeof menucardSettings>;
@@ -24,6 +25,8 @@ const TWO_COLUMNS =
     'grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] gap-x-[9px]';
 
 function CardFooter({ business }: { readonly business: Business }) {
+    const t = useTranslations('menuSheets');
+
     return (
         <footer className="flex items-center justify-between gap-[16px] border-t border-kit-line-strong pt-[8px]">
             <Legend isFoot />
@@ -34,7 +37,7 @@ function CardFooter({ business }: { readonly business: Business }) {
                 />
                 <span className="text-[12px] font-semibold text-kit-quiet">
                     {withDots([
-                        word('halal_promise'),
+                        t('halal'),
                         business.phone,
                         business.siteHost,
                     ])}
@@ -57,7 +60,7 @@ export function CardPage({ aside, business, children, title }: CardPageProps) {
             <header className={cn(TWO_COLUMNS, 'items-end')}>
                 <div className="flex min-w-0 items-end gap-[14px]">
                     <h1
-                        className="overflow-hidden pb-[0.08em] text-[length:calc(44px*var(--kit-title-fit,1))] leading-[0.9] font-bold tracking-[-0.03em] whitespace-nowrap text-kit-ink"
+                        className="overflow-hidden pb-[0.08em] rtl:-mt-[0.24em] rtl:-mb-[0.14em] rtl:pt-[0.24em] rtl:pb-[0.24em] text-[length:calc(44px*var(--kit-title-fit,1))] leading-[0.9] font-bold tracking-[-0.03em] whitespace-nowrap text-kit-ink"
                         data-fit-title
                     >
                         {title}

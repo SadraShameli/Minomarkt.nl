@@ -69,7 +69,7 @@ export function DrinksBox({ className, items, title }: DrinksBoxProps) {
                             {drinks.map(({ id, title: name }, place) => (
                                 <Fragment key={id}>
                                     <span className="whitespace-nowrap">
-                                        {name}
+                                        <bdi>{name}</bdi>
                                         {place < drinks.length - 1 && SEPARATOR}
                                     </span>{' '}
                                 </Fragment>

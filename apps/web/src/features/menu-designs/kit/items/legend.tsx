@@ -1,13 +1,8 @@
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
+import { useTranslations } from 'next-intl';
 
 import { LeafIcon } from '~/components/icons';
-import { type Word, word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
-
-export const LABEL_WORDS: Readonly<Record<DishLabel, Word>> = {
-    [DishLabel.Spicy]: 'spicy',
-    [DishLabel.Vegetarian]: 'vegetarian',
-};
 
 function PepperIcon({ className }: { readonly className: string }) {
     return (
@@ -40,6 +35,8 @@ export function LabelIcon({
 const SHOWN = [DishLabel.Vegetarian, DishLabel.Spicy];
 
 export function Legend({ isFoot = false }: { readonly isFoot?: boolean }) {
+    const t = useTranslations('common.dish.labels');
+
     return (
         <span
             className={cn(
@@ -57,7 +54,7 @@ export function Legend({ isFoot = false }: { readonly isFoot?: boolean }) {
                         className="size-[max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))]"
                         label={label}
                     />
-                    {word(LABEL_WORDS[label])}
+                    {t(label)}
                 </span>
             ))}
         </span>

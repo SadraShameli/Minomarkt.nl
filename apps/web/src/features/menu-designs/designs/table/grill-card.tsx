@@ -11,7 +11,7 @@ import {
     ShopLogo,
 } from '~/features/menu-designs/kit/photos';
 import { KnownGroup } from '~/features/menu-designs/menu/fact';
-import { optionValues } from '~/features/menu-designs/menu/menu-item';
+import { groupTitle, optionLabels } from '~/features/menu-designs/menu/menu-item';
 
 import { type CardProps, CardSheet } from './card';
 
@@ -33,7 +33,10 @@ export function GrillCard({ boxed, source: { menu, values } }: CardProps) {
                         />
                         <HalalSeal className="size-[58px]" />
                     </div>
-                    <h1 className="mt-[14px] text-[58px] leading-[0.95] font-bold tracking-[-0.03em] text-kit-ink">
+                    <h1
+                        className="mt-[14px] text-[length:calc(58px*var(--kit-title-fit,1))] leading-[0.95] font-bold tracking-[-0.03em] text-kit-ink rtl:leading-[1.15]"
+                        data-fit-title
+                    >
                         {values.table_grill_title}{' '}
                         <span className="text-kit-accent">
                             {values.table_grill_accent}
@@ -58,10 +61,8 @@ export function GrillCard({ boxed, source: { menu, values } }: CardProps) {
                     <ItemList items={boxItems} />
                     <ChipList
                         isInline
-                        names={optionValues(boxItems, KnownGroup.Glaze).map(
-                            ({ label }) => label,
-                        )}
-                        title={KnownGroup.Glaze}
+                        names={optionLabels(boxItems, KnownGroup.Glaze)}
+                        title={groupTitle(boxItems, KnownGroup.Glaze)}
                     />
                 </Box>
             )}

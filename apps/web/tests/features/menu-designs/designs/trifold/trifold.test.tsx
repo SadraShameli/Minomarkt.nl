@@ -1,3 +1,4 @@
+import { DUTCH_MENU } from '@minomarkt/web/tests/features/menu-designs/words-in';
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -19,7 +20,7 @@ function screensOf(
         categoryIds: new Set(menu.categories.map(({ id }) => id)),
         dishIds: new Set(menu.categories.flatMap(({ itemIds }) => itemIds)),
     });
-    return trifold.screens?.({ menu, values }) ?? [];
+    return trifold.screens?.({ menu, t: DUTCH_MENU.sheets, values }) ?? [];
 }
 
 function showSide(place: number, screens: readonly DesignScreen[]): void {

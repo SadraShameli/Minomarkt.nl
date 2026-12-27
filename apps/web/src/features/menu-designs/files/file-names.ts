@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
+
 import {
     FileType,
     ScreenTheme,
@@ -11,6 +13,7 @@ export interface MenuFile extends AskedPage {
 
 export function menuFileName({
     address,
+    locale,
     screens,
     theme,
     type,
@@ -20,6 +23,7 @@ export function menuFileName({
         address,
         ...(type === FileType.Png ? screens : []),
         ...(theme === ScreenTheme.Dark ? ['donker'] : []),
+        ...(locale === DEFAULT_LOCALE ? [] : [locale]),
     ];
     return `${parts.join('-')}.${type}`;
 }

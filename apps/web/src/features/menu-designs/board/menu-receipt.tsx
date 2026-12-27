@@ -1,6 +1,7 @@
 'use client';
 
 import { Check, ChevronDown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 
 import {
@@ -9,12 +10,11 @@ import {
     CollapsibleTrigger,
 } from '~/components/ui/collapsible';
 import { ToggleGroup, ToggleGroupItem } from '~/components/ui/toggle-group';
-import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 import { useBoard } from './board-context';
 import { PRINT_KINDS } from './board-state';
-import { fileKindName, hintText } from './board-words';
+import { fileKindName, hintText, useBoardWords } from './board-words';
 import { RECEIPT_TARGET } from './fly-to-receipt';
 import { ReceiptAction, ReceiptExtra } from './receipt-action';
 import { ReceiptLine } from './receipt-line';
@@ -79,28 +79,29 @@ function useFooterInView(): boolean {
 }
 
 function ReceiptTitle({ count }: { readonly count: number }) {
+    const t = useTranslations('menuBoard.receipt');
+
     return (
         <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-space-9-10 min-[1001px]:contents">
             <strong className="flex-none text-18-20 leading-[1.1] font-extrabold tracking-[-0.02em] min-[1001px]:text-23-26">
-                {word('receipt_title')}
+                {t('title')}
             </strong>
             <span className="flex-none text-15-16 font-normal whitespace-nowrap">
-                {count === 0
-                    ? word('receipt_empty')
-                    : word('receipt_count', count)}
+                {count === 0 ? t('empty') : t('count', { count })}
             </span>
         </span>
     );
 }
 
 function PrintKinds() {
+    const t = useTranslations('menuBoard.receipt');
     const { actions, printKinds } = useBoard();
     const labelId = useId();
 
     return (
         <div className="mb-space-11-12 flex flex-none items-center gap-1.5 font-bold">
             <span className="me-auto" id={labelId}>
-                {word('receipt_formats')}
+                {t('formats')}
             </span>
             <ToggleGroup
                 aria-labelledby={labelId}
@@ -136,6 +137,7 @@ function PrintKinds() {
 }
 
 export function MenuReceipt() {
+    const words = useBoardWords();
     const { board } = useBoard();
     const isBeside = useSyncExternalStore(
         followBeside,
@@ -154,7 +156,7 @@ export function MenuReceipt() {
 
     return (
         <section
-            aria-label={word('receipt_title')}
+            aria-label={words.t('receipt.title')}
             className={cn(RECEIPT, isAway && 'invisible opacity-0')}
             inert={isAway}
         >
@@ -187,7 +189,7 @@ export function MenuReceipt() {
                         <ThemeChoice className="w-auto" />
                         {isEmpty ? (
                             <p className="mt-space-12-14 mb-space-11-12">
-                                {hintText(designs)}
+                                {hintText(designs, words)}
                             </p>
                         ) : (
                             <ul className={LINES}>

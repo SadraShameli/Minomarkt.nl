@@ -1,3 +1,5 @@
+import { isolated } from '@minomarkt/shared/isolated';
+
 import { MessageType, showMessage } from '~/components/messages';
 import {
     type DownloadFault,
@@ -7,8 +9,10 @@ import {
     FaultReason,
     ScreenProgress,
 } from '~/features/menu-designs/board/board-state';
-import { faultText } from '~/features/menu-designs/board/board-words';
-import { word } from '~/features/menu-designs/words';
+import {
+    type BoardWords,
+    faultText,
+} from '~/features/menu-designs/board/board-words';
 
 import { askFile, faultFrom } from './ask-file';
 import { bundleName, bundleOf, type ReadyFile } from './bundle';
@@ -31,7 +35,10 @@ function idsOf(files: readonly Pick<FileToMake, 'screens'>[]): Set<string> {
     return new Set(files.flatMap(({ screens }) => screens.map(({ id }) => id)));
 }
 
-async function deliver(ready: readonly ReadyFile[]): Promise<Delivery> {
+async function deliver(
+    ready: readonly ReadyFile[],
+    { locale }: BoardWords,
+): Promise<Delivery> {
     const [only] = ready;
     if (only === undefined) {
         return { count: 0, name: '' };
@@ -41,7 +48,7 @@ async function deliver(ready: readonly ReadyFile[]): Promise<Delivery> {
 
         return { count: 1, name: only.name };
     }
-    const name = bundleName(new Date());
+    const name = bundleName(new Date(), locale);
     saveFile(await bundleOf(ready), name);
 
     return { count: ready.length, name };
@@ -49,10 +56,15 @@ async function deliver(ready: readonly ReadyFile[]): Promise<Delivery> {
 
 function tell(
     { faults, phase }: DownloadState,
-    { count, name }: Delivery,
+    { count, name: fileName }: Delivery,
+    words: BoardWords,
 ): void {
+    const { locale, t } = words;
     if (phase === DownloadPhase.Failed) {
-        const lines = [word('screen_capture_failed'), ...faults.map(faultText)];
+        const lines = [
+            t('download.notMade'),
+            ...faults.map((fault) => faultText(fault, words)),
+        ];
         showMessage({
             kind: MessageType.Error,
             lines,
@@ -62,21 +74,22 @@ function tell(
     if (phase === DownloadPhase.Stopped && count === 0) {
         showMessage({
             kind: MessageType.Info,
-            text: word('download_stopped'),
+            text: t('download.stopped'),
         });
     }
     if (count > 0) {
+        const name = isolated(fileName, locale);
         showMessage({
             kind: MessageType.Success,
             text:
                 count === 1
-                    ? word('download_done', name)
-                    : word('download_done_many', count, name),
+                    ? t('download.done', { name })
+                    : t('download.doneMany', { count, name }),
         });
     }
 }
 
-export function createDownloadJob(): DownloadJob {
+export function createDownloadJob(words: BoardWords): DownloadJob {
     const listeners = new Set<() => void>();
     let state = IDLE;
     let failed: readonly FileToMake[] = [];
@@ -154,7 +167,7 @@ export function createDownloadJob(): DownloadJob {
         files: readonly FileToMake[],
     ): Promise<Delivery> => {
         try {
-            return await deliver(ready);
+            return await deliver(ready, words);
         } catch (error) {
             console.error('The files of the menu were not saved', error);
             const names = new Set(ready.map(({ name }) => name));
@@ -206,7 +219,7 @@ export function createDownloadJob(): DownloadJob {
                   : DownloadPhase.Done,
             progress: isStopped ? new Map() : state.progress,
         });
-        tell(state, delivery);
+        tell(state, delivery, words);
     };
 
     return {
@@ -219,7 +232,7 @@ export function createDownloadJob(): DownloadJob {
         },
         read: () => state,
         retry: () => void run(failed),
-        start: (request) => void run(filesToMake(request)),
+        start: (request) => void run(filesToMake(request, words.locale)),
         stop: () => stopping.abort(),
         subscribe: (listener) => {
             listeners.add(listener);

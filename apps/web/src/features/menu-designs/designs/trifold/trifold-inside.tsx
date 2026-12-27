@@ -9,7 +9,7 @@ const LETTERS = [
     '[--kit-box-title-size:25px] [--kit-kind-size:25px]',
     '[--kit-item-meta-size:calc(25*var(--kit-unit))] [--kit-side-size:calc(25*var(--kit-unit))]',
     '[&_[data-slot=item-text]]:font-medium',
-    '[&_[data-slot=size]]:text-[length:max(var(--kit-letter-min),calc(25*var(--kit-fit-unit)))]',
+    '[--kit-size-text:calc(25*var(--kit-unit))]',
 ].join(' ');
 
 const ROOM = [

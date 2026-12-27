@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
+
 import {
     type BoardDesign,
     toBoardDesign,
@@ -11,6 +13,8 @@ import {
 } from '~/features/menu-designs/designs/design';
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 import { indexMenu } from '~/features/menu-designs/menu/menu-index';
+
+import { DUTCH_MENU } from '../words-in';
 
 const SOURCE: DesignSource<DesignSettings> = {
     menu: indexMenu({
@@ -30,7 +34,8 @@ const SOURCE: DesignSource<DesignSettings> = {
         },
         categories: [],
         items: [],
-    }),
+    }, DUTCH_MENU),
+    t: DUTCH_MENU.sheets,
     values: {},
 };
 
@@ -39,7 +44,7 @@ const TV: Design = {
     key: DesignKey.Classic,
     purpose: DesignPurpose.Tv,
     screens: () => [],
-    sizeWord: 'size_tv',
+    size: 'tv',
 };
 
 const PRINT: Design = {
@@ -47,7 +52,7 @@ const PRINT: Design = {
     key: DesignKey.MenuCard,
     purpose: DesignPurpose.Print,
     screens: () => [],
-    sizeWord: 'size_a4_portrait',
+    size: 'a4Portrait',
 };
 
 function sampleDesign(
@@ -64,6 +69,7 @@ function sampleDesign(
             key: String(index + 1),
             title,
         })),
+        DEFAULT_LOCALE,
     );
 }
 

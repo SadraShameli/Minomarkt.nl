@@ -1,5 +1,6 @@
 import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 import { sampleMenu } from '@minomarkt/web/tests/features/menu-designs/menu/sample-menu';
+import { DUTCH_MENU } from '@minomarkt/web/tests/features/menu-designs/words-in';
 import { describe, expect, it } from 'vitest';
 
 import { cremeSettings } from '~/content/designs/creme';
@@ -25,6 +26,7 @@ function sourceOf(
     const menu = sampleMenu(lists);
     return {
         menu,
+        t: DUTCH_MENU.sheets,
         values: readDesignValues(cremeSettings, stored, {
             categoryIds: new Set(names),
             dishIds: new Set(menu.items(names).map(({ id }) => id)),

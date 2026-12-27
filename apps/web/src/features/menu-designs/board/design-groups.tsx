@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
@@ -7,10 +8,8 @@ import { SplitTitle } from '~/components/motion/split-title';
 import type { MotionStyle } from '~/components/motion/timing';
 import { Button } from '~/components/ui/button';
 import type { DesignPurpose } from '~/features/menu-designs/designs/design';
-import { word } from '~/features/menu-designs/words';
 
 import { useBoard } from './board-context';
-import { groupName } from './board-words';
 import { DesignCard } from './design-card';
 import { cardsPerRow, evenRows, isForTv, MIDDLE_WIDTH } from './screens';
 
@@ -21,6 +20,7 @@ function columnsOf(count: number): MotionStyle {
 }
 
 export function DesignGroups() {
+    const t = useTranslations('menuBoard');
     const { board, isComplete, wantedDesign } = useBoard();
     const root = useRef<HTMLDivElement>(null);
     const [width, setWidth] = useState(0);
@@ -63,7 +63,7 @@ export function DesignGroups() {
         <div className="grid gap-[26px] desktop:gap-11" ref={root}>
             {board.designs.length >= JUMPS_FROM && (
                 <nav
-                    aria-label={word('board_jump')}
+                    aria-label={t('jump')}
                     className="-mx-gutter -mb-2 no-scrollbar flex gap-1.5 overflow-x-auto overscroll-x-contain px-gutter py-1 desktop:mx-0 desktop:-mb-3 desktop:flex-wrap desktop:gap-2 desktop:overflow-visible desktop:p-0"
                 >
                     {board.groups.map(({ designs, purpose }) => (
@@ -74,7 +74,7 @@ export function DesignGroups() {
                             size="sm"
                             variant="secondary"
                         >
-                            {groupName(purpose)}
+                            {t(`groups.${purpose}`)}
                             <span className="font-semibold tabular-nums">
                                 {designs.length}
                             </span>
@@ -90,7 +90,7 @@ export function DesignGroups() {
                         key={purpose}
                     >
                         <SplitTitle className="mb-[11px] text-[24px] leading-none font-extrabold tracking-[-0.03em] desktop:mb-4 desktop:text-[30px]">
-                            {groupName(purpose)}
+                            {t(`groups.${purpose}`)}
                         </SplitTitle>
                         <div className="grid gap-[9px] desktop:gap-4">
                             {evenRows(

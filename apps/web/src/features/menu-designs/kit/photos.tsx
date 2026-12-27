@@ -4,10 +4,10 @@ import Image from 'next/image';
 import type { MotionStyle } from '~/components/motion/timing';
 import type { Business } from '~/features/menu-designs/menu/business';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
-import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 const PHOTO_SIZES = '640px';
+const LOGO_NAME = 'Mino';
 const LOGO_SIZES = '256px';
 
 export const CaptionPlace = {
@@ -22,7 +22,7 @@ const BELOW =
     'bottom-[calc(-18*var(--kit-unit))] bg-kit-ground px-[calc(18*var(--kit-unit))] py-[calc(6*var(--kit-unit))] text-[length:max(var(--kit-letter-min),calc(22*var(--kit-unit)))] whitespace-nowrap text-kit-ink';
 
 const CAPTION_LOOKS: Readonly<Record<CaptionPlace, string>> = {
-    [CaptionPlace.Middle]: `${BELOW} left-1/2 -translate-x-1/2`,
+    [CaptionPlace.Middle]: `${BELOW} start-1/2 -translate-x-1/2 rtl:translate-x-1/2`,
     [CaptionPlace.End]: `${BELOW} end-0`,
     [CaptionPlace.Inside]:
         'bottom-[calc(24*var(--kit-unit))] start-[calc(28*var(--kit-unit))] w-max max-w-[calc(100%-56*var(--kit-unit))] bg-white px-[calc(24*var(--kit-unit))] py-[calc(8*var(--kit-unit))] text-[length:max(var(--kit-letter-min),calc(24*var(--kit-unit)))] text-primary-950',
@@ -71,8 +71,8 @@ export function PhotoFrame({
                     edge,
                     'absolute inset-0 opacity-40',
                     isRound
-                        ? '[transform:translate(var(--kit-photo-shift,calc(10*var(--kit-unit))),calc(8*var(--kit-unit)))]'
-                        : 'top-[calc(12*var(--kit-unit))] [transform:rotate(var(--kit-photo-tilt,-3deg))]',
+                        ? '[transform:translate(calc(var(--kit-photo-shift,calc(10*var(--kit-unit)))*var(--forward)),calc(8*var(--kit-unit)))]'
+                        : 'top-[calc(12*var(--kit-unit))] [transform:rotate(calc(var(--kit-photo-tilt,-3deg)*var(--forward)))]',
                 )}
             />
             <span
@@ -150,7 +150,7 @@ export function ShopLogo({
     }
     return (
         <Image
-            alt={word('logo_alt')}
+            alt={LOGO_NAME}
             className={className}
             height={logo.height}
             loading="eager"

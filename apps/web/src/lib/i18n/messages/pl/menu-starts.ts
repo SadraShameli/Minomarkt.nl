@@ -1,0 +1,56 @@
+import type { Translated } from '@minomarkt/shared/translated';
+
+import type { menuStarts as source } from '~/lib/i18n/messages/nl/menu-starts';
+
+export const menuStarts: Translated<typeof source> = {
+    addressNote: 'duży bezpłatny parking',
+    burgerIntro: 'Mino burger: domowy burger wołowy, 120 gramów',
+    catering: 'Catering',
+    cateringText:
+        'Dla małych i dużych grup, codziennie od 12:00 do 21:00. Od 5 osób najlepiej zamówić wcześniej.',
+    coverIntro:
+        'Pizza, döner, kapsalon i dania na talerzu. Codziennie świeże, ze 100% halal mięsa i kurczaka.',
+    coverTitle: 'Świeżo z grilla.',
+    deliveryNote: 'Szukaj: Mino Grill & Toast',
+    donerBox: 'Döner box',
+    everyDay: 'Co dzień',
+    everyDayAccent: 'świeże.',
+    foldedPizza:
+        'Złożona i chrupiąco wypieczona, posypana czarnym i białym sezamem.',
+    freshDaily: 'Codziennie świeże',
+    fries: 'Frytki',
+    grillAndKapsalon: 'Grill i kapsalon',
+    grillHalal: 'Z grilla · 100% halal',
+    halal: '100% halal',
+    halalMeat: 'Mięso 100% halal',
+    halalMeatDaily: 'Mięso 100% halal · codziennie świeże',
+    halalPromise: 'Mięso z certyfikatem 100% halal',
+    howToOrder: 'Jak zamówić',
+    howToOrderTitle: 'Jak zamówić.',
+    menuCard: 'Menu · Odbiór i dostawa',
+    onlineMenu: 'Całe menu znajdziesz na minomarkt.nl',
+    oven: 'Z pieca',
+    ovenHalal: 'Z pieca · 100% halal',
+    parcelPoint: 'Punkt DHL i Mondial Relay',
+    pickupNote: 'Zamów online i wybierz godzinę odbioru',
+    pizzas: 'Pizze',
+    preparedDaily: 'Codziennie świeżo przygotowane',
+    preparedDailyIntro:
+        'Codziennie świeżo przygotowane, ze 100% halal mięsa i kurczaka.',
+    preparedSince: 'Codziennie świeżo przygotowane, od 2019 roku',
+    qrLabel: 'QR · Thuisbezorgd',
+    qrTitle: 'Zamów z dostawą przez Thuisbezorgd',
+    quick: 'Szybko i smacznie',
+    services: 'Odbiór · Dostawa · Catering',
+    servicesInTown: 'Odbiór, dostawa i catering w Alkmaarze.',
+    slogan: 'Pizza · Döner · Kapsalon · Talerze · 100% halal',
+    smallOrLarge: 'Mały albo duży',
+    spareribs: 'Żeberka',
+    tableTitle: 'Prosto z',
+    tableTitleAccent: 'grilla.',
+    turkishPizza: 'Cienka turecka pizza (lahmacun)',
+    withFries: 'Z frytkami, sałatką i wybranym sosem',
+    withFriesAndSalad: 'Z frytkami i sałatką',
+    withRiceOrFries: 'Z ryżem albo frytkami, sałatką i sosem',
+    withSalad: 'Z sałatką i wybranym sosem',
+};

@@ -3,6 +3,7 @@ import {
     sampleItem,
     sizes,
 } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
+import { DUTCH_MENU } from '@minomarkt/web/tests/features/menu-designs/words-in';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -50,7 +51,7 @@ function menuOf(
             name,
         })),
         items: Object.values(dishes).flat(),
-    });
+    }, DUTCH_MENU);
 }
 
 function dishes(name: string, count: number): MenuItem[] {

@@ -1,3 +1,4 @@
+import { Locale } from '@minomarkt/shared/values/locale';
 import { strFromU8, unzipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,13 +10,13 @@ import {
     ScreenProgress,
 } from '~/features/menu-designs/board/board-state';
 import { createDownloadJob } from '~/features/menu-designs/files/download-job';
-import { photoFault } from '~/features/menu-designs/files/file-fault';
 import {
     FileType,
     ScreenTheme,
 } from '~/features/menu-designs/format/screen-format';
 
 import { printDesign, tvDesign } from '../board/sample-board';
+import { boardWordsIn, DUTCH_BOARD } from '../words-in';
 
 const { saveFile, showMessage } = vi.hoisted(() => ({
     saveFile: vi.fn<(file: Blob, name: string) => void>(),
@@ -77,7 +78,7 @@ afterEach(() => {
 
 describe('the download of the menu designs', () => {
     it('saves one file under its own name', async () => {
-        const job = createDownloadJob();
+        const job = createDownloadJob(DUTCH_BOARD);
         job.start({ ...REQUEST, screens: CARD.screens });
 
         expect(job.read().phase).toBe(DownloadPhase.Busy);
@@ -95,7 +96,7 @@ describe('the download of the menu designs', () => {
     });
 
     it('puts more files in one bundle', async () => {
-        const job = createDownloadJob();
+        const job = createDownloadJob(DUTCH_BOARD);
         job.start(REQUEST);
         await finished(job);
 
@@ -119,8 +120,21 @@ describe('the download of the menu designs', () => {
         ]);
     });
 
+    it('has the language in the name of a file and of the bundle', async () => {
+        const job = createDownloadJob(boardWordsIn(Locale.Persian));
+        job.start(REQUEST);
+        await finished(job);
+
+        expect(savedNames()[0]).toMatch(
+            /^menu-mino-\d{4}-\d{2}-\d{2}-fa\.zip$/,
+        );
+        expect(ask.mock.calls[0]?.[0]).toBe(
+            '/menu-bestanden/menu-klassiek-1-fa.png?design=klassiek&language=fa&screens=1&theme=light&type=png',
+        );
+    });
+
     it('saves what was ready when it is stopped', async () => {
-        const job = createDownloadJob();
+        const job = createDownloadJob(DUTCH_BOARD);
         ask.mockImplementation((address, asked) =>
             address.includes('screens=1')
                 ? Promise.resolve(new Response('ready'))
@@ -145,7 +159,7 @@ describe('the download of the menu designs', () => {
     });
 
     it('says so when nothing was ready', async () => {
-        const job = createDownloadJob();
+        const job = createDownloadJob(DUTCH_BOARD);
         ask.mockImplementation(untilStopped);
         job.start(REQUEST);
         job.stop();
@@ -158,11 +172,11 @@ describe('the download of the menu designs', () => {
     });
 
     it('names the photo of the one that failed and makes only that again', async () => {
-        const job = createDownloadJob();
+        const job = createDownloadJob(DUTCH_BOARD);
         ask.mockImplementation((address) =>
             Promise.resolve(
                 address.includes('screens=2')
-                    ? Response.json(photoFault('Kapsalon'), { status: 502 })
+                    ? Response.json({ photo: 'Kapsalon' }, { status: 502 })
                     : new Response('ready'),
             ),
         );
@@ -207,7 +221,7 @@ describe('the download of the menu designs', () => {
                     ? Promise.reject(new TypeError('no answer'))
                     : Promise.resolve(new Response('', { status })),
             );
-            const job = createDownloadJob();
+            const job = createDownloadJob(DUTCH_BOARD);
             job.start(REQUEST);
             await finished(job);
 
@@ -223,7 +237,7 @@ describe('the download of the menu designs', () => {
 
     it('makes no other file of a page that failed', async () => {
         ask.mockResolvedValue(new Response('', { status: 500 }));
-        const job = createDownloadJob();
+        const job = createDownloadJob(DUTCH_BOARD);
         job.start({
             ...REQUEST,
             printKinds: [FileType.Pdf, FileType.Png],
@@ -236,7 +250,7 @@ describe('the download of the menu designs', () => {
     });
 
     it('does one download at a time and forgets only a finished one', async () => {
-        const job = createDownloadJob();
+        const job = createDownloadJob(DUTCH_BOARD);
         const listener = vi.fn();
         const leave = job.subscribe(listener);
         job.start(REQUEST);

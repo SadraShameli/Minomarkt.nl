@@ -6,6 +6,7 @@ import type { KnownItems } from '~/features/menu-designs/design-fields';
 
 import { type Business, toBusiness } from './business';
 import { type MenuItem, toMenuItem } from './menu-item';
+import type { MenuWords } from './menu-words';
 
 export interface MenuCategory {
     readonly description: string;
@@ -25,10 +26,11 @@ export function toMenuData(
     { categories, dishes }: Pick<Menu, 'categories' | 'dishes'>,
     settings: SiteSettings,
     siteHost: string,
+    words: MenuWords,
 ): MenuData {
     const shown = dishes.filter(({ preorder }) => preorder === null);
     return {
-        business: toBusiness(settings, siteHost),
+        business: toBusiness(settings, siteHost, words),
         categories: categories
             .map(({ id, name, photo, text }) => ({
                 description: text,
@@ -41,7 +43,7 @@ export function toMenuData(
             }))
             .filter(({ itemIds }) => itemIds.length > 0),
         items: shown.map((dish) =>
-            toMenuItem(dish, settings.ordering.depositMode),
+            toMenuItem(dish, settings.ordering.depositMode, words),
         ),
     };
 }

@@ -30,7 +30,7 @@ export function RoundButton({
             variant="outline"
             {...props}
         >
-            <Icon className="[stroke-width:2.2]" />
+            <Icon className="[stroke-width:2.2] rtl:-scale-x-100" />
         </Button>
     );
 }

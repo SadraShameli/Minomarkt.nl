@@ -1,3 +1,4 @@
+import type { Locale } from '@minomarkt/shared/values/locale';
 import * as z from 'zod/mini';
 
 import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
@@ -17,6 +18,7 @@ export interface PageFault {
 
 export interface AskedPage {
     readonly address: string;
+    readonly locale: Locale;
     readonly screens: readonly string[];
     readonly theme: ScreenTheme;
 }
@@ -36,12 +38,17 @@ export const PageQuestion = z.object({
     theme: z.enum(ScreenTheme),
 });
 
-export function designPagePath({ address, screens, theme }: AskedPage): string {
+export function designPagePath({
+    address,
+    locale,
+    screens,
+    theme,
+}: AskedPage): string {
     const question = new URLSearchParams({
         screens: screens.join(BETWEEN_SCREENS),
         theme,
     });
-    return `${routes.menuDesign(address)}?${question}`;
+    return `${routes.menuDesign(address, locale)}?${question}`;
 }
 
 export function writeFault({ kind, name }: PageFault): string {

@@ -23,7 +23,7 @@ export function SectionTitle({
                 <span
                     className={cn(
                         staysOnLine &&
-                            'min-w-0 overflow-hidden whitespace-nowrap',
+                            'min-w-0 overflow-hidden whitespace-nowrap rtl:-my-[0.16em] rtl:py-[0.16em]',
                     )}
                     data-fit-name={staysOnLine || undefined}
                 >

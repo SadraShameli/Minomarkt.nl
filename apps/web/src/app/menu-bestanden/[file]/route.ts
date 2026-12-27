@@ -1,14 +1,11 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { DEFAULT_LOCALE, Locale } from '@minomarkt/shared/values/locale';
 import type { NextRequest } from 'next/server';
 import * as z from 'zod';
 
 import { readStaff } from '~/content/sign-in/medusa-staff';
 import { PageQuestion } from '~/features/menu-designs/files/design-page';
-import {
-    type FileFault,
-    NOT_MADE,
-    SIGNED_OUT,
-} from '~/features/menu-designs/files/file-fault';
+import { type FileFault, NOT_MADE } from '~/features/menu-designs/files/file-fault';
 import { menuFileName } from '~/features/menu-designs/files/file-names';
 import { makeMenuFile } from '~/features/menu-designs/files/make-file';
 import { FileType } from '~/features/menu-designs/format/screen-format';
@@ -28,6 +25,7 @@ const Question = z
     .object({
         ...PageQuestion.shape,
         design: z.string().min(1),
+        language: z.enum(Locale).default(DEFAULT_LOCALE),
         type: z.enum(FileType),
     })
     .refine(
@@ -39,15 +37,12 @@ function refuse(fault: FileFault, status: number): Response {
 }
 
 function answerUnknown(): Response {
-    return new Response('Dit bestand bestaat niet.', {
-        headers: { ...HEADERS, 'content-type': 'text/plain; charset=utf-8' },
-        status: 404,
-    });
+    return new Response(null, { headers: HEADERS, status: 404 });
 }
 
 export async function GET(request: NextRequest): Promise<Response> {
     if ((await readStaff(request.headers, request.method)) === null) {
-        return refuse(SIGNED_OUT, 401);
+        return refuse(NOT_MADE, 401);
     }
     const question = Question.safeParse(
         Object.fromEntries(request.nextUrl.searchParams),
@@ -59,8 +54,8 @@ export async function GET(request: NextRequest): Promise<Response> {
     if (isProblem(loaded)) {
         return refuse(NOT_MADE, 503);
     }
-    const { design: address, ...asked } = question.data;
-    const file = { ...asked, address };
+    const { design: address, language: locale, ...asked } = question.data;
+    const file = { ...asked, address, locale };
     const { content, fault } = await makeMenuFile(file, loaded);
     if (fault !== null) {
         return refuse(fault, 503);

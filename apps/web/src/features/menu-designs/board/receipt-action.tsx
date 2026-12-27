@@ -1,17 +1,17 @@
 'use client';
 
 import { Download } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 
 import { Button } from '~/components/ui/button';
 import { Progress } from '~/components/ui/progress';
-import { word } from '~/features/menu-designs/words';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
 import { useBoard } from './board-context';
 import { DownloadPhase, ScreenProgress } from './board-state';
-import { downloadTexts, faultText } from './board-words';
+import { downloadTexts, faultText, useBoardWords } from './board-words';
 
 const STATUS =
     'grid min-w-0 gap-0.5 text-15-16 min-[1001px]:mb-2 min-[1001px]:self-stretch';
@@ -34,6 +34,7 @@ function MainButton({ className, ...props }: ComponentProps<typeof Button>) {
 }
 
 function BusyAction() {
+    const t = useTranslations('menuBoard.download');
     const { actions, download } = useBoard();
     const steps = [...download.progress.values()];
     const done = steps.filter(
@@ -45,7 +46,7 @@ function BusyAction() {
         <>
             <div className={STATUS} role="status">
                 <strong className={STATUS_TITLE}>
-                    {word('download_busy', done, steps.length)}
+                    {t('busy', { count: steps.length, done })}
                 </strong>
                 <span className="truncate">{download.current?.name}</span>
             </div>
@@ -56,13 +57,15 @@ function BusyAction() {
                 value={done}
             />
             <MainButton onClick={actions.stop}>
-                {word('download_stop')}
+                {t('stop')}
             </MainButton>
         </>
     );
 }
 
 function FailedAction() {
+    const words = useBoardWords();
+    const { t } = words;
     const { actions, download } = useBoard();
 
     return (
@@ -72,11 +75,11 @@ function FailedAction() {
                 role="status"
             >
                 <strong className={STATUS_TITLE}>
-                    {word('download_failed')}
+                    {t('download.failed')}
                 </strong>
                 {download.faults.map((fault) => (
                     <span key={fault.screens.map(({ id }) => id).join(',')}>
-                        {faultText(fault)}
+                        {faultText(fault, words)}
                     </span>
                 ))}
             </div>
@@ -84,7 +87,7 @@ function FailedAction() {
                 className="max-[1000px]:order-1"
                 onClick={actions.retry}
             >
-                {word('download_retry')}
+                {t('download.retry')}
             </MainButton>
             <Button
                 className="justify-self-start text-16-17"
@@ -92,13 +95,14 @@ function FailedAction() {
                 size="link"
                 variant="link"
             >
-                <span className="link-line">{word('screen_close')}</span>
+                <span className="link-line">{t('download.close')}</span>
             </Button>
         </>
     );
 }
 
 export function ReceiptExtra({ className }: { readonly className?: string }) {
+    const t = useTranslations('menuBoard.receipt');
     const { actions, board } = useBoard();
     const isEmpty = board.chosen.length === 0;
     const run = isEmpty ? actions.repeat : actions.clear;
@@ -114,7 +118,7 @@ export function ReceiptExtra({ className }: { readonly className?: string }) {
             variant="link"
         >
             <span className="link-line">
-                {word(isEmpty ? 'receipt_again' : 'receipt_clear')}
+                {t(isEmpty ? 'again' : 'clear')}
             </span>
         </Button>
     );
@@ -130,13 +134,15 @@ function goToSignIn(): void {
 }
 
 function SignInButton() {
+    const t = useTranslations('menuBoard.download');
+
     return (
-        <MainButton aria-label={word('download_sign_in')} onClick={goToSignIn}>
+        <MainButton aria-label={t('signIn')} onClick={goToSignIn}>
             <span className="max-[1000px]:hidden">
-                {word('download_sign_in')}
+                {t('signIn')}
             </span>
             <span className="min-[1001px]:hidden">
-                {word('download_sign_in_short')}
+                {t('signInShort')}
             </span>
         </MainButton>
     );
@@ -144,7 +150,7 @@ function SignInButton() {
 
 function DownloadButton() {
     const { actions, board } = useBoard();
-    const { long, short } = downloadTexts(board);
+    const { long, short } = downloadTexts(board, useBoardWords());
 
     return (
         <MainButton

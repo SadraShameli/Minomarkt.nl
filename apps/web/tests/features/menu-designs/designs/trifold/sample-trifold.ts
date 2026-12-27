@@ -1,4 +1,5 @@
 import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
+import { DUTCH_MENU } from '@minomarkt/web/tests/features/menu-designs/words-in';
 
 import type { Business } from '~/features/menu-designs/menu/business';
 import {
@@ -55,5 +56,5 @@ export function menuOf(
             name,
         })),
         items: Object.values(lists).flat(),
-    });
+    }, DUTCH_MENU);
 }

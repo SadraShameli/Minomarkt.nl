@@ -106,7 +106,7 @@ export function CremeSheet({
                     >
                         <h1
                             className={cn(
-                                'overflow-hidden pb-[0.1em] font-bold tracking-[-0.03em] whitespace-nowrap text-kit-ink',
+                                'overflow-hidden pb-[0.1em] rtl:-mt-[0.24em] rtl:-mb-[0.14em] rtl:pt-[0.24em] rtl:pb-[0.24em] font-bold tracking-[-0.03em] whitespace-nowrap text-kit-ink',
                                 look.title,
                                 'leading-[0.95]',
                             )}

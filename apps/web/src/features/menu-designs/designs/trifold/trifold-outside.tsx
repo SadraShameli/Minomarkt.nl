@@ -20,7 +20,10 @@ function CoverPanel({
                 business={business}
                 className="relative block h-[78px] w-auto self-start"
             />
-            <h1 className="relative mt-[34px] text-[80px] leading-[0.88] font-bold tracking-[-0.035em] text-balance text-kit-ink">
+            <h1
+                className="relative mt-[34px] text-[length:calc(80px*var(--kit-title-fit,1))] leading-[0.88] font-bold tracking-[-0.035em] text-balance text-kit-ink rtl:leading-[1.15]"
+                data-fit-title
+            >
                 {values.trifold_cover_title}{' '}
                 <span className="text-kit-accent">
                     {values.trifold_cover_accent}

@@ -9,7 +9,7 @@ import type { InsideLayout, TrifoldValues } from './inside-layout';
 export const PANEL = 'relative flex h-[794px] min-h-0 flex-col overflow-hidden';
 
 export const TITLE =
-    'leading-[0.95] font-bold tracking-[-0.03em] text-balance text-kit-ink';
+    'leading-[0.95] font-bold tracking-[-0.03em] text-balance text-kit-ink rtl:leading-[1.15]';
 
 export interface TrifoldSideProps {
     readonly layout: InsideLayout;

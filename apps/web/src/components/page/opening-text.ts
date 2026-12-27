@@ -50,8 +50,9 @@ const ANY_MONDAY = '2027-01-04';
 export function weekdayName(
     weekday: Weekday,
     locale: Locale = DEFAULT_LOCALE,
+    nameOf = weekdayText,
 ): string {
-    return weekdayText(addDays(ANY_MONDAY, WEEKDAYS.indexOf(weekday)), locale);
+    return nameOf(addDays(ANY_MONDAY, WEEKDAYS.indexOf(weekday)), locale);
 }
 
 export function weekdayOf(day: Day): Weekday {

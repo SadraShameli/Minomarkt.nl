@@ -1,3 +1,5 @@
+import type { ChoiceGroup } from '@minomarkt/shared/shapes/choices';
+
 export const KnownGroup = {
     Size: 'Formaat',
     Style: 'Stijl',
@@ -7,6 +9,17 @@ export const KnownGroup = {
 } as const;
 
 export type KnownGroup = (typeof KnownGroup)[keyof typeof KnownGroup];
+
+export function knownGroupOf({
+    dutchTitle,
+    isSize,
+    title,
+}: Pick<ChoiceGroup, 'dutchTitle' | 'isSize' | 'title'>): KnownGroup | null {
+    const known = dutchTitle ?? title;
+    return isSize
+        ? KnownGroup.Size
+        : (Object.values(KnownGroup).find((group) => group === known) ?? null);
+}
 
 export const PIZZA_FACT_GROUPS = [
     KnownGroup.Style,

@@ -1,6 +1,7 @@
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 
-import { word } from '~/features/menu-designs/words';
 import { halalLetters } from '~/fonts/halal';
 import { cn } from '~/lib/utils';
 
@@ -9,21 +10,26 @@ const RIM_RADIUS = 74;
 const RIM_LENGTH = Math.round(2 * Math.PI * RIM_RADIUS - 6);
 const RIM_REPEAT = 3;
 const RIM_PATH = `M ${MIDDLE - RIM_RADIUS},${MIDDLE} a ${RIM_RADIUS},${RIM_RADIUS} 0 1,1 ${RIM_RADIUS * 2},0 a ${RIM_RADIUS},${RIM_RADIUS} 0 1,1 -${RIM_RADIUS * 2},0`;
+const HALAL = 'HALAL';
 const HALAL_IN_ARABIC = 'حلال';
+const HALAL_ON_RIM = '100% HALAL •';
 
 export function HalalSeal({ className }: { readonly className: string }) {
+    const t = useTranslations('menuSheets');
     const id = useId();
     const maskId = `${id}-mask`;
     const rimId = `${id}-rim`;
 
     return (
         <span
-            aria-label={word('halal_promise')}
+            aria-label={t('halal')}
             className={cn('inline-block shrink-0 text-kit-heading', className)}
             role="img"
         >
             <svg
                 className="block size-full overflow-visible"
+                direction="ltr"
+                lang={DEFAULT_LOCALE}
                 viewBox="0 0 200 200"
             >
                 <defs>
@@ -48,7 +54,7 @@ export function HalalSeal({ className }: { readonly className: string }) {
                             x="102"
                             y="136"
                         >
-                            {word('halal')}
+                            {HALAL}
                         </text>
                     </mask>
                 </defs>
@@ -70,7 +76,7 @@ export function HalalSeal({ className }: { readonly className: string }) {
                     <textPath href={`#${rimId}`}>
                         {Array.from(
                             { length: RIM_REPEAT },
-                            () => `${word('halal_rim')} •`,
+                            () => HALAL_ON_RIM,
                         ).join(' ')}
                     </textPath>
                 </text>

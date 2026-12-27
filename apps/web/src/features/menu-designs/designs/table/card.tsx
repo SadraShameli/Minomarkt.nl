@@ -1,4 +1,5 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import type { tableSettings } from '~/content/designs/table';
@@ -7,7 +8,7 @@ import { Legend } from '~/features/menu-designs/kit/items/index';
 import { ShopLogo } from '~/features/menu-designs/kit/photos';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import type { Business } from '~/features/menu-designs/menu/business';
-import { withDots, word } from '~/features/menu-designs/words';
+import { withDots } from '~/features/menu-designs/words';
 
 export interface CardProps {
     readonly boxed: ReadonlySet<Id>;
@@ -27,8 +28,9 @@ export function CardSheet({
     hasLogoBelow = false,
     head,
 }: CardSheetProps) {
+    const t = useTranslations('menuSheets');
     const details = hasLogoBelow
-        ? [word('halal_promise'), business.siteHost, business.phone]
+        ? [t('halal'), business.siteHost, business.phone]
         : [business.addressLine, business.phone];
 
     return (

@@ -9,7 +9,6 @@ import {
 } from '~/features/menu-designs/designs/design';
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 import { unplacedCategories } from '~/features/menu-designs/kit/overflow/index';
-import { word } from '~/features/menu-designs/words';
 
 import { GrillCard } from './grill-card';
 import { KapsalonCard } from './kapsalon-card';
@@ -48,7 +47,7 @@ export const table = defineDesign<typeof tableSettings>({
     },
     purpose: DesignPurpose.Print,
     screens: (source) => {
-        const { menu, values } = source;
+        const { menu, t, values } = source;
         const boxed = boxedOn(source);
         return [
             {
@@ -56,16 +55,16 @@ export const table = defineDesign<typeof tableSettings>({
                 key: 'grill',
                 title:
                     menu.title(values.table_grill_categories) ||
-                    word('table_grill_card'),
+                    t('tableCards.grill'),
             },
             {
                 content: <KapsalonCard boxed={boxed} source={source} />,
                 key: 'kapsalon',
                 title:
                     menu.title(values.table_kapsalon_categories) ||
-                    word('table_kapsalon_card'),
+                    t('tableCards.kapsalon'),
             },
         ];
     },
-    sizeWord: 'size_a5_portrait',
+    size: 'a5Portrait',
 });

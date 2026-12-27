@@ -1,5 +1,6 @@
 import type { HoursForSite } from '@minomarkt/shared/shapes/site-settings';
 import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
+import { DUTCH_MENU } from '@minomarkt/web/tests/features/menu-designs/words-in';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -56,7 +57,7 @@ const MENU = indexMenu({
         logo: null,
         name: 'Voorbeeld',
         openingGroups: [
-            { isPickup: true, name: 'Afhalen', rows: openingRows(HOURS) },
+            { isPickup: true, name: 'Afhalen', rows: openingRows(HOURS, DUTCH_MENU) },
         ],
         phone: '020 000 0000',
         siteHost: 'example.test',
@@ -71,7 +72,7 @@ const MENU = indexMenu({
         name: `Soort ${id}`,
     })),
     items: ITEMS,
-});
+}, DUTCH_MENU);
 
 function show(place: number, stored: Record<string, unknown> = {}) {
     const values = readDesignValues(
@@ -88,7 +89,7 @@ function show(place: number, stored: Record<string, unknown> = {}) {
             dishIds: new Set(ITEMS.map(({ id }) => id)),
         },
     );
-    const screens = grillMenu.screens?.({ menu: MENU, values }) ?? [];
+    const screens = grillMenu.screens?.({ menu: MENU, t: DUTCH_MENU.sheets, values }) ?? [];
     return { ...render(screens[place]?.content), screens };
 }
 

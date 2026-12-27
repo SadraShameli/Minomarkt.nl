@@ -1,5 +1,7 @@
 'use client';
 
+import { isolated } from '@minomarkt/shared/isolated';
+import { useLocale, useTranslations } from 'next-intl';
 import { useQueryStates } from 'nuqs';
 import {
     createContext,
@@ -30,7 +32,6 @@ import type {
     LoadedDesigns,
 } from '~/features/menu-designs/menu/load-designs';
 import { indexMenu } from '~/features/menu-designs/menu/menu-index';
-import { word } from '~/features/menu-designs/words';
 
 import {
     BOARD_PARSERS,
@@ -138,16 +139,18 @@ function MeasuredDesign({
 }
 
 function useDesigns({ designs, menu }: LoadedDesigns) {
+    const locale = useLocale();
+    const t = useTranslations('menuSheets');
     const [found, setFound] = useState<FoundScreens>(new Map());
     const sourced = useMemo<readonly SourcedDesign[]>(() => {
-        const index = indexMenu(menu);
+        const index = indexMenu(menu, { locale, sheets: t });
 
         return designs.map((loaded) => ({
             kind: DESIGNS[loaded.key],
             loaded,
-            source: { menu: index, values: loaded.values },
+            source: { menu: index, t, values: loaded.values },
         }));
-    }, [designs, menu]);
+    }, [designs, locale, menu, t]);
     const known = useMemo<FoundScreens>(
         () =>
             new Map(
@@ -171,10 +174,10 @@ function useDesigns({ designs, menu }: LoadedDesigns) {
                 const drafts = known.get(address) ?? found.get(address);
 
                 return drafts
-                    ? [toBoardDesign(loaded, kind, source, drafts)]
+                    ? [toBoardDesign(loaded, kind, source, drafts, locale)]
                     : [];
             }),
-        [found, known, sourced],
+        [found, known, locale, sourced],
     );
 
     return { onFound, ready, sourced };
@@ -191,6 +194,8 @@ export function BoardProvider({
     readonly job: DownloadJob;
     readonly loaded: LoadedDesigns;
 }) {
+    const locale = useLocale();
+    const t = useTranslations('menuBoard.receipt');
     const { onFound, ready, sourced } = useDesigns(loaded);
     const [query, setQuery] = useQueryStates(BOARD_PARSERS);
     const download = useSyncExternalStore(job.subscribe, job.read, job.read);
@@ -252,7 +257,7 @@ export function BoardProvider({
         clear: () => {
             clearDownload();
             void setQuery({ selection: null });
-            offerBack(board.chosen, word('receipt_cleared'));
+            offerBack(board.chosen, t('cleared'));
         },
         clearDownload,
         download: () => {
@@ -275,7 +280,7 @@ export function BoardProvider({
             void setQuery((past) => ({
                 selection: withoutScreens(past.selection, ids),
             }));
-            offerBack(screens, word('receipt_removed', name));
+            offerBack(screens, t('removed', { name: isolated(name, locale) }));
         },
         repeat: repeatable.length > 0 ? () => addIds(repeatable) : null,
         retry: job.retry,

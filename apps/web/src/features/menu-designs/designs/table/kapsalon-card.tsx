@@ -34,8 +34,11 @@ export function KapsalonCard({ boxed, source: { menu, values } }: CardProps) {
             hasLogoBelow
             head={
                 <div className="flex items-end justify-between gap-[20px]">
-                    <div className="flex flex-col gap-[6px]">
-                        <h1 className="text-[50px] leading-[0.95] font-bold tracking-[-0.03em] text-kit-ink">
+                    <div className="flex min-w-0 flex-col gap-[6px]">
+                        <h1
+                            className="text-[length:calc(50px*var(--kit-title-fit,1))] leading-[0.95] font-bold tracking-[-0.03em] text-kit-ink rtl:leading-[1.15]"
+                            data-fit-title
+                        >
                             {title}
                         </h1>
                         <Subtitle text={values.table_kapsalon_eyebrow} />

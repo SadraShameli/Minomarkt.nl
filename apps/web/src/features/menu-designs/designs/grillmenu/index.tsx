@@ -6,7 +6,6 @@ import {
 } from '~/features/menu-designs/designs/design';
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 import { extraScreens } from '~/features/menu-designs/kit/overflow/index';
-import { word } from '~/features/menu-designs/words';
 
 import { GrillMenuBack } from './back';
 import { GrillMenuFront } from './front';
@@ -18,17 +17,17 @@ export const grillMenu = defineDesign<typeof grillmenuSettings>({
     key: DesignKey.GrillMenu,
     purpose: DesignPurpose.Print,
     screens: (source) => {
-        const { menu, values } = source;
+        const { menu, t, values } = source;
         return [
             {
                 content: <GrillMenuFront {...source} />,
                 key: 'voorkant',
-                title: word('side_front'),
+                title: t('sides.front'),
             },
             {
                 content: <GrillMenuBack {...source} />,
                 key: 'achterkant',
-                title: word('side_back'),
+                title: t('sides.back'),
             },
             ...extraScreens({
                 format,
@@ -45,5 +44,5 @@ export const grillMenu = defineDesign<typeof grillmenuSettings>({
             }),
         ];
     },
-    sizeWord: 'size_a4_portrait',
+    size: 'a4Portrait',
 });

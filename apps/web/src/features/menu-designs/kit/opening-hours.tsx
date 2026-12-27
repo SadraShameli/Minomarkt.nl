@@ -1,5 +1,6 @@
+import { useTranslations } from 'next-intl';
+
 import type { OpeningGroup } from '~/features/menu-designs/menu/business';
-import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 const LETTERS =
@@ -11,6 +12,7 @@ interface OpeningHoursProps {
 }
 
 export function OpeningHours({ groups, isStacked = false }: OpeningHoursProps) {
+    const t = useTranslations('menuSheets.hours');
     if (groups.length === 0) {
         return null;
     }
@@ -18,7 +20,7 @@ export function OpeningHours({ groups, isStacked = false }: OpeningHoursProps) {
     return (
         <div className="flex flex-col gap-[calc(20*var(--kit-unit))]">
             <p className="text-[length:max(var(--kit-letter-min),calc(25*var(--kit-unit)))] font-bold text-kit-heading">
-                {word('opening_hours')}
+                {t('title')}
             </p>
             <div className="flex flex-col">
                 {groups.map(({ name, rows }) => (
