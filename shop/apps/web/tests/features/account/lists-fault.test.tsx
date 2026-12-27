@@ -6,10 +6,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OrderList } from '~/features/account/orders/order-list';
 import { PointsPage } from '~/features/account/points/points-page';
-import {
-    SavedPage,
-    SavedPageFault,
-} from '~/features/account/saved/saved-page';
+import type {
+    SavedList,
+    SavedQuestion,
+} from '~/features/account/saved/saved-list';
+import { SavedPage } from '~/features/account/saved/saved-page';
 
 import { POINTS } from './points/points-settings';
 
@@ -53,6 +54,17 @@ const OWN_POINTS: OwnPoints = {
     total: 0,
 };
 
+const QUESTION: SavedQuestion = { kind: '', page: 1, word: '' };
+
+const SAVED = {
+    choices: [],
+    dishes: [{ id: 'prod_1' }],
+    isEmpty: false,
+    pages: 1,
+    question: QUESTION,
+    total: 1,
+} as unknown as SavedList;
+
 const RETRY = { name: 'Probeer opnieuw' } as const;
 
 function orders(own: OwnOrders | null, page = 1) {
@@ -73,6 +85,18 @@ function points(own: OwnPoints | null) {
             own={own}
             question={{ kind: 'earned', page: 1 }}
             settings={POINTS}
+        />
+    );
+}
+
+function saved(list: SavedList | null) {
+    return (
+        <SavedPage
+            depositMode={DepositMode.Off}
+            dishIds={['prod_1']}
+            list={list}
+            question={QUESTION}
+            showsPoints
         />
     );
 }
@@ -118,25 +142,9 @@ describe('a list of the account that cannot be read', () => {
     });
 
     it('keeps the saved dishes', () => {
-        const { rerender } = render(
-            <SavedPage
-                depositMode={DepositMode.Off}
-                dishIds={['prod_1']}
-                list={
-                    {
-                        choices: [],
-                        dishes: [{ id: 'prod_1' }],
-                        isEmpty: false,
-                        pages: 1,
-                        question: { kind: '', page: 1, word: '' },
-                        total: 1,
-                    } as unknown as Parameters<typeof SavedPage>[0]['list']
-                }
-                showsPoints
-            />,
-        );
+        const { rerender } = render(saved(SAVED));
 
-        rerender(<SavedPageFault address="/account/" showsPoints />);
+        rerender(saved(null));
 
         expect(screen.getByText('De bewaarde gerechten')).toBeDefined();
         expect(screen.queryByRole('link', RETRY)).toBeNull();

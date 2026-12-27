@@ -43,7 +43,7 @@ function FoundOrders({ around, own, question }: FoundOrdersProps) {
     const asked = { kind: kindWord(kind), page, word: search };
 
     return (
-        <List>
+        <>
             <Enter effect={EntranceEffect.Rise}>
                 <ListBar
                     choices={{
@@ -103,7 +103,7 @@ function FoundOrders({ around, own, question }: FoundOrdersProps) {
                     label="Paginering van bestellingen"
                 />
             </ListResults>
-        </List>
+        </>
     );
 }
 
@@ -124,19 +124,25 @@ export function OrderList({
     return (
         <AccountFrame section={AccountSection.Orders} showsPoints={showsPoints}>
             <Panel tone={PanelTone.Light}>
-                {own === null ? (
-                    <AccountListFault address={ordersListAddress(question)} />
-                ) : hasNone ? (
+                {hasNone ? (
                     <AccountEmpty
                         drawing={DrawingName.AccountBurger}
                         title="Nog geen bestellingen"
                     />
                 ) : (
-                    <FoundOrders
-                        around={around}
-                        own={own}
-                        question={question}
-                    />
+                    <List hasFailed={own === null}>
+                        {own === null ? (
+                            <AccountListFault
+                                address={ordersListAddress(question)}
+                            />
+                        ) : (
+                            <FoundOrders
+                                around={around}
+                                own={own}
+                                question={question}
+                            />
+                        )}
+                    </List>
                 )}
                 <SignOutOnPhone />
             </Panel>

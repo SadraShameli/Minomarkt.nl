@@ -11,10 +11,7 @@ import {
     savedListOf,
     type SavedQuestion,
 } from '~/features/account/saved/saved-list';
-import {
-    SavedPage,
-    SavedPageFault,
-} from '~/features/account/saved/saved-page';
+import { SavedPage } from '~/features/account/saved/saved-page';
 import { readMenu, readSavedDishes } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Verlanglijst' };
@@ -31,20 +28,15 @@ async function SavedDishes({
     settings,
 }: KnownCustomer & { readonly question: SavedQuestion }) {
     const [menu, saved] = await Promise.all([readMenu(), readSavedDishes()]);
-    if (isProblem(menu) || isProblem(saved)) {
-        return (
-            <SavedPageFault
-                address={savedListAddress(question)}
-                showsPoints={account.points !== null}
-            />
-        );
-    }
+    const known = isProblem(menu) || isProblem(saved) ? null : { menu, saved };
+    const dishIds = known?.saved.dishIds ?? [];
 
     return (
         <SavedPage
             depositMode={settings.ordering.depositMode}
-            dishIds={saved.dishIds}
-            list={savedListOf(menu, saved.dishIds, question)}
+            dishIds={dishIds}
+            list={known && savedListOf(known.menu, dishIds, question)}
+            question={question}
             showsPoints={account.points !== null}
         />
     );

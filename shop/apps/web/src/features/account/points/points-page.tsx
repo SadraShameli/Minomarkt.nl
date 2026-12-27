@@ -56,7 +56,6 @@ const [TITLE_BEAT, VALUE_BEAT, GOAL_BEAT, EARNING_BEAT, ORDER_BEAT, PIZZA_BEAT] 
         EntranceEffect.Rise,
     ]);
 
-const LIST = 'mt-4 desktop:mt-10';
 const NEGATIVE = 'Dit verrekenen we met je volgende punten.';
 
 interface PointsOpeningProps {
@@ -161,7 +160,7 @@ function PointsHistory({
     const everything = pointsListAddress({ kind: null, page: 1 });
 
     return (
-        <List className={LIST}>
+        <>
             <Enter effect={EntranceEffect.Rise}>
                 <ListBar
                     choices={{
@@ -204,7 +203,7 @@ function PointsHistory({
                     label="Paginering van het puntenoverzicht"
                 />
             </ListResults>
-        </List>
+        </>
     );
 }
 
@@ -267,8 +266,7 @@ export function PointsPage({
     settings,
 }: PointsPageProps) {
     const balance = own?.balance ?? knownBalance;
-    const hasHistory =
-        own !== null && (own.total > 0 || question.kind !== null);
+    const hasNone = own?.total === 0 && question.kind === null;
 
     return (
         <AccountFrame
@@ -283,19 +281,7 @@ export function PointsPage({
                 >
                     Puntenoverzicht
                 </SplitTitle>
-                {own === null ? (
-                    <AccountListFault
-                        address={pointsListAddress(question)}
-                        className={LIST}
-                    />
-                ) : hasHistory ? (
-                    <PointsHistory
-                        balance={balance}
-                        own={own}
-                        question={question}
-                        settings={settings}
-                    />
-                ) : (
+                {hasNone ? (
                     <Enter
                         className={ACCOUNT_TEXT}
                         effect={EntranceEffect.Rise}
@@ -303,6 +289,24 @@ export function PointsPage({
                     >
                         Je hebt nog geen punten gespaard.
                     </Enter>
+                ) : (
+                    <List
+                        className="mt-4 desktop:mt-10"
+                        hasFailed={own === null}
+                    >
+                        {own === null ? (
+                            <AccountListFault
+                                address={pointsListAddress(question)}
+                            />
+                        ) : (
+                            <PointsHistory
+                                balance={balance}
+                                own={own}
+                                question={question}
+                                settings={settings}
+                            />
+                        )}
+                    </List>
                 )}
             </Panel>
             <Panel tone={PanelTone.Light}>

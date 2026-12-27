@@ -1,20 +1,11 @@
 import { ButtonLink } from '~/components/page/button-link';
-import { List } from '~/components/page/list';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 
 import { ACCOUNT_TEXT } from './account-frame';
 
-interface AccountListFaultProps {
-    readonly address: string;
-    readonly className?: string;
-}
-
-export function AccountListFault({
-    address,
-    className,
-}: AccountListFaultProps) {
+export function AccountListFault({ address }: { readonly address: string }) {
     return (
-        <List className={className} hasFailed>
+        <>
             <p className={ACCOUNT_TEXT} role="alert">
                 {GENERAL_FAULT}
             </p>
@@ -26,6 +17,6 @@ export function AccountListFault({
             >
                 Probeer opnieuw
             </ButtonLink>
-        </List>
+        </>
     );
 }

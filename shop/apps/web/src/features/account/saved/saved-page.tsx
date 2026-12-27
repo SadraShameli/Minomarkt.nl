@@ -22,13 +22,15 @@ import {
     type SavedList,
     savedListAddress,
     SavedParameter,
+    type SavedQuestion,
 } from './saved-list';
 import { SavedPlace, SavedTiles } from './saved-place';
 
 interface SavedPageProps {
     readonly depositMode: DepositMode;
     readonly dishIds: readonly Id[];
-    readonly list: SavedList;
+    readonly list: SavedList | null;
+    readonly question: SavedQuestion;
     readonly showsPoints: boolean;
 }
 
@@ -37,7 +39,10 @@ const EVERYTHING = savedListAddress({});
 function SavedResults({
     depositMode,
     list,
-}: Pick<SavedPageProps, 'depositMode' | 'list'>) {
+}: {
+    readonly depositMode: DepositMode;
+    readonly list: SavedList;
+}) {
     const { choices, dishes, pages, question, total } = list;
 
     return (
@@ -93,6 +98,7 @@ export function SavedPage({
     depositMode,
     dishIds,
     list,
+    question,
     showsPoints,
 }: SavedPageProps) {
     const empty = (
@@ -105,29 +111,24 @@ export function SavedPage({
     return (
         <AccountFrame section={AccountSection.Saved} showsPoints={showsPoints}>
             <Panel tone={PanelTone.Light}>
-                <List>
-                    <SavedPlace dishIds={dishIds} empty={empty}>
-                        {list.isEmpty ? (
-                            empty
-                        ) : (
-                            <SavedResults depositMode={depositMode} list={list} />
-                        )}
-                    </SavedPlace>
+                <List hasFailed={list === null}>
+                    {list === null ? (
+                        <AccountListFault
+                            address={savedListAddress(question)}
+                        />
+                    ) : (
+                        <SavedPlace dishIds={dishIds} empty={empty}>
+                            {list.isEmpty ? (
+                                empty
+                            ) : (
+                                <SavedResults
+                                    depositMode={depositMode}
+                                    list={list}
+                                />
+                            )}
+                        </SavedPlace>
+                    )}
                 </List>
-                <SignOutOnPhone />
-            </Panel>
-        </AccountFrame>
-    );
-}
-
-export function SavedPageFault({
-    address,
-    showsPoints,
-}: Pick<SavedPageProps, 'showsPoints'> & { readonly address: string }) {
-    return (
-        <AccountFrame section={AccountSection.Saved} showsPoints={showsPoints}>
-            <Panel tone={PanelTone.Light}>
-                <AccountListFault address={address} />
                 <SignOutOnPhone />
             </Panel>
         </AccountFrame>
