@@ -16,9 +16,11 @@ import {
     requireImageSide,
     requirePaperHeight,
 } from './schemas.ts';
+import { trimPaper } from './trim-paper.ts';
 
 const PIXELS_PER_MILLIMETRE = 96 / 25.4;
 const PRINT_SCALE = 300 / 96;
+const MOST_BROWSERS_PER_FILE = 3;
 const PROTOCOL_MILLISECONDS = RENDER_LIMITS.milliseconds + 5_000;
 const READY = '[data-ready]:not([data-ready="false"])';
 const FAILED = '[data-failed]:not([data-failed="false"])';
@@ -27,6 +29,8 @@ const INLINE_ADDRESS = /^(?:about|blob|data):/;
 interface StartedBrowser {
     busy: number;
     files: number;
+    isEnding: boolean;
+    isLost: boolean;
     ready: Promise<Browser>;
 }
 
@@ -57,13 +61,16 @@ export class PageBrowser {
         };
         return this.#withPage(request.source, look, signal, async (page) => {
             const height = heightMm ?? (await fitPaper(page, widthMm));
-            return page.pdf({
+            const pdf = await page.pdf({
                 height: `${height}mm`,
                 preferCSSPageSize: heightMm === undefined,
                 printBackground: true,
                 timeout: 0,
                 width: `${widthMm}mm`,
             });
+            return request.source.kind === 'path' && heightMm !== undefined
+                ? trimPaper(pdf, { heightMm, widthMm })
+                : pdf;
         });
     }
 
@@ -94,6 +101,7 @@ export class PageBrowser {
         const started = this.#current;
         this.#current = null;
         if (started) {
+            started.isEnding = true;
             await (await started.ready).close();
         }
     }
@@ -104,7 +112,35 @@ export class PageBrowser {
         signal: AbortSignal,
         work: (page: Page) => Promise<Uint8Array>,
     ): Promise<Uint8Array> {
-        const started = this.#takeBrowser();
+        for (let browsers = 1; ; browsers += 1) {
+            const started = this.#takeBrowser();
+            try {
+                return await this.#withBrowser(
+                    started,
+                    source,
+                    look,
+                    signal,
+                    work,
+                );
+            } catch (error) {
+                if (
+                    !started.isLost ||
+                    signal.aborted ||
+                    browsers === MOST_BROWSERS_PER_FILE
+                ) {
+                    throw error;
+                }
+            }
+        }
+    }
+
+    async #withBrowser(
+        started: StartedBrowser,
+        source: PageSource,
+        look: PageLook,
+        signal: AbortSignal,
+        work: (page: Page) => Promise<Uint8Array>,
+    ): Promise<Uint8Array> {
         try {
             const browser = await started.ready;
             signal.throwIfAborted();
@@ -188,15 +224,27 @@ export class PageBrowser {
         const started: StartedBrowser = {
             busy: 0,
             files: 0,
+            isEnding: false,
+            isLost: false,
             ready: this.#launch(),
         };
         const forget = (): void => {
+            started.isLost = !started.isEnding;
             if (this.#current === started) {
                 this.#current = null;
             }
         };
         started.ready.then(
-            (browser) => browser.once('disconnected', forget),
+            (browser) => {
+                browser.once('disconnected', forget);
+                browser.process()?.once('exit', (code, reason) => {
+                    if (!started.isEnding) {
+                        console.error(
+                            `Chrome ended by itself: ${reason ?? code}`,
+                        );
+                    }
+                });
+            },
             forget,
         );
         this.#current = started;
@@ -214,7 +262,10 @@ export class PageBrowser {
         if (this.#current === started) {
             this.#current = null;
         }
-        await (await started.ready).close();
+        if (!started.isLost) {
+            started.isEnding = true;
+            await (await started.ready).close();
+        }
     }
 
     #launch(): Promise<Browser> {

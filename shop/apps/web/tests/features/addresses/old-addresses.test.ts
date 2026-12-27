@@ -33,6 +33,7 @@ const book: AddressBook = {
     ),
     removed: new Set(),
     temporary: new Set(),
+    welcome: null,
 };
 
 function wantedAnswer({ answer, goesTo }: OldAddress): AddressAnswer {

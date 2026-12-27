@@ -28,6 +28,7 @@ const TIMES_OF_ORDER = [
     ['pickup_booking', ['hold_until'], ofOrder],
     ['coupon_use', ['hold_until'], ofOrder],
     ['points_entry', ['hold_until'], ofOrder],
+    ['order_change', ['created_at'], ofOrder],
     [
         'mollie_message',
         ['received_at'],

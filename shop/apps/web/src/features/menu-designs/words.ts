@@ -4,6 +4,8 @@ export const WORDS = {
     board_introduction:
         'Kies een ontwerp en download het voor de tv of de printer. Altijd met de prijzen van nu.',
     board_waiting: 'Even geduld',
+    board_without_scripts:
+        'Voor de menukaarten heeft deze pagina JavaScript nodig. Zet het aan en probeer het opnieuw.',
     board_theme: 'Achtergrond',
     board_theme_light: 'Licht',
     board_theme_dark: 'Donker',

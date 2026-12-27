@@ -52,7 +52,7 @@ This file says what the part does and which states it has. It points to the over
 1. **Given** a valid code in any mix of capitals, **When** "Toepassen" is pressed, **Then** the code shows with its discount and all amounts follow.
 2. **Given** a code that does not apply, **When** it is used, **Then** the customer reads why, next to the field, and the typed code stays.
 3. **Given** a coupon with a minimum, **When** the cart goes below it, **Then** the coupon goes away with "Kortingscode "..." geldt vanaf €15,00 en is uit je bestelling gehaald."
-4. **Given** a coupon that stands alone, **When** another code or points are added, **Then** they are refused and the first stays. **Given** other coupons or points, **When** a code that stands alone is added and counts, **Then** it takes their place, and the customer reads for each what went out. As today.
+4. **Given** a coupon that stands alone, **When** another code or points are added, **Then** they are refused and the first stays. **Given** other coupons or points, **When** a code that stands alone is added and counts, **Then** it takes their place, and the customer reads for each what went out. As today. When that code is only for certain addresses and the guest gave none yet, it is refused with "Vul bij het afrekenen een geldig e-mailadres in om kortingscode "..." te gebruiken.", and everything stays.
 5. **Given** enough points, **When** "Punten inwisselen" is pressed, **Then** the discount shows as "Mino Punten", can be removed, and nothing is held until the order is placed.
 6. **Given** a guest, **When** the cart is shown, **Then** it says how many points this order would give with an account, with a link to sign in.
 

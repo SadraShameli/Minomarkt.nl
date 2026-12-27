@@ -19,7 +19,6 @@ import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { readProblem } from '../../lib/problem.ts';
 import { readRecord } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
@@ -27,6 +26,7 @@ import type { OrdersService } from '../../modules/orders/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { allowAccountMail } from './allow-mail.ts';
 import { writeTarget } from './ask-sign-in-link.ts';
 import { readPointsStep } from './claim-orders.ts';
@@ -161,7 +161,7 @@ const dropMark = createStep(
 export const makeAccountFromOrder = createWorkflow(
     'make-account-from-order',
     ({ orderId }: WorkflowData<{ readonly orderId: Id }>) => {
-        const judged = withOrderLock(orderId, () => {
+        const judged = withWholeOrder(orderId, () => {
             const found = judgeAskedAccount(orderId);
             when(
                 'the-order-asks-for-an-account',

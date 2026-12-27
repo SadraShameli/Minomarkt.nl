@@ -45,6 +45,7 @@ export interface DishPieces {
 }
 
 export interface MoveDishStock extends DishStockOfOrder {
+    readonly allowBackorder: boolean;
     readonly before: readonly DishPieces[];
 }
 
@@ -376,13 +377,16 @@ async function planMoves(
     return [...lines.values()].flatMap(({ lineId, variantId }) => {
         const item = items.get(variantId);
         const pieces = piecesIn(now, lineId);
-        const extra = pieces - piecesIn(before, lineId);
-        return item === undefined || extra === 0
+        const present = piecesIn(before, lineId);
+        const held = reservations.find((row) => row.lineId === lineId);
+        return item === undefined ||
+            pieces === present ||
+            pieces === (held?.pieces ?? 0)
             ? []
             : [
                   {
-                      extra,
-                      held: reservations.find((row) => row.lineId === lineId),
+                      extra: pieces - (held?.pieces ?? present),
+                      held,
                       item,
                       lineId,
                       pieces,
@@ -463,7 +467,7 @@ const moveDishStockStep = createStep(
                 const [first] = ofItem;
                 return first === undefined || extra <= 0
                     ? []
-                    : [takePieces(free, first.item, extra, false)];
+                    : [takePieces(free, first.item, extra, input.allowBackorder)];
             });
             try {
                 await saveMoves(container, moves, moved);

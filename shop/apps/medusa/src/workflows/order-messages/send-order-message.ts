@@ -21,7 +21,6 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { DOCUMENTS_MODULE } from '../../modules/documents/index.ts';
 import type { DocumentsService } from '../../modules/documents/service.ts';
@@ -38,6 +37,7 @@ import {
 } from '../messages/queue-message.ts';
 import { smsValuesOf } from '../orders/order-messages.ts';
 import type { CustomerOrder } from '../orders/read/customer-order.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 import { noteIdOf } from '../staff-orders/add-note.ts';
 import { findRecord } from '../staff-orders/read/find-record.ts';
@@ -278,7 +278,7 @@ const requireQueued = createStep(
 const sendOne = createWorkflow(
     'send-order-message',
     (input: WorkflowData<SendOrderMessageInput>) => {
-        const sent = withOrderLock(input.orderId, () => {
+        const sent = withWholeOrder(input.orderId, () => {
             const prepared = prepareOrderMessage(input);
             const isNewNote = saveCustomerNote({ input, note: prepared.note });
             const answer = queueMessage(prepared.message);

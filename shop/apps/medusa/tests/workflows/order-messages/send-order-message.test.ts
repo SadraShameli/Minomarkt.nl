@@ -25,6 +25,9 @@ const calls = vi.hoisted(() => ({
     writeRefused: vi.fn(),
 }));
 
+vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+    withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
+}));
 vi.mock('../../../src/workflows/order-messages/order-facts.ts', () => ({
     readOrderFacts: calls.facts,
 }));

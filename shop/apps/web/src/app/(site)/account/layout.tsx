@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { type ReactNode, Suspense } from 'react';
+import type { ReactNode } from 'react';
 
 import { PassedMessages } from '~/components/messages/passed-messages';
 import { AccountQuestion } from '~/features/account/frame/account-question';
@@ -14,13 +14,7 @@ export const metadata: Metadata = {
 
 export default function AccountLayout({ children }: { children: ReactNode }) {
     return (
-        <AccountQuestion
-            question={
-                <Suspense>
-                    <AllergenQuestion />
-                </Suspense>
-            }
-        >
+        <AccountQuestion question={<AllergenQuestion />}>
             <main>{children}</main>
             <PassedMessages />
             <GoogleAnswer />

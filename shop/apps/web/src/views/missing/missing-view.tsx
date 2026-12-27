@@ -21,6 +21,9 @@ const PANEL =
 const RISES =
     'motion-safe:animate-[entrance-rise_0.8s_var(--ease-soft)_backwards]';
 
+const APPEARS =
+    'motion-safe:animate-[enter-appear_0.8s_var(--ease-soft)_backwards]';
+
 export async function MissingView() {
     const { notFoundText, notFoundTitle } = await readGlobal(
         'error-pages',
@@ -48,7 +51,7 @@ export async function MissingView() {
                         <ArrowLink
                             className={cn(
                                 'mt-space-16 [animation-delay:1s] desktop:mt-2.5 desktop:-mb-2.5',
-                                RISES,
+                                APPEARS,
                             )}
                             link={{
                                 title: 'Terug naar de homepagina',
