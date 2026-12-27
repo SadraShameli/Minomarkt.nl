@@ -30,7 +30,7 @@ export function ThemeChoice({ className }: { readonly className?: string }) {
         <ToggleGroup
             aria-label={word('board_theme')}
             className={cn(
-                'relative isolate grid w-max flex-none grid-cols-2 gap-0 rounded-pill bg-white p-1 before:absolute before:inset-y-1 before:start-1 before:-z-1 before:w-[calc(50%-4px)] before:rounded-pill before:bg-primary-950 data-[theme=dark]:before:translate-x-full motion-safe:before:transition-[translate] motion-safe:before:duration-400 motion-safe:before:ease-soft desktop:gap-0',
+                'relative isolate grid w-max flex-none grid-cols-2 gap-0 rounded-pill bg-white p-1 before:absolute before:inset-y-1 before:start-1 before:-z-1 before:w-[calc(50%-4px)] before:rounded-pill before:bg-primary-950 data-[theme=dark]:before:translate-x-full rtl:data-[theme=dark]:before:-translate-x-full motion-safe:before:transition-[translate] motion-safe:before:duration-400 motion-safe:before:ease-soft desktop:gap-0',
                 className,
             )}
             data-theme={theme}
