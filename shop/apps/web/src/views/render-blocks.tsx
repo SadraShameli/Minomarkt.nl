@@ -12,8 +12,7 @@ import { SiteText } from './parts/site-text';
 import {
     BlockPlace,
     type BlockProps,
-    type PageContent,
-    type SearchParams,
+    type PageBlocksProps,
     type ViewProps,
 } from './types';
 
@@ -24,25 +23,21 @@ const BlockNode = z.object({
     fields: z.looseObject({ blockType: z.string(), id: z.string() }),
 });
 
-interface PageBlocksProps {
-    readonly className?: string;
-    readonly page: PageContent;
-    readonly searchParams: SearchParams;
-}
-
-function BlockView(props: BlockProps) {
+function BlockView(props: Omit<BlockProps, 'Blocks'>) {
     const { blockType } = props.block;
     const View = BLOCK_VIEWS[blockType];
     if (View === undefined) {
         throw new Error(`There is no view for the block ${blockType}.`);
     }
-    return <View {...props} />;
+    return <View {...props} Blocks={Blocks} />;
 }
 
 function BlockPart({
     anchor,
     ...props
-}: Omit<BlockProps, 'place'> & { readonly anchor: string | undefined }) {
+}: Omit<BlockProps, 'Blocks' | 'place'> & {
+    readonly anchor: string | undefined;
+}) {
     return (
         <div className="min-w-0 empty:hidden" data-slot="block" id={anchor}>
             <BlockBoundary name={props.block.blockType}>

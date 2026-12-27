@@ -30,6 +30,7 @@ import {
 } from '~/features/menu/catalogue/term-texts';
 import { readPageById, readPageLinks, readSite } from '~/server/content';
 import { readSettings } from '~/server/shop';
+import { Blocks } from '~/views/render-blocks';
 import type { PageContent, SearchParams } from '~/views/types';
 
 import { OrderPage } from './order-page';
@@ -141,6 +142,7 @@ export async function PlacePage({
     return (
         <main>
             <OrderPage
+                Blocks={Blocks}
                 page={page}
                 path={path ?? pathOfPlace(place)}
                 place={place}

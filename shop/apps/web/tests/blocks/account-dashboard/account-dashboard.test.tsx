@@ -26,6 +26,7 @@ function show(fields: object): void {
                 text: null,
                 title: 'Account',
             }}
+            Blocks={() => null}
             place={BlockPlace.Whole}
             searchParams={Promise.resolve({})}
         />,

@@ -6,7 +6,7 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { StepList } from '~/components/page/step-list';
 import { DishRow } from '~/features/menu';
 import { PanelTitle } from '~/views/parts/panel-title';
-import { Rest } from '~/views/parts/rest';
+import { RestPanel } from '~/views/parts/rest-panel';
 import type { BlockProps } from '~/views/types';
 
 import { readWelcome } from './read-welcome';
@@ -27,10 +27,11 @@ const FAVOURITES = {
 } as const;
 
 export async function WelcomeScreen({
+    Blocks,
     block,
     page,
     searchParams,
-}: Pick<BlockProps, 'block' | 'page' | 'searchParams'>) {
+}: Pick<BlockProps, 'Blocks' | 'block' | 'page' | 'searchParams'>) {
     const welcome = await readWelcome(block, page);
     if (welcome === null) {
         return null;
@@ -98,7 +99,8 @@ export async function WelcomeScreen({
                     title={facts.title}
                 />
             )}
-            <Rest
+            <RestPanel
+                Blocks={Blocks}
                 blocks={welcome.rest}
                 page={page}
                 searchParams={searchParams}

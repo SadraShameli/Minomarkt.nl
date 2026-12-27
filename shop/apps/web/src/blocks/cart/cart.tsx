@@ -18,7 +18,7 @@ import { readMenu, readSettings } from '~/server/shop';
 import { ShopItemIds, Words } from '~/views/parts/block-values';
 import { firstBlock, otherBlocks } from '~/views/parts/page-blocks';
 import { readPageBreadcrumb, trailOf } from '~/views/parts/read-trail';
-import { Blocks } from '~/views/render-blocks';
+import { RestPanel } from '~/views/parts/rest-panel';
 import type { BlockProps } from '~/views/types';
 
 const MOST_PACKAGES = 6;
@@ -49,7 +49,7 @@ async function readFavourites(): Promise<DishCard[]> {
         : shownDishes(SelectionValues.parse(selection).dishes, menu.dishes);
 }
 
-export async function Cart({ block, page, searchParams }: BlockProps) {
+export async function Cart({ Blocks, block, page, searchParams }: BlockProps) {
     const { showsExtras, text, title } = Values.parse(block);
     const { blocks } = page;
     const [favourites, links, loaded, menu, settings, told, trail] =
@@ -102,20 +102,18 @@ export async function Cart({ block, page, searchParams }: BlockProps) {
                                 url: '/pakketten/',
                             }}
                             packages={offered}
-                            title={chosen?.title || 'Bekijk onze pakketten'}
+                            title={
+                                (chosen?.title ?? '') || 'Bekijk onze pakketten'
+                            }
                         />
                     </Panel>
                 )}
-                {rest.length > 0 && (
-                    <Panel className="not-has-[[data-slot=block]:not(:empty)]:hidden">
-                        <Blocks
-                            blocks={rest}
-                            className="desktop:gap-[88px]"
-                            page={page}
-                            searchParams={searchParams}
-                        />
-                    </Panel>
-                )}
+                <RestPanel
+                    Blocks={Blocks}
+                    blocks={rest}
+                    page={page}
+                    searchParams={searchParams}
+                />
             </Panels>
             <PassedMessages />
         </>

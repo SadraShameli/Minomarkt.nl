@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import type { MenuCardSettings } from '~/features/menu/card/card-data';
+import type { MenuCardSettings } from '~/features/menu/card';
 import type { ContentBlock } from '~/server/content';
 
 export const MENU_BOOK = 'menu-book';
@@ -49,7 +49,7 @@ export function menuSettings(block: ContentBlock): MenuCardSettings {
                           ? [
                                 {
                                     categoryId: category,
-                                    columnGroupId: columnGroup || null,
+                                    columnGroupId: (columnGroup ?? '') || null,
                                     dishIds: dishes,
                                     extraGroupIds: extraGroups,
                                 },

@@ -49,6 +49,7 @@ async function show(
         await Form({
             block,
             page: openPage({ blocks: [block] }),
+            Blocks: () => null,
             place: BlockPlace.Part,
             searchParams: NO_SEARCH,
         }),
