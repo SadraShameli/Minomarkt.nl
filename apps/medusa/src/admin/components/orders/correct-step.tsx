@@ -1,4 +1,4 @@
-import { Button, Drawer, Label, Textarea, toast } from '@medusajs/ui';
+import { Label, Textarea, toast } from '@medusajs/ui';
 import { LONGEST_REASON, Reason } from '@minomarkt/shared/shapes/basics';
 import type { OrderState } from '@minomarkt/shared/values/order';
 import { CORRECT_STEPS } from '@minomarkt/shared/values/order-steps';
@@ -9,6 +9,7 @@ import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { FormDrawer } from './form-drawer.tsx';
 
 interface CorrectStepProps {
     readonly onClose: () => void;
@@ -47,42 +48,30 @@ export function CorrectStep({ onClose, orderId, state }: CorrectStepProps) {
     }
 
     return (
-        <Drawer onOpenChange={(open) => !open && onClose()} open>
-            <Drawer.Content>
-                <Drawer.Header>
-                    <Drawer.Title>{t('correct.title')}</Drawer.Title>
-                    <Drawer.Description>
-                        {t('correct.explanation', {
-                            from: t(`states.${state}`),
-                            to,
-                        })}
-                    </Drawer.Description>
-                </Drawer.Header>
-                <Drawer.Body className="flex flex-col gap-y-2">
-                    <Label htmlFor={id} size="small" weight="plus">
-                        {t('refund.reason')}
-                    </Label>
-                    <Textarea
-                        id={id}
-                        maxLength={LONGEST_REASON}
-                        onChange={({ target }) => setReason(target.value)}
-                        required
-                        value={reason}
-                    />
-                </Drawer.Body>
-                <Drawer.Footer>
-                    <Drawer.Close asChild>
-                        <Button variant="secondary">{t('refund.back')}</Button>
-                    </Drawer.Close>
-                    <Button
-                        disabled={!Reason.safeParse(reason).success}
-                        isLoading={isRunning}
-                        onClick={() => void correct()}
-                    >
-                        {t('correct.next')}
-                    </Button>
-                </Drawer.Footer>
-            </Drawer.Content>
-        </Drawer>
+        <FormDrawer
+            description={t('correct.explanation', {
+                from: t(`states.${state}`),
+                to,
+            })}
+            isReady={Reason.safeParse(reason).success}
+            isRunning={isRunning}
+            onClose={onClose}
+            onSave={correct}
+            saveText={t('correct.next')}
+            title={t('correct.title')}
+        >
+            <div className="flex flex-col gap-y-2">
+                <Label htmlFor={id} size="small" weight="plus">
+                    {t('refund.reason')}
+                </Label>
+                <Textarea
+                    id={id}
+                    maxLength={LONGEST_REASON}
+                    onChange={({ target }) => setReason(target.value)}
+                    required
+                    value={reason}
+                />
+            </div>
+        </FormDrawer>
     );
 }

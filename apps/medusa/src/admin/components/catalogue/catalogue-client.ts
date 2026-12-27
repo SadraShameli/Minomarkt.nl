@@ -1,4 +1,3 @@
-import { toast } from '@medusajs/ui';
 import {
     DetailFault,
     ProblemCode,
@@ -24,9 +23,9 @@ import { DishVersion } from '~/workflows/catalogue/version-shapes';
 import { readFromShop } from '../access/read-shop.ts';
 import {
     type ConfirmedAction,
-    type Refuse,
     useConfirmedAction,
 } from '../access/use-confirmed-action.tsx';
+import { namesOf, useWarning } from '../access/use-warning.ts';
 import { readSettings } from '../settings/read-settings.ts';
 
 export const CATALOGUE_KEY = ['shop', 'catalogue'] as const;
@@ -245,59 +244,40 @@ export function useCatalogueSave() {
     const queryClient = useQueryClient();
     const unanswered = useRef<UnansweredWork | null>(null);
 
-    function stockNowOf(problem: ShopProblem): string {
-        return problem.code === ProblemCode.StockChanged
-            ? (problem.values.now?.toString() ?? t('problems.notCounted'))
-            : '';
+    function valuesOf(problem: ShopProblem) {
+        switch (problem.code) {
+            case ProblemCode.StillUsed: {
+                return { names: namesOf(problem.values.by) };
+            }
+            case ProblemCode.ConditionCircle: {
+                return { names: namesOf(problem.values.groups) };
+            }
+            case ProblemCode.DetailsMissing: {
+                const names = wrongFieldsOf(problem).map(({ name }) =>
+                    t(`${fieldKeyOf(name)}.label`, {
+                        defaultValue: t('problems.aField'),
+                    }),
+                );
+                return { names: [...new Set(names)].join(', ') };
+            }
+            case ProblemCode.StockChanged: {
+                const { name, now } = problem.values;
+                return {
+                    names: name,
+                    now: now?.toString() ?? t('problems.notCounted'),
+                };
+            }
+            case ProblemCode.DishGone:
+            case ProblemCode.DishOff: {
+                return { names: problem.values.dish.name };
+            }
+            default: {
+                return {};
+            }
+        }
     }
 
-    function namesOf(problem: ShopProblem): string {
-        if (problem.code === ProblemCode.StillUsed) {
-            return problem.values.by.map(({ name }) => name).join(', ');
-        }
-        if (problem.code === ProblemCode.ConditionCircle) {
-            return problem.values.groups.map(({ name }) => name).join(', ');
-        }
-        if (problem.code === ProblemCode.DetailsMissing) {
-            return [
-                ...new Set(
-                    wrongFieldsOf(problem).map(({ name }) =>
-                        t(`${fieldKeyOf(name)}.label`, {
-                            defaultValue: t('problems.aField'),
-                        }),
-                    ),
-                ),
-            ].join(', ');
-        }
-        if (problem.code === ProblemCode.StockChanged) {
-            return problem.values.name;
-        }
-        return problem.code === ProblemCode.DishGone ||
-            problem.code === ProblemCode.DishOff
-            ? problem.values.dish.name
-            : '';
-    }
-
-    const explain: Refuse = (problem, isUnanswered) => {
-        const general = t('access:problems.general');
-        toast.warning(
-            problem === null
-                ? isUnanswered
-                    ? t('access:problems.no_answer')
-                    : general
-                : t(
-                      [
-                          `problems.${problem.code}`,
-                          `access:problems.${problem.code}`,
-                      ],
-                      {
-                          defaultValue: general,
-                          names: namesOf(problem),
-                          now: stockNowOf(problem),
-                      },
-                  ),
-        );
-    };
+    const warn = useWarning('catalogue:problems', valuesOf);
 
     async function readAgain(): Promise<void> {
         await Promise.all(
@@ -314,7 +294,7 @@ export function useCatalogueSave() {
             before?.asked === asked ? before.key : crypto.randomUUID();
         const outcome = await run({
             actionKey,
-            onRefused: explain,
+            onRefused: warn,
             ...action,
         });
         unanswered.current = null;

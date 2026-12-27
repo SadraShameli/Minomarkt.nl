@@ -24,7 +24,7 @@ import {
 } from '~/workflows/catalogue/offer-shapes';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 
-import type { Refuse } from '../components/access/use-confirmed-action.tsx';
+import { type Refuse, useWarning } from '../components/access/use-warning.ts';
 import {
     type SaveOutcome,
     useCatalogueSave,
@@ -62,29 +62,17 @@ interface OfferFormProps {
 function useOfferSave(dishId: string) {
     const { t } = useTranslation('catalogue');
     const { isSaving, save } = useCatalogueSave();
+    const warn = useWarning('catalogue:dish.offer.refusals');
 
     const explain: Refuse = (problem, isUnanswered) => {
         const refusal = refusalOfOffer(problem, dishId);
-        const general = t('access:problems.general');
-        if (refusal !== null) {
+        if (refusal === null) {
+            warn(problem, isUnanswered);
+        } else {
             toast.warning(
                 t(`dish.offer.refusals.${refusal.key}`, { ...refusal }),
             );
-            return;
         }
-        toast.warning(
-            problem === null
-                ? isUnanswered
-                    ? t('access:problems.no_answer')
-                    : general
-                : t(
-                      [
-                          `dish.offer.refusals.${problem.code}`,
-                          `access:problems.${problem.code}`,
-                      ],
-                      { defaultValue: general },
-                  ),
-        );
     };
 
     return {

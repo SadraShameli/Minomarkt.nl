@@ -1,4 +1,4 @@
-import { Button, Drawer, Text, toast } from '@medusajs/ui';
+import { Text, toast } from '@medusajs/ui';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
@@ -14,6 +14,7 @@ import {
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { FormDrawer } from './form-drawer.tsx';
 import { Pickup } from './order-form/pickup.tsx';
 import { Refusal } from './refund-modal/refusal.tsx';
 
@@ -62,53 +63,39 @@ export function MoveDrawer({ onClose, order }: MoveDrawerProps) {
     }
 
     return (
-        <Drawer onOpenChange={(open) => !open && onClose()} open>
-            <Drawer.Content>
-                <Drawer.Header>
-                    <Drawer.Title>{t('move.title', { number })}</Drawer.Title>
-                    <Drawer.Description>
-                        {t('move.now', {
-                            time:
-                                pickup === null
-                                    ? t('card.noTime')
-                                    : pickupText(pickup),
-                        })}
-                    </Drawer.Description>
-                </Drawer.Header>
-                <Drawer.Body className="flex flex-col gap-y-4 overflow-y-auto">
-                    <Refusal refusal={refusal} />
-                    <Pickup
-                        chosen={chosen}
-                        day={day}
-                        onChoose={setChosen}
-                        onDay={(wanted) => {
-                            setDay(wanted);
-                            setChosen(null);
-                        }}
-                        orderId={order.id}
-                    />
-                    {chosen !== null && (
-                        <Text size="small" weight="plus">
-                            {t('move.new', {
-                                time: pickupText(chosen),
-                            })}
-                        </Text>
-                    )}
-                    <Text size="small">{t('move.notTold')}</Text>
-                </Drawer.Body>
-                <Drawer.Footer>
-                    <Drawer.Close asChild>
-                        <Button variant="secondary">{t('refund.back')}</Button>
-                    </Drawer.Close>
-                    <Button
-                        disabled={chosen === null}
-                        isLoading={isRunning}
-                        onClick={() => void move()}
-                    >
-                        {t('move.confirm')}
-                    </Button>
-                </Drawer.Footer>
-            </Drawer.Content>
-        </Drawer>
+        <FormDrawer
+            description={t('move.now', {
+                time:
+                    pickup === null
+                        ? t('card.noTime')
+                        : pickupText(pickup),
+            })}
+            isReady={chosen !== null}
+            isRunning={isRunning}
+            onClose={onClose}
+            onSave={move}
+            saveText={t('move.confirm')}
+            title={t('move.title', { number })}
+        >
+            <Refusal refusal={refusal} />
+            <Pickup
+                chosen={chosen}
+                day={day}
+                onChoose={setChosen}
+                onDay={(wanted) => {
+                    setDay(wanted);
+                    setChosen(null);
+                }}
+                orderId={order.id}
+            />
+            {chosen !== null && (
+                <Text size="small" weight="plus">
+                    {t('move.new', {
+                        time: pickupText(chosen),
+                    })}
+                </Text>
+            )}
+            <Text size="small">{t('move.notTold')}</Text>
+        </FormDrawer>
     );
 }

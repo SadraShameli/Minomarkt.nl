@@ -20,7 +20,9 @@ vi.mock('~/admin/components/access/ask-question', () => ({
 }));
 
 vi.mock('react-i18next', () => ({
-    useTranslation: () => ({ t: (key: string) => key }),
+    useTranslation: () => ({
+        t: (key: string | string[]) => [key].flat().at(-1),
+    }),
 }));
 
 const ACTION = {
