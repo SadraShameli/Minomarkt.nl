@@ -33,9 +33,7 @@ import {
 } from './titles';
 
 const FEED = {
-    'application/rss+xml': [
-        { title: `${SHOP_NAME} » feed`, url: routes.feed },
-    ],
+    'application/rss+xml': [{ title: `${SHOP_NAME} » feed`, url: routes.feed }],
 };
 const PAGE_PARAMETER = '_paged';
 const OUT_OF_SEARCH = { follow: true, index: false } as const;

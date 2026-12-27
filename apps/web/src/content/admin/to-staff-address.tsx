@@ -15,10 +15,7 @@ export async function ToStaffAddress({ initPageResult }: AdminViewServerProps) {
     const staff = await readStaff(req.headers);
     if (staff === null) {
         return (
-            <meta
-                content={`0;url=${routes.staff.start}`}
-                httpEquiv="refresh"
-            />
+            <meta content={`0;url=${routes.staff.start}`} httpEquiv="refresh" />
         );
     }
     if (staff.role === Role.Owner) {

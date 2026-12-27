@@ -85,7 +85,6 @@ import {
 import { CheckoutPart, filledParts } from './steps-done';
 import { Summary } from './summary';
 
-
 const GRID =
     'grid grid-cols-[minmax(0,1fr)] gap-3.5 desktop:gap-6 min-[1001px]:grid-cols-[minmax(0,1fr)_clamp(380px,31vw,440px)] min-[1001px]:grid-rows-[auto_auto_1fr] min-[1001px]:items-start';
 
