@@ -61,7 +61,7 @@ import {
     type MoneyFacts,
 } from '~/workflows/place/read-order-money';
 import type { LineRow } from '~/workflows/place/save-line-amounts';
-import { withCodes } from '~/workflows/refunds/coded-lines';
+import { fitCoupons, withCodes } from '~/workflows/refunds/coded-lines';
 import type { RefundRow } from '~/workflows/refunds/refund-shares';
 
 vi.mock('~/workflows/orders/whole-order', () => ({
@@ -1199,6 +1199,20 @@ describe('what we save', () => {
             refundedCoupons: share?.refundedCoupons,
         });
         expect(other).toMatchObject({ coupons: [], refundedCoupons: [] });
+    });
+
+    it('fits the codes at Medusa to the discount that is left', () => {
+        const codes = [
+            { cents: 100, code: 'tien' },
+            { cents: 10, code: 'extra' },
+        ];
+        expect(fitCoupons(codes, 110)).toEqual(codes);
+        expect(fitCoupons(codes, 55)).toEqual([
+            { cents: 50, code: 'tien' },
+            { cents: 5, code: 'extra' },
+        ]);
+        expect(fitCoupons(codes, 0)).toEqual([]);
+        expect(fitCoupons([], 55)).toEqual([]);
     });
 
     it('keeps the order in which the discounts were added', () => {
