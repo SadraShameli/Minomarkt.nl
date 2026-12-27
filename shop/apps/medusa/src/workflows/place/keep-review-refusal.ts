@@ -3,32 +3,27 @@ import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { RefusalKind } from '@minomarkt/shared/values/people';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
-import { type OrderRow, readRecord } from '~/modules/orders/history';
+import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
-
-type Person = Pick<OrderRow, 'email_key' | 'phone_key'>;
+import { refusesReviews } from '../review-requests/refuses-reviews.ts';
 
 async function saveRefusal(
     scope: MedusaContainer,
-    { email_key: emailKey, phone_key: phoneKey }: Person,
+    emailKey: string,
 ): Promise<string | null> {
-    const people = scope.resolve<PeopleService>(PEOPLE_MODULE);
-    const [known] = await people.listMessageRefusals(
-        { email_key: emailKey, kind: RefusalKind.Review },
-        { select: ['id'], take: 1 },
-    );
-    if (known) {
+    if (await refusesReviews(scope, emailKey)) {
         return null;
     }
-    const { id } = await people.createMessageRefusals({
-        email_key: emailKey,
-        kind: RefusalKind.Review,
-        phone_key: phoneKey,
-        time: new Date(),
-    });
+    const { id } = await scope
+        .resolve<PeopleService>(PEOPLE_MODULE)
+        .createMessageRefusals({
+            email_key: emailKey,
+            kind: RefusalKind.Review,
+            time: new Date(),
+        });
     return id;
 }
 
@@ -45,7 +40,7 @@ export const keepReviewRefusal = createStep(
                 ? await underSmallLock(
                       container,
                       SmallLock.address(emailKey),
-                      () => saveRefusal(container, record),
+                      () => saveRefusal(container, emailKey),
                   )
                 : null;
         return new StepResponse(undefined, refusalId);

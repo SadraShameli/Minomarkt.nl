@@ -621,9 +621,13 @@ describe('asking for a review', () => {
             .createMessageRefusals({
                 email_key: personKeys({ email }).emailKey ?? null,
                 kind: RefusalKind.Review,
+                phone_key:
+                    personKeys({ phone: '0612345678' }).phoneKey ?? null,
                 time: new Date(),
             });
         expect((await visitor.read()).mayAskReview).toBe(false);
+        await saveContact(visitor.cartId, newAddress());
+        expect((await visitor.read()).mayAskReview).toBe(true);
     });
 
     it('is one choice for the checkout and the account', async () => {
