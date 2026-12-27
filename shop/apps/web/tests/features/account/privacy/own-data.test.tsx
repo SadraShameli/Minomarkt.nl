@@ -16,7 +16,10 @@ const { showMessage, submitPrivacy } = vi.hoisted(() => ({
     submitPrivacy: vi.fn(),
 }));
 
-vi.mock('~/components/messages', () => ({ showMessage }));
+vi.mock('~/components/messages', () => ({
+    MessageType: { Error: 'error', Info: 'info', Success: 'success' },
+    showMessage,
+}));
 vi.mock('~/features/account/privacy/actions', () => ({ submitPrivacy }));
 
 function press(name: string): void {
@@ -39,10 +42,12 @@ function confirmIn(question: HTMLElement): void {
 }
 
 beforeEach(() => {
+    vi.stubGlobal('location', { ...window.location, reload: vi.fn() });
     render(<OwnData />);
 });
 
 afterEach(() => {
+    vi.unstubAllGlobals();
     vi.resetAllMocks();
 });
 
@@ -59,6 +64,23 @@ describe('OwnData', () => {
             ),
         );
         expect(submitPrivacy).toHaveBeenCalledWith({ kind: PrivacyKind.Copy });
+        expect(document.activeElement).toBe(screen.getByRole('status'));
+    });
+
+    it('keeps the place of the answer known while it is empty', () => {
+        expect(screen.getByRole('status').className).not.toContain('hidden');
+    });
+
+    it('loads the page again when the session is over', async () => {
+        submitPrivacy.mockResolvedValue({
+            code: ProblemCode.NotAllowed,
+            values: {},
+        });
+        press('Vraag een kopie van je gegevens aan');
+        await waitFor(() =>
+            expect(window.location.reload).toHaveBeenCalledOnce(),
+        );
+        expect(showMessage).not.toHaveBeenCalled();
     });
 
     it('first asks and names what stays and why', async () => {
@@ -84,7 +106,11 @@ describe('OwnData', () => {
             waitsForOrders: true,
         });
         confirmIn(await openQuestion());
-        await screen.findByText(/Er loopt nog een bestelling/);
+        const answer = await screen.findByText(/Er loopt nog een bestelling/);
+        await waitFor(() => {
+            expect(screen.queryByRole('alertdialog')).toBeNull();
+            expect(document.activeElement).toBe(answer);
+        });
         expect(submitPrivacy).toHaveBeenCalledWith({
             kind: PrivacyKind.Erase,
         });

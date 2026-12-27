@@ -3,16 +3,11 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { PrivacyAsked } from '@minomarkt/shared/shapes/privacy';
 import { PrivacyKind } from '@minomarkt/shared/values/people';
-import { useRef, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 
-import { showMessage } from '~/components/messages';
 import { NativeForm } from '~/components/page/native-form';
 import { wholeEmailWord } from '~/components/page/title-measure';
-import {
-    AccountMoment,
-    accountProblemText,
-} from '~/components/problem-text/account';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
+import { AccountMoment } from '~/components/problem-text/account';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -28,6 +23,7 @@ import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
 
 import { AccountPart, PartTitle } from '../account-part';
+import { followRefusal, showFault } from '../details/follow-refusal';
 import { submitPrivacy } from './actions';
 import { askedText } from './asked-text';
 import { privacyWithoutScripts } from './without-scripts';
@@ -43,6 +39,12 @@ export function OwnData() {
     const [isQuestionOpen, setIsQuestionOpen] = useState(false);
     const [isBusy, startAsking] = useTransition();
 
+    useEffect(() => {
+        if (asked) {
+            answerPlace.current?.focus({ preventScroll: true });
+        }
+    }, [asked]);
+
     function ask(kind: PrivacyKind): void {
         if (isBusy) {
             return;
@@ -51,17 +53,11 @@ export function OwnData() {
             const answer = await answerInTime(() => submitPrivacy({ kind }));
             setIsQuestionOpen(false);
             if (typeof answer === 'string') {
-                showMessage({ kind: 'error', text: answer });
+                showFault(answer);
             } else if (isProblem(answer)) {
-                showMessage({
-                    kind: 'error',
-                    text:
-                        accountProblemText(answer, AccountMoment.Privacy) ??
-                        GENERAL_FAULT,
-                });
+                followRefusal(answer, AccountMoment.Privacy);
             } else {
                 setAsked(answer);
-                answerPlace.current?.focus({ preventScroll: true });
             }
         });
     }
@@ -129,7 +125,7 @@ export function OwnData() {
                     </Button>
                 </div>
                 <p
-                    className="font-bold empty:hidden"
+                    className="font-bold empty:sr-only"
                     ref={answerPlace}
                     role="status"
                     tabIndex={-1}
@@ -145,7 +141,13 @@ export function OwnData() {
                 }}
                 open={isQuestionOpen}
             >
-                <AlertDialogContent>
+                <AlertDialogContent
+                    finalFocus={() =>
+                        asked?.kind === PrivacyKind.Erase
+                            ? answerPlace.current
+                            : true
+                    }
+                >
                     <AlertDialogHeader>
                         <AlertDialogTitle>
                             Account verwijderen?

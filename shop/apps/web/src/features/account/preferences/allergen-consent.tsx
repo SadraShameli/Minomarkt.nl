@@ -8,7 +8,6 @@ import { useId, useState, useTransition } from 'react';
 
 import { MessageType, showMessage } from '~/components/messages';
 import { NativeForm } from '~/components/page/native-form';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
 import {
     Card,
@@ -17,6 +16,7 @@ import {
     CardTitle,
 } from '~/components/ui/card';
 import { submitAllergens } from '~/features/dish/allergen-action';
+import { refusalText } from '~/features/dish/allergen-texts';
 import { useVisitor } from '~/features/menu';
 import { answerInTime } from '~/lib/answer-in-time';
 
@@ -66,7 +66,10 @@ export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
             if (typeof saved === 'string' || isProblem(saved)) {
                 showMessage({
                     kind: MessageType.Error,
-                    text: typeof saved === 'string' ? saved : GENERAL_FAULT,
+                    text:
+                        typeof saved === 'string'
+                            ? saved
+                            : refusalText(saved),
                 });
                 return;
             }

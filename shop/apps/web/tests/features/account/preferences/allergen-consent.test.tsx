@@ -95,6 +95,21 @@ describe('the question about allergens that moved', () => {
         });
     });
 
+    it('says that you have to log in when the session is over', async () => {
+        submitAllergens.mockResolvedValue({
+            code: ProblemCode.NotAllowed,
+            values: {},
+        });
+        show();
+        press('Ja, bewaar ze');
+        await waitFor(() =>
+            expect(showMessage).toHaveBeenCalledWith({
+                kind: 'error',
+                text: 'Je bent niet meer ingelogd. Log opnieuw in en probeer het nog een keer.',
+            }),
+        );
+    });
+
     it('stays after a refusal', async () => {
         submitAllergens.mockResolvedValue({
             code: ProblemCode.Busy,
