@@ -1,18 +1,12 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
-    ContainerRegistrationKeys,
-    OrderChangeStatus,
-} from '@medusajs/framework/utils';
-import {
     createStep,
     createWorkflow,
     StepResponse,
     transform,
-    when,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { cancelBeginOrderEditWorkflow } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     type RefundOrderInput,
@@ -111,22 +105,7 @@ const planRefund = createStep(
     'plan-refund',
     async (input: RefundOrderInput, { container }) => {
         const preview = await readAgreedPreview(container, input);
-        const { data: changes } = await container
-            .resolve(ContainerRegistrationKeys.QUERY)
-            .graph({
-                entity: 'order_change',
-                fields: ['id'],
-                filters: {
-                    order_id: input.orderId,
-                    change_type: 'edit',
-                    status: [
-                        OrderChangeStatus.PENDING,
-                        OrderChangeStatus.REQUESTED,
-                    ],
-                },
-            });
         return new StepResponse({
-            hasOpenChange: changes.length > 0,
             preview,
             refund: refundToSave(input, preview),
             stock: stockToGiveBack(preview.stockQuestions, input.stock),
@@ -139,21 +118,12 @@ const saveRefundOfOrder = createWorkflow(
     (input: WorkflowData<RefundOrderInput>) => {
         const refundIds = withWholeOrder(input.orderId, () => {
             const plan = planRefund(input);
-            when(
-                'order-has-open-change',
-                { plan },
-                (given) => given.plan.hasOpenChange,
-            ).then(() => {
-                cancelBeginOrderEditWorkflow.runAsStep({
-                    input: { order_id: input.orderId },
-                });
-            });
             const saved = saveRefundRecords(plan.refund);
             const key = transform({ saved }, (given) => given.saved.join(':'));
             giveBackDishStock({
-                key,
                 lines: plan.stock.dishes,
                 orderId: input.orderId,
+                refundId: transform({ saved }, (given) => given.saved[0] ?? ''),
             });
             giveBackChoiceStock({ key, lines: plan.stock.choices });
             logAction(

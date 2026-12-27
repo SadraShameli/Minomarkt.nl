@@ -21,7 +21,6 @@ import { LineNotes, NEW_NOTES, StoredNotes } from '~/workflows/cart/read-cart';
 import { VersionContent } from '~/workflows/catalogue/version-shapes';
 import { DataFile } from '~/workflows/customers/data-file';
 import { EraseResult, SourceStates } from '~/workflows/customers/erase-person';
-import { StoredContactChange } from '~/workflows/orders/follow-contact';
 import { OpenChange } from '~/workflows/orders/open-change';
 import { Placing } from '~/workflows/place/placing';
 import { type RefundRow, sharesOf } from '~/workflows/refunds/refund-shares';
@@ -30,6 +29,7 @@ import {
     showRequest,
 } from '~/workflows/requests/show-request';
 import { readConfirmed } from '~/workflows/staff-orders/confirmation';
+import { StockBack } from '~/workflows/stock/dish-stock';
 
 const { useConfirmation } = vi.hoisted(() => ({ useConfirmation: vi.fn() }));
 
@@ -262,16 +262,9 @@ const FIRST_STORED: readonly (readonly [string, z.ZodType, object])[] = [
         },
     ],
     [
-        'last change of the contact of an order',
-        StoredContactChange,
-        {
-            at: MOMENT,
-            channel: Channel.Dashboard,
-            fields: ['phone'],
-            id: 'contact_1',
-            person: 'staff_sam',
-            removesEmail: false,
-        },
+        'pieces that went back into the stock with a refund',
+        StockBack,
+        [{ lineId: 'line_soup', pieces: 1 }],
     ],
     ['measuring of an order', OrderMeasuring, measuring],
     [

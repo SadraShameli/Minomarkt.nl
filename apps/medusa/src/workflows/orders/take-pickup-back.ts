@@ -1,3 +1,4 @@
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -9,6 +10,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { updateFulfillmentWorkflow } from '@medusajs/medusa/core-flows';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { z } from 'zod';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -21,7 +23,14 @@ import { PointsCause } from '~/modules/points/service';
 import { requireLastChange } from './log-step.ts';
 import { settleOrderPoints } from './order-points.ts';
 import { readOrderPoints } from './read-order-points.ts';
-import type { StepOfFulfillment } from './undo-ready.ts';
+
+const Fulfillments = z.array(
+    z.object({
+        canceled_at: z.unknown(),
+        delivered_at: z.unknown(),
+        id: z.string(),
+    }),
+);
 
 const takeCashBack = createStep(
     'take-cash-back',
@@ -100,22 +109,47 @@ const readPointsOfStepBack = createStep(
         ),
 );
 
+const readDelivered = createStep(
+    'read-delivered-fulfillment',
+    async ({ orderId }: { orderId: string }, { container }) => {
+        const { data } = await container
+            .resolve(ContainerRegistrationKeys.QUERY)
+            .graph(
+                {
+                    entity: 'order',
+                    fields: [
+                        'fulfillments.canceled_at',
+                        'fulfillments.delivered_at',
+                        'fulfillments.id',
+                    ],
+                    filters: { id: orderId },
+                },
+                { throwIfKeyNotFound: true },
+            );
+        const delivered = Fulfillments.parse(data[0]?.fulfillments ?? []).find(
+            ({ canceled_at, delivered_at }) => !canceled_at && delivered_at,
+        );
+        return new StepResponse({ id: delivered?.id ?? null });
+    },
+);
+
 export const takePickupBack = createWorkflow(
     'take-pickup-back',
-    (input: WorkflowData<StepOfFulfillment>) => {
+    (input: WorkflowData<{ orderId: string }>) => {
         const order = { orderId: input.orderId };
         takeCashBack(order);
         bringPlaceBack(order);
         settleOrderPoints(readPointsOfStepBack(order));
+        const delivered = readDelivered(order);
         when(
             'fulfillment-was-delivered',
-            { input },
-            (given) => given.input.fulfillmentId !== null,
+            { delivered },
+            (given) => given.delivered.id !== null,
         ).then(() => {
             updateFulfillmentWorkflow.runAsStep({
-                input: transform({ input }, (given) => ({
+                input: transform({ delivered }, (given) => ({
                     delivered_at: null,
-                    id: given.input.fulfillmentId ?? '',
+                    id: given.delivered.id ?? '',
                 })),
             });
         });

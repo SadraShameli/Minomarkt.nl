@@ -1,5 +1,7 @@
-import { stoppedChange } from '@minomarkt/medusa/src/workflows/orders/stopped-change';
-import { finishBeforeAction } from '@minomarkt/medusa/src/workflows/payments/stopped-work';
+import {
+    finishStoppedChange,
+    stoppedChange,
+} from '@minomarkt/medusa/src/workflows/orders/stopped-change';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
@@ -130,8 +132,8 @@ describe('a change that stops halfway', () => {
             await stopAt(dearer, 2, point);
             const found = await stoppedChange.find(shop.scope, new Date());
             expect(found).toContain(dearer);
-            await finishBeforeAction(shop.scope, dearer);
-            await finishBeforeAction(shop.scope, dearer);
+            await finishStoppedChange(shop.scope, dearer);
+            await finishStoppedChange(shop.scope, dearer);
             expect(await shop.checkMoney(dearer)).toMatchObject({
                 openCents: SOUP_CENTS,
                 paidCents: TOTAL_CENTS,
@@ -146,8 +148,8 @@ describe('a change that stops halfway', () => {
 
             const cheaper = await newOrder(WayToPay.Online);
             await stopAt(cheaper, 0, point);
-            await finishBeforeAction(shop.scope, cheaper);
-            await finishBeforeAction(shop.scope, cheaper);
+            await finishStoppedChange(shop.scope, cheaper);
+            await finishStoppedChange(shop.scope, cheaper);
             expect(await shop.checkMoney(cheaper)).toMatchObject({
                 backCents: SOUP_CENTS,
                 openCents: 0,
@@ -197,7 +199,7 @@ describe('a change that stops halfway', () => {
                 after: null,
                 before: { call: CONFIRMED.call, service: CONFIRMED.service },
             });
-            await finishBeforeAction(shop.scope, orderId);
+            await finishStoppedChange(shop.scope, orderId);
             expect((await shop.checkMoney(orderId)).openCents).toBe(
                 TOTAL_CENTS,
             );

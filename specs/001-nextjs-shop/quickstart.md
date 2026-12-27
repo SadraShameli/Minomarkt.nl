@@ -55,7 +55,7 @@ Only the lead starts the round, with one command. Agents start nothing: they get
 | 3 | 5: unit tests, in four pieces | Next to each other | One at a time |
 | 4 | 1: the images | Yes | Yes, for its own processor |
 | 5 | 3: the example carts | | Yes, next to the current shop |
-| 5 | 2: the programs that stop before any write (`tests/money/kills`), one test at a time, for hours | Next to the others | Alone |
+| 5 | 2: what the job `repair-orders` makes of a program that stops before any write (`tests/money/kills`), one test at a time | Next to the others | Alone |
 | 5 | 2 and 5: money, and the tests against a started Medusa in six pieces, each with its own database | Next to each other | One at a time |
 | 5 | 6, 9 to 12 and 14: the browsers, each part with a shop of its own | One shop at a time | One at a time |
 | 5 | 7 and 8: speed, then 50 people at once | Alone | Only when the PC does not take part |

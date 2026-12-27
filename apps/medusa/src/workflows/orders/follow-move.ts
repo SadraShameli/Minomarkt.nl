@@ -18,6 +18,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { subDays } from 'date-fns';
 
+import { doEach } from '~/lib/do-each';
 import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -30,11 +31,13 @@ import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { readActorOfChange } from '../place/change-state.ts';
-import { DAYS_TO_LOOK_BACK } from './finish-step.ts';
 import { followTaxDay } from './move-tax-day.ts';
 import { readMessageOrderStep, smsValuesOf } from './order-messages.ts';
+import { withWholeOrder } from './whole-order.ts';
 
 export const DELAY_MINUTES = 15;
+
+export const DAYS_TO_LOOK_BACK = 3;
 
 interface MoveOfOrder {
     readonly move: StoredMove;
@@ -78,12 +81,14 @@ async function readLastMoves(
     return [...new Map(moves.map((move) => [move.orderId, move])).values()];
 }
 
-export async function findUnfollowedMoves(
+async function findUnfollowedMoves(
     scope: MedusaContainer,
-    bookings: object,
+    settled: Date,
 ): Promise<string[]> {
     const since = subDays(new Date(), DAYS_TO_LOOK_BACK);
-    const moves = await readLastMoves(scope, bookings);
+    const moves = await readLastMoves(scope, {
+        updated_at: { $gte: since, $lte: settled },
+    });
     const unlogged = await findUnlogged(
         scope,
         moves.filter(({ move }) => new Date(move.at) >= since).map(lineOfMove),
@@ -181,3 +186,23 @@ export const followMove = createWorkflow(
         );
     },
 );
+
+const followMoveAgain = createWorkflow(
+    'follow-move-again',
+    (input: WorkflowData<{ orderId: string }>) =>
+        new WorkflowResponse(
+            withWholeOrder(input.orderId, () => {
+                followMove.runAsStep({ input: { orderId: input.orderId } });
+                return input.orderId;
+            }),
+        ),
+);
+
+export async function repairMoves(
+    scope: MedusaContainer,
+    settled: Date,
+): Promise<number> {
+    return doEach(await findUnfollowedMoves(scope, settled), (orderId) =>
+        followMoveAgain(scope).run({ input: { orderId } }),
+    );
+}

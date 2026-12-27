@@ -126,7 +126,7 @@ The workflow `correct-step` is P02's. What Medusa can and cannot undo was read i
 | Step back | Medusa | So |
 | --- | --- | --- |
 | Preparing to received | Knows neither state | Only our state |
-| Ready to preparing | `cancelOrderFulfillmentWorkflow` cancels the fulfilment, puts the stock back and makes the reservation again | Used, with `free-choice-stock` and `hold-choice-stock` next to it. At the next "ready" a new fulfilment is made |
+| Ready to preparing | Medusa's own steps cancel the fulfilment, put the stock back and make the reservation again | Used, with `free-choice-stock` and `hold-choice-stock` next to it. At the next "ready" a new fulfilment is made |
 | Picked up to ready | `updateFulfillmentWorkflow` with `delivered_at: null`. Without that `canCancelFulfillmentOrThrow` refuses every later cancel. The number `delivered` on the order lines and a recorded cash payment cannot be taken back | Our state goes back, the cash is marked as taken back in `cash_payment`, points are pending again |
 
 The rules and what happens at the next "picked up" stand in [money-rules.md](../001-nextjs-shop/money-rules.md#order-states), "Putting a wrong step right". After the correction the order can be cancelled as always. When money was already given back for a cash order, the step back is refused with `not_possible_now`, and the screen points to "Terugbetalen". Our state is the one that every screen, report and job reads.

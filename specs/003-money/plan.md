@@ -15,7 +15,7 @@ Nothing here was run. It was read on 26 December 2026 in the packages of Medusa 
 | Order | `completeCartWorkflow`, order module | State, own page key, fixed line amounts |
 | Payment | Payment collection, session, payment, capture, refund | Provider for Mollie, every attempt in an own table (M1) |
 | Refund | `refundPaymentWorkflow` | State at Mollie, division over payments, VAT rows |
-| Cancel | `cancelOrderFulfillmentWorkflow`, `cancelOrderWorkflow` | The order of work around it (M6) |
+| Cancel | Medusa's steps that undo a fulfilment, `cancelOrderWorkflow` | The order of work around it (M6) |
 | Order change | Medusa's order edit | Discounts, choice stock, difference (M13) |
 | Ready, picked up | Fulfilment with pickup | Preparing, not picked up, delay, move |
 | Stock | Inventory items and reservations | Stock of choices, freeing at the end of a hold |
@@ -285,7 +285,7 @@ After the last step of a cancel the ledger is zero and nothing is open. A builde
 |  | Pay again; Mollie cannot close attempt 1 | `waiting_for_payment` | `close-attempt`: attempt 1 `replaced`; `start-payment`: attempt 2 | None | None | 0.00 | 0.00 | 25.00 |
 |  | Mollie says "paid" | `received` | `settle-payment`: `processPaymentWorkflow`; `order-received`: `keep`, `use`, `finish` | `sale` 25.00 (2.06) | 25.00 | 25.00 | 0.00 | 0.00 |
 |  | Attempt 1 is paid too | `received` | `settle-payment`: `paid_back`; `sendRefund` with `mino-return:`, straight to Mollie, 25.00 back; `payment_returned`, `payment_sent_back` | None | 25.00 | 25.00 | 0.00 | 0.00 |
-|  | Later: staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last `cancelOrderFulfillmentWorkflow` when it was ready | None | 25.00 | 25.00 | 0.00 | 0.00 |
+|  | Later: staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last the fulfilment is undone when it was ready | None | 25.00 | 25.00 | 0.00 | 0.00 |
 |  | Run 2 | `cancel_requested` | `sendRefund` 25.00, `order`: `refundPaymentWorkflow`, Mollie accepts, hook `book-refund` | `refund` -25.00 (-2.06) | 0.00 | 25.00 | 25.00 | 0.00 |
 |  | Run 3 | `cancelled` | `finish-cancel`; last `cancelOrderWorkflow`, whose own refund the provider refuses | None | 0.00 | 25.00 | 25.00 | 0.00 |
 | 4 | **Late payment on an expired order.** The customer orders, online | `waiting_for_payment` | `place-order`: refresh with `force_refresh`, `completeCartWorkflow` with the hook that takes place, coupon, points; `start-payment`: Mollie, make payment. Hold 15 minutes | None | None | 0.00 | 0.00 | 25.00 |
@@ -328,7 +328,7 @@ After the last step of a cancel the ledger is zero and nothing is open. A builde
 |  | Mollie says "paid" | `received` | `settle-payment`: `processPaymentWorkflow`; `order-received`: `keep`, `use`, `finish` | `sale` 25.00 (2.06) | 25.00 | 25.00 | 0.00 | 0.00 |
 |  | The owner removes the Soup | `received` | `change-order`; confirm: Medusa owes 5.50 | `change` -5.50 (-0.45) | 19.50 | 25.00 | 0.00 | -5.50 |
 |  | The difference goes back | `received` | `sendRefund` 5.50, `difference`: `refundPaymentWorkflow`, Mollie accepts; hook: no rows | None | 19.50 | 25.00 | 5.50 | 0.00 |
-|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last `cancelOrderFulfillmentWorkflow` when it was ready | None | 19.50 | 25.00 | 5.50 | 0.00 |
+|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last the fulfilment is undone when it was ready | None | 19.50 | 25.00 | 5.50 | 0.00 |
 |  | Run 2 | `cancel_requested` | `sendRefund` 19.50, `order` | `refund` -19.50 (-1.61) | 0.00 | 25.00 | 25.00 | 0.00 |
 |  | Run 3 | `cancelled` | `finish-cancel`; last `cancelOrderWorkflow`, whose own refund the provider refuses | None | 0.00 | 25.00 | 25.00 | 0.00 |
 | 15 | **Order change down, the refund fails later, then a cancel.** Medusa still counts 5.50 as refunded, so it has 19.50 left where we have 25.00. The customer orders, online | `waiting_for_payment` | `place-order`: refresh with `force_refresh`, `completeCartWorkflow` with the hook that takes place, coupon, points; `start-payment`: Mollie, make payment. Hold 15 minutes | None | None | 0.00 | 0.00 | 25.00 |
@@ -336,7 +336,7 @@ After the last step of a cancel the ledger is zero and nothing is open. A builde
 |  | The owner removes the Soup | `received` | `change-order` | `change` -5.50 (-0.45) | 19.50 | 25.00 | 0.00 | -5.50 |
 |  | The difference goes back | `received` | `sendRefund` 5.50, `difference` | None | 19.50 | 25.00 | 5.50 | 0.00 |
 |  | Mollie fails it days later | `received` | `sync-payments`: record `failed`, alert `refund_failed`. No opposite rows: it wrote none | None | 19.50 | 25.00 | 0.00 | -5.50 |
-|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last `cancelOrderFulfillmentWorkflow` when it was ready | None | 19.50 | 25.00 | 0.00 | -5.50 |
+|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last the fulfilment is undone when it was ready | None | 19.50 | 25.00 | 0.00 | -5.50 |
 |  | Run 2 | `cancel_requested` | `sendRefund` 25.00: first 5.50 `difference`, then 19.50 `order`. Medusa has only 19.50 left on this payment, so both go straight to Mollie; `book-refund` ourselves | `refund` -19.50 (-1.61) | 0.00 | 25.00 | 25.00 | 0.00 |
 |  | Run 3 | `cancelled` | `finish-cancel`; last `cancelOrderWorkflow`, whose own refund the provider refuses | None | 0.00 | 25.00 | 25.00 | 0.00 |
 | 16 | **Order change on a cash order, up.** The customer orders, to pay in the shop | `received` | `place-order` with `pp_system_default`; `order-received` empties `hold_until` | `sale` 25.00 (2.06) | 25.00 | 0.00 | 0.00 | 25.00 |
@@ -370,13 +370,13 @@ After the last step of a cancel the ledger is zero and nothing is open. A builde
 |  | Mollie says "paid" | `received` | `settle-payment`: `processPaymentWorkflow`; `order-received`: `keep`, `use`, `finish` | `sale` 25.00 (2.06) | 25.00 | 25.00 | 0.00 | 0.00 |
 |  | The owner refunds the Soup | `received` | `sendRefund`, booked | `refund` -5.50 (-0.45) | 19.50 | 25.00 | 5.50 | 0.00 |
 |  | Mollie fails it days later | `received` | `sync-payments`: record `failed`, opposite rows, alert `refund_failed` | `refund_failed` 5.50 (0.45) | 25.00 | 25.00 | 0.00 | 0.00 |
-|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last `cancelOrderFulfillmentWorkflow` when it was ready | None | 25.00 | 25.00 | 0.00 | 0.00 |
+|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last the fulfilment is undone when it was ready | None | 25.00 | 25.00 | 0.00 | 0.00 |
 |  | Run 2 | `cancel_requested` | `sendRefund` 25.00: Medusa has only 19.50 left, so straight to Mollie; `book-refund` ourselves | `refund` -25.00 (-2.06) | 0.00 | 25.00 | 25.00 | 0.00 |
 |  | Run 3 | `cancelled` | `finish-cancel`; last `cancelOrderWorkflow`, whose own refund the provider refuses | None | 0.00 | 25.00 | 25.00 | 0.00 |
 | 24 | **Refund by hand, then cancel.** The customer orders, online | `waiting_for_payment` | `place-order`: refresh with `force_refresh`, `completeCartWorkflow` with the hook that takes place, coupon, points; `start-payment`: Mollie, make payment. Hold 15 minutes | None | None | 0.00 | 0.00 | 25.00 |
 |  | Mollie says "paid" | `received` | `settle-payment`: `processPaymentWorkflow`; `order-received`: `keep`, `use`, `finish` | `sale` 25.00 (2.06) | 25.00 | 25.00 | 0.00 | 0.00 |
 |  | The owner records 5.50 given back by hand | `received` | `refund-by-hand`: only our tables | `refund` -5.50 (-0.45) | 19.50 | 25.00 | 5.50 | 0.00 |
-|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last `cancelOrderFulfillmentWorkflow` when it was ready | None | 19.50 | 25.00 | 5.50 | 0.00 |
+|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last the fulfilment is undone when it was ready | None | 19.50 | 25.00 | 5.50 | 0.00 |
 |  | Run 2 | `cancel_requested` | `sendRefund` 19.50 | `refund` -19.50 (-1.61) | 0.00 | 25.00 | 25.00 | 0.00 |
 |  | Run 3 | `cancelled` | `finish-cancel`; last `cancelOrderWorkflow`, whose own refund the provider refuses | None | 0.00 | 25.00 | 25.00 | 0.00 |
 | 25 | **Refund in Mollie's screens, after which one of ours.** The customer orders, online | `waiting_for_payment` | `place-order`: refresh with `force_refresh`, `completeCartWorkflow` with the hook that takes place, coupon, points; `start-payment`: Mollie, make payment. Hold 15 minutes | None | None | 0.00 | 0.00 | 25.00 |
@@ -389,7 +389,7 @@ After the last step of a cancel the ledger is zero and nothing is open. A builde
 |  | A bank takes 25.00 back | `received` | `sync-payments`: `book-chargeback`, alert `chargeback`; state stays | `chargeback` -25.00 (-2.06) | 0.00 | 25.00 | 25.00 | 0.00 |
 |  | The bank gives it back | `received` | `sync-payments` reads open chargebacks again every hour | `chargeback_reversed` 25.00 (2.06) | 25.00 | 25.00 | 0.00 | 0.00 |
 | 27 | **Cancel while unpaid.** The customer orders, online | `waiting_for_payment` | `place-order`: refresh with `force_refresh`, `completeCartWorkflow` with the hook that takes place, coupon, points; `start-payment`: Mollie, make payment. Hold 15 minutes | None | None | 0.00 | 0.00 | 25.00 |
-|  | The customer cancels, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last `cancelOrderFulfillmentWorkflow` when it was ready | None | None | 0.00 | 0.00 | 25.00 |
+|  | The customer cancels, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last the fulfilment is undone when it was ready | None | None | 0.00 | 0.00 | 25.00 |
 |  | Run 3 | `cancelled` | `finish-cancel`; `order_unpaid` once | None | None | 0.00 | 0.00 | 0.00 |
 | 28 | **Cancel while unpaid, and the payment comes in meanwhile.** The customer orders, online | `waiting_for_payment` | `place-order`: refresh with `force_refresh`, `completeCartWorkflow` with the hook that takes place, coupon, points; `start-payment`: Mollie, make payment. Hold 15 minutes | None | None | 0.00 | 0.00 | 25.00 |
 |  | Run 1; Mollie cannot close the payment | `cancel_requested` | `cancel-order`: attempt `replaced`. Run 3 not started yet | None | None | 0.00 | 0.00 | 25.00 |
@@ -397,20 +397,20 @@ After the last step of a cancel the ledger is zero and nothing is open. A builde
 |  | Run 2 | `cancel_requested` | `sync-payments` starts `sendRefund` 25.00 | `refund` -25.00 (-2.06) | 0.00 | 25.00 | 25.00 | 0.00 |
 |  | Run 3 | `cancelled` | `finish-cancel`; last `cancelOrderWorkflow`, whose own refund the provider refuses | None | 0.00 | 25.00 | 25.00 | 0.00 |
 | 29 | **Payment for an order that is cancelled already.** The customer orders, online | `waiting_for_payment` | `place-order`: refresh with `force_refresh`, `completeCartWorkflow` with the hook that takes place, coupon, points; `start-payment`: Mollie, make payment. Hold 15 minutes | None | None | 0.00 | 0.00 | 25.00 |
-|  | The customer cancels, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last `cancelOrderFulfillmentWorkflow` when it was ready | None | None | 0.00 | 0.00 | 25.00 |
+|  | The customer cancels, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last the fulfilment is undone when it was ready | None | None | 0.00 | 0.00 | 25.00 |
 |  | Run 3 | `cancelled` | `finish-cancel` | None | None | 0.00 | 0.00 | 0.00 |
 |  | Mollie says "paid" | `cancelled` | `settle-payment`: `paid_back`; `sendRefund` with `mino-return:`; no rows | None | None | 0.00 | 0.00 | 0.00 |
 | 30 | **Cancel in received, preparing, ready or not picked up, paid online.** The customer orders, online | `waiting_for_payment` | `place-order`: refresh with `force_refresh`, `completeCartWorkflow` with the hook that takes place, coupon, points; `start-payment`: Mollie, make payment. Hold 15 minutes | None | None | 0.00 | 0.00 | 25.00 |
 |  | Mollie says "paid" | `received` | `settle-payment`: `processPaymentWorkflow`; `order-received`: `keep`, `use`, `finish` | `sale` 25.00 (2.06) | 25.00 | 25.00 | 0.00 | 0.00 |
-|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last `cancelOrderFulfillmentWorkflow` when it was ready | None | 25.00 | 25.00 | 0.00 | 0.00 |
+|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last the fulfilment is undone when it was ready | None | 25.00 | 25.00 | 0.00 | 0.00 |
 |  | Run 2 | `cancel_requested` | `sendRefund` 25.00, `order`: `refundPaymentWorkflow`, Mollie accepts, hook `book-refund` | `refund` -25.00 (-2.06) | 0.00 | 25.00 | 25.00 | 0.00 |
 |  | Run 3 | `cancelled` | `finish-cancel`; last `cancelOrderWorkflow`, whose own refund the provider refuses | None | 0.00 | 25.00 | 25.00 | 0.00 |
 | 31 | **Cancel of a cash order.** The customer orders, to pay in the shop | `received` | `place-order` with `pp_system_default`; `order-received` empties `hold_until` | `sale` 25.00 (2.06) | 25.00 | 0.00 | 0.00 | 25.00 |
-|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last `cancelOrderFulfillmentWorkflow` when it was ready | None | 25.00 | 0.00 | 0.00 | 25.00 |
+|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last the fulfilment is undone when it was ready | None | 25.00 | 0.00 | 0.00 | 25.00 |
 |  | Run 3 | `cancelled` | `finish-cancel`, `cancelOrderWorkflow` cancels the cash payment | `reversed` -25.00 (-2.06) | 0.00 | 0.00 | 0.00 | 0.00 |
 | 32 | **Cancel, and Mollie refuses the refund.** Run 1 stays saved. The customer orders, online | `waiting_for_payment` | `place-order`: refresh with `force_refresh`, `completeCartWorkflow` with the hook that takes place, coupon, points; `start-payment`: Mollie, make payment. Hold 15 minutes | None | None | 0.00 | 0.00 | 25.00 |
 |  | Mollie says "paid" | `received` | `settle-payment`: `processPaymentWorkflow`; `order-received`: `keep`, `use`, `finish` | `sale` 25.00 (2.06) | 25.00 | 25.00 | 0.00 | 0.00 |
-|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last `cancelOrderFulfillmentWorkflow` when it was ready | None | 25.00 | 25.00 | 0.00 | 0.00 |
+|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last the fulfilment is undone when it was ready | None | 25.00 | 25.00 | 0.00 | 0.00 |
 |  | Run 2: refused | `cancel_requested` | `sendRefund`: record `failed`, alert `refund_failed` | None | 25.00 | 25.00 | 0.00 | 0.00 |
 |  | The owner gives it back by hand | `cancel_requested` | `refund-by-hand` 25.00 | `refund` -25.00 (-2.06) | 0.00 | 25.00 | 25.00 | 0.00 |
 |  | Run 3 | `cancelled` | `finish-cancel`; last `cancelOrderWorkflow`, whose own refund the provider refuses | None | 0.00 | 25.00 | 25.00 | 0.00 |
@@ -449,7 +449,7 @@ After the last step of a cancel the ledger is zero and nothing is open. A builde
 |  | Mollie says "paid" | `received` | `settle-payment`: `processPaymentWorkflow`; `order-received`: `keep`, `use`, `finish` | `sale` 25.00 (2.06) | 25.00 | 25.00 | 0.00 | 0.00 |
 |  | Picked up, by mistake | `picked_up` | `hand-over` | None | 25.00 | 25.00 | 0.00 | 0.00 |
 |  | The owner puts it back | `ready` | `correct-step`, as path 42 | None | 25.00 | 25.00 | 0.00 | 0.00 |
-|  | Staff cancel, run 1 | `cancel_requested` | `cancelOrderFulfillmentWorkflow` works again, because it is not delivered any more | None | 25.00 | 25.00 | 0.00 | 0.00 |
+|  | Staff cancel, run 1 | `cancel_requested` | The fulfilment can be undone again, because it is not delivered any more | None | 25.00 | 25.00 | 0.00 | 0.00 |
 |  | Run 2 | `cancel_requested` | `sendRefund` 25.00, `order`: `refundPaymentWorkflow`, Mollie accepts, hook `book-refund` | `refund` -25.00 (-2.06) | 0.00 | 25.00 | 25.00 | 0.00 |
 |  | Run 3 | `cancelled` | `finish-cancel`; last `cancelOrderWorkflow`, whose own refund the provider refuses | None | 0.00 | 25.00 | 25.00 | 0.00 |
 | 44 | **"Bestelling wijzigen" on an unpaid order.** The customer orders, online | `waiting_for_payment` | `place-order`: refresh with `force_refresh`, `completeCartWorkflow` with the hook that takes place, coupon, points; `start-payment`: Mollie, make payment. Hold 15 minutes | None | None | 0.00 | 0.00 | 25.00 |
@@ -468,7 +468,7 @@ After the last step of a cancel the ledger is zero and nothing is open. A builde
 |  | The owner refunds 3.00 | `received` | `sendRefund`, `order`: 2.34 of it on the dish, 0.66 on the Soup | `refund` -3.00 (-0.24) | 22.00 | 25.00 | 3.00 | 0.00 |
 |  | The owner removes the dish of 19.50 | `received` | `change-order`: 17.16 was left on it | `change` -17.16 (-1.42) | 4.84 | 25.00 | 3.00 | -17.16 |
 |  | The difference goes back | `received` | `sendRefund` 17.16, `difference`: no rows | None | 4.84 | 25.00 | 20.16 | 0.00 |
-|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last `cancelOrderFulfillmentWorkflow` when it was ready | None | 4.84 | 25.00 | 20.16 | 0.00 |
+|  | Staff cancel, run 1 | `cancel_requested` | `cancel-order`: `close-attempt`; frees everything; last the fulfilment is undone when it was ready | None | 4.84 | 25.00 | 20.16 | 0.00 |
 |  | Run 2 | `cancel_requested` | `sendRefund` 4.84, `order` | `refund` -4.84 (-0.40) | 0.00 | 25.00 | 25.00 | 0.00 |
 |  | Run 3 | `cancelled` | `finish-cancel`; last `cancelOrderWorkflow`, whose own refund the provider refuses | None | 0.00 | 25.00 | 25.00 | 0.00 |
 
@@ -515,6 +515,7 @@ The twenty faults that this part found are settled. The contracts now say what t
 | Two clicks on "order" | Cart lock, then the existing order is returned. An order without an attempt still gets one |
 | Crash between Medusa's order and our record | `repair-orders`, every minute, after 3 minutes. `expire-holds` leaves its place, coupon and points alone |
 | Crash halfway a cancel | `sync-payments` starts the first run that is not finished |
+| Crash halfway a step, a step back, a delay or a move | `repair-orders`, after 3 minutes, for orders of the last 3 days |
 | A job of 4 minutes stops halfway | The turn is not complete, so the next one reads Mollie's lists back to the same moment |
 | Crash between our record and Mollie | The order waits without an attempt; the page offers to pay; the hold ends by itself |
 | Mollie does not answer | Payment: the row stays `creating`, the same key again; a card payment is only looked up. Refund: `requested`, looked up first |
