@@ -125,8 +125,11 @@ export const order: Translated<typeof source> = {
         refund: 'عرض إيصال الاسترداد',
     },
     refunds: {
+        difference: 'فرق مسترد بعد تغيير الطلب',
         done: 'المبلغ المسترد',
+        left: 'المجموع بعد الاسترداد',
         onItsWay: 'مبلغ في طريقه إليك',
+        removed: '{name} (أُزيل من الطلب)',
     },
     steps: {
         done: 'تم',

@@ -72,33 +72,31 @@ function paymentRows(content: Receipt, locale: Locale): ReceiptRow[] {
 }
 
 export function settledRows(
-    { kind, openCents, paidCents, payState }: Receipt,
+    { kind, openCents, paidCents, payState, refundedCents, total }: Receipt,
     locale: Locale = DEFAULT_LOCALE,
 ): ReceiptRow[] {
     const texts = receiptTextsIn(locale);
     if (kind === DocumentKind.RefundReceipt || payState === PayState.ToPay) {
         return [];
     }
-    if (openCents < 0) {
-        return [
-            {
-                label: texts.refundOnItsWay,
-                value: amountText(0 - openCents, { locale }),
-            },
-        ];
-    }
-    return openCents === 0
-        ? []
-        : [
-              {
-                  label: texts.alreadyPaid,
-                  value: paidCents > 0 ? amountText(paidCents, { locale }) : '',
-              },
-              {
-                  label: texts.toPay,
-                  value: amountText(openCents, { locale }),
-              },
-          ].filter(isFilled);
+    return [
+        {
+            cents: openCents > 0 ? paidCents : 0,
+            label: texts.alreadyPaid,
+        },
+        { cents: refundedCents, label: texts.payStates.refunded },
+        {
+            cents: refundedCents > 0 ? total.netCents - refundedCents : 0,
+            label: texts.totalAfterRefund,
+        },
+        { cents: 0 - openCents, label: texts.refundOnItsWay },
+        { cents: openCents, label: texts.toPay },
+    ]
+        .filter(({ cents }) => cents > 0)
+        .map(({ cents, label }) => ({
+            label,
+            value: amountText(cents, { locale }),
+        }));
 }
 
 export function detailRows(
@@ -178,8 +176,18 @@ export function discountRows(
     locale: Locale = DEFAULT_LOCALE,
 ): ReceiptRow[] {
     const texts = receiptTextsIn(locale);
-    const { coupons, depositCents, packageDiscounts, pointsCents } = content;
+    const {
+        coupons,
+        depositCents,
+        packageDiscounts,
+        pointsCents,
+        removedDishes,
+    } = content;
     return [
+        ...removedDishes.map(({ grossCents, name }) => ({
+            cents: grossCents,
+            label: `${isolated(name, locale)} (${texts.removed})`,
+        })),
         ...packageDiscounts.map(({ cents, name }) => ({
             cents: 0 - cents,
             label: `${texts.packageDiscount} ${isolated(name, locale)}`.trim(),

@@ -73,6 +73,67 @@ describe('the order in a mail', () => {
         );
     });
 
+    it('names the package discount that went to a loose dish', () => {
+        const [burger, fries, plate] = DISCOUNT_LINES;
+        const loose = inventLine({
+            id: 'soep',
+            name: 'Soep Voorbeeld',
+            pieces: 1,
+            pieceCents: 1000,
+            discounts: { packageCents: 370 },
+        });
+        const lines = [burger, fries, plate, loose].filter(
+            (line) => line !== undefined,
+        );
+        const { totals } = orderContent(inventOrder({ lines }), shop);
+        expect(valueOf(totals, 'Subtotaal')).toBe('€43,00');
+        expect(valueOf(totals, 'Pakketkorting')).toBe('-€3,70');
+        expect(valueOf(totals, 'Korting')).toBe('-€2,50');
+        expect(valueOf(totals, 'Totaal')).toBe('€36,80');
+    });
+
+    it('counts what was refunded on a dish that was taken off', () => {
+        const [amounts] = inventLine({
+            id: 'spies',
+            name: 'Lamsspies',
+            pieces: 1,
+            pieceCents: 200,
+        }).amounts;
+        if (amounts === undefined) {
+            throw new Error('The dish has no amounts');
+        }
+        const dish = inventLine({
+            id: 'schotel',
+            name: 'Schotel',
+            pieces: 1,
+            pieceCents: 1200,
+        });
+        const refunded = { ...dish.refunded, netCents: 300, vatCents: 25 };
+        const removed = {
+            id: 'spies',
+            name: 'Lamsspies',
+            amounts: [amounts],
+            refunded: amounts,
+        };
+        const { totals } = orderContent(
+            inventOrder({
+                amounts: amountsOf([dish, { ...dish, amounts: [amounts] }]),
+                lines: [{ ...dish, refunded }],
+                removedDishes: [removed],
+            }),
+            shop,
+        );
+        expect(valueOf(totals, 'Subtotaal')).toBe('€12,00');
+        expect(valueOf(totals, 'Lamsspies (van de bestelling gehaald)')).toBe(
+            '€2,00',
+        );
+        expect(valueOf(totals, 'Terugbetalen')).toBe('-€5,00');
+        expect(totals.find(({ isTotal }) => isTotal)).toMatchObject({
+            details: '(inclusief €0,74 BTW 9%)',
+            value: '€9,00',
+        });
+    });
+
     it('shows a separate deposit in the totals', () => {
         const { facts, totals } = orderContent(inventOrder(), shop);
         expect(valueOf(totals, 'Statiegeld')).toBe('€0,30');

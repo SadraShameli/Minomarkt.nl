@@ -33,6 +33,7 @@ function dish(id: string) {
         offer: null,
         photo: null,
         priceCents: 950,
+        requiredCents: 0,
     };
 }
 

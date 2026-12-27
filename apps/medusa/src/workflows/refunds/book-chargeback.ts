@@ -1,4 +1,4 @@
-import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
     createWorkflow,
@@ -7,9 +7,15 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
-import { oppositeRows, type OrderedLine, shareOfLines } from '@minomarkt/money';
+import {
+    centsLeftOn,
+    oppositeRows,
+    type OrderedLine,
+    shareOfLines,
+} from '@minomarkt/money';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { BookChargebackInput } from '@minomarkt/shared/shapes/refund';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
@@ -20,7 +26,6 @@ import {
 
 import { throwProblem } from '~/lib/problem';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
-import type { Chargeback } from '~/modules/payments/models/chargeback';
 import type { PaymentsService } from '~/modules/payments/service';
 import { SubjectType } from '~/workflows/messages/person-message';
 import { type OrderAlert, raiseOrderAlerts } from '~/workflows/orders/alerts';
@@ -29,7 +34,6 @@ import {
     type OrderMoney,
     readOrderMoney,
 } from '~/workflows/place/read-order-money';
-import { readLines } from '~/workflows/place/save-line-amounts';
 import {
     ledgerRowOf,
     type NewAmountRows,
@@ -40,12 +44,43 @@ import {
     writeAmountRows,
 } from '~/workflows/place/write-amount-rows';
 
-type ChargebackRow = InferTypeOf<typeof Chargeback>;
+import { readCodedLines } from './coded-lines';
+import { type ChargebackRow, sharesOfChargeback } from './refund-shares';
+
+export function sharesToBook(
+    chargeback: ChargebackRow,
+    lines: readonly OrderedLine[],
+    stored: readonly StoredRow[],
+): LineAmounts[] {
+    const booked = rowsOfSource(
+        stored,
+        AmountRowKind.Chargeback,
+        chargeback.id,
+    );
+    if (booked.length > 0 || chargeback.reversed_on !== null) {
+        return [];
+    }
+    if (chargeback.lines !== null) {
+        return sharesOfChargeback(chargeback);
+    }
+    const inLedger = standingRows(stored).reduce(
+        (sum, row) => sum + row.net_cents,
+        0,
+    );
+    const amountCents = Math.max(
+        0,
+        Math.min(chargeback.amount_cents, centsLeftOn(lines), inLedger),
+    );
+    return shareOfLines(lines, amountCents).map((share) => ({
+        ...share,
+        pieces: 0,
+    }));
+}
 
 export function rowsOfChargeback(
     chargeback: ChargebackRow,
     orderId: string,
-    lines: readonly OrderedLine[],
+    shares: readonly LineAmounts[],
     stored: readonly StoredRow[],
 ): NewAmountRows {
     const booked = rowsOfSource(
@@ -62,22 +97,10 @@ export function rowsOfChargeback(
             bookedOn: chargeback.reversed_on,
         };
     }
-    const leftOnLines = lines.reduce(
-        (sum, { netCents, refunded }) => sum + netCents - refunded.netCents,
-        0,
-    );
-    const inLedger = standingRows(stored).reduce(
-        (sum, row) => sum + row.net_cents,
-        0,
-    );
-    const isNeeded = booked.length === 0 && chargeback.reversed_on === null;
-    const amountCents = isNeeded
-        ? Math.max(0, Math.min(chargeback.amount_cents, leftOnLines, inLedger))
-        : 0;
     return {
         ...booking,
         kind: AmountRowKind.Chargeback,
-        rows: oppositeRows(shareOfLines(lines, amountCents)),
+        rows: oppositeRows(shares),
         bookedOn: chargeback.charged_back_on,
     };
 }
@@ -134,11 +157,13 @@ async function planBooking(
     const orderId = payment.order_id;
     const [record, lines, booked, money] = await Promise.all([
         readOrderRecord(scope, orderId),
-        readLines(scope, orderId),
+        readCodedLines(scope, orderId),
         readRows(scope, orderId),
         readOrderMoney(scope, orderId),
     ]);
-    const rows = rowsOfChargeback(chargeback, orderId, lines, booked);
+    const isOfSale = payment.outcome === PaymentOutcome.Booked;
+    const shares = isOfSale ? sharesToBook(chargeback, lines, booked) : [];
+    const rows = rowsOfChargeback(chargeback, orderId, shares, booked);
     const { reversed_on: returnedOn } = chargeback;
     const leftCents = leftAfterReversal(money, stored);
     const mustGoBack =
@@ -167,10 +192,8 @@ async function planBooking(
     return {
         orderId,
         alerts: returnedOn === null || mustGoBack ? [alert] : [],
-        rows:
-            payment.outcome === PaymentOutcome.Booked
-                ? rows
-                : { ...rows, rows: [] },
+        rows: isOfSale ? rows : { ...rows, rows: [] },
+        shares,
     };
 }
 
@@ -178,6 +201,32 @@ const planChargebackBooking = createStep(
     'plan-chargeback-booking',
     async (input: BookChargebackInput, { container }) =>
         new StepResponse(await planBooking(container, input)),
+);
+
+const saveShares = createStep(
+    'save-shares-of-chargeback',
+    async (
+        {
+            chargebackId,
+            shares,
+        }: { chargebackId: string; shares: readonly LineAmounts[] },
+        { container },
+    ) => {
+        if (shares.length === 0) {
+            return new StepResponse<null, string | null>(null, null);
+        }
+        await container
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .updateChargebacks({ id: chargebackId, lines: shares });
+        return new StepResponse<null, string | null>(null, chargebackId);
+    },
+    async (chargebackId, { container }) => {
+        if (chargebackId) {
+            await container
+                .resolve<PaymentsService>(PAYMENTS_MODULE)
+                .updateChargebacks({ id: chargebackId, lines: null });
+        }
+    },
 );
 
 const saveReversal = createStep(
@@ -211,6 +260,10 @@ export const bookChargeback = createWorkflow(
         emitEventStep({
             eventName: ShopEvent.OrderChanged,
             data: { orderId: planned.orderId },
+        });
+        saveShares({
+            chargebackId: input.chargebackId,
+            shares: planned.shares,
         });
         writeAmountRows([planned.rows]);
         saveReversal(input);

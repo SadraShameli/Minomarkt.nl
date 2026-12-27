@@ -2,6 +2,7 @@ import {
     calculateAmounts,
     type ChangedLine,
     DiscountKind,
+    NOTHING_CHARGED_BACK,
     refundAmounts,
 } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -24,13 +25,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { readProblem } from '~/lib/problem';
 import type { OrderRow } from '~/modules/orders/history';
+import { depositOnOwnLine } from '~/workflows/cart/apply-amounts';
 import type { Coupon } from '~/workflows/cart/check-coupon';
 import {
     decideSettlement,
     Settlement,
 } from '~/workflows/orders/book-difference';
 import {
-    depositOnOwnLine,
     editDeposit,
     editLines,
     leftOnRemovedLines,
@@ -220,6 +221,7 @@ function savedLines(
         ...line,
         dishId: lines.find(({ id }) => id === line.lineId)?.dishId ?? '',
         packageKey: null,
+        chargedBack: NOTHING_CHARGED_BACK,
         refunded: NO_AMOUNTS,
         refundedCoupons: [],
         refundedPieces: 0,
@@ -295,7 +297,6 @@ function orderFor({
         deposit: null,
         depositCents: 0,
         depositMode,
-        differenceOnTheWayCents: 0,
         discountsAsAdded: coupons.map(({ code }) => code),
         lines,
         money: addUpMoney({
@@ -513,6 +514,7 @@ function afterRefund(
         owedCents: 0,
         paymentsNewestFirst: [{ leftCents: 100_000, paymentId: 'payment' }],
         target,
+        triedLines: [],
     });
     const shareOf = (lineId: string) =>
         shares.find((share) => share.lineId === lineId);
@@ -779,6 +781,7 @@ describe('packages', () => {
             ...line,
             dishId: line.lineId.replace('line_', ''),
             packageKey: copy.key,
+            chargedBack: NOTHING_CHARGED_BACK,
             refunded: NO_AMOUNTS,
             refundedCoupons: [],
             refundedPieces: 0,
@@ -1189,6 +1192,7 @@ describe('what we save', () => {
             lines,
             new Map([['line_dish', [{ cents: 195, code: 'tien' }]]]),
             [refund(RefundState.Done), refund(RefundState.Failed)],
+            [],
         );
         expect(coded).toMatchObject({
             coupons: [{ cents: 195, code: 'tien' }],

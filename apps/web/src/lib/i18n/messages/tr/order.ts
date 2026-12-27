@@ -128,8 +128,11 @@ export const order: Translated<typeof source> = {
         refund: 'İade fişini gör',
     },
     refunds: {
+        difference: 'Değişiklikten sonra iade edilen fark',
         done: 'İade edildi',
+        left: 'İade sonrası toplam',
         onItsWay: 'İade yolda',
+        removed: '{name} (siparişten çıkarıldı)',
     },
     steps: {
         done: 'Tamam',

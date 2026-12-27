@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { type OrderedLine, roundToCents } from '@minomarkt/money';
+import { type OrderedLine, roundToCents, sumColumns } from '@minomarkt/money';
 import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import { AmountPart, RefundState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
@@ -9,7 +9,7 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { readLines } from '~/workflows/place/save-line-amounts';
 
-import { type RefundRow, sharesOf } from './refund-shares';
+import { readSharesAtBank, type RefundRow, sharesOf } from './refund-shares';
 
 export type LineCoupons = LineAmounts['coupons'];
 
@@ -37,28 +37,69 @@ export function totalPerCode(coupons: LineCoupons): LineCoupons {
     return [...totals].map(([code, cents]) => ({ code, cents }));
 }
 
+export function couponsOfAdjustments(
+    adjustments:
+        | readonly {
+              readonly amount: number | string;
+              readonly code?: string | null | undefined;
+          }[]
+        | null
+        | undefined,
+): LineCoupons {
+    return totalPerCode(
+        (adjustments ?? []).flatMap(({ amount, code }) =>
+            code ? [{ code, cents: roundToCents(amount) }] : [],
+        ),
+    );
+}
+
+function sharesOfLine(
+    shares: readonly LineAmounts[],
+    line: Pick<LineAmounts, 'lineId' | 'part'>,
+): LineAmounts[] {
+    return shares.filter(
+        ({ lineId, part }) => lineId === line.lineId && part === line.part,
+    );
+}
+
+export function withChargedBack(
+    lines: readonly OrderedLine[],
+    atBank: readonly LineAmounts[],
+): OrderedLine[] {
+    return lines.map((line) => {
+        const shares = sharesOfLine(atBank, line);
+        return {
+            ...line,
+            chargedBack: {
+                ...sumColumns(shares),
+                coupons: totalPerCode(shares.flatMap(({ coupons }) => coupons)),
+            },
+        };
+    });
+}
+
 export function withCodes(
     lines: readonly OrderedLine[],
     couponsOnItems: ReadonlyMap<string, LineCoupons>,
     refunds: readonly RefundRow[],
+    atBank: readonly LineAmounts[],
 ): OrderedLine[] {
-    const shares = refunds
+    const refunded = refunds
         .filter(({ state }) => state !== RefundState.Failed)
         .flatMap(sharesOf);
-    return lines.map((line) => {
+    return withChargedBack(lines, atBank).map((line) => {
         const refundedCoupons = totalPerCode(
-            shares
-                .filter(
-                    ({ lineId, part }) =>
-                        lineId === line.lineId && part === line.part,
-                )
-                .flatMap(({ coupons }) => coupons),
+            sharesOfLine(refunded, line).flatMap(({ coupons }) => coupons),
         );
         return {
             ...line,
             coupons:
                 line.part === AmountPart.Goods
-                    ? (couponsOnItems.get(line.lineId) ?? refundedCoupons)
+                    ? (couponsOnItems.get(line.lineId) ??
+                      totalPerCode([
+                          ...refundedCoupons,
+                          ...line.chargedBack.coupons,
+                      ]))
                     : [],
             refundedCoupons,
         };
@@ -69,11 +110,12 @@ export async function readCodedLines(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<OrderedLine[]> {
-    const [lines, refunds, { data }] = await Promise.all([
+    const [lines, refunds, atBank, { data }] = await Promise.all([
         readLines(scope, orderId),
         scope
             .resolve<PaymentsService>(PAYMENTS_MODULE)
             .listRefundRecords({ order_id: orderId }),
+        readSharesAtBank(scope, orderId),
         scope.resolve(ContainerRegistrationKeys.QUERY).graph(
             {
                 entity: 'order',
@@ -87,12 +129,8 @@ export async function readCodedLines(
     const couponsOnItems = new Map(
         (order?.items ?? []).map(({ adjustments, id }) => [
             id,
-            totalPerCode(
-                (adjustments ?? []).flatMap(({ amount, code }) =>
-                    code ? [{ code, cents: roundToCents(amount) }] : [],
-                ),
-            ),
+            couponsOfAdjustments(adjustments),
         ]),
     );
-    return withCodes(lines, couponsOnItems, refunds);
+    return withCodes(lines, couponsOnItems, refunds, atBank);
 }

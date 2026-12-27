@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import type { OrderLine } from '@minomarkt/shared/shapes/order';
+import type { OrderLine, RemovedDish } from '@minomarkt/shared/shapes/order';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { z } from 'zod';
@@ -28,6 +28,11 @@ const OrderWithWords = z.object({
 });
 
 type ReceiptLine = Receipt['lines'][number];
+
+interface OrderedDishes {
+    readonly lines: readonly OrderLine[];
+    readonly removedDishes: readonly RemovedDish[];
+}
 
 async function readKeptWords(
     scope: MedusaContainer,
@@ -93,14 +98,16 @@ async function readMailNotes(
     );
 }
 
-export async function asCustomerRead<
-    Order extends { readonly lines: readonly OrderLine[] },
->(scope: MedusaContainer, orderId: string, order: Order): Promise<Order> {
+export async function asCustomerRead<Order extends OrderedDishes>(
+    scope: MedusaContainer,
+    orderId: string,
+    order: Order,
+): Promise<Order> {
     const language = await languageOfOrder(scope, orderId);
     if (language === DEFAULT_LOCALE) {
         return order;
     }
-    const { lines }: { readonly lines: readonly OrderLine[] } = order;
+    const { lines, removedDishes }: OrderedDishes = order;
     const [addresses, words, notes, allergens] = await Promise.all([
         readOwnAddresses(scope, language),
         readWords(scope, orderId, language, lines),
@@ -125,6 +132,10 @@ export async function asCustomerRead<
                 mailNote: notes.get(line.dishId ?? '') ?? line.mailNote,
             };
         }),
+        removedDishes: removedDishes.map((dish) => ({
+            ...dish,
+            name: words.get(dish.id)?.name ?? dish.name,
+        })),
     };
 }
 
@@ -189,8 +200,18 @@ export async function receiptAsCustomerRead(
                 : [[one.name, other.name] as const],
         ),
     );
+    const removed = new Map(
+        dutch.removedDishes.map(({ name }, place) => [
+            name,
+            shown.removedDishes[place]?.name,
+        ]),
+    );
     return {
         ...receipt,
+        removedDishes: receipt.removedDishes.map((dish) => ({
+            ...dish,
+            name: removed.get(dish.name) ?? dish.name,
+        })),
         lines: receipt.lines.map((line) =>
             receiptLineAsRead(line, pairs, packages),
         ),

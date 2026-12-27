@@ -31,7 +31,7 @@ const PAYMENTS_OF_ORDER = `from "mollie_payment" where ${ofOrder}`;
 
 const TIMES_OF_ORDER = [
     ['mollie_payment', ['created_at'], ofOrder],
-    ['refund_record', ['requested_at', 'tried_at'], ofOrder],
+    ['refund_record', ['requested_at', 'tried_at', 'accepted_at'], ofOrder],
     ['order_record', ['updated_at', 'ended_at', 'hold_until'], ofOrder],
     ['order', ['updated_at'], '"id" = ?'],
     ['pickup_booking', ['hold_until', 'updated_at'], ofOrder],

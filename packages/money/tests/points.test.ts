@@ -2,6 +2,7 @@ import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 import { describe, expect, it } from 'vitest';
 
 import {
+    discountOnOrder,
     pointsAfterRefund,
     pointsDiscount,
     pointsEarned,
@@ -56,7 +57,7 @@ describe('readPointsRules', () => {
     it('gives and takes nothing when the programme is off', () => {
         const rules = readPointsRules({ ...settings, enabled: false });
         expect(pointsEarned(2000, rules)).toBe(0);
-        expect(pointsDiscount(100, 2000, rules, false)).toBe(0);
+        expect(pointsDiscount(100, 2000, rules)).toBe(0);
     });
 });
 
@@ -87,12 +88,22 @@ describe('pointsDiscount', () => {
         [55, 9999, { valueHundredths: 130 }, 71],
     ])('gives for %i points on %i cents', (points, goods, changes, cents) => {
         const rules = { ...RULES, ...changes };
-        expect(pointsDiscount(points, goods, rules, false)).toBe(cents);
+        expect(pointsDiscount(points, goods, rules)).toBe(cents);
     });
 
-    it('keeps points on an order below the minimum', () => {
-        expect(pointsDiscount(27, 1650, RULES, true)).toBe(135);
-    });
+    it.each<[number, number, Partial<PointsRules>, number, number]>([
+        [27, 1650, {}, 135, 135],
+        [200, 2200, percent, 1000, 1000],
+        [200, 2200, fixed, 1000, 1000],
+        [89, 2220, percent, 444, 444],
+        [89, 4000, percent, 444, 445],
+    ])(
+        'keeps %i points on an order of %i cents',
+        (points, goods, changes, onOrder, cents) => {
+            const rules = { ...RULES, ...changes };
+            expect(discountOnOrder(points, goods, rules, onOrder)).toBe(cents);
+        },
+    );
 });
 
 describe('pointsSpent', () => {

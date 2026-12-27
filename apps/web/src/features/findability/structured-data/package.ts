@@ -1,3 +1,4 @@
+import { sumOf } from '@minomarkt/money';
 import type {
     Category,
     Dish,
@@ -7,7 +8,7 @@ import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import type { ProductLeaf } from 'schema-dts';
 
 import { categoriesOf, SHOP_BRAND } from './dish';
-import { offerNode, OfferState, requiredChoicesCents } from './offer';
+import { offerNode, OfferState } from './offer';
 import {
     fullAddress,
     photoAddress,
@@ -52,13 +53,10 @@ export function packageNode(
         return null;
     }
     const url = fullAddress(address, site);
-    const choicesCents = contents
-        .flatMap(({ dish, pieces }) =>
-            requiredChoicesCents(dish.choiceGroups).map(
-                (choice) => choice.priceCents * pieces,
-            ),
-        )
-        .reduce((total, cents) => total + cents, 0);
+    const choicesCents = sumOf(
+        contents,
+        ({ dish, pieces }) => dish.requiredCents * pieces,
+    );
     return withoutEmpty({
         '@id': `${url}#product`,
         '@type': 'Product',

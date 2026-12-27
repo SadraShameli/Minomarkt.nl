@@ -4,11 +4,6 @@ import {
     ProductStatus,
 } from '@medusajs/framework/utils';
 import type { CustomerOrder as MailOrder } from '@minomarkt/emails/lib/values';
-import { roundToCents, sumColumns } from '@minomarkt/money';
-import type {
-    AmountColumns,
-    LineAmounts,
-} from '@minomarkt/shared/shapes/amounts';
 import { OrderedPackage } from '@minomarkt/shared/shapes/catalogue';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import type { OrderLine, OrderView } from '@minomarkt/shared/shapes/order';
@@ -21,12 +16,9 @@ import {
     PaymentOutcome,
     PaymentState,
     PayMethod,
-    PointsKind,
-    PointsState,
     RefundState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
-import { payState } from '@minomarkt/shared/values/order-steps';
 import {
     ActionResult,
     SettingGroup,
@@ -52,7 +44,6 @@ import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { Booking, PickupService } from '~/modules/pickup/service';
 import { chosenTimeOf } from '~/modules/pickup/times';
 import { POINTS_MODULE } from '~/modules/points/index';
-import type { PointsEntry } from '~/modules/points/models/points-entry';
 import type { PointsService } from '~/modules/points/service';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
@@ -73,12 +64,15 @@ import {
     wayPaid,
 } from '~/workflows/reports/read/order-facts';
 import {
-    amountsOfRemovedLines,
+    firstPhoto,
+    lineAsOrdered,
     orderAmounts,
     pointsToShow,
+    removedDishesOf,
 } from '~/workflows/staff-orders/read/order-lines';
 
 import { AddressNotes, collectorOf } from './collector';
+import { pointsOfOrder } from './points-of-order';
 
 export type CustomerOrder = Omit<OrderView, 'messagesBy'> &
     Pick<MailOrder, 'address' | 'againAddress' | 'paidAt'>;
@@ -87,7 +81,6 @@ type LineRow = InferTypeOf<typeof OrderLineAmount>;
 type MollieRow = InferTypeOf<typeof MolliePayment>;
 type RefundRow = InferTypeOf<typeof RefundRecord>;
 type ChargebackRow = InferTypeOf<typeof Chargeback>;
-type EntryRow = InferTypeOf<typeof PointsEntry>;
 
 const ACCEPTED: ReadonlySet<RefundState> = new Set([
     RefundState.AtMollie,
@@ -286,112 +279,26 @@ function joinItems(
         );
 }
 
-function couponsOf({ adjustments }: Item): LineAmounts['coupons'] {
-    const perCode = new Map<string, number>();
-    for (const { amount, code } of adjustments ?? []) {
-        if (code) {
-            perCode.set(code, (perCode.get(code) ?? 0) + roundToCents(amount));
-        }
-    }
-    return [...perCode].map(([code, cents]) => ({ code, cents }));
-}
-
-function amountsOfRow(row: LineRow, item: Item): LineAmounts {
-    return {
-        lineId: row.line_item_id,
-        part: row.part,
-        vatRate: row.vat_rate,
-        pieces: row.amount,
-        grossCents: row.gross_cents,
-        packageCents: row.package_cents,
-        couponCents: row.coupon_cents,
-        pointsCents: row.points_cents,
-        netCents: row.net_cents,
-        baseCents: row.net_cents - row.vat_cents,
-        vatCents: row.vat_cents,
-        coupons: row.part === AmountPart.Goods ? couponsOf(item) : [],
-    };
-}
-
-function refundedOf(rows: readonly LineRow[]): AmountColumns {
-    return sumColumns(
-        rows.map((row) => ({
-            grossCents: row.refunded_gross_cents,
-            packageCents: row.refunded_package_cents,
-            couponCents: row.refunded_coupon_cents,
-            pointsCents: row.refunded_points_cents,
-            netCents: row.refunded_net_cents,
-            baseCents: row.refunded_net_cents - row.refunded_vat_cents,
-            vatCents: row.refunded_vat_cents,
-        })),
-    );
-}
-
-function photoOf(product: Product | undefined): OrderLine['photo'] {
-    const [first] = (product?.images ?? []).toSorted(
-        (one, other) => one.rank - other.rank,
-    );
-    return first === undefined
-        ? null
-        : {
-              id: first.metadata?.photo_id ?? first.id,
-              address: first.url,
-              alternativeText: '',
-          };
-}
-
 function lineOf(
-    { choices, goods, item, rows }: OrderedItem,
+    { goods, item, rows }: OrderedItem,
     dish: DishFacts | undefined,
     allergens: Pick<OrderLine, 'allergens'> | undefined,
 ): OrderLine {
     const product = dish?.product;
     const variant = product?.variants?.find(({ id }) => id === item.variant_id);
     return {
+        ...lineAsOrdered(goods, rows, item.adjustments),
         id: item.id,
         dishId: item.product_id ?? null,
         googleId: product ? (product.metadata?.google_id ?? product.id) : null,
         address:
             product?.status === ProductStatus.PUBLISHED ? product.handle : null,
         productNumber: variant?.sku ?? null,
-        name: goods.name,
-        photo: photoOf(product),
-        pieces: goods.amount,
-        choices,
+        photo: firstPhoto(product?.images),
         package: item.metadata?.package ?? null,
         allergens: allergens?.allergens ?? [],
         mailNote: dish?.details?.mail_note ?? '',
-        pieceCents: Math.round(goods.gross_cents / goods.amount),
         unit: dish?.details?.unit ?? DishUnit.Piece,
-        amounts: rows.map((row) => amountsOfRow(row, item)),
-        refundedPieces: goods.refunded_amount,
-        refunded: refundedOf(rows),
-    };
-}
-
-function pointsOfOrder(
-    entries: readonly EntryRow[],
-): NonNullable<OrderView['points']> {
-    const total = (
-        kind: PointsKind,
-        ...states: readonly PointsState[]
-    ): number =>
-        Math.abs(
-            sum(
-                entries
-                    .filter(
-                        (entry) =>
-                            entry.kind === kind && states.includes(entry.state),
-                    )
-                    .map(({ points }) => points),
-            ),
-        );
-    return {
-        spent: total(PointsKind.Redeemed, PointsState.Final, PointsState.Held),
-        expected: total(PointsKind.Earned, PointsState.Pending),
-        earned: total(PointsKind.Earned, PointsState.Final),
-        givenBack: total(PointsKind.Restored, PointsState.Final),
-        takenOff: total(PointsKind.Reversed, PointsState.Final),
     };
 }
 
@@ -608,7 +515,10 @@ export async function readCustomerOrder(
             ? []
             : scope
                   .resolve<PointsService>(POINTS_MODULE)
-                  .listPointsEntries({ ...ofOrder, customer_id: customerId }),
+                  .listPointsEntries(
+                      { ...ofOrder, customer_id: customerId },
+                      OLDEST_FIRST,
+                  ),
         readOrderMoney(scope, orderId),
         readSettings(SettingGroup.Ordering),
         wasMoved(scope, record),
@@ -622,9 +532,14 @@ export async function readCustomerOrder(
         ),
     );
     const points = customerId === null ? null : pointsOfOrder(entries);
+    const removedDishes = removedDishesOf({
+        chargebacks,
+        lines: rows,
+        refunds,
+    });
     const amounts = orderAmounts(
         lines,
-        amountsOfRemovedLines({ money: { lines: rows, refunds } }),
+        removedDishes,
         depositOf(rows),
         pointsToShow(points),
     );
@@ -668,11 +583,7 @@ export async function readCustomerOrder(
     return {
         number,
         state: record.state,
-        payState: payState(
-            money.paidCents,
-            money.refundedCents,
-            money.chargedBackCents,
-        ),
+        payState: money.payState,
         ...(paid === OtherWay.Cash
             ? { way: WayToPay.Cash, method: null }
             : {
@@ -682,6 +593,7 @@ export async function readCustomerOrder(
                       : (lastAttempt?.method ?? null),
               }),
         lines,
+        removedDishes,
         amounts,
         pickup: time === null ? null : chosenTimeOf(time),
         contact: {

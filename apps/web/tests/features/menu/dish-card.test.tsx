@@ -64,6 +64,7 @@ const DISH: DishCardShape = {
     preorder: null,
     priceCents: 950,
     priceFrom: false,
+    requiredCents: 0,
     rating: null,
     terms: [],
     text: 'Friet met vlees',

@@ -15,13 +15,15 @@ import { throwProblem } from '~/lib/problem';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { Chargeback } from '~/modules/payments/models/chargeback';
 import type { RefundRecord } from '~/modules/payments/models/refund-record';
 import type { PaymentsService } from '~/modules/payments/service';
 import type { LineRow } from '~/workflows/place/save-line-amounts';
 
+export type ChargebackRow = InferTypeOf<typeof Chargeback>;
 export type RefundRow = InferTypeOf<typeof RefundRecord>;
 
-const RefundShares = z.array(LineAmounts);
+const StoredShares = z.array(LineAmounts);
 
 type RefundedColumns = Pick<
     LineRow,
@@ -49,8 +51,38 @@ export async function readRefundRecord(
 
 export function sharesOf({ lines, purpose }: RefundRow): LineAmounts[] {
     return purpose === RefundPurpose.Order
-        ? RefundShares.parse(lines ?? [])
+        ? StoredShares.parse(lines ?? [])
         : [];
+}
+
+export function sharesOfChargeback({
+    lines,
+}: Pick<ChargebackRow, 'lines'>): LineAmounts[] {
+    return StoredShares.parse(lines ?? []);
+}
+
+export function sharesAtBank(
+    chargebacks: readonly Pick<ChargebackRow, 'lines' | 'reversed_on'>[],
+): LineAmounts[] {
+    return chargebacks
+        .filter(({ reversed_on }) => reversed_on === null)
+        .flatMap(sharesOfChargeback);
+}
+
+export async function readSharesAtBank(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<LineAmounts[]> {
+    const service = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
+    const payments = await service.listMolliePayments(
+        { order_id: orderId },
+        { select: ['id'] },
+    );
+    return sharesAtBank(
+        await service.listChargebacks({
+            mollie_payment_id: payments.map(({ id }) => id),
+        }),
+    );
 }
 
 function refundedOf(line: LineRow): RefundedColumns {

@@ -28,6 +28,8 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import {
     type OrderAlert,
     raiseOrderAlerts,
@@ -58,7 +60,7 @@ import {
 } from '~/workflows/refunds/send-refund';
 
 import type { AttemptRow } from './attempts';
-import { returnPayment } from './return-payment';
+import { keyOfToldReturn, returnPayment } from './return-payment';
 
 const AGAIN_AFTER_NO_ANSWER_MINUTES = 15;
 const AGAIN_AFTER_WAITING_MINUTES = 60;
@@ -72,12 +74,24 @@ const CAN_HAVE_FAILED: ReadonlySet<RefundState> = new Set([
     RefundState.Failed,
 ]);
 
+const SENT_BACK: ReadonlySet<RefundState> = new Set([
+    RefundState.AtMollie,
+    RefundState.Done,
+]);
+
 export type SyncWork = () => Promise<unknown>;
 
 interface RefundEnd {
     readonly orderId: string;
     readonly refundId: string;
     readonly state: typeof RefundState.Done | typeof RefundState.Failed;
+}
+
+function keyOfReturn({
+    id: refundId,
+    order_id: orderId,
+}: Pick<RefundRow, 'id' | 'order_id'>): string {
+    return keyOfToldReturn({ orderId, refundId });
 }
 
 function paymentsOf(scope: MedusaContainer): PaymentsService {
@@ -410,7 +424,25 @@ export async function planUntoldRefunds(
     );
 }
 
-export async function planReturns(scope: MedusaContainer): Promise<SyncWork[]> {
+export function untoldReturns(
+    refunds: readonly RefundRow[],
+    toldKeys: ReadonlySet<string>,
+    settled: Date,
+): RefundRow[] {
+    return refunds.filter(
+        (refund) =>
+            refund.source === RefundSource.System &&
+            SENT_BACK.has(refund.state) &&
+            refund.accepted_at !== null &&
+            new Date(refund.accepted_at) <= settled &&
+            !toldKeys.has(keyOfReturn(refund)),
+    );
+}
+
+export async function planReturns(
+    scope: MedusaContainer,
+    settled: Date,
+): Promise<SyncWork[]> {
     const payments = paymentsOf(scope);
     const returned = await payments.listMolliePayments({
         outcome: PaymentOutcome.PaidBack,
@@ -419,9 +451,22 @@ export async function planReturns(scope: MedusaContainer): Promise<SyncWork[]> {
     const refunds = await payments.listRefundRecords({
         mollie_payment_id: returned.map(({ id }) => id),
     });
+    const told = await scope
+        .resolve<SystemService>(SYSTEM_MODULE)
+        .listMessages(
+            { key: refunds.map(keyOfReturn) },
+            { select: ['id', 'key'] },
+        );
     const known = new Set(refunds.map((refund) => refund.mollie_payment_id));
+    const untold = new Set(
+        untoldReturns(
+            refunds,
+            new Set(told.map(({ key }) => key)),
+            settled,
+        ).map((refund) => refund.mollie_payment_id),
+    );
     return returned
-        .filter(({ id }) => !known.has(id))
+        .filter(({ id }) => !known.has(id) || untold.has(id))
         .map(
             ({ id, order_id: orderId }) =>
                 () =>

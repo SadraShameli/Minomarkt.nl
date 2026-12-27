@@ -68,6 +68,7 @@ export const DishCard = z.object({
     categoryIds: z.array(Id),
     priceCents: Cents.nullable(),
     priceFrom: z.boolean(),
+    requiredCents: Cents.default(0),
     offer: Offer.nullable(),
     unit: z.enum(DishUnit),
     depositCents: Cents,

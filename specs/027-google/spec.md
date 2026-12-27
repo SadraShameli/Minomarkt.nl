@@ -81,12 +81,12 @@ One entry per dish, API Merchant v1, language `nl`, feed label `NL`.
 | `offerId`                             | `gla_<metadata.google_id>`, exactly as the plugin made it                                            |
 | `title`, `description`, `link`        | Name, long text or else the short one (plain, 5,000 characters), address of the dish                 |
 | `imageLink`, `additionalImageLinks`   | First photo, up to 10 others                                                                         |
-| `price`                               | The normal price including VAT, `amountMicros` and EUR                                               |
-| `salePrice`, `salePriceEffectiveDate` | A running or planned offer, with its dates                                                           |
+| `price`                               | The normal lowest price including VAT, `amountMicros` and EUR                                        |
+| `salePrice`, `salePriceEffectiveDate` | A running or planned offer with the same required answers, with its dates                            |
 | `availability`                        | `IN_STOCK` or `OUT_OF_STOCK`: switched off, sold out, or a choice that is required and has no answer |
 | `productTypes`                        | Path of each category, "Parent > Name", at most 10                                                   |
 
-No shipping, because the shop has none. Prices are the basic price of the dish. Packages were never sent and are not sent. The lead looked in the live shop on 26 December 2026: no dish has a field that someone filled in inside the plugin, such as brand, GTIN, colour or age group, and there are no mapping rules. So this table is complete, and the plugin's fields for clothes and sizes are not made.
+No shipping, because the shop has none. Prices are the lowest amount for which somebody can really buy the dish, so with the cheapest required answers, as on its card and page ([spec](../011-menu/spec.md#rules-worth-writing-down)): Google compares both and refuses a difference, and a price that nobody can pay is misleading. Packages were never sent and are not sent. The lead looked in the live shop on 26 December 2026: no dish has a field that someone filled in inside the plugin, such as brand, GTIN, colour or age group, and there are no mapping rules. So this table is complete, and the plugin's fields for clothes and sizes are not made.
 
 | Moment                                                                                 | Does                                                                                                                                                                                                                                                      |
 | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -44,12 +44,13 @@ import {
     WHOLE_IN_HUNDREDTHS,
 } from './divide.ts';
 import { basicPricesInCopy, type BookedSaving } from './packages.ts';
-import { pointsDiscount } from './points.ts';
+import { discountOnOrder } from './points.ts';
 import {
     addCoupons,
     type OrderedLine,
     shareOfNet,
     subtractCoupons,
+    withMoneyBack,
 } from './refund-amounts.ts';
 
 export type ChangedLine = OrderedLine & {
@@ -148,11 +149,11 @@ function discountsLeft(
     );
     return discountsAsAdded.map((discount) => {
         if (discount.kind === POINTS_DISCOUNT) {
-            const wholeCents = pointsDiscount(
+            const wholeCents = discountOnOrder(
                 discount.points,
                 goodsCents,
                 points,
-                true,
+                sumColumns(lines).pointsCents,
             );
             return {
                 code: POINTS_DISCOUNT,
@@ -512,7 +513,8 @@ function addCouponTotals(
 }
 
 export function changeAmounts(input: ChangeInput): ChangeAmounts {
-    const { lines: linesBefore, newOrder } = input;
+    const { newOrder } = input;
+    const linesBefore = input.lines.map(withMoneyBack);
     checkRefunded(linesBefore, newOrder);
 
     const oldLines = freezeMoneyWithoutPieces(linesBefore, newOrder);

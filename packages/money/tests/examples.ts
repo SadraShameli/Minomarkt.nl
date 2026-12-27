@@ -74,8 +74,8 @@ export function amountOff(amountCents: number, code = 'amount'): Discount {
     return { code, kind: 'fixed', amountCents };
 }
 
-export function pointsOff(points: number, isOnOrder = false) {
-    return { kind: 'points', points, isOnOrder } as const;
+export function pointsOff(points: number) {
+    return { kind: 'points', points } as const;
 }
 
 export function firstPackage(key = 'p1') {

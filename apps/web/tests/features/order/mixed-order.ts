@@ -79,7 +79,7 @@ export function mixedOrder(
         depositMode,
         discountsAsAdded: [
             { amountCents: 500, code: 'test', kind: 'fixed' },
-            { isOnOrder: false, kind: 'points', points: 100 },
+            { kind: 'points', points: 100 },
         ],
         lines: LINES,
         packages: ['first', 'second'].map((key) => ({

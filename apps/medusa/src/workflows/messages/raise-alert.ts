@@ -82,12 +82,16 @@ export function alertKey(kind: AlertKind, { event, id }: AlertSubject): string {
         .join(':');
 }
 
-function dashboardMessage({ key, kind, now, subject }: Alert): NewMessage {
+export function dashboardKey(kind: AlertKind, subject: AlertSubject): string {
+    return `${alertKey(kind, subject)}:${AlertPlace.Dashboard}`;
+}
+
+function dashboardMessage({ kind, now, subject }: Alert): NewMessage {
     return {
         about: [],
         channel: MessageChannel.Dashboard,
         dueAt: now,
-        key: `${key}:${AlertPlace.Dashboard}`,
+        key: dashboardKey(kind, subject),
         kind,
         person: null,
         place: AlertPlace.Dashboard,

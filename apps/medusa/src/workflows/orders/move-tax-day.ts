@@ -9,7 +9,7 @@ import {
     when,
 } from '@medusajs/framework/workflows-sdk';
 import { updateOrderTaxLinesWorkflow } from '@medusajs/medusa/core-flows';
-import { moveAmounts, type OrderedLine } from '@minomarkt/money';
+import { centsLeftOn, moveAmounts, type OrderedLine } from '@minomarkt/money';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import {
     AmountRowKind,
@@ -21,10 +21,7 @@ import { z } from 'zod';
 
 import { readTaxDayOfOrder, readVatOfOrder } from '~/workflows/hooks/tax-day';
 import { readOrderRecord } from '~/workflows/place/change-state';
-import {
-    orderedLineOf,
-    readLineRows,
-} from '~/workflows/place/save-line-amounts';
+import { readLineRows } from '~/workflows/place/save-line-amounts';
 import {
     columnsOfRows,
     lastSaleOf,
@@ -35,6 +32,7 @@ import {
     undoneRows,
     type WrittenRows,
 } from '~/workflows/place/write-amount-rows';
+import { readCodedLines } from '~/workflows/refunds/coded-lines';
 
 const SOLD: ReadonlySet<OrderState> = new Set([
     ...TO_BE_PICKED_UP,
@@ -70,7 +68,7 @@ export function newRates(
     rates: Readonly<Record<VatClass, number>>,
 ): Map<string, number> {
     const keptRates = lines
-        .filter(({ netCents, refunded }) => netCents === refunded.netCents)
+        .filter((line) => centsLeftOn([line]) === 0)
         .map(({ lineId, vatRate }) => [lineId, vatRate] as const);
     return new Map([
         ...keptRates,
@@ -134,12 +132,12 @@ async function saveTogether(
 const bookTaxDay = createStep(
     'book-tax-day',
     async ({ orderId, sourceId, taxLines }: NewTaxDay, { container }) => {
-        const [lineRows, { rates }, ledger] = await Promise.all([
+        const [lineRows, lines, { rates }, ledger] = await Promise.all([
             readLineRows(container, orderId),
+            readCodedLines(container, orderId),
             readVatOfOrder(container, orderId),
             readLedger(container, orderId),
         ]);
-        const lines = lineRows.map(orderedLineOf);
         const moved = moveAmounts({
             lines,
             newVatRates: newRates(lines, TaxLines.parse(taxLines), rates),
@@ -163,8 +161,10 @@ const bookTaxDay = createStep(
                 rows: moved.saleRows,
             }),
         ]);
-        const after = lineRows.map(({ id }, place): MovedLine => {
-            const line = moved.lines[place];
+        const after = lineRows.map(({ id, line_item_id, part }): MovedLine => {
+            const line = moved.lines.find(
+                (one) => one.lineId === line_item_id && one.part === part,
+            );
             if (!line) {
                 throw new Error(`Line ${id} has no new VAT.`);
             }

@@ -212,7 +212,7 @@ export function keepPresses({
     };
 
     const early = document.querySelectorAll<HTMLScriptElement>(
-        `script[src*="${SITE_SCRIPTS}"]`,
+        `script[src*="${SITE_SCRIPTS}"]:not([nomodule])`,
     );
 
     const entriesOf = ({ src }: HTMLScriptElement): PerformanceEntryList =>

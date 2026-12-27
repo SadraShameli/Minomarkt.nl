@@ -1,6 +1,6 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { roundToCents } from '@minomarkt/money';
+import { pricesOfPieces, roundToCents, sumOf } from '@minomarkt/money';
 import type { MeasuredItem } from '@minomarkt/shared/shapes/measuring';
 import { AmountPart } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
@@ -44,6 +44,7 @@ type AmountRow = Pick<
 >;
 
 export interface PaidLine {
+    readonly depositCents: number;
     readonly dishId: string;
     readonly name: string;
     readonly netCents: number;
@@ -63,6 +64,13 @@ export function centsPerPiece(cents: number, pieces: number): number {
     return roundToCents(cents / (pieces * CENTS_IN_EURO));
 }
 
+function paidOnLines(lines: readonly PaidLine[]): number {
+    return sumOf(
+        lines,
+        ({ depositCents, netCents }) => netCents + depositCents,
+    );
+}
+
 export function paidLines(
     rows: readonly AmountRow[],
     orderLines: unknown,
@@ -75,8 +83,13 @@ export function paidLines(
             return [];
         }
         const line = lines.get(row.line_item_id);
+        const deposits = rows.filter(
+            ({ line_item_id: id, part }) =>
+                id === row.line_item_id && part === AmountPart.Deposit,
+        );
         return [
             {
+                depositCents: sumOf(deposits, ({ net_cents }) => net_cents),
                 dishId: line?.product_id ?? row.line_item_id,
                 name: row.name,
                 netCents: row.net_cents,
@@ -106,10 +119,8 @@ export async function readPaidOrder(
         }),
     ]);
     const [order] = OrdersWithItems.parse(data);
-    return {
-        lines: paidLines(rows, order?.items ?? []),
-        totalCents: rows.reduce((total, row) => total + row.net_cents, 0),
-    };
+    const lines = paidLines(rows, order?.items ?? []);
+    return { lines, totalCents: paidOnLines(lines) };
 }
 
 export async function readGoogleIds(
@@ -153,13 +164,15 @@ function isComplete(
     );
 }
 
-function dishItem(line: PaidLine, googleIds: GoogleIds): MeasuredItem {
-    return {
-        googleId: googleIds.get(line.dishId) ?? line.dishId,
-        name: line.name,
-        priceCents: centsPerPiece(line.netCents, line.pieces),
-        quantity: line.pieces,
-    };
+function dishItems(line: PaidLine, googleIds: GoogleIds): MeasuredItem[] {
+    return pricesOfPieces(paidOnLines([line]), line.pieces).map(
+        ({ cents, pieces }) => ({
+            googleId: googleIds.get(line.dishId) ?? line.dishId,
+            name: line.name,
+            priceCents: cents,
+            quantity: pieces,
+        }),
+    );
 }
 
 function packageItem(
@@ -174,7 +187,7 @@ function packageItem(
     return {
         googleId: `${PACKAGE_START}${googleId}`,
         name: kept.name,
-        priceCents: lines.reduce((total, line) => total + line.netCents, 0),
+        priceCents: paidOnLines(lines),
         quantity: 1,
     };
 }
@@ -188,7 +201,7 @@ export function orderItems(
     for (const copy of copies.values()) {
         const ordered = packageItem(copy, googleIds);
         if (ordered === null) {
-            items.push(...copy.map((line) => dishItem(line, googleIds)));
+            items.push(...copy.flatMap((line) => dishItems(line, googleIds)));
             continue;
         }
         const same = items.findIndex(

@@ -1,4 +1,5 @@
 import { model } from '@medusajs/framework/utils';
+import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 
 export const Chargeback = model
     .define('chargeback', {
@@ -8,6 +9,7 @@ export const Chargeback = model
         amount_cents: model.number(),
         charged_back_on: model.text(),
         reversed_on: model.text().nullable(),
+        lines: model.json<readonly LineAmounts[]>().nullable(),
     })
     .indexes([
         { on: ['mollie_payment_id'] },

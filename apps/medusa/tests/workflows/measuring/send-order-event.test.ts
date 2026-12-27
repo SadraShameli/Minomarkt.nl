@@ -85,7 +85,7 @@ describe('an order that is placed', () => {
                         {
                             item_id: '17',
                             item_name: 'Invented toast',
-                            price: 10.75,
+                            price: 11,
                             quantity: 2,
                         },
                     ],

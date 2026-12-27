@@ -114,6 +114,7 @@ export function DishLine({
                         offer: null,
                         photo,
                         priceCents: pieceCents,
+                        requiredCents: 0,
                     }}
                 />
             </div>

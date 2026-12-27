@@ -31,16 +31,13 @@ import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { finishStoppedChange } from '~/workflows/orders/settle-difference';
 import { orRefuse } from '~/workflows/orders/staff-step';
+import { returnPayment } from '~/workflows/payments/return-payment';
 import { refuseOrder } from '~/workflows/place/change-state';
 import { readOrderMoney } from '~/workflows/place/read-order-money';
 import { previewRefund } from '~/workflows/refunds/preview-refund';
 import { refundByHand } from '~/workflows/refunds/refund-by-hand';
 import { refundOrder } from '~/workflows/refunds/refund-order';
-import {
-    sendPaymentBack,
-    sendRefund,
-    sendSavedRefunds,
-} from '~/workflows/refunds/send-refund';
+import { sendRefund, sendSavedRefunds } from '~/workflows/refunds/send-refund';
 
 import { moneyBackText } from './change-text';
 import { type Asker, askThenDo, Confirmed } from './confirmation';
@@ -165,13 +162,11 @@ async function readTryAgain(
                   { id: refund.mollie_payment_id },
                   { take: 1 },
               );
-    const way = wayToTryAgain(
-        refund,
-        refunds,
-        state,
-        payment?.outcome === PaymentOutcome.PaidBack,
-    );
-    return way === null ? refuseOrder(scope, orderId) : { refund, way };
+    const isOfReturnedPayment = payment?.outcome === PaymentOutcome.PaidBack;
+    const way = wayToTryAgain(refund, refunds, state, isOfReturnedPayment);
+    return way === null
+        ? refuseOrder(scope, orderId)
+        : { isOfReturnedPayment, refund, way };
 }
 
 async function linesOf(
@@ -246,13 +241,21 @@ async function tryAgain(
             subject: orderId,
         },
         async () => {
-            const { refund, way } = await readTryAgain(
+            const { isOfReturnedPayment, refund, way } = await readTryAgain(
                 scope,
                 orderId,
                 refundId,
             );
+            const sendBack = () =>
+                returnPayment(scope, {
+                    orderId,
+                    paymentId: refund.mollie_payment_id ?? '',
+                });
             const sendAgain = {
-                [AgainWay.Finish]: () => sendSavedRefunds(scope, [refundId]),
+                [AgainWay.Finish]: () =>
+                    isOfReturnedPayment
+                        ? sendBack()
+                        : sendSavedRefunds(scope, [refundId]),
                 [AgainWay.New]: () =>
                     sendRefund(scope, {
                         amountCents: refund.amount_cents,
@@ -262,11 +265,7 @@ async function tryAgain(
                         retryOf: refundId,
                         source: RefundSource.Staff,
                     }),
-                [AgainWay.SendBack]: () =>
-                    sendPaymentBack(scope, {
-                        orderId,
-                        paymentId: refund.mollie_payment_id ?? '',
-                    }),
+                [AgainWay.SendBack]: sendBack,
             }[way];
             const [sent] = await sendAgain();
             await writeLog(scope, {

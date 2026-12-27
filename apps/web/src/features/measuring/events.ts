@@ -16,7 +16,7 @@ import { runsUntilRefused } from '~/features/consent/choice';
 import { measure } from '~/lib/measure';
 
 import type { MeasuredCart } from './items';
-import { cartItems } from './items';
+import { basketItems } from './items';
 import { isPrivateAddress } from './private-address';
 import type { ChosenPayment } from './reasons';
 import { paymentTypeOf, rejectReasonOf } from './reasons';
@@ -69,10 +69,8 @@ function sendChange(
 }
 
 function basketOf(cart: MeasuredCart) {
-    return {
-        valueCents: cart.amounts.total.netCents,
-        items: cartItems(cart),
-    };
+    const items = basketItems(cart);
+    return { valueCents: valueOf(items), items };
 }
 
 export function measureViewItemList(

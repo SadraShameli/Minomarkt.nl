@@ -1,4 +1,11 @@
-import { ordered, PATH_ORDER } from '@minomarkt/money/tests/orders';
+import { shareOfLines, sumPerRate } from '@minomarkt/money';
+import { subtractRows } from '@minomarkt/money/src/columns';
+import { order } from '@minomarkt/money/tests/examples';
+import {
+    ordered,
+    PATH_ORDER,
+    pathAmounts,
+} from '@minomarkt/money/tests/orders';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     OrderState,
@@ -12,6 +19,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { readProblem, throwProblem } from '~/lib/problem';
 import { addUpMoney } from '~/workflows/place/read-order-money';
+import { withChargedBack } from '~/workflows/refunds/coded-lines';
 import type { RefundRow } from '~/workflows/refunds/refund-shares';
 import {
     divideRefund,
@@ -338,6 +346,63 @@ describe('answerOf', () => {
         expect(answerOf(new Error('Invented fault'))).toBe(
             RefundAnswer.NoAnswer,
         );
+    });
+});
+
+describe('a new try', () => {
+    it('pays the dishes of the refund that failed', () => {
+        const dinner = ordered(
+            pathAmounts(
+                order('grill', 2, { dishCents: 1500 }),
+                order('beer', 1),
+            ),
+        );
+        const paid = money(3370, [3370]);
+        const first = divideRefund(
+            { what: 'lines', lines: [{ lineId: 'beer', pieces: 1 }] },
+            paid,
+            dinner,
+        );
+        const again = divideRefund(amount(370), paid, dinner, first.lines);
+        expect(again).toEqual(first);
+        expect(again.rates).toMatchObject([
+            { vatRate: 2100, netCents: 370, vatCents: 64 },
+        ]);
+    });
+});
+
+describe('a new try after a chargeback', () => {
+    it('may still pay the whole dish, and ends both rates at zero', () => {
+        const amounts = pathAmounts(order('grill'), order('beer'));
+        const lines = ordered(amounts);
+        const paid = money(1615, [1245, 370]);
+        const { lines: tried } = divideRefund(
+            { what: 'lines', lines: [{ lineId: 'beer', pieces: 1 }] },
+            paid,
+            lines,
+        );
+        const old = refund({
+            amount_cents: 370,
+            failed_at: NOW,
+            lines: tried,
+            state: RefundState.Failed,
+        });
+        const atBank = shareOfLines(lines, 1245).map((share) => ({
+            ...share,
+            pieces: 0,
+        }));
+        const left = withChargedBack(lines, atBank);
+        const { amountCents, rates } = divideRefund(
+            amount(370),
+            money(370, [370]),
+            left,
+            tried,
+        );
+        expect(amountCents).toBe(370);
+        expect(stillOwedOf(old, [old], left, 0)).toBe(370);
+        expect(
+            subtractRows(amounts.rates, [...sumPerRate(atBank), ...rates]),
+        ).toEqual([]);
     });
 });
 

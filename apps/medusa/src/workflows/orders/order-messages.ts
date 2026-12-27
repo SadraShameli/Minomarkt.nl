@@ -51,6 +51,7 @@ function customerOrderOf(
         way: order.way,
         method: order.method,
         lines: order.lines,
+        removedDishes: order.removedDishes,
         amounts: order.amounts,
         pickup: order.pickup,
         contact: order.contact,

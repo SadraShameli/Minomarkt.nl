@@ -129,8 +129,11 @@ export const order: Translated<typeof source> = {
         refund: 'Переглянути чек повернення',
     },
     refunds: {
+        difference: 'Повернута різниця після зміни',
         done: 'Повернено',
+        left: 'Разом після повернення',
         onItsWay: 'Кошти повертаються на рахунок',
+        removed: '{name} (прибрано із замовлення)',
     },
     steps: {
         done: 'Готово',

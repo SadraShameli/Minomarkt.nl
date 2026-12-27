@@ -32,6 +32,7 @@ function dish(id: string, changes: Partial<Dish> = {}): Dish {
         preorder: null,
         priceCents: 1000,
         priceFrom: false,
+        requiredCents: 0,
         rating: null,
         terms: [],
         text: '',

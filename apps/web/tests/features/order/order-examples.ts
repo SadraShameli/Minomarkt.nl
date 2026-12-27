@@ -130,6 +130,7 @@ function orderWith(
         heldUntil: null,
         lastAttempt: null,
         late: null,
+        removedDishes: [],
         lines: [
             {
                 address: 'kapsalon',

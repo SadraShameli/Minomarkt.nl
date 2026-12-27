@@ -21,6 +21,8 @@ import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
 import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
 import {
@@ -56,6 +58,7 @@ import {
     makeReady,
     startPreparing,
 } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
+import { sumPerRate } from '@minomarkt/money';
 import { addMinutes, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { type RefundTarget, RefundWhat } from '@minomarkt/shared/shapes/refund';
@@ -74,6 +77,7 @@ import {
     RefundSource,
     RefundState,
     RefundWay,
+    VatClass,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import {
@@ -121,6 +125,7 @@ const OrdersWithFulfillments = z.array(
 
 const DISH_CENTS = 1950;
 const SOUP_CENTS = 550;
+const BEER_CENTS = 370;
 const TOTAL_CENTS = DISH_CENTS + SOUP_CENTS;
 const PART_CENTS = 300;
 const LONG_TEST = 120_000;
@@ -164,6 +169,7 @@ let shop: MoneyShop<PretendMollie>;
 let owner: Awaited<ReturnType<MoneyShop['newStaff']>>;
 let dish: TestDish;
 let soup: TestDish;
+let beer: TestDish;
 let checked: string[] = [];
 
 function dishes(): NewCart {
@@ -216,6 +222,37 @@ async function refundPart(orderId: string, amountCents = PART_CENTS) {
     });
 }
 
+async function refundPiece(orderId: string, dishCents: number) {
+    const lines = await readLines(shop.scope, orderId);
+    const line = lines.find(({ netCents }) => netCents === dishCents);
+    const target = {
+        lines: [{ lineId: line?.lineId ?? '', pieces: 1 }],
+        what: RefundWhat.Lines,
+    } as const satisfies RefundTarget;
+    const { key: previewKey } = await previewRefund(shop.scope, {
+        orderId,
+        target,
+    });
+    return refundOrder(shop.scope, {
+        ...askedBy(owner),
+        orderId,
+        previewKey,
+        reason: 'Verzonnen',
+        stock: [],
+        target,
+    });
+}
+
+async function leftPerRate(orderId: string): Promise<number[][]> {
+    return sumPerRate(await shop.readLedger(orderId))
+        .filter(({ netCents, vatCents }) => netCents !== 0 || vatCents !== 0)
+        .map(({ netCents, vatCents, vatRate }) => [
+            vatRate,
+            netCents,
+            vatCents,
+        ]);
+}
+
 async function expectNothingLeft(orderId: string): Promise<void> {
     const rows = await shop.readLedger(orderId);
     expect(rows.reduce((sum, { netCents }) => sum + netCents, 0)).toBe(0);
@@ -243,6 +280,7 @@ beforeAll(async () => {
     owner = await shop.newStaff(Role.Owner);
     dish = await shop.newDish({ priceCents: DISH_CENTS });
     soup = await shop.newDish({ priceCents: SOUP_CENTS });
+    beer = await shop.newDish({ priceCents: BEER_CENTS, vat: VatClass.High });
 });
 
 afterEach(async () => {
@@ -740,6 +778,73 @@ describe('money check 3: refunds that do not go well', () => {
     });
 });
 
+describe('money check 3: two percentages', () => {
+    it('pays the same dish again after a refund that failed', async () => {
+        const orderId = await paidOrder({
+            dishes: [{ dishId: dish.id, pieces: 2 }, { dishId: beer.id }],
+        });
+        await refundPiece(orderId, BEER_CENTS);
+        const [refund] = await readRefunds(shop, orderId);
+        await shop.mollie.finishRefund(
+            await mollieIdOf(orderId),
+            refund?.mollie_refund_id ?? '',
+            false,
+        );
+        await syncPayments(shop.scope);
+        await refundByHand(shop.scope, {
+            ...askedBy(owner),
+            amountCents: BEER_CENTS,
+            day: dayOf(new Date()),
+            orderId,
+            reason: 'Aan de balie',
+            triesAgain: refund?.id ?? null,
+        });
+        expect(await leftPerRate(orderId)).toEqual([
+            [900, 2 * DISH_CENTS, 322],
+        ]);
+        const beerLine = (await readLines(shop.scope, orderId)).find(
+            ({ netCents }) => netCents === BEER_CENTS,
+        );
+        expect(beerLine?.refundedPieces).toBe(1);
+    });
+
+    it('refunds a dish after a chargeback of another payment', async () => {
+        const orderId = await paidOrder({ dishes: [{ dishId: dish.id }] });
+        const firstId = await mollieIdOf(orderId);
+        await changeDishes(shop, owner, orderId, {
+            newDishes: [{ choices: [], dishId: beer.id, pieces: 1 }],
+        });
+        await shop.pay(orderId);
+        await waitForMoney(shop, orderId, ({ openCents }) => openCents === 0);
+        await shop.mollie.chargeBack(firstId, DISH_CENTS);
+        await syncPayments(shop.scope);
+        await syncPayments(shop.scope);
+        const preview = await previewRefund(shop.scope, {
+            orderId,
+            target: { what: RefundWhat.All },
+        });
+        expect(preview.amountCents).toBe(BEER_CENTS);
+        await refundPiece(orderId, BEER_CENTS);
+        expect(await leftPerRate(orderId)).toEqual([]);
+        await expectNothingLeft(orderId);
+    });
+
+    it('loses no cent over two chargebacks', async () => {
+        const orderId = await paidOrder({
+            dishes: [{ dishId: dish.id }, { dishId: beer.id }],
+        });
+        const mollieId = await mollieIdOf(orderId);
+        await shop.mollie.chargeBack(mollieId, PART_CENTS);
+        await syncPayments(shop.scope);
+        await shop.mollie.chargeBack(
+            mollieId,
+            DISH_CENTS + BEER_CENTS - PART_CENTS,
+        );
+        await syncPayments(shop.scope);
+        expect(await leftPerRate(orderId)).toEqual([]);
+    });
+});
+
 describe('money check 3: money that moves outside the shop', () => {
     it('scenario 16: a refund at Mollie and a chargeback', async () => {
         const orderId = await paidOrder();
@@ -883,7 +988,7 @@ describe('money check 3: money that moves outside the shop', () => {
         await expectNothingLeft(orderId);
     });
 
-    it('scenario 40: two payments paid at once count as one', async () => {
+    async function paidTwice(): Promise<string> {
         const { orderId } = await shop.order(dishes());
         checked.push(orderId);
         const oldId = await shop.answerPayment(orderId, PaymentChoice.Late);
@@ -904,6 +1009,34 @@ describe('money check 3: money that moves outside the shop', () => {
             () => readMessages(shop, orderId, MessageKind.PaymentReturned),
             (found) => found.length === 1,
         );
+        return orderId;
+    }
+
+    it('tells of a payment that went back when the shop stopped', async () => {
+        const orderId = await paidTwice();
+        await waitForAlert(shop, orderId, AlertKind.PaymentSentBack);
+        const told = await Promise.all([
+            readMessages(shop, orderId, MessageKind.PaymentReturned),
+            readAlerts(shop, orderId, AlertKind.PaymentSentBack),
+        ]);
+        await shop.scope
+            .resolve<SystemService>(SYSTEM_MODULE)
+            .deleteMessages(told.flat().map(({ id }) => id));
+        await letTimePass(shop, orderId, 2);
+        for (let turn = 0; turn < 2; turn += 1) {
+            await syncPayments(shop.scope);
+            expect(
+                await readMessages(shop, orderId, MessageKind.PaymentReturned),
+            ).toHaveLength(1);
+            expect(
+                await readAlerts(shop, orderId, AlertKind.PaymentSentBack),
+            ).toHaveLength(1);
+            expect(await readRefunds(shop, orderId)).toHaveLength(1);
+        }
+    });
+
+    it('scenario 40: two payments paid at once count as one', async () => {
+        const orderId = await paidTwice();
         const payments = await readPayments(shop, orderId);
         expect(payments.map(({ outcome }) => outcome).toSorted()).toEqual([
             PaymentOutcome.Booked,

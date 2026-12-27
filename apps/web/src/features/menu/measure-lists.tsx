@@ -1,11 +1,11 @@
 'use client';
 
-import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { FilterName } from '@minomarkt/shared/values/measuring';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
 import {
     dishItem,
+    type MeasuredDish,
     measureFilterMenu,
     measureViewItem,
     startListsAgain,
@@ -18,10 +18,7 @@ export type MeasuredFilters = Partial<
 >;
 
 interface MeasureViewedDishProps {
-    readonly dish: Pick<
-        DishCard,
-        'googleId' | 'googleName' | 'name' | 'offer' | 'priceCents'
-    >;
+    readonly dish: MeasuredDish;
 }
 
 interface MeasureResultsProps {

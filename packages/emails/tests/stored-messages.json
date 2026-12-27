@@ -1142,6 +1142,274 @@
                 "name": "Noor",
                 "number": "1042"
             }
+        },
+        {
+            "kind": "order_confirmed",
+            "values": {
+                "order": {
+                    "number": "1042",
+                    "state": "received",
+                    "payState": "paid",
+                    "way": "online",
+                    "method": "ideal",
+                    "lines": [
+                        {
+                            "id": "pizza",
+                            "dishId": "prod_pizza",
+                            "googleId": null,
+                            "address": "/gerecht/pizza/",
+                            "productNumber": "V-pizza",
+                            "name": "Pizza Voorbeeld",
+                            "photo": {
+                                "id": "foto_1",
+                                "address": "/api/media/file/voorbeeld-pizza.jpg",
+                                "alternativeText": "Pizza"
+                            },
+                            "pieces": 2,
+                            "choices": [
+                                {
+                                    "groupId": "groep_1",
+                                    "groupTitle": "Bodem",
+                                    "choiceId": "keuze_1",
+                                    "label": "Dikke bodem",
+                                    "priceCents": 150
+                                },
+                                {
+                                    "groupId": "groep_2",
+                                    "groupTitle": "Extra",
+                                    "choiceId": "keuze_2",
+                                    "label": "Champignons",
+                                    "priceCents": 0
+                                }
+                            ],
+                            "package": null,
+                            "allergens": [],
+                            "mailNote": "",
+                            "pieceCents": 1150,
+                            "unit": "piece",
+                            "amounts": [
+                                {
+                                    "lineId": "pizza",
+                                    "part": "goods",
+                                    "vatRate": 900,
+                                    "pieces": 2,
+                                    "grossCents": 2300,
+                                    "packageCents": 0,
+                                    "couponCents": 0,
+                                    "pointsCents": 0,
+                                    "netCents": 2300,
+                                    "baseCents": 2110,
+                                    "vatCents": 190,
+                                    "coupons": []
+                                }
+                            ],
+                            "refundedPieces": 0,
+                            "refunded": {
+                                "grossCents": 0,
+                                "packageCents": 0,
+                                "couponCents": 0,
+                                "pointsCents": 0,
+                                "netCents": 0,
+                                "baseCents": 0,
+                                "vatCents": 0
+                            }
+                        },
+                        {
+                            "id": "cola",
+                            "dishId": "prod_cola",
+                            "googleId": null,
+                            "address": "/gerecht/cola/",
+                            "productNumber": "V-cola",
+                            "name": "Cola Voorbeeld",
+                            "photo": null,
+                            "pieces": 2,
+                            "choices": [],
+                            "package": null,
+                            "allergens": [],
+                            "mailNote": "",
+                            "pieceCents": 250,
+                            "unit": "piece",
+                            "amounts": [
+                                {
+                                    "lineId": "cola",
+                                    "part": "goods",
+                                    "vatRate": 900,
+                                    "pieces": 2,
+                                    "grossCents": 500,
+                                    "packageCents": 0,
+                                    "couponCents": 0,
+                                    "pointsCents": 0,
+                                    "netCents": 500,
+                                    "baseCents": 459,
+                                    "vatCents": 41,
+                                    "coupons": []
+                                },
+                                {
+                                    "lineId": "cola",
+                                    "part": "deposit",
+                                    "vatRate": 0,
+                                    "pieces": 2,
+                                    "grossCents": 30,
+                                    "packageCents": 0,
+                                    "couponCents": 0,
+                                    "pointsCents": 0,
+                                    "netCents": 30,
+                                    "baseCents": 30,
+                                    "vatCents": 0,
+                                    "coupons": []
+                                }
+                            ],
+                            "refundedPieces": 0,
+                            "refunded": {
+                                "grossCents": 0,
+                                "packageCents": 0,
+                                "couponCents": 0,
+                                "pointsCents": 0,
+                                "netCents": 0,
+                                "baseCents": 0,
+                                "vatCents": 0
+                            }
+                        }
+                    ],
+                    "amounts": {
+                        "lines": [
+                            {
+                                "lineId": "pizza",
+                                "part": "goods",
+                                "vatRate": 900,
+                                "pieces": 2,
+                                "grossCents": 2300,
+                                "packageCents": 0,
+                                "couponCents": 0,
+                                "pointsCents": 0,
+                                "netCents": 2300,
+                                "baseCents": 2110,
+                                "vatCents": 190,
+                                "coupons": []
+                            },
+                            {
+                                "lineId": "cola",
+                                "part": "goods",
+                                "vatRate": 900,
+                                "pieces": 2,
+                                "grossCents": 500,
+                                "packageCents": 0,
+                                "couponCents": 0,
+                                "pointsCents": 0,
+                                "netCents": 500,
+                                "baseCents": 459,
+                                "vatCents": 41,
+                                "coupons": []
+                            },
+                            {
+                                "lineId": "cola",
+                                "part": "deposit",
+                                "vatRate": 0,
+                                "pieces": 2,
+                                "grossCents": 30,
+                                "packageCents": 0,
+                                "couponCents": 0,
+                                "pointsCents": 0,
+                                "netCents": 30,
+                                "baseCents": 30,
+                                "vatCents": 0,
+                                "coupons": []
+                            }
+                        ],
+                        "rates": [
+                            {
+                                "part": "goods",
+                                "vatRate": 900,
+                                "grossCents": 2800,
+                                "packageCents": 0,
+                                "couponCents": 0,
+                                "pointsCents": 0,
+                                "netCents": 2800,
+                                "baseCents": 2569,
+                                "vatCents": 231
+                            },
+                            {
+                                "part": "deposit",
+                                "vatRate": 0,
+                                "grossCents": 30,
+                                "packageCents": 0,
+                                "couponCents": 0,
+                                "pointsCents": 0,
+                                "netCents": 30,
+                                "baseCents": 30,
+                                "vatCents": 0
+                            }
+                        ],
+                        "total": {
+                            "grossCents": 2830,
+                            "packageCents": 0,
+                            "couponCents": 0,
+                            "pointsCents": 0,
+                            "netCents": 2830,
+                            "baseCents": 2599,
+                            "vatCents": 231
+                        },
+                        "coupons": [],
+                        "packages": [],
+                        "goodsCents": 2800,
+                        "depositCents": 30,
+                        "pointsSpent": 0,
+                        "pointsEarned": 0
+                    },
+                    "pickup": {
+                        "day": "2027-01-09",
+                        "start": "18:00",
+                        "end": "18:15"
+                    },
+                    "contact": {
+                        "firstName": "Noor",
+                        "lastName": "Voorbeeld",
+                        "phone": "+31200001042",
+                        "email": "noor@example.test"
+                    },
+                    "placedAt": "2027-01-09T11:05:00.000Z",
+                    "late": null,
+                    "paidCents": 2830,
+                    "openCents": 0,
+                    "points": null,
+                    "note": "",
+                    "collector": null,
+                    "paidAt": "2027-01-09T11:06:00.000Z",
+                    "address": "/afrekenen/bestelling-ontvangen/1042/?key=voorbeeld",
+                    "againAddress": "/account/opnieuw/?order=1042&key=voorbeeld",
+                    "removedDishes": [
+                        {
+                            "id": "spies",
+                            "name": "Lamsspies Voorbeeld",
+                            "amounts": [
+                                {
+                                    "lineId": "spies",
+                                    "part": "goods",
+                                    "vatRate": 900,
+                                    "pieces": 0,
+                                    "grossCents": 200,
+                                    "packageCents": 0,
+                                    "couponCents": 0,
+                                    "pointsCents": 0,
+                                    "netCents": 200,
+                                    "baseCents": 183,
+                                    "vatCents": 17,
+                                    "coupons": []
+                                }
+                            ],
+                            "refunded": {
+                                "grossCents": 200,
+                                "packageCents": 0,
+                                "couponCents": 0,
+                                "pointsCents": 0,
+                                "netCents": 200,
+                                "baseCents": 183,
+                                "vatCents": 17
+                            }
+                        }
+                    ]
+                }
+            }
         }
     ]
 }

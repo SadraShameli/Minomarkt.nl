@@ -27,6 +27,7 @@ vi.mock('~/lib/measure', () => ({ measure }));
 const SITE = 'https://shop.example.test';
 const line = {
     googleId: '101',
+    id: 'line_1',
     name: 'Pizza Margherita',
     pieceCents: 1050,
     pieces: 2,
@@ -40,18 +41,25 @@ const ordered = {
 const cart = {
     lines: [line],
     packages: [ordered],
-    amounts: { total: { netCents: 6900 } },
+    amounts: {
+        lines: [
+            { lineId: 'line_1', netCents: 1985 },
+            { lineId: 'line_1', netCents: 30 },
+        ],
+        total: { netCents: 6900 },
+    },
 };
 const emptyCart = {
     lines: [],
     packages: [],
-    amounts: { total: { netCents: 0 } },
+    amounts: { lines: [], total: { netCents: 0 } },
 };
 const dish = {
     googleId: '101',
     name: 'Pizza Margherita',
     offer: null,
     priceCents: 1050,
+    requiredCents: 0,
 };
 const measuredDish = {
     googleId: '101',
@@ -59,16 +67,19 @@ const measuredDish = {
     priceCents: 1050,
     quantity: 1,
 };
+const measuredPackage = {
+    googleId: 'bundle_7',
+    name: 'Samen eten',
+    priceCents: 2500,
+    quantity: 1,
+};
 const measuredCart = {
     valueCents: 6900,
     items: [
-        { ...measuredDish, quantity: 2 },
-        {
-            googleId: 'bundle_7',
-            name: 'Samen eten',
-            priceCents: 2500,
-            quantity: 2,
-        },
+        { ...measuredDish, priceCents: 1008 },
+        { ...measuredDish, priceCents: 1007 },
+        { ...measuredPackage, priceCents: 2443 },
+        { ...measuredPackage, priceCents: 2442 },
     ],
 };
 

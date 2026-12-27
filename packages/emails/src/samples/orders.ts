@@ -297,6 +297,7 @@ function paidOrder({
         way: WayToPay.Online,
         method: PayMethod.Ideal,
         lines,
+        removedDishes: [],
         amounts: counted,
         pickup: PICKUP,
         contact: {

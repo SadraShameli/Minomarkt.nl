@@ -77,6 +77,7 @@ export const Receipt = z.object({
     payState: z.enum(PayState),
     paidCents: SignedCents.default(0),
     openCents: SignedCents.default(0),
+    refundedCents: SignedCents.default(0),
     lines: z.array(
         z.object({
             name: z.string(),
@@ -86,6 +87,9 @@ export const Receipt = z.object({
             grossCents: SignedCents,
         }),
     ),
+    removedDishes: z
+        .array(z.object({ name: z.string(), grossCents: SignedCents }))
+        .default([]),
     packageDiscounts: z.array(
         z.object({ name: z.string(), cents: SignedCents }),
     ),

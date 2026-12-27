@@ -1,4 +1,4 @@
-import { toEuros } from '@minomarkt/money';
+import { lowestPrice, toEuros } from '@minomarkt/money';
 import type { Category, Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
@@ -21,7 +21,6 @@ import {
 
 interface ShownDish {
     readonly id: string;
-    readonly priceCents: number | null;
     readonly text: string;
 }
 
@@ -54,11 +53,8 @@ function dietsOf({ terms }: Dish): Diet[] {
     return [...new Set(diets)];
 }
 
-function itemOf(
-    { priceCents, text }: ShownDish,
-    dish: Dish,
-    site: Site,
-): MenuItem {
+function itemOf({ text }: ShownDish, dish: Dish, site: Site): MenuItem {
+    const priceCents = lowestPrice(dish);
     return withoutEmpty({
         '@type': 'MenuItem',
         description: text,

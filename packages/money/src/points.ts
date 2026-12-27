@@ -87,14 +87,21 @@ export function pointsDiscount(
     points: number,
     goodsCents: number,
     rules: PointsRules,
-    isOnOrder: boolean,
 ): number {
-    if (points < rules.minimumPoints && !isOnOrder) {
-        return 0;
-    }
+    return points < rules.minimumPoints
+        ? 0
+        : discountOnOrder(points, goodsCents, rules, 0);
+}
+
+export function discountOnOrder(
+    points: number,
+    goodsCents: number,
+    rules: PointsRules,
+    centsOnOrder: number,
+): number {
     return Math.min(
         worthOfPoints(points, rules.valueHundredths),
-        maximumCents(goodsCents, rules.maximum),
+        Math.max(centsOnOrder, maximumCents(goodsCents, rules.maximum)),
     );
 }
 

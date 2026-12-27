@@ -10,6 +10,9 @@ import { Receipt } from '@minomarkt/shared/shapes/receipt';
 import {
     DocumentKind,
     PayState,
+    RefundPurpose,
+    RefundState,
+    RefundWay,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
@@ -33,6 +36,19 @@ function valueOf(
 ): string | undefined {
     const row = rows.find((one) => one.label === label);
     return (row?.amount ?? row?.value)?.replace(SPACE, ' ');
+}
+
+function rowsOf(receipt: Receipt): number {
+    const sum = (cents: readonly number[]) =>
+        cents.reduce((total, one) => total + one, 0);
+    return (
+        sum(receipt.lines.map(({ grossCents }) => grossCents)) +
+        sum(receipt.removedDishes.map(({ grossCents }) => grossCents)) +
+        receipt.depositCents -
+        sum(receipt.packageDiscounts.map(({ cents }) => cents)) -
+        sum(receipt.coupons.map(({ cents }) => cents)) -
+        receipt.pointsCents
+    );
 }
 
 describe('a receipt', () => {
@@ -109,6 +125,81 @@ describe('a receipt', () => {
         expect(items[0]?.meta).toEqual([
             { key: 'Pakket', value: 'Voorbeeldpakket' },
         ]);
+    });
+
+    it('names the package discount that went to a loose dish', () => {
+        const receipt = inventReceipt(
+            inventOrder([
+                inventLine(
+                    'Falafel',
+                    [
+                        inventAmounts('falafel', 1615, 0, {
+                            discounts: { packageCents: 430 },
+                        }),
+                    ],
+                    {
+                        package: {
+                            key: 'package',
+                            packageId: null,
+                            itemId: null,
+                            pieces: 1,
+                            name: 'Voorbeeldpakket',
+                            price: null,
+                            items: null,
+                        },
+                    },
+                ),
+                inventLine('Linzensoep', [
+                    inventAmounts('soup', 1595, 90, {
+                        discounts: { packageCents: 370 },
+                    }),
+                ]),
+            ]),
+        );
+        const { fees } = connectorData(receipt);
+        expect(receipt.packageDiscounts).toEqual([
+            { name: 'Voorbeeldpakket', cents: 430 },
+            { name: '', cents: 370 },
+        ]);
+        expect(valueOf(fees, 'Pakketkorting')).toBe('-€3,70');
+        expect(rowsOf(receipt)).toBe(receipt.total.netCents);
+    });
+
+    it('gives a dish that was taken off a row of its own', () => {
+        const refunded = inventAmounts('lamb', 200, 17, { pieces: 0 });
+        const back = (state: RefundState, amountCents: number) => ({
+            amountCents,
+            at: PAPER.madeOn,
+            id: `refund-${state}`,
+            purpose: RefundPurpose.Order,
+            state,
+            way: RefundWay.Online,
+        });
+        const receipt = inventReceipt(
+            inventOrder([SOUP], {
+                payState: PayState.PartRefunded,
+                refunds: [
+                    back(RefundState.Done, 500),
+                    back(RefundState.Requested, 100),
+                ],
+                removedDishes: [
+                    {
+                        id: 'lamb',
+                        name: 'Lamsspies',
+                        amounts: [refunded],
+                        refunded,
+                    },
+                ],
+            }),
+        );
+        const { fees, items, rows } = connectorData(receipt);
+        expect(items.map(({ name }) => name)).toEqual(['Linzensoep']);
+        expect(valueOf(fees, 'Lamsspies (van de bestelling gehaald)')).toBe(
+            '€2,00',
+        );
+        expect(valueOf(rows, 'Terugbetaald')).toBe('€5,00');
+        expect(valueOf(rows, 'Totaal na terugbetaling')).toBe('€7,90');
+        expect(rowsOf(receipt)).toBe(receipt.total.netCents);
     });
 
     it('leaves out a VAT number that is not filled in', () => {
@@ -239,6 +330,29 @@ describe('the open amount', () => {
         });
     });
 
+    it.each([
+        ['is not picked up', WayToPay.Cash],
+        ['is cancelled', WayToPay.Online],
+    ])('is not paid when nobody paid and the order %s', (_name, way) => {
+        const receipt = inventReceipt(
+            inventOrder([SOUP], {
+                openCents: 0,
+                paidCents: 0,
+                payState: PayState.ToPay,
+                way,
+            }),
+        );
+        expect(receipt.paidCents).toBe(0);
+        expect(valueOf(connectorData(receipt).rows, 'Betaalstatus')).toBe(
+            'Niet betaald',
+        );
+    });
+
+    it('is paid less than the order once a difference went back', () => {
+        const order = inventOrder([SOUP], { openCents: 0, paidCents: 1590 });
+        expect(inventReceipt(order).paidCents).toBe(1090);
+    });
+
     it('is no amount to pay when money goes back', () => {
         expect(read({ openCents: -200 })).toEqual({
             settled: [undefined, undefined, '€2,00'],
@@ -345,5 +459,28 @@ describe('a refund receipt', () => {
                 },
             ]);
         }
+    });
+
+    it('lowers a dish that was taken off by what was not refunded', () => {
+        const lamb = inventAmounts('lamb', 800, 66);
+        const refunded = inventAmounts('lamb', 200, 17, { pieces: 0 });
+        const before = inventReceipt(
+            inventOrder([SOUP, inventLine('Lamsspies', [lamb])]),
+        );
+        const after = inventReceipt(
+            inventOrder([SOUP], {
+                removedDishes: [
+                    {
+                        id: 'lamb',
+                        name: 'Lamsspies',
+                        amounts: [refunded],
+                        refunded,
+                    },
+                ],
+            }),
+        );
+        expect(linesOfChange(before, after)).toMatchObject([
+            { name: 'Lamsspies', pieces: 1, grossCents: 600 },
+        ]);
     });
 });

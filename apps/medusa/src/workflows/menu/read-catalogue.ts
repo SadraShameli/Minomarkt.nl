@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { packageSaving } from '@minomarkt/money';
+import { packageSaving, requiredChoicesCents } from '@minomarkt/money';
 import { choicePriceCents } from '@minomarkt/shared/choices/check-choices';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type {
@@ -316,6 +316,7 @@ function toSaleDish(
         photo: photos[0] ?? null,
         priceCents,
         priceFrom: priceDependsOnChoice(choiceGroups),
+        requiredCents: requiredChoicesCents(choiceGroups),
         offer: price
             ? offerNow(
                   price,

@@ -189,6 +189,7 @@ describe('an order for Algolia', () => {
 describe('a large order', () => {
     it('is divided over events of at most 20 lines', () => {
         const lines = Array.from({ length: 21 }, (_, index) => ({
+            depositCents: 0,
             dishId: `prod_${index}`,
             name: 'Invented toast',
             netCents: 109,

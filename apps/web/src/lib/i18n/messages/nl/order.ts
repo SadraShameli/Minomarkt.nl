@@ -127,8 +127,11 @@ export const order = {
         refund: 'Bon van terugbetaling bekijken',
     },
     refunds: {
+        difference: 'Terugbetaald verschil na een wijziging',
         done: 'Terugbetaald',
+        left: 'Totaal na terugbetaling',
         onItsWay: 'Terugbetaling onderweg',
+        removed: '{name} (van de bestelling gehaald)',
     },
     steps: {
         done: 'Klaar',
