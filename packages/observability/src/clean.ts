@@ -9,6 +9,7 @@ export type SpanReport = Parameters<
 type Failure = NonNullable<
     NonNullable<ErrorReport['exception']>['values']
 >[number];
+type Trace = NonNullable<NonNullable<ErrorReport['contexts']>['trace']>;
 type Frame = NonNullable<NonNullable<Failure['stacktrace']>['frames']>[number];
 
 const LONGEST_TEXT = 1000;
@@ -210,22 +211,31 @@ export function cleanSpan(span: SpanReport): SpanReport {
     };
 }
 
+function cleanTrace({
+    op,
+    origin,
+    parent_span_id,
+    span_id,
+    status,
+    trace_id,
+}: Trace): Trace {
+    return {
+        ...(op && { op }),
+        ...(origin && { origin }),
+        ...(parent_span_id && { parent_span_id }),
+        ...(status && { status }),
+        span_id,
+        trace_id,
+    };
+}
+
 function cleanContexts({
     contexts = {},
 }: ErrorReport): NonNullable<ErrorReport['contexts']> {
     const { runtime, trace } = contexts;
     return {
         ...(runtime && { runtime: only(runtime, ['name', 'version']) }),
-        ...(trace && {
-            trace: only(trace, [
-                'op',
-                'origin',
-                'parent_span_id',
-                'span_id',
-                'status',
-                'trace_id',
-            ]),
-        }),
+        ...(trace && { trace: cleanTrace(trace) }),
     };
 }
 
