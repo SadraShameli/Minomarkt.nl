@@ -110,7 +110,10 @@ function mailOf({
 function withOwnPictures({ attachments = [], html }: MailContent): string {
     return attachments.reduce(
         (shown, { content, content_id: id, content_type: type }) =>
-            shown.replaceAll(`cid:${id}`, `data:${type};base64,${content}`),
+            shown.replaceAll(
+                `cid:${id}`,
+                () => `data:${type};base64,${content}`,
+            ),
         html,
     );
 }

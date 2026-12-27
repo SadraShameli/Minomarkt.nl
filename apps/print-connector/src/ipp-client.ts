@@ -38,8 +38,7 @@ export class IppClient {
 
     public constructor(private readonly printer: URL) {
         this.endpoint = new URL(
-            printer.href.replace(
-                /^ipps?:/,
+            printer.href.replace(/^ipps?:/, () =>
                 printer.protocol === PrinterScheme.SecureIpp
                     ? 'https:'
                     : 'http:',

@@ -40,7 +40,7 @@ async function sendChanged(
     await page.route(CHECKOUT, async (route) => {
         const body = route.request().postData();
         await (body?.includes(ORDER_MARK)
-            ? route.continue({ postData: body.replace(before, after) })
+            ? route.continue({ postData: body.replace(before, () => after) })
             : route.fallback());
     });
     const sent = page.waitForRequest((request) =>

@@ -42,43 +42,10 @@ const KEPT_ATTRIBUTES: ReadonlySet<string> = new Set([
 const PERSONAL_FIELD =
     '(?:(?:first|last|full|customer|voor|achter)?[ _]?na(?:me|am)|address(?:_[12])?|adres|street|straat|city|plaats|postcode|postal_code|phone|telefoon|telefoonnummer|e-?mail|password|wachtwoord|token|secret)';
 
-const HIDDEN_IN_TEXT: readonly (readonly [RegExp, string])[] = [
-    [/^\s*\{\s*".*$/s, '[values]'],
-    [/\nparams: .*$/s, ''],
-    [/\b(?:set-)?cookie\b["']?\s*[:=][^\n]*/gi, '[cookie]'],
-    [/\bauthorization\b["']?\s*[:=][^\n]*/gi, '[key]'],
-    [/\b(?:bearer|basic)\s+[\w.~+/=-]{8,}/gi, '[key]'],
-    [
-        /\b(?:select\b.+?\bfrom\b|insert\s+into\b|update\s+\S+\s+set\b|delete\s+from\b).*?(?=\s-\s|$)/gis,
-        '[question]',
-    ],
-    [/\)=\([^)]*\)/g, ')=([value])'],
-    [/[\w.!#$%&'*+/=?^`{|}~-]+(?:@|%40)[\w-]+(?:\.[\w-]+)+/g, '[email]'],
-    [
-        new RegExp(
-            `\\b(${PERSONAL_FIELD})(["']?\\s*[:=]\\s*)(?:"[^"\\n]*"|'[^'\\n]*'|[^,;}\\n]+)`,
-            'gi',
-        ),
-        '$1$2[hidden]',
-    ],
-    [/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[ip]'],
-    [
-        /(?<![\w:])(?=[\da-f:]*\d)(?:[\da-f]{1,4}:){3,7}[\da-f]{0,4}(?![\w:])|(?<![\w:])(?:[\da-f]{1,4}:)+:(?:[\da-f]{1,4}(?::[\da-f]{1,4})*)?(?![\w:])/gi,
-        '[ip]',
-    ],
-    [/\b(?=[\w-]*\d)[\w-]{20,}(?:\.[\w-]+)*/g, '[key]'],
-    [/(?:\+|\b)\d(?:[\s().-]{0,2}\d){5,}\b/g, '[number]'],
-    [/\b[1-9]\d{3}\s?[A-Z]{2}\b/g, '[postcode]'],
-    [
-        /\b[\p{L}'-]*(?:straat|laan|weg|plein|kade|gracht|singel|dijk|hof|pad)\s+\d+\s?[a-z]?\b/giu,
-        '[address]',
-    ],
-    [
-        /(?<!\p{L})\p{Lu}[\p{Ll}'-]+(?:\s+(?:van|von|de|der|den|het|ten|ter|te|el|al|bin))*\s+\p{Lu}[\p{Ll}'-]+(?:\s+\p{Lu}[\p{Ll}'-]+)*(?!\p{L})/gu,
-        '[name]',
-    ],
-    [/(["'“‘])\p{Lu}[\p{L} .'-]*(["'”’])/gu, '$1[name]$2'],
-];
+const PERSONAL_VALUE = new RegExp(
+    `\\b(${PERSONAL_FIELD})(["']?\\s*[:=]\\s*)(?:"[^"\\n]*"|'[^'\\n]*'|[^,;}\\n]+)`,
+    'gi',
+);
 
 const LINK = /\b[a-z][a-z\d+.-]*:\/\/[^\s"'<>]+/gi;
 const PATH_WITH_KEY = /(?<![\w/])\/[^\s"'<>?#]*[?#][^\s"'<>]*/g;
@@ -105,7 +72,7 @@ export function cleanAddress(address: string): string {
 function withoutSecrets(address: string): string {
     return address
         .replace(/^([a-z][a-z\d+.-]*:\/\/)[^/?#@]*@/i, '$1')
-        .replace(/[?#].*$/s, `?${HIDDEN}`);
+        .replace(/[?#].*$/s, () => `?${HIDDEN}`);
 }
 
 export function cleanLogLine(text: string): string {
@@ -114,15 +81,48 @@ export function cleanLogLine(text: string): string {
         .replace(PATH_WITH_KEY, withoutSecrets);
 }
 
+function hideInText(text: string): string {
+    return text
+        .replace(/^\s*\{\s*".*$/s, '[values]')
+        .replace(/\nparams: .*$/s, '')
+        .replaceAll(/\b(?:set-)?cookie\b["']?\s*[:=][^\n]*/gi, '[cookie]')
+        .replaceAll(/\bauthorization\b["']?\s*[:=][^\n]*/gi, '[key]')
+        .replaceAll(/\b(?:bearer|basic)\s+[\w.~+/=-]{8,}/gi, '[key]')
+        .replaceAll(
+            /\b(?:select\b.+?\bfrom\b|insert\s+into\b|update\s+\S+\s+set\b|delete\s+from\b).*?(?=\s-\s|$)/gis,
+            '[question]',
+        )
+        .replaceAll(/\)=\([^)]*\)/g, ')=([value])')
+        .replaceAll(
+            /[\w.!#$%&'*+/=?^`{|}~-]+(?:@|%40)[\w-]+(?:\.[\w-]+)+/g,
+            '[email]',
+        )
+        .replaceAll(PERSONAL_VALUE, '$1$2[hidden]')
+        .replaceAll(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[ip]')
+        .replaceAll(
+            /(?<![\w:])(?=[\da-f:]*\d)(?:[\da-f]{1,4}:){3,7}[\da-f]{0,4}(?![\w:])|(?<![\w:])(?:[\da-f]{1,4}:)+:(?:[\da-f]{1,4}(?::[\da-f]{1,4})*)?(?![\w:])/gi,
+            '[ip]',
+        )
+        .replaceAll(/\b(?=[\w-]*\d)[\w-]{20,}(?:\.[\w-]+)*/g, '[key]')
+        .replaceAll(/(?:\+|\b)\d(?:[\s().-]{0,2}\d){5,}\b/g, '[number]')
+        .replaceAll(/\b[1-9]\d{3}\s?[A-Z]{2}\b/g, '[postcode]')
+        .replaceAll(
+            /\b[\p{L}'-]*(?:straat|laan|weg|plein|kade|gracht|singel|dijk|hof|pad)\s+\d+\s?[a-z]?\b/giu,
+            '[address]',
+        )
+        .replaceAll(
+            /(?<!\p{L})\p{Lu}[\p{Ll}'-]+(?:\s+(?:van|von|de|der|den|het|ten|ter|te|el|al|bin))*\s+\p{Lu}[\p{Ll}'-]+(?:\s+\p{Lu}[\p{Ll}'-]+)*(?!\p{L})/gu,
+            '[name]',
+        )
+        .replaceAll(/(["'“‘])\p{Lu}[\p{L} .'-]*(["'”’])/gu, '$1[name]$2');
+}
+
 export function cleanText(text: string): string {
     const withoutLinks = text
         .slice(0, 4 * LONGEST_TEXT)
         .replace(LINK, (link) => cleanAddress(link))
         .replace(PATH_WITH_KEY, (path) => cleanAddress(path));
-    return HIDDEN_IN_TEXT.reduce(
-        (clean, [pattern, replacement]) => clean.replace(pattern, replacement),
-        withoutLinks,
-    ).slice(0, LONGEST_TEXT);
+    return hideInText(withoutLinks).slice(0, LONGEST_TEXT);
 }
 
 function cleanPlace(place: string): string {

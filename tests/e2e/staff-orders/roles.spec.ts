@@ -44,8 +44,8 @@ test('scenario 26: every action of the owner is refused for staff, and logged', 
     for (const { address, method } of OWNER_RULES) {
         await forgetSharedLimits();
         const path = address
-            .replace(':day', day)
-            .replaceAll(':id', order.orderId);
+            .replace(':day', () => day)
+            .replaceAll(':id', () => order.orderId);
         const answer = await page.request.fetch(dashboard(path), {
             data:
                 method === 'GET'

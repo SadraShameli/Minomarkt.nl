@@ -74,7 +74,7 @@ async function takePicturesAlong(
         attachments.push(picture);
         shown = shown.replaceAll(
             `src="${address}"`,
-            `src="cid:${picture.content_id}"`,
+            () => `src="cid:${picture.content_id}"`,
         );
     }
     return {

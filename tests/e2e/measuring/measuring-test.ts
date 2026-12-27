@@ -80,7 +80,8 @@ function asIfLive(text: string): string {
     return text
         .replaceAll(
             CONSENT_SETTINGS,
-            `$1containerId$1:$1GTM-PROEF$1,$1deliveryUrl$1:$1$2$1,$1mayMeasure$1:true,$1measurementId$1:$1${MEASUREMENT_ID}$1`,
+            (_found, quote: string, delivery: string) =>
+                `${quote}containerId${quote}:${quote}GTM-PROEF${quote},${quote}deliveryUrl${quote}:${quote}${delivery}${quote},${quote}mayMeasure${quote}:true,${quote}measurementId${quote}:${quote}${MEASUREMENT_ID}${quote}`,
         )
         .replaceAll(
             MAP_SETTINGS,
@@ -88,7 +89,8 @@ function asIfLive(text: string): string {
         )
         .replaceAll(
             SEARCH_SETTINGS,
-            `$1list$1:{$1appId$1:$1PROEF$1,$1listName$1:$1${SEARCH_LIST}$1,$1searchKey$1:$1verzonnen$1},$1prices$1`,
+            (_found, quote: string) =>
+                `${quote}list${quote}:{${quote}appId${quote}:${quote}PROEF${quote},${quote}listName${quote}:${quote}${SEARCH_LIST}${quote},${quote}searchKey${quote}:${quote}verzonnen${quote}},${quote}prices${quote}`,
         )
         .replaceAll(
             REVIEW_SETTINGS,
@@ -103,7 +105,7 @@ function pageAsIfLive(html: string, address: string): string {
     }
     return asIfLive(whole).replace(
         EARLY_SETTINGS,
-        `"measurementId":"${MEASUREMENT_ID}","privateParameters"`,
+        () => `"measurementId":"${MEASUREMENT_ID}","privateParameters"`,
     );
 }
 
