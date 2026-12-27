@@ -1,4 +1,9 @@
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import {
+    MessageChannel,
+    MessageKind,
+    MessageState,
+} from '@minomarkt/shared/values/message-kinds';
 import { OrderState, PointsKind, PointsState } from '@minomarkt/shared/values/order';
 import { LinkKind, ReviewState } from '@minomarkt/shared/values/people';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
@@ -18,6 +23,8 @@ import { REQUESTS_MODULE } from '../../../apps/medusa/src/modules/requests/index
 import type { RequestsService } from '../../../apps/medusa/src/modules/requests/service.ts';
 import { REVIEWS_MODULE } from '../../../apps/medusa/src/modules/reviews/index.ts';
 import type { ReviewsService } from '../../../apps/medusa/src/modules/reviews/service.ts';
+import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
+import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
 import { encryptText } from '../../../apps/medusa/src/modules/system/settings/cipher.ts';
 import { readAllowedEmails } from '../../../apps/medusa/src/workflows/cart/check-coupon.ts';
 import {
@@ -375,6 +382,19 @@ async function makeOwnRows(): Promise<void> {
         });
 }
 
+async function makeMessages(): Promise<void> {
+    await shop.scope.resolve<SystemService>(SYSTEM_MODULE).createMessages(
+        [own[1], samePhone[1]].map((orderId, place) => ({
+            channel: MessageChannel.Sms,
+            due_at: new Date(),
+            key: `invented-sms-${place}`,
+            kind: MessageKind.OrderReady,
+            receiver: PHONE,
+            subject: `order:${orderId}`,
+        })),
+    );
+}
+
 async function makeCarts(): Promise<void> {
     const cart = shop.scope.resolve(Modules.CART);
     const contact = {
@@ -409,6 +429,7 @@ beforeAll(async () => {
     await makeAccount();
     await makeOrders();
     await makeOwnRows();
+    await makeMessages();
     await makeCarts();
     found = await findPersonData(shop.scope, { customerId });
 });
@@ -483,7 +504,25 @@ describe('a person', () => {
         for (const word of [EMAIL, FIRST, LAST]) {
             expect(await tablesWith(word), word).toEqual([]);
         }
-        expect(await tablesWith(PHONE)).toEqual(['order_address']);
+        expect((await tablesWith(PHONE)).toSorted()).toEqual([
+            'message',
+            'order_address',
+        ]);
+    });
+
+    it('leaves a waiting message to somebody else with that number', async () => {
+        const messages = await shop.scope
+            .resolve<SystemService>(SYSTEM_MODULE)
+            .listMessages(
+                { key: ['invented-sms-0', 'invented-sms-1'] },
+                { order: { key: 'ASC' } },
+            );
+        expect(
+            messages.map(({ receiver, state }) => [receiver, state]),
+        ).toEqual([
+            [null, MessageState.NotNeeded],
+            [PHONE, MessageState.Open],
+        ]);
     });
 
     it('has no sign-in left', async () => {
