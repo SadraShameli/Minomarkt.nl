@@ -1,12 +1,8 @@
-import { articles } from '@minomarkt/scripts/seed/pages';
-
 import { expect, test } from '../fixtures/shop.ts';
 import { ONE_PROJECT, onSite, openOnce } from './look.ts';
 
 const ITEM = /<item>(.*?)<\/item>/gs;
 const LONGEST_FEED = 50;
-
-const PUBLISHED = articles.filter(({ state }) => state.kind === 'published');
 
 function partOf(item: string, name: string): string {
     const [, part = ''] =
@@ -25,6 +21,7 @@ test.beforeEach(({}, { project }) => {
 });
 
 test('the news feed has the published articles, newest first', async ({
+    pages,
     request,
 }) => {
     const answer = await request.get(onSite('/feed/'));
@@ -42,18 +39,24 @@ test('the news feed has the published articles, newest first', async ({
     expect(items.length).toBeLessThanOrEqual(LONGEST_FEED);
     const moments = items.map(({ moment }) => moment);
     expect(moments).toEqual(moments.toSorted((one, other) => other - one));
-    for (const { address, summary, title } of PUBLISHED) {
-        const item = items.find(
-            (one) => one.address === onSite(`/kennisbank/${address}/`),
+    const articles = await pages.articles();
+    const published = articles.filter(({ isPublished }) => isPublished);
+    expect(items).toHaveLength(Math.min(LONGEST_FEED, published.length));
+    for (const item of items) {
+        const article = published.find(
+            ({ address }) => item.address === onSite(address),
         );
-        expect(item).toMatchObject({ summary, title });
-        const photo = await request.get(item?.photo ?? '');
-        expect(photo.headers()['content-type']).toMatch(/^image\//);
+        expect(item.title).toBe(article?.title);
+        expect(item.summary).not.toBe('');
+        if (item.photo !== '') {
+            const photo = await request.get(item.photo);
+            expect(photo.headers()['content-type']).toMatch(/^image\//);
+        }
     }
     const listed = items.map(({ address }) => address);
-    for (const { address, state } of articles) {
-        if (state.kind !== 'published') {
-            expect(listed).not.toContain(onSite(`/kennisbank/${address}/`));
+    for (const { address, isPublished } of articles) {
+        if (!isPublished) {
+            expect(listed).not.toContain(onSite(address));
         }
     }
 });

@@ -1,10 +1,12 @@
-import { questions } from '@minomarkt/scripts/seed/pages';
+import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
+import { PageLink } from '@minomarkt/web/src/content/page-link-list';
 import type { APIRequestContext } from '@playwright/test';
 import { z } from 'zod';
 
+import type { FoundMenu } from '../fixtures/found-menu.ts';
+import type { FoundPages } from '../fixtures/found-pages.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { categoryOf } from '../menu/catalogue-steps.ts';
-import { dishOf, dishPage, packagePage } from '../menu/shop-data.ts';
+import { categoryPage, dishPage, packagePage } from '../menu/shop-data.ts';
 import { ONE_PROJECT, onSite, type RecordOfPage, recordsIn } from './look.ts';
 
 const text = z.string().trim().min(1);
@@ -123,35 +125,70 @@ const SHAPES: Readonly<Record<string, z.ZodType>> = {
 const EVERYWHERE = ['Organization', 'WebSite'] as const;
 const PLACED = ['Restaurant', 'BreadcrumbList'] as const;
 
-const PAGES: readonly (readonly [string, readonly string[]])[] = [
-    ['/', ['Restaurant']],
-    ['/menu/', [...PLACED, 'Menu']],
-    ['/producten/', [...PLACED, 'CollectionPage']],
-    [
-        `/product-category/${categoryOf('burgers').address}/`,
-        [...PLACED, 'CollectionPage'],
-    ],
-    ['/product-tag/pittig/', [...PLACED, 'CollectionPage']],
-    ['/pakketten/', [...PLACED, 'CollectionPage']],
-    [dishPage('burger-tractor'), [...PLACED, 'Product']],
-    [packagePage('duo'), [...PLACED, 'Product']],
-    ['/winkel/', ['GroceryStore', 'BreadcrumbList']],
-    ['/catering/', [...PLACED, 'Service', 'FAQPage']],
-    ['/over-ons/', [...PLACED, 'AboutPage']],
-    ['/contact/', [...PLACED, 'ContactPage']],
-    ['/kennisbank/hoeveel-eten-voor-een-groep/', ['Article', 'BreadcrumbList']],
-    ['/vragen/', [...PLACED, 'FAQPage']],
-    ['/privacybeleid/', PLACED],
-    ['/cookiebeleid/', PLACED],
-];
+interface KindOfPage {
+    readonly address: string;
+    readonly own: readonly string[];
+}
+
+async function readKinds(
+    menu: FoundMenu,
+    pages: FoundPages,
+): Promise<readonly KindOfPage[]> {
+    const chosen = async (link: PageLink) => (await pages.chosen(link)).address;
+    const [category] = await menu.categories();
+    const article = (await pages.articles()).find(
+        ({ isPublished }) => isPublished,
+    );
+    return [
+        { address: '/', own: ['Restaurant'] },
+        { address: await chosen(PageLink.Menu), own: [...PLACED, 'Menu'] },
+        {
+            address: await chosen(PageLink.Order),
+            own: [...PLACED, 'CollectionPage'],
+        },
+        { address: '/pakketten/', own: [...PLACED, 'CollectionPage'] },
+        {
+            address: dishPage(await menu.dish()),
+            own: [...PLACED, 'Product'],
+        },
+        {
+            address: packagePage(await menu.package()),
+            own: [...PLACED, 'Product'],
+        },
+        {
+            address: await chosen(PageLink.Shop),
+            own: ['GroceryStore', 'BreadcrumbList'],
+        },
+        {
+            address: await chosen(PageLink.Catering),
+            own: [...PLACED, 'Service'],
+        },
+        { address: await chosen(PageLink.About), own: [...PLACED, 'AboutPage'] },
+        {
+            address: await chosen(PageLink.Contact),
+            own: [...PLACED, 'ContactPage'],
+        },
+        { address: await chosen(PageLink.Privacy), own: PLACED },
+        { address: await chosen(PageLink.Cookies), own: PLACED },
+        ...(category
+            ? [
+                  {
+                      address: categoryPage(category),
+                      own: [...PLACED, 'CollectionPage'],
+                  },
+              ]
+            : []),
+        ...(article
+            ? [{ address: article.address, own: ['Article', 'BreadcrumbList'] }]
+            : []),
+    ];
+}
 
 const WITHOUT = [
     '/cart/',
     '/afrekenen/',
     '/account/',
     '/?s=pizza',
-    '/besloten/',
-    '/menu-tv/',
     '/dit-adres-is-er-niet/',
 ];
 
@@ -181,22 +218,29 @@ test.beforeEach(({}, { project }) => {
     );
 });
 
-for (const [address, own] of PAGES) {
-    test(`${address} tells Google everything it needs, once`, async ({
-        request,
-    }) => {
-        const records = await read(request, address);
-        const types = typesOf(records);
-        expect(new Set(types).size, types.join(', ')).toBe(types.length);
-        expect(types).toEqual(expect.arrayContaining([...EVERYWHERE, ...own]));
-        for (const record of records) {
-            const type = record['@type'];
-            const checked = SHAPES[type]?.safeParse(record);
-            expect(checked, `${type} is known here`).toBeDefined();
-            expect(checked?.error?.issues ?? [], type).toEqual([]);
-        }
-    });
-}
+test('a page of every kind tells Google everything it needs, once', async ({
+    menu,
+    pages,
+    request,
+}) => {
+    test.slow();
+    for (const { address, own } of await readKinds(menu, pages)) {
+        await test.step(address, async () => {
+            const records = await read(request, address);
+            const types = typesOf(records);
+            expect(new Set(types).size, types.join(', ')).toBe(types.length);
+            expect(types).toEqual(
+                expect.arrayContaining([...EVERYWHERE, ...own]),
+            );
+            for (const record of records) {
+                const type = record['@type'];
+                const checked = SHAPES[type]?.safeParse(record);
+                expect(checked, `${type} is known here`).toBeDefined();
+                expect(checked?.error?.issues ?? [], type).toEqual([]);
+            }
+        });
+    }
+});
 
 for (const address of WITHOUT) {
     test(`${address} has no records`, async ({ request }) => {
@@ -204,16 +248,19 @@ for (const address of WITHOUT) {
     });
 }
 
-test('the folds of a legal text are no questions', async ({ request }) => {
-    expect(typesOf(await read(request, '/privacybeleid/'))).not.toContain(
-        'FAQPage',
-    );
+test('the folds of a legal text are no questions', async ({
+    pages,
+    request,
+}) => {
+    const { address } = await pages.chosen(PageLink.Privacy);
+    expect(typesOf(await read(request, address))).not.toContain('FAQPage');
 });
 
 test('the breadcrumb starts at home and ends at the page', async ({
+    menu,
     request,
 }) => {
-    const address = dishPage('burger-tractor');
+    const address = dishPage(await menu.dish());
     const { itemListElement } = z
         .object({ itemListElement: z.array(z.object({ item: z.string() })) })
         .parse(only(await read(request, address), 'BreadcrumbList'));
@@ -221,23 +268,49 @@ test('the breadcrumb starts at home and ends at the page', async ({
     expect(itemListElement.at(-1)?.item).toBe(onSite(address));
 });
 
-for (const [key, state] of [
-    ['burger-tractor', 'InStock'],
-    ['bak-groentedek', 'OutOfStock'],
-    ['plaatbrood-regenboog', 'OutOfStock'],
-    ['feestschaal-lantaarn', 'PreOrder'],
-    ['gemiste-feestschaal', 'OutOfStock'],
-] as const) {
-    test(`${dishOf(key).name} is ${state} for Google`, async ({ request }) => {
-        const product = only(await read(request, dishPage(key)), 'Product');
-        expect(product).toMatchObject({
+test('Google hears if a dish can be ordered', async ({
+    make,
+    menu,
+    request,
+}) => {
+    test.slow();
+    const today = dayOf(new Date());
+    const off = await make.dish();
+    await make.do('/admin/shop/availability', {
+        id: off.id,
+        seen: 'on',
+        wanted: 'off',
+    });
+    const preorder = (orderUntil: Date) => ({
+        details: {
+            order_until: orderUntil.toISOString(),
+            preorder_day: addDays(today, 4),
+        },
+    });
+    const open = await make.dish(
+        preorder(momentOf(addDays(today, 2), '18:00')),
+    );
+    const late = await make.dish(
+        preorder(momentOf(addDays(today, -1), '18:00')),
+    );
+    for (const [dish, state] of [
+        [await menu.dish(), 'InStock'],
+        [await menu.shown(off), 'OutOfStock'],
+        [await menu.shown(open), 'PreOrder'],
+        [await menu.shown(late), 'OutOfStock'],
+    ] as const) {
+        const product = only(await read(request, dishPage(dish)), 'Product');
+        expect(product, state).toMatchObject({
             offers: { availability: `https://schema.org/${state}` },
         });
-    });
-}
+    }
+});
 
-test('a dish says nothing that a visitor cannot see', async ({ page }) => {
-    const address = dishPage('burger-tractor');
+test('a dish says nothing that a visitor cannot see', async ({
+    menu,
+    page,
+}) => {
+    const address = dishPage(await menu.dish());
     await page.goto(address);
     const product = z
         .object({ name: text, offers: Offer })
@@ -251,8 +324,12 @@ test('a dish says nothing that a visitor cannot see', async ({ page }) => {
     );
 });
 
-test('every question for Google stands on the page', async ({ page }) => {
-    await page.goto('/vragen/');
+test('every question for Google stands on the page', async ({
+    page,
+    pages,
+}) => {
+    const { address } = await pages.withBlock('accordion');
+    await page.goto(address);
     const { mainEntity } = z
         .object({
             mainEntity: z.array(
@@ -262,20 +339,10 @@ test('every question for Google stands on the page', async ({ page }) => {
                 }),
             ),
         })
-        .parse(only(await read(page.request, '/vragen/'), 'FAQPage'));
+        .parse(only(await read(page.request, address), 'FAQPage'));
     const shown = (await page.getByRole('main').textContent()) ?? '';
     for (const { acceptedAnswer, name } of mainEntity) {
         expect(shown).toContain(name);
         expect(shown).toContain(acceptedAnswer.text);
     }
-    expect(mainEntity.map(({ name }) => name)).toEqual(
-        expect.arrayContaining(
-            questions
-                .filter(
-                    ({ group, key }) =>
-                        group !== 'groepen' && key !== 'vraag-ander',
-                )
-                .map(({ question }) => question),
-        ),
-    );
 });

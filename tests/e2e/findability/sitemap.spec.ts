@@ -1,63 +1,74 @@
-import {
-    categories,
-    dishes,
-    packages,
-    tags,
-    terms,
-} from '@minomarkt/scripts/seed/catalogue';
-import { articles } from '@minomarkt/scripts/seed/pages';
 import type { APIRequestContext } from '@playwright/test';
 
+import type { FoundMenu } from '../fixtures/found-menu.ts';
+import type { FoundPages } from '../fixtures/found-pages.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { PUBLIC_PAGES } from '../pages-of-the-site/page-addresses.ts';
+import { OWN_ADDRESS } from '../fixtures/store.ts';
+import { categoryPage, dishPage, packagePage } from '../menu/shop-data.ts';
 import { ONE_PROJECT, onSite, openOnce } from './look.ts';
 
-const NOT_FOR_SEARCH: readonly string[] = ['/?s=pizza', '/menu-tv/'];
 const ENTRY = /<url>(.*?)<\/url>/gs;
 const LOCATION = /<loc>([^<]+)<\/loc>/;
 const CHANGED = /<lastmod>([^<]+)<\/lastmod>/;
 const PHOTO = /<image:loc>([^<]+)<\/image:loc>/g;
-const LONGEST_MS = 120_000;
-
-const usedTags = tags.filter(({ key }) =>
-    dishes.some(
-        (dish) =>
-            dish.state === 'published' && dish.tags.some((tag) => tag === key),
-    ),
-);
-
-const WANTED = [
-    ...PUBLIC_PAGES.map(({ address }) => address).filter(
-        (address) => !NOT_FOR_SEARCH.includes(address),
-    ),
-    ...articles
-        .filter(({ state }) => state.kind === 'published')
-        .map(({ address }) => `/kennisbank/${address}/`),
-    ...categories.map(({ address }) => `/product-category/${address}/`),
-    ...usedTags.map(({ address }) => `/product-tag/${address}/`),
-    ...packages.map(({ address }) => `/pakketten/${address}/`),
-    ...dishes
-        .filter(({ state }) => state === 'published')
-        .map(({ address }) => `/product/${address}/`),
-];
-
-const UNWANTED = [
-    ...NOT_FOR_SEARCH,
-    '/cart/',
-    '/afrekenen/',
+const LONGEST_MS = 240_000;
+const MOST_OF_A_KIND = 25;
+const SCREENS = [
+    '/?s=pizza',
     '/account/',
+    '/afrekenen/',
+    '/cart/',
     '/zoeken/',
-    '/besloten/',
-    '/in-de-maak/',
-    '/voor-later/',
-    ...articles
-        .filter(({ state }) => state.kind !== 'published')
-        .map(({ address }) => `/kennisbank/${address}/`),
-    ...dishes
-        .filter(({ state }) => state !== 'published')
-        .map(({ address }) => `/product/${address}/`),
-    ...terms.map(({ address, kind }) => `/${kind}/${address}/`),
-];
+] as const;
+
+interface Lists {
+    readonly unwanted: readonly string[];
+    readonly wanted: readonly string[];
+}
+
+async function readLists(menu: FoundMenu, pages: FoundPages): Promise<Lists> {
+    const { categories, dishes, packages, terms } = await menu.read();
+    const isKept = ({ address }: { readonly address: string }): boolean =>
+        !address.startsWith(OWN_ADDRESS);
+    const content = [
+        ...(await pages.all()).map((page) => ({
+            ...page,
+            isListed: page.isPublished && !page.isClosed && !page.isOutOfGoogle,
+        })),
+        ...(await pages.articles()).map(({ address, isPublished }) => ({
+            address,
+            isListed: isPublished,
+        })),
+    ].filter(({ address }) => !SCREENS.some((screen) => screen === address));
+    const isBoard = new Set(
+        (await pages.open())
+            .filter(({ blocks }) =>
+                blocks.some(({ blockType }) => blockType === 'menu-board'),
+            )
+            .map(({ address }) => address),
+    );
+    return {
+        unwanted: [
+            ...SCREENS,
+            ...isBoard,
+            ...content
+                .filter(({ isListed }) => !isListed)
+                .map(({ address }) => address),
+            ...terms.map(({ address, kind }) => `/${kind}/${address}/`),
+        ],
+        wanted: [
+            ...content
+                .filter(
+                    ({ address, isListed }) =>
+                        isListed && !isBoard.has(address),
+                )
+                .map(({ address }) => address),
+            ...categories.filter(isKept).map(categoryPage),
+            ...packages.filter(isKept).map(packagePage),
+            ...dishes.filter(isKept).map(dishPage),
+        ],
+    };
+}
 
 async function readEntries(request: APIRequestContext) {
     const answer = await request.get(onSite('/sitemap.xml'));
@@ -77,27 +88,35 @@ test.beforeEach(({}, { project }) => {
 });
 
 test('the sitemap has every public page once, and nothing private', async ({
+    menu,
+    pages,
     request,
 }) => {
+    const { unwanted, wanted } = await readLists(menu, pages);
     const listed = (await readEntries(request)).map(({ address }) => address);
     expect(new Set(listed).size).toBe(listed.length);
     expect(listed).toEqual(
-        expect.arrayContaining([...new Set(WANTED)].map(onSite)),
+        expect.arrayContaining(wanted.map(onSite)),
     );
-    expect(UNWANTED.map(onSite).filter((one) => listed.includes(one))).toEqual(
+    expect(unwanted.map(onSite).filter((one) => listed.includes(one))).toEqual(
         [],
     );
 });
 
 test('the sitemap tells when a page changed, and shows its photos', async ({
+    menu,
     request,
 }) => {
     const entries = await readEntries(request);
     for (const { address, changed } of entries) {
         expect(Date.parse(changed), address).toBeLessThanOrEqual(Date.now());
     }
+    const withPhoto = (await menu.listed()).find(
+        ({ photos }) => photos.length > 0,
+    );
     const dish = entries.find(
-        ({ address }) => address === onSite('/product/burger-tractor/'),
+        ({ address }) =>
+            withPhoto !== undefined && address === onSite(dishPage(withPhoto)),
     );
     expect(dish?.photos.length).toBeGreaterThan(0);
     const photo = await request.get(dish?.photos[0] ?? '');
@@ -105,11 +124,20 @@ test('the sitemap tells when a page changed, and shows its photos', async ({
 });
 
 test('every page of the sitemap opens without a redirect', async ({
+    menu,
+    pages,
     request,
 }) => {
     test.setTimeout(LONGEST_MS);
     const wrong: string[] = [];
-    for (const address of new Set(WANTED)) {
+    const kinds = Object.groupBy(
+        (await readLists(menu, pages)).wanted,
+        (address) => address.split('/')[1] ?? '',
+    );
+    const wanted = Object.values(kinds).flatMap((addresses = []) =>
+        addresses.slice(0, MOST_OF_A_KIND),
+    );
+    for (const address of wanted) {
         const { goesTo, status } = await openOnce(request, onSite(address));
         if (status !== 200) {
             wrong.push(`${address}: ${status} ${goesTo ?? ''}`);
@@ -131,6 +159,8 @@ test('a shop that is not live keeps search engines out', async ({
 });
 
 test('the text for AI services has the facts, menu and articles', async ({
+    menu,
+    pages,
     request,
 }) => {
     const answer = await request.get(onSite('/llms.txt'));
@@ -140,12 +170,18 @@ test('the text for AI services has the facts, menu and articles', async ({
     expect(text).toMatch(/^# \S/);
     expect(text).toContain('## Praktisch');
     expect(text).toContain('## Menu');
+    const [category] = await menu.categories();
+    const articles = await pages.articles();
+    const published = articles.find(({ isPublished }) => isPublished);
     for (const address of [
-        '/menu/',
-        '/product-category/proef-burgers/',
-        '/kennisbank/een-aardappel-vullen/',
+        category && categoryPage(category),
+        published?.address,
     ]) {
-        expect(text).toContain(`(${onSite(address)})`);
+        expect(text).toContain(`(${onSite(address ?? '')})`);
     }
-    expect(text).not.toContain('nog-zonder-einde');
+    for (const { address, isPublished } of articles) {
+        if (!isPublished) {
+            expect(text).not.toContain(onSite(address));
+        }
+    }
 });

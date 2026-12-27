@@ -1,10 +1,14 @@
 import { randomUUID } from 'node:crypto';
 
+import { z } from 'zod';
+
 import { test } from '../content/content-test.ts';
 import { expect } from '../fixtures/shop.ts';
 import { LONGEST_FOLLOWING, ONE_PROJECT, onSite, openOnce } from './look.ts';
 
-const PHOTO = '/wp-content/uploads/proefkeuken/pizza-zonnewijzer';
+const Photos = z.object({
+    docs: z.array(z.object({ oldAddress: z.string() })),
+});
 
 test.beforeEach(({}, { project }) => {
     test.skip(
@@ -44,8 +48,6 @@ for (const address of [
     '/wp-json/wp/v2/users',
     '/author/iemand/',
     '/product/bestaat-echt-niet/',
-    '/in-de-maak/',
-    '/voor-later/',
 ]) {
     test(`${address} is a real 404`, async ({ request }) => {
         const answer = await request.get(onSite(address));
@@ -53,15 +55,28 @@ for (const address of [
     });
 }
 
-for (const address of [`${PHOTO}.webp`, `${PHOTO}-300x200.webp`]) {
-    test(`the old photo ${address} is shown`, async ({ request }) => {
+test('an old photo is shown, also in a smaller size', async ({
+    content,
+    request,
+}) => {
+    const answer = await content.ask(
+        'GET',
+        '/media?depth=0&limit=1&where[oldAddress][exists]=true',
+    );
+    const [photo] = Photos.parse(await answer.json()).docs;
+    test.skip(photo === undefined, 'No photo has an old address.');
+    const { oldAddress = '' } = photo ?? {};
+    for (const address of [
+        oldAddress,
+        oldAddress.replace(/(\.\w+)$/, '-300x200$1'),
+    ]) {
         const { goesTo, status } = await openOnce(request, onSite(address));
-        expect(status).toBe(308);
-        const photo = await request.get(onSite(goesTo ?? ''));
-        expect(photo.status()).toBe(200);
-        expect(photo.headers()['content-type']).toMatch(/^image\//);
-    });
-}
+        expect(status, address).toBe(308);
+        const shown = await request.get(onSite(goesTo ?? ''));
+        expect(shown.status()).toBe(200);
+        expect(shown.headers()['content-type']).toMatch(/^image\//);
+    }
+});
 
 test('a program for passwords finds where to change one', async ({
     request,

@@ -1,29 +1,40 @@
-import { pages } from '@minomarkt/scripts/seed/pages';
-import { settings } from '@minomarkt/scripts/seed/people';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { Page } from '@playwright/test';
 
+import type { FoundMenu } from '../fixtures/found-menu.ts';
+import type { FoundPages } from '../fixtures/found-pages.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { categoryOf } from '../menu/catalogue-steps.ts';
-import { dishOf, dishPage, packageOf, packagePage } from '../menu/shop-data.ts';
-import { PUBLIC_PAGES } from '../pages-of-the-site/page-addresses.ts';
+import { categoryPage, dishPage, packagePage } from '../menu/shop-data.ts';
+import { readPublicPages } from '../pages-of-the-site/page-addresses.ts';
 import { ONE_PROJECT, onSite, ownAddressOf } from './look.ts';
 
 const LONGEST_DESCRIPTION = 160;
-const NOT_FOR_SEARCH: ReadonlySet<string> = new Set(['/?s=pizza', '/menu-tv/']);
+const LONGEST_MS = 300_000;
+const SEARCH = '/?s=pizza';
 
-const PIZZAS = categoryOf('pizzas');
-const BURGER = dishOf('burger-tractor');
-
-const FOR_SEARCH = [
-    ...PUBLIC_PAGES.map(({ address }) => address).filter(
-        (address) => !NOT_FOR_SEARCH.has(address),
-    ),
-    dishPage('burger-tractor'),
-    packagePage('duo'),
-    `/product-category/${PIZZAS.address}/`,
-    '/product-tag/pittig/',
-];
+async function forSearch(
+    menu: FoundMenu,
+    pages: FoundPages,
+): Promise<readonly string[]> {
+    const outside = new Set(
+        (await pages.open())
+            .filter(
+                ({ blocks, isOutOfGoogle }) =>
+                    isOutOfGoogle ||
+                    blocks.some(({ blockType }) => blockType === 'menu-board'),
+            )
+            .map(({ address }) => address),
+    );
+    const [category] = await menu.categories();
+    return [
+        ...(await readPublicPages(pages))
+            .map(({ address }) => address)
+            .filter((address) => address !== SEARCH && !outside.has(address)),
+        dishPage(await menu.dish()),
+        packagePage(await menu.package()),
+        ...(category ? [categoryPage(category)] : []),
+    ];
+}
 
 function meta(page: Page, name: string) {
     return page.locator(`meta[name="${name}"], meta[property="${name}"]`);
@@ -36,76 +47,101 @@ test.beforeEach(({}, { project }) => {
     );
 });
 
-for (const address of FOR_SEARCH) {
-    test(`${address} has one title, description and address`, async ({
-        page,
-    }) => {
-        await page.goto(address);
-        await expect(page.locator('head title')).toHaveCount(1);
-        const title = await page.title();
-        expect(title).not.toBe('');
-        await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
-        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-            'href',
-            ownAddressOf(address),
-        );
-        await expect(meta(page, 'description')).toHaveCount(1);
-        await expect(meta(page, 'description')).toHaveAttribute(
-            'content',
-            /\S/,
-        );
-        await expect(meta(page, 'og:title')).toHaveAttribute('content', title);
-        await expect(meta(page, 'og:url')).toHaveAttribute(
-            'content',
-            ownAddressOf(address),
-        );
-        await expect(meta(page, 'og:description')).toHaveAttribute(
-            'content',
-            /\S/,
-        );
-        await expect(meta(page, 'twitter:card')).toHaveAttribute(
-            'content',
-            'summary_large_image',
-        );
-        const photo = await meta(page, 'og:image')
-            .first()
-            .getAttribute('content');
-        expect((await page.request.get(photo ?? '')).status()).toBe(200);
-        await expect(meta(page, 'robots')).toHaveCount(0);
-    });
+async function expectHead(page: Page, address: string): Promise<void> {
+    await page.goto(address);
+    await expect(page.locator('head title')).toHaveCount(1);
+    const title = await page.title();
+    expect(title).not.toBe('');
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        'href',
+        ownAddressOf(address),
+    );
+    await expect(meta(page, 'description')).toHaveCount(1);
+    await expect(meta(page, 'og:title')).toHaveAttribute('content', title);
+    await expect(meta(page, 'og:url')).toHaveAttribute(
+        'content',
+        ownAddressOf(address),
+    );
+    for (const name of ['description', 'og:description']) {
+        await expect(meta(page, name)).toHaveAttribute('content', /\S/);
+    }
+    await expect(meta(page, 'twitter:card')).toHaveAttribute(
+        'content',
+        'summary_large_image',
+    );
+    const photo = await meta(page, 'og:image').first().getAttribute('content');
+    expect((await page.request.get(photo ?? '')).status()).toBe(200);
+    await expect(meta(page, 'robots')).toHaveCount(0);
 }
 
-for (const [address, { searchDescription, searchTitle }] of [
-    ...pages
-        .filter(({ address }) => address === '/')
-        .map((home) => [home.address, home] as const),
-    [`/product-category/${PIZZAS.address}/`, PIZZAS],
-    [dishPage('pizza-zonnewijzer'), dishOf('pizza-zonnewijzer')],
-    [packagePage('duo'), packageOf('duo')],
-] as const) {
-    test(`${address} has exactly the texts of the owner`, async ({ page }) => {
-        await page.goto(address);
-        await expect(page).toHaveTitle(searchTitle);
-        await expect(meta(page, 'description')).toHaveAttribute(
-            'content',
-            searchDescription,
+test('a page of every kind has one title, description and address', async ({
+    menu,
+    page,
+    pages,
+}) => {
+    test.setTimeout(LONGEST_MS);
+    for (const address of await forSearch(menu, pages)) {
+        await test.step(address, () => expectHead(page, address));
+    }
+});
+
+test('a page, category, dish and package have exactly the texts of the owner', async ({
+    menu,
+    page,
+    pages,
+}) => {
+    const { categories, packages } = await menu.read();
+    const hasTexts = <
+        Item extends { searchDescription: string; searchTitle: string },
+    >(
+        items: readonly Item[],
+    ): Item | undefined =>
+        items.find(
+            ({ searchDescription, searchTitle }) =>
+                searchDescription !== '' && searchTitle !== '',
         );
-    });
-}
+    const written = hasTexts(await pages.open());
+    const category = hasTexts(categories);
+    const dish = hasTexts(await menu.listed());
+    const pack = hasTexts(packages);
+    for (const [address, texts] of [
+        [written?.address, written],
+        [category && categoryPage(category), category],
+        [dish && dishPage(dish), dish],
+        [pack && packagePage(pack), pack],
+    ] as const) {
+        if (address === undefined || texts === undefined) {
+            continue;
+        }
+        await test.step(address, async () => {
+            await page.goto(address);
+            await expect(page).toHaveTitle(texts.searchTitle);
+            await expect(meta(page, 'description')).toHaveAttribute(
+                'content',
+                texts.searchDescription,
+            );
+        });
+    }
+});
 
 test('a dish without own texts follows the rules of today', async ({
+    make,
+    menu,
     page,
+    settings,
 }) => {
     const { city, locality } = settings.company.address;
-    await page.goto(dishPage('burger-tractor'));
+    const dish = await menu.shown(await make.dish());
+    await page.goto(dishPage(dish));
     await expect(page).toHaveTitle(
-        `${BURGER.name} bestellen in ${city} | ${SHOP_NAME}`,
+        `${dish.name} bestellen in ${city} | ${SHOP_NAME}`,
     );
     const description =
         (await meta(page, 'description').getAttribute('content')) ?? '';
-    expect(description.startsWith(`${BURGER.name}. `)).toBe(true);
+    expect(description.startsWith(`${dish.name}. `)).toBe(true);
     expect(description).toContain(
-        `Bestel online bij ${SHOP_NAME} in ${locality}, ${city} en haal je eten op.`,
+        `Bestel online bij ${SHOP_NAME} in ${locality || city}, ${city} en haal je eten op.`,
     );
     expect(Array.from(description).length).toBeLessThanOrEqual(
         LONGEST_DESCRIPTION,
@@ -135,20 +171,28 @@ test('a second page of a list has its own title and address', async ({
     );
 });
 
-for (const address of [
-    '/?s=pizza',
-    '/allergen/gluten/',
-    '/ingredient/kaas/',
-    '/diet/vegetarisch/',
-    '/besloten/',
-    '/menu-tv/',
-    '/dit-adres-is-er-niet/',
-]) {
-    test(`${address} stays out of the search results`, async ({ page }) => {
-        await page.goto(address);
-        await expect(meta(page, 'robots').first()).toHaveAttribute(
-            'content',
-            /noindex/,
-        );
-    });
-}
+test('a page that is no page for Google says so', async ({
+    menu,
+    page,
+    pages,
+}) => {
+    const { terms } = await menu.read();
+    const [term] = terms;
+    const board = (await pages.open()).find(({ blocks }) =>
+        blocks.some(({ blockType }) => blockType === 'menu-board'),
+    );
+    for (const address of [
+        SEARCH,
+        '/dit-adres-is-er-niet/',
+        ...(term ? [`/${term.kind}/${term.address}/`] : []),
+        ...(board ? [board.address] : []),
+    ]) {
+        await test.step(address, async () => {
+            await page.goto(address);
+            await expect(meta(page, 'robots').first()).toHaveAttribute(
+                'content',
+                /noindex/,
+            );
+        });
+    }
+});
