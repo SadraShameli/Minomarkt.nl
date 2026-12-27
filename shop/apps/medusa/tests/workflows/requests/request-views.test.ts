@@ -38,13 +38,27 @@ describe('the possible actions', () => {
         expect(possibleActions({ ...position, ...changes })).toEqual(actions);
     });
 
-    it('has every action for many in a view where it can work', () => {
+    it('has in each view the actions for many of the plan', () => {
+        const inInbox = ['read', 'unread', 'spam', 'trash'];
+        expect(MANY_ACTIONS).toEqual({
+            closed: inInbox,
+            doubtful: ['restore', 'spam', 'trash'],
+            inbox: inInbox,
+            spam: ['restore', 'trash'],
+            trash: ['restore', 'delete'],
+            unread: inInbox,
+        });
+    });
+
+    it('has every action for many in a box where it can work', () => {
         for (const view of Object.values(RequestView)) {
-            const { box, isRead } = VIEW_CONTENT[view];
+            const { box } = VIEW_CONTENT[view];
             for (const action of MANY_ACTIONS[view]) {
-                const positions = [false, true]
-                    .filter((read) => isRead === null || read === isRead)
-                    .map((read) => ({ ...position, box, read }));
+                const positions = [false, true].map((read) => ({
+                    ...position,
+                    box,
+                    read,
+                }));
                 const works = positions.some((one) =>
                     possibleActions(one).includes(action),
                 );

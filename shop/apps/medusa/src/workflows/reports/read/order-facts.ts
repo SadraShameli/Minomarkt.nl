@@ -30,7 +30,7 @@ import { ReportDate } from './report-date.ts';
 const ORDERS_AT_ONCE = 500;
 const OLDEST_FIRST = { placed_at: 'ASC', id: 'ASC' } as const;
 
-const MAYBE_NEVER_RECEIVED: readonly OrderState[] = new Set([
+const MAYBE_NEVER_RECEIVED: ReadonlySet<OrderState> = new Set([
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
     OrderState.CancelRequested,

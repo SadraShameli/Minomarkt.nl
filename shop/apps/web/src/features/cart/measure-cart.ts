@@ -13,7 +13,7 @@ import {
 
 import { type CartEvent, type CartWish, WishKind } from './cart-wishes';
 
-const MEASURED_CHANGES: readonly WishKind[] = new Set([
+const MEASURED_CHANGES: ReadonlySet<WishKind> = new Set([
     WishKind.AddDish,
     WishKind.AddPackage,
     WishKind.ChangeLine,

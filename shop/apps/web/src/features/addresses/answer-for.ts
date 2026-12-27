@@ -13,7 +13,7 @@ import { rememberUnknown } from './unknown';
 
 const LONGEST_WAIT_MS = 3000;
 const LONGEST_FIRST_WAIT_MS = 10_000;
-const READING_METHODS: readonly string[] = new Set(['GET', 'HEAD']);
+const READING_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD']);
 
 const MAY_CHANGE_BACK = { 'cache-control': 'no-cache' } as const;
 

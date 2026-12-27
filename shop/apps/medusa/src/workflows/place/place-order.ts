@@ -42,7 +42,7 @@ export interface OrderOfCart extends PlacedOrder {
     readonly mustStartPayment: boolean;
 }
 
-const OPEN_STATES: readonly PaymentState[] = new Set([
+const OPEN_STATES: ReadonlySet<PaymentState> = new Set([
     PaymentState.Open,
     PaymentState.Pending,
 ]);

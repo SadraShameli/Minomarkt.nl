@@ -8,7 +8,7 @@ import {
     unknownAddresses,
 } from '@minomarkt/infra/start-data/data/pages';
 import { Role } from '@minomarkt/shared/values/people';
-import type { Payload, TypedUser } from 'payload';
+import type { GlobalSlug, Payload } from 'payload';
 
 import { findRefusal } from '~/content/fields/address';
 import { LinkKind } from '~/content/fields/link';
@@ -38,19 +38,19 @@ import {
 } from './tools';
 import { fill, targetValues } from './values';
 
-const OWNER: TypedUser = {
+const OWNER = {
     _strategy: STAFF_STRATEGY,
     collection: 'users',
     id: 0,
     role: Role.Owner,
-};
-
-const GLOBALS = {
-    'error-pages': siteTexts.errorPages,
-    footer: namesOfFooter(siteTexts.footer),
-    'packages-page': namesOfPackagesPage(siteTexts.packagesPage),
-    site: siteTexts.site,
 } as const;
+
+const GLOBALS = [
+    ['error-pages', siteTexts.errorPages],
+    ['footer', namesOfFooter(siteTexts.footer)],
+    ['packages-page', namesOfPackagesPage(siteTexts.packagesPage)],
+    ['site', siteTexts.site],
+] as const;
 
 async function blockValues(shown: PageBlock, title: string, finder: Finder) {
     const slug = shown.block;
@@ -142,7 +142,7 @@ async function fillPage(
 
 async function fillGlobal(
     payload: Payload,
-    slug: string,
+    slug: GlobalSlug,
     data: object,
     finder: Finder,
 ): Promise<void> {
@@ -164,9 +164,13 @@ async function fillGlobal(
     if (filled.left.length > 0) {
         tellSkipped(`${filled.left.join(', ')} van ${slug}, zonder veld`);
     }
+    const values: Record<string, unknown> = {
+        ...filled.values,
+        _status: 'published',
+    };
     await payload.updateGlobal({
         context: NO_REFRESH,
-        data: { ...filled.values, _status: 'published' },
+        data: values,
         depth: 0,
         slug,
         user: OWNER,
@@ -226,7 +230,7 @@ await load(async (payload) => {
         await fillPage(payload, page, finder);
     }
     await fillGlobal(payload, 'page-links', pageLinks, finder);
-    for (const [slug, data] of Object.entries(GLOBALS)) {
+    for (const [slug, data] of GLOBALS) {
         await fillGlobal(payload, slug, data, finder);
     }
     for (const redirect of redirects) {

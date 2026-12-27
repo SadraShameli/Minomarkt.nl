@@ -89,7 +89,7 @@ type RefundRow = InferTypeOf<typeof RefundRecord>;
 type ChargebackRow = InferTypeOf<typeof Chargeback>;
 type EntryRow = InferTypeOf<typeof PointsEntry>;
 
-const ACCEPTED: readonly RefundState[] = new Set([
+const ACCEPTED: ReadonlySet<RefundState> = new Set([
     RefundState.AtMollie,
     RefundState.Done,
 ]);

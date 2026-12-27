@@ -76,7 +76,7 @@ import {
 
 const ANSWER_KEPT_SECONDS = 60 * 60;
 
-const ENDED_ATTEMPTS: readonly PaymentState[] = new Set([
+const ENDED_ATTEMPTS: ReadonlySet<PaymentState> = new Set([
     PaymentState.Canceled,
     PaymentState.Expired,
     PaymentState.Failed,

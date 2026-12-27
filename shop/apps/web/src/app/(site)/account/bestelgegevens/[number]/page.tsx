@@ -15,7 +15,7 @@ import { readOrder } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Bestelgegevens' };
 
-const NOT_YOURS: readonly ProblemCode[] = new Set([
+const NOT_YOURS: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.NotAllowed,
     ProblemCode.NotFound,
 ]);

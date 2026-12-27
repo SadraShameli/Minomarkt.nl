@@ -17,7 +17,7 @@ const PRIVATE_BLOCKS: readonly string[] = [
     'cart',
     'checkout',
 ];
-const BLOCKS_WITHOUT_OWN_TEXT: readonly string[] = new Set([
+const BLOCKS_WITHOUT_OWN_TEXT: ReadonlySet<string> = new Set([
     ...PRIVATE_BLOCKS,
     'bundle',
     'company-details',

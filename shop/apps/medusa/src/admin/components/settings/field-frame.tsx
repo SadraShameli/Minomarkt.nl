@@ -5,6 +5,10 @@ import { useTranslation } from 'react-i18next';
 export const CALM_WHEN_WRONG =
     'aria-[invalid=true]:!shadow-borders-base invalid:!shadow-borders-base';
 
+export function labelIdOf(id: string): string {
+    return `${id}-label`;
+}
+
 export interface ControlProps {
     readonly 'aria-describedby': string | undefined;
     readonly 'aria-invalid': boolean;
@@ -36,7 +40,7 @@ export function FieldFrame({
     const hintId = explanation ? `${id}-hint` : null;
     const faultId = isWrong ? `${id}-fault` : null;
     const label = (
-        <Label htmlFor={id} size="small" weight="plus">
+        <Label htmlFor={id} id={labelIdOf(id)} size="small" weight="plus">
             {ownLabel ?? t(`${textKey}.label`)}
         </Label>
     );

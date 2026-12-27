@@ -1,8 +1,7 @@
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 import { Settings } from '@minomarkt/shared/settings/groups';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, vi } from 'vitest';
 
 import { GROUP_PAGES } from '~/admin/components/settings/groups/index';
@@ -10,6 +9,7 @@ import { GROUP_PAGES } from '~/admin/components/settings/groups/index';
 export const ask = vi.fn();
 
 interface Stored {
+    readonly answers?: Readonly<Record<string, object>>;
     readonly content?: object;
     readonly facts?: object;
     readonly keys?: object;
@@ -17,18 +17,18 @@ interface Stored {
 
 export async function showGroup(
     group: SettingGroup,
-    { content = {}, facts = {}, keys = {} }: Stored = {},
+    { answers = {}, content = {}, facts = {}, keys = {} }: Stored = {},
 ): Promise<void> {
     const Page = GROUP_PAGES[group];
     if (!Page) {
         throw new Error(`The group ${group} has no page`);
     }
     vi.stubGlobal('fetch', ask);
-    ask.mockImplementation(async (_: string, init?: RequestInit) =>
+    ask.mockImplementation(async (address: string, init?: RequestInit) =>
         Response.json(
             init?.method === 'POST'
                 ? { isFollowedUp: true, version: 'setver_2' }
-                : {
+                : (answers[address] ?? {
                       content: Settings[group].parse(content),
                       facts: {
                           alertSwitches: [],
@@ -44,22 +44,10 @@ export async function showGroup(
                       keys,
                       version: 'setver_1',
                       versions: [],
-                  },
+                  }),
         ),
     );
-    render(
-        <QueryClientProvider
-            client={
-                new QueryClient({
-                    defaultOptions: { queries: { retry: false } },
-                })
-            }
-        >
-            <MemoryRouter>
-                <Page />
-            </MemoryRouter>
-        </QueryClientProvider>,
-    );
+    showInDashboard(<Page />);
     await screen.findByRole('button', { name: 'form.save' });
 }
 

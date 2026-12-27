@@ -15,7 +15,7 @@ function arrive(value: string): void {
 }
 
 beforeEach(() => {
-    document.cookie = 'mino_messages=; Max-Age=0; Path=/';
+    document.cookie = 'mino_messages=; Max-Age=-1; Path=/';
 });
 
 afterEach(() => {

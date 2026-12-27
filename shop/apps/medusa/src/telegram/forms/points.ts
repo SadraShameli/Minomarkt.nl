@@ -4,6 +4,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import {
+    AskedCorrection,
     PointsCorrection,
     startCorrectingPoints,
 } from '~/workflows/customers/correct-points';
@@ -40,7 +41,7 @@ export async function askToCorrect(
     points: number,
     reason: string,
 ): Promise<Screen> {
-    const correction = readBody(PointsCorrection, { points, reason });
+    const correction = readBody(AskedCorrection, { points, reason });
     const signed = `${points > 0 ? '+' : ''}${points}`;
     return showQuestion(
         () =>

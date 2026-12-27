@@ -199,7 +199,7 @@ export class CouponsService extends MedusaService({ CouponRule, CouponUse }) {
         scope: MedusaContainer,
         coupon: CouponOnCart | CouponOnOrder,
     ): Promise<void> {
-        const owner =
+        const owner: Record<string, string | null> =
             'orderId' in coupon
                 ? { order_id: coupon.orderId }
                 : { cart_id: coupon.cartId, order_id: null };

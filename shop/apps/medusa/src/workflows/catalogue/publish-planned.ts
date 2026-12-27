@@ -26,7 +26,7 @@ import {
     type VersionContent,
 } from './write-version.ts';
 
-const TRIES_LATER: readonly ProblemCode[] = new Set([
+const TRIES_LATER: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.Busy,
     ProblemCode.ChangedMeanwhile,
 ]);

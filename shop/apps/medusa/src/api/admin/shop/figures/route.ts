@@ -11,7 +11,7 @@ import { readAsked } from '~/workflows/reports/report-query';
 
 import { answerReport } from './answer.ts';
 
-const SHOWN_HERE: readonly string[] = new Set([
+const SHOWN_HERE: ReadonlySet<string> = new Set([
     ReportName.Figures,
     ReportName.Morning,
     ReportName.Evening,

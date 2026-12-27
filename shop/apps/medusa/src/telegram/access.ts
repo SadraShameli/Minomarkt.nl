@@ -182,7 +182,7 @@ export function admit(
     };
 }
 
-const COUNTER_WORK: readonly string[] = new Set([
+const COUNTER_WORK: ReadonlySet<string> = new Set([
     '/aan',
     '/bestelling',
     '/notitie',
@@ -204,7 +204,7 @@ const COUNTER_WORK: readonly string[] = new Set([
     ActionCode.PrintAgain,
 ]);
 
-const COUNTER_SCREENS: readonly ScreenCode[] = new Set([
+const COUNTER_SCREENS: ReadonlySet<ScreenCode> = new Set([
     ScreenCode.HandOver,
     ScreenCode.Notes,
     ScreenCode.Open,

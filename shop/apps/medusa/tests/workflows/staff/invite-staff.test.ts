@@ -60,7 +60,9 @@ function link(userId: string) {
 
 beforeEach(() => {
     vi.resetAllMocks();
-    shop = pretendStaff([memberRow(OWNER.id, { role: Role.Owner })]);
+    shop = pretendStaff([
+        memberRow(OWNER.id, { role: Role.Owner, user_id: OWNER.userId }),
+    ]);
     flows.createInvites.mockResolvedValue([INVITE]);
     flows.refreshInvites.mockResolvedValue([
         { ...INVITE, token: 'newer-token' },

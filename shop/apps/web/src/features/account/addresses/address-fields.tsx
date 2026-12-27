@@ -44,7 +44,7 @@ const INPUTS: Readonly<
     postal_code: { autoComplete: 'postal-code' },
 };
 
-const SEARCHED_BY: readonly AddressText[] = new Set([
+const SEARCHED_BY: ReadonlySet<AddressText> = new Set([
     'address_2',
     'postal_code',
 ]);

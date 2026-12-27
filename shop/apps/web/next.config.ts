@@ -11,7 +11,7 @@ import {
 import { PHOTO_SETTINGS } from './src/content/photo-settings.ts';
 import { withSourceMaps } from './src/features/error-reports/source-maps.ts';
 
-const STARTING_PHASES: readonly string[] = new Set([
+const STARTING_PHASES: ReadonlySet<string> = new Set([
     PHASE_DEVELOPMENT_SERVER,
     PHASE_PRODUCTION_SERVER,
 ]);

@@ -28,7 +28,7 @@ export interface DraftPackage {
 
 export type DraftLine = DraftDish | DraftPackage;
 
-const CAN_BE_ORDERED: readonly DishAvailability[] = new Set([
+const CAN_BE_ORDERED: ReadonlySet<DishAvailability> = new Set([
     DishAvailability.Available,
     DishAvailability.PreorderOpen,
 ]);

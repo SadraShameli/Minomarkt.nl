@@ -9,7 +9,7 @@ vi.mock('~/workflows/content/ask-photos', () => ({
     readPhotoOfNow,
 }));
 vi.mock('~/workflows/settings/save-settings', () => ({
-    saveSettings: {},
+    saveSettings: { runAsStep: vi.fn() },
 }));
 
 const OLD = {

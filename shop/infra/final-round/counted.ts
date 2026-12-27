@@ -39,7 +39,7 @@ const VitestReport = z.object({
     ),
 });
 
-const VITEST_RAN: readonly string[] = new Set(['failed', 'passed']);
+const VITEST_RAN: ReadonlySet<string> = new Set(['failed', 'passed']);
 
 function ranIn({ specs, suites = [] }: PlaywrightSuite): number {
     const own = specs

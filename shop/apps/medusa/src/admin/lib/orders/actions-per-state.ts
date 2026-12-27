@@ -43,7 +43,7 @@ const ACTION_OF_STEP: Readonly<Partial<Record<OrderState, OrderAction>>> = {
     [OrderState.NotPickedUp]: OrderAction.NotPickedUp,
 };
 
-const DELAYED_IN: readonly OrderState[] = new Set([
+const DELAYED_IN: ReadonlySet<OrderState> = new Set([
     OrderState.Received,
     OrderState.Preparing,
 ]);

@@ -460,6 +460,7 @@ export const medusaTexts = {
     },
     store: {
         currencyAlreadyAdded: 'De valuta is al toegevoegd aan je winkel.',
+        localeAlreadyAdded: 'De taal is al toegevoegd aan je winkel.',
         manageYourStoresDetails: 'Beheer de gegevens van je winkel',
         removeCurrencyWarning_one:
             'Je staat op het punt {{count}} valuta uit je winkel te verwijderen. Zorg ervoor dat je alle prijzen die de valuta gebruiken hebt verwijderd voordat je doorgaat.',

@@ -49,7 +49,7 @@ async function readLinkedPages(payload: Payload): Promise<LinkedPages> {
             id: { in: ids.map(([, id]) => id) },
         },
     });
-    const live = new Set(docs.map(({ id }) => id));
+    const live = new Set<Id>(docs.map(({ id }) => id));
     return new Map(ids.filter(([, id]) => live.has(id)));
 }
 

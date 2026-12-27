@@ -272,7 +272,7 @@ const groupList = [
 export type ChoiceGroupKey = (typeof groupList)[number]['key'];
 export type ChoiceKey = (typeof groupList)[number]['choices'][number]['key'];
 
-export const choiceGroups: readonly (ChoiceGroup & {
+export const choiceGroups: readonly (Omit<ChoiceGroup, 'choices' | 'key'> & {
     key: ChoiceGroupKey;
     choices: readonly (Choice & { key: ChoiceKey })[];
 })[] = groupList;

@@ -63,7 +63,12 @@ let remembered: Remembered[] = [];
 function startTime(pid: number): string {
     return spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], {
         encoding: 'utf8',
-        env: { LC_ALL: 'C', PATH: process.env.PATH, TZ: 'UTC' },
+        env: {
+            LC_ALL: 'C',
+            NODE_ENV: process.env.NODE_ENV,
+            PATH: process.env.PATH,
+            TZ: 'UTC',
+        },
     }).stdout.trim();
 }
 

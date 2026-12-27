@@ -12,7 +12,7 @@ const HEADERS = {
     'x-robots-tag': 'noindex',
 } as const;
 
-const UNKNOWN: readonly ProblemCode[] = new Set([
+const UNKNOWN: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.DetailsMissing,
     ProblemCode.NotAllowed,
     ProblemCode.NotFound,

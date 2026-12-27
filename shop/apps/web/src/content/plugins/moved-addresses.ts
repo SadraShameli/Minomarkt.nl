@@ -44,6 +44,8 @@ const HAS_DRAFTS: Readonly<Record<MovedCollection, boolean>> = {
 const Id = z.union([z.number(), z.string()]);
 type Id = z.infer<typeof Id>;
 
+const MovedId = z.number();
+
 const IdOrRecord = z.union([
     Id,
     z.object({ id: Id }).transform(({ id }) => id),
@@ -166,7 +168,7 @@ async function redirectTo(
     req: PayloadRequest,
     from: string,
     collection: MovedCollection,
-    id: Id,
+    id: number,
 ): Promise<void> {
     const data = {
         from,
@@ -217,7 +219,7 @@ function followMove(collection: MovedCollection): CollectionAfterChangeHook {
             return;
         }
         await switchOff(req, address);
-        const id = Id.parse(doc.id);
+        const id = MovedId.parse(doc.id);
         const last = req.context[keyOf(collection, id)];
         if (
             typeof last === 'string' &&

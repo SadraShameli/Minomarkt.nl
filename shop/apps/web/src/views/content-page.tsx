@@ -37,7 +37,7 @@ const MissingView = dynamic(
 
 const MENU_BOARD = 'menu-board';
 const KNOWLEDGE_BASE = 'knowledge-base';
-const LIST_BLOCKS: readonly string[] = new Set([
+const LIST_BLOCKS: ReadonlySet<string> = new Set([
     KNOWLEDGE_BASE,
     'product-overview',
 ]);

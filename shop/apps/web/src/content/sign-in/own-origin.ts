@@ -1,7 +1,7 @@
 import { environment } from '~/environment';
 
-const READING_METHODS: readonly string[] = new Set(['GET', 'HEAD']);
-const OWN_PLACES: readonly (string | null)[] = new Set(['same-origin', 'none']);
+const READING_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD']);
+const OWN_PLACES: ReadonlySet<string | null> = new Set(['same-origin', 'none']);
 
 function isLinkFromElsewhere(headers: Headers): boolean {
     return (

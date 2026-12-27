@@ -69,7 +69,7 @@ interface SessionBefore {
     readonly session: SessionAtMedusa;
 }
 
-const ENDED: readonly PaymentCollectionStatus[] = new Set([
+const ENDED: ReadonlySet<PaymentCollectionStatus> = new Set([
     PaymentCollectionStatus.CANCELED,
     PaymentCollectionStatus.COMPLETED,
 ]);

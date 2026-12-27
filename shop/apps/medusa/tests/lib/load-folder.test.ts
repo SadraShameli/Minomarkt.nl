@@ -15,10 +15,10 @@ beforeEach(async () => {
 afterEach(() => rm(folder, { recursive: true }));
 
 it('loads a file without a default export as nothing', async () => {
-    await writeFile(join(folder, 'part.js'), 'exports.default = 7;');
+    await writeFile(join(folder, 'part.js'), 'exports.default = { seven: 7 };');
     await writeFile(join(folder, 'helper.js'), 'exports.help = 1;');
     expect(await loadNamedFiles(folder)).toEqual([
         { name: 'helper', value: undefined },
-        { name: 'part', value: 7 },
+        { name: 'part', value: { seven: 7 } },
     ]);
 });

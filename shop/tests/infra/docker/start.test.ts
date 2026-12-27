@@ -27,6 +27,7 @@ function start(...words: readonly string[]) {
     return spawnSync('bash', [join(shop, 'infra/docker/start.sh'), ...words], {
         encoding: 'utf8',
         env: {
+            NODE_ENV: 'production',
             PATH: `${join(shop, 'programs')}:${process.env.PATH ?? ''}`,
             SHOP_STATE: join(shop, 'state'),
         },
@@ -117,6 +118,7 @@ describe('the start of the shop image', () => {
             {
                 encoding: 'utf8',
                 env: {
+                    NODE_ENV: 'production',
                     PATH: `${join(shop, 'programs')}:${process.env.PATH ?? ''}`,
                     SHOP_PROGRAM: 'render',
                     SHOP_STATE: join(shop, 'state'),

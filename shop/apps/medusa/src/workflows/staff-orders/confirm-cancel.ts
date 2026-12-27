@@ -54,7 +54,7 @@ import { type MoneyBack, moneyBackText } from './refund-text.ts';
 
 const MOST_ORDERS = 50;
 
-const ON_THE_WAY: readonly RefundState[] = new Set([
+const ON_THE_WAY: ReadonlySet<RefundState> = new Set([
     RefundState.Requested,
     RefundState.Waiting,
 ]);

@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { prepareCertificate } from './certificate.ts';
 
 const HOST = 'localhost';
-const READING_METHODS: readonly string[] = new Set(['GET', 'HEAD']);
+const READING_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD']);
 const PHOTO = /^\/api\/media\/file\/[^/?]+(?:\?.*)?$/;
 const NOT_READY = 'Dit programma start nog. Laad de pagina zo opnieuw.';
 

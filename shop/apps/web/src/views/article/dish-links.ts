@@ -9,7 +9,7 @@ type NamedDish = Pick<Dish, 'address' | 'name'>;
 const NUMBERED = 'ol';
 const LIST = 'list';
 const LIST_ITEM = 'listitem';
-const LINKS: readonly string[] = new Set(['autolink', 'link']);
+const LINKS: ReadonlySet<string> = new Set(['autolink', 'link']);
 const SPACES = /\s+/gu;
 const PATTERN_SIGN = /[.*+?^${}()|[\]\\]/g;
 

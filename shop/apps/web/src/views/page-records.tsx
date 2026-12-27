@@ -44,7 +44,7 @@ import type { PageContent } from './types';
 const QUESTIONS = 'accordion';
 const ORDER_LIST = 'product-overview';
 
-const BLOCKS_WITHOUT_RECORDS: readonly string[] = new Set([
+const BLOCKS_WITHOUT_RECORDS: ReadonlySet<string> = new Set([
     'account-dashboard',
     'cart',
     'checkout',

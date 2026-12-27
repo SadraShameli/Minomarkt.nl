@@ -46,11 +46,11 @@ function mentions(
 async function change(
     scope: MedusaContainer,
     sql: string,
-    values: readonly unknown[],
+    values: readonly (string | string[])[],
 ): Promise<number> {
     const changed: unknown = await scope
         .resolve(ContainerRegistrationKeys.PG_CONNECTION)
-        .raw(sql, [...values] as never);
+        .raw(sql, values);
     return Changed.parse(changed).rowCount ?? 0;
 }
 

@@ -74,7 +74,7 @@ describe('the question about allergens that moved', () => {
             consent: true,
         });
         expect(wish.consentText).toContain('Dit zijn gezondheidsgegevens');
-        expect(screen.queryByRole('region')).toBeNull();
+        await waitFor(() => expect(screen.queryByRole('region')).toBeNull());
         expect(document.activeElement?.tagName).toBe('H1');
     });
 

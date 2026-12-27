@@ -68,7 +68,7 @@ export const RECORD_FIELDS = {
 } as const;
 
 const PUBLISHED = 'published';
-const WITHIN_A_LINE: readonly string[] = new Set(['autolink', 'link']);
+const WITHIN_A_LINE: ReadonlySet<string> = new Set(['autolink', 'link']);
 const KIND_OF_COLLECTION: Readonly<
     Record<string, typeof LinkKind.Article | typeof LinkKind.Page>
 > = { articles: LinkKind.Article, pages: LinkKind.Page };

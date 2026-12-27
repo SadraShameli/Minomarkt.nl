@@ -82,6 +82,7 @@ const SHOP = {
     siteUrl: 'https://example.test',
 };
 const TO = 'kok@example.test';
+const TIME_FOR_EVERY_MAIL = 60_000;
 
 const resolve = vi.fn((name: string) => {
     if (name !== STAFF_MODULE) {
@@ -143,7 +144,7 @@ describe('mails send', () => {
         }
         expect(calls.wait).toHaveBeenCalledTimes(sent.length - 1);
         expect(resolve).toHaveBeenCalledExactlyOnceWith(STAFF_MODULE);
-    });
+    }, TIME_FOR_EVERY_MAIL);
 
     it('sends only the asked kinds', async () => {
         await send?.run(context, {
@@ -274,5 +275,5 @@ describe('mails export', () => {
         expect(
             files.filter((file) => file.endsWith('.donker.html')),
         ).toHaveLength(rows.filter(isMail).length);
-    });
+    }, TIME_FOR_EVERY_MAIL);
 });

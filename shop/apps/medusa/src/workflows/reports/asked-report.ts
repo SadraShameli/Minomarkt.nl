@@ -128,7 +128,7 @@ export const TAX_KINDS: readonly string[] = [
     ReportName.TaxLines,
 ];
 
-const STAFF_KINDS: readonly string[] = new Set([
+const STAFF_KINDS: ReadonlySet<string> = new Set([
     ReportName.Figures,
     ReportName.Morning,
     ReportName.Evening,

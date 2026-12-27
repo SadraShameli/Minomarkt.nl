@@ -66,7 +66,7 @@ const DAYS_TO_LOOK_FOR_CHANGES = 30;
 const NO_ANSWER = 'Mollie geeft geen antwoord.';
 const NO_ANSWER_EVENT = 'no_answer';
 
-const CAN_HAVE_FAILED: readonly RefundState[] = new Set([
+const CAN_HAVE_FAILED: ReadonlySet<RefundState> = new Set([
     RefundState.AtMollie,
     RefundState.Failed,
 ]);

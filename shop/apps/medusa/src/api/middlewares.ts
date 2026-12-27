@@ -61,7 +61,7 @@ const SIGN_IN_BY_NAME = '/auth/user';
 const STAFF_ACTOR = 'user';
 const CUSTOMER_ACTOR = 'customer';
 
-const READING: readonly string[] = new Set([Method.Get, 'HEAD']);
+const READING: ReadonlySet<string> = new Set([Method.Get, 'HEAD']);
 
 const UNAVAILABLE = 503;
 const UNAVAILABLE_TEXT =

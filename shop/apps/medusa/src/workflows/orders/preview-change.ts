@@ -41,13 +41,13 @@ export type PreviewChangeInput = OrderChange &
     Pick<ChangeOrderInput, 'actor'> &
     Partial<Pick<ChangeOrderInput, 'previewKey'>>;
 
-const CHANGEABLE: readonly OrderState[] = new Set([
+const CHANGEABLE: ReadonlySet<OrderState> = new Set([
     OrderState.WaitingForPayment,
     OrderState.Received,
     OrderState.Preparing,
 ]);
 
-const REFUSED_CHANGES: readonly string[] = new Set([
+const REFUSED_CHANGES: ReadonlySet<string> = new Set([
     'refunded_coupon_without_its_code',
     'refunded_piece_cannot_be_removed',
 ]);

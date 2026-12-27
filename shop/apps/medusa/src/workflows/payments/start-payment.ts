@@ -52,14 +52,14 @@ interface WantedPayment {
     readonly purpose: PaymentPurpose;
 }
 
-const PAYABLE_STATES: readonly OrderState[] = new Set([
+const PAYABLE_STATES: ReadonlySet<OrderState> = new Set([
     OrderState.WaitingForPayment,
     OrderState.Received,
     OrderState.Preparing,
     OrderState.Ready,
 ]);
 
-const STARTED_STATES: readonly PaymentState[] = new Set([
+const STARTED_STATES: ReadonlySet<PaymentState> = new Set([
     PaymentState.Open,
     PaymentState.Pending,
     PaymentState.Paid,

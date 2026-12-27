@@ -11,7 +11,7 @@ function sentHeaders(): Headers {
 
 beforeEach(() => {
     vi.resetAllMocks();
-    ask.mockResolvedValue(Response.json({}));
+    ask.mockImplementation(async () => Response.json({}));
     vi.stubGlobal('fetch', ask);
 });
 

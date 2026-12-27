@@ -54,7 +54,7 @@ const CARD =
 const CARD_TITLE =
     'mb-space-12 text-[23px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[28px]';
 
-const POINTS_LINES: readonly OrderExtra[] = new Set([
+const POINTS_LINES: ReadonlySet<OrderExtra> = new Set([
     OrderExtra.PointsEarned,
     OrderExtra.PointsExpected,
     OrderExtra.PointsGivenBack,

@@ -39,7 +39,7 @@ import {
 } from './pay/ways-to-pay';
 import type { ShopPages } from './shop-pages';
 
-const CLOSED_ROWS: readonly OrderRow[] = new Set([
+const CLOSED_ROWS: ReadonlySet<OrderRow> = new Set([
     OrderRow.ExpiredTimeOver,
     OrderRow.ExpiredTimeGone,
     OrderRow.ExpiredPartsGone,

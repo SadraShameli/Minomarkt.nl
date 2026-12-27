@@ -58,7 +58,7 @@ const SHOWN_JOBS = 4;
 const BETWEEN = ' · ';
 const UUID_PARTS = /^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/;
 
-const BEFORE_RECEIVED: readonly OrderState[] = new Set([
+const BEFORE_RECEIVED: ReadonlySet<OrderState> = new Set([
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
 ]);

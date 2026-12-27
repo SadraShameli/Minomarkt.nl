@@ -13,6 +13,9 @@ const { prompt } = vi.hoisted(() => ({ prompt: vi.fn() }));
 vi.mock('@medusajs/dashboard/components', () => ({
     Combobox: ({ id }: { id: string }) => <input id={id} />,
 }));
+vi.mock('~/admin/components/access/ask-question', () => ({
+    askQuestion: prompt,
+}));
 vi.mock(import('@medusajs/ui'), async (importOriginal) => ({
     ...(await importOriginal()),
     usePrompt: () => prompt,

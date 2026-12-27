@@ -1,5 +1,5 @@
 const STREET_WITH_NUMBER =
-    /^(.*\S)[\s,]+(\d{1,5}(?:\s*[-/]\s*\d+)?\s*[a-z]{0,4})$/i;
+    /^(.*[^\s,])[\s,]+(\d{1,5}(?:\s*[-/]\s*\d+)?\s*[a-z]{0,4})$/i;
 const NUMBER_WITH_ADDITION = /^(\d{1,5})[\s/-]*(.*)$/;
 const FILLED_IN_BY_BROWSER = 'insertReplacementText';
 

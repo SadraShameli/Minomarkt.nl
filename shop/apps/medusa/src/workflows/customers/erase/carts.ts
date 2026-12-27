@@ -42,11 +42,11 @@ const ONE_OPEN_CART = `
 async function findCarts(
     scope: MedusaContainer,
     question: string,
-    values: readonly (string | readonly string[])[],
+    values: readonly (string | string[])[],
 ): Promise<string[]> {
     const found: unknown = await scope
         .resolve(ContainerRegistrationKeys.PG_CONNECTION)
-        .raw(question, [...values] as never);
+        .raw(question, values);
     return Found.parse(found).rows.map(({ id }) => id);
 }
 
@@ -55,8 +55,8 @@ function findOpenCarts(
     { customerIds, ownEmails, phones }: PersonData,
 ): Promise<string[]> {
     return findCarts(scope, OPEN_CARTS, [
-        customerIds,
-        ownEmails,
+        [...customerIds],
+        [...ownEmails],
         phones.flatMap((phone) => phoneDigitsOf(phone) ?? []),
     ]);
 }

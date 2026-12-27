@@ -85,9 +85,9 @@ describe("Medusa's own addresses", () => {
         expect((await provider.authenticate()).success).toBe(false);
     });
 
-    it('have no way back from another site', async () => {
-        await expect(
-            provider.validateCallback(request, identities),
-        ).rejects.toThrow('not implemented');
+    it('have no way back from another site', () => {
+        expect(() => provider.validateCallback(request, identities)).toThrow(
+            'not implemented',
+        );
     });
 });

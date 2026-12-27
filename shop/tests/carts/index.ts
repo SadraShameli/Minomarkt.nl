@@ -70,9 +70,13 @@ export function choicesOf(line: ExampleLine): ChoiceKey[] {
     return line.choices ?? DISHES[line.dish].usualChoices;
 }
 
-function copiesOf(items: ExampleItem[]) {
+type Copy =
+    | { item: null; key: null; lines: ExampleLine[] }
+    | { item: ExamplePackage; key: string; lines: ExampleLine[] };
+
+function copiesOf(items: ExampleItem[]): Copy[] {
     let count = 0;
-    return items.flatMap((item) => {
+    return items.flatMap((item): Copy[] => {
         if ('dish' in item) {
             return [{ item: null, key: null, lines: [item] }];
         }

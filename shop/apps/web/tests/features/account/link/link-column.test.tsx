@@ -1,6 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { LinkKind } from '@minomarkt/shared/values/people';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { LinkColumn } from '~/features/account/link/link-column';
@@ -64,8 +64,10 @@ it('says at once what changed in the cart', async () => {
     show(LinkKind.ClaimOrders);
     fireEvent.click(screen.getByRole('button', { name: 'Bevestigen' }));
     await screen.findByText(/1 eerdere bestelling/);
-    expect(showMessage).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({ stays: true, text }),
+    await waitFor(() =>
+        expect(showMessage).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ stays: true, text }),
+        ),
     );
 });
 

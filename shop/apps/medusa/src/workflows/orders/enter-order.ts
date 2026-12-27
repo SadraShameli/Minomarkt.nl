@@ -44,7 +44,7 @@ import { placeOrder } from '../place/place-order.ts';
 import { removeCarts } from '../running/clean-up/carts.ts';
 import { queuePaymentLink } from './queue-payment-link.ts';
 
-const PAYMENT_CAN_FOLLOW: readonly (ProblemCode | undefined)[] = new Set([
+const PAYMENT_CAN_FOLLOW: ReadonlySet<ProblemCode | undefined> = new Set([
     ProblemCode.PaymentNotPossible,
     ProblemCode.PaymentUnanswered,
 ]);

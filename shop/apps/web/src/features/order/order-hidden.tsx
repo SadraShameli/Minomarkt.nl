@@ -21,7 +21,7 @@ export const Unseen = {
 
 export type Unseen = (typeof Unseen)[keyof typeof Unseen];
 
-const NOT_TO_BE_SEEN: readonly ProblemCode[] = new Set([
+const NOT_TO_BE_SEEN: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.NotAllowed,
     ProblemCode.NotFound,
 ]);

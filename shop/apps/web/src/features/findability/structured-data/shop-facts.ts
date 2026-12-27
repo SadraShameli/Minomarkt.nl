@@ -28,7 +28,7 @@ const OTHER_NAMES = [
 
 const MAPS_SEARCH = 'https://www.google.com/maps/search/';
 
-const MESSAGING_HOSTS: readonly string[] = new Set([
+const MESSAGING_HOSTS: ReadonlySet<string> = new Set([
     'api.whatsapp.com',
     'wa.me',
     'whatsapp.com',

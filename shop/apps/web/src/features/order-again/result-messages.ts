@@ -12,7 +12,7 @@ const NOT_ORDERED = 'Bestelling kon niet opnieuw worden geplaatst.';
 const NOTHING_LEFT =
     'Geen producten uit deze bestelling konden opnieuw worden toegevoegd.';
 
-const NOT_AVAILABLE: readonly ProblemCode[] = new Set([
+const NOT_AVAILABLE: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.DishGone,
     ProblemCode.DishOff,
 ]);

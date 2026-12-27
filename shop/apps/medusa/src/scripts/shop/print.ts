@@ -27,7 +27,7 @@ import {
 } from '../shop-runner/define-command.ts';
 import { OrderNumber } from '../shop-runner/order-number.ts';
 
-const CAN_BE_RELEASED: readonly JobState[] = new Set([
+const CAN_BE_RELEASED: ReadonlySet<JobState> = new Set([
     JobState.Failed,
     JobState.Held,
 ]);

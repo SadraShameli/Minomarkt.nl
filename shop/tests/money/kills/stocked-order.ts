@@ -41,7 +41,7 @@ const STEPS: readonly OrderState[] = [
     OrderState.PickedUp,
 ];
 
-const GIVEN_BACK: readonly RefundState[] = new Set([
+const GIVEN_BACK: ReadonlySet<RefundState> = new Set([
     RefundState.AtMollie,
     RefundState.Done,
 ]);
@@ -185,14 +185,9 @@ export async function readPlaces(
     return bookings.map(({ state }) => state);
 }
 
-export async function readOpenFulfillments(
-    { scope }: MoneyShop,
-    orderId: string,
-) {
-    const items = await scope
-        .resolve(Modules.ORDER)
-        .listOrderLineItems({ order_id: orderId });
-    const { data } = await scope
+export async function readOpenFulfillments(shop: MoneyShop, orderId: string) {
+    const items = await shop.readItems(orderId);
+    const { data } = await shop.scope
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({
             entity: 'fulfillment',

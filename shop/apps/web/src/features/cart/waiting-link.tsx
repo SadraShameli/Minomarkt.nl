@@ -15,7 +15,7 @@ import { WishKind } from './cart-wishes';
 export const CART_ADDRESS = '/cart/';
 export const CHECKOUT_ADDRESS = '/afrekenen/';
 
-const WAITING_ADDRESSES: readonly string[] = new Set([
+const WAITING_ADDRESSES: ReadonlySet<string> = new Set([
     CART_ADDRESS,
     CHECKOUT_ADDRESS,
 ]);

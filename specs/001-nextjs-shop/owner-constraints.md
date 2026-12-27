@@ -63,6 +63,7 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C55 | No git hooks, of any kind, and nothing at GitHub that starts by itself on a commit or a push. Checks are commands that somebody runs by hand (a rule for all projects, repeated on 27 December 2026) | Yes |
 | C56 | gitleaks is never used, not as a hook, not at GitHub and not by hand (27 December 2026) | Yes |
 | C57 | No page texts as HTML files in the code. The privacy and cookie texts stand in Payload, where the owner edits them. They move once, with the other data (27 December 2026) | Yes |
+| C58 | The lead watches the quality by themself: whether something makes sense, is not too much and follows the owner's words, before the owner sees it. Nothing is merged without that look, and new readers with the owner's eyes go through the whole shop (27 December 2026) | Yes |
 
 ## Independent reviews
 

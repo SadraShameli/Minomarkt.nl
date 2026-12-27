@@ -11,12 +11,12 @@ import type { OrdersService } from '~/modules/orders/service';
 import { findOrderOfCart } from '../hooks/complete-cart.ts';
 import { orderAddresses } from '../orders/order-addresses.ts';
 
-const UNPAID: readonly OrderState[] = new Set([
+const UNPAID: ReadonlySet<OrderState> = new Set([
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
 ]);
 
-const CANCELLED: readonly OrderState[] = new Set([
+const CANCELLED: ReadonlySet<OrderState> = new Set([
     OrderState.CancelRequested,
     OrderState.Cancelled,
 ]);

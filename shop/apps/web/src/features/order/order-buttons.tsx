@@ -36,7 +36,7 @@ export interface UsableButton {
 
 const AS_TEXT: ButtonLook = { size: 'link', variant: 'link' };
 
-const PAYMENTS: readonly OrderAction[] = new Set([
+const PAYMENTS: ReadonlySet<OrderAction> = new Set([
     OrderAction.ContinuePaying,
     OrderAction.OtherWay,
     OrderAction.Pay,

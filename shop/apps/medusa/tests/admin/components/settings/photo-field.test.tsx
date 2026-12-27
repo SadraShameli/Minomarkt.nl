@@ -32,7 +32,11 @@ describe('choosing a photo', () => {
                   })
                 : answer?.(address, init),
         );
-        fireEvent.click(screen.getByRole('button', { name: 'photos.choose' }));
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: 'fields.restaurant.photo.label photos.choose',
+            }),
+        );
         const nameless = await screen.findByText('photos.needsText');
         expect(nameless.closest('button')?.disabled).toBe(true);
         expect(screen.getByAltText('Verzonnen logo').getAttribute('src')).toBe(

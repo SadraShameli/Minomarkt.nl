@@ -43,7 +43,7 @@ export const DAYS_TO_LOOK_BACK = 3;
 
 const ORDERS_AT_ONCE = 10;
 
-const STATES_WITH_WORK: readonly OrderState[] = new Set([
+const STATES_WITH_WORK: ReadonlySet<OrderState> = new Set([
     OrderState.Preparing,
     OrderState.Ready,
 ]);

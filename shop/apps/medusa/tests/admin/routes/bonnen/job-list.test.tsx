@@ -1,11 +1,11 @@
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 import {
     JobState,
     OrderState,
     PayState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { JobList } from '~/admin/routes/bonnen/job-list';
@@ -22,24 +22,21 @@ vi.mock('~/admin/components/access/use-confirmed-action', () => ({
     useConfirmedAction: () => ({ isRunning: false, run }),
 }));
 
-const client = new QueryClient();
 const onSelect = vi.fn();
 
 function list(job: PrintJobView, stationId: string | null, now: string) {
     const { settings, stations } = inventBoard();
     return (
-        <QueryClientProvider client={client}>
-            <JobList
-                jobs={[job]}
-                now={new Date(now)}
-                onSelect={onSelect}
-                onWords={vi.fn()}
-                selectedId={null}
-                settings={{ ...settings, stationId }}
-                stations={stations}
-                words=""
-            />
-        </QueryClientProvider>
+        <JobList
+            jobs={[job]}
+            now={new Date(now)}
+            onSelect={onSelect}
+            onWords={vi.fn()}
+            selectedId={null}
+            settings={{ ...settings, stationId }}
+            stations={stations}
+            words=""
+        />
     );
 }
 
@@ -48,7 +45,7 @@ function show(
     stationId: string | null = 'station_1',
     now = '2027-01-09T14:30:00.000Z',
 ) {
-    return render(list(inventJob(changes), stationId, now));
+    return showInDashboard(list(inventJob(changes), stationId, now));
 }
 
 beforeEach(() => {

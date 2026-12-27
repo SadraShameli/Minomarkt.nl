@@ -33,8 +33,8 @@ function isUsable(paths: ReturnType<typeof files>): boolean {
 async function run(command: readonly string[]): Promise<string> {
     const program = Bun.spawn([...command], { stdout: 'pipe', stderr: 'pipe' });
     const [output, problem, code] = await Promise.all([
-        program.stdout.text(),
-        program.stderr.text(),
+        new Response(program.stdout).text(),
+        new Response(program.stderr).text(),
         program.exited,
     ]);
     if (code !== 0) {

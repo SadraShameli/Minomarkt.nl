@@ -14,7 +14,7 @@ import { moneyForStaff } from './order-money.ts';
 
 type Attention = OrderForStaff['attention'][number];
 
-const WAITING: readonly RefundState[] = new Set([
+const WAITING: ReadonlySet<RefundState> = new Set([
     RefundState.Requested,
     RefundState.Waiting,
 ]);

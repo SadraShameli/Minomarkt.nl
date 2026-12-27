@@ -487,13 +487,12 @@ describe('money check 3: cancelling', () => {
             .resolve(ContainerRegistrationKeys.QUERY)
             .graph({
                 entity: 'order',
-                fields: ['fulfillments.id', 'items.id', 'items.quantity'],
+                fields: ['fulfillments.id'],
                 filters: { id: orderId },
             });
+        const items = await shop.readItems(orderId);
         await shop.scope.resolve(Modules.ORDER).cancelFulfillment({
-            items: (data[0]?.items ?? []).flatMap((item) =>
-                item ? [{ id: item.id, quantity: item.quantity }] : [],
-            ),
+            items: items.map(({ id, quantity }) => ({ id, quantity })),
             order_id: orderId,
             reference: Modules.FULFILLMENT,
             reference_id: data[0]?.fulfillments?.[0]?.id ?? '',

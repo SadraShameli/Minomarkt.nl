@@ -46,7 +46,7 @@ const Line = z.object({
     pieces: z.coerce.number(),
 });
 
-const ONLINE_STATES: readonly (OrderState | null)[] = new Set([
+const ONLINE_STATES: ReadonlySet<OrderState | null> = new Set([
     OrderState.WaitingForPayment,
     OrderState.Received,
 ]);

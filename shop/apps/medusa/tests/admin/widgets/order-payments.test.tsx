@@ -1,5 +1,9 @@
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
-import { AttentionKind, RefundState } from '@minomarkt/shared/values/order';
+import {
+    AttentionKind,
+    OrderState,
+    RefundState,
+} from '@minomarkt/shared/values/order';
 import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -86,7 +90,7 @@ describe('payments and refunds', () => {
         expect(screen.queryByText(/order\.system/)).toBeNull();
     });
 
-    it('gives the owner the two ways on after a failure', async () => {
+    it('gives the owner the two ways on after a failure, once cancelled', async () => {
         showOrder([OrderPayments], {
             attention: [
                 {
@@ -96,6 +100,7 @@ describe('payments and refunds', () => {
                 },
             ],
             refunds: [refund({ state: RefundState.Failed })],
+            state: OrderState.Cancelled,
         });
         for (const name of ['actions.refund_again', 'actions.record_refund']) {
             expect(await screen.findByRole('button', { name })).toBeTruthy();

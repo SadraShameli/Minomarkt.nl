@@ -14,6 +14,8 @@ export const StepCommand = {
     OpenPages: 'open-pages',
 } as const;
 
+export type StepCommand = (typeof StepCommand)[keyof typeof StepCommand];
+
 const SHOP = resolve(import.meta.dirname, '../..');
 export const WORKER_STATE_KEY = 'state:worker';
 const WORKER_STATE_SECONDS = 3 * 60;
