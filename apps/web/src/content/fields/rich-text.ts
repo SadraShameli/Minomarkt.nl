@@ -70,6 +70,7 @@ export function richText({
             ],
         }),
         label,
+        localized: true,
         name,
         required,
         type: 'richText',

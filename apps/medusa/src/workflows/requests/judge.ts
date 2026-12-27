@@ -1,6 +1,7 @@
 import { captureError } from '@minomarkt/observability/logger';
 import { LimitName } from '@minomarkt/shared/limits';
 import type { RequestInput } from '@minomarkt/shared/shapes/requests';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { RequestBox } from '@minomarkt/shared/values/requests';
 import {
     type Challenge,
@@ -52,6 +53,7 @@ export interface Verdict {
 
 export interface JudgedRequest {
     readonly input: RequestInput;
+    readonly language: Locale;
     readonly visitor: string | null;
 }
 

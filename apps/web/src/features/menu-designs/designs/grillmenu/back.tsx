@@ -40,11 +40,11 @@ function FeaturedDish({ item }: { readonly item: MenuItem }) {
     return (
         <figure className="relative flex min-h-[120px] flex-[1_1_0%] flex-col gap-[10px] pt-[6px]">
             <DishPhoto className="min-h-0 w-full flex-[1_1_0%]" item={item} />
-            <figcaption className="pr-[80px] text-[13px] font-bold text-kit-ink">
+            <figcaption className="pe-[80px] text-[13px] font-bold text-kit-ink">
                 {item.title}
             </figcaption>
             <PriceBadge
-                className="absolute right-[4px] bottom-[4px] z-2 [--kit-scale:0.33]"
+                className="absolute end-[4px] bottom-[4px] z-2 [--kit-scale:0.33]"
                 item={item}
             />
         </figure>

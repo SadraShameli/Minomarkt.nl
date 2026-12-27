@@ -25,6 +25,7 @@ import {
     type GoogleStartInput,
     type SignedInWithProof,
 } from '@minomarkt/shared/shapes/sign-in';
+import { type Locale, StoredLocale } from '@minomarkt/shared/values/locale';
 import { ActorKind, SignInWay } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
@@ -46,6 +47,7 @@ const NOT_VERIFIED = 'Email not verified';
 
 const KeptState = z.object({
     customerId: z.string().nullable(),
+    language: StoredLocale,
     purpose: z.enum(GooglePurpose),
     returnTo: z.enum(AccountPlace),
 });
@@ -59,6 +61,7 @@ const GooglePerson = z.object({
 
 interface StartOfGoogle extends GoogleStartInput {
     readonly customerId: string | null;
+    readonly language: Locale;
 }
 
 interface ReturnOfGoogle extends GoogleFinishInput {
@@ -84,7 +87,7 @@ function requireLeave(): void {
 
 export async function startGoogle(
     scope: MedusaContainer,
-    { customerId, purpose, returnTo }: StartOfGoogle,
+    { customerId, language, purpose, returnTo }: StartOfGoogle,
 ): Promise<GoogleStart> {
     if (purpose === GooglePurpose.Connect && customerId === null) {
         throwUnauthorized();
@@ -100,7 +103,7 @@ export async function startGoogle(
         );
         return throwProblem(ProblemCode.SignInFailed, {});
     }
-    const kept: KeptState = { customerId, purpose, returnTo };
+    const kept: KeptState = { customerId, language, purpose, returnTo };
     await scope.resolve(Modules.CACHING).set({
         data: kept,
         key: keyOf(state),
@@ -168,6 +171,7 @@ export async function signInWithGoogle(
     scope: MedusaContainer,
     { app_metadata, id, provider_identities }: AuthIdentityDTO,
     visitor: string | null,
+    language: Locale,
 ): Promise<SignedInWithProof> {
     const person = GooglePerson.safeParse(
         provider_identities?.find(
@@ -185,6 +189,7 @@ export async function signInWithGoogle(
                     authIdentityId: id,
                     email,
                     firstName: person.data?.given_name ?? '',
+                    language,
                     lastName: person.data?.family_name ?? '',
                     staySignedIn: false,
                     visitor,
@@ -271,7 +276,12 @@ export async function finishGoogle(
     const { purpose, returnTo } = kept;
     if (purpose === GooglePurpose.SignIn) {
         const identity = await readGoogleIdentity(scope, returned);
-        const signedIn = await signInWithGoogle(scope, identity, visitor);
+        const signedIn = await signInWithGoogle(
+            scope,
+            identity,
+            visitor,
+            kept.language,
+        );
         return { ...signedIn, purpose, returnTo };
     }
     if (customerId === null || customerId !== kept.customerId) {

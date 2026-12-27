@@ -2,8 +2,7 @@
 
 import type { Photo as PhotoView } from '@minomarkt/shared/shapes/catalogue';
 import { MapPin, User } from 'lucide-react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { ArrowLink, linkTarget } from '~/components/page/arrow-link';
@@ -22,11 +21,13 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '~/components/ui/sheet';
+import { Link, usePathname } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { PANEL_BOX } from './header-panel';
+import { LanguageLinks } from './language-links';
 import {
     isCurrent,
     type NavigationItem,
@@ -106,7 +107,7 @@ function Group({
             <AccordionTrigger className={TITLE}>
                 {unbroken(item.title)}
             </AccordionTrigger>
-            <AccordionContent className="max-w-none pb-space-16-18 desktop:pr-0 desktop:pb-space-16-18">
+            <AccordionContent className="max-w-none pb-space-16-18 desktop:pe-0 desktop:pb-space-16-18">
                 <ul>
                     {item.links.map((link) => (
                         <li key={`${link.url} ${link.title}`}>
@@ -160,6 +161,7 @@ export function PhoneMenu({
     items,
     onOpenChange,
 }: PhoneMenuProps) {
+    const t = useTranslations('frame');
     const close = () => onOpenChange(false);
 
     return (
@@ -167,10 +169,10 @@ export function PhoneMenu({
             <SheetTrigger
                 className={cn(
                     buttonVariants({ size: 'nav', variant: 'dark' }),
-                    'ml-[clamp(4px,calc(20vw-49px),11px)] text-16-17 max-[349px]:px-[13px] desktop:ml-3.5 desktop:px-6 desktop:text-[19px] navigation:hidden noscript:hidden large-text:ml-0 large-text:px-1.5 large-text:text-[15px]',
+                    'ms-[clamp(4px,calc(20vw-49px),11px)] text-16-17 max-[349px]:px-[13px] desktop:ms-3.5 desktop:px-6 desktop:text-[19px] navigation:hidden noscript:hidden large-text:ms-0 large-text:px-1.5 large-text:text-[15px]',
                 )}
             >
-                {isOpen ? 'Sluiten' : 'Menu'}
+                {t(isOpen ? 'close' : 'menu')}
             </SheetTrigger>
             <SheetContent
                 className={PANEL_BOX}
@@ -179,9 +181,9 @@ export function PhoneMenu({
                 showCloseButton={false}
                 side="header"
             >
-                <SheetTitle className="sr-only">Menu</SheetTitle>
+                <SheetTitle className="sr-only">{t('menu')}</SheetTitle>
                 <nav
-                    aria-label="Menu"
+                    aria-label={t('menu')}
                     className="[--questions-line:--alpha(var(--color-primary-950)/24%)]"
                 >
                     <Accordion className="border-t-0">
@@ -218,9 +220,10 @@ export function PhoneMenu({
                             variant="dark"
                         >
                             <MapPin />
-                            Contact
+                            {t('contact')}
                         </ButtonLink>
                     </div>
+                    <LanguageLinks className="mt-space-16-18" />
                 </nav>
             </SheetContent>
         </Sheet>

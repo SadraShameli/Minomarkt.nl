@@ -1,3 +1,4 @@
+import { splitLocale } from '@minomarkt/shared/locale-path';
 import { DeviceType, PageType } from '@minomarkt/shared/shapes/measuring';
 
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
@@ -39,7 +40,9 @@ const TYPES_BELOW = new Map<string, PageType>([
 
 export function pageTypeOf(address: string): PageType {
     const { pathname, searchParams } = new URL(address);
-    const [first, second] = pathname.split('/').filter(Boolean);
+    const [first, second] = splitLocale(pathname)
+        .pathname.split('/')
+        .filter(Boolean);
     if (first === undefined) {
         return searchParams.has(SEARCH_WORD) ? PageType.Search : PageType.Home;
     }

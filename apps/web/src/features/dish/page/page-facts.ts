@@ -1,6 +1,7 @@
 import 'server-only';
 
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
+import { getLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
@@ -40,6 +41,7 @@ function crumbOf(record: RecordView | null, usual: Crumb): Crumb {
 export const readMetadataFacts = cache(async (): Promise<MetadataFacts> => {
     const [settings, site] = await Promise.all([readSettings(), readSite()]);
     return {
+        locale: await getLocale(),
         place: answered(settings).company.address,
         site,
         siteAddress: environment.SITE_ADDRESS,

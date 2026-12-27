@@ -2,6 +2,7 @@ import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { linkTarget } from '~/components/page/arrow-link';
+import { PlainLink } from '~/components/page/plain-link';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -57,7 +58,7 @@ export function OptionList({
                         key={address}
                         render={<li />}
                     >
-                        <a
+                        <PlainLink
                             className={cn(LINK, place === 0 && FIRST)}
                             {...linkTarget({
                                 opensNewTab,
@@ -72,7 +73,7 @@ export function OptionList({
                                     {unbroken(text)}
                                 </span>
                             </span>
-                        </a>
+                        </PlainLink>
                     </Enter>
                 ),
             )}

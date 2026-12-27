@@ -44,7 +44,7 @@ export function ItemName({ item }: { readonly item: MenuItem }) {
                 {item.labels.map((label) => (
                     <span
                         aria-label={word(LABEL_WORDS[label])}
-                        className="ml-[0.36em] inline-flex size-[0.86em] align-[-0.07em] first:ml-[0.1em]"
+                        className="ms-[0.36em] inline-flex size-[0.86em] align-[-0.07em] first:ms-[0.1em]"
                         key={label}
                         role="img"
                     >
@@ -102,7 +102,7 @@ function ItemRow({ columns, isLarge, item }: ItemRowProps) {
                 {columns.length > 0 ? (
                     columns.map((size) => (
                         <span
-                            className="w-(--kit-price-column) text-right"
+                            className="w-(--kit-price-column) text-end"
                             key={size}
                         >
                             {priceForSize(item, size)}

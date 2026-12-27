@@ -114,7 +114,7 @@ export function OrderWindowHead({
     return (
         <div
             className={cn(
-                '@container sticky top-0 z-2 -mx-(--window-pad) grid items-center gap-3.5 bg-white py-3 pr-[66px] pl-(--window-pad) after:inset-x-0 desktop:mx-0 desktop:min-h-[92px] desktop:pt-(--window-pad) desktop:pr-space-59-72 desktop:pb-space-14-16 desktop:pl-0 desktop:after:-inset-x-(--window-pad) low:pt-6',
+                '@container sticky top-0 z-2 -mx-(--window-pad) grid items-center gap-3.5 bg-white py-3 ps-(--window-pad) pe-[66px] after:inset-x-0 desktop:mx-0 desktop:min-h-[92px] desktop:ps-0 desktop:pe-space-59-72 desktop:pt-(--window-pad) desktop:pb-space-14-16 desktop:after:-inset-x-(--window-pad) low:pt-6',
                 smallPhoto
                     ? 'grid-cols-[var(--window-thumb)_minmax(0,1fr)] [--title-room:calc(100vw-36px-88px-var(--window-thumb))] desktop:grid-cols-[minmax(0,1fr)]'
                     : 'min-h-18 grid-cols-[minmax(0,1fr)] [--title-room:100cqi]',

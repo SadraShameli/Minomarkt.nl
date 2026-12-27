@@ -7,7 +7,9 @@ import {
     writeTarget,
 } from '@minomarkt/medusa/src/workflows/account/ask-sign-in-link';
 import { SIGN_IN_LINK_PROVIDER } from '@minomarkt/medusa/src/workflows/account/move-identities';
+import { openContent } from '@minomarkt/medusa/src/workflows/messages/saved-content';
 import { AccountPlace, SignedInByLink } from '@minomarkt/shared/shapes/sign-in';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import {
     afterAll,
@@ -112,10 +114,31 @@ describe('asking a sign-in link', () => {
         await accounts.makeAccount(email);
         await askSignInLink(shop.scope, {
             email: ` ${email.toUpperCase()} `,
+            language: Locale.Turkish,
             returnTo: AccountPlace.Dashboard,
             visitor,
         });
         expect(await mailsTo(email)).toEqual(['sign_in_link']);
+    });
+
+    it.each([
+        ['ar', 'ar'],
+        ['xx', 'nl'],
+        [undefined, 'nl'],
+    ])('writes in the language of the page: %s', async (asked, language) => {
+        await shop.ask('/store/shop/account/link', {
+            body: JSON.stringify({ email, returnTo: AccountPlace.Checkout }),
+            headers: {
+                'content-type': 'application/json',
+                'x-visitor-ip': visitor,
+                ...(asked === undefined ? {} : { 'x-medusa-locale': asked }),
+            },
+            method: 'POST',
+        });
+        const [mail] = await shop.scope
+            .resolve<SystemService>(SYSTEM_MODULE)
+            .listMessages({ receiver: email });
+        expect(openContent(mail?.values ?? '').language).toBe(language);
     });
 
     it('stops after five for one address', async () => {

@@ -10,6 +10,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CodeInput } from '@minomarkt/shared/shapes/answers';
+import { StoredLocale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
@@ -128,6 +129,7 @@ const writeConfirmedStep = createStep(
         return new StepResponse({
             key: `account:${MessageKind.StockAlertConfirmed}:${confirmed.linkId}`,
             kind: MessageKind.StockAlertConfirmed,
+            language: StoredLocale.parse(alert.language),
             receiver: alert.email,
             subject: { id: alert.id, type: STOCK_ALERT },
             values: {

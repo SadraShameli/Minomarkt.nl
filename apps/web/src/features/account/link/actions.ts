@@ -5,6 +5,7 @@ import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { PrivacyAsked } from '@minomarkt/shared/shapes/privacy';
 import { EmailUndoResult } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind, PrivacyKind } from '@minomarkt/shared/values/people';
+import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
 import { returnAddress } from '~/features/account/frame/sections';
@@ -27,18 +28,17 @@ import { clearLinkCode, readLinkCode, writeLinkCode } from './link-cookie';
 export type LinkAnswer =
     Refusal | { readonly address: string } | { readonly done: string };
 
-const BY_HAND =
-    'Alle apparaten zijn uitgelogd, maar we konden je oude e-mailadres niet terugzetten. Neem contact met ons op.';
-const WAITS =
-    'Er loopt nog een bestelling. We verwijderen je account zodra die klaar is.';
-
-function privacyText({ kind, waitsForOrders }: PrivacyAsked): string {
+function resultOf({ kind, waitsForOrders }: PrivacyAsked) {
     if (kind === PrivacyKind.Copy) {
-        return 'Je aanvraag is bevestigd. We mailen je zodra je kopie klaar is.';
+        return 'copy';
     }
-    return waitsForOrders
-        ? `Je aanvraag is bevestigd. ${WAITS}`
-        : 'Je aanvraag is bevestigd. We verwijderen je account en mailen je als dat klaar is.';
+    return waitsForOrders ? 'eraseLater' : 'erase';
+}
+
+async function doneText(
+    result: 'addressChanged' | 'byHand' | ReturnType<typeof resultOf>,
+): Promise<string> {
+    return (await getTranslations('link'))(`done.${result}`);
 }
 
 async function signIn(code: string): Promise<LinkAnswer> {
@@ -76,7 +76,7 @@ async function confirmEmail(code: string): Promise<LinkAnswer> {
         return { address: PASSWORD_ADDRESS_AFTER_CONFIRMING };
     }
     await clearLinkCode();
-    return { done: 'Je e-mailadres is gewijzigd.' };
+    return { done: await doneText('addressChanged') };
 }
 
 async function undoEmail(code: string): Promise<LinkAnswer> {
@@ -88,7 +88,7 @@ async function undoEmail(code: string): Promise<LinkAnswer> {
     const { passwordCode, result } = answer;
     if (result === EmailUndoResult.ByHand || passwordCode === null) {
         await clearLinkCode();
-        return { done: BY_HAND };
+        return { done: await doneText('byHand') };
     }
     await writeLinkCode(passwordCode);
     return { address: passwordAddressAfterUndo(result) };
@@ -100,7 +100,7 @@ async function confirmRequest(code: string): Promise<LinkAnswer> {
         return answer;
     }
     await clearLinkCode();
-    return { done: privacyText(answer) };
+    return { done: await doneText(resultOf(answer)) };
 }
 
 export async function submitLink(kind: LinkKind): Promise<LinkAnswer> {

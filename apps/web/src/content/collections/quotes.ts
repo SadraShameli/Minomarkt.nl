@@ -14,8 +14,8 @@ export const quotes: CollectionConfig = {
     },
     fields: [
         { label: 'Naam', name: 'name', required: true, type: 'text' },
-        { label: 'Rol', name: 'role', type: 'text' },
-        { label: 'Tekst', name: 'text', type: 'textarea' },
+        { label: 'Rol', localized: true, name: 'role', type: 'text' },
+        { label: 'Tekst', localized: true, name: 'text', type: 'textarea' },
         photo(),
     ],
     labels: { plural: 'Uitgelichte quotes', singular: 'Uitgelichte quote' },

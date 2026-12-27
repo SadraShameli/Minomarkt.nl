@@ -2,7 +2,6 @@
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
 
 import { showMessage } from '~/components/messages';
@@ -18,6 +17,7 @@ import {
 } from '~/features/account/details/follow-refusal';
 import { submitClaim } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
+import { useRouter } from '~/lib/i18n/navigation';
 
 import { claimedText, LINK_SENT } from './claim-text';
 
@@ -65,7 +65,7 @@ export function ClaimOrders({ focusAfter, isConfirmed }: ClaimOrdersProps) {
 
     return (
         <Enter
-            className="mb-4 flex-col flex-nowrap items-stretch gap-3.5 rounded-[24px] p-5 desktop:mb-8 desktop:flex-row desktop:items-center desktop:justify-between desktop:gap-8 desktop:rounded-[32px] desktop:pl-8"
+            className="mb-4 flex-col flex-nowrap items-stretch gap-3.5 rounded-[24px] p-5 desktop:mb-8 desktop:flex-row desktop:items-center desktop:justify-between desktop:gap-8 desktop:rounded-[32px] desktop:ps-8"
             effect={EntranceEffect.Card}
             render={<Item variant="white" />}
         >

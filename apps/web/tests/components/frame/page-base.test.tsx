@@ -36,24 +36,30 @@ vi.mock('~/features/menu/visitor-place', () => ({
     ),
 }));
 
-function renderPage(nonce?: string): string {
+async function renderPage(nonce?: string): Promise<string> {
     return renderToStaticMarkup(
-        <PageBase nonce={nonce}>
-            <script defer src="/later.js" />
-            <main>Pizza</main>
-        </PageBase>,
+        await PageBase({
+            children: (
+                <>
+                    <script defer src="/later.js" />
+                    <main>Pizza</main>
+                </>
+            ),
+            nonce,
+        }),
     );
 }
 
 describe('PageBase', () => {
-    it('speaks Dutch and says when a part is missing', () => {
-        const page = renderPage();
+    it('speaks Dutch and says when a part is missing', async () => {
+        const page = await renderPage();
+        expect(page).toContain('dir="ltr"');
         expect(page).toContain('lang="nl"');
         expect(page).toMatch(/<div[^>]*hidden=""[^>]*id="missing-part"/);
     });
 
-    it('puts the early script before every other script', () => {
-        const page = renderPage();
+    it('puts the early script before every other script', async () => {
+        const page = await renderPage();
         expect(page.indexOf('<script')).toBe(
             page.indexOf('<script id="early"'),
         );
@@ -62,18 +68,18 @@ describe('PageBase', () => {
         );
     });
 
-    it('gives its scripts the nonce of the checkout, and none elsewhere', () => {
-        const [head = ''] = renderPage('invented').split('</head>', 1);
+    it('gives its scripts the nonce of the checkout, and none elsewhere', async () => {
+        const [head = ''] = (await renderPage('invented')).split('</head>', 1);
         const scripts = head.match(/<script[^>]*>/g) ?? [];
         expect(scripts).toHaveLength(2);
         for (const script of scripts) {
             expect(script).toContain('nonce="invented"');
         }
-        expect(renderPage()).not.toContain('nonce');
+        expect(await renderPage()).not.toContain('nonce');
     });
 
-    it('puts the providers around the page and its extra pieces', () => {
-        const page = renderPage();
+    it('puts the providers around the page and its extra pieces', async () => {
+        const page = await renderPage();
         const order = [
             'data-around="visitor"',
             'data-around="cart"',

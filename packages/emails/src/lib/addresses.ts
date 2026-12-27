@@ -1,4 +1,6 @@
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import * as z from 'zod';
 
 import type { ShopDetails } from '../define.ts';
@@ -31,6 +33,14 @@ export type DashboardPage = (typeof DashboardPage)[keyof typeof DashboardPage];
 
 export function onSite(address: LinkAddress, { siteUrl }: ShopDetails): string {
     return new URL(address, siteUrl).href;
+}
+
+export function pageOnSite(
+    address: LinkAddress,
+    shop: ShopDetails,
+    locale: Locale,
+): string {
+    return onSite(localizedPath(address, locale), shop);
 }
 
 export function onDashboard(

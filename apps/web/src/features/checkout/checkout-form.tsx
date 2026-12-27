@@ -45,6 +45,7 @@ import {
     wayOf,
     type WaysThatAreOn,
 } from '~/features/order';
+import { openAddress, replaceAddress } from '~/lib/i18n/open-address';
 import { holdPress } from '~/lib/press-guard';
 import { routes } from '~/lib/routes';
 import { useFreshPage } from '~/lib/use-fresh-page';
@@ -269,7 +270,7 @@ export function CheckoutForm({
         if (orderAddress !== null) {
             openPrivatePage(orderAddress);
         } else if (hasStarted && !isWaiting && !kept?.count) {
-            window.location.replace(routes.cart);
+            replaceAddress(routes.cart);
         }
     }, [hasStarted, isWaiting, kept, orderAddress]);
 
@@ -364,7 +365,7 @@ export function CheckoutForm({
     }
 
     function leaveFor(address: string): boolean {
-        window.location.assign(address);
+        openAddress(address);
         return true;
     }
 

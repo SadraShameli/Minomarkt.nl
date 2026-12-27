@@ -29,4 +29,36 @@ const latinExtended = localFont({
     weight: '500 800',
 });
 
-export const LETTERS = `${latin.variable} ${latinExtended.variable}`;
+const cyrillic = localFont({
+    adjustFontFallback: false,
+    declarations: [
+        {
+            prop: 'unicode-range',
+            value: 'U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116',
+        },
+    ],
+    display: 'swap',
+    preload: false,
+    src: '../../../../packages/theme/fonts/rubik-cyrillic.woff2',
+    variable: '--font-rubik',
+    weight: '500 800',
+});
+
+const arabic = localFont({
+    adjustFontFallback: false,
+    declarations: [
+        {
+            prop: 'unicode-range',
+            value: 'U+600-6FF, U+750-77F, U+200C-200E, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC',
+        },
+    ],
+    display: 'swap',
+    preload: false,
+    src: '../../../../packages/theme/fonts/vazirmatn-arabic.woff2',
+    variable: '--font-vazirmatn-arabic',
+    weight: '500 800',
+});
+
+export const LETTERS = [latin, latinExtended, cyrillic, arabic]
+    .map(({ variable }) => variable)
+    .join(' ');

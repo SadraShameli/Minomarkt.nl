@@ -5,7 +5,6 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
-import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
@@ -37,6 +36,7 @@ import {
 } from '~/features/account/frame/sections';
 import { submitDetails } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
+import { useRouter } from '~/lib/i18n/navigation';
 
 import { followRefusal, showFault } from './follow-refusal';
 import {

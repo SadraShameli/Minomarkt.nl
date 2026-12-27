@@ -1,6 +1,7 @@
 import * as z from 'zod';
 
 import { ShopProblem } from '../problems.ts';
+import { Locale } from '../values/locale.ts';
 import { CartSubject, PayMethod, WayToPay } from '../values/order.ts';
 import { MeasuringChoice } from '../values/people.ts';
 import { Amounts } from './amounts.ts';
@@ -58,6 +59,7 @@ export const CartNotes = z.object({
     measuring: z.enum(MeasuringChoice).nullable(),
     note: z.string().max(LONGEST_NOTE),
     keptUntil: Moment.nullable(),
+    language: z.enum(Locale),
 });
 export type CartNotes = z.infer<typeof CartNotes>;
 

@@ -10,6 +10,7 @@ export const googleMap: Block = {
         {
             admin: { description: 'De kop bij het adres en de kaart.' },
             label: 'Titel',
+            localized: true,
             name: 'title',
             type: 'text',
         },

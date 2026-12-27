@@ -1,5 +1,7 @@
 import type { DayHours, OtherDay } from '@minomarkt/shared/shapes/pickup';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { Weekday } from '@minomarkt/shared/values/order';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -9,6 +11,8 @@ import {
 } from '~/components/page/opening-text';
 
 const FIXED_SPACE = /\u00A0/g;
+
+const t = translatorIn(Locale.Dutch, 'opening');
 
 function hours(weekday: Weekday, opens = '12:00', closes = '21:00'): DayHours {
     return { closed: false, closes, opens, weekday };
@@ -21,7 +25,7 @@ function textAt(
     days: readonly DayHours[] = EVERY_DAY,
     otherDays: readonly OtherDay[] = [],
 ): string {
-    return openingAt({ days, otherDays }, new Date(moment)).text.replace(
+    return openingAt({ days, otherDays }, new Date(moment), t).text.replace(
         FIXED_SPACE,
         ' ',
     );
@@ -80,7 +84,7 @@ describe('openingAt', () => {
 describe('openingOfDay', () => {
     it('stays true all day', () => {
         const texts = ['2027-01-13T06:00:00Z', '2027-01-13T22:00:00Z'].map(
-            (moment) => openingOfDay({ days: EVERY_DAY }, new Date(moment)),
+            (moment) => openingOfDay({ days: EVERY_DAY }, new Date(moment), t),
         );
         expect(new Set(texts).size).toBe(1);
     });

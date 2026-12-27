@@ -1,3 +1,4 @@
+import { LOCALES } from '@minomarkt/shared/values/locale';
 import { ConsentKind } from '@minomarkt/shared/values/people';
 import { choiceCookie } from '@minomarkt/web/tests/cookies';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +16,7 @@ const SITE = 'https://shop.example.test';
 const settings: EarlySettings = {
     choiceCookie: choice.CHOICE_COOKIE,
     choiceRevision: choice.CHOICE_REVISION,
+    languages: LOCALES,
     measurementId: 'G-INVENTED1',
     privateParameters: PRIVATE_PARAMETERS,
     privatePaths: PRIVATE_PATHS,

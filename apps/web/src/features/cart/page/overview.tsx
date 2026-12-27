@@ -4,7 +4,6 @@ import { dayWithoutYearText } from '@minomarkt/shared/format';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { Check, Clock, type LucideIcon } from 'lucide-react';
-import Link from 'next/link';
 import { type ReactNode, useId } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -16,6 +15,7 @@ import { closedText } from '~/features/cart/cart-texts';
 import { WaitingLink } from '~/features/cart/waiting-link';
 import { useVisitor } from '~/features/menu';
 import { startText } from '~/lib/dutch';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 
 import { AmountLines } from './amount-lines';

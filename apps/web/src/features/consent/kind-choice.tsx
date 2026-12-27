@@ -1,10 +1,9 @@
 'use client';
 
 import { Check } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { ToggleGroup, ToggleGroupItem } from '~/components/ui/toggle-group';
-
-import { NOTICE_TEXTS } from './notice/texts';
 
 const Answer = { On: 'on', Off: 'off' } as const;
 
@@ -15,6 +14,8 @@ type Props = {
 };
 
 export function KindChoice({ answer, labelledBy, onAnswer }: Props) {
+    const t = useTranslations('consent');
+
     return (
         <ToggleGroup
             aria-labelledby={labelledBy}
@@ -30,14 +31,14 @@ export function KindChoice({ answer, labelledBy, onAnswer }: Props) {
                 value={Answer.On}
             >
                 <Check />
-                {NOTICE_TEXTS.on}
+                {t('on')}
             </ToggleGroupItem>
             <ToggleGroupItem
                 className="h-touch desktop:h-13.5"
                 value={Answer.Off}
             >
                 <Check />
-                {NOTICE_TEXTS.off}
+                {t('off')}
             </ToggleGroupItem>
         </ToggleGroup>
     );

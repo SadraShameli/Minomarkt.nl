@@ -1,4 +1,3 @@
-import { usePathname } from 'next/navigation';
 import {
     type RefObject,
     useEffect,
@@ -14,6 +13,7 @@ import {
     sharesColumn,
     whenAtRest,
 } from '~/lib/follow-page';
+import { usePathname } from '~/lib/i18n/navigation';
 import { pixelsOf } from '~/lib/pixels-of';
 
 import {

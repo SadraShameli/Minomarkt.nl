@@ -7,6 +7,7 @@ import type {
     OrderOrigin,
 } from '@minomarkt/shared/shapes/measuring';
 import type { Contact } from '@minomarkt/shared/shapes/people';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { OrderState, type WayToPay } from '@minomarkt/shared/values/order';
 import type { Channel } from '@minomarkt/shared/values/people';
 
@@ -29,6 +30,7 @@ export interface NewOrderRecord {
     readonly preorderDay: Day | null;
     readonly wantsAccount: boolean;
     readonly note: string;
+    readonly language: Locale;
 }
 
 export const saveOrderRecord = createStep(
@@ -71,6 +73,7 @@ export const saveOrderRecord = createStep(
                 preorder_day: input.preorderDay,
                 measuring: input.measuring,
                 wants_account: input.wantsAccount,
+                language: input.language,
                 placed_at: new Date(input.placedAt),
             });
             return new StepResponse(

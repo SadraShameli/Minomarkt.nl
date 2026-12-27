@@ -2,7 +2,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GET } from '~/app/(site)/voorbeeld/route';
+import { GET } from '~/app/voorbeeld/route';
 import { readPreviewCode } from '~/server/preview';
 
 const { draft, jar, readDish, readPackage } = vi.hoisted(() => ({

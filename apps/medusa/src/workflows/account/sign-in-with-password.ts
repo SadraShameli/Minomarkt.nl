@@ -12,6 +12,7 @@ import type {
     PasswordSignInInput,
     SignedIn,
 } from '@minomarkt/shared/shapes/sign-in';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { SignInWay } from '@minomarkt/shared/values/people';
 
 import { throwProblem } from '~/lib/problem';
@@ -30,15 +31,20 @@ const checkPasswordStep = createStep(
     },
 );
 
+interface AskedSignIn extends PasswordSignInInput {
+    readonly language: Locale;
+}
+
 const signIn = createWorkflow(
     'sign-in-with-password',
-    (input: WorkflowData<PasswordSignInInput>) => {
+    (input: WorkflowData<AskedSignIn>) => {
         const right = checkPasswordStep(input);
         const signedIn = finishSignIn.runAsStep({
             input: transform({ input, right }, (given) => ({
                 authIdentityId: given.right.authIdentityId,
                 email: given.input.email,
                 firstName: '',
+                language: given.input.language,
                 lastName: '',
                 staySignedIn: given.input.staySignedIn,
                 visitor: null,
@@ -51,7 +57,7 @@ const signIn = createWorkflow(
 
 export async function signInWithPassword(
     scope: MedusaContainer,
-    { email: typed, ...asked }: PasswordSignInInput,
+    { email: typed, ...asked }: AskedSignIn,
 ): Promise<SignedIn> {
     const email = cleanAddress(typed);
     const { result } = await underAddressLocks(scope, [email], () =>

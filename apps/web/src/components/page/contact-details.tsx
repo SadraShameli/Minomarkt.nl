@@ -1,5 +1,6 @@
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 
+import { PlainLink } from '~/components/page/plain-link';
 import { Item } from '~/components/ui/item';
 import { phoneText } from '~/lib/phone-text';
 import { unbroken } from '~/lib/unbroken';
@@ -112,12 +113,12 @@ export function ContactDetails({
                     </dt>
                     <dd className="wrap-anywhere">
                         {address ? (
-                            <a
+                            <PlainLink
                                 className="my-[calc((1.45em-44px)/2)] flex min-h-touch w-fit items-center font-bold"
                                 href={address}
                             >
                                 <span className="link-line">{lines[0]}</span>
-                            </a>
+                            </PlainLink>
                         ) : (
                             lines.map((line) => (
                                 <span className="block" key={line}>

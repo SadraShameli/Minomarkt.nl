@@ -1,6 +1,5 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
 import { useEffect, useEffectEvent } from 'react';
 
 import {
@@ -8,6 +7,7 @@ import {
     replaceMessages,
     showMessage,
 } from '~/components/messages';
+import { usePathname } from '~/lib/i18n/navigation';
 import { folders, routes } from '~/lib/routes';
 
 import { useCart } from './cart-provider';

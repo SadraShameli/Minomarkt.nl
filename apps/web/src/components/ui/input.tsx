@@ -15,7 +15,7 @@ function Input({ className, ...props }: React.ComponentProps<'input'>) {
             className={cn(
                 fieldLook,
                 fieldHeight,
-                'appearance-none px-space-16-20 file:mr-space-12-14 file:h-full file:border-0 file:bg-transparent file:font-bold',
+                'appearance-none px-space-16-20 file:me-space-12-14 file:h-full file:border-0 file:bg-transparent file:font-bold',
                 className,
             )}
             {...props}

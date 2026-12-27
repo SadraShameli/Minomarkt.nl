@@ -31,7 +31,7 @@ const REFUSAL: Keyframe[] = [
 const FACE = [
     'pointer-events-auto grid min-h-[clamp(300px,48svh,440px)] grid-cols-[minmax(0,1fr)] content-center justify-items-center gap-3 rounded-[35px] border-(length:--sign-frame) border-primary-700 bg-white px-4 pt-[18px] pb-5 text-center shadow-[0_22px_34px] shadow-primary-950/28 [grid-area:1/1] backface-hidden',
     'short:gap-2 short:pt-[11px] short:pb-3.5 smallest:min-h-0 smallest:gap-1.5 smallest:pt-[9px] smallest:pb-[11px]',
-    'desktop:min-h-[clamp(260px,46svh,440px)] desktop:grid-cols-[auto_minmax(0,1fr)] desktop:items-center desktop:justify-items-stretch desktop:gap-[clamp(28px,4vw,56px)] desktop:rounded-[56px] desktop:px-14 desktop:py-9 desktop:text-left',
+    'desktop:min-h-[clamp(260px,46svh,440px)] desktop:grid-cols-[auto_minmax(0,1fr)] desktop:items-center desktop:justify-items-stretch desktop:gap-[clamp(28px,4vw,56px)] desktop:rounded-[56px] desktop:px-14 desktop:py-9 desktop:text-start',
     'low:px-11 low:py-[22px] lowest:py-3',
 ].join(' ');
 
@@ -74,7 +74,7 @@ export function NoticeForm({
         defaultTagName: 'form',
         props: mergeProps<'form'>(
             {
-                className: `${BELOW_TEXT} grid gap-space-9-10 text-left smallest:[--field-height:44px] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-start desktop:[&>[data-slot=button]]:mt-7 [&_[data-slot=field-error]]:whitespace-pre-line`,
+                className: `${BELOW_TEXT} grid gap-space-9-10 text-start smallest:[--field-height:44px] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-start desktop:[&>[data-slot=button]]:mt-7 [&_[data-slot=field-error]]:whitespace-pre-line`,
             },
             props,
         ),
@@ -210,7 +210,7 @@ export function NoticeSign({ face, previous, refusals = 0 }: NoticeSignProps) {
             </svg>
             <span
                 aria-hidden
-                className="absolute -top-1 left-[calc(50%-9px)] size-4 rounded-pill bg-primary-700 desktop:left-[calc(50%-12px)] desktop:size-6"
+                className="absolute start-[calc(50%-9px)] -top-1 size-4 rounded-pill bg-primary-700 desktop:start-[calc(50%-12px)] desktop:size-6"
             />
             <div
                 className={cn(

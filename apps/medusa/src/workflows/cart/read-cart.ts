@@ -10,6 +10,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { CartNotes } from '@minomarkt/shared/shapes/cart';
 import { PackageLine } from '@minomarkt/shared/shapes/catalogue';
 import { type LineChoice, LineChoices } from '@minomarkt/shared/shapes/choices';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import { z } from 'zod';
 
 import { takeTurns, type Turn } from '~/lib/do-each';
@@ -41,6 +42,7 @@ export const NEW_NOTES: CartNotes = {
     measuring: null,
     note: '',
     keptUntil: null,
+    language: DEFAULT_LOCALE,
 };
 
 export const StoredNotes = CartNotes.partial().transform(

@@ -33,10 +33,10 @@ const AT_ONCE = { duration: 0 } as const;
 const MARKER_CORNER = 26;
 
 const STEP =
-    'relative flex h-touch items-center rounded-pill px-[clamp(7px,2.4vw,12px)] text-[clamp(14px,3.75vw,15px)] font-bold transition-[background-color,color] max-[359px]:px-1.5 max-[359px]:text-[min(14px,5.4vw)] max-[359px]:tracking-[-0.03em] desktop:h-13 desktop:pr-5 desktop:pl-10.5 desktop:text-[19px]';
+    'relative flex h-touch items-center rounded-pill px-[clamp(7px,2.4vw,12px)] text-[clamp(14px,3.75vw,15px)] font-bold transition-[background-color,color] max-[359px]:px-1.5 max-[359px]:text-[min(14px,5.4vw)] max-[359px]:tracking-[-0.03em] desktop:h-13 desktop:pe-5 desktop:ps-10.5 desktop:text-[19px]';
 
 const RING =
-    'desktop:before:absolute desktop:before:top-[19px] desktop:before:left-[17px] desktop:before:size-3.5 desktop:before:rounded-pill desktop:before:border-2 desktop:before:border-current desktop:before:transition-opacity';
+    'desktop:before:absolute desktop:before:top-[19px] desktop:before:start-[17px] desktop:before:size-3.5 desktop:before:rounded-pill desktop:before:border-2 desktop:before:border-current desktop:before:transition-opacity';
 
 function hasLanded(part: CheckoutPart): boolean {
     const element = document.getElementById(part);
@@ -151,7 +151,7 @@ export function CheckoutSteps() {
                         <span
                             aria-hidden
                             className={cn(
-                                'absolute top-0.5 left-[calc(50%-6px)] grid size-3 place-items-center rounded-pill bg-primary-700 text-white transition-[opacity,scale] ease-soft desktop:top-4 desktop:left-3.5 desktop:size-5 desktop:bg-transparent desktop:text-inherit [&>svg]:size-[9px] [&>svg]:[stroke-width:3.6] desktop:[&>svg]:size-5 desktop:[&>svg]:[stroke-width:2.8]',
+                                'absolute start-[calc(50%-6px)] top-0.5 grid size-3 place-items-center rounded-pill bg-primary-700 text-white transition-[opacity,scale] ease-soft desktop:start-3.5 desktop:top-4 desktop:size-5 desktop:bg-transparent desktop:text-inherit [&>svg]:size-[9px] [&>svg]:[stroke-width:3.6] desktop:[&>svg]:size-5 desktop:[&>svg]:[stroke-width:2.8]',
                                 !isDone && 'scale-40 opacity-0',
                             )}
                         >

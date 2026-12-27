@@ -2,7 +2,6 @@
 
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { ChevronDown, ExclamationMark } from 'lucide-react';
-import Link from 'next/link';
 import { useRef, useState } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -15,6 +14,7 @@ import {
 } from '~/components/ui/collapsible';
 import { AmountLines, CouponForm, PointsSummary } from '~/features/cart';
 import { holdPlace } from '~/lib/hold-place';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 

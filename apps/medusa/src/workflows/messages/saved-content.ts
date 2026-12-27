@@ -1,9 +1,11 @@
 import { ShopDetails } from '@minomarkt/emails';
+import { StoredLocale } from '@minomarkt/shared/values/locale';
 import { z } from 'zod';
 
 import { decryptText, encryptText } from '~/modules/system/settings/cipher';
 
 const SavedContent = z.object({
+    language: StoredLocale,
     mayBeSent: z.boolean().default(false),
     shop: ShopDetails,
     sms: z

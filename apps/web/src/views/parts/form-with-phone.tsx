@@ -6,7 +6,7 @@ import { ArrowLink } from '~/components/page/arrow-link';
 import { cn } from '~/lib/utils';
 
 const PHONE =
-    'absolute bottom-3.5 left-1/2 -translate-x-1/2 text-primary-950 [--focus-ring:var(--color-primary-700)] desktop:bottom-8 desktop:left-9 desktop:translate-x-0 in-[:not(:has(form))]:hidden';
+    'absolute bottom-3.5 left-1/2 -translate-x-1/2 text-primary-950 [--focus-ring:var(--color-primary-700)] desktop:bottom-8 desktop:start-9 desktop:translate-x-0 in-[:not(:has(form))]:hidden';
 
 export function FormWithPhone({
     children,

@@ -15,7 +15,7 @@ import { Blocks, PageText } from '~/views/render-blocks';
 import type { ViewProps } from '~/views/types';
 
 const CLOCHE_OPENING =
-    'min-h-0 pb-[33px] desktop:min-h-[400px] desktop:pb-16 desktop:[@media(min-height:1101px)]:min-h-[400px] desktop:[&>[data-slot=opening-content]]:pr-80 [&_[data-slot=opening-introduction]]:min-h-touch [&_[data-slot=opening-introduction]]:pr-[95px] desktop:[&_[data-slot=opening-introduction]]:pr-0';
+    'min-h-0 pb-[33px] desktop:min-h-[400px] desktop:pb-16 desktop:[@media(min-height:1101px)]:min-h-[400px] desktop:[&>[data-slot=opening-content]]:pe-80 [&_[data-slot=opening-introduction]]:min-h-touch [&_[data-slot=opening-introduction]]:pe-[95px] desktop:[&_[data-slot=opening-introduction]]:pe-0';
 
 export const CONTENTS_LAYOUT =
     'desktop:grid desktop:grid-cols-[minmax(0,1fr)_240px] desktop:justify-between desktop:gap-x-8 navigation:grid-cols-[minmax(0,800px)_minmax(0,400px)] navigation:gap-x-18';
@@ -25,7 +25,7 @@ function ClocheAtEdge() {
         <Enter
             aria-hidden
             beat={0}
-            className="pointer-events-none absolute right-gutter bottom-[-26px] w-[90px] desktop:bottom-[-40px] desktop:w-[clamp(200px,19vw,280px)]"
+            className="pointer-events-none absolute end-gutter bottom-[-26px] w-[90px] desktop:bottom-[-40px] desktop:w-[clamp(200px,19vw,280px)]"
             data-drawing-area=""
             effect={EntranceEffect.Drawing}
         >

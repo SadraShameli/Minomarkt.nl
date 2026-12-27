@@ -1,5 +1,7 @@
 'use client';
 
+import { localizedPath } from '@minomarkt/shared/locale-path';
+import { useLocale } from 'next-intl';
 import { useCallback, useRef } from 'react';
 
 import { routes } from '~/lib/routes';
@@ -15,6 +17,7 @@ const NO_DISHES =
 type HeaderSearchFormProps = Pick<SearchData, 'favourites' | 'list' | 'prices'>;
 
 export function HeaderSearchForm(data: HeaderSearchFormProps) {
+    const locale = useLocale();
     const scroller = useRef<HTMLElement | null>(null);
     const findScroller = useCallback((form: HTMLFormElement | null) => {
         scroller.current = form?.closest<HTMLElement>(SCROLLER) ?? null;
@@ -22,7 +25,7 @@ export function HeaderSearchForm(data: HeaderSearchFormProps) {
 
     return (
         <form
-            action={routes.home}
+            action={localizedPath(routes.home, locale)}
             className="desktop:min-h-[390px]"
             method="get"
             ref={findScroller}

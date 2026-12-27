@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import {
     type AlertKind,
     type ChatTopic,
@@ -66,7 +67,17 @@ export interface PresentState {
     order: { state: OrderState; pickupStartsAt: Date | null } | null;
 }
 
-type Write<Values, Result> = (values: Values, shop: ShopDetails) => Result;
+type Write<Values, Result> = (
+    values: Values,
+    shop: ShopDetails,
+    locale: Locale,
+) => Result;
+
+type WriteIn<Written> = (
+    values: unknown,
+    shop: ShopDetails,
+    locale?: Locale,
+) => Written;
 
 interface About<Kind> {
     kind: Kind;
@@ -129,7 +140,7 @@ export interface WrittenChatMessage {
 
 interface Defined<Kind, Written> extends About<Kind> {
     values: z.ZodType;
-    write: Write<unknown, Written>;
+    write: WriteIn<Written>;
     isStillUseful: (values: unknown, present: PresentState) => boolean;
 }
 
@@ -179,21 +190,21 @@ export function defineMessage<Schema extends z.ZodType>(
         return {
             ...about,
             channel: input.channel,
-            write: (values, shop) =>
-                input.text(input.values.parse(values), shop),
+            write: (values, shop, locale = DEFAULT_LOCALE) =>
+                input.text(input.values.parse(values), shop, locale),
         };
     }
 
     return {
         ...about,
         channel: input.channel,
-        write: (values, shop) => {
+        write: (values, shop, locale = DEFAULT_LOCALE) => {
             const parsed = input.values.parse(values);
 
             return {
-                subject: input.subject(parsed, shop),
-                body: input.body(parsed, shop),
-                headers: input.headers?.(parsed, shop) ?? {},
+                subject: input.subject(parsed, shop, locale),
+                body: input.body(parsed, shop, locale),
+                headers: input.headers?.(parsed, shop, locale) ?? {},
             };
         },
     };
@@ -215,8 +226,8 @@ export function defineChatMessage<Schema extends z.ZodType>(
             const parsed = input.values.parse(values);
 
             return {
-                text: input.text(parsed, shop),
-                buttons: input.buttons(parsed, shop),
+                text: input.text(parsed, shop, DEFAULT_LOCALE),
+                buttons: input.buttons(parsed, shop, DEFAULT_LOCALE),
             };
         },
     };

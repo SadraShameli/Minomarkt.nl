@@ -11,7 +11,6 @@ import {
     type LucideIcon,
     ShoppingCart,
 } from 'lucide-react';
-import Link from 'next/link';
 
 import { BareInfo } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -26,6 +25,7 @@ import {
     TableRow,
 } from '~/components/ui/table';
 import { orderAddress } from '~/features/account/frame/sections';
+import { Link } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
 type Entry = OwnPoints['entries'][number];
@@ -54,7 +54,7 @@ const ROW =
 const HEAD = 'text-16-17! desktop:pt-4! desktop:pb-3.5!';
 
 const Width = {
-    Amount: 'text-right desktop:w-[14%]! narrow:w-[12%]!',
+    Amount: 'text-end desktop:w-[14%]! narrow:w-[12%]!',
     Order: 'desktop:w-1/5!',
     What: 'desktop:w-[26%]! narrow:w-[29%]!',
 } as const;
@@ -135,7 +135,7 @@ function PointsRow({
                 )}
             </TableCell>
             <TableCell
-                className={cn(CELL, 'text-right max-desktop:[grid-area:2/2]')}
+                className={cn(CELL, 'text-end max-desktop:[grid-area:2/2]')}
                 role="cell"
             >
                 {hasValue && signedAmount(valueCents)}
@@ -144,7 +144,7 @@ function PointsRow({
                 className={cn(
                     CELL,
                     NUMBER,
-                    'text-right max-desktop:[grid-area:1/2]',
+                    'text-end max-desktop:[grid-area:1/2]',
                 )}
                 role="cell"
             >
@@ -239,7 +239,7 @@ export function PointsTable({
                         <TableCell
                             className={cn(
                                 CELL,
-                                'border-b-0! text-right font-medium! max-desktop:[grid-area:2/2]',
+                                'border-b-0! text-end font-medium! max-desktop:[grid-area:2/2]',
                             )}
                             role="cell"
                         >
@@ -249,7 +249,7 @@ export function PointsTable({
                             className={cn(
                                 CELL,
                                 NUMBER,
-                                'border-b-0! text-right font-extrabold! max-desktop:[grid-area:1/2]',
+                                'border-b-0! text-end font-extrabold! max-desktop:[grid-area:1/2]',
                             )}
                             role="cell"
                         >

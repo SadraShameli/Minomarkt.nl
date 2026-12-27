@@ -1,7 +1,11 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { useVisitor } from '~/features/menu';
 
 export function HeaderAccount() {
-    return useVisitor().isSignedIn ? 'Account' : 'Inloggen';
+    const t = useTranslations('frame');
+
+    return t(useVisitor().isSignedIn ? 'account' : 'signIn');
 }

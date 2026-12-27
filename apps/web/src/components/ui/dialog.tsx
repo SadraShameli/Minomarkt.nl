@@ -80,7 +80,7 @@ function DialogContent({
                         aria-label="Sluiten"
                         className={cn(
                             windowCloseVariants(),
-                            'top-3.5 right-3.5 desktop:top-7 desktop:right-7',
+                            'end-3.5 top-3.5 desktop:end-7 desktop:top-7',
                         )}
                     >
                         <XIcon />

@@ -20,7 +20,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
                 'group/input-group relative flex items-center',
                 fieldLook,
                 fieldHeight,
-                'has-[[data-slot=input-group-control]:disabled]:opacity-45 has-[[data-slot=input-group-control]:focus-visible]:field-focus has-[[data-slot=input-group-control][aria-invalid=true]]:border-3 has-[[data-slot=input-group-control][aria-invalid=true]]:border-primary-700 has-[>[data-align^=block]]:h-auto has-[>[data-align^=block]]:flex-col has-[>textarea]:h-auto has-[>[data-align=inline-end]]:[&>input]:pr-space-9-10 has-[>[data-align=inline-start]]:[&>input]:pl-space-9-10',
+                'has-[[data-slot=input-group-control]:disabled]:opacity-45 has-[[data-slot=input-group-control]:focus-visible]:field-focus has-[[data-slot=input-group-control][aria-invalid=true]]:border-3 has-[[data-slot=input-group-control][aria-invalid=true]]:border-primary-700 has-[>[data-align^=block]]:h-auto has-[>[data-align^=block]]:flex-col has-[>textarea]:h-auto has-[>[data-align=inline-end]]:[&>input]:pe-space-9-10 has-[>[data-align=inline-start]]:[&>input]:ps-space-9-10',
                 className,
             )}
             {...props}
@@ -34,9 +34,9 @@ const inputGroupAddonVariants = cva(
         variants: {
             align: {
                 'inline-start':
-                    'order-first pl-space-14-16 has-[>button]:pl-1.5',
+                    'order-first ps-space-14-16 has-[>button]:ps-1.5',
                 'inline-end':
-                    'order-last pr-space-14-16 has-[>button]:pr-[calc((var(--field-height,var(--spacing-size-52-60))-var(--spacing-touch))/2-2px)]',
+                    'order-last pe-space-14-16 has-[>button]:pe-[calc((var(--field-height,var(--spacing-size-52-60))-var(--spacing-touch))/2-2px)]',
                 'block-start':
                     'order-first w-full px-space-16-20 pt-space-11-12',
                 'block-end': 'order-last w-full px-space-16-20 pb-space-11-12',

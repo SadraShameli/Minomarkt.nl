@@ -29,6 +29,7 @@ import {
     Rows,
     SearchTexts,
     Words,
+    wordsOfVisitor,
 } from './read';
 
 const PAGE_PARTS = {
@@ -97,8 +98,8 @@ export interface OpenPage extends PageSummary {
 export type PageView = ClosedPage | OpenPage;
 
 export const readPages = cache(async (): Promise<PageSummary[]> => {
-    const rows = await readKept('pages', [], async (payload) => {
-        const pages = await findAll(payload, {
+    const rows = await readKept('pages', [], async (payload, words) => {
+        const pages = await findAll(payload, words, {
             collection: 'pages',
             select: {
                 address: true,
@@ -170,8 +171,8 @@ const readPublicPage = cache(
     async (summary: PageSummary): Promise<OpenPage | null> => {
         const { id } = summary;
         const tags = [pageCacheName(id)];
-        const [page] = await readKept(`page ${id}`, tags, (payload) =>
-            findAll(payload, {
+        const [page] = await readKept(`page ${id}`, tags, (payload, words) =>
+            findAll(payload, words, {
                 collection: 'pages',
                 select: PAGE_PARTS,
                 where: {
@@ -192,7 +193,7 @@ const readPublicPage = cache(
 );
 
 async function findLivePage(id: Id, select: SelectType) {
-    const [page] = await findAll(await openPayload(), {
+    const [page] = await findAll(await openPayload(), await wordsOfVisitor(), {
         collection: 'pages',
         select,
         where: liveRecord(id),

@@ -6,7 +6,6 @@ import {
     type Received,
     type Refusal,
 } from '@minomarkt/shared/shapes/answers';
-import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 
 import {
@@ -18,6 +17,7 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 import { answerInTime } from '~/lib/answer-in-time';
+import { useRouter } from '~/lib/i18n/navigation';
 import { holdPress } from '~/lib/press-guard';
 
 interface AddressChange {

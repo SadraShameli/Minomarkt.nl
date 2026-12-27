@@ -1,3 +1,5 @@
+import { LOCALES } from '@minomarkt/shared/values/locale';
+
 import { isUnder } from '~/lib/paths';
 import { folders, routes } from '~/lib/routes';
 
@@ -47,9 +49,13 @@ const OWN_PATHS = SHOP_ADDRESSES.filter(({ isInBook }) => !isInBook).map(
 const PATHS_WITHOUT_SLASH = SHOP_ADDRESSES.filter(
     ({ isWithoutSlash }) => isWithoutSlash,
 ).map(({ path }) => path);
-const FIRST_PARTS = new Set(
-    SHOP_ADDRESSES.map(({ path }) => path.split('/', 2)[1]),
-);
+const FIRST_PARTS = new Set<string | undefined>([
+    ...SHOP_ADDRESSES.map(({ path }) => path.split('/', 2)[1]),
+    ...LOCALES,
+]);
+const FILE_NAME = /\.[^/]+$/;
+const PLACES_WITHOUT_LANGUAGE =
+    /^\/(?:\.well-known\/change-password|_next\/.+|admin(?:\/.*)?|api\/.+|feed|internal\/[^/]+|mail\/(?:gabarito-latin\.woff2|logo\.png)|menu-bestanden\/[^/]+|menu-scherm\/[^/]+|monitoring|staff\/(?:callback|leave|start)|voorbeeld(?:\/[^/]+\/[^/]+)?|[^/]+\.(?:txt|webmanifest|xml))\/?$/;
 
 function isBelow(path: string, parents: readonly string[]): boolean {
     return parents.some((parent) => isUnder(path, parent));
@@ -61,6 +67,14 @@ export function isShopAddress(firstPart: string): boolean {
 
 export function isWithoutSlash(path: string): boolean {
     return isBelow(path, PATHS_WITHOUT_SLASH);
+}
+
+export function isFile(path: string): boolean {
+    return FILE_NAME.test(path);
+}
+
+export function isPlaceWithoutLanguage(path: string): boolean {
+    return PLACES_WITHOUT_LANGUAGE.test(path);
 }
 
 export function isOwnPath(path: string): boolean {

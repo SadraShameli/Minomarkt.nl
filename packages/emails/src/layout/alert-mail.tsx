@@ -118,12 +118,12 @@ export function defineAlertMail<Schema extends z.ZodType>({
         ...about,
         channel: MessageChannel.Email,
         group: MessageGroup.Shop,
-        subject: (values, shop) => {
-            const { subject, title } = content(values, shop);
+        subject: (values, shop, locale) => {
+            const { subject, title } = content(values, shop, locale);
             return subject ?? withShopName(title, shop);
         },
-        body: (values, shop) => (
-            <AlertMail content={content(values, shop)} shop={shop} />
+        body: (values, shop, locale) => (
+            <AlertMail content={content(values, shop, locale)} shop={shop} />
         ),
     });
 }

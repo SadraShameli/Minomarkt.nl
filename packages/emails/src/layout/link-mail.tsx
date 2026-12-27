@@ -1,3 +1,4 @@
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import type { ReactNode } from 'react';
 import type * as z from 'zod';
@@ -21,6 +22,7 @@ interface LinkMailProps {
     closing?: ReactNode;
     firstName?: string;
     href: string;
+    locale: Locale;
     shop: ShopDetails;
     smallPrint?: ReactNode;
     text: string;
@@ -33,14 +35,17 @@ function LinkMail({
     closing,
     firstName,
     href,
+    locale,
     shop,
     smallPrint,
     text,
     title,
 }: LinkMailProps) {
     return (
-        <Mail preview={text} shop={shop} title={title}>
-            {firstName !== undefined && <Greeting name={firstName} />}
+        <Mail locale={locale} preview={text} shop={shop} title={title}>
+            {firstName !== undefined && (
+                <Greeting locale={locale} name={firstName} />
+            )}
             <Paragraph>{text}</Paragraph>
             {children}
             <Action href={href}>{button}</Action>
@@ -53,13 +58,17 @@ function LinkMail({
 export function defineLinkMail<Schema extends z.ZodType>({
     content,
     ...about
-}: TitledMail<Schema, Omit<LinkMailProps, 'shop'>>): MailMessage {
+}: TitledMail<Schema, Omit<LinkMailProps, 'locale' | 'shop'>>): MailMessage {
     return defineMessage({
         ...about,
         channel: MessageChannel.Email,
         group: MessageGroup.Account,
-        body: (values, shop) => (
-            <LinkMail {...content(values, shop)} shop={shop} />
+        body: (values, shop, locale) => (
+            <LinkMail
+                {...content(values, shop, locale)}
+                locale={locale}
+                shop={shop}
+            />
         ),
     });
 }

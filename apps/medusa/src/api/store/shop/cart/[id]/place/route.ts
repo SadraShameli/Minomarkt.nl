@@ -12,7 +12,11 @@ import {
     answerWithCart,
     requireCartOfVisitor,
 } from '~/api/store/shop/cart/answer-with-cart';
-import { actionOf, type VisitorRequest } from '~/api/store/shop/visitor';
+import {
+    actionOf,
+    languageOf,
+    type VisitorRequest,
+} from '~/api/store/shop/visitor';
 import { throwProblem } from '~/lib/problem';
 import { originOf } from '~/workflows/account/order-origin';
 import { orderAndPay } from '~/workflows/checkout/order-and-pay';
@@ -38,6 +42,7 @@ export async function POST(
         const input = readInput(PlaceOrderInput, {
             ...action,
             cartId,
+            language: languageOf(request),
             overTheLimit: false,
         });
         const origin = await originOf(scope, cartId, input.origin);

@@ -121,7 +121,7 @@ export function Magnifier({ name, shakes }: MagnifierProps) {
             ref={element}
         >
             <Handle className="size-full" />
-            <span className="absolute top-[10%] left-[10%] size-[58.67%] overflow-hidden rounded-full">
+            <span className="absolute start-[10%] top-[10%] size-[58.67%] overflow-hidden rounded-full">
                 <Suspense fallback={null}>
                     <AnimatePresence initial={false}>
                         <motion.span

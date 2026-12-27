@@ -1,13 +1,27 @@
 import { tz } from '@date-fns/tz';
-import { format, type Locale } from 'date-fns';
+import { format, type Locale as DateLocale } from 'date-fns';
+import { arMA } from 'date-fns/locale/ar-MA';
+import { de } from 'date-fns/locale/de';
+import { enGB } from 'date-fns/locale/en-GB';
 import { nl } from 'date-fns/locale/nl';
+import { pl } from 'date-fns/locale/pl';
+import { tr } from 'date-fns/locale/tr';
+import { uk } from 'date-fns/locale/uk';
 
 import { SHOP_TIME_ZONE } from './dates.ts';
+import { DEFAULT_LOCALE, LANGUAGES, type Locale } from './values/locale.ts';
 
-const LANGUAGE = 'nl-NL';
-const HUNDREDTHS = 100;
+const HUNDREDTHS_IN_WHOLE = 10_000;
+const PERCENT_DECIMALS = 2;
+const FIRST_DAY = /^d(?= )/;
 
-const DUTCH_DATES: Locale = {
+interface Dates {
+    readonly day?: string;
+    readonly names: DateLocale;
+    readonly withWeekday?: (date: string) => string;
+}
+
+const DUTCH_NAMES: DateLocale = {
     ...nl,
     localize: {
         ...nl.localize,
@@ -15,21 +29,41 @@ const DUTCH_DATES: Locale = {
     },
 };
 
-const inShop = { in: tz(SHOP_TIME_ZONE), locale: DUTCH_DATES };
+const afterComma = (date: string): string => `EEEE, ${date}`;
 
-const conjunction = new Intl.ListFormat(LANGUAGE, { type: 'conjunction' });
-const disjunction = new Intl.ListFormat(LANGUAGE, { type: 'disjunction' });
+const DATES: Readonly<Record<Locale, Dates>> = {
+    nl: { names: DUTCH_NAMES },
+    en: { names: enGB },
+    de: { day: 'd.', names: de, withWeekday: afterComma },
+    tr: { names: tr, withWeekday: (date) => `${date} EEEE` },
+    ar: { names: arMA },
+    pl: { names: pl, withWeekday: afterComma },
+    uk: { names: uk, withWeekday: afterComma },
+};
 
-function dateIn(pattern: string) {
-    return (value: Date | string): string => format(value, pattern, inShop);
+const inShop = tz(SHOP_TIME_ZONE);
+
+function dateIn(pattern: string, hasWeekday = false) {
+    return (value: Date | string, locale: Locale = DEFAULT_LOCALE): string => {
+        const {
+            day = 'd',
+            names,
+            withWeekday = (date: string) => `EEEE ${date}`,
+        } = DATES[locale];
+        const date = pattern.replace(FIRST_DAY, day);
+        return format(value, hasWeekday ? withWeekday(date) : date, {
+            in: inShop,
+            locale: names,
+        });
+    };
 }
 
 export const dateText = dateIn('d MMMM yyyy');
-export const dayText = dateIn('EEEE d MMMM yyyy');
-export const dayWithoutYearText = dateIn('EEEE d MMMM');
+export const dayText = dateIn('d MMMM yyyy', true);
+export const dayWithoutYearText = dateIn('d MMMM', true);
 export const dayMonthText = dateIn('d MMMM');
 export const momentText = dateIn('d MMMM yyyy · HH:mm');
-export const monthText = dateIn('MMM yyyy');
+export const monthText = dateIn('LLL yyyy');
 export const shortDayText = dateIn('d MMM yyyy');
 export const shortDayMonthText = dateIn('d MMM');
 export const shortMomentText = dateIn('d MMM yyyy HH:mm');
@@ -39,18 +73,26 @@ export const shortWeekdayText = dateIn('EEEEEE');
 export function numberText(
     value: number,
     options?: Intl.NumberFormatOptions,
+    locale: Locale = DEFAULT_LOCALE,
 ): string {
-    return new Intl.NumberFormat(LANGUAGE, options).format(value);
+    return new Intl.NumberFormat(LANGUAGES[locale].tag, options).format(value);
 }
 
-export function percentText(hundredths: number): string {
-    return `${numberText(hundredths / HUNDREDTHS)}%`;
+export function percentText(
+    hundredths: number,
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    return numberText(
+        hundredths / HUNDREDTHS_IN_WHOLE,
+        { maximumFractionDigits: PERCENT_DECIMALS, style: 'percent' },
+        locale,
+    );
 }
 
-export function conjunctionText(names: Iterable<string>): string {
-    return conjunction.format(names);
+function listText(type: Intl.ListFormatType) {
+    return (names: Iterable<string>, locale: Locale = DEFAULT_LOCALE): string =>
+        new Intl.ListFormat(LANGUAGES[locale].tag, { type }).format(names);
 }
 
-export function disjunctionText(names: Iterable<string>): string {
-    return disjunction.format(names);
-}
+export const conjunctionText = listText('conjunction');
+export const disjunctionText = listText('disjunction');

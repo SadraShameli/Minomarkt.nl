@@ -21,11 +21,27 @@ export const STAFF_INVITE_MINUTES = MINUTES_PER_DAY;
 
 export const STAFF_PASSWORD_MINUTES = 15;
 
-export function validityText(minutes: number): string {
+export interface Period {
+    readonly count: number;
+    readonly unit: 'days' | 'hours' | 'minutes';
+}
+
+export function periodOf(minutes: number): Period {
     if (minutes <= MINUTES_PER_HOUR) {
-        return `${minutes} minuten`;
+        return { count: minutes, unit: 'minutes' };
     }
     return minutes <= MINUTES_PER_DAY
-        ? `${minutes / MINUTES_PER_HOUR} uur`
-        : `${minutes / MINUTES_PER_DAY} dagen`;
+        ? { count: minutes / MINUTES_PER_HOUR, unit: 'hours' }
+        : { count: minutes / MINUTES_PER_DAY, unit: 'days' };
+}
+
+const DUTCH_UNITS: Readonly<Record<Period['unit'], string>> = {
+    days: 'dagen',
+    hours: 'uur',
+    minutes: 'minuten',
+};
+
+export function validityText(minutes: number): string {
+    const { count, unit } = periodOf(minutes);
+    return `${count} ${DUTCH_UNITS[unit]}`;
 }

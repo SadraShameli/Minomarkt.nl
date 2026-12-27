@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ConfirmedPage, {
     generateMetadata,
-} from '~/app/(site)/nieuwsbrief/bevestigd/page';
+} from '~/app/[locale]/(site)/nieuwsbrief/bevestigd/page';
 import {
     NewsletterResult,
     resultOf,
@@ -37,7 +37,7 @@ vi.mock('~/components/page/notice-sign', () => ({
 
 function pageWith(parameters: Record<string, string>) {
     return {
-        params: Promise.resolve({}),
+        params: Promise.resolve({ locale: 'nl' }),
         searchParams: Promise.resolve(parameters),
     };
 }

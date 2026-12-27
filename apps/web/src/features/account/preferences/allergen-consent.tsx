@@ -3,7 +3,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import type { SaveAllergensInput } from '@minomarkt/shared/shapes/own-dishes';
-import { useRouter } from 'next/navigation';
 import { useId, useState, useTransition } from 'react';
 
 import { MessageType, showMessage } from '~/components/messages';
@@ -12,6 +11,7 @@ import { Card, CardContent, CardFooter, CardTitle } from '~/components/ui/card';
 import { submitAllergens } from '~/features/account/server/actions';
 import { useVisitor } from '~/features/menu';
 import { answerInTime } from '~/lib/answer-in-time';
+import { useRouter } from '~/lib/i18n/navigation';
 
 import { refusalText } from './allergen-texts';
 

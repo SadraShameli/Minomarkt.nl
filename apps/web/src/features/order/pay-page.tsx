@@ -1,6 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { redirect } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
 
+import { redirect } from '~/lib/i18n/navigation';
 import { readSettings } from '~/server/shop';
 
 import {
@@ -47,6 +48,6 @@ export async function PayPage({
     }
     return (
         payScreen({ order, pages, settings, view }) ??
-        redirect(privateAddress(order))
+        redirect({ href: privateAddress(order), locale: await getLocale() })
     );
 }

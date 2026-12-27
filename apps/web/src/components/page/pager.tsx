@@ -1,7 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-
 import {
     Pagination,
     PaginationContent,
@@ -11,6 +9,7 @@ import {
     PaginationNext,
     PaginationPrevious,
 } from '~/components/ui/pagination';
+import { Link } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
 import { useList } from './list';

@@ -1,6 +1,7 @@
 'use client';
 
 import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
+import { useTranslations } from 'next-intl';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { SplitWords } from '~/components/motion/split-title';
@@ -25,14 +26,15 @@ export function OpeningTitle({
 }: {
     readonly status: ShopStatus;
 }) {
+    const t = useTranslations('opening');
     const moment = useClock();
     if (pickupHours.length === 0) {
         return null;
     }
     const hours = { days: pickupHours, otherDays };
     const text = moment
-        ? openingAt(hours, moment).text
-        : openingOfDay(hours, new Date(now));
+        ? openingAt(hours, moment, t).text
+        : openingOfDay(hours, new Date(now), t);
 
     return (
         <LayerReveal

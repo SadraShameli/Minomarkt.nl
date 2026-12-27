@@ -87,7 +87,7 @@ function BackAside({ menu, values }: CardSource) {
 
     return (
         <aside
-            className="flex flex-[0_0_262px] flex-col gap-[calc(22px*var(--kit-fit,1))] overflow-hidden bg-kit-panel pt-[42px] pr-[40px] pb-[40px] pl-[26px] text-kit-ink [--kit-scale:0.45]"
+            className="flex flex-[0_0_262px] flex-col gap-[calc(22px*var(--kit-fit,1))] overflow-hidden bg-kit-panel ps-[26px] pe-[40px] pt-[42px] pb-[40px] text-kit-ink [--kit-scale:0.45]"
             data-fit-own
             data-kit-panel
         >
@@ -144,7 +144,7 @@ export function Back({ menu, values }: CardSource) {
         <Sheet className={CARD}>
             <div
                 className={cn(
-                    'flex min-w-0 flex-[1_1_0%] flex-col gap-[calc(28px*var(--kit-fit,1))] overflow-hidden pt-[42px] pr-[26px] pb-[40px] pl-[40px]',
+                    'flex min-w-0 flex-[1_1_0%] flex-col gap-[calc(28px*var(--kit-fit,1))] overflow-hidden ps-[40px] pe-[26px] pt-[42px] pb-[40px]',
                     '[--kit-item-meta-size:11.4px] [--kit-item-padding:3.8px] [--kit-item-size:12px] [--kit-scale:0.47]',
                 )}
                 data-fit-own

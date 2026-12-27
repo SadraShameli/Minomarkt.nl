@@ -1,5 +1,6 @@
 import * as z from 'zod';
 
+import { PlainLink } from '~/components/page/plain-link';
 import { unbroken } from '~/lib/unbroken';
 import { readSettings } from '~/server/shop';
 import { Words } from '~/views/parts/block-values';
@@ -34,11 +35,11 @@ export async function OrderingFacts({ block }: BlockProps) {
                             <dt className="font-semibold">{label}</dt>
                             <dd>
                                 {link ? (
-                                    <a href={link.url}>
+                                    <PlainLink href={link.url}>
                                         <span className="link-line-always">
                                             {link.title}
                                         </span>
-                                    </a>
+                                    </PlainLink>
                                 ) : (
                                     unbroken(text)
                                 )}

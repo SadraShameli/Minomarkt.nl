@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react';
 
+import { PlainLink } from '~/components/page/plain-link';
 import { buttonVariants } from '~/components/ui/button';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
@@ -8,9 +9,9 @@ export const SEARCH_OPENER_MARK = 'data-search-open';
 
 export function SearchOpener({ className }: { readonly className?: string }) {
     return (
-        <a
+        <PlainLink
             className={cn(
-                'flex h-14 items-center gap-1.5 rounded-pill bg-white p-1.5 pl-space-16-18 text-primary-950 desktop:h-17 desktop:pl-6 narrow:pl-4.5',
+                'flex h-14 items-center gap-1.5 rounded-pill bg-white p-1.5 ps-space-16-18 text-primary-950 desktop:h-17 desktop:ps-6 narrow:ps-4.5',
                 className,
             )}
             href={routes.search}
@@ -28,6 +29,6 @@ export function SearchOpener({ className }: { readonly className?: string }) {
             >
                 Zoeken
             </span>
-        </a>
+        </PlainLink>
     );
 }

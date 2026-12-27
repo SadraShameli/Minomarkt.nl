@@ -109,7 +109,7 @@ export function MenuIndex({
                                         <span className="link-line link-line-strong">
                                             {unbroken(name)}
                                         </span>{' '}
-                                        <span className="ml-[5px] text-[14px] font-semibold tracking-normal tabular-nums desktop:ml-2.5 desktop:text-[16px]">
+                                        <span className="ms-[5px] text-[14px] font-semibold tracking-normal tabular-nums desktop:ms-2.5 desktop:text-[16px]">
                                             {dishes.length}
                                             <span className="sr-only">
                                                 {' '}

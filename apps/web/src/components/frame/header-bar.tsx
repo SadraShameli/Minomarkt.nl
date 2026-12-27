@@ -1,8 +1,8 @@
 'use client';
 
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { Search, ShoppingCart, User, X } from 'lucide-react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import {
     type ComponentProps,
     type MouseEvent,
@@ -22,6 +22,7 @@ import {
     navigationMenuTriggerStyle,
 } from '~/components/ui/navigation-menu';
 import { SEARCH_OPENER_MARK } from '~/features/search/search-opener';
+import { Link, usePathname } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { useBackCloses } from '~/lib/use-back-closes';
@@ -29,6 +30,7 @@ import { useInBrowser } from '~/lib/use-in-browser';
 import { cn } from '~/lib/utils';
 
 import { HeaderPanel, PANEL_BOX } from './header-panel';
+import { LanguagePicker } from './language-picker';
 import type { NavigationItem } from './navigation';
 import { PhoneMenu } from './phone-menu';
 
@@ -57,7 +59,7 @@ const PLAIN_LINK = { 'aria-expanded': undefined, role: undefined } as const;
 const STANDS_STILL = ['overflow-hidden', '[scrollbar-gutter:stable]'] as const;
 
 const BAR =
-    'fixed top-2.5 z-46 text-primary-950 desktop:top-4 print:hidden right-3 left-3 desktop:right-[max(16px,calc((100vw-1400px)/2))] desktop:left-[max(16px,calc((100vw-1400px)/2))]';
+    'fixed top-2.5 z-46 text-primary-950 desktop:top-4 print:hidden end-3 start-3 desktop:end-[max(16px,calc((100vw-1400px)/2))] desktop:start-[max(16px,calc((100vw-1400px)/2))]';
 
 const ROUND_BUTTON =
     'relative grid size-touch flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full aria-expanded:bg-primary-950 aria-expanded:text-white desktop:size-13 [&_svg]:size-size-22-24';
@@ -104,6 +106,7 @@ function useStillPage(isOpen: boolean): void {
 }
 
 function MainItem({ item }: { readonly item: NavigationItem }) {
+    const locale = useLocale();
     const title = unbroken(item.title);
     if (item.links.length === 0) {
         return (
@@ -123,7 +126,14 @@ function MainItem({ item }: { readonly item: NavigationItem }) {
             <NavigationMenuTrigger
                 nativeButton={false}
                 onClick={openHere}
-                render={<OpeningLink {...linkTarget(item)} />}
+                render={
+                    <OpeningLink
+                        {...linkTarget({
+                            ...item,
+                            url: localizedPath(item.url, locale),
+                        })}
+                    />
+                }
             >
                 {title}
             </NavigationMenuTrigger>
@@ -145,16 +155,23 @@ function SearchPlace({ children }: { readonly children: ReactNode }) {
 }
 
 function SearchButton({ search }: { readonly search: ReactNode }) {
+    const t = useTranslations('frame');
+    const locale = useLocale();
+
     return (
         <NavigationMenuList render={<div />}>
             <NavigationMenuItem render={<div />} value={SEARCH_PANEL}>
                 <NavigationMenuTrigger
-                    aria-label="Zoeken"
+                    aria-label={t('search')}
                     className={cn(ROUND_BUTTON, 'group/search')}
                     hasArrow={false}
                     nativeButton={false}
                     onClick={openHere}
-                    render={<OpeningLink href={routes.search} />}
+                    render={
+                        <OpeningLink
+                            href={localizedPath(routes.search, locale)}
+                        />
+                    }
                 >
                     <span className="group-aria-expanded/search:hidden">
                         <Search />
@@ -182,6 +199,7 @@ export function HeaderBar({
     search,
     shopName,
 }: HeaderBarProps) {
+    const t = useTranslations('frame');
     const bar = useRef<HTMLDivElement>(null);
     const [panel, setPanel] = useState<string | null>(null);
     const [isMenuOpen, setMenuOpen] = useState(false);
@@ -267,21 +285,21 @@ export function HeaderBar({
                 >
                     <div
                         className={cn(
-                            'flex min-h-14 w-full items-center rounded-pill bg-white pr-1.5 pl-4 shadow-float desktop:min-h-19 desktop:gap-1.5 desktop:pr-3 desktop:pl-[26px] large-text:flex-wrap large-text:justify-end large-text:rounded-[28px] large-text:p-1.5',
+                            'flex min-h-14 w-full items-center rounded-pill bg-white ps-4 pe-1.5 shadow-float desktop:min-h-19 desktop:gap-1.5 desktop:ps-[26px] desktop:pe-3 large-text:flex-wrap large-text:justify-end large-text:rounded-[28px] large-text:p-1.5',
                             isMenuOpen && '[anchor-name:--header-bar]',
                         )}
                         ref={bar}
                     >
                         <Link
-                            aria-label={`${shopName}, naar de homepage`}
-                            className="tap-target mr-auto min-w-0 large-text:pl-2"
+                            aria-label={t('home', { shop: shopName })}
+                            className="tap-target me-auto min-w-0 large-text:ps-2"
                             href={routes.home}
                         >
                             {logo}
                         </Link>
                         <nav
-                            aria-label="Hoofdnavigatie"
-                            className="mr-[18px] hidden navigation:block"
+                            aria-label={t('navigation')}
+                            className="me-[18px] hidden navigation:block"
                         >
                             <NavigationMenuList>
                                 {items.map((item) => (
@@ -290,6 +308,7 @@ export function HeaderBar({
                             </NavigationMenuList>
                         </nav>
                         <div className="flex flex-none items-center gap-0.5">
+                            <LanguagePicker className="hidden navigation:inline-flex" />
                             <SearchButton search={search} />
                             <Link
                                 className={cn(
@@ -307,7 +326,7 @@ export function HeaderBar({
                                 prefetch={false}
                             >
                                 <ShoppingCart />
-                                <span className="sr-only">Winkelmandje</span>
+                                <span className="sr-only">{t('cart')}</span>
                                 {cartCount}
                             </Link>
                             <PhoneMenu

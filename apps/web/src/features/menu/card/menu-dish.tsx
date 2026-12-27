@@ -2,7 +2,6 @@
 
 import { amountText } from '@minomarkt/shared/amounts';
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import Link from 'next/link';
 import { useRef } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -16,6 +15,7 @@ import {
 } from '~/features/dish';
 import { LABELS } from '~/features/menu/dish-labels';
 import { useVisitor } from '~/features/menu/visitor';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -182,7 +182,7 @@ export function MenuDish({ dish, layout }: MenuDishProps) {
                     ))}
                 </div>
             ) : (
-                <p className="text-15-16 leading-[1.2] font-semibold text-(--menu-quiet) max-desktop:col-span-full desktop:max-w-[12ch] desktop:text-right">
+                <p className="text-15-16 leading-[1.2] font-semibold text-(--menu-quiet) max-desktop:col-span-full desktop:max-w-[12ch] desktop:text-end">
                     Tijdelijk niet beschikbaar
                 </p>
             )}

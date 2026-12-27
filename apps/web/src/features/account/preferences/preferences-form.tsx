@@ -6,7 +6,6 @@ import {
     NewsletterChange,
 } from '@minomarkt/shared/shapes/account';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { useRouter } from 'next/navigation';
 import {
     type SubmitEvent,
     useEffect,
@@ -30,6 +29,7 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 import { answerInTime } from '~/lib/answer-in-time';
+import { useRouter } from '~/lib/i18n/navigation';
 
 import { submitPreferences } from './actions';
 import { Messages } from './messages';

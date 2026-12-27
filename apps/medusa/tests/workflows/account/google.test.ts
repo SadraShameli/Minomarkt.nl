@@ -37,6 +37,7 @@ async function problemOf(work: Promise<unknown>) {
 function start(purpose: GooglePurpose, customerId: string | null = null) {
     return startGoogle(scope, {
         customerId,
+        language: 'tr',
         purpose,
         returnTo: AccountPlace.Details,
     });

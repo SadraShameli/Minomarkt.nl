@@ -2,6 +2,8 @@ import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { generateEntityId } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { addMinutes } from '@minomarkt/shared/dates';
+import { localizedPath } from '@minomarkt/shared/locale-path';
+import { StoredLocale } from '@minomarkt/shared/values/locale';
 import {
     PaymentOutcome,
     type PaymentPurpose,
@@ -163,7 +165,10 @@ async function askForPayment(
         orderId: order.order_id,
         orderNumber: number,
         amountCents: attempt.amount_cents,
-        returnAddress: new URL(address, readEnvironment().SITE_ADDRESS).href,
+        returnAddress: new URL(
+            localizedPath(address, StoredLocale.parse(order.language)),
+            readEnvironment().SITE_ADDRESS,
+        ).href,
         method: attempt.method,
         cardToken,
     });

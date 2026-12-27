@@ -90,7 +90,7 @@ export function CardDivider() {
     return (
         <span
             aria-hidden
-            className="border-l border-dotted border-kit-line-strong"
+            className="border-s border-dotted border-kit-line-strong"
         />
     );
 }

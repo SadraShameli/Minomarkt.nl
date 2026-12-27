@@ -108,6 +108,7 @@ function urlsOf(
         items: [one],
         menu,
         orderPage: ORDER_PAGE,
+        overview: 'Bekijk alles',
         sections,
     });
     return shown?.links.map(({ url }) => url) ?? [];
@@ -137,6 +138,7 @@ describe('navigationOf', () => {
             items: [item('/pakketten/', { showPackages: true })],
             menu,
             orderPage: ORDER_PAGE,
+            overview: 'Bekijk alles',
             sections: [],
         });
         expect(shown?.layout).toBe('bundles');
@@ -169,6 +171,7 @@ describe('navigationOf', () => {
             items: [item('/menu/', { showMenuSections: true })],
             menu: NO_MENU,
             orderPage: ORDER_PAGE,
+            overview: 'Bekijk alles',
             sections: [
                 { address: '/menu/#kip', name: 'Kip', photo: photo('kip') },
             ],
@@ -185,6 +188,7 @@ describe('navigationOf', () => {
             ],
             menu: { ...NO_MENU, packages: [packageOf('a')] },
             orderPage: ORDER_PAGE,
+            overview: 'Bekijk alles',
             sections: [],
         });
         expect(shown?.links[0]?.photo?.id).toBe('square-a');
@@ -197,6 +201,7 @@ describe('navigationOf', () => {
                     items: [item('/winkel/', { overviewText })],
                     menu: NO_MENU,
                     orderPage: ORDER_PAGE,
+                    overview: 'Bekijk alles',
                     sections: [],
                 })[0]?.overview,
         );
@@ -245,6 +250,7 @@ describe('categories on the ordering page', () => {
             items,
             menu,
             orderPage: '/eten/',
+            overview: 'Bekijk alles',
             sections: [],
         });
         expect(shown.map(({ layout }) => layout)).toEqual(['shop', 'dishes']);
@@ -268,6 +274,7 @@ describe('categories on the ordering page', () => {
             items: [item('/producten/')],
             menu,
             orderPage: ORDER_PAGE,
+            overview: 'Bekijk alles',
             sections: [],
         });
         expect(shown?.links.map(({ photo: own }) => own?.id ?? null)).toEqual([

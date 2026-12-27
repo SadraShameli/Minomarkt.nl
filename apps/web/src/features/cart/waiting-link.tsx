@@ -1,12 +1,12 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { splitLocale } from '@minomarkt/shared/locale-path';
 import { type ComponentProps, useEffect, useEffectEvent, useRef } from 'react';
 
 import { MessageSource, MessageType, showMessage } from '~/components/messages';
 import { WaitingLimit } from '~/components/page/waiting';
 import { TOO_SLOW } from '~/components/problem-text/general';
+import { Link, useRouter } from '~/lib/i18n/navigation';
 import { holdPress } from '~/lib/press-guard';
 import { routes } from '~/lib/routes';
 
@@ -70,7 +70,8 @@ export function useWaitingLinks(store: CartStore): void {
     const follow = useEffectEvent(
         async (link: HTMLAnchorElement, opensOrder: boolean): Promise<void> => {
             const release = holdPress();
-            const { hash, pathname, search } = link;
+            const { hash, search } = link;
+            const { pathname } = splitLocale(link.pathname);
             isFollowing.current = true;
             link.ariaBusy = 'true';
             const mayLeave = await isInOrder(store, settle(store, opensOrder));
@@ -86,16 +87,17 @@ export function useWaitingLinks(store: CartStore): void {
 
     const wait = useEffectEvent((event: MouseEvent): void => {
         const link = linkOf(event);
+        const { pathname } = splitLocale(link?.pathname ?? '');
         if (
             link?.origin !== window.location.origin ||
-            !WAITING_ADDRESSES.has(link.pathname) ||
+            !WAITING_ADDRESSES.has(pathname) ||
             !isPlain(event, link)
         ) {
             return;
         }
         const { cart, isChanging } = store.read();
         const opensOrder =
-            link.pathname === routes.checkout.index &&
+            pathname === routes.checkout.index &&
             cart !== null &&
             cart.openOrder !== null;
         if (isChanging || opensOrder) {

@@ -44,6 +44,7 @@ export const RIVAL_LEAVES_AT = 0.35;
 export const SHORTEST_STAY = 0.6;
 export const WHOLE_SCREEN = 1;
 
+const DELIVERY_SERVICE = 'Thuisbezorgd';
 const FOOTER_EDGE = 50;
 const WHOLE_BELOW = 80;
 const OPENING = 0.4;
@@ -179,11 +180,13 @@ export function placeOfBar(pathname: string, pages: BarPages): DeliveryPlace {
 export function barLinks({
     deliveryUrl,
     isOrderingOn,
+    orderText,
     pages,
     pathname,
 }: {
     readonly deliveryUrl: string;
     readonly isOrderingOn: boolean;
+    readonly orderText: string;
     readonly pages: BarPages;
     readonly pathname: string;
 }): BarLink[] {
@@ -195,14 +198,14 @@ export function barLinks({
                     ? `#${DISHES_ANCHOR}`
                     : pages.order,
             isDelivery: false,
-            text: 'Bestel online',
+            text: orderText,
         });
     }
     if (deliveryUrl !== '') {
         links.push({
             address: deliveryUrl,
             isDelivery: true,
-            text: 'Thuisbezorgd',
+            text: DELIVERY_SERVICE,
         });
     }
 

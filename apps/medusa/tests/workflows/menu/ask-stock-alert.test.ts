@@ -2,6 +2,7 @@ import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { PEOPLE_MODULE } from '~/modules/people/index';
@@ -50,6 +51,7 @@ const EMAIL = 'gast@example.test';
 const MOMENT = new Date('2027-01-05T12:00:00.000Z');
 const KNOWN = {
     confirmed_at: null,
+    language: 'nl',
     id: 'alert',
     sent_at: null,
     stopped_at: null,
@@ -57,9 +59,9 @@ const KNOWN = {
 
 let scope: MedusaContainer;
 
-function ask() {
+function ask(language: Locale = Locale.Dutch) {
     return askStockAlert(scope).run({
-        input: { dishId: 'dish', email: 'Gast@Example.test' },
+        input: { dishId: 'dish', email: 'Gast@Example.test', language },
     });
 }
 
@@ -92,6 +94,7 @@ it('keeps the wish and sends the mail with the link', async () => {
     expect(calls.createStockAlerts).toHaveBeenCalledExactlyOnceWith({
         dish_id: 'dish',
         email: EMAIL,
+        language: 'nl',
     });
     expect(calls.queueMessage).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
@@ -110,6 +113,18 @@ it('keeps the same wish once and mails until it is confirmed', async () => {
     await ask();
     expect(calls.createStockAlerts).not.toHaveBeenCalled();
     expect(calls.queueMessage).toHaveBeenCalledOnce();
+});
+
+it('follows the language in which it was asked last', async () => {
+    calls.listStockAlerts.mockResolvedValue([KNOWN]);
+    await ask(Locale.Polish);
+    expect(calls.updateStockAlerts).toHaveBeenCalledExactlyOnceWith({
+        id: KNOWN.id,
+        language: 'pl',
+    });
+    expect(calls.queueMessage).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ language: 'pl' }),
+    );
 });
 
 it('sends nothing for a wish that is confirmed', async () => {

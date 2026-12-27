@@ -26,12 +26,14 @@ export const footer: GlobalConfig = {
         {
             admin: { description: 'De kop boven het aanmelden.' },
             label: 'Nieuwsbrief titel',
+            localized: true,
             name: 'newsletterTitle',
             type: 'text',
         },
         {
             admin: { description: 'Staat onder de titel.', rows: 3 },
             label: 'Nieuwsbrief beschrijving',
+            localized: true,
             name: 'newsletterText',
             type: 'textarea',
         },

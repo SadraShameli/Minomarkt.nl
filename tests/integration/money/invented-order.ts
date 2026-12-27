@@ -24,6 +24,7 @@ import { saveOrderRecord } from '@minomarkt/medusa/src/workflows/place/save-orde
 import { momentOf } from '@minomarkt/shared/dates';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
+import { Locale } from '@minomarkt/shared/values/locale';
 import {
     AmountPart,
     BookingState,
@@ -75,6 +76,7 @@ const receiveSoup = createWorkflow(
                 preorderDay: order.preorderDay,
                 wantsAccount: false,
                 note: '',
+                language: Locale.Dutch,
             })),
         );
         saveLineAmounts(

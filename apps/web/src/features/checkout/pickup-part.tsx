@@ -10,6 +10,7 @@ import { Calendar, Clock, type LucideIcon } from 'lucide-react';
 import { type ComponentProps, type ReactNode, useState } from 'react';
 
 import { FormField } from '~/components/form-fields';
+import { PlainLink } from '~/components/page/plain-link';
 import {
     CheckoutField,
     checkoutProblemTexts,
@@ -66,9 +67,12 @@ function ReasonOfNoTimes({
         return (
             <PickupNote icon={Clock}>
                 Er zijn nu geen afhaaltijden.{' '}
-                <a className="link-line-always font-bold" href={contactUrl}>
+                <PlainLink
+                    className="link-line-always font-bold"
+                    href={contactUrl}
+                >
                     Neem contact met ons op.
-                </a>
+                </PlainLink>
             </PickupNote>
         );
     }

@@ -26,6 +26,7 @@ const config = defineConfig({
                     environment: 'node',
                     include: ['{apps,packages}/*/tests/**/*.test.ts'],
                     name: 'unit',
+                    setupFiles: ['apps/web/tests/stubs/intl-setup.ts'],
                     testTimeout: 30_000,
                 },
             },
@@ -36,7 +37,10 @@ const config = defineConfig({
                     include: ['{apps,packages}/*/tests/**/*.test.tsx'],
                     name: 'dom',
                     testTimeout: 30_000,
-                    setupFiles: ['tests/stubs/dom-setup.ts'],
+                    setupFiles: [
+                        'tests/stubs/dom-setup.ts',
+                        'apps/web/tests/stubs/intl-setup.ts',
+                    ],
                 },
             },
             {

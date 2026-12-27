@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 
 import type { MotionStyle } from '~/components/motion/timing';
@@ -13,6 +12,7 @@ import {
     GLIDING_MARKER,
     useChosenInView,
 } from '~/features/menu/chosen-in-view';
+import { Link } from '~/lib/i18n/navigation';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -153,11 +153,11 @@ export function CategoryList({
     return (
         <div className="pointer-events-auto sticky top-28 flex max-h-[calc(100svh-128px)] flex-col gap-space-9-10 rounded-corner-26-30 bg-primary-950 p-space-12-14 text-white shadow-[0_18px_20px] shadow-primary-950/26 transition-opacity duration-800 ease-soft [--side-row:clamp(37px,calc((100svh-316px)/12),48px)] focus-on-dark motion-reduce:transition-none starting:opacity-0 [@media(scripting:none)]:static [@media(scripting:none)]:max-h-none">
             <CatalogueSearch className="block flex-none text-primary-950 [&_[data-slot=input-group]]:h-size-44-52" />
-            <div className="flex flex-none items-center justify-between gap-space-11-12 pl-space-9-10 text-15-16 font-semibold">
+            <div className="flex flex-none items-center justify-between gap-space-11-12 ps-space-9-10 text-15-16 font-semibold">
                 <p aria-busy={isWaiting} className={WAITING_FADE} role="status">
                     {unbroken(count)}
                 </p>
-                <FilterButton className="ml-auto h-11 gap-2 pr-space-16-18 pl-space-12-14 large-text:min-h-11 [@media(scripting:none)]:hidden" />
+                <FilterButton className="ms-auto h-11 gap-2 ps-space-12-14 pe-space-16-18 large-text:min-h-11 [@media(scripting:none)]:hidden" />
             </div>
             <ScrollArea
                 aria-label="Categorie"
@@ -165,7 +165,7 @@ export function CategoryList({
                 render={<nav />}
             >
                 <CategoryRows
-                    linkClassName="min-h-(--side-row) grid-cols-[calc(var(--side-row)-14px)_minmax(0,1fr)_auto] gap-space-11-12 rounded-corner-12-14 py-[7px] pr-space-14-16 pl-space-8-9 text-16-17"
+                    linkClassName="min-h-(--side-row) grid-cols-[calc(var(--side-row)-14px)_minmax(0,1fr)_auto] gap-space-11-12 rounded-corner-12-14 py-[7px] pe-space-14-16 ps-space-8-9 text-16-17"
                     onChoose={() => showListStart(false)}
                     rows={rows}
                 />

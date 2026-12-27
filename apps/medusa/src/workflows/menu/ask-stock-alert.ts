@@ -11,6 +11,7 @@ import { LimitName } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StockAlertInput } from '@minomarkt/shared/shapes/own-dishes';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
@@ -39,7 +40,7 @@ type Moments = Pick<
 
 interface SavedAlert {
     readonly id: string;
-    readonly previous: Moments | null;
+    readonly previous: (Moments & { readonly language: string }) | null;
 }
 
 interface AskedLink {
@@ -66,9 +67,13 @@ const checkDishStep = createStep(
     },
 );
 
+interface AskedAlert extends StockAlertInput {
+    readonly language: Locale;
+}
+
 const saveAlertStep = createStep(
     'save-stock-alert',
-    async ({ dishId, email }: StockAlertInput, { container }) => {
+    async ({ dishId, email, language }: AskedAlert, { container }) => {
         const people = container.resolve<PeopleService>(PEOPLE_MODULE);
         return underAddressLock(container, email, async () => {
             const [known] = await people.listStockAlerts({
@@ -79,6 +84,7 @@ const saveAlertStep = createStep(
                 const { id } = await people.createStockAlerts({
                     dish_id: dishId,
                     email,
+                    language,
                 });
                 return new StepResponse<
                     { id: string; isConfirmed: boolean },
@@ -87,16 +93,29 @@ const saveAlertStep = createStep(
             }
             const { confirmed_at, id, sent_at, stopped_at } = known;
             const hasEnded = sent_at !== null || stopped_at !== null;
-            if (hasEnded) {
-                await people.updateStockAlerts({ ...NOT_CONFIRMED, id });
+            const isOther = known.language !== language;
+            if (hasEnded || isOther) {
+                await people.updateStockAlerts({
+                    ...(hasEnded ? NOT_CONFIRMED : {}),
+                    id,
+                    language,
+                });
             }
             return new StepResponse<
                 { id: string; isConfirmed: boolean },
                 SavedAlert | null
             >(
                 { id, isConfirmed: !hasEnded && confirmed_at !== null },
-                hasEnded
-                    ? { id, previous: { confirmed_at, sent_at, stopped_at } }
+                hasEnded || isOther
+                    ? {
+                          id,
+                          previous: {
+                              confirmed_at,
+                              language: known.language,
+                              sent_at,
+                              stopped_at,
+                          },
+                      }
                     : null,
             );
         });
@@ -167,10 +186,11 @@ const makeLinkStep = createStep(
 
 export const askStockAlert = createWorkflow(
     'ask-stock-alert',
-    (input: WorkflowData<StockAlertInput>) => {
-        const wish = transform({ input }, ({ input: { dishId, email } }) => ({
-            dishId,
-            email: email.toLowerCase(),
+    (input: WorkflowData<AskedAlert>) => {
+        const wish = transform({ input }, ({ input: given }) => ({
+            dishId: given.dishId,
+            email: given.email.toLowerCase(),
+            language: given.language,
         }));
         const dish = checkDishStep(wish.dishId);
         const alert = saveAlertStep(wish);
@@ -189,6 +209,7 @@ export const askStockAlert = createWorkflow(
                     ({ alert, dish, link, wish }) => ({
                         key: `account:${MessageKind.StockAlertConfirm}:${link.id}`,
                         kind: MessageKind.StockAlertConfirm,
+                        language: wish.language,
                         receiver: wish.email,
                         subject: { id: alert.id, type: STOCK_ALERT },
                         values: {

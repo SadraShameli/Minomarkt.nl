@@ -1,9 +1,9 @@
-import Link from 'next/link';
 import { type MouseEvent, useRef } from 'react';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { Toggle } from '~/components/ui/toggle';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 import type { DishGroup } from '~/views/home/dish-groups';
@@ -17,10 +17,10 @@ export interface CategoryChoice {
 const MOST_AT_FULL_HEIGHT = 10;
 
 const PLACE =
-    'no-scrollbar absolute inset-x-0 top-[calc(var(--categories-top)-2px)] z-3 flex gap-0.5 overflow-x-auto px-(--edge) py-1.5 [@media(min-width:901px)_and_(min-height:501px)]:top-(--middle) [@media(min-width:901px)_and_(min-height:501px)]:right-auto [@media(min-width:901px)_and_(min-height:501px)]:left-gutter [@media(min-width:901px)_and_(min-height:501px)]:grid [@media(min-width:901px)_and_(min-height:501px)]:-translate-y-1/2 [@media(min-width:901px)_and_(min-height:501px)]:overflow-visible [@media(min-width:901px)_and_(min-height:501px)]:p-0';
+    'no-scrollbar absolute inset-x-0 top-[calc(var(--categories-top)-2px)] z-3 flex gap-0.5 overflow-x-auto px-(--edge) py-1.5 [@media(min-width:901px)_and_(min-height:501px)]:top-(--middle) [@media(min-width:901px)_and_(min-height:501px)]:end-auto [@media(min-width:901px)_and_(min-height:501px)]:start-gutter [@media(min-width:901px)_and_(min-height:501px)]:grid [@media(min-width:901px)_and_(min-height:501px)]:-translate-y-1/2 [@media(min-width:901px)_and_(min-height:501px)]:overflow-visible [@media(min-width:901px)_and_(min-height:501px)]:p-0';
 
 const PILL =
-    'flex h-(--category-height) flex-none items-center justify-start rounded-pill px-(--category-inset) text-left text-[length:var(--category-letters)] font-bold whitespace-nowrap transition-colors hover:bg-primary-300';
+    'flex h-(--category-height) flex-none items-center justify-start rounded-pill px-(--category-inset) text-start text-[length:var(--category-letters)] font-bold whitespace-nowrap transition-colors hover:bg-primary-300';
 
 function middleOf(row: HTMLElement, button: HTMLElement): number {
     return button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2;

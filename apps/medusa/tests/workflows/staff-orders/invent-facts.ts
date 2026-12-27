@@ -251,6 +251,7 @@ export function inventRecord(
         measuring: null,
         google_review_asked_at: null,
         wants_account: false,
+        language: 'nl',
         withdrawal_asked_at: null,
         placed_at: at('10:00'),
         received_at: at('10:02'),

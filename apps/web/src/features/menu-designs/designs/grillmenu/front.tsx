@@ -51,7 +51,7 @@ export function GrillMenuFront({
                     business={business}
                     className="block h-[70px] w-auto"
                 />
-                <div className="flex min-w-0 flex-[1_1_0%] flex-col gap-[8px] border-l border-kit-line pl-[28px]">
+                <div className="flex min-w-0 flex-[1_1_0%] flex-col gap-[8px] border-s border-kit-line ps-[28px]">
                     <h1
                         className="overflow-hidden pb-[0.1em] text-[length:calc(38px*var(--kit-title-fit,1))] leading-[0.95] font-bold tracking-[-0.02em] whitespace-nowrap text-kit-ink"
                         data-fit-title

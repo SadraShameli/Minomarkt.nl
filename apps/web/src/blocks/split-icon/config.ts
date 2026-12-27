@@ -12,6 +12,7 @@ export const splitIcon: Block = {
         {
             admin: { description: 'De kop boven deze onderdelen.' },
             label: 'Titel',
+            localized: true,
             name: 'title',
             required: true,
             type: 'text',
@@ -35,6 +36,7 @@ export const splitIcon: Block = {
                 {
                     admin: { description: 'De naam van dit onderdeel.' },
                     label: 'Titel',
+                    localized: true,
                     name: 'title',
                     required: true,
                     type: 'text',

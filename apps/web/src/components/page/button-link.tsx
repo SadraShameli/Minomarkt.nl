@@ -1,11 +1,13 @@
 'use client';
 
 import type { VariantProps } from 'class-variance-authority';
-import Link from 'next/link';
 import type { ComponentProps, ElementType } from 'react';
 
 import { buttonVariants } from '~/components/ui/button';
+import { Link } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
+
+import { PlainLink } from './plain-link';
 
 export interface ButtonLinkProps
     extends
@@ -21,8 +23,10 @@ export function ButtonLink({
     variant = 'default',
     ...props
 }: ButtonLinkProps) {
+    const Shown = Anchor === 'a' ? PlainLink : Anchor;
+
     return (
-        <Anchor
+        <Shown
             className={cn(buttonVariants({ size, variant }), className)}
             data-size={size}
             data-slot="button"

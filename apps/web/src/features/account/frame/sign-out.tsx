@@ -6,6 +6,7 @@ import { Enter } from '~/components/motion/enter';
 import { Button } from '~/components/ui/button';
 import { endSession } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
+import { openAddress } from '~/lib/i18n/open-address';
 
 import { accountAddress, AccountSection } from './sections';
 
@@ -15,7 +16,7 @@ async function leave(): Promise<void> {
         showMessage({ kind: 'error', text: fault });
         return;
     }
-    window.location.assign(accountAddress(AccountSection.Overview));
+    openAddress(accountAddress(AccountSection.Overview));
 }
 
 export function SignOut({ className }: { readonly className?: string }) {

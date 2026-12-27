@@ -3,7 +3,9 @@
 import { type SubmitEvent, useRef, useState } from 'react';
 
 import { MessageSource, replaceMessages } from '~/components/messages';
+import { PlainLink } from '~/components/page/plain-link';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
+import { openAddress } from '~/lib/i18n/open-address';
 import { holdPress } from '~/lib/press-guard';
 import { useFreshPage } from '~/lib/use-fresh-page';
 
@@ -82,7 +84,7 @@ export function PayForm({
         );
         switch (result.after) {
             case AfterPaying.GoOn: {
-                window.location.assign(result.next);
+                openAddress(result.next);
                 return true;
             }
             case AfterPaying.LookAgain: {
@@ -145,14 +147,14 @@ export function PayForm({
             >
                 <p className="mt-space-20-24 text-16-17">
                     Door verder te gaan ga je akkoord met ons{' '}
-                    <a
+                    <PlainLink
                         className="link-line-always font-bold"
                         href={privacyUrl}
                         rel="noopener"
                         target="_blank"
                     >
                         privacybeleid
-                    </a>
+                    </PlainLink>
                     .
                 </p>
             </PayPart>

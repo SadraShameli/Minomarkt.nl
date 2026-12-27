@@ -3,13 +3,14 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { ActionInput, isProblem } from '@minomarkt/shared/shapes/answers';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
-import { redirect } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
 import * as z from 'zod';
 
 import {
     keepCart,
     readCartOfVisitor,
 } from '~/features/cart/server/cart-cookie';
+import { redirect } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import {
     askReviewQuestion,
@@ -133,7 +134,9 @@ export async function changeWithoutScripts(
     sent: FormData,
 ): Promise<PressAnswer> {
     const answer = await submitChange(newPress(sent));
-    return answer.after === AfterPress.ToCart ? redirect(routes.cart) : answer;
+    return answer.after === AfterPress.ToCart
+        ? redirect({ href: routes.cart, locale: await getLocale() })
+        : answer;
 }
 
 export async function cancelWithoutScripts(

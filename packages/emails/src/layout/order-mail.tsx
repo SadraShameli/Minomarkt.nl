@@ -55,8 +55,8 @@ export function defineOrderMail<Schema extends z.ZodType>({
         ...about,
         channel: MessageChannel.Email,
         group: MessageGroup.Orders,
-        body: (values, shop) => (
-            <CustomerOrderMail {...content(values, shop)} shop={shop} />
+        body: (values, shop, locale) => (
+            <CustomerOrderMail {...content(values, shop, locale)} shop={shop} />
         ),
     });
 }

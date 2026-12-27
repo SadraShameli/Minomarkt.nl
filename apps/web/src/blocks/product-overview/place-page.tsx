@@ -1,5 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
+import { getLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import type { SearchParams } from 'nuqs/server';
@@ -93,6 +94,7 @@ export async function describePlace({
         return missingMetadata();
     }
     const facts: MetadataFacts = {
+        locale: await getLocale(),
         place: town,
         site,
         siteAddress: environment.SITE_ADDRESS,

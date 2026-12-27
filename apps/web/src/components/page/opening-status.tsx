@@ -1,6 +1,7 @@
 'use client';
 
 import { Clock } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { cn } from '~/lib/utils';
@@ -45,19 +46,20 @@ export function OpeningStatus({
     days,
     describe = ({ text }) => text,
     hasClock = false,
-    label = 'Eten afhalen',
+    label,
     now,
     otherDays,
 }: Props) {
+    const t = useTranslations('opening');
     const moment = useClock();
     if (days.length === 0) {
         return null;
     }
     const hours = { days, otherDays };
-    const opening = moment && openingAt(hours, moment);
+    const opening = moment && openingAt(hours, moment, t);
     const text = opening
         ? describe(opening)
-        : openingOfDay(hours, new Date(now));
+        : openingOfDay(hours, new Date(now), t);
 
     return hasClock ? (
         <p
@@ -72,12 +74,12 @@ export function OpeningStatus({
     ) : (
         <p
             className={cn(
-                'relative flex flex-wrap gap-x-2 pl-[calc(14px+var(--spacing-space-11-12))] text-[clamp(14px,3.75vw,16px)] leading-[1.25] font-bold before:absolute before:top-[calc(0.625em-7px)] before:left-0 before:size-3.5 before:rounded-pill before:border-3 before:border-current desktop:text-[18px]',
+                'relative flex flex-wrap gap-x-2 ps-[calc(14px+var(--spacing-space-11-12))] text-[clamp(14px,3.75vw,16px)] leading-[1.25] font-bold before:absolute before:start-0 before:top-[calc(0.625em-7px)] before:size-3.5 before:rounded-pill before:border-3 before:border-current desktop:text-[18px]',
                 opening?.isOpen && 'before:bg-current',
                 className,
             )}
         >
-            <span>{label}:</span>
+            <span>{label ?? t('pickup')}:</span>
             <span>{text}</span>
         </p>
     );

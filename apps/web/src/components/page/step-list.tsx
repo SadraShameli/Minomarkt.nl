@@ -19,7 +19,7 @@ export interface StepListProps {
 }
 
 const ITEM =
-    'grid min-h-[114px] grid-cols-[minmax(0,1fr)_var(--spacing-size-82-96)] content-center gap-x-[11px] gap-y-2 rounded-[24px] bg-white py-4 pr-3.5 pl-[18px] text-primary-950 desktop:@container desktop:flex desktop:min-h-0 desktop:flex-col desktop:gap-2.5 desktop:rounded-[32px] desktop:px-7 desktop:pt-0 desktop:pb-6 desktop:text-[20px] low:gap-1.5 low:px-[22px] low:pb-[18px] low:text-[18px]';
+    'grid min-h-[114px] grid-cols-[minmax(0,1fr)_var(--spacing-size-82-96)] content-center gap-x-[11px] gap-y-2 rounded-[24px] bg-white py-4 pe-3.5 ps-[18px] text-primary-950 desktop:@container desktop:flex desktop:min-h-0 desktop:flex-col desktop:gap-2.5 desktop:rounded-[32px] desktop:px-7 desktop:pt-0 desktop:pb-6 desktop:text-[20px] low:gap-1.5 low:px-[22px] low:pb-[18px] low:text-[18px]';
 
 const DRAWING =
     'col-start-2 row-span-2 row-start-1 h-(--step-drawing) self-center justify-self-center desktop:mt-[calc(var(--step-drawing)*-0.36)] desktop:mb-2 desktop:self-start low:mb-1 [&_svg]:h-full [&_svg]:w-auto [&_svg]:drop-shadow-[0_14px_12px] [&_svg]:drop-shadow-primary-950/28';

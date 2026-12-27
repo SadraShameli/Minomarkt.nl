@@ -113,6 +113,7 @@ import {
 import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SpamChallenge } from '@minomarkt/shared/shapes/spam-check';
 import type { FormKind } from '@minomarkt/shared/values/requests';
+import { getLocale } from 'next-intl/server';
 import { cache } from 'react';
 import * as z from 'zod';
 
@@ -335,12 +336,14 @@ async function askForEverybody<Shape extends z.ZodType<object>>(
 }
 
 async function readAskingOfVisitor(): Promise<Asking> {
-    const [visitor, token] = await Promise.all([
+    const [visitor, token, locale] = await Promise.all([
         readVisitorAddress(),
         readSession(),
+        getLocale(),
     ]);
     return {
         headers: {
+            'x-medusa-locale': locale,
             ...(visitor === null ? {} : { 'x-visitor-ip': visitor }),
             ...(token === null ? {} : { authorization: `Bearer ${token}` }),
         },
@@ -411,8 +414,12 @@ export function checkContentPerson(input: ContentHandle) {
     return askAboutStaff('/internal/staff/check', input, ContentPerson);
 }
 
-export const readMenu = cache(() =>
-    askForEverybody({ address: `${OWN}/menu` }, Menu, [CacheName.Menu]),
+export const readMenu = cache(async () =>
+    askForEverybody(
+        { address: `${OWN}/menu`, query: { locale: await getLocale() } },
+        Menu,
+        [CacheName.Menu],
+    ),
 );
 
 export const readSettings = cache(() =>
@@ -423,11 +430,11 @@ export const readSettings = cache(() =>
 );
 
 export const readDish = cache(
-    (address: string, previewCode: string | null = null) => {
+    async (address: string, previewCode: string | null = null) => {
         const question = {
             address: `${OWN}/dishes/:address`,
             parts: { address },
-            query: { code: previewCode },
+            query: { code: previewCode, locale: await getLocale() },
         };
         return previewCode === null
             ? askForEverybody(question, DishPage, [CacheName.Menu])
@@ -436,11 +443,11 @@ export const readDish = cache(
 );
 
 export const readPackage = cache(
-    (address: string, previewCode: string | null = null) => {
+    async (address: string, previewCode: string | null = null) => {
         const question = {
             address: `${OWN}/packages/:address`,
             parts: { address },
-            query: { code: previewCode },
+            query: { code: previewCode, locale: await getLocale() },
         };
         return previewCode === null
             ? askForEverybody(question, PackagePage, [CacheName.Menu])
@@ -581,7 +588,7 @@ export function setDetails(id: Id, input: Sent<SetDetailsInput, 'cartId'>) {
 
 export function placeOrder(
     id: Id,
-    input: Sent<PlaceOrderInput, 'cartId' | 'overTheLimit'>,
+    input: Sent<PlaceOrderInput, 'cartId' | 'language' | 'overTheLimit'>,
 ) {
     return askForVisitor(
         {

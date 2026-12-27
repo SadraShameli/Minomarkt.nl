@@ -22,7 +22,7 @@ function OldAndNew({
     readonly oldCents: number;
 }) {
     return (
-        <span className="text-right tabular-nums">
+        <span className="text-end tabular-nums">
             <del>
                 <span className="sr-only">Was: </span>
                 {amountText(oldCents)}

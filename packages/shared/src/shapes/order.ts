@@ -1,6 +1,7 @@
 import * as z from 'zod';
 
 import { ShopProblem } from '../problems.ts';
+import { StoredLocale } from '../values/locale.ts';
 import {
     AlertKind,
     MessageChannel,
@@ -372,6 +373,7 @@ export const PlaceOrderInput = ActorInput.extend({
     overTheLimit: z.boolean(),
     origin: OrderOrigin,
     measuring: OrderMeasuring.nullable(),
+    language: StoredLocale,
 }).refine(
     ({ way, method, channel }) =>
         way === WayToPay.Cash ||

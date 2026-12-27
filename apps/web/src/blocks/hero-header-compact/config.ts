@@ -9,6 +9,7 @@ export const heroHeaderCompact: Block = {
         {
             admin: { description: 'De grote kop bovenaan de pagina.' },
             label: 'Titel',
+            localized: true,
             name: 'title',
             required: true,
             type: 'text',

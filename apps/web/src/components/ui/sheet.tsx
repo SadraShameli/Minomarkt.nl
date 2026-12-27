@@ -77,7 +77,7 @@ function SheetContent({
                         aria-label="Sluiten"
                         className={cn(
                             windowCloseVariants(),
-                            'top-3.5 right-3 desktop:top-[26px] desktop:right-7',
+                            'end-3 top-3.5 desktop:end-7 desktop:top-[26px]',
                         )}
                     >
                         <XIcon />
@@ -93,7 +93,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="sheet-header"
             className={cn(
-                'flex min-h-[62px] flex-none flex-col justify-center gap-1 pt-3.5 pr-16 pb-1 pl-(--sheet-pad) desktop:min-h-[84px] desktop:pt-[26px] desktop:pr-24 desktop:pb-1.5',
+                'flex min-h-[62px] flex-none flex-col justify-center gap-1 ps-(--sheet-pad) pe-16 pt-3.5 pb-1 desktop:min-h-[84px] desktop:pe-24 desktop:pt-[26px] desktop:pb-1.5',
                 className,
             )}
             {...props}

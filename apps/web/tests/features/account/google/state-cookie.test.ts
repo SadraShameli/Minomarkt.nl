@@ -1,4 +1,5 @@
 import { AccountPlace, GooglePurpose } from '@minomarkt/shared/shapes/sign-in';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import {
@@ -13,6 +14,7 @@ const { store } = vi.hoisted(() => ({
 vi.mock('next/headers', () => ({ cookies: () => Promise.resolve(store) }));
 
 const START = {
+    language: Locale.En,
     purpose: GooglePurpose.SignIn,
     returnTo: AccountPlace.Checkout,
     state: 'invented-state',

@@ -5,7 +5,7 @@ import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { ExclamationMark } from 'lucide-react';
-import { redirect } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -24,6 +24,7 @@ import { readCartId } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
 import { cardSettingsOf } from '~/features/order/pay/card-settings';
 import { readPassCode } from '~/features/pickup-status/pass-cookie';
+import { redirect } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { readPageLinks } from '~/server/content/page-links';
@@ -208,10 +209,13 @@ export async function CheckoutScreen({
     const [loaded, around] = await Promise.all([loadCart(), readAroundCart()]);
     const { kept, problem } = loaded;
     if (problem?.code === ProblemCode.CartAlreadyOrdered) {
-        redirect(problem.values.address);
+        redirect({ href: problem.values.address, locale: await getLocale() });
     }
     if (kept?.cart.openOrder) {
-        redirect(kept.cart.openOrder.address);
+        redirect({
+            href: kept.cart.openOrder.address,
+            locale: await getLocale(),
+        });
     }
     if (kept === null || kept?.cart.count === 0) {
         return (

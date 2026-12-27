@@ -14,6 +14,7 @@ export const counter: Block = {
                 {
                     admin: { description: 'Bijvoorbeeld een plusteken.' },
                     label: 'Voor het cijfer',
+                    localized: true,
                     name: 'prefix',
                     type: 'text',
                 },
@@ -31,12 +32,14 @@ export const counter: Block = {
                 {
                     admin: { description: 'Bijvoorbeeld: jaar.' },
                     label: 'Na het cijfer',
+                    localized: true,
                     name: 'suffix',
                     type: 'text',
                 },
                 {
                     admin: { description: 'Staat achter het cijfer.' },
                     label: 'Tekst',
+                    localized: true,
                     name: 'text',
                     type: 'text',
                 },

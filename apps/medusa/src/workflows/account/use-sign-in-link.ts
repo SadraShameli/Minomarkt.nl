@@ -15,6 +15,7 @@ import {
     type LinkView,
     type SignedInByLink,
 } from '@minomarkt/shared/shapes/sign-in';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { LinkKind, SignInWay } from '@minomarkt/shared/values/people';
 
 import { throwProblem } from '~/lib/problem';
@@ -33,6 +34,7 @@ import { useOneTimeLink } from './one-time-links';
 
 interface LinkToUse {
     readonly code: string;
+    readonly language: Locale;
     readonly visitor: string | null;
 }
 
@@ -137,6 +139,7 @@ const signInByLink = createWorkflow(
                 authIdentityId: given.authIdentityId,
                 email: given.input.email,
                 firstName: '',
+                language: given.input.language,
                 lastName: '',
                 staySignedIn: false,
                 visitor: given.input.visitor,
@@ -213,7 +216,7 @@ async function useClaimLink(
 
 export async function useAccountLink(
     scope: MedusaContainer,
-    { code, visitor }: LinkToUse,
+    { code, language, visitor }: LinkToUse,
 ): Promise<SignedInByLink> {
     const link = await peopleOf(scope).lookAtLink({ code });
     if (link.kind === LinkKind.ClaimOrders) {
@@ -226,7 +229,7 @@ export async function useAccountLink(
     }
     const { email, returnTo } = target;
     const { result } = await underAddressLocks(scope, [email], () =>
-        signInByLink(scope).run({ input: { code, email, visitor } }),
+        signInByLink(scope).run({ input: { code, email, language, visitor } }),
     );
     return {
         ...result,

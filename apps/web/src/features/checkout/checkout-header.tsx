@@ -1,7 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import Link from 'next/link';
 
 import { Photo } from '~/components/photo/photo';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { readSettings } from '~/server/shop';
 
@@ -16,10 +16,10 @@ export async function CheckoutHeader() {
 
     return (
         <header className="fixed inset-x-3 top-2.5 z-70 text-primary-950 desktop:inset-x-[max(16px,calc((100vw-1400px)/2))] desktop:top-4 print:hidden">
-            <div className="flex h-14 items-center rounded-pill bg-white pr-1.5 pl-4 shadow-float desktop:h-19 desktop:gap-1.5 desktop:pr-3 desktop:pl-6.5 large-text:h-auto large-text:min-h-14">
+            <div className="flex h-14 items-center rounded-pill bg-white ps-4 pe-1.5 shadow-float desktop:h-19 desktop:gap-1.5 desktop:ps-6.5 desktop:pe-3 large-text:h-auto large-text:min-h-14">
                 <Link
                     aria-label={`${SITE_NAME}, naar de homepage`}
-                    className="tap-target mr-auto shrink-0"
+                    className="tap-target me-auto shrink-0"
                     href={routes.home}
                     prefetch={false}
                 >
