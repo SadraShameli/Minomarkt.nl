@@ -1,4 +1,5 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import {
@@ -7,7 +8,6 @@ import {
     SizeHeader,
 } from '~/features/menu-designs/kit/items/index';
 import { sizeGroups } from '~/features/menu-designs/menu/menu-item';
-import { withDots, word } from '~/features/menu-designs/words';
 
 import { CardDivider } from './card-page';
 import type { CardSection } from './flow-columns';
@@ -29,6 +29,8 @@ export function CardSections({
     describedCategories,
     sections,
 }: CardSectionsProps) {
+    const t = useTranslations('menuSheets');
+
     return sections.map(({ category, isContinued = false, items }) => {
         const { description, id, name } = category;
         const [first, ...others] = sizeGroups(items);
@@ -43,7 +45,7 @@ export function CardSections({
                     <SizeHeader columns={first?.columns ?? []}>
                         {isContinued ? (
                             <span className="text-[12px] font-bold whitespace-nowrap text-kit-quiet">
-                                {withDots([name, word('continued')])}
+                                {t('continued', { title: name })}
                             </span>
                         ) : (
                             <SectionTitle staysOnLine title={name} />

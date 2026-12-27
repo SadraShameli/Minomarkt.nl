@@ -33,7 +33,7 @@ export function ChipList({ isInline = false, names, title }: ChipListProps) {
                         )}
                         key={name}
                     >
-                        {name}
+                        <bdi>{name}</bdi>
                     </span>
                 ))}
             </span>

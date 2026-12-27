@@ -7,6 +7,7 @@ export function sampleItem(
     return {
         allergens: '',
         description: '',
+        groupTitles: {},
         id,
         image: null,
         labels: [],

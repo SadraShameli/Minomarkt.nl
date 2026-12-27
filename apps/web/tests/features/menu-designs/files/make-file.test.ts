@@ -1,4 +1,5 @@
 import { logger } from '@minomarkt/observability/logger';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { cremeSettings } from '~/content/designs/creme';
@@ -25,6 +26,7 @@ vi.mock('~/environment', () => ({
 
 const FILE: MenuFile = {
     address: 'tafelmenu',
+    locale: Locale.Dutch,
     screens: ['grill'],
     theme: ScreenTheme.Light,
     type: FileType.Pdf,
@@ -110,6 +112,19 @@ describe('a menu file', () => {
         });
     });
 
+    it('is asked in its language', async () => {
+        render.mockImplementation(async () => new Response('%PDF'));
+        await makeMenuFile(
+            { ...FILE, locale: Locale.Persian },
+            loadedWith('language'),
+        );
+        expect(
+            JSON.parse(render.mock.calls[0]?.[1]?.body ?? ''),
+        ).toMatchObject({
+            path: '/menu-scherm/fa/tafelmenu?screens=grill&theme=light',
+        });
+    });
+
     it('for the TV is a picture of twice the size', async () => {
         render.mockImplementation(async () => new Response('png'));
         await makeMenuFile(
@@ -134,9 +149,7 @@ describe('a menu file', () => {
             { ...FILE, ...changes },
             loadedWith('nothing'),
         );
-        expect(made.fault).toEqual({
-            text: 'het bestand kon niet worden gemaakt.',
-        });
+        expect(made.fault).toEqual({});
         expect(render).not.toHaveBeenCalled();
     });
 
@@ -145,12 +158,10 @@ describe('a menu file', () => {
         render.mockResolvedValueOnce(refusal(422, 'photo:Kip'));
         expect((await makeMenuFile(FILE, loaded)).fault).toEqual({
             photo: 'Kip',
-            text: 'de foto van Kip laadt niet.',
         });
         render.mockResolvedValueOnce(refusal(422, 'photo:'));
         expect((await makeMenuFile(FILE, loaded)).fault).toEqual({
             photo: '',
-            text: 'een foto laadt niet.',
         });
     });
 
@@ -160,8 +171,6 @@ describe('a menu file', () => {
         ['gone', () => Promise.reject(new TypeError('fetch failed'))],
     ])('fails when the render service is %s', async (state, answer) => {
         render.mockImplementation(answer);
-        expect((await makeMenuFile(FILE, loadedWith(state))).fault).toEqual({
-            text: 'het bestand kon niet worden gemaakt.',
-        });
+        expect((await makeMenuFile(FILE, loadedWith(state))).fault).toEqual({});
     });
 });

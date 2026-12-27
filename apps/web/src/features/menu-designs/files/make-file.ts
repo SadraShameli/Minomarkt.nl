@@ -9,7 +9,7 @@ import { FileType } from '~/features/menu-designs/format/screen-format';
 import type { LoadedDesigns } from '~/features/menu-designs/menu/load-designs';
 
 import { designPagePath, PageFaultKind, readFault } from './design-page';
-import { type FileFault, NOT_MADE, photoFault } from './file-fault';
+import { type FileFault, NOT_MADE } from './file-fault';
 import type { MenuFile } from './file-names';
 
 const RENDER_WAITS_MS = 25_000;
@@ -36,7 +36,7 @@ async function readRefusal(response: Response): Promise<UnmadeFile> {
     const text = RenderRefusal.safeParse(body).data?.text ?? '';
     const fault = readFault(text);
     return new UnmadeFile(
-        fault?.kind === PageFaultKind.Photo ? photoFault(fault.name) : NOT_MADE,
+        fault?.kind === PageFaultKind.Photo ? { photo: fault.name } : NOT_MADE,
         `The render service answered ${response.status}: ${text}`,
     );
 }

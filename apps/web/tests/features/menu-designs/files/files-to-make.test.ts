@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, Locale } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 import type { DownloadRequest } from '~/features/menu-designs/board/board-state';
@@ -13,13 +14,19 @@ const TV = tvDesign('Klassiek', '', '');
 const CARD = printDesign('Kaart', 'Voorkant', 'Achterkant');
 const SHEET = printDesign('Blad', '');
 
-function filesOf(request: Partial<DownloadRequest>) {
-    return filesToMake({
-        printKinds: [FileType.Pdf],
-        screens: [...TV.screens, ...CARD.screens, ...SHEET.screens],
-        theme: ScreenTheme.Light,
-        ...request,
-    }).map(({ address, name, screens }) => ({
+function filesOf(
+    request: Partial<DownloadRequest>,
+    locale: Locale = DEFAULT_LOCALE,
+) {
+    return filesToMake(
+        {
+            printKinds: [FileType.Pdf],
+            screens: [...TV.screens, ...CARD.screens, ...SHEET.screens],
+            theme: ScreenTheme.Light,
+            ...request,
+        },
+        locale,
+    ).map(({ address, name, screens }) => ({
         address,
         name,
         pages: screens.map(({ key }) => key).join(','),
@@ -88,6 +95,17 @@ describe('the files of a download', () => {
             'menu-klassiek-2-donker.png',
             'menu-kaart-donker.pdf',
             'menu-blad-donker.pdf',
+        ]);
+    });
+
+    it('asks for the language of the page, also in the name', () => {
+        expect(filesOf({ screens: SHEET.screens }, Locale.Persian)).toEqual([
+            {
+                address:
+                    '/menu-bestanden/menu-blad-fa.pdf?design=blad&language=fa&screens=1&theme=light&type=pdf',
+                name: 'menu-blad-fa.pdf',
+                pages: '1',
+            },
         ]);
     });
 });

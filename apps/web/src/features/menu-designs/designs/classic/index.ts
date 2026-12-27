@@ -13,5 +13,5 @@ export const classic = defineDesign<typeof classicSettings>({
     key: DesignKey.Classic,
     MeasuredScreens,
     purpose: DesignPurpose.Tv,
-    sizeWord: 'size_tv',
+    size: 'tv',
 });

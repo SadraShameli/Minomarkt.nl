@@ -1,8 +1,10 @@
 import { disjunctionText } from '@minomarkt/shared/format';
+import { isolated } from '@minomarkt/shared/isolated';
+import type { Locale } from '@minomarkt/shared/values/locale';
+import { useLocale, useTranslations } from 'next-intl';
 import { Fragment } from 'react';
 
 import type { Fact, FactValue } from '~/features/menu-designs/menu/fact';
-import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 const SEPARATOR = ' · ';
@@ -17,19 +19,26 @@ function sharedEnd(names: readonly string[]): string {
         : '';
 }
 
-function joinNames(names: readonly string[]): string {
+function joinNames(names: readonly string[], locale: Locale): string {
     const end = sharedEnd(names);
-    return `${disjunctionText(names.map((name) => name.slice(0, name.length - end.length)))}${end}`;
+    const starts = names.map((name) => name.slice(0, name.length - end.length));
+    return `${disjunctionText(starts, locale)}${end}`;
 }
 
-function inOneLine(values: readonly FactValue[]): FactValue[] {
+function inOneLine(
+    values: readonly FactValue[],
+    locale: Locale,
+): FactValue[] {
     const free = values.filter(({ surcharge }) => surcharge === '');
     const paid = values.filter(({ surcharge }) => surcharge !== '');
     return free.length === 0
         ? paid
         : [
               {
-                  label: joinNames(free.map(({ label }) => label)),
+                  label: joinNames(
+                      free.map(({ label }) => label),
+                      locale,
+                  ),
                   surcharge: '',
               },
               ...paid,
@@ -41,14 +50,20 @@ export function FactValues({
 }: {
     readonly values: readonly FactValue[];
 }) {
+    const locale = useLocale();
+    const t = useTranslations('menuSheets.price');
+
     return values.map(({ label, surcharge }, index) => (
         <Fragment key={label}>
             {index > 0 && SEPARATOR}
             {surcharge === '' ? (
-                label
+                <bdi>{label}</bdi>
             ) : (
                 <span className="whitespace-nowrap">
-                    {word('price_extra', label, surcharge)}
+                    {t('extra', {
+                        amount: surcharge,
+                        choice: isolated(label, locale),
+                    })}
                 </span>
             )}
         </Fragment>
@@ -62,6 +77,7 @@ export function Facts({
     readonly facts: readonly Fact[];
     readonly isInline?: boolean;
 }) {
+    const locale = useLocale();
     const shown = facts.filter(({ values }) => values.length > 0);
     if (shown.length === 0) {
         return null;
@@ -89,7 +105,7 @@ export function Facts({
                                 : 'text-[length:max(var(--kit-letter-min),calc(26*var(--kit-fit-unit)))] leading-[1.3] font-medium text-kit-ink',
                         )}
                     >
-                        <FactValues values={inOneLine(values)} />
+                        <FactValues values={inOneLine(values, locale)} />
                     </span>
                 </Fragment>
             ))}

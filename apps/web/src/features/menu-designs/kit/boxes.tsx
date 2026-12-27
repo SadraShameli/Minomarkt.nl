@@ -1,12 +1,12 @@
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { KnownGroup } from '~/features/menu-designs/menu/fact';
 import {
     type MenuItem,
-    optionValues,
+    optionLabels,
     sizeColumns,
 } from '~/features/menu-designs/menu/menu-item';
-import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 import { ChipList, ItemList, SizeHeader } from './items';
@@ -144,15 +144,15 @@ export function GlazePanel({
     items,
     title,
 }: Pick<ItemBoxProps, 'items' | 'title'>) {
+    const t = useTranslations('menuSheets');
+
     return (
         items.length > 0 && (
             <DarkPanel title={title}>
                 <ItemList items={items} />
                 <ChipList
-                    names={optionValues(items, KnownGroup.Glaze).map(
-                        ({ label }) => label,
-                    )}
-                    title={word('choose_glaze')}
+                    names={optionLabels(items, KnownGroup.Glaze)}
+                    title={t('chooseGlaze')}
                 />
             </DarkPanel>
         )

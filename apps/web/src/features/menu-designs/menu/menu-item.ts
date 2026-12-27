@@ -5,11 +5,14 @@ import type { Cents, Id } from '@minomarkt/shared/shapes/basics';
 import type { Dish, Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { ChoiceGroup } from '@minomarkt/shared/shapes/choices';
 import { type DishLabel, TermKind } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { DepositMode } from '@minomarkt/shared/values/order';
 
-import { type FactValue, KnownGroup } from './fact';
+import { nameList } from '~/lib/name-list';
 
-const LIST_SEPARATOR = ', ';
+import { type FactValue, KnownGroup, knownGroupOf } from './fact';
+import type { MenuWords } from './menu-words';
+
 const NUMBER_BEFORE_WORD = /(\d)\s+/g;
 const FIXED_SPACE = '\u00A0';
 
@@ -26,6 +29,7 @@ export interface MenuOption extends FactValue {
 export interface MenuItem {
     readonly allergens: string;
     readonly description: string;
+    readonly groupTitles: Readonly<Partial<Record<KnownGroup, string>>>;
     readonly id: Id;
     readonly image: Photo | null;
     readonly labels: readonly DishLabel[];
@@ -41,55 +45,75 @@ export interface SizeGroup {
     readonly items: readonly MenuItem[];
 }
 
-function surchargeText(cents: Cents): string {
-    return cents === 0 ? '' : amountText(cents, { look: AmountLook.Short });
+function surchargeText(cents: Cents, locale: Locale): string {
+    return cents === 0
+        ? ''
+        : amountText(cents, { locale, look: AmountLook.Short });
 }
 
-function depositText(cents: Cents, mode: DepositMode): string {
+function depositText(
+    cents: Cents,
+    mode: DepositMode,
+    { common, locale }: MenuWords,
+): string {
     if (cents === 0 || mode === DepositMode.Off) {
         return '';
     }
+    const amount = amountText(cents, { locale });
     return mode === DepositMode.Included
-        ? `incl. ${amountText(cents)} statiegeld`
-        : `+ ${amountText(cents)} statiegeld`;
+        ? common('price.depositIncluded', { amount })
+        : common('price.depositSeparate', { amount });
 }
 
 function namesOf({ terms }: Dish, kind: TermKind): string[] {
     return terms.filter((term) => term.kind === kind).map(({ name }) => name);
 }
 
-function isKnownGroup(title: string): title is KnownGroup {
-    return Object.values<string>(KnownGroup).includes(title);
-}
-
-function optionsOf({ choices }: ChoiceGroup, dishCents: Cents): MenuOption[] {
+function optionsOf(
+    { choices }: ChoiceGroup,
+    dishCents: Cents,
+    locale: Locale,
+): MenuOption[] {
     return choices
         .filter(({ available }) => available)
         .map(({ label, priceCents }) => ({
             label,
             price: amountText(
                 priceOfPiece({ choices: [{ priceCents }], dishCents }),
+                { locale },
             ),
-            surcharge: surchargeText(priceCents),
+            surcharge: surchargeText(priceCents, locale),
         }));
 }
 
-function descriptionOf(dish: Dish): string {
+function descriptionOf(dish: Dish, locale: Locale): string {
     const ingredients = namesOf(dish, TermKind.Ingredient);
-    const title = dish.name.toLocaleLowerCase('nl');
+    const title = dish.name.toLocaleLowerCase(locale);
     const repeatsTitle = ingredients.every((name) =>
-        title.includes(name.toLocaleLowerCase('nl')),
+        title.includes(name.toLocaleLowerCase(locale)),
     );
-    return repeatsTitle ? '' : ingredients.join(LIST_SEPARATOR);
+    return repeatsTitle ? '' : nameList(ingredients, locale);
 }
 
-export function toMenuItem(dish: Dish, depositMode: DepositMode): MenuItem {
+export function toMenuItem(
+    dish: Dish,
+    depositMode: DepositMode,
+    words: MenuWords,
+): MenuItem {
     const { offer } = dish;
+    const { locale } = words;
+    const groups = dish.choiceGroups.flatMap((group) => {
+        const known = knownGroupOf(group);
+        return known === null ? [] : [{ group, known }];
+    });
     const nowCents = offer?.priceCents ?? dish.priceCents;
     const wasCents = offer?.wasCents ?? null;
     return {
-        allergens: namesOf(dish, TermKind.Allergen).join(LIST_SEPARATOR),
-        description: descriptionOf(dish),
+        allergens: nameList(namesOf(dish, TermKind.Allergen), locale),
+        description: descriptionOf(dish, locale),
+        groupTitles: Object.fromEntries(
+            groups.map(({ group, known }) => [known, group.title]),
+        ),
         id: dish.id,
         image: dish.photo,
         labels: dish.labels,
@@ -97,17 +121,15 @@ export function toMenuItem(dish: Dish, depositMode: DepositMode): MenuItem {
             nowCents === null
                 ? {}
                 : Object.fromEntries(
-                      dish.choiceGroups
-                          .filter(({ title }) => isKnownGroup(title))
-                          .map((group) => [
-                              group.title,
-                              optionsOf(group, nowCents),
-                          ]),
+                      groups.map(({ group, known }) => [
+                          known,
+                          optionsOf(group, nowCents, locale),
+                      ]),
                   ),
         price: {
-            deposit: depositText(dish.depositCents, depositMode),
-            now: nowCents === null ? '' : amountText(nowCents),
-            was: wasCents === null ? '' : amountText(wasCents),
+            deposit: depositText(dish.depositCents, depositMode, words),
+            now: nowCents === null ? '' : amountText(nowCents, { locale }),
+            was: wasCents === null ? '' : amountText(wasCents, { locale }),
         },
         title: dish.name.replaceAll(
             NUMBER_BEFORE_WORD,
@@ -137,6 +159,10 @@ export function priceForSize(item: MenuItem, size: string): string {
     return sizesOf(item).find(({ label }) => label === size)?.price ?? '';
 }
 
+export function longestOf(labels: readonly string[]): number {
+    return Math.max(1, ...labels.map(({ length }) => length));
+}
+
 export function sizeColumns(items: readonly MenuItem[]): string[] {
     return [
         ...new Set(
@@ -157,13 +183,32 @@ export function sizeGroups(items: readonly MenuItem[]): SizeGroup[] {
     }));
 }
 
+export function groupTitle(
+    items: readonly MenuItem[],
+    group: KnownGroup,
+): string {
+    return (
+        items.map(({ groupTitles }) => groupTitles[group]).find(Boolean) ?? ''
+    );
+}
+
+export function optionLabels(
+    items: readonly MenuItem[],
+    group: KnownGroup,
+): string[] {
+    const shown = items
+        .map((item) => optionsIn(item, group))
+        .find((options) => options.length > 0);
+    return (shown ?? []).map(({ label }) => label);
+}
+
 export function optionValues(
     items: readonly MenuItem[],
     group: KnownGroup,
+    locale: Locale,
 ): FactValue[] {
     const lists = items.map((item) => optionsIn(item, group));
-    const shown = lists.find((options) => options.length > 0) ?? [];
-    return shown.map(({ label }) => ({
+    return optionLabels(items, group).map((label) => ({
         label,
         surcharge: disjunctionText(
             new Set(
@@ -173,6 +218,7 @@ export function optionValues(
                     .map(({ surcharge }) => surcharge)
                     .filter((surcharge) => surcharge !== ''),
             ),
+            locale,
         ),
     }));
 }

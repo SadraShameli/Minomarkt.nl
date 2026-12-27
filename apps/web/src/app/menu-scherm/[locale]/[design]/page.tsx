@@ -25,7 +25,7 @@ const readDesign = cache(async (address: string) => {
 
 export async function generateViewport({
     params,
-}: PageProps<'/menu-scherm/[design]'>): Promise<Viewport> {
+}: PageProps<'/menu-scherm/[locale]/[design]'>): Promise<Viewport> {
     const { design } = await readDesign((await params).design);
     return {
         initialScale: undefined,
@@ -36,7 +36,7 @@ export async function generateViewport({
 export default async function DesignPage({
     params,
     searchParams,
-}: PageProps<'/menu-scherm/[design]'>) {
+}: PageProps<'/menu-scherm/[locale]/[design]'>) {
     const question = PageQuestion.safeParse(await searchParams);
     if (!question.success) {
         notFound();

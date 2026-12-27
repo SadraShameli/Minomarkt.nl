@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 
 import { Button } from '~/components/ui/button';
@@ -10,7 +11,6 @@ import {
     EmptyTitle,
 } from '~/components/ui/empty';
 import { Skeleton } from '~/components/ui/skeleton';
-import { word } from '~/features/menu-designs/words';
 
 import { BoardPanel } from './board-panel';
 import type { WholeBoardProps } from './whole-board';
@@ -18,13 +18,16 @@ import type { WholeBoardProps } from './whole-board';
 const WAITING_CARDS = [1, 2] as const;
 
 function WaitingBoard() {
+    const waiting = useTranslations('common')('wait');
+    const t = useTranslations('menuBoard');
+
     return (
         <BoardPanel aria-busy>
             <span className="sr-only noscript:hidden" role="status">
-                {word('board_waiting')}
+                {waiting}
             </span>
             <p className="not-noscript:hidden">
-                {word('board_without_scripts')}
+                {t('withoutScripts')}
             </p>
             <div
                 aria-hidden
@@ -61,16 +64,18 @@ function BoardNotice({ children }: { readonly children: string }) {
 }
 
 export function BoardFault() {
+    const t = useTranslations('menuBoard');
+
     return (
         <BoardPanel>
             <Empty className="bg-primary-200" role="alert">
-                <BoardNotice>{word('board_failed')}</BoardNotice>
+                <BoardNotice>{t('failed')}</BoardNotice>
                 <EmptyContent>
                     <Button
                         onClick={() => window.location.reload()}
                         variant="dark"
                     >
-                        {word('download_retry')}
+                        {t('download.retry')}
                     </Button>
                 </EmptyContent>
             </Empty>
@@ -79,10 +84,12 @@ export function BoardFault() {
 }
 
 export function NoDesigns() {
+    const t = useTranslations('menuBoard');
+
     return (
         <BoardPanel>
             <Empty className="bg-primary-200">
-                <BoardNotice>{word('board_empty')}</BoardNotice>
+                <BoardNotice>{t('empty')}</BoardNotice>
             </Empty>
         </BoardPanel>
     );

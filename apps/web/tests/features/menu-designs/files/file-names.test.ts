@@ -1,3 +1,4 @@
+import { Locale } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -19,6 +20,7 @@ describe('the name of a menu file', () => {
             'menu-tri-fold-a4-donker.pdf',
             {
                 address: 'tri-fold-a4',
+                locale: Locale.Dutch,
                 screens: ['buitenkant', 'binnenkant'],
                 theme: ScreenTheme.Dark,
                 type: FileType.Pdf,
@@ -28,6 +30,7 @@ describe('the name of a menu file', () => {
             'menu-tv-klassiek-2.png',
             {
                 address: 'tv-klassiek',
+                locale: Locale.Dutch,
                 screens: ['2'],
                 theme: ScreenTheme.Light,
                 type: FileType.Png,
@@ -37,12 +40,23 @@ describe('the name of a menu file', () => {
             'menu-tv-creme-grill-donker.png',
             {
                 address: 'tv-creme',
+                locale: Locale.Dutch,
                 screens: ['grill'],
                 theme: ScreenTheme.Dark,
                 type: FileType.Png,
             },
         ],
-    ])('is %s, as today', (name, file) => {
+        [
+            'menu-creme-speciale-pizzas-fa.png',
+            {
+                address: 'creme',
+                locale: Locale.Persian,
+                screens: ['speciale-pizzas'],
+                theme: ScreenTheme.Light,
+                type: FileType.Png,
+            },
+        ],
+    ])('is %s', (name, file) => {
         expect(menuFileName(file)).toBe(name);
     });
 });
@@ -50,6 +64,7 @@ describe('the name of a menu file', () => {
 describe('the address of the page that becomes a file', () => {
     const file = {
         address: 'tri-fold-a4',
+        locale: Locale.Dutch,
         screens: ['buitenkant', 'meer-1'],
         theme: ScreenTheme.Dark,
         type: FileType.Pdf,
@@ -65,6 +80,12 @@ describe('the address of the page that becomes a file', () => {
                 Object.fromEntries(new URLSearchParams(question)),
             ),
         ).toEqual({ screens: file.screens, theme: file.theme });
+    });
+
+    it('has the language in it, except Dutch', () => {
+        expect(designPagePath({ ...file, locale: Locale.Persian })).toBe(
+            '/menu-scherm/fa/tri-fold-a4?screens=buitenkant%2Cmeer-1&theme=dark',
+        );
     });
 
     it.each([{}, { screens: '', theme: 'dark' }, { screens: '1', theme: 'x' }])(

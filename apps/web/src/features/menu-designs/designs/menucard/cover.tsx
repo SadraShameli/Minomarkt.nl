@@ -3,11 +3,11 @@ import { DishPhoto, ShopLogo } from '~/features/menu-designs/kit/photos';
 import { PriceBadge } from '~/features/menu-designs/kit/price-badge';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import { pickupGroup } from '~/features/menu-designs/menu/business';
-import { withDots, word } from '~/features/menu-designs/words';
+import { withDots } from '~/features/menu-designs/words';
 
 import { CARD, type CardSource, LABEL, QUIET } from './card-page';
 
-export function Cover({ menu, values }: CardSource) {
+export function Cover({ menu, t, values }: CardSource) {
     const { business } = menu;
     const [dish] = menu.itemsById(values.menucard_cover_photo);
     const hours = pickupGroup(business);
@@ -22,7 +22,10 @@ export function Cover({ menu, values }: CardSource) {
                 <HalalSeal className="size-[84px]" />
             </header>
             <div className="flex flex-col gap-[20px] px-[56px] pt-[56px]">
-                <h1 className="text-[104px] leading-[0.92] font-bold tracking-[-0.03em] text-balance text-kit-ink">
+                <h1
+                    className="text-[length:calc(104px*var(--kit-title-fit,1))] leading-[0.92] font-bold tracking-[-0.03em] text-balance text-kit-ink rtl:leading-[1.15]"
+                    data-fit-title
+                >
                     {values.menucard_cover_title}
                 </h1>
                 <p className="max-w-[520px] text-[20px] leading-[1.45] font-medium text-kit-quiet">
@@ -45,18 +48,20 @@ export function Cover({ menu, values }: CardSource) {
                 className="mt-[56px] flex items-end justify-between gap-[24px] bg-kit-panel px-[56px] pt-[28px] pb-[36px] text-kit-ink"
                 data-kit-panel
             >
-                <div className="flex flex-col gap-[6px]">
+                <div className="flex min-w-0 flex-col gap-[6px]">
                     <span className={LABEL}>
                         {values.menucard_cover_services}
                     </span>
-                    <span className="text-[20px] font-semibold whitespace-nowrap">
+                    <span className="text-[20px] font-semibold">
                         {withDots([business.streetAndCity, business.locality])}
                     </span>
                     <span className={QUIET}>
                         {withDots([
                             business.phone,
                             business.siteHost,
-                            `${word('also_order_via')} ${business.deliveryService}`,
+                            t('alsoOrderVia', {
+                                service: business.deliveryService,
+                            }),
                         ])}
                     </span>
                 </div>

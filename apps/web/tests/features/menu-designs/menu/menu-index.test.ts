@@ -6,6 +6,7 @@ import type { Business } from '~/features/menu-designs/menu/business';
 import { indexMenu } from '~/features/menu-designs/menu/menu-index';
 
 import { sampleItem } from './sample-item';
+import { DUTCH_MENU } from '../words-in';
 
 const BUSINESS: Business = {
     addressLine: '',
@@ -46,7 +47,7 @@ const MENU = indexMenu({
         sampleItem('drinks'),
         sampleItem('pizza'),
     ],
-});
+}, DUTCH_MENU);
 
 describe('the title of categories', () => {
     it.each([

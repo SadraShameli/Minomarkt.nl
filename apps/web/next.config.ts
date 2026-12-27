@@ -57,6 +57,13 @@ const config: NextConfig = {
     outputFileTracingRoot: workspace,
     poweredByHeader: false,
     reactCompiler: isProduction,
+    rewrites: () =>
+        Promise.resolve([
+            {
+                destination: '/menu-scherm/nl/:design',
+                source: '/menu-scherm/:design',
+            },
+        ]),
     skipTrailingSlashRedirect: true,
     turbopack: { root: workspace },
 };

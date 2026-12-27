@@ -1,10 +1,12 @@
+import { useTranslations } from 'next-intl';
+
 import { DrinksBox } from '~/features/menu-designs/kit/drinks';
 import { HalalSeal } from '~/features/menu-designs/kit/halal-seal';
 import { KitIcon, KitIconName } from '~/features/menu-designs/kit/icons';
 import { OpeningHours } from '~/features/menu-designs/kit/opening-hours';
 import { QrCode } from '~/features/menu-designs/kit/qr-code';
 import type { Business } from '~/features/menu-designs/menu/business';
-import { withDots, word } from '~/features/menu-designs/words';
+import { withDots } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 import type { TrifoldValues } from './inside-layout';
@@ -19,23 +21,24 @@ interface OrderPartProps {
 }
 
 function ContactList({ business, values }: OrderPartProps) {
+    const t = useTranslations('menuSheets');
     const { addressLine, email, locality, phone, siteHost } = business;
     const lines = [
         {
             icon: KitIconName.Pin,
-            label: word('pickup_or_visit'),
+            label: t('pickupOrVisit'),
             note: withDots([locality, values.trifold_address_note]),
             value: addressLine,
         },
         {
             icon: KitIconName.Phone,
-            label: word('call'),
+            label: t('call'),
             note: '',
             value: phone,
         },
         {
             icon: KitIconName.Pickup,
-            label: word('order_online'),
+            label: t('orderOnline'),
             note: email,
             value: siteHost,
         },
@@ -122,13 +125,19 @@ export function OrderPanel({ layout, menu, values }: TrifoldSideProps) {
         <section
             className={cn(
                 PANEL,
-                'gap-[18px] bg-kit-panel px-[32px] pt-[40px] pb-[32px] text-kit-ink',
+                'gap-[calc(18px*var(--kit-fit,1))] bg-kit-panel px-[32px] pt-[40px] pb-[32px] text-kit-ink',
             )}
             data-fit-own
             data-kit-panel
         >
             <div className="flex items-start justify-between gap-[16px]">
-                <h2 className={cn('text-[40px]', TITLE)}>
+                <h2
+                    className={cn(
+                        'min-w-0 text-[length:calc(40px*var(--kit-title-fit,1))]',
+                        TITLE,
+                    )}
+                    data-fit-title
+                >
                     {values.trifold_order_title}
                 </h2>
                 <HalalSeal className="size-[68px]" />

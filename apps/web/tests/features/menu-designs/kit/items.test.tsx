@@ -12,6 +12,7 @@ import {
 import { indexMenu } from '~/features/menu-designs/menu/menu-index';
 
 import { sampleItem, sizes } from '../menu/sample-item';
+import { DUTCH_MENU } from '../words-in';
 
 const SMALL_AND_LARGE = ['26 cm', '32 cm'];
 
@@ -41,7 +42,7 @@ it('keeps what follows the first category when no category has dishes', () => {
             afterFirst="Kader"
             categoryIds={[]}
             excluded={new Set()}
-            menu={indexMenu({ business, categories: [], items: [] })}
+            menu={indexMenu({ business, categories: [], items: [] }, DUTCH_MENU)}
         />,
     );
     expect(textsOf('category-groups')).toEqual(['Kader']);

@@ -11,7 +11,7 @@ import {
 } from '~/features/menu-designs/kit/photos';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import { sectionsOf } from '~/features/menu-designs/menu/sections';
-import { withDots, word } from '~/features/menu-designs/words';
+import { withDots } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 import { CARD, type CardSource, LABEL, QUIET, STRONG } from './card-page';
@@ -47,27 +47,27 @@ function TwoLines({
     );
 }
 
-function WaysToOrder({ menu: { business }, values }: CardSource) {
+function WaysToOrder({ menu: { business }, t, values }: CardSource) {
     const ways = [
         {
             icon: KitIconName.Pin,
             note: business.locality,
-            title: word('in_store'),
+            title: t('inStore'),
         },
         {
             icon: KitIconName.Pickup,
             note: values.menucard_pickup_note,
-            title: `${word('pickup_via')} ${business.siteHost}`,
+            title: t('pickupVia', { site: business.siteHost }),
         },
         {
             icon: KitIconName.Delivery,
             note: values.menucard_delivery_note,
-            title: `${word('delivery_via')} ${business.deliveryService}`,
+            title: t('deliveryVia', { service: business.deliveryService }),
         },
         {
             icon: KitIconName.Phone,
             note: business.email,
-            title: `${word('call_number')} ${business.phone}`,
+            title: t('callNumber', { phone: business.phone }),
         },
     ];
 
@@ -81,7 +81,7 @@ function WaysToOrder({ menu: { business }, values }: CardSource) {
     ));
 }
 
-function BackAside({ menu, values }: CardSource) {
+function BackAside({ menu, t, values }: CardSource) {
     const { business } = menu;
     const [dish] = menu.itemsById(values.menucard_back_photo);
 
@@ -108,10 +108,10 @@ function BackAside({ menu, values }: CardSource) {
                 />
             )}
             <Block title={values.menucard_order_title}>
-                <WaysToOrder menu={menu} values={values} />
+                <WaysToOrder menu={menu} t={t} values={values} />
             </Block>
             <OpeningHours groups={business.openingGroups} isStacked />
-            <Block title={word('address')}>
+            <Block title={t('address')}>
                 <span className={STRONG}>{business.addressLine}</span>
                 <span className={QUIET}>
                     {withDots([
@@ -139,7 +139,7 @@ function BackAside({ menu, values }: CardSource) {
     );
 }
 
-export function Back({ menu, values }: CardSource) {
+export function Back({ menu, t, values }: CardSource) {
     return (
         <Sheet className={CARD}>
             <div
@@ -160,7 +160,7 @@ export function Back({ menu, values }: CardSource) {
                     )}
                 />
             </div>
-            <BackAside menu={menu} values={values} />
+            <BackAside menu={menu} t={t} values={values} />
         </Sheet>
     );
 }

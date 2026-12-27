@@ -11,7 +11,6 @@ import {
     type Section,
     sectionsOf,
 } from '~/features/menu-designs/menu/sections';
-import { word } from '~/features/menu-designs/words';
 
 import { balanceColumns } from './balance';
 import { FrontSection, RaisedSection } from './front-section';
@@ -35,6 +34,7 @@ function FrontColumn({ photo = null, sections }: FrontColumnProps) {
 
 export function GrillMenuFront({
     menu,
+    t,
     values,
 }: DesignSource<typeof grillmenuSettings>) {
     const { business } = menu;
@@ -53,7 +53,7 @@ export function GrillMenuFront({
                 />
                 <div className="flex min-w-0 flex-[1_1_0%] flex-col gap-[8px] border-s border-kit-line ps-[28px]">
                     <h1
-                        className="overflow-hidden pb-[0.1em] text-[length:calc(38px*var(--kit-title-fit,1))] leading-[0.95] font-bold tracking-[-0.02em] whitespace-nowrap text-kit-ink"
+                        className="overflow-hidden pb-[0.1em] rtl:-mt-[0.24em] rtl:-mb-[0.14em] rtl:pt-[0.24em] rtl:pb-[0.24em] text-[length:calc(38px*var(--kit-title-fit,1))] leading-[0.95] font-bold tracking-[-0.02em] whitespace-nowrap text-kit-ink"
                         data-fit-title
                     >
                         {menu.titleOr(
@@ -101,8 +101,10 @@ export function GrillMenuFront({
                     <span>
                         {business.addressLine} ·{' '}
                         <strong className={STRONG}>{business.phone}</strong> ·{' '}
-                        {business.siteHost} · {word('also_order_via')}{' '}
-                        {business.deliveryService}
+                        {business.siteHost} ·{' '}
+                        {t('alsoOrderVia', {
+                            service: business.deliveryService,
+                        })}
                     </span>
                 </div>
             </footer>

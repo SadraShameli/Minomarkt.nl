@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 
 import type { MotionStyle } from '~/components/motion/timing';
@@ -10,10 +11,10 @@ import {
 } from '~/features/menu-designs/kit/items/index';
 import type { MenuCategory } from '~/features/menu-designs/menu/menu-data';
 import {
+    longestOf,
     type MenuItem,
     priceForSize,
 } from '~/features/menu-designs/menu/menu-item';
-import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 import { BlockKind, type FlowBlock } from './flow';
@@ -66,15 +67,22 @@ function Heading({
 }
 
 function Sizes({ columns }: { readonly columns: readonly string[] }) {
+    const letters: MotionStyle = {
+        '--size-letters': String(longestOf(columns)),
+    };
+
     return (
         columns.length > 0 && (
-            <div className="flex flex-none justify-end gap-[calc(18*var(--kit-unit))]">
+            <div
+                className="flex flex-none justify-end gap-[calc(18*var(--kit-unit))]"
+                style={letters}
+            >
                 {columns.map((size) => (
                     <span
-                        className="w-[calc(66*var(--kit-unit))] text-end text-[length:calc(15*var(--kit-unit))] font-semibold text-kit-quiet"
+                        className="w-[calc(66*var(--kit-unit))] text-end text-[length:min(calc(15*var(--kit-unit)),calc(66*var(--kit-unit)/(0.55*var(--size-letters))))] font-semibold text-kit-quiet"
                         key={size}
                     >
-                        {size}
+                        <bdi>{size}</bdi>
                     </span>
                 ))}
             </div>
@@ -83,6 +91,8 @@ function Sizes({ columns }: { readonly columns: readonly string[] }) {
 }
 
 function Dish({ columns, item, values }: DishProps) {
+    const t = useTranslations('common.dish');
+
     return (
         <div className="flex flex-col gap-[calc(3*var(--kit-unit))]">
             <div className="flex items-baseline justify-between gap-[calc(16*var(--kit-unit))]">
@@ -115,7 +125,7 @@ function Dish({ columns, item, values }: DishProps) {
             )}
             {values.classic_show_allergens && item.allergens !== '' && (
                 <p className="text-[length:calc(12*var(--kit-unit))] text-pretty text-kit-quiet">
-                    <span className="font-bold">{word('allergens')}:</span>{' '}
+                    <span className="font-bold">{t('allergens')}</span>{' '}
                     {item.allergens}
                 </p>
             )}
@@ -124,6 +134,8 @@ function Dish({ columns, item, values }: DishProps) {
 }
 
 function BlockContent({ block, values }: Omit<BlockViewProps, 'gap'>) {
+    const t = useTranslations('menuSheets');
+
     switch (block.kind) {
         case BlockKind.Heading: {
             return <Heading category={block.category} values={values} />;
@@ -135,7 +147,7 @@ function BlockContent({ block, values }: Omit<BlockViewProps, 'gap'>) {
             return (
                 <div className="flex flex-col gap-[calc(12*var(--kit-unit))]">
                     <span className="text-[length:calc(20*var(--kit-unit))] leading-[calc(31.2*var(--kit-unit))] font-bold text-kit-quiet">
-                        {block.category.name} · {word('continued')}
+                        {t('continued', { title: block.category.name })}
                     </span>
                     <Sizes columns={block.columns} />
                 </div>

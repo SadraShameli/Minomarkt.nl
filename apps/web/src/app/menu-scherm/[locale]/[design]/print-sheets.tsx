@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 import type { DesignSettings, DesignValues } from '~/features/menu-designs';
@@ -35,9 +36,11 @@ function Sheets({ asked, designKey, menu, theme, values }: PrintSheetsProps) {
         MeasuredScreens,
         screens: makeScreens,
     } = DESIGNS[designKey];
+    const locale = useLocale();
+    const t = useTranslations('menuSheets');
     const source = useMemo(
-        () => ({ menu: indexMenu(menu), values }),
-        [menu, values],
+        () => ({ menu: indexMenu(menu, { locale, sheets: t }), t, values }),
+        [locale, menu, t, values],
     );
     const [measured, setMeasured] = useState<readonly DesignScreen[] | null>(
         null,

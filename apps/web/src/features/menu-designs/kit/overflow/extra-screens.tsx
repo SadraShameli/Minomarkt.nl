@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import type { DesignScreen } from '~/features/menu-designs/designs/design';
 import {
     SCREEN_FORMATS,
@@ -8,7 +10,7 @@ import { Legend, Subtitle } from '~/features/menu-designs/kit/items';
 import { ShopLogo } from '~/features/menu-designs/kit/photos';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
-import { withDots, word } from '~/features/menu-designs/words';
+import { withDots } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 import { type ExtraPage, extraPages, type Placement } from './extra-pages';
@@ -36,6 +38,7 @@ function ExtraSheet({
     page,
     title,
 }: ExtraSheetProps) {
+    const t = useTranslations('menuSheets');
     const places = Array.from(
         { length: format.extraPage.columns },
         (_, place) => place,
@@ -45,10 +48,10 @@ function ExtraSheet({
         <Sheet className={cn('flex flex-col', SHEET_LOOKS[format.key])}>
             <header className="flex items-end justify-between gap-[20px]">
                 <div className="flex min-w-0 flex-col gap-[10px]">
-                    <h1 className="text-[length:var(--kit-extra-title,34px)] leading-none font-bold tracking-[-0.03em] text-balance text-kit-ink">
+                    <h1 className="text-[length:var(--kit-extra-title,34px)] leading-none font-bold tracking-[-0.03em] text-balance text-kit-ink rtl:leading-[1.15]">
                         {title}
                     </h1>
-                    <Subtitle text={word('overflow_subtitle')} />
+                    <Subtitle text={t('alsoOnCard')} />
                 </div>
                 <div className="flex shrink-0 items-center gap-[14px]">
                     <ShopLogo

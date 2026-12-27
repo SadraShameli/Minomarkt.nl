@@ -1,7 +1,7 @@
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import type { Business } from '~/features/menu-designs/menu/business';
-import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 import { KitIcon, KitIconName } from './icons';
@@ -17,16 +17,17 @@ export function BoardFooter({
     children,
     className,
 }: BoardFooterProps) {
+    const t = useTranslations('menuSheets');
     const ways = [
         { icon: KitIconName.Pin, label: '', value: streetAndCity },
         {
             icon: KitIconName.Pickup,
-            label: word('pickup'),
+            label: t('pickup'),
             value: siteHost,
         },
         {
             icon: KitIconName.Delivery,
-            label: word('delivery'),
+            label: t('delivery'),
             value: deliveryService,
         },
     ];

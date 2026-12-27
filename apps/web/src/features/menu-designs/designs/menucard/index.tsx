@@ -6,7 +6,6 @@ import {
 } from '~/features/menu-designs/designs/design';
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 import { extraScreens } from '~/features/menu-designs/kit/overflow/index';
-import { word } from '~/features/menu-designs/words';
 
 import { Back } from './back';
 import { Cover } from './cover';
@@ -20,13 +19,13 @@ export const menuCard = defineDesign<typeof menucardSettings>({
     key: DesignKey.MenuCard,
     purpose: DesignPurpose.Print,
     screens: (source) => {
-        const { menu, values } = source;
+        const { menu, t, values } = source;
 
         return [
             {
                 content: <Cover {...source} />,
                 key: 'voorkant',
-                title: word('side_front'),
+                title: t('sides.front'),
             },
             {
                 content: <PizzaPage {...source} />,
@@ -41,7 +40,7 @@ export const menuCard = defineDesign<typeof menucardSettings>({
             {
                 content: <Back {...source} />,
                 key: 'achterkant',
-                title: word('side_back'),
+                title: t('sides.back'),
             },
             ...extraScreens({
                 format: FORMAT,
@@ -59,5 +58,5 @@ export const menuCard = defineDesign<typeof menucardSettings>({
             }),
         ];
     },
-    sizeWord: 'size_a4_portrait',
+    size: 'a4Portrait',
 });

@@ -1,5 +1,6 @@
-import type { Term } from '@minomarkt/shared/shapes/choices';
+import type { ChoiceGroup, Term } from '@minomarkt/shared/shapes/choices';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import {
     sampleChoice,
@@ -11,12 +12,16 @@ import { describe, expect, it } from 'vitest';
 import { KnownGroup } from '~/features/menu-designs/menu/fact';
 import {
     dearerSides,
+    groupTitle,
+    optionLabels,
     optionValues,
     priceForSize,
     sizeGroups,
+    sizesOf,
     toMenuItem,
 } from '~/features/menu-designs/menu/menu-item';
 
+import { DUTCH_MENU, menuWordsIn } from '../words-in';
 import { sampleItem, sizes } from './sample-item';
 
 const SIZES = sampleGroup(
@@ -53,6 +58,7 @@ describe('a dish on a design', () => {
         const item = toMenuItem(
             sampleDish('pizza', { choiceGroups: [SIZES], priceCents: 1600 }),
             DepositMode.Off,
+            DUTCH_MENU,
         );
         expect(item.price).toEqual({ deposit: '', now: '€16,00', was: '' });
         expect(item.options).toEqual({
@@ -65,10 +71,46 @@ describe('a dish on a design', () => {
         expect(priceForSize(item, '40 cm')).toBe('');
     });
 
+    it('keeps every size, side and glaze in another language', () => {
+        const inPersian = (group: ChoiceGroup, title: string): ChoiceGroup => ({
+            ...group,
+            dutchTitle: group.title,
+            title,
+        });
+        const glazes = sampleGroup('glazes', [sampleChoice('عسل')], {
+            title: 'Glazuur',
+        });
+        const item = toMenuItem(
+            sampleDish('پیتزا', {
+                choiceGroups: [
+                    inPersian({ ...SIZES, isSize: true }, 'اندازه'),
+                    inPersian(SIDES, 'سیب‌زمینی یا برنج'),
+                    inPersian(glazes, 'سس روکش'),
+                ],
+                depositCents: 15,
+                priceCents: 1600,
+            }),
+            DepositMode.Included,
+            menuWordsIn(Locale.Persian),
+        );
+        expect(
+            sizesOf(item).map(({ label, price }) => [label, price]),
+        ).toEqual([
+            ['26 cm', '\u2066€16.00\u2069'],
+            ['32 cm', '\u2066€20.00\u2069'],
+        ]);
+        expect(dearerSides(item)).toHaveLength(1);
+        expect(optionLabels([item], KnownGroup.Glaze)).toEqual(['عسل']);
+        expect(groupTitle([item], KnownGroup.Glaze)).toBe('سس روکش');
+        expect(item.price.deposit).not.toContain('statiegeld');
+        expect(item.price.deposit).toContain('€0.15');
+    });
+
     it('names the side that costs more, with its cents', () => {
         const item = toMenuItem(
             sampleDish('schotel', { choiceGroups: [SIDES] }),
             DepositMode.Off,
+            DUTCH_MENU,
         );
         expect(dearerSides(item)).toMatchObject([
             { label: 'Rijst', surcharge: '€1,50' },
@@ -81,28 +123,31 @@ describe('a dish on a design', () => {
             offer: { endsAt: null, priceCents: 200, wasCents: 250 },
             priceCents: 250,
         });
-        expect(toMenuItem(dish, DepositMode.Separate).price).toEqual({
+        expect(toMenuItem(dish, DepositMode.Separate, DUTCH_MENU).price).toEqual({
             deposit: '+ €0,15 statiegeld',
             now: '€2,00',
             was: '€2,50',
         });
-        expect(toMenuItem(dish, DepositMode.Included).price.deposit).toBe(
-            'incl. €0,15 statiegeld',
-        );
+        expect(
+            toMenuItem(dish, DepositMode.Included, DUTCH_MENU).price.deposit,
+        ).toBe('incl. €0,15 statiegeld');
     });
 
     it('leaves out a text that only repeats the name', () => {
         const terms = [ingredient('Tonijn'), ingredient('Ui')];
         const textFor = (name: string) =>
-            toMenuItem(sampleDish('pizza', { name, terms }), DepositMode.Off)
-                .description;
+            toMenuItem(
+                sampleDish('pizza', { name, terms }),
+                DepositMode.Off,
+                DUTCH_MENU,
+            ).description;
         expect(textFor('Pizza tonijn en ui')).toBe('');
         expect(textFor('Pizza tonijn')).toBe('Tonijn, Ui');
     });
 
     it('keeps a number with the word behind it', () => {
         const dish = sampleDish('nuggets', { name: 'Kipnuggets 6 stuks' });
-        expect(toMenuItem(dish, DepositMode.Off).title).toBe(
+        expect(toMenuItem(dish, DepositMode.Off, DUTCH_MENU).title).toBe(
             'Kipnuggets 6\u00A0stuks',
         );
     });
@@ -148,6 +193,7 @@ describe('dishes together', () => {
                     withStyle('three', '€1'),
                 ],
                 KnownGroup.Style,
+                Locale.Dutch,
             ),
         ).toEqual([
             { label: 'Italian', surcharge: '' },

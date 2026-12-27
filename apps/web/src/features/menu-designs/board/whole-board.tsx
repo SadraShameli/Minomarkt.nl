@@ -9,6 +9,7 @@ import type { LoadedDesigns } from '~/features/menu-designs/menu/load-designs';
 
 import { BoardProvider } from './board-context';
 import { BoardPanel } from './board-panel';
+import { useBoardWords } from './board-words';
 import { DesignGroups } from './design-groups';
 import { MenuReceipt } from './menu-receipt';
 
@@ -18,7 +19,8 @@ export interface WholeBoardProps {
 }
 
 export function WholeBoard({ isStaff, loaded }: WholeBoardProps) {
-    const [job] = useState(createDownloadJob);
+    const words = useBoardWords();
+    const [job] = useState(() => createDownloadJob(words));
 
     return (
         <BoardProvider isStaff={isStaff} job={job} loaded={loaded}>

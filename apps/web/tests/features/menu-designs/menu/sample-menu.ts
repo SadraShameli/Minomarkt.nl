@@ -5,6 +5,8 @@ import {
 } from '~/features/menu-designs/menu/menu-index';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 
+import { DUTCH_MENU } from '../words-in';
+
 const BUSINESS: Business = {
     addressLine: 'Voorbeeldstraat 1, 1234 AB Voorbeeldstad',
     deliveryService: 'Thuisbezorgd',
@@ -33,5 +35,5 @@ export function sampleMenu(
             name,
         })),
         items: Object.values(lists).flat(),
-    });
+    }, DUTCH_MENU);
 }

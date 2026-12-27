@@ -1,14 +1,16 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
-
-import { word } from '~/features/menu-designs/words';
+import type { Locale } from '@minomarkt/shared/values/locale';
 
 import type { Business } from './business';
 import type { Fact, KnownGroup } from './fact';
 import type { MenuCategory, MenuData } from './menu-data';
-import { type MenuItem, optionValues } from './menu-item';
+import { groupTitle, type MenuItem, optionValues } from './menu-item';
+import type { MenuWords } from './menu-words';
 
 const MOST_NAMES = 3;
 const NOBODY: ReadonlySet<Id> = new Set();
+
+type IndexWords = Pick<MenuWords, 'locale' | 'sheets'>;
 
 export interface MenuIndex {
     readonly business: Business;
@@ -36,39 +38,46 @@ export interface MenuIndex {
     readonly titleOr: (typed: string, categoryIds: readonly Id[]) => string;
 }
 
-function comparable(name: string): string {
-    return name.replaceAll('’', "'").toLocaleLowerCase('nl');
+function comparable(name: string, locale: Locale): string {
+    return name.replaceAll('’', "'").toLocaleLowerCase(locale);
 }
 
-function sharedKind(names: readonly string[]): string | null {
+function sharedKind(names: readonly string[], locale: Locale): string | null {
     const [kind = ''] = names
         .map((name) => name.split(' ').at(-1) ?? '')
         .toSorted((one, other) => one.length - other.length);
     return names.length > 1 &&
-        names.every((name) => comparable(name).endsWith(comparable(kind)))
-        ? kind.charAt(0).toLocaleUpperCase('nl') + kind.slice(1)
+        names.every((name) =>
+            comparable(name, locale).endsWith(comparable(kind, locale)),
+        )
+        ? kind.charAt(0).toLocaleUpperCase(locale) + kind.slice(1)
         : null;
 }
 
-function titleOf(names: readonly string[]): string {
-    const kind = sharedKind(names);
+function titleOf(
+    names: readonly string[],
+    { locale, sheets }: IndexWords,
+): string {
+    const kind = sharedKind(names, locale);
     if (kind !== null) {
         return kind;
     }
-    const shown =
-        names.length > MOST_NAMES
-            ? [...names.slice(0, MOST_NAMES - 1), word('and_more')]
-            : names;
-    return [shown.slice(0, -1).join(', '), ...shown.slice(-1)]
-        .filter((part) => part !== '')
-        .join(' & ');
+    const [first = '', second, third] = names;
+    if (second === undefined) {
+        return first;
+    }
+    if (third === undefined) {
+        return sheets('titles.two', { first, last: second });
+    }
+    const last = names.length > MOST_NAMES ? sheets('titles.more') : third;
+    return sheets('titles.three', { first, last, second });
 }
 
-export function indexMenu({
-    business,
-    categories,
-    items: allItems,
-}: MenuData): MenuIndex {
+export function indexMenu(
+    { business, categories, items: allItems }: MenuData,
+    words: IndexWords,
+): MenuIndex {
+    const { locale } = words;
     const itemOf = new Map(allItems.map((item) => [item.id, item]));
     const categoryOf = new Map(
         categories.map((category) => [category.id, category]),
@@ -108,8 +117,8 @@ export function indexMenu({
             const shown = items(categoryIds);
             return groups
                 .map((group) => ({
-                    label: group,
-                    values: optionValues(shown, group),
+                    label: groupTitle(shown, group),
+                    values: optionValues(shown, group, locale),
                 }))
                 .filter(({ values }) => values.length > 0);
         },
@@ -121,13 +130,18 @@ export function indexMenu({
             const lowest = categoriesById(categoryIds).at(-1);
             return lowest ? firstWithImage([lowest.id], excluded) : null;
         },
-        title: (categoryIds) => titleOf(namesOf(categoryIds)),
+        title: (categoryIds) => titleOf(namesOf(categoryIds), words),
         titleOr: (typed, categoryIds) => {
             const names = namesOf(categoryIds);
             const namesOneOfMore =
                 names.length > 1 &&
-                names.map(comparable).includes(comparable(typed));
-            return typed === '' || namesOneOfMore ? titleOf(names) : typed;
+                names.some(
+                    (name) =>
+                        comparable(name, locale) === comparable(typed, locale),
+                );
+            return typed === '' || namesOneOfMore
+                ? titleOf(names, words)
+                : typed;
         },
     };
 }

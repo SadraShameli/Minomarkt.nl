@@ -1,6 +1,7 @@
+import { useTranslations } from 'next-intl';
+
 import { DrinksBox } from '~/features/menu-designs/kit/drinks';
 import { GroupedItems, SectionTitle } from '~/features/menu-designs/kit/items';
-import { word } from '~/features/menu-designs/words';
 
 import type { ExtraColumn } from './pack-columns';
 
@@ -10,6 +11,8 @@ interface ExtraSectionsProps {
 }
 
 export function ExtraSections({ column, drinksClassName }: ExtraSectionsProps) {
+    const t = useTranslations('menuSheets');
+
     return column.map(({ categoryId, isContinued, isDrinks, items, title }) =>
         isDrinks ? (
             <DrinksBox
@@ -22,7 +25,7 @@ export function ExtraSections({ column, drinksClassName }: ExtraSectionsProps) {
             <div className="flex flex-col" key={categoryId}>
                 <SectionTitle
                     title={
-                        isContinued ? `${title} · ${word('continued')}` : title
+                        isContinued ? t('continued', { title }) : title
                     }
                 />
                 <GroupedItems items={items} />

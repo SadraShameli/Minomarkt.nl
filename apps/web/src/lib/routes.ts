@@ -1,4 +1,5 @@
 import { type Placed, shownAddress } from '@minomarkt/shared/placed';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
 export const folders = {
     account: '/account',
@@ -74,8 +75,8 @@ export const routes = {
     home: '/',
     ingredient: (placed: Placed) =>
         `${folders.ingredient}/${shownAddress(placed)}/` as const,
-    menuDesign: (address: string) =>
-        `${folders.menuDesign}/${encodeURIComponent(address)}` as const,
+    menuDesign: (address: string, locale: Locale) =>
+        `${folders.menuDesign}/${locale === DEFAULT_LOCALE ? '' : `${locale}/`}${encodeURIComponent(address)}` as const,
     menuFile: (name: string) =>
         `${folders.menuFile}/${encodeURIComponent(name)}` as const,
     newsletterResult: `${folders.newsletter}/bevestigd/`,

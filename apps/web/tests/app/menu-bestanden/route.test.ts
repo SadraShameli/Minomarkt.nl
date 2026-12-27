@@ -57,6 +57,7 @@ describe('the address of a menu file', () => {
         expect(makeMenuFile).toHaveBeenCalledExactlyOnceWith(
             {
                 address: 'tafelmenu',
+                locale: 'nl',
                 screens: ['grill', 'kapsalon'],
                 theme: 'light',
                 type: 'pdf',
@@ -78,9 +79,18 @@ describe('the address of a menu file', () => {
         );
     });
 
+    it('takes the language of the page along', async () => {
+        const answer = await ask({ ...DOCUMENT, language: 'fa' });
+        expect(answer.headers.get('content-disposition')).toBe(
+            'attachment; filename="menu-tafelmenu-fa.pdf"',
+        );
+        expect(makeMenuFile.mock.calls[0]?.[0]).toMatchObject({ locale: 'fa' });
+    });
+
     it.each([
         ['nothing', {}],
         ['no design', { ...DOCUMENT, design: '' }],
+        ['an unknown language', { ...DOCUMENT, language: 'xx' }],
         ['another theme', { ...DOCUMENT, theme: 'red' }],
         ['no screens', { ...DOCUMENT, screens: '' }],
         ['another kind', { ...DOCUMENT, type: 'jpg' }],
@@ -99,7 +109,7 @@ describe('the address of a menu file', () => {
     });
 
     it('tells what went wrong', async () => {
-        const fault = { photo: 'Kip', text: 'Verzonnen' };
+        const fault = { photo: 'Kip' };
         makeMenuFile.mockResolvedValue({ content: null, fault });
         const answer = await ask();
         expect(answer.status).toBe(503);

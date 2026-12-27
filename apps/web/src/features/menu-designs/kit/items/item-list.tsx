@@ -1,3 +1,6 @@
+import { isolated } from '@minomarkt/shared/isolated';
+import { useLocale, useTranslations } from 'next-intl';
+
 import {
     dearerSides,
     type MenuItem,
@@ -5,10 +8,10 @@ import {
     priceForSize,
     sizeGroups,
 } from '~/features/menu-designs/menu/menu-item';
-import { word } from '~/features/menu-designs/words';
+import { inSentence } from '~/lib/in-sentence';
 import { cn } from '~/lib/utils';
 
-import { LABEL_WORDS, LabelIcon } from './legend';
+import { LabelIcon } from './legend';
 import { SizeHeader } from './size-header';
 
 export function PriceText({
@@ -32,18 +35,19 @@ export function PriceText({
 const FIXED_SPACE = '\u00A0';
 
 export function ItemName({ item }: { readonly item: MenuItem }) {
+    const t = useTranslations('common.dish.labels');
     if (item.labels.length === 0) {
-        return item.title;
+        return <bdi>{item.title}</bdi>;
     }
 
     return (
         <>
-            {item.title}
+            <bdi>{item.title}</bdi>
             <span className="whitespace-nowrap">
                 {FIXED_SPACE}
                 {item.labels.map((label) => (
                     <span
-                        aria-label={word(LABEL_WORDS[label])}
+                        aria-label={t(label)}
                         className="ms-[0.36em] inline-flex size-[0.86em] align-[-0.07em] first:ms-[0.1em]"
                         key={label}
                         role="img"
@@ -57,13 +61,19 @@ export function ItemName({ item }: { readonly item: MenuItem }) {
 }
 
 export function SidePrice({ item }: { readonly item: MenuItem }) {
+    const locale = useLocale();
+    const t = useTranslations('menuSheets.price');
+
     return dearerSides(item).map(({ label, surcharge }) => (
         <span
             className="flex-none text-[length:max(var(--kit-letter-min),calc(var(--kit-side-size,calc(23*var(--kit-unit)))*var(--kit-fit,1)))] leading-[1.2] font-medium whitespace-nowrap text-kit-quiet"
             data-slot="side-price"
             key={label}
         >
-            {word('price_with', label.toLocaleLowerCase('nl'), surcharge)}
+            {t('with', {
+                amount: surcharge,
+                side: isolated(inSentence(label, locale), locale),
+            })}
         </span>
     ));
 }

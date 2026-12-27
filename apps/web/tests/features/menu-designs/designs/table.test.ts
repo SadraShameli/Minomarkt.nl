@@ -7,6 +7,7 @@ import { inTwoColumns } from '~/features/menu-designs/designs/table/kapsalon-car
 
 import { sampleItem, sizes } from '../menu/sample-item';
 import { sampleMenu } from '../menu/sample-menu';
+import { DUTCH_MENU } from '../words-in';
 
 const GRILL = {
     'Mixed grill': [sampleItem('Kip'), sampleItem('Lam')],
@@ -20,6 +21,7 @@ function sourceOf(
     const menu = sampleMenu(lists);
     return {
         menu,
+        t: DUTCH_MENU.sheets,
         values: readDesignValues(tableSettings, stored, {
             categoryIds: new Set(menu.categories.map(({ id }) => id)),
             dishIds: new Set(

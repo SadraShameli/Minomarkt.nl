@@ -1,4 +1,5 @@
 import { dayOf } from '@minomarkt/shared/dates';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { zipSync } from 'fflate';
 
 export interface ReadyFile {
@@ -8,8 +9,9 @@ export interface ReadyFile {
 
 const BUNDLE_KIND = 'application/zip';
 
-export function bundleName(moment: Date): string {
-    return `menu-mino-${dayOf(moment)}.zip`;
+export function bundleName(moment: Date, locale: Locale): string {
+    const language = locale === DEFAULT_LOCALE ? '' : `-${locale}`;
+    return `menu-mino-${dayOf(moment)}${language}.zip`;
 }
 
 export async function bundleOf(files: readonly ReadyFile[]): Promise<Blob> {

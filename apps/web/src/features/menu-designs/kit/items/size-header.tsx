@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import type { MotionStyle } from '~/components/motion/timing';
+import { longestOf } from '~/features/menu-designs/menu/menu-item';
 import { cn } from '~/lib/utils';
 
 interface SizeHeaderProps {
@@ -13,6 +15,10 @@ export function SizeHeader({
     columns,
     hasLine = false,
 }: SizeHeaderProps) {
+    const letters: MotionStyle = {
+        '--size-letters': String(longestOf(columns)),
+    };
+
     return (
         <div
             className={cn(
@@ -25,14 +31,14 @@ export function SizeHeader({
             <span className="min-w-0 flex-[1_1_0%]" data-slot="sizes-start">
                 {children}
             </span>
-            <span className="flex gap-(--kit-price-gap)">
+            <span className="flex gap-(--kit-price-gap)" style={letters}>
                 {columns.map((size) => (
                     <span
-                        className="w-(--kit-price-column) text-end text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] font-bold whitespace-nowrap text-kit-heading"
+                        className="w-(--kit-price-column) text-end text-[length:min(max(var(--kit-letter-min),calc(var(--kit-size-text,calc(22*var(--kit-unit)))*var(--kit-fit,1))),calc(var(--kit-price-column)/(0.55*var(--size-letters))))] font-bold whitespace-nowrap text-kit-heading"
                         data-slot="size"
                         key={size}
                     >
-                        {size}
+                        <bdi>{size}</bdi>
                     </span>
                 ))}
             </span>

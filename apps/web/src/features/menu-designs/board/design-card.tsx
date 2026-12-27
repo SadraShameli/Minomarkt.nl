@@ -1,5 +1,6 @@
 'use client';
 
+import { isolated } from '@minomarkt/shared/isolated';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useInView } from 'motion/react';
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
@@ -16,11 +17,17 @@ import {
     CarouselItem,
 } from '~/components/ui/carousel';
 import { designPagePath } from '~/features/menu-designs/files/design-page';
-import { word } from '~/features/menu-designs/words';
+import { forwardOf } from '~/lib/i18n/forward';
 import { cn } from '~/lib/utils';
 
 import { useBoard } from './board-context';
-import { addAllText, kindsText, oneText, sizeParts } from './board-words';
+import {
+    addAllText,
+    countOf,
+    kindsText,
+    oneText,
+    useBoardWords,
+} from './board-words';
 import { CURRENT_SCREEN, flyToReceipt } from './fly-to-receipt';
 import { RoundButton } from './round-button';
 import { ScreenMark, ScreenPreview } from './screen-preview';
@@ -67,6 +74,8 @@ export function DesignCard({
     readonly design: BoardDesign;
     readonly isLying: boolean;
 }) {
+    const words = useBoardWords();
+    const { locale, t } = words;
     const { actions, board, theme } = useBoard();
     const card = useRef<HTMLDivElement>(null);
     const film = useRef<HTMLDivElement>(null);
@@ -74,6 +83,7 @@ export function DesignCard({
     const [api, setApi] = useState<CarouselApi>();
     const isNear = useInView(card, { margin: NEAR, once: true });
     const { format, name, screens } = design;
+    const spokenName = { design: isolated(name, locale) };
     const last = screens.length - 1;
     const index = Math.min(useCarouselPlace(api), last);
     const current = screens[index];
@@ -97,7 +107,7 @@ export function DesignCard({
             return;
         }
         event.preventDefault();
-        const next = go(step);
+        const next = go(step * forwardOf(locale));
         film.current
             ?.querySelectorAll<HTMLElement>(VIEW_LINK)
             .item(next)
@@ -137,20 +147,21 @@ export function DesignCard({
                         <span className="ms-space-8-9 inline-grid size-size-24-26 place-items-center rounded-full bg-white align-[-3px] text-primary-950 [&>svg]:size-size-14-16 [&>svg]:[stroke-width:3]">
                             <Check />
                             <span className="sr-only">
-                                {word('card_on_receipt')}
+                                {t('onReceipt')}
                             </span>
                         </span>
                     )}
                 </h3>
                 <p className="mt-1.25 text-[16.5px] leading-tight">
-                    {sizeParts(design).map((part) => (
-                        <span
-                            className="inline-block whitespace-pre"
-                            key={part}
-                        >
-                            {part}{' '}
-                        </span>
-                    ))}
+                    {t.rich('size', {
+                        count: countOf(screens, words),
+                        part: (part) => (
+                            <span className="inline-block whitespace-nowrap">
+                                {part}
+                            </span>
+                        ),
+                        size: t(`sizes.${design.size}`),
+                    })}
                 </p>
             </header>
             <Carousel
@@ -170,7 +181,9 @@ export function DesignCard({
                             key={screen.id}
                         >
                             <a
-                                aria-label={word('screen_view', screen.name)}
+                                aria-label={t('view', {
+                                    screen: screen.name,
+                                })}
                                 className={cn(
                                     'relative block w-full cursor-zoom-in overflow-hidden rounded-[10px] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-transparent focus-visible:rounded-[10px] focus-visible:-outline-offset-4',
                                     format.page !== null &&
@@ -181,6 +194,7 @@ export function DesignCard({
                                 draggable={false}
                                 href={designPagePath({
                                     address: design.address,
+                                    locale,
                                     screens: [screen.key],
                                     theme,
                                 })}
@@ -220,7 +234,7 @@ export function DesignCard({
                                 )}
                                 disabled={index === 0}
                                 icon={ArrowLeft}
-                                label={word('card_previous', name)}
+                                label={t('previous', spokenName)}
                                 onClick={() => go(-1)}
                             />
                             <p
@@ -228,11 +242,10 @@ export function DesignCard({
                                 className="grid min-h-10 min-w-0 flex-1 content-center"
                             >
                                 <strong className="text-16-17 font-extrabold tabular-nums">
-                                    {word(
-                                        'card_position',
-                                        current.position,
-                                        current.total,
-                                    )}
+                                    {t('position', {
+                                        count: current.total,
+                                        place: current.position,
+                                    })}
                                 </strong>
                                 <span className="truncate text-15-16">
                                     {current.title}
@@ -245,7 +258,7 @@ export function DesignCard({
                                 )}
                                 disabled={index === last}
                                 icon={ArrowRight}
-                                label={word('card_next', name)}
+                                label={t('next', spokenName)}
                                 onClick={() => go(1)}
                             />
                         </div>
@@ -272,7 +285,7 @@ export function DesignCard({
                     </>
                 )}
                 <p className="mx-1 mt-space-9-10 text-14-15 leading-[1.35] text-pretty">
-                    {kindsText(design)}
+                    {kindsText(design, words)}
                 </p>
                 <div className="mt-auto flex flex-wrap items-center gap-x-space-16-18 gap-y-1 pt-space-12-14">
                     <Button
@@ -288,7 +301,9 @@ export function DesignCard({
                         size="sm"
                         variant={isWhole ? 'outline' : 'secondary'}
                     >
-                        {isWhole ? word('card_remove') : addAllText(design)}
+                        {isWhole
+                            ? t('remove.all')
+                            : addAllText(design, words)}
                     </Button>
                     {last > 0 && (
                         <Button
@@ -302,7 +317,7 @@ export function DesignCard({
                             variant="link"
                         >
                             <span className="link-line">
-                                {oneText(design, isCurrentChosen)}
+                                {oneText(design, isCurrentChosen, words)}
                             </span>
                         </Button>
                     )}
