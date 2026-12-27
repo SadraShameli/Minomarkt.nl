@@ -1,10 +1,4 @@
-import type { JSXConverterArgs } from '@payloadcms/richtext-lexical/react';
-import {
-    cloneElement,
-    isValidElement,
-    type ReactElement,
-    type ReactNode,
-} from 'react';
+import { cloneElement, type ReactNode } from 'react';
 
 import {
     questionsOf,
@@ -18,6 +12,12 @@ import { FoldCard, FoldCards } from '~/components/page/fold-cards';
 import { unbroken } from '~/lib/unbroken';
 import { BlockNode } from '~/views/parts/block-values';
 import { type AdaptConverters, SiteText } from '~/views/parts/site-text';
+import {
+    adaptWith,
+    isAtTop,
+    isInTopList,
+    type Shown,
+} from '~/views/parts/text-entrances';
 import { Blocks } from '~/views/render-blocks';
 import type { PageContent, SearchParams } from '~/views/types';
 
@@ -25,37 +25,6 @@ const FOLD_BLOCK = 'accordion';
 
 const FOLD_TEXT =
     'typeset-answer [&_strong]:font-medium [--typeset-dot-color:var(--color-primary-600)] [--typeset-dot-size:9px] [--typeset-dot-top:0.62em] [--typeset-item-inset:var(--spacing-space-23-28)] [&_:is(h3,h4)]:mt-space-18-22 [&_:is(h3,h4)]:mb-1.5 [&_:is(h3,h4)]:text-16-18 [&_:is(h3,h4)]:leading-[1.3] [&_:is(h3,h4)]:font-bold [&_:is(h3,h4)]:tracking-normal [&_:is(h3,h4):first-child]:mt-1.5 [&_:is(p,ul,ol)]:mt-0!';
-
-type Convert = (args: JSXConverterArgs) => unknown;
-type ShowEntering = (shown: Shown) => ReactNode;
-
-interface ShownProps {
-    readonly [FOLD_PART_MARK]?: string;
-    readonly children?: ReactNode;
-}
-
-type Shown = ReactElement<ShownProps>;
-
-function isFirstLevel({ parent }: JSXConverterArgs): boolean {
-    return parent.type === 'root';
-}
-
-function isInFirstList({ parent }: JSXConverterArgs): boolean {
-    return parent.parent?.type === 'root';
-}
-
-function adaptWith(
-    convert: unknown,
-    isWanted: (args: JSXConverterArgs) => boolean,
-    show: ShowEntering,
-) {
-    return (args: JSXConverterArgs): ReactNode => {
-        const shown = (convert as Convert)(args);
-        return isValidElement<ShownProps>(shown) && isWanted(args)
-            ? show(shown)
-            : (shown as ReactNode);
-    };
-}
 
 function enterHeading(shown: Shown): ReactNode {
     if (shown.type === 'h2') {
@@ -77,23 +46,24 @@ function enterHeading(shown: Shown): ReactNode {
 
 const adaptToEntrances: AdaptConverters = (converters) => ({
     ...converters,
-    heading: adaptWith(converters.heading, isFirstLevel, enterHeading),
-    listitem: adaptWith(converters.listitem, isInFirstList, (shown) => (
+    heading: adaptWith(converters.heading, isAtTop, enterHeading),
+    listitem: adaptWith(converters.listitem, isInTopList, (shown) => (
         <Enter effect={EntranceEffect.Item} render={shown} />
     )),
-    paragraph: adaptWith(converters.paragraph, isFirstLevel, (shown) => (
+    paragraph: adaptWith(converters.paragraph, isAtTop, (shown) => (
         <Enter effect={EntranceEffect.Text} render={shown} />
     )),
 });
 
-const markPart: ShowEntering = (shown) =>
-    cloneElement(shown, { [FOLD_PART_MARK]: '' });
+function markPart(shown: Shown): ReactNode {
+    return cloneElement(shown, { [FOLD_PART_MARK]: '' });
+}
 
 const adaptToFold: AdaptConverters = (converters) => ({
     ...converters,
-    heading: adaptWith(converters.heading, isFirstLevel, markPart),
-    list: adaptWith(converters.list, isFirstLevel, markPart),
-    paragraph: adaptWith(converters.paragraph, isFirstLevel, markPart),
+    heading: adaptWith(converters.heading, isAtTop, markPart),
+    list: adaptWith(converters.list, isAtTop, markPart),
+    paragraph: adaptWith(converters.paragraph, isAtTop, markPart),
 });
 
 function Folds({

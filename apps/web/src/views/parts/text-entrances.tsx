@@ -3,7 +3,7 @@ import type {
     JSXConverterArgs,
     JSXConverters,
 } from '@payloadcms/richtext-lexical/react';
-import { isValidElement, type ReactNode } from 'react';
+import { isValidElement, type ReactElement, type ReactNode } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -20,25 +20,33 @@ const LISTS_AND_LETTERS: ReadonlySet<string> = new Set([
     'text',
 ]);
 
+interface ShownProps {
+    readonly [name: string]: unknown;
+    readonly children?: ReactNode;
+}
+
+export type Shown = ReactElement<ShownProps>;
+
 type Convert = (args: JSXConverterArgs) => ReactNode;
 
-function isAtTop({ parent }: JSXConverterArgs): boolean {
+export function isAtTop({ parent }: JSXConverterArgs): boolean {
     return parent.type === ROOT;
 }
 
-function isInTopList({ parent }: JSXConverterArgs): boolean {
+export function isInTopList({ parent }: JSXConverterArgs): boolean {
     return parent.type === LIST && parent.parent?.type === ROOT;
 }
 
-function rising(convert: Convert): Convert {
+export function adaptWith(
+    convert: unknown,
+    isWanted: (args: JSXConverterArgs) => boolean,
+    show: (shown: Shown) => ReactNode,
+): Convert {
     return (args) => {
-        const part = convert(args);
-        return isValidElement<Record<string, unknown>>(part) &&
-            (isAtTop(args) || isInTopList(args)) ? (
-            <Enter effect={EntranceEffect.Rise} render={part} />
-        ) : (
-            part
-        );
+        const shown = (convert as Convert)(args);
+        return isValidElement<ShownProps>(shown) && isWanted(args)
+            ? show(shown)
+            : shown;
     };
 }
 
@@ -60,7 +68,13 @@ export function withEntrances(converters: JSXConverters): JSXConverters {
     const entering = Object.entries(plain).map(([type, convert]) => [
         type,
         typeof convert === 'function' && !LISTS_AND_LETTERS.has(type)
-            ? rising(convert as Convert)
+            ? adaptWith(
+                  convert,
+                  (args) => isAtTop(args) || isInTopList(args),
+                  (shown) => (
+                      <Enter effect={EntranceEffect.Rise} render={shown} />
+                  ),
+              )
             : convert,
     ]);
 
