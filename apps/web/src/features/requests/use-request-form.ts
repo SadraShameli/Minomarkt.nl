@@ -19,12 +19,9 @@ import { measureFormError, measureGenerateLead } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';
 import { holdPress } from '~/lib/press-guard';
 
+import { NOTHING_SENT } from './form-names';
 import { focusQuietly } from './quiet-focus';
-import {
-    type FormState,
-    submitRequest,
-    submitWithoutScripts,
-} from './send-request';
+import { submitRequest, submitWithoutScripts } from './send-request';
 import type { SpamCheckHandle } from './spam-check';
 import {
     type FaultTexts,
@@ -34,8 +31,6 @@ import {
     type RequestEntry,
     type RequestOutcome,
 } from './texts';
-
-const NOTHING_SENT: FormState = { answer: null, answers: {} };
 
 interface RequestFormInput {
     readonly anchor: string;

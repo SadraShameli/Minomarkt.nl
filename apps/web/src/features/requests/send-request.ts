@@ -11,12 +11,8 @@ import * as z from 'zod';
 
 import { sendRequest, signUpForNewsletter } from '~/server/shop';
 
-import {
-    FORM_FIELD,
-    type RequestAnswer,
-    type RequestEntry,
-    TRAP_FIELD,
-} from './texts';
+import { FORM_FIELD, type FormState, TRAP_FIELD } from './form-names';
+import type { RequestAnswer, RequestEntry } from './texts';
 
 const SentForm = z.object({
     answers: z.record(z.string(), z.string()),
@@ -26,11 +22,6 @@ const SentForm = z.object({
 });
 
 export type SentForm = z.infer<typeof SentForm>;
-
-export interface FormState {
-    readonly answer: RequestAnswer | null;
-    readonly answers: RequestEntry;
-}
 
 function refuse(field: string): RequestAnswer {
     return {

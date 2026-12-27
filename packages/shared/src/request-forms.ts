@@ -1,20 +1,10 @@
+import { NEWSLETTER_FIELD, type RequestField } from './newsletter-field.ts';
 import {
     LONGEST_EMAIL,
     LONGEST_FORM_NAME,
     LONGEST_FORM_TEXT,
 } from './values/lengths.ts';
 import { FormKind, RequestFieldKind } from './values/requests.ts';
-
-export interface RequestField {
-    readonly name: string;
-    readonly label: string;
-    readonly kind: RequestFieldKind;
-    readonly required: boolean;
-    readonly longest: number | null;
-    readonly hint: string;
-    readonly autofill: string | null;
-    readonly labelHidden: boolean;
-}
 
 export interface RequestFormFields {
     readonly title: string;
@@ -114,17 +104,6 @@ export const RequestForms = {
     },
     [FormKind.Newsletter]: {
         title: 'Nieuwsbrief',
-        fields: [
-            {
-                name: 'email',
-                label: 'E-mailadres',
-                kind: RequestFieldKind.Email,
-                required: true,
-                longest: LONGEST_EMAIL,
-                hint: 'Je e-mailadres',
-                autofill: 'email',
-                labelHidden: true,
-            },
-        ],
+        fields: [NEWSLETTER_FIELD],
     },
 } as const satisfies Readonly<Record<FormKind, RequestFormFields>>;

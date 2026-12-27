@@ -54,6 +54,20 @@ afterEach(() => {
 });
 
 describe('NewsletterForm', () => {
+    it('keeps the letters and the focus when the rest of it arrives', async () => {
+        render(<NewsletterForm />);
+        const plain = field();
+        plain.focus();
+        fireEvent.change(plain, { target: { value: 'gast' } });
+
+        await vi.waitFor(() => {
+            expect(field()).not.toBe(plain);
+        });
+        expect(field().value).toBe('gast');
+        expect(document.activeElement).toBe(field());
+        expect(mocks.submitRequest).not.toHaveBeenCalled();
+    });
+
     it('sends the address and says that a mail follows', async () => {
         signUp('gast@example.test');
 
