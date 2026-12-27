@@ -178,7 +178,12 @@ export const saveStaff = createWorkflow(
                 Boolean(given.verification?.verified_at),
             ).then(() => {
                 useKnownEmailStep(
-                    transform({ asked }, (given) => given.asked!),
+                    transform({ asked }, (given) => {
+                        if (given.asked === null) {
+                            throw new Error('No other address was asked.');
+                        }
+                        return given.asked;
+                    }),
                 );
             });
             return { asked, member, numbers, verification };

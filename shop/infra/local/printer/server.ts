@@ -297,7 +297,8 @@ export async function startPrinter(
         routes: {
             [IPP_PATH]: { POST: answerIpp },
             '/': {
-                GET: () => showReceipts(receipts, behaviour, [ipp, escPos]),
+                GET: (): Response =>
+                    showReceipts(receipts, behaviour, [ipp, escPos]),
                 POST: async (request: Request) => {
                     const form = behaviourForm.safeParse(
                         Object.fromEntries(

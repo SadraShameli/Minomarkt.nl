@@ -19,9 +19,10 @@ import type { DaysRequest } from '~/modules/pickup/service';
 import { offerDays } from '~/modules/pickup/times';
 import { readPickupForCart } from '~/workflows/checkout/read-pickup-for-cart';
 
-const { saved } = vi.hoisted(() => ({
-    saved: {},
-}));
+const { saved } = vi.hoisted(() => {
+    const saved: Record<string, Record<string, unknown>> = {};
+    return { saved };
+});
 
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async (group: SettingGroup) =>

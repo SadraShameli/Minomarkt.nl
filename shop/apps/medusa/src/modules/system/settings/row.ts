@@ -1,6 +1,6 @@
 import { ModulesSdkUtils } from '@medusajs/framework/utils';
 import { Settings } from '@minomarkt/shared/settings/groups';
-import { type SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { readEnvironment } from '~/environment';

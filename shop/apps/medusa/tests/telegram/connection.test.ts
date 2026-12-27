@@ -3,9 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readSendFault } from '~/lib/sending';
 import { connectWith } from '~/telegram/connection';
 
-const place = vi.hoisted(() => ({
-    settings: {},
-}));
+const place = vi.hoisted(() => {
+    const settings: { TELEGRAM_API_ROOT?: string } = {};
+    return { settings };
+});
 
 vi.mock('~/environment', () => ({
     readEnvironment: () => place.settings,

@@ -6,12 +6,17 @@ import { readSendFault } from '~/lib/sending';
 import { readKey } from '~/modules/system/settings/read';
 import { TelegramChatService } from '~/modules/telegram-chat/service';
 
-const { answer, clear, place, report } = vi.hoisted(() => ({
-    place: {},
-    clear: vi.fn(),
-    answer: vi.fn<(url: string, init: { body: string }) => Promise<Response>>(),
-    report: vi.fn(),
-}));
+const { answer, clear, place, report } = vi.hoisted(() => {
+    const place: { TELEGRAM_API_ROOT?: string } = {};
+    return {
+        place,
+        clear: vi.fn(),
+        answer: vi.fn<
+            (url: string, init: { body: string }) => Promise<Response>
+        >(),
+        report: vi.fn(),
+    };
+});
 
 vi.mock('@medusajs/framework', () => ({ container: {} }));
 

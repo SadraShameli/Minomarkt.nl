@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import type { SubscriberArgs } from '@medusajs/framework';
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import { watchDishes } from '@minomarkt/medusa/src/jobs/offers';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';

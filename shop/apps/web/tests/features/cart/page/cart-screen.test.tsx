@@ -9,18 +9,21 @@ import { CartScreen } from '~/features/cart/page/cart-screen';
 
 import { sampleLine } from '../sample-cart';
 
-const { measureCartPage, state, store } = vi.hoisted(() => ({
-    measureCartPage: vi.fn(),
-    state: {
-        cart: null,
-        changesDishes: false,
-        count: 0,
-        isChanging: false,
-        isWaiting: false,
-        orderAddress: null as string | null,
-    },
-    store: { listen: vi.fn(), readAgain: vi.fn(), startWith: vi.fn() },
-}));
+const { measureCartPage, state, store } = vi.hoisted(() => {
+    const start: { cart: CartView | null } = { cart: null };
+    return {
+        measureCartPage: vi.fn(),
+        state: {
+            ...start,
+            changesDishes: false,
+            count: 0,
+            isChanging: false,
+            isWaiting: false,
+            orderAddress: null as string | null,
+        },
+        store: { listen: vi.fn(), readAgain: vi.fn(), startWith: vi.fn() },
+    };
+});
 
 vi.mock('~/features/cart/cart-provider', () => ({
     useCart: () => ({ ...state, store }),

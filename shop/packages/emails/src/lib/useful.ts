@@ -1,6 +1,6 @@
 import { timeOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Moment } from '@minomarkt/shared/shapes/basics';
-import { type OrderState } from '@minomarkt/shared/values/order';
+import type { OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
 import type { PresentState } from '../define.ts';

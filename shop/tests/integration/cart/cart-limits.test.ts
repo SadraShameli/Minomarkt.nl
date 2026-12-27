@@ -169,7 +169,7 @@ describe('two carts over a limit together', () => {
         const guest = await Visitor.withCart(shop);
         await guest.order(toast.productId, 10);
         await guest.signIn(customerId);
-        const joined = await guest.join(',');
+        const joined = await guest.joinCarts();
         expect(joined.lines).toMatchObject([
             { maximumPieces: MOST_OF_DISH, pieces: 25 },
         ]);

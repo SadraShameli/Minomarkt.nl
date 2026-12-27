@@ -39,7 +39,13 @@ let number = 0;
 
 async function addCustomer(
     email: string,
-    { consentAt = new Date(), hasAccount = true } = {},
+    {
+        consentAt = new Date(),
+        hasAccount = true,
+    }: {
+        readonly consentAt?: Date | null;
+        readonly hasAccount?: boolean;
+    } = {},
 ): Promise<string> {
     const { id } = await shop.scope.resolve(Modules.CUSTOMER).createCustomers({
         email,
@@ -58,7 +64,10 @@ async function addCustomer(
 
 async function addOrder(
     customerId: string,
-    { minutesAgo = 0, state = OrderState.PickedUp } = {},
+    {
+        minutesAgo = 0,
+        state = OrderState.PickedUp,
+    }: { readonly minutesAgo?: number; readonly state?: OrderState } = {},
 ): Promise<string> {
     number += 1;
     const { id } = await shop.scope.resolve(Modules.ORDER).createOrders({

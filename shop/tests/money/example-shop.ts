@@ -36,7 +36,6 @@ import {
     type ExamplePackage,
     Outcome,
 } from '../carts/schema.ts';
-import type { TestMollie } from './mollie.ts';
 import type { MoneyShop, TestOrder } from './shop.ts';
 
 const ONE_HUNDRED = 100;

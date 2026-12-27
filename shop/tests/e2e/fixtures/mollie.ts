@@ -7,7 +7,7 @@ import { expect, type Page } from '@playwright/test';
 import { readSetting } from './settings.ts';
 
 const PAY_TIME = 30_000;
-const REAL_PAGE = /^https:\/\/www\.mollie\.com\/checkout\//;
+const REAL_PAGE = 'https://www.mollie.com/checkout/';
 const REAL_TEST_PAGE = /^https:\/\/www\.mollie\.com\/checkout\/test-mode/;
 
 const REAL_CHOICES: ReadonlySet<PaymentChoice> = new Set([
@@ -84,7 +84,7 @@ export class MolliePage {
         await this.page.waitForURL(
             (address) =>
                 isPretend(address) ||
-                address.href.startsWith('https://www.mollie.com/checkout/'),
+                address.href.startsWith(REAL_PAGE),
             { timeout: PAY_TIME },
         );
         return isPretend(new URL(this.page.url()));

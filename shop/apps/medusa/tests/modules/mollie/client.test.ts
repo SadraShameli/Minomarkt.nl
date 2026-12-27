@@ -29,10 +29,13 @@ const HOUR = 3_600_000;
 const LONG_AGO = new Date(0);
 const SHOP = 'http://127.0.0.1:1';
 
-const { place, readKey } = vi.hoisted(() => ({
-    place: {},
-    readKey: vi.fn(),
-}));
+const { place, readKey } = vi.hoisted(() => {
+    const place: { MOLLIE_API_ENDPOINT?: string } = {};
+    return {
+        place,
+        readKey: vi.fn(),
+    };
+});
 
 vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_ADDRESS: SHOP, ...place }),

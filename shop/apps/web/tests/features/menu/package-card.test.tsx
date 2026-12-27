@@ -2,13 +2,12 @@ import type { Dish, Package } from '@minomarkt/shared/shapes/catalogue';
 import { ChoiceKind, PriceRule } from '@minomarkt/shared/values/catalogue';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import {
     looksInList,
     looksInRow,
     PackageCard,
-    type PackageLook,
     PackageTone,
     type PackedDish,
 } from '~/features/menu/package-card';
@@ -75,16 +74,16 @@ const OFFERED: Package = {
     unavailableDishIds: [],
 };
 
-const [LOOK] = looksInRow(1);
-
 function show(
     offered: Partial<Package> = {},
     dishes: readonly PackedDish[] = DISHES,
 ): string {
+    const [look] = looksInRow(1);
+    assert(look);
     const { container } = render(
         <PackageCard
             dishes={dishes}
-            look={LOOK!}
+            look={look}
             offered={{ ...OFFERED, ...offered }}
         />,
     );

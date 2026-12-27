@@ -8,11 +8,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import { readStatus } from '~/workflows/checkout/read-status';
 
-const { orderPassWorks, readSettings, saved } = vi.hoisted(() => ({
-    orderPassWorks: vi.fn(),
-    readSettings: vi.fn(),
-    saved: {},
-}));
+const { orderPassWorks, readSettings, saved } = vi.hoisted(() => {
+    const saved: Record<string, Record<string, unknown>> = {};
+    return {
+        orderPassWorks: vi.fn(),
+        readSettings: vi.fn(),
+        saved,
+    };
+});
 
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings,

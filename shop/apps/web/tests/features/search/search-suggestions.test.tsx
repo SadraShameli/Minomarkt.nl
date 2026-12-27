@@ -7,7 +7,15 @@ import {
     screen,
 } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterEach,
+    assert,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import {
     SearchSuggestions,
@@ -193,7 +201,8 @@ describe('the field with suggestions', () => {
             listName: 'site_v3',
         });
         const [dish] = screen.getAllByRole('option');
-        fireEvent.click(dish!);
+        assert(dish);
+        fireEvent.click(dish);
         expect(noteClicked).toHaveBeenCalledWith({
             id: 'dish_1',
             isDish: true,
