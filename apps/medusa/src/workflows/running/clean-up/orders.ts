@@ -10,7 +10,12 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { PaymentState, RefundState } from '@minomarkt/shared/values/order';
+import {
+    BookingState,
+    PaymentState,
+    PointsState,
+    RefundState,
+} from '@minomarkt/shared/values/order';
 import { PrivacyState } from '@minomarkt/shared/values/people';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
@@ -42,6 +47,7 @@ import type { SystemService } from '~/modules/system/service';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
 import { subjectText, SubjectType } from '~/workflows/messages/person-message';
+import { forgetCard } from '~/workflows/telegram/forget-card';
 
 import { forEachRow, ROWS_AT_ONCE } from './batches';
 import { removeCarts } from './carts';
@@ -86,7 +92,7 @@ function idsOf(rows: readonly { readonly id: string }[]): string[] {
 
 async function hasOpenPrivacyRequest(
     scope: MedusaContainer,
-    { email_key, phone_key }: OrderRow,
+    { email_key, ended_at, phone_key }: OrderRow,
 ): Promise<boolean> {
     const persons = [
         ...(email_key === null ? [] : [{ email_key }]),
@@ -98,7 +104,13 @@ async function hasOpenPrivacyRequest(
     const open = await scope
         .resolve<PeopleService>(PEOPLE_MODULE)
         .listPrivacyRequests(
-            { $or: persons, state: WAITING_PRIVACY },
+            {
+                $or: persons,
+                state: WAITING_PRIVACY.filter(
+                    (state) =>
+                        ended_at !== null || state !== PrivacyState.Waiting,
+                ),
+            },
             { select: ['id'], take: 1 },
         );
     return open.length > 0;
@@ -152,12 +164,17 @@ async function letPointsGo(
     });
     const customers = new Set(entries.map((entry) => entry.customer_id));
     for (const customerId of [...customers].toSorted()) {
-        await underSmallLock(scope, SmallLock.points(customerId), () =>
-            points.updatePointsEntries({
+        const ofCustomer = { ...ofOrder, customer_id: customerId };
+        await underSmallLock(scope, SmallLock.points(customerId), async () => {
+            await points.updatePointsEntries({
+                data: { state: PointsState.Void },
+                selector: { ...ofCustomer, state: PointsState.Pending },
+            });
+            await points.updatePointsEntries({
                 data: { order_id: null },
-                selector: { ...ofOrder, customer_id: customerId },
-            }),
-        );
+                selector: ofCustomer,
+            });
+        });
     }
 }
 
@@ -324,6 +341,32 @@ async function removeRecord(
     await orders.deleteOrderRecords(ofOrder);
 }
 
+function beforeBooks(now: Date) {
+    const old = { $lt: startOfBooks(now) };
+    return { $or: [{ ended_at: old }, { ended_at: null, placed_at: old }] };
+}
+
+async function hasPickupInBooks(
+    scope: MedusaContainer,
+    { ended_at, order_id }: OrderRow,
+    now: Date,
+): Promise<boolean> {
+    if (ended_at !== null) {
+        return false;
+    }
+    const [booking] = await scope
+        .resolve<PickupService>(PICKUP_MODULE)
+        .listPickupBookings(
+            {
+                order_id,
+                starts_at: { $gte: startOfBooks(now) },
+                state: BookingState.Active,
+            },
+            { select: ['id'], take: 1 },
+        );
+    return booking !== undefined;
+}
+
 async function removeOrder(
     scope: MedusaContainer,
     orderId: string,
@@ -332,11 +375,18 @@ async function removeOrder(
     const [record] = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderRecords(
-            { ended_at: { $lt: startOfBooks(now) }, order_id: orderId },
+            { ...beforeBooks(now), order_id: orderId },
             { take: 1 },
         );
-    if (!record || (await mustWait(scope, record, now))) {
+    if (
+        !record ||
+        (await hasPickupInBooks(scope, record, now)) ||
+        (await mustWait(scope, record, now))
+    ) {
         return false;
+    }
+    if (record.ended_at === null) {
+        await forgetCard(scope, { orderIds: [orderId] });
     }
     await letPointsGo(scope, orderId);
     await removeReservations(scope, orderId);
@@ -364,11 +414,11 @@ const removeOldOrder = createWorkflow(
 
 export async function removeOldOrders(scope: MedusaContainer): Promise<number> {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    const ended = { ended_at: { $lt: startOfBooks(new Date()) } };
+    const old = beforeBooks(new Date());
     return forEachRow(
         (after) =>
             orders.listOrderRecords(
-                { ...after, ...ended },
+                { ...after, ...old },
                 {
                     order: { id: 'ASC' },
                     select: ['id', 'order_id'],
