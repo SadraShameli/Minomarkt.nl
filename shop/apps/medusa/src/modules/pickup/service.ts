@@ -27,6 +27,7 @@ import {
     judgeTime,
     type OfferedDay,
     offerDays,
+    openHoursOf,
     type PickupRules,
     type Situation,
     TimeRule,
@@ -483,14 +484,21 @@ export class PickupService extends MedusaService({
         const now = new Date();
         const wanted = withDates(wantedPlace);
         const day = dayOfWanted(wanted);
-        const time = judgeTime(
-            wanted,
-            await this.readSituation(now, [day], rules, own, context),
+        const situation = await this.readSituation(
+            now,
+            [day],
+            rules,
+            own,
+            context,
         );
+        const time = judgeTime(wanted, situation);
         const label =
             wanted.rule === TimeRule.Offered
                 ? wanted.chosen
                 : chosenTimeOf(wanted);
+        if (time === null && openHoursOf(day, situation) === null) {
+            return throwProblem(ProblemCode.DayClosed, { day });
+        }
         if (time === null) {
             return throwProblem(ProblemCode.TimeNotOffered, label);
         }

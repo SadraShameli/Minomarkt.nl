@@ -313,7 +313,7 @@ describe('a closed day', () => {
         });
         const chosen = { day: closedDay, start: '12:00', end: '12:15' };
         expect(await problemOf(move(other, chosen))).toMatchObject({
-            code: ProblemCode.TimeNotOffered,
+            code: ProblemCode.DayClosed,
         });
         await reopenDay(shop.scope).run({
             input: { ...askedBy(noor), day: closedDay },

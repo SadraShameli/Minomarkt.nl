@@ -312,7 +312,7 @@ describe('a closed day', () => {
     it('is refused as soon as it is closed', async () => {
         await pickup.createPickupDays({ day, closed: true });
         expect(await problemOf(take('cart_closed'))).toBe(
-            ProblemCode.TimeNotOffered,
+            ProblemCode.DayClosed,
         );
         const days = await pickup.readDays({
             ...rules,
