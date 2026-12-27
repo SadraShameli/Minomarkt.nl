@@ -31,6 +31,7 @@ No message leaves the computer: each one is kept in `.local/messages`. `make res
 | `bun run verify`                     | Repairs first, then the checks that `fix` does not do                    |
 | `bun run test`, `bun run test:watch` | The unit tests. All others: [testing.md](docs/testing.md)                |
 | `bun run build`                      | Makes the generated files, then Medusa and the site                      |
+| `bun run profile`                    | Which pages are slow, slowest first: [profiling.md](docs/profiling.md)   |
 | `bun run make-files`                 | The colours of the theme first, then the styles for paper that read them |
 | `bun run ncu`                        | Shows newer versions of all packages, to choose from                     |
 | `bun run emails`                     | Shows the mails at http://localhost:3001                                 |
