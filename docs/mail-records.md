@@ -22,17 +22,33 @@ These records belong to the mailbox. Nobody changes or removes them.
 
 ## How many mails
 
-| Mails                         | At most in one day | Limit in the code               |
-| ----------------------------- | ------------------ | ------------------------------- |
-| About an account that exists  | 2000               | `LimitName.AccountMailTotal`    |
-| To make a new account         | 300                | `LimitName.NewAddressMailTotal` |
-| About orders, and to the shop | No limit           | The shop never holds these back |
+The shop stays on the free plan of Lettermint (C93): **300 mails a month**, for all routes together, without a limit per day and without paying for more ([prices](https://lettermint.co/pricing), [limits](https://lettermint.co/docs/platform/teams/spend-limits), read on 27 December 2026). Every receiver of a mail counts as one. The newsletter goes through Brevo and does not count.
 
-So the plan at Lettermint must allow **2300 mails in one day on top of the mails about orders**. Lettermint counts per month, all routes together, and has no limit per day ([prices](https://lettermint.co/pricing), read on 27 December 2026):
+The shop counts the mails of the last 31 days itself, from the stored messages, so it does not matter on which day a month starts at Lettermint. Which mail belongs to which part stands in `PART_OF_MAIL` of `packages/shared/src/mail-month.ts`.
 
-- The free plan stops at 300 mails a month. It is too small: one day of sign-in links would use it up, and then no order mail goes out.
-- A paid plan starts at 10,000 mails a month and goes on above it, for a price per 1000 mails. More than four such full days in one month go above it.
-- **A spend limit there pauses all mails when it is reached, also those about orders.** Leave it off, or set it far above a month of full days: about 69,000 mails for accounts.
+| Part                                                                                            | At most in 31 days | When it is used up                                                                         |
+| ----------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------ |
+| About an order or a payment, to the customer and to the shop                                    | No limit           | These are never held back. The other parts leave at least 100 for them                     |
+| About an account that exists: links, passwords, addresses, own data, also of staff              | 90                 | The page says that no mail can be sent now. A password and Google still work               |
+| Asked by strangers: links for a new account, forms, reviews, stock alerts, and their mail to us | 60                 | A form, review or alert is kept without a mail. No link for a new account; Google works    |
+| Other mails to the shop and the staff: stock, points, services, faults, invitations             | 50                 | An alert that also goes to Telegram is not mailed any more. One that no chat gets still is |
+| All together                                                                                    | 240                | One warning. From here on only mails about orders go out, and alerts that no chat gets     |
+
+Below the month stand limits of a day, so nobody uses up a part at once:
+
+| Mails                                   | At most in one day | Limit in the code                                    |
+| --------------------------------------- | ------------------ | ---------------------------------------------------- |
+| About an account that exists            | 20                 | `LimitName.AccountMailTotal`                         |
+| To make a new account                   | 10                 | `LimitName.NewAddressMailTotal`                      |
+| About forms                             | 10                 | `LimitName.FormMailTotal`                            |
+| Links that one visitor asks             | 10                 | `LimitName.MagicLinkIpDay`                           |
+| New addresses that one visitor fills in | 5                  | `LimitName.NewAddressMailIp`                         |
+| Links or passwords for one address      | 15 of each         | `MagicLinkEmailTotal`, `LostPasswordIdentifierTotal` |
+| Password links for one staff member     | 5                  | `LimitName.StaffPasswordMail`                        |
+
+When Lettermint takes no more mails, every mail waits in the shop and is tried again each hour, for 31 days. The owner hears it by Telegram and on the page "Status", once a day. Lettermint itself also mails the owner of its account at 50, 80 and 100 percent.
+
+Mails that are sent with `mails send` count at Lettermint and not in the shop. Send only the few of the list below, not all kinds, in the month of the switch.
 
 ## What must be there
 

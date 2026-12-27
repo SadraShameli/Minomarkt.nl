@@ -69,7 +69,7 @@ The newsletter itself is written and sent in Brevo. That does not change.
 
 - The same person sends two forms at the same second: one lock per form and sender, so there is one request.
 - A counter for limits cannot be reached: a form still goes through, a mail does not (the numbers and this choice are in the inventory). The request itself is always kept and visible.
-- More than 30 form mails or 10 doubtful ones on one day: the request is kept, the mail is not sent, and the page "Aanvragen" still shows and counts it.
+- More than 10 form mails or 3 doubtful ones on one day, or the mails of the month are used up: the request is kept, the mail is not sent, and the page "Aanvragen" still shows and counts it.
 - A member of staff who is assigned to a request is removed: the request shows the name with "geen toegang meer" and can be assigned again.
 - An old request holds answers the forms no longer ask (email, pickup time, occasion, phone, privacy): each shows under its own name.
 - A person asks to erase their data and sent only a catering request: it is found by phone number, because that form has no email address.
