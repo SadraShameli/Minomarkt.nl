@@ -181,13 +181,14 @@ Have ready: the owner's store with all settings, the address of the second serve
 | 3 | From `shop/`, with `DOKPLOY_URL`, `DOKPLOY_API_KEY` and `DOKPLOY_ENVIRONMENT_ID`: `bun infra/release/make-applications.ts --place=live --commit=<the last good commit>`. The commit is `now` in the description of `step` on the old server, or the last release at GitHub that is green. It names every setting that is missing | 5 |
 | 4 | When the images are not public: fill in the login of the registry at every application except `redis`. Deploy `redis`, then `postgres`, and follow the log until it is healthy | 30 |
 | 5 | While step 4 runs: give `medusa`, `worker`, `web`, `render` and `step` in Dokploy the image of that commit. They are `ghcr.io/<owner>/minomarkt-shop:<commit>`, and `minomarkt-render` for `render`. | 0 |
-| 6 | As soon as `postgres` is healthy, in its terminal: `photos.sh put-back`. At the same time, only when the moment lies before the last release: step 5 of the table above | 5 |
+| 5a | As soon as `postgres` is healthy, always: deploy `step`, start its command `change-tables`, and wait until it is done. The last line of its log is `Publishable key: pk_...`. Put that key in the environment at `MEDUSA_PUBLISHABLE_KEY`, also when a key stands there already. Without the right one `web` does not start. Then stop `step` | 5 |
+| 6 | As soon as `postgres` is healthy, in its terminal: `photos.sh put-back`, at the same time as step 5a | 5 |
 | 7 | Steps 6 and 7 of the table above | 20 |
 | 8 | Look at the shop at the new server, with the shop's host name pointed there on your own computer only (its hosts file). Take that line out again | 5 |
 | 9 | On the owner's word: the address records point to the new server. Put the monitors on again when the shop opens there | 10 |
 | 10 | Write the good commit in the description of `step`, or the next release is refused: `{"live":{"before":null,"now":"<commit>"}}`. Give GitHub the new values of `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_ENVIRONMENT_ID` and `SHOP_SERVER`. Then step 9 of the table above | 10 |
 
-Together 115 minutes; the shop is open after 105. The address records count within their waiting time, so keep that at 5 minutes. The payments without an order come after the opening.
+Together 120 minutes; the shop is open after 110. The address records count within their waiting time, so keep that at 5 minutes. The payments without an order come after the opening.
 
 ### The quarterly test
 
@@ -285,6 +286,7 @@ Keys of outside services, such as Mollie, Lettermint and Bird, are changed in th
 | `COOKIE_SECRET` | `medusa`, `worker` | Staff sign in again |
 | `PAYLOAD_SECRET` | `web` | Pages behind a password ask for it again |
 | `ALTCHA_SECRET` | `medusa`, `worker`, `web` | A form that is open at that moment has to be sent again |
+| `MEDUSA_PUBLISHABLE_KEY` | Never by hand. Each release reads it from the database and writes it in Dokploy. It changes only with another database: copy it to the owner's store after the first release | |
 | Password of a database | `postgres`, which sets it at its start, then the programs that use it | The shop is closed until they are deployed |
 | `REDIS_PASSWORD` | `redis`, then `render`, `worker`, `medusa`, `web`, close after each other | Some minutes of faults. Do it at night. Its disk stays, so nobody signs in again |
 | `COPIES_KEY` | The new public key goes on the second server first. Then `postgres`. Take the old key away after a good copy | The shop is closed for about a minute |

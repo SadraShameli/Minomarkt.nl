@@ -1,10 +1,17 @@
 import { join, resolve } from 'node:path';
 
+import { StepCommand } from '../release/applications.ts';
 import { runToEnd, type Work } from './processes.ts';
 import type { LocalSettings } from './settings.ts';
 
 const FOLDER = resolve(import.meta.dirname, '../..');
 const IMAGE_FILE = join(import.meta.dirname, 'image.yaml');
+const ASK_COMMANDS = [
+    StepCommand.AskRender,
+    StepCommand.AskWorker,
+    StepCommand.AskMedusa,
+    StepCommand.AskWeb,
+] as const;
 
 export const ImageProgram = {
     Medusa: 'medusa',
@@ -36,41 +43,12 @@ export class ReleaseImage {
     }
 
     public async makeTables(stop: AbortSignal): Promise<void> {
-        await runToEnd(
-            this.once(
-                'tabellen-medusa',
-                ImageProgram.Medusa,
-                '/shop/apps/medusa/.medusa/server',
-                [
-                    '/shop/apps/medusa/node_modules/.bin/medusa',
-                    'db:migrate',
-                    '--execute-safe-links',
-                    '--execute-safe-search',
-                ],
-            ),
-            stop,
-        );
+        await this.step(StepCommand.ChangeTables, stop);
     }
 
-    public async makeContentTables(
-        publishableKey: string,
-        stop: AbortSignal,
-    ): Promise<void> {
-        const work = this.once(
-            'tabellen-payload',
-            ImageProgram.Site,
-            '/shop/apps/web',
-            ['run', 'content:upgrade'],
-        );
-        await runToEnd(
-            {
-                ...work,
-                settings: {
-                    ...work.settings,
-                    MEDUSA_PUBLISHABLE_KEY: publishableKey,
-                },
-            },
-            stop,
+    public async askPrograms(stop: AbortSignal): Promise<void> {
+        await Promise.all(
+            ASK_COMMANDS.map((command) => this.step(command, stop)),
         );
     }
 
@@ -93,24 +71,25 @@ export class ReleaseImage {
         };
     }
 
-    private once(
-        name: string,
-        program: ImageProgram,
-        folder: string,
-        command: readonly string[],
-    ): Work {
-        return this.compose(name, [
-            'run',
-            '--rm',
-            '--no-deps',
-            '--no-TTY',
-            '--workdir',
-            folder,
-            program,
-            'bun',
-            '--bun',
-            ...command,
-        ]);
+    private async step(
+        command: StepCommand,
+        stop: AbortSignal,
+    ): Promise<void> {
+        await runToEnd(
+            this.compose(`stap-${command.replace(' ', '-')}`, [
+                'run',
+                '--rm',
+                '--no-deps',
+                '--no-TTY',
+                '--workdir',
+                '/shop',
+                ImageProgram.Medusa,
+                'bun',
+                'infra/release/step.ts',
+                ...command.split(' '),
+            ]),
+            stop,
+        );
     }
 
     private compose(name: string, parameters: readonly string[]): Work {

@@ -474,6 +474,7 @@ It saves the data, changes the tables, writes the publishable key of the new dat
 - **Good:** the last line is `The shop runs <COMMIT>`. `inside postgres 'gosu postgres pgbackrest info'` shows a copy of tonight.
 - **"The step names no publishable key"** or **"Dokploy did not keep the publishable key":** the new database has no such key, or Dokploy refused the change. Look whether step 10 loaded `medusa` on the server (`ask medusa <<<"SELECT count(*) FROM api_key WHERE type = 'publishable'"`), and try again.
 - **"Dokploy is not as applications.ts says":** nothing changed. Run `make-applications.ts` with `COMMIT` and start again with another tag.
+- **Then at once:** copy `MEDUSA_PUBLISHABLE_KEY` from the environment in Dokploy to the owner's store. The release wrote the key of the new database there, and a new server cannot start without it.
 - **"The form first is refused":** the description of `step` still names a live version of an earlier evening. Take `live` out of it, look why it was there, and start again with another tag.
 - **When it fails:** it stops the four programs by itself. Read the step it names, repair a setting, and try **once** more with a new tag. Still wrong: way back 1.
 

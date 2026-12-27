@@ -4,7 +4,7 @@ import { parseEnv } from 'node:util';
 import { z } from 'zod';
 
 import { ShopMode } from '@minomarkt/shared/mode';
-import { PUBLISHABLE_KEY_SETTING } from '../publishable-key.ts';
+import { PUBLISHABLE_KEY_SETTING } from './publishable-key.ts';
 import {
     describeApplications,
     HostSetting,
