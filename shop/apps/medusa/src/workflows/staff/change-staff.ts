@@ -215,16 +215,14 @@ export async function runStaffChange(
             details: { problem },
             subject: subjectOf(change),
         } as const;
-        if (problem === undefined) {
-            await writeLog(scope, {
-                ...entry,
-                key: act.key,
-                person: actorOf(person),
-                result: ActionResult.Failed,
-            });
-        } else {
-            await writeRefused(scope, actorOf(person), entry);
-        }
+        await (problem === undefined
+            ? writeLog(scope, {
+                  ...entry,
+                  key: act.key,
+                  person: actorOf(person),
+                  result: ActionResult.Failed,
+              })
+            : writeRefused(scope, actorOf(person), entry));
         throw error;
     }
 }
