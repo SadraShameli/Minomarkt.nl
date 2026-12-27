@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { pickupDays } from '@minomarkt/infra/start-data/data/settings';
+import { pickupDays } from '@minomarkt/scripts/seed/people';
 import { addMinutes, momentOf } from '@minomarkt/shared/dates';
 import type { TestInfo } from '@playwright/test';
 

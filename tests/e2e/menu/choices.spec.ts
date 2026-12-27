@@ -1,4 +1,4 @@
-import { customers } from '@minomarkt/infra/start-data/data/customers';
+import { customers } from '@minomarkt/scripts/seed/people';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Page, Route } from '@playwright/test';
 import { z } from 'zod';

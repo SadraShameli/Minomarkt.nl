@@ -1,4 +1,4 @@
-import { dishes } from '@minomarkt/infra/start-data/data/dishes';
+import { dishes } from '@minomarkt/scripts/seed/catalogue';
 import { SQL } from 'bun';
 import { z } from 'zod';
 

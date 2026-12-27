@@ -1,4 +1,4 @@
-import { categories, dishes } from '@minomarkt/infra/start-data/data/dishes';
+import { categories, dishes } from '@minomarkt/scripts/seed/catalogue';
 import type { Locator, Page } from '@playwright/test';
 
 import { expect } from '../fixtures/shop.ts';

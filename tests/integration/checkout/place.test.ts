@@ -15,12 +15,12 @@ import { TimeRule } from '@minomarkt/medusa/src/modules/pickup/times';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { readSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
-import loadCatalogue from '@minomarkt/medusa/src/start-data/020-catalogue';
 import { addDish } from '@minomarkt/medusa/src/workflows/cart/add-dish';
 import { calculateCart } from '@minomarkt/medusa/src/workflows/cart/apply-amounts';
 import { makeCart } from '@minomarkt/medusa/src/workflows/cart/make-cart';
 import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
 import { setDetails } from '@minomarkt/medusa/src/workflows/cart/set-details';
+import { makeCatalogue } from '@minomarkt/scripts/seed/shop';
 import { addDays, addMinutes, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import type { CartDetails } from '@minomarkt/shared/shapes/cart';
@@ -206,7 +206,7 @@ async function tablesWith(text: string): Promise<string[]> {
 
 beforeAll(async () => {
     shop = await startShop();
-    await loadCatalogue({ container: shop.scope, args: [] });
+    await makeCatalogue(shop.scope);
     const products = shop.scope.resolve(Modules.PRODUCT);
     [dishId = '', otherDishId = ''] = await findStartDishes(shop.scope, 2);
     await products.updateProducts(dishId, { weight: 2000 });

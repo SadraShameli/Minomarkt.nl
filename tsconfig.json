@@ -20,7 +20,6 @@
         "noUnusedParameters": true,
         "paths": {
             "@minomarkt/emails/tests/*": ["./packages/emails/tests/*"],
-            "@minomarkt/infra/*": ["./infra/*"],
             "@minomarkt/medusa/*": ["./apps/medusa/*"],
             "@minomarkt/money/tests/*": ["./packages/money/tests/*"],
             "@minomarkt/observing/*": ["./packages/observing/src/*"],
@@ -28,6 +27,7 @@
             "@minomarkt/print/src/*": ["./packages/print/src/*"],
             "@minomarkt/print/tests/*": ["./packages/print/tests/*"],
             "@minomarkt/render/*": ["./apps/render/*"],
+            "@minomarkt/scripts/*": ["./scripts/*"],
             "@minomarkt/shop/package.json": ["./package.json"],
             "@minomarkt/tests/*": ["./tests/*"],
             "@minomarkt/web/*": ["./apps/web/*"],
@@ -41,6 +41,6 @@
         "types": ["bun"],
         "verbatimModuleSyntax": true
     },
-    "include": ["*.ts", "infra", "lint", "tests", "apps/medusa/src/start-data"],
+    "include": ["*.ts", "scripts", "tests"],
     "exclude": ["node_modules"]
 }

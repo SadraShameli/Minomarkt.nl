@@ -13,8 +13,6 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { createProductsWorkflow } from '@medusajs/medusa/core-flows';
-import { Availability } from '@minomarkt/infra/start-data/data/choices';
-import { dishes, PublishState } from '@minomarkt/infra/start-data/data/dishes';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
@@ -23,6 +21,7 @@ import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { orderReceived } from '@minomarkt/medusa/src/workflows/place/order-received';
 import { saveLineAmounts } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';
 import { saveOrderRecord } from '@minomarkt/medusa/src/workflows/place/save-order-record';
+import { dishes } from '@minomarkt/scripts/seed/catalogue';
 import { momentOf } from '@minomarkt/shared/dates';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
@@ -178,9 +177,9 @@ export async function findStartDishes(
     const wanted = dishes
         .filter(
             ({ availability, preorder, state, stock }) =>
-                availability === Availability.On &&
+                availability === 'on' &&
                 preorder === null &&
-                state === PublishState.Published &&
+                state === 'published' &&
                 stock === null,
         )
         .slice(0, amount)
@@ -189,7 +188,7 @@ export async function findStartDishes(
         .resolve(Modules.PRODUCT)
         .listProducts({ handle: wanted }, { select: ['id'] });
     if (products.length !== amount) {
-        throw new Error('The start data has too few dishes to order.');
+        throw new Error('The seed has too few dishes to order.');
     }
     return products.map(({ id }) => id);
 }

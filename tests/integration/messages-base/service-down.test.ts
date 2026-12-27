@@ -4,11 +4,11 @@ import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
-import loadCatalogue from '@minomarkt/medusa/src/start-data/020-catalogue';
 import {
     readMessages,
     readMessagesOfOrder,
 } from '@minomarkt/medusa/src/workflows/messages/message-overview';
+import { makeCatalogue } from '@minomarkt/scripts/seed/shop';
 import { ShopMode } from '@minomarkt/shared/mode';
 import {
     AlertKind,
@@ -50,7 +50,7 @@ beforeAll(async () => {
     });
     system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
     await saveSender();
-    await loadCatalogue({ container: shop.scope, args: [] });
+    await makeCatalogue(shop.scope);
     [dishId = ''] = await findStartDishes(shop.scope, 1);
 });
 

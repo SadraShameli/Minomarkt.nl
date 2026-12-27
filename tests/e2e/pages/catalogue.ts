@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { categories } from '@minomarkt/infra/start-data/data/dishes';
+import { categories } from '@minomarkt/scripts/seed/catalogue';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     ChoiceKind,

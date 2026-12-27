@@ -16,6 +16,7 @@
         "./render": "./src/render.tsx"
     },
     "scripts": {
+        "preview": "email dev --dir previews --port 3001",
         "typecheck": "bun check --no-script --no-pretty"
     },
     "dependencies": {
@@ -29,6 +30,7 @@
         "zod": "catalog:"
     },
     "devDependencies": {
+        "@react-email/ui": "6.11.23",
         "@types/bun": "catalog:",
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",

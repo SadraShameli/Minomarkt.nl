@@ -709,6 +709,7 @@ files = ["apps/medusa/src/subscribers/**"]
 [[lint.overrides]]
 files = [
     "**/*.config.{mjs,ts}",
+    "packages/emails/previews/**",
     "scripts/**",
     "tests/integration/prepare.ts",
     "tests/load/**",

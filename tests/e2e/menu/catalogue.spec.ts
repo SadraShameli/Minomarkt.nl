@@ -1,6 +1,6 @@
 import { createHmac, randomInt } from 'node:crypto';
 
-import { terms } from '@minomarkt/infra/start-data/data/terms';
+import { terms } from '@minomarkt/scripts/seed/catalogue';
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import type { Page } from '@playwright/test';
 

@@ -1,5 +1,5 @@
 import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
-import { coupons } from '@minomarkt/infra/start-data/data/coupons';
+import { coupons } from '@minomarkt/scripts/seed/people';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 
@@ -31,7 +31,7 @@ function welcomeCoupon() {
     if (offer?.discount.kind !== 'percent') {
         throw new Error('The invented data has no welcome offer in percent.');
     }
-    return { code: offer.code, percent: offer.discount.percent };
+    return { code: offer.code, percent: offer.discount.percentHundredths / 100 };
 }
 
 const { code: CODE, percent: PERCENT } = welcomeCoupon();

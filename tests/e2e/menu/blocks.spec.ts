@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { packages } from '@minomarkt/infra/start-data/data/packages';
+import { packages } from '@minomarkt/scripts/seed/catalogue';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
@@ -24,8 +24,6 @@ const StoredPage = z.object({
 const PACKAGES_PAGE = '/globals/packages-page';
 const USUAL_TITLE = 'Pakketten en maaltijddeals';
 const LOOK_AGAIN_MS = 5000;
-
-const published = packages.filter(({ state }) => state === 'published');
 
 async function publishBlock(
     content: ContentAdmin,
@@ -127,7 +125,7 @@ test('chosen packages stand in their order, and all without a choice', async ({
         }),
     );
     await expect(block(page).getByRole('heading', { level: 3 })).toHaveCount(
-        published.length,
+        packages.length,
     );
 });
 

@@ -1,4 +1,4 @@
-import { questions } from '@minomarkt/infra/start-data/data/pages';
+import { questions } from '@minomarkt/scripts/seed/pages';
 import type { APIRequestContext } from '@playwright/test';
 import { z } from 'zod';
 
