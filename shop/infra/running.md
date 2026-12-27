@@ -63,6 +63,15 @@ One Dokploy application per program. Their whole description, with disks, memory
 | `redis` | Sessions, limits, locks and the schedule of the jobs. Not copied | **Stop first** |
 | `step` | Changes tables and asks the programs. Runs only during a release | Stop first |
 
+**Who can reach what.** Dokploy also runs other programs on this server, and all of them share its network `dokploy-network`. The shop has networks of its own: `shop-live` and `shop-test`. `make-applications.ts` makes them through Dokploy, and no other program may join them.
+
+| Network | Who is in it |
+| --- | --- |
+| `shop-live` or `shop-test` | All programs of that place. PostgreSQL, Redis, `render`, `worker` and `step` stand **only** here, so no program of another project and not the other place can open them |
+| `dokploy-network` | `web` and `medusa` as well, because the proxy must reach them |
+
+Never give another program one of the shop's networks in the panel, and never add `dokploy-network` to PostgreSQL or Redis. Both also ask for a password. The passwords stand inside addresses, so they hold only letters and figures: `openssl rand -hex 32`.
+
 Settings and passwords stand in Dokploy, in the environment of the shop, and with the owner. A changed setting counts only after the program is deployed again. **Without the two passphrases `PGBACKREST_REPO1_CIPHER_PASS` and `RESTIC_PASSWORD` no copy can be read**, so the owner keeps them outside the server.
 
 "Terminal" in this guide is the tab of that name of an application in Dokploy, with `bash`. "Start the command" means: the tab "Schedules" of that application, the button that runs it once, and then reading its log until it says that it is done.
@@ -190,7 +199,7 @@ gosu postgres psql --dbname=monitor --command='TABLE monitor.restore_test'
 | `google_failed` | The text of the alert | Most often the permission: connect Google again in the settings |
 | `choice_stock_wrong` | The dish and the choice | Count the stock and fill it in |
 
-The check of the shop, `/api/shop-check`, names a part that is "not good":
+The check of the shop, `/api/shop-check`, names a part that is "not good". Each part has its own monitor, and `?parts=orders,mollie` asks for some of them:
 
 | Part | Means | Do |
 | --- | --- | --- |
@@ -201,7 +210,8 @@ The check of the shop, `/api/shop-check`, names a part that is "not good":
 | `worker` | No sign of the worker for 3 minutes | Restart `worker` |
 | `messages` | A message waits 10 minutes or failed three times | "Status" shows which, and the service |
 | `prints` | A receipt waits 10 minutes, or it is not sure that it was printed | Look at the printer and its computer. Print again only after a look at the paper |
-| `jobs`, `copies` | As the alerts above | |
+| `jobs` | As the alerts above | |
+| `copies` | As the alerts above | While a copy is not good, it is looked at again every 5 minutes. So after the repair this turns green by itself |
 | `memory` | A program, PostgreSQL or Redis uses 90% of its limit | See in Dokploy which one. Restart a program. When it comes back within days: measure with `measure`, or raise the limit in `release/applications.ts` |
 | `disk` | 80% is used | Old files in `restores/` after a restore are the first to go, on the owner's word |
 
@@ -252,13 +262,14 @@ Keys of outside services, such as Mollie, Lettermint and Bird, are changed in th
 | Key | Deploy | What people notice |
 | --- | --- | --- |
 | `SITE_KEY` | `render`, `worker`, `medusa`, `web`, close after each other | Some minutes of faults, because the programs refuse each other. Do it at night |
-| `SHOP_CHECK_KEY` | `web` | Nothing. Change it in the monitor "Winkel controleren" at once, or it gives an alert after 3 minutes |
+| `SHOP_CHECK_KEY` | `web` | Nothing. Change it at once in every monitor on `/api/shop-check`, or they all give an alert after 3 minutes |
 | `JWT_SECRET` | `medusa`, `worker` | Every customer and staff member signs in again |
 | `COOKIE_SECRET` | `medusa`, `worker` | Staff sign in again |
 | `PAYLOAD_SECRET` | `web` | Pages behind a password ask for it again |
 | `ALTCHA_SECRET` | `medusa`, `worker`, `web` | A form that is open at that moment has to be sent again |
 | `MEDUSA_PUBLISHABLE_KEY` | Never by hand. Each release reads it from the database and writes it in Dokploy. It changes only with another database: copy it to the owner's store after the first release | |
 | Password of a database | First `ALTER ROLE <name> PASSWORD` in `postgres`, then the programs that use it | Faults until the programs are deployed |
+| `REDIS_PASSWORD` | `redis`, then `render`, `worker`, `medusa`, `web`, close after each other | Some minutes of faults. Do it at night. Its disk stays, so nobody signs in again |
 | `COPIES_KEY` | The new public key goes on the second server first. Then `postgres`. Take the old key away after a good copy | The shop is closed for about a minute |
 | `RESTIC_PASSWORD` | `restic key passwd` in `postgres`, then the setting, then `postgres` | The same |
 | `PGBACKREST_REPO1_CIPHER_PASS` | Cannot change on copies that exist. Give a new `PGBACKREST_REPO1_PATH` too, deploy `postgres`, start `save-database`, and keep the old folder and passphrase for 35 days | The same |

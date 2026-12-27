@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readProblem } from '~/lib/problem';
 import {
+    noteAdmitted,
     requireStaff,
     requireStaffSettingUp,
 } from '~/modules/staff/access/require-staff';
@@ -226,5 +227,36 @@ describe('requireStaff', () => {
             UNAUTHORIZED,
         );
         expect(listStaffMembers).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('somebody whom the guard has just let in', () => {
+    it('is not looked up again by the route, and only once', async () => {
+        const auth = { ...AUTH };
+        const person = await requireStaff(scope, auth);
+        noteAdmitted(auth, person);
+        listStaffMembers.mockClear();
+        expect(await requireStaff(scope, auth)).toEqual(person);
+        expect(listStaffMembers).not.toHaveBeenCalled();
+        members = [];
+        await expect(requireStaff(scope, auth)).rejects.toMatchObject(
+            UNAUTHORIZED,
+        );
+    });
+
+    it('still needs the role of the action', async () => {
+        const auth = { ...AUTH };
+        noteAdmitted(auth, await requireStaff(scope, auth));
+        await expect(
+            requireStaff(scope, auth, StaffAction.SettingsChange),
+        ).rejects.toMatchObject({ code: 'shop:not_allowed' });
+    });
+
+    it('opens nothing for another request', async () => {
+        noteAdmitted({ ...AUTH }, PERSON);
+        members = [];
+        await expect(requireStaff(scope, { ...AUTH })).rejects.toMatchObject(
+            UNAUTHORIZED,
+        );
     });
 });

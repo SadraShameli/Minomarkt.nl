@@ -21,8 +21,10 @@ import {
     OrderState,
     PaymentOutcome,
     PaymentState,
+    PayMethod,
     PointsKind,
     PointsState,
+    RefundState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { payState } from '@minomarkt/shared/values/order-steps';
@@ -64,6 +66,11 @@ import {
 import { lineAllergens } from '~/workflows/menu/line-allergens';
 import { readOrderMoney } from '~/workflows/place/read-order-money';
 import { depositOf } from '~/workflows/place/save-line-amounts';
+import {
+    OtherWay,
+    type WayPaid,
+    wayPaid,
+} from '~/workflows/reports/read/order-facts';
 import {
     addColumns,
     amountsOfRemovedLines,
@@ -458,19 +465,50 @@ function lateOf(
         : null;
 }
 
+function isPayMethod(paid: WayPaid): paid is PayMethod {
+    return Object.values<string>(PayMethod).includes(paid);
+}
+
+function isSentBack(
+    { mollie_payment_id: paymentId }: RefundRow,
+    payments: readonly MollieRow[],
+): boolean {
+    return payments.some(
+        ({ id, outcome }) =>
+            id === paymentId && outcome === PaymentOutcome.PaidBack,
+    );
+}
+
+function sentBackOf(
+    refunds: readonly RefundRow[],
+    payments: readonly MollieRow[],
+): Pick<OrderView, 'returnedCents' | 'returningCents'> {
+    const returnedCents = sum(
+        refunds
+            .filter(
+                (refund) =>
+                    ACCEPTED.includes(refund.state) &&
+                    isSentBack(refund, payments),
+            )
+            .map(({ amount_cents }) => amount_cents),
+    );
+    const paidTooMuch = sum(
+        payments
+            .filter(({ outcome }) => outcome === PaymentOutcome.PaidBack)
+            .map(({ amount_cents }) => amount_cents),
+    );
+    return {
+        returnedCents,
+        returningCents: Math.max(0, paidTooMuch - returnedCents),
+    };
+}
+
 function refundsOf(
     refunds: readonly RefundRow[],
     payments: readonly MollieRow[],
 ): OrderView['refunds'] {
-    const sentBack = new Set(
-        payments
-            .filter(({ outcome }) => outcome === PaymentOutcome.PaidBack)
-            .map(({ id }) => id),
-    );
     return refunds
-        .filter(
-            ({ mollie_payment_id: id }) => id === null || !sentBack.has(id),
-        )
+        .filter((refund) => !isSentBack(refund, payments))
         .map((refund) => ({
             id: refund.id,
             amountCents: refund.amount_cents,
@@ -540,7 +578,7 @@ export async function readCustomerOrder(
     const ofOrder = { order_id: orderId };
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
-    const [record, stored, rows, notes, attempts, refunds, documents] =
+    const [record, stored, rows, notes, attempts, cash, refunds, documents] =
         await Promise.all([
             readRecord(orders, orderId),
             readStoredOrder(scope, orderId),
@@ -550,6 +588,7 @@ export async function readCustomerOrder(
                 OLDEST_FIRST,
             ),
             payments.listMolliePayments(ofOrder),
+            payments.listCashPayments(ofOrder),
             payments.listRefundRecords(ofOrder, {
                 order: { requested_at: 'ASC' },
             }),
@@ -668,6 +707,7 @@ export async function readCustomerOrder(
         record.access_key,
     );
     const lastAttempt = lastAttemptOf(record, attempts);
+    const paid = wayPaid(record, { cash, online: attempts });
     const contact = stored.shipping_address;
     return {
         number,
@@ -677,11 +717,14 @@ export async function readCustomerOrder(
             money.refundedCents,
             money.chargedBackCents,
         ),
-        way: record.way_to_pay,
-        method:
-            record.way_to_pay === WayToPay.Online
-                ? (lastAttempt?.method ?? null)
-                : null,
+        ...(paid === OtherWay.Cash
+            ? { way: WayToPay.Cash, method: null }
+            : {
+                  way: WayToPay.Online,
+                  method: isPayMethod(paid)
+                      ? paid
+                      : (lastAttempt?.method ?? null),
+              }),
         lines,
         amounts,
         pickup: time === null ? null : chosenTimeOf(time),
@@ -711,11 +754,7 @@ export async function readCustomerOrder(
         pickupChanged: isMoved,
         lastAttempt,
         refunds: refundsOf(refunds, attempts),
-        returnedCents: sum(
-            attempts
-                .filter(({ outcome }) => outcome === PaymentOutcome.PaidBack)
-                .map(({ amount_cents }) => amount_cents),
-        ),
+        ...sentBackOf(refunds, attempts),
         chargeback: chargebackOf(chargebacks),
         coolingOff: answer,
         withdrawalAskedAt: momentOf(record.withdrawal_asked_at),

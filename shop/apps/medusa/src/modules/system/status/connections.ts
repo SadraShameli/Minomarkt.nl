@@ -190,7 +190,7 @@ export async function readConnections(
             ...base,
             ...(await readSending(system, Channel.Sms)),
             answer: await askIfSet(bird, () => askBird(bird.value)),
-            isOn: keys.smsEnabled,
+            isOn: keys.smsEnabled && bird.key !== KeyHealth.Missing,
             key: bird.key,
             service: Service.Bird,
         }))(),
@@ -234,6 +234,7 @@ export async function readConnections(
             answer: await askIfSet(addressKey, () =>
                 askPostcode(postcode.value, secret.value),
             ),
+            isOn: addressKey.key !== KeyHealth.Missing,
             key: addressKey.key,
             service: Service.Postcode,
         }))(),

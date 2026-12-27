@@ -5,6 +5,7 @@ import type { Dish, Preorder } from '@minomarkt/shared/shapes/catalogue';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { AmountPart, OrderState } from '@minomarkt/shared/values/order';
+import { countsAsOrder } from '@minomarkt/shared/values/order-steps';
 import { z } from 'zod';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
@@ -110,7 +111,7 @@ async function countPieces(
     for await (const turn of turns) {
         const orders = new Map(
             turn
-                .filter(({ record }) => record.state !== OrderState.Cancelled)
+                .filter(({ record }) => countsAsOrder(record.state, false))
                 .map((order) => [order.record.order_id, order]),
         );
         const lines =

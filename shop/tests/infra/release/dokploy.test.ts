@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
     describeApplications,
     missingSettings,
+    networkOf,
     Place,
     Program,
     secondDomainRedirect,
@@ -258,6 +259,106 @@ describe('how a program is replaced', () => {
     });
 });
 
+describe('who can reach what', () => {
+    const PROXY = 'dokploy-network';
+
+    function networksOf(place: Place, program: Program): readonly string[] {
+        const found = describeApplications(place).find(
+            (application) => application.program === program,
+        );
+        if (found === undefined) {
+            throw new Error(`${program} is not in the list`);
+        }
+        return swarmFields(place, found).networkSwarm.map(
+            ({ Target }) => Target,
+        );
+    }
+
+    it.each(Object.values(Place))(
+        'lets only the site and Medusa of %s meet the proxy',
+        (place) => {
+            const own = networkOf(place).name;
+            for (const program of Object.values(Program)) {
+                const isPublic =
+                    program === Program.Web || program === Program.Medusa;
+                expect(networksOf(place, program)).toEqual(
+                    isPublic ? [own, PROXY] : [own],
+                );
+            }
+        },
+    );
+
+    it('gives live and test a network of their own', () => {
+        expect(networkOf(Place.Live).name).not.toBe(networkOf(Place.Test).name);
+        expect(networkOf(Place.Live).attachable).toBe(false);
+    });
+
+    it('tells no inside name on the network of the proxy', () => {
+        const { swarm } = describeOne(Program.Medusa);
+        expect(
+            swarm.networkSwarm.find(({ Target }) => Target === PROXY),
+        ).toEqual({ Target: PROXY });
+    });
+
+    it.each(Object.values(Place))(
+        'asks a password at every store of %s',
+        (place) => {
+            const addresses = describeApplications(place).flatMap(
+                ({ settings }) =>
+                    Object.values(settings).filter((value) =>
+                        /^(?:redis|postgres):/.test(value),
+                    ),
+            );
+            expect(addresses.length).toBeGreaterThan(0);
+            for (const address of addresses) {
+                expect(address).toMatch(
+                    /^\w+:\/\/\w+:\$\{\{environment\.\w+_PASSWORD\}\}@shop-/,
+                );
+                expect(address).toContain(`@shop-${place}-`);
+            }
+        },
+    );
+
+    it('starts Redis only with its password, as its own user', () => {
+        const { found, swarm } = describeOne(Program.Redis);
+        const [shell, , command] = found.start;
+        expect(shell).toBe('sh');
+        expect(command).toContain('exec docker-entrypoint.sh redis-server');
+        expect(command).toContain('--requirepass "${REDIS_PASSWORD:?}"');
+        expect(found.settings.REDISCLI_AUTH).toBe(
+            '${{environment.REDIS_PASSWORD}}',
+        );
+        expect(swarm.healthCheckSwarm?.Test).toContain('-e');
+    });
+
+    it('does not make applications without the password of Redis', async () => {
+        dokploy.environment = dokploy.environment.replace(
+            /^REDIS_PASSWORD=.*$/m,
+            '',
+        );
+        await expect(make()).rejects.toThrow('REDIS_PASSWORD');
+        expect(dokploy.networks).toEqual([]);
+    });
+
+    it('makes the network once, before the first application', async () => {
+        await make();
+        await make();
+        expect(dokploy.called('network.create')).toEqual([
+            networkOf(Place.Live),
+        ]);
+        const paths = dokploy.calls.map(({ path }) => path);
+        expect(paths.indexOf('network.create')).toBeLessThan(
+            paths.indexOf('application.create'),
+        );
+    });
+
+    it('refuses a network that others may join', async () => {
+        dokploy.networks.push({ ...networkOf(Place.Live), attachable: true });
+        await expect(make()).rejects.toThrow('shop-live');
+        expect(dokploy.applications).toEqual([]);
+    });
+});
+
 describe('the list for a new server', () => {
     it('makes every application with disks, schedules and settings', async () => {
         await make();
@@ -333,7 +434,7 @@ describe('the list for a new server', () => {
             describeApplications(place).flatMap((application) => [
                 ...application.disks.map(({ name }) => name),
                 ...swarmFields(place, application).networkSwarm.flatMap(
-                    ({ Aliases }) => Aliases,
+                    ({ Aliases = [] }) => Aliases,
                 ),
             ]),
         );

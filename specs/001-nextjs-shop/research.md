@@ -200,7 +200,7 @@ The endings `.before` and `.after` still show a widget, but their place is ignor
 
 ## 5. Numbers and sources
 
-Every chosen package, read from the npm registry, npm's download figures for the past month and GitHub on 26 December 2026. Stars count the whole repository, also when a package is one part of it.
+Every chosen package, read from the npm registry, npm's download figures for the past month and GitHub on 26 December 2026; the six that were missing here on 27 December. Stars count the whole repository, also when a package is one part of it.
 
 | Package | Version, date | First year | Licence | Stars | Downloads a month |
 | --- | --- | --- | --- | --- | --- |
@@ -237,6 +237,7 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [@medusajs/core-flows](https://www.npmjs.com/package/@medusajs/core-flows) | 2.25.5, 2026-12-25 | 2023 | MIT | 37,904 | 1,409,393 |
 | [@medusajs/dashboard](https://www.npmjs.com/package/@medusajs/dashboard) | 2.25.5, 2026-12-25 | 2024 | MIT | 37,904 | 1,348,566 |
 | [@medusajs/framework](https://www.npmjs.com/package/@medusajs/framework) | 2.25.5, 2026-12-25 | 2024 | MIT | 37,904 | 1,424,896 |
+| [@medusajs/icons](https://www.npmjs.com/package/@medusajs/icons) | 2.25.5, 2026-12-25 | 2023 | MIT | 37,915 | 1,755,464 |
 | [@medusajs/medusa](https://www.npmjs.com/package/@medusajs/medusa) | 2.25.5, 2026-12-25 | 2020 | MIT | 37,902 | 1,444,895 |
 | [@medusajs/ui](https://www.npmjs.com/package/@medusajs/ui) | 4.3.12, 2026-12-25 | 2023 | MIT | 37,904 | 1,655,894 |
 | [@mollie/api-client](https://www.npmjs.com/package/@mollie/api-client) | 4.7.0, 2026-11-27 | 2018 | BSD-3-Clause | 297 | 659,428 |
@@ -265,8 +266,11 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [react-dom](https://www.npmjs.com/package/react-dom) | 19.3.1, 2026-10-14 | 2014 | MIT | 251,632 | 1,165,843,378 |
 | [react-email](https://www.npmjs.com/package/react-email) | 6.11.23, 2026-12-23 | 2016 | MIT | 20,098 | 35,691,030 |
 | [react-hook-form](https://www.npmjs.com/package/react-hook-form) | 7.94.0, 2026-12-18 | 2019 | MIT | 44,964 | 291,696,598 |
+| [react-i18next](https://www.npmjs.com/package/react-i18next) | 18.0.1 chosen, as Medusa's dashboard has it; 18.0.5 is newest, 2026-12-25 | 2015 | MIT | 10,080 | 125,315,544 |
 | [react-instantsearch](https://www.npmjs.com/package/react-instantsearch) | 7.57.0 chosen, 2026-12-14; 8.0.1 is newest, 2026-12-22 | 2016 | MIT | 4,066 | 3,540,001 |
+| [react-is](https://www.npmjs.com/package/react-is) | 19.3.1, 2026-10-14 | 2017 | MIT | 251,655 | 2,153,410,250 |
 | [react-resizable-panels](https://www.npmjs.com/package/react-resizable-panels) | 4.28.1, 2026-12-24 | 2022 | MIT | 5,505 | 141,620,704 |
+| [react-router-dom](https://www.npmjs.com/package/react-router-dom) | 7.18.5 chosen, as Medusa's dashboard has it; 7.18.8 is newest, 2026-12-16 | 2016 | MIT | 56,673 | 252,337,147 |
 | [react-zoom-pan-pinch](https://www.npmjs.com/package/react-zoom-pan-pinch) | 4.4.0, 2026-11-19 | 2019 | MIT | 1,980 | 16,960,492 |
 | [recharts](https://www.npmjs.com/package/recharts) | 3.11.3, 2026-11-29 | 2015 | MIT | 27,971 | 302,915,875 |
 | [redis](https://www.npmjs.com/package/redis) | 6.4.0, 2026-11-23 | 2010 | MIT | 17,603 | 100,209,431 |
@@ -282,10 +286,12 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [@t3-oss/env-nextjs](https://www.npmjs.com/package/@t3-oss/env-nextjs) | 0.13.11, 2026-03-22 | 2023 | MIT | 4,029 | 16,292,465 |
 | [tailwindcss](https://www.npmjs.com/package/tailwindcss) | 4.3.5, 2026-11-06 | 2017 | MIT | 99,237 | 838,550,009 |
 | [@tailwindcss/postcss](https://www.npmjs.com/package/@tailwindcss/postcss) | 4.3.5, 2026-11-06 | 2024 | MIT | 99,241 | 262,348,363 |
+| [@tanstack/react-query](https://www.npmjs.com/package/@tanstack/react-query) | 5.107.1 chosen, as Medusa's dashboard has it; 5.108.10 is newest, 2026-12-25 | 2022 | MIT | 50,885 | 410,353,345 |
 | [@testing-library/react](https://www.npmjs.com/package/@testing-library/react) | 16.3.3, 2026-08-27 | 2019 | MIT | 19,718 | 452,336,620 |
 | [turbo](https://www.npmjs.com/package/turbo) | 2.11.17, 2026-12-17 | 2013 | MIT | 31,536 | 214,742,963 |
 | [tw-animate-css](https://www.npmjs.com/package/tw-animate-css) | 1.5.0, 2026-12-15 | 2025 | MIT | 829 | 226,597,658 |
 | [@types/bun](https://www.npmjs.com/package/@types/bun) | 1.5.0, 2026-12-19 | 2023 | MIT | 51,546 | 139,220,144 |
+| [@types/google.maps](https://www.npmjs.com/package/@types/google.maps) | 3.67.1, 2026-12-04 | 2021 | MIT | 51,545 | 57,356,946 |
 | [@types/react](https://www.npmjs.com/package/@types/react) | 19.3.4, 2026-12-14 | 2016 | MIT | 51,546 | 1,125,321,419 |
 | [@types/react-dom](https://www.npmjs.com/package/@types/react-dom) | 19.3.0, 2026-09-09 | 2016 | MIT | 51,546 | 942,366,362 |
 | [typescript](https://www.npmjs.com/package/typescript) | 7.1.2, 2026-12-17 | 2012 | Apache-2.0 | 112,202 | 2,028,191,356 |
@@ -311,6 +317,9 @@ What the added packages are for:
 | `@testing-library/react`, `@testing-library/dom`, `happy-dom` | Tests of parts of a screen (`.test.tsx`) in Vitest, which P28 and other parts write |
 | `@medusajs/ui`, `@medusajs/admin-sdk`, `@medusajs/dashboard`, `@medusajs/core-flows` | Own pages, widgets and workflows inside Medusa |
 | Payload's `next`, `ui`, `db-postgres`, `richtext-lexical`, `translations`, `live-preview-react` | Payload inside the site, in Dutch, with previews |
+| `@medusajs/icons`, `react-i18next`, `react-router-dom`, `@tanstack/react-query` | Icons, texts, links and reading data in our own pages of Medusa's dashboard. They have to be the ones the dashboard itself uses, in its version: a second copy would not share its language, its address and its kept data |
+| `react-is` | recharts asks for it next to React, in the same version as React |
+| `@types/google.maps` | The types of the map of Google, for `@vis.gl/react-google-maps` |
 | `sharp`, `svgo` | Payload needs sharp to rewrite photos; svgo cleans a drawing, because Payload only refuses a dangerous one |
 | `feed`, `json-2-csv` | News feed; table files. Medusa itself uses json-2-csv |
 | `altcha-lib`, `search-insights` | The server's half of the spam check; Algolia's clicks after a yes |
@@ -367,7 +376,7 @@ The Search Module is the youngest of all. It is Medusa's own answer to its Algol
 
 Not under either line, but with few stars, so named here too: `altcha-lib` (121 stars, 2.7 million; the maker's own other half of ALTCHA), `search-insights` (58, no release since 2024, 17 million; Algolia's own, used today), `@napi-rs/keyring` (109, 36 million; the print connector uses it and must stay unchanged, FR-043), `json-2-csv` (458, since 2014, part of Medusa), `@getbrevo/brevo` (123, 1.5 million; Brevo's own), `feed` (1,417, since 2013).
 
-**Programs in their own container:** Uptime Kuma (since 2021, 95,942 stars) is neither young nor little used, but its official image runs on Node.js, not on Bun. Whether C26 allows that on the second server is a question to the owner (L005).
+**Programs in their own container:** Uptime Kuma (since 2021, 95,942 stars) is neither young nor little used, but its official image runs on Node.js, not on Bun. The owner allows that on the second server (C39).
 
 Used for one thing: `@payloadcms/plugin-search` sends pages to Algolia, `libphonenumber-js` checks phone numbers, `qrcode` makes the codes on the print menus, `react-zoom-pan-pinch` is the viewer of the menu designs, `simple-icons` has the brand icons of the social links.
 

@@ -1,13 +1,15 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
-import type { ShopCheck } from '@minomarkt/shared/shapes/shop-check';
+import { AskedParts, type ShopCheck } from '@minomarkt/shared/shapes/shop-check';
 
 import { readShopState } from '~/workflows/running/read-shop-state';
+import { readBody } from '~/workflows/settings/input';
 
 export async function GET(
-    { scope }: MedusaRequest,
+    { query, scope }: MedusaRequest,
     response: MedusaResponse<ShopCheck>,
 ): Promise<void> {
+    const parts = readBody(AskedParts, query.parts);
     response
         .set('cache-control', 'no-store')
-        .json(await readShopState(scope));
+        .json(await readShopState(scope, parts));
 }

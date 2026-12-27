@@ -1,4 +1,7 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
+import type {
+    MedusaContainer,
+    WorkflowTransaction,
+} from '@medusajs/framework/types';
 import {
     createStep,
     createWorkflow,
@@ -233,3 +236,12 @@ export const bookRefund = createWorkflow(
         return new WorkflowResponse(planned.orderId);
     },
 );
+
+export async function takeBookingsBack(
+    scope: MedusaContainer,
+    booked: readonly WorkflowTransaction[],
+): Promise<void> {
+    for (const transaction of booked.toReversed()) {
+        await bookRefund(scope).cancel({ transaction });
+    }
+}
