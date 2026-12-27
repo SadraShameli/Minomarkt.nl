@@ -21,6 +21,8 @@ import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
 import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
 import {
@@ -986,7 +988,7 @@ describe('money check 3: money that moves outside the shop', () => {
         await expectNothingLeft(orderId);
     });
 
-    it('scenario 40: two payments paid at once count as one', async () => {
+    async function paidTwice(): Promise<string> {
         const { orderId } = await shop.order(dishes());
         checked.push(orderId);
         const oldId = await shop.answerPayment(orderId, PaymentChoice.Late);
@@ -1007,6 +1009,34 @@ describe('money check 3: money that moves outside the shop', () => {
             () => readMessages(shop, orderId, MessageKind.PaymentReturned),
             (found) => found.length === 1,
         );
+        return orderId;
+    }
+
+    it('tells of a payment that went back when the shop stopped', async () => {
+        const orderId = await paidTwice();
+        await waitForAlert(shop, orderId, AlertKind.PaymentSentBack);
+        const told = await Promise.all([
+            readMessages(shop, orderId, MessageKind.PaymentReturned),
+            readAlerts(shop, orderId, AlertKind.PaymentSentBack),
+        ]);
+        await shop.scope
+            .resolve<SystemService>(SYSTEM_MODULE)
+            .deleteMessages(told.flat().map(({ id }) => id));
+        await letTimePass(shop, orderId, 2);
+        for (let turn = 0; turn < 2; turn += 1) {
+            await syncPayments(shop.scope);
+            expect(
+                await readMessages(shop, orderId, MessageKind.PaymentReturned),
+            ).toHaveLength(1);
+            expect(
+                await readAlerts(shop, orderId, AlertKind.PaymentSentBack),
+            ).toHaveLength(1);
+            expect(await readRefunds(shop, orderId)).toHaveLength(1);
+        }
+    });
+
+    it('scenario 40: two payments paid at once count as one', async () => {
+        const orderId = await paidTwice();
         const payments = await readPayments(shop, orderId);
         expect(payments.map(({ outcome }) => outcome).toSorted()).toEqual([
             PaymentOutcome.Booked,

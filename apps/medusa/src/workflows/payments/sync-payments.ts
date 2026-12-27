@@ -244,7 +244,7 @@ export async function syncPayments(
         () => planRefunds(scope),
         () => planFailedRefunds(scope),
         () => planRefundsByHand(scope),
-        () => planReturns(scope),
+        () => planReturns(scope, settled),
         () => planDifferences(scope),
         () => planStoppedWork(scope, settled),
         () => planUntoldRefunds(scope, settled),

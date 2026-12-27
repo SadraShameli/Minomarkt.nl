@@ -13,6 +13,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 
 import { SubjectType } from '~/workflows/messages/person-message';
 import { queueMessage } from '~/workflows/messages/queue-message';
+import { dashboardKey } from '~/workflows/messages/raise-alert';
 import { type OrderAlert, raiseOrderAlerts } from '~/workflows/orders/alerts';
 import { readMessageOrder } from '~/workflows/orders/order-messages';
 import { readRefundRecord } from '~/workflows/refunds/refund-shares';
@@ -23,6 +24,19 @@ import {
     type SentRefund,
 } from '~/workflows/refunds/send-refund';
 
+interface ReturnToTell {
+    readonly orderId: string;
+    readonly refundId: string;
+}
+
+function subjectOf({ orderId, refundId }: ReturnToTell) {
+    return { type: SubjectType.Order, id: orderId, event: refundId };
+}
+
+export function keyOfToldReturn(returned: ReturnToTell): string {
+    return dashboardKey(AlertKind.PaymentSentBack, subjectOf(returned));
+}
+
 const readReturn = createStep(
     'read-returned-payment',
     async ({ orderId, refundId }: ReturnToTell, { container }) => {
@@ -30,7 +44,7 @@ const readReturn = createStep(
         const { customer } = await readMessageOrder(container, orderId);
         const alert: OrderAlert = {
             kind: AlertKind.PaymentSentBack,
-            subject: { type: SubjectType.Order, id: orderId, event: refundId },
+            subject: subjectOf({ orderId, refundId }),
             values: {
                 alert: AlertKind.PaymentSentBack,
                 orderId,
@@ -62,11 +76,6 @@ const readReturn = createStep(
         });
     },
 );
-
-interface ReturnToTell {
-    readonly orderId: string;
-    readonly refundId: string;
-}
 
 const tellReturn = createWorkflow(
     'return-payment',
