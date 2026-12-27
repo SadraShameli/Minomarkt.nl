@@ -35,7 +35,9 @@ export function Fact({
     return (
         <div className="flex justify-between gap-x-4">
             <dt className="txt-small text-ui-fg-subtle">{label}</dt>
-            <dd className="txt-small text-right">{children}</dd>
+            <dd className="txt-small text-right">
+                <bdi>{children}</bdi>
+            </dd>
         </div>
     );
 }

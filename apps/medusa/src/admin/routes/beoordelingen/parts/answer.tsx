@@ -47,7 +47,11 @@ export function Answer({ onDone, review }: AnswerProps) {
                     <Text size="small" weight="plus">
                         {t('reviews.answer.title')}
                     </Text>
-                    <Text className="whitespace-pre-wrap" size="small">
+                    <Text
+                        className="whitespace-pre-wrap"
+                        dir="auto"
+                        size="small"
+                    >
                         {review.answer}
                     </Text>
                 </div>

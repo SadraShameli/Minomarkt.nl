@@ -170,7 +170,7 @@ function useColumns(selection: Selection) {
         show('pickup', ({ pickup }) =>
             pickup === null ? t('card.noTime') : shortPickupText(pickup),
         ),
-        show('name', ({ name }) => name || t('order.erased')),
+        show('name', ({ name }) => <bdi>{name || t('order.erased')}</bdi>),
         show('state', ({ state }) => <StateBadge state={state} />),
         show('payState', ({ payState, toCollectCents }) =>
             toCollectCents > 0 && payState !== PayState.ToPay

@@ -86,11 +86,11 @@ export function Review({ onDone, review }: ReviewProps) {
                     </Text>
                 )}
             </div>
-            <Text className="whitespace-pre-wrap" size="small">
+            <Text className="whitespace-pre-wrap" dir="auto" size="small">
                 {text ?? t('reviews.erased')}
             </Text>
             <Text className="text-ui-fg-subtle" size="small">
-                {(name ?? '') || t('reviews.noName')} ·{' '}
+                <bdi>{(name ?? '') || t('reviews.noName')}</bdi> ·{' '}
                 {momentText(review.receivedAt)}
                 {decidedAt &&
                     decidedBy &&

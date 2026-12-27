@@ -1,6 +1,7 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { code, type Section } from '@minomarkt/emails/chat/markup';
 import { Sign } from '@minomarkt/emails/chat/texts';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { fullName } from '@minomarkt/emails/lib/values';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { Role } from '@minomarkt/shared/values/people';
@@ -61,10 +62,12 @@ function customerSections(people: readonly FoundPerson[]): Section[] {
         : [
               {
                   heading: 'Klanten (eigenaar)',
-                  lines: people.map(
-                      ({ contact, orders }) =>
-                          `${Sign.Customer} ${[fullName(contact), contact.email].find(Boolean) ?? 'Zonder naam'} · ${countText(orders)}`,
-                  ),
+                  lines: people.map(({ contact, orders }) => {
+                      const name =
+                          [fullName(contact), contact.email].find(Boolean) ??
+                          'Zonder naam';
+                      return `${Sign.Customer} ${fromPerson(name)} · ${countText(orders)}`;
+                  }),
               },
           ];
 }
@@ -164,7 +167,7 @@ function searchScreen({
                       [
                           toScreen(
                               ScreenCode.Stock,
-                              `${Sign.On} Voorraad: “${shorten(words, LONGEST_SHOWN)}”`,
+                              `${Sign.On} Voorraad: “${fromPerson(shorten(words, LONGEST_SHOWN))}”`,
                               subject,
                           ),
                       ],
@@ -187,7 +190,7 @@ function searchScreen({
         title:
             words === ''
                 ? 'Bestellingen en producten zoeken'
-                : `“${shorten(words, LONGEST_SHOWN)}” · ${count} ${
+                : `“${fromPerson(shorten(words, LONGEST_SHOWN))}” · ${count} ${
                       count === 1 ? 'resultaat' : 'resultaten'
                   }`,
     };

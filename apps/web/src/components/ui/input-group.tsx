@@ -103,6 +103,7 @@ function InputGroupInput({
     return (
         <InputPrimitive
             data-slot="input-group-control"
+            dir="auto"
             className={cn(controlLook, 'h-full', className)}
             {...props}
         />

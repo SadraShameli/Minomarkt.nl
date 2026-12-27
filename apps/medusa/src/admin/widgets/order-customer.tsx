@@ -1,6 +1,7 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
 import { Badge, Copy, Text } from '@medusajs/ui';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { SOURCE_NAMES } from '@minomarkt/emails/lib/names';
 import { foreignLanguageName } from '@minomarkt/shared/format';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
@@ -61,7 +62,9 @@ function Customer({ order }: { readonly order: OrderForStaff }) {
         <>
             <div className="flex flex-wrap items-center gap-2">
                 <Text size="small" weight="plus">
-                    {`${firstName} ${lastName}`.trim() || t('order.erased')}
+                    <bdi>
+                        {`${firstName} ${lastName}`.trim() || t('order.erased')}
+                    </bdi>
                 </Text>
                 {marketingRefused && (
                     <Badge size="2xsmall">{t('order.marketingRefused')}</Badge>
@@ -115,7 +118,7 @@ function Customer({ order }: { readonly order: OrderForStaff }) {
                 )}
                 {collector !== null && (
                     <Fact label={t('order.collector')}>
-                        {[collector.name, collector.phone]
+                        {[fromPerson(collector.name), collector.phone]
                             .filter(Boolean)
                             .join(BETWEEN)}
                     </Fact>

@@ -45,6 +45,11 @@ describe('a receipt for a receipt printer', () => {
         expect(lines).toContain('snijhieraf');
     });
 
+    it('prints no sign for the direction of a text', async () => {
+        const lines = await linesOf('\u2068zonder ui\u2069');
+        expect(lines).toContain('zonder ui');
+    });
+
     it('is cut only when that is asked', async () => {
         const [kept, cut] = await Promise.all(
             [false, true].map((isCut) => printerWith(isCut).prepare(JOB)),

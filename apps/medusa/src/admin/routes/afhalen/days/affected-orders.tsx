@@ -88,7 +88,7 @@ function AffectedOrder({
                     {pickup === null ? t('card.noTime') : pickupText(pickup)}
                 </Text>
                 <Text size="small">
-                    {name || t('order.erased')}
+                    <bdi>{name || t('order.erased')}</bdi>
                     {phone !== '' && (
                         <>
                             {' · '}

@@ -1,4 +1,5 @@
 import { Button, Label, Text, Textarea } from '@medusajs/ui';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { useId, useState } from 'react';
@@ -50,7 +51,9 @@ export function Customer({ customer, onChange }: CustomerProps) {
                 <div className="flex flex-wrap items-center gap-2">
                     <Text size="small" weight="plus">
                         {t('entry.chosen', {
-                            name: `${texts.firstName} ${texts.lastName}`.trim(),
+                            name: fromPerson(
+                                `${texts.firstName} ${texts.lastName}`.trim(),
+                            ),
                         })}
                     </Text>
                     <Button

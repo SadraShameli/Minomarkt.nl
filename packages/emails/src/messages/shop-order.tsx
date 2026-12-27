@@ -1,6 +1,7 @@
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { ShopOrderMail } from '@minomarkt/emails/layout/order-mail';
 import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { always, whileOrderIs } from '@minomarkt/emails/lib/useful';
 import { fullName } from '@minomarkt/emails/lib/values';
 import {
@@ -22,7 +23,7 @@ export const shopOrderNew = defineMessage({
         <ShopOrderMail
             order={order}
             shop={shop}
-            text={`Je hebt een nieuwe bestelling ontvangen van ${fullName(order.contact)}:`}
+            text={`Je hebt een nieuwe bestelling ontvangen van ${fromPerson(fullName(order.contact))}:`}
             title={`Nieuwe bestelling: nr. ${order.number}`}
         />
     ),
@@ -41,7 +42,7 @@ export const shopOrderCancelled = defineMessage({
         <ShopOrderMail
             order={order}
             shop={shop}
-            text={`Bestelling van ${fullName(order.contact)} is geannuleerd. Klik hieronder voor meer details.`}
+            text={`Bestelling van ${fromPerson(fullName(order.contact))} is geannuleerd. Klik hieronder voor meer details.`}
             title={`Bestelling geannuleerd: nr. ${order.number}`}
         />
     ),
@@ -60,7 +61,7 @@ export const shopOrderFailed = defineMessage({
         <ShopOrderMail
             order={order}
             shop={shop}
-            text={`Betaling voor de bestelling van ${fullName(order.contact)} is mislukt. Klik hieronder voor meer details.`}
+            text={`Betaling voor de bestelling van ${fromPerson(fullName(order.contact))} is mislukt. Klik hieronder voor meer details.`}
             title={`Bestelling mislukt: nr. ${order.number}`}
         />
     ),

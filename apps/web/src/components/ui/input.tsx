@@ -12,6 +12,7 @@ function Input({ className, ...props }: React.ComponentProps<'input'>) {
     return (
         <InputPrimitive
             data-slot="input"
+            dir="auto"
             className={cn(
                 fieldLook,
                 fieldHeight,

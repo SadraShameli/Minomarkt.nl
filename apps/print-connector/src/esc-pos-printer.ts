@@ -16,7 +16,7 @@ const COLUMNS = 48;
 const DEFAULT_PORT = 9100;
 const START = Buffer.from([0x1b, 0x40, 0x1b, 0x74, 0x13]);
 const CUT = Buffer.from([0x1d, 0x56, 0x00]);
-const CONTROL_SIGNS = /(?!\n)\p{Cc}/gu;
+const CONTROL_SIGNS = /(?!\n)[\p{Cc}\u2066-\u2069]/gu;
 const BRACKETS = /^\[|\]$/g;
 
 function wrap(text: string): string[] {

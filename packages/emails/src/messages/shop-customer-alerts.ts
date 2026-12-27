@@ -5,6 +5,7 @@ import {
 } from '@minomarkt/emails/layout/alert-mail';
 import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { POINTS_BOOKING_NAMES } from '@minomarkt/emails/lib/names';
 import { always } from '@minomarkt/emails/lib/useful';
 import { momentText } from '@minomarkt/shared/format';
@@ -23,7 +24,7 @@ export const shopAccountNew = defineAlertMail({
             { label: 'Geregistreerd', value: momentText(registeredAt) },
         ],
         paragraphs: [],
-        subject: `Nieuw account: ${name || email}`,
+        subject: `Nieuw account: ${fromPerson(name || email)}`,
         title: 'Nieuw account aangemaakt',
     }),
     isStillUseful: always,
@@ -47,7 +48,7 @@ export const shopPasswordChanged = defineAlertMail({
             { label: 'Gewijzigd op', value: momentText(changedAt) },
         ],
         paragraphs: [
-            `${name || email} heeft via een link een nieuw wachtwoord ingesteld.`,
+            `${fromPerson(name || email)} heeft via een link een nieuw wachtwoord ingesteld.`,
         ],
         title:
             account === ActorKind.Customer

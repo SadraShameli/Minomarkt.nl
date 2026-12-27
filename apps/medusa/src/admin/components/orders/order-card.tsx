@@ -89,7 +89,7 @@ export function OrderCard({ actions, order, tick }: OrderCardProps) {
                 </div>
             </div>
             <Text size="small">
-                {name || t('order.erased')}
+                <bdi>{name || t('order.erased')}</bdi>
                 {phone !== '' && (
                     <>
                         {' · '}
@@ -113,7 +113,7 @@ export function OrderCard({ actions, order, tick }: OrderCardProps) {
                 ))}
             </ul>
             {customerNote !== '' && (
-                <Text size="small" weight="plus">
+                <Text dir="auto" size="small" weight="plus">
                     {customerNote}
                 </Text>
             )}
