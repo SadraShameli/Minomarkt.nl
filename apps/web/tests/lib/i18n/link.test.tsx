@@ -9,7 +9,10 @@ interface SeenLinkProps extends ComponentProps<'a'> {
     readonly prefetch?: boolean;
 }
 
+const { status } = vi.hoisted(() => ({ status: { pending: false } }));
+
 vi.mock('next/link', () => ({
+    useLinkStatus: () => ({ ...status }),
     default: ({ children, prefetch, ...props }: SeenLinkProps) => (
         <a {...props} data-prefetch={String(prefetch)}>
             {children}
@@ -24,7 +27,10 @@ vi.mock('next/navigation', () => ({
     useRouter: () => ({}),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    status.pending = false;
+});
 
 function show(props: ComponentProps<typeof Link>) {
     render(withMessages('nl', <Link {...props}>Verder</Link>));
@@ -50,6 +56,20 @@ describe('a page is loaded ahead', () => {
         fireEvent.pointerEnter(link);
         expect(link.dataset.prefetch).toBe(seen);
     });
+});
+
+it('marks the page that is being left, until the next one is there', () => {
+    const { dataset } = document.documentElement;
+    const link = () =>
+        withMessages('nl', <Link href="/product-category/pizza/">Pizza</Link>);
+    const { rerender } = render(link());
+    expect(dataset.leaving).toBeUndefined();
+    status.pending = true;
+    rerender(link());
+    expect(dataset.leaving).toBe('');
+    status.pending = false;
+    rerender(link());
+    expect(dataset.leaving).toBeUndefined();
 });
 
 it('keeps the handlers that a menu puts on a link', () => {

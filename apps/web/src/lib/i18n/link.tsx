@@ -2,8 +2,8 @@
 
 import { hasLanguage, splitLocale } from '@minomarkt/shared/locale-path';
 import { createNavigation } from 'next-intl/navigation';
-import NextLink from 'next/link';
-import { type ComponentProps, useState } from 'react';
+import NextLink, { useLinkStatus } from 'next/link';
+import { type ComponentProps, useEffect, useState } from 'react';
 
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { isUnder } from '~/lib/paths';
@@ -44,7 +44,25 @@ export function mayLoadAhead({
     return !OF_ONE_VISITOR.some((folder) => isUnder(path, folder));
 }
 
+function LeavingPage() {
+    const { pending } = useLinkStatus();
+
+    useEffect(() => {
+        if (!pending) {
+            return undefined;
+        }
+        const { dataset } = document.documentElement;
+        dataset.leaving = '';
+        return () => {
+            delete dataset.leaving;
+        };
+    }, [pending]);
+
+    return null;
+}
+
 export function Link({
+    children,
     href,
     onFocus,
     onPointerEnter,
@@ -72,6 +90,9 @@ export function Link({
                 onPointerEnter?.(event);
             }}
             prefetch={isAhead ? isReached : prefetch}
-        />
+        >
+            {children}
+            <LeavingPage />
+        </Shown>
     );
 }
