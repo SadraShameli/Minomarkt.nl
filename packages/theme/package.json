@@ -10,7 +10,7 @@
     },
     "scripts": {
         "make-files": "bun scripts/write-colors.ts",
-        "typecheck": "bun check --no-script --no-pretty"
+        "typecheck": "bun check --no-script --no-pretty --threads 2"
     },
     "dependencies": {
         "tailwindcss": "catalog:",

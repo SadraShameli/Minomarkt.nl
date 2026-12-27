@@ -15,7 +15,7 @@
         "dev": "bun run next dev",
         "next": "bunx --bun --no-install next",
         "start": "./.next/site",
-        "typecheck": "bun --bun payload generate:types --disable-transpile && bun run next typegen && bun check --no-script --no-pretty"
+        "typecheck": "bun --bun payload generate:types --disable-transpile && bun run next typegen && bun check --no-script --no-pretty --threads 2"
     },
     "dependencies": {
         "@base-ui/react": "1.10.0",

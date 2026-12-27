@@ -70,7 +70,7 @@
         "test:integration": "bunx --bun --no-install vitest run --project integration tests/integration tests/telegram",
         "test:load": "k6 run",
         "test:money": "bunx --bun --no-install vitest run --project integration tests/money",
-        "typecheck": "bun run make-files && bun check --no-script --no-pretty && bun run --parallel --no-exit-on-error --filter '*' typecheck",
+        "typecheck": "bun run make-files && bun check --no-script --no-pretty --threads 2 && bun run --parallel --no-exit-on-error --filter '*' typecheck",
         "verify": "bun run fix && bun run check:rest"
     },
     "dependencies": {

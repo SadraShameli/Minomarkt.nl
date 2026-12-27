@@ -9,7 +9,7 @@
         "./*": "./src/*.ts"
     },
     "scripts": {
-        "typecheck": "bun check --no-script --no-pretty"
+        "typecheck": "bun check --no-script --no-pretty --threads 2"
     },
     "dependencies": {
         "@date-fns/tz": "catalog:",
