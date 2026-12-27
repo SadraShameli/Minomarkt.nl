@@ -9,6 +9,7 @@ import {
     PART_REFUNDED_LINES,
     PLAIN_LINES,
 } from '@minomarkt/emails/samples/orders';
+import { LOCALES } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, PayState, WayToPay } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
@@ -192,6 +193,45 @@ describe('the order in a mail', () => {
             shop,
         );
         expect(shown).toBe('Graag zonder ui.');
+    });
+});
+
+describe('the order in another language', () => {
+    it('writes labels, dates and amounts in that language', () => {
+        const { address, card, facts, totals } = orderContent(
+            inventOrder({ lines: DISCOUNT_LINES }),
+            shop,
+            'en',
+        );
+        expect(address).toMatch(/^https:\/\/example\.test\/en\//);
+        expect(valueOf(card, 'Your pickup time')).toBe(
+            'Saturday 9 January 2027 · 18:00–18:15',
+        );
+        expect(valueOf(facts, 'Order status')).toBe('Received');
+        expect(valueOf(totals, 'Subtotal')).toBe('€33.00');
+        expect(totals.find(({ isTotal }) => isTotal)?.details).toBe(
+            '(including €0.87 VAT 9%, €3.47 VAT 21%)',
+        );
+    });
+
+    it.each(LOCALES)('has a name for every state in %s', (locale) => {
+        const names = Object.values(OrderState).map(
+            (state) =>
+                orderContent(inventOrder({ state }), shop, locale).facts[4]
+                    ?.value,
+        );
+        expect(new Set(names).size).toBe(Object.values(OrderState).length);
+        expect(names.join(' ')).not.toMatch(/states\.|_/);
+    });
+
+    it('calls paying with cash by its name in that language', () => {
+        const { totals } = orderContent(
+            inventOrder({ method: null, openCents: 2830, way: WayToPay.Cash }),
+            shop,
+            'de',
+        );
+        expect(valueOf(totals, 'Zahlungsart')).toBe('Bar bei Abholung');
+        expect(valueOf(totals, 'Bei Abholung zu zahlen')).toBe('€28,30');
     });
 });
 

@@ -1,4 +1,8 @@
-import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import {
+    defineMessage,
+    MessageGroup,
+    type ShopDetails,
+} from '@minomarkt/emails/define';
 import {
     Action,
     Facts,
@@ -11,12 +15,15 @@ import {
 } from '@minomarkt/emails/layout/blocks';
 import { Mail } from '@minomarkt/emails/layout/layout';
 import { defineOrderMail } from '@minomarkt/emails/layout/order-mail';
-import { LinkAddress, onSite } from '@minomarkt/emails/lib/addresses';
+import { LinkAddress, pageOnSite } from '@minomarkt/emails/lib/addresses';
+import { orderNumber } from '@minomarkt/emails/lib/order-number';
 import { withShopName } from '@minomarkt/emails/lib/subject';
+import { textIn } from '@minomarkt/emails/lib/text-in';
 import { always, whileOrderIs } from '@minomarkt/emails/lib/useful';
 import { OrderValues, PersonValues } from '@minomarkt/emails/lib/values';
 import { amountText } from '@minomarkt/shared/amounts';
 import { Cents } from '@minomarkt/shared/shapes/basics';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     MessageChannel,
     MessageKind,
@@ -25,16 +32,31 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import * as z from 'zod';
 
+interface PayOrderProps {
+    address: LinkAddress;
+    locale: Locale;
+    shop: ShopDetails;
+}
+
+function PayOrder({ address, locale, shop }: PayOrderProps) {
+    return (
+        <Action href={pageOnSite(address, shop, locale)}>
+            {textIn(locale, 'payments')('pay')}
+        </Action>
+    );
+}
+
 export const orderOnHold = defineOrderMail({
     kind: MessageKind.OrderOnHold,
     label: 'In de wacht',
     values: OrderValues,
-    subject: (_, shop) => `Je bestelling bij ${shop.name} is ontvangen!`,
-    content: ({ order }, shop) => ({
-        closing: <OrderHelp shop={shop} />,
+    subject: (_, shop, locale) =>
+        textIn(locale, 'orders')('received.subject', { shop: shop.name }),
+    content: ({ order }, shop, locale) => ({
+        closing: <OrderHelp locale={locale} shop={shop} />,
         order,
-        text: 'We hebben je bestelling ontvangen en verwerken deze zodra de betaling is bevestigd.',
-        title: 'Bedankt voor je bestelling',
+        text: textIn(locale, 'payments')('onHold'),
+        title: textIn(locale, 'orders')('thanks'),
     }),
     isStillUseful: whileOrderIs(OrderState.WaitingForPayment),
 });
@@ -46,18 +68,19 @@ export const paymentLink = defineOrderMail({
         changed: z.boolean(),
         payAddress: LinkAddress,
     }),
-    subject: ({ order }, shop) =>
-        `Details voor bestelling #${order.number} op ${shop.name}`,
-    content: ({ changed, order, payAddress }, shop) => ({
-        children: (
-            <Action href={onSite(payAddress, shop)}>Bestelling betalen</Action>
-        ),
-        closing: <OrderHelp shop={shop} />,
+    subject: ({ order }, shop, locale) =>
+        textIn(locale, 'orders')('details.subject', {
+            number: orderNumber(order.number, locale),
+            shop: shop.name,
+        }),
+    content: ({ changed, order, payAddress }, shop, locale) => ({
+        children: <PayOrder address={payAddress} locale={locale} shop={shop} />,
+        closing: <OrderHelp locale={locale} shop={shop} />,
         order,
-        text: changed
-            ? 'Je bestelling is gewijzigd. Betaal het verschil via onderstaande link of bij het afhalen:'
-            : 'Er is een bestelling voor je aangemaakt. Betaal via onderstaande link wanneer je er klaar voor bent:',
-        title: `Details voor bestelling #${order.number}`,
+        text: textIn(locale, 'payments')(changed ? 'link.changed' : 'link.text'),
+        title: textIn(locale, 'orders')('details.title', {
+            number: orderNumber(order.number, locale),
+        }),
     }),
     isStillUseful: whileOrderIs(
         OrderState.WaitingForPayment,
@@ -69,16 +92,21 @@ export const paymentFailed = defineOrderMail({
     kind: MessageKind.PaymentFailed,
     label: 'Betaling mislukt',
     values: OrderValues.extend({ payAddress: LinkAddress }),
-    subject: (_, shop) => `Je bestelling op ${shop.name} is mislukt`,
-    content: ({ order, payAddress }, shop) => ({
-        children: (
-            <Action href={onSite(payAddress, shop)}>Bestelling betalen</Action>
-        ),
-        closing: <OrderHelp shop={shop} />,
-        order,
-        text: 'Helaas is de betaling voor je bestelling mislukt. Probeer het opnieuw via onderstaande knop.',
-        title: 'Sorry, je bestelling is mislukt',
-    }),
+    subject: (_, shop, locale) =>
+        textIn(locale, 'payments')('failed.subject', { shop: shop.name }),
+    content: ({ order, payAddress }, shop, locale) => {
+        const t = textIn(locale, 'payments');
+
+        return {
+            children: (
+                <PayOrder address={payAddress} locale={locale} shop={shop} />
+            ),
+            closing: <OrderHelp locale={locale} shop={shop} />,
+            order,
+            text: t('failed.text'),
+            title: t('failed.title'),
+        };
+    },
     isStillUseful: whileOrderIs(OrderState.WaitingForPayment),
 });
 
@@ -88,30 +116,49 @@ export const orderUnpaid = defineOrderMail({
     values: OrderValues.extend({
         payAddress: LinkAddress.nullable(),
     }),
-    subject: ({ order }, shop) =>
+    subject: ({ order }, shop, locale) =>
         withShopName(
-            `Betaling niet gelukt, bestelling #${order.number} geannuleerd`,
+            textIn(locale, 'payments')('unpaid.subject', {
+                number: orderNumber(order.number, locale),
+            }),
             shop,
         ),
-    content: ({ order, payAddress }, shop) => ({
-        children: (
-            <>
-                <OrderAgain address={order.againAddress} shop={shop} />
-                {payAddress && (
-                    <Paragraph>
-                        Is je afhaalmoment nog vrij?{' '}
-                        <TextLink href={onSite(payAddress, shop)}>
-                            Betaal deze bestelling alsnog
-                        </TextLink>
-                    </Paragraph>
-                )}
-            </>
-        ),
-        order,
-        showsContact: false,
-        text: `Omdat de betaling niet is gelukt, hebben we bestelling ${order.number} geannuleerd. Er is niets afgeschreven.`,
-        title: 'Je betaling is niet gelukt',
-    }),
+    content: ({ order, payAddress }, shop, locale) => {
+        const t = textIn(locale, 'payments');
+
+        return {
+            children: (
+                <>
+                    <OrderAgain
+                        address={order.againAddress}
+                        locale={locale}
+                        shop={shop}
+                    />
+                    {payAddress && (
+                        <Paragraph>
+                            {t.rich('unpaid.stillFree', {
+                                link: (words) => (
+                                    <TextLink
+                                        href={pageOnSite(
+                                            payAddress,
+                                            shop,
+                                            locale,
+                                        )}
+                                    >
+                                        {words}
+                                    </TextLink>
+                                ),
+                            })}
+                        </Paragraph>
+                    )}
+                </>
+            ),
+            order,
+            showsContact: false,
+            text: t('unpaid.text', { number: order.number }),
+            title: t('unpaid.title'),
+        };
+    },
     isStillUseful: whileOrderIs(
         OrderState.PaymentExpired,
         OrderState.Cancelled,
@@ -122,15 +169,28 @@ export const orderRefunded = defineOrderMail({
     kind: MessageKind.OrderRefunded,
     label: 'Terugbetaald',
     values: OrderValues,
-    subject: ({ order }, shop) =>
-        `Je bestelling #${order.number} bij ${shop.name} is terugbetaald`,
-    content: ({ order }, shop) => ({
-        children: <RefundedOrder address={order.address} shop={shop} />,
-        closing: <OrderHelp shop={shop} />,
-        order,
-        text: 'Je bestelling is terugbetaald. Hieronder vind je de details.',
-        title: `Bestelling terugbetaald: ${order.number}`,
-    }),
+    subject: ({ order }, shop, locale) =>
+        textIn(locale, 'payments')('refunded.subject', {
+            number: orderNumber(order.number, locale),
+            shop: shop.name,
+        }),
+    content: ({ order }, shop, locale) => {
+        const t = textIn(locale, 'payments');
+
+        return {
+            children: (
+                <RefundedOrder
+                    address={order.address}
+                    locale={locale}
+                    shop={shop}
+                />
+            ),
+            closing: <OrderHelp locale={locale} shop={shop} />,
+            order,
+            text: t('refunded.text'),
+            title: t('refunded.title', { number: order.number }),
+        };
+    },
     isStillUseful: always,
 });
 
@@ -141,17 +201,32 @@ export const orderPartRefunded = defineOrderMail({
         amountCents: Cents,
         changed: z.boolean(),
     }),
-    subject: ({ order }, shop) =>
-        `Je bestelling #${order.number} bij ${shop.name} is gedeeltelijk terugbetaald`,
-    content: ({ amountCents, changed, order }, shop) => ({
-        children: <RefundedOrder address={order.address} shop={shop} />,
-        closing: <OrderHelp shop={shop} />,
-        order,
-        text: changed
-            ? `Je bestelling is gewijzigd. Het verschil van ${amountText(amountCents)} gaat naar je terug.`
-            : 'Je bestelling is gedeeltelijk terugbetaald. Hieronder vind je de details.',
-        title: `Gedeeltelijke terugbetaling: bestelling ${order.number}`,
-    }),
+    subject: ({ order }, shop, locale) =>
+        textIn(locale, 'payments')('partRefunded.subject', {
+            number: orderNumber(order.number, locale),
+            shop: shop.name,
+        }),
+    content: ({ amountCents, changed, order }, shop, locale) => {
+        const t = textIn(locale, 'payments');
+
+        return {
+            children: (
+                <RefundedOrder
+                    address={order.address}
+                    locale={locale}
+                    shop={shop}
+                />
+            ),
+            closing: <OrderHelp locale={locale} shop={shop} />,
+            order,
+            text: changed
+                ? t('partRefunded.changed', {
+                      amount: amountText(amountCents, { locale }),
+                  })
+                : t('partRefunded.text'),
+            title: t('partRefunded.title', { number: order.number }),
+        };
+    },
     isStillUseful: always,
 });
 
@@ -161,23 +236,36 @@ export const paymentReturned = defineMessage({
     group: MessageGroup.Orders,
     label: 'Dubbele betaling terugbetaald',
     values: PersonValues.extend({ amountCents: Cents, number: z.string() }),
-    subject: ({ amountCents }, shop) =>
+    subject: ({ amountCents }, shop, locale) =>
         withShopName(
-            `We betalen ${amountText(amountCents)} aan je terug`,
+            textIn(locale, 'payments')('returned.subject', {
+                amount: amountText(amountCents, { locale }),
+            }),
             shop,
         ),
-    body: ({ amountCents, firstName, number }, shop) => {
-        const amount = amountText(amountCents);
-        const text = `We kregen een betaling te veel van je. ${amount} gaat terug naar je rekening.`;
+    body: ({ amountCents, firstName, number }, shop, locale) => {
+        const t = textIn(locale, 'payments');
+        const amount = amountText(amountCents, { locale });
+        const text = t('returned.text', { amount });
 
         return (
-            <Mail preview={text} shop={shop} title="Je krijgt geld terug">
-                <Greeting name={firstName} />
+            <Mail
+                locale={locale}
+                preview={text}
+                shop={shop}
+                title={t('returned.title')}
+            >
+                <Greeting locale={locale} name={firstName} />
                 <Paragraph>{text}</Paragraph>
                 <Facts
+                    locale={locale}
                     rows={[
-                        { label: 'Bestelling', value: `#${number}` },
-                        { label: 'Bedrag', value: amount },
+                        {
+                            isLatin: true,
+                            label: textIn(locale, 'order')('facts.order'),
+                            value: `#${number}`,
+                        },
+                        { label: t('amount'), value: amount },
                     ]}
                 />
             </Mail>

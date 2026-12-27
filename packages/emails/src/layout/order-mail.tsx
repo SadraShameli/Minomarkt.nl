@@ -1,3 +1,4 @@
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import type { ReactNode } from 'react';
 import type * as z from 'zod';
@@ -18,6 +19,7 @@ interface CustomerOrderMailProps {
     children?: ReactNode;
     closing?: ReactNode;
     greets?: boolean;
+    locale: Locale;
     order: CustomerOrder;
     shop: ShopDetails;
     showsContact?: boolean;
@@ -29,6 +31,7 @@ export function CustomerOrderMail({
     children,
     closing,
     greets = true,
+    locale,
     order,
     shop,
     showsContact = true,
@@ -36,12 +39,16 @@ export function CustomerOrderMail({
     title,
 }: CustomerOrderMailProps) {
     return (
-        <Mail preview={text} shop={shop} title={title}>
-            {greets && <Greeting name={order.contact.firstName} />}
+        <Mail locale={locale} preview={text} shop={shop} title={title}>
+            {greets && (
+                <Greeting locale={locale} name={order.contact.firstName} />
+            )}
             <Paragraph>{text}</Paragraph>
             {children}
-            <Order order={order} shop={shop} />
-            {showsContact && <ContactDetails contact={order.contact} />}
+            <Order locale={locale} order={order} shop={shop} />
+            {showsContact && (
+                <ContactDetails contact={order.contact} locale={locale} />
+            )}
             {closing}
         </Mail>
     );
@@ -50,13 +57,20 @@ export function CustomerOrderMail({
 export function defineOrderMail<Schema extends z.ZodType>({
     content,
     ...about
-}: TitledMail<Schema, Omit<CustomerOrderMailProps, 'shop'>>): MailMessage {
+}: TitledMail<
+    Schema,
+    Omit<CustomerOrderMailProps, 'locale' | 'shop'>
+>): MailMessage {
     return defineMessage({
         ...about,
         channel: MessageChannel.Email,
         group: MessageGroup.Orders,
         body: (values, shop, locale) => (
-            <CustomerOrderMail {...content(values, shop, locale)} shop={shop} />
+            <CustomerOrderMail
+                {...content(values, shop, locale)}
+                locale={locale}
+                shop={shop}
+            />
         ),
     });
 }

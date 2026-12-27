@@ -6,6 +6,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import sharp from 'sharp';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { GET as readExtendedLetters } from '~/app/mail/gabarito-latin-ext.woff2/route';
 import { GET as readLetters } from '~/app/mail/gabarito-latin.woff2/route';
 import { GET as readLogo } from '~/app/mail/logo.png/route';
 
@@ -70,8 +71,11 @@ describe('the logo of the mails', () => {
 });
 
 describe('the letters of the mails', () => {
-    it('may be used by every mail program and are kept for a year', async () => {
-        const answer = await readLetters();
+    it.each([
+        ['of most languages', readLetters],
+        ['of Polish and Turkish', readExtendedLetters],
+    ])('%s: for every mail program, kept for a year', async (_, read) => {
+        const answer = await read();
         const start = new Uint8Array(await answer.arrayBuffer()).slice(0, 4);
         expect(new TextDecoder().decode(start)).toBe('wOF2');
         expect(answer.headers.get('access-control-allow-origin')).toBe('*');

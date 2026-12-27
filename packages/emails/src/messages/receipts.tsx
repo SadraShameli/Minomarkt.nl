@@ -1,7 +1,9 @@
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { ReceiptMail } from '@minomarkt/emails/layout/receipt-mail';
+import { orderNumber } from '@minomarkt/emails/lib/order-number';
 import { ReceiptValues } from '@minomarkt/emails/lib/receipt-values';
 import { withShopName } from '@minomarkt/emails/lib/subject';
+import { textIn } from '@minomarkt/emails/lib/text-in';
 import { always } from '@minomarkt/emails/lib/useful';
 import {
     MessageChannel,
@@ -14,16 +16,26 @@ export const receipt = defineMessage({
     group: MessageGroup.Orders,
     label: 'Kassabon',
     values: ReceiptValues,
-    subject: ({ order }, shop) =>
-        withShopName(`Bon van bestelling #${order.number}`, shop),
-    body: (values, shop) => (
-        <ReceiptMail
-            shop={shop}
-            text="Dit heb je bij ons gekocht:"
-            title="Je bon"
-            values={values}
-        />
-    ),
+    subject: ({ order }, shop, locale) =>
+        withShopName(
+            textIn(locale, 'receipts')('receipt.subject', {
+                number: orderNumber(order.number, locale),
+            }),
+            shop,
+        ),
+    body: (values, shop, locale) => {
+        const t = textIn(locale, 'receipts');
+
+        return (
+            <ReceiptMail
+                locale={locale}
+                shop={shop}
+                text={t('receipt.text')}
+                title={t('receipt.title')}
+                values={values}
+            />
+        );
+    },
     isStillUseful: always,
 });
 
@@ -33,13 +45,21 @@ export const receiptRefunded = defineMessage({
     group: MessageGroup.Orders,
     label: 'Kassabon, terugbetaald',
     values: ReceiptValues,
-    subject: ({ order }, shop) =>
-        `Je bestelling bij ${shop.name} met nr. ${order.number} is terugbetaald`,
-    body: (values, shop) => (
+    subject: ({ order }, shop, locale) =>
+        textIn(locale, 'receipts')('refunded.subject', {
+            number: order.number,
+            shop: shop.name,
+        }),
+    body: (values, shop, locale) => (
         <ReceiptMail
+            locale={locale}
             shop={shop}
-            text={`Je bestelling bij ${shop.name} is terugbetaald.`}
-            title={`Bestelling terugbetaald: ${values.order.number}`}
+            text={textIn(locale, 'receipts')('refunded.text', {
+                shop: shop.name,
+            })}
+            title={textIn(locale, 'payments')('refunded.title', {
+                number: values.order.number,
+            })}
             values={values}
         />
     ),
@@ -52,13 +72,21 @@ export const receiptPartRefunded = defineMessage({
     group: MessageGroup.Orders,
     label: 'Kassabon, gedeeltelijk terugbetaald',
     values: ReceiptValues,
-    subject: ({ order }, shop) =>
-        `Je bestelling bij ${shop.name} met nr. ${order.number} is gedeeltelijk terugbetaald`,
-    body: (values, shop) => (
+    subject: ({ order }, shop, locale) =>
+        textIn(locale, 'receipts')('partRefunded.subject', {
+            number: order.number,
+            shop: shop.name,
+        }),
+    body: (values, shop, locale) => (
         <ReceiptMail
+            locale={locale}
             shop={shop}
-            text={`Je bestelling bij ${shop.name} is gedeeltelijk terugbetaald.`}
-            title={`Gedeeltelijke terugbetaling: bestelling ${values.order.number}`}
+            text={textIn(locale, 'receipts')('partRefunded.text', {
+                shop: shop.name,
+            })}
+            title={textIn(locale, 'payments')('partRefunded.title', {
+                number: values.order.number,
+            })}
             values={values}
         />
     ),
