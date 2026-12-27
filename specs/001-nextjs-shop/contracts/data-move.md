@@ -195,7 +195,7 @@ Each mark of the old shop gets the row the new shop itself would have made, with
 | Mark in the old shop | Row in the new shop | Key or subject | Made in the new shop by |
 | --- | --- | --- | --- |
 | `_mino_pickup_reminder_sent` | `message`, `order_reminder` | `order:<id>:order_reminder:first`; for an order that was moved more than 4 hours ahead, the id of that line in the log in place of `first` | `order-messages/send-reminders.ts` |
-| `_mino_ready_dispatched` | `message`, `order_ready` | `order:<id>:order_ready` | `orders/make-ready.ts` |
+| `_mino_ready_dispatched` | `message`, `order_ready` | `order:<id>:order_ready` | `orders/complete-ready.ts` |
 | `_mino_staff_prep_alerted` | `message`, `order_due` | `alert:order_due:<id>:dashboard`; for one that was moved more than 60 minutes ahead `alert:order_due:<id>:<that line in the log>:dashboard` | `jobs/order-alerts.ts` |
 | `_mino_staff_overdue_alerted` | `message`, `order_overdue` | `alert:order_overdue:<id>:<start of the pickup time in UTC, as 2026-12-26T16:00:00.000Z>:dashboard` | `jobs/order-alerts.ts` |
 | `_mino_review_request_outcome` = `sent` | `message`, `review_request`, and `review_request` of the order | `order:<id>:review_request` | `review-requests/send-review-requests.ts` |

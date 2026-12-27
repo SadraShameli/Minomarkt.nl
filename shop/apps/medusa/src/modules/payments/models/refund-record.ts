@@ -1,4 +1,5 @@
 import { model } from '@medusajs/framework/utils';
+import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import {
     RefundPurpose,
     RefundSource,
@@ -22,7 +23,7 @@ export const RefundRecord = model
         key: model.text().unique(),
         state: model.enum(RefundState).default(RefundState.Requested),
         source: model.enum(RefundSource),
-        lines: model.json().nullable(),
+        lines: model.json<readonly LineAmounts[]>().nullable(),
         reason: model.text().nullable(),
         person: model.text().nullable(),
         requested_at: model.dateTime(),

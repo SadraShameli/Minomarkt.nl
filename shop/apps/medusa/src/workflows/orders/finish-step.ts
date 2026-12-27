@@ -11,18 +11,22 @@ import {
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { subDays } from 'date-fns';
 import { z } from 'zod';
 
-import { readLastChange, StateReason } from '~/modules/orders/history';
+import { type StateChangeRow, StateReason } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+import { findUnlogged } from '~/modules/staff/access/log';
 import { logAction } from '../access/log-action.ts';
+import { isFromThisShop } from '../messages/mail-start.ts';
 import { completeReady, isReadyComplete } from './complete-ready.ts';
-import { readLineOfStep } from './log-step.ts';
+import { lineOfStep, readLineOfStep } from './log-step.ts';
 import { takePickupBack } from './take-pickup-back.ts';
 import { type StepOfFulfillment, undoReady } from './undo-ready.ts';
 
 export const StoppedStepKind = {
+    Line: 'line',
     PickupBack: 'pickup_back',
     Ready: 'ready',
     ReadyBack: 'ready_back',
@@ -34,7 +38,9 @@ export interface StoppedStep extends StepOfFulfillment {
     readonly kind: StoppedStepKind;
 }
 
-export const STATES_TO_FINISH: readonly OrderState[] = [
+export const DAYS_TO_LOOK_BACK = 3;
+
+const STATES_WITH_WORK: readonly OrderState[] = [
     OrderState.Preparing,
     OrderState.Ready,
 ];
@@ -69,20 +75,15 @@ async function readOpenFulfillment(scope: MedusaContainer, orderId: string) {
     );
 }
 
-export async function readStoppedStep(
+async function readUnfinished(
     scope: MedusaContainer,
-    orderId: string,
+    {
+        changed_at,
+        from_state: from,
+        order_id: orderId,
+        to_state: to,
+    }: StateChangeRow,
 ): Promise<StoppedStep | null> {
-    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    const [record] = await orders.listOrderRecords(
-        { order_id: orderId, state: [...STATES_TO_FINISH] },
-        { select: ['id'], take: 1 },
-    );
-    const last = record ? await readLastChange(orders, orderId) : null;
-    if (last === null || last.reason === StateReason.Undone) {
-        return null;
-    }
-    const { changed_at, from_state: from, to_state: to } = last;
     if (from === OrderState.Preparing && to === OrderState.Ready) {
         return (await isReadyComplete(scope, orderId))
             ? null
@@ -104,6 +105,60 @@ export async function readStoppedStep(
               orderId,
           }
         : null;
+}
+
+async function findWithoutLine(
+    scope: MedusaContainer,
+    changes: readonly StateChangeRow[],
+): Promise<StoppedStep[]> {
+    const since = subDays(new Date(), DAYS_TO_LOOK_BACK);
+    const lines = changes
+        .filter(({ changed_at }) => changed_at >= since)
+        .map(lineOfStep)
+        .filter((line) => line !== null);
+    return (await findUnlogged(scope, lines)).map(({ subject }) => ({
+        fulfillmentId: null,
+        kind: StoppedStepKind.Line,
+        orderId: subject,
+    }));
+}
+
+export async function findStoppedSteps(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+): Promise<StoppedStep[]> {
+    if (orderIds.length === 0) {
+        return [];
+    }
+    const changes = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderStateChanges(
+            { order_id: [...orderIds] },
+            { order: { changed_at: 'ASC', id: 'ASC' }, take: null },
+        );
+    const last = [
+        ...new Map(
+            changes.map((change) => [change.order_id, change]),
+        ).values(),
+    ].filter(
+        ({ changed_at, created_at, reason }) =>
+            reason !== StateReason.Undone &&
+            isFromThisShop(created_at, changed_at),
+    );
+    const unfinished = await Promise.all(
+        last
+            .filter(({ to_state: to }) => STATES_WITH_WORK.includes(to))
+            .map((change) => readUnfinished(scope, change)),
+    );
+    const found = unfinished.filter((step) => step !== null);
+    const known = new Set(found.map(({ orderId }) => orderId));
+    return [
+        ...found,
+        ...(await findWithoutLine(
+            scope,
+            last.filter((change) => !known.has(change.order_id)),
+        )),
+    ];
 }
 
 const completeStep = createWorkflow(
@@ -143,8 +198,8 @@ const completeStep = createWorkflow(
 export const finishStepStep = createStep(
     { name: 'finish-step', maxRetries: 0 },
     async ({ orderId }: { orderId: string }, { container }) => {
-        const stopped = await readStoppedStep(container, orderId);
-        if (stopped !== null) {
+        const [stopped] = await findStoppedSteps(container, [orderId]);
+        if (stopped !== undefined) {
             await completeStep(container).run({ input: stopped });
         }
         return new StepResponse(stopped?.kind ?? null);

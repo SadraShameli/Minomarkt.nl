@@ -63,17 +63,20 @@ interface SaveStationInput {
     readonly work: StationWork;
 }
 
+type SavedStation = Pick<SaveStationInput, 'station' | 'work'>;
+
 const saveStationStep = createStep(
     'save-print-station',
     async ({ station, work }: SaveStationInput, { container }) => {
         const printing = printingOf(container);
+        const saved: SavedStation = { station, work };
         if (work === StationWork.Pair) {
             await printing.addStation(station);
-            return new StepResponse({ id: station.id }, { station, work });
+            return new StepResponse({ id: station.id }, saved);
         }
         const withdrawn = await printing.withdrawStation(station.id);
         return withdrawn
-            ? new StepResponse({ id: station.id }, { station, work })
+            ? new StepResponse({ id: station.id }, saved)
             : throwProblem(ProblemCode.AlreadyDone, {
                   at: null,
                   person: null,

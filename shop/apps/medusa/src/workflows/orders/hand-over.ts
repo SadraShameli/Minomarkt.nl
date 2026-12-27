@@ -239,7 +239,7 @@ const readPointsOfPickup = createStep(
 );
 
 function deliver(
-    orderId: WorkflowData<string>,
+    orderId: string,
     plan: WorkflowData<HandOverPlan>,
 ): void {
     when(

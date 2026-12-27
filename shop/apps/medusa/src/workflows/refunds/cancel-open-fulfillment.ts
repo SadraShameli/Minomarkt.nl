@@ -8,7 +8,6 @@ import {
     StepResponse,
     transform,
     when,
-    type WorkflowData,
 } from '@medusajs/framework/workflows-sdk';
 import {
     cancelFulfillmentWorkflow,
@@ -132,8 +131,8 @@ const planUndoneFulfillment = createStep(
 );
 
 export function cancelOpenFulfillment(
-    orderId: WorkflowData<string>,
-    fulfillmentId: WorkflowData<string | null>,
+    orderId: string,
+    fulfillmentId: string | null,
 ): void {
     const undone = planUndoneFulfillment({ fulfillmentId, orderId });
     holdFulfilledStock({ pieces: undone.pieces });
