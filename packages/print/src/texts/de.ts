@@ -48,6 +48,7 @@ export const germanReceipt: Translated<typeof dutchReceipt> = {
     refundBody: 'Diesen Betrag haben wir dir erstattet.',
     refundOnItsWay: 'Erstattung unterwegs',
     refundTotal: 'Insgesamt erstattet (Totaal terugbetaald)',
+    removed: 'aus der Bestellung genommen',
     replaces: 'Ersetzt',
     toPay: 'Noch zu zahlen',
     total: 'Gesamt (Totaal)',

@@ -1,4 +1,5 @@
 import { amountText } from '@minomarkt/shared/amounts';
+import { isolated } from '@minomarkt/shared/isolated';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { useLocale, useTranslations } from 'next-intl';
@@ -17,6 +18,7 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
         pointsCents,
         refundedCents,
         refundOnItsWayCents,
+        removed,
         subtotalCents,
         totalCents,
         vat,
@@ -28,6 +30,14 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
     return (
         <dl className="text-17-19 tabular-nums">
             <AmountRow label={t('subtotal')}>{text(subtotalCents)}</AmountRow>
+            {removed.map(({ cents, name }) => (
+                <AmountRow
+                    key={name}
+                    label={refunds('removed', { name: isolated(name, locale) })}
+                >
+                    {text(cents)}
+                </AmountRow>
+            ))}
             {deposit.cents > 0 && (
                 <AmountRow
                     isSmall={deposit.isInside}
@@ -61,9 +71,14 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
                 </VatRow>
             ))}
             {refundedCents > 0 && (
-                <AmountRow label={refunds('done')}>
-                    {text(refundedCents)}
-                </AmountRow>
+                <>
+                    <AmountRow label={refunds('done')}>
+                        {text(refundedCents)}
+                    </AmountRow>
+                    <AmountRow label={refunds('left')}>
+                        {text(totalCents - refundedCents)}
+                    </AmountRow>
+                </>
             )}
             {differenceBackCents > 0 && (
                 <AmountRow label={refunds('difference')}>

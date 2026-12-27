@@ -97,10 +97,27 @@ function DishCell({
     );
 }
 
+function AmountCells({
+    part,
+}: {
+    readonly part: OrderLine['amounts'][number];
+}) {
+    return (
+        <>
+            <Table.Cell>{amountText(part.grossCents)}</Table.Cell>
+            <Table.Cell>{discountText(part.packageCents)}</Table.Cell>
+            <Table.Cell>{discountText(part.couponCents)}</Table.Cell>
+            <Table.Cell>{discountText(part.pointsCents)}</Table.Cell>
+            <Table.Cell>{amountText(part.netCents)}</Table.Cell>
+        </>
+    );
+}
+
 function Lines({
     lines,
     linesToAvoid,
-}: Pick<OrderForStaff, 'lines' | 'linesToAvoid'>) {
+    removedDishes,
+}: Pick<OrderForStaff, 'lines' | 'linesToAvoid' | 'removedDishes'>) {
     const { t } = useTranslation('orders');
     return (
         <div className="overflow-x-auto">
@@ -136,21 +153,20 @@ function Lines({
                                         line.name
                                     )}
                                 </Table.Cell>
+                                <AmountCells part={part} />
+                            </Table.Row>
+                        )),
+                    )}
+                    {removedDishes.flatMap(({ amounts, id, name, refunded }) =>
+                        amounts.map((part) => (
+                            <Table.Row key={`${id}-${part.part}`}>
                                 <Table.Cell>
-                                    {amountText(part.grossCents)}
+                                    {t('order.removed', {
+                                        amount: amountText(refunded.netCents),
+                                        name,
+                                    })}
                                 </Table.Cell>
-                                <Table.Cell>
-                                    {discountText(part.packageCents)}
-                                </Table.Cell>
-                                <Table.Cell>
-                                    {discountText(part.couponCents)}
-                                </Table.Cell>
-                                <Table.Cell>
-                                    {discountText(part.pointsCents)}
-                                </Table.Cell>
-                                <Table.Cell>
-                                    {amountText(part.netCents)}
-                                </Table.Cell>
+                                <AmountCells part={part} />
                             </Table.Row>
                         )),
                     )}
@@ -188,7 +204,14 @@ export default function OrderAmounts({
     const { t } = useTranslation('orders');
     return (
         <OrderSection orderId={id} title="amounts">
-            {({ allergensToAvoid, amounts, lines, linesToAvoid, points }) => (
+            {({
+                allergensToAvoid,
+                amounts,
+                lines,
+                linesToAvoid,
+                points,
+                removedDishes,
+            }) => (
                 <>
                     {allergensToAvoid.length > 0 && (
                         <Text size="small" weight="plus">
@@ -199,7 +222,11 @@ export default function OrderAmounts({
                             })}
                         </Text>
                     )}
-                    <Lines lines={lines} linesToAvoid={linesToAvoid} />
+                    <Lines
+                        lines={lines}
+                        linesToAvoid={linesToAvoid}
+                        removedDishes={removedDishes}
+                    />
                     <AmountFacts amounts={amounts}>
                         {amounts.coupons.map(({ cents, code }) => (
                             <Fact

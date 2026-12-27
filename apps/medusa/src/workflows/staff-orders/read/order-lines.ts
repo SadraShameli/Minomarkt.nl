@@ -8,7 +8,7 @@ import {
 import type { Amounts, LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
-import type { OrderLine } from '@minomarkt/shared/shapes/order';
+import type { OrderLine, RemovedDish } from '@minomarkt/shared/shapes/order';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { AmountPart } from '@minomarkt/shared/values/order';
 
@@ -104,30 +104,49 @@ export function orderLines(facts: LineFacts): OrderLine[] {
         .map(({ line }) => line);
 }
 
-export function amountsOfRemovedLines({
-    money,
-}: {
-    readonly money: Pick<
-        OrderFacts['money'],
-        'chargebacks' | 'lines' | 'refunds'
-    >;
-}): LineAmounts[] {
-    const removed = money.lines.filter(
-        (row) =>
-            row.gross_cents !== 0 &&
-            money.lines.every(
-                ({ amount, line_item_id: lineId, part }) =>
-                    lineId !== row.line_item_id ||
-                    part !== AmountPart.Goods ||
-                    amount <= 0,
-            ),
+type MoneyOfLines = Pick<
+    OrderFacts['money'],
+    'chargebacks' | 'lines' | 'refunds'
+>;
+
+export function removedDishesOf({
+    chargebacks,
+    lines,
+    refunds,
+}: MoneyOfLines): RemovedDish[] {
+    const onOrder = new Set(
+        lines
+            .filter(
+                ({ amount, part }) => part === AmountPart.Goods && amount > 0,
+            )
+            .map((row) => row.line_item_id),
     );
-    return withCodes(
+    const removed = lines.filter(
+        (row) => row.gross_cents !== 0 && !onOrder.has(row.line_item_id),
+    );
+    const amounts = withCodes(
         removed.map(orderedLineOf),
         new Map(),
-        money.refunds,
-        sharesAtBank(money.chargebacks),
-    ).map(lineAmountsOf);
+        refunds,
+        sharesAtBank(chargebacks),
+    );
+    return [...Map.groupBy(removed, (row) => row.line_item_id)].flatMap(
+        ([id, [first]]) => {
+            const own = amounts.filter(({ lineId }) => lineId === id);
+            return first === undefined
+                ? []
+                : [
+                      {
+                          id,
+                          name: first.name,
+                          amounts: own.map(lineAmountsOf),
+                          refunded: sumColumns(
+                              own.map(({ refunded }) => refunded),
+                          ),
+                      },
+                  ];
+        },
+    );
 }
 
 function packagesOf(lines: readonly OrderLine[]): Amounts['packages'] {
@@ -168,11 +187,11 @@ export function pointsToShow(
 
 export function orderAmounts(
     lines: readonly OrderLine[],
-    removed: readonly LineAmounts[],
+    removed: readonly RemovedDish[],
     depositCents: number,
     points: PointsToShow,
 ): Amounts {
-    const amounts = [...lines.flatMap((line) => line.amounts), ...removed];
+    const amounts = [...lines, ...removed].flatMap((dish) => dish.amounts);
     return {
         lines: amounts,
         rates: sumPerRate(amounts),

@@ -35,6 +35,19 @@ function valueOf(
     return (row?.amount ?? row?.value)?.replace(SPACE, ' ');
 }
 
+function rowsOf(receipt: Receipt): number {
+    const sum = (cents: readonly number[]) =>
+        cents.reduce((total, one) => total + one, 0);
+    return (
+        sum(receipt.lines.map(({ grossCents }) => grossCents)) +
+        sum(receipt.removedDishes.map(({ grossCents }) => grossCents)) +
+        receipt.depositCents -
+        sum(receipt.packageDiscounts.map(({ cents }) => cents)) -
+        sum(receipt.coupons.map(({ cents }) => cents)) -
+        receipt.pointsCents
+    );
+}
+
 describe('a receipt', () => {
     it('has a line, the VAT and the amount without VAT per rate', () => {
         const receipt = inventReceipt();
@@ -109,6 +122,68 @@ describe('a receipt', () => {
         expect(items[0]?.meta).toEqual([
             { key: 'Pakket', value: 'Voorbeeldpakket' },
         ]);
+    });
+
+    it('names the package discount that went to a loose dish', () => {
+        const receipt = inventReceipt(
+            inventOrder([
+                inventLine(
+                    'Falafel',
+                    [
+                        inventAmounts('falafel', 1615, 0, {
+                            discounts: { packageCents: 430 },
+                        }),
+                    ],
+                    {
+                        package: {
+                            key: 'package',
+                            packageId: null,
+                            itemId: null,
+                            pieces: 1,
+                            name: 'Voorbeeldpakket',
+                            price: null,
+                            items: null,
+                        },
+                    },
+                ),
+                inventLine('Linzensoep', [
+                    inventAmounts('soup', 1595, 90, {
+                        discounts: { packageCents: 370 },
+                    }),
+                ]),
+            ]),
+        );
+        const { fees } = connectorData(receipt);
+        expect(receipt.packageDiscounts).toEqual([
+            { name: 'Voorbeeldpakket', cents: 430 },
+            { name: '', cents: 370 },
+        ]);
+        expect(valueOf(fees, 'Pakketkorting')).toBe('-€3,70');
+        expect(rowsOf(receipt)).toBe(receipt.total.netCents);
+    });
+
+    it('gives a dish that was taken off a row of its own', () => {
+        const refunded = inventAmounts('lamb', 200, 17, { pieces: 0 });
+        const receipt = inventReceipt(
+            inventOrder([SOUP], {
+                payState: PayState.PartRefunded,
+                removedDishes: [
+                    {
+                        id: 'lamb',
+                        name: 'Lamsspies',
+                        amounts: [refunded],
+                        refunded,
+                    },
+                ],
+            }),
+        );
+        const { fees, items, rows } = connectorData(receipt);
+        expect(items.map(({ name }) => name)).toEqual(['Linzensoep']);
+        expect(
+            valueOf(fees, 'Lamsspies (van de bestelling gehaald)'),
+        ).toBe('€2,00');
+        expect(valueOf(rows, 'Terugbetaald')).toBe('€2,00');
+        expect(rowsOf(receipt)).toBe(receipt.total.netCents);
     });
 
     it('leaves out a VAT number that is not filled in', () => {
@@ -368,5 +443,28 @@ describe('a refund receipt', () => {
                 },
             ]);
         }
+    });
+
+    it('lowers a dish that was taken off by what was not refunded', () => {
+        const lamb = inventAmounts('lamb', 800, 66);
+        const refunded = inventAmounts('lamb', 200, 17, { pieces: 0 });
+        const before = inventReceipt(
+            inventOrder([SOUP, inventLine('Lamsspies', [lamb])]),
+        );
+        const after = inventReceipt(
+            inventOrder([SOUP], {
+                removedDishes: [
+                    {
+                        id: 'lamb',
+                        name: 'Lamsspies',
+                        amounts: [refunded],
+                        refunded,
+                    },
+                ],
+            }),
+        );
+        expect(linesOfChange(before, after)).toMatchObject([
+            { name: 'Lamsspies', pieces: 1, grossCents: 600 },
+        ]);
     });
 });

@@ -72,6 +72,14 @@ export const OrderLine = z.object({
 });
 export type OrderLine = z.infer<typeof OrderLine>;
 
+export const RemovedDish = OrderLine.pick({
+    id: true,
+    name: true,
+    amounts: true,
+    refunded: true,
+});
+export type RemovedDish = z.infer<typeof RemovedDish>;
+
 export const OrderReceipt = z.object({
     id: Id,
     kind: z.enum(DocumentKind),
@@ -100,6 +108,7 @@ const shared = {
     way: z.enum(WayToPay),
     method: z.enum(PayMethod).nullable(),
     lines: z.array(OrderLine),
+    removedDishes: z.array(RemovedDish).default([]),
     amounts: Amounts,
     pickup: z.nullable(ChosenTime),
     contact: Contact,

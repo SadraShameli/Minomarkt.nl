@@ -48,6 +48,7 @@ export const ukrainianReceipt: Translated<typeof dutchReceipt> = {
     refundBody: 'Ми повернули цю суму.',
     refundOnItsWay: 'Повернення в дорозі',
     refundTotal: 'Усього повернено (Totaal terugbetaald)',
+    removed: 'прибрано із замовлення',
     replaces: 'Замінює',
     toPay: 'Залишилося сплатити',
     total: 'Усього (Totaal)',

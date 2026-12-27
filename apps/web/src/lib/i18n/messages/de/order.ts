@@ -134,7 +134,9 @@ export const order: Translated<typeof source> = {
     refunds: {
         difference: 'Erstattete Differenz nach einer Änderung',
         done: 'Erstattet',
+        left: 'Gesamt nach Erstattung',
         onItsWay: 'Erstattung unterwegs',
+        removed: '{name} (aus der Bestellung genommen)',
     },
     steps: {
         done: 'Fertig',

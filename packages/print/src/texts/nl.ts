@@ -45,6 +45,7 @@ export const dutchReceipt = {
     refundBody: 'Dit bedrag hebben we terugbetaald.',
     refundOnItsWay: 'Terugbetaling onderweg',
     refundTotal: 'Totaal terugbetaald',
+    removed: 'van de bestelling gehaald',
     replaces: 'Vervangt',
     toPay: 'Nog te betalen',
     total: 'Totaal',

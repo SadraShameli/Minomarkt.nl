@@ -40,6 +40,7 @@ function addsUp(view: OrderView): void {
     const coupons = sums.coupons.reduce((sum, { cents }) => sum + cents, 0);
     expect(
         sums.subtotalCents +
+            sums.removed.reduce((sum, { cents }) => sum + cents, 0) +
             deposit -
             sums.looseSavingCents -
             coupons -
@@ -135,6 +136,26 @@ describe('the amounts of an order', () => {
             subtotalCents: 4330,
             totalCents: 3036,
         });
+    });
+
+    it('gives a dish that was taken off a row of its own', () => {
+        const view = mixedOrder();
+        const soup = view.lines.find(({ id }) => id === 'soup');
+        if (soup === undefined) {
+            throw new Error('The order has no soup');
+        }
+        const { amounts, id, name, refunded } = soup;
+        const changed = {
+            ...view,
+            lines: view.lines.filter((line) => line !== soup),
+            removedDishes: [{ amounts, id, name, refunded }],
+        };
+        expect(orderSums(changed)).toMatchObject({
+            removed: [{ cents: 1100, name: 'Soep' }],
+            subtotalCents: 2906,
+            totalCents: 3036,
+        });
+        addsUp(changed);
     });
 
     it('knows a deposit that is inside the price', () => {

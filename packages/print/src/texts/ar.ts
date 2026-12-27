@@ -48,6 +48,7 @@ export const arabicReceipt: Translated<typeof dutchReceipt> = {
     refundBody: 'لقد رددنا هذا المبلغ.',
     refundOnItsWay: 'المبلغ المسترد في الطريق',
     refundTotal: 'إجمالي المبلغ المسترد (Totaal terugbetaald)',
+    removed: 'أُزيل من الطلب',
     replaces: 'بدلًا من',
     toPay: 'المتبقي للدفع',
     total: 'المجموع (Totaal)',

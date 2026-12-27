@@ -69,9 +69,9 @@ import {
     wayPaid,
 } from '~/workflows/reports/read/order-facts';
 import {
-    amountsOfRemovedLines,
     orderAmounts,
     pointsToShow,
+    removedDishesOf,
 } from '~/workflows/staff-orders/read/order-lines';
 
 import { AddressNotes, collectorOf } from './collector';
@@ -595,11 +595,14 @@ export async function readCustomerOrder(
         ),
     );
     const points = customerId === null ? null : pointsOfOrder(entries);
+    const removedDishes = removedDishesOf({
+        chargebacks,
+        lines: rows,
+        refunds,
+    });
     const amounts = orderAmounts(
         lines,
-        amountsOfRemovedLines({
-            money: { chargebacks, lines: rows, refunds },
-        }),
+        removedDishes,
         depositOf(rows),
         pointsToShow(points),
     );
@@ -653,6 +656,7 @@ export async function readCustomerOrder(
                       : (lastAttempt?.method ?? null),
               }),
         lines,
+        removedDishes,
         amounts,
         pickup: time === null ? null : chosenTimeOf(time),
         contact: {

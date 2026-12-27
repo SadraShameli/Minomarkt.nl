@@ -6,6 +6,7 @@ import type {
 import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import type { OrderLine, OrderView } from '@minomarkt/shared/shapes/order';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
+import { shownSums } from '@minomarkt/shared/shown-sums';
 import {
     AmountPart,
     DocumentKind,
@@ -31,6 +32,7 @@ export type ReceiptOrder = Pick<
     | 'payState'
     | 'pickup'
     | 'placedAt'
+    | 'removedDishes'
     | 'way'
 > & { readonly collector: Collector };
 
@@ -42,6 +44,7 @@ export type ReceiptAmounts = Pick<
     | 'packageDiscounts'
     | 'pointsCents'
     | 'rates'
+    | 'removedDishes'
     | 'total'
 >;
 
@@ -96,10 +99,9 @@ function lineOfOrder(line: OrderLine): Receipt['lines'][number] {
     };
 }
 
-export function amountsOfOrder({
-    amounts,
-    lines,
-}: Pick<ReceiptOrder, 'amounts' | 'lines'>): ReceiptAmounts {
+export function amountsOfOrder(order: ReceiptOrder): ReceiptAmounts {
+    const { amounts, lines } = order;
+    const { looseSavingCents, removed } = shownSums(order);
     const names = new Map(
         lines.flatMap(({ package: ordered }) =>
             ordered === null ? [] : [[ordered.key, ordered.name] as const],
@@ -107,12 +109,17 @@ export function amountsOfOrder({
     );
     return {
         lines: lines.map(lineOfOrder),
-        packageDiscounts: amounts.packages
-            .filter(({ savingCents }) => savingCents > 0)
-            .map(({ key, savingCents }) => ({
-                name: names.get(key) ?? '',
-                cents: savingCents,
-            })),
+        removedDishes: removed.map(({ cents, name }) => ({
+            name,
+            grossCents: cents,
+        })),
+        packageDiscounts: [
+            ...amounts.packages.flatMap(({ key, savingCents }) => {
+                const name = names.get(key);
+                return name === undefined ? [] : [{ name, cents: savingCents }];
+            }),
+            { name: '', cents: looseSavingCents },
+        ].filter(({ cents }) => cents > 0),
         coupons: amounts.coupons
             .filter(({ cents, code }) => cents > 0 && code !== POINTS_DISCOUNT)
             .map(({ cents, code }) => ({ code, cents })),
@@ -145,6 +152,7 @@ function amountsOfChange({
                       grossCents: goodsCents,
                   },
               ],
+        removedDishes: [],
         packageDiscounts:
             packageCents === 0 ? [] : [{ name: '', cents: packageCents }],
         coupons: couponCents === 0 ? [] : [{ code: '', cents: couponCents }],
@@ -184,6 +192,7 @@ export function amountsOfRefund(refund: RefundToShow): ReceiptAmounts {
             packageName,
             grossCents: amounts.grossCents,
         })),
+        removedDishes: [],
         packageDiscounts: addUp(
             shares.map(
                 ({ amounts, packageName }) =>
@@ -218,6 +227,7 @@ function presentOf(
     | 'paidCents'
     | 'payState'
     | 'pickup'
+    | 'refundedCents'
     | 'way'
 > {
     const {
@@ -242,6 +252,7 @@ function presentOf(
         payState: shownPayState(order),
         paidCents: Math.min(paidCents, amounts.total.netCents - openCents),
         openCents,
+        refundedCents: shownSums(order).refundedCents,
         note: note.trim(),
     };
 }
@@ -298,13 +309,26 @@ function sameLine({
     ]);
 }
 
+type ReceiptDishes = Pick<Receipt, 'lines' | 'removedDishes'>;
+
 export function linesOfChange(
-    before: Pick<Receipt, 'lines'>,
-    after: Pick<Receipt, 'lines'>,
+    before: ReceiptDishes,
+    after: ReceiptDishes,
 ): Receipt['lines'] {
+    const linesOf = ({ lines, removedDishes }: ReceiptDishes) => [
+        ...lines,
+        ...removedDishes.map(({ grossCents, name }) => ({
+            choices: [],
+            packageName: null,
+            ...before.lines.find((line) => line.name === name),
+            grossCents,
+            name,
+            pieces: null,
+        })),
+    ];
     const all = [
-        ...before.lines.map((line) => ({ line, sign: 1 })),
-        ...after.lines.map((line) => ({ line, sign: -1 })),
+        ...linesOf(before).map((line) => ({ line, sign: 1 })),
+        ...linesOf(after).map((line) => ({ line, sign: -1 })),
     ];
     const groups = Map.groupBy(all, ({ line }) => sameLine(line));
     return [...groups.values()].flatMap((group) => {

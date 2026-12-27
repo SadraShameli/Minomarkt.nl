@@ -313,10 +313,13 @@ describe('an order as its customer sees it', () => {
             refunded_vat_cents: 19,
             vat_cents: 19,
         };
-        const { amounts, lines } = await read({
+        const { amounts, lines, removedDishes } = await read({
             rows: [GOODS, DEPOSIT, removed],
         });
         expect(lines).toHaveLength(1);
+        expect(removedDishes).toMatchObject([
+            { id: 'line_removed', refunded: { netCents: 234 } },
+        ]);
         expect(amounts.total.netCents).toBe(1030 + 234);
     });
 

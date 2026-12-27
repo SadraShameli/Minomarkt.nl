@@ -16,10 +16,10 @@ import { findRecord } from './find-record';
 import { historyOf } from './history';
 import { type OrderFacts, readOrderFacts } from './order-facts';
 import {
-    amountsOfRemovedLines,
     orderAmounts,
     orderLines,
     pointsToShow,
+    removedDishesOf,
 } from './order-lines';
 import {
     methodOf,
@@ -37,6 +37,7 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
     const nameOf = (person: string | null): NamedPerson | null =>
         person === null ? null : (people.get(person) ?? null);
     const lines = orderLines(facts);
+    const removedDishes = removedDishesOf(rows);
     const money = moneyForStaff(record.state, rows);
     const points =
         facts.customerId === null && facts.points.length === 0
@@ -56,9 +57,10 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
         way: record.way_to_pay,
         method: methodOf(record, rows),
         lines,
+        removedDishes,
         amounts: orderAmounts(
             lines,
-            amountsOfRemovedLines(facts),
+            removedDishes,
             depositOf(rows.lines),
             pointsToShow(points),
         ),

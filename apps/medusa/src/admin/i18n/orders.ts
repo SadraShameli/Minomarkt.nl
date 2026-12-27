@@ -300,6 +300,8 @@ export const orders = {
         refund: 'Terugbetaling',
         refunded: '{{count}} terugbetaald, {{amount}}',
         refundedAmount: '{{amount}} terugbetaald',
+        removed:
+            '{{name}}, van de bestelling gehaald ({{amount}} terugbetaald)',
         system: 'systeem',
         toCollect: 'Bij het ophalen nog {{amount}} contant ontvangen',
         total: 'Totaal',

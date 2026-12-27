@@ -18,10 +18,12 @@ import stored from './stored-receipts.json';
 const PAPERS = Object.values(PaperLayout);
 
 it('has an example of every kind', () => {
-    expect(stored.map(({ kind }) => kind)).toEqual(Object.values(DocumentKind));
+    expect([...new Set(stored.map(({ kind }) => kind))]).toEqual(
+        Object.values(DocumentKind),
+    );
 });
 
-describe.each(stored)('a stored $kind from the first day', (old) => {
+describe.each(stored)('a stored $kind, $number,', (old) => {
     it('opens, and keeps all it said', () => {
         expect(Receipt.parse(old)).toMatchObject(old);
     });

@@ -72,13 +72,15 @@ Every state has "Bonvoorbeeld". The owner's extra rights on this page are the st
 | Customer's name and phone; on an old order with another collector the phone of that collector, as now | Yes                         | Only when made by staff for an open order, as now |
 | Pickup time, way of paying, state of the payment                                                      | Yes                         | Yes                                               |
 | Each dish with number, choices and price                                                              | Yes                         | Yes                                               |
-| Package discount, coupon, points, deposit                                                             | Each as its own line        | The same                                          |
+| Package discount, coupon, points, deposit, a dish that was taken off after money of it went back      | Each as its own line        | The same                                          |
 | Total                                                                                                 | Yes                         | Yes                                               |
 | Per VAT rate: amount without VAT and the VAT                                                          | Yes                         | Yes                                               |
 | The customer's note                                                                                   | Yes                         | Same rule as the name                             |
 
 - **A refund of a difference.** When an order became cheaper and the difference went back, its refund receipt shows the dishes and amounts of that change.
 - **A payment that was sent back by itself** was never a sale, so it gets no refund receipt. The customer reads it in the mail about that payment.
+- **The rows add up to the total**, on the receipt, in the mail and on the site, from one calculation (`shownSums`). The part of a package discount that went to a loose dish is a row "Pakketkorting" without a package. What was refunded of a dish before it was taken off is a row with its name and "(van de bestelling gehaald)". The amount that went back stands under the total.
+- **Pay state.** "Betaald" when the order was paid or costs nothing. An order that was never paid says "Niet betaald", also after it was cancelled or not picked up.
 - **Refund receipt**: number, date, "hoort bij bon ..." with number and date of the original, what was refunded, amount and VAT per rate, and how it was paid back.
 - **Invoice**: everything of a receipt, its own number in one unbroken row, and the buyer's company name, address and, when given, VAT number and reference.
 - Once made, a receipt, refund receipt or invoice never changes. An order that is changed gets a new receipt that names the one it replaces; the old one stays.

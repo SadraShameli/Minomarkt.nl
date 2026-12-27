@@ -48,6 +48,7 @@ export const persianReceipt: Translated<typeof dutchReceipt> = {
     refundBody: 'این مبلغ را به شما برگردانده‌ایم.',
     refundOnItsWay: 'بازپرداخت در راه است',
     refundTotal: 'جمع بازپرداخت (Totaal terugbetaald)',
+    removed: 'از سفارش حذف شد',
     replaces: 'جایگزین',
     toPay: 'مانده پرداخت',
     total: 'جمع کل (Totaal)',

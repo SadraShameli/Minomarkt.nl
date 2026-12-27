@@ -48,6 +48,7 @@ export const turkishReceipt: Translated<typeof dutchReceipt> = {
     refundBody: 'Bu tutarı iade ettik.',
     refundOnItsWay: 'İade yolda',
     refundTotal: 'Toplam iade (Totaal terugbetaald)',
+    removed: 'siparişten çıkarıldı',
     replaces: 'Yerine geçtiği belge',
     toPay: 'Kalan tutar',
     total: 'Toplam (Totaal)',
