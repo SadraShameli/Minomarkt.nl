@@ -83,6 +83,7 @@ function setSearch(values: object = {}): void {
 }
 
 beforeEach(() => {
+    forgetReadings();
     vi.stubEnv('SHOP_MODE', 'test');
     vi.mocked(captureError).mockClear();
     liteClient.mockReset().mockReturnValue({ searchForHits });
