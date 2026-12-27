@@ -3,8 +3,18 @@ import {
     Modules,
     OrderChangeType,
 } from '@medusajs/framework/utils';
+import {
+    createWorkflow,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { roundToCents } from '@minomarkt/money';
 import { dayOf } from '@minomarkt/shared/dates';
-import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
+import {
+    CancelCause,
+    OrderState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import {
     afterAll,
@@ -16,18 +26,35 @@ import {
     vi,
 } from 'vitest';
 
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
+import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { refundByHand } from '@minomarkt/medusa/src/workflows/refunds/refund-by-hand';
+import { writeRefundTransaction } from '@minomarkt/medusa/src/workflows/refunds/send-refund';
 import { askedBy } from '../integration/money/invented-order.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, TestDish } from './shop.ts';
+import { waitFor } from './together.ts';
 import { letTimePass, readRefunds } from './watch.ts';
 
+const DISH_CENTS = 1950;
 const PART_CENTS = 300;
+
+const writeAgain = createWorkflow(
+    'stopped-refund-write-again',
+    (input: WorkflowData<{ orderId: string; refundId: string }>) => {
+        writeRefundTransaction({
+            orderId: input.orderId,
+            refundId: input.refundId,
+        });
+        return new WorkflowResponse(input.refundId);
+    },
+);
 
 let shop: MoneyShop<PretendMollie>;
 let owner: Awaited<ReturnType<MoneyShop['newStaff']>>;
@@ -62,6 +89,12 @@ async function requireRefund(orderId: string) {
     return refund;
 }
 
+function readTransactions(orderId: string) {
+    return shop.scope
+        .resolve(Modules.ORDER)
+        .listOrderTransactions({ order_id: orderId, reference: 'refund' });
+}
+
 async function readCredits(orderId: string) {
     const { data } = await shop.scope
         .resolve(ContainerRegistrationKeys.QUERY)
@@ -87,7 +120,7 @@ async function runJobTwice(orderId: string): Promise<void> {
 beforeAll(async () => {
     shop = await startPretendMoneyShop();
     owner = await shop.newStaff(Role.Owner);
-    dish = await shop.newDish({ priceCents: 1950 });
+    dish = await shop.newDish({ priceCents: DISH_CENTS });
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -111,5 +144,53 @@ describe('a refund by hand that stops halfway at Medusa', () => {
         expect(await readCredits(orderId)).toHaveLength(0);
         expect((await requireRefund(orderId)).refund_id).not.toBeNull();
         await shop.checkMoney(orderId);
+    });
+
+    it('writes the transaction that Medusa missed, once', async () => {
+        const orderId = await refundedInCash();
+        const [transaction] = await readTransactions(orderId);
+        const { id } = await requireRefund(orderId);
+        await shop.scope
+            .resolve(Modules.ORDER)
+            .deleteOrderTransactions([transaction?.id ?? '']);
+        await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .updateRefundRecords({ id, refund_id: null });
+        expect(await readTransactions(orderId)).toHaveLength(0);
+        await runJobTwice(orderId);
+        const after = await readTransactions(orderId);
+        expect(after).toHaveLength(1);
+        expect(after[0]?.reference_id).toBe(transaction?.reference_id);
+        expect(roundToCents(String(after[0]?.amount))).toBe(-PART_CENTS);
+        await shop.checkMoney(orderId);
+    });
+});
+
+describe('a refund at Mollie that stops after Medusa made it', () => {
+    it('writes the transaction that Medusa missed, once', async () => {
+        const { orderId } = await shop.paidOrder({
+            dishes: [{ dishId: dish.id }],
+        });
+        await waitFor(
+            'The received order',
+            () => shop.readState(orderId),
+            (state) => state === OrderState.Received,
+        );
+        await startCancel(shop.scope, {
+            ...askedBy(owner),
+            cause: CancelCause.Staff,
+            orderId,
+            reason: '',
+        });
+        const [transaction] = await readTransactions(orderId);
+        const { id } = await requireRefund(orderId);
+        await shop.scope
+            .resolve(Modules.ORDER)
+            .deleteOrderTransactions([transaction?.id ?? '']);
+        await writeAgain(shop.scope).run({ input: { orderId, refundId: id } });
+        await writeAgain(shop.scope).run({ input: { orderId, refundId: id } });
+        const after = await readTransactions(orderId);
+        expect(after).toHaveLength(1);
+        expect(roundToCents(String(after[0]?.amount))).toBe(-DISH_CENTS);
     });
 });

@@ -52,6 +52,7 @@ import {
     readAtMedusa,
     readRefund,
     readRefundAtMedusa,
+    writeRefundTransaction,
 } from './send-refund.ts';
 
 interface OwnRefund {
@@ -241,6 +242,10 @@ const keepMedusaRefund = createWorkflow(
     'keep-refund-of-medusa',
     (input: WorkflowData<OwnRefund>) => {
         withWholeOrder(input.orderId, () => {
+            writeRefundTransaction({
+                orderId: input.orderId,
+                refundId: input.refundId,
+            });
             saveMedusaId(input);
         });
         return new WorkflowResponse(input.refundId);
