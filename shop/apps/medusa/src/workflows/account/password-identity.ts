@@ -9,7 +9,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { throwProblem } from '~/lib/problem';
 import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { trimPassword } from '~/modules/old-password/wordpress-hash';
-import { customerIdOf } from './finish-sign-in.ts';
+import { customerIdOf } from './customer-of-identity.ts';
 
 export const PASSWORD_PROVIDER = 'emailpass';
 
@@ -31,6 +31,19 @@ interface MovingPassword {
     readonly email: string;
     readonly password: string;
     readonly right: RightPassword;
+}
+
+interface KnownPassword {
+    readonly identityId: string;
+    readonly linkedId: string | null;
+    readonly metadata: Record<string, unknown> | undefined;
+    readonly rowId: string;
+}
+
+interface PasswordUndo {
+    readonly known: KnownPassword | null;
+    readonly madeId: string | null;
+    readonly old: AuthIdentityDTO[];
 }
 
 export function requireNewPassword(typed: string): string {
@@ -110,20 +123,6 @@ export async function dropLoosePasswords(
     await auth.deleteAuthIdentities(loose.map(({ id }) => id));
     return loose;
 }
-
-export const dropLoosePasswordsStep = createStep(
-    'drop-loose-passwords',
-    async (email: string, { container }) =>
-        new StepResponse(
-            undefined,
-            await dropLoosePasswords(container, email),
-        ),
-    async (loose, { container }) => {
-        if (loose) {
-            await container.resolve(Modules.AUTH).createAuthIdentities(loose);
-        }
-    },
-);
 
 export function isOfProvider(
     { provider_identities }: AuthIdentityDTO,
@@ -209,7 +208,8 @@ export const savePassword = createStep(
                 );
             }
             const old = await removeOldPasswords(container, customerId);
-            return new StepResponse(undefined, { known: null, madeId, old });
+            const made: PasswordUndo = { known: null, madeId, old };
+            return new StepResponse(undefined, made);
         }
         const identity = await auth.retrieveAuthIdentity(
             known.auth_identity_id,
@@ -234,7 +234,7 @@ export const savePassword = createStep(
             id: identity.id,
         });
         const old = await removeOldPasswords(container, customerId);
-        return new StepResponse(undefined, {
+        const changed: PasswordUndo = {
             known: {
                 identityId: identity.id,
                 linkedId,
@@ -243,7 +243,8 @@ export const savePassword = createStep(
             },
             madeId: null,
             old,
-        });
+        };
+        return new StepResponse(undefined, changed);
     },
     async (undo, { container }) => {
         if (!undo) {

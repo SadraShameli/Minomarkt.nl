@@ -93,6 +93,7 @@ import {
 } from '@minomarkt/shared/shapes/search';
 import {
     type ChangePasswordInput,
+    EmailChanged,
     type EmailChangeInput,
     EmailUndone,
     GoogleFinished,
@@ -738,7 +739,7 @@ export function askEmailChange(input: EmailChangeInput) {
 }
 
 export function confirmEmailChange(input: CodeInput) {
-    return tell(`${OWN}/account/email/confirm`, input, Received);
+    return tell(`${OWN}/account/email/confirm`, input, EmailChanged);
 }
 
 export function undoEmailChange(input: CodeInput) {

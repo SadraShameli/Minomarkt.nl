@@ -13,6 +13,8 @@ import {
     refusedAddress,
 } from '~/features/account/google/google-return';
 import { takeGoogleStart } from '~/features/account/google/state-cookie';
+import { writeLinkCode } from '~/features/account/link/link-cookie';
+import { PASSWORD_ADDRESS_AFTER_CONFIRMING } from '~/features/account/password/undone';
 import { startSession } from '~/features/account/server/start-session';
 import { finishGoogle } from '~/server/shop';
 
@@ -41,6 +43,10 @@ async function finish(parameters: URLSearchParams): Promise<string> {
         return connectedAddress();
     }
     await startSession(answer);
+    if (answer.passwordCode !== null) {
+        await writeLinkCode(answer.passwordCode);
+        return PASSWORD_ADDRESS_AFTER_CONFIRMING;
+    }
     return returnAddress(answer.returnTo);
 }
 

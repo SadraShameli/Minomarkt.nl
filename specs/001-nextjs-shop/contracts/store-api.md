@@ -178,9 +178,9 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 | `GET /orders/:id/receipt` | `?key=&document=`, the id of an `OrderReceipt`; without it the newest receipt | PDF |
 | `POST /account/sign-in` | `PasswordSignInInput` in `sign-in.ts`, as all shapes of `/account` | `SignedIn`: token, until when the cookie stays (empty: until the browser closes), new account or not |
 | `POST /account/link`, `/link/look`, `/link/use` | `SignInLinkInput`, `CodeInput`, `CodeInput` | `Received`, `LinkView`, `SignedInByLink`: with `addedOrders`, and `passwordCode` when a password from before the address was proven was removed, also one from the old shop |
-| `POST /account/google/start`, `/finish`, `/disconnect` | `GoogleStartInput`, `GoogleFinishInput`, nothing | `GoogleStart`, `GoogleFinished`, `Received` |
+| `POST /account/google/start`, `/finish`, `/disconnect` | `GoogleStartInput`, `GoogleFinishInput`, nothing | `GoogleStart`, `GoogleFinished`: after signing in with the same `passwordCode`, `Received` |
 | `POST /account/password`, `/password/set`, `/password/change` | `PasswordLinkInput`, `SetPasswordInput`, `ChangePasswordInput` | `Received`, `Session`, `Session` |
-| `POST /account/email`, `/email/confirm`, `/email/undo` | `EmailChangeInput`, `CodeInput`, `CodeInput` | `Received`, `Received`, `EmailUndone` |
+| `POST /account/email`, `/email/confirm`, `/email/undo` | `EmailChangeInput`, `CodeInput`, `CodeInput` | `Received`, `EmailChanged`: the same `passwordCode`, `EmailUndone` |
 | `GET /me`, `POST /me` | `POST`: `DetailsInput` in `account.ts` | `Account` in `account.ts` |
 | `GET /me/orders`, `/me/points` | `?search=&kind=&page=`, `OwnOrdersQuestion`; `?kind=&page=`, `PointsQuestion`; both in `account.ts` | `OwnOrders`, `OwnPoints` in `account.ts` |
 | `POST /me/messages`, `/me/pickup-time`, `/me/claim` | `MessageChoices`, `PreferredTime` in `account.ts`, `ActionInput` | `SavedMessages`, `PreferredTime`, `ClaimedOrders` in `account.ts` |

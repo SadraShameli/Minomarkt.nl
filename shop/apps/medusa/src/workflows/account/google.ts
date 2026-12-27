@@ -22,7 +22,7 @@ import {
     GooglePurpose,
     type GoogleStart,
     type GoogleStartInput,
-    type SignedIn,
+    type SignedInWithProof,
 } from '@minomarkt/shared/shapes/sign-in';
 import { ActorKind, SignInWay } from '@minomarkt/shared/values/people';
 import { captureException } from '@sentry/bun';
@@ -31,18 +31,11 @@ import { z } from 'zod';
 import { throwProblem } from '~/lib/problem';
 import { throwUnauthorized } from '~/lib/session';
 import { readContact } from './contact.ts';
+import { customerIdOf } from './customer-of-identity.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
-import {
-    customerIdOf,
-    type FinishSignInInput,
-    finishSignIn,
-} from './finish-sign-in.ts';
+import { type FinishSignInInput, finishSignIn } from './finish-sign-in.ts';
 import { GOOGLE_PROVIDER } from './move-identities.ts';
-import {
-    dropLoosePasswordsStep,
-    isOfProvider,
-    readIdentitiesOf,
-} from './password-identity.ts';
+import { isOfProvider, readIdentitiesOf } from './password-identity.ts';
 
 const STATE_COUNTS_SECONDS = 20 * 60;
 const NOT_VERIFIED = 'Email not verified';
@@ -154,11 +147,8 @@ async function readGoogleIdentity(
 
 const signIn = createWorkflow(
     'sign-in-with-google',
-    (input: WorkflowData<FinishSignInInput>) => {
-        const signedIn = finishSignIn.runAsStep({ input });
-        dropLoosePasswordsStep(input.email);
-        return new WorkflowResponse(signedIn);
-    },
+    (input: WorkflowData<FinishSignInInput>) =>
+        new WorkflowResponse(finishSignIn.runAsStep({ input })),
 );
 
 async function forgetUnlinked(
@@ -176,7 +166,7 @@ export async function signInWithGoogle(
     scope: MedusaContainer,
     { app_metadata, id, provider_identities }: AuthIdentityDTO,
     visitor: string | null,
-): Promise<SignedIn> {
+): Promise<SignedInWithProof> {
     const person = GooglePerson.safeParse(
         provider_identities?.find(
             ({ provider }) => provider === GOOGLE_PROVIDER,

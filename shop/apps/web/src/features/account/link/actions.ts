@@ -71,6 +71,12 @@ async function confirmEmail(code: string): Promise<LinkAnswer> {
     if (isProblem(answer)) {
         return answer;
     }
+    const { passwordCode } = answer;
+    if (passwordCode !== null) {
+        await clearSession();
+        await writeLinkCode(passwordCode);
+        return { address: PASSWORD_ADDRESS_AFTER_CONFIRMING };
+    }
     await clearLinkCode();
     return { done: 'Je e-mailadres is gewijzigd.' };
 }

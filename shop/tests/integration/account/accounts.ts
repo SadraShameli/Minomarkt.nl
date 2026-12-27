@@ -90,7 +90,7 @@ export function accountsOf(shop: StartedShop) {
                         entity_id: number,
                         provider: 'google',
                         user_metadata: isFromOldShop
-                            ? { from_old_shop: true }
+                            ? {}
                             : { email, given_name: 'Noor' },
                     },
                 ],

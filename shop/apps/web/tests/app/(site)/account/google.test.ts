@@ -4,19 +4,25 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import { GET } from '~/app/(site)/account/google/route';
 
-const { SITE, finishGoogle, startSession, takeGoogleStart } = vi.hoisted(
-    () => ({
-        SITE: 'https://shop.example.test',
-        finishGoogle: vi.fn(),
-        startSession: vi.fn(),
-        takeGoogleStart: vi.fn(),
-    }),
-);
+const {
+    SITE,
+    finishGoogle,
+    startSession,
+    takeGoogleStart,
+    writeLinkCode,
+} = vi.hoisted(() => ({
+    SITE: 'https://shop.example.test',
+    finishGoogle: vi.fn(),
+    startSession: vi.fn(),
+    takeGoogleStart: vi.fn(),
+    writeLinkCode: vi.fn(),
+}));
 
 vi.mock('~/environment', () => ({ environment: { SITE_ADDRESS: SITE } }));
 vi.mock('~/features/account/google/state-cookie', () => ({
     takeGoogleStart,
 }));
+vi.mock('~/features/account/link/link-cookie', () => ({ writeLinkCode }));
 vi.mock('~/features/account/server/start-session', () => ({ startSession }));
 vi.mock('~/server/shop', () => ({ finishGoogle }));
 
@@ -43,6 +49,7 @@ it('signs in and goes on', async () => {
     finishGoogle.mockResolvedValue({
         keepUntil: null,
         newAccount: true,
+        passwordCode: null,
         purpose: GooglePurpose.SignIn,
         returnTo: AccountPlace.Checkout,
         token: 'invented',
@@ -51,6 +58,24 @@ it('signs in and goes on', async () => {
         `${SITE}/afrekenen/`,
     );
     expect(startSession).toHaveBeenCalledOnce();
+    expect(writeLinkCode).not.toHaveBeenCalled();
+});
+
+it('asks a new password when an unproven one was removed', async () => {
+    takeGoogleStart.mockResolvedValue(START);
+    finishGoogle.mockResolvedValue({
+        keepUntil: null,
+        newAccount: false,
+        passwordCode: 'next-code',
+        purpose: GooglePurpose.SignIn,
+        returnTo: AccountPlace.Checkout,
+        token: 'invented',
+    });
+    expect(await comeBack('code=invented&state=state-1')).toBe(
+        `${SITE}/account/wachtwoord-vergeten/?hersteld=confirmed`,
+    );
+    expect(startSession).toHaveBeenCalledOnce();
+    expect(writeLinkCode).toHaveBeenCalledExactlyOnceWith('next-code');
 });
 
 it.each([

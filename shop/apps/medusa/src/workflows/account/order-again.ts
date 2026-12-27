@@ -4,6 +4,7 @@ import {
     createStep,
     createWorkflow,
     StepResponse,
+    transform,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
@@ -279,7 +280,9 @@ const addAgain = createWorkflow(
     (input: WorkflowData<AgainInCart>) => {
         const again = withCartLock(input.cartId, () => {
             const planned = planAgainStep(input);
-            answerOnce(input, () => planned.change);
+            answerOnce(input, () =>
+                transform({ planned }, (given) => given.planned.change),
+            );
             return planned.again;
         });
         return new WorkflowResponse(again);

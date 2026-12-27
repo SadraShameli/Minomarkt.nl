@@ -5,7 +5,8 @@ import { PASSWORD_ADDRESS } from '../frame/sections';
 export const UNDO_PARAMETER = 'hersteld';
 
 const CONFIRMED = 'confirmed';
-const CONFIRMED_TEXT = 'Je e-mailadres is bevestigd. Kies een nieuw wachtwoord.';
+const CONFIRMED_TEXT =
+    'Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord.';
 
 export const PASSWORD_ADDRESS_AFTER_CONFIRMING = `${PASSWORD_ADDRESS}?${new URLSearchParams({ [UNDO_PARAMETER]: CONFIRMED })}`;
 
