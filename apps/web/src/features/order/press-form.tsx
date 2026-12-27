@@ -2,6 +2,8 @@
 
 import { type ReactNode, useActionState } from 'react';
 
+import { usePageOwner } from '~/features/account/frame/page-owner';
+
 import type { AskedOrder } from './order-address';
 import { AfterPress, type PressAnswer } from './press-answer';
 
@@ -24,6 +26,7 @@ export function PressForm({
     readonly submit: PressWithoutScripts;
 }) {
     const [answer, send] = useActionState(submit, null);
+    const owner = usePageOwner();
 
     return (
         <form
@@ -38,6 +41,7 @@ export function PressForm({
         >
             <input name="number" type="hidden" value={order.number} />
             <input name="key" type="hidden" value={order.key ?? ''} />
+            <input name="owner" type="hidden" value={owner ?? ''} />
             {children}
             {answer?.after === AfterPress.Stay && (
                 <p className="mt-1.5 max-w-[34em] font-bold" role="alert">

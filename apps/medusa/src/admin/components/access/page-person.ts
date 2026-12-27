@@ -14,8 +14,6 @@ class PagePerson {
     watch(look: () => void): () => void {
         this.#look = look;
         return () => {
-            this.#id = null;
-            this.#isOver = false;
             this.#look = null;
         };
     }

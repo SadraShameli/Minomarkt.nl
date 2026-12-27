@@ -10,7 +10,7 @@ export function PageOf({
     customerId,
 }: {
     readonly children: ReactNode;
-    readonly customerId: Id;
+    readonly customerId: Id | null;
 }) {
     return <PageOwner value={customerId}>{children}</PageOwner>;
 }

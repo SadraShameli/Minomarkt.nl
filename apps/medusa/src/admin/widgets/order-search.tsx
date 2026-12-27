@@ -214,7 +214,6 @@ export default function OrderSearch() {
                 repeatOf(context),
             ),
         queryKey: ORDER_KEYS.search(question.toString()),
-        refetchOnWindowFocus: false,
         ...ASKS_AGAIN,
         refetchInterval: ({ state }) => askEveryMs(state.data),
         ...LIVE_QUERY,

@@ -23,20 +23,23 @@ const PLACED = {
     payAddress: null,
 };
 
-const { cookie, doors, readShownOrder, redirect } = vi.hoisted(() => ({
+const { cookie, doors, readSession, readShownOrder, redirect } = vi.hoisted(() => ({
     redirect: vi.fn(),
     cookie: { keepCart: vi.fn(), readCartOfVisitor: vi.fn() },
     doors: {
         askReviewQuestion: vi.fn(),
         cancelOrder: vi.fn(),
         changeWayOfPaying: vi.fn(),
+        readCustomer: vi.fn(),
         reopenCart: vi.fn(),
         retryPayment: vi.fn(),
     },
+    readSession: vi.fn(),
     readShownOrder: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({ redirect }));
+vi.mock('~/server/session', () => ({ readSession }));
 vi.mock('~/server/shop', () => doors);
 vi.mock('~/features/cart/server/cart-cookie', () => cookie);
 vi.mock('~/environment', () => ({
@@ -143,7 +146,7 @@ describe('the question of Google', () => {
 });
 
 describe('changing an order', () => {
-    const press = { key: PRESS, order: ORDER };
+    const press = { key: PRESS, order: ORDER, owner: null };
     const CART = { count: 1 };
     const lookAgain = { after: AfterPress.LookAgain };
 
@@ -173,6 +176,27 @@ describe('changing an order', () => {
             'cart_new',
             CART,
         );
+    });
+
+    it('does nothing for another customer than that of the page', async () => {
+        readSession.mockResolvedValue('invented-token');
+        doors.readCustomer.mockResolvedValue({ customer: { id: 'cus_1' } });
+        const other = { ...press, owner: 'cus_2' };
+        const refused = {
+            after: AfterPress.Stay,
+            isUnknown: false,
+            text: 'Je bent intussen met een ander account ingelogd. Er is niets opgeslagen.',
+        };
+        await expect(submitChange(other)).resolves.toEqual(refused);
+        await expect(submitCancel(other)).resolves.toEqual(refused);
+        const sent = form();
+        sent.set('owner', 'cus_2');
+        await expect(changeWithoutScripts(null, sent)).resolves.toEqual(
+            refused,
+        );
+        expect(doors.reopenCart).not.toHaveBeenCalled();
+        expect(doors.cancelOrder).not.toHaveBeenCalled();
+        expect(cookie.keepCart).not.toHaveBeenCalled();
     });
 
     it('shows the order when it was paid meanwhile', async () => {

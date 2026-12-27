@@ -71,7 +71,7 @@ export default function SessionWatch() {
                 lookNow();
             }
         };
-        const forgetPage = pagePerson.watch(lookNow);
+        const stopWatching = pagePerson.watch(lookNow);
         const noteChange = ({ target }: Event): void => {
             const field =
                 target instanceof Element ? target.closest(FIELD) : null;
@@ -90,7 +90,7 @@ export default function SessionWatch() {
         document.addEventListener('input', noteChange, { signal });
         see();
         return () => {
-            forgetPage();
+            stopWatching();
             ended.abort();
         };
     }, []);

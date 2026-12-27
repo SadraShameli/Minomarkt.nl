@@ -1,7 +1,7 @@
 import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 import { toast } from '@medusajs/ui';
 import { Role } from '@minomarkt/shared/values/people';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { askShop } from '~/admin/components/access/ask-shop';
@@ -161,4 +161,13 @@ it('asks on when the same person is still signed in', async () => {
     await askBoard();
     expect(reload).not.toHaveBeenCalled();
     expect(boardQuestions()).toBe(2);
+});
+
+it('stays the page of the first person in a new top bar', async () => {
+    await open();
+    cleanup();
+    ask.mockImplementation(async () => person('staff_2'));
+    await open();
+    expect(document.documentElement.hidden).toBe(true);
+    expect(reload).toHaveBeenCalledOnce();
 });

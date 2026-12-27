@@ -8,6 +8,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
@@ -161,7 +162,7 @@ async function planErasing(scope: MedusaContainer, asked: AskedPerson) {
     return {
         content: { asked },
         lines: [
-            `Je wist alle gegevens van ${name || 'deze persoon'} (${asked.contact}).`,
+            `Je wist alle gegevens van ${fromPerson(name) || 'deze persoon'} (${asked.contact}).`,
             `Van ${ordersText(chosen.length)} blijven alleen gerechten en bedragen over.`,
             ...(open.length > 0
                 ? [

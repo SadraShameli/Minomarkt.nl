@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
 import { cleanPhone } from '@minomarkt/shared/phone';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -111,7 +112,7 @@ async function linesOf(
             throwProblem(ProblemCode.InvalidPhone, {});
         }
         return [
-            `Nieuwe gegevens: ${[`${firstName} ${lastName}`.trim(), phone, email ?? 'geen e-mailadres'].join(', ')}.`,
+            `Nieuwe gegevens: ${[fromPerson(`${firstName} ${lastName}`.trim()), phone, email ?? 'geen e-mailadres'].join(', ')}.`,
             'Dit wijzigt alleen deze bestelling.',
         ];
     }

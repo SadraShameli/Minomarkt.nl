@@ -1,7 +1,6 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
 import { Badge, Copy, Text } from '@medusajs/ui';
-import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { SOURCE_NAMES } from '@minomarkt/emails/lib/names';
 import { foreignLanguageName } from '@minomarkt/shared/format';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
@@ -118,9 +117,9 @@ function Customer({ order }: { readonly order: OrderForStaff }) {
                 )}
                 {collector !== null && (
                     <Fact label={t('order.collector')}>
-                        {[fromPerson(collector.name), collector.phone]
-                            .filter(Boolean)
-                            .join(BETWEEN)}
+                        <bdi>{collector.name}</bdi>
+                        {collector.phone !== '' &&
+                            `${BETWEEN}${collector.phone}`}
                     </Fact>
                 )}
                 <Fact label={t('order.origin')}>

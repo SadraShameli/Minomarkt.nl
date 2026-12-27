@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { pickupText } from '@minomarkt/emails/lib/dutch';
+import { fromPerson, pickupText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
 import { fullName } from '@minomarkt/emails/lib/values';
 import { captureError } from '@minomarkt/observability/logger';
@@ -234,7 +234,7 @@ async function linesOfOne(
     return [
         [
             `Bestelling #${number}`,
-            fullName(contact),
+            fromPerson(fullName(contact)),
             ...(pickup === null ? [] : [pickupText(pickup)]),
         ]
             .filter((part) => part !== '')
