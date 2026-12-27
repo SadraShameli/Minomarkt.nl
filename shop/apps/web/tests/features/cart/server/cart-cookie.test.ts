@@ -12,7 +12,7 @@ import {
     readVisit,
 } from '~/features/cart/server/cart-cookie';
 
-import { EXAMPLE_CART } from '../../checkout/example-cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 
 const { readSession, readSettings, store } = vi.hoisted(() => ({
     readSession: vi.fn(),

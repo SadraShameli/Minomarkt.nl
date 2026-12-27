@@ -12,11 +12,11 @@ import { PrintingSettings } from '@minomarkt/shared/settings/printing';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { OwnerOnly } from '../../components/access/owner-only.tsx';
-import { momentText } from '../../lib/moment-text.ts';
-import { FileKind, PRINT_ADDRESSES } from '../../lib/printing/api.ts';
-import { JobFilter, showJobs } from '../../lib/printing/show-jobs.ts';
-import { usePrintBoard } from '../../lib/printing/use-print-board.ts';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { momentText } from '~/admin/lib/moment-text';
+import { FileKind, PRINT_ADDRESSES } from '~/admin/lib/printing/api';
+import { JobFilter, showJobs } from '~/admin/lib/printing/show-jobs';
+import { usePrintBoard } from '~/admin/lib/printing/use-print-board';
 import { JobList } from './job-list.tsx';
 import { PrintSettings } from './print-settings.tsx';
 import { ReceiptPreview } from './receipt-preview.tsx';

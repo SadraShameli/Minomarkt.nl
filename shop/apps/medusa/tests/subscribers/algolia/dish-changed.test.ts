@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import listener, {
     config,
-} from '../../../src/subscribers/algolia/dish-changed.ts';
+} from '~/subscribers/algolia/dish-changed';
 
 const { followDishes } = vi.hoisted(() => ({ followDishes: vi.fn() }));
 
 vi.mock(
-    '../../../src/workflows/search/fill-list.ts',
+    '~/workflows/search/fill-list',
     async (importOriginal) => ({
         ...(await importOriginal<object>()),
         followDishes,

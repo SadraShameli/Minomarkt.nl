@@ -18,8 +18,8 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
+import { throwProblem } from '~/lib/problem';
+import { actorOf } from '~/modules/staff/access/log';
 import { logAction } from '../access/log-action.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { inviteAddress, inviteMessage } from './invite-staff.ts';

@@ -4,32 +4,32 @@ import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     isPossibleDay,
     refundByHand,
-} from '../../../src/workflows/refunds/refund-by-hand.ts';
+} from '~/workflows/refunds/refund-by-hand';
 
 const { writeRefused } = vi.hoisted(() => ({
     writeRefused: vi.fn<(...given: unknown[]) => Promise<void>>(),
 }));
 
-vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+vi.mock('~/workflows/orders/whole-order', () => ({
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
-vi.mock('../../../src/modules/staff/access/log.ts', () => ({
+vi.mock('~/modules/staff/access/log', () => ({
     writeLog: vi.fn(),
     writeRefused,
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlert: vi.fn(),
     raiseAlertAlone: vi.fn(),
 }));
-vi.mock('../../../src/workflows/messages/queue-message.ts', () => ({
+vi.mock('~/workflows/messages/queue-message', () => ({
     MESSAGE_OFF: 'off',
     queueMessage: vi.fn(() => ({ config: vi.fn() })),
 }));
-vi.mock('../../../src/workflows/staff-orders/read/read-order.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/read-order', () => ({
     readOrder: vi.fn(),
 }));
 

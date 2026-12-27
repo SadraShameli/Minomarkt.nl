@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { forgetMeasuring } from '../../../src/workflows/measuring/forget.ts';
+import { forgetMeasuring } from '~/workflows/measuring/forget';
 import { NOT_CHOSEN, YES } from './pretend-order.ts';
 import { pretendRecords, type Row } from './pretend-records.ts';
 
@@ -14,7 +14,7 @@ const { deleteUserToken, insightsClient, readKey, readSettings } = vi.hoisted(
 );
 
 vi.mock('algoliasearch', () => ({ insightsClient }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey,
     readSettings,
 }));

@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     PointsQuestion,
     readPointsFigures,
-} from '../../../../src/workflows/reports/read/points.ts';
+} from '~/workflows/reports/read/points';
 import { figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
 import { pretendShop } from './pretend-shop.ts';
 
@@ -19,7 +19,7 @@ const { captureException, readSettings } = vi.hoisted(() => ({
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException }));
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
 

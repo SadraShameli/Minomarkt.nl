@@ -8,14 +8,14 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '../../lib/problem.ts';
-import { isActive } from '../../modules/printing/job-machine.ts';
+import { readProblem } from '~/lib/problem';
+import { isActive } from '~/modules/printing/job-machine';
 import type {
     PrintBoard,
     PrintJobView,
     PrintStationView,
-} from '../../workflows/printing/read/board-shape.ts';
-import { readPrinting } from '../../workflows/printing/read/printing.ts';
+} from '~/workflows/printing/read/board-shape';
+import { readPrinting } from '~/workflows/printing/read/printing';
 import { HOME_BUTTON } from '../answer.ts';
 import { resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';

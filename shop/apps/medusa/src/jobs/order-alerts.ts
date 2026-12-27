@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { addMinutes, differenceInMilliseconds, subHours } from 'date-fns';
 
 import { doEach, doTogether } from '../lib/do-each.ts';
@@ -35,7 +36,6 @@ const TO_MAKE: readonly OrderState[] = [
     OrderState.Received,
     OrderState.Preparing,
 ];
-const NOT_PICKED_UP: readonly OrderState[] = [...TO_MAKE, OrderState.Ready];
 
 function minutesBetween(from: Date, until: Date): number {
     const minutes = differenceInMilliseconds(until, from) / MINUTE;
@@ -120,7 +120,7 @@ async function findOverdue(
     const orders = await readBookedOrders(
         scope,
         { ends_at: { $gte: subHours(now, HOURS_OVERDUE), $lt: now } },
-        NOT_PICKED_UP,
+        TO_BE_PICKED_UP,
     );
     const toCollect = await readToCollect(scope, orders);
     return orders.map((order) =>

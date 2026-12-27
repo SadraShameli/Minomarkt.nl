@@ -1,7 +1,7 @@
 import type { RequestForStaff } from '@minomarkt/shared/shapes/requests';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 
-import { possibleActions } from '../../../../src/workflows/requests/request-views.ts';
+import { possibleActions } from '~/workflows/requests/request-views';
 
 export function inventRequest(
     changes: Partial<RequestForStaff> = {},

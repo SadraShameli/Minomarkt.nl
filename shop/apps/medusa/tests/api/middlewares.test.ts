@@ -13,11 +13,11 @@ import {
     bodyRoutes,
     guard,
     readVisit,
-} from '../../src/api/middlewares.ts';
-import { Access, Method } from '../../src/api/rules/types.ts';
-import type { Address, Rule } from '../../src/api/rules/types.ts';
-import { throwProblem } from '../../src/lib/problem.ts';
-import { throwUnauthorized } from '../../src/lib/session.ts';
+} from '~/api/middlewares';
+import { Access, Method } from '~/api/rules/types';
+import type { Address, Rule } from '~/api/rules/types';
+import { throwProblem } from '~/lib/problem';
+import { throwUnauthorized } from '~/lib/session';
 
 const SITE_KEY = 'invented-site-key-with-enough-characters';
 const STAFF: AuthContext = {
@@ -50,6 +50,7 @@ const doubles = vi.hoisted(() => ({
     readCustomer: vi.fn(),
     readToken: vi.fn(),
     requireCustomer: vi.fn(),
+    noteAdmitted: vi.fn(),
     requireStaff: vi.fn(),
     requireStaffSettingUp: vi.fn(),
     writeRefused: vi.fn(),
@@ -68,27 +69,28 @@ vi.mock('@medusajs/framework/http', async (load) => ({
     getAuthContextFromJwtToken: doubles.readToken,
 }));
 
-vi.mock('../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_KEY }),
 }));
 
-vi.mock('../../src/api/limits/apply.ts', () => ({
+vi.mock('~/api/limits/apply', () => ({
     applyLimits: doubles.applyLimits,
 }));
 
-vi.mock('../../src/modules/people/access/require-customer.ts', () => ({
+vi.mock('~/modules/people/access/require-customer', () => ({
     readCustomer: doubles.readCustomer,
     requireCustomer: doubles.requireCustomer,
 }));
 
-vi.mock('../../src/modules/staff/access/log.ts', async (load) => ({
+vi.mock('~/modules/staff/access/log', async (load) => ({
     ...(await load<object>()),
     logView: doubles.logView,
     writeRefused: doubles.writeRefused,
 }));
 
-vi.mock('../../src/modules/staff/access/require-staff.ts', async (load) => ({
+vi.mock('~/modules/staff/access/require-staff', async (load) => ({
     ...(await load<object>()),
+    noteAdmitted: doubles.noteAdmitted,
     requireStaff: doubles.requireStaff,
     requireStaffSettingUp: doubles.requireStaffSettingUp,
 }));
@@ -96,6 +98,7 @@ vi.mock('../../src/modules/staff/access/require-staff.ts', async (load) => ({
 interface Asked {
     readonly auth?: AuthContext;
     readonly key?: string;
+    readonly query?: object;
     readonly session?: { auth_context?: AuthContext };
 }
 
@@ -117,6 +120,7 @@ async function ask(method: string, url: string, asked: Asked = {}) {
         headers: {},
         method,
         path,
+        query: asked.query ?? {},
         scope: {
             resolve: () => ({ projectConfig: { http: { jwtSecret: 'x' } } }),
         },
@@ -515,4 +519,36 @@ describe('a refused sign-in', () => {
             expect.objectContaining({ message: dutch }),
         );
     });
+});
+
+describe('a list of people', () => {
+    it.each(['/admin/customers', '/admin/orders'])(
+        'gives at most 100 at %s, and is logged',
+        async (path) => {
+            for (const [limit, passes] of [
+                [undefined, true],
+                ['100', true],
+                ['101', false],
+                [['1', '5000'], false],
+            ] as const) {
+                const { passed } = await ask('GET', path, {
+                    auth: STAFF,
+                    query: { limit },
+                });
+                expect(passed, String(limit)).toBe(passes);
+            }
+            expect(doubles.logView).toHaveBeenCalledTimes(2);
+        },
+    );
+
+    it.each(['changes', 'line-items', 'preview'])(
+        'logs who looks at the %s of an order',
+        async (part) => {
+            await ask('GET', `/admin/orders/order_1/${part}`, { auth: STAFF });
+            expect(doubles.logView).toHaveBeenCalledWith(
+                expect.anything(),
+                expect.objectContaining({ subject: 'order_1' }),
+            );
+        },
+    );
 });

@@ -4,18 +4,23 @@ import type { AlertKind, MessageKind } from '@minomarkt/shared/values/message-ki
 import type { OrderState } from '@minomarkt/shared/values/order';
 import { expect } from 'vitest';
 
-import { ORDERS_MODULE } from '../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../apps/medusa/src/modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../apps/medusa/src/modules/payments/service.ts';
-import { SYSTEM_MODULE } from '../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../apps/medusa/src/modules/system/service.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import {
     subjectText,
     SubjectType,
-} from '../../apps/medusa/src/workflows/messages/person-message.ts';
-import { AlertPlace } from '../../apps/medusa/src/workflows/messages/raise-alert.ts';
+} from '@minomarkt/medusa/src/workflows/messages/person-message';
+import { AlertPlace } from '@minomarkt/medusa/src/workflows/messages/raise-alert';
+import {
+    type OrderMoney,
+    readOrderMoney,
+} from '@minomarkt/medusa/src/workflows/place/read-order-money';
 import type { MoneyShop } from './shop.ts';
+import { waitFor } from './together.ts';
 
 const ofOrder = '"order_id" = ?';
 
@@ -80,6 +85,43 @@ export function readMessages(
         key: { $like: `order:${orderId}:${kind}%` },
         kind,
     });
+}
+
+export function waitForAlert(
+    shop: MoneyShop,
+    orderId: string,
+    kind: AlertKind,
+) {
+    return waitFor(
+        `One alert "${kind}"`,
+        () => readAlerts(shop, orderId, kind),
+        (alerts) => alerts.length === 1,
+    );
+}
+
+export function waitForMessage(
+    shop: MoneyShop,
+    orderId: string,
+    kind: MessageKind,
+) {
+    return waitFor(
+        `One message "${kind}"`,
+        () => readMessages(shop, orderId, kind),
+        (messages) => messages.length === 1,
+    );
+}
+
+export async function waitForMoney(
+    shop: MoneyShop,
+    orderId: string,
+    isRight: (money: OrderMoney) => boolean,
+): Promise<OrderMoney> {
+    await waitFor(
+        'The booked payment',
+        () => readOrderMoney(shop.scope, orderId),
+        isRight,
+    );
+    return shop.checkMoney(orderId);
 }
 
 export function readPayments({ scope }: MoneyShop, orderId: string) {

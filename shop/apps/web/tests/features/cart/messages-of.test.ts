@@ -129,7 +129,7 @@ describe('messages of the cart', () => {
     it('tells once that the welcome offer was applied', () => {
         const after = cart({
             coupons: [WELCOME],
-            welcome: { applied: true, missingCents: 0, remembered: true },
+            welcome: { applied: true, remembered: true },
         });
         const text = 'Je welkomstkorting van 10% is toegepast.';
         expect(

@@ -25,22 +25,22 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { mayPrint } from '../../modules/printing/job-machine.ts';
-import { PrintRefusal } from '../../modules/printing/refusals.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { mayPrint } from '~/modules/printing/job-machine';
+import { PrintRefusal } from '~/modules/printing/refusals';
+import { actorOf } from '~/modules/staff/access/log';
 import {
     downloadReceipt,
     FileKind,
     type PrintedFile,
-} from '../../workflows/documents/render-document.ts';
-import { readShopDetails } from '../../workflows/messages/shop-details.ts';
-import { printAgain } from '../../workflows/printing/print-receipt.ts';
-import { readPrintSettings } from '../../workflows/printing/print-settings.ts';
-import type { PrintJobView } from '../../workflows/printing/read/board-shape.ts';
-import { readPrinting } from '../../workflows/printing/read/printing.ts';
-import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
-import { readInShort } from '../../workflows/staff-orders/read/order-in-short.ts';
+} from '~/workflows/documents/render-document';
+import { readShopDetails } from '~/workflows/messages/shop-details';
+import { printAgain } from '~/workflows/printing/print-receipt';
+import { readPrintSettings } from '~/workflows/printing/print-settings';
+import type { PrintJobView } from '~/workflows/printing/read/board-shape';
+import { readPrinting } from '~/workflows/printing/read/printing';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
+import { readInShort } from '~/workflows/staff-orders/read/order-in-short';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';

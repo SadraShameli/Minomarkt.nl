@@ -3,13 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     isDefaultAfterSaving,
     nextDefaultAfterRemoving,
-} from '../../../src/workflows/customers/correct-address.ts';
+} from '~/workflows/customers/correct-address';
 import {
     CorrectCustomerInput,
     CustomerAddressInput,
-} from '../../../src/workflows/customers/correction-input.ts';
+} from '~/workflows/customers/correction-input';
 
-vi.mock('../../../src/workflows/access/log-action.ts', () => ({
+vi.mock('~/workflows/access/log-action', () => ({
     logAction: vi.fn(),
 }));
 
@@ -73,6 +73,7 @@ describe('the fields of a correction', () => {
                 firstName: 'Noor',
                 lastName: '',
                 phone: '06 12 34 56 78',
+                seen: { firstName: 'Noor', lastName: '', phone: '' },
                 work: 'details',
             }),
         ).toMatchObject({ phone: '+31612345678' });

@@ -14,12 +14,12 @@ import {
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { readProblem } from '../../lib/problem.ts';
-import { StepKind } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { askConfirmation } from '../../modules/staff/access/confirm.ts';
-import { actorOf, writeLog } from '../../modules/staff/access/log.ts';
+import { readProblem } from '~/lib/problem';
+import { StepKind } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { askConfirmation } from '~/modules/staff/access/confirm';
+import { actorOf, writeLog } from '~/modules/staff/access/log';
 import {
     handOverTogether,
     requireReadyForToday,

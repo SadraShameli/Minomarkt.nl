@@ -2,13 +2,13 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { SiteCleanUp } from '@minomarkt/shared/shapes/site-clean-up';
 import { subDays } from 'date-fns';
 
-import { readEnvironment } from '../../../environment.ts';
-import { PRINTING_MODULE } from '../../../modules/printing/index.ts';
-import type { PrintingService } from '../../../modules/printing/service.ts';
-import type { Forgotten } from '../../../telegram/forget.ts';
-import { forgetReceiver } from '../../messages/forget-receiver.ts';
-import { forgetCard } from '../../telegram/forget-card.ts';
-import { forgetMessages } from '../../telegram/forget-messages.ts';
+import { readEnvironment } from '~/environment';
+import { PRINTING_MODULE } from '~/modules/printing/index';
+import type { PrintingService } from '~/modules/printing/service';
+import type { Forgotten } from '~/telegram/forget';
+import { forgetReceiver } from '~/workflows/messages/forget-receiver';
+import { forgetCard } from '~/workflows/telegram/forget-card';
+import { forgetMessages } from '~/workflows/telegram/forget-messages';
 import { ROWS_AT_ONCE } from './batches.ts';
 import { KEEP_DAYS } from './periods.ts';
 

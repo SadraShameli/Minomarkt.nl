@@ -1,8 +1,8 @@
 import { Role } from '@minomarkt/shared/values/people';
 import { describe, expect, it } from 'vitest';
 
-import { LAYOUTS } from '../../../src/api/rules/index.ts';
-import { layoutFor } from '../../../src/modules/staff/access/layouts.ts';
+import { LAYOUTS } from '~/api/rules/index';
+import { layoutFor } from '~/modules/staff/access/layouts';
 
 const ORDERS = [
     [

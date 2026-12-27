@@ -5,7 +5,7 @@ import * as z from 'zod';
 import {
     GoogleFault,
     readGoogleFault,
-} from '../../../../lib/google/errors.ts';
+} from '~/lib/google/errors';
 import type { Period } from '../period.ts';
 import { textBlock } from '../view.ts';
 

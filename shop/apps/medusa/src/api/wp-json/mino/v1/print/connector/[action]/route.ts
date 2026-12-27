@@ -4,29 +4,29 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { readProblem } from '../../../../../../../lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     JOB_REFUSAL_TEXTS,
     JobRefusal,
-} from '../../../../../../../modules/printing/job-machine.ts';
+} from '~/modules/printing/job-machine';
 import {
     type KnownStation,
     requireStation,
-} from '../../../../../../../modules/staff/access/print-station.ts';
-import { beginLeasedJob } from '../../../../../../../workflows/printing/connector/begin.ts';
-import { claimNextJob } from '../../../../../../../workflows/printing/connector/claim.ts';
-import { noteHeartbeat } from '../../../../../../../workflows/printing/connector/heartbeat.ts';
+} from '~/modules/staff/access/print-station';
+import { beginLeasedJob } from '~/workflows/printing/connector/begin';
+import { claimNextJob } from '~/workflows/printing/connector/claim';
+import { noteHeartbeat } from '~/workflows/printing/connector/heartbeat';
 import {
     type ConnectorAnswer,
     Lease,
     Result,
     ShortText,
-} from '../../../../../../../workflows/printing/connector/lease.ts';
-import { finishLeasedJob } from '../../../../../../../workflows/printing/connector/result.ts';
+} from '~/workflows/printing/connector/lease';
+import { finishLeasedJob } from '~/workflows/printing/connector/result';
 import {
     STATION_HEADER,
     STATION_KEY_HEADER,
-} from '../../../../../../rules/printing.ts';
+} from '~/api/rules/printing';
 
 const Fault = {
     Conflict: { code: 'print_conflict', status: 409 },

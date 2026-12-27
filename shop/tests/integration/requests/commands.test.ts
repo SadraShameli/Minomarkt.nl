@@ -12,13 +12,13 @@ import {
 import { subDays } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
-import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
-import { REQUESTS_MODULE } from '../../../apps/medusa/src/modules/requests/index.ts';
-import type { RequestsService } from '../../../apps/medusa/src/modules/requests/service.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
-import { runCommand } from '../../../apps/medusa/src/scripts/shop-runner/runner.ts';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { REQUESTS_MODULE } from '@minomarkt/medusa/src/modules/requests/index';
+import type { RequestsService } from '@minomarkt/medusa/src/modules/requests/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { runCommand } from '@minomarkt/medusa/src/scripts/shop-runner/runner';
 import { makeStaff } from '../customers/invented-owner.ts';
 import { type StartedShop, startShop } from '../start.ts';
 

@@ -4,13 +4,13 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     ImportDishesBody,
     type ImportedDishes,
     startImportingDishes,
-} from '../../../../../workflows/catalogue/import-dishes.ts';
-import { readInput } from '../../../../read-input.ts';
+} from '~/workflows/catalogue/import-dishes';
+import { readInput } from '~/api/read-input';
 
 export async function POST(
     { auth_context: auth, body, scope }: AuthenticatedMedusaRequest,

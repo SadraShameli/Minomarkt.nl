@@ -2,12 +2,12 @@ import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import { AmountRowKind, OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import { categoriesReport } from '../../../../../src/workflows/reports/read/standard/categories.ts';
-import { dishesReport } from '../../../../../src/workflows/reports/read/standard/dishes.ts';
+import { categoriesReport } from '~/workflows/reports/read/standard/categories';
+import { dishesReport } from '~/workflows/reports/read/standard/dishes';
 import {
     Comparison,
     StandardQuestion,
-} from '../../../../../src/workflows/reports/read/standard/question.ts';
+} from '~/workflows/reports/read/standard/question';
 import { barsOf, rowsOf } from '../blocks.ts';
 import {
     DAY,
@@ -17,7 +17,7 @@ import {
     tablesOf,
 } from '../pretend-shop.ts';
 
-vi.mock('../../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),
 }));
 

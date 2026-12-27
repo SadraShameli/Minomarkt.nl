@@ -5,18 +5,18 @@ import type {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type DishForStaff,
     readDishForStaff,
-} from '../../../../../workflows/catalogue/read/read-dishes.ts';
+} from '~/workflows/catalogue/read/read-dishes';
 import {
     SaveDishBody,
     type SavedDish,
     startSavingDish,
-} from '../../../../../workflows/catalogue/save-dish.ts';
-import { confirmedOr } from '../../../../../workflows/catalogue/schemas.ts';
-import { readInput } from '../../../../read-input.ts';
+} from '~/workflows/catalogue/save-dish';
+import { confirmedOr } from '~/workflows/catalogue/schemas';
+import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

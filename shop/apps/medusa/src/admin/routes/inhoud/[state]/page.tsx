@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
 
-import { OpenContent } from '../../../components/access/open-content.tsx';
+import { OpenContent } from '~/admin/components/access/open-content';
 
 export default function ContentSignInPage() {
     const { state } = useParams();

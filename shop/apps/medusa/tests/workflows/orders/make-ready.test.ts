@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { linesToFulfil } from '../../../src/workflows/orders/make-ready.ts';
+import { linesToFulfil } from '~/workflows/orders/make-ready';
 
 function item(id: string, quantity: number, fulfilled: number) {
     return { id, quantity, detail: { fulfilled_quantity: fulfilled } };

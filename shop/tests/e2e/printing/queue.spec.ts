@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { JobState, OrderState } from '@minomarkt/shared/values/order';
 
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import {
     expect,

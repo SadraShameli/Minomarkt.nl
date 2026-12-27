@@ -2,11 +2,11 @@ import { asValue } from '@medusajs/framework/awilix';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { OrderEventName } from '../../../src/modules/google-analytics/schemas.ts';
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { EventAnswer } from '../../../src/workflows/measuring/measured-orders.ts';
-import { forgetVisitorNumber } from '../../../src/workflows/measuring/refuse-measuring.ts';
-import { prepareOrderEvent } from '../../../src/workflows/measuring/send-order-event.ts';
+import { OrderEventName } from '~/modules/google-analytics/schemas';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { EventAnswer } from '~/workflows/measuring/measured-orders';
+import { forgetVisitorNumber } from '~/workflows/measuring/refuse-measuring';
+import { prepareOrderEvent } from '~/workflows/measuring/send-order-event';
 import {
     hoursAgo,
     makeRecord,

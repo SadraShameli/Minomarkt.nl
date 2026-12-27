@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     isWordpressPassword,
     trimPassword,
-} from '../../../src/modules/old-password/wordpress-hash.ts';
+} from '~/modules/old-password/wordpress-hash';
 
 const LONG = `${'lang woord '.repeat(20)}einde`;
 

@@ -20,14 +20,14 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import type { NewStation } from '../../modules/printing/service.ts';
-import { hashSecret, makeSecret } from '../../modules/printing/stations.ts';
+import { throwProblem } from '~/lib/problem';
+import type { NewStation } from '~/modules/printing/service';
+import { hashSecret, makeSecret } from '~/modules/printing/stations';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
-import { actorOf, type StaffActor } from '../../modules/staff/access/log.ts';
+} from '~/modules/staff/access/confirm';
+import { actorOf, type StaffActor } from '~/modules/staff/access/log';
 import { logAction } from '../access/log-action.ts';
 import { orRefuse } from '../orders/staff-step.ts';
 import { stopJobsOfStation } from './handle-print-job.ts';

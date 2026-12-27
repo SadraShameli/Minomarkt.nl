@@ -16,7 +16,7 @@ import {
     MedusaError,
 } from '@medusajs/framework/utils';
 import { sendsPersonalData } from '@minomarkt/observing/sentry';
-import { ProblemCode } from '@minomarkt/shared/problems';
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import {
@@ -25,6 +25,7 @@ import {
     setUser,
     withIsolationScope,
 } from '@sentry/bun';
+import { z } from 'zod';
 
 import { readProblem, throwProblem } from '../lib/problem.ts';
 import { throwUnauthorized } from '../lib/session.ts';
@@ -45,6 +46,7 @@ import {
 } from '../modules/staff/access/log-details.ts';
 import {
     hasRole,
+    noteAdmitted,
     requireStaff,
     requireStaffSettingUp,
 } from '../modules/staff/access/require-staff.ts';
@@ -299,6 +301,7 @@ async function readCaller(
                           request.auth_context,
                       )
                     : await requireRuleRole(request, address, rule);
+            noteAdmitted(request.auth_context, person);
             return { person };
         }
         case Access.Customer:
@@ -329,6 +332,23 @@ function needsSiteKey(address: string, { role }: Rule): boolean {
         role === Access.GuestOrCustomer ||
         SITE_ONLY.some((start) => isUnder(address, start))
     );
+}
+
+function refuseTooManyRows({ query }: Call, rule: Rule): void {
+    if (!('mostRows' in rule) || rule.mostRows === undefined) {
+        return;
+    }
+    const wanted = z.coerce
+        .number()
+        .int()
+        .max(rule.mostRows)
+        .optional()
+        .safeParse(query.limit);
+    if (!wanted.success) {
+        throwProblem(ProblemCode.DetailsMissing, {
+            fields: [{ fault: DetailFault.Invalid, field: 'limit' }],
+        });
+    }
 }
 
 function subjectOfView(address: string, rule: Rule): string | undefined {
@@ -380,6 +400,7 @@ async function mayPass(
     }
     const caller = await readCaller(request, response, address, rule);
     nameInReports(caller);
+    refuseTooManyRows(request, rule);
     const { customerId, person } = caller;
     const isWithinLimits = await applyLimits({
         customerId,

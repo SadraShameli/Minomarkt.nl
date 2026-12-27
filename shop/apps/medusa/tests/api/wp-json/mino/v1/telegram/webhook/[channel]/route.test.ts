@@ -1,8 +1,8 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { telegram } from '../../../../../../../../src/api/rules/telegram.ts';
-import { POST } from '../../../../../../../../src/api/wp-json/mino/v1/telegram/webhook/[channel]/route.ts';
+import { telegram } from '~/api/rules/telegram';
+import { POST } from '~/api/wp-json/mino/v1/telegram/webhook/[channel]/route';
 
 const { readBots, readKey, run } = vi.hoisted(() => ({
     readBots: vi.fn(),
@@ -11,14 +11,14 @@ const { readBots, readKey, run } = vi.hoisted(() => ({
 }));
 
 vi.mock(
-    '../../../../../../../../src/modules/system/settings/read.ts',
+    '~/modules/system/settings/read',
     () => ({ readKey }),
 );
-vi.mock('../../../../../../../../src/telegram/connection.ts', () => ({
+vi.mock('~/telegram/connection', () => ({
     readBots,
 }));
 vi.mock(
-    '../../../../../../../../src/workflows/telegram/save-telegram-update.ts',
+    '~/workflows/telegram/save-telegram-update',
     () => ({ saveTelegramUpdate: () => ({ run }) }),
 );
 

@@ -7,12 +7,12 @@ import { CustomerReview, GuestReview } from '@minomarkt/shared/shapes/people';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { personKeys } from '../../../../lib/person-key.ts';
+import { personKeys } from '~/lib/person-key';
 import {
     sendReview,
     type SendReviewInput,
-} from '../../../../workflows/menu/send-review.ts';
-import { readInput } from '../../../read-input.ts';
+} from '~/workflows/menu/send-review';
+import { readInput } from '~/api/read-input';
 
 type VisitorRequest = MedusaRequest<unknown> &
     Partial<Pick<AuthenticatedMedusaRequest, 'auth_context'>>;

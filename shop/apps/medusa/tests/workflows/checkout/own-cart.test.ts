@@ -2,8 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { requireOwnCart } from '../../../src/workflows/checkout/own-cart.ts';
+import { readProblem } from '~/lib/problem';
+import { requireOwnCart } from '~/workflows/checkout/own-cart';
 
 const ACCOUNT = { has_account: true, id: 'cus_1' };
 

@@ -3,11 +3,11 @@ import Image from 'next/image';
 import type { classicSettings } from '~/content/designs/classic';
 import { cn } from '~/lib/utils';
 
-import type { DesignValues } from '../../design-fields';
-import { ItemName, PriceText, SidePrice } from '../../kit/items';
-import type { MenuCategory } from '../../menu/menu-data';
-import { type MenuItem, priceForSize } from '../../menu/menu-item';
-import { word } from '../../words';
+import type { DesignValues } from '~/features/menu-designs/design-fields';
+import { ItemName, PriceText, SidePrice } from '~/features/menu-designs/kit/items/index';
+import type { MenuCategory } from '~/features/menu-designs/menu/menu-data';
+import { type MenuItem, priceForSize } from '~/features/menu-designs/menu/menu-item';
+import { word } from '~/features/menu-designs/words';
 import { BlockKind, type FlowBlock } from './flow';
 
 export type ClassicValues = DesignValues<typeof classicSettings>;

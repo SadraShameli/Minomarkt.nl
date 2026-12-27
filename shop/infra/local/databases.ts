@@ -1,7 +1,7 @@
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import { PUBLISHABLE_KEY_QUESTION } from '../publishable-key.ts';
+import { PUBLISHABLE_KEY_QUESTION } from '../release/publishable-key.ts';
 import { runToEnd } from './processes.ts';
 import { chooseSubnet } from './project.ts';
 import type { LocalSettings } from './settings.ts';

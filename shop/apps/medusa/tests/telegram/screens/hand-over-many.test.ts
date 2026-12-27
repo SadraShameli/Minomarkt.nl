@@ -3,18 +3,18 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
+import type { ShopContext } from '~/telegram/context';
+import { toText } from '~/telegram/screen-text';
 import {
     handedOverScreen,
     handOverScreen,
     readTicked,
-} from '../../../src/telegram/screens/hand-over-many.ts';
+} from '~/telegram/screens/hand-over-many';
 import { inventShort } from '../invent-short.ts';
 
 const { stored } = vi.hoisted(() => ({ stored: new Map<string, string>() }));
 
-vi.mock('../../../src/telegram/session-store.ts', () => ({
+vi.mock('~/telegram/session-store', () => ({
     readArgument: async (_scope: unknown, subject: string) =>
         stored.get(subject) ?? null,
     saveArgument: async (_scope: unknown, value: string) => {

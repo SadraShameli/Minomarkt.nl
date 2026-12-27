@@ -11,12 +11,12 @@ import {
 } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Period } from '../../../../src/workflows/reports/read/period.ts';
+import type { Period } from '~/workflows/reports/read/period';
 import {
     readTax,
     readTaxReport,
-} from '../../../../src/workflows/reports/read/tax.ts';
-import { CheckedAmount } from '../../../../src/workflows/reports/read/tax-check.ts';
+} from '~/workflows/reports/read/tax';
+import { CheckedAmount } from '~/workflows/reports/read/tax-check';
 import {
     figuresOf,
     NAMES_WHAT_COUNTS,
@@ -35,7 +35,7 @@ import {
 
 const { readSettings } = vi.hoisted(() => ({ readSettings: vi.fn() }));
 
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
 

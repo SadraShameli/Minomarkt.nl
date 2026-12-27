@@ -9,26 +9,26 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { ReportFileType } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem } from '../../lib/problem.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { requireRole } from '../../modules/staff/access/require-staff.ts';
+import { readProblem } from '~/lib/problem';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireRole } from '~/modules/staff/access/require-staff';
 import {
     actionFor,
     type AskedView,
     kindOf,
     ReportName,
-} from '../../workflows/reports/asked-report.ts';
+} from '~/workflows/reports/asked-report';
 import {
     type FileAnswer,
     FileRefusal,
     makeReport,
-} from '../../workflows/reports/make-report.ts';
+} from '~/workflows/reports/make-report';
 import {
     periodAllowed,
     PeriodChoice,
     PeriodQuestion,
-} from '../../workflows/reports/read/period.ts';
-import { FiguresBlock } from '../../workflows/reports/read/staff-figures.ts';
+} from '~/workflows/reports/read/period';
+import { FiguresBlock } from '~/workflows/reports/read/staff-figures';
 import type { ShopContext } from '../context.ts';
 import { answerFirst, answerShort, deliverFile } from '../deliver.ts';
 import { toScreen } from '../order-list.ts';

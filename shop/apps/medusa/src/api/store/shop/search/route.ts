@@ -4,7 +4,7 @@ import {
     SearchQuestion,
 } from '@minomarkt/shared/shapes/search';
 
-import { searchShop } from '../../../../workflows/search/search-shop.ts';
+import { searchShop } from '~/workflows/search/search-shop';
 
 const NOTHING: SearchFound = { dishIds: [], packageIds: [] };
 

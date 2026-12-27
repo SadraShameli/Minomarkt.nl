@@ -26,8 +26,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     cart,
     order,
-} from '../../../../../packages/money/tests/examples.ts';
-import { subtractColumns } from '../../../../../packages/money/src/columns.ts';
+} from '@minomarkt/money/tests/examples';
+import { subtractColumns } from '@minomarkt/money/src/columns';
 import {
     afterChange,
     afterRefund,
@@ -35,18 +35,18 @@ import {
     ordered,
     PATH_DISH,
     PATH_ORDER,
-} from '../../../../../packages/money/tests/orders.ts';
+} from '@minomarkt/money/tests/orders';
 import {
     addUpMoney,
     type MoneyFacts,
-} from '../../../src/workflows/place/read-order-money.ts';
+} from '~/workflows/place/read-order-money';
 import {
     standingRows,
     type StoredRow,
     taxDayOf,
-} from '../../../src/workflows/place/write-amount-rows.ts';
+} from '~/workflows/place/write-amount-rows';
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),
 }));
 

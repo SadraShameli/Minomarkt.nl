@@ -2,10 +2,10 @@ import type { PresentState } from '@minomarkt/emails';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { BookingState } from '@minomarkt/shared/values/order';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
 import { type Subject, SubjectType } from './person-message.ts';
 
 export async function readPresent(

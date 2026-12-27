@@ -2,7 +2,7 @@ import { ProductStatus } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     DISH_COLUMNS,
     type DishSheet,
@@ -11,14 +11,14 @@ import {
     type NameBooks,
     NameKind,
     titleOfField,
-} from '../../../src/workflows/catalogue/dish-columns.ts';
+} from '~/workflows/catalogue/dish-columns';
 import {
     findDoubles,
     matchRows,
     readRow,
     readRows,
-} from '../../../src/workflows/catalogue/look-at-import.ts';
-import { toTable } from '../../../src/workflows/reports/table-file.ts';
+} from '~/workflows/catalogue/look-at-import';
+import { toTable } from '~/workflows/reports/table-file';
 import { dish } from './examples.ts';
 
 const EMPTY = makeNameBook([]);

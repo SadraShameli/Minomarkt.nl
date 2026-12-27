@@ -15,11 +15,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     NumberField,
     TextField,
-} from '../../../../src/admin/components/settings/fields.tsx';
-import { KeyField } from '../../../../src/admin/components/settings/key-field.tsx';
-import { ListField } from '../../../../src/admin/components/settings/list-field.tsx';
-import { SettingsForm } from '../../../../src/admin/components/settings/settings-form.tsx';
-import { differencesOf } from '../../../../src/admin/components/settings/versions.tsx';
+} from '~/admin/components/settings/fields';
+import { KeyField } from '~/admin/components/settings/key-field';
+import { ListField } from '~/admin/components/settings/list-field';
+import { SettingsForm } from '~/admin/components/settings/settings-form';
+import { differencesOf } from '~/admin/components/settings/versions';
 
 const ask = vi.fn();
 

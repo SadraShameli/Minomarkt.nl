@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
@@ -8,8 +10,8 @@ import type { Session } from '@minomarkt/shared/shapes/sign-in';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 
 const SECONDS_PER_DAY = 24 * 60 * 60;
 const SHORT_SECONDS = 2 * SECONDS_PER_DAY;
@@ -55,6 +57,7 @@ export async function makeSession(
             app_metadata: { customer_id: customerId },
             auth_identity_id: '',
             iat,
+            jti: randomUUID(),
             mfa_challenge_completed_at: null,
             mfa_enabled: false,
             user_metadata: {},

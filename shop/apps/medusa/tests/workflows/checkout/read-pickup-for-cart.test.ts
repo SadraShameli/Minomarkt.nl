@@ -10,20 +10,20 @@ import { BookingState } from '@minomarkt/shared/values/order';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { DISH_MODULE } from '../../../src/modules/dish/index.ts';
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
-import type { TimeSpan } from '../../../src/modules/pickup/count.ts';
-import { PICKUP_MODULE } from '../../../src/modules/pickup/index.ts';
-import type { DaysRequest } from '../../../src/modules/pickup/service.ts';
-import { offerDays } from '../../../src/modules/pickup/times.ts';
-import { readPickupForCart } from '../../../src/workflows/checkout/read-pickup-for-cart.ts';
+import { readProblem } from '~/lib/problem';
+import { DISH_MODULE } from '~/modules/dish/index';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { TimeSpan } from '~/modules/pickup/count';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { DaysRequest } from '~/modules/pickup/service';
+import { offerDays } from '~/modules/pickup/times';
+import { readPickupForCart } from '~/workflows/checkout/read-pickup-for-cart';
 
 const { saved } = vi.hoisted(() => ({
     saved: {} as Record<string, Record<string, unknown>>,
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async (group: SettingGroup) =>
         Settings[group].parse(saved[group] ?? {}),
 }));

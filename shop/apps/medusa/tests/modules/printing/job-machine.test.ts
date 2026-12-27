@@ -16,7 +16,7 @@ import {
     mayPrint,
     reject,
     release,
-} from '../../../src/modules/printing/job-machine.ts';
+} from '~/modules/printing/job-machine';
 
 const NOW = new Date('2027-01-09T16:00:00.000Z');
 const SOON = new Date(NOW.getTime() + 60_000);

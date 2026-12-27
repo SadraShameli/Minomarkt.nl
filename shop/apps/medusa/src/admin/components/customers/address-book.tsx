@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
     type BookedAddress,
     CUSTOMER_ADDRESSES,
-} from '../../lib/customers/api.ts';
+} from '~/admin/lib/customers/api';
 import { OwnerOnly } from '../access/owner-only.tsx';
 import { Line } from './block.tsx';
 import { CorrectionDrawer } from './correction-drawer.tsx';
@@ -53,7 +53,11 @@ function AddressActions({
                 key={JSON.stringify(address)}
                 send={(values) => ({
                     address: place,
-                    body: { ...values, is_default_shipping: address.isDefault },
+                    body: {
+                        ...values,
+                        is_default_shipping: address.isDefault,
+                        seen: address.savedState,
+                    },
                 })}
                 title={t('account.address.change')}
             >
@@ -70,6 +74,7 @@ function AddressActions({
                             body: {
                                 ...textsOf(address),
                                 is_default_shipping: true,
+                                seen: address.savedState,
                             },
                             title: t('account.address.makeDefault'),
                         })
@@ -85,6 +90,7 @@ function AddressActions({
                 onClick={() =>
                     void correct({
                         address: place,
+                        body: { seen: address.savedState },
                         method: 'DELETE',
                         title: t('account.address.remove'),
                     })

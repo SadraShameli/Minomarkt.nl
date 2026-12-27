@@ -4,7 +4,7 @@ import {
     forEachRow,
     type NextRows,
     ROWS_AT_ONCE,
-} from '../../../../src/workflows/running/clean-up/batches.ts';
+} from '~/workflows/running/clean-up/batches';
 
 const rows = Array.from({ length: ROWS_AT_ONCE + 1 }, (_, index) => ({
     id: String(index).padStart(4, '0'),

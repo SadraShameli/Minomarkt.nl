@@ -1,11 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { checkBackups, config } from '../../src/jobs/backup-check.ts';
+import { checkBackups, config } from '~/jobs/backup-check';
 import type {
     CopiesState,
     PartState,
-} from '../../src/workflows/running/read-backup-state.ts';
+} from '~/workflows/running/read-backup-state';
 
 const mocks = vi.hoisted(() => ({
     readChanges: vi.fn(),
@@ -15,21 +15,21 @@ const mocks = vi.hoisted(() => ({
     writeErrorSettings: vi.fn(),
 }));
 
-vi.mock('../../src/lib/jobs/run-job.ts', () => ({
+vi.mock('~/lib/jobs/run-job', () => ({
     defineJob: ({ name, times }: { name: string; times: string }) => ({
         config: { name, schedule: times },
     }),
 }));
-vi.mock('../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({ run: mocks.run }),
 }));
-vi.mock('../../src/workflows/running/read-backup-state.ts', () => ({
+vi.mock('~/workflows/running/read-backup-state', () => ({
     BACKUP_CHECK: 'backup-check',
     readChanges: mocks.readChanges,
     readCopies: mocks.readCopies,
     readLastCopies: mocks.readLastCopies,
 }));
-vi.mock('../../src/workflows/running/write-error-settings.ts', () => ({
+vi.mock('~/workflows/running/write-error-settings', () => ({
     writeErrorSettings: mocks.writeErrorSettings,
 }));
 
@@ -89,6 +89,31 @@ describe('the job that watches the copies', () => {
         await checkBackups(scope);
         expect(mocks.readCopies).not.toHaveBeenCalled();
     });
+
+    it('looks at once when nothing was looked at before', async () => {
+        vi.setSystemTime(new Date('2027-01-09T00:45:00.000Z'));
+        mocks.readLastCopies.mockResolvedValue(null);
+        expect(await checkBackups(scope)).toEqual({
+            changes: good,
+            copies: copiesOf('2027-01-09'),
+        });
+    });
+
+    it.each(['copy', 'photos', 'restoreTest'] as const)(
+        'looks at every turn while %s is not good, also before 06:00',
+        async (part) => {
+            mocks.readLastCopies.mockResolvedValue(
+                copiesOf('2027-01-09', { [part]: late }),
+            );
+            for (const time of ['01:00', '09:00']) {
+                vi.setSystemTime(new Date(`2027-01-09T${time}:00.000Z`));
+                expect(await checkBackups(scope)).toEqual({
+                    changes: good,
+                    copies: copiesOf('2027-01-09'),
+                });
+            }
+        },
+    );
 
     it('gives each late part its own alert of the day', async () => {
         mocks.readChanges.mockResolvedValue(late);

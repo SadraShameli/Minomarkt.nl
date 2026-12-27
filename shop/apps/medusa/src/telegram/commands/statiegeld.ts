@@ -5,12 +5,12 @@ import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '../../lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     type Category,
     readCategories,
     readDeposits,
-} from '../../workflows/reports/read/deposits.ts';
+} from '~/workflows/reports/read/deposits';
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { toScreen, wordsOf } from '../order-list.ts';

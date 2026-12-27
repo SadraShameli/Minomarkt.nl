@@ -6,9 +6,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     type Job,
     JOB_MESSAGES,
-} from '../../../src/modules/printing/job-machine.ts';
-import type { JobChange } from '../../../src/modules/printing/service.ts';
-import { claimNextJob } from '../../../src/workflows/printing/connector/claim.ts';
+} from '~/modules/printing/job-machine';
+import type { JobChange } from '~/modules/printing/service';
+import { claimNextJob } from '~/workflows/printing/connector/claim';
 
 const { printing } = vi.hoisted(() => ({
     printing: {
@@ -19,15 +19,15 @@ const { printing } = vi.hoisted(() => ({
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/workflows/printing/print-content.ts', () => ({
+vi.mock('~/workflows/printing/print-content', () => ({
     readPrintContent: async () => {
         throw new Error('Invented fault');
     },
 }));
-vi.mock('../../../src/workflows/printing/print-receipt.ts', () => ({
+vi.mock('~/workflows/printing/print-receipt', () => ({
     catchUpPrinting: vi.fn(),
 }));
-vi.mock('../../../src/workflows/printing/print-settings.ts', () => ({
+vi.mock('~/workflows/printing/print-settings', () => ({
     printingOf: () => printing,
 }));
 

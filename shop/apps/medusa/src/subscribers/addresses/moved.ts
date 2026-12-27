@@ -6,12 +6,12 @@ import {
 import { SHOP_EVENT_CONTENT, ShopEvent } from '@minomarkt/shared/events';
 import { z } from 'zod';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { ThingSource } from '../../workflows/addresses/read-things.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { ThingSource } from '~/workflows/addresses/read-things';
 import {
     reportMoved,
     reportMovedTerm,
-} from '../../workflows/addresses/report-moved.ts';
+} from '~/workflows/addresses/report-moved';
 
 const Changed = z.object({ id: z.string() });
 

@@ -8,12 +8,12 @@ import {
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BrevoResult } from '../../../src/lib/brevo/answers.ts';
+import { BrevoResult } from '~/lib/brevo/answers';
 import type {
     InviteTemplate,
     NamedTemplate,
-} from '../../../src/lib/brevo/client.ts';
-import { prepareTemplate } from '../../../src/workflows/newsletter/prepare-template.ts';
+} from '~/lib/brevo/client';
+import { prepareTemplate } from '~/workflows/newsletter/prepare-template';
 
 const { brevo, saved, state } = vi.hoisted(() => ({
     brevo: {
@@ -25,10 +25,10 @@ const { brevo, saved, state } = vi.hoisted(() => ({
     state: { isOpen: true, storedId: '' },
 }));
 
-vi.mock('../../../src/lib/brevo/client.ts', () => ({
+vi.mock('~/lib/brevo/client', () => ({
     openBrevo: async () => (state.isOpen ? brevo : null),
 }));
-vi.mock('../../../src/workflows/messages/shop-details.ts', () => ({
+vi.mock('~/workflows/messages/shop-details', () => ({
     readShopDetails: async () => ({
         address: {
             city: 'Voorbeeldstad',
@@ -45,7 +45,7 @@ vi.mock('../../../src/workflows/messages/shop-details.ts', () => ({
     }),
 }));
 vi.mock(
-    '../../../src/workflows/settings/read/owner-settings.ts',
+    '~/workflows/settings/read/owner-settings',
     () => ({
         readOwnerSettings: async () => ({
             content: { brevoTemplateId: state.storedId },
@@ -54,7 +54,7 @@ vi.mock(
         }),
     }),
 );
-vi.mock('../../../src/workflows/settings/save-settings.ts', () => ({
+vi.mock('~/workflows/settings/save-settings', () => ({
     saveSettings: createWorkflow('save-settings', (input: object) => {
         const save = createStep('write-setting', async (given: object) => {
             saved(given);

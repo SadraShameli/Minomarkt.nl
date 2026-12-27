@@ -31,20 +31,20 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import {
     type ChoiceKey,
     choiceGroups,
-} from '../../../../infra/start-data/data/choices.ts';
-import { coupons } from '../../../../infra/start-data/data/coupons.ts';
+} from '@minomarkt/infra/start-data/data/choices';
+import { coupons } from '@minomarkt/infra/start-data/data/coupons';
 import {
     type CustomerKey,
     customers,
-} from '../../../../infra/start-data/data/customers.ts';
-import type { DishKey } from '../../../../infra/start-data/data/dishes.ts';
+} from '@minomarkt/infra/start-data/data/customers';
+import type { DishKey } from '@minomarkt/infra/start-data/data/dishes';
 import {
     type Order,
     type OrderRefund,
     orders,
     PaymentAnswer,
-} from '../../../../infra/start-data/data/orders.ts';
-import { packages } from '../../../../infra/start-data/data/packages.ts';
+} from '@minomarkt/infra/start-data/data/orders';
+import { packages } from '@minomarkt/infra/start-data/data/packages';
 import { ORDERS_MODULE } from '../modules/orders';
 import { readRecord } from '../modules/orders/history';
 import type { OrdersService } from '../modules/orders/service';

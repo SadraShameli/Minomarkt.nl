@@ -5,14 +5,14 @@ import {
 } from '@medusajs/framework/utils';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { PACKAGE_TYPE } from '../../../../src/lib/hidden-products.ts';
-import { readProblem } from '../../../../src/lib/problem.ts';
-import { checkPreviewCode } from '../../../../src/workflows/catalogue/preview-code.ts';
-import { readPreviewAddress } from '../../../../src/workflows/catalogue/read/read-preview-address.ts';
+import { PACKAGE_TYPE } from '~/lib/hidden-products';
+import { readProblem } from '~/lib/problem';
+import { checkPreviewCode } from '~/workflows/catalogue/preview-code';
+import { readPreviewAddress } from '~/workflows/catalogue/read/read-preview-address';
 
 const { readEnvironment } = vi.hoisted(() => ({ readEnvironment: vi.fn() }));
 
-vi.mock('../../../../src/environment.ts', () => ({ readEnvironment }));
+vi.mock('~/environment', () => ({ readEnvironment }));
 
 function scopeWith(products: readonly object[]): MedusaContainer {
     const services: Readonly<Record<string, unknown>> = {

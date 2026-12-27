@@ -2,7 +2,7 @@ import type { AuthIdentityProviderService } from '@medusajs/framework/types';
 import { MedusaError } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { OldPasswordService } from '../../../src/modules/old-password/service.ts';
+import { OldPasswordService } from '~/modules/old-password/service';
 
 const EMAIL = 'noor@example.test';
 const HASH = '$wp$2y$04$H4uWTDmo1E2W024siEQPQ./Vxi/yh0U1PjhsryUy9dOVTYYGUN9ZG';

@@ -1,7 +1,7 @@
 import type { APIRequestContext } from '@playwright/test';
 import { z } from 'zod';
 
-import { questions } from '../../../infra/start-data/data/pages.ts';
+import { questions } from '@minomarkt/infra/start-data/data/pages';
 import { expect, test } from '../fixtures/shop.ts';
 import { categoryOf } from '../menu/catalogue-steps.ts';
 import { dishOf, dishPage, packagePage } from '../menu/shop-data.ts';

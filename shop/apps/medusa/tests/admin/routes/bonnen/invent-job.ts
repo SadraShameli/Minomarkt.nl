@@ -10,7 +10,7 @@ import {
 import type {
     PrintBoard,
     PrintJobView,
-} from '../../../../src/workflows/printing/read/board-shape.ts';
+} from '~/workflows/printing/read/board-shape';
 
 export function inventJob(changes: Partial<PrintJobView> = {}): PrintJobView {
     return {

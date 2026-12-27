@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { FoundKind } from '@minomarkt/shared/shapes/search';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { searchShop } from '../../../src/workflows/search/search-shop.ts';
+import { searchShop } from '~/workflows/search/search-shop';
 
 const NOTHING = { dishIds: [], packageIds: [] };
 const search = vi.fn();

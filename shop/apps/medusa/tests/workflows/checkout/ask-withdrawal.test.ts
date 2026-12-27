@@ -5,9 +5,9 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { askWithdrawal } from '../../../src/workflows/checkout/ask-withdrawal.ts';
+import { readProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { askWithdrawal } from '~/workflows/checkout/ask-withdrawal';
 
 const calls = vi.hoisted(() => ({
     createOrderNotes: vi.fn(),
@@ -21,13 +21,13 @@ const calls = vi.hoisted(() => ({
     updateOrderRecords: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.readSettings,
 }));
-vi.mock('../../../src/workflows/orders/read/customer-order.ts', () => ({
+vi.mock('~/workflows/orders/read/customer-order', () => ({
     readCustomerOrder: calls.readCustomerOrder,
 }));
-vi.mock('../../../src/workflows/messages/queue-message.ts', async () => {
+vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         queueMessage: sdk.createStep('queue-message', async (message) => {
@@ -36,7 +36,7 @@ vi.mock('../../../src/workflows/messages/queue-message.ts', async () => {
         }),
     };
 });
-vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
+vi.mock('~/workflows/messages/raise-alert', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     const step = sdk.createStep('raise-alert', async (alert) => {
         await calls.raiseAlert(alert);

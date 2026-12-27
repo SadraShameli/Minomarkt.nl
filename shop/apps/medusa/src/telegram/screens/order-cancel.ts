@@ -9,13 +9,13 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
 import {
     startCancelling,
     tryCancellingAgain,
-} from '../../workflows/staff-orders/confirm-cancel.ts';
-import type { Asker } from '../../workflows/staff-orders/confirmation.ts';
-import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
+} from '~/workflows/staff-orders/confirm-cancel';
+import type { Asker } from '~/workflows/staff-orders/confirmation';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import { TRY_CANCEL_AGAIN } from '../card.ts';
 import { questionScreen, resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';

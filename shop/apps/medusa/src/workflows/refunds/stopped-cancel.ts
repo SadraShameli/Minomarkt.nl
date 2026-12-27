@@ -3,10 +3,10 @@ import { Modules, OrderStatus } from '@medusajs/framework/utils';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { subDays } from 'date-fns';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
 import type { StoppedWork } from '../payments/stopped-work.ts';
 import { wasRefused } from '../payments/sync-refunds.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';

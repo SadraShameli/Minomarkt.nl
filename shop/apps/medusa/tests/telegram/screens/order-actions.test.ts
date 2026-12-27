@@ -5,41 +5,41 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem, throwProblem } from '../../../src/lib/problem.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import { answerShort, isOnScreen } from '../../../src/telegram/deliver.ts';
-import { showOrder } from '../../../src/telegram/screens/order.ts';
-import part from '../../../src/telegram/screens/order-actions.ts';
-import { handOver } from '../../../src/workflows/orders/hand-over.ts';
-import { notPickedUp } from '../../../src/workflows/orders/not-picked-up.ts';
-import { takeStep } from '../../../src/workflows/staff-orders/staff-steps.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
+import type { ShopContext } from '~/telegram/context';
+import { answerShort, isOnScreen } from '~/telegram/deliver';
+import { showOrder } from '~/telegram/screens/order';
+import part from '~/telegram/screens/order-actions';
+import { handOver } from '~/workflows/orders/hand-over';
+import { notPickedUp } from '~/workflows/orders/not-picked-up';
+import { takeStep } from '~/workflows/staff-orders/staff-steps';
 
 const { delay, sync } = vi.hoisted(() => ({ delay: vi.fn(), sync: vi.fn() }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/telegram/deliver.ts', () => ({
+vi.mock('~/telegram/deliver', () => ({
     answerShort: vi.fn(),
     isOnScreen: vi.fn(),
 }));
-vi.mock('../../../src/telegram/screens/order.ts', () => ({
+vi.mock('~/telegram/screens/order', () => ({
     showOrder: vi.fn(),
 }));
-vi.mock('../../../src/workflows/orders/delay-order.ts', () => ({
+vi.mock('~/workflows/orders/delay-order', () => ({
     delayOrder: () => ({ run: delay }),
 }));
-vi.mock('../../../src/workflows/orders/hand-over.ts', () => ({
+vi.mock('~/workflows/orders/hand-over', () => ({
     handOver: vi.fn(),
 }));
-vi.mock('../../../src/workflows/orders/not-picked-up.ts', () => ({
+vi.mock('~/workflows/orders/not-picked-up', () => ({
     notPickedUp: vi.fn(),
 }));
-vi.mock('../../../src/workflows/staff-orders/staff-steps.ts', () => ({
+vi.mock('~/workflows/staff-orders/staff-steps', () => ({
     takeStep: vi.fn(),
 }));
-vi.mock('../../../src/workflows/staff-orders/read/find-record.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ order_id: 'order_1' }),
 }));
-vi.mock('../../../src/workflows/telegram/sync-card.ts', () => ({
+vi.mock('~/workflows/telegram/sync-card', () => ({
     syncCard: () => ({ run: sync }),
 }));
 

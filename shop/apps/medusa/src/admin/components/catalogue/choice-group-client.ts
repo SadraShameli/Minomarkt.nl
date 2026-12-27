@@ -5,8 +5,8 @@ import { z } from 'zod';
 import type {
     ChoiceGroupForOwner,
     ListedGroup,
-} from '../../../workflows/catalogue/read/read-choice-groups.ts';
-import type { SavedChoiceGroup } from '../../../workflows/catalogue/save-choice-group.ts';
+} from '~/workflows/catalogue/read/read-choice-groups';
+import type { SavedChoiceGroup } from '~/workflows/catalogue/save-choice-group';
 import { CATALOGUE_KEY, readFromShop } from './catalogue-client.ts';
 
 export const CHOICE_GROUPS = '/admin/shop/choice-groups';

@@ -10,32 +10,32 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import type { OrderRow } from '../../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
+import type { OrderRow } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type {
     Booking,
     PickupService,
-} from '../../../modules/pickup/service.ts';
+} from '~/modules/pickup/service';
 import {
     isActive,
     NEEDS_ATTENTION,
-} from '../../../modules/printing/job-machine.ts';
+} from '~/modules/printing/job-machine';
 import type {
     JobRow,
     JobsForBoard,
-} from '../../../modules/printing/service.ts';
-import { STAFF_MODULE } from '../../../modules/staff/index.ts';
-import type { StaffService } from '../../../modules/staff/service.ts';
-import { readSettings } from '../../../modules/system/settings/read.ts';
-import { addColumns } from '../../staff-orders/read/order-lines.ts';
+} from '~/modules/printing/service';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
+import { readSettings } from '~/modules/system/settings/read';
+import { addColumns } from '~/workflows/staff-orders/read/order-lines';
 import {
     type MoneyRows,
     moneyForStaff,
     readMoneyRows,
-} from '../../staff-orders/read/order-money.ts';
-import { orderedLineOf } from '../../place/save-line-amounts.ts';
+} from '~/workflows/staff-orders/read/order-money';
+import { orderedLineOf } from '~/workflows/place/save-line-amounts';
 import { printingOf, settingsThatWork } from '../print-settings.ts';
 import type {
     PrintBoard,

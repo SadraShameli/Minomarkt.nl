@@ -12,8 +12,8 @@ import {
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
 import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
-import { OPEN_STATES } from '../workflows/staff-orders/read/board.ts';
 import { AskedKind } from './access.ts';
 import type { ShopContext } from './context.ts';
 import { type ListPlace, subjectIn } from './list-place.ts';
@@ -71,7 +71,7 @@ export function orderListLine({
     toCollectCents,
     totalCents,
 }: OrderInShort): string {
-    const isOpen = OPEN_STATES.includes(state);
+    const isOpen = TO_BE_PICKED_UP.includes(state);
     const line = [
         `${STATE_SIGNS[state]} #${number}`,
         ...(pickup === null

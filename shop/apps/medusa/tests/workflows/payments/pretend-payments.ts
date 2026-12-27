@@ -7,9 +7,9 @@ import {
     PayMethod,
 } from '@minomarkt/shared/values/order';
 
-import type { OrderRow } from '../../../src/modules/orders/history.ts';
-import { PAYMENTS_MODULE } from '../../../src/modules/payments/index.ts';
-import type { AttemptRow } from '../../../src/workflows/payments/attempts.ts';
+import type { OrderRow } from '~/modules/orders/history';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { AttemptRow } from '~/workflows/payments/attempts';
 
 const PLACED_AT = new Date('2027-01-09T12:00:00Z');
 

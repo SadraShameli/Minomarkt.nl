@@ -3,9 +3,9 @@ import { Modules } from '@medusajs/framework/utils';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { COUPONS_MODULE } from '../../../../src/modules/coupons/index.ts';
-import { PEOPLE_MODULE } from '../../../../src/modules/people/index.ts';
-import { readOwnerFacts } from '../../../../src/workflows/settings/read/owner-facts.ts';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import { readOwnerFacts } from '~/workflows/settings/read/owner-facts';
 
 const calls = vi.hoisted(() => ({
     listCouponRules: vi.fn(),
@@ -14,10 +14,10 @@ const calls = vi.hoisted(() => ({
     readKey: vi.fn(),
 }));
 
-vi.mock('../../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_ADDRESS: 'https://example.test' }),
 }));
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey: calls.readKey,
 }));
 
@@ -72,6 +72,21 @@ describe('what a settings page knows besides the settings', () => {
             SettingGroup.Welcome,
         );
         expect(welcomeCoupons).toEqual([{ code: 'VOORBEELD', id: 'promo_1' }]);
+    });
+
+    it('is every switch, except of messages that go with a button', async () => {
+        calls.listOneTimeLinks.mockResolvedValue([]);
+        const { alertSwitches, messageSwitches } = await readOwnerFacts(
+            scope,
+            SettingGroup.Messages,
+        );
+        const kinds = messageSwitches.map(({ kind }) => kind);
+        expect(kinds).toContain('stock_alert_confirm');
+        expect(kinds).not.toContain('stock_alert_back');
+        expect(kinds).not.toContain('shop_withdrawal');
+        expect(alertSwitches.map(({ kind }) => kind)).not.toContain(
+            'withdrawal',
+        );
     });
 
     it('is the mailbox that waits, until it is confirmed', async () => {

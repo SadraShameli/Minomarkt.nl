@@ -8,19 +8,19 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { subDays } from 'date-fns';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { TELEGRAM_MODULE } from '../../modules/telegram/index.ts';
-import type { TelegramService } from '../../modules/telegram/service.ts';
-import { forgottenCard, FORGOTTEN_MARK } from '../../telegram/card.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
+import { forgottenCard, FORGOTTEN_MARK } from '~/telegram/card';
 import {
     DAYS_WITH_PERSONAL_DATA,
     emptyText,
     forgetEach,
     type Forgotten,
-} from '../../telegram/forget.ts';
-import { toMessage } from '../../telegram/screen.ts';
+} from '~/telegram/forget';
+import { toMessage } from '~/telegram/screen';
 import { readOrder } from '../staff-orders/read/read-order.ts';
 
 const CARDS_PER_TURN = 500;

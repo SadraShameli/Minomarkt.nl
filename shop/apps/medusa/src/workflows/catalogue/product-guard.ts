@@ -9,11 +9,11 @@ import { problemText } from '@minomarkt/emails/lib/problem-texts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
-import { PACKAGES_MODULE } from '../../modules/packages/index.ts';
-import type { PackagesService } from '../../modules/packages/service.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { PACKAGES_MODULE } from '~/modules/packages/index';
+import type { PackagesService } from '~/modules/packages/service';
 import {
     asksAboutAllergens,
     requireDetails,

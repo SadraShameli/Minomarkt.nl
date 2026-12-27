@@ -10,22 +10,22 @@ import {
     claim,
     expire,
     finish,
-} from '../../../apps/medusa/src/modules/printing/job-machine.ts';
-import { PrintRefusal } from '../../../apps/medusa/src/modules/printing/refusals.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
-import { actorOf } from '../../../apps/medusa/src/modules/staff/access/log.ts';
+} from '@minomarkt/medusa/src/modules/printing/job-machine';
+import { PrintRefusal } from '@minomarkt/medusa/src/modules/printing/refusals';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { actorOf } from '@minomarkt/medusa/src/modules/staff/access/log';
 import {
     type ClaimedJob,
     claimNextJob,
-} from '../../../apps/medusa/src/workflows/printing/connector/claim.ts';
-import { stopChangedJobs } from '../../../apps/medusa/src/workflows/printing/handle-print-job.ts';
+} from '@minomarkt/medusa/src/workflows/printing/connector/claim';
+import { stopChangedJobs } from '@minomarkt/medusa/src/workflows/printing/handle-print-job';
 import {
     printAgain,
     printFirst,
-} from '../../../apps/medusa/src/workflows/printing/print-receipt.ts';
+} from '@minomarkt/medusa/src/workflows/printing/print-receipt';
 import {
     inventDish,
     type InventedDish,

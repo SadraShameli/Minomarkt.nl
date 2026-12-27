@@ -12,8 +12,8 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import type { Page } from '@playwright/test';
 
-import { MenuRunState } from '../../../apps/medusa/src/workflows/google/menu-run.ts';
-import { settings } from '../../../infra/start-data/data/settings.ts';
+import { MenuRunState } from '@minomarkt/medusa/src/workflows/google/menu-run';
+import { settings } from '@minomarkt/infra/start-data/data/settings';
 import { dashboard, readLog } from '../access/own-staff.ts';
 import {
     expectSaved,

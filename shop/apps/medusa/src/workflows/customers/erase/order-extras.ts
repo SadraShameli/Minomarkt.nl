@@ -1,12 +1,12 @@
 import { OrderMeasuring } from '@minomarkt/shared/shapes/measuring';
 import { ReviewRequestState } from '@minomarkt/shared/values/people';
 
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../modules/payments/index.ts';
-import type { PaymentsService } from '../../../modules/payments/service.ts';
-import { REVIEWS_MODULE } from '../../../modules/reviews/index.ts';
-import type { ReviewsService } from '../../../modules/reviews/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { REVIEWS_MODULE } from '~/modules/reviews/index';
+import type { ReviewsService } from '~/modules/reviews/service';
 import {
     done,
     lines,

@@ -3,8 +3,8 @@ import { dayOf } from '@minomarkt/shared/dates';
 import { cleanPhone } from '@minomarkt/shared/phone';
 import type { SearchWordInput } from '@minomarkt/shared/shapes/search';
 
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 
 const LONG_NUMBER = /(?:\d[\s().+/-]*){7}/;
 

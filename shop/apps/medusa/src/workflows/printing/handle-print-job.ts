@@ -22,9 +22,9 @@ import {
 import { subHours } from 'date-fns';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import {
     cancel,
     type Job,
@@ -32,16 +32,16 @@ import {
     type JobStep,
     reject,
     release,
-} from '../../modules/printing/job-machine.ts';
-import { PrintRefusal } from '../../modules/printing/refusals.ts';
-import type { JobRow } from '../../modules/printing/service.ts';
+} from '~/modules/printing/job-machine';
+import { PrintRefusal } from '~/modules/printing/refusals';
+import type { JobRow } from '~/modules/printing/service';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { STAFF_MODULE } from '../../modules/staff/index.ts';
-import type { StaffService } from '../../modules/staff/service.ts';
+} from '~/modules/staff/access/confirm';
+import { actorOf } from '~/modules/staff/access/log';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
 import { logAction } from '../access/log-action.ts';
 import { refusePrint } from '../documents/receipt-source.ts';
 import { orRefuse } from '../orders/staff-step.ts';

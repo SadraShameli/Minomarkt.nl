@@ -3,11 +3,11 @@ import { expect, it, vi } from 'vitest';
 
 import listener, {
     config,
-} from '../../../src/subscribers/messages/message-queued.ts';
+} from '~/subscribers/messages/message-queued';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
-vi.mock('../../../src/workflows/messages/send-message.ts', () => ({
+vi.mock('~/workflows/messages/send-message', () => ({
     sendMessage: () => ({ run }),
 }));
 

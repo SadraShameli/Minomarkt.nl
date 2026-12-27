@@ -5,17 +5,17 @@ import type {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type CategoryForOwner,
     readCategory,
-} from '../../../../../workflows/catalogue/read/read-category.ts';
+} from '~/workflows/catalogue/read/read-category';
 import {
     SaveCategoryBody,
     type SavedCategory,
     startSavingCategory,
-} from '../../../../../workflows/catalogue/save-category.ts';
-import { readInput } from '../../../../read-input.ts';
+} from '~/workflows/catalogue/save-category';
+import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

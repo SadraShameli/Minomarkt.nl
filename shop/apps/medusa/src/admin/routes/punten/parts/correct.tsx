@@ -6,13 +6,13 @@ import { type FormEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { OwnerOnly } from '../../../components/access/owner-only.tsx';
-import { useConfirmedAction } from '../../../components/access/use-confirmed-action.tsx';
-import { CALM_WHEN_WRONG } from '../../../components/settings/field-frame.tsx';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { CALM_WHEN_WRONG } from '~/admin/components/settings/field-frame';
 import {
     CUSTOMER_ADDRESSES,
     CUSTOMERS_KEY,
-} from '../../../lib/customers/api.ts';
+} from '~/admin/lib/customers/api';
 
 const EMPTY = { expiresOn: '', order: '', points: '', reason: '' };
 

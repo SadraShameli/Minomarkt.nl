@@ -8,18 +8,18 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
-import type { CouponsService } from '../../modules/coupons/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
 import {
     type OrderRow,
     readLastChange,
     readRecord,
-} from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import { paidBefore } from '../../modules/orders/paid-before.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { paidBefore } from '~/modules/orders/paid-before';
+import type { OrdersService } from '~/modules/orders/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { orderAddresses } from '../orders/order-addresses.ts';
 import { readCustomerOf } from '../orders/read-order-points.ts';
 import { readStateOfNow } from '../place/change-state.ts';

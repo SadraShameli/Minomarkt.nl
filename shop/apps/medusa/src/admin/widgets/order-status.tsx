@@ -12,7 +12,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { LiveKind } from '../../lib/live-change.ts';
+import { LiveKind } from '~/lib/live-change';
 import { OrderActions } from '../components/orders/order-actions.tsx';
 import { OrderSection } from '../components/orders/order-section.tsx';
 import {

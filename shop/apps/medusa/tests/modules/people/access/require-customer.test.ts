@@ -6,8 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     readCustomer,
     requireCustomer,
-} from '../../../../src/modules/people/access/require-customer.ts';
-import { PEOPLE_MODULE } from '../../../../src/modules/people/index.ts';
+} from '~/modules/people/access/require-customer';
+import { PEOPLE_MODULE } from '~/modules/people/index';
 
 const CUSTOMER = 'cus_invented';
 const EMAIL = 'invented@example.test';
@@ -26,15 +26,18 @@ const AUTH: AuthContext = {
 const UNAUTHORIZED = { type: MedusaError.Types.UNAUTHORIZED };
 
 function makeScope({
+    ended = null,
     customers = [{ email: EMAIL, id: CUSTOMER }],
     profiles = [{ id: 'cusprof_1', sessions_valid_after: SIGNED_OUT_AT }],
 }: {
+    ended?: object | null;
     customers?: { email: string; id: string }[];
     profiles?: { id: string; sessions_valid_after: Date | null }[];
 } = {}) {
     const listCustomerProfiles = vi.fn(async () => profiles);
     const modules: Readonly<Record<string, unknown>> = {
         [Modules.CUSTOMER]: { listCustomers: async () => customers },
+        [Modules.CACHING]: { get: async () => ended },
         [PEOPLE_MODULE]: { listCustomerProfiles },
     };
     const scope = {
@@ -114,5 +117,19 @@ describe('readCustomer', () => {
         const old = { ...AUTH, iat: SECOND_OF_SIGN_OUT - 60 };
         expect(await readCustomer(scope, old)).toBeNull();
         expect(await readCustomer(scope, undefined)).toBeNull();
+    });
+});
+
+describe('a session that was signed out', () => {
+    const numbered = { ...AUTH, exp: SECOND_OF_SIGN_OUT + 60, jti: 'one' };
+
+    it('is refused from then on', async () => {
+        const { scope } = makeScope({ ended: { isEnded: true } });
+        expect(await readCustomer(scope, numbered)).toBeNull();
+    });
+
+    it('works until then', async () => {
+        const { scope } = makeScope();
+        expect((await readCustomer(scope, numbered))?.customerId).toBe(CUSTOMER);
     });
 });

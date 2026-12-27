@@ -37,7 +37,10 @@ export function samplePackage(
         googleId: '21',
         hasChoices: false,
         key,
-        lines: lineIds.map((id) => sampleLine(id)),
+        lines: lineIds.map((id) => ({
+            ...sampleLine(id),
+            itemId: `item-${id}`,
+        })),
         maximumPieces: 5,
         name: 'Samen',
         packageId: 'samen',

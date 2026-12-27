@@ -1,5 +1,7 @@
 # How an Agent Builds
 
+**STOP, 27 December 2026, the owner's word: nothing heavy runs on the owner's Mac any more.** Our test shops used up its memory and crashed it. No `bun run local`, no Docker, no database, no browser, no test round, no data move on that computer, also not one at a time and not after waiting. `turn.sh take` refuses. Write and read only, and say what is not proven. The lead says where runs go.
+
 Every agent that writes code for the new shop reads this file first, then the files it names. The owner gave the go on 26 December 2026 (C39).
 
 ## Before the first line
@@ -18,6 +20,7 @@ Every agent that writes code for the new shop reads this file first, then the fi
 6. The repository is public: no customer data, secrets, server addresses, private names or sales figures. Invented data only. Invented phone numbers are `06 000000xx` and `020 000 xxxx`; a push with another number is refused. Search everything that is committed with `bash shop/infra/secrets/pre-push --all-files`.
    After every change of a Payload field run `payload migrate:create <name>` in `shop/apps/web` and commit its files: nothing makes those tables by itself any more. A local shop made before this stops at the start and prints the command to begin again once.
 7. No comments in any file. Names explain the code. No `any`, fixed values as `as const` or enums, colours only from the theme, never red, Dutch texts with "je".
+   Imports are short: `~/...` is `src/` in `apps/web` and `apps/medusa`, other parts by name (`@minomarkt/medusa/src/...`, `@minomarkt/tests/...`). A branch from before 27 December turns them with `bun ~/.claude/projects/-Users-sadrashameli-Personal-minomarkt/tool/short-paths.ts "$PWD"` in its own `shop/`, commits, and only then merges `nextjs-shop-build`. Without a reason to merge, leave it: the lead does it.
 8. Simple code: no dead code, no options that nobody uses, no second way for the same thing.
    Prices come only from `amountText` in `@minomarkt/shared/amounts` and look as today: "€16,00".
 

@@ -1,6 +1,6 @@
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { dashboard } from '../access/own-staff.ts';
 import {
     type CataloguePage,

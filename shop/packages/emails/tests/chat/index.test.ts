@@ -8,11 +8,11 @@ import {
 import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { readButton } from '../../src/chat/buttons.ts';
-import { chatMessages } from '../../src/chat/index.ts';
-import { LONGEST_TEXT } from '../../src/chat/markup.ts';
-import { CHAT_MESSAGES } from '../../src/registry.ts';
-import { chatSamples } from '../../src/samples/index.ts';
+import { readButton } from '@minomarkt/emails/chat/buttons';
+import { chatMessages } from '@minomarkt/emails/chat/index';
+import { LONGEST_TEXT } from '@minomarkt/emails/chat/markup';
+import { CHAT_MESSAGES } from '@minomarkt/emails/registry';
+import { chatSamples } from '@minomarkt/emails/samples/index';
 import { shop } from '../shop.ts';
 
 const start = MessagesSettings.parse({}).chatAlerts;

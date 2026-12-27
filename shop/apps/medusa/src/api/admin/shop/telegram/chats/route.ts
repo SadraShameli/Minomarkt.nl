@@ -6,23 +6,23 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
-import { SetupFault } from '../../../../../telegram/setup.ts';
-import { readBody } from '../../../../../workflows/settings/input.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { SetupFault } from '~/telegram/setup';
+import { readBody } from '~/workflows/settings/input';
 import {
     ChatsBody,
-    readChats,
+    type ChatsForOwner,
+    readChatsForOwner,
     saveChats,
-    type SavedChat,
-} from '../../../../../workflows/settings/save-chats.ts';
-import { telegramSetup } from '../../../../../workflows/telegram/telegram-setup.ts';
+} from '~/workflows/settings/save-chats';
+import { telegramSetup } from '~/workflows/telegram/telegram-setup';
 
 export async function GET(
     { auth_context: auth, scope }: AuthenticatedMedusaRequest,
-    response: MedusaResponse<{ chats: SavedChat[] }>,
+    response: MedusaResponse<ChatsForOwner>,
 ): Promise<void> {
     await requireStaff(scope, auth, StaffAction.SettingsChange);
-    response.json({ chats: await readChats(scope) });
+    response.json(await readChatsForOwner(scope));
 }
 
 export async function POST(
@@ -30,9 +30,9 @@ export async function POST(
     response: MedusaResponse<{ readonly isFollowedUp: boolean }>,
 ): Promise<void> {
     const person = await requireStaff(scope, auth, StaffAction.SettingsChange);
-    const { chats } = readBody(ChatsBody, body);
+    const { chats, seen } = readBody(ChatsBody, body);
     const { result } = await saveChats(scope).run({
-        input: { chats, key: randomUUID(), person },
+        input: { chats, key: randomUUID(), person, seen },
     });
     if (!result.isChanged) {
         response.json({ isFollowedUp: true });

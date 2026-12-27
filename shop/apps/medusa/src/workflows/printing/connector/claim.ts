@@ -13,21 +13,21 @@ import { JobState, type PaperLayout } from '@minomarkt/shared/values/order';
 import { captureException } from '@sentry/bun';
 import { subMinutes } from 'date-fns';
 
-import { readEnvironment } from '../../../environment.ts';
-import type { ClaimRequest } from '../../../modules/printing/claim.ts';
+import { readEnvironment } from '~/environment';
+import type { ClaimRequest } from '~/modules/printing/claim';
 import {
     cancel,
     JOB_MESSAGES,
     LEASE_SECONDS,
     postpone,
     reject,
-} from '../../../modules/printing/job-machine.ts';
-import type { JobRow } from '../../../modules/printing/service.ts';
+} from '~/modules/printing/job-machine';
+import type { JobRow } from '~/modules/printing/service';
 import {
     hashSecret,
     makeSecret,
-} from '../../../modules/printing/stations.ts';
-import type { KnownStation } from '../../../modules/staff/access/print-station.ts';
+} from '~/modules/printing/stations';
+import type { KnownStation } from '~/modules/staff/access/print-station';
 import { readPrintContent } from '../print-content.ts';
 import { catchUpPrinting } from '../print-receipt.ts';
 import { printingOf } from '../print-settings.ts';

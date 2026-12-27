@@ -8,14 +8,14 @@ import {
 import type {
     GoogleMenu,
     GoogleMenuItem,
-} from '../../workflows/google/build-menu.ts';
-import { NANOS_PER_CENT } from '../../workflows/google/menu-price.ts';
+} from '~/workflows/google/build-menu';
+import { NANOS_PER_CENT } from '~/workflows/google/menu-price';
 import {
     type MenuRun,
     MenuRunState,
     menuRunText,
-} from '../../workflows/google/menu-run.ts';
-import { syncGoogleMenu } from '../../workflows/google/sync-google-menu.ts';
+} from '~/workflows/google/menu-run';
+import { syncGoogleMenu } from '~/workflows/google/sync-google-menu';
 import {
     type CommandContext,
     defineCommand,

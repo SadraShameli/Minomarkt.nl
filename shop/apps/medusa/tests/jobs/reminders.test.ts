@@ -3,9 +3,9 @@ import { RefundState } from '@minomarkt/shared/values/order';
 import { subDays, subHours } from 'date-fns';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { remindCustomers } from '../../src/jobs/reminders.ts';
-import { PAYMENTS_MODULE } from '../../src/modules/payments/index.ts';
-import { SYSTEM_MODULE } from '../../src/modules/system/index.ts';
+import { remindCustomers } from '~/jobs/reminders';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 
 const calls = vi.hoisted(() => ({
     readMailStart: vi.fn(),
@@ -14,24 +14,24 @@ const calls = vi.hoisted(() => ({
     sendStockAlerts: vi.fn(),
 }));
 
-vi.mock('../../src/lib/jobs/run-job.ts', () => ({
+vi.mock('~/lib/jobs/run-job', () => ({
     defineJob: (job: object) => Object.assign(async () => {}, { config: job }),
 }));
 vi.mock(
-    '../../src/workflows/messages/mail-start.ts',
+    '~/workflows/messages/mail-start',
     async (original) => ({
         ...(await original<object>()),
         readMailStart: calls.readMailStart,
     }),
 );
 vi.mock(
-    '../../src/workflows/order-messages/queue-refund-message.ts',
+    '~/workflows/order-messages/queue-refund-message',
     () => ({ queueRefundMessage: () => ({ run: calls.refund }) }),
 );
-vi.mock('../../src/workflows/order-messages/send-reminders.ts', () => ({
+vi.mock('~/workflows/order-messages/send-reminders', () => ({
     sendReminders: calls.sendReminders,
 }));
-vi.mock('../../src/workflows/stock-alerts/send-stock-alerts.ts', () => ({
+vi.mock('~/workflows/stock-alerts/send-stock-alerts', () => ({
     sendStockAlerts: calls.sendStockAlerts,
 }));
 

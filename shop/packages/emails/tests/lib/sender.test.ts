@@ -5,9 +5,9 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { MailRoute, senderOf } from '../../src/lib/sender.ts';
-import { messages } from '../../src/messages/index.ts';
-import { samples } from '../../src/samples/index.ts';
+import { MailRoute, senderOf } from '@minomarkt/emails/lib/sender';
+import { messages } from '@minomarkt/emails/messages/index';
+import { samples } from '@minomarkt/emails/samples/index';
 import { shop } from '../shop.ts';
 
 const mails = messages

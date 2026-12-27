@@ -2,7 +2,7 @@ import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import { after, type NextRequest, NextResponse } from 'next/server';
 
 import { PAGE_LINKS } from '~/content/page-link-list';
-import { environment } from '~/environment';
+import { environment } from '@minomarkt/web/src/environment';
 import { MISSING_PAGE } from '~/lib/missing-page';
 import { PREVIEW_COOKIE } from '~/server/preview-cookie';
 
@@ -12,6 +12,7 @@ import { AddressAnswerKind, type WelcomePage } from './types';
 import { rememberUnknown } from './unknown';
 
 const LONGEST_WAIT_MS = 3000;
+const LONGEST_FIRST_WAIT_MS = 10_000;
 const READING_METHODS: readonly string[] = ['GET', 'HEAD'];
 
 const MAY_CHANGE_BACK = { 'cache-control': 'no-cache' } as const;
@@ -21,7 +22,10 @@ const GONE_FOR_GOOD = 410;
 const LASTING = 308;
 const TEMPORARY = 307;
 
-async function askSite(init: RequestInit): Promise<Response> {
+async function askSite(
+    init: RequestInit,
+    waitMs = LONGEST_WAIT_MS,
+): Promise<Response> {
     const answer = await fetch(
         new URL('/internal/addresses', environment.SITE_URL),
         {
@@ -32,7 +36,7 @@ async function askSite(init: RequestInit): Promise<Response> {
                 'x-site-key': environment.SITE_KEY,
             },
             redirect: 'error',
-            signal: AbortSignal.timeout(LONGEST_WAIT_MS),
+            signal: AbortSignal.timeout(waitMs),
         },
     );
     if (!answer.ok) {
@@ -41,9 +45,10 @@ async function askSite(init: RequestInit): Promise<Response> {
     return answer;
 }
 
-const keeper = keepAddressBook(async () =>
-    (await askSite({ method: 'GET' })).json(),
-);
+const keeper = keepAddressBook(async (isFirst) => {
+    const waitMs = isFirst ? LONGEST_FIRST_WAIT_MS : LONGEST_WAIT_MS;
+    return (await askSite({ method: 'GET' }, waitMs)).json();
+});
 
 const remember = rememberUnknown((address) =>
     askSite({ body: JSON.stringify({ address }), method: 'POST' }),
@@ -68,7 +73,7 @@ async function findAnswer(
     if (!READING_METHODS.includes(request.method) || isForOthers(address)) {
         return null;
     }
-    const known = keeper.read();
+    const known = await keeper.open();
     if (known === null) {
         return null;
     }

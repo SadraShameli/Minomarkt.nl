@@ -16,10 +16,10 @@ import { JobState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readEnvironment } from '../../environment.ts';
-import { PRINTING_MODULE } from '../../modules/printing/index.ts';
-import type { PrintingService } from '../../modules/printing/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readEnvironment } from '~/environment';
+import { PRINTING_MODULE } from '~/modules/printing/index';
+import type { PrintingService } from '~/modules/printing/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { readJobs } from '../messages/message-overview.ts';
 
 export const USUAL_ROWS = 15;

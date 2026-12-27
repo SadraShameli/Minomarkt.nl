@@ -6,35 +6,44 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { createOrderFulfillmentWorkflow } from '@medusajs/medusa/core-flows';
+import type { Actor } from '@minomarkt/shared/shapes/staff';
 import {
     CancelCause,
     OrderState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { withOrderLock } from '../../apps/medusa/src/lib/locks.ts';
-import { CHOICES_MODULE } from '../../apps/medusa/src/modules/choices/index.ts';
-import type { ChoicesService } from '../../apps/medusa/src/modules/choices/service.ts';
-import { StepKind } from '../../apps/medusa/src/modules/orders/history.ts';
-import { correctStep } from '../../apps/medusa/src/workflows/orders/correct-step.ts';
-import { makeReady } from '../../apps/medusa/src/workflows/orders/make-ready.ts';
-import { startPreparing } from '../../apps/medusa/src/workflows/orders/start-preparing.ts';
-import { syncPayments } from '../../apps/medusa/src/workflows/payments/sync-payments.ts';
-import { changeState } from '../../apps/medusa/src/workflows/place/change-state.ts';
-import { startCancel } from '../../apps/medusa/src/workflows/refunds/cancel-order.ts';
-import { freeChoiceStock } from '../../apps/medusa/src/workflows/stock/choice-stock.ts';
+import { withOrderLock } from '@minomarkt/medusa/src/lib/locks';
+import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
+import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
+import { StepKind } from '@minomarkt/medusa/src/modules/orders/history';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
+import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
+import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
+import { finishBeforeAction } from '@minomarkt/medusa/src/workflows/payments/stopped-work';
+import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
+import { changeState } from '@minomarkt/medusa/src/workflows/place/change-state';
+import { findOpenFulfillment } from '@minomarkt/medusa/src/workflows/refunds/cancel-open-fulfillment';
+import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
+import { freeChoiceStock } from '@minomarkt/medusa/src/workflows/stock/choice-stock';
 import {
     type FulfilledPieces,
     holdFulfilledStock,
-} from '../../apps/medusa/src/workflows/stock/fulfilled-stock.ts';
+} from '@minomarkt/medusa/src/workflows/stock/fulfilled-stock';
 import {
     readFreePieces,
     readStockItems,
     withAdjustedStock,
-} from '../../apps/medusa/src/workflows/stock/stock-levels.ts';
+} from '@minomarkt/medusa/src/workflows/stock/stock-levels';
 import { askedBy } from '../integration/money/invented-order.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
@@ -43,6 +52,7 @@ import { waitFor } from './together.ts';
 import { letTimePass } from './watch.ts';
 
 const STOCK = 40;
+const NOTE = 'Verkeerde knop';
 
 const FulfilledOrder = z.object({
     fulfillments: z.tuple([
@@ -94,6 +104,29 @@ const onlyFreeChoices = createWorkflow(
     'stopped-stock-free-choices',
     (input: WorkflowData<{ orderId: string }>) =>
         new WorkflowResponse(freeChoiceStock(input)),
+);
+
+const onlyStepBack = createWorkflow(
+    'stopped-stock-step-back',
+    (input: WorkflowData<{ actor: Actor; orderId: string }>) => {
+        withOrderLock(input.orderId, () =>
+            changeState(
+                transform({ input }, ({ input: { actor, orderId } }) => ({
+                    actor,
+                    cause: null,
+                    channel: Channel.Dashboard,
+                    holdUntil: null,
+                    kind: StepKind.Correction,
+                    note: NOTE,
+                    orderId,
+                    reason: null,
+                    seenState: OrderState.Ready,
+                    to: OrderState.Preparing,
+                })),
+            ),
+        );
+        return new WorkflowResponse(input.orderId);
+    },
 );
 
 let shop: MoneyShop<PretendMollie>;
@@ -162,6 +195,41 @@ const STOPS = [
     ['after the stock of the dishes', holdAgain],
     ['after the order, before the fulfilment', undoOnOrder],
 ] as const;
+
+const FINISHES = [
+    [
+        'the job, also when it runs twice',
+        async (orderId: string) => {
+            for (let turn = 0; turn < 2; turn += 1) {
+                await letTimePass(shop, orderId, 2);
+                await syncPayments(shop.scope);
+            }
+        },
+    ],
+    [
+        'the next action',
+        async (orderId: string) => {
+            await finishBeforeAction(shop.scope, orderId);
+        },
+    ],
+] as const;
+
+async function readStepBack(orderId: string) {
+    const [lines, notes] = await Promise.all([
+        shop.scope.resolve<StaffService>(STAFF_MODULE).listActionLogs({
+            action: StaffAction.OrderCorrectStep,
+            subject: orderId,
+        }),
+        shop.scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .listOrderNotes({ order_id: orderId }),
+    ]);
+    return {
+        fulfillmentId: await findOpenFulfillment(shop.scope, orderId),
+        notes: notes.map(({ text }) => text),
+        people: lines.map(({ person }) => person),
+    };
+}
 
 async function readStock(scope: MedusaContainer): Promise<number[]> {
     const items = [
@@ -251,6 +319,67 @@ describe.each([WayToPay.Online, WayToPay.Cash])('a ready order, %s', (way) => {
             reason: '',
         });
         expect(await readStock(shop.scope)).toEqual(before);
+    });
+});
+
+describe('a step back from ready that stops halfway', () => {
+    it.each(
+        STOPS.flatMap(([stopped, stop]) =>
+            FINISHES.map(
+                ([finished, finish]) =>
+                    [stopped, finished, stop, finish] as const,
+            ),
+        ),
+    )('stops %s and is finished by %s', async (_s, _f, stop, finish) => {
+        const before = await readStock(shop.scope);
+        const orderId = await readyOrder(WayToPay.Cash);
+        const used = await readStock(shop.scope);
+        const { actor } = askedBy(owner);
+        await onlyStepBack(shop.scope).run({ input: { actor, orderId } });
+        await stop(orderId);
+        await finish(orderId);
+        expect(await shop.readState(orderId)).toBe(OrderState.Preparing);
+        expect(await readStock(shop.scope)).toEqual(used);
+        expect(await readStepBack(orderId)).toEqual({
+            fulfillmentId: null,
+            notes: [NOTE],
+            people: [owner.staffId],
+        });
+        await makeReady(shop.scope).run({
+            input: { ...askedBy(owner), orderId },
+        });
+        expect(await readStock(shop.scope)).toEqual(used);
+        await startCancel(shop.scope, {
+            ...askedBy(owner),
+            cause: CancelCause.Staff,
+            orderId,
+            reason: '',
+        });
+        expect(await readStock(shop.scope)).toEqual(before);
+    });
+
+    it('leaves the fulfilment of a later ready alone', async () => {
+        const orderId = await readyOrder(WayToPay.Cash);
+        const { actor } = askedBy(owner);
+        await onlyStepBack(shop.scope).run({ input: { actor, orderId } });
+        await finishBeforeAction(shop.scope, orderId);
+        const items = await shop.scope
+            .resolve(Modules.ORDER)
+            .listOrderLineItems({ order_id: orderId });
+        await createOrderFulfillmentWorkflow(shop.scope).run({
+            input: {
+                items: items.map(({ id, quantity }) => ({
+                    id,
+                    quantity: Number(quantity),
+                })),
+                no_notification: true,
+                order_id: orderId,
+            },
+        });
+        const made = await findOpenFulfillment(shop.scope, orderId);
+        await finishBeforeAction(shop.scope, orderId);
+        expect(made).not.toBeNull();
+        expect(await findOpenFulfillment(shop.scope, orderId)).toBe(made);
     });
 });
 

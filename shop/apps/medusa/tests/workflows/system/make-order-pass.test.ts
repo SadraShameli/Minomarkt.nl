@@ -3,7 +3,7 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { startOrderPass } from '../../../src/workflows/system/make-order-pass.ts';
+import { startOrderPass } from '~/workflows/system/make-order-pass';
 
 const UNTIL = '2030-01-09T13:00:00.000Z';
 
@@ -16,26 +16,26 @@ const calls = vi.hoisted(() => ({
     writeRefused: vi.fn(),
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_ADDRESS: 'https://example.test' }),
 }));
-vi.mock('../../../src/modules/staff/access/confirm.ts', () => ({
+vi.mock('~/modules/staff/access/confirm', () => ({
     askConfirmation: calls.askConfirmation,
     useConfirmation: calls.useConfirmation,
 }));
-vi.mock('../../../src/modules/staff/access/log.ts', () => ({
+vi.mock('~/modules/staff/access/log', () => ({
     actorOf: ({ id }: StaffPerson) => ({ staffId: id }),
     writeRefused: calls.writeRefused,
 }));
-vi.mock('../../../src/modules/system/order-pass.ts', () => ({
+vi.mock('~/modules/system/order-pass', () => ({
     hashOrderPass: (code: string) => `hash of ${code.length} signs`,
     removeOrderPass: vi.fn(),
     saveOrderPass: calls.saveOrderPass,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.readSettings,
 }));
-vi.mock('../../../src/workflows/access/log-action.ts', async () => {
+vi.mock('~/workflows/access/log-action', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         logAction: sdk.createStep('log-action', async (line: unknown) => {

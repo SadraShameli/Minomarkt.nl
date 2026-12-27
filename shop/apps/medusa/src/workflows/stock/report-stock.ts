@@ -15,7 +15,7 @@ import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readSettings } from '~/modules/system/settings/read';
 import { readDishPhotos } from '../messages/dish-photos.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import type { StockChange } from './stock-levels.ts';

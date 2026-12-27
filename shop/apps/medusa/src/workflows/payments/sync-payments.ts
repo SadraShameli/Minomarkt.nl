@@ -14,15 +14,15 @@ import {
 } from '@minomarkt/shared/values/order';
 import { subDays, subMinutes } from 'date-fns';
 
-import { readProblem } from '../../lib/problem.ts';
-import { isMollieOff } from '../../modules/mollie/client.ts';
-import { readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
+import { readProblem } from '~/lib/problem';
+import { isMollieOff } from '~/modules/mollie/client';
+import { readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import {
     isOpenAttempt,

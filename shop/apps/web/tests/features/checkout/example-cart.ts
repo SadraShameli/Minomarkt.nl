@@ -31,7 +31,6 @@ export const EXAMPLE_CART: CartView = {
     lines: [],
     mark: 'one',
     mayAskReview: true,
-    mayAskReview: true,
     method: null,
     note: '',
     openOrder: null,
@@ -43,5 +42,5 @@ export const EXAMPLE_CART: CartView = {
     removed: [],
     reviewRefused: false,
     way: null,
-    welcome: { applied: false, missingCents: 0, remembered: false },
+    welcome: { applied: false, remembered: false },
 };

@@ -9,18 +9,18 @@ import {
 import { ActorKind, BlockReason } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
-import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
-import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import {
     PointsCause,
     type PointsService,
-} from '../../../apps/medusa/src/modules/points/service.ts';
-import { readPerson } from '../../../apps/medusa/src/workflows/customers/read/person.ts';
-import { readPersonOrders } from '../../../apps/medusa/src/workflows/customers/read/person-orders.ts';
-import { readPointsHistory } from '../../../apps/medusa/src/workflows/customers/read/points-history.ts';
+} from '@minomarkt/medusa/src/modules/points/service';
+import { readPerson } from '@minomarkt/medusa/src/workflows/customers/read/person';
+import { readPersonOrders } from '@minomarkt/medusa/src/workflows/customers/read/person-orders';
+import { readPointsHistory } from '@minomarkt/medusa/src/workflows/customers/read/points-history';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';
 

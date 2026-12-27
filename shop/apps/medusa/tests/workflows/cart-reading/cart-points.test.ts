@@ -3,12 +3,12 @@ import { DepositMode } from '@minomarkt/shared/values/order';
 import { readPointsRules } from '@minomarkt/money';
 import { describe, expect, it } from 'vitest';
 
-import { amountsOf } from '../../../src/workflows/cart/apply-amounts.ts';
+import { amountsOf } from '~/workflows/cart/apply-amounts';
 import {
     NEW_NOTES,
     type ShopCart,
-} from '../../../src/workflows/cart/read-cart.ts';
-import { pointsOf } from '../../../src/workflows/cart-reading/cart-points.ts';
+} from '~/workflows/cart/read-cart';
+import { pointsOf } from '~/workflows/cart-reading/cart-points';
 import { cartWith, rowOf } from '../cart/shop-cart.ts';
 
 const member = {
@@ -45,7 +45,6 @@ describe('the points of a cart', () => {
             spendable: 0,
             spendableCents: 0,
             spent: 0,
-            spentCents: 0,
         });
     });
 
@@ -67,7 +66,6 @@ describe('the points of a cart', () => {
         expect(pointsFor(cart, 80)).toMatchObject({
             spendable: 80,
             spent: 60,
-            spentCents: 300,
         });
     });
 

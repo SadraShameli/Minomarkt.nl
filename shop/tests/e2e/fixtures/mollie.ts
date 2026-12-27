@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test';
 import {
     PaymentChoice,
     type RefundAnswer,
-} from '../../../infra/local/mollie/store.ts';
+} from '@minomarkt/infra/local/mollie/store';
 import { readSetting } from './settings.ts';
 
 const PAY_TIME = 30_000;

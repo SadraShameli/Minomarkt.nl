@@ -3,7 +3,7 @@ import { createHmac, randomInt } from 'node:crypto';
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import type { Page } from '@playwright/test';
 
-import { terms } from '../../../infra/start-data/data/terms.ts';
+import { terms } from '@minomarkt/infra/start-data/data/terms';
 import { keepInside } from '../fixtures/borders.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';

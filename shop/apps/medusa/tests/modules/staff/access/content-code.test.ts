@@ -6,11 +6,11 @@ import {
     exchangeContentCode,
     makeContentCode,
     readContentPerson,
-} from '../../../../src/modules/staff/access/content-code.ts';
+} from '~/modules/staff/access/content-code';
 
 const { requireStaff } = vi.hoisted(() => ({ requireStaff: vi.fn() }));
 
-vi.mock('../../../../src/modules/staff/access/require-staff.ts', () => ({
+vi.mock('~/modules/staff/access/require-staff', () => ({
     requireStaff,
 }));
 

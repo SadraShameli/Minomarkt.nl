@@ -4,14 +4,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Block, Fault, Line } from '../../../components/customers/block.tsx';
-import { Pages } from '../../../components/customers/pages.tsx';
+import { Block, Fault, Line } from '~/admin/components/customers/block';
+import { Pages } from '~/admin/components/customers/pages';
 import {
     PRIVACY_KEY,
     type PrivacyRequestForStaff,
     readPrivacyRequests,
-} from '../../../lib/customers/data-api.ts';
-import { momentText } from '../../../lib/moment-text.ts';
+} from '~/admin/lib/customers/data-api';
+import { momentText } from '~/admin/lib/moment-text';
 
 const PER_PAGE = 20;
 const LOOK_AGAIN_MS = 15_000;

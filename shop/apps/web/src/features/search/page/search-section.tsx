@@ -1,4 +1,9 @@
-import type { Dish, Menu, Package } from '@minomarkt/shared/shapes/catalogue';
+import {
+    type Dish,
+    DishCard as DishCardShape,
+    type Menu,
+    type Package,
+} from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import {
     GROUP_TITLES,
@@ -76,7 +81,7 @@ function DishTiles({
                             )?.name
                         }
                         depositMode={depositMode}
-                        dish={dish}
+                        dish={DishCardShape.parse(dish)}
                         listName={ListName.SearchResults}
                     />
                 </li>

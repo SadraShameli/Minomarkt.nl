@@ -4,7 +4,7 @@ import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import { AmountPart } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { choicesOf } from '../../../staff-orders/read/order-lines.ts';
+import { choicesOf } from '~/workflows/staff-orders/read/order-lines';
 import type { Period } from '../period.ts';
 import {
     type DatedOrder,

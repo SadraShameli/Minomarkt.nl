@@ -10,9 +10,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     GET,
     POST,
-} from '../../../../../../src/api/admin/shop/tax/rates/route.ts';
-import { findRule } from '../../../../../../src/api/rules/index.ts';
-import { readProblem } from '../../../../../../src/lib/problem.ts';
+} from '~/api/admin/shop/tax/rates/route';
+import { findRule } from '~/api/rules/index';
+import { readProblem } from '~/lib/problem';
 
 const calls = vi.hoisted(() => ({
     askConfirmation: vi.fn(),
@@ -22,19 +22,20 @@ const calls = vi.hoisted(() => ({
 }));
 
 vi.mock(
-    '../../../../../../src/modules/staff/access/require-staff.ts',
+    '~/modules/staff/access/require-staff',
     () => ({ requireStaff: calls.requireStaff }),
 );
-vi.mock('../../../../../../src/modules/staff/access/confirm.ts', () => ({
+vi.mock('~/modules/staff/access/confirm', () => ({
     askConfirmation: calls.askConfirmation,
     useConfirmation: calls.useConfirmation,
 }));
-vi.mock('../../../../../../src/workflows/vat/set-vat-rate.ts', () => ({
+vi.mock('~/workflows/vat/set-vat-rate', () => ({
     setVatRate: () => ({ run: calls.run }),
 }));
 
 const OWNER = { id: 'staff_1', name: 'Sam', role: Role.Owner };
 const NEW_RATE = { rate: 1000, validFrom: '2027-02-01', vatClass: 'low' };
+const ASKED_RATE = { ...NEW_RATE, before: 900 };
 const CODE = 'invented-confirmation';
 const ledger = {
     listVatRates: async () => [
@@ -90,7 +91,7 @@ describe('the VAT percentages', () => {
         expect([person, action, content]).toEqual([
             OWNER,
             StaffAction.TaxRate,
-            NEW_RATE,
+            ASKED_RATE,
         ]);
         expect(lines[0]).toBe(
             'Het lage tarief gaat van 9% naar 10% vanaf 1 feb 2027.',
@@ -99,13 +100,25 @@ describe('the VAT percentages', () => {
     });
 
     it('are saved with the key of the confirmation', async () => {
-        calls.useConfirmation.mockResolvedValue(NEW_RATE);
+        calls.useConfirmation.mockResolvedValue(ASKED_RATE);
         calls.run.mockResolvedValue({ result: NEW_RATE });
         await ask(POST, { confirmation: CODE });
         expect(calls.run).toHaveBeenCalledWith({
             input: expect.objectContaining({ ...NEW_RATE, key: CODE }),
         });
         expect(response.json).toHaveBeenCalledWith(NEW_RATE);
+    });
+
+    it('are not saved over a rate that changed after the question', async () => {
+        calls.useConfirmation.mockResolvedValue({
+            ...ASKED_RATE,
+            before: 800,
+        });
+        const fault = await ask(POST, { confirmation: CODE }).catch(
+            (error: unknown) => error,
+        );
+        expect(readProblem(fault)?.code).toBe(ProblemCode.ChangedMeanwhile);
+        expect(calls.run).not.toHaveBeenCalled();
     });
 
     it('change nothing when a confirmation was used before', async () => {

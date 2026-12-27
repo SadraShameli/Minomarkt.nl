@@ -6,8 +6,8 @@ import {
     StandardQuestion,
     StandardReport,
     StockFilter,
-} from '../../../../../src/workflows/reports/read/standard/question.ts';
-import { readStandardReport } from '../../../../../src/workflows/reports/read/standard/read.ts';
+} from '~/workflows/reports/read/standard/question';
+import { readStandardReport } from '~/workflows/reports/read/standard/read';
 import { rowsOf } from '../blocks.ts';
 import { DAY, pretendShop, tablesOf } from '../pretend-shop.ts';
 
@@ -16,11 +16,11 @@ const { readSettings, readStoredCatalogue } = vi.hoisted(() => ({
     readStoredCatalogue: vi.fn(),
 }));
 
-vi.mock('../../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
 vi.mock(
-    '../../../../../src/workflows/menu/stored-catalogue.ts',
+    '~/workflows/menu/stored-catalogue',
     async (original) => ({
         ...(await original<object>()),
         readStoredCatalogue,

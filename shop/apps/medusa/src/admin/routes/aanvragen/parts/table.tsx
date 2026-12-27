@@ -15,8 +15,8 @@ import { useTranslation } from 'react-i18next';
 import {
     MANY_ACTIONS,
     type RequestView,
-} from '../../../../workflows/requests/request-views.ts';
-import { momentText } from '../../../lib/moment-text.ts';
+} from '~/workflows/requests/request-views';
+import { momentText } from '~/admin/lib/moment-text';
 import { previewOf, senderOf } from './read.ts';
 import { RequestStatus } from './status.tsx';
 

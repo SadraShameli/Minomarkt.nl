@@ -3,22 +3,22 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { JobState } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import {
     begin,
     claim,
     expire,
     type Job,
     JOB_MESSAGES,
-} from '../../../apps/medusa/src/modules/printing/job-machine.ts';
+} from '@minomarkt/medusa/src/modules/printing/job-machine';
 import {
     cancelJobsOfOrder,
     handleJob,
     JobWork,
     stopChangedJobs,
-} from '../../../apps/medusa/src/workflows/printing/handle-print-job.ts';
-import { printFirst } from '../../../apps/medusa/src/workflows/printing/print-receipt.ts';
+} from '@minomarkt/medusa/src/workflows/printing/handle-print-job';
+import { printFirst } from '@minomarkt/medusa/src/workflows/printing/print-receipt';
 import {
     inventDish,
     type InventedDish,

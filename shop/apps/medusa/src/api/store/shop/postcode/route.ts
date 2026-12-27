@@ -4,8 +4,8 @@ import {
     PostcodeQuestion,
 } from '@minomarkt/shared/shapes/addresses';
 
-import { findAddress } from '../../../../lib/postcode/client.ts';
-import { readInput } from '../../../read-input.ts';
+import { findAddress } from '~/lib/postcode/client';
+import { readInput } from '~/api/read-input';
 
 export async function GET(
     { query, scope }: MedusaRequest,

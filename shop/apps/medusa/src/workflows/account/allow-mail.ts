@@ -9,9 +9,9 @@ import {
     giveBackAttempt,
     isReached,
     type LimitAnswer,
-} from '../../api/limits/count.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/api/limits/count';
+import { throwProblem } from '~/lib/problem';
+import { readSettings } from '~/modules/system/settings/read';
 
 const EVERYBODY = '';
 

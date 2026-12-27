@@ -19,6 +19,7 @@ permissions:
 concurrency:
     group: shop-release
     cancel-in-progress: false
+    queue: max
 
 jobs:
     images:

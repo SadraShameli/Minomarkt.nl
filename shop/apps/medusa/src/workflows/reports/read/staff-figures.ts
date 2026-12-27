@@ -8,6 +8,10 @@ import {
     type OrderSource,
     OrderState,
 } from '@minomarkt/shared/values/order';
+import {
+    countsAsOrder,
+    TO_BE_PICKED_UP,
+} from '@minomarkt/shared/values/order-steps';
 
 import {
     comparisonBlock,
@@ -62,11 +66,6 @@ const LETTERS_OF_MONTH = 7;
 const WAITING: readonly OrderState[] = [
     OrderState.Received,
     OrderState.Preparing,
-];
-
-export const OPEN_STATES: readonly OrderState[] = [
-    ...WAITING,
-    OrderState.Ready,
 ];
 
 export const WAY_NAMES: Readonly<Record<WayPaid, string>> = {
@@ -142,10 +141,6 @@ function sold(orders: readonly OrderWithMoney[]): Sold {
     };
 }
 
-export function countsAsOrder({ facts, record }: OrderWithMoney): boolean {
-    return record.state !== OrderState.Cancelled && !facts.isRefunded;
-}
-
 function hourText(startsAt: Date): string {
     const hour = Number(timeOf(startsAt).split(':')[0]);
     const clock = (value: number): string =>
@@ -207,7 +202,9 @@ export function addUpFigures(
     orders: readonly OrderWithMoney[],
     now: Date,
 ): StaffFigures {
-    const counting = orders.filter(countsAsOrder);
+    const counting = orders.filter(({ facts, record }) =>
+        countsAsOrder(record.state, facts.isRefunded),
+    );
     const total = sold(counting);
     const times = counting
         .flatMap(({ pickup }) => (pickup ? timeOf(pickup.startsAt) : []))
@@ -238,7 +235,7 @@ export function addUpFigures(
         ),
         openCents: sum(orders, ({ facts }) => facts.openCents),
         openOrders: orders.filter(({ record }) =>
-            OPEN_STATES.includes(record.state),
+            TO_BE_PICKED_UP.includes(record.state),
         ).length,
         origins: [...perOrigin]
             .map(([origin, own]) => [origin, own.length] as const)

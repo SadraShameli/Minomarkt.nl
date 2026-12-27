@@ -6,13 +6,13 @@ import {
 import { ShopEvent } from '@minomarkt/shared/events';
 import { MessageState } from '@minomarkt/shared/values/message-kinds';
 
-import { describeError } from '../../lib/describe-error.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
+import { describeError } from '~/lib/describe-error';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 import type {
     AddedMessage,
     NewMessage,
     SystemService,
-} from '../../modules/system/service.ts';
+} from '~/modules/system/service';
 
 interface StepScope {
     readonly container: MedusaContainer;

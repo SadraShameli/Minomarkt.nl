@@ -4,8 +4,8 @@ import type { PointsSettings } from '@minomarkt/shared/settings/points';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 
-import { POINTS_MODULE } from '../../modules/points/index.ts';
-import type { PointsService } from '../../modules/points/service.ts';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { PointsService } from '~/modules/points/service';
 import { amountsOf, type CalculatedCart } from '../cart/apply-amounts.ts';
 import type { ShopCart } from '../cart/read-cart.ts';
 
@@ -50,7 +50,6 @@ export function pointsOf(
         spendable: maySpend ? atMost.pointsSpent : 0,
         spendableCents: maySpend ? atMost.total.pointsCents : 0,
         spent: amounts.pointsSpent,
-        spentCents: amounts.total.pointsCents,
         earned: amounts.pointsEarned,
         earnedCents: worthOfPoints(
             amounts.pointsEarned,

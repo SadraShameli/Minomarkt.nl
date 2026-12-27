@@ -18,6 +18,7 @@ import {
 } from '@minomarkt/shared/shapes/shop-check';
 import {
     AlertKind,
+    MessageChannel,
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
 import { JobState } from '@minomarkt/shared/values/order';
@@ -25,22 +26,23 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subDays, subMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { WORKER_STATE } from '../../jobs/worker-state.ts';
-import { describeError } from '../../lib/describe-error.ts';
-import { loadJobs } from '../../lib/jobs/run-job.ts';
-import { withRedis } from '../../lib/redis.ts';
-import { LEDGER_MODULE } from '../../modules/ledger/index.ts';
-import type { LedgerService } from '../../modules/ledger/service.ts';
-import { MollieResult, readMethods } from '../../modules/mollie/client.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PRINTING_MODULE } from '../../modules/printing/index.ts';
-import type { PrintingService } from '../../modules/printing/service.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
-import { TELEGRAM_MODULE } from '../../modules/telegram/index.ts';
-import type { TelegramService } from '../../modules/telegram/service.ts';
+import { WORKER_STATE } from '~/jobs/worker-state';
+import { describeError } from '~/lib/describe-error';
+import { loadJobs } from '~/lib/jobs/run-job';
+import { withRedis } from '~/lib/redis';
+import { LEDGER_MODULE } from '~/modules/ledger/index';
+import type { LedgerService } from '~/modules/ledger/service';
+import { MollieResult, readMethods } from '~/modules/mollie/client';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PRINTING_MODULE } from '~/modules/printing/index';
+import type { PrintingService } from '~/modules/printing/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { readKey, readSettings } from '~/modules/system/settings/read';
+import { KeyFault } from '~/modules/system/settings/row';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
 import { readMenu } from '../menu/read-menu.ts';
 import { SubjectType, subjectText } from '../messages/person-message.ts';
 import { askMonitor, readBackupState } from './read-backup-state.ts';
@@ -204,7 +206,13 @@ async function areOrdersTold(scope: MedusaContainer): Promise<boolean> {
     );
 }
 
+async function isWithoutSms(): Promise<boolean> {
+    const key = await readKey(SettingGroup.Keys, 'birdKey');
+    return !key.ok && key.reason === KeyFault.Missing;
+}
+
 async function areMessagesSent(scope: MedusaContainer): Promise<boolean> {
+    const withoutSms = await isWithoutSms();
     const stuck = await scope
         .resolve<SystemService>(SYSTEM_MODULE)
         .listMessages(
@@ -218,6 +226,7 @@ async function areMessagesSent(scope: MedusaContainer): Promise<boolean> {
                     },
                 ],
                 state: UNSENT_STATES,
+                ...(withoutSms && { channel: { $ne: MessageChannel.Sms } }),
             },
             { select: ['id'], take: 1 },
         );
@@ -309,18 +318,20 @@ async function withinTime(work: Promise<boolean>): Promise<boolean> {
     }
 }
 
-function checksOf(menu: Promise<Menu>): Readonly<Record<ShopPart, Check>> {
+function checksOf(scope: MedusaContainer): Readonly<Record<ShopPart, Check>> {
+    let reading: Promise<Menu> | null = null;
+    const menuOfNow = (): Promise<Menu> => (reading ??= readMenu(scope));
     return {
         [ShopPart.Copies]: areCopiesGood,
         [ShopPart.Database]: isDatabaseGood,
         [ShopPart.Disk]: isDiskGood,
         [ShopPart.Jobs]: areJobsGood,
         [ShopPart.Memory]: isMemoryGood,
-        [ShopPart.Menu]: async () => isMenuGood(await menu),
+        [ShopPart.Menu]: async () => isMenuGood(await menuOfNow()),
         [ShopPart.Messages]: areMessagesSent,
         [ShopPart.Mollie]: isMollieGood,
         [ShopPart.Orders]: areOrdersTold,
-        [ShopPart.Price]: async (scope) => isPriceGood(scope, await menu),
+        [ShopPart.Price]: async () => isPriceGood(scope, await menuOfNow()),
         [ShopPart.Prints]: arePrintsDone,
         [ShopPart.Redis]: isRedisGood,
         [ShopPart.Worker]: doesWorkerRun,
@@ -333,11 +344,12 @@ function hasPart(part: ShopPart): boolean {
 
 export async function readShopState(
     scope: MedusaContainer,
+    parts: readonly ShopPart[] = Object.values(ShopPart),
 ): Promise<ShopCheck> {
     const logger = scope.resolve(ContainerRegistrationKeys.LOGGER);
-    const checks = checksOf(readMenu(scope));
+    const checks = checksOf(scope);
     const answers = await Promise.all(
-        Object.values(ShopPart)
+        parts
             .filter(hasPart)
             .map(async (part): Promise<[ShopPart, PartCheck]> => {
                 try {

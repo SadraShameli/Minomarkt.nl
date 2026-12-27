@@ -9,7 +9,7 @@ import type {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
-import { readKey } from '../../modules/system/settings/read.ts';
+import { readKey } from '~/modules/system/settings/read';
 import { throwProblem } from '../problem.ts';
 import { PostcodeAnswer } from './schemas.ts';
 

@@ -1,18 +1,18 @@
 import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import { openScreen } from '../../../src/telegram/commands/open.ts';
-import { todayScreen } from '../../../src/telegram/commands/vandaag.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
+import { openScreen } from '~/telegram/commands/open';
+import { todayScreen } from '~/telegram/commands/vandaag';
+import { toText } from '~/telegram/screen-text';
 import {
     BoardFilter,
     BoardShown,
     boardOfDay,
     boardOfOpen,
-} from '../../../src/workflows/staff-orders/read/board.ts';
+} from '~/workflows/staff-orders/read/board';
 import { inventShort } from '../invent-short.ts';
 
-vi.mock('../../../src/telegram/access.ts', () => ({
+vi.mock('~/telegram/access', () => ({
     AskedKind: { Command: 'command' },
     openPersonal: vi.fn(),
 }));

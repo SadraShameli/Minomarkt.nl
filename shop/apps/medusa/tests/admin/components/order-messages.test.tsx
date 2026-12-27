@@ -12,10 +12,10 @@ import {
 } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { OrderMessages } from '../../../src/admin/components/order-messages.tsx';
-import type { OrderMessagesView } from '../../../src/workflows/order-messages/shapes.ts';
+import { OrderMessages } from '~/admin/components/order-messages';
+import type { OrderMessagesView } from '~/workflows/order-messages/shapes';
 
-vi.mock('../../../src/admin/lib/live.ts', () => ({ useLive: vi.fn() }));
+vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
 
 const ask = vi.fn();
 

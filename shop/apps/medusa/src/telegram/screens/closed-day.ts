@@ -16,16 +16,16 @@ import type { PickupDay } from '@minomarkt/shared/shapes/pickup';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { hasRole } from '../../modules/staff/access/require-staff.ts';
+import { throwProblem } from '~/lib/problem';
+import { hasRole } from '~/modules/staff/access/require-staff';
 import {
     askToReopen,
     carryOutReopening,
     type DayForStaff,
     readDayForStaff,
-} from '../../workflows/staff-orders/confirm-day.ts';
-import { readPickupDay } from '../../workflows/staff-orders/read/pickup-days.ts';
-import type { OrderToTell } from '../../workflows/staff-orders/read/to-tell.ts';
+} from '~/workflows/staff-orders/confirm-day';
+import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
+import type { OrderToTell } from '~/workflows/staff-orders/read/to-tell';
 import { openPersonal, requireLowestRole } from '../access.ts';
 import { orQuestion, resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';

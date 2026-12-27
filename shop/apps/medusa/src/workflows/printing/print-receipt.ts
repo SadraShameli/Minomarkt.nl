@@ -19,15 +19,15 @@ import { captureException } from '@sentry/bun';
 import { subHours, subMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import {
     cancel,
     mayPrint,
     release,
-} from '../../modules/printing/job-machine.ts';
-import { PrintRefusal } from '../../modules/printing/refusals.ts';
-import type { NewJob } from '../../modules/printing/service.ts';
+} from '~/modules/printing/job-machine';
+import { PrintRefusal } from '~/modules/printing/refusals';
+import type { NewJob } from '~/modules/printing/service';
 import { logAction } from '../access/log-action.ts';
 import { refusePrint } from '../documents/receipt-source.ts';
 import { orRefuse } from '../orders/staff-step.ts';

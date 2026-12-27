@@ -12,6 +12,17 @@ export type Seller = Pick<
     'address' | 'email' | 'kvk' | 'legalName' | 'phone' | 'vat'
 >;
 
+export function sellerOf({
+    address,
+    email,
+    kvk,
+    legalName,
+    phone,
+    vat,
+}: CompanyForSite): Seller {
+    return { address, email, kvk, legalName, phone, vat };
+}
+
 function rowsOf({ address, email, kvk, legalName, phone, vat }: Seller) {
     const town = [address.postcode, address.city].filter(Boolean).join(' ');
     return [

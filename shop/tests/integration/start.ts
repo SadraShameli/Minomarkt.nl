@@ -1,11 +1,11 @@
 import type { ShopMode } from '@minomarkt/shared/mode';
 import { inject } from 'vitest';
 
-import { WorkerMode } from '../../apps/medusa/src/environment.ts';
+import { WorkerMode } from '@minomarkt/medusa/src/environment';
 import {
     openScope,
     type OpenedScope,
-} from '../../apps/medusa/tests/open-scope.ts';
+} from '@minomarkt/medusa/tests/open-scope';
 import { copyPreparedDatabase, emptyRedis } from './databases.ts';
 import { MEDUSA_FOLDER } from './places.ts';
 import { Program } from './program.ts';

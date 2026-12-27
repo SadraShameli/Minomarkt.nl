@@ -6,9 +6,9 @@ import type { RateAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { AmountRowKind } from '@minomarkt/shared/values/order';
 
-import { LEDGER_MODULE } from '../../modules/ledger/index.ts';
-import type { AmountRow } from '../../modules/ledger/models/amount-row.ts';
-import type { LedgerService } from '../../modules/ledger/service.ts';
+import { LEDGER_MODULE } from '~/modules/ledger/index';
+import type { AmountRow } from '~/modules/ledger/models/amount-row';
+import type { LedgerService } from '~/modules/ledger/service';
 import { readTaxDayOfOrder } from '../hooks/tax-day.ts';
 import { readLines } from './save-line-amounts.ts';
 
