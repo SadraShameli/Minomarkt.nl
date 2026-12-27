@@ -1,8 +1,12 @@
-import type { BlockProps } from '~/views/types';
+import type { OuterBlockProps } from '~/views/types';
 
 import { OrderPage } from './order-page';
 
-export function ProductOverview({ Blocks, page, searchParams }: BlockProps) {
+export function ProductOverview({
+    Blocks,
+    page,
+    searchParams,
+}: OuterBlockProps) {
     return (
         <OrderPage
             Blocks={Blocks}

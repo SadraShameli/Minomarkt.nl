@@ -12,18 +12,19 @@ import { SiteText } from './parts/site-text';
 import {
     BlockPlace,
     type BlockProps,
+    type OuterBlockProps,
     type PageBlocksProps,
     type ViewProps,
 } from './types';
 
-const BLOCK_VIEWS: Readonly<Record<string, ComponentType<BlockProps>>> =
+const BLOCK_VIEWS: Readonly<Record<string, ComponentType<OuterBlockProps>>> =
     blockViews;
 
 const BlockNode = z.object({
     fields: z.looseObject({ blockType: z.string(), id: z.string() }),
 });
 
-function BlockView(props: Omit<BlockProps, 'Blocks'>) {
+function BlockView(props: BlockProps) {
     const { blockType } = props.block;
     const View = BLOCK_VIEWS[blockType];
     if (View === undefined) {
@@ -35,9 +36,7 @@ function BlockView(props: Omit<BlockProps, 'Blocks'>) {
 function BlockPart({
     anchor,
     ...props
-}: Omit<BlockProps, 'Blocks' | 'place'> & {
-    readonly anchor: string | undefined;
-}) {
+}: Omit<BlockProps, 'place'> & { readonly anchor: string | undefined }) {
     return (
         <div className="min-w-0 empty:hidden" data-slot="block" id={anchor}>
             <BlockBoundary name={props.block.blockType}>

@@ -1,12 +1,12 @@
 import { WelcomeScreen } from '~/features/cart/welcome/welcome-screen';
-import type { BlockProps } from '~/views/types';
+import type { OuterBlockProps } from '~/views/types';
 
 export function WelcomeOffer({
     Blocks,
     block,
     page,
     searchParams,
-}: BlockProps) {
+}: OuterBlockProps) {
     return (
         <WelcomeScreen
             Blocks={Blocks}

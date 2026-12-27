@@ -1,6 +1,6 @@
 import { Panel, type PanelTone } from '~/components/page/panels';
 import type { ContentBlock } from '~/server/content';
-import type { BlockProps } from '~/views/types';
+import type { OuterBlockProps } from '~/views/types';
 
 export function RestPanel({
     Blocks,
@@ -8,7 +8,7 @@ export function RestPanel({
     page,
     searchParams,
     tone,
-}: Pick<BlockProps, 'Blocks' | 'page' | 'searchParams'> & {
+}: Pick<OuterBlockProps, 'Blocks' | 'page' | 'searchParams'> & {
     readonly blocks: readonly ContentBlock[];
     readonly tone?: PanelTone;
 }) {

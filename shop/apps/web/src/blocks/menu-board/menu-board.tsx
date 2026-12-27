@@ -17,7 +17,7 @@ import { loadDesigns } from '~/features/menu-designs/menu/load-designs';
 import { word } from '~/features/menu-designs/words';
 import { readPageBreadcrumb, trailOf } from '~/views/parts/read-trail';
 import { RestPanel } from '~/views/parts/rest-panel';
-import type { BlockProps } from '~/views/types';
+import type { OuterBlockProps } from '~/views/types';
 
 const PLACES =
     '[--receipt-room:394px] [--receipt-width:350px] min-[1001px]:grid min-[1001px]:grid-cols-[minmax(0,1fr)] min-[1001px]:grid-rows-[auto_1fr]';
@@ -66,7 +66,7 @@ export async function MenuBoard({
     block,
     page,
     searchParams,
-}: BlockProps) {
+}: OuterBlockProps) {
     const trail = trailOf(await readPageBreadcrumb(page));
 
     return (

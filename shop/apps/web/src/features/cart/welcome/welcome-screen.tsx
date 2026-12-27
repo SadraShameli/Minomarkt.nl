@@ -7,7 +7,7 @@ import { StepList } from '~/components/page/step-list';
 import { DishRow } from '~/features/menu';
 import { PanelTitle } from '~/views/parts/panel-title';
 import { RestPanel } from '~/views/parts/rest-panel';
-import type { BlockProps } from '~/views/types';
+import type { OuterBlockProps } from '~/views/types';
 
 import { readWelcome } from './read-welcome';
 import { RememberOffer } from './remember-offer';
@@ -31,7 +31,7 @@ export async function WelcomeScreen({
     block,
     page,
     searchParams,
-}: Pick<BlockProps, 'Blocks' | 'block' | 'page' | 'searchParams'>) {
+}: Pick<OuterBlockProps, 'Blocks' | 'block' | 'page' | 'searchParams'>) {
     const welcome = await readWelcome(block, page);
     if (welcome === null) {
         return null;

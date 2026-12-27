@@ -29,11 +29,14 @@ export type BlocksView = ComponentType<
 >;
 
 export interface BlockProps {
-    readonly Blocks: BlocksView;
     readonly block: ContentBlock;
     readonly page: PageContent;
     readonly place: BlockPlace;
     readonly searchParams: SearchParams;
+}
+
+export interface OuterBlockProps extends BlockProps {
+    readonly Blocks: BlocksView;
 }
 
 export interface ViewProps {

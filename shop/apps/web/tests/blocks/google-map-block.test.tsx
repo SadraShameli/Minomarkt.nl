@@ -62,7 +62,6 @@ async function shownWith(switches: Switches): Promise<string[]> {
         await GoogleMap({
             block,
             page: openPage({ blocks: [block] }),
-            Blocks: () => null,
             place: BlockPlace.Part,
             searchParams: NO_SEARCH,
         }),

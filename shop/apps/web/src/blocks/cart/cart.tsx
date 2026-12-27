@@ -19,7 +19,7 @@ import { ShopItemIds, Words } from '~/views/parts/block-values';
 import { firstBlock, otherBlocks } from '~/views/parts/page-blocks';
 import { readPageBreadcrumb, trailOf } from '~/views/parts/read-trail';
 import { RestPanel } from '~/views/parts/rest-panel';
-import type { BlockProps } from '~/views/types';
+import type { OuterBlockProps } from '~/views/types';
 
 const MOST_PACKAGES = 6;
 const PACKAGES = 'bundle';
@@ -49,7 +49,12 @@ async function readFavourites(): Promise<DishCard[]> {
         : shownDishes(SelectionValues.parse(selection).dishes, menu.dishes);
 }
 
-export async function Cart({ Blocks, block, page, searchParams }: BlockProps) {
+export async function Cart({
+    Blocks,
+    block,
+    page,
+    searchParams,
+}: OuterBlockProps) {
     const { showsExtras, text, title } = Values.parse(block);
     const { blocks } = page;
     const [favourites, links, loaded, menu, settings, told, trail] =
