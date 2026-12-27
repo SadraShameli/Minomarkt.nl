@@ -411,9 +411,7 @@ describe('money of a bank that comes back after a move', () => {
                 bookedOn: REVERSED_ON,
                 kind: AmountRowKind.Change,
                 sourceId: chargeback.id,
-                sums: [
-                    [900, -(share?.netCents ?? 0), -(share?.vatCents ?? 0)],
-                ],
+                sums: [[900, -(share?.netCents ?? 0), -(share?.vatCents ?? 0)]],
             },
         ]);
         expect(

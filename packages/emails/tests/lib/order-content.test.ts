@@ -141,7 +141,12 @@ describe('the order in a mail', () => {
         }
         const refunded = { ...dish.refunded, netCents: 800 };
         const order = inventOrder({ lines: [{ ...dish, refunded }] });
-        const { facts, totals } = orderContent(order, shop, DEFAULT_LOCALE, 500);
+        const { facts, totals } = orderContent(
+            order,
+            shop,
+            DEFAULT_LOCALE,
+            500,
+        );
         expect(valueOf(facts, 'Terugbetaald bedrag')).toBeUndefined();
         expect(valueOf(totals, 'Eerder terugbetaald')).toBe('-€5,00');
         expect(valueOf(totals, 'Terugbetalen')).toBe('-€3,00');

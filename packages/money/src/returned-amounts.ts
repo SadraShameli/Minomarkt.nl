@@ -1,4 +1,7 @@
-import type { LineAmounts, RateAmounts } from '@minomarkt/shared/shapes/amounts';
+import type {
+    LineAmounts,
+    RateAmounts,
+} from '@minomarkt/shared/shapes/amounts';
 import { AmountPart } from '@minomarkt/shared/values/order';
 
 import { oppositeRows, subtractColumns, sumPerRate } from './columns.ts';
@@ -49,10 +52,7 @@ function goodsWithoutPieces(
     }
     const { refunded } = withMoneyBack(line);
     const left = leftOn(line).grossCents;
-    const worthCents = Math.max(
-        pieceCents * line.pieces,
-        refunded.grossCents,
-    );
+    const worthCents = Math.max(pieceCents * line.pieces, refunded.grossCents);
     const tooMuch = line.grossCents - worthCents;
     return tooMuch > line.pieces && left > 0
         ? { cents: Math.min(tooMuch, left), ofCents: left }

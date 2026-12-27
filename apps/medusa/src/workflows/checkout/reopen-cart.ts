@@ -477,8 +477,7 @@ async function findTarget(
     if (cartId !== null && (await isUsable(scope, cartId, actor))) {
         return cartId;
     }
-    const start = () =>
-        startCart(scope, { actor, channel: Channel.Site, key });
+    const start = () => startCart(scope, { actor, channel: Channel.Site, key });
     const started = await makeOnce(scope, `cart-for-order:${orderId}`, start);
     return (await isUsable(scope, started, actor)) ? started : start();
 }

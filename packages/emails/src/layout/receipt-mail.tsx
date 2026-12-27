@@ -76,9 +76,7 @@ export function ReceiptMail({
                                 }),
                             ),
                             {
-                                label: t(
-                                    isRefund ? 'refundedTotal' : 'total',
-                                ),
+                                label: t(isRefund ? 'refundedTotal' : 'total'),
                                 value: amountText(receipt.total.netCents, {
                                     locale,
                                 }),
