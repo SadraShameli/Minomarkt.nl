@@ -1,11 +1,16 @@
 import '~/app/globals.css';
 
+import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
 import { preload } from 'react-dom';
 
-import { SLOTS } from '~/app/(site)/slots';
 import { MessagePlace } from '~/components/messages';
+import { CartProvider } from '~/features/cart';
+import { CartMessagesPlace } from '~/features/cart/cart-messages-place';
+import { ConsentPlace } from '~/features/consent/consent-place';
 import { ReportSettings } from '~/features/error-reports';
+import { EarlyScript } from '~/features/measuring/early-script';
+import { VisitorPlace } from '~/features/menu/visitor-place';
 
 import { EarlyPresses, EarlyPressesAnswer } from './early-presses';
 import { PlaceBoundary } from './place-boundary';
@@ -27,28 +32,6 @@ export function PageBase({
         crossOrigin: 'anonymous',
         type: 'font/woff2',
     });
-    const {
-        consent: Consent,
-        early: Early,
-        messagesFromCart: MessagesFromCart,
-        providers,
-    } = SLOTS;
-    const page = (
-        <>
-            {children}
-            <MessagePlace />
-            {MessagesFromCart && (
-                <PlaceBoundary>
-                    <MessagesFromCart />
-                </PlaceBoundary>
-            )}
-            {Consent && (
-                <PlaceBoundary>
-                    <Consent nonce={nonce} />
-                </PlaceBoundary>
-            )}
-        </>
-    );
 
     return (
         <html
@@ -58,16 +41,24 @@ export function PageBase({
         >
             <head>
                 <ReportSettings />
-                {Early && <Early nonce={nonce} />}
+                <EarlyScript nonce={nonce} />
                 <EarlyPresses nonce={nonce} />
             </head>
             <body>
-                {providers.reduceRight(
-                    (inside, Provider) => (
-                        <Provider>{inside}</Provider>
-                    ),
-                    page,
-                )}
+                <NuqsAdapter>
+                    <VisitorPlace>
+                        <CartProvider>
+                            {children}
+                            <MessagePlace />
+                            <PlaceBoundary>
+                                <CartMessagesPlace />
+                            </PlaceBoundary>
+                            <PlaceBoundary>
+                                <ConsentPlace nonce={nonce} />
+                            </PlaceBoundary>
+                        </CartProvider>
+                    </VisitorPlace>
+                </NuqsAdapter>
                 <EarlyPressesAnswer />
             </body>
         </html>

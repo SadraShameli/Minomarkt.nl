@@ -105,7 +105,6 @@ Read "Rules for every workflow" in [workflows.md](specs/001-nextjs-shop/contract
 | **View** `views/<name>/`                                              | The own design of a known page (P23)                                                                                                      |
 | **Content** `content/{collections,globals,plugins,designs}/<name>.ts` | One file each. `make-lists.ts` finds it; never edit a made list                                                                           |
 | **Components**                                                        | `components/ui/` holds only shadcn parts. `components/<name>/` holds what more than one feature uses                                      |
-| **Frame** `app/(site)/slots.tsx`                                      | You export your piece; the lead puts it in its place                                                                                      |
 
 - A Server Action checks its input with the shared schema, calls one address, and returns the view (`CartView`, `OrderView`) or a `ShopProblem`.
 - A cached part never holds anything of one visitor. Cache names: [content.md](specs/001-nextjs-shop/contracts/content.md#reading). What may be kept how long: [store-api.md](specs/001-nextjs-shop/contracts/store-api.md#fresh-data).
@@ -159,7 +158,7 @@ Do not change these. Put the exact lines you need in your report. The full list 
 | `packages/shared`, `packages/money`, `workflows/hooks/`, `modules/index.ts`, all tables                                               | P02, except `mode.ts` (P01) and `limits.ts` (P03)                               |
 | `api/middlewares.ts`, `api/rules/index.ts`                                                                                            | P03. Your own `api/rules/<part>.ts` is yours                                    |
 | `packages/theme`                                                                                                                      | P05                                                                             |
-| `app/(site)/layout.tsx`, `app/(site)/slots.tsx`, `components/frame/page-base.tsx`                                                     | P05, after its merge the lead                                                   |
+| `app/(site)/layout.tsx`, `components/frame/page-base.tsx`                                                                             | P05, after its merge the lead                                                   |
 | `server/shop.ts`, `server/content.ts`, `server/session.ts`, `payload.config.ts`                                                       | P06                                                                             |
 | `packages/emails`                                                                                                                     | P04; `src/messages`, `src/layout`, `src/lib`, `src/samples` P20; `src/chat` P17 |
 | `apps/render`, `infra/` for the local start and images                                                                                | P01; the rest of `infra/` P29                                                   |

@@ -10,7 +10,7 @@ import { unstable_rethrow } from 'next/navigation';
 import { cache } from 'react';
 import * as z from 'zod';
 
-import { SLOTS } from '~/app/(site)/slots';
+import { readMenuSections } from '~/blocks/menu-book/sections';
 import { routeAddress } from '~/components/map/shop-map';
 import { pickupSummary } from '~/components/page/opening-text';
 import { MenuPlace } from '~/content/collections/menus';
@@ -152,7 +152,7 @@ function partnersOf(
 function newsletterOf(
     choices: FooterChoices | null,
 ): SiteFooterProps['newsletter'] {
-    return choices?.newsletterForm && SLOTS.newsletterForm
+    return choices?.newsletterForm
         ? { text: choices.newsletterText, title: choices.newsletterTitle }
         : null;
 }
@@ -198,7 +198,7 @@ export const readFrame = cache(async (): Promise<FrameData> => {
             askOrNull(readStatus),
             askOrNull(readMenu),
             readOrNull(readMenus),
-            readOrNull(async () => (await SLOTS.menuSections?.()) ?? []),
+            readOrNull(readMenuSections),
             readOrNull(readPageLinks),
             readOrNull(() => readGlobal('footer', FooterChoices)),
             readOrNull(readLogos),

@@ -64,7 +64,7 @@ These tasks come back at every merge.
   - Waits for: P01-T006, P25-T003
   - Done when: Every row of machine-addresses.md has its line, no machine address is redirected, every rewrite carries both headers, and a header with these names from outside never reaches Medusa
 - [ ] **L011** Own the layouts after P05 and P13
-  - Does: One line per place in `slots.tsx`, which through `PageBase` of P05 counts for the site **and** the checkout: `EarlyScript` of P26 in the place `early`, so Tag Manager starts on both with every choice refused, search (P15), cart number and messages (P12), account (P14), newsletter (P22), menu sections (P24), order window (P11), cookies (P26), and the providers around all pages (P11, P12), with `readOrderingForVisitor` of P13 given to `VisitorProvider` as `readOrdering`
+  - Does: Every part in the frame of `components/frame/`, where `PageBase` of P05 counts for the site **and** the checkout: `EarlyScript` of P26 first, so Tag Manager starts on both with every choice refused, search (P15), cart number and messages (P12), account (P14), newsletter (P22), menu sections (P24), order window (P11), cookies (P26), and the providers around all pages (P11, P12), with `readOrderingForVisitor` of P13 given to `VisitorProvider` as `readOrdering`
   - Waits for: P05-T029, P05-T035
   - Done when: Every place is filled, and the checkout has the same early script, cookies, messages and cart as the other pages
 - [ ] **L012** Change contracts when a part finds a gap

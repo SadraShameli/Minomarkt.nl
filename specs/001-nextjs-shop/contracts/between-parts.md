@@ -232,9 +232,9 @@ A feature is used through its `index.ts`. These files are used by their own path
 
 ### Places in the site's frame
 
-The site has two outer layouts: `app/(site)/layout.tsx` (P05) and `app/(checkout)/layout.tsx` (P13). Both put their content inside **one** shared component, `PageBase` of P05. It holds the language, theme and fonts; the place `early` as the first script of the head, so Tag Manager always starts with every choice refused; the place `providers` around everything; the messages; and the places `messagesFromCart` and `consent`. So the checkout has the same cart, coupon, points and cookie choice as the rest, and one line in `slots.tsx` reaches both.
+The site has two outer layouts: `app/(site)/layout.tsx` (P05) and `app/(checkout)/layout.tsx` (P13). Both put their content inside **one** shared component, `PageBase` of P05. It holds the language, theme and fonts; `EarlyScript` as the first script of the head, so Tag Manager always starts with every choice refused; the providers around everything; the messages, also those of the cart; and the cookie notice. So the checkout has the same cart, coupon, points and cookie choice as the rest.
 
-`app/(site)/slots.tsx` starts with every place empty (P05). After that the lead puts one line per part in it. An empty place leaves a working page.
+The files of `components/frame/` import these parts where they stand.
 
 | Place | Filled by |
 | --- | --- |

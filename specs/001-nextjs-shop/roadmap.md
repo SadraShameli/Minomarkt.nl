@@ -77,7 +77,7 @@ Two parts never change the same file. The first column belongs to the second; th
 | Rest of `packages/shared`, `packages/money`, hooks, the list of modules | P02 | Ask the lead |
 | Service of a module whose tables P02 makes | `staff` and the settings of `system` P03, `documents` and `printing` P18, `reviews` P21, `requests` P22, `people` P14, `telegram` P17 | P02 makes the tables and an empty service, and does not touch them after its first merge |
 | `medusa-config.ts`, `proxy.ts`, `next.config.ts`, `turbo.json`, every `package.json` after P01-T003, `bun.lock` | Lead | A part hands over the exact lines. P02, P04, P05, P18 and P29 fill the `package.json` of their own package once, at their first task |
-| `app/(site)/layout.tsx`, `app/(site)/slots.tsx`, `components/frame/page-base.tsx` | P05; after its merge the lead | Each part gives its piece for a named place. Through `PageBase` a place counts for the site and the checkout. The place `early` is the first script (P26), `providers` stands around all pages, for the visitor (P11) and the cart (P12) |
+| `app/(site)/layout.tsx`, `components/frame/page-base.tsx` | P05; after its merge the lead | What stands in `PageBase` counts for the site and the checkout. `EarlyScript` is the first script (P26), the providers stand around all pages, for the visitor (P11) and the cart (P12) |
 | `app/(checkout)/layout.tsx` | P13 | Only `PageBase` with the frame of the checkout; no place is named there |
 | `app/(site)/page.tsx` | P01 makes an empty one, then P23 | |
 | `server/shop.ts`, `server/content.ts`, `server/session.ts` | P06 | Used by all pages. P14 is the only one that writes the session |

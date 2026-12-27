@@ -192,7 +192,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
 
 - [x] **P13-T029** Let the owner place one test order while ordering is off.
   - Files: `apps/web/src/app/(site)/afrekenen/testbestelling/page.tsx`, `apps/web/src/features/pickup-status/order-pass.ts`, `order-pass.test.ts`, `tests/e2e/checkout/test-order.spec.ts`
-  - Holds: the page of the spec with one button; the press asks `POST /internal/order-pass` of P28 through the site's server and puts the code in `__Host-mino_order_pass`, `HttpOnly`, for the time that is left; `readOrderingForVisitor`, a Server Action that answers no at once without the cookie; the lead gives it to `VisitorProvider` of P11 as `readOrdering` in `slots.tsx`; the code goes along with `place` and with the state of the checkout; the cookie goes when the order exists; `noindex`, no referrer, no cache, no measuring
+  - Holds: the page of the spec with one button; the press asks `POST /internal/order-pass` of P28 through the site's server and puts the code in `__Host-mino_order_pass`, `HttpOnly`, for the time that is left; `readOrderingForVisitor`, a Server Action that answers no at once without the cookie; the lead gives it to `VisitorProvider` of P11 as `readOrdering`; the code goes along with `place` and with the state of the checkout; the cookie goes when the order exists; `noindex`, no referrer, no cache, no measuring
   - Lines: FR-017; FR-018
   - Waits for: P13-T001, P13-T003, P13-T009, P13-T020, P28-T043
   - Done when: the tests have a good, an old, a used and a wrong code, a reload before ordering, a second order, and a second browser that sees no button

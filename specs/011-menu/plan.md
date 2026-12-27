@@ -93,7 +93,7 @@ The window must add to the cart (P12), and the cart opens the window to change c
 
 ### Cached pages and one visitor
 
-Pages are made from cached data and hold nothing of one visitor (content.md). `VisitorProvider` loads allergens and saved dishes after the page is there, and only for a signed-in visitor. Warnings and hearts fade in without moving anything. The server checks allergens again at every add, so a slow warning can never lead to a wrong order. `VisitorProvider` fills the place `providers` in `slots.tsx`, next to the cart's.
+Pages are made from cached data and hold nothing of one visitor (content.md). `VisitorProvider` loads allergens and saved dishes after the page is there, and only for a signed-in visitor. Warnings and hearts fade in without moving anything. The server checks allergens again at every add, so a slow warning can never lead to a wrong order. `VisitorProvider` stands in `PageBase` around all pages, outside the cart's.
 
 The list of a visitor never stands in an address: the filter `_product_allergens` holds what somebody chose in the filters, not what the account keeps.
 

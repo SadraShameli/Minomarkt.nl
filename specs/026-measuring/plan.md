@@ -349,8 +349,8 @@ These files are the lead's (L008 to L011):
 
 | File | What |
 | --- | --- |
-| `slots.tsx`, place `early` | `EarlyScript`, the first script in the head. `PageBase` of P05 puts this place in the site and in the checkout, so neither can start Tag Manager without the refused-by-default signals |
-| `slots.tsx`, place `consent` | `ConsentRoot`, for both layouts too. It holds the notice, Tag Manager, page speed and the listener for links, so one place is enough |
+| `PageBase`, first in the head | `EarlyScript`, the first script in the head. `PageBase` of P05 stands in the site and in the checkout, so neither can start Tag Manager without the refused-by-default signals |
+| `PageBase`, after the page | `ConsentRoot`, for both layouts too. It holds the notice, Tag Manager, page speed and the listener for links, so one place is enough |
 | `proxy.ts` | `Referrer-Policy: strict-origin` for the addresses of `private-address.ts`. The checkout allows only the hosts in `lib/checkout-policy.ts`: a new tag in Tag Manager that loads from another host needs its host there, or it does not run on the checkout |
 | `medusa-config.ts` | Medusa's analytics module with our provider |
 | `package.json` of the site | `search-insights` 2.17.3, exact |

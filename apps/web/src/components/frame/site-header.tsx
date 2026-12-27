@@ -1,7 +1,9 @@
 import type { Photo as PhotoView } from '@minomarkt/shared/shapes/catalogue';
 
-import { SLOTS } from '~/app/(site)/slots';
 import { Photo } from '~/components/photo/photo';
+import { HeaderAccount } from '~/features/account';
+import { CartCount } from '~/features/cart/cart-count';
+import { HeaderSearch } from '~/features/search/header-search';
 
 import { HeaderBar, type HeaderBarProps } from './header-bar';
 import { PlaceBoundary } from './place-boundary';
@@ -47,35 +49,25 @@ export function SiteHeader({
     shopName,
     visit,
 }: SiteHeaderProps) {
-    const { account: Account, cartCount: CartCount, search: Search } = SLOTS;
-
     return (
         <HeaderBar
             account={
-                Account ? (
-                    <PlaceBoundary>
-                        <Account />
-                    </PlaceBoundary>
-                ) : (
-                    'Account'
-                )
+                <PlaceBoundary>
+                    <HeaderAccount />
+                </PlaceBoundary>
             }
             cartCount={
-                CartCount && (
-                    <PlaceBoundary>
-                        <CartCount />
-                    </PlaceBoundary>
-                )
+                <PlaceBoundary>
+                    <CartCount />
+                </PlaceBoundary>
             }
             contactUrl={contactUrl}
             items={items}
             logo={<Logo logo={logo} shopName={shopName} />}
             search={
-                Search && (
-                    <PlaceBoundary>
-                        <Search />
-                    </PlaceBoundary>
-                )
+                <PlaceBoundary>
+                    <HeaderSearch />
+                </PlaceBoundary>
             }
             shopName={shopName}
             visit={visit}

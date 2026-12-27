@@ -50,7 +50,6 @@ apps/web/
 └── src/
     ├── app/globals.css
     ├── app/(site)/layout.tsx   joins the frame to the data
-    ├── app/(site)/slots.tsx    the places other parts fill (after this part: the lead)
     ├── components/frame/page-base.tsx   what the site and the checkout share: language, fonts, early script, providers, messages, cookie notice
     ├── lib/utils.ts            cn
     ├── lib/measure.ts          the one door for events, connected by P26
@@ -308,7 +307,7 @@ The site and the checkout (P13) each have an own root layout, because the checko
 
 ### Places for other parts
 
-`app/(site)/slots.tsx` has one named place each. An empty place leaves a working page: the header's search, account and cart are plain links to `/?s=`, `/account/` and `/cart/`.
+The files of `components/frame/` import these parts where they stand.
 
 | Place | Filled by |
 | --- | --- |

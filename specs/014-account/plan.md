@@ -137,7 +137,7 @@ Medusa files are under `apps/medusa/src/`, web files under `apps/web/src/`.
 | Newsletter: what happens at Brevo | P22 | P14 shows the switch and calls `set-newsletter` |
 | Receipt of an order | P18 | Slot in one order |
 | Writing a review | P11 `features/reviews` | Slot in one order |
-| Name or "Inloggen" in the header | P14, in the place `account` of `slots.tsx` (P05) | The lead adds the line at the merge |
+| Name or "Inloggen" in the header | P14, in the header of P05 | `HeaderAccount` |
 
 `features/account/index.ts` gives other parts: `AccountFrame`, `SignInCard` (for the checkout), `accountAddress(section, returnTo)`.
 

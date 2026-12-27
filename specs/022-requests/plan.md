@@ -68,7 +68,7 @@ apps/medusa/src/
 tests/e2e/requests/
 ```
 
-**The lead's work** (L008, L010, L011): in `proxy.ts` the way from `/?mino_nieuwsbrief=` to the page of the result; in `slots.tsx` the line for `newsletterForm`; `altcha` and `altcha-lib` in the two apps; the secret for ALTCHA in the environment.
+**The lead's work** (L008, L010, L011): in `proxy.ts` the way from `/?mino_nieuwsbrief=` to the page of the result; the form of the newsletter in the footer; `altcha` and `altcha-lib` in the two apps; the secret for ALTCHA in the environment.
 
 ## The three forms
 

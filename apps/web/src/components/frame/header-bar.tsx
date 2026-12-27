@@ -162,18 +162,6 @@ function SearchPlace({ children }: { readonly children: ReactNode }) {
 }
 
 function SearchButton({ search }: { readonly search: ReactNode }) {
-    if (!search) {
-        return (
-            <Link
-                aria-label="Zoeken"
-                className={ROUND_BUTTON}
-                href={SEARCH_PAGE}
-            >
-                <Icon name={IconName.Search} />
-            </Link>
-        );
-    }
-
     return (
         <NavigationMenuList render={<div />}>
             <NavigationMenuItem render={<div />} value={SEARCH_PANEL}>

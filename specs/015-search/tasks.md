@@ -116,7 +116,7 @@
   - **Files**: `apps/web/src/features/search/header-search.tsx`, `apps/web/src/features/search/site-search-field.tsx`, `apps/web/src/features/search/search-data.ts`, `apps/web/src/features/search/index.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T014, P05-T010, P05-T024
-  - **Does**: `HeaderSearch` for the place `search` in P05's `slots.tsx`: "Zoek een gerecht", favourites when empty, "Wissen". `SiteSearchField` for the page of a missing address (P23). `search-data.ts` gives prices, drawings and favourites from the cached menu. The script loads when someone comes near the field; when it cannot be loaded, `showMissingPart` of P05 says so and the form still opens the search page. `search-data.ts` also gives the categories with the card "Pakketten" for P23.
+  - **Does**: `HeaderSearch` for P05's header: "Zoek een gerecht", favourites when empty, "Wissen". `SiteSearchField` for the page of a missing address (P23). `search-data.ts` gives prices, drawings and favourites from the cached menu. The script loads when someone comes near the field; when it cannot be loaded, `showMissingPart` of P05 says so and the form still opens the search page. `search-data.ts` also gives the categories with the card "Pakketten" for P23.
   - **Done when**: Without scripts the form opens the search page, and a page without a search in use loads no search script.
 
 ## Group D: Search page

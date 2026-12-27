@@ -291,12 +291,12 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `measure.test.ts`: before and after connecting, a refusal in between, order of events
 
 - [x] **P05-T035 One base for the site and the checkout**
-  - Files: `apps/web/src/components/frame/page-base.tsx`, `apps/web/src/app/(site)/slots.tsx`
-  - Does: `PageBase` of the plan, which gives `lang="nl"`, theme, fonts, the place `early` as first script of the head, `providers` around everything, the messages, `messagesFromCart` and `consent`. `slots.tsx` starts with every place of the plan empty. T029 and P13-T014 put their own frame in it, and nothing of this stands in a layout itself. It calls `early-presses.tsx` of T037 by its path
+  - Files: `apps/web/src/components/frame/page-base.tsx`
+  - Does: `PageBase` of the plan, which gives `lang="nl"`, theme, fonts, the place `early` as first script of the head, `providers` around everything, the messages, `messagesFromCart` and `consent`. T029 and P13-T014 put their own frame in it, and nothing of this stands in a layout itself. It calls `early-presses.tsx` of T037 by its path
   - Lines: `SC-013`
   - Waits for: P05-T002, P05-T010
-  - Done when: both root layouts are this part with another frame inside, and a line that the lead adds in `slots.tsx` works on the site and in the checkout
-  - Tests: `page-base.test.tsx`: the early script stands before every other script, and an empty place leaves a working page
+  - Done when: both root layouts are this part with another frame inside
+  - Tests: `page-base.test.tsx`: the early script stands before every other script
 
 - [x] **P05-T036 [P] Words that belong together**
   - Files: `apps/web/src/lib/unbroken.ts`, `apps/web/src/lib/unbroken.test.ts`, taken over from T004

@@ -114,7 +114,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `apps/web/src/features/menu/index.ts`, `apps/web/src/features/dish/index.ts`, `apps/web/src/features/menu/order-button.tsx`
   - **Lines**: FR-001, FR-004
   - **Waits for**: P11-T004 to P11-T014, P05-T010
-  - **Does**: Exports what other parts may use, the window for the place `orderWindow` and `VisitorProvider` for the place `providers` in `slots.tsx`, and `OrderButton`, which always opens the window for a dish, and for a package opens the window or adds it directly. When the file of a window cannot be loaded it calls `showMissingPart` of P05.
+  - **Does**: Exports what other parts may use, the window for `SiteFrame` and `VisitorProvider` for `PageBase`, and `OrderButton`, which always opens the window for a dish, and for a package opens the window or adds it directly. When the file of a window cannot be loaded it calls `showMissingPart` of P05.
   - **Done when**: P12, P14, P15 and P23 need no other file of this part.
 
 ## Group B: Order page and lists
