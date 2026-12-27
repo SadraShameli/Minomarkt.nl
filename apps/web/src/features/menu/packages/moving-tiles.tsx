@@ -106,7 +106,11 @@ function Tile({
     const tile = useRef<HTMLLIElement>(null);
     const [fadesIn] = useState(isAdded);
     const isLeaving = useLeaving(tile);
-    useImperativeHandle(ref, () => tile.current, []);
+    useImperativeHandle<HTMLLIElement | null, HTMLLIElement | null>(
+        ref,
+        () => tile.current,
+        [],
+    );
 
     useLayoutEffect(() => {
         if (fadesIn && tile.current && !hasReducedMotion()) {
