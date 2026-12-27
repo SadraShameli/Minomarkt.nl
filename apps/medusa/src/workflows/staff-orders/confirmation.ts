@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { fromPerson } from '@minomarkt/emails/lib/dutch';
-import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import type { Channel } from '@minomarkt/shared/values/people';
@@ -64,14 +64,6 @@ export async function askThenDo<Asked extends object, Stored>(
         throwProblem(ProblemCode.NotFound, {});
     }
     await carryOut(agreed);
-}
-
-export function requireEmail(email: string | null): void {
-    if (email === null) {
-        throwProblem(ProblemCode.DetailsMissing, {
-            fields: [{ fault: DetailFault.Required, field: 'email' }],
-        });
-    }
 }
 
 export function orderLine({

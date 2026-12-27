@@ -71,7 +71,7 @@ export const order: Translated<typeof source> = {
         copied: 'Kopiert',
         copy: 'Link kopieren',
         selected: 'Ausgewählt',
-        text: 'Du bekommst keine Bestätigung von uns. Über diesen Link siehst du immer, wie es um deine Bestellung steht. Bewahr ihn gut auf und teil ihn nicht: Wer den Link hat, sieht deine Bestellung. Ändert sich etwas, rufen wir dich an.',
+        text: 'Du bekommst keine Bestätigung von uns. Über diesen Link siehst du immer, wie es um deine Bestellung steht. Bewahr ihn gut auf und teil ihn nicht: Wer den Link hat, sieht deine Bestellung. Ändert sich etwas, sagen wir dir Bescheid.',
     },
     pay: {
         button: {

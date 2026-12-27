@@ -151,13 +151,13 @@ export function languageLines({
 }
 
 export function noMessagesLines({
-    getsMessages,
-}: Pick<OrderForStaff, 'getsMessages'>): Line[] {
-    return getsMessages
-        ? []
-        : [
+    messagesBy,
+}: Pick<OrderForStaff, 'messagesBy'>): Line[] {
+    return messagesBy === null
+        ? [
               `${Sign.Warning} De klant krijgt geen berichten. Bel zelf als de bestelling later klaar is of niet doorgaat.`,
-          ];
+          ]
+        : [];
 }
 
 export function extraLines({

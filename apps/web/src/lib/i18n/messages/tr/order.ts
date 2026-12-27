@@ -67,7 +67,7 @@ export const order: Translated<typeof source> = {
         copied: 'Kopyalandı',
         copy: 'Bağlantıyı kopyala',
         selected: 'Seçildi',
-        text: 'Sana onay mesajı göndermeyeceğiz. Bu bağlantıyla siparişinin durumunu her zaman görebilirsin. İyi sakla ve paylaşma: bağlantıya sahip olan siparişini görür. Bir değişiklik olursa seni ararız.',
+        text: 'Sana onay mesajı göndermeyeceğiz. Bu bağlantıyla siparişinin durumunu her zaman görebilirsin. İyi sakla ve paylaşma: bağlantıya sahip olan siparişini görür. Bir değişiklik olursa sana haber veririz.',
     },
     pay: {
         button: {

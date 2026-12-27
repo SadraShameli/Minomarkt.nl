@@ -94,7 +94,7 @@ function formStartOf(
     if (account !== null && isProblem(account)) {
         return account;
     }
-    const { keys, messages, ordering } = settings;
+    const { keys, ordering } = settings;
     const addresses = savedAddressesOf(account?.addresses ?? []);
     const { firstName = '', lastName = '', phone = '' } = cart.contact;
     return {
@@ -118,7 +118,6 @@ function formStartOf(
             payMethods: ordering.payMethods,
             waysToPay: ordering.waysToPay,
         },
-        waysToConfirm: messages,
     };
 }
 

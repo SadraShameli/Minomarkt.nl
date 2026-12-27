@@ -200,7 +200,7 @@ test('signing in works with the keyboard alone', async ({ messages, page }) => {
     await page.keyboard.type(email);
     await page.keyboard.press('Enter');
     await expect(
-        page.getByRole('heading', { name: said('E-mail verzonden') }),
+        page.getByRole('heading', { name: said('Kijk in je e-mail') }),
     ).toBeVisible();
 });
 

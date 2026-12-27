@@ -1,4 +1,5 @@
 import { ActionKey } from '@minomarkt/shared/shapes/basics';
+import { MessagesWay } from '@minomarkt/shared/shapes/order';
 import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import {
     MessageChannel,
@@ -35,20 +36,16 @@ export const SendOrderMessageBody = z.union([
 
 export type SendOrderMessageBody = z.infer<typeof SendOrderMessageBody>;
 
-const Way = z.enum([MessageChannel.Email, MessageChannel.Sms]).nullable();
-
-export type Way = z.infer<typeof Way>;
-
 export const OrderMessagesView = z.object({
     choices: z.array(
         z.object({
             kind: z.enum(SENDABLE_KINDS),
             label: z.string(),
-            way: Way,
+            way: MessagesWay,
         }),
     ),
     noteOpening: z.string(),
-    noteWay: Way,
+    noteWay: MessagesWay,
     sent: z.array(
         z.object({
             at: z.iso.datetime(),

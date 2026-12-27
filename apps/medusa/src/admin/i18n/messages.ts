@@ -37,7 +37,7 @@ export const messages = {
         [MessageState.Open]: 'Wordt verstuurd',
         [MessageState.Sending]: 'Wordt verstuurd',
         [MessageState.Sent]: 'Verstuurd',
-        noAddress: 'Geen e-mailadres',
+        noAddress: 'Geen e-mailadres dat werkt',
     } satisfies Readonly<Record<MessageState | 'noAddress', string>>,
     send: {
         choice: '{{label}}, per {{way}}',
@@ -45,7 +45,7 @@ export const messages = {
         explanation:
             'Je ziet alleen berichten die nu bij de bestelling passen. Een bericht dat uitstaat, kun je hier toch versturen.',
         label: 'Bericht',
-        noAddress: '{{label}}: geen e-mailadres',
+        noAddress: '{{label}}: geen e-mailadres dat werkt',
         nothing: 'Bij deze bestelling past nu geen bericht.',
         open: 'Bericht sturen',
         send: 'Versturen',

@@ -198,12 +198,14 @@ export const alertSamples: AlertSamples = {
             alert: AlertKind.PaymentSentBack,
             amountCents: 2830,
             cause: SentBackCause.PaidTwice,
+            tellsCustomer: true,
         }),
         named('Geannuleerde bestelling betaald', {
             ...order,
             alert: AlertKind.PaymentSentBack,
             amountCents: 2830,
             cause: SentBackCause.OrderCancelled,
+            tellsCustomer: false,
         }),
     ],
     [AlertKind.PaymentCheck]: [

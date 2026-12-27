@@ -83,7 +83,7 @@ export class AccountPage {
         await this.email.fill(email);
         await this.button('Ga verder').click();
         await expect(
-            this.page.getByRole('heading', { name: said('E-mail verzonden') }),
+            this.page.getByRole('heading', { name: said('Kijk in je e-mail') }),
         ).toBeVisible();
     }
 
@@ -122,7 +122,7 @@ export class AccountPage {
         await this.email.fill(email);
         await this.button('Stuur de link').click();
         await expect(
-            this.page.getByText('Als er een account bestaat'),
+            this.page.getByText('Misschien is er geen account'),
         ).toBeVisible();
         await this.open(await this.linkInMail(kind, email));
         await this.typeNewPassword(password);

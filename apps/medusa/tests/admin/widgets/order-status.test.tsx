@@ -1,4 +1,5 @@
 import { inventTerm } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
+import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { AttentionKind, OrderState } from '@minomarkt/shared/values/order';
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -45,15 +46,15 @@ describe('the customer of an order', () => {
     const NOBODY = 'order.noMessages';
 
     it('who gets no messages must be called, while it is open', async () => {
-        showOrder([OrderCustomer], { getsMessages: false });
+        showOrder([OrderCustomer], { messagesBy: null });
         expect(await screen.findByText(NOBODY)).toBeTruthy();
     });
 
-    it.each([
-        ['gets messages', { getsMessages: true }],
+    it.each<[string, Partial<OrderForStaff>]>([
+        ['gets messages', { messagesBy: 'email' }],
         [
             'has a finished order',
-            { endedAt: '2027-01-09T18:00:00.000Z', getsMessages: false },
+            { endedAt: '2027-01-09T18:00:00.000Z', messagesBy: null },
         ],
     ])('says nothing about it when somebody %s', async (_, changes) => {
         showOrder([OrderCustomer], changes);

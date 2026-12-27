@@ -122,6 +122,7 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
             phone: order.shipping_address?.phone ?? '',
             email: textOrNull(order.email),
         },
+        messagesBy: facts.messagesBy,
         placedAt: record.placed_at.toISOString(),
         receivedAt: momentOf(record.received_at),
         pickedUpAt: momentOf(record.picked_up_at),
@@ -150,7 +151,6 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
         },
         language: StoredLocale.parse(record.language),
         marketingRefused: record.review_objection,
-        getsMessages: facts.getsMessages,
         allergensToAvoid: [...facts.allergensToAvoid],
         linesToAvoid: lines
             .filter(({ allergens }) =>

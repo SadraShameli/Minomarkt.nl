@@ -98,7 +98,6 @@ function openCheckout({
             contactUrl="/bezoek/"
             customerId="cus_1"
             privacyUrl="/privacybeleid/"
-            waysToConfirm={{ confirmsByMail: true, confirmsBySms: false }}
             ways={ways}
         />,
     );

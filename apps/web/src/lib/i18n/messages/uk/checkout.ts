@@ -14,10 +14,9 @@ export const checkout: Translated<typeof source> = {
         'Я розумію, що маю забрати замовлення самостійно. Ми не доставляємо. Роблячи замовлення, ви погоджуєтеся з нашою <link>політикою конфіденційності</link>.',
     details: {
         addresses: 'Оберіть збережену адресу',
-        confirmation: 'Підтвердження надійде на <strong>{email}</strong>.',
         firstName: 'Ім’я',
         lastName: 'Прізвище',
-        news: 'Повідомлення про замовлення надійдуть на <strong>{email}</strong>.',
+        orderedAs: 'Ви замовляєте зі свого кабінету <strong>{email}</strong>.',
         otherAddress: 'Інша адреса',
         title: 'Ваші дані',
     },

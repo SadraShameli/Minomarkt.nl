@@ -112,7 +112,7 @@ test('5.2 an address that is not confirmed asks for a mail first', async ({
 
     await account.button('Stuur de link').click();
     await expect(
-        main.getByText(said('Je ontvangt binnen een minuut een e-mail')),
+        main.getByText(said('Klik op de link in de e-mail om verder te gaan.')),
     ).toBeVisible();
     await account.open(
         await account.linkInMail(MessageKind.EmailConfirm, email),

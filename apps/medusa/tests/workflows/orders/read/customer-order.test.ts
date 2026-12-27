@@ -266,7 +266,7 @@ describe('an order as its customer sees it', () => {
     it('fits the shape of the contract', async () => {
         const order = await read();
         const { address, againAddress, paidAt, ...view } = order;
-        expect(OrderView.parse(view)).toEqual(view);
+        expect(OrderView.parse(view)).toEqual({ ...view, messagesBy: null });
         expect({ address, againAddress, paidAt }).toEqual({
             address: '/afrekenen/bestelling-ontvangen/1042/?key=secret-key',
             againAddress: '/account/opnieuw/?order=1042&key=secret-key',

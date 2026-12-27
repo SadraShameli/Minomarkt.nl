@@ -9,9 +9,14 @@ import { ActionKey, type Cents, Id } from '@minomarkt/shared/shapes/basics';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { CancelOrderInput, RefundWhat } from '@minomarkt/shared/shapes/refund';
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    MessageChannel,
+    MessageKind,
+    MessageState,
+} from '@minomarkt/shared/values/message-kinds';
 import {
     CancelCause,
+    HistoryKind,
     OrderState,
     PaymentOutcome,
     RefundSource,
@@ -32,7 +37,6 @@ import { readProblem, throwProblem } from '~/lib/problem';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
-import { isSmsOn } from '~/modules/system/settings/services-on';
 import { finishStoppedChange } from '~/workflows/orders/settle-difference';
 import { orRefuse } from '~/workflows/orders/staff-step';
 import { refuseOrder } from '~/workflows/place/change-state';
@@ -180,29 +184,51 @@ export function paidText({
         : 'betaald in de winkel';
 }
 
+const NO_MESSAGE = 'De klant krijgt geen bericht. Bel de klant zelf.';
+
+function lastUnpaidMessage({ history }: Pick<OrderForStaff, 'history'>) {
+    return history
+        .filter((entry) => entry.kind === HistoryKind.Message)
+        .find(
+            ({ message }) =>
+                message === MessageKind.OrderUnpaid ||
+                message === MessageKind.OrderCancelledSms,
+        );
+}
+
 export function messageText(
-    {
-        contact: { email },
-        receivedAt,
-        state,
-    }: Pick<OrderForStaff, 'contact' | 'receivedAt' | 'state'>,
+    order: Pick<
+        OrderForStaff,
+        'history' | 'messagesBy' | 'receivedAt' | 'state'
+    >,
     kinds: Readonly<Partial<Record<MessageKind, boolean>>>,
-    isSmsOn: boolean,
 ): string {
-    if (state === OrderState.PaymentExpired) {
-        return 'De klant kreeg al bericht dat de bestelling niet is betaald.';
+    const { messagesBy, receivedAt, state } = order;
+    if (messagesBy === null) {
+        return NO_MESSAGE;
+    }
+    const told =
+        state === OrderState.PaymentExpired
+            ? lastUnpaidMessage(order)
+            : undefined;
+    if (told !== undefined) {
+        return told.state === MessageState.Failed ||
+            told.state === MessageState.NotNeeded
+            ? NO_MESSAGE
+            : 'De klant kreeg al bericht dat de bestelling niet is betaald.';
+    }
+    if (messagesBy === MessageChannel.Sms) {
+        return kinds[MessageKind.OrderCancelledSms]
+            ? 'De klant krijgt hierover een sms.'
+            : NO_MESSAGE;
     }
     const mails =
         receivedAt === null
             ? [MessageKind.OrderUnpaid]
             : [MessageKind.OrderCancelled, MessageKind.OrderCancelledShort];
-    if (email !== null && mails.some((kind) => kinds[kind])) {
-        return 'De klant krijgt hierover een e-mail.';
-    }
-    const isCancelSmsOn = kinds[MessageKind.OrderCancelledSms];
-    return email === null && isSmsOn && isCancelSmsOn
-        ? 'De klant krijgt hierover een sms.'
-        : 'De klant krijgt geen bericht. Bel de klant zelf.';
+    return mails.some((kind) => kinds[kind])
+        ? 'De klant krijgt hierover een e-mail.'
+        : NO_MESSAGE;
 }
 
 function backText({ back, order }: CancelFacts): string {
@@ -223,9 +249,8 @@ async function linesOfOne(
 ): Promise<string[]> {
     const { order } = facts;
     const { amounts, contact, id, number, pickup } = order;
-    const [{ kinds }, maySms, { pointsGivenBack }] = await Promise.all([
+    const [{ kinds }, { pointsGivenBack }] = await Promise.all([
         readSettings(SettingGroup.Messages),
-        isSmsOn(),
         readPointsChange(scope, id, 0, true),
     ]);
     const isWaiting = order.state === OrderState.CancelRequested;
@@ -249,7 +274,7 @@ async function linesOfOne(
         ...(isWaiting || pickup === null
             ? []
             : ['De afhaalplaats komt weer vrij.']),
-        messageText(order, kinds, maySms),
+        messageText(order, kinds),
         'Je kunt dit niet terugdraaien.',
     ];
 }

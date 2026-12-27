@@ -7,7 +7,6 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
-import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import { useTranslations } from 'next-intl';
 import {
@@ -125,7 +124,6 @@ export interface CheckoutFormProps {
     readonly loaded: CartAnswer;
     readonly privacyUrl: string;
     readonly ways: WaysThatAreOn;
-    readonly waysToConfirm: ConfirmationWays;
 }
 
 interface Agreed {
@@ -185,7 +183,6 @@ export function CheckoutForm({
     loaded,
     privacyUrl,
     ways: waysOfShop,
-    waysToConfirm,
 }: CheckoutFormProps) {
     const t = useTranslations('checkout');
     const orderWords = useTranslations('order');
@@ -512,7 +509,6 @@ export function CheckoutForm({
                         addresses={addresses}
                         className="min-[1001px]:col-start-1"
                         saver={saver}
-                        waysToConfirm={waysToConfirm}
                     />
                     <PickupPart
                         chosen={time}

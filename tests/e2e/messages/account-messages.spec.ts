@@ -85,7 +85,7 @@ test('an unknown address that asks for a password gets no mail', async ({
         await account.email.fill(email);
         await account.button('Stuur de link').click();
         await expect(
-            page.getByText('Als er een account bestaat'),
+            page.getByText('Misschien is er geen account'),
         ).toBeVisible();
     }
     await mailTo(messages, MessageKind.PasswordReset, known);

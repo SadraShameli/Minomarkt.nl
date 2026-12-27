@@ -65,7 +65,7 @@ export const account: Translated<typeof source> = {
         added: '{count, plural, one {Önceki {count} siparişin hesabına eklendi.} other {Önceki {count} siparişin hesabına eklendi.}}',
         found: 'E-posta adresinle verilmiş, henüz hesabına bağlı olmayan önceki siparişler bulduk.',
         linkSent:
-            'Bir dakika içinde bağlantı içeren bir e-posta alacaksın. Devam etmek için bağlantıya tıkla.',
+            'Devam etmek için e-postadaki bağlantıya tıkla. E-posta gelmedi mi? Spam klasörüne bak ya da bize ulaş.',
         morePending:
             '{count, plural, one {Siparişini aldıktan sonra {count} Mino Puan daha eklenecek.} other {Siparişini aldıktan sonra {count} Mino Puan daha eklenecek.}}',
         notConfirmed:
@@ -106,12 +106,12 @@ export const account: Translated<typeof source> = {
             change: 'Şifreyi değiştir',
             first: 'Şifre belirle',
             firstText:
-                'Henüz kendi şifren yok. Şifreni belirlemen için sana e-postayla bir bağlantı göndereceğiz.',
+                'Henüz kendi şifren yok. Şifreni belirlemek için bir bağlantı iste.',
             forgotten: 'Şifreni mi unuttun? E-postayla bağlantı gönder',
             linkSent:
-                'Şifreni seçmen için sana bağlantı içeren bir e-posta gönderdik.',
+                'Şifreni seçmek için e-postadaki bağlantıya tıkla. E-posta gelmedi mi? Spam klasörüne bak ya da bize ulaş.',
             linkSentBefore:
-                'Sana az önce bir bağlantı gönderdik. Yenisini istemeden önce biraz bekle.',
+                'Az önce bir bağlantı istedin. Yenisini istemeden önce biraz bekle.',
             sendLink: 'Bağlantıyı gönder',
         },
         passwordForEmail:
@@ -119,7 +119,7 @@ export const account: Translated<typeof source> = {
         save: 'Değişiklikleri kaydet',
         saved: 'Bilgilerin kaydedildi.',
         savedConfirmEmail:
-            'Bilgilerin kaydedildi. Yeni adresini onaylamak için {email} adresine gelen e-postadaki bağlantıya tıkla. O zamana kadar eski adresin geçerli.',
+            'Bilgilerin kaydedildi. Yeni adresini onaylamak için {email} adresine gelen e-postadaki bağlantıya tıkla. O zamana kadar eski adresin geçerli. E-posta gelmedi mi? Spam klasörüne bak ya da bize ulaş.',
         text: 'Adını ve e-posta adresini güncelle.',
         title: 'Hesap',
     },
@@ -227,10 +227,10 @@ export const account: Translated<typeof source> = {
         cancel: 'Vazgeç',
         copy: 'Verilerinin bir kopyasını iste',
         copyAsked:
-            'Bağlantı içeren bir e-posta alacaksın. Kopyanı istemek için bağlantıya tıkla.',
+            'Kopyanı istemek için e-postadaki bağlantıya tıkla. E-posta gelmedi mi? Spam klasörüne bak ya da bize ulaş.',
         erase: 'Hesabı sil',
         eraseAsked:
-            'Bağlantı içeren bir e-posta alacaksın. Hesabını ancak o bağlantıya tıklarsan sileriz.',
+            'Hesabını ancak e-postadaki bağlantıya tıklarsan sileriz. E-posta gelmedi mi? Spam klasörüne bak ya da bize ulaş.',
         erased: 'Adreslerin, favorilerin, alerjenlerin ve Mino Puanların silinir. Bu geri alınamaz.',
         eraseQuestion: 'Hesap silinsin mi?',
         kept: 'Vergi mevzuatı gereği sipariş tutarlarını ve sipariş ettiğin yemeklerin listesini adın ve iletişim bilgilerin olmadan 7 yıl saklarız.',

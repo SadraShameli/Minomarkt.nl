@@ -32,7 +32,9 @@ export async function readConfirmationWays({
         isSmsOn({ fresh }),
     ]);
     return {
-        confirmsByMail: kinds[MessageKind.OrderConfirmed],
+        confirmsByMail:
+            kinds[MessageKind.OrderConfirmed] ||
+            kinds[MessageKind.OrderReceivedShort],
         confirmsBySms: sms && kinds[MessageKind.OrderConfirmedSms],
     };
 }

@@ -63,7 +63,7 @@ export const account = {
         added: '{count, plural, one {{count} eerdere bestelling is aan je account toegevoegd.} other {{count} eerdere bestellingen zijn aan je account toegevoegd.}}',
         found: 'We vonden eerdere bestellingen met jouw e-mailadres die nog niet aan je account zijn gekoppeld.',
         linkSent:
-            'Je ontvangt binnen een minuut een e-mail met een link. Klik daarop om verder te gaan.',
+            'Klik op de link in de e-mail om verder te gaan. Geen e-mail gekregen? Kijk bij je spam of neem contact met ons op.',
         morePending:
             '{count, plural, one {Nog {count} Mino Punt wordt bijgeschreven na afhalen.} other {Nog {count} Mino Punten worden bijgeschreven na afhalen.}}',
         notConfirmed:
@@ -104,12 +104,12 @@ export const account = {
             change: 'Wachtwoord wijzigen',
             first: 'Wachtwoord instellen',
             firstText:
-                'Je hebt nog geen eigen wachtwoord. We mailen je een link om er een te kiezen.',
+                'Je hebt nog geen eigen wachtwoord. Vraag een link aan om er een te kiezen.',
             forgotten: 'Wachtwoord vergeten? Stuur een link per e-mail',
             linkSent:
-                'We hebben je een e-mail gestuurd met een link om je wachtwoord te kiezen.',
+                'Klik op de link in de e-mail om je wachtwoord te kiezen. Geen e-mail gekregen? Kijk bij je spam of neem contact met ons op.',
             linkSentBefore:
-                'We hebben je net al een link gestuurd. Wacht even voordat je een nieuwe aanvraagt.',
+                'Je hebt net al een link aangevraagd. Wacht even voordat je een nieuwe aanvraagt.',
             sendLink: 'Stuur de link',
         },
         passwordForEmail:
@@ -117,7 +117,7 @@ export const account = {
         save: 'Wijzigingen opslaan',
         saved: 'Je gegevens zijn opgeslagen.',
         savedConfirmEmail:
-            'Je gegevens zijn opgeslagen. Klik op de link in de e-mail aan {email} om je nieuwe e-mailadres te bevestigen. Tot die tijd blijft je oude adres gelden.',
+            'Je gegevens zijn opgeslagen. Klik op de link in de e-mail aan {email} om je nieuwe e-mailadres te bevestigen. Tot die tijd blijft je oude adres gelden. Geen e-mail gekregen? Kijk bij je spam of neem contact met ons op.',
         text: 'Werk je naam en e-mailadres bij.',
         title: 'Account',
     },
@@ -226,10 +226,10 @@ export const account = {
         cancel: 'Annuleren',
         copy: 'Vraag een kopie van je gegevens aan',
         copyAsked:
-            'Je ontvangt een e-mail met een link. Klik daarop om je kopie aan te vragen.',
+            'Klik op de link in de e-mail om je kopie aan te vragen. Geen e-mail gekregen? Kijk bij je spam of neem contact met ons op.',
         erase: 'Account verwijderen',
         eraseAsked:
-            'Je ontvangt een e-mail met een link. Pas als je daarop klikt, verwijderen we je account.',
+            'We verwijderen je account pas als je op de link in de e-mail klikt. Geen e-mail gekregen? Kijk bij je spam of neem contact met ons op.',
         erased: 'Je adressen, favorieten, allergenen en Mino Punten zijn dan weg. Dit kun je niet ongedaan maken.',
         eraseQuestion: 'Account verwijderen?',
         kept: 'De bedragen en gerechten van je bestellingen bewaren we 7 jaar voor de belasting, zonder je naam en contactgegevens.',

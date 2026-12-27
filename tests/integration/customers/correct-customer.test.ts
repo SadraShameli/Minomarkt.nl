@@ -12,10 +12,11 @@ import {
 } from '@minomarkt/medusa/src/workflows/customers/correction-input';
 import { readPerson } from '@minomarkt/medusa/src/workflows/customers/read/person';
 import { startCorrecting } from '@minomarkt/medusa/src/workflows/customers/start-correcting';
+import { addBlock } from '@minomarkt/medusa/src/workflows/messages/blocked-addresses';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { Channel } from '@minomarkt/shared/values/people';
+import { BlockReason, Channel } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     StaffAction,
@@ -260,6 +261,24 @@ describe('correcting an account', () => {
         );
         expect((await problemOf(ask(correction, guestId)))?.code).toBe(
             ProblemCode.AddressInUse,
+        );
+    });
+
+    it('promises no mail to an address that is blocked', async () => {
+        await addBlock(shop.scope, {
+            at: new Date(),
+            email,
+            reason: BlockReason.Complaint,
+        });
+        const link = await questionOf(
+            ask({ work: CorrectionWork.PasswordLink }),
+        );
+        expect(link.lines.join(' ')).toContain('want dat adres is geblokkeerd');
+        const change = await questionOf(
+            ask({ email: newAddress(), work: CorrectionWork.Email }),
+        );
+        expect(change.lines.at(-1)).toContain(
+            'Het oude adres krijgt geen mail.',
         );
     });
 

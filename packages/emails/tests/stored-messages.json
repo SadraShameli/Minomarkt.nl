@@ -354,6 +354,16 @@
                 "madeAt": "2027-01-09T16:00:00.000Z",
                 "title": "Voorbeeldrapport"
             }
+        },
+        {
+            "kind": "payment_sent_back",
+            "values": {
+                "alert": "payment_sent_back",
+                "orderId": "order_1042",
+                "number": "1042",
+                "amountCents": 2830,
+                "cause": "paid_twice"
+            }
         }
     ],
     "mails": [

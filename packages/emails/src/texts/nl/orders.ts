@@ -29,7 +29,7 @@ export const orders = {
     },
     note: {
         subject: 'Er is een opmerking toegevoegd aan je bestelling {shop}',
-        text: 'Er is een notitie toegevoegd aan je "bestelling": ',
+        text: 'Er is een notitie toegevoegd aan je bestelling:',
         title: 'Een notitie is toegevoegd aan je bestelling',
     },
     ready: {
@@ -44,7 +44,7 @@ export const orders = {
     reminder: {
         subject: 'Vandaag {time} → bestelling {number} ophalen',
         subjectWithoutTime: 'Vandaag → bestelling {number} ophalen',
-        text: 'Een korte herinnering aan je afhaalmoment van vandaag. We laten het je weten zodra je bestelling klaarstaat.',
+        text: 'Een korte herinnering aan je afhaalmoment van vandaag.',
         title: 'Herinnering: je afhaalmoment',
     },
     thanks: 'Bedankt voor je bestelling',

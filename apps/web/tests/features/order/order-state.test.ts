@@ -2,6 +2,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderView } from '@minomarkt/shared/shapes/order';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { Locale } from '@minomarkt/shared/values/locale';
+import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import {
     LatePayment,
     OrderState,
@@ -567,16 +568,16 @@ describe('next to the state', () => {
         'Je krijgt hiervan geen bevestiging. Deze pagina is je bewijs, dus bewaar de link.';
 
     it.each([
-        ['gast@example.test', true, false, MAIL],
-        ['gast@example.test', false, true, NOTHING],
-        [null, true, true, SMS],
-        [null, true, false, NOTHING],
+        [MessageChannel.Email, true, false, MAIL],
+        [MessageChannel.Email, false, true, NOTHING],
+        [MessageChannel.Sms, true, true, SMS],
+        [MessageChannel.Sms, true, false, NOTHING],
+        [null, true, true, NOTHING],
     ])(
-        'names only what goes out: %s, mail %s, SMS %s',
-        (email, confirmsByMail, confirmsBySms, words) => {
-            const view = named('Zonder e-mailadres');
+        'names only what goes out: by %s, mail %s, SMS %s',
+        (messagesBy, confirmsByMail, confirmsBySms, words) => {
             const { text } = orderState(
-                { ...view, contact: { ...view.contact, email } },
+                { ...exampleOf(OrderRow.ReceivedPaid), messagesBy },
                 { ...around, ways: { confirmsByMail, confirmsBySms } },
             );
             expect(text).toBe(
@@ -584,6 +585,13 @@ describe('next to the state', () => {
             );
         },
     );
+
+    it('promises no mail for an open payment when none can arrive', () => {
+        const view = exampleOf(OrderRow.PaymentOpen);
+        expect(orderState({ ...view, messagesBy: null }, around).text).toBe(
+            'Zodra je betaling binnen is, bevestigen we je bestelling op deze pagina.',
+        );
+    });
 
     it('asks a difference without changing the state', () => {
         expect(extrasOf(named('Verschil na een wijziging'))).toEqual([
