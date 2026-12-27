@@ -289,7 +289,10 @@ const planMailsStep = createStep(
         if (request === null) {
             return new StepResponse<TellPlan, CountedLimit[]>(TELL_NOBODY, []);
         }
-        const { counted, queued, skipped } = await planMails(request);
+        const { counted, queued, skipped } = await planMails(
+            container,
+            request,
+        );
         if (skipped.length > 0) {
             await requestsOf(container).createFormRequestEvents(
                 skipped.map((kind) => ({

@@ -119,7 +119,11 @@ export const account: PartRules = {
         },
         {
             address: '/store/shop/account/password/change',
-            limit: [LimitName.LoginUser, LimitName.LoginUserTotal],
+            limit: [
+                LimitName.LoginUser,
+                LimitName.LoginUserTotal,
+                LimitName.PasswordChange,
+            ],
             method: Method.Post,
             role: Access.Customer,
         },

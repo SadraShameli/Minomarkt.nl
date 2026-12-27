@@ -37,6 +37,15 @@ function namesOf(named: readonly { readonly name: string }[]): string {
     return named.map(({ name }) => name).join(', ');
 }
 
+const MAIL_LIMIT_TEXTS: Readonly<Record<MailLimitPeriod, string>> = {
+    [MailLimitPeriod.Day]:
+        'Er zijn vandaag te veel e-mails verstuurd. Probeer het morgen opnieuw.',
+    [MailLimitPeriod.Hour]:
+        'Er zijn dit uur te veel e-mails verstuurd. Probeer het straks opnieuw.',
+    [MailLimitPeriod.Month]:
+        'Er zijn deze maand te veel e-mails verstuurd. Probeer het later opnieuw.',
+};
+
 export const PROBLEM_TEXTS: ProblemTexts = {
     ...SALE_PROBLEM_TEXTS,
     [ProblemCode.OrderingOff]: ({ reopensAt }) =>
@@ -97,10 +106,7 @@ export const PROBLEM_TEXTS: ProblemTexts = {
         'Google heeft dit e-mailadres niet bevestigd.',
     [ProblemCode.SecondStepNeeded]: () =>
         'Log eerst in het dashboard in met de tweede stap.',
-    [ProblemCode.MailLimit]: ({ period }) =>
-        period === MailLimitPeriod.Day
-            ? 'Er zijn vandaag te veel e-mails verstuurd. Probeer het morgen opnieuw.'
-            : 'Er zijn dit uur te veel e-mails verstuurd. Probeer het straks opnieuw.',
+    [ProblemCode.MailLimit]: ({ period }) => MAIL_LIMIT_TEXTS[period],
     [ProblemCode.MessageOff]: () =>
         'Dit bericht staat uit bij de instellingen.',
     [ProblemCode.PostcodeInvalid]: () => 'Deze postcode klopt niet.',

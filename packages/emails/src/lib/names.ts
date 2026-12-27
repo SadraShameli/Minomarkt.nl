@@ -44,6 +44,8 @@ export const KEY_FAULT_TEXTS = {
     [KeyFault.Unreadable]: 'De opgeslagen sleutel kan niet worden gelezen.',
     [KeyFault.Refused]: 'De dienst weigert de sleutel.',
     [KeyFault.NoCredit]: 'Het tegoed bij de dienst is op.',
+    [KeyFault.MailsRefused]:
+        'De dienst neemt geen mails aan. Waarschijnlijk zijn de mails van deze maand op.',
     [KeyFault.PermissionGone]: 'De toestemming is ingetrokken.',
 } as const satisfies Readonly<Record<KeyFault, string>>;
 

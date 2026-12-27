@@ -245,7 +245,7 @@ export const generalAlerts: readonly ChatMessage[] = [
         }),
     }),
     defineAlert(AlertKind.MailLimitReached, {
-        label: 'Te veel mails voor accounts',
+        label: 'Te veel mails',
         tell: (values) => ({
             ...technicalText(values),
             links: [toPage(DashboardPage.Status)],

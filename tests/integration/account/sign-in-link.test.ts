@@ -11,8 +11,14 @@ import {
 import { SIGN_IN_LINK_PROVIDER } from '@minomarkt/medusa/src/workflows/account/move-identities';
 import { openContent } from '@minomarkt/medusa/src/workflows/messages/saved-content';
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
+import { MAIL_MONTHS, MailMonth } from '@minomarkt/shared/mail-month';
 import { SignedInByLink } from '@minomarkt/shared/shapes/sign-in';
 import { Locale } from '@minomarkt/shared/values/locale';
+import {
+    MessageChannel,
+    MessageKind,
+    MessageState,
+} from '@minomarkt/shared/values/message-kinds';
 import { AccountPlace, LinkKind } from '@minomarkt/shared/values/people';
 import {
     afterAll,
@@ -365,6 +371,42 @@ describe('the link', () => {
                 });
             }
         }
+    });
+});
+
+describe('the mails to strangers of one month', () => {
+    it('stop by themselves, and customers still get theirs', async () => {
+        const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
+        const sent = await system.createMessages(
+            Array.from({ length: MAIL_MONTHS[MailMonth.Strangers] }, () => ({
+                channel: MessageChannel.Email,
+                due_at: new Date(),
+                key: crypto.randomUUID(),
+                kind: MessageKind.SignInLinkNew,
+                service_number: 'invented',
+                state: MessageState.Sent,
+                subject: 'link:invented',
+            })),
+        );
+        const known = newAddress();
+        await accounts.makeAccount(known);
+        for (const address of [email, known]) {
+            await askSignInLink(shop.scope, {
+                email: address,
+                language: Locale.Dutch,
+                returnTo: AccountPlace.Dashboard,
+                visitor,
+            });
+        }
+        expect(await mailsTo(email)).toEqual([]);
+        expect(await mailsTo(known)).toEqual(['sign_in_link']);
+        const alerts = await system.listMessages({
+            kind: 'mail_limit_reached',
+        });
+        expect(
+            alerts.filter(({ key }) => key.includes(MailMonth.Strangers)),
+        ).toMatchObject([{ channel: 'dashboard' }]);
+        await system.deleteMessages(sent.map(({ id }) => id));
     });
 });
 

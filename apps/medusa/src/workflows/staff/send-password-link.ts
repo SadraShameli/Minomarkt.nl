@@ -2,7 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { generateResetPasswordTokenWorkflow } from '@medusajs/medusa/core-flows';
 import { LimitName } from '@minomarkt/shared/limits';
-import { ProblemCode } from '@minomarkt/shared/problems';
+import { MailLimitPeriod, ProblemCode } from '@minomarkt/shared/problems';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     ActionResult,
     StaffAction,
@@ -12,6 +13,7 @@ import { isReached } from '~/api/limits/count';
 import { throwProblem } from '~/lib/problem';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { PASSWORD_PROVIDER } from '~/workflows/account/password-identity';
+import { hasMonthRoom } from '~/workflows/messages/tell-mail-limit';
 
 import { requireMember, type StaffAct } from './staff-rules';
 
@@ -33,6 +35,9 @@ export async function sendPasswordLink(
     const { allowed, waitSeconds } = await isReached(limit, staffId);
     if (!allowed) {
         throwProblem(ProblemCode.TooManyAttempts, { limit, waitSeconds });
+    }
+    if (!(await hasMonthRoom(scope, MessageKind.StaffPasswordReset))) {
+        throwProblem(ProblemCode.MailLimit, { period: MailLimitPeriod.Month });
     }
     const { http } = scope.resolve(
         ContainerRegistrationKeys.CONFIG_MODULE,

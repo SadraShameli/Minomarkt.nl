@@ -219,6 +219,22 @@ describe('sending', () => {
         });
     });
 
+    it('warns when four fifths of the month are used', async () => {
+        addMail();
+        road.rows.push(
+            ...Array.from({ length: 239 }, (_, sent) =>
+                makeRow({ id: `sent_${sent}`, state: 'sent' }),
+            ),
+        );
+        expect(await send()).toBe('sent');
+        expect(raised).toMatchObject([
+            {
+                kind: 'mail_limit_reached',
+                subject: { id: 'mail_month_all:2027-01' },
+            },
+        ]);
+    });
+
     it('lets one of two workers send', async () => {
         addMail();
         await Promise.all([send(), send()]);
@@ -445,6 +461,39 @@ describe('a refusal', () => {
                 values: { fault, service: 'bird' },
             },
         ]);
+    });
+
+    it('of every mail waits until there is room again', async () => {
+        refuseWith(SendFaultName.MailsRefused);
+        const row = addMail();
+        for (let hour = 0; hour < 24; hour += 1) {
+            expect(await send()).toBe('open');
+            expect(row.due_at).toEqual(minutesLater(60));
+            vi.setSystemTime(row.due_at);
+        }
+        expect(row).toMatchObject({
+            attempts: 0,
+            last_error: 'mails_refused',
+        });
+        expect(row.values).not.toBeNull();
+        expect(raised[0]).toMatchObject({
+            kind: 'keys_unreadable',
+            subject: { id: 'lettermint:2027-01-09' },
+            values: { fault: 'mails_refused', service: 'lettermint' },
+        });
+        expect(raised.every(({ kind }) => kind === 'keys_unreadable')).toBe(
+            true,
+        );
+        road.provider.mockImplementation(async () => 'service-1');
+        expect(await send()).toBe('sent');
+    });
+
+    it('of every mail ends after a month, and tells staff', async () => {
+        refuseWith(SendFaultName.MailsRefused);
+        const row = addMail({ created_at: minutesLater(-32 * 24 * 60) });
+        await sendUntilClosed(row);
+        expect(row.state).toBe('failed');
+        expect(raised.at(-1)).toMatchObject({ kind: 'message_failed' });
     });
 
     it('for a wrong number asks staff to call at once', async () => {

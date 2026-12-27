@@ -204,7 +204,11 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     [
         'POST',
         `${ACCOUNT}/password/change`,
-        [LimitName.LoginUser, LimitName.LoginUserTotal],
+        [
+            LimitName.LoginUser,
+            LimitName.LoginUserTotal,
+            LimitName.PasswordChange,
+        ],
     ],
     [
         'POST',

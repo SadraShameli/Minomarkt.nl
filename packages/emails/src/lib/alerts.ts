@@ -1,4 +1,5 @@
 import { LimitName } from '@minomarkt/shared/limits';
+import { MailMonth } from '@minomarkt/shared/mail-month';
 import {
     Cents,
     Day,
@@ -59,6 +60,7 @@ export const KeyFault = {
     Unreadable: 'unreadable',
     Refused: 'refused',
     NoCredit: 'no_credit',
+    MailsRefused: 'mails_refused',
     PermissionGone: 'permission_gone',
 } as const;
 
@@ -295,6 +297,7 @@ export const ALERT_VALUES = {
         limit: z.enum([
             LimitName.AccountMailTotal,
             LimitName.NewAddressMailTotal,
+            ...Object.values(MailMonth),
         ]),
     }),
 } as const satisfies Readonly<Record<AlertKind, z.ZodType>>;

@@ -12,7 +12,12 @@ import {
     MESSAGES,
     type ShopDetails,
 } from '@minomarkt/emails';
-import { ALERT_MAILS, ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import {
+    ALERT_MAILS,
+    ALERT_VALUES,
+    KeyedService,
+} from '@minomarkt/emails/lib/alerts';
+import { MailMonth, PART_OF_MAIL } from '@minomarkt/shared/mail-month';
 import type { MessagesSettings } from '@minomarkt/shared/settings/messages';
 import {
     AlertKind,
@@ -27,6 +32,7 @@ import type { StaffService } from '~/modules/staff/service';
 import type { NewMessage } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
 
+import { findUsedUp, mailLimitAlert } from './mail-month';
 import { isMessageOn } from './message-switches';
 import { type OpenChat, readOpenChats } from './open-chats';
 import { peopleIn } from './people-in-content';
@@ -101,10 +107,22 @@ function dashboardMessage({ key, kind, now, subject }: Alert): NewMessage {
 }
 
 function isAboutMail({ kind, values }: AlertInput): boolean {
-    return (
-        kind === AlertKind.MessageFailed &&
-        ALERT_VALUES[kind].parse(values).channel === MessageChannel.Email
-    );
+    switch (kind) {
+        case AlertKind.KeysUnreadable: {
+            const { service } = ALERT_VALUES[kind].parse(values);
+            return service === KeyedService.Lettermint;
+        }
+        case AlertKind.MailLimitReached: {
+            return true;
+        }
+        case AlertKind.MessageFailed: {
+            const { channel } = ALERT_VALUES[kind].parse(values);
+            return channel === MessageChannel.Email;
+        }
+        default: {
+            return false;
+        }
+    }
 }
 
 async function mailboxMessages(
@@ -248,6 +266,18 @@ async function chatMessages(
     );
 }
 
+async function findMailLimit(
+    scope: MedusaContainer,
+    kind: AlertKind,
+    isInChat: boolean,
+): Promise<MailMonth | null> {
+    const mailKind = ALERT_MAILS[kind];
+    const mayBeHeldBack =
+        mailKind !== null &&
+        (isInChat || PART_OF_MAIL[mailKind] === MailMonth.Strangers);
+    return mayBeHeldBack ? findUsedUp(scope, mailKind) : null;
+}
+
 export async function prepareAlert(
     scope: MedusaContainer,
     input: AlertInput,
@@ -269,7 +299,15 @@ export async function prepareAlert(
         mailboxMessages(scope, alert),
         chatMessages(scope, alert),
     ]);
-    return [dashboardMessage(alert), ...toMailbox, ...toChats];
+    const usedUp =
+        toMailbox.length === 0
+            ? null
+            : await findMailLimit(scope, kind, toChats.length > 0);
+    const mails =
+        usedUp === null
+            ? toMailbox
+            : await prepareAlert(scope, mailLimitAlert(usedUp));
+    return [dashboardMessage(alert), ...mails, ...toChats];
 }
 
 const raiseAlertStep = createStep(

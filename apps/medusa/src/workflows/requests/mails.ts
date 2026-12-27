@@ -1,3 +1,4 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
 import type { MailRequest } from '@minomarkt/emails/lib/values';
 import { LimitName } from '@minomarkt/shared/limits';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
@@ -6,6 +7,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { countAttempt, giveBackAttempt } from '~/api/limits/count';
 import { readSettings } from '~/modules/system/settings/read';
+import { hasMonthRoom } from '~/workflows/messages/tell-mail-limit';
 
 import type { RequestMailKind } from './request-views';
 
@@ -68,7 +70,10 @@ function wantedMails({ box, email, form }: MailedRequest): WantedMail[] {
     ];
 }
 
-export async function planMails(request: MailedRequest): Promise<MailPlan> {
+export async function planMails(
+    scope: MedusaContainer,
+    request: MailedRequest,
+): Promise<MailPlan> {
     const { kinds } = await readSettings(SettingGroup.Messages);
     const counted: CountedLimit[] = [];
     const queued: RequestMailKind[] = [];
@@ -88,7 +93,9 @@ export async function planMails(request: MailedRequest): Promise<MailPlan> {
     for (const { kind, limits } of wantedMails(request)) {
         const isMailOn = kinds[kind];
         if (isMailOn) {
-            ((await isWithin(limits)) ? queued : skipped).push(kind);
+            const mayGo =
+                (await hasMonthRoom(scope, kind)) && (await isWithin(limits));
+            (mayGo ? queued : skipped).push(kind);
         }
     }
     return { counted, queued, skipped };

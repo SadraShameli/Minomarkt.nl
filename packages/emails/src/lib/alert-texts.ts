@@ -6,6 +6,12 @@ import {
     numberText,
 } from '@minomarkt/shared/format';
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
+import {
+    DAYS_OF_MAIL_MONTH,
+    MAIL_MONTHS,
+    MailMonth,
+    MAILS_PER_MONTH,
+} from '@minomarkt/shared/mail-month';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -147,6 +153,18 @@ export function settingsOfService(service: KeyedService): SettingGroup {
     return OWN_SETTINGS[service] ?? SettingGroup.Keys;
 }
 
+function keyTodo({
+    fault,
+    service,
+}: AlertValues<typeof AlertKind.KeysUnreadable>): string {
+    if (fault === KeyFault.MailsRefused) {
+        return 'De mails blijven wachten en gaan weg zodra het weer kan. Kijk bij Lettermint wat er aan de hand is.';
+    }
+    return service === KeyedService.Google && fault === KeyFault.PermissionGone
+        ? 'Verbind Google opnieuw bij de instellingen.'
+        : 'Controleer de koppeling bij de instellingen.';
+}
+
 export function setupText(values: SetupValues): AlertText {
     switch (values.alert) {
         case AlertKind.DishNoVat: {
@@ -188,13 +206,7 @@ export function setupText(values: SetupValues): AlertText {
         case AlertKind.KeysUnreadable: {
             return {
                 title: `${SERVICE_NAMES[values.service]} werkt niet`,
-                paragraphs: [
-                    KEY_FAULT_TEXTS[values.fault],
-                    values.service === KeyedService.Google &&
-                    values.fault === KeyFault.PermissionGone
-                        ? 'Verbind Google opnieuw bij de instellingen.'
-                        : 'Controleer de koppeling bij de instellingen.',
-                ],
+                paragraphs: [KEY_FAULT_TEXTS[values.fault], keyTodo(values)],
             };
         }
     }
@@ -233,6 +245,67 @@ export function telegramText(values: TelegramValues): AlertText {
                 title: 'Telegram-groep heeft een nieuw nummer',
                 paragraphs: [
                     `${values.chat} heeft een nieuw nummer gekregen. Dat is vanzelf aangepast, je hoeft niets te doen.`,
+                ],
+            };
+        }
+    }
+}
+
+type MailLimit = AlertValues<typeof AlertKind.MailLimitReached>['limit'];
+
+function mailLimitText(limit: MailLimit): AlertText {
+    switch (limit) {
+        case LimitName.AccountMailTotal: {
+            return {
+                title: 'Even geen mails voor accounts',
+                paragraphs: [
+                    `Er zijn ${numberText(LIMITS[limit].number)} mails voor accounts gevraagd in een dag. Meer gaan er niet uit, dus klanten krijgen even geen link om in te loggen of een wachtwoord te kiezen.`,
+                    'Inloggen met Google en mails over bestellingen werken gewoon. Morgen gaan er weer links uit, zolang er deze maand nog mails over zijn.',
+                ],
+            };
+        }
+        case LimitName.NewAddressMailTotal: {
+            return {
+                title: 'Even geen mails voor nieuwe accounts',
+                paragraphs: [
+                    `Er zijn ${numberText(LIMITS[limit].number)} links voor een nieuw account gevraagd in een dag. Meer gaan er niet uit. Misschien vult iemand verzonnen adressen in.`,
+                    'Klanten met een account krijgen hun mails gewoon. Een account maken met Google werkt ook.',
+                ],
+            };
+        }
+        case MailMonth.Accounts: {
+            return {
+                title: 'Voorlopig geen mails voor accounts',
+                paragraphs: [
+                    `Er zijn ${numberText(MAIL_MONTHS[limit])} mails voor accounts verstuurd in ${DAYS_OF_MAIL_MONTH} dagen. Klanten krijgen voorlopig geen link om in te loggen of een wachtwoord te kiezen.`,
+                    'Inloggen met een wachtwoord of met Google en mails over bestellingen werken gewoon. Misschien vraagt iemand expres veel links aan.',
+                ],
+            };
+        }
+        case MailMonth.Strangers: {
+            return {
+                title: 'Voorlopig geen mails van formulieren',
+                paragraphs: [
+                    `Er zijn ${numberText(MAIL_MONTHS[limit])} mails verstuurd over formulieren, reviews en nieuwe accounts in ${DAYS_OF_MAIL_MONTH} dagen. Meer gaan er voorlopig niet uit. Misschien vult iemand ze expres in.`,
+                    'Formulieren en reviews staan gewoon in het dashboard. Een account maken met Google werkt ook.',
+                ],
+            };
+        }
+        case MailMonth.Shop: {
+            return {
+                title: 'Minder meldingen per mail',
+                paragraphs: [
+                    `Er zijn ${numberText(MAIL_MONTHS[limit])} meldingen aan de winkel gemaild in ${DAYS_OF_MAIL_MONTH} dagen. Meldingen die je ook in Telegram krijgt, komen voorlopig niet meer per mail.`,
+                    'Meldingen over bestellingen en betalingen blijven ook per mail komen.',
+                ],
+            };
+        }
+        case MailMonth.All: {
+            return {
+                title: 'De mails van deze maand zijn bijna op',
+                paragraphs: [
+                    `Er zijn ${numberText(MAIL_MONTHS[limit])} van de ${numberText(MAILS_PER_MONTH)} mails van een maand gebruikt. De rest is voor bestellingen, dus andere mails gaan er voorlopig bijna niet uit.`,
+                    'Zijn alle mails op, dan wachten ook de mails over bestellingen tot er weer ruimte is.',
                 ],
             };
         }
@@ -302,22 +375,7 @@ export function technicalText(values: TechnicalValues): AlertText {
             };
         }
         case AlertKind.MailLimitReached: {
-            const most = numberText(LIMITS[values.limit].number);
-            return values.limit === LimitName.AccountMailTotal
-                ? {
-                      title: 'Even geen mails voor accounts',
-                      paragraphs: [
-                          `Er zijn ${most} mails voor accounts gevraagd in een dag. Meer gaan er niet uit, dus klanten krijgen even geen link om in te loggen of een wachtwoord te kiezen.`,
-                          'Inloggen met Google en mails over bestellingen werken gewoon. Morgen gaan de links weer uit.',
-                      ],
-                  }
-                : {
-                      title: 'Even geen mails voor nieuwe accounts',
-                      paragraphs: [
-                          `Er zijn ${most} links voor een nieuw account gevraagd in een dag. Meer gaan er niet uit. Misschien vult iemand verzonnen adressen in.`,
-                          'Klanten met een account krijgen hun mails gewoon. Een account maken met Google werkt ook.',
-                      ],
-                  };
+            return mailLimitText(values.limit);
         }
     }
 }

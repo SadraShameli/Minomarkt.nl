@@ -5,6 +5,7 @@ import { acquireLockStep, releaseLockStep } from '@medusajs/medusa/core-flows';
 import { LimitName } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { type Channel, Role } from '@minomarkt/shared/values/people';
 
 import { countAttempt } from '~/api/limits/count';
@@ -15,6 +16,7 @@ import type { StaffMember } from '~/modules/staff/models/staff-member';
 import { savedStateOfMember } from '~/modules/staff/overview';
 import type { StaffService } from '~/modules/staff/service';
 import { refuseOtherState } from '~/workflows/catalogue/state-of';
+import { hasMonthRoom } from '~/workflows/messages/tell-mail-limit';
 
 export interface StaffAct {
     readonly channel: Channel;
@@ -157,7 +159,10 @@ export async function maySendPasswordLink(
     userId: string,
 ): Promise<boolean> {
     const member = await findMember(scope, { user_id: userId });
-    if (member === null) {
+    if (
+        member === null ||
+        !(await hasMonthRoom(scope, MessageKind.StaffPasswordReset))
+    ) {
         return false;
     }
     const { allowed } = await countAttempt(

@@ -32,6 +32,7 @@ const SERVICES = {
 const KEY_FAULTS: ReadonlyMap<SendFaultName, KeyFault> = new Map([
     [SendFaultName.KeyMissing, KeyFault.Missing],
     [SendFaultName.KeyRefused, KeyFault.Refused],
+    [SendFaultName.MailsRefused, KeyFault.MailsRefused],
     [SendFaultName.NoCredit, KeyFault.NoCredit],
 ]);
 

@@ -33,6 +33,30 @@ function dayLimitText(t: AccountProblems, moment: AccountMoment): string {
     }
 }
 
+function noMailText(t: AccountProblems, moment: AccountMoment): string {
+    return moment === AccountMoment.SignIn
+        ? t('messageOffSignIn')
+        : t('messageOff');
+}
+
+function mailLimitText(
+    t: AccountProblems,
+    period: MailLimitPeriod,
+    moment: AccountMoment,
+): string {
+    switch (period) {
+        case MailLimitPeriod.Day: {
+            return dayLimitText(t, moment);
+        }
+        case MailLimitPeriod.Hour: {
+            return t('askLater');
+        }
+        case MailLimitPeriod.Month: {
+            return noMailText(t, moment);
+        }
+    }
+}
+
 function attemptsText(
     t: AccountProblems,
     name: string,
@@ -92,14 +116,10 @@ export function accountProblemText(
             return t('staffAddress');
         }
         case ProblemCode.MailLimit: {
-            return problem.values.period === MailLimitPeriod.Day
-                ? dayLimitText(t, moment)
-                : t('askLater');
+            return mailLimitText(t, problem.values.period, moment);
         }
         case ProblemCode.MessageOff: {
-            return moment === AccountMoment.SignIn
-                ? t('messageOffSignIn')
-                : t('messageOff');
+            return noMailText(t, moment);
         }
         case ProblemCode.TooManyAttempts: {
             return attemptsText(t, problem.values.limit, moment);

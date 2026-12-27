@@ -32,6 +32,7 @@ import { findMember } from '~/modules/staff/access/staff-person';
 import { queueMessage } from '~/workflows/messages/queue-message';
 import { raiseAlert } from '~/workflows/messages/raise-alert';
 
+import { mayMailThisMonth } from './allow-mail';
 import { changeProfile } from './change-profile';
 import { codeForNewPassword, confirmAddress } from './confirmed-address';
 import { startSession } from './customer-token';
@@ -252,10 +253,15 @@ export const finishSignIn = createWorkflow(
             { customerId, email: input.email },
             confirmed,
         );
-        when(
+        const mayWelcome = when(
             'the-account-is-new',
             { newId },
             (given) => given.newId !== undefined,
+        ).then(() => mayMailThisMonth(MessageKind.AccountCreated));
+        when(
+            'the-welcome-has-room',
+            { mayWelcome },
+            (given) => given.mayWelcome === true,
         ).then(() => {
             queueMessage(
                 transform({ customerId, input }, (given) => ({

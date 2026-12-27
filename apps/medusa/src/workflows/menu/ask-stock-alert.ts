@@ -21,6 +21,7 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { StockAlert } from '~/modules/people/models/stock-alert';
 import type { PeopleService } from '~/modules/people/service';
 import { queueMessage } from '~/workflows/messages/queue-message';
+import { hasMonthRoom } from '~/workflows/messages/tell-mail-limit';
 import {
     mailDishOf,
     requireStockAlerts,
@@ -136,14 +137,20 @@ const saveAlertStep = createStep(
 
 const countMailStep = createStep(
     'count-stock-alert-mail',
-    async ({
-        email,
-        isConfirmed,
-    }: {
-        readonly email: string;
-        readonly isConfirmed: boolean;
-    }) => {
-        if (isConfirmed) {
+    async (
+        {
+            email,
+            isConfirmed,
+        }: {
+            readonly email: string;
+            readonly isConfirmed: boolean;
+        },
+        { container },
+    ) => {
+        if (
+            isConfirmed ||
+            !(await hasMonthRoom(container, MessageKind.StockAlertConfirm))
+        ) {
             return new StepResponse<boolean, string | null>(false, null);
         }
         const subject = `${COUNTED_APART}${email}`;

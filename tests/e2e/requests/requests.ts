@@ -9,6 +9,7 @@ const FILLING_IN_MS = 3500;
 
 const SHARED_LIMITS = [
     'form_mail_total',
+    'doubtful_form_mail',
     'admin_interaction',
     'admin_personal_data',
 ] as const;

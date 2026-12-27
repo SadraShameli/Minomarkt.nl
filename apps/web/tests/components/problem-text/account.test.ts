@@ -203,6 +203,24 @@ describe('too many tries', () => {
         expect(accountProblemText(attemptsAt(limit), moment)).toBe(text);
     });
 
+    it.each([
+        [
+            AccountMoment.SignIn,
+            'We kunnen nu geen inloglink mailen. Log in met je wachtwoord of met Google.',
+        ],
+        [
+            AccountMoment.SetPassword,
+            'We kunnen deze e-mail nu niet versturen. Neem contact met ons op.',
+        ],
+    ])('names no day for the limit of a month at %s', (moment, text) => {
+        expect(
+            accountProblemText(
+                { code: 'mail_limit', values: { period: 'month' } },
+                moment,
+            ),
+        ).toBe(text);
+    });
+
     it('speaks of later for the limit of an hour', () => {
         expect(
             accountProblemText(
