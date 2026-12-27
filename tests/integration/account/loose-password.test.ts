@@ -3,6 +3,7 @@ import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { writeTarget } from '@minomarkt/medusa/src/workflows/account/ask-sign-in-link';
 import { inviteStaff } from '@minomarkt/medusa/src/workflows/staff/invite-staff';
+import { inviteStaffAgain } from '@minomarkt/medusa/src/workflows/staff/invite-staff-again';
 import {
     AccountPlace,
     Channel,
@@ -56,9 +57,13 @@ async function signIn(address: string, password: string): Promise<number> {
     return status;
 }
 
+function tokenOf(address: string): string {
+    return new URLSearchParams(address.split('?', 2).at(-1)).get('token') ?? '';
+}
+
 async function invite(address: string): Promise<string> {
     const person = await makeOwner(shop.scope);
-    await inviteStaff(shop.scope).run({
+    const { result } = await inviteStaff(shop.scope).run({
         input: {
             channel: Channel.Dashboard,
             key: crypto.randomUUID(),
@@ -71,10 +76,7 @@ async function invite(address: string): Promise<string> {
             },
         },
     });
-    const [made] = await shop.scope
-        .resolve(Modules.USER)
-        .listInvites({ email: address });
-    return made?.token ?? '';
+    return tokenOf(result.address);
 }
 
 async function accept(
@@ -132,6 +134,38 @@ describe('registering at the staff address', () => {
         const [token] = [await invite(email), await invite(other)];
         const made = await register(other, OWN);
         expect(await accept(token, made.token, email)).toBe(401);
+    });
+
+    it('takes no invitation with what the database keeps of it', async () => {
+        const token = await invite(email);
+        const made = await register(email, OWN);
+        const [kept] = await shop.scope
+            .resolve(Modules.USER)
+            .listInvites({ email });
+        expect(kept?.token).not.toBe(token);
+        expect(await accept(kept?.token ?? '', made.token, email)).toBe(401);
+        expect(await accept(token, made.token, email)).toBe(200);
+        expect(await accept(token, made.token, email)).toBe(401);
+    });
+
+    it('takes only the newest link of an invitation', async () => {
+        const older = await invite(email);
+        const [member] = await shop.scope
+            .resolve<StaffService>(STAFF_MODULE)
+            .listStaffMembers({ email });
+        const { result } = await inviteStaffAgain(shop.scope).run({
+            input: {
+                channel: Channel.Dashboard,
+                key: crypto.randomUUID(),
+                person: await makeOwner(shop.scope),
+                staffId: member?.id ?? '',
+            },
+        });
+        const made = await register(email, OWN);
+        expect(await accept(older, made.token, email)).toBe(401);
+        expect(await accept(tokenOf(result.address), made.token, email)).toBe(
+            200,
+        );
     });
 
     it('gives the invited address, whatever was sent with it', async () => {

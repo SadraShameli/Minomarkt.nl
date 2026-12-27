@@ -4,11 +4,12 @@ import { withShopName } from '@minomarkt/emails/lib/subject';
 import { untilExpired } from '@minomarkt/emails/lib/useful';
 import { LinkValues, PersonalLinkValues } from '@minomarkt/emails/lib/values';
 import {
-    STAFF_INVITE_MINUTES,
+    LINK_MINUTES,
     STAFF_PASSWORD_MINUTES,
     validityText,
 } from '@minomarkt/shared/link-validity';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { LinkKind } from '@minomarkt/shared/values/people';
 
 export const staffInvite = defineLinkMail({
     kind: MessageKind.StaffInvite,
@@ -19,7 +20,7 @@ export const staffInvite = defineLinkMail({
         button: 'Account maken',
         firstName,
         href: onDashboard(address, shop),
-        smallPrint: `Deze link werkt ${validityText(STAFF_INVITE_MINUTES)}. Na je wachtwoord stel je nog een tweede stap in, bijvoorbeeld met een app op je telefoon.`,
+        smallPrint: `Deze link werkt ${validityText(LINK_MINUTES[LinkKind.StaffInvite])}. Na je wachtwoord stel je nog een tweede stap in, bijvoorbeeld met een app op je telefoon.`,
         text: `Je bent uitgenodigd voor het dashboard van ${shop.name}.`,
         title: 'Welkom bij het team',
     }),

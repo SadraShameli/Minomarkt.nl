@@ -71,6 +71,7 @@ The store behind the settings, the check of a person and the log table are P03. 
 - A key with a space or line break around it: they are taken off, as now.
 - The main key of the server changed: every key says "kan niet worden gelezen", and the page lists which to fill in again.
 - The invitation has expired: the owner sends it again; the old link stops working.
+- The link of an invitation holds a code that the database keeps only as a hash, as the other links in mails. Medusa's own token stays inside the shop: its screen and its workflow use it, and nobody can accept with it.
 - The invited address is already a member of staff: refused with a clear sentence.
 - Removing someone who has form requests assigned: the requests stay and become unassigned.
 - An owner empties the caches at a busy moment: pages are made again one by one; the menu keeps answering.

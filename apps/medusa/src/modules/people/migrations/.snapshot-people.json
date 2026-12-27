@@ -1043,7 +1043,8 @@
             "newsletter",
             "privacy",
             "stock_alert",
-            "shop_mailbox"
+            "shop_mailbox",
+            "staff_invite"
           ],
           "mappedType": "enum"
         },

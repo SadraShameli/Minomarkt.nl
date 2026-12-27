@@ -1,9 +1,12 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 
+import { throwProblem } from '~/lib/problem';
+import { PEOPLE_MODULE } from '~/modules/people/index';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import { STAFF_MODULE } from '~/modules/staff/index';
 
@@ -36,6 +39,7 @@ function change(rows: Row[], changes: Row): Row {
 export interface PretendStaff {
     readonly accounts: Row[];
     readonly invites: Row[];
+    readonly links: Row[];
     readonly members: Row[];
     readonly requests: Row[];
     readonly scope: MedusaContainer;
@@ -77,6 +81,7 @@ export function memberRow(id: string, more: object = {}): Row {
 export function pretendStaff(members: Row[]): PretendStaff {
     const accounts: Row[] = [];
     const invites: Row[] = [];
+    const links: Row[] = [];
     const requests: Row[] = [];
     const users: Row[] = members
         .filter(({ user_id }) => user_id !== null)
@@ -142,6 +147,55 @@ export function pretendStaff(members: Row[]): PretendStaff {
     const scope = createMedusaContainer();
     scope.register(STAFF_MODULE, asValue(staff));
     scope.register(
+        PEOPLE_MODULE,
+        asValue({
+            deleteOneTimeLinks: async (id: string) => {
+                links.splice(
+                    links.findIndex((row) => row.id === id),
+                    1,
+                );
+            },
+            endLinks: async ({
+                kinds,
+                subjects,
+            }: {
+                kinds: string[];
+                subjects: string[];
+            }) => {
+                const open = links.filter((row) =>
+                    fits(row, {
+                        kind: kinds,
+                        subject: subjects,
+                        used_at: null,
+                    }),
+                );
+                return open.map((row) => {
+                    row.used_at = new Date();
+                    return row.id;
+                });
+            },
+            lookAtLink: async ({ code }: { code: string }) => {
+                const link = links.find((row) =>
+                    fits(row, { code, used_at: null }),
+                );
+                return link ?? throwProblem(ProblemCode.LinkUnknown, {});
+            },
+            makeLink: async (link: object) => {
+                made += 1;
+                const row = {
+                    ...link,
+                    code: `code${made}`,
+                    id: `link_${made}`,
+                    used_at: null,
+                };
+                links.push(row);
+                return row;
+            },
+            updateOneTimeLinks: async (changes: Row[]) =>
+                changes.map((one) => change(links, one)),
+        }),
+    );
+    scope.register(
         Modules.USER,
         asValue({
             listInvites: async (filter: Filter) =>
@@ -173,5 +227,5 @@ export function pretendStaff(members: Row[]): PretendStaff {
                 changes.map((one) => change(requests, one)),
         }),
     );
-    return { accounts, invites, members, requests, scope, users, ways };
+    return { accounts, invites, links, members, requests, scope, users, ways };
 }

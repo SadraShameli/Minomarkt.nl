@@ -13,11 +13,10 @@ export const LINK_MINUTES = {
     [LinkKind.Privacy]: MINUTES_PER_DAY,
     [LinkKind.StockAlert]: MINUTES_PER_DAY,
     [LinkKind.ShopMailbox]: MINUTES_PER_DAY,
+    [LinkKind.StaffInvite]: MINUTES_PER_DAY,
 } as const satisfies Readonly<Record<LinkKind, number | null>>;
 
 export const PRIVACY_FILE_MINUTES = 7 * MINUTES_PER_DAY;
-
-export const STAFF_INVITE_MINUTES = MINUTES_PER_DAY;
 
 export const STAFF_PASSWORD_MINUTES = 15;
 

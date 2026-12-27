@@ -41,6 +41,7 @@ export const LinkKind = {
     Privacy: 'privacy',
     StockAlert: 'stock_alert',
     ShopMailbox: 'shop_mailbox',
+    StaffInvite: 'staff_invite',
 } as const;
 
 export type LinkKind = (typeof LinkKind)[keyof typeof LinkKind];

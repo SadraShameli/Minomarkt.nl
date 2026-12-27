@@ -7,7 +7,7 @@ import { POST } from '~/api/admin/invites/accept/route';
 const flows = vi.hoisted(() => ({
     accept: vi.fn(),
     captureError: vi.fn(),
-    findInvitedAddress: vi.fn(),
+    findOwnInvitation: vi.fn(),
     link: vi.fn(),
 }));
 
@@ -22,7 +22,7 @@ vi.mock('~/workflows/staff/link-invited-staff', () => ({
 }));
 
 vi.mock('~/workflows/staff/open-invitation', () => ({
-    findInvitedAddress: flows.findInvitedAddress,
+    findOwnInvitation: flows.findOwnInvitation,
 }));
 
 const USER = { email: 'invented@example.test', id: 'user_invented' };
@@ -48,21 +48,28 @@ async function accept(actorId = '', token = 'invented') {
 beforeEach(() => {
     vi.resetAllMocks();
     flows.accept.mockResolvedValue({ result: [USER] });
-    flows.findInvitedAddress.mockResolvedValue(USER.email);
+    flows.findOwnInvitation.mockResolvedValue({
+        email: USER.email,
+        token: 'kept',
+    });
 });
 
-it('uses the invited address, never the one that was sent', async () => {
-    flows.findInvitedAddress.mockResolvedValue('invited@example.test');
+it('uses the address and token of the invitation, never what was sent', async () => {
+    flows.findOwnInvitation.mockResolvedValue({
+        email: 'invited@example.test',
+        token: 'kept',
+    });
     await accept();
     expect(flows.accept).toHaveBeenCalledWith({
         input: expect.objectContaining({
+            invite_token: 'kept',
             user: { email: 'invited@example.test' },
         }) as unknown,
     });
 });
 
 it('refuses a sign-in of another address than the invited one', async () => {
-    flows.findInvitedAddress.mockResolvedValue(null);
+    flows.findOwnInvitation.mockResolvedValue(null);
     await expect(accept()).rejects.toMatchObject(UNAUTHORIZED);
     expect(flows.accept).not.toHaveBeenCalled();
 });
