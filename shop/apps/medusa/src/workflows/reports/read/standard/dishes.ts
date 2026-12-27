@@ -6,6 +6,7 @@ import { cents, count, tableBlock, text } from '../view.ts';
 import {
     comparisonBlocks,
     courseBlock,
+    readWithCompared,
     sortRows,
     type StandardQuestion,
 } from './question.ts';
@@ -97,7 +98,11 @@ export async function dishesReport(
     question: StandardQuestion,
     period: Period,
 ): Promise<ReportBlock[]> {
-    const lines = await readSoldLines(scope, question, period);
+    const [lines, earlier] = await readWithCompared(
+        question.compare,
+        period,
+        (asked) => readSoldLines(scope, question, asked),
+    );
     const rows = [...Map.groupBy(lines, ({ dishKey }) => dishKey).values()].map(
         dishRow,
     );
@@ -110,14 +115,12 @@ export async function dishesReport(
             ),
             [text('Totaal'), null, ...totals, null, null],
         ]),
-        ...(await comparisonBlocks(
+        ...comparisonBlocks(
             question.compare,
-            period,
             ['Stuks', 'Netto omzet', 'Bestellingen'],
             totals,
-            async (earlier) =>
-                totalsOf(await readSoldLines(scope, question, earlier)),
-        )),
+            earlier && totalsOf(earlier),
+        ),
         courseBlock(
             period,
             lines.map(({ at, day, pieces }) => ({ at, day, value: pieces })),

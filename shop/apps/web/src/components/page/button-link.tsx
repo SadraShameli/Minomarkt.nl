@@ -8,7 +8,9 @@ import { buttonVariants } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
 export interface ButtonLinkProps
-    extends ComponentProps<typeof Link>, VariantProps<typeof buttonVariants> {
+    extends
+        Omit<ComponentProps<typeof Link>, 'as'>,
+        VariantProps<typeof buttonVariants> {
     readonly as?: ElementType;
 }
 

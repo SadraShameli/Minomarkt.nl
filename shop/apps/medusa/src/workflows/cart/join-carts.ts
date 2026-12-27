@@ -169,10 +169,12 @@ const planJoinedCarts = createStep(
             Pick<FoundCarts, 'cartId'>,
         { container },
     ) => {
-        const guest = await readOpenCart(container, guestCartId);
+        const [guest, account] = await Promise.all([
+            readOpenCart(container, guestCartId),
+            cartId === guestCartId ? null : readOpenCart(container, cartId),
+        ]);
         requireOwnCart(guest, customerId);
-        if (cartId !== guestCartId) {
-            const account = await readOpenCart(container, cartId);
+        if (account !== null) {
             const change = joining(account, guest);
             const lonely = await codeThatStandsAlone(
                 container,

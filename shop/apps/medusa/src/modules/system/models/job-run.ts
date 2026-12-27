@@ -13,5 +13,5 @@ export const JobRun = model
     })
     .indexes([
         { on: ['job', 'turn'], unique: true },
-        { on: ['job', 'started_at'] },
+        { on: ['job', 'complete', 'started_at'] },
     ]);

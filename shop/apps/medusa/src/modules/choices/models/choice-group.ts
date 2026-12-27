@@ -20,12 +20,4 @@ export const ChoiceGroup = model
         choices: model.hasMany(() => Choice, { mappedBy: 'group' }),
         dishes: model.hasMany(() => DishChoiceGroup, { mappedBy: 'group' }),
     })
-    .cascades({ delete: ['choices', 'dishes'] })
-    .indexes([
-        { on: ['position'] },
-        {
-            on: ['shown_when_group_id'],
-            where: 'shown_when_group_id IS NOT NULL',
-        },
-        { on: ['old_id'], where: 'old_id IS NOT NULL' },
-    ]);
+    .cascades({ delete: ['choices', 'dishes'] });

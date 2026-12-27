@@ -1,4 +1,6 @@
-import { DrawingName } from '~/components/drawings';
+import { MovementName } from '~/components/drawings/motions';
+import { MovingDrawing } from '~/components/drawings/moving-drawing';
+import { Takeaway } from '~/components/drawings/takeaway';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ButtonLink } from '~/components/page/button-link';
@@ -10,7 +12,6 @@ import {
     EmptyHeader,
     EmptyMedia,
 } from '~/components/ui/empty';
-import { NamedDrawing } from '~/views/parts/named-drawing';
 
 import { CART_TITLE_ID } from './cart-title';
 
@@ -51,10 +52,12 @@ export function EmptyCart({ orderUrl }: { readonly orderUrl: string }) {
                 render={<EmptyMedia />}
             >
                 <div data-drawing="">
-                    <NamedDrawing
-                        className="[&_svg]:h-auto [&_svg]:w-full"
-                        name={DrawingName.Takeaway}
-                    />
+                    <MovingDrawing
+                        className="block [&_svg]:h-auto [&_svg]:w-full"
+                        movement={MovementName.Takeaway}
+                    >
+                        <Takeaway />
+                    </MovingDrawing>
                 </div>
             </Enter>
         </Empty>

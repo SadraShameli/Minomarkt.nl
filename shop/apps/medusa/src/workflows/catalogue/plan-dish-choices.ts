@@ -115,10 +115,12 @@ export async function planDishChoices(
         readonly wanted: DishChoicesInput;
     },
 ): Promise<DishChoicesPlan> {
-    const labels = await readLabels(scope, wanted);
-    const product = await scope
-        .resolve(Modules.PRODUCT)
-        .retrieveProduct(productId, { relations: ['options'] });
+    const [labels, product] = await Promise.all([
+        readLabels(scope, wanted),
+        scope
+            .resolve(Modules.PRODUCT)
+            .retrieveProduct(productId, { relations: ['options'] }),
+    ]);
     const [option] = product.options;
     if (!option) {
         throw new Error('This dish has no option for its variants.');

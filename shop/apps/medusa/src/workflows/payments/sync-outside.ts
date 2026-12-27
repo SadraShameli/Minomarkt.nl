@@ -173,10 +173,7 @@ const saveOutside = createStep(
                 key: `${OUTSIDE_KEY}:${refund.id}:${piece.purpose}`,
                 state: RefundState.AtMollie,
                 source: RefundSource.MollieScreen,
-                lines: piece.lines as unknown as Record<
-                    string,
-                    unknown
-                > | null,
+                lines: piece.lines,
                 requested_at: at,
                 accepted_at: at,
             })),

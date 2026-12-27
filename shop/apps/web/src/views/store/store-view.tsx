@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 import { readFrame } from '~/components/frame/frame-data';
 import { isFilledLogo } from '~/components/frame/partner-logo';
 import { ShopMap } from '~/components/map/shop-map';

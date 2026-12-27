@@ -93,8 +93,8 @@ describe('reading the log', () => {
         const { lines, total } = await readLog(scope, { order: '#101' }, PAGE);
         expect(whereRaw.mock.calls[0]?.[1]).toEqual([
             'order_1',
-            'order_1',
-            '["order_1"]',
+            '{"orderId":"order_1"}',
+            '{"orders":["order_1"]}',
         ]);
         expect(total).toBe(1);
         expect(lines[0]?.person).toEqual({

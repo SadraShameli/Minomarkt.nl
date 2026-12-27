@@ -5,7 +5,7 @@ import type {
 } from '@minomarkt/shared/shapes/account';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 import { CountUp } from '~/components/motion/count-up';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';

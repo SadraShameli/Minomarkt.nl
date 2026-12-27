@@ -624,6 +624,15 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_order_note_order_id\" ON \"order_note\" (\"order_id\") WHERE deleted_at IS NULL"
         },
         {
+          "keyName": "IDX_order_note_created_at",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_order_note_created_at\" ON \"order_note\" (\"created_at\") WHERE deleted_at IS NULL"
+        },
+        {
           "keyName": "order_note_pkey",
           "columnNames": [
             "id"
@@ -1187,24 +1196,6 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_order_record_phone_key\" ON \"order_record\" (\"phone_key\") WHERE phone_key IS NOT NULL AND deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_order_record_hold_until",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_order_record_hold_until\" ON \"order_record\" (\"hold_until\") WHERE hold_until IS NOT NULL AND deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_order_record_preorder_day",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_order_record_preorder_day\" ON \"order_record\" (\"preorder_day\") WHERE preorder_day IS NOT NULL AND deleted_at IS NULL"
-        },
-        {
           "keyName": "IDX_order_record_placed_at",
           "columnNames": [],
           "composite": false,
@@ -1521,13 +1512,13 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_order_state_change_order_id_changed_at\" ON \"order_state_change\" (\"order_id\", \"changed_at\") WHERE deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_order_state_change_to_state_changed_at",
+          "keyName": "IDX_order_state_change_changed_at",
           "columnNames": [],
           "composite": false,
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_order_state_change_to_state_changed_at\" ON \"order_state_change\" (\"to_state\", \"changed_at\") WHERE deleted_at IS NULL"
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_order_state_change_changed_at\" ON \"order_state_change\" (\"changed_at\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "order_state_change_pkey",

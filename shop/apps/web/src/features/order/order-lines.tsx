@@ -2,7 +2,7 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 
-import { DrawingName, DRAWINGS } from '~/components/drawings';
+import { EmptyPlate } from '~/components/drawings/empty-plate';
 import { Photo } from '~/components/photo/photo';
 import { cn } from '~/lib/utils';
 
@@ -23,8 +23,6 @@ const AMOUNT =
     'col-start-3 row-start-1 leading-[1.1] font-extrabold tracking-[-0.02em] tabular-nums';
 const UNIT =
     'mt-2 text-[15px] leading-[1.35] desktop:text-[17px] desktop:leading-[1.45]';
-
-const { Picture: EmptyPlate } = DRAWINGS[DrawingName.EmptyPlate];
 
 export function unitOf(name: string): string {
     return name.toLowerCase().includes(KILO_IN_NAME) ? 'per kilo' : 'per stuk';

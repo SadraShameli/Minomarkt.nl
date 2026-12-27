@@ -29,12 +29,16 @@ import {
     PeriodQuestion,
 } from '~/workflows/reports/read/period';
 import { FiguresBlock } from '~/workflows/reports/read/staff-figures';
+import { withNotice } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { answerFirst, answerShort, deliverFile } from '../deliver.ts';
 import { toScreen } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import type { Screen, ScreenButton } from '../screen.ts';
 import { showReport } from './report.ts';
+
+export const ONLY_TODAY =
+    'Alleen de eigenaar kan een andere periode bekijken. Je ziet de cijfers van vandaag.';
 
 const PIECE = '.';
 const TODAY: PeriodQuestion = { choice: PeriodChoice.Today };
@@ -116,16 +120,17 @@ function fileButtons(subject: string): ScreenButton[] {
     }));
 }
 
-export function showFigures(
+export async function showFigures(
     context: ShopContext,
     wanted: PeriodQuestion,
     page = 1,
 ): Promise<Screen> {
     const { role } = context.shop.person;
     const isOwner = role === Role.Owner;
-    const question = periodAllowed(role, wanted) ? wanted : TODAY;
+    const isAllowed = periodAllowed(role, wanted);
+    const question = isAllowed ? wanted : TODAY;
     const subject = subjectOf(question);
-    return showReport(context, askedOf(question), {
+    const screen = await showReport(context, askedOf(question), {
         code: ScreenCode.Figures,
         folded: DETAILS,
         page,
@@ -155,6 +160,7 @@ export function showFigures(
         sign: Sign.Stats,
         subject,
     });
+    return withNotice(screen, isAllowed ? null : ONLY_TODAY);
 }
 
 async function makeFile(

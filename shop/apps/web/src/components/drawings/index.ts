@@ -49,6 +49,7 @@ import { MissingBaklava } from './missing-baklava';
 import { MissingPizza } from './missing-pizza';
 import { MissingTurkishPizza } from './missing-turkish-pizza';
 import { MovementName } from './motions';
+import { DrawingName } from './names';
 import { Nuggets } from './nuggets';
 import { OrderBag } from './order-bag';
 import { OrderBagBack } from './order-bag-back';
@@ -72,79 +73,7 @@ import { WholeCookie } from './whole-cookie';
 import { Wings } from './wings';
 import { Wrap } from './wrap';
 
-export const DrawingName = {
-    Bag: 'bag',
-    Basket: 'basket',
-    Birthday: 'birthday',
-    Burger: 'burger',
-    Butcher: 'butcher',
-    Calendar: 'calendar',
-    Chat: 'chat',
-    Cloche: 'cloche',
-    Clock: 'clock',
-    Coins: 'coins',
-    Cookie: 'cookie',
-    CookieStacks: 'cookie-stacks',
-    Dinner: 'dinner',
-    Dome: 'dome',
-    FilledBag: 'filled-bag',
-    Gathering: 'gathering',
-    Grill: 'grill',
-    Groceries: 'groceries',
-    Lock: 'lock',
-    Loupe: 'loupe',
-    Magnifier: 'magnifier',
-    MagnifierShine: 'magnifier-shine',
-    Megaphone: 'megaphone',
-    MenuScreen: 'menu-screen',
-    OrderBag: 'order-bag',
-    OrderBagBack: 'order-bag-back',
-    OrderBagFront: 'order-bag-front',
-    Parcel: 'parcel',
-    Phone: 'phone',
-    Pizza: 'pizza',
-    Platter: 'platter',
-    Receiver: 'receiver',
-    Review: 'review',
-    ReviewDone: 'review-done',
-    ReviewFailed: 'review-failed',
-    Route: 'route',
-    Streets: 'streets',
-    Takeaway: 'takeaway',
-    Wheat: 'wheat',
-    WholeCookie: 'whole-cookie',
-    Wrap: 'wrap',
-    AccountBurger: 'account-burger',
-    Card: 'card',
-    Coin: 'coin',
-    Envelope: 'envelope',
-    Heart: 'heart',
-    HeartPizza: 'heart-pizza',
-    House: 'house',
-    AccountPhone: 'account-phone',
-    AccountPizza: 'account-pizza',
-    Plate: 'plate',
-    Ayran: 'ayran',
-    DishBaklava: 'dish-baklava',
-    Calzone: 'calzone',
-    Can: 'can',
-    EmptyPlate: 'empty-plate',
-    Fries: 'fries',
-    Kapsalon: 'kapsalon',
-    Kumpir: 'kumpir',
-    Nuggets: 'nuggets',
-    DishPizza: 'dish-pizza',
-    DishPlatter: 'dish-platter',
-    Salad: 'salad',
-    TurkishPizza: 'turkish-pizza',
-    Wings: 'wings',
-    DishWrap: 'dish-wrap',
-    MissingBaklava: 'missing-baklava',
-    MissingPizza: 'missing-pizza',
-    MissingTurkishPizza: 'missing-turkish-pizza',
-} as const;
-
-export type DrawingName = (typeof DrawingName)[keyof typeof DrawingName];
+export { DrawingName };
 
 interface ListedDrawing {
     readonly label: string;

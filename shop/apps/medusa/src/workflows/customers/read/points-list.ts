@@ -9,6 +9,7 @@ import { captureException } from '@sentry/bun';
 import { addDays, subDays } from 'date-fns';
 import { z } from 'zod';
 
+import { mapInGroups } from '~/lib/do-each';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { NextExpiry } from '~/modules/points/lots';
 import type { PointsService } from '~/modules/points/service';
@@ -16,6 +17,7 @@ import { readSettings } from '~/modules/system/settings/read';
 import { PointsFilter } from '../points-filter.ts';
 
 const BALANCES_PER_PAGE = 20;
+const CUSTOMERS_AT_ONCE = 10;
 
 const DAYS_AHEAD = 30;
 
@@ -149,14 +151,15 @@ async function readExpiring(
     }
     const limit = addDays(new Date(), DAYS_AHEAD);
     const points = scope.resolve<PointsService>(POINTS_MODULE);
-    const expiring: string[] = [];
-    for (const id of await readCandidates(scope, settings, limit)) {
-        const next = await readNext(points, id, settings);
-        if (next.expiry !== null && next.expiry.at <= limit) {
-            expiring.push(id);
-        }
-    }
-    return expiring;
+    const expiring = await mapInGroups(
+        await readCandidates(scope, settings, limit),
+        CUSTOMERS_AT_ONCE,
+        async (id) => {
+            const { expiry } = await readNext(points, id, settings);
+            return expiry !== null && expiry.at <= limit ? [id] : [];
+        },
+    );
+    return expiring.flat();
 }
 
 export async function readPointsList(

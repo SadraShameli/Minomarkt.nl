@@ -100,9 +100,10 @@ describe('the download of the menu designs', () => {
         job.start(REQUEST);
         await finished(job);
 
-        const [[bundle, name] = []] = saveFile.mock.calls;
+        const saved = saveFile.mock.calls[0];
+        const name = saved?.[1];
         const files = unzipSync(
-            new Uint8Array((await bundle?.arrayBuffer()) ?? []),
+            new Uint8Array((await saved?.[0].arrayBuffer()) ?? []),
         );
 
         expect(name).toMatch(/^menu-mino-\d{4}-\d{2}-\d{2}\.zip$/);

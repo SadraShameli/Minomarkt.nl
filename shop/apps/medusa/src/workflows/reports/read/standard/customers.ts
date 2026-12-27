@@ -18,6 +18,7 @@ import {
     courseBlock,
     type DatedOrder,
     readDatedOrders,
+    readWithCompared,
     soldIn,
     sortedTable,
     type StandardQuestion,
@@ -155,15 +156,13 @@ async function readCustomers(
     scope: MedusaContainer,
     { date }: StandardQuestion,
     period: Period,
+    people: ReadonlyMap<string, PersonOfOrder>,
 ): Promise<Customers> {
     const orders = soldIn(await readDatedOrders(scope, date, period), period);
-    const [people, contacts] = await Promise.all([
-        readPeopleOfOrders(scope),
-        readContacts(
-            scope,
-            orders.map(({ record }) => record.order_id),
-        ),
-    ]);
+    const contacts = await readContacts(
+        scope,
+        orders.map(({ record }) => record.order_id),
+    );
     const buyers = buyersOf(orders, people, contacts);
     const accounts = await readAccounts(
         scope,
@@ -235,7 +234,12 @@ export async function customersReport(
     question: StandardQuestion,
     period: Period,
 ): Promise<ReportBlock[]> {
-    const customers = await readCustomers(scope, question, period);
+    const people = await readPeopleOfOrders(scope);
+    const [customers, earlier] = await readWithCompared(
+        question.compare,
+        period,
+        (asked) => readCustomers(scope, question, asked, people),
+    );
     const rows = rowsOf(customers);
     const totals = totalsOf(customers);
     const nothing = [null, null, null];
@@ -248,9 +252,8 @@ export async function customersReport(
             ...totals.slice(1),
             ...nothing,
         ]),
-        ...(await comparisonBlocks(
+        ...comparisonBlocks(
             question.compare,
-            period,
             [
                 'Klanten met een bestelling',
                 'Bestellingen',
@@ -258,9 +261,8 @@ export async function customersReport(
                 'Gemiddeld',
             ],
             totals,
-            async (earlier) =>
-                totalsOf(await readCustomers(scope, question, earlier)),
-        )),
+            earlier && totalsOf(earlier),
+        ),
         courseBlock(
             period,
             customers.orders.map(({ at, day, money }) => ({

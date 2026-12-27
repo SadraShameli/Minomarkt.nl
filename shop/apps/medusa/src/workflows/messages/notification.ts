@@ -1,36 +1,23 @@
 import type {
     CreateNotificationDTO,
     MedusaContainer,
+    NotificationDTO,
 } from '@medusajs/framework/types';
-import { Modules, NotificationStatus } from '@medusajs/framework/utils';
+import { Modules } from '@medusajs/framework/utils';
+import type NotificationModule from '@medusajs/medusa/notification';
 
 const NOBODY = '';
 const SENDINGS_AT_ONCE = 500;
 
-interface StoredNotification {
-    readonly created_at: Date | string;
-    readonly external_id: string | null;
-    readonly id: string;
-    readonly status: NotificationStatus;
-}
+const SendingState = {
+    Failure: 'failure',
+    Pending: 'pending',
+    Success: 'success',
+} as const satisfies Readonly<Record<string, NotificationDTO['status']>>;
 
-interface NotificationFilter {
-    readonly created_at?: { $lt: Date };
-    readonly idempotency_key?: string | string[];
-    readonly to?: string[] | { $ne: string };
-}
-
-interface StoredNotifications {
-    listNotifications(
-        filters: NotificationFilter | { $or: NotificationFilter[] },
-        config: { take?: number },
-    ): Promise<StoredNotification[]>;
-    updateNotifications(
-        values:
-            | { id: string; status: NotificationStatus }
-            | { id: string; to: string }[],
-    ): Promise<unknown>;
-}
+type StoredNotifications = InstanceType<
+    (typeof NotificationModule)['service']
+>;
 
 export interface EarlierSending {
     readonly firstTriedAt: Date;
@@ -44,9 +31,7 @@ export type Sending = Omit<CreateNotificationDTO, 'idempotency_key'> & {
 };
 
 function storedNotifications(scope: MedusaContainer): StoredNotifications {
-    return scope.resolve(
-        Modules.NOTIFICATION,
-    ) as unknown as StoredNotifications;
+    return scope.resolve<StoredNotifications>(Modules.NOTIFICATION);
 }
 
 export async function readSending(
@@ -61,17 +46,17 @@ export async function readSending(
     if (!found) {
         return null;
     }
-    const wasCutOff = found.status === NotificationStatus.PENDING;
+    const wasCutOff = found.status === SendingState.Pending;
     if (wasCutOff) {
         await stored.updateNotifications({
             id: found.id,
-            status: NotificationStatus.FAILURE,
+            status: SendingState.Failure,
         });
     }
     return {
         firstTriedAt: new Date(found.created_at),
-        isSent: found.status === NotificationStatus.SUCCESS,
-        serviceNumber: found.external_id,
+        isSent: found.status === SendingState.Success,
+        serviceNumber: found.external_id ?? null,
         wasCutOff,
     };
 }
@@ -92,7 +77,7 @@ export async function sendNow(
 
 async function emptyReceivers(
     stored: StoredNotifications,
-    found: readonly StoredNotification[],
+    found: readonly NotificationDTO[],
 ): Promise<number> {
     if (found.length > 0) {
         await stored.updateNotifications(

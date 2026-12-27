@@ -1,14 +1,41 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 
+import { withNotice } from '../answer.ts';
 import { wordsOf } from '../order-list.ts';
 import type { TelegramPart } from '../part.ts';
-import { listOfDays, showRequests } from '../screens/request.ts';
+import { shortenName } from '../screens/availability-item.ts';
+import {
+    listOfDays,
+    type RequestList,
+    showRequests,
+} from '../screens/request.ts';
+
+function otherDaysText(
+    typed: string,
+    { days }: RequestList,
+): string | null {
+    if (typed === '' || Number(typed) === (days ?? 0)) {
+        return null;
+    }
+    const why = /^\d+$/.test(typed)
+        ? 'Je kunt kiezen uit 7, 30 of 90 dagen, of 0 voor alle datums.'
+        : `Ik begrijp ‘${shortenName(typed)}’ niet.`;
+    return `${why} Je ziet ${
+        days === null ? 'alle datums' : `de laatste ${days} dagen`
+    }.`;
+}
 
 const part: TelegramPart = {
     command: {
         name: 'formulieren',
-        open: (context) =>
-            showRequests(context, listOfDays(wordsOf(context)), 1),
+        open: async (context) => {
+            const words = wordsOf(context);
+            const list = listOfDays(words);
+            return withNotice(
+                await showRequests(context, list, 1),
+                otherDaysText(words, list),
+            );
+        },
         screen: ScreenCode.Requests,
     },
 };

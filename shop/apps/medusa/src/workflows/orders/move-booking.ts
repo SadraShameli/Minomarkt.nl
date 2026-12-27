@@ -47,13 +47,15 @@ export async function readMovableOrder(
     states: readonly OrderState[],
 ): Promise<MovableOrder> {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    const record = await readRecord(orders, orderId);
-    const [booking] = await scope
-        .resolve<PickupService>(PICKUP_MODULE)
-        .listPickupBookings(
-            { order_id: orderId, state: BookingState.Active },
-            { take: 1 },
-        );
+    const [record, [booking]] = await Promise.all([
+        readRecord(orders, orderId),
+        scope
+            .resolve<PickupService>(PICKUP_MODULE)
+            .listPickupBookings(
+                { order_id: orderId, state: BookingState.Active },
+                { take: 1 },
+            ),
+    ]);
     const isOtherState = seenState !== undefined && seenState !== record.state;
     if (!states.includes(record.state) || !booking || isOtherState) {
         return throwProblem(

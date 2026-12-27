@@ -81,7 +81,8 @@ describe('the site', () => {
     it('cleans up itself and gives its numbers', async () => {
         ask.mockResolvedValue(Response.json(done));
         expect(await cleanUpSite()).toBe(6);
-        const [address, request] = ask.mock.calls[0] ?? [];
+        const address = ask.mock.calls[0]?.[0];
+        const request = ask.mock.calls[0]?.[1];
         expect(String(address)).toBe(
             'http://site.example.test/internal/clean-up',
         );

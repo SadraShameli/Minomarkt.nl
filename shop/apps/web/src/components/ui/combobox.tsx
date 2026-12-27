@@ -62,7 +62,8 @@ function ComboboxInput({
   showTrigger = true,
   showClear = false,
   ...props
-}: ComboboxPrimitive.Input.Props & {
+}: Omit<ComboboxPrimitive.Input.Props, "className"> & {
+  className?: string
   showTrigger?: boolean
   showClear?: boolean
 }) {

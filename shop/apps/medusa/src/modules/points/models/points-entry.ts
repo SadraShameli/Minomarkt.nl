@@ -27,5 +27,4 @@ export const PointsEntry = model
             where: "state = 'held' AND hold_until IS NOT NULL",
         },
         { on: ['expires_at'], where: 'expires_at IS NOT NULL' },
-        { on: ['kind', 'created_at'] },
     ]);

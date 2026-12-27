@@ -26,7 +26,7 @@ import {
 } from '../cart/check-line.ts';
 import { endOfCart } from '../cart/cart-end.ts';
 import { readCart, type ShopCart } from '../cart/read-cart.ts';
-import { readPickupForCart } from '../checkout/read-pickup-for-cart.ts';
+import { offerPickup } from '../checkout/read-pickup-for-cart.ts';
 import { assembleCatalogue } from '../menu/read-catalogue.ts';
 import { readStoredCatalogue } from '../menu/stored-catalogue.ts';
 import { changesOf, lostCodes, missingPoints } from './cart-changes.ts';
@@ -194,36 +194,33 @@ export async function readCartView(
     cartId: string,
     codesBefore: readonly string[] = [],
 ): Promise<CartView> {
-    const order = await readOpenOrder(scope, cartId);
-    const cart = await readCart(scope, cartId);
     const now = new Date();
-    const isEmpty = cart.lines.length === 0;
-    const [
-        stored,
-        allergenIdsToAvoid,
-        ordering,
-        pointsSettings,
-        calculated,
-        welcomeCode,
-        free,
-        pickup,
-        mayAsk,
-    ] = await Promise.all([
-        readStoredCatalogue(scope, null, now),
-        readAllergensToAvoid(scope, cart),
-        readSettings(SettingGroup.Ordering),
-        readSettings(SettingGroup.Points),
-        calculateCart(scope, cart),
-        readWelcomeCode(scope),
-        readFreePoints(scope, cart),
-        isEmpty
-            ? null
-            : readPickupForCart(scope, {
-                  cartId,
-                  customerId: cart.customer?.id ?? null,
-              }),
-        mayAskReview(scope, cart),
-    ]);
+    const [order, cart, stored, ordering, pointsSettings, welcomeCode] =
+        await Promise.all([
+            readOpenOrder(scope, cartId),
+            readCart(scope, cartId),
+            readStoredCatalogue(scope, null, now),
+            readSettings(SettingGroup.Ordering),
+            readSettings(SettingGroup.Points),
+            readWelcomeCode(scope),
+        ]);
+    const [allergenIdsToAvoid, calculated, free, pickup, mayAsk] =
+        await Promise.all([
+            readAllergensToAvoid(scope, cart),
+            calculateCart(scope, cart),
+            readFreePoints(scope, cart),
+            cart.lines.length === 0
+                ? null
+                : offerPickup(scope, {
+                      cartId,
+                      customerId: cart.customer?.id ?? null,
+                      dishNames: new Map(
+                          cart.lines.map(({ dishId, name }) => [dishId, name]),
+                      ),
+                      onCart: cart.notes.pickup,
+                  }),
+            mayAskReview(scope, cart),
+        ]);
     const { amounts, coupons } = calculated;
     const { depositMode } = ordering;
     const menu = assembleCatalogue(stored, now);

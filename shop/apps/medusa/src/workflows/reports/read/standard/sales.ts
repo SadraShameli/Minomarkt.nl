@@ -11,6 +11,7 @@ import {
     type DatedOrder,
     type DatedStep,
     readDatedOrders,
+    readWithCompared,
     sortedTable,
     type StandardQuestion,
     Step,
@@ -166,7 +167,7 @@ export async function salesReport(
 ): Promise<ReportBlock[]> {
     const read = async (asked: Period): Promise<CountedOrders> =>
         countRows(await readDatedOrders(scope, date, asked), asked);
-    const counted = await read(period);
+    const [counted, earlier] = await readWithCompared(compare, period, read);
     const rows = rowsPerStep(counted, period);
     const isByDate = sort?.column === 0;
     const total = cellsOf(addUpSales(counted));
@@ -178,13 +179,12 @@ export async function salesReport(
             isByDate ? null : sort,
             total,
         ),
-        ...(await comparisonBlocks(
+        ...comparisonBlocks(
             compare,
-            period,
             AMOUNT_COLUMNS,
             total,
-            async (earlier) => cellsOf(addUpSales(await read(earlier))),
-        )),
+            earlier && cellsOf(addUpSales(earlier)),
+        ),
         courseBlock(
             period,
             counted.rows.map(({ at, day, row }) => ({

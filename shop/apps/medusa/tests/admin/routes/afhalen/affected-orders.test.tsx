@@ -43,6 +43,7 @@ const closedDay = addDays(today, 1);
 const noor = { id: 'staff_noor', name: 'Noor' };
 const onOpen = vi.fn();
 const ask = vi.fn();
+let isAway: boolean;
 let isTold: boolean;
 let refusals: { body: unknown; status: number }[];
 
@@ -117,12 +118,16 @@ function bodiesTo(end: string): unknown[] {
 
 beforeEach(() => {
     vi.resetAllMocks();
+    isAway = false;
     isTold = false;
     refusals = [];
     staff.isOwner = true;
     prompt.mockResolvedValue(true);
     vi.stubGlobal('fetch', ask);
     ask.mockImplementation(async (address: string) => {
+        if (isAway && address.endsWith('/close')) {
+            throw new TypeError('Failed to fetch');
+        }
         const refusal = address.endsWith('/close') ? refusals.shift() : null;
         return refusal
             ? Response.json(refusal.body, { status: refusal.status })
@@ -209,6 +214,33 @@ describe('the days', () => {
         await waitFor(() =>
             expect(bodiesTo('/close')).toEqual([{ reason: '' }]),
         );
+    });
+
+    it('stays open and says that no answer came', async () => {
+        isAway = true;
+        showInDashboard(<Days onOpen={onOpen} />);
+        fireEvent.click(
+            await screen.findByRole('button', { name: 'days.closeOther' }),
+        );
+        fireEvent.change(screen.getByLabelText('days.day'), {
+            target: { value: closedDay },
+        });
+        fireEvent.change(screen.getByLabelText('refund.reason'), {
+            target: { value: 'Vakantie' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'days.close' }));
+        expect(
+            (await screen.findByText('problems.no_answer')).closest(
+                '[role="alert"]',
+            ),
+        ).toBeTruthy();
+        expect(screen.queryByText('problems.general')).toBeNull();
+        expect(screen.getByLabelText('refund.reason')).toHaveProperty(
+            'value',
+            'Vakantie',
+        );
+        expect(toast.success).not.toHaveBeenCalled();
+        expect(bodiesTo('/close')).toEqual([{ reason: 'Vakantie' }]);
     });
 
     it('says when the ordinary hours are closed as well', async () => {

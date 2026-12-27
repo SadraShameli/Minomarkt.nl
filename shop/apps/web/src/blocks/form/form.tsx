@@ -1,18 +1,37 @@
 import { FormKind } from '@minomarkt/shared/values/requests';
+import * as z from 'zod';
 
 import { Card } from '~/components/ui/card';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 import { NewsletterForm, RequestForm } from '~/features/requests';
 import { readPageLinks } from '~/server/content';
+import { Words } from '~/views/parts/block-values';
+import type { BlockProps } from '~/views/types';
 
-import { Portions, type PortionsBlock, readPortions } from './portions';
+import { Portions, readPortions } from './portions';
 
-export interface FormBlock extends PortionsBlock {
-    readonly anchor?: string | null;
-    readonly form?: FormKind | null;
-    readonly text?: string | null;
-    readonly title?: string | null;
-}
+export const FormValues = z.object({
+    amountsArticle: z
+        .object({
+            address: z.string().nullable(),
+            id: z.string(),
+            name: z.string(),
+        })
+        .nullish(),
+    amountsTitle: Words,
+    form: z.enum(FormKind).nullish(),
+    portions: z
+        .array(
+            z.object({
+                advice: Words,
+                dish: z.string().nullish(),
+                name: z.string(),
+            }),
+        )
+        .nullish(),
+    text: Words,
+    title: Words,
+});
 
 const UNNAMED = 'form';
 
@@ -43,12 +62,13 @@ export async function FormCard({
     );
 }
 
-export async function Form({ block }: { readonly block: FormBlock }) {
-    const { form, text, title } = block;
+export async function Form({ block }: BlockProps) {
+    const values = FormValues.parse(block);
+    const { form, text, title } = values;
     if (!form) {
         return null;
     }
-    const amounts = await readPortions(block);
+    const amounts = await readPortions(values);
 
     return (
         <div className="grid gap-space-48">
@@ -64,7 +84,7 @@ export async function Form({ block }: { readonly block: FormBlock }) {
                         {text}
                     </p>
                 )}
-                <FormCard form={form} title={title ?? ''} />
+                <FormCard form={form} title={title} />
             </div>
         </div>
     );

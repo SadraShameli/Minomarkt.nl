@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { dayOfTyped, requestFaults } from '../src/request-faults.ts';
+import { dayOfTyped } from '../src/request-days.ts';
+import { requestFaults } from '../src/request-faults.ts';
 import { FormKind } from '../src/values/requests.ts';
 
 const ANSWERS = {

@@ -32,7 +32,7 @@ import {
     readClosings,
     readPickupDay,
 } from '~/workflows/staff-orders/read/pickup-days';
-import { HOME_BUTTON } from '../answer.ts';
+import { HOME_BUTTON, withNotice } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { readDay } from '../forms/values.ts';
 import { toScreen, wordsOf } from '../order-list.ts';
@@ -43,6 +43,7 @@ import {
     type Screen,
     type ScreenButton,
 } from '../screen.ts';
+import { shortenName } from '../screens/availability-item.ts';
 import {
     closingText,
     type Viewer,
@@ -228,38 +229,57 @@ export function pickupScreen(
     };
 }
 
+function otherDayText(typed: string, asked: Day | null): string | null {
+    if (asked !== null) {
+        return `Klanten kunnen niet bestellen voor ${shortDayText(asked)}. Je ziet vandaag.`;
+    }
+    return typed === ''
+        ? null
+        : `Ik begrijp de datum ‘${shortenName(typed)}’ niet. Je ziet vandaag.`;
+}
+
 async function show(
     context: ShopContext,
     { page, subject }: Pressed,
+    typed = '',
 ): Promise<Screen> {
     const { scope } = context.shop;
     const viewer = viewerOf(context);
     const { today } = viewer;
-    const [pickup, points, planned] = await Promise.all([
-        readSettings(SettingGroup.Pickup),
+    const pickup = await readSettings(SettingGroup.Pickup);
+    const asked = Day.safeParse(subject).data ?? null;
+    const isOffered =
+        asked !== null &&
+        asked >= today &&
+        asked < addDays(today, pickup.daysAhead);
+    const [day, points, planned] = await Promise.all([
+        readPickupDay(scope, isOffered ? asked : today),
         readSettings(SettingGroup.Points),
         readClosings(scope),
     ]);
-    const asked = Day.safeParse(subject);
-    const isOffered =
-        asked.success &&
-        asked.data >= today &&
-        asked.data < addDays(today, pickup.daysAhead);
-    const day = await readPickupDay(scope, isOffered ? asked.data : today);
-    return pickupScreen({ day, pickup, planned, points }, viewer, page);
+    return withNotice(
+        pickupScreen({ day, pickup, planned, points }, viewer, page),
+        isOffered ? null : otherDayText(typed, asked),
+    );
 }
 
 const part: TelegramPart = {
     command: {
         name: 'afhalen',
-        open: (context) =>
-            show(context, {
-                page: 1,
-                subject: readDay(wordsOf(context), new Date()) ?? '',
-            }),
+        open: (context) => {
+            const words = wordsOf(context);
+            const subject = readDay(words, new Date()) ?? '';
+            return show(context, { page: 1, subject }, words);
+        },
         screen: ScreenCode.PickupDay,
     },
-    screens: [{ code: ScreenCode.PickupDay, open: show, role: Role.Staff }],
+    screens: [
+        {
+            code: ScreenCode.PickupDay,
+            open: (context, pressed) => show(context, pressed),
+            role: Role.Staff,
+        },
+    ],
 };
 
 export default part;

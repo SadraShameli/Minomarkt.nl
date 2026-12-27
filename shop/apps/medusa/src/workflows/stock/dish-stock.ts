@@ -601,11 +601,13 @@ export const freeDishStock = createStep(
     'free-dish-stock',
     async ({ orderId }: DishStockOfOrder, { container }) => {
         const lines = await readDishLines(container, orderId);
-        const reservations = await readReservations(container, lines);
-        const givenBack = await readGivenBack(
-            container,
-            lines.map(({ lineId }) => lineId),
-        );
+        const [reservations, givenBack] = await Promise.all([
+            readReservations(container, lines),
+            readGivenBack(
+                container,
+                lines.map(({ lineId }) => lineId),
+            ),
+        ]);
         const rows = [...reservations, ...givenBack];
         if (rows.length > 0) {
             await underStockLock(container, rows, () =>
@@ -660,11 +662,13 @@ export function dishPiecesToGiveBack(
 export const giveBackDishStock = createStep(
     'give-back-dish-stock',
     async ({ key, lines, orderId }: GiveBackDishStock, { container }) => {
-        const used = await readUsedPieces(container, orderId);
-        const before = await readGivenBack(
-            container,
-            lines.map(({ lineId }) => lineId),
-        );
+        const [used, before] = await Promise.all([
+            readUsedPieces(container, orderId),
+            readGivenBack(
+                container,
+                lines.map(({ lineId }) => lineId),
+            ),
+        ]);
         const wanted = lines.flatMap(({ lineId, pieces }) => {
             const usedHere = used.find((row) => row.lineId === lineId);
             const externalId = givenBackId(lineId, key);

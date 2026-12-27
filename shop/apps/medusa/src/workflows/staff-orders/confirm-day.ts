@@ -230,12 +230,13 @@ export async function startReopeningDay(
     day: Day,
     body: ReopenDayBody,
 ): Promise<DayForStaff> {
-    if ('confirmation' in body) {
+    const confirmed = Confirmed.safeParse(body);
+    if (confirmed.success) {
         const reopening = await readConfirmed(
             scope,
             asker,
             StaffAction.PickupReopen,
-            body,
+            confirmed.data,
             Reopening,
         );
         requireSameDay(day, reopening.day);

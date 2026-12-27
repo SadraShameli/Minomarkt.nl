@@ -112,7 +112,7 @@ describe('sending', () => {
             json(202, { message_id: 'mail_1', status: 'pending' }),
         );
         expect(await service.send(MAIL)).toEqual({ id: 'mail_1' });
-        const [, init] = answer.mock.calls[0] ?? [];
+        const init = answer.mock.calls[0]?.[1];
         expect(JSON.parse(String(init?.body))).toEqual({
             from: MAIL.from,
             headers: MAIL.content.headers,
@@ -245,7 +245,8 @@ describe('a key that was used before', () => {
         answer.mockResolvedValueOnce(conflict(reason, unknown));
         answer.mockResolvedValueOnce(listed(FOUND));
         expect(await service.send(MAIL)).toEqual({ id: 'mail_found' });
-        const [url, init] = answer.mock.calls[1] ?? [];
+        const url = answer.mock.calls[1]?.[0];
+        const init = answer.mock.calls[1]?.[1];
         expect(url?.searchParams.get('filter[tags][0][value]')).toBe('msg_1');
         expect(new Headers(init?.headers).get('authorization')).toBe(
             'Bearer invented-key-of-the-team',

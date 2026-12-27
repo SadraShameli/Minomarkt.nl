@@ -1,4 +1,4 @@
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 
 const DRAWINGS_BY_WORD = [
     ['servicekosten', DrawingName.Coins],

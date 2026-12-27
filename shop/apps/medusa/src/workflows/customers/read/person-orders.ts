@@ -43,13 +43,15 @@ export async function readPersonOrders(
     if (ids.length === 0) {
         return { orders: [], total };
     }
-    const records = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords(
-            { order_id: [...ids] },
-            { order: { placed_at: 'DESC', order_id: 'DESC' } },
-        );
-    const moneyOf = await readMoneyRows(scope, ids);
+    const [records, moneyOf] = await Promise.all([
+        scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .listOrderRecords(
+                { order_id: [...ids] },
+                { order: { placed_at: 'DESC', order_id: 'DESC' } },
+            ),
+        readMoneyRows(scope, ids),
+    ]);
     return {
         orders: records.map((record) => {
             const rows = moneyOf(record.order_id);

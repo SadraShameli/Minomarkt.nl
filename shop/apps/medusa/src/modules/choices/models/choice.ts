@@ -20,7 +20,5 @@ export const Choice = model
     .cascades({ delete: ['dishes'] })
     .indexes([
         { on: ['variant_id'] },
-        { on: ['available'], where: 'available = false' },
         { on: ['off_until'], where: 'off_until IS NOT NULL' },
-        { on: ['old_short_name'], where: 'old_short_name IS NOT NULL' },
     ]);

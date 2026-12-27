@@ -1,6 +1,6 @@
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 import { phoneInGroups } from '~/components/page/contact-details';
 import type { PageAction } from '~/components/page/page-actions';
 

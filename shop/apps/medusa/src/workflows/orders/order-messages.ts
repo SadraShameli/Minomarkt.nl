@@ -77,8 +77,10 @@ export async function readMessageOrder(
     state?: OrderState,
 ): Promise<MessageOrder> {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    const { access_key: accessKey } = await readRecord(orders, orderId);
-    const read = await readOrder(scope, orderId);
+    const [{ access_key: accessKey }, read] = await Promise.all([
+        readRecord(orders, orderId),
+        readOrder(scope, orderId),
+    ]);
     const order = { ...read, state: state ?? read.state };
     const addresses = orderAddresses(order.number, accessKey);
     return {

@@ -1,3 +1,5 @@
+'use client';
+
 import { PayMethod } from '@minomarkt/shared/values/order';
 import { useSyncExternalStore } from 'react';
 

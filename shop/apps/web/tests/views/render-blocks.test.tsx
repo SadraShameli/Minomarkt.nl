@@ -6,9 +6,9 @@ import type { BlockProps } from '~/views/types';
 
 import { blockOf, NO_SEARCH, openPage } from './page';
 
-const { captureException } = vi.hoisted(() => ({ captureException: vi.fn() }));
+const { tellFault } = vi.hoisted(() => ({ tellFault: vi.fn() }));
 
-vi.mock('@sentry/nextjs', () => ({ captureException }));
+vi.stubGlobal('reportError', tellFault);
 vi.mock('~/content/lists/made-views', () => {
     const Shown = ({ block, place }: BlockProps) => (
         <p>{`${block.id} ${place}`}</p>
@@ -85,7 +85,7 @@ describe('the blocks of a page', () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
         show({ ...blockOf('broken'), id: 'x' }, counter('b'));
         expect(screen.getByText('b part')).toBeTruthy();
-        expect(captureException).toHaveBeenCalledWith(
+        expect(tellFault).toHaveBeenCalledWith(
             expect.objectContaining({ message: 'The block broken failed' }),
         );
     });

@@ -153,6 +153,13 @@ describe('/verzet', () => {
         );
     });
 
+    it('says that a day has passed and shows today', async () => {
+        const text = await send('1042 8-1-2027');
+        expect(text).toContain('8 jan 2027 is al voorbij. Je ziet vandaag.');
+        expect(await send('1042 morgen')).not.toContain('Je ziet');
+        expect(await send('1042')).not.toContain('Je ziet');
+    });
+
     it('refuses a time outside the hours', async () => {
         const text = await send('1042 morgen 23:00');
         expect(text).toContain('kan de klant niet afhalen');

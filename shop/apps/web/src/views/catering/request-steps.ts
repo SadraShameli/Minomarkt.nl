@@ -1,6 +1,6 @@
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 
 const SHOP_NAME = 'Minomarkt';
 const SENTENCE_END = /(?<=[.!?])\s+/u;

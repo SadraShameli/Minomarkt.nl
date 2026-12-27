@@ -19,6 +19,7 @@ import {
     courseBlock,
     type DatedStep,
     readDatedOrders,
+    readWithCompared,
     soldIn,
     sortedTable,
     type StandardQuestion,
@@ -148,7 +149,11 @@ export async function couponsReport(
     question: StandardQuestion,
     period: Period,
 ): Promise<ReportBlock[]> {
-    const coupons = await readUsedCoupons(scope, question, period);
+    const [coupons, earlier] = await readWithCompared(
+        question.compare,
+        period,
+        (asked) => readUsedCoupons(scope, question, asked),
+    );
     const perCode = Map.groupBy(coupons, ({ promotionId }) => promotionId);
     const totals = amountsOf(coupons);
     const byDiscount = { column: 2, descending: true };
@@ -170,14 +175,12 @@ export async function couponsReport(
             question.sort ?? byDiscount,
             [...totals, null, null, null],
         ),
-        ...(await comparisonBlocks(
+        ...comparisonBlocks(
             question.compare,
-            period,
             AMOUNT_COLUMNS,
             totals,
-            async (earlier) =>
-                amountsOf(await readUsedCoupons(scope, question, earlier)),
-        )),
+            earlier && amountsOf(earlier),
+        ),
         courseBlock(
             period,
             coupons.map(({ at, day, discountCents }) => ({

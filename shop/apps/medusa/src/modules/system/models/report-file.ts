@@ -13,4 +13,4 @@ export const ReportFile = model
         made_at: model.dateTime().nullable(),
         ends_at: model.dateTime().nullable(),
     })
-    .indexes([{ on: ['person'] }, { on: ['ends_at'] }]);
+    .indexes([{ on: ['ends_at'] }]);

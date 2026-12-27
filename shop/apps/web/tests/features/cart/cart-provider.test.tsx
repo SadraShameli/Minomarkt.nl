@@ -536,7 +536,9 @@ describe('a change while an order is being paid', () => {
     it('sends the same wish again after a yes', async () => {
         actions.submitDish.mockResolvedValueOnce(kept(2));
         await choose('Annuleren en aanpassen');
-        const [[first], [second]] = actions.submitDish.mock.calls;
+        const [first, second] = actions.submitDish.mock.calls.map(
+            ([sent]) => sent,
+        );
         expect(first).toMatchObject({ cancelsOrder: false });
         expect(second).toEqual({ ...first, cancelsOrder: true });
         expect(cart.count).toBe(2);

@@ -38,8 +38,6 @@ export const OrderRecord = model
         { on: ['state'] },
         { on: ['email_key'], where: 'email_key IS NOT NULL' },
         { on: ['phone_key'], where: 'phone_key IS NOT NULL' },
-        { on: ['hold_until'], where: 'hold_until IS NOT NULL' },
-        { on: ['preorder_day'], where: 'preorder_day IS NOT NULL' },
         { on: ['placed_at'] },
         { on: ['received_at'], where: 'received_at IS NOT NULL' },
         { on: ['picked_up_at'], where: 'picked_up_at IS NOT NULL' },

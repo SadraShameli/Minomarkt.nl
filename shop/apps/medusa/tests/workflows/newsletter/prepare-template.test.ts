@@ -55,13 +55,19 @@ vi.mock(
     }),
 );
 vi.mock('~/workflows/settings/save-settings', () => ({
-    saveSettings: createWorkflow('save-settings', (input: object) => {
-        const save = createStep('write-setting', async (given: object) => {
-            saved(given);
-            return new StepResponse(null);
-        });
-        return new WorkflowResponse(save(input));
-    }),
+    saveSettings: createWorkflow(
+        'save-settings',
+        (input: Record<string, unknown>) => {
+            const save = createStep(
+                'write-setting',
+                async (given: Record<string, unknown>) => {
+                    saved(given);
+                    return new StepResponse(null);
+                },
+            );
+            return new WorkflowResponse(save(input));
+        },
+    ),
 }));
 
 const NAME = 'Mino nieuwsbrief bevestigen';

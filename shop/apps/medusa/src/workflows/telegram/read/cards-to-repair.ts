@@ -215,14 +215,15 @@ export async function readCardsToRepair(
     scope: MedusaContainer,
     now: Date,
 ): Promise<CardsToRepair> {
-    const chats = (await readOpenChats(scope)).filter(
-        ({ last_fault }) => last_fault === null,
-    );
-    const sms = await isSmsOn();
+    const [openChats, sms, last] = await Promise.all([
+        readOpenChats(scope),
+        isSmsOn(),
+        readLastTurn(scope),
+    ]);
+    const chats = openChats.filter(({ last_fault }) => last_fault === null);
     if (chats.length === 0) {
         return { chats, left: {}, orderIds: [], sms };
     }
-    const last = await readLastTurn(scope);
     const dayAgo = subHours(now, HOURS_BACK);
     const hasNewChat = chats.some(
         (chat) => !last.chats.includes(nameOfChat(chat)),

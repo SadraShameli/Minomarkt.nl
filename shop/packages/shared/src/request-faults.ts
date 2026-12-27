@@ -1,13 +1,12 @@
 import type * as z from 'zod';
 
-import { addDays, dayOf } from './dates.ts';
 import { cleanPhone } from './phone.ts';
 import {
     DetailFault,
     type ProblemCode,
     type ProblemValues,
 } from './problems.ts';
-import { Day } from './shapes/basics.ts';
+import { dayOfTyped, firstRequestDay } from './request-days.ts';
 import {
     CateringAnswers,
     ContactAnswers,
@@ -21,8 +20,6 @@ export type RequestFault = ProblemValues<
     typeof ProblemCode.DetailsMissing
 >['fields'][number];
 
-const DATE_AS_TYPED = /^\d{2}\/\d{2}\/\d{4}$/;
-
 export type TypedAnswers = Readonly<Record<string, unknown>>;
 
 const ANSWERS: Readonly<Record<FormKind, z.ZodType>> = {
@@ -30,17 +27,6 @@ const ANSWERS: Readonly<Record<FormKind, z.ZodType>> = {
     [FormKind.Contact]: ContactAnswers,
     [FormKind.Newsletter]: NewsletterAnswers,
 };
-
-export function dayOfTyped(typed: string): Day | null {
-    const date = typed.trim();
-    return DATE_AS_TYPED.test(date)
-        ? (Day.safeParse(date.split('/').toReversed().join('-')).data ?? null)
-        : null;
-}
-
-export function firstRequestDay(): Day {
-    return addDays(dayOf(new Date()), 1);
-}
 
 function textOf(value: unknown): string {
     return typeof value === 'string' || typeof value === 'number'

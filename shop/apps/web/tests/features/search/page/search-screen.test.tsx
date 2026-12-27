@@ -19,7 +19,6 @@ vi.mock('~/server/shop', () => ({
     readMenu,
     readSettings: async () => ({ ordering: { depositMode: 'off' } }),
 }));
-vi.mock('~/views/parts/read-cards', () => ({ readCards: vi.fn() }));
 vi.mock('~/features/search/server', () => ({ countSearchWord, searchSite }));
 vi.mock('~/features/search/search-data', () => ({
     readFavourites: async () => [],
