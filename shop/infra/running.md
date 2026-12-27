@@ -152,8 +152,8 @@ Once for `live` and once for `test`, each a Compose service of its own.
 | Step | When it fails |
 | --- | --- |
 | Build | Nothing changed. The old version runs on |
-| `save`, `migrate` | The old version runs on. Tables only get something new, so it keeps working. Read the log of that container |
-| The new programs start | **The shop is closed from here until they are healthy, about one to a few minutes**, because Compose stops the old ones first. When one does not become healthy the deploy is red and the shop stays closed: the way back |
+| `save`, `migrate`, the first time | The old version runs on. Tables only get something new, so it keeps working. Read the log of that container |
+| The new programs start | **The shop is closed from here until they are healthy**, because Compose stops the old ones first, and then does `save` and `migrate` once more before it starts the new ones. A few minutes is an estimate until part 13 measured it. A fault in that second turn, such as a full disk, leaves the shop closed too. When one does not become healthy the deploy is red and the shop stays closed: the way back |
 | `look` | The deploy is red, and the new version runs. Its log names the program or page and the fault. The way back, or a repair |
 | `open-pages` | Stops nothing, and the deploy does not wait for it. Its log names each page that failed. Repair it in the next release |
 
@@ -169,7 +169,7 @@ GitHub, the merged pull request, "Revert", and merge that new pull request. Dokp
 
 Faster to decide, equally long to build, and without a merge: in Dokploy choose a branch that stands on the older commit, and press "Deploy". Put `release` back afterwards.
 
-**The table change itself was wrong**: that is a restore, below. The files that `save` made just before it stand on the server already.
+**The table change itself was wrong**: that is a restore, below. The files of just before it stand on the disk `saved` already, but **not as the newest ones**: `save` runs twice per release, the second time after the tables changed, and the way back adds two more pairs. Good is only the **first** pair of the bad release: the oldest one whose moment, in UTC, is after the start of that deploy in "Deployments". Write its moment down before you do anything else.
 
 ## Copies
 
@@ -190,7 +190,7 @@ Give each entry a prefix of its own, such as `live-medusa-hourly`, so nobody mix
 
 ## Restore
 
-First ask: is a restore needed? A wrong price, a deleted dish or a bad release is not a reason. A restore loses what came after the copy. **After a wrong change of the tables** it is: take the files that the release made just before.
+First ask: is a restore needed? A wrong price, a deleted dish or a bad release is not a reason. A restore loses what came after the copy. **After a wrong change of the tables** it is: take the first pair of files of that release, see "The way back".
 
 **The times are estimates until part 13 of the final round measured them.**
 
@@ -200,7 +200,7 @@ First ask: is a restore needed? A wrong price, a deleted dish or a bad release i
 | --- | --- | --- |
 | 1 | "Auto Deploy" off. Only after a wrong change of the tables: first do "The way back", so that the good version stands there, whether it starts or not. Then, in "Containers", "Stop" at `worker`, `medusa` and `render`, in that order. `web` is **removed**: Dokploy's page "Docker", the menu behind the container, "Remove Container". Leave `database` and `redis` on | 5 |
 | 2 | In the terminal of `database` empty both databases, because Dokploy's restore leaves tables that the copy does not know: `for name in medusa payload; do dropdb --username=shop --force $name; createdb --username=shop $name; done`. **Only when the copy of step 3 is there**: look at the list first | 5 |
-| 3 | "Backups", "Restore Backup": service `database`, user `shop`, the place, the file and the name of the database. First the copy of `medusa` in `medusa`, then the one of `payload` of the same hour in `payload`. It ends with "Restore completed successfully". With the files of the last release instead, in the terminal of `database`: `ls /saved`, and for both names `pg_restore --username=shop --dbname=medusa --no-owner --no-acl --exit-on-error /saved/<moment>-medusa.dump` | 10 |
+| 3 | "Backups", "Restore Backup": service `database`, user `shop`, the place, the file and the name of the database. First the copy of `medusa` in `medusa`, then the one of `payload` of the same hour in `payload`. It ends with "Restore completed successfully". After a wrong change of the tables instead: the **first** pair of the bad release, see "The way back", never the newest. In the terminal of `database`: `ls /saved`, and for both names `pg_restore --username=shop --dbname=medusa --no-owner --no-acl --exit-on-error /saved/<moment>-medusa.dump` | 10 |
 | 4 | Only when photos are gone too: "Volume Backups", "Restore", disk `<app>_photos`. It works only while no container has that disk, also not a stopped one, so `web` must be removed | 10 |
 | 5 | Only when the programs are newer than the copy, and those programs were good: "Start" at `migrate`, and wait until its log is done | 5 |
 | 6 | "Start" at `medusa` and wait until it is healthy. In its terminal the command `after-restore`, with the moment of the copy, such as `2027-01-09T21:10:00+01:00`; `+02:00` in summer time. **Copy what it prints**: the payments without an order stand nowhere else | 10 |
@@ -334,7 +334,7 @@ On the server, in the place `test`, with **invented data and the keys of test ac
 | 7 | One after the other: a commit that does not build, one whose table change fails, and one that fails the look | The first two leave the old version running, with the field "Command" of "Setting up a place". The third makes the deploy red. Each gives a message in Telegram |
 | 8 | The way back: the branch on the commit before, and "Deploy" | The version before runs, and orders made meanwhile are still there |
 | 9 | The restart button in the settings | `worker`, `web` and `medusa` come back one after the other, never two at once |
-| 10 | Look at the copies that Dokploy made: both databases and the photos. Look in `/saved` in the terminal of `database` | A file of this hour, and one of tonight. In `/saved` two files per release, and none older than 14 days |
+| 10 | Look at the copies that Dokploy made: both databases and the photos. Look in `/saved` in the terminal of `database` | A file of this hour, and one of tonight. In `/saved` two pairs of files per release, the first from before the change of the tables, and none older than 14 days |
 | 11 | Make three orders and pay two. Restore the copy from between them, with the tables above and a clock | Open within 2 hours; the lost payment is named once, and the next order number skips 100. The measured minutes go in the tables above |
 | 12 | The photos: remove `web`, restore the disk, and "Deploy" | Every photo is there |
 | 13 | At the staff address ask for `/static/x`, `/store/products`, `/internal/state`, `/hooks/x` and `/health` | 404 each, from the server in front. `/app` opens |

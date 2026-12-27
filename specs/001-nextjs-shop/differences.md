@@ -184,7 +184,7 @@ This follows from your choice to let Dokploy build the shop, as at your other pr
 
 | What | What it means for you |
 | --- | --- |
-| Each new version closes the shop for a short time, about one to a few minutes. The final round measures it | Dokploy stops the old programs before it starts the new ones. So new versions go live at a quiet hour, never at lunch or dinner time |
+| Each new version closes the shop for a short time. A few minutes is an estimate until the final round has measured it | Dokploy stops the old programs before it starts the new ones. So new versions go live at a quiet hour, never at lunch or dinner time |
 | A version that does not build, or whose tables do not change, changes nothing for visitors | The old version runs on |
 | A version that builds but does not work is **not** taken back by itself. The shop stays closed or faulty until somebody presses "Revert" at GitHub and Dokploy has built the version before | It takes as long as one build and one start. Orders stay. Dokploy sends a message when a new version fails, when you switched that on |
 | A program that hangs without stopping is not started again by itself | Dokploy shows it as unhealthy, and somebody presses "Restart". A program that stops does start again by itself |

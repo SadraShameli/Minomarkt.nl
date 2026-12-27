@@ -101,13 +101,13 @@ A merge to `release` that touches `shop/` starts a release, as the owner is used
 | Step | What | When it fails |
 | --- | --- | --- |
 | Build | Dokploy fetches the newest commit of the branch and builds both images. No database and no secret is needed | The old version runs on |
-| `save` | Writes both databases to the disk `saved` | The old version runs on |
-| `migrate` | Makes the database `payload` when it is not there, runs `medusa db:migrate --execute-safe-links` and `content:upgrade` (Payload's `migrate`, which fails when a migration did not run), and in between gives Medusa the key of `MEDUSA_PUBLISHABLE_KEY`. It runs with a lock wait of 5 seconds | The old version runs on, because changes only add |
+| `save` | Writes both databases to the disk `saved` | The first time the old version runs on, see "The field Command" |
+| `migrate` | Makes the database `payload` when it is not there, runs `medusa db:migrate --execute-safe-links` and `content:upgrade` (Payload's `migrate`, which fails when a migration did not run), and in between gives Medusa the key of `MEDUSA_PUBLISHABLE_KEY`. It runs with a lock wait of 5 seconds | The first time the old version runs on, because changes only add |
 | Start | Compose stops the old programs, starts the new ones and waits until each is healthy. **The shop is closed for that time** | The deploy is red and the shop stays closed |
 | `look` | Asks every program inside the network for its mode, database and Redis (`GET /internal/state`, and the note that P01's job `worker-state` writes in Redis), and opens home page, menu, cart and checkout | The deploy is red; the new version runs |
 | `open-pages` | Opens every category, dish and package once, so the first visitor does not wait | Named in the log, stops nothing |
 
-**The field "Command" in Dokploy.** Dokploy's own command is one `docker compose up --build`. That stops the old programs before `migrate` is done, so a failed change of the tables would close the shop. The command of `running.md` builds first, runs `migrate` while the old version still runs, and only then starts the new one. `up` then runs `save` and `migrate` a second time, which changes nothing and takes some seconds; the disk `saved` gets two pairs of files per release.
+**The field "Command" in Dokploy.** Dokploy's own command is one `docker compose up --build`. That stops the old programs before `migrate` is done, so a failed change of the tables would close the shop. The command of `running.md` builds first, runs `migrate` while the old version still runs, and only then starts the new one. `up` then stops the old programs and runs `save` and `migrate` a second time before it starts the new ones. That changes no table, but it makes the closed time longer, and a fault in it leaves the shop closed. How long is measured in part 13. The disk `saved` gets two pairs of files per release; only the first is from before the change of the tables, and `running.md` says how to find it.
 
 **The key of the site.** Medusa makes a publishable key of its own in each new database, and the site needs it before it starts. So the key is a fixed setting, and `migrate` puts it in Medusa's own row. Without this somebody would have to copy the key by hand after each new or restored database.
 
