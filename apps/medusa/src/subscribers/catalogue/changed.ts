@@ -1,34 +1,22 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     InventoryEvents,
-    PriceListWorkflowEvents,
     ProductCategoryWorkflowEvents,
     ProductTagWorkflowEvents,
-    ProductVariantWorkflowEvents,
     ProductWorkflowEvents,
 } from '@medusajs/framework/utils';
 import { z } from 'zod';
 
 import { FinderJob, listen } from '~/lib/listen';
 import {
-    dishesInPriceList,
     dishesLinkedTo,
-    dishesWithPriceSets,
     dishesWithStockLevel,
-    dishesWithVariants,
 } from '~/workflows/catalogue/affected-dishes';
 import { readSubjects, sendDishChanged } from '~/workflows/catalogue/subjects';
 
-const Changed = z.object({
-    id: z.string(),
-    price_set_ids: z.array(z.string()).optional(),
-});
-type Changed = z.infer<typeof Changed>;
+const Changed = z.object({ id: z.string() });
 
-type FindProducts = (
-    scope: MedusaContainer,
-    changed: Changed,
-) => Promise<string[]>;
+type FindProducts = (scope: MedusaContainer, id: string) => Promise<string[]>;
 
 const CATEGORY_EVENTS: ReadonlySet<string> = new Set([
     ProductCategoryWorkflowEvents.CREATED,
@@ -36,43 +24,22 @@ const CATEGORY_EVENTS: ReadonlySet<string> = new Set([
     ProductCategoryWorkflowEvents.UPDATED,
 ]);
 
-const ofProduct: FindProducts = async (_scope, { id }) => [id];
+const ofProduct: FindProducts = async (_scope, id) => [id];
 
-const ofVariant: FindProducts = (scope, { id }) =>
-    dishesWithVariants(scope, [id]);
-
-const ofStock: FindProducts = (scope, { id }) =>
-    dishesWithStockLevel(scope, id);
-
-const ofCategory: FindProducts = (scope, { id }) =>
+const ofCategory: FindProducts = (scope, id) =>
     dishesLinkedTo(scope, 'product_category', id);
 
-const ofTag: FindProducts = (scope, { id }) =>
+const ofTag: FindProducts = (scope, id) =>
     dishesLinkedTo(scope, 'product_tag', id);
 
-const ofPriceList: FindProducts = (scope, { id, price_set_ids }) =>
-    price_set_ids
-        ? dishesWithPriceSets(scope, price_set_ids)
-        : dishesInPriceList(scope, id);
-
 const SOURCES = new Map<string, FindProducts>([
-    [InventoryEvents.INVENTORY_LEVEL_CREATED, ofStock],
-    [InventoryEvents.INVENTORY_LEVEL_DELETED, ofStock],
-    [InventoryEvents.INVENTORY_LEVEL_UPDATED, ofStock],
-    [PriceListWorkflowEvents.CREATED, ofPriceList],
-    [PriceListWorkflowEvents.DELETED, ofPriceList],
-    [PriceListWorkflowEvents.PRICES_ADDED, ofPriceList],
-    [PriceListWorkflowEvents.PRICES_REMOVED, ofPriceList],
-    [PriceListWorkflowEvents.PRICES_UPDATED, ofPriceList],
-    [PriceListWorkflowEvents.UPDATED, ofPriceList],
+    [InventoryEvents.INVENTORY_LEVEL_CREATED, dishesWithStockLevel],
+    [InventoryEvents.INVENTORY_LEVEL_DELETED, dishesWithStockLevel],
+    [InventoryEvents.INVENTORY_LEVEL_UPDATED, dishesWithStockLevel],
     [ProductCategoryWorkflowEvents.CREATED, ofCategory],
     [ProductCategoryWorkflowEvents.DELETED, ofCategory],
     [ProductCategoryWorkflowEvents.UPDATED, ofCategory],
     [ProductTagWorkflowEvents.UPDATED, ofTag],
-    [ProductVariantWorkflowEvents.CREATED, ofVariant],
-    [ProductVariantWorkflowEvents.DELETED, ofVariant],
-    [ProductVariantWorkflowEvents.UPDATED, ofVariant],
-    [ProductWorkflowEvents.CREATED, ofProduct],
     [ProductWorkflowEvents.DELETED, ofProduct],
     [ProductWorkflowEvents.UPDATED, ofProduct],
 ]);
@@ -81,13 +48,13 @@ const listener = listen(
     [...SOURCES.keys()],
     'catalogue/changed',
     async ({ content, event, scope }) => {
-        const changed = Changed.parse(content);
-        const productIds = (await SOURCES.get(event)?.(scope, changed)) ?? [];
+        const { id } = Changed.parse(content);
+        const productIds = (await SOURCES.get(event)?.(scope, id)) ?? [];
         await sendDishChanged(
             scope,
             await readSubjects(scope, productIds, { withDeleted: true }),
             undefined,
-            CATEGORY_EVENTS.has(event) ? [changed.id] : [],
+            CATEGORY_EVENTS.has(event) ? [id] : [],
         );
     },
     { foundBy: FinderJob.OutsideCopies },

@@ -55,42 +55,6 @@ export async function dishesWithVariants(
     ];
 }
 
-export async function dishesWithPriceSets(
-    scope: MedusaContainer,
-    priceSetIds: readonly string[],
-): Promise<string[]> {
-    if (priceSetIds.length === 0) {
-        return [];
-    }
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
-            entity: 'product_variant_price_set',
-            fields: ['variant_id'],
-            filters: { price_set_id: [...priceSetIds] },
-        });
-    return dishesWithVariants(
-        scope,
-        LinkedVariants.parse(data).map(({ variant_id }) => variant_id),
-    );
-}
-
-export async function dishesInPriceList(
-    scope: MedusaContainer,
-    priceListId: string,
-): Promise<string[]> {
-    const prices = await scope
-        .resolve(Modules.PRICING)
-        .listPrices(
-            { price_list_id: [priceListId] },
-            { ...WITH_DELETED, select: ['price_set_id'] },
-        );
-    return dishesWithPriceSets(
-        scope,
-        prices.flatMap(({ price_set_id }) => price_set_id ?? []),
-    );
-}
-
 export async function dishesWithStockLevel(
     scope: MedusaContainer,
     levelId: string,
