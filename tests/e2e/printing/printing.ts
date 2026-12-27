@@ -20,17 +20,19 @@ import {
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
+import { takeSteps } from '../customers/invented.ts';
 import { OUTPUT_FOLDER, readSetting } from '../fixtures/settings.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
+import type { Store } from '../fixtures/store.ts';
 
 const SHOP = fileURLToPath(new URL('../../../', import.meta.url));
 const CONNECTOR = 'packages/connector/src/print-connector/main.ts';
 const LOCK = path.join(OUTPUT_FOLDER, 'default-printer');
 const PRINTING = '/admin/shop/printing';
+const SETTINGS = '/admin/shop/settings/printing';
 const LOCK_WAITS_MS = 500;
 const TEST_TIME = 240_000;
 
-const Orders = z.object({ orders: z.array(z.object({ id: z.string() })) });
 const ShownOrder = z.object({
     id: z.string(),
     number: z.string(),
@@ -56,7 +58,10 @@ const Board = z.object({
         }),
     ),
 });
-const Saved = z.object({ version: z.string().nullable() });
+const Saved = z.object({
+    content: z.record(z.string(), z.unknown()),
+    version: z.string().nullable(),
+});
 const Made = z.object({ id: z.string() });
 
 export interface Station {
@@ -104,36 +109,35 @@ export async function withdrawStation(
     await postConfirmed(owner, `${PRINTING}/stations/${id}/revoke`, {});
 }
 
+async function readPrinting(owner: Page): Promise<z.infer<typeof Saved>> {
+    const stored = await owner.request.get(SETTINGS);
+    return Saved.parse(await stored.json());
+}
+
 export async function choosePrinting(
     owner: Page,
     content: object,
 ): Promise<void> {
-    const address = '/admin/shop/settings/printing';
-    const stored = await owner.request.get(address);
-    const { version } = Saved.parse(await stored.json());
-    await post(owner, address, { content, keys: {}, version });
+    const { version } = await readPrinting(owner);
+    await post(owner, SETTINGS, { content, keys: {}, version });
 }
 
-async function readOrders(page: Page): Promise<ShownOrder[]> {
-    const list = await page.request.get('/admin/orders?fields=id&limit=100');
-    const { orders } = Orders.parse(await list.json());
-    return Promise.all(
-        orders.map(async ({ id }) => {
-            const answer = await page.request.get(`/admin/shop/orders/${id}`);
-            return ShownOrder.parse(await answer.json());
-        }),
-    );
-}
+const STEPS = [
+    OrderState.Preparing,
+    OrderState.Ready,
+    OrderState.PickedUp,
+] as const;
 
-export async function findOrder(
+export async function makeOrder(
+    store: Store,
     page: Page,
-    isWanted: (order: ShownOrder) => boolean,
+    state: OrderState = OrderState.Received,
 ): Promise<ShownOrder> {
-    const order = (await readOrders(page)).find(isWanted);
-    if (order === undefined) {
-        throw new Error('The invented data has no such order.');
-    }
-    return order;
+    const { orderId } = await store.order();
+    const last = STEPS.findIndex((step) => step === state);
+    await takeSteps(page, orderId, STEPS.slice(0, last + 1));
+    const answer = await page.request.get(`/admin/shop/orders/${orderId}`);
+    return ShownOrder.parse(await answer.json());
 }
 
 export async function readJobs(page: Page, orderId: string) {
@@ -260,6 +264,7 @@ export const test = base.extend<PrintFixtures>({
         async ({ ownerPage }, use) => {
             await takeDefaultPrinter();
             try {
+                const { content: before } = await readPrinting(ownerPage);
                 const station = await pairStation(ownerPage);
                 await choosePrinting(ownerPage, {
                     automaticRelease: false,
@@ -267,10 +272,7 @@ export const test = base.extend<PrintFixtures>({
                     stationId: station.id,
                 });
                 await use(station);
-                await choosePrinting(ownerPage, {
-                    automaticRelease: false,
-                    stationId: null,
-                });
+                await choosePrinting(ownerPage, before);
                 const { stations } = z
                     .object({ stations: z.array(z.object({ id: z.string() })) })
                     .parse(
