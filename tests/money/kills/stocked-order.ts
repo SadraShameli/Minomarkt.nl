@@ -6,8 +6,10 @@ import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
-import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
-import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
+import {
+    makeReady,
+    startPreparing,
+} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { readStockItems } from '@minomarkt/medusa/src/workflows/stock/stock-levels';
 import { roundToCents } from '@minomarkt/money';
 import type { Actor } from '@minomarkt/shared/shapes/staff';

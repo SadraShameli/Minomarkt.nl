@@ -27,7 +27,7 @@ import { PointsCause } from '~/modules/points/service';
 import { LOG_DETAILS } from '~/modules/staff/access/log-details';
 
 import type { LogRow, OrderFacts } from './order-facts.ts';
-import { refundChangedAt } from './refund-moments.ts';
+import { refundChangedAt } from './order-money.ts';
 
 const START_OF_DAY = '00:00';
 

@@ -1,8 +1,15 @@
+import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
 import { amountText } from '@minomarkt/shared/amounts';
-import type { ChangePreview } from '@minomarkt/shared/shapes/refund';
-import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
-
-import { moneyBackText } from './refund-text.ts';
+import type { Cents } from '@minomarkt/shared/shapes/basics';
+import type {
+    ChangePreview,
+    RefundPreview,
+} from '@minomarkt/shared/shapes/refund';
+import {
+    OrderState,
+    RefundWay,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
 
 export type MoneyOfChange = Pick<
     ChangePreview,
@@ -64,4 +71,27 @@ export function lostPackageTexts({
         ({ name, savingCents }) =>
             `${name} is niet meer compleet. De pakketkorting van ${amountText(savingCents)} vervalt.`,
     );
+}
+
+export type MoneyBack = Pick<
+    RefundPreview['payments'][number],
+    'amountCents' | 'method' | 'way'
+>;
+
+function wayOf({ method, way }: MoneyBack): string {
+    if (way === RefundWay.ByHand) {
+        return 'zelf teruggeven';
+    }
+    return method === null ? 'via Mollie' : `via ${PAY_METHOD_NAMES[method]}`;
+}
+
+export function moneyBackText(payments: readonly MoneyBack[]): string {
+    const perWay = new Map<string, Cents>();
+    for (const payment of payments) {
+        const way = wayOf(payment);
+        perWay.set(way, (perWay.get(way) ?? 0) + payment.amountCents);
+    }
+    return [...perWay]
+        .map(([way, cents]) => `${amountText(cents)} ${way}`)
+        .join(', ');
 }

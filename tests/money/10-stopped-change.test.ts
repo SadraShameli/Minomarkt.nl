@@ -1,7 +1,7 @@
 import {
     finishStoppedChange,
     stoppedChange,
-} from '@minomarkt/medusa/src/workflows/orders/stopped-change';
+} from '@minomarkt/medusa/src/workflows/orders/settle-difference';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';

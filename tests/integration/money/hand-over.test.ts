@@ -1,3 +1,4 @@
+import { recordCash } from '@minomarkt/medusa/src/workflows/payments/cash-payment';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -17,7 +18,6 @@ import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
-import { recordCash } from '@minomarkt/medusa/src/workflows/orders/record-cash';
 import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
 import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
 import { carryOutHandOver } from '@minomarkt/medusa/src/workflows/staff-orders/step-many';

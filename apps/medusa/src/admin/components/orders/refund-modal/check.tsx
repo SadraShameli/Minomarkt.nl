@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { momentText } from '~/admin/lib/moment-text';
-import { moneyBackText } from '~/workflows/staff-orders/refund-text';
+import { moneyBackText } from '~/workflows/staff-orders/change-text';
 
 const HUNDREDTHS = 100;
 

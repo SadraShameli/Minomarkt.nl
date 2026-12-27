@@ -1,3 +1,4 @@
+import { makeReady } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { randomUUID } from 'node:crypto';
 
 import { Modules } from '@medusajs/framework/utils';
@@ -19,7 +20,6 @@ import { changeContact } from '@minomarkt/medusa/src/workflows/orders/change-con
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
 import { delayOrder } from '@minomarkt/medusa/src/workflows/orders/delay-order';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
-import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
 import { finishStoppedWork } from '@minomarkt/medusa/src/workflows/orders/whole-order';
 import { readLines } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';

@@ -35,7 +35,7 @@ vi.mock('~/workflows/payments/sync-refunds', () => ({
     planReturns: async () => [],
     planUntoldRefunds: async () => [],
 }));
-vi.mock('~/workflows/orders/stopped-change', () => ({
+vi.mock('~/workflows/orders/settle-difference', () => ({
     stoppedChange: { find: async () => [] },
 }));
 vi.mock('~/workflows/refunds/stopped-cancel', () => ({

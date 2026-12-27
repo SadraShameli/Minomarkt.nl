@@ -1,8 +1,10 @@
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
-import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
+import {
+    makeReady,
+    startPreparing,
+} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';

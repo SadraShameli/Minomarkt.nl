@@ -2,10 +2,12 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules, PaymentCollectionStatus } from '@medusajs/framework/utils';
 import {
     createStep,
+    createWorkflow,
     StepResponse,
     transform,
     when,
     type WorkflowData,
+    WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import {
     cancelPaymentStep,
@@ -296,3 +298,9 @@ export function collectCash(
     });
     return plan;
 }
+
+export const recordCash = createWorkflow(
+    'record-cash',
+    (input: WorkflowData<CollectCashInput>) =>
+        new WorkflowResponse(collectCash(input)),
+);

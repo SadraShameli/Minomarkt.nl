@@ -42,10 +42,10 @@ import { readOrderRecord } from '../place/change-state.ts';
 import { receiveOrder } from '../place/finish-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { readLines } from '../place/save-line-amounts.ts';
-import { rowsToSellAgain } from '../place/sell-again.ts';
 import {
     type NewAmountRows,
     readLedger,
+    rowsToSellAgain,
     writeAmountRows,
 } from '../place/write-amount-rows.ts';
 import {

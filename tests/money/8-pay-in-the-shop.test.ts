@@ -2,6 +2,10 @@ import {
     cancelOrderWorkflow,
     refundPaymentWorkflow,
 } from '@medusajs/medusa/core-flows';
+import {
+    makeReady,
+    startPreparing,
+} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
@@ -9,9 +13,7 @@ import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
-import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
-import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
 import { changeWayOfPaying } from '@minomarkt/medusa/src/workflows/payments/change-way-of-paying';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';

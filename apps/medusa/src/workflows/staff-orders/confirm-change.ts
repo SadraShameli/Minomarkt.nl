@@ -22,8 +22,8 @@ import { actorOf } from '~/modules/staff/access/log';
 import { changeContact } from '../orders/change-contact.ts';
 import { changeOrder } from '../orders/change-order.ts';
 import { previewChange } from '../orders/preview-change.ts';
+import { finishStoppedChange } from '../orders/settle-difference.ts';
 import { orRefuse } from '../orders/staff-step.ts';
-import { finishStoppedChange } from '../orders/stopped-change.ts';
 import { refuseOrder } from '../place/change-state.ts';
 import {
     changeMoneyText,

@@ -24,7 +24,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 
-import { stoppedChange } from '../orders/stopped-change.ts';
+import { stoppedChange } from '../orders/settle-difference.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
 import { readOrderRecord } from '../place/change-state.ts';
 import { stoppedCancel } from '../refunds/stopped-cancel.ts';

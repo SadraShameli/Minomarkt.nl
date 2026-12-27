@@ -35,12 +35,13 @@ import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 import { isSmsOn } from '~/modules/system/settings/services-on';
 
+import { finishStoppedChange } from '../orders/settle-difference.ts';
 import { orRefuse } from '../orders/staff-step.ts';
-import { finishStoppedChange } from '../orders/stopped-change.ts';
 import { refuseOrder } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { continueCancel, startCancel } from '../refunds/cancel-order.ts';
 import { previewRefund, readPointsChange } from '../refunds/preview-refund.ts';
+import { type MoneyBack, moneyBackText } from './change-text.ts';
 import {
     type Asker,
     askThenDo,
@@ -50,7 +51,6 @@ import {
 } from './confirmation.ts';
 import { findRecord } from './read/find-record.ts';
 import { readOrder } from './read/read-order.ts';
-import { type MoneyBack, moneyBackText } from './refund-text.ts';
 
 const MOST_ORDERS = 50;
 

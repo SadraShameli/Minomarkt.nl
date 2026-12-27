@@ -16,13 +16,21 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { readAttempts } from '../payments/attempts.ts';
+import type { StoppedWork } from '../payments/sync-payments.ts';
 import { readOrderRecord } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { sendSavedRefunds, type SentRefund } from '../refunds/send-refund.ts';
 import { decideSettlement, Settlement } from './book-difference.ts';
-import { closeChange, findChange, type OpenChange } from './open-change.ts';
+import {
+    closeChange,
+    findChange,
+    findOrdersWithStoppedChange,
+    type OpenChange,
+    readStoppedChanges,
+} from './open-change.ts';
 import { readMessageOrder } from './order-messages.ts';
 import { queuePaymentLink, startByLink } from './queue-payment-link.ts';
+import { finishStoppedWork } from './whole-order.ts';
 
 interface OfOrder {
     readonly orderId: string;
@@ -144,3 +152,21 @@ export async function settleDifference(
     await closeChange(scope, changeId);
     return { payAddress, refunds };
 }
+
+export async function finishStoppedChange(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<void> {
+    if ((await readStoppedChanges(scope, orderId)).length === 0) {
+        return;
+    }
+    await finishStoppedWork(scope).run({ input: { orderId } });
+    for (const { id } of await readStoppedChanges(scope, orderId)) {
+        await settleDifference(scope, orderId, id);
+    }
+}
+
+export const stoppedChange: StoppedWork = {
+    find: findOrdersWithStoppedChange,
+    finish: finishStoppedChange,
+};

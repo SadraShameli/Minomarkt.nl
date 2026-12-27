@@ -32,8 +32,8 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
 
+import { finishStoppedChange } from '../orders/settle-difference.ts';
 import { orRefuse } from '../orders/staff-step.ts';
-import { finishStoppedChange } from '../orders/stopped-change.ts';
 import { refuseOrder } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { previewRefund } from '../refunds/preview-refund.ts';
@@ -44,10 +44,10 @@ import {
     sendRefund,
     sendSavedRefunds,
 } from '../refunds/send-refund.ts';
+import { moneyBackText } from './change-text.ts';
 import { type Asker, askThenDo, Confirmed } from './confirmation.ts';
 import { findRecord } from './read/find-record.ts';
 import { readOrder } from './read/read-order.ts';
-import { moneyBackText } from './refund-text.ts';
 
 export const RefundWork = {
     Again: 'again',

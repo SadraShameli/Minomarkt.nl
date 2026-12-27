@@ -10,6 +10,10 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import {
+    makeReady,
+    startPreparing,
+} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
+import {
     PaymentChoice,
     RefundAnswer,
 } from '@minomarkt/tests/fakes/mollie/store';
@@ -25,9 +29,7 @@ import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
-import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
-import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
 import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
 import {
     planOpenChargebacks,

@@ -7,11 +7,13 @@ import { orderAgain } from '@minomarkt/medusa/src/workflows/account/order-again'
 import { addDish } from '@minomarkt/medusa/src/workflows/cart/add-dish';
 import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
-import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
-import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
 import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
 import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import {
+    makeReady,
+    startPreparing,
+} from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import {
     readFreePieces,
     readStockItems,

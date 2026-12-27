@@ -9,7 +9,7 @@ import {
 import { changeCart } from '~/api/store/shop/cart/answer-with-cart';
 import type { VisitorRequest } from '~/api/store/shop/visitor';
 import { changePackage } from '~/workflows/cart/change-package';
-import { removePackage } from '~/workflows/cart/remove-package';
+import { removePackage } from '~/workflows/cart/remove-line';
 
 export async function POST(
     request: VisitorRequest,

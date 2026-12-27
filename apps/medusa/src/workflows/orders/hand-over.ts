@@ -30,11 +30,12 @@ import { PointsCause } from '~/modules/points/service';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
+import { recordCash } from '../payments/cash-payment.ts';
 import { readOrderRecord, refuseOrder } from '../place/change-state.ts';
-import { rowsToSellAgain } from '../place/sell-again.ts';
 import {
     type NewAmountRows,
     readLedger,
+    rowsToSellAgain,
     writeAmountRows,
 } from '../place/write-amount-rows.ts';
 import {
@@ -45,7 +46,6 @@ import {
 } from './last-step.ts';
 import { readMessageOrderStep } from './order-messages.ts';
 import { settlePointsOf } from './read-order-points.ts';
-import { recordCash } from './record-cash.ts';
 import { finishStaffStep, requireStaffStep } from './staff-step.ts';
 
 interface HandOverOne extends OrderStepInput {

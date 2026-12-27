@@ -1,3 +1,4 @@
+import { makeReady } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { writeSync } from 'node:fs';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
@@ -6,7 +7,6 @@ import { changeContact } from '@minomarkt/medusa/src/workflows/orders/change-con
 import { changeOrder } from '@minomarkt/medusa/src/workflows/orders/change-order';
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
 import { delayOrder } from '@minomarkt/medusa/src/workflows/orders/delay-order';
-import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
 import { finishStoppedWork } from '@minomarkt/medusa/src/workflows/orders/whole-order';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
