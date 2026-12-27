@@ -114,7 +114,7 @@ export function AddressCard({
             render={<li />}
         >
             <div className="flex min-h-size-44-48 items-center gap-space-12-14">
-                <h3 className="-mb-[0.12em] line-clamp-2 min-w-0 pb-[0.12em] text-[23px] leading-[1.05] font-extrabold tracking-[-0.02em] wrap-anywhere desktop:text-[28px]">
+                <h3 className="-mb-[0.12em] line-clamp-2 min-w-0 pb-[0.12em] text-[23px] leading-[1.05] font-extrabold tracking-[-0.02em] wrap-anywhere rtl:-mb-[0.16em] rtl:pb-[0.16em] desktop:text-[28px]">
                     {name}
                 </h3>
                 {isDefault && (

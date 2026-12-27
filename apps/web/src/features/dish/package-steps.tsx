@@ -30,7 +30,7 @@ const STEP_BUTTON =
 const ONLY_STEP =
     'bg-transparent desktop:min-h-size-56-64 desktop:bg-transparent desktop:py-0';
 const NAME =
-    'line-clamp-2 text-[14px] leading-[1.2] font-bold wrap-break-word large-text:line-clamp-none desktop:line-clamp-none desktop:text-17-19';
+    'line-clamp-2 rtl:-mb-[0.16em] rtl:pb-[0.16em] text-[14px] leading-[1.2] font-bold wrap-break-word large-text:line-clamp-none desktop:line-clamp-none desktop:text-17-19';
 
 const REST_ALLERGENS =
     "before:content-['('] after:content-[')'] desktop:mt-[3px] desktop:block desktop:text-14-15 desktop:leading-[1.25] desktop:before:content-none desktop:after:content-none desktop:first-letter:uppercase";

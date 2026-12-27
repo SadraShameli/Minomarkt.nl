@@ -130,7 +130,7 @@ function SuggestionRow({
                 {excerpt !== '' && (
                     <ShortText
                         className={cn(
-                            'line-clamp-1 leading-[1.3]',
+                            'line-clamp-1 leading-[1.3] rtl:-mb-[0.16em] rtl:pb-[0.16em]',
                             looks.excerpt,
                         )}
                     >

@@ -14,10 +14,11 @@ import { atPlace, type InLanguage, inTown, type Place } from './in-language';
 import { lengthOf } from './titles';
 
 export const LONGEST_DESCRIPTION = 160;
-const MOST_WORDS = 30;
+const SHORTEST_WHOLE = 70;
 
 const CUT = '…';
 const ENDS_SENTENCE = /[.!?…؟]$/u;
+const WHOLE_SENTENCES = /^.*[.!?؟](?= )/u;
 const SPACE = /\s+/u;
 const LOOSE_END = /[ ,;:،؛]+$/u;
 const PROPER_NAMES: ReadonlySet<string> = new Set([
@@ -28,12 +29,6 @@ const PROPER_NAMES: ReadonlySet<string> = new Set([
 
 function wordsOf(text: string): string[] {
     return text.split(SPACE).filter((word) => word !== '');
-}
-
-function firstWords(text: string): string {
-    const words = wordsOf(text);
-    const start = words.slice(0, MOST_WORDS).join(' ');
-    return words.length > MOST_WORDS ? `${start}${CUT}` : start;
 }
 
 function asSentence(text: string): string {
@@ -53,6 +48,20 @@ function sentenceWithin(text: string, room: number): string {
         .slice(0, space === -1 ? 0 : space)
         .replace(LOOSE_END, '');
     return words === '' ? '' : `${words}${CUT}`;
+}
+
+function firstWords(text: string): string {
+    const whole = wordsOf(text).join(' ');
+    if (lengthOf(whole) <= LONGEST_DESCRIPTION) {
+        return whole;
+    }
+    const start = Array.from(whole)
+        .slice(0, LONGEST_DESCRIPTION + 1)
+        .join('');
+    const sentences = WHOLE_SENTENCES.exec(start)?.[0] ?? '';
+    return lengthOf(sentences) < SHORTEST_WHOLE
+        ? sentenceWithin(whole, LONGEST_DESCRIPTION)
+        : sentences;
 }
 
 export function inSentence(name: string, locale: Locale): string {

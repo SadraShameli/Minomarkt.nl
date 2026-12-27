@@ -41,10 +41,6 @@ const dish = {
     text: '',
 };
 
-function manyWords(count: number): string {
-    return Array.from({ length: count }, (_, index) => `w${index}`).join(' ');
-}
-
 describe('titles', () => {
     it('uses the own title of a page exactly', () => {
         const searchTitle = 'Een eigen titel & meer';
@@ -200,21 +196,24 @@ describe('the description of a dish', () => {
 describe('other descriptions', () => {
     const category = { name: 'Turkse pizza', searchDescription: '', text: '' };
 
-    it('takes the first 30 words of a category', () => {
-        expect(
-            categoryDescription(
-                { ...category, text: manyWords(30) },
-                place,
-                dutch,
-            ),
-        ).toBe(manyWords(30));
-        expect(
-            categoryDescription(
-                { ...category, text: manyWords(31) },
-                place,
-                dutch,
-            ),
-        ).toBe(`${manyWords(30)}…`);
+    function described(text: string): string {
+        return categoryDescription({ ...category, text }, place, dutch);
+    }
+
+    it('takes the whole text of a category when it fits Google', () => {
+        const text = `${'a'.repeat(LONGEST_DESCRIPTION - 3)} b.`;
+        expect(described(text)).toBe(text);
+    });
+
+    it('stops a longer text after the last whole sentence that fits', () => {
+        const first = `${'kaas '.repeat(15)}saus.`;
+        expect(described(`${first} ${'brood '.repeat(20)}`)).toBe(first);
+    });
+
+    it('stops between words when the first sentence is too long', () => {
+        const text = described('kaas '.repeat(60));
+        expect(text).toMatch(/kaas…$/);
+        expect(lengthOf(text)).toBeLessThanOrEqual(LONGEST_DESCRIPTION);
     });
 
     it('has a sentence for a category without a text', () => {

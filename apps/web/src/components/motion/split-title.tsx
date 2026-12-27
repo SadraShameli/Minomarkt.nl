@@ -50,7 +50,7 @@ export function SplitWords({ children }: { readonly children: ReactNode }) {
             {wordsOf(parts).map((word, place) => (
                 <Fragment key={place}>
                     {place > 0 && ' '}
-                    <span className="-mx-[0.06em] -mt-[0.14em] -mb-[0.22em] inline-block overflow-clip px-[0.06em] pt-[0.14em] pb-[0.22em] align-top">
+                    <span className="-mx-[0.06em] -mt-[0.14em] -mb-[0.22em] inline-block overflow-clip px-[0.06em] pt-[0.14em] pb-[0.22em] align-top rtl:-mt-[0.26em] rtl:-mb-[0.32em] rtl:pt-[0.26em] rtl:pb-[0.32em]">
                         <span
                             className="inline-block in-entering:animate-enter-word"
                             data-letters=""
