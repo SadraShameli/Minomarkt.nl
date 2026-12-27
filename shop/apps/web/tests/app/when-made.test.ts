@@ -28,7 +28,9 @@ describe('when a page is made', () => {
 
     it('is never set by a page itself, because its layout decides', () => {
         const pages = globSync('**/{layout,page}.tsx', { cwd: APP });
-        expect(pages).toContain(join('(site)', 'product', '[dish]', 'page.tsx'));
+        expect(pages).toContain(
+            join('(site)', 'product', '[dish]', 'page.tsx'),
+        );
         expect(settingsOf(pages)).toEqual([]);
     });
 
