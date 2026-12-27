@@ -12,7 +12,6 @@ export const CustomerProfile = model
         allergens_consent_at: model.dateTime().nullable(),
         allergens_consent_text: model.text().nullable(),
         preferred_pickup_time: model.text().nullable(),
-        message_choices: model.json().nullable(),
         newsletter_consent: model.boolean().default(false),
         newsletter_consent_text: model.text().nullable(),
         newsletter_consent_at: model.dateTime().nullable(),

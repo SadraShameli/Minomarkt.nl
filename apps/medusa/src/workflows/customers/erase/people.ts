@@ -183,9 +183,6 @@ export const people: PersonSource = {
                         'Tekst bij die toestemming':
                             profile.allergens_consent_text,
                         'Vaste afhaaltijd': profile.preferred_pickup_time,
-                        'Keuzes voor berichten': profile.message_choices
-                            ? JSON.stringify(profile.message_choices)
-                            : null,
                         'Toestemming voor de nieuwsbrief':
                             profile.newsletter_consent,
                         'Moment van die toestemming': momentText(
