@@ -14,7 +14,6 @@ const WORDS = {
     group_print: 'Om te printen',
     group_fold: 'Om te vouwen',
     size_tv: '1920 × 1080',
-    size_a4_landscape: 'A4 liggend',
     size_a4_portrait: 'A4 staand',
     size_a5_portrait: 'A5 staand',
     size_a4_folded: 'A4 gevouwen',

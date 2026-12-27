@@ -6,15 +6,11 @@ import {
     poseBehind,
     startsSwipe,
 } from '~/features/consent/notice/pile';
-import {
-    overlaps,
-    standsBesideOrder,
-} from '~/features/consent/notice/use-place';
+import { standsBesideOrder } from '~/features/consent/notice/use-place';
 
 vi.mock('~/features/measuring', () => ({ currentPageType: vi.fn() }));
 
 const FILLED = 'mino_cart_count=2.invented';
-const BOX = { bottom: 200, left: 100, right: 200, top: 100 };
 
 describe('the side of the notice', () => {
     it.each([
@@ -28,18 +24,6 @@ describe('the side of the notice', () => {
         [PageType.Bundles, FILLED, false],
     ])('on %s with the cookie "%s"', (page, cookies, isBeside) => {
         expect(standsBesideOrder(page, cookies)).toBe(isBeside);
-    });
-});
-
-describe('what stands under the notice', () => {
-    it.each([
-        [{ ...BOX, left: 150, right: 250 }, 0, true],
-        [{ ...BOX, left: 205, right: 250 }, 0, false],
-        [{ ...BOX, left: 205, right: 250 }, 12, true],
-        [{ ...BOX, bottom: 90, top: 20 }, 12, true],
-        [{ ...BOX, bottom: 80, top: 20 }, 12, false],
-    ])('sees %j with %i pixels of room', (other, gap, isUnder) => {
-        expect(overlaps(BOX, other, gap)).toBe(isUnder);
     });
 });
 

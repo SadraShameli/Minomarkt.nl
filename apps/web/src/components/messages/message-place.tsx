@@ -30,6 +30,7 @@ import {
     ToastViewport,
     useToastManager,
 } from '~/components/ui/toast';
+import { followPage, onNextFrame } from '~/lib/follow-page';
 import { cn } from '~/lib/utils';
 
 import {
@@ -118,39 +119,27 @@ function useHost(isUsed: boolean): Host {
     return host;
 }
 
-function followLayout(plan: () => void): () => void {
-    const moves = new AbortController();
-    const options = { capture: true, passive: true, signal: moves.signal };
-    LAYOUT_MOVES.forEach((type) =>
-        window.addEventListener(type, plan, options),
-    );
-    window.visualViewport?.addEventListener('resize', plan, options);
-
-    return () => moves.abort();
+function followLayout(hear: () => void): () => void {
+    return followPage({ hear, moves: LAYOUT_MOVES, seesKeyboard: true });
 }
 
 function useSharedFloor(own: RefObject<HTMLElement | null>): void {
     useEffect(() => {
         const { style } = document.documentElement;
-        let frame = 0;
-        const write = () => {
-            frame = 0;
+        const { cancel, plan } = onNextFrame(() => {
             if (own.current) {
                 style.setProperty(
                     SHARED_FLOOR,
                     `${floorOfBars(own.current)}px`,
                 );
             }
-        };
-        const plan = () => {
-            frame ||= window.requestAnimationFrame(write);
-        };
+        });
         plan();
         const stop = followLayout(plan);
 
         return () => {
             stop();
-            window.cancelAnimationFrame(frame);
+            cancel();
             style.removeProperty(SHARED_FLOOR);
         };
     }, [own]);
@@ -361,21 +350,19 @@ function MessageStack({
             return undefined;
         }
         settle();
-        let frame = window.requestAnimationFrame(() => {
+        const standing = window.requestAnimationFrame(() => {
             hasStood.current = true;
         });
-        const plan = () => {
-            window.cancelAnimationFrame(frame);
-            frame = window.requestAnimationFrame(() => {
-                hasStood.current = true;
-                settle();
-            });
-        };
+        const { cancel, plan } = onNextFrame(() => {
+            hasStood.current = true;
+            settle();
+        });
         const stop = followLayout(plan);
 
         return () => {
             stop();
-            window.cancelAnimationFrame(frame);
+            cancel();
+            window.cancelAnimationFrame(standing);
         };
     }, [isStanding]);
 

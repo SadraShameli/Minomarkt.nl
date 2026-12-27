@@ -4,6 +4,14 @@ import { type RefObject, useEffect, useState } from 'react';
 import { readCookie } from '~/features/consent/choice';
 import { currentPageType } from '~/features/measuring';
 
+import {
+    type Edges,
+    followPage,
+    overlaps,
+    partsOf,
+    whenAtRest,
+} from '~/lib/follow-page';
+
 import { CONSENT_OPENER_MARK } from './opener-mark';
 
 const GAP = 12;
@@ -27,27 +35,15 @@ const MOVES = [
     'transitionend',
 ] as const;
 const BESIDE_QUERY = '(min-width: 1001px)';
-const REST_MS = 150;
 const TURN_MS = 250;
 const PATIENCE_MS = 3000;
 const FIELDS_PASSED = 0.25;
 const FAN = { across: 40, up: 62 } as const;
 
-type Edges = Pick<DOMRect, 'bottom' | 'left' | 'right' | 'top'>;
-
 export interface Place {
     readonly isAside: boolean;
     readonly isBesideOrder: boolean;
     readonly isShown: boolean;
-}
-
-export function overlaps(one: Edges, other: Edges, gap = 0): boolean {
-    return (
-        one.left < other.right + gap &&
-        one.right > other.left - gap &&
-        one.top < other.bottom + gap &&
-        one.bottom > other.top - gap
-    );
 }
 
 export function standsBesideOrder(page: PageType, cookies: string): boolean {
@@ -83,14 +79,11 @@ function isFixed(element: Element | null): boolean {
 }
 
 function partsUnder(edges: Edges, parts: string, gap: number): DOMRect[] {
-    return [...document.querySelectorAll(parts)]
-        .filter(
-            (part) =>
-                overlaps(edges, part.getBoundingClientRect(), gap) &&
-                isSeen(part) &&
-                !isFixed(part),
-        )
-        .map((part) => part.getBoundingClientRect());
+    return partsOf(
+        parts,
+        (part, box) =>
+            overlaps(edges, box, gap) && isSeen(part) && !isFixed(part),
+    ).map((part) => part.getBoundingClientRect());
 }
 
 function coveredBy(notice: Element): DOMRect[] {
@@ -127,26 +120,12 @@ function isOnTitle(notice: Element): boolean {
 export function followLayout(
     look: (lookAgain: () => void) => void,
 ): () => void {
-    const ended = new AbortController();
-    let rest = 0;
-    const lookLater = (): void => {
-        window.clearTimeout(rest);
-        rest = window.setTimeout(() => look(lookLater), REST_MS);
-    };
-    for (const move of MOVES) {
-        window.addEventListener(move, lookLater, {
-            capture: true,
-            passive: true,
-            signal: ended.signal,
-        });
-    }
-    const sizes = new ResizeObserver(lookLater);
-    sizes.observe(document.body);
-    lookLater();
+    const { cancel, plan } = whenAtRest(() => look(plan));
+    const stop = followPage({ hear: plan, moves: MOVES, seesLength: true });
+    plan();
     return () => {
-        ended.abort();
-        sizes.disconnect();
-        window.clearTimeout(rest);
+        stop();
+        cancel();
     };
 }
 
@@ -229,20 +208,17 @@ export function usePlace(
 
 export function isOpenerAside(opener: Element): boolean {
     const own = opener.getBoundingClientRect();
-    const isTwinInView = [...document.querySelectorAll(TWINS)].some((twin) => {
-        const { bottom, top } = twin.getBoundingClientRect();
-        return (
+    const twinsInView = partsOf(
+        TWINS,
+        (twin, { bottom, top }) =>
             twin !== opener &&
             isSeen(twin) &&
             bottom > 0 &&
-            top < window.innerHeight
-        );
-    });
+            top < window.innerHeight,
+    );
     return (
-        isTwinInView ||
-        [...document.querySelectorAll(CONTENTS)].some(
-            (part) =>
-                isSeen(part) && overlaps(own, part.getBoundingClientRect()),
-        )
+        twinsInView.length > 0 ||
+        partsOf(CONTENTS, (part, box) => isSeen(part) && overlaps(own, box))
+            .length > 0
     );
 }
