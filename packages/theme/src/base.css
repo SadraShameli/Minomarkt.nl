@@ -67,10 +67,13 @@
         cursor: pointer;
     }
 
+    :where(main, footer) :where([id]) {
+        scroll-margin-top: var(--spacing-below-97-112);
+    }
+
     input,
     select,
-    textarea,
-    :target {
+    textarea {
         scroll-margin-top: 175px;
     }
 
