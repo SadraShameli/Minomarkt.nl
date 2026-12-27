@@ -1,6 +1,6 @@
 import { Migration } from "@medusajs/framework/mikro-orm/migrations";
 
-export class Migration20261227220000 extends Migration {
+export class Migration20261227220100 extends Migration {
 
   override async up(): Promise<void> {
     this.addSql(`create or replace function "keep_amount_row"() returns trigger language plpgsql as $$
