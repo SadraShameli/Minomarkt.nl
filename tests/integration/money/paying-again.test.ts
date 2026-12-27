@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { startMollie } from '@minomarkt/infra/local/mollie/server';
 import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
@@ -153,7 +153,7 @@ beforeAll(async () => {
     mollieAddress = `http://127.0.0.1:${port}`;
     mollie = startMollie({
         port,
-        file: join(tmpdir(), `mollie-${randomUUID()}.json`),
+        file: path.join(tmpdir(), `mollie-${randomUUID()}.json`),
     });
     shop = await startShop({
         settings: { MOLLIE_API_ENDPOINT: mollieAddress },
@@ -222,7 +222,7 @@ describe('paying again', () => {
 
 describe('another way of paying', () => {
     it.each([
-        ['waits', async () => {}],
+        ['waits', async () => undefined],
         ['has expired', expire],
     ])('receives an order that %s for the shop', async (_, prepare) => {
         const orderId = await newOrder(WayToPay.Online);
