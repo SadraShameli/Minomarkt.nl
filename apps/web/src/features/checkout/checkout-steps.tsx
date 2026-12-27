@@ -17,7 +17,7 @@ import {
     partsDone,
 } from './steps-done';
 
-const PAY_PAGE = 'order-pay';
+const PAY_PAGE = 'betalen';
 const DONE_BEFORE_PAYING: PartMarks = {
     [CheckoutPart.Details]: true,
     [CheckoutPart.Pickup]: true,

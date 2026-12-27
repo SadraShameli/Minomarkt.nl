@@ -31,8 +31,8 @@ describe('a line in the log', () => {
             'GET /account/link/open?* 200 in 5ms',
         ],
         [
-            `{"path":"/afrekenen/order-pay/1042/?key=${TOKEN}","status":200}`,
-            '{"path":"/afrekenen/order-pay/1042/?*","status":200}',
+            `{"path":"/afrekenen/betalen/1042/?key=${TOKEN}","status":200}`,
+            '{"path":"/afrekenen/betalen/1042/?*","status":200}',
         ],
         [
             `No postgres://medusa:${TOKEN}@database:5432/shop`,

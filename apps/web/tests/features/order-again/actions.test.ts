@@ -105,7 +105,7 @@ it('starts a new cart when the old one became an order', async () => {
         kept: null,
         problem: {
             code: ProblemCode.CartAlreadyOrdered,
-            values: { address: '/afrekenen/order-received/7/' },
+            values: { address: '/afrekenen/bestelling-ontvangen/7/' },
         },
     });
     mocks.orderAgain.mockResolvedValue(DONE);

@@ -120,7 +120,7 @@ describe('when Tag Manager loads', () => {
     it.each([
         ['outside the live shop', { mayLeave: false }],
         ['without a container', { containerId: '' }],
-        ['on a private page', { path: '/afrekenen/order-received/1/' }],
+        ['on a private page', { path: '/afrekenen/bestelling-ontvangen/1/' }],
         ['with a key in the address', { path: '/menu/?key=invented' }],
     ])('never %s', async (_, settings) => {
         await open({ cookies: [choiceCookie(['statistics'])], ...settings });
@@ -172,7 +172,7 @@ describe('a refusal', () => {
     it('also reaches the shop from a private page', async () => {
         const { saveChoice } = await open({
             cookies: [VISITOR],
-            path: '/afrekenen/order-received/1/',
+            path: '/afrekenen/bestelling-ontvangen/1/',
         });
         act(() => saveChoice(NO));
         expect(send).toHaveBeenCalledOnce();

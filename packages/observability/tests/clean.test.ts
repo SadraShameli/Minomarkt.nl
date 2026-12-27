@@ -43,7 +43,7 @@ describe('a text', () => {
         ],
         [
             'a private path',
-            `At /afrekenen/order-pay/123/?key=${PRIVATE.key}`,
+            `At /afrekenen/betalen/123/?key=${PRIVATE.key}`,
             PRIVATE.key,
         ],
         ['a loose key', `Token ${PRIVATE.key} is old`, PRIVATE.key],
@@ -90,10 +90,10 @@ describe('a text', () => {
 describe('an address', () => {
     it.each([
         [
-            '/afrekenen/order-received/1234/?key=a',
-            '/afrekenen/order-received/*/',
+            '/afrekenen/bestelling-ontvangen/1234/?key=a',
+            '/afrekenen/bestelling-ontvangen/*/',
         ],
-        ['https://shop.example.test/product/soep/#top', '/product/soep/'],
+        ['https://shop.example.test/gerecht/soep/#top', '/gerecht/soep/'],
         ['/admin/shop/customers/cus_01INVENTED', '/admin/shop/customers/*'],
         [
             '/admin/shop/orders/order_01/hand-over',
@@ -103,7 +103,7 @@ describe('an address', () => {
         ['/afmelden/noor%40example.test', '/afmelden/*'],
         [`/link/${'invented-key'.repeat(3)}`, '/link/*'],
         ['/api/v1/print', '/api/v1/print'],
-        ['/product/[slug]', '/product/[slug]'],
+        ['/gerecht/[slug]', '/gerecht/[slug]'],
         ['/admin/orders/:id', '/admin/orders/:id'],
         ['https://shop.example.test', '/'],
     ])('%s becomes %s', (address, clean) => {

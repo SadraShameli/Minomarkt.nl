@@ -317,7 +317,7 @@ export const catalogue = {
             },
             related_address: {
                 fault: 'Begin het adres met /, #, https://, mailto: of tel:, zonder spaties.',
-                hint: 'Bijvoorbeeld /product-category/dranken/. Leeg: de knop gaat naar alle gerechten.',
+                hint: 'Bijvoorbeeld /categorie/dranken/. Leeg: de knop gaat naar alle gerechten.',
                 label: 'Link van de knop',
             },
             related_button: { label: 'Tekst op de knop' },

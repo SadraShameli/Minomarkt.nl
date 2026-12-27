@@ -4,7 +4,12 @@ import type { Page } from '@playwright/test';
 import type { FoundMenu } from '../fixtures/found-menu.ts';
 import type { FoundPages } from '../fixtures/found-pages.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { categoryPage, dishPage, packagePage } from '../menu/shop-data.ts';
+import {
+    categoryPage,
+    dishPage,
+    packagePage,
+    termPage,
+} from '../menu/shop-data.ts';
 import { readPublicPages } from '../pages-of-the-site/page-addresses.ts';
 import { ONE_PROJECT, onSite, ownAddressOf } from './look.ts';
 
@@ -184,7 +189,7 @@ test('a page that is no page for Google says so', async ({
     for (const address of [
         SEARCH,
         '/dit-adres-is-er-niet/',
-        ...(term ? [`/${term.kind}/${term.address}/`] : []),
+        ...(term ? [termPage(term)] : []),
         ...(board ? [board.address] : []),
     ]) {
         await test.step(address, async () => {

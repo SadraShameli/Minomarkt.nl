@@ -12,7 +12,7 @@ import { describeError } from '~/lib/describe-error';
 import { markReported } from './mark-reported';
 import {
     READ_THINGS,
-    termFolder,
+    TERM_FOLDERS,
     type Thing,
     ThingSource,
 } from './read-things';
@@ -107,7 +107,7 @@ export async function reportMovedTerm(
 ): Promise<ReportedAddresses> {
     const [term] = await READ_THINGS[ThingSource.Terms](scope, [id]);
     if (oldAddress !== term?.reported) {
-        const folder = termFolder(kind);
+        const folder = TERM_FOLDERS[kind];
         await tellMoved({
             kind: MovedKind.Term,
             id,

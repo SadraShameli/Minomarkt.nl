@@ -68,7 +68,7 @@ test('the owner sets where a category stands, and its text in Google', async ({
         kind: 'desserts',
         search_title: title,
     });
-    const visitor = await onSite(`/product-category/${handle}/`);
+    const visitor = await onSite(`/categorie/${handle}/`);
     await visitor.becomes(() =>
         expect(visitor.page).toHaveTitle(new RegExp(title), { timeout: 5000 }),
     );

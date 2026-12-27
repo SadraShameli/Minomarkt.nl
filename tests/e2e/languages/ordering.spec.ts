@@ -76,7 +76,7 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
         await form.locator('button[type=submit]').click();
         await page.waitForURL(
             new RegExp(
-                String.raw`${localizedPath('/afrekenen/order-received/', locale)}\d+/`,
+                String.raw`${localizedPath('/afrekenen/bestelling-ontvangen/', locale)}\d+/`,
             ),
             { timeout: LONGEST_PLACING_MS },
         );
@@ -94,7 +94,7 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
         await expect(receipt).toHaveAttribute(
             'href',
             new RegExp(
-                `^${localizedPath('/afrekenen/order-received/1/bon/', locale).replace('/1/', String.raw`/\d+/`)}$`,
+                `^${localizedPath('/afrekenen/bestelling-ontvangen/1/bon/', locale).replace('/1/', String.raw`/\d+/`)}$`,
             ),
         );
         const file = await page.request.get(
@@ -122,7 +122,7 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
         expect(mail.html).toContain(`lang="${locale}"`);
         expect(mail.html).toContain(`dir="${directionOf(locale)}"`);
         expect(mail.html).toContain(
-            localizedPath('/afrekenen/order-received/', locale),
+            localizedPath('/afrekenen/bestelling-ontvangen/', locale),
         );
     });
 }

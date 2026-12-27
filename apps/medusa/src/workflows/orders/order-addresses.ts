@@ -11,8 +11,8 @@ export function orderAddresses(
     const key = new URLSearchParams({ key: accessKey });
     const again = new URLSearchParams({ order: number, key: accessKey });
     return {
-        address: `/afrekenen/order-received/${number}/?${key}`,
-        payAddress: `/afrekenen/order-pay/${number}/?${key}`,
+        address: `/afrekenen/bestelling-ontvangen/${number}/?${key}`,
+        payAddress: `/afrekenen/betalen/${number}/?${key}`,
         againAddress: `/account/opnieuw/?${again}`,
     };
 }

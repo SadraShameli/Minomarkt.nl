@@ -49,10 +49,10 @@ describe('events of the checkout', () => {
     });
 
     it('tells nothing for an order that was placed', () => {
-        measureAnswer({ next: '/afrekenen/order-received/1/' });
+        measureAnswer({ next: '/afrekenen/bestelling-ontvangen/1/' });
         measureRefusal({
             code: ProblemCode.CartAlreadyOrdered,
-            values: { address: '/afrekenen/order-received/1/' },
+            values: { address: '/afrekenen/bestelling-ontvangen/1/' },
         });
         expect(measureCheckoutRejected).not.toHaveBeenCalled();
     });

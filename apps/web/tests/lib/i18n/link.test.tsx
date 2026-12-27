@@ -61,7 +61,7 @@ describe('a page is loaded ahead', () => {
 it('marks the page that is being left, until the next one is there', () => {
     const { dataset } = document.documentElement;
     const link = () =>
-        withMessages('nl', <Link href="/product-category/pizza/">Pizza</Link>);
+        withMessages('nl', <Link href="/categorie/pizza/">Pizza</Link>);
     const { rerender } = render(link());
     expect(dataset.leaving).toBeUndefined();
     status.pending = true;
@@ -86,9 +86,8 @@ it.each([
     ['/', true],
     ['/menu/', true],
     ['/tr/menu/', true],
-    ['/product/kapsalon/#reviews', true],
+    ['/gerecht/kapsalon/#reviews', true],
     ['/cartoons/', true],
-    ['/cart/', false],
     ['/winkelmandje/', false],
     ['/tr/cart/', false],
     ['/tr/sepet/', false],

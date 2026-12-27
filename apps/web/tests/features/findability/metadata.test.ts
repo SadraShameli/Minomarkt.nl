@@ -61,8 +61,8 @@ const page = {
 
 const dish = {
     paths: {
-        en: '/product/test-pizza/',
-        nl: '/product/pizza-test/',
+        en: '/gerecht/test-pizza/',
+        nl: '/gerecht/pizza-test/',
     },
     description: '',
     name: 'Pizza Test',
@@ -74,7 +74,7 @@ const dish = {
 };
 
 const category = {
-    paths: { nl: '/product-category/kapsalon/' },
+    paths: { nl: '/categorie/kapsalon/' },
     name: 'Kapsalon',
     photo: null,
     searchDescription: '',
@@ -128,13 +128,13 @@ const PUBLIC: readonly (readonly [string, Metadata, string])[] = [
         'a tag',
         tagMetadata(
             {
-                paths: { nl: '/product-tag/pittig/' },
+                paths: { nl: '/kenmerk/pittig/' },
                 name: 'Pittig',
                 titleLanguages: OFFERED,
             },
             facts,
         ),
-        '/product-tag/pittig/',
+        '/kenmerk/pittig/',
     ],
     [
         'the packages page',
@@ -219,7 +219,7 @@ describe('the metadata of a public page', () => {
     it('gives a later page of a list its own address', () => {
         expect(categoryMetadata(category, facts, 2)).toMatchObject({
             alternates: {
-                canonical: `${SITE}/product-category/kapsalon/?_paged=2`,
+                canonical: `${SITE}/categorie/kapsalon/?_paged=2`,
             },
             title: { absolute: 'Kapsalon | Mino Grill & Toast | Pagina 2' },
         });
@@ -252,8 +252,8 @@ describe('the metadata in another language', () => {
         expect(alternates?.languages).toEqual({
             en: `${SITE}/en/dish/test-pizza/`,
             fa: `${SITE}/fa/dish/pizza-test/`,
-            nl: `${SITE}/product/pizza-test/`,
-            'x-default': `${SITE}/product/pizza-test/`,
+            nl: `${SITE}/gerecht/pizza-test/`,
+            'x-default': `${SITE}/gerecht/pizza-test/`,
         });
         expect(openGraph).toMatchObject({
             locale: 'fa_IR',
@@ -291,7 +291,7 @@ describe('the metadata in another language', () => {
     it('has the name of a tag alone, as in Dutch', () => {
         const metadata = tagMetadata(
             {
-                paths: { nl: '/product-tag/pittig/' },
+                paths: { nl: '/kenmerk/pittig/' },
                 name: 'Scharf',
                 titleLanguages: [Locale.German],
             },
@@ -352,7 +352,7 @@ describe('what stays out of search engines', () => {
         ['no page', missingMetadata(facts)],
         [
             'a term',
-            termMetadata({ ...term, paths: { nl: '/allergen/melk/' } }, facts),
+            termMetadata({ ...term, paths: { nl: '/allergeen/melk/' } }, facts),
         ],
         [
             'the menu board',

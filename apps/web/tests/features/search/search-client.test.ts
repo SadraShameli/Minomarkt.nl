@@ -20,7 +20,7 @@ const OWN_HIT = {
     image: null,
     objectID: 'dish_own',
     title: 'Wrap kip',
-    url: '/product/wrap-kip/',
+    url: '/gerecht/wrap-kip/',
 };
 const THEIR_ANSWER = {
     hits: [{ objectID: 'dish_1' }],

@@ -143,7 +143,7 @@ describe('readFrame', () => {
                 { ...position, address: 'duo', name: 'Duo', squarePhoto: null },
             ],
         });
-        const pizza = itemTo('/product-category/pizza/');
+        const pizza = itemTo('/categorie/pizza/');
         content.readMenus.mockResolvedValue({
             footer: [],
             legal: [],
@@ -159,9 +159,9 @@ describe('readFrame', () => {
         });
         const [item] = (await readFrame()).header.items;
         expect(item?.links.map(({ url }) => url)).toEqual([
-            '/product-category/pizza/',
+            '/categorie/pizza/',
             '/pakketten/duo/',
-            '/product-category/dranken/',
+            '/categorie/dranken/',
         ]);
     });
 

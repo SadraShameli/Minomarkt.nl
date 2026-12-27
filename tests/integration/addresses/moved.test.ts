@@ -116,8 +116,8 @@ describe('a renamed thing', () => {
         await rename(second);
         await vi.waitFor(() => {
             expect(toldAbout(id)).toContainEqual([
-                `/product-category/${handle}/`,
-                `/product-category/${second}/`,
+                `/categorie/${handle}/`,
+                `/categorie/${second}/`,
             ]);
         }, LONGEST_WAIT);
         await vi.waitFor(async () => {
@@ -132,8 +132,8 @@ describe('a renamed thing', () => {
         await rename(third);
         await vi.waitFor(() => {
             expect(toldAbout(id)).toContainEqual([
-                `/product-category/${second}/`,
-                `/product-category/${third}/`,
+                `/categorie/${second}/`,
+                `/categorie/${third}/`,
             ]);
         }, LONGEST_WAIT);
     });
@@ -145,7 +145,7 @@ describe('a renamed thing', () => {
         await hear('product-category.updated', { id });
         await hear('product-category.updated', { id });
         expect(toldAbout(id)).toEqual([
-            [`/product-category/${handle}/`, `/product-category/${next}/`],
+            [`/categorie/${handle}/`, `/categorie/${next}/`],
         ]);
     });
 
@@ -169,7 +169,7 @@ describe('a renamed thing', () => {
         expect(new Set(toldAbout(live.productId).map(String)).size).toBe(1);
         expect(told[0]).toMatchObject({
             kind: 'dish',
-            oldPath: `/product/${handle}/`,
+            oldPath: `/gerecht/${handle}/`,
         });
     });
 
@@ -192,8 +192,8 @@ describe('a renamed thing', () => {
             await hear('product.updated', { id: productId });
         }
         expect(toldAbout(productId)).toContainEqual([
-            `/product/${handle}/`,
-            `/product/${next}/`,
+            `/gerecht/${handle}/`,
+            `/gerecht/${next}/`,
         ]);
     });
 
@@ -210,8 +210,8 @@ describe('a renamed thing', () => {
         });
         await hear('product-tag.updated', { id: tag.id });
         expect(toldAbout(tag.id)).toContainEqual([
-            `/product-tag/erg-${name}/`,
-            `/product-tag/heel-${name}/`,
+            `/kenmerk/erg-${name}/`,
+            `/kenmerk/heel-${name}/`,
         ]);
     });
 });
@@ -238,7 +238,7 @@ describe('a term', () => {
         await dishesOf(shop.scope).updateDishTerms({ address: next, id });
         await moved(id, address, next);
         expect(toldAbout(id)).toEqual([
-            [`/allergen/${address}/`, `/allergen/${next}/`],
+            [`/allergeen/${address}/`, `/allergeen/${next}/`],
         ]);
         const { reported_address } = await dishesOf(
             shop.scope,
@@ -251,7 +251,7 @@ describe('a term', () => {
         const gone = randomUUID();
         await moved(kept.id, gone, kept.address);
         expect(toldAbout(kept.id)).toEqual([
-            [`/allergen/${gone}/`, `/allergen/${kept.address}/`],
+            [`/allergeen/${gone}/`, `/allergeen/${kept.address}/`],
         ]);
     });
 });
@@ -271,7 +271,7 @@ describe('the job that looks after it', () => {
         status = 204;
         await reportEveryMove(shop.scope);
         expect(toldAbout(id)).toEqual([
-            [`/product-category/${handle}/`, `/product-category/${next}/`],
+            [`/categorie/${handle}/`, `/categorie/${next}/`],
         ]);
     });
 

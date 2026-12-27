@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { languageSwitchUrl } from '~/lib/i18n/language-switch-url';
 
 it.each([
-    ['/cart/', '', '', 'en', '/en/cart/'],
+    ['/winkelmandje/', '', '', 'en', '/en/cart/'],
     [
         '/en/order-food/',
         '?_diet=halal',

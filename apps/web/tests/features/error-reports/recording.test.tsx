@@ -19,7 +19,7 @@ vi.mock('~/features/consent/consent', () => ({
     },
 }));
 
-const PRIVATE = '/afrekenen/order-received/1/?key=invented';
+const PRIVATE = '/afrekenen/bestelling-ontvangen/1/?key=invented';
 
 const stop = vi.fn();
 const addIntegration = vi.fn();
@@ -89,7 +89,7 @@ describe('a recording', () => {
     it('stops before the visitor goes to a private page', async () => {
         const { stopBeforePrivatePage } = await follow();
         await sayYes();
-        stopBeforePrivatePage('/cart/');
+        stopBeforePrivatePage('/winkelmandje/');
         expect(stop).not.toHaveBeenCalled();
         stopBeforePrivatePage(PRIVATE);
         expect(stop).toHaveBeenCalledTimes(1);

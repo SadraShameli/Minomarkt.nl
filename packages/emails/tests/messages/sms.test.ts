@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest';
 const shop: ShopDetails = { ...example, name: 'Mino Grill & Toast' };
 
 const LONG_LINK =
-    '/afrekenen/order-received/104200/?key=order_voorbeeldvoorbeeldvoorbeeld';
+    '/afrekenen/bestelling-ontvangen/104200/?key=order_voorbeeldvoorbeeldvoorbeeld';
 
 function write(kind: MailOrSmsKind, change: object = {}, index = 0): string {
     const message = MESSAGES.find(kind);

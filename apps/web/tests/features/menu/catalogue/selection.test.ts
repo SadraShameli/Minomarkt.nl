@@ -55,7 +55,7 @@ describe('reading an address', () => {
         ],
         [
             '/producten/',
-            { '_product_category[]': ['drinken', 'nagerechten'] },
+            { _product_category: ['drinken', 'nagerechten'] },
             { categories: ['drinken', 'nagerechten'] },
         ],
         [
@@ -83,16 +83,16 @@ describe('reading an address', () => {
     });
 
     it('starts with the term of its own page', () => {
-        expect(read('/product-category/pizza/').categories).toEqual(['pizza']);
+        expect(read('/categorie/pizza/').categories).toEqual(['pizza']);
         expect(read('/ingredient/kip/').ingredients).toEqual(['kip']);
-        expect(read('/allergen/gluten/').allergens).toEqual([]);
+        expect(read('/allergeen/gluten/').allergens).toEqual([]);
         expect(
-            read('/product-tag/pittig/', { _product_labels: 'pittig' }).labels,
+            read('/kenmerk/pittig/', { _product_labels: 'pittig' }).labels,
         ).toEqual([]);
     });
 
     it('knows no place for an unknown term', () => {
-        expect(placeOfPath('/allergen/onbekend/', BOOK)).toBeNull();
+        expect(placeOfPath('/allergeen/onbekend/', BOOK)).toBeNull();
         expect(placeOfPath('/kennisbank/pizza/', BOOK)).toBeNull();
     });
 });
@@ -102,27 +102,27 @@ describe('the one right address', () => {
         [
             '/producten/',
             { _paged: '2', _product_category: 'pizza' },
-            '/product-category/pizza/?_paged=2',
+            '/categorie/pizza/?_paged=2',
         ],
         [
             '/producten/',
             { _product_category: 'dranken' },
-            '/product-category/drinken/',
+            '/categorie/drinken/',
         ],
         [
-            '/product-category/pizza/',
+            '/categorie/pizza/',
             { _product_category: 'pizza,drinken' },
             '/producten/?_product_category=pizza,drinken',
         ],
         [
             '/producten/',
-            { '_product_labels[]': 'pittig', utm_source: 'qr' },
+            { _product_labels: ['pittig'], utm_source: 'qr' },
             '/producten/?_product_labels=pittig&utm_source=qr',
         ],
         [
             '/ingredient/kip/',
             { _product_category: 'pizza' },
-            '/product-category/pizza/?_product_ingredients=kip',
+            '/categorie/pizza/?_product_ingredients=kip',
         ],
         ['/producten/', { _product_category: 'weg' }, '/producten/'],
     ])('%s %o', (path, parameters, expected) => {
@@ -132,13 +132,13 @@ describe('the one right address', () => {
     it.each<[string, SearchParams]>([
         ['/producten/', {}],
         ['/producten', { _product_search: '' }],
-        ['/product-category/pizza/', { _paged: '3' }],
+        ['/categorie/pizza/', { _paged: '3' }],
         [
             '/producten/',
             { _product_category: 'drinken,nagerechten', utm_source: 'qr' },
         ],
         ['/ingredient/kip/', { _product_labels: 'pittig' }],
-        ['/allergen/gluten/', { _product_category: 'pizza' }],
+        ['/allergeen/gluten/', { _product_category: 'pizza' }],
     ])('leaves %s %o alone', (path, parameters) => {
         expect(correct(path, parameters)).toBeNull();
     });
@@ -155,7 +155,7 @@ it('reads back every address it writes', () => {
     const selections: Selection[] = [
         inCategories({ word: 'kip & kaas' }, ['drinken', 'nagerechten']),
         { ...EVERYTHING, ingredients: ['kip'], labels: [DishLabel.Spicy] },
-        read('/diet/vegetarisch/', { _product_category: 'pizza' }),
+        read('/dieet/vegetarisch/', { _product_category: 'pizza' }),
     ];
     for (const selection of selections) {
         expect(selectionAt(addressOfSelection(selection, BOOK), BOOK)).toEqual(
@@ -165,13 +165,13 @@ it('reads back every address it writes', () => {
 });
 
 describe('the address in another language', () => {
-    it.each(['/product-category/napoje/', '/product-category/drinken/'])(
+    it.each(['/categorie/napoje/', '/categorie/drinken/'])(
         'is one place at %s, with its own word outside',
         (path) => {
             const selection = selectionAt(path, IN_POLISH);
             expect(selection.categories).toEqual(['drinken']);
             expect(addressOfSelection(selection, IN_POLISH)).toBe(
-                '/product-category/napoje/',
+                '/categorie/napoje/',
             );
         },
     );

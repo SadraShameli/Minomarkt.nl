@@ -66,7 +66,7 @@ describe('messages of the cart', () => {
         );
         const [message] = messagesOf(added, FACTS).confirmations;
         expect(message?.text).toBe(text);
-        expect(message?.link?.address).toBe('/cart/');
+        expect(message?.link?.address).toBe('/winkelmandje/');
         expect(
             messagesOf(added, { ...FACTS, isCartPage: true }).confirmations[0]
                 ?.link,

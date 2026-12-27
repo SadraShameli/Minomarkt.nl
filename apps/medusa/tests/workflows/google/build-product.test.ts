@@ -47,7 +47,7 @@ describe('a dish for Merchant Center', () => {
             feedLabel: 'NL',
             offerId: 'gla_123',
             productAttributes: {
-                link: 'https://example.test/product/pizza-voorbeeld/',
+                link: 'https://example.test/gerecht/pizza-voorbeeld/',
                 price: { amountMicros: '10000000', currencyCode: 'EUR' },
             },
         });

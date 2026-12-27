@@ -89,7 +89,7 @@ for (const locale of [Locale.Arabic, Locale.Persian]) {
         }) => {
             await page.setViewportSize(SMALLEST_PHONE);
             await putInCart(page, locale, await menu.dish());
-            await openIn(page, locale, '/cart/');
+            await openIn(page, locale, '/winkelmandje/');
             await fitsAcross(page);
             await openIn(page, locale, '/afrekenen/');
             const days = page

@@ -36,7 +36,7 @@ import { BOOK, makeDish, makeTerm, MENU, WORDS } from './examples';
 const DISHES = listedDishes(MENU);
 
 const LINKS = [
-    { address: '/product-category/pizza/', text: 'Pizza' },
+    { address: '/categorie/pizza/', text: 'Pizza' },
     {
         address: '/producten/?_product_category=dranken,nagerechten',
         text: 'Drinken en toetjes',

@@ -10,7 +10,11 @@ const APP = path.join(import.meta.dirname, '../../src/app');
 const PART = 'invented';
 
 const FOR_EVERY_ADDRESS = ['[...path]', '[...missing]', '[...slug]'];
-const WITHOUT_OWN_FILE = new Set(['/cart', '/api/media/file', '/sitemap.xml']);
+const WITHOUT_OWN_FILE = new Set([
+    '/winkelmandje',
+    '/api/media/file',
+    '/sitemap.xml',
+]);
 
 const {
     allergen,
@@ -89,10 +93,10 @@ describe('the fixed addresses', () => {
 
     it('encodes a changing part where the page expects it', () => {
         expect(routes.category({ address: 'eten/pizza' })).toBe(
-            '/product-category/eten/pizza/',
+            '/categorie/eten/pizza/',
         );
         expect(routes.checkout.receipt('a/b')).toBe(
-            '/afrekenen/order-received/a%2Fb/bon/',
+            '/afrekenen/bestelling-ontvangen/a%2Fb/bon/',
         );
         expect(apiRoutes.dishWindow('a/b')).toBe('/api/menu/dishes/a%2Fb');
     });

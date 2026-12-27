@@ -20,7 +20,7 @@ import {
 import { forgetDishOfOrder, forgetPackageOfOrder } from './customer-rows.ts';
 
 const LIST = '/account/bestellingen/';
-const CART = /\/cart\/$/;
+const CART = /\/winkelmandje\/$/;
 const NOT_FOUND = 'Bestelling niet gevonden';
 const UNKNOWN_NUMBER = '999999999';
 const ADDED_ONE = '1 product opnieuw toegevoegd.';

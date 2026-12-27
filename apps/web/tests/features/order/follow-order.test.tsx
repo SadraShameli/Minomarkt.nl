@@ -10,7 +10,7 @@ import { OrderRow } from '~/features/order/order-state';
 
 type Review = ComponentProps<typeof CustomerReviews>;
 
-const PAGE = '/afrekenen/order-received/1001/';
+const PAGE = '/afrekenen/bestelling-ontvangen/1001/';
 const KEY = 'invented-key-1';
 const ORDER = { key: KEY, number: '1001' };
 const SHORT = 5000;

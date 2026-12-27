@@ -51,8 +51,8 @@ describe('the breadcrumb of a list of dishes', () => {
         ).toEqual([
             ['Home', '/'],
             ['Eten bestellen', '/producten/'],
-            ["Pizza's", '/product-category/pizza/'],
-            ["Kip pizza's", '/product-category/kip-pizza-s/'],
+            ["Pizza's", '/categorie/pizza/'],
+            ["Kip pizza's", '/categorie/kip-pizza-s/'],
         ]);
     });
 

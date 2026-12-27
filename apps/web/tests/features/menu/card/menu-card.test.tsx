@@ -117,7 +117,7 @@ describe('a dish on the card', () => {
     it('opens the window by its name, and has its own page', () => {
         show();
         const name = screen.getByRole('link', { name: 'lahmacun' });
-        expect(name.getAttribute('href')).toBe('/product/lahmacun/');
+        expect(name.getAttribute('href')).toBe('/gerecht/lahmacun/');
         fireEvent.click(name);
         expect(openWindow).toHaveBeenCalledOnce();
     });

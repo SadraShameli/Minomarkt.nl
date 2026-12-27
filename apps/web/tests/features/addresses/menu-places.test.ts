@@ -38,11 +38,11 @@ const MENU: Menu = {
 };
 
 it.each([
-    ['/product/friet/', '/product/frytki/'],
-    ['/product/friet/?a=1#reviews', '/product/frytki/?a=1#reviews'],
-    ['/product/kapsalon/', '/product/kapsalon/'],
+    ['/gerecht/friet/', '/gerecht/frytki/'],
+    ['/gerecht/friet/?a=1#reviews', '/gerecht/frytki/?a=1#reviews'],
+    ['/gerecht/kapsalon/', '/gerecht/kapsalon/'],
     ['/producten/?_product_category=friet', undefined],
-    ['https://other.example.test/product/friet/', undefined],
+    ['https://other.example.test/gerecht/friet/', undefined],
     ['#friet', undefined],
 ])('an address that somebody typed, %s, gets its word', (typed, wanted) => {
     const paths = localPathsOf(MENU, Locale.Polish);
@@ -54,7 +54,7 @@ it.each([
 it('a link in the text of a category gets its word too', () => {
     const [category] = MENU.categories;
     const text = (word: string) =>
-        `Ook lekker: <a href="/product/${word}/">friet</a> of <a href="/menu/">meer</a>.`;
+        `Ook lekker: <a href="/gerecht/${word}/">friet</a> of <a href="/menu/">meer</a>.`;
     const menu = {
         ...MENU,
         categories: category ? [{ ...category, text: text('friet') }] : [],

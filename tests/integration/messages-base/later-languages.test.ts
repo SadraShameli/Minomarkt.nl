@@ -99,7 +99,7 @@ describe.each([Locale.Arabic, Locale.Polish])(
             expect(mail.language).toBe(language);
             expect(mail.text).toContain(payments.link.changed);
             expect(mail.text).toContain(
-                localizedPath('/afrekenen/order-pay/', language),
+                localizedPath('/afrekenen/betalen/', language),
             );
         });
 

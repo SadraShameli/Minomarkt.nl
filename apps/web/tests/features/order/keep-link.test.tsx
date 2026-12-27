@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KeepLink } from '~/features/order/keep-link';
 
 const ADDRESS =
-    'https://shop.example.test/afrekenen/order-received/1001/?key=invented';
+    'https://shop.example.test/afrekenen/bestelling-ontvangen/1001/?key=invented';
 
 const writeText = vi.fn();
 

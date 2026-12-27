@@ -8,7 +8,7 @@ import { withoutLinks } from '~/lib/link-in-text';
 vi.mock('next/navigation', () => ({ usePathname: () => '/menu/' }));
 
 const TEXT =
-    'Erbij een <a href="/product-category/salades/">salade</a> of <a href="/product-category/drinken/">drinken</a>?';
+    'Erbij een <a href="/categorie/salades/">salade</a> of <a href="/categorie/drinken/">drinken</a>?';
 
 describe('a link in a text of the shop', () => {
     it('can be pressed, and the words around it stay', () => {
@@ -21,7 +21,7 @@ describe('a link in a text of the shop', () => {
         ).toEqual(['salade', 'drinken']);
         expect(
             screen.getByRole('link', { name: 'salade' }).getAttribute('href'),
-        ).toBe('/product-category/salades/');
+        ).toBe('/categorie/salades/');
     });
 
     it('is only its words where no link can stand', () => {

@@ -519,7 +519,7 @@ describe('CartProvider', () => {
 
         setCookie('4.4');
         actions.askCart.mockResolvedValue(kept(4));
-        address.path = '/cart/';
+        address.path = '/winkelmandje/';
         rerender(
             <CartProvider>
                 <Page />
@@ -543,7 +543,7 @@ describe('CartProvider', () => {
 
     it('goes to the order that was paid meanwhile', async () => {
         await open(1);
-        const orderAddress = '/afrekenen/order-received/1042/?key=test';
+        const orderAddress = '/afrekenen/bestelling-ontvangen/1042/?key=test';
         actions.submitWish.mockResolvedValue({
             kept: null,
             problem: {
@@ -566,7 +566,7 @@ describe('CartProvider', () => {
 });
 
 describe('a change while an order is being paid', () => {
-    const orderAddress = '/afrekenen/order-received/1042/?key=test';
+    const orderAddress = '/afrekenen/bestelling-ontvangen/1042/?key=test';
     const answer = vi.fn();
 
     async function choose(name: string): Promise<void> {

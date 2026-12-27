@@ -14,7 +14,13 @@ import type { Locator, Page } from '@playwright/test';
 import type { FoundMenu } from '../fixtures/found-menu.ts';
 import type { FoundPages } from '../fixtures/found-pages.ts';
 import { expect } from '../fixtures/shop.ts';
-import { categoryPage, dishPage, packagePage } from '../menu/shop-data.ts';
+import {
+    categoryPage,
+    dishPage,
+    packagePage,
+    TERM_FOLDERS,
+    termPage,
+} from '../menu/shop-data.ts';
 import {
     readAllPages,
     type ShownPage,
@@ -38,8 +44,8 @@ export async function readKindsOfPage(
             dishPage(await menu.dish()),
             packagePage(await menu.package()),
             ...(category ? [categoryPage(category)] : []),
-            ...(tag ? [`/product-tag/${tag.address}/`] : []),
-            ...kinds.map(({ address, kind }) => `/${kind}/${address}/`),
+            ...(tag ? [`/kenmerk/${tag.address}/`] : []),
+            ...kinds.map(termPage),
         ].map((address) => ({ address, name: address, status: OK })),
     ];
 }
@@ -52,17 +58,17 @@ function itemsIn(
         case 'pakketten': {
             return packages;
         }
-        case 'product': {
+        case 'gerecht': {
             return dishes;
         }
-        case 'product-category': {
+        case 'categorie': {
             return categories;
         }
-        case 'product-tag': {
+        case 'kenmerk': {
             return dishes.flatMap(({ tags }) => tags);
         }
         default: {
-            return terms.filter(({ kind }) => kind === folder);
+            return terms.filter(({ kind }) => TERM_FOLDERS[kind] === folder);
         }
     }
 }

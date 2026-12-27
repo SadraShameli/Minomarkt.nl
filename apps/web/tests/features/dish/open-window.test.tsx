@@ -75,7 +75,7 @@ it('opens again with what was chosen after a refusal', async () => {
 it('stays closed when the customer went to another page', async () => {
     await openAndRefuse(() => {
         closeWindow();
-        window.history.replaceState(null, '', '/cart/');
+        window.history.replaceState(null, '', '/winkelmandje/');
     });
     expect(readWindow()?.isOpen).toBe(false);
 });

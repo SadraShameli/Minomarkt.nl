@@ -85,12 +85,12 @@ describe('all addresses of the site', () => {
                 '/',
                 '/contact/',
                 '/kennisbank/lahmacun/',
-                '/product-category/kapsalon/',
-                '/product/pizza-test/',
-                '/product/nieuw/',
+                '/categorie/kapsalon/',
+                '/gerecht/pizza-test/',
+                '/gerecht/nieuw/',
                 '/pakketten/familiebox/',
-                '/product-tag/pittig/',
-                '/allergen/melk/',
+                '/kenmerk/pittig/',
+                '/allergeen/melk/',
             ],
             local: [],
             redirects: [],
@@ -118,11 +118,11 @@ describe('all addresses of the site', () => {
             },
         ]);
         expect(await read()).toMatchObject({
-            former: [['/product/pizza-stara/', '/product/pizza-test/']],
+            former: [['/gerecht/pizza-stara/', '/gerecht/pizza-test/']],
             local: [
                 ['/team/', { pl: '/zespol/' }],
-                ['/product/pizza-test/', { pl: '/product/pizza-probna/' }],
-                ['/allergen/melk/', { en: '/allergen/milk/' }],
+                ['/gerecht/pizza-test/', { pl: '/gerecht/pizza-probna/' }],
+                ['/allergeen/melk/', { en: '/allergeen/milk/' }],
             ],
         });
     });
@@ -158,9 +158,9 @@ describe('all addresses of the site', () => {
             '/kennisbank/?_kb_category=halal',
         ],
         [{ collection: null, record: null, type: 'content' }, null],
-        [{ id: 'd1', kind: 'dish', type: 'shop' }, '/product/pizza-test/'],
-        [{ id: 't1', kind: 'tag', type: 'shop' }, '/product-tag/pittig/'],
-        [{ id: 'a1', kind: 'term', type: 'shop' }, '/allergen/melk/'],
+        [{ id: 'd1', kind: 'dish', type: 'shop' }, '/gerecht/pizza-test/'],
+        [{ id: 't1', kind: 'tag', type: 'shop' }, '/kenmerk/pittig/'],
+        [{ id: 'a1', kind: 'term', type: 'shop' }, '/allergeen/melk/'],
         [{ id: 'weg', kind: 'category', type: 'shop' }, null],
     ])('know where %o is now', async (goal, address) => {
         readers.readRedirects.mockResolvedValue([

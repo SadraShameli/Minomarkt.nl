@@ -203,7 +203,7 @@ export const MENU: Menu = {
 export const BOOK = catalogueBook(
     MENU,
     [
-        { from: '/product-category/dranken/', id: 'drinken' },
+        { from: '/categorie/dranken/', id: 'drinken' },
         { from: '/kennisbank/oud/', id: 'pizza' },
     ],
     '/producten/',

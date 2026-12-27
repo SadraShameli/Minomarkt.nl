@@ -32,7 +32,7 @@ function inTurkish({ children }: { readonly children: ReactNode }) {
 }
 
 it.each([
-    ['/cart/', '/tr/sepet/'],
+    ['/winkelmandje/', '/tr/sepet/'],
     ['/tr/sepet/', '/tr/sepet/'],
     ['/', '/tr'],
     ['/api/media/file/kaart.pdf', '/api/media/file/kaart.pdf'],
@@ -50,12 +50,14 @@ it('tells the code the Dutch address of the page', () => {
 
 it('opens and redirects in the words of the language', () => {
     const { result } = renderHook(useRouter, { wrapper: inTurkish });
-    result.current.push('/cart/', { scroll: false });
+    result.current.push('/winkelmandje/', { scroll: false });
     expect(next.push).toHaveBeenCalledWith('/tr/sepet/', { scroll: false });
-    expect(() => redirect({ href: '/cart/', locale: 'pl' })).not.toThrow();
+    expect(() =>
+        redirect({ href: '/winkelmandje/', locale: 'pl' }),
+    ).not.toThrow();
     expect(next.redirect).toHaveBeenCalledWith('/pl/koszyk/');
     expect(() =>
-        permanentRedirect({ href: '/cart/?a=1', locale: 'nl' }),
+        permanentRedirect({ href: '/winkelmandje/?a=1', locale: 'nl' }),
     ).not.toThrow();
     expect(next.permanentRedirect).toHaveBeenCalledWith('/winkelmandje/?a=1');
 });

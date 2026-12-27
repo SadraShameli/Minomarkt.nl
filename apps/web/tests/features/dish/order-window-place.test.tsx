@@ -56,7 +56,7 @@ it('is ready before the first press on a page with an order button', async () =>
 
 it('closes the window when the visitor goes to another page', () => {
     const { rerender } = render(shown);
-    place.page = '/cart/';
+    place.page = '/winkelmandje/';
     rerender(
         <StrictMode>
             <OrderWindowPlace />

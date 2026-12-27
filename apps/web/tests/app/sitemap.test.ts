@@ -175,7 +175,7 @@ describe('the sitemap', () => {
                 }),
             ],
         });
-        expect(await entry('/product/pizza/')).toMatchObject({
+        expect(await entry('/gerecht/pizza/')).toMatchObject({
             images: ['pizza', 'punt'].map(photoAddress),
             lastModified: LATER,
         });
@@ -189,7 +189,7 @@ describe('the sitemap', () => {
             updatedAt: LATER,
         };
         showMenu({ categories: [category] });
-        expect(await entry('/product-category/pizza/')).toMatchObject({
+        expect(await entry('/categorie/pizza/')).toMatchObject({
             images: [photoAddress('pizza')],
             lastModified: LATER,
         });
@@ -212,9 +212,9 @@ describe('the sitemap', () => {
         });
         const all = await addresses();
         expect(
-            all.filter((address) => address === '/product-tag/pittig/'),
+            all.filter((address) => address === '/kenmerk/pittig/'),
         ).toHaveLength(1);
-        expect((await entry('/product-tag/pittig/'))?.lastModified).toBe(LATER);
+        expect((await entry('/kenmerk/pittig/'))?.lastModified).toBe(LATER);
     });
 
     it('has the page with all packages, with its own photo', async () => {
@@ -234,7 +234,7 @@ describe('the sitemap', () => {
     });
 
     it.each([
-        ['/cart/', 'cart'],
+        ['/winkelmandje/', 'cart'],
         ['/afrekenen/', 'checkout'],
         ['/account/', 'account-dashboard'],
         ['/menu-tv/', 'menu-board'],
@@ -335,13 +335,13 @@ describe('the sitemap', () => {
             '/en/deals/',
             '/kennisbank/deeg/',
             '/uk/food-guide/deeg/',
-            '/product-category/pizza/',
+            '/categorie/pizza/',
             '/de/kategorie/pizza/',
-            '/product-tag/pittig/',
+            '/kenmerk/pittig/',
             '/tr/etiket/pittig/',
             '/pakketten/samen/',
             '/pl/zestawy/samen/',
-            '/product/kapsalon/',
+            '/gerecht/kapsalon/',
             '/fa/dish/kapsalon/',
         ]);
     });
@@ -362,7 +362,7 @@ describe('the sitemap', () => {
             '/en/team/',
             '/pl/zespol/',
             '/pakketten/',
-            '/product/friet/',
+            '/gerecht/friet/',
             '/en/dish/friet/',
             '/pl/danie/frytki/',
         ]);

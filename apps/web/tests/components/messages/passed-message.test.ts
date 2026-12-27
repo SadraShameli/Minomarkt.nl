@@ -8,7 +8,7 @@ it('brings messages over as they were', () => {
     const messages = [
         {
             kind: 'info',
-            link: { address: '/product/ayran/', text: 'Bekijk Ayran' },
+            link: { address: '/gerecht/ayran/', text: 'Bekijk Ayran' },
             text: 'Ayran is niet toegevoegd.',
         },
         DONE,

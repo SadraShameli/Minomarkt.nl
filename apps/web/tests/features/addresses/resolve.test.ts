@@ -10,15 +10,15 @@ import {
 
 const book: AddressBook = {
     dutch: new Map([
-        ['/product/pizza-probna/', '/product/pizza-test/'],
-        ['/product/test-pizza/', '/product/pizza-test/'],
+        ['/gerecht/pizza-probna/', '/gerecht/pizza-test/'],
+        ['/gerecht/test-pizza/', '/gerecht/pizza-test/'],
     ]),
     local: new Map([
         [
-            '/product/pizza-test/',
+            '/gerecht/pizza-test/',
             {
-                en: '/product/test-pizza/',
-                pl: '/product/pizza-probna/',
+                en: '/gerecht/test-pizza/',
+                pl: '/gerecht/pizza-probna/',
             },
         ],
     ]),
@@ -29,8 +29,8 @@ const book: AddressBook = {
         '/kennisbank/',
         '/kennisbank/wat-is-lahmacun/',
         '/pakketten/',
-        '/product-category/kapsalon/',
-        '/product/pizza-test/',
+        '/categorie/kapsalon/',
+        '/gerecht/pizza-test/',
         '/producten/',
     ]),
     redirects: new Map<string, string | null>([
@@ -38,7 +38,7 @@ const book: AddressBook = {
         ['/contact/', '/producten/'],
         ['/concept/', null],
         ['/eerste/', '/tweede/'],
-        ['/tweede/', '/product/pizza-test/'],
+        ['/tweede/', '/gerecht/pizza-test/'],
         ['/kaart.pdf', '/producten/'],
         ['/met-vraag/', '/producten/?_product_category=kapsalon#lijst'],
         ['/rond/', '/om/'],
@@ -70,7 +70,7 @@ describe('resolveAddress', () => {
         '/',
         '/?s=pizza',
         '/producten/?_paged=2&utm_source=qr',
-        '/product/pizza-test/?add-to-cart=12',
+        '/gerecht/pizza-test/?proef=12',
         '/caf%C3%A9/',
         '/caf%c3%a9/',
         '/contact/',
@@ -85,9 +85,9 @@ describe('resolveAddress', () => {
         [
             'capitals and double slashes',
             '//Product//Pizza-Test',
-            '/product/pizza-test/',
+            '/gerecht/pizza-test/',
         ],
-        ['two redirects in a row', '/eerste/', '/product/pizza-test/'],
+        ['two redirects in a row', '/eerste/', '/gerecht/pizza-test/'],
         ['a file with a redirect', '/kaart.pdf', '/producten/'],
         [
             'what stands after the question mark',
@@ -109,7 +109,7 @@ describe('resolveAddress', () => {
         ['an unknown address', '/bestaat-niet/'],
         ['a target that is not live', '/concept/'],
         ['a circle', '/rond/'],
-        ['an unknown category', '/product-category/niets/'],
+        ['an unknown category', '/categorie/niets/'],
     ])('gives nothing for %s', (_name, address) => {
         expect(resolveAddress(address, book)).toEqual(gone);
     });
@@ -128,7 +128,7 @@ describe('resolveAddress', () => {
         '/admin/collections/pages',
         '/internal/addresses',
         '/account/bestellingen/',
-        '/afrekenen/order-received/12/?key=example',
+        '/afrekenen/bestelling-ontvangen/12/?key=example',
         '/onbekend/foto.jpg',
         '/menu-bestanden/menu-classic-1.png',
         '/feed/',
@@ -164,15 +164,15 @@ describe('resolveAddress', () => {
 
 describe('the word of a dish in a language', () => {
     it.each([
-        [Locale.Polish, '/product/pizza-probna/'],
-        [Locale.English, '/product/test-pizza/'],
-        [Locale.German, '/product/pizza-test/'],
-        [Locale.Dutch, '/product/pizza-test/'],
+        [Locale.Polish, '/gerecht/pizza-probna/'],
+        [Locale.English, '/gerecht/test-pizza/'],
+        [Locale.German, '/gerecht/pizza-test/'],
+        [Locale.Dutch, '/gerecht/pizza-test/'],
     ])('is the page itself in %s, and all others go there', (locale, own) => {
         for (const asked of [
-            '/product/pizza-probna/',
-            '/product/pizza-test/',
-            '/product/test-pizza/',
+            '/gerecht/pizza-probna/',
+            '/gerecht/pizza-test/',
+            '/gerecht/test-pizza/',
         ]) {
             expect(resolveIn(`${asked}?a=1`, book, locale)).toEqual(
                 asked === own ? page : moved(`${own}?a=1`),
@@ -182,7 +182,7 @@ describe('the word of a dish in a language', () => {
 
     it('is right at once after an old redirect', () => {
         expect(resolveIn('/eerste/', book, Locale.Polish)).toEqual(
-            moved('/product/pizza-probna/'),
+            moved('/gerecht/pizza-probna/'),
         );
     });
 });

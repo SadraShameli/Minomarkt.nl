@@ -87,7 +87,7 @@ describe('what the next page sends', () => {
     });
 
     it('removes the cookie when all is sent', () => {
-        visit('/product/pizza/', `mino_analytics_flash=${ReviewSubmit}`);
+        visit('/gerecht/pizza/', `mino_analytics_flash=${ReviewSubmit}`);
         measureFlash();
         expect(senders.measureReviewSubmit).toHaveBeenCalledOnce();
         expect(page.cookie).toContain('mino_analytics_flash=; Max-Age=0');
@@ -101,7 +101,7 @@ describe('what the next page sends', () => {
     });
 
     it('leaves the lines for the cart', () => {
-        visit('/cart/', 'mino_analytics_flash=login%2Cline_1*2');
+        visit('/winkelmandje/', 'mino_analytics_flash=login%2Cline_1*2');
         measureFlash();
         expect(page.cookie).toContain('mino_analytics_flash=line_1*2;');
     });
@@ -118,7 +118,7 @@ describe('ordering again', () => {
     const cart = { lines: [line], packages: [] };
 
     it('sends the pieces that were added, all in one event', () => {
-        visit('/cart/', 'mino_analytics_flash=line_1*2%2Cgone*1');
+        visit('/winkelmandje/', 'mino_analytics_flash=line_1*2%2Cgone*1');
         measureOrderedAgain(cart);
         expect(senders.measureAddToCart.mock.calls).toEqual([
             [

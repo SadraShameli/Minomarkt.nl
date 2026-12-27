@@ -57,7 +57,7 @@ vi.mock('~/server/shop', () => shop);
 
 const KEY = 'press-0001';
 const VISITOR = { id: 'cart_1', keptUntil: 100 };
-const ADDRESS = '/afrekenen/order-received/1042/?key=secret';
+const ADDRESS = '/afrekenen/bestelling-ontvangen/1042/?key=secret';
 const VISIT = 'visit-0001';
 const ORDER = { choices: [], dishId: 'kapsalon', pieces: 1 };
 const DISH = { ...ORDER, key: KEY };

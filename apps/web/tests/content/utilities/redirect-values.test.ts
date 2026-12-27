@@ -8,7 +8,7 @@ describe('cleanAddress', () => {
         ['/About/', '/about/'],
         [' /about ', '/about/'],
         ['https://example.test/about?x=1#y', '/about/'],
-        ['//product//pizza', '/product/pizza/'],
+        ['//gerecht//pizza', '/gerecht/pizza/'],
         ['/caf%C3%A9/', '/café/'],
         ['/kapot%', '/kapot%/'],
         ['/kaart.pdf', '/kaart.pdf'],

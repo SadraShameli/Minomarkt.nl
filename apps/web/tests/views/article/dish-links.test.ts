@@ -42,21 +42,21 @@ function linksInItem(text: string): string[] {
 
 describe('names of dishes in an article', () => {
     it.each([
-        ['Een Pizza Test, graag', ['Pizza Test > /product/pizza-test/']],
-        ['PIZZA TEST', ['PIZZA TEST > /product/pizza-test/']],
+        ['Een Pizza Test, graag', ['Pizza Test > /gerecht/pizza-test/']],
+        ['PIZZA TEST', ['PIZZA TEST > /gerecht/pizza-test/']],
         [
             'Pizza Test Speciaal of Pizza Test',
             [
-                'Pizza Test Speciaal > /product/pizza-test-speciaal/',
-                'Pizza Test > /product/pizza-test/',
+                'Pizza Test Speciaal > /gerecht/pizza-test-speciaal/',
+                'Pizza Test > /gerecht/pizza-test/',
             ],
         ],
         [
             'Kapsalon Kipdöner.',
-            ['Kapsalon Kipdöner > /product/kapsalon-kipdoner/'],
+            ['Kapsalon Kipdöner > /gerecht/kapsalon-kipdoner/'],
         ],
-        ['Onze kip & rijst!', ['kip & rijst > /product/kip-rijst/']],
-        ['Een box (groot)', ['box (groot) > /product/box-groot/']],
+        ['Onze kip & rijst!', ['kip & rijst > /gerecht/kip-rijst/']],
+        ['Een box (groot)', ['box (groot) > /gerecht/box-groot/']],
         ['Alleen kapsalon', []],
         ['Minipizza test en Pizza Tests', []],
         ['Kapsalon kipdönerschotel', []],
@@ -76,7 +76,7 @@ describe('names of dishes in an article', () => {
                 fields: {
                     linkType: 'custom',
                     newTab: false,
-                    url: '/product/pizza-test/',
+                    url: '/gerecht/pizza-test/',
                 },
                 type: 'link',
             },

@@ -122,9 +122,9 @@ for (const { collection, folder, more } of [
 test('a dish takes its old address along', async ({ ownDishes, request }) => {
     const next = ownAddress();
     const { address, id } = await ownDishes.make({ name: ownName('Gerecht') });
-    await untilStatus(request, `/product/${address}/`, 200);
+    await untilStatus(request, `/gerecht/${address}/`, 200);
     await ownDishes.change(id, { handle: next });
-    await untilItMoves(request, `/product/${address}/`, `/product/${next}/`);
+    await untilItMoves(request, `/gerecht/${address}/`, `/gerecht/${next}/`);
 });
 
 test('a package takes its old address along', async ({
@@ -185,13 +185,13 @@ test('a category takes its old address along', async ({
     const { id } = Category.parse(await made.json()).product_category;
     const path = `/admin/product-categories/${id}`;
     try {
-        await untilStatus(request, `/product-category/${before}/`, 200);
+        await untilStatus(request, `/categorie/${before}/`, 200);
         const saved = await owner.post(path, { data: { handle: after } });
         expect(saved.status(), await saved.text()).toBe(200);
         await untilItMoves(
             request,
-            `/product-category/${before}/`,
-            `/product-category/${after}/`,
+            `/categorie/${before}/`,
+            `/categorie/${after}/`,
         );
     } finally {
         await owner.delete(path);

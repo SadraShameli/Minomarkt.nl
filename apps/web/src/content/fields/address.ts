@@ -1,4 +1,4 @@
-import { insideWords } from '@minomarkt/shared/address-words';
+import { dutchWords } from '@minomarkt/shared/address-words';
 import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import {
     type CollectionSlug,
@@ -82,7 +82,7 @@ function hasBlock(blocks: unknown, slug: string): boolean {
 
 function findRefusalByWords(address: string, dutch: string): string | null {
     const path = `/${address}/`;
-    const known = insideWords(path);
+    const known = dutchWords(path);
     return known === path || known === `/${dutch}/`
         ? null
         : `"${address}" is al een adres van de pagina "${known}". Kies een ander adres.`;

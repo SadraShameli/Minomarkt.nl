@@ -238,9 +238,9 @@ describe('categories on the ordering page', () => {
 
     it('adds those that no link names, with a dish and not hidden', () => {
         expect(urlsOf(item('/producten/'), menu)).toEqual([
-            '/product-category/pizza/',
-            '/product-category/kapsalon/',
-            '/product-category/wraps/',
+            '/categorie/pizza/',
+            '/categorie/kapsalon/',
+            '/categorie/wraps/',
         ]);
         expect(urlsOf(item('/winkel/'), menu)).toEqual([]);
     });
@@ -261,11 +261,11 @@ describe('categories on the ordering page', () => {
 
     it('leaves out a category that a link names', () => {
         const children = [
-            link('/product-category/pizza'),
+            link('/categorie/pizza'),
             link('/producten/?_product_category=wraps,kapsalon'),
         ];
         expect(urlsOf(item('/producten/', { children }), menu)).toEqual([
-            '/product-category/pizza',
+            '/categorie/pizza',
             '/producten/?_product_category=wraps,kapsalon',
         ]);
     });

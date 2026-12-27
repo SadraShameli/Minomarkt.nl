@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { addressWithKey, takeKeyOutOfAddress } from '~/features/order/kept-key';
 import { languageSwitchUrl } from '~/lib/i18n/language-switch-url';
 
-const ORDER = '/afrekenen/order-received/1042/';
+const ORDER = '/afrekenen/bestelling-ontvangen/1042/';
 
 afterEach(() => {
     window.history.replaceState(null, '', '/');

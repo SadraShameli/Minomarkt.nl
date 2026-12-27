@@ -2,7 +2,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GET } from '~/app/[locale]/(site)/afrekenen/order-received/[number]/bon/route';
+import { GET } from '~/app/[locale]/(site)/afrekenen/bestelling-ontvangen/[number]/bon/route';
 
 const { readReceipt } = vi.hoisted(() => ({ readReceipt: vi.fn() }));
 
@@ -11,7 +11,7 @@ vi.mock('~/server/shop', () => ({ readReceipt }));
 function ask(question: string) {
     return GET(
         new NextRequest(
-            `https://winkel.example.test/afrekenen/order-received/1234/bon/${question}`,
+            `https://winkel.example.test/afrekenen/bestelling-ontvangen/1234/bon/${question}`,
         ),
         { params: Promise.resolve({ locale: 'nl', number: '1234' }) },
     );

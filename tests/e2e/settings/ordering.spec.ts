@@ -150,7 +150,7 @@ test.describe('stopping and starting ordering', () => {
     }) => {
         await site.goto(MENU);
         const main = site.getByRole('main');
-        const dishes = main.locator('a[href^="/product/"]');
+        const dishes = main.locator('a[href^="/gerecht/"]');
         const buttons = main.getByRole('button', { name: ORDER_BUTTON });
         await expect(buttons.first()).toBeVisible();
         const dishesBefore = await dishes.count();

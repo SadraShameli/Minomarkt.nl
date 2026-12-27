@@ -75,7 +75,7 @@ for (const address of SELLING_PAGES) {
     test(`is right along the first page of ${address}`, async ({ page }) => {
         await page.goto(address);
         const first = page
-            .locator('main a[href^="/product/"], main a[href^="/pakketten/"]')
+            .locator('main a[href^="/gerecht/"], main a[href^="/pakketten/"]')
             .first();
         await page.goto((await first.getAttribute('href')) ?? address);
         await walkAlong(page);

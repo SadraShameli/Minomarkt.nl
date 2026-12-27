@@ -138,7 +138,7 @@ function rowOf(address: string, cold: Sample, samples: readonly Sample[]) {
 
 const listed = await readSitemap();
 const cookie = await orderOneDish(
-    listed.filter((address) => address.startsWith('/product/')),
+    listed.filter((address) => address.startsWith('/gerecht/')),
 );
 const asked = [
     ...(values.all ? listed : onePerKind(listed)),

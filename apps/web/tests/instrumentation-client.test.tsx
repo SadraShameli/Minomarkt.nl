@@ -52,10 +52,12 @@ it('sends through the site itself, and starts without a recording', async () => 
 
 it('stops a recording first, and then tells Sentry about a move', async () => {
     const { onRouterTransitionStart } = await load();
-    onRouterTransitionStart('/cart/', 'push');
-    expect(recording.stopBeforePrivatePage).toHaveBeenCalledWith('/cart/');
+    onRouterTransitionStart('/winkelmandje/', 'push');
+    expect(recording.stopBeforePrivatePage).toHaveBeenCalledWith(
+        '/winkelmandje/',
+    );
     expect(sentry.captureRouterTransitionStart).toHaveBeenCalledWith(
-        '/cart/',
+        '/winkelmandje/',
         'push',
     );
 });

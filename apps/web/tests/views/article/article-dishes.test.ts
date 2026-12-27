@@ -51,12 +51,12 @@ function redirect(from: string, kind: 'category' | 'dish', id: string) {
 
 describe('the dishes below an article', () => {
     it('are the linked ones, in the order of the text', () => {
-        expect(shown(['/product/k1/', '/menu/', '/product/cola/'])).toEqual([
+        expect(shown(['/gerecht/k1/', '/menu/', '/gerecht/cola/'])).toEqual([
             'k1',
             'cola',
         ]);
         expect(
-            shown(['https://shop.example.test/product/p1/?utm_source=x']),
+            shown(['https://shop.example.test/gerecht/p1/?utm_source=x']),
         ).toEqual(['p1']);
     });
 
@@ -64,7 +64,7 @@ describe('the dishes below an article', () => {
         '/pl/danie/kola/',
         '/pl/danie/cola/',
         '/fa/dish/cola/',
-        '/product/cola/',
+        '/gerecht/cola/',
     ])('are found by the address of any language: %s', (url) => {
         const local = {
             ...menu,
@@ -80,21 +80,21 @@ describe('the dishes below an article', () => {
 
     it('come from each linked category in turn', () => {
         expect(
-            shown(['/product-category/pizza/', '/product-category/kapsalon/']),
+            shown(['/categorie/pizza/', '/categorie/kapsalon/']),
         ).toEqual(['p1', 'k1', 'p2', 'k2']);
     });
 
     it('are linked dishes first, each once, and at most four', () => {
         expect(
             shown([
-                '/product-category/eten/pizza/',
-                '/product/p1/',
-                '/product/p1/',
+                '/categorie/eten/pizza/',
+                '/gerecht/p1/',
+                '/gerecht/p1/',
             ]),
         ).toEqual(['p1', 'p2', 'p3', 'p4']);
         expect(
             shown(
-                ['p1', 'p2', 'p3', 'p4', 'k1'].map((id) => `/product/${id}/`),
+                ['p1', 'p2', 'p3', 'p4', 'k1'].map((id) => `/gerecht/${id}/`),
             ),
         ).toHaveLength(4);
     });
@@ -103,7 +103,7 @@ describe('the dishes below an article', () => {
         expect(
             shown(
                 ['op', 'verborgen', 'weg', 'cola'].map(
-                    (id) => `/product/${id}/`,
+                    (id) => `/gerecht/${id}/`,
                 ),
             ),
         ).toEqual(['cola']);
@@ -112,10 +112,10 @@ describe('the dishes below an article', () => {
     it('know the former address of a category and a dish', () => {
         expect(
             shown(
-                ['/product-category/oud/', '/product/oude-cola/'],
+                ['/categorie/oud/', '/gerecht/oude-cola/'],
                 [
-                    redirect('/product-category/oud/', 'category', 'kapsalon'),
-                    redirect('/product/oude-cola/', 'dish', 'cola'),
+                    redirect('/categorie/oud/', 'category', 'kapsalon'),
+                    redirect('/gerecht/oude-cola/', 'dish', 'cola'),
                 ],
             ),
         ).toEqual(['cola', 'k1', 'k2']);

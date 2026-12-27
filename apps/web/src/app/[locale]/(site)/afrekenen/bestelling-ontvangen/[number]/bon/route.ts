@@ -35,7 +35,9 @@ function tell(text: string, status: number): Response {
 
 export async function GET(
     request: NextRequest,
-    { params }: RouteContext<'/[locale]/afrekenen/order-received/[number]/bon'>,
+    {
+        params,
+    }: RouteContext<'/[locale]/afrekenen/bestelling-ontvangen/[number]/bon'>,
 ): Promise<Response> {
     const { number } = await params;
     const asked = request.nextUrl.searchParams;

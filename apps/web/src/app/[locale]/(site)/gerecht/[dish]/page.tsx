@@ -28,7 +28,7 @@ import { readPreviewCode } from '~/server/preview';
 import { readDish, readMenu } from '~/server/shop';
 
 async function readShownDish(
-    params: PageProps<'/[locale]/product/[dish]'>['params'],
+    params: PageProps<'/[locale]/gerecht/[dish]'>['params'],
 ) {
     const address = await readDutchAddress('dishes', (await params).dish);
     const code = await readPreviewCode(LinkKind.Dish, address);
@@ -38,7 +38,7 @@ async function readShownDish(
 
 export async function generateMetadata({
     params,
-}: PageProps<'/[locale]/product/[dish]'>): Promise<Metadata> {
+}: PageProps<'/[locale]/gerecht/[dish]'>): Promise<Metadata> {
     const [{ page }, menu, facts] = await Promise.all([
         readShownDish(params),
         readMenu(),
@@ -56,7 +56,7 @@ export async function generateMetadata({
 
 export default async function ShownDishPage({
     params,
-}: PageProps<'/[locale]/product/[dish]'>) {
+}: PageProps<'/[locale]/gerecht/[dish]'>) {
     const [
         { address, page },
         menuAnswer,

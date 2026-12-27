@@ -114,7 +114,7 @@ test('words of a campaign do not move a page', async ({ request }) => {
         '/?utm_source=google&utm_medium=organic&utm_campaign=proef',
         '/menu/?utm_source=google&utm_medium=organic&utm_campaign=proef',
         '/welkom/?utm_source=qr',
-        '/producten/?add-to-cart=12',
+        '/producten/?proef=12',
     ]) {
         expect(await openOnce(request, onSite(address)), address).toEqual({
             goesTo: null,

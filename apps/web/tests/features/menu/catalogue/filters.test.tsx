@@ -135,7 +135,7 @@ describe('the filter window', () => {
     });
 
     it('builds on the wish that is still under way', async () => {
-        list.asked = '/product-category/pizza/?_product_labels=pittig';
+        list.asked = '/categorie/pizza/?_product_labels=pittig';
         show({}, true);
         const sheet = within(await screen.findByRole('dialog'));
         expect(
@@ -145,7 +145,7 @@ describe('the filter window', () => {
         ).toBe('true');
         fireEvent.click(sheet.getByText('kaas'));
         expect(lastMove()[0]).toBe(
-            '/product-category/pizza/?_product_ingredients=kaas&_product_labels=pittig',
+            '/categorie/pizza/?_product_ingredients=kaas&_product_labels=pittig',
         );
     });
 });
