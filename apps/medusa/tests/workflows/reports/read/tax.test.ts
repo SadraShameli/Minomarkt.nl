@@ -210,6 +210,52 @@ describe('the tax report', () => {
         );
     });
 
+    it('keeps the years and quarters of a sale and its return', async () => {
+        const orders: readonly PretendOrder[] = [
+            {
+                number: 1,
+                rows: [
+                    low(1090, 90, { bookedOn: '2026-12-31' }),
+                    low(1210, 210, { bookedOn: '2026-12-31', vatRate: 2100 }),
+                    {
+                        kind: Refund,
+                        cents: -1090,
+                        vatCents: -90,
+                        bookedOn: '2027-01-01',
+                    },
+                ],
+            },
+            {
+                number: 2,
+                rows: [
+                    low(2180, 180, { bookedOn: '2027-03-31' }),
+                    {
+                        kind: Chargeback,
+                        cents: -2180,
+                        vatCents: -180,
+                        bookedOn: '2027-04-01',
+                    },
+                ],
+            },
+        ];
+        const totals = await Promise.all(
+            [
+                { from: '2026-10-01', to: '2026-12-31' },
+                QUARTER,
+                { from: '2027-04-01', to: '2027-06-30' },
+            ].map(async (quarter) =>
+                rowsOf(await report(orders, quarter), TOTAL)
+                    .at(-1)
+                    ?.slice(6),
+            ),
+        );
+        expect(totals).toEqual([
+            [2300, 2000, 300],
+            [1090, 1000, 90],
+            [-2180, -2000, -180],
+        ]);
+    });
+
     it('counts an order that became cheaper once', async () => {
         const cheaper = await report([
             {
