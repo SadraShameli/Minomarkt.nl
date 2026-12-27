@@ -24,6 +24,7 @@ import {
     OrderState,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
+import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 import { type OrderRow, readRecord, StepKind } from '~/modules/orders/history';
@@ -56,6 +57,8 @@ import {
     cancelOpenFulfillment,
     findOpenFulfillment,
 } from './cancel-open-fulfillment.ts';
+
+const OrdersToCheck = z.array(z.object({ canceled_at: z.unknown() }));
 
 export const CancelMessage = {
     Cancelled: 'cancelled',
@@ -115,7 +118,8 @@ async function isCancelledAtMedusa(
         },
         { throwIfKeyNotFound: true },
     );
-    return Boolean(data[0]?.canceled_at);
+    const [order] = OrdersToCheck.parse(data);
+    return Boolean(order?.canceled_at);
 }
 
 const planFinish = createStep(
