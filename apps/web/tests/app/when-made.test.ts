@@ -62,14 +62,14 @@ describe('when a page is made', () => {
     });
 
     it('is set by two addresses without a page only', () => {
-        const routes = globSync('**/{robots,route,sitemap}.ts', { cwd: APP });
+        const routes = globSync('**/{manifest,robots,route,sitemap}.ts', { cwd: APP });
         expect(settingsOf(routes).toSorted()).toEqual([
             `${path.join('mail', 'gabarito-latin.woff2', 'route.ts')}: dynamic`,
             `${path.join('staff', 'start', 'route.ts')}: dynamic`,
         ]);
     });
 
-    it.each(['robots.ts', 'sitemap.ts'])(
+    it.each(['manifest.ts', 'robots.ts', 'sitemap.ts'])(
         'is at every visit for %s, which Next.js makes at the build otherwise',
         (file) => {
             expect(sourceOf(file)).toContain('await connection()');

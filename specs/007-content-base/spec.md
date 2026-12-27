@@ -71,7 +71,7 @@ Read in the source of Next.js 16.5.3 and in every file of `apps/web/src/app`. No
 | `(preview)/**`, a dish with a preview code | Every visit | The draft: never | 0 |
 | `(payload)/**` | Every visit, by Payload's own layout | Payload keeps nothing here | 0 |
 | `/api/menu/dishes`, `/api/menu/packages` | Every visit | As the dish page; the browser keeps an opened window 60 seconds more | 2 minutes; ordering reads the price again |
-| `sitemap.xml`, `robots.txt` | Every visit, only because each has its own `connection()`: Next.js makes these two at the build otherwise | As the pages | 60 seconds |
+| `sitemap.xml`, `robots.txt`, `manifest.webmanifest` | Every visit, only because each has its own `connection()`: Next.js makes these three at the build otherwise | As the pages | 60 seconds |
 | `feed`, `llms.txt`, `/internal/menu-book`, `search-pages`, `menu-designs` | Every visit; a route with `GET` is never kept by itself | As the pages | 60 seconds |
 | Old and unknown addresses (`proxy.ts`) | Every visit | The list of addresses, in memory: renewed behind a visit after 10 seconds, waited for after 60 seconds and after a start. An unknown address asks again at once | 2 minutes, 60 seconds for an unknown address |
 | `/mail/logo.png` | Every visit | Settings as above; the mail program may keep the picture 1 day | 1 day |
