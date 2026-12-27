@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { showMessage } from '~/components/messages';
 import { Waiting, WaitingLimit, WaitingPart } from '~/components/page/waiting';
+import { MovingProvider } from '~/lib/moving';
 
 vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error' },
@@ -34,18 +35,25 @@ afterEach(() => {
 });
 
 it('is ready when nothing waits', () => {
-    const { getByRole, getByTestId } = render(part(false));
+    const { getByTestId } = render(part(false));
 
     expect(getByTestId('part').getAttribute('aria-busy')).toBe('false');
-    expect(getByRole('status').textContent).toBe('');
 });
 
-it('says that it waits and keeps the old content', () => {
-    const { getByRole, getByTestId } = render(part(true));
+it('says once that several parts wait, and keeps the old content', () => {
+    const { getAllByRole, getByTestId } = render(
+        <MovingProvider>
+            {part(true)}
+            <Waiting isWaiting />
+        </MovingProvider>,
+    );
+    pass(700);
 
     expect(getByTestId('part').getAttribute('aria-busy')).toBe('true');
     expect(getByTestId('part').textContent).toBe('€9,50');
-    expect(getByRole('status').textContent).toBe('Even geduld');
+    expect(getAllByRole('status').map((status) => status.textContent)).toEqual([
+        'Even geduld',
+    ]);
 });
 
 it('stays at least 0.4 seconds once it shows', () => {
