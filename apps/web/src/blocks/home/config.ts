@@ -12,10 +12,11 @@ const MOST_DISHES = 12;
 function step(name: string, label: string): GroupField {
     return {
         fields: [
-            { label: 'Kop', name: 'title', type: 'text' },
+            { label: 'Kop', localized: true, name: 'title', type: 'text' },
             {
                 admin: { rows: 2 },
                 label: 'Tekst',
+                localized: true,
                 name: 'text',
                 type: 'textarea',
             },
@@ -35,6 +36,7 @@ export const home: Block = {
                     'Niet zichtbaar op de homepage. Google en schermlezers lezen deze kop wel.',
             },
             label: 'Kop voor Google',
+            localized: true,
             name: 'title',
             required: true,
             type: 'text',
@@ -60,6 +62,7 @@ export const home: Block = {
                         rows: 3,
                     },
                     label: 'Tekst',
+                    localized: true,
                     name: 'text',
                     type: 'textarea',
                 },
@@ -74,10 +77,11 @@ export const home: Block = {
             type: 'group',
         },
         part({ label: 'Catering', name: 'catering' }, [
-            { label: 'Kop', name: 'title', type: 'text' },
+            { label: 'Kop', localized: true, name: 'title', type: 'text' },
             {
                 admin: { description: 'Staat onder de kop.', rows: 3 },
                 label: 'Tekst',
+                localized: true,
                 name: 'text',
                 type: 'textarea',
             },
@@ -106,13 +110,14 @@ export const home: Block = {
             {
                 admin: { description: 'Bijvoorbeeld: op Google.' },
                 label: 'Tekst achter het cijfer',
+                localized: true,
                 name: 'ratingText',
                 type: 'text',
             },
             quotes(),
         ]),
         part({ label: 'Zo bestel je', name: 'steps' }, [
-            { label: 'Kop', name: 'title', type: 'text' },
+            { label: 'Kop', localized: true, name: 'title', type: 'text' },
             step('first', 'Stap 1'),
             step('second', 'Stap 2'),
             step('third', 'Stap 3'),
@@ -128,6 +133,7 @@ export const home: Block = {
                 {
                     defaultValue: 'Uit de kennisbank',
                     label: 'Kop',
+                    localized: true,
                     name: 'title',
                     type: 'text',
                 },

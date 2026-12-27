@@ -116,20 +116,24 @@ function countWords(summary: string, text: unknown) {
 }
 
 export const readArticles = cache(async (): Promise<ArticleSummary[]> => {
-    const rows = await readKept('articles with words', [], async (payload) => {
-        const articles = await findAll(payload, {
-            collection: 'articles',
-            sort: NEWEST_FIRST,
-            where: PUBLISHED,
-        });
-        return z
-            .array(WrittenArticle)
-            .parse(articles)
-            .map(({ summary, text, ...article }) => ({
-                ...article,
-                ...countWords(summary, text),
-            }));
-    });
+    const rows = await readKept(
+        'articles with words',
+        [],
+        async (payload, chosen) => {
+            const articles = await findAll(payload, chosen, {
+                collection: 'articles',
+                sort: NEWEST_FIRST,
+                where: PUBLISHED,
+            });
+            return z
+                .array(WrittenArticle)
+                .parse(articles)
+                .map(({ summary, text, ...article }) => ({
+                    ...article,
+                    ...countWords(summary, text),
+                }));
+        },
+    );
     return z
         .array(ListedArticle)
         .parse(rows)
@@ -151,8 +155,14 @@ export const readArticle = cache(
             return null;
         }
         const { id } = summary;
-        const [article] = await readKept(`article ${id}`, [], (payload) =>
-            findAll(payload, { collection: 'articles', where: liveRecord(id) }),
+        const [article] = await readKept(
+            `article ${id}`,
+            [],
+            (payload, chosen) =>
+                findAll(payload, chosen, {
+                    collection: 'articles',
+                    where: liveRecord(id),
+                }),
         );
         if (article === undefined) {
             return null;

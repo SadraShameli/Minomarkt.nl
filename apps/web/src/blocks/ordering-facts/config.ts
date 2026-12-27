@@ -12,6 +12,7 @@ export const orderingFacts: Block = {
             },
             defaultValue: 'Praktische informatie',
             label: 'Titel',
+            localized: true,
             name: 'title',
             type: 'text',
         },

@@ -12,6 +12,7 @@ export const imageGrid: Block = {
         {
             admin: { description: "De kop boven de foto's." },
             label: 'Titel',
+            localized: true,
             name: 'title',
             type: 'text',
         },
@@ -20,6 +21,7 @@ export const imageGrid: Block = {
                 description: 'Staat onder de kop. Leeg: er staat geen tekst.',
             },
             label: 'Tekst',
+            localized: true,
             name: 'text',
             type: 'textarea',
         },

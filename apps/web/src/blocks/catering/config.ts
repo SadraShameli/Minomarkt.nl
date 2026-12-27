@@ -17,6 +17,7 @@ function step(name: string, label: string, description: string): TextareaField {
     return {
         admin: { description, rows: 2 },
         label,
+        localized: true,
         name,
         type: 'textarea',
     };
@@ -28,6 +29,7 @@ export const catering: Block = {
         {
             admin: { description: 'De grote kop bovenaan de pagina.' },
             label: 'Kop',
+            localized: true,
             name: 'title',
             required: true,
             type: 'text',
@@ -35,6 +37,7 @@ export const catering: Block = {
         {
             admin: { description: 'Staat onder de kop.', rows: 3 },
             label: 'Tekst',
+            localized: true,
             name: 'text',
             type: 'textarea',
         },
@@ -44,6 +47,7 @@ export const catering: Block = {
                     'De knop van het kleine formulier bovenaan, en de knop onderin beeld. Leeg: de kop van het aanvraagformulier.',
             },
             label: 'Tekst op de aanvraagknop',
+            localized: true,
             name: 'startText',
             type: 'text',
         },
@@ -53,7 +57,7 @@ export const catering: Block = {
             label: 'Andere knop',
         }),
         part({ label: 'Waarvoor je kunt bestellen', name: 'occasions' }, [
-            { label: 'Kop', name: 'title', type: 'text' },
+            { label: 'Kop', localized: true, name: 'title', type: 'text' },
             {
                 admin: { description: 'Staan onder de kop, in deze volgorde.' },
                 fields: [
@@ -68,6 +72,7 @@ export const catering: Block = {
                     {
                         admin: { description: 'Bijvoorbeeld: Verjaardag.' },
                         label: 'Kop',
+                        localized: true,
                         name: 'title',
                         required: true,
                         type: 'text',
@@ -87,7 +92,7 @@ export const catering: Block = {
             },
         ]),
         part({ label: 'Hoeveel eten', name: 'amounts' }, [
-            { label: 'Kop', name: 'title', type: 'text' },
+            { label: 'Kop', localized: true, name: 'title', type: 'text' },
             {
                 admin: {
                     description:
@@ -100,6 +105,7 @@ export const catering: Block = {
                                 "Staat onder de foto, bijvoorbeeld Pizza's.",
                         },
                         label: 'Naam',
+                        localized: true,
                         name: 'name',
                         required: true,
                         type: 'text',
@@ -111,6 +117,7 @@ export const catering: Block = {
                             rows: 3,
                         },
                         label: 'Advies',
+                        localized: true,
                         name: 'advice',
                         type: 'textarea',
                     },
@@ -147,10 +154,11 @@ export const catering: Block = {
                 name: 'request',
             },
             [
-                { label: 'Kop', name: 'title', type: 'text' },
+                { label: 'Kop', localized: true, name: 'title', type: 'text' },
                 {
                     admin: { description: 'Staat onder de kop.', rows: 2 },
                     label: 'Tekst onder de kop',
+                    localized: true,
                     name: 'text',
                     type: 'textarea',
                 },
@@ -168,7 +176,7 @@ export const catering: Block = {
         ),
         questionsPart(),
         part({ label: 'Beoordelingen', name: 'reviews' }, [
-            { label: 'Kop', name: 'title', type: 'text' },
+            { label: 'Kop', localized: true, name: 'title', type: 'text' },
             quotes(),
             link({
                 description:

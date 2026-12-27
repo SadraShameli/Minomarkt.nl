@@ -1,6 +1,8 @@
 import 'server-only';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
+import { getLocale } from 'next-intl/server';
 import {
     type CollectionSlug,
     flattenAllFields,
@@ -56,6 +58,15 @@ interface ListQuestion {
     readonly where?: Where;
 }
 
+export interface WordsIn {
+    readonly fallbackLocale: Locale;
+    readonly locale: Locale;
+}
+
+export async function wordsOfVisitor(): Promise<WordsIn> {
+    return { fallbackLocale: DEFAULT_LOCALE, locale: await getLocale() };
+}
+
 export function openPayload(): Promise<Payload> {
     return getPayload({ config, cron: true });
 }
@@ -64,25 +75,31 @@ export function liveRecord(id: Id): Where {
     return { and: [PUBLISHED, { id: { equals: id } }] };
 }
 
-export function readKept<Kept>(
+export async function readKept<Kept>(
     name: string,
     tags: string[],
-    read: (payload: Payload) => Promise<Kept>,
+    read: (payload: Payload, words: WordsIn) => Promise<Kept>,
 ): Promise<Kept> {
+    const words = await wordsOfVisitor();
     return keep(
         {
-            name: ['content', name],
+            name: ['content', words.locale, name],
             seconds: LONGEST_KEPT_SECONDS,
             tags: [CacheName.Content, ...tags],
         },
-        async () => read(await openPayload()),
+        async () => read(await openPayload(), words),
     );
 }
 
-export async function findAll(payload: Payload, question: ListQuestion) {
+export async function findAll(
+    payload: Payload,
+    words: WordsIn,
+    question: ListQuestion,
+) {
     const { docs } = await payload.find({
         draft: false,
         ...question,
+        ...words,
         depth: 1,
         pagination: false,
         populate: RECORD_FIELDS,
@@ -95,8 +112,10 @@ export async function readRows<Row extends z.ZodType>(
     shape: Row,
     tags: string[] = [],
 ): Promise<z.output<Row>[]> {
-    const rows = await readKept(`all ${question.collection}`, tags, (payload) =>
-        findAll(payload, question),
+    const rows = await readKept(
+        `all ${question.collection}`,
+        tags,
+        (payload, words) => findAll(payload, words, question),
     );
     return z.array(shape).parse(rows);
 }
@@ -112,13 +131,17 @@ export async function readLiveRows<Row extends z.ZodType>(
     return z
         .array(shape)
         .parse(
-            await findAll(await openPayload(), { ...question, draft: true }),
+            await findAll(await openPayload(), await wordsOfVisitor(), {
+                ...question,
+                draft: true,
+            }),
         );
 }
 
 export const readGlobalDocument = cache((slug: GlobalSlug) =>
-    readKept(`global ${slug}`, [CacheName.Site], (payload) =>
+    readKept(`global ${slug}`, [CacheName.Site], (payload, words) =>
         payload.findGlobal({
+            ...words,
             depth: 1,
             draft: false,
             populate: RECORD_FIELDS,

@@ -7,10 +7,11 @@ import { questionChoice } from './question-choice';
 
 export function questionsPart(): GroupField {
     return part({ label: 'Vragen en antwoorden', name: 'questions' }, [
-        { label: 'Kop', name: 'title', type: 'text' },
+        { label: 'Kop', localized: true, name: 'title', type: 'text' },
         {
             admin: { description: 'Staat onder de kop.', rows: 3 },
             label: 'Tekst',
+            localized: true,
             name: 'text',
             type: 'textarea',
         },

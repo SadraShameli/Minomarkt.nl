@@ -16,6 +16,7 @@ export const splitContent: Block = {
                     'De kop van dit deel van de pagina. Leeg: er staat geen kop.',
             },
             label: 'Titel',
+            localized: true,
             name: 'title',
             type: 'text',
         },

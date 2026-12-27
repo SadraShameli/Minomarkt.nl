@@ -12,6 +12,7 @@ export const productSelection: Block = {
         {
             admin: { description: 'De kop boven de gerechten.' },
             label: 'Titel',
+            localized: true,
             name: 'title',
             required: true,
             type: 'text',
@@ -22,6 +23,7 @@ export const productSelection: Block = {
                 rows: 3,
             },
             label: 'Tekst',
+            localized: true,
             name: 'text',
             type: 'textarea',
         },

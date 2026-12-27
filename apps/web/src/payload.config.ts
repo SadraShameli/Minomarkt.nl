@@ -1,6 +1,13 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import {
+    DEFAULT_LOCALE,
+    Direction,
+    directionOf,
+    LANGUAGES,
+    LOCALES,
+} from '@minomarkt/shared/values/locale';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import { nl } from '@payloadcms/translations/languages/nl';
@@ -126,6 +133,15 @@ const built = buildConfig({
         fallbackLanguage: 'nl',
         supportedLanguages: { nl },
         translations: { nl: ADMIN_TEXTS },
+    },
+    localization: {
+        defaultLocale: DEFAULT_LOCALE,
+        fallback: true,
+        locales: LOCALES.map((code) => ({
+            code,
+            label: LANGUAGES[code].name,
+            rtl: directionOf(code) === Direction.RightToLeft,
+        })),
     },
     jobs: { autoRun: [{ cron: '* * * * *' }] },
     plugins: [redirects, refresh, seo],

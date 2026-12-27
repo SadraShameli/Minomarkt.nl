@@ -188,7 +188,7 @@ describe('what everybody may see', () => {
     it('is kept for at most 60 seconds, with both keys', async () => {
         ask.mockResolvedValue(Response.json(MENU));
         await expect(readMenu()).resolves.toEqual(MENU);
-        expect(lastAddress()).toBe(`${PLACE}/menu`);
+        expect(lastAddress()).toBe(`${PLACE}/menu?locale=nl`);
         expect(keepAs).toHaveBeenLastCalledWith({
             revalidate: 60,
             tags: ['menu'],
@@ -310,7 +310,7 @@ describe('what belongs to one visitor', () => {
 
     it('asks a dish with a preview code afresh', async () => {
         await readDish('kapsalon', 'signed');
-        expect(lastAddress()).toBe(`${PLACE}/dishes/kapsalon?code=signed`);
+        expect(lastAddress()).toBe(`${PLACE}/dishes/kapsalon?code=signed&locale=nl`);
         expect(ask.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' });
     });
 });

@@ -9,6 +9,7 @@ export const bundle: Block = {
         {
             admin: { description: 'De kop boven de pakketten.' },
             label: 'Titel',
+            localized: true,
             name: 'title',
             type: 'text',
         },

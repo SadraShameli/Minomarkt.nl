@@ -21,13 +21,14 @@ export const articles: CollectionConfig = {
     },
     defaultSort: '-date',
     fields: [
-        { label: 'Titel', name: 'title', required: true, type: 'text' },
+        { label: 'Titel', localized: true, name: 'title', required: true, type: 'text' },
         {
             admin: {
                 description:
                     'Een of twee zinnen voor de lijst met artikelen en voor Google.',
             },
             label: 'Samenvatting',
+            localized: true,
             name: 'summary',
             type: 'textarea',
         },

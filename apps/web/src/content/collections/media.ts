@@ -34,6 +34,7 @@ export const media: CollectionConfig = {
                     'Zeg kort wat er te zien is, voor wie de foto niet kan zien. Bijvoorbeeld: "Pizza met champignons op een houten plank".',
             },
             label: 'Beschrijving',
+            localized: true,
             name: 'alternativeText',
             required: true,
             type: 'text',

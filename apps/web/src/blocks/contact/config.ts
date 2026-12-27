@@ -13,6 +13,7 @@ export const contact: Block = {
         {
             admin: { description: 'De grote kop bovenaan de pagina.' },
             label: 'Kop',
+            localized: true,
             name: 'title',
             required: true,
             type: 'text',
@@ -20,6 +21,7 @@ export const contact: Block = {
         {
             admin: { description: 'Staat onder de kop.', rows: 3 },
             label: 'Tekst',
+            localized: true,
             name: 'text',
             type: 'textarea',
         },
@@ -29,6 +31,7 @@ export const contact: Block = {
                     'Staat op het vak met het telefoonnummer. Leeg: Bel ons.',
             },
             label: 'Tekst bij het telefoonnummer',
+            localized: true,
             name: 'phoneText',
             type: 'text',
         },
@@ -43,6 +46,7 @@ export const contact: Block = {
                     'Niet zichtbaar. Schermlezers lezen deze kop voor bij de vakken met telefoon, WhatsApp, e-mail en route.',
             },
             label: 'Kop voor schermlezers',
+            localized: true,
             name: 'optionsTitle',
             type: 'text',
         },
@@ -53,7 +57,7 @@ export const contact: Block = {
                 name: 'visit',
             },
             [
-                { label: 'Kop', name: 'title', type: 'text' },
+                { label: 'Kop', localized: true, name: 'title', type: 'text' },
                 richText({
                     description: 'Staat onder de kop.',
                     label: 'Tekst',
@@ -95,10 +99,11 @@ export const contact: Block = {
                 name: 'form',
             },
             [
-                { label: 'Kop', name: 'title', type: 'text' },
+                { label: 'Kop', localized: true, name: 'title', type: 'text' },
                 {
                     admin: { description: 'Staat onder de kop.', rows: 3 },
                     label: 'Tekst',
+                    localized: true,
                     name: 'text',
                     type: 'textarea',
                 },
