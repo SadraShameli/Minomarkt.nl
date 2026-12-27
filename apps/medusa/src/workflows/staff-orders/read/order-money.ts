@@ -5,15 +5,10 @@ import {
     OrderState,
     PaymentOutcome,
     type PayMethod,
-    type PayState,
-    RefundPurpose,
     RefundState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
-import {
-    payState,
-    TO_BE_PICKED_UP,
-} from '@minomarkt/shared/values/order-steps';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
 import { LEDGER_MODULE } from '~/modules/ledger/index';
 import type { LedgerService } from '~/modules/ledger/service';
@@ -80,8 +75,6 @@ export type MoneyToCount = {
     >[];
 };
 
-type PaymentsToCount = Pick<MoneyToCount, keyof PaymentRows>;
-
 export interface PaymentRows {
     readonly cash: readonly CashRow[];
     readonly chargebacks: readonly ChargebackRow[];
@@ -95,38 +88,11 @@ export interface MoneyRows extends PaymentRows {
 }
 
 export interface MoneyForStaff extends OrderMoney {
-    readonly payState: PayState;
     readonly toCollectCents: number;
-}
-
-function differenceBack(facts: MoneyFacts): number {
-    return addUpMoney({
-        ...facts,
-        refunds: facts.refunds.filter(
-            ({ purpose }) => purpose === RefundPurpose.Difference,
-        ),
-    }).refundedCents;
 }
 
 function netOf(rows: readonly { readonly net_cents: number }[]): number {
     return rows.reduce((total, { net_cents }) => total + net_cents, 0);
-}
-
-function payStateOf(rows: PaymentsToCount): PayState {
-    const facts = {
-        ...rows,
-        state: OrderState.Received,
-        totalCents: 0,
-        ledgerCents: null,
-        bookedRefundIds: [],
-    };
-    const money = addUpMoney(facts);
-    const differenceCents = differenceBack(facts);
-    return payState(
-        money.paidCents - differenceCents,
-        money.refundedCents - differenceCents,
-        money.chargedBackCents,
-    );
 }
 
 export function methodOf(
@@ -163,11 +129,10 @@ export function moneyForStaff(
     );
     const owedAfterAll =
         state === OrderState.NotPickedUp && reversedCents > 0
-            ? facts.totalCents - money.paidCents + differenceBack(facts)
+            ? facts.totalCents - money.paidCents + money.differenceBackCents
             : 0;
     return {
         ...money,
-        payState: payStateOf(rows),
         toCollectCents: Math.max(
             0,
             TO_BE_PICKED_UP.includes(state) ? money.openCents : owedAfterAll,

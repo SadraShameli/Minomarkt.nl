@@ -2,24 +2,19 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
-import {
-    OrderSource,
-    PaymentOutcome,
-    PointsKind,
-    PointsState,
-} from '@minomarkt/shared/values/order';
+import { OrderSource, PaymentOutcome } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 
 import { textOrNull } from '~/lib/text-or-null';
 import { chosenTimeOf } from '~/modules/pickup/times';
-import { PointsCause } from '~/modules/points/service';
 import { collectorOf } from '~/workflows/orders/read/collector';
+import { pointsOfOrder } from '~/workflows/orders/read/points-of-order';
 import { depositOf } from '~/workflows/place/save-line-amounts';
 
 import { attentionOf, lateOf } from './attention';
 import { findRecord } from './find-record';
 import { historyOf } from './history';
-import { type OrderFacts, type PointsRow, readOrderFacts } from './order-facts';
+import { type OrderFacts, readOrderFacts } from './order-facts';
 import {
     amountsOfRemovedLines,
     orderAmounts,
@@ -33,50 +28,8 @@ import {
     refundTriedAgainAt,
 } from './order-money';
 
-type PointsOfOrder = NonNullable<OrderForStaff['points']>;
-
 function momentOf(date: Date | null): string | null {
     return date?.toISOString() ?? null;
-}
-
-function totalOf(entries: readonly PointsRow[]): number {
-    return entries.reduce((sum, { points }) => sum + points, 0);
-}
-
-function pointsOfOrder(oldestFirst: readonly PointsRow[]): PointsOfOrder {
-    const counting = oldestFirst.filter(
-        ({ state }) => state !== PointsState.Void,
-    );
-    const lastSpent = counting.findLastIndex(
-        ({ kind }) => kind === PointsKind.Redeemed,
-    );
-    const ofKind = (kind: PointsKind): PointsRow[] =>
-        counting.filter((entry) => entry.kind === kind);
-    const restored = ofKind(PointsKind.Restored);
-    const spentAgain = restored.filter(
-        (entry) => counting.indexOf(entry) < lastSpent,
-    );
-    const earned = ofKind(PointsKind.Earned);
-    const reversed = ofKind(PointsKind.Reversed);
-    const steppedBack = reversed.filter(
-        ({ cause }) => cause === PointsCause.StepBack,
-    );
-    const isPending = ({ state }: PointsRow): boolean =>
-        state === PointsState.Pending;
-    return {
-        spent: Math.max(
-            0,
-            -totalOf(ofKind(PointsKind.Redeemed)) - totalOf(spentAgain),
-        ),
-        expected: totalOf(earned.filter(isPending)),
-        earned: Math.max(
-            0,
-            totalOf(earned.filter((entry) => !isPending(entry))) +
-                totalOf(steppedBack),
-        ),
-        givenBack: totalOf(restored) - totalOf(spentAgain),
-        takenOff: Math.abs(totalOf(reversed) - totalOf(steppedBack)),
-    };
 }
 
 export function assembleOrder(facts: OrderFacts): OrderForStaff {

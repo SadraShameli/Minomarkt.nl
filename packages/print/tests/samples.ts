@@ -163,6 +163,7 @@ export function inventOrder(
         method: PayMethod.Ideal,
         note: '',
         openCents: 0,
+        paidCents: addColumns(all).netCents,
         payState: PayState.Paid,
         pickup: { day: '2027-01-09', start: '17:00', end: '17:15' },
         placedAt: '2027-01-09T14:05:00.000Z',

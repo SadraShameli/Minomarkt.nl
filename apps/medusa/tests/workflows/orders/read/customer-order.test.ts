@@ -7,6 +7,7 @@ import {
     BookingState,
     OrderState,
     PaymentState,
+    PayState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -257,8 +258,8 @@ beforeEach(() => {
         chargedBackCents: 0,
         openCents: 0,
         paidCents: 1030,
+        payState: PayState.Paid,
         paymentsNewestFirst: [{ paidAt: ATTEMPT.paid_at }],
-        refundedCents: 0,
     };
 });
 
@@ -482,6 +483,8 @@ describe('payments', () => {
 describe('around the order', () => {
     it('gives points only with an account', async () => {
         const entries = [
+            { kind: 'redeemed', points: -50, state: 'final' },
+            { kind: 'restored', points: 50, state: 'final' },
             { kind: 'redeemed', points: -50, state: 'final' },
             { kind: 'earned', points: 12, state: 'pending' },
             { kind: 'earned', points: 9, state: 'void' },

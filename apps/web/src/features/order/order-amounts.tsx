@@ -12,6 +12,7 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
     const {
         coupons,
         deposit,
+        differenceBackCents,
         looseSavingCents,
         pointsCents,
         refundedCents,
@@ -62,6 +63,11 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
             {refundedCents > 0 && (
                 <AmountRow label={refunds('done')}>
                     {text(refundedCents)}
+                </AmountRow>
+            )}
+            {differenceBackCents > 0 && (
+                <AmountRow label={refunds('difference')}>
+                    {text(differenceBackCents)}
                 </AmountRow>
             )}
             {refundOnItsWayCents > 0 && (

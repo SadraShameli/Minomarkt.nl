@@ -3,13 +3,18 @@ import {
     inventBooking,
     inventChange,
     inventFacts,
+    inventPayment,
     inventRecord,
     inventRefund,
     inventTerm,
     ORDER,
 } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
-import { OrderState } from '@minomarkt/shared/values/order';
+import {
+    OrderState,
+    PaymentOutcome,
+    RefundPurpose,
+} from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -202,6 +207,41 @@ describe('a finished order', () => {
             at('18:00'),
         );
         expect(toText(cardOf(order, AFTER))).toMatch(/5,45 terugbetaald/);
+    });
+
+    it('names the difference after a change by itself', () => {
+        const purpose = RefundPurpose.Difference;
+        const order = orderIn(
+            OrderState.PickedUp,
+            { money: { refunds: [inventRefund({ purpose })] } },
+            at('18:00'),
+        );
+        expect(toText(cardOf(order, AFTER))).toMatch(
+            /5,45 terugbetaald na een wijziging/,
+        );
+    });
+
+    it('is silent about a second payment that went back', () => {
+        const second = inventPayment({
+            id: 'molpay_two',
+            outcome: PaymentOutcome.PaidBack,
+        });
+        const order = orderIn(
+            OrderState.PickedUp,
+            {
+                money: {
+                    online: [inventPayment(), second],
+                    refunds: [
+                        inventRefund({
+                            amount_cents: 1090,
+                            mollie_payment_id: second.id,
+                        }),
+                    ],
+                },
+            },
+            at('18:00'),
+        );
+        expect(toText(cardOf(order, AFTER))).not.toContain('terugbetaald');
     });
 });
 

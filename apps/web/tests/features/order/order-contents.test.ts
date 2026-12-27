@@ -1,5 +1,9 @@
 import type { OrderView } from '@minomarkt/shared/shapes/order';
-import { DepositMode } from '@minomarkt/shared/values/order';
+import {
+    DepositMode,
+    RefundPurpose,
+    RefundState,
+} from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -109,6 +113,19 @@ describe('the amounts of an order', () => {
             refundedCents: 500,
             subtotalCents: 4006,
             totalCents: 3036,
+        });
+    });
+
+    it('names the difference after a change by itself', () => {
+        const view = mixedOrder();
+        const refunds = view.refunds.map((refund) => ({
+            ...refund,
+            purpose: RefundPurpose.Difference,
+            state: RefundState.Done,
+        }));
+        expect(orderSums({ ...view, refunds })).toMatchObject({
+            differenceBackCents: 750,
+            refundedCents: 0,
         });
     });
 

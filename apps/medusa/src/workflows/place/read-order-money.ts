@@ -3,10 +3,11 @@ import {
     AmountRowKind,
     OrderState,
     PaymentOutcome,
+    type PayState,
     RefundPurpose,
     RefundState,
 } from '@minomarkt/shared/values/order';
-import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
+import { OPEN_REFUNDS, payState } from '@minomarkt/shared/values/order-steps';
 
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { CashPayment } from '~/modules/payments/models/cash-payment';
@@ -68,10 +69,12 @@ export interface OrderMoney {
     readonly refundedCents: number;
     readonly chargedBackCents: number;
     readonly backCents: number;
+    readonly differenceBackCents: number;
     readonly onTheWayCents: number;
     readonly leftToRefundCents: number;
     readonly openCents: number;
     readonly owedDifferenceCents: number;
+    readonly payState: PayState;
     readonly paymentsNewestFirst: readonly PaymentMoney[];
 }
 
@@ -194,11 +197,19 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
     );
     const openCents =
         owedByLedger(facts) - paidCents + backCents + bookedOnTheWay;
+    const differences = facts.refunds.filter(
+        ({ purpose }) => purpose === RefundPurpose.Difference,
+    );
     const differenceOnTheWay = sumOf(
-        facts.refunds.filter(
-            ({ purpose, state }) =>
-                purpose === RefundPurpose.Difference &&
-                OPEN_REFUNDS.includes(state),
+        differences.filter(({ state }) => OPEN_REFUNDS.includes(state)),
+        (row) => row.amount_cents,
+    );
+    const paymentIds = new Set(payments.map(({ paymentId }) => paymentId));
+    const differenceBackCents = sumOf(
+        differences.filter(
+            ({ cash_payment_id: cashId, mollie_payment_id: onlineId, state }) =>
+                BACK_STATES.includes(state) &&
+                paymentIds.has(onlineId ?? cashId ?? ''),
         ),
         (row) => row.amount_cents,
     );
@@ -207,10 +218,16 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
         refundedCents,
         chargedBackCents,
         backCents,
+        differenceBackCents,
         onTheWayCents: sumOf(payments, (payment) => payment.onTheWayCents),
         leftToRefundCents: sumOf(payments, (payment) => payment.leftCents),
         openCents,
         owedDifferenceCents: Math.max(0, -openCents - differenceOnTheWay),
+        payState: payState(
+            paidCents - differenceBackCents,
+            refundedCents - differenceBackCents,
+            chargedBackCents,
+        ),
         paymentsNewestFirst: payments,
     };
 }

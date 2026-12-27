@@ -239,6 +239,29 @@ describe('the open amount', () => {
         });
     });
 
+    it.each([
+        ['is not picked up', WayToPay.Cash],
+        ['is cancelled', WayToPay.Online],
+    ])('is not paid when nobody paid and the order %s', (_name, way) => {
+        const receipt = inventReceipt(
+            inventOrder([SOUP], {
+                openCents: 0,
+                paidCents: 0,
+                payState: PayState.ToPay,
+                way,
+            }),
+        );
+        expect(receipt.paidCents).toBe(0);
+        expect(valueOf(connectorData(receipt).rows, 'Betaalstatus')).toBe(
+            'Niet betaald',
+        );
+    });
+
+    it('is paid less than the order once a difference went back', () => {
+        const order = inventOrder([SOUP], { openCents: 0, paidCents: 1590 });
+        expect(inventReceipt(order).paidCents).toBe(1090);
+    });
+
     it('is no amount to pay when money goes back', () => {
         expect(read({ openCents: -200 })).toEqual({
             settled: [undefined, undefined, '€2,00'],

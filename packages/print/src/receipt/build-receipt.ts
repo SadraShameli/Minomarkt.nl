@@ -27,6 +27,7 @@ export type ReceiptOrder = Pick<
     | 'note'
     | 'number'
     | 'openCents'
+    | 'paidCents'
     | 'payState'
     | 'pickup'
     | 'placedAt'
@@ -198,10 +199,10 @@ export function amountsOfRefund(refund: RefundToShow): ReceiptAmounts {
 }
 
 function shownPayState({
-    openCents,
+    amounts,
     payState,
-}: Pick<ReceiptOrder, 'openCents' | 'payState'>): PayState {
-    return payState === PayState.ToPay && openCents <= 0
+}: Pick<ReceiptOrder, 'amounts' | 'payState'>): PayState {
+    return payState === PayState.ToPay && amounts.total.netCents === 0
         ? PayState.Paid
         : payState;
 }
@@ -226,6 +227,7 @@ function presentOf(
         method,
         note,
         openCents,
+        paidCents,
         pickup,
         way,
     } = order;
@@ -238,7 +240,7 @@ function presentOf(
         way,
         method: way === WayToPay.Cash ? null : method,
         payState: shownPayState(order),
-        paidCents: amounts.total.netCents - openCents,
+        paidCents: Math.min(paidCents, amounts.total.netCents - openCents),
         openCents,
         note: note.trim(),
     };

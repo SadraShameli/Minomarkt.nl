@@ -23,6 +23,7 @@ export type OrderEntry = OrderedDish | OrderedCopies;
 
 export interface OrderSums {
     readonly coupons: OrderView['amounts']['coupons'];
+    readonly differenceBackCents: Cents;
     readonly deposit: { readonly cents: Cents; readonly isInside: boolean };
     readonly looseSavingCents: Cents;
     readonly pointsCents: Cents;
@@ -160,6 +161,7 @@ export function orderSums(view: OrderView): OrderSums {
     const refunds = refundSums(view);
     return {
         coupons: amounts.coupons,
+        differenceBackCents: refunds.difference,
         deposit: {
             cents: depositCents,
             isInside: amounts.lines.every(
@@ -169,7 +171,7 @@ export function orderSums(view: OrderView): OrderSums {
         looseSavingCents: total.packageCents - savedInPackages,
         pointsCents: total.pointsCents,
         refundOnItsWayCents: refunds.onItsWay,
-        refundedCents: refunds.done,
+        refundedCents: refunds.done - refunds.difference,
         subtotalCents: goodsCents - savedInPackages,
         totalCents: total.netCents,
         vat: vatPerRate(amounts),

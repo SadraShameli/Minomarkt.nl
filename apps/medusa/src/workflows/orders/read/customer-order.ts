@@ -21,12 +21,9 @@ import {
     PaymentOutcome,
     PaymentState,
     PayMethod,
-    PointsKind,
-    PointsState,
     RefundState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
-import { payState } from '@minomarkt/shared/values/order-steps';
 import {
     ActionResult,
     SettingGroup,
@@ -52,7 +49,6 @@ import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { Booking, PickupService } from '~/modules/pickup/service';
 import { chosenTimeOf } from '~/modules/pickup/times';
 import { POINTS_MODULE } from '~/modules/points/index';
-import type { PointsEntry } from '~/modules/points/models/points-entry';
 import type { PointsService } from '~/modules/points/service';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
@@ -79,6 +75,7 @@ import {
 } from '~/workflows/staff-orders/read/order-lines';
 
 import { AddressNotes, collectorOf } from './collector';
+import { pointsOfOrder } from './points-of-order';
 
 export type CustomerOrder = OrderView &
     Pick<MailOrder, 'address' | 'againAddress' | 'paidAt'>;
@@ -87,7 +84,6 @@ type LineRow = InferTypeOf<typeof OrderLineAmount>;
 type MollieRow = InferTypeOf<typeof MolliePayment>;
 type RefundRow = InferTypeOf<typeof RefundRecord>;
 type ChargebackRow = InferTypeOf<typeof Chargeback>;
-type EntryRow = InferTypeOf<typeof PointsEntry>;
 
 const ACCEPTED: ReadonlySet<RefundState> = new Set([
     RefundState.AtMollie,
@@ -369,32 +365,6 @@ function lineOf(
     };
 }
 
-function pointsOfOrder(
-    entries: readonly EntryRow[],
-): NonNullable<OrderView['points']> {
-    const total = (
-        kind: PointsKind,
-        ...states: readonly PointsState[]
-    ): number =>
-        Math.abs(
-            sum(
-                entries
-                    .filter(
-                        (entry) =>
-                            entry.kind === kind && states.includes(entry.state),
-                    )
-                    .map(({ points }) => points),
-            ),
-        );
-    return {
-        spent: total(PointsKind.Redeemed, PointsState.Final, PointsState.Held),
-        expected: total(PointsKind.Earned, PointsState.Pending),
-        earned: total(PointsKind.Earned, PointsState.Final),
-        givenBack: total(PointsKind.Restored, PointsState.Final),
-        takenOff: total(PointsKind.Reversed, PointsState.Final),
-    };
-}
-
 function lastAttemptOf(
     { received_at, way_to_pay }: OrderRow,
     payments: readonly MollieRow[],
@@ -608,7 +578,10 @@ export async function readCustomerOrder(
             ? []
             : scope
                   .resolve<PointsService>(POINTS_MODULE)
-                  .listPointsEntries({ ...ofOrder, customer_id: customerId }),
+                  .listPointsEntries(
+                      { ...ofOrder, customer_id: customerId },
+                      OLDEST_FIRST,
+                  ),
         readOrderMoney(scope, orderId),
         readSettings(SettingGroup.Ordering),
         wasMoved(scope, record),
@@ -670,11 +643,7 @@ export async function readCustomerOrder(
     return {
         number,
         state: record.state,
-        payState: payState(
-            money.paidCents,
-            money.refundedCents,
-            money.chargedBackCents,
-        ),
+        payState: money.payState,
         ...(paid === OtherWay.Cash
             ? { way: WayToPay.Cash, method: null }
             : {
