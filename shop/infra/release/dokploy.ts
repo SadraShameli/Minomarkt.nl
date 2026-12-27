@@ -5,6 +5,7 @@ import { z } from 'zod';
 const ANSWER_MILLISECONDS = 60_000;
 const TIME_BETWEEN_QUESTIONS = 10_000;
 const QUESTIONS = 12;
+const DEPLOY_MINUTES = 15;
 const ASK_AGAIN: readonly number[] = [408, 429];
 
 const RunStatus = {
@@ -33,7 +34,20 @@ const environmentSchema = z.object({
 
 const applicationSchema = z.object({
     appName: z.string().min(1),
+    args: z.unknown(),
     description: z.string().nullable(),
+    dockerImage: z.string().nullable(),
+    env: z.unknown(),
+    healthCheckSwarm: z.unknown(),
+    logDriverSwarm: z.unknown(),
+    memoryLimit: z.unknown(),
+    networkSwarm: z.unknown(),
+    replicas: z.unknown(),
+    restartPolicySwarm: z.unknown(),
+    rollbackConfigSwarm: z.unknown(),
+    stopGracePeriodSwarm: z.unknown(),
+    ulimitsSwarm: z.unknown(),
+    updateConfigSwarm: z.unknown(),
     domains: z.array(
         z.object({
             certificateType: z.string(),
@@ -69,6 +83,17 @@ const applicationSchema = z.object({
 });
 
 export type DokployApplication = z.infer<typeof applicationSchema>;
+
+const networksSchema = z.array(
+    z.object({
+        attachable: z.boolean(),
+        driver: z.string(),
+        internal: z.boolean(),
+        name: z.string(),
+    }),
+);
+
+export type DokployNetwork = z.infer<typeof networksSchema>[number];
 
 const schedulesSchema = z.array(
     z.object({
@@ -125,6 +150,10 @@ export class Dokploy {
         return this.#ask('application.one', { applicationId }, applicationSchema);
     }
 
+    readNetworks(): Promise<readonly DokployNetwork[]> {
+        return this.#ask('network.all', {}, networksSchema);
+    }
+
     readSchedules(applicationId: string): Promise<readonly DokploySchedule[]> {
         return this.#ask(
             'schedule.list',
@@ -166,6 +195,7 @@ export class Dokploy {
             | 'environment.update'
             | 'mounts.create'
             | 'mounts.update'
+            | 'network.create'
             | 'redirects.create'
             | 'schedule.create'
             | 'schedule.update'
@@ -191,7 +221,7 @@ export class Dokploy {
                 (await this.#readDeploys(applicationId)).find(
                     (run) => run.title === title,
                 ),
-            minutes: 20,
+            minutes: DEPLOY_MINUTES,
             what: 'The deploy',
         });
     }

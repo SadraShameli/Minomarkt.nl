@@ -11,6 +11,7 @@ import type { Cents } from '@minomarkt/shared/shapes/basics';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
+import { stateOf } from './state-of.ts';
 
 const StoredList = z.object({
     ends_at: z.coerce.date().nullable(),
@@ -64,6 +65,14 @@ export interface StoredOffer extends OfferPrice {
     readonly cents: Cents;
     readonly id: string;
     readonly list: OfferList & { readonly id: string };
+}
+
+export function savedStateOfOffer({ cents, list }: StoredOffer): string {
+    return stateOf([
+        cents,
+        list.startsAt?.toISOString() ?? null,
+        list.endsAt?.toISOString() ?? null,
+    ]);
 }
 
 type PriceFilter =

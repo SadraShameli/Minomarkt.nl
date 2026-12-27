@@ -93,7 +93,11 @@ describe('one coupon', () => {
         await waitFor(() =>
             expect(asked).toContainEqual({
                 address: '/admin/shop/coupons/promo_1',
-                body: { coupon: inventCoupon().coupon, switchOn: true },
+                body: {
+                    coupon: inventCoupon().coupon,
+                    seen: 'seen_1',
+                    switchOn: true,
+                },
                 method: 'POST',
             }),
         );

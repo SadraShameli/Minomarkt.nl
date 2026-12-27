@@ -32,6 +32,7 @@ import { NewStaff, StaffChanges } from './staff-input.ts';
 import {
     type Member,
     requireMember,
+    requireSeenMember,
     type StaffAct,
 } from './staff-rules.ts';
 
@@ -58,6 +59,7 @@ export const StaffChange = z.discriminatedUnion('work', [
     z.object({
         ...about,
         changes: StaffChanges,
+        seen: z.string().nullable(),
         work: z.literal(StaffWork.Save),
     }),
     z.object({ ...about, work: z.literal(StaffWork.InviteAgain) }),
@@ -127,6 +129,7 @@ async function linesOf(
                 `${name} wordt uitgelogd en stelt bij het inloggen een nieuwe tweede stap in.`,
             ];
         case StaffWork.Save: {
+            requireSeenMember(member, change.seen);
             const lines = linesOfSave(member, change.changes);
             return lines.length > 0
                 ? lines
@@ -162,6 +165,7 @@ async function carryOut(
                 input: {
                     ...act,
                     changes: change.changes,
+                    seen: change.seen,
                     staffId: change.staffId,
                 },
             });

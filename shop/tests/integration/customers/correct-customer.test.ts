@@ -15,9 +15,14 @@ import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import {
+    readAddresses,
+    savedStateOfAddress,
+} from '@minomarkt/medusa/src/workflows/customers/correct-address';
+import {
     type Correction,
     CorrectionWork,
 } from '@minomarkt/medusa/src/workflows/customers/correction-input';
+import { readPerson } from '@minomarkt/medusa/src/workflows/customers/read/person';
 import {
     askCorrection,
     confirmCorrection,
@@ -95,7 +100,23 @@ async function addressId(name: string): Promise<string> {
     return address?.id ?? '';
 }
 
-function save(name: string, isDefault = false, id: string | null = null) {
+async function seenDetails() {
+    const { contact } = await readPerson(shop.scope, customerId);
+    const { firstName, lastName, phone } = contact;
+    return { firstName, lastName, phone };
+}
+
+async function seenOf(id: string): Promise<string> {
+    const addresses = await readAddresses(shop.scope, customerId);
+    const address = addresses.find((one) => one.id === id);
+    return address === undefined ? 'unknown' : savedStateOfAddress(address);
+}
+
+async function save(
+    name: string,
+    isDefault = false,
+    id: string | null = null,
+) {
     return correct({
         address: {
             ...ADDRESS,
@@ -103,6 +124,7 @@ function save(name: string, isDefault = false, id: string | null = null) {
             is_default_shipping: isDefault,
         },
         addressId: id,
+        seen: id === null ? null : await seenOf(id),
         work: CorrectionWork.Address,
     });
 }
@@ -126,6 +148,7 @@ describe('correcting an account', () => {
             firstName: 'Sem',
             lastName: 'Verzonnen',
             phone: '+31612345678',
+            seen: await seenDetails(),
             work: CorrectionWork.Details,
         } as const;
         const { lines } = await questionOf(ask(details));
@@ -149,6 +172,34 @@ describe('correcting an account', () => {
         expect((await problemOf(ask(details)))?.code).toBe(
             ProblemCode.AlreadyDone,
         );
+    });
+
+    it('refuses a name that was changed meanwhile', async () => {
+        const seen = await seenDetails();
+        const nameOf = (name: string) =>
+            ({
+                ...seen,
+                firstName: name,
+                seen,
+                work: CorrectionWork.Details,
+            }) as const;
+        const { code } = await questionOf(ask(nameOf('Mijn')));
+        await correct(nameOf('Ander'));
+        const late = await problemOf(
+            confirmCorrection(
+                shop.scope,
+                act(),
+                customerId,
+                { works: [CorrectionWork.Details] },
+                { confirmation: code },
+            ),
+        );
+        expect(late?.code).toBe(ProblemCode.ChangedMeanwhile);
+        expect((await problemOf(ask(nameOf('Mijn'))))?.code).toBe(
+            ProblemCode.ChangedMeanwhile,
+        );
+        const [customer] = await accounts.accountsWith(email);
+        expect(customer?.first_name).toBe('Ander');
     });
 
     it('scenario 13: moves the password to the new address', async () => {
@@ -284,8 +335,10 @@ describe('the address book', () => {
         expect(await defaults()).toEqual(['Werk']);
         await save('Werk', false, await addressId('Werk'));
         expect(await defaults()).toEqual(['Werk']);
+        const workId = await addressId('Werk');
         await correct({
-            addressId: await addressId('Werk'),
+            addressId: workId,
+            seen: await seenOf(workId),
             work: CorrectionWork.RemoveAddress,
         });
         expect(await defaults()).toEqual(['Thuis']);
@@ -303,12 +356,54 @@ describe('the address book', () => {
         expect(order.shipping_address?.id).not.toBe(id);
     });
 
+    it('refuses an address that was changed meanwhile', async () => {
+        await save('Thuis');
+        const id = await addressId('Thuis');
+        const stale = {
+            address: { ...ADDRESS, city: 'Mijn stad' },
+            addressId: id,
+            seen: await seenOf(id),
+            work: CorrectionWork.Address,
+        } as const;
+        const { code } = await questionOf(ask(stale));
+        await save('Van de ander', true, id);
+        const problems = [
+            await problemOf(
+                confirmCorrection(
+                    shop.scope,
+                    act(),
+                    customerId,
+                    { addressId: id, works: [CorrectionWork.Address] },
+                    { confirmation: code },
+                ),
+            ),
+            await problemOf(ask(stale)),
+            await problemOf(
+                ask({
+                    addressId: id,
+                    seen: stale.seen,
+                    work: CorrectionWork.RemoveAddress,
+                }),
+            ),
+        ];
+        expect(problems.map((problem) => problem?.code)).toEqual([
+            ProblemCode.ChangedMeanwhile,
+            ProblemCode.ChangedMeanwhile,
+            ProblemCode.ChangedMeanwhile,
+        ]);
+        expect(await addressId('Van de ander')).toBe(id);
+    });
+
     it('refuses the address of somebody else', async () => {
         await save('Thuis');
         const id = await addressId('Thuis');
         customerId = await accounts.makeAccount(newAddress());
         const problem = await problemOf(
-            ask({ addressId: id, work: CorrectionWork.RemoveAddress }),
+            ask({
+                addressId: id,
+                seen: 'unknown',
+                work: CorrectionWork.RemoveAddress,
+            }),
         );
         expect(problem?.code).toBe(ProblemCode.NotFound);
     });

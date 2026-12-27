@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { OrderState, PayState } from '@minomarkt/shared/values/order';
 import {
     CORRECT_STEPS,
+    countsAsOrder,
     ORDER_STEPS,
     payState,
+    TO_BE_PICKED_UP,
 } from '@minomarkt/shared/values/order-steps';
 
 type Step = readonly [from: OrderState, to: OrderState];
@@ -131,6 +133,20 @@ describe('CORRECT_STEPS', () => {
 
     it.each(corrections)('is no normal step: %s to %s', (from, to) => {
         expect(ORDER_STEPS[from]).not.toContain(to);
+    });
+});
+
+describe('TO_BE_PICKED_UP', () => {
+    it('holds every state between the payment and the pickup', () => {
+        expect(TO_BE_PICKED_UP).toEqual(['received', 'preparing', 'ready']);
+    });
+});
+
+describe('countsAsOrder', () => {
+    it('leaves out only cancelled, cancel requested and refunded', () => {
+        const left = states.filter((state) => !countsAsOrder(state, false));
+        expect(left.toSorted()).toEqual(['cancel_requested', 'cancelled']);
+        expect(states.some((state) => countsAsOrder(state, true))).toBe(false);
     });
 });
 

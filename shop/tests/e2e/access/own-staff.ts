@@ -134,6 +134,15 @@ export async function nextCode(page: Page, secret: string): Promise<string> {
     return generateSync({ secret });
 }
 
+export async function savedStateAt(
+    page: Page,
+    address: string,
+): Promise<string> {
+    const response = await page.request.get(dashboard(address));
+    return z.object({ savedState: z.string() }).parse(await response.json())
+        .savedState;
+}
+
 export async function askQuestion(
     page: Page,
     address: string,

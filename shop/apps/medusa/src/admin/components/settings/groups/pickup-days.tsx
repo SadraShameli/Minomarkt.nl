@@ -61,6 +61,13 @@ async function readPlanned(): Promise<readonly PlannedDay[]> {
     return PlannedDays.parse(asked.answer).planned;
 }
 
+export function hoursOf(
+    day: Pick<PlannedDay, 'closes' | 'opens'> | undefined,
+): { readonly closes: string; readonly opens: string } | null {
+    const { closes = null, opens = null } = day ?? {};
+    return closes === null || opens === null ? null : { closes, opens };
+}
+
 export function faultsOf(
     { closed, closes, day, opens }: NewDay,
     today: string,
@@ -126,7 +133,10 @@ function DayRow({
                         onClick={() =>
                             onAct({
                                 address: `${DAYS}/${day}/hours`,
-                                body: { hours: null },
+                                body: {
+                                    hours: null,
+                                    seen: hoursOf({ closes, opens }),
+                                },
                                 title: t('notices.pickup.ordinary'),
                             })
                         }
@@ -168,7 +178,12 @@ export function PickupDays() {
         const { closed, closes, day, opens, reason } = entry;
         const isSaved = await act({
             address: `${DAYS}/${day}/${closed ? 'close' : 'hours'}`,
-            body: closed ? { reason } : { hours: { closes, opens } },
+            body: closed
+                ? { reason }
+                : {
+                      hours: { closes, opens },
+                      seen: hoursOf(data?.find((one) => one.day === day)),
+                  },
             title: t('notices.pickup.save'),
         });
         if (isSaved) {

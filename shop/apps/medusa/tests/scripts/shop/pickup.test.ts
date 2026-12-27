@@ -17,7 +17,6 @@ const calls = vi.hoisted(() => ({
 
 vi.mock('~/workflows/orders/move-order', () => ({
     moveOrder: () => ({ run: calls.move }),
-    NOT_PICKED_UP_YET: ['received', 'preparing', 'ready'],
 }));
 vi.mock(
     '~/workflows/staff-orders/confirm-day',

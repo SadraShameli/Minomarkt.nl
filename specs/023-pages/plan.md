@@ -226,6 +226,15 @@ By WCAG 2.2.2 nothing moves by itself for more than 5 seconds. So the inviting w
 
 Everything else is made of shadcn parts and P05's page parts.
 
+**Two files with own CSS, next to Tailwind (C11).** The parts on these pages have Tailwind classes; the two files hold only sizes, as variables, and three movements.
+
+| File | What it holds | Why it is no Tailwind |
+| --- | --- | --- |
+| `views/home/dishes/dish-room.css` | The sizes of the dish show per width and height of the screen, as variables that are calculated from each other | Almost thirty rules for the screen, by width, height and shape together, change up to thirty variables at once, and the order of the rules decides. As classes that is one line of hundreds of long names, in which nobody sees that order |
+| `views/missing/missing.css` | The same for the page "not found", and its three keyframes | The three movements belong to this page only and need the same variables. Tailwind also writes keyframes in CSS |
+
+Both were measured on the screen and are equal to the shop of today. Writing them again would risk that for no difference a visitor sees.
+
 ## Limits and faults
 
 | Fault | What happens |

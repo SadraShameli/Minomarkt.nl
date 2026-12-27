@@ -1,4 +1,3 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ShopContext } from '~/telegram/context';
@@ -8,21 +7,11 @@ import {
     couponScreen,
     couponsScreen,
 } from '~/telegram/screens/coupon';
-import {
-    type CouponForStaff,
-    readCoupons,
-} from '~/workflows/customers/read/coupons';
+import type { CouponForStaff } from '~/workflows/customers/read/coupons';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock(
-    '~/workflows/customers/read/coupons',
-    async (importOriginal) => ({
-        ...(await importOriginal<
-            typeof import('~/workflows/customers/read/coupons')
-        >()),
-        readCoupons: vi.fn(),
-    }),
-);
+
+const listPromotions = vi.fn();
 
 const ANSWERS = {
     code: 'zomer10',
@@ -42,7 +31,9 @@ const found: CouponForStaff = {
     used: 3,
 };
 const context = {
-    shop: { scope: {} as MedusaContainer },
+    shop: {
+        scope: { resolve: () => ({ listPromotions }) } as never,
+    },
 } as ShopContext;
 
 function check(key: string, value: string | number | object) {
@@ -55,7 +46,10 @@ beforeEach(() => {
         now: new Date('2027-01-09T12:00:00Z'),
         toFake: ['Date'],
     });
-    vi.mocked(readCoupons).mockResolvedValue({ coupons: [found], total: 1 });
+    listPromotions.mockImplementation(
+        async ({ code }: { code: { $ilike: string } }) =>
+            code.$ilike === 'ZOMER10' ? [{ id: 'promo_1' }] : [],
+    );
 });
 
 describe('the questions', () => {

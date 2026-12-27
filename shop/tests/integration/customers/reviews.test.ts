@@ -65,6 +65,10 @@ async function review() {
     return row;
 }
 
+async function answeredAt(): Promise<string | null> {
+    return (await review())?.answered_at?.toISOString() ?? null;
+}
+
 const APPROVE = { seen: ReviewState.Waiting, state: ReviewState.Approved };
 const REFUSE = { seen: ReviewState.Waiting, state: ReviewState.Refused };
 
@@ -154,14 +158,35 @@ describe('deciding about a review', () => {
 
 describe('answering a review', () => {
     it('saves, changes and removes one answer', async () => {
-        await handle({ answer: 'Dank je wel!' });
+        await handle({ answer: 'Dank je wel!', seen: null });
         expect((await review())?.answer).toBe('Dank je wel!');
-        await handle({ answer: null });
+        await handle({ answer: null, seen: await answeredAt() });
         expect(await review()).toMatchObject({
             answer: null,
             answered_at: null,
             state: ReviewState.Waiting,
         });
+    });
+
+    it('keeps the first of two answers at once', async () => {
+        const answers = await Promise.all([
+            problemOf(handle({ answer: 'Van de een', seen: null })),
+            problemOf(handle({ answer: 'Van de ander', seen: null })),
+        ]);
+        expect(
+            answers.flatMap((answer) => (answer ? [answer.code] : [])),
+        ).toEqual([ProblemCode.ChangedMeanwhile]);
+        const winner = answers[0] === null ? 'Van de een' : 'Van de ander';
+        expect((await review())?.answer).toBe(winner);
+    });
+
+    it('removes no answer that was changed meanwhile', async () => {
+        await handle({ answer: 'Eerste', seen: null });
+        const seen = await answeredAt();
+        await handle({ answer: 'Tweede', seen });
+        const problem = await problemOf(handle({ answer: null, seen }));
+        expect(problem?.code).toBe(ProblemCode.ChangedMeanwhile);
+        expect((await review())?.answer).toBe('Tweede');
     });
 });
 
@@ -199,6 +224,23 @@ describe('reading reviews', () => {
                 order: { id: orderId },
                 realBuyer: true,
             },
+        ]);
+    });
+
+    it('names every dish with a review once for the filter', async () => {
+        await reviews.createReviews({
+            dish_id: dishId,
+            name: 'Verzonnen Gast',
+            received_at: new Date(),
+            stars: 5,
+            text: 'Nog een keer.',
+        });
+        const { dishes } = await readReviews(
+            shop.scope,
+            ReviewQuestion.parse({}),
+        );
+        expect(dishes.filter(({ id }) => id === dishId)).toEqual([
+            { id: dishId, name: 'Verzonnen gerecht' },
         ]);
     });
 });

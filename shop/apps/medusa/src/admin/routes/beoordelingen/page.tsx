@@ -62,7 +62,11 @@ export default function ReviewsPage() {
         ReviewState.Waiting;
     const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
     const { data, isError, isPending, refetch } = useQuery({
-        queryFn: () => readReviews(question),
+        queryFn: ({ client: known, queryKey }) =>
+            readReviews(
+                question,
+                known.getQueryData(queryKey) !== undefined,
+            ),
         queryKey: [...REVIEWS_KEY, question.toString()],
     });
     useLive([LiveKind.Review], [REVIEWS_KEY]);

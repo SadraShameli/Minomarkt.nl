@@ -26,4 +26,8 @@ export const StaffChanges = z
     })
     .partial();
 
+export const SeenStaffChanges = StaffChanges.extend({
+    seen: z.string().min(1),
+});
+
 export type StaffChanges = z.infer<typeof StaffChanges>;

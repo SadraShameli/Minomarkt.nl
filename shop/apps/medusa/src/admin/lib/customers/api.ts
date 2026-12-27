@@ -71,6 +71,7 @@ const BookedAddress = z.object({
     last_name: z.string(),
     phone: z.string(),
     postal_code: z.string(),
+    savedState: z.string(),
 });
 
 export type BookedAddress = z.infer<typeof BookedAddress>;

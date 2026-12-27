@@ -28,7 +28,6 @@ import {
 import { z } from 'zod';
 
 import { pointsText } from '~/lib/count-text';
-import { SmallLock, underSmallLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
@@ -48,6 +47,7 @@ import {
     logFault,
     type StaffAct,
 } from './staff-act.ts';
+import { takePointsBack } from './take-points-back.ts';
 
 const MOST_POINTS = 100_000;
 
@@ -108,20 +108,9 @@ const correctStep = createStep(
         );
     },
     async (booked, { container }) => {
-        if (!booked) {
-            return;
+        if (booked) {
+            await takePointsBack(container, booked);
         }
-        const points = container.resolve<PointsService>(POINTS_MODULE);
-        await underSmallLock(
-            container,
-            SmallLock.points(booked.customerId),
-            async () => {
-                const entries = await points.listPointsEntries({
-                    key: booked.key,
-                });
-                await points.deletePointsEntries(entries.map(({ id }) => id));
-            },
-        );
     },
 );
 

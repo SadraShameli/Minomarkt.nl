@@ -319,6 +319,25 @@ describe('the offer of a dish', () => {
         ).toBeNull();
     });
 
+    it('sends which offer was seen when it changes', async () => {
+        const asked = show(DishOffer, { offers: [inventOffer()] });
+        await press('dish.offer.change');
+        await type('offer.price_cents', '7');
+        await press('form.save');
+        await waitFor(() =>
+            expect(asked).toContainEqual(
+                expect.objectContaining({
+                    address: `${OFFERS}/price_1`,
+                    body: expect.objectContaining({
+                        price_cents: 700,
+                        seen: 'seen_1',
+                    }),
+                    method: 'POST',
+                }),
+            ),
+        );
+    });
+
     it('stops only after a yes', async () => {
         const asked = show(DishOffer, { offers: [inventOffer()] });
         prompt.mockResolvedValueOnce(false).mockResolvedValueOnce(true);

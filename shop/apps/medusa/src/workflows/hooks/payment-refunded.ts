@@ -15,7 +15,7 @@ import { z } from 'zod';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { readRows, rowsOfSource } from '../place/write-amount-rows.ts';
-import { bookRefund } from '../refunds/book-refund.ts';
+import { bookRefund, takeBookingsBack } from '../refunds/book-refund.ts';
 import type { RefundRow } from '../refunds/refund-shares.ts';
 
 const RefundsOfPayment = z.object({
@@ -47,15 +47,6 @@ async function isToBook(
     }
     const rows = await readRows(scope, refund.order_id);
     return rowsOfSource(rows, AmountRowKind.Refund, refund.id).length === 0;
-}
-
-async function takeBookingsBack(
-    scope: MedusaContainer,
-    booked: readonly WorkflowTransaction[],
-): Promise<void> {
-    for (const transaction of booked.toReversed()) {
-        await bookRefund(scope).cancel({ transaction });
-    }
 }
 
 refundPaymentWorkflow.hooks.paymentRefunded(
