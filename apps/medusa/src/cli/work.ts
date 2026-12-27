@@ -109,7 +109,9 @@ function readInput<Input>(schema: z.ZodType<Input>, flags: Flags): Input {
     };
     const withoutValue = Object.entries(given)
         .filter(
-            ([, value]) => typeof value === 'string' && value.startsWith('--'),
+            ([, value]) =>
+                value === '' ||
+                (typeof value === 'string' && value.startsWith('--')),
         )
         .map(([name]) => name);
     if (withoutValue.length > 0) {
