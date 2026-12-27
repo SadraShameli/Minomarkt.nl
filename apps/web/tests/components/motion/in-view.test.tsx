@@ -29,13 +29,17 @@ it('lets the parts of one view enter in the order of the page', async () => {
     const [first, second] = [addPart(), addPart()];
     enterInTurn({
         element: second,
-        enter: (wait) => entered.push(['second', wait]),
+        enter: (wait) => {
+            entered.push(['second', wait]);
+        },
         isImmediate: false,
         step: 80,
     });
     enterInTurn({
         element: first,
-        enter: (wait) => entered.push(['first', wait]),
+        enter: (wait) => {
+            entered.push(['first', wait]);
+        },
         isImmediate: false,
         step: 110,
     });

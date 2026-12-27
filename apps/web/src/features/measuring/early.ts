@@ -27,11 +27,11 @@ declare global {
 }
 
 function startEarly(settings: EarlySettings): void {
-    const layer = (window.dataLayer = window.dataLayer ?? []);
+    const dataLayer = window.dataLayer ?? [];
     const gtag = function gtag() {
-        layer.push(arguments);
+        dataLayer.push(arguments);
     } as (...command: unknown[]) => void;
-    window.gtag = gtag;
+    Object.assign(window, { dataLayer, gtag });
 
     const readCookie = (name: string): string | null => {
         const start = `${name}=`;
@@ -88,9 +88,11 @@ function startEarly(settings: EarlySettings): void {
 
     const path = `${window.location.pathname}/`;
     const search = new URLSearchParams(window.location.search);
-    window.isPrivateLanding =
-        settings.privatePaths.some((start) => path.startsWith(start)) ||
-        settings.privateParameters.some((name) => search.has(name));
+    Object.assign(window, {
+        isPrivateLanding:
+            settings.privatePaths.some((start) => path.startsWith(start)) ||
+            settings.privateParameters.some((name) => search.has(name)),
+    });
 }
 
 export function earlyScript(settings: EarlySettings): string {

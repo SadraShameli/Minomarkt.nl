@@ -126,8 +126,9 @@ export function pushesOf(event: BrowserEvent): readonly Push[] {
 }
 
 export function pushToDataLayer(...pushes: readonly Push[]): void {
-    window.dataLayer = window.dataLayer ?? [];
-    window.dataLayer.push(...pushes);
+    const dataLayer = window.dataLayer ?? [];
+    Object.assign(window, { dataLayer });
+    dataLayer.push(...pushes);
 }
 
 export function sendToDataLayer(event: BrowserEvent): void {

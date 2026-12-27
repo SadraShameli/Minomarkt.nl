@@ -36,7 +36,7 @@ async function open(settings = SETTINGS) {
 async function openLoaded() {
     const form = open();
     await vi.waitFor(() => expect(scripts).toHaveLength(1));
-    window.Mollie = makeMollie;
+    Object.assign(window, { Mollie: makeMollie });
     scripts[0]?.dispatchEvent(new Event('load'));
     return form;
 }
@@ -121,7 +121,9 @@ describe('the card form', () => {
     it('tells a mistake and never what was typed', async () => {
         const form = await openLoaded();
         const changes: CardFieldChange[] = [];
-        const leave = form.mount(PLACES, (change) => changes.push(change));
+        const leave = form.mount(PLACES, (change) => {
+            changes.push(change);
+        });
         listeners.get('cardNumber')?.({ error: 'Onjuist', touched: true });
         listeners.get('cardNumber')?.({ error: '', touched: true });
         leave();
