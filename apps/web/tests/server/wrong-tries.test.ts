@@ -1,10 +1,12 @@
-import { logger } from '@minomarkt/observability/logger';
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { redis, rows } from '@minomarkt/tests/stubs/limit-redis';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { startTry } from '~/server/wrong-tries';
 
+const { captureRepeated } = vi.hoisted(() => ({ captureRepeated: vi.fn() }));
+
+vi.mock('@minomarkt/observability/logger', () => ({ captureRepeated }));
 vi.mock(
     '@minomarkt/observability/redis',
     () => import('@minomarkt/tests/stubs/limit-redis'),
@@ -25,7 +27,7 @@ beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2027-01-09T12:00:00Z') });
     rows.clear();
     redis.isReady = true;
-    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    captureRepeated.mockReset();
 });
 
 afterEach(() => {
@@ -76,4 +78,5 @@ it('counts under the same key as before, without the visitor', async () => {
 it('refuses without the counter', async () => {
     redis.isReady = false;
     expect((await tryOnce()).waitSeconds).toBe(60);
+    expect(captureRepeated).toHaveBeenCalledOnce();
 });

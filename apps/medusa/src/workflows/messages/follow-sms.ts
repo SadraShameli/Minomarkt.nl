@@ -1,13 +1,13 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { SmsFault } from '@minomarkt/emails/lib/alerts';
+import { captureRepeated } from '@minomarkt/observability/logger';
 import {
     MessageChannel,
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
 import { subMinutes } from 'date-fns';
 
-import { describeError } from '~/lib/describe-error';
 import { readSendFault } from '~/lib/sending';
 import { readSmsState, SmsState } from '~/modules/bird/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
@@ -63,12 +63,21 @@ export async function followSms(scope: MedusaContainer): Promise<number> {
         try {
             await followOne(scope, row);
         } catch (error) {
-            scope
-                .resolve(ContainerRegistrationKeys.LOGGER)
-                .warn(
-                    `The state of the SMS ${row.id} is not known: ` +
-                        (readSendFault(error)?.name ?? describeError(error)),
+            const fault = readSendFault(error);
+            if (fault === null) {
+                captureRepeated(
+                    new Error('The state of an SMS is not known', {
+                        cause: error,
+                    }),
+                    { fields: { message: row.id }, tag: 'messages' },
                 );
+            } else {
+                scope
+                    .resolve(ContainerRegistrationKeys.LOGGER)
+                    .warn(
+                        `The state of the SMS ${row.id} is not known: ${fault.name}`,
+                    );
+            }
         }
     }
     return rows.length;

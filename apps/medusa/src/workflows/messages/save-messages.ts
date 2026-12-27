@@ -1,9 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { Modules } from '@medusajs/framework/utils';
+import { captureRepeated } from '@minomarkt/observability/logger';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { MessageState } from '@minomarkt/shared/values/message-kinds';
 
-import { describeError } from '~/lib/describe-error';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type {
     AddedMessage,
@@ -36,12 +36,13 @@ async function wakeWorker(
             })),
         );
     } catch (error) {
-        container
-            .resolve(ContainerRegistrationKeys.LOGGER)
-            .error(
-                'The worker was not woken for a message, so the job ' +
-                    `messages sends it: ${describeError(error)}`,
-            );
+        captureRepeated(
+            new Error(
+                'The worker was not woken for a message, so the job messages sends it',
+                { cause: error },
+            ),
+            { tag: 'messages' },
+        );
     }
 }
 
