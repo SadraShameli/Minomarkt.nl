@@ -47,7 +47,7 @@ import {
     figure,
     figuresBlock,
     ORDER_CONTENTS,
-    shortDayText,
+    monthText,
     tableBlock,
     text,
     textBlock,
@@ -487,7 +487,7 @@ function daysBlock(
             'Per maand',
             ['Maand', 'Bestellingen', 'Bestelwaarde'],
             [...months].map(([month, own]) => [
-                text(shortDayText(`${month}-01`).replace(/^\d+ /, '')),
+                text(monthText(`${month}-01`)),
                 count(sum(own, ([, { orders }]) => orders)),
                 cents(sum(own, ([, { valueCents }]) => valueCents)),
             ]),

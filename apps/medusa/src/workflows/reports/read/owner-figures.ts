@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import { dayOf, SHOP_TIME_ZONE } from '@minomarkt/shared/dates';
+import { dayOf } from '@minomarkt/shared/dates';
 import { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import { captureException } from '@sentry/bun';
@@ -37,6 +37,7 @@ import {
     shortDayText,
     tableBlock,
     text,
+    weekdayText,
 } from './view.ts';
 
 const PLACE = 'owner-figures';
@@ -85,14 +86,9 @@ interface SourceBlocks {
     readonly failed: string | null;
 }
 
-const weekday = new Intl.DateTimeFormat('nl-NL', {
-    timeZone: SHOP_TIME_ZONE,
-    weekday: 'long',
-});
-
 function titleOn(title: string, kind: ClosedKind, { to }: Period): string {
     return kind === ClosedKind.Day
-        ? `${title} · ${weekday.format(new Date(to))} ${shortDayText(to)}`
+        ? `${title} · ${weekdayText(to)} ${shortDayText(to)}`
         : title;
 }
 

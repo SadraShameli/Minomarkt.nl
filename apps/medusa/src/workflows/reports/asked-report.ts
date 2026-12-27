@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { dayOf } from '@minomarkt/shared/dates';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
@@ -14,6 +14,7 @@ import { readOwnerFigures } from './read/owner-figures.ts';
 import {
     ClosedKind,
     closedPeriod,
+    lastDays,
     OwnPeriod,
     type Period,
     periodAllowed,
@@ -157,11 +158,6 @@ export function actionFor(kind: string): StaffAction {
         : StaffAction.FiguresPeriod;
 }
 
-function lastDays(days: number, now: Date): Period {
-    const today = dayOf(now);
-    return { from: addDays(today, 1 - days), to: today };
-}
-
 export function periodAsked(asked: AskedReport, now: Date): Period | null {
     switch (asked.report) {
         case ReportName.Figures: {
@@ -172,10 +168,10 @@ export function periodAsked(asked: AskedReport, now: Date): Period | null {
         }
         case ReportName.Points:
         case ReportName.SearchWords: {
-            return lastDays(asked.question.days, now);
+            return lastDays(asked.question.days, dayOf(now));
         }
         case ReportName.Reviews: {
-            return asked.question.period ?? lastDays(REVIEW_DAYS, now);
+            return asked.question.period ?? lastDays(REVIEW_DAYS, dayOf(now));
         }
         case ReportName.Standard: {
             return standardPeriodOf(asked.question.period, now);
@@ -189,7 +185,7 @@ export function periodAsked(asked: AskedReport, now: Date): Period | null {
         case ReportName.Evening:
         case ReportName.Morning:
         case ReportName.Preorders: {
-            return lastDays(1, now);
+            return lastDays(1, dayOf(now));
         }
     }
 }
@@ -224,7 +220,7 @@ async function readView(
         case ReportName.Reviews: {
             return readReviewFigures(
                 scope,
-                asked.question.period ?? lastDays(REVIEW_DAYS, now),
+                asked.question.period ?? lastDays(REVIEW_DAYS, dayOf(now)),
                 now,
             );
         }

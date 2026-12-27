@@ -54,8 +54,21 @@ const shortDay = new Intl.DateTimeFormat('nl-NL', {
     year: 'numeric',
 });
 
+const weekday = new Intl.DateTimeFormat('nl-NL', {
+    timeZone: SHOP_TIME_ZONE,
+    weekday: 'long',
+});
+
 export function shortDayText(day: Day): string {
     return shortDay.format(momentOf(day, NOON));
+}
+
+export function monthText(day: Day): string {
+    return shortDayText(day).replace(/^\d+ /, '');
+}
+
+export function weekdayText(day: Day): string {
+    return weekday.format(momentOf(day, NOON));
 }
 
 export function periodText({ from, to }: Period): string {

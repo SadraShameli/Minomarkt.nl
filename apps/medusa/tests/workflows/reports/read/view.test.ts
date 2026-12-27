@@ -46,7 +46,7 @@ describe('a report', () => {
         );
     });
 
-    it.each(['', '  '])('cannot be built with %o as its contents', (contents) => {
+    it.each(['', '  '])('cannot be built with %o as contents', (contents) => {
         expect(() => buildReport({ ...PARTS, contents })).toThrow(
             'does not say what is in it',
         );
