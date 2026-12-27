@@ -14,7 +14,7 @@ const { cart, openWindow } = vi.hoisted(() => ({
     cart: {
         busyIds: [],
         store: { wantPackage: vi.fn() },
-        wishedPieces: new Map<string, number>(),
+        waitsForGoods: false,
     },
     openWindow: vi.fn(),
 }));
@@ -55,7 +55,6 @@ function show(changes: Partial<CartPackage> = {}): HTMLElement {
 
 afterEach(() => {
     vi.clearAllMocks();
-    cart.wishedPieces.clear();
 });
 
 describe('PackageLine', () => {
@@ -68,15 +67,6 @@ describe('PackageLine', () => {
         expect(textContent).toContain(`${amountText(2700)} per stuk`);
         expect(textContent).toContain(`Je bespaart ${amountText(600)}`);
         expect(textContent).toContain(amountText(5400));
-    });
-
-    it('keeps the price per package while the amount changes', () => {
-        cart.wishedPieces.set('copy', 3);
-        const { textContent } = show();
-        expect(screen.getByRole<HTMLInputElement>('spinbutton').value).toBe(
-            '3',
-        );
-        expect(textContent).toContain(`${amountText(2700)} per stuk`);
     });
 
     it('changes all dishes together, never a single one', () => {

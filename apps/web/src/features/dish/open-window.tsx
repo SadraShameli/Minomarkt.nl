@@ -13,6 +13,9 @@ import {
 import { answerInTime } from '~/lib/answer-in-time';
 import { holdPress } from '~/lib/press-guard';
 
+import type { RefusedDish } from './dish-form';
+import type { RefusedPackage } from './package-window';
+
 export const WindowKind = {
     Dish: 'dish',
     Package: 'package',
@@ -21,6 +24,7 @@ export const WindowKind = {
 export type WindowKind = (typeof WindowKind)[keyof typeof WindowKind];
 
 export interface DishRequest {
+    readonly again?: RefusedDish;
     readonly address: string;
     readonly change?: CartLine;
     readonly kind: typeof WindowKind.Dish;
@@ -29,6 +33,7 @@ export interface DishRequest {
 }
 
 export interface PackageRequest {
+    readonly again?: RefusedPackage;
     readonly address: string;
     readonly change?: CartPackage;
     readonly kind: typeof WindowKind.Package;
@@ -93,10 +98,21 @@ function faultOf(text: string): Loaded {
     };
 }
 
+function reopenerHere(): (request: WindowRequest) => void {
+    const { pathname } = window.location;
+    return (request) => {
+        if (!opened?.isOpen && window.location.pathname === pathname) {
+            void openWindow(request);
+        }
+    };
+}
+
 async function loadDish(
-    { address, change: line, startChoiceId }: DishRequest,
+    request: DishRequest,
     startAt: StartAt,
 ): Promise<Loaded> {
+    const { address, again, change: line, startChoiceId } = request;
+    const reopen = reopenerHere();
     const [{ DishWindow }, { dishWindows }] = await Promise.all([
         import('./dish-window'),
         import('./window-data'),
@@ -108,8 +124,12 @@ async function loadDish(
               content: (
                   <DishWindow
                       {...known}
+                      again={again}
                       change={line}
                       onDone={closeWindow}
+                      onRefused={(refused) => {
+                          reopen({ ...request, again: refused });
+                      }}
                       startAt={startAt}
                       startChoiceId={startChoiceId}
                   />
@@ -118,9 +138,11 @@ async function loadDish(
 }
 
 async function loadPackage(
-    { address, change: line }: PackageRequest,
+    request: PackageRequest,
     startAt: StartAt,
 ): Promise<Loaded> {
+    const { address, again, change: line } = request;
+    const reopen = reopenerHere();
     const [{ PackageWindow }, { packageWindows }] = await Promise.all([
         import('./package-window'),
         import('./window-data'),
@@ -132,8 +154,12 @@ async function loadPackage(
               content: (
                   <PackageWindow
                       {...known}
+                      again={again}
                       change={line}
                       onDone={closeWindow}
+                      onRefused={(refused) => {
+                          reopen({ ...request, again: refused });
+                      }}
                       startAt={startAt}
                   />
               ),

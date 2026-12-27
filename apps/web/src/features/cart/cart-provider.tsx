@@ -46,8 +46,8 @@ function piecesPerDish(
 function orderActionsOf({
     amounts,
     busyIds,
-    cart,
     count,
+    shown,
     store,
 }: Cart): OrderActions {
     return {
@@ -59,17 +59,19 @@ function orderActionsOf({
                 order.packageId,
             ]),
         amountOf: (dishId) => amounts.get(dishId) ?? 0,
-        changeDish: (change) =>
-            store.change({ change, kind: WishKind.ChangeLine }, [
-                change.lineId,
-            ]),
+        changeDish: (change, seen) =>
+            store.change(
+                { change, kind: WishKind.ChangeLine },
+                [change.lineId],
+                seen,
+            ),
         changePackage: (change) =>
             store.change({ change, kind: WishKind.ChangePackage }, [
                 change.packageKey,
             ]),
         countOf: () => count,
         isBusy: (id) => busyIds.includes(id),
-        piecesPerDish: () => piecesPerDish(amounts, cart),
+        piecesPerDish: () => piecesPerDish(amounts, shown),
         setAmount: (dishId, amount) => store.wantDish(dishId, amount),
     };
 }

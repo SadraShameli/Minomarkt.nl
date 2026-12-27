@@ -99,19 +99,19 @@ export function PackageLine({
     readonly onRemove: () => void;
     readonly ordered: CartPackage;
 }) {
-    const { busyIds, store, wishedPieces } = useCart();
+    const { busyIds, store, waitsForGoods } = useCart();
     const {
         address,
         hasChoices,
         key,
         lines,
         name,
+        pieces,
         problems,
         savingCents,
         totalCents,
     } = ordered;
-    const isWaiting = busyIds.includes(key);
-    const pieces = wishedPieces.get(key) ?? ordered.pieces;
+    const isWaiting = waitsForGoods && busyIds.includes(key);
     const canChange =
         hasChoices && problems.length === 0 && lines.every(isOffered);
 
@@ -148,7 +148,7 @@ export function PackageLine({
                             onOpen={(opener) => {
                                 void openWindow({
                                     address,
-                                    change: { ...ordered, pieces },
+                                    change: ordered,
                                     kind: WindowKind.Package,
                                     opener,
                                 });

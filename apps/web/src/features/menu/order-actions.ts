@@ -3,6 +3,7 @@
 import type { ShopProblem } from '@minomarkt/shared/problems';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type {
+    CartLine,
     CartView,
     ChangeLineInput,
     ChangePackageInput,
@@ -12,6 +13,8 @@ import type {
 import { createContext, useContext } from 'react';
 
 export type DishChange = Pick<ChangeLineInput, 'lineId' | 'pieces' | 'choices'>;
+
+export type SeenLine = Pick<CartLine, 'choices' | 'pieceCents'>;
 
 export type PackageChange = Pick<
     ChangePackageInput,
@@ -23,7 +26,10 @@ export type OrderAnswer = CartView | ShopProblem;
 export interface OrderActions {
     readonly addDish: (order: DishOrder) => Promise<OrderAnswer>;
     readonly addDishWithoutScripts: (form: FormData) => Promise<void>;
-    readonly changeDish: (change: DishChange) => Promise<OrderAnswer>;
+    readonly changeDish: (
+        change: DishChange,
+        seen: SeenLine,
+    ) => Promise<OrderAnswer>;
     readonly addPackage: (order: PackageOrder) => Promise<OrderAnswer>;
     readonly changePackage: (change: PackageChange) => Promise<OrderAnswer>;
     readonly setAmount: (dishId: Id, amount: number) => Promise<OrderAnswer>;

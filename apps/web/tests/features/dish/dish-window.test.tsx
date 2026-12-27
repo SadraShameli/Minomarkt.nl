@@ -82,7 +82,7 @@ const actions: OrderActions = {
     setAmount: vi.fn(),
 };
 
-function show(onDone = vi.fn()) {
+function show(onDone = vi.fn(), onRefused = vi.fn()) {
     render(
         <OrderActionsContext value={actions}>
             <OrderWindow isOpen onClose={vi.fn()} opener={null}>
@@ -91,6 +91,7 @@ function show(onDone = vi.fn()) {
                     dish={DISH}
                     hasStockAlert={false}
                     onDone={onDone}
+                    onRefused={onRefused}
                     startAt={{ current: null }}
                 />
             </OrderWindow>
@@ -134,23 +135,54 @@ describe('the dish window', () => {
         expect(onDone).toHaveBeenCalledOnce();
     });
 
-    it('stays open with every choice after a refusal', async () => {
+    it('closes before the shop answers', async () => {
+        addDish.mockReturnValue(new Promise(() => undefined));
+        const onDone = show();
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: /^Bestellen/ }));
+        });
+        expect(onDone).toHaveBeenCalledOnce();
+    });
+
+    it('gives every choice back after a refusal', async () => {
         addDish.mockResolvedValue({
             code: ProblemCode.DishOff,
             values: { dish: { id: 'kapsalon', name: 'kapsalon' } },
         });
-        const onDone = show();
+        const onRefused = vi.fn();
+        show(vi.fn(), onRefused);
         fireEvent.click(screen.getByRole('radio', { name: /large/ }));
         await act(async () => {
             fireEvent.click(screen.getByRole('button', { name: /^Bestellen/ }));
         });
 
-        expect(onDone).not.toHaveBeenCalled();
-        expect(
-            screen
-                .getByRole('radio', { name: /large/ })
-                .getAttribute('aria-checked'),
-        ).toBe('true');
+        expect(onRefused.mock.lastCall?.[0]).toMatchObject({
+            lostGroupId: null,
+            offIds: [],
+            pieces: 1,
+            state: { answers: [{ choiceIds: ['large'], groupId: 'size' }] },
+        });
+    });
+
+    it('names the group of a choice that went off', async () => {
+        const named = (id: string) => ({ id, name: id });
+        addDish.mockResolvedValue({
+            code: ProblemCode.ChoiceOff,
+            values: {
+                choice: named('small'),
+                dish: named('kapsalon'),
+                group: named('size'),
+            },
+        });
+        const onRefused = vi.fn();
+        show(vi.fn(), onRefused);
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: /^Bestellen/ }));
+        });
+        expect(onRefused.mock.lastCall?.[0]).toMatchObject({
+            lostGroupId: 'size',
+            offIds: ['small'],
+        });
     });
 
     it('names an allergen of a choice only to who avoids it', () => {

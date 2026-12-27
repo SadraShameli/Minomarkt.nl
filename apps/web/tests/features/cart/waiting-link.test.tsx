@@ -29,10 +29,11 @@ function Page() {
         read: () => ({
             amounts: new Map(),
             busyIds: [],
-            changesDishes: false,
             isWaiting: state.isChanging,
             orderAddress: null,
-            wishedPieces: new Map(),
+            shown: null,
+            waitsForGoods: false,
+            waitsForTotal: false,
             ...state,
         }),
         settled,
