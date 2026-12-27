@@ -9,6 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OwnDataKind } from '~/lib/own-data-kind';
+import { forgetReadings } from '~/server/keep';
 import {
     addDish,
     askReviewQuestion,
@@ -185,6 +186,7 @@ function lastBody(): unknown {
 }
 
 beforeEach(() => {
+    forgetReadings();
     incoming.clear();
     incoming.set('x-forwarded-for', '192.0.2.7');
     readHeaders.mockResolvedValue(incoming);
