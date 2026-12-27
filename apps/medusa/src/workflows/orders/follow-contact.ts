@@ -123,6 +123,14 @@ async function readNotes(
     );
 }
 
+export async function readContactChange(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<StoredContactChange | null> {
+    const notes = await readNotes(scope, [orderId]);
+    return WithChange.parse(notes.get(orderId) ?? {}).contact_change ?? null;
+}
+
 export async function notesWithChange(
     scope: MedusaContainer,
     orderId: string,
@@ -173,11 +181,8 @@ export async function findUnfollowedContacts(
 const readContactToFollow = createStep(
     'read-contact-to-follow',
     async ({ orderId }: OwnOrder, { container }) => {
-        const notes = await readNotes(container, [orderId]);
-        const { contact_change: change } = WithChange.parse(
-            notes.get(orderId) ?? {},
-        );
-        if (change === undefined) {
+        const change = await readContactChange(container, orderId);
+        if (change === null) {
             throw new Error(`The contact of order ${orderId} never changed.`);
         }
         const entry: LogActionInput = {

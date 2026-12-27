@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { generateEntityId } from '@medusajs/framework/utils';
+import { generateEntityId, Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -31,6 +31,7 @@ import {
     followContact,
     notesWithChange,
     readContact,
+    readContactChange,
     type StoredContactChange,
 } from './follow-contact.ts';
 import { orRefuse } from './staff-step.ts';
@@ -74,10 +75,20 @@ const planContact = createStep(
             person: idOfActor(actor),
             removesEmail: contact.email === null && fields.includes('email'),
         };
-        return new StepResponse({
-            fields,
-            metadata: await notesWithChange(container, orderId, change),
-        });
+        return new StepResponse(
+            {
+                fields,
+                metadata: await notesWithChange(container, orderId, change),
+            },
+            { change: await readContactChange(container, orderId), orderId },
+        );
+    },
+    async (before, { container }) => {
+        if (before) {
+            await container.resolve(Modules.ORDER).updateOrders(before.orderId, {
+                metadata: { contact_change: before.change ?? '' },
+            });
+        }
     },
 );
 
