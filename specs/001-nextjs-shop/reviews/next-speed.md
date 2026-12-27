@@ -7,7 +7,21 @@ Research of the morning of 27 December 2026, on commit `788ed73ac`, Next.js 16.5
 - A public link loads its page ahead when a pointer rests on it or the keyboard reaches it.
 - Nobody waits for renewed data: the kept answer goes out at once, for at most 1 hour ([Fresh data](../contracts/store-api.md#fresh-data)).
 - A page of Payload loads about 620 kB of compressed JavaScript instead of 845, counted from the build of 27 December 13:29. Of the 620, about 30 more go with change 2; that is worked out, not built yet.
-- Every page is still made again at every visit. That waits for change 3 or 10.
+- Every page is still made again at every visit, and that stays so: see the decision below.
+
+**Decision of 27 December 2026: no pages kept whole (changes 3 and 10).** Built twice from the same shop, once as it is and once with `cacheComponents`, both as compiled programs with the moved data, asked in turns, the middle of 12 times until the first byte:
+
+| Page     | As it is | Kept whole             |
+| -------- | -------- | ---------------------- |
+| Home     | 20 ms    | 4 ms                   |
+| Menu     | 34 ms    | 5 ms                   |
+| A dish   | 17 ms    | 3 ms                   |
+| Contact  | 20 ms    | 3 ms                   |
+| Packages | 24 ms    | 42 ms                  |
+| Search   | 55 ms    | 55 ms, without results |
+| Cart     | 22 ms    | 36 ms                  |
+
+A visitor does not see 15 to 30 ms. For it the site would need 100 changed files, a way around the random numbers of Sentry that leans on the inside of Next.js, and prices that lag up to an hour on a page. Look again when the menu takes longer than 200 ms, or when Next.js and Sentry go together without help.
 
 ## How sure each number is
 
