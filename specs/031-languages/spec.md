@@ -156,7 +156,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 - The Google texts of a category and its short name on the home page stand in Medusa's `metadata`, which the module cannot translate. Another language uses the translated name, and the page its own standard text.
 - The module cannot hold an address: `handle` is not a field it translates, its settings refuse it, and it leaves unknown fields out when it reads. So addresses have a table of their own.
 - `migration-scripts/shop-languages.ts` gives the shop its languages. A saved translation counts as a changed dish, so the site and the search lists follow.
-- `Menu`, `DishPage` and `PackagePage` are asked with `?locale=`, which Medusa's own middleware reads into `request.locale`.
+- `Menu` is asked with `?locale=`, which Medusa's own middleware reads into `request.locale`.
 - **Medusa's own `locale` of a cart and an order is never set.** With it, Medusa writes the translated name over the name of the line, and the kitchen, Telegram and the reports get Arabic or Ukrainian names (read in `add-to-cart.js` and `create-order.js`).
 - The names in a refusal are changed at the edge, in `answerWithCart` and `answerError` (`workflows/menu/problem-in-language.ts`): the workflows stay Dutch.
 - The name of a line stays Dutch. `place-order` keeps next to it the name and choices as the customer read them, in that language. They stand in `LineNotes.words`, and `workflows/orders/read/as-customer-read.ts` puts them in for the order page, the receipt and the mails; a line that staff add later is translated when it is read. The kept receipt stays Dutch, and so do staff and the kitchen.
