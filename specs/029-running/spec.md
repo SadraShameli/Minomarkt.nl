@@ -27,18 +27,18 @@ This part keeps the shop running and its data safe: copies and putting back, err
 
 **Keeping things private**
 
-13. **Given** an order that was finished 7 years ago, counted from the end of that year, **When** the clean-up runs, **Then** the order and everything that belongs to it is gone, and the points balance of the customer is the same.
+13. **Given** an order that was finished 7 years ago, counted from the end of that year, **When** the clean-up runs, **Then** the order and everything that belongs to it is gone, and the points balance of the customer is the same. An order that staff never finished goes in the same way, counted from its pickup day, or without one from the day it was placed. Points that were still on their way with it are void. Its card in Telegram is emptied first; when that fails, the order stays and the next night tries again.
 14. **Given** a request that nobody touched for a year, **When** the clean-up runs, **Then** it is closed, and it is deleted one year after that.
 15. **Given** a test system with a copy of the live data, **When** any job, order or message runs, **Then** nothing reaches a customer, Mollie's live side, Google, Brevo or a search engine.
 
 ## Edge cases
 
-| Case                                                                                                     | What happens                                                                                               |
-| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| The clean-up stops halfway                                                                               | Each kind is done in small groups; the next turn goes on                                                   |
-| Something must be deleted while an order is still open, or a refund, chargeback or privacy request waits | It stays until that is finished                                                                            |
-| The previous version is needed after a change of tables                                                  | Changes only add, so it works. Removing is done in the release after it                                    |
-| A deploy was cut off                                                                                     | "Deploy" once more: each step can be done twice                                                            |
-| Memory almost full                                                                                       | Dokploy's notification, when the owner switched it on. A full disk gives none: the guide says when to look |
-| The clock changes                                                                                        | Jobs follow the Dutch clock, the copies follow UTC                                                         |
-| Photos are replaced during a copy                                                                        | The next copy, a night later, has them                                                                     |
+| Case                                                                          | What happens                                                                                                                                          |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The clean-up stops halfway                                                    | Each kind is done in small groups; the next turn goes on                                                                                              |
+| Something must be deleted while a refund, chargeback or privacy request waits | It stays until that is finished. An open order holds back nothing any more after its 7 years: also a request to erase that waited for it goes on then |
+| The previous version is needed after a change of tables                       | Changes only add, so it works. Removing is done in the release after it                                                                               |
+| A deploy was cut off                                                          | "Deploy" once more: each step can be done twice                                                                                                       |
+| Memory almost full                                                            | Dokploy's notification, when the owner switched it on. A full disk gives none: the guide says when to look                                            |
+| The clock changes                                                             | Jobs follow the Dutch clock, the copies follow UTC                                                                                                    |
+| Photos are replaced during a copy                                             | The next copy, a night later, has them                                                                                                                |

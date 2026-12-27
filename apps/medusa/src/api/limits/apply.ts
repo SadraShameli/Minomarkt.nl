@@ -14,6 +14,7 @@ import {
 } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
@@ -22,6 +23,7 @@ import { z } from 'zod';
 import { Access, Method, ProofPlace } from '~/api/rules/types';
 import type { Proof, Rule } from '~/api/rules/types';
 import { emailOf } from '~/lib/email-of';
+import { requireMonthRoom } from '~/workflows/messages/tell-mail-limit';
 
 import {
     answerWithoutCounter,
@@ -317,6 +319,12 @@ export async function applyLimits(call: LimitedCall): Promise<boolean> {
                 ? answerWithoutCounter(name, 'No subject')
                 : await countCall(name, subject, call);
         if (!allowed) {
+            if (name === LimitName.MagicLinkIpDay) {
+                await requireMonthRoom(
+                    call.request.scope,
+                    MessageKind.SignInLink,
+                );
+            }
             refuse(call, name, waitSeconds);
             return false;
         }
