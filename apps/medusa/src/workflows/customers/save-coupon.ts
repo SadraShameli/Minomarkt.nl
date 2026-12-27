@@ -362,10 +362,10 @@ const saveRuleStep = createStep(
         { promotionId, rule }: Pick<PlannedCoupon, 'promotionId' | 'rule'>,
         { container },
     ) => {
-        const coupons = container.resolve<CouponsService>(COUPONS_MODULE);
         if (rule === null) {
             throw new Error('A saved coupon needs its rule.');
         }
+        const coupons = container.resolve<CouponsService>(COUPONS_MODULE);
         const [before] = await coupons.listCouponRules(
             { promotion_id: promotionId },
             { take: 1 },

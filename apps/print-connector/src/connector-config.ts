@@ -86,12 +86,12 @@ export function readConfig(args: string[]): ConnectorConfig {
             'Geef --site https://minomarkt.nl en --station met de gekoppelde stationcode op.',
         );
     }
-    const site = readSite(values.site);
     if (!pair && !printer) {
         throw new ConnectorError(
             'Geef --printer ipp://printer/ipp/print of tcp://printer:9100 op.',
         );
     }
+    const site = readSite(values.site);
     return {
         browser: browser ?? null,
         cut,

@@ -76,10 +76,10 @@ export function channelOf(
     medium: string,
     campaign: string,
 ): Channel {
-    const from = source.toLowerCase();
     if (campaign.toLowerCase().startsWith(PROFILE_CAMPAIGN)) {
         return Channel.Profile;
     }
+    const from = source.toLowerCase();
     if (from.includes(DELIVERY_SOURCE)) {
         return Channel.Delivery;
     }

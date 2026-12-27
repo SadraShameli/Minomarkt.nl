@@ -432,10 +432,10 @@ function checkPostcode({ keys, row }: KeySource): Promise<string[]>[] {
         return [];
     }
     const key = valueOf({ keys, row }, 'postcodeKey');
-    const secret = valueOf({ keys, row }, 'postcodeSecret');
     if (key === null) {
         return refuse(DetailFault.Required, 'postcodeKey');
     }
+    const secret = valueOf({ keys, row }, 'postcodeSecret');
     if (secret === null) {
         return refuse(DetailFault.Required, 'postcodeSecret');
     }

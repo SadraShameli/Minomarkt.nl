@@ -41,10 +41,10 @@ export async function switchToSms(
     { shop, sms }: SavedContent,
 ): Promise<boolean> {
     const target = sms ? await smsFor(scope, row) : null;
-    const system = scope.resolve<SystemService>(SYSTEM_MODULE);
     if (sms === null || target === null) {
         return false;
     }
+    const system = scope.resolve<SystemService>(SYSTEM_MODULE);
     const { phone, values } = sms;
     const changed = {
         ...target,

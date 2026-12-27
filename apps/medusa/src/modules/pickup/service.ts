@@ -544,13 +544,13 @@ export class PickupService extends MedusaService({
             otherDays,
         });
         const time = judgeTime(wanted, situation);
+        if (time === null && openHoursOf(day, situation) === null) {
+            return throwProblem(ProblemCode.DayClosed, { day });
+        }
         const label =
             wanted.rule === TimeRule.Offered
                 ? wanted.chosen
                 : chosenTimeOf(wanted);
-        if (time === null && openHoursOf(day, situation) === null) {
-            return throwProblem(ProblemCode.DayClosed, { day });
-        }
         if (time === null) {
             return throwProblem(ProblemCode.TimeNotOffered, label);
         }

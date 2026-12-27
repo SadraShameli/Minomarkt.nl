@@ -19,13 +19,13 @@ export async function POST(
 ): Promise<void> {
     const { params, queryConfig, scope, validatedBody } = request;
     const { remove = [] } = validatedBody;
-    const listId = Id.parse(params.id);
     if (remove.length === 0) {
         throw new MedusaError(
             MedusaError.Types.INVALID_DATA,
             'Kies eerst welke gerechten uit de aanbieding gaan.',
         );
     }
+    const listId = Id.parse(params.id);
     await asOfferWork(request, listId, async (act) => {
         const removed = await fetchPriceListPriceIdsForProduct(
             listId,
