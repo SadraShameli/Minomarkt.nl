@@ -54,6 +54,9 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C46 | The new shop runs on the owner's own Debian server (27 December 2026) | Yes |
 | C47 | No second server. Copies are made by Dokploy's own backup, to the place the owner's other projects use already. Nothing watches the shop from outside (27 December 2026). This replaces the point about Uptime Kuma in C39 | Yes |
 | C48 | The code goes on GitHub on its own branch, as one clean version without the history of the building, so that the real images can be built (27 December 2026). Nothing is merged into `release` | Yes |
+| C49 | As many agents at the same time as there is code to write. They only write code: no shop, test, lint, type check or build while anything is still unwritten, also not to prove one repair (27 December 2026). This replaces the looks of single agents during the building | Yes |
+| C50 | The one test round at the end runs on the owner's PC and Mac, one heavy run at a time on the Mac. Tests and lint never run on the server (27 December 2026) | Yes |
+| C51 | No image is built on GitHub's machines. Dokploy builds the shop from the repository, as at sadra.nl (27 December 2026). This replaces the images of C48; the branch on GitHub stays | Yes |
 
 ## Independent reviews
 

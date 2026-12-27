@@ -1,6 +1,6 @@
 # How an Agent Builds
 
-**One heavy run at a time on the owner's Mac (the owner's word, 27 December 2026).** Many shops of 5 GB each next to each other crashed it. A shop, a data move, a test round or a build of ours runs alone, only inside a turn (`turn.sh take <branch>`), and never two in one turn. Docker itself is fine. A guard ends a second run, a run above 7 GB, and any run when less than a quarter of the memory is free. Never work around it, and start nothing without a turn. Ask the lead before you take one.
+**Only write code (the owner's word, 27 December 2026, C49 and C50).** Start no shop, data move, database, browser, test, lint, type check or build, also not to prove one repair. Prove by reading: follow the callers, the types and the installed source of the libraries. What only a run can prove goes in your report as one line for the final round: what to do and what must come out. A guard ends heavy runs on this Mac; never work around it.
 
 Every agent that writes code for the new shop reads this file first, then the files it names. The owner gave the go on 26 December 2026 (C39).
 
@@ -36,7 +36,7 @@ The tasks sometimes say that a test stands "next to" its code, or name it there.
 - Code of a part that is not merged yet: import it by the path and name that its plan or the contract fixes.
 - One commit per task, Conventional Commits, scope `shop`, no trailer, for example `feat(shop): write the three modes (P01-T004)`. Stage paths by name. Never push, never stash. Merging `nextjs-shop-build` into your own branch is allowed; the lead merges the other way, also while you still work. So **never rewrite a commit** (no amend, no rebase): a correction is a new commit.
 - Do not tick tasks in `tasks.md`. The lead does that at the merge.
-- **Look only when it is worth it, and one at a time.** This computer is shared by about 30 agents and its memory is full. Write everything first. Start the shop, a browser or databases once, at the end of your task, only for what cannot be seen by reading. Before starting, run `bash ~/.claude/projects/-Users-sadrashameli-Personal-minomarkt/tool/turn.sh take <your branch>`: it waits until one of six turns is free. Stop everything by your own process numbers and your own container names, and give the turn back with `turn.sh give <your branch>`. A turn lasts at most 15 minutes. What you could not look at goes in your report; the final round looks at it.
+- **Do not look at the running shop.** Many shops at once crashed this Mac. The final round looks at everything; put what must be looked at in your report.
 - Start no other agents. Do not start the shop, databases or containers unless your brief says so: they are shared by everyone on this computer.
 - **Never print the environment or a file with settings**, also not through a script, `env`, `printenv`, `process.env`, `docker inspect` or a dump of an error: this computer holds real keys. Start programs with only the settings they need.
 - Temporary files only in your own folder from `mktemp -d`; remove only that folder.
