@@ -2,7 +2,7 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
-import type { TextView } from '~/server/content';
+import type { TextView } from '~/server/content-view';
 
 import { isFilled } from './is-filled';
 import { SiteText } from './site-text';

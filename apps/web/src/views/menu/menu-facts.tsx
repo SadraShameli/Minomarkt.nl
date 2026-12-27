@@ -7,7 +7,7 @@ import { ArrowLink } from '~/components/page/arrow-link';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
-import type { ContentBlock } from '~/server/content';
+import type { ContentBlock } from '~/server/content-view';
 import { actionOf } from '~/views/parts/actions';
 import { Words } from '~/views/parts/block-values';
 import { PartValues } from '~/views/parts/drawing-list';

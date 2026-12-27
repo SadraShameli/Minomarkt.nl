@@ -23,8 +23,8 @@ import {
 } from '~/features/findability';
 import { PackagesScreen } from '~/features/menu/packages/packages-screen';
 import { packagesView } from '~/features/menu/packages/packages-selection';
-import { readGlobal, readSite } from '~/server/content';
 import { addressOf } from '~/server/content-address';
+import { readGlobal, readSite } from '~/server/content/site';
 import { readMenu, readSettings } from '~/server/shop';
 
 const PackagesPageFields = z.object({

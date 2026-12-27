@@ -16,11 +16,13 @@ const { readers, SITE } = vi.hoisted(() => ({
 
 vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
 vi.mock('~/environment', () => ({ environment: { SITE_ADDRESS: SITE } }));
-vi.mock('~/server/content', () => ({
+vi.mock('~/server/content/articles', () => ({
     readArticles: readers.readArticles,
-    readPageLinks: readers.readPageLinks,
-    readPages: readers.readPages,
 }));
+vi.mock('~/server/content/page-links', () => ({
+    readPageLinks: readers.readPageLinks,
+}));
+vi.mock('~/server/content/pages', () => ({ readPages: readers.readPages }));
 vi.mock('~/server/shop', () => ({
     readMenu: readers.readMenu,
     readSettings: readers.readSettings,

@@ -7,7 +7,7 @@ import { ListBar } from '~/components/page/list-bar';
 import { ListEmpty } from '~/components/page/list-empty';
 import { ListStatus } from '~/components/page/list-status';
 import { Pager } from '~/components/page/pager';
-import { readArticles, readTopics } from '~/server/content';
+import { readArticles, readTopics } from '~/server/content/articles';
 import { ArticleCards } from '~/views/parts/article-card';
 import { cardsOf } from '~/views/parts/article-facts';
 

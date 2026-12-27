@@ -6,7 +6,7 @@ import { PageBase } from '~/components/frame/page-base';
 import { SiteFrame } from '~/components/frame/site-frame';
 import { environment } from '~/environment';
 import { siteMetadata } from '~/features/findability';
-import { readSite } from '~/server/content';
+import { readSite } from '~/server/content/site';
 
 export async function generateMetadata(): Promise<Metadata> {
     await connection();

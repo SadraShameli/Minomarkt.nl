@@ -6,7 +6,7 @@ import type {
     WebSiteLeaf,
 } from 'schema-dts';
 
-import type { ArticleSummary } from '~/server/content';
+import type { ArticleSummary } from '~/server/content/articles';
 
 import {
     fullAddress,

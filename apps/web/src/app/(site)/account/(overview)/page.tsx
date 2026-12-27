@@ -3,7 +3,7 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
-import { readPage } from '~/server/content';
+import { readPage } from '~/server/content/pages';
 import { OpenPageView } from '~/views/content-page';
 
 export default async function AccountPage({

@@ -409,7 +409,7 @@ files = ["apps/web/src/**"]
 [lint.overrides.rules]
 "no-restricted-imports" = [
     "error",
-    { paths = [{ name = "payload", importNames = ["getPayload"], message = "Read content through server/content.ts." }], patterns = [{ regex = "^\\.\\.(?:/|$)", message = "Write ~/ for another folder of the site." }, { regex = "^(?:@medusajs/|pg$|pg/)", message = "The site never reaches Medusa's code or database. Ask through server/shop.ts." }] },
+    { paths = [{ name = "payload", importNames = ["getPayload"], message = "Read content through a file of server/content/." }], patterns = [{ regex = "^\\.\\.(?:/|$)", message = "Write ~/ for another folder of the site." }, { regex = "^(?:@medusajs/|pg$|pg/)", message = "The site never reaches Medusa's code or database. Ask through server/shop.ts." }] },
 ]
 "no-restricted-properties" = [
     "error",
@@ -471,9 +471,8 @@ files = [
 
 [[lint.overrides]]
 files = [
-    "apps/web/src/server/**",
-    "apps/web/src/content/**",
-    "apps/web/src/app/internal/**",
+    "apps/web/src/server/content/**",
+    "apps/web/src/content/tools/command.ts",
 ]
 
 [lint.overrides.rules]

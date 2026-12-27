@@ -4,7 +4,7 @@ import * as z from 'zod';
 
 import { PageAnchor } from '~/content/utilities/page-anchors';
 import { PageBlock } from '~/content/utilities/screen-blocks';
-import type { OpenPage } from '~/server/content';
+import type { OpenPage } from '~/server/content/pages';
 import { RecordValue } from '~/views/parts/block-values';
 import { firstBlock } from '~/views/parts/page-blocks';
 

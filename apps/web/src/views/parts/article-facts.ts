@@ -1,7 +1,7 @@
 import { dayOf } from '@minomarkt/shared/dates';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 
-import type { ArticleSummary } from '~/server/content';
+import type { ArticleSummary } from '~/server/content/articles';
 
 import type { ArticleCardFacts } from './article-card';
 

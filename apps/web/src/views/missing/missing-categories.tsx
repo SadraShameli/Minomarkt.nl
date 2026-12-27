@@ -7,7 +7,8 @@ import { CategoryCards } from '~/components/page/category-cards';
 import { Panel } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
 import { readSearchCategories } from '~/features/search';
-import { readMenus, readPageLinks } from '~/server/content';
+import { readMenus } from '~/server/content/menus';
+import { readPageLinks } from '~/server/content/page-links';
 
 const TITLE_ID = 'missing-categories';
 const USUAL_OVERVIEW = 'Bekijk alles';

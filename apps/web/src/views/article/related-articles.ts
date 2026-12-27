@@ -1,4 +1,4 @@
-import type { ArticleSummary } from '~/server/content';
+import type { ArticleSummary } from '~/server/content/articles';
 
 const MOST_RELATED = 3;
 

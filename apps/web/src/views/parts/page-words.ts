@@ -1,7 +1,11 @@
 import * as z from 'zod';
 
-import type { ContentBlock, OpenPage, TextView } from '~/server/content';
-import { plainText } from '~/server/content-view';
+import {
+    type ContentBlock,
+    plainText,
+    type TextView,
+} from '~/server/content-view';
+import type { OpenPage } from '~/server/content/pages';
 
 const PartOfPage = z.object({
     address: z.undefined().optional(),

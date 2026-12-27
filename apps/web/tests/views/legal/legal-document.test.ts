@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { TextNode, TextView } from '~/server/content';
+import type { TextNode, TextView } from '~/server/content-view';
 import { consentPlace, splitIntroduction } from '~/views/legal/legal-document';
 
 const ITALIC = 2;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { TextNode } from '~/server/content';
+import type { TextNode } from '~/server/content-view';
 import { linkDishNames } from '~/views/article/dish-links';
 
 const DISHES = [

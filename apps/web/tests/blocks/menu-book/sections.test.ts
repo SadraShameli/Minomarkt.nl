@@ -12,7 +12,8 @@ const { readMenu, readPageById, readPageLinks } = vi.hoisted(() => ({
     readPageLinks: vi.fn(),
 }));
 
-vi.mock('~/server/content', () => ({ readPageById, readPageLinks }));
+vi.mock('~/server/content/page-links', () => ({ readPageLinks }));
+vi.mock('~/server/content/pages', () => ({ readPageById }));
 vi.mock('~/server/shop', () => ({ readMenu }));
 vi.mock(
     '~/features/menu/card',

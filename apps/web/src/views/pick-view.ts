@@ -1,11 +1,7 @@
 import { PageLink } from '~/content/utilities/page-link-list';
 import { PageBlock, SCREEN_BLOCKS } from '~/content/utilities/screen-blocks';
-import type {
-    ClosedPage,
-    OpenPage,
-    PageLinksView,
-    PageView,
-} from '~/server/content';
+import type { PageLinksView } from '~/server/content/page-links';
+import type { ClosedPage, OpenPage, PageView } from '~/server/content/pages';
 
 export const ViewName = {
     About: 'about',

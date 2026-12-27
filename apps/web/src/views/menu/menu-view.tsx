@@ -3,7 +3,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { MenuBook } from '~/blocks/menu-book/menu-book';
 import { MENU_BOOK } from '~/blocks/menu-book/menu-settings';
 import { Panels, PanelTone } from '~/components/page/panels';
-import type { ContentBlock } from '~/server/content';
+import type { ContentBlock } from '~/server/content-view';
 import { readMenu } from '~/server/shop';
 import { anchorsOf } from '~/views/anchors';
 import { BlockBoundary } from '~/views/block-boundary';

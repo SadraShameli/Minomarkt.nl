@@ -1,7 +1,7 @@
 import * as z from 'zod';
 
 import type { MenuCardSettings } from '~/features/menu/card';
-import type { ContentBlock } from '~/server/content';
+import type { ContentBlock } from '~/server/content-view';
 
 export const MENU_BOOK = 'menu-book';
 

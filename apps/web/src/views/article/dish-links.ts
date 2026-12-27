@@ -1,8 +1,8 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 
 import { LinkKind } from '~/content/fields/link';
-import type { TextNode, TextView } from '~/server/content';
 import { addressOf } from '~/server/content-address';
+import type { TextNode, TextView } from '~/server/content-view';
 
 type NamedDish = Pick<Dish, 'address' | 'name'>;
 

@@ -4,7 +4,7 @@ import * as z from 'zod';
 import { Card } from '~/components/ui/card';
 import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
 import { NewsletterForm, RequestForm } from '~/features/requests';
-import { readPageLinks } from '~/server/content';
+import { readPageLinks } from '~/server/content/page-links';
 import { Words } from '~/views/parts/block-values';
 import type { BlockProps } from '~/views/types';
 

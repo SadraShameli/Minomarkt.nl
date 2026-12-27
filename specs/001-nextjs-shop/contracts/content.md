@@ -14,7 +14,7 @@
 
 ## Reading
 
-`apps/web/src/server/` holds the only two doors: `shop.ts` (Medusa, with the site key) and `content.ts` (Payload's own functions in the same process). Pages and actions use only these. Both use the cache names below. `session.ts` is the only file that writes the cookie of a signed-in customer. All three are P06's.
+`apps/web/src/server/` holds the only two doors: `shop.ts` (Medusa, with the site key) and the folder `content/`, one file per subject (Payload's own functions in the same process). Pages and actions use only these. Both use the cache names below. `session.ts` is the only file that writes the cookie of a signed-in customer. All three are P06's.
 
 Medusa reads from the site only through the internal addresses in [machine-addresses.md](machine-addresses.md#internal-addresses): photos, page records for the search, and the categories of the menu page (`GET /internal/menu-book`, P27).
 
@@ -26,6 +26,8 @@ Medusa reads from the site only through the internal addresses in [machine-addre
 | `content`, on everything read from Payload, because a page shows addresses and photos of other records | Payload, after every save |
 
 A cached part never holds anything of one visitor. Cart, account and order parts are loaded apart, so a page can come from the cache and still show the visitor's cart.
+
+Both doors remember through `keep.ts`, on `unstable_cache`, and not with `use cache` and `cacheTag` as sadra.nl: in production the memory that Next.js 16.5 has for `use cache` gives nothing back once `revalidate` has passed, so a read that fails has no old answer left, and the shop promises that the last answer stays ([store-api.md](store-api.md#fresh-data)). Only a cache handler of our own could keep it, and that is more code than `keep.ts`.
 
 ## Staff sign-in for Payload
 

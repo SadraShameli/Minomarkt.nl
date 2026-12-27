@@ -22,8 +22,8 @@ import {
 import { readCatalogue } from '~/features/menu/catalogue/read-catalogue';
 import type { CataloguePlace } from '~/features/menu/catalogue/selection';
 import { unbroken } from '~/lib/unbroken';
-import type { ContentBlock } from '~/server/content';
 import { addressOf } from '~/server/content-address';
+import type { ContentBlock } from '~/server/content-view';
 import { anchorsOf } from '~/views/anchors';
 import { MenuFacts } from '~/views/menu/menu-facts';
 import { ShopItemIds, Words } from '~/views/parts/block-values';

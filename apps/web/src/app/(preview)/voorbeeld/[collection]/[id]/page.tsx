@@ -4,7 +4,7 @@ import { connection } from 'next/server';
 
 import { LivePreview } from '~/content/admin/live-preview';
 import { environment } from '~/environment';
-import { readDraft } from '~/server/content';
+import { readDraft } from '~/server/content/draft';
 import { ArticleView } from '~/views/article/article-view';
 import { OpenPageView } from '~/views/content-page';
 

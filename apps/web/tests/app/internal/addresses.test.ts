@@ -22,13 +22,17 @@ vi.mock('~/server/shop', () => ({
     readMenu: readers.readMenu,
     readSettings: readers.readSettings,
 }));
-vi.mock('~/server/content', () => ({
-    noteUnknownAddress,
+vi.mock('~/server/content/articles', () => ({
     readArticles: readers.readArticles,
+}));
+vi.mock('~/server/content/page-links', () => ({
     readPageLinks: readers.readPageLinks,
-    readPages: readers.readPages,
+}));
+vi.mock('~/server/content/pages', () => ({ readPages: readers.readPages }));
+vi.mock('~/server/content/redirects', () => ({
     readRedirects: readers.readRedirects,
 }));
+vi.mock('~/server/content/unknown-addresses', () => ({ noteUnknownAddress }));
 
 const MENU = {
     categories: [{ address: 'kapsalon', id: 'c1' }],

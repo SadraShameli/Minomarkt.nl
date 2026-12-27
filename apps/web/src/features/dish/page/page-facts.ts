@@ -12,7 +12,9 @@ import {
     type Crumb,
     type MetadataFacts,
 } from '~/features/findability';
-import { readPageLinks, readSite, type RecordView } from '~/server/content';
+import type { RecordView } from '~/server/content-view';
+import { readPageLinks } from '~/server/content/page-links';
+import { readSite } from '~/server/content/site';
 import { readSettings } from '~/server/shop';
 import { readShopFacts } from '~/views/parts/read-shop-facts';
 import { answerOrNull } from '~/views/parts/shop-answer';

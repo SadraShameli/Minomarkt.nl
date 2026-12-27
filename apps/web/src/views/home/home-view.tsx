@@ -8,7 +8,7 @@ import {
 } from '~/components/ui/alert';
 import { blocks as knownBlocks } from '~/content/lists/blocks';
 import { PageBlock } from '~/content/utilities/screen-blocks';
-import type { ContentBlock } from '~/server/content';
+import type { ContentBlock } from '~/server/content-view';
 import { neededBlock, otherBlocks } from '~/views/parts/page-blocks';
 import type { ViewProps } from '~/views/types';
 

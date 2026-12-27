@@ -1,11 +1,7 @@
 import * as z from 'zod';
 
-import {
-    type ContentValues,
-    type QuestionView,
-    readQuestions,
-    type TextView,
-} from '~/server/content';
+import type { ContentValues, TextView } from '~/server/content-view';
+import { type QuestionView, readQuestions } from '~/server/content/questions';
 import { RecordValue, TextValue, Words } from '~/views/parts/block-values';
 import { isFilled } from '~/views/parts/is-filled';
 

@@ -24,15 +24,14 @@ import {
 } from '~/features/findability';
 import { cardCategories } from '~/features/menu/card';
 import {
-    type ArticleView,
     type ContentBlock,
     type ContentValues,
-    type OpenPage,
-    readPage,
-    readPageLinks,
-    readSite,
-} from '~/server/content';
-import { plainText } from '~/server/content-view';
+    plainText,
+} from '~/server/content-view';
+import type { ArticleView } from '~/server/content/articles';
+import { readPageLinks } from '~/server/content/page-links';
+import { type OpenPage, readPage } from '~/server/content/pages';
+import { readSite } from '~/server/content/site';
 import { readMenu } from '~/server/shop';
 
 import { blocksOnPage } from './anchors';

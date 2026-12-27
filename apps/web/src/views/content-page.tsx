@@ -14,13 +14,9 @@ import {
 } from '~/features/findability';
 import { askedPage } from '~/features/menu/catalogue/selection';
 import { MISSING_PAGE } from '~/lib/missing-page';
-import {
-    type OpenPage,
-    type PageView,
-    readPage,
-    readPageLinks,
-    readTopics,
-} from '~/server/content';
+import { readTopics } from '~/server/content/articles';
+import { readPageLinks } from '~/server/content/page-links';
+import { type OpenPage, type PageView, readPage } from '~/server/content/pages';
 import { readOpenedPage } from '~/server/page-password';
 
 import { BlockBoundary } from './block-boundary';

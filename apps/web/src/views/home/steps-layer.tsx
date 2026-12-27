@@ -1,7 +1,7 @@
 import { EntranceEffect } from '~/components/motion/effects';
 import { SplitWords } from '~/components/motion/split-title';
 import { StepList } from '~/components/page/step-list';
-import type { ArticleSummary } from '~/server/content';
+import type { ArticleSummary } from '~/server/content/articles';
 import { ArticleRow } from '~/views/parts/article-row';
 
 import type { HomeSteps } from './home-data';

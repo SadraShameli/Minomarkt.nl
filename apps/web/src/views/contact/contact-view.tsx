@@ -15,7 +15,7 @@ import type { TrailLink } from '~/components/page/trail';
 import { PageAnchor } from '~/content/utilities/page-anchors';
 import { PageBlock } from '~/content/utilities/screen-blocks';
 import { unbroken } from '~/lib/unbroken';
-import type { ContentValues } from '~/server/content';
+import type { ContentValues } from '~/server/content-view';
 import { readSettings, readStatus } from '~/server/shop';
 import { actionOf, actionsOf } from '~/views/parts/actions';
 import { LinkValue, Words } from '~/views/parts/block-values';

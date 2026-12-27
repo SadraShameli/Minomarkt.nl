@@ -6,7 +6,7 @@ const { describeContentPage } = vi.hoisted(() => ({
     describeContentPage: vi.fn(),
 }));
 
-vi.mock('~/server/content', () => ({ readPage: vi.fn() }));
+vi.mock('~/server/content/pages', () => ({ readPage: vi.fn() }));
 vi.mock('~/views/content-page', () => ({
     describeContentPage,
     OpenPageView: () => null,

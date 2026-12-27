@@ -3,12 +3,9 @@ import 'server-only';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 
 import { type MenuSectionPlace, menuSections } from '~/features/menu/card';
-import {
-    type ContentBlock,
-    type OpenPage,
-    readPageById,
-    readPageLinks,
-} from '~/server/content';
+import type { ContentBlock } from '~/server/content-view';
+import { readPageLinks } from '~/server/content/page-links';
+import { type OpenPage, readPageById } from '~/server/content/pages';
 import { readMenu } from '~/server/shop';
 import { blocksOnPage } from '~/views/anchors';
 

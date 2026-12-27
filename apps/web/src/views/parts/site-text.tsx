@@ -15,7 +15,7 @@ import * as z from 'zod';
 
 import { Photo } from '~/components/photo/photo';
 import { cn } from '~/lib/utils';
-import type { TextNode, TextView } from '~/server/content';
+import type { TextNode, TextView } from '~/server/content-view';
 
 import { PhotoValue } from './block-values';
 import { headingIdOf, wordsOf } from './headings';

@@ -2,7 +2,7 @@ import * as z from 'zod';
 
 import { cleanName } from '~/content/fields/address';
 import { ANCHOR } from '~/content/fields/anchor';
-import type { ContentBlock, TextNode } from '~/server/content';
+import type { ContentBlock, TextNode } from '~/server/content-view';
 import { anchorsOf } from '~/views/anchors';
 import type { PageContent } from '~/views/types';
 

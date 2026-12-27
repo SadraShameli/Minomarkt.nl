@@ -4,7 +4,7 @@ import type { MetadataRoute } from 'next';
 import { connection } from 'next/server';
 
 import { HOME_ADDRESS } from '~/content/fields/address';
-import { readSite } from '~/server/content';
+import { readSite } from '~/server/content/site';
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
     await connection();

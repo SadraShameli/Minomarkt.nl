@@ -8,7 +8,7 @@ import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
-import type { ContentBlock } from '~/server/content';
+import type { ContentBlock } from '~/server/content-view';
 import { anchorsOf } from '~/views/anchors';
 import { Words } from '~/views/parts/block-values';
 import { DrawingList, PartValues } from '~/views/parts/drawing-list';

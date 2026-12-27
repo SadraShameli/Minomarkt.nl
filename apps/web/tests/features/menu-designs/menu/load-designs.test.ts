@@ -15,7 +15,7 @@ const { readMenu, readMenuDesigns, readSettings } = vi.hoisted(() => ({
 vi.mock('~/environment', () => ({
     environment: { SITE_ADDRESS: 'https://shop.example.test' },
 }));
-vi.mock('~/server/content', () => ({ readMenuDesigns }));
+vi.mock('~/server/content/menu-designs', () => ({ readMenuDesigns }));
 vi.mock('~/server/shop', () => ({ readMenu, readSettings }));
 
 const BUSY = { code: 'busy', values: {} };

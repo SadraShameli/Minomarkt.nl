@@ -24,7 +24,8 @@ vi.mock('~/server/shop', () => ({
     }),
     readStatus: async () => ({}),
 }));
-vi.mock('~/server/content', () => ({ readArticles, readQuotes }));
+vi.mock('~/server/content/articles', () => ({ readArticles }));
+vi.mock('~/server/content/quotes-and-logos', () => ({ readQuotes }));
 
 const STEP = { text: null, title: null };
 const HOME = {

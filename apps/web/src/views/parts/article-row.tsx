@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { SplitWords } from '~/components/motion/split-title';
 import { Photo } from '~/components/photo/photo';
 import { unbroken } from '~/lib/unbroken';
-import type { ArticleSummary } from '~/server/content';
+import type { ArticleSummary } from '~/server/content/articles';
 
 import { RowWhenNear } from './row-when-near';
 

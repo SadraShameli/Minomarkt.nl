@@ -30,7 +30,12 @@ vi.mock('react', async (load) => ({
 vi.mock('~/environment', () => ({
     environment: { SITE_ADDRESS: 'https://shop.example.test' },
 }));
-vi.mock('~/server/content', () => door);
+vi.mock('~/server/content/articles', () => door);
+vi.mock('~/server/content/menus', () => door);
+vi.mock('~/server/content/page-links', () => door);
+vi.mock('~/server/content/pages', () => door);
+vi.mock('~/server/content/search-pages', () => door);
+vi.mock('~/server/content/site', () => door);
 vi.mock('~/server/page-password', () => ({ readOpenedPage }));
 vi.mock('~/server/shop', () => ({ readSettings }));
 vi.mock('~/views/block-boundary', () => ({ BlockBoundary: 'boundary' }));

@@ -29,9 +29,11 @@ vi.mock('react', async (original) => ({
     cache: (read: unknown) => read,
 }));
 vi.mock('~/features/search/server', () => ({ searchSite: calls.searchSite }));
-vi.mock('~/server/content', () => ({
-    readMenus: calls.readMenus,
+vi.mock('~/server/content/menus', () => ({ readMenus: calls.readMenus }));
+vi.mock('~/server/content/page-links', () => ({
     readPageLinks: calls.readPageLinks,
+}));
+vi.mock('~/server/content/redirects', () => ({
     readRedirects: calls.readRedirects,
 }));
 vi.mock('~/server/shop', () => ({ readMenu: calls.readMenu }));

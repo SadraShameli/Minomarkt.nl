@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { OpenPage } from '~/server/content';
+import type { OpenPage } from '~/server/content/pages';
 import { ArticleRecords, PageRecords } from '~/views/page-records';
 
 import { facts } from '../features/findability/structured-data/facts';
@@ -20,7 +20,11 @@ const { door, shop } = vi.hoisted(() => ({
 vi.mock('~/environment', () => ({
     environment: { SITE_ADDRESS: 'https://shop.example.test' },
 }));
-vi.mock('~/server/content', () => door);
+vi.mock('~/server/content/page-links', () => door);
+vi.mock('~/server/content/pages', () => door);
+vi.mock('~/server/content/questions', () => door);
+vi.mock('~/server/content/search-pages', () => door);
+vi.mock('~/server/content/site', () => door);
 vi.mock('~/server/shop', () => shop);
 
 interface Shown {

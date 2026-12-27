@@ -7,14 +7,11 @@ import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { environment } from '~/environment';
-import {
-    readArticles,
-    readPageLinks,
-    readPages,
-    readRedirects,
-    type RedirectGoal,
-} from '~/server/content';
 import { addressOf } from '~/server/content-address';
+import { readArticles } from '~/server/content/articles';
+import { readPageLinks } from '~/server/content/page-links';
+import { readPages } from '~/server/content/pages';
+import { readRedirects, type RedirectGoal } from '~/server/content/redirects';
 import { readMenu, readSettings } from '~/server/shop';
 
 import type { StoredAddressBook } from './address-book';

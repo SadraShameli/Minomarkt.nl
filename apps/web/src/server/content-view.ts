@@ -356,7 +356,7 @@ function eachOf<View>(
         : [];
 }
 
-export async function viewOfBlock(
+async function viewOfBlock(
     row: unknown,
     fieldsOfBlock: FieldsOfBlock,
 ): Promise<ContentBlock | null> {
@@ -371,6 +371,16 @@ export async function viewOfBlock(
               blockType: block.blockType,
               id: block.id,
           };
+}
+
+export async function viewOfBlocks(
+    rows: readonly unknown[],
+    fieldsOfBlock: FieldsOfBlock,
+): Promise<ContentBlock[]> {
+    const views = await Promise.all(
+        rows.map((row) => viewOfBlock(row, fieldsOfBlock)),
+    );
+    return views.filter((view) => view !== null);
 }
 
 async function viewOfField(
@@ -401,11 +411,10 @@ async function viewOfField(
             );
         }
         case 'blocks': {
-            const rows = z.array(z.unknown()).parse(value ?? []);
-            const views = await Promise.all(
-                rows.map((row) => viewOfBlock(row, fieldsOfBlock)),
+            return viewOfBlocks(
+                z.array(z.unknown()).parse(value ?? []),
+                fieldsOfBlock,
             );
-            return views.filter((view) => view !== null);
         }
         case 'richText': {
             return textFrom(value, fieldsOfBlock);

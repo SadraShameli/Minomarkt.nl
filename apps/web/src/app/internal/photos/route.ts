@@ -1,7 +1,7 @@
 import { PhotoQuestion } from '@minomarkt/shared/shapes/photos';
 import type { NextRequest } from 'next/server';
 
-import { readPhotoList } from '~/server/content';
+import { readPhotoList } from '~/server/content/photos';
 
 export async function GET(request: NextRequest): Promise<Response> {
     const question = PhotoQuestion.safeParse(

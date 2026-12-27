@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import type { ContentBlock, ContentValues } from '~/server/content';
+import type { ContentBlock, ContentValues } from '~/server/content-view';
 
 const Part = z.looseObject({ isShown: z.boolean().nullish() });
 

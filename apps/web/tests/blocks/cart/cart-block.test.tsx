@@ -30,7 +30,8 @@ vi.mock('~/features/cart/server/load-cart', () => ({
     loadCart: () => Promise.resolve({ kept: null, problem: null }),
 }));
 vi.mock('~/features/menu', () => ({ PackageRow: Packages }));
-vi.mock('~/server/content', () => content);
+vi.mock('~/server/content/page-links', () => content);
+vi.mock('~/server/content/pages', () => content);
 vi.mock('~/server/shop', () => shop);
 vi.mock('~/views/parts/read-trail', () => ({
     readPageBreadcrumb: () => Promise.resolve({ links: [] }),

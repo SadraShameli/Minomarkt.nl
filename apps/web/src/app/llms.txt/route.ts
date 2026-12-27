@@ -4,7 +4,9 @@ import { connection } from 'next/server';
 import { USUAL_ADDRESSES } from '~/components/frame/page-addresses';
 import { environment } from '~/environment';
 import { aiText } from '~/features/findability/ai-text';
-import { readArticles, readPageLinks, readPages } from '~/server/content';
+import { readArticles } from '~/server/content/articles';
+import { readPageLinks } from '~/server/content/page-links';
+import { readPages } from '~/server/content/pages';
 import { readMenu, readSettings } from '~/server/shop';
 
 export async function GET(): Promise<Response> {

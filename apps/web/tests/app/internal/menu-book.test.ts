@@ -9,7 +9,8 @@ const { readPageById, readPageLinks } = vi.hoisted(() => ({
 }));
 
 vi.mock('next/server', () => ({ connection: async () => undefined }));
-vi.mock('~/server/content', () => ({ readPageById, readPageLinks }));
+vi.mock('~/server/content/page-links', () => ({ readPageLinks }));
+vi.mock('~/server/content/pages', () => ({ readPageById }));
 
 const PAGE = {
     address: '/menu/',

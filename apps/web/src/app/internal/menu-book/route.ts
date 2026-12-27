@@ -5,7 +5,8 @@ import {
 import { connection } from 'next/server';
 
 import { MENU_BOOK, menuSettings } from '~/blocks/menu-book/menu-settings';
-import { readPageById, readPageLinks } from '~/server/content';
+import { readPageLinks } from '~/server/content/page-links';
+import { readPageById } from '~/server/content/pages';
 import { blocksOnPage } from '~/views/anchors';
 
 async function readMenuBook(): Promise<MenuBookAnswer> {

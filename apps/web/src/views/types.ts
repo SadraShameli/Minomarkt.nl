@@ -1,7 +1,8 @@
 import type { SearchParams } from 'nuqs/server';
 import type { ComponentType } from 'react';
 
-import type { ContentBlock, OpenPage } from '~/server/content';
+import type { ContentBlock } from '~/server/content-view';
+import type { OpenPage } from '~/server/content/pages';
 
 export const BlockPlace = {
     Part: 'part',

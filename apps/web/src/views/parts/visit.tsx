@@ -10,7 +10,7 @@ import {
 } from '~/components/page/contact-details';
 import { OpeningHours } from '~/components/page/opening-hours';
 import { OpeningStatus } from '~/components/page/opening-status';
-import type { ContentValues, TextView } from '~/server/content';
+import type { ContentValues, TextView } from '~/server/content-view';
 import { readSettings, readStatus } from '~/server/shop';
 
 import { PanelText } from './panel-text';

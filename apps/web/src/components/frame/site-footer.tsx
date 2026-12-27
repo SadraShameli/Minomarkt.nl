@@ -13,7 +13,8 @@ import { LAST_PANEL_COLOR } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
-import type { LinkView, LogoView } from '~/server/content';
+import type { LinkView } from '~/server/content-view';
+import type { LogoView } from '~/server/content/quotes-and-logos';
 
 import {
     FooterGroup,

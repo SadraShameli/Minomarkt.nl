@@ -29,7 +29,9 @@ import {
     PlaceSort,
     placeTexts,
 } from '~/features/menu/catalogue/term-texts';
-import { readPageById, readPageLinks, readSite } from '~/server/content';
+import { readPageLinks } from '~/server/content/page-links';
+import { readPageById } from '~/server/content/pages';
+import { readSite } from '~/server/content/site';
 import { readSettings } from '~/server/shop';
 import { Blocks } from '~/views/render-blocks';
 import type { PageContent } from '~/views/types';

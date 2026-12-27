@@ -12,7 +12,7 @@ import {
     navigationOf,
 } from '~/components/frame/navigation';
 import { LinkKind } from '~/content/fields/link';
-import type { MenuItemView, MenuLinkView } from '~/server/content';
+import type { MenuItemView, MenuLinkView } from '~/server/content/menus';
 
 const ORDER_PAGE = '/producten/';
 const NO_MENU: HeaderMenu = { categories: [], dishes: [], packages: [] };

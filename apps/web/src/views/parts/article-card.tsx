@@ -9,7 +9,7 @@ import { Photo } from '~/components/photo/photo';
 import { dateText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
-import type { ArticleSummary } from '~/server/content';
+import type { ArticleSummary } from '~/server/content/articles';
 
 export interface ArticleCardFacts extends Pick<
     ArticleSummary,

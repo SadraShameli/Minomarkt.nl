@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import type { TextNode } from '~/server/content';
+import type { TextNode } from '~/server/content-view';
 import { SiteText } from '~/views/parts/site-text';
 import { adaptWith, isAtTop, isInTopList } from '~/views/parts/text-entrances';
 

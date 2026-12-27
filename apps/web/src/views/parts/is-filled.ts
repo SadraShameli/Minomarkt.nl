@@ -1,7 +1,7 @@
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
 import { hasText } from '@payloadcms/richtext-lexical/shared';
 
-import type { TextView } from '~/server/content';
+import type { TextView } from '~/server/content-view';
 
 export type FilledText = SerializedEditorState & TextView;
 

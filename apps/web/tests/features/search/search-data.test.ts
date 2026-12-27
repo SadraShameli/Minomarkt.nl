@@ -24,7 +24,8 @@ vi.mock('react', async (load) => ({
     ...(await load<typeof React>()),
     cache: (read: unknown) => read,
 }));
-vi.mock('~/server/content', () => ({ readPage, readPageLinks }));
+vi.mock('~/server/content/page-links', () => ({ readPageLinks }));
+vi.mock('~/server/content/pages', () => ({ readPage }));
 vi.mock('~/server/shop', () => ({ readMenu }));
 vi.mock('~/features/search/server/search-algolia', () => ({
     readListAtAlgolia: async () => null,

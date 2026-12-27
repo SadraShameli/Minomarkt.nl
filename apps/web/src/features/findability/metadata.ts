@@ -10,12 +10,9 @@ import type { Metadata } from 'next';
 
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { isPrivateAddress } from '~/features/measuring';
-import type {
-    ArticleView,
-    OpenPage,
-    SiteView,
-    TopicView,
-} from '~/server/content';
+import type { ArticleView, TopicView } from '~/server/content/articles';
+import type { OpenPage } from '~/server/content/pages';
+import type { SiteView } from '~/server/content/site';
 
 import {
     categoryDescription,
