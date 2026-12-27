@@ -79,7 +79,7 @@ describe('the one clean-up', () => {
     it('counts per kind and does each once, under its own name', async () => {
         const counts = await cleanUp(scope);
         expect(Object.keys(counts)).toEqual(mocks.order);
-        expect(new Set(mocks.order).size).toBe(26);
+        expect(new Set(mocks.order).size).toBe(27);
         expect(mocks.raise).not.toHaveBeenCalled();
     });
 
@@ -102,7 +102,7 @@ describe('the one clean-up', () => {
         });
         mocks.raise.mockRejectedValue(new Error('no database'));
         await expect(cleanUp(scope)).rejects.toThrow('Not every kind');
-        expect(mocks.order).toHaveLength(26);
+        expect(mocks.order).toHaveLength(27);
         expect(mocks.raise).toHaveBeenCalledOnce();
         expect(mocks.raise.mock.calls[0]?.[0].input).toMatchObject({
             kind: 'job_failed',
