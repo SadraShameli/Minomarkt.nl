@@ -232,7 +232,7 @@ Every newsletter request gets its row in `newsletter_signup` with the state of t
 - **Payments:** written straight as payment, capture and refund records, so no provider is called.
 - **Passwords:** the old password works once and is then replaced by a new hash. A password that the old shop made by itself (`default_password_nag` of the user is on) does not move: nobody knows it, and with it the customer would be asked to replace a password they never had.
 - **Confirmed address:** `customer_profile.confirmed_email` gets the address in small letters only when all three are true: `mino_confirmed_email` of the user is the same as the user's present address, no password moves with the account, and no Google connection moves with it. In every other case it stays empty. The old shop left a password and a Google connection alone when an address was confirmed, so its mark does not say that they belong to the owner of the address. The first link by mail then removes both and ends every session (P14, scenarios 12 and 13).
-- **Number of a customer in the old shop:** goes to `metadata.old_customer_number` of the customer in Medusa. It stays findable for staff.
+- **Number of a customer in the old shop:** goes to `metadata.old_customer_number` of the customer in Medusa.
 - **Google accounts of customers:** one sign-in identity per connection, with the provider `google`, Google's account number as `entity_id`, `customer_id` in `app_metadata`. `user_metadata` stays empty: the old shop does not keep which address Google had confirmed. So the connection works until a link confirms the customer's address for the first time, and is removed then (P14).
 
 The scripts of this try-out are with the private copies, as a start.

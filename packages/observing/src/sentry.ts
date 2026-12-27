@@ -14,5 +14,5 @@ export function startReports({ program, start }: Starting): void {
     if (!dsn || !mayLeave(OutsideService.ErrorReports)) {
         return;
     }
-    start(makeReportOptions({ commit: commit || undefined, dsn, program }));
+    start(makeReportOptions({ commit, dsn, program }));
 }

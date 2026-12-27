@@ -1459,22 +1459,6 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
-        "result": {
-          "name": "result",
-          "type": "jsonb",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "json"
-        },
         "email_key": {
           "name": "email_key",
           "type": "text",

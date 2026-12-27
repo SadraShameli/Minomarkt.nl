@@ -4,11 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BrevoResult, ContactStanding } from '~/lib/brevo/answers';
 import { connectBrevo, isNewsletterOn, openBrevo } from '~/lib/brevo/client';
 
-const { place, readKey, readSettings } = vi.hoisted(() => ({
-    place: {} as { BREVO_API_ROOT?: string },
-    readKey: vi.fn(),
-    readSettings: vi.fn(),
-}));
+const { place, readKey, readSettings } = vi.hoisted(() => {
+    const kept: { BREVO_API_ROOT?: string } = {};
+    return { place: kept, readKey: vi.fn(), readSettings: vi.fn() };
+});
 
 vi.mock('~/environment', () => ({ readEnvironment: () => place }));
 vi.mock('~/modules/system/settings/read', () => ({
@@ -65,7 +64,7 @@ describe('opening Brevo', () => {
         expect(await brevo?.invite({ email: EMAIL }, '')).toMatchObject({
             result: BrevoResult.Invited,
         });
-        expect(String(send.mock.calls[0]?.[0])).toMatch(
+        expect(sentAddress(send)).toMatch(
             /^http:\/\/localhost:5002\/brevo\/contacts\//,
         );
         expect(readKey).not.toHaveBeenCalled();

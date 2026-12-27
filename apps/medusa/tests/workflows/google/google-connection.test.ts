@@ -66,7 +66,8 @@ vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         DASHBOARD_ADDRESS: 'https://dashboard.example.test',
         SETTINGS_KEY: KEY,
-        ...outsideSettings(outside.address),
+        ...(process.env.SHOP_MODE === 'local' &&
+            outsideSettings(outside.address)),
     }),
 }));
 vi.mock('~/lib/redis', () => ({
@@ -116,11 +117,15 @@ function useSecret(value: string): void {
     calls.readKey.mockResolvedValue({ ok: true, value });
 }
 
-async function start(): Promise<URL> {
+async function askGoogle(): Promise<URL> {
     const { result } = await startGoogleConnection(scope).run({
         input: { person: owner, sessionId: 'session' },
     });
-    const answer = await fetch(result.address, { redirect: 'manual' });
+    return new URL(result.address);
+}
+
+async function start(): Promise<URL> {
+    const answer = await fetch(await askGoogle(), { redirect: 'manual' });
     return new URL(answer.headers.get('location') ?? '');
 }
 
@@ -230,10 +235,19 @@ describe('connecting Google', () => {
 });
 
 describe('connecting in the test shop', () => {
-    beforeEach(() => vi.stubEnv('SHOP_MODE', 'test'));
+    const send = vi.fn<typeof fetch>();
+
+    beforeEach(() => {
+        vi.stubEnv('SHOP_MODE', 'test');
+        vi.stubGlobal('fetch', send);
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
 
     it('goes to Google with a state and a proof of the code', async () => {
-        const address = await start();
+        const address = await askGoogle();
         expect(address.origin).toBe('https://accounts.google.com');
         expect(Object.fromEntries(address.searchParams)).toMatchObject({
             access_type: 'offline',
@@ -246,7 +260,7 @@ describe('connecting in the test shop', () => {
     });
 
     it('saves nothing without a lasting token', async () => {
-        const address = await start();
+        const address = await askGoogle();
         send.mockResolvedValueOnce(
             Response.json({
                 access_token: 'access',

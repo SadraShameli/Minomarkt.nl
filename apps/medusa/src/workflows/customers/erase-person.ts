@@ -275,7 +275,6 @@ async function eraseNow(
             file: null,
             id: requestId,
             next_attempt_at: null,
-            result: { orders: plan.person.orderIds.length },
             source_states: states,
             state: PrivacyState.Done,
         });
