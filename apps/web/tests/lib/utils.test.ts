@@ -20,6 +20,17 @@ describe('cn', () => {
         ['ease-linear', 'ease-soft'],
         ['font-sans', 'font-halal'],
         ['link-line', 'link-line-always'],
+        ['bg-none', 'link-line'],
+        ['gap-space-9-10', 'gap-2'],
+        ['mt-below-73-82', 'mt-0'],
+        ['w-size-114-132', 'w-full'],
+        ['top-gutter', 'top-4'],
+        ['shadow-card-pile', 'shadow-none'],
+        ['ease-spring', 'ease-[ease-in]'],
+        ['desktop:p-panel', 'desktop:p-0'],
+        ['hover:rounded-pill', 'hover:rounded-corner-14-16'],
+        ['text-15-16!', 'text-16-18!'],
+        ['text-white', 'text-primary-950'],
     ])('keeps only the last of %s and %s', (first, last) => {
         expect(cn(first, last)).toBe(last);
         expect(cn(last, first)).toBe(first);
@@ -36,6 +47,27 @@ describe('cn', () => {
 
     it('lets a text size with its own line height win', () => {
         expect(cn('leading-[1.3]', 'text-17-19/6')).toBe('text-17-19/6');
+    });
+
+    it.each([
+        ['p-space-20-24 px-gutter', 'p-4', 'p-4'],
+        ['size-touch', 'h-size-52-60', 'size-touch h-size-52-60'],
+        ['h-touch w-touch', 'size-size-44-52', 'size-size-44-52'],
+        [
+            'rounded-panel',
+            'rounded-b-corner-24-28',
+            'rounded-panel rounded-b-corner-24-28',
+        ],
+        ['rounded-b-corner-24-28', 'rounded-panel', 'rounded-panel'],
+        ['p-gutter', 'desktop:p-panel', 'p-gutter desktop:p-panel'],
+    ])('makes of %s and %s: %s', (first, last, both) => {
+        expect(cn(first, last)).toBe(both);
+    });
+
+    it('joins lists and leaves out what is not true', () => {
+        expect(cn('flex', false, null, undefined, ['gap-2', ['p-4']])).toBe(
+            'flex gap-2 p-4',
+        );
     });
 
     it.each([
