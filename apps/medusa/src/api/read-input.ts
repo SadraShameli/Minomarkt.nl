@@ -1,5 +1,5 @@
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 
