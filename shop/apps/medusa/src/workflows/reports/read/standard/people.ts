@@ -3,12 +3,9 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
-
 export const ERASED_CUSTOMER = 'Verwijderde klant';
 
-const NEVER_RECEIVED: OrderState[] = [
+const NEVER_RECEIVED: readonly OrderState[] = [
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
 ];
@@ -24,7 +21,74 @@ const OrderOfPerson = z.object({
         .nullish(),
 });
 
-const OrderOfAccount = OrderOfPerson.pick({ customer: true, id: true });
+const KEYS_OF = (order: string): string => `cross join lateral (
+        values ('email', ${order}."email_key"), ('phone', ${order}."phone_key")
+    ) as "own" ("kind", "value")`;
+
+const ORDERS_OF_SAME_PEOPLE = `
+    with recursive "received" as not materialized (
+        select "record"."id", "record"."order_id", "record"."placed_at",
+            "record"."email_key", "record"."phone_key",
+            "account"."id" as "account"
+        from "order_record" as "record"
+        left join "order" on "order"."id" = "record"."order_id"
+            and "order"."deleted_at" is null
+        left join "customer" as "account"
+            on "account"."id" = "order"."customer_id"
+            and "account"."has_account" and "account"."deleted_at" is null
+        where "record"."deleted_at" is null
+            and "record"."state" <> all(?)
+    ), "asked" as materialized (
+        select * from "received" where "order_id" = any(?)
+    ), "guest_key" ("kind", "value") as (
+        select "own"."kind", "own"."value" from "asked"
+        ${KEYS_OF('"asked"')}
+        where "asked"."account" is null and "own"."value" is not null
+        union
+        select "own"."kind", "own"."value" from "guest_key"
+        join lateral (
+            select "email_key", "phone_key" from "received"
+            where "guest_key"."kind" = 'email' and "account" is null
+                and "email_key" = "guest_key"."value"
+            union all
+            select "email_key", "phone_key" from "received"
+            where "guest_key"."kind" = 'phone' and "account" is null
+                and "phone_key" = "guest_key"."value"
+        ) as "same" on true
+        ${KEYS_OF('"same"')}
+        where "own"."value" is not null
+    )
+    select "order_id", "email_key", "phone_key", "account" from "received"
+    where "order_id" in (
+        select "order_id" from "asked"
+        union
+        select "id" from "order" where "deleted_at" is null
+            and "customer_id" in (select "account" from "asked")
+        union
+        select "order_id" from "order_record"
+        where "deleted_at" is null and "email_key" is not null
+            and "email_key" in (
+                select "value" from "guest_key" where "kind" = 'email'
+            )
+        union
+        select "order_id" from "order_record"
+        where "deleted_at" is null and "phone_key" is not null
+            and "phone_key" in (
+                select "value" from "guest_key" where "kind" = 'phone'
+            )
+    )
+    order by "placed_at", "id"`;
+
+const OrdersOfPeople = z.object({
+    rows: z.array(
+        z.object({
+            account: z.string().nullable(),
+            email_key: z.string().nullable(),
+            order_id: z.string(),
+            phone_key: z.string().nullable(),
+        }),
+    ),
+});
 
 export interface OrderContact {
     readonly accountId: string | null;
@@ -109,33 +173,19 @@ class People {
 
 export async function readPeopleOfOrders(
     scope: MedusaContainer,
+    orderIds: readonly string[],
 ): Promise<ReadonlyMap<string, PersonOfOrder>> {
-    const [records, { data }] = await Promise.all([
-        scope.resolve<OrdersService>(ORDERS_MODULE).listOrderRecords(
-            { state: { $nin: NEVER_RECEIVED } },
-            {
-                order: { placed_at: 'ASC', id: 'ASC' },
-                select: ['id', 'order_id', 'email_key', 'phone_key'],
-            },
-        ),
-        scope.resolve(ContainerRegistrationKeys.QUERY).graph({
-            entity: 'order',
-            fields: ['id', 'customer.id', 'customer.has_account'],
-        }),
-    ]);
-    const accounts = new Map(
-        z
-            .array(OrderOfAccount)
-            .parse(data)
-            .flatMap(({ customer, id }) =>
-                customer?.has_account ? [[id, customer.id] as const] : [],
-            ),
-    );
+    if (orderIds.length === 0) {
+        return new Map();
+    }
+    const found: unknown = await scope
+        .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+        .raw(ORDERS_OF_SAME_PEOPLE, [NEVER_RECEIVED, orderIds] as never);
+    const { rows } = OrdersOfPeople.parse(found);
     const people = new People();
-    for (const { email_key, order_id, phone_key } of records) {
-        const account = accounts.get(order_id);
+    for (const { account, email_key, order_id, phone_key } of rows) {
         const keys =
-            account === undefined
+            account === null
                 ? [
                       ...(email_key ? [`email:${email_key}`] : []),
                       ...(phone_key ? [`phone:${phone_key}`] : []),
@@ -147,7 +197,7 @@ export async function readPeopleOfOrders(
     }
     const known = new Set<string>();
     return new Map(
-        records.map(({ order_id }) => {
+        rows.map(({ order_id }) => {
             const personId = people.rootOf(`order:${order_id}`);
             const isFirst = !known.has(personId);
             known.add(personId);

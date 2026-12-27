@@ -16,6 +16,7 @@ import {
     RefundWay,
     WayToPay,
 } from '@minomarkt/shared/values/order';
+import { z } from 'zod';
 
 type Row = Readonly<Record<string, unknown>>;
 
@@ -89,6 +90,36 @@ function select(
     return sorted.slice(0, take ?? sorted.length);
 }
 
+const StoredOrders = z.array(
+    z.object({
+        customer: z
+            .object({ has_account: z.boolean(), id: z.string() })
+            .nullish(),
+        id: z.string(),
+    }),
+);
+
+function ordersOfPeople(
+    tables: Tables,
+    graph: Graph,
+    neverReceived: readonly string[],
+): Row[] {
+    const orders = StoredOrders.parse(graph({ entity: 'order' }));
+    return select(
+        tables.OrderRecords ?? [],
+        { state: { $nin: neverReceived } },
+        { order: { placed_at: 'ASC', id: 'ASC' } },
+    ).map(({ email_key, order_id, phone_key }) => {
+        const customer = orders.find(({ id }) => id === order_id)?.customer;
+        return {
+            account: customer?.has_account ? customer.id : null,
+            email_key,
+            order_id,
+            phone_key,
+        };
+    });
+}
+
 export function pretendShop(
     tables: Tables,
     graph: Graph = () => [],
@@ -107,15 +138,20 @@ export function pretendShop(
                     : undefined,
         },
     );
+    const parts: Readonly<Record<string, unknown>> = {
+        [ContainerRegistrationKeys.PG_CONNECTION]: {
+            raw: async (_sql: string, [neverReceived]: [string[]]) => ({
+                rows: ordersOfPeople(tables, graph, neverReceived),
+            }),
+        },
+        [ContainerRegistrationKeys.QUERY]: {
+            graph: async (question: Parameters<Graph>[0]) => ({
+                data: graph(question),
+            }),
+        },
+    };
     return {
-        resolve: (name: string) =>
-            name === ContainerRegistrationKeys.QUERY
-                ? {
-                      graph: async (question: Parameters<Graph>[0]) => ({
-                          data: graph(question),
-                      }),
-                  }
-                : lists,
+        resolve: (name: string) => parts[name] ?? lists,
     } as unknown as MedusaContainer;
 }
 
