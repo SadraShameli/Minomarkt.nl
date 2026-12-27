@@ -1,8 +1,8 @@
 import { PaperLayout } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { EscPosPrinter } from '../src/esc-pos-printer.ts';
-import { JOB } from './samples.ts';
+import { EscPosPrinter } from '../src/esc-pos-printer';
+import { JOB } from './samples';
 
 const COLUMNS = 48;
 const CUT = Buffer.from([0x1d, 0x56, 0x00]);

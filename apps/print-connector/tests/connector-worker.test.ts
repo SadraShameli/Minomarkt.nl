@@ -1,11 +1,11 @@
 import { JobState } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ConnectorClient } from '../src/connector-client.ts';
-import { ConnectorError } from '../src/connector-error.ts';
-import { ConnectorWorker } from '../src/connector-worker.ts';
-import type { PrintJournal } from '../src/print-journal.ts';
-import { JOB } from './samples.ts';
+import type { ConnectorClient } from '../src/connector-client';
+import { ConnectorError } from '../src/connector-error';
+import { ConnectorWorker } from '../src/connector-worker';
+import type { PrintJournal } from '../src/print-journal';
+import { JOB } from './samples';
 
 const HEARTBEAT_MS = 20_000;
 
