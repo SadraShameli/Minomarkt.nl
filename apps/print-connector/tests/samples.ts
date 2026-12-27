@@ -1,5 +1,6 @@
 import type { ClaimedJob } from '@minomarkt/shared/shapes/print-connector';
 import { PaperLayout } from '@minomarkt/shared/values/order';
+import { PNG } from 'pngjs';
 
 export const JOB: ClaimedJob = {
     attempt: 1,
@@ -29,3 +30,16 @@ export const JOB: ClaimedJob = {
     leaseUntil: 1_800_000_000,
     receiptHash: 'b'.repeat(64),
 };
+
+export function inventPicture(
+    width: number,
+    height: number,
+    greyAt: (column: number, row: number) => number,
+): Buffer {
+    const picture = new PNG({ height, width });
+    for (let dot = 0; dot < width * height; dot += 1) {
+        const grey = greyAt(dot % width, Math.floor(dot / width));
+        picture.data.set([grey, grey, grey, 255], dot * 4);
+    }
+    return PNG.sync.write(picture);
+}

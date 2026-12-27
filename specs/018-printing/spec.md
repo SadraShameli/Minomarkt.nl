@@ -85,6 +85,7 @@ Every state has "Bonvoorbeeld". The owner's extra rights on this page are the st
 - **Invoice**: everything of a receipt, its own number in one unbroken row, and the buyer's company name, address and, when given, VAT number and reference.
 - Once made, a receipt, refund receipt or invoice never changes. An order that is changed gets a new receipt that names the one it replaces; the old one stays.
 - The connector's text printer (ESC/POS) can only print the fields it knows. The shop's data, discounts and VAT stand there as lines, so nothing is missing.
+- **No letter is lost in silence.** A customer can write a name or a note in Arabic, Persian, Ukrainian, Polish or Turkish, and a note can hold an allergy. A printer with `ipp:` always gets the drawn receipt. A printer with `tcp:` gets text while every letter of the receipt fits code page 858. With one letter or emoji that does not fit, it gets the whole drawn receipt as a picture. `@point-of-sale/receipt-printer-encoder` makes the commands and turns colours into grey dots, so a light emoji does not disappear. Nothing is translated or written in other letters. When the drawing fails, the job fails with its reason and nothing prints.
 
 ## Scenarios
 
@@ -125,29 +126,31 @@ Three answers change a setting and not this part's code.
 
 ## The computers in the shop
 
-The connector's code moves unchanged. A station keeps working when three things stay the same: the address of the shop, the station's number and its key. The key is in the safe store of Windows or macOS, bound to that address and number.
+The connector's code moves along, with one new need: a computer with a `tcp:` printer also has Chrome or Edge, to draw a receipt with letters that the printer does not have. A station keeps working when three things stay the same: the address of the shop, the station's number and its key. The key is in the safe store of Windows or macOS, bound to that address and number.
 
 Its start command names a folder of this repository. The program and the shop belong together: an older program asks at an address that no longer exists. So each computer is brought up to date on the evening of the switch; pairing stays. The guide says how, for Windows and macOS, with the way to start by itself after signing in.
 
 ## Edge cases
 
-| Case                                                                               | What happens                                                                                             |
-| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| The database does not answer                                                       | The connector gets 503, prints nothing, and tries again after 5 seconds                                  |
-| The connector is offline for a day                                                 | Jobs wait. Nothing prints by itself with an old content: the check on a changed order stays              |
-| The printer accepts, but the shop cannot be reached                                | The connector reports again and never prints again. Its own list keeps the attempt                       |
-| A failed job of a station that was withdrawn is tried again                        | Refused: "Kies een actief printerstation voor dit bonformaat." Cancel it and make a new job              |
-| A line that is wider than the 48 characters of a text printer, such as the address | Cut at a space into two lines by the shop, because the connector only cuts dishes and the note           |
-| The computer has an old Chrome or Edge                                             | The guide names the oldest version that draws the receipt; the page "Bonnen" shows the connector's fault |
-| The event of a refund or a pickup was lost                                         | A job finds it within 15 minutes and still makes the refund receipt or sends the receipt mail, once      |
-| A job that moved along is tried again                                              | The receipt has more lines now, so it counts as changed: cancel it and make a new job                    |
-| Personal data was erased                                                           | Documents keep amounts, VAT and dishes; name and contact say "Verwijderd"                                |
-| Content of print jobs after 90 days                                                | Removed; the steps stay as long as the order                                                             |
-| A dish name with an emoji or a sign the printer does not know                      | The connector's own rules, unchanged                                                                     |
-| A dish or note with code in it                                                     | Shown as text, never run                                                                                 |
-| Two orders in the same second                                                      | Oldest first, then by job number                                                                         |
-| The clock goes back an hour                                                        | Times on the receipt are Dutch wall time, the queue counts in UTC                                        |
-| An order of zero euros                                                             | Receipt with total €0,00 and VAT €0,00 per rate                                                          |
+| Case                                                                               | What happens                                                                                                                                  |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| The database does not answer                                                       | The connector gets 503, prints nothing, and tries again after 5 seconds                                                                       |
+| The connector is offline for a day                                                 | Jobs wait. Nothing prints by itself with an old content: the check on a changed order stays                                                   |
+| The printer accepts, but the shop cannot be reached                                | The connector reports again and never prints again. Its own list keeps the attempt                                                            |
+| A failed job of a station that was withdrawn is tried again                        | Refused: "Kies een actief printerstation voor dit bonformaat." Cancel it and make a new job                                                   |
+| A line that is wider than the 48 characters of a text printer, such as the address | Cut at a space into two lines by the shop, because the connector only cuts dishes and the note                                                |
+| The computer has an old Chrome or Edge                                             | The guide names the oldest version that draws the receipt; the page "Bonnen" shows the connector's fault                                      |
+| The event of a refund or a pickup was lost                                         | A job finds it within 15 minutes and still makes the refund receipt or sends the receipt mail, once                                           |
+| A job that moved along is tried again                                              | The receipt has more lines now, so it counts as changed: cancel it and make a new job                                                         |
+| Personal data was erased                                                           | Documents keep amounts, VAT and dishes; name and contact say "Verwijderd"                                                                     |
+| Content of print jobs after 90 days                                                | Removed; the steps stay as long as the order                                                                                                  |
+| A name, dish or note with a letter, emoji or sign that code page 858 does not have | `ipp:`: drawn as always. `tcp:`: the whole receipt is printed as a picture, 576 dots wide, for paper of 80 mm                                 |
+| A drawn receipt for `tcp:` of more than 8,192 dots, about one metre                | Fails with "De bon is te lang om als tekening af te drukken. Lees de bestelling op het scherm.", because Chrome can lose part of a longer one |
+| The computer of a `tcp:` printer has no Chrome or Edge                             | The connector asks for no work, and the page "Bonnen" shows "Installeer Chrome of Edge"                                                       |
+| A dish or note with code in it                                                     | Shown as text, never run                                                                                                                      |
+| Two orders in the same second                                                      | Oldest first, then by job number                                                                                                              |
+| The clock goes back an hour                                                        | Times on the receipt are Dutch wall time, the queue counts in UTC                                                                             |
+| An order of zero euros                                                             | Receipt with total €0,00 and VAT €0,00 per rate                                                                                               |
 
 ## Own code, and why
 

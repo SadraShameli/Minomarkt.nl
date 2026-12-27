@@ -44,7 +44,7 @@ The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie, Tel
 - Safari on an iPhone and a Mac: order, pay, sign in and change the cart. Apple Pay shows only where it works.
 - Order, pay and sign in with VoiceOver or NVDA.
 - Mollie's own pages, with a real test key: iDEAL and a card.
-- A receipt from the real printer, with the name and the amounts, also after the computer was restarted.
+- A receipt from the real printer, with the name and the amounts, also after the computer was restarted. On a `tcp:` printer also one with a note in Arabic.
 - The six menu designs on the screens in the shop, and one print of each.
 - One page of every kind in Google's test for rich results.
 - On the server: `www.` and the second domain, four certificates, and 404 for `/store`, `/static` and `/internal` at the staff address.
