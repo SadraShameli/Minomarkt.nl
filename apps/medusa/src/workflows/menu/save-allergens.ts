@@ -16,8 +16,8 @@ import type { ActorKind } from '@minomarkt/shared/values/people';
 
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService, ProfileRow } from '~/modules/people/service';
+import { peopleOf } from '~/modules/people/people-of';
+import type { ProfileRow } from '~/modules/people/service';
 
 import { toTerm } from './read-catalogue.ts';
 
@@ -39,10 +39,6 @@ const NOTHING_KEPT: KeptAllergens = {
     allergens_consent_at: null,
     allergens_consent_text: null,
 };
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
-}
 
 async function readKept(
     scope: MedusaContainer,

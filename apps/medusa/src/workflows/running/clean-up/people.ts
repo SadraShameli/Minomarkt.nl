@@ -5,8 +5,7 @@ import { SignupState } from '@minomarkt/shared/values/requests';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subDays, subYears } from 'date-fns';
 
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService } from '~/modules/people/service';
+import { peopleOf } from '~/modules/people/people-of';
 import { readSettings } from '~/modules/system/settings/read';
 
 import {
@@ -17,10 +16,6 @@ import {
     StoredRows,
 } from './batches.ts';
 import { KEEP_DAYS, KEEP_YEARS } from './periods.ts';
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
-}
 
 export function removeUnconfirmedSignups(
     scope: MedusaContainer,

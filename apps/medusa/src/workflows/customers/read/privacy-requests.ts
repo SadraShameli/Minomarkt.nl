@@ -3,8 +3,7 @@ import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
 
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
 import type { PeopleService } from '~/modules/people/service';
@@ -53,16 +52,7 @@ async function readWaitsFor(
     }
     const { person } = await findPersonData(scope, questionOf({ contact }));
     const open = await readOpenOrderIds(scope, person.orderIds);
-    if (open.size === 0) {
-        return [];
-    }
-    const records = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords(
-            { order_id: [...open] },
-            { select: ['id', 'visible_number'] },
-        );
-    return records.map((record) => String(record.visible_number));
+    return [...(await readOrderNumbers(scope, [...open])).values()];
 }
 
 export async function readPrivacyRequests(

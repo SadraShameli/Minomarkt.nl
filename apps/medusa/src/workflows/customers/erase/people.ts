@@ -1,14 +1,15 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { LinkKind, PrivacyKind } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { personKeys } from '~/lib/person-key';
+import { escapeLike } from '~/lib/typed-words';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService } from '~/modules/people/service';
+import { peopleOf } from '~/modules/people/people-of';
 
+import { readDishNames } from '../read/dish-names.ts';
 import {
     done,
     lines,
@@ -28,10 +29,6 @@ const REFUSALS = {
 const Removed = z.number();
 
 const Titles = z.array(z.object({ id: z.string(), title: z.string() }));
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
-}
 
 export function keysOf({ emails, phones }: PersonData): {
     readonly emailKeys: string[];
@@ -73,12 +70,8 @@ async function eraseLinks(
 
 function findAlerts(scope: MedusaContainer, { emails }: PersonData) {
     return peopleOf(scope).listStockAlerts({
-        $or: emails.map((email) => ({ email: { $ilike: likeExactly(email) } })),
+        $or: emails.map((email) => ({ email: { $ilike: escapeLike(email) } })),
     });
-}
-
-export function likeExactly(text: string): string {
-    return text.replaceAll(/[\\%_]/g, String.raw`\$&`);
 }
 
 async function findRefusals(scope: MedusaContainer, person: PersonData) {
@@ -94,19 +87,6 @@ async function findRefusals(scope: MedusaContainer, person: PersonData) {
         }),
     ]);
     return { blocked, refusals };
-}
-
-async function readTitles(
-    scope: MedusaContainer,
-    dishIds: readonly string[],
-): Promise<ReadonlyMap<string, string>> {
-    const dishes = await scope
-        .resolve(Modules.PRODUCT)
-        .listProducts(
-            { id: [...new Set(dishIds)] },
-            { select: ['id', 'title'], take: null },
-        );
-    return new Map(Titles.parse(dishes).map(({ id, title }) => [id, title]));
 }
 
 export const people: PersonSource = {
@@ -162,7 +142,7 @@ export const people: PersonSource = {
                 .resolve<DishService>(DISH_MODULE)
                 .listDishTerms({}, { select: ['id', 'name'], take: null }),
         ]);
-        const titles = await readTitles(scope, [
+        const titles = await readDishNames(scope, [
             ...saved.map(({ dish_id }) => dish_id),
             ...alerts.map(({ dish_id }) => dish_id),
         ]);

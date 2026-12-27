@@ -19,8 +19,7 @@ import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
 import { addDays, addMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService } from '~/modules/people/service';
+import { peopleOf } from '~/modules/people/people-of';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { decryptText, encryptText } from '~/modules/system/settings/cipher';
@@ -79,10 +78,6 @@ type Turn = (typeof Turn)[keyof typeof Turn];
 interface TurnToErase {
     readonly mail: string | null;
     readonly turn: Turn;
-}
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
 }
 
 export function sealPlan(plan: ErasePlan): string {

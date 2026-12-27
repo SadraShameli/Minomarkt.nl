@@ -14,28 +14,14 @@ import { STAFF_MODULE } from '../index.ts';
 import type { StaffService } from '../service.ts';
 import { roleFor } from './actions.ts';
 import { actorOf, writeRefused } from './log.ts';
+import { hasSecondStep } from './second-step.ts';
 import { findMember, type Member, toStaffPerson } from './staff-person.ts';
 
 const STAFF_ACTOR = 'user';
 
-const MFA_ENABLED = 'enabled';
-
 const PasswordMoment = z.coerce.date();
 
 const justAdmitted = new WeakMap<AuthContext, StaffPerson>();
-
-async function hasSecondStep(
-    scope: MedusaContainer,
-    identityId: string,
-): Promise<boolean> {
-    const [factor] = await scope
-        .resolve(Modules.AUTH)
-        .listAuthMfa(
-            { auth_identity_id: identityId, status: MFA_ENABLED },
-            { select: ['id'], take: 1 },
-        );
-    return factor !== undefined;
-}
 
 export function hasRole(
     { role }: Pick<StaffPerson, 'role'>,

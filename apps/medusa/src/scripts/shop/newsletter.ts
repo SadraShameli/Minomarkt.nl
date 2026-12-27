@@ -21,8 +21,7 @@ import {
     sendWaitingSignups,
 } from '~/jobs/newsletter-signups';
 import { openBrevo } from '~/lib/brevo/client';
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService } from '~/modules/people/service';
+import { peopleOf } from '~/modules/people/people-of';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
 import { logFault } from '~/modules/staff/access/log-fault';
@@ -59,10 +58,6 @@ const SignupsInput = z
 type FoundSignup =
     | { readonly signupId: string; readonly state: SignupState }
     | { readonly signupId: null };
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
-}
 
 async function findSignup(
     scope: MedusaContainer,

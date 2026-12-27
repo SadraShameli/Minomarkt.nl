@@ -3,7 +3,7 @@ import { LinkKind } from '@minomarkt/shared/values/people';
 import { SignupState } from '@minomarkt/shared/values/requests';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
-import { PEOPLE_MODULE } from '~/modules/people/index';
+import { peopleOf } from '~/modules/people/people-of';
 import type { PeopleService } from '~/modules/people/service';
 
 import { cancelled, OPEN_STATES } from './states.ts';
@@ -12,10 +12,6 @@ export type WhoseSignups =
     | { readonly email_key: string }
     | { readonly id: string }
     | { readonly request_id: string };
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
-}
 
 async function perAddress(
     scope: MedusaContainer,

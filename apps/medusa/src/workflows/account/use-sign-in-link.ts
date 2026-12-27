@@ -18,8 +18,8 @@ import { LinkKind, SignInWay } from '@minomarkt/shared/values/people';
 import { captureException } from '@sentry/bun';
 
 import { throwProblem } from '~/lib/problem';
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { OpenLink, PeopleService } from '~/modules/people/service';
+import { peopleOf } from '~/modules/people/people-of';
+import type { OpenLink } from '~/modules/people/service';
 
 import { readTarget } from './ask-sign-in-link.ts';
 import { claimOrders } from './claim-orders.ts';
@@ -44,10 +44,6 @@ interface ProvenAddress {
     readonly code: string;
     readonly customerId: string;
     readonly email: string;
-}
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
 }
 
 async function readPrivacyKind(

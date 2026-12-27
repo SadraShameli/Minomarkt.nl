@@ -1,11 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
 import { ReviewState } from '@minomarkt/shared/values/people';
 
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
 import { readSubjects, sendDishChanged } from '~/workflows/catalogue/subjects';
 
+import { readDishNames } from '../read/dish-names.ts';
 import { keysOf } from './people.ts';
 import {
     done,
@@ -52,13 +52,10 @@ export const reviews: PersonSource = {
     },
     export: async (scope, person) => {
         const found = await findReviews(scope, person);
-        const dishes = await scope
-            .resolve(Modules.PRODUCT)
-            .listProducts(
-                { id: found.map(({ dish_id }) => dish_id) },
-                { select: ['id', 'title'], take: null },
-            );
-        const titles = new Map(dishes.map(({ id, title }) => [id, title]));
+        const titles = await readDishNames(
+            scope,
+            found.map(({ dish_id }) => dish_id),
+        );
         return part(
             'Beoordelingen',
             found.map((review) => ({

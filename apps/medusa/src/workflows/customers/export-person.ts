@@ -26,9 +26,8 @@ import { addDays, addMinutes } from 'date-fns';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
-import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
-import type { PeopleService } from '~/modules/people/service';
+import { peopleOf } from '~/modules/people/people-of';
 import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { decryptText, encryptText } from '~/modules/system/settings/cipher';
@@ -68,10 +67,6 @@ interface ReadyCopy {
     readonly address: string;
     readonly contact: string;
     readonly expiresAt: string;
-}
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
 }
 
 async function makeDataFile(

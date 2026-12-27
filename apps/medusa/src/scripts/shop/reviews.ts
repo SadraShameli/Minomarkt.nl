@@ -7,8 +7,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import { readSettings } from '~/modules/system/settings/read';
 import { SKIP_NAMES } from '~/workflows/reports/read/reviews';
 import {
@@ -76,21 +75,6 @@ async function withLinkNote(lines: readonly string[]): Promise<CommandAnswer> {
     };
 }
 
-async function readNumbers(
-    scope: MedusaContainer,
-    requests: readonly JudgedRequest[],
-): Promise<ReadonlyMap<string, number>> {
-    const records = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords(
-            { order_id: requests.map(({ orderId }) => orderId) },
-            { select: ['order_id', 'visible_number'] },
-        );
-    return new Map(
-        records.map((record) => [record.order_id, record.visible_number]),
-    );
-}
-
 function plannedLine({ skip }: JudgedRequest): string {
     return skip === null ? 'krijgt een verzoek' : SKIP_NAMES[skip];
 }
@@ -102,7 +86,10 @@ async function lookAtAll(scope: MedusaContainer): Promise<string[]> {
     if (planned.length === 0) {
         return [NOBODY];
     }
-    const numbers = await readNumbers(scope, planned);
+    const numbers = await readOrderNumbers(
+        scope,
+        planned.map(({ orderId }) => orderId),
+    );
     return planned.map(
         (request) =>
             `#${numbers.get(request.orderId) ?? '-'}: ${plannedLine(request)}`,

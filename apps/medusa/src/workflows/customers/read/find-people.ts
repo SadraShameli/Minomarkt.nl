@@ -3,6 +3,7 @@ import type { PersonForStaff } from '@minomarkt/shared/shapes/people';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
 import { textOrNull } from '~/lib/text-or-null';
+import { escapeLike } from '~/lib/typed-words';
 
 import {
     DIGITS_OF_PHONE,
@@ -58,10 +59,6 @@ export function phoneDigitsOf(words: string): string | null {
         : null;
 }
 
-function likeText(word: string): string {
-    return `%${word.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`;
-}
-
 function matchPeople(
     inOrder: MatchedPeople,
     inCustomer: MatchedPeople,
@@ -88,7 +85,9 @@ function matchPhone(digits: string): MatchedPeople {
 }
 
 function matchWords(words: string): MatchedPeople {
-    const tokens = words.split(/\s+/).map(likeText);
+    const tokens = words
+        .split(/\s+/)
+        .map((word) => `%${escapeLike(word)}%`);
     const every = (named: string, columns: number): MatchedPeople => ({
         sql: tokens.map(() => named).join(' and '),
         values: tokens.flatMap((token) =>

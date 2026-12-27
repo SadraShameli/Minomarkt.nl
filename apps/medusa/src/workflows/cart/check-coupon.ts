@@ -14,6 +14,7 @@ import { z } from 'zod';
 
 import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
+import { escapeLike } from '~/lib/typed-words';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type {
     CouponCounts,
@@ -91,9 +92,7 @@ export async function findCode(
         .graph({
             entity: 'promotion',
             fields: ['code'],
-            filters: {
-                code: { $ilike: code.replaceAll(/[%\\_]/g, String.raw`\$&`) },
-            },
+            filters: { code: { $ilike: escapeLike(code) } },
         });
     const [found] = CodesFound.parse(data);
     return found?.code ?? throwProblem(ProblemCode.CouponUnknown, { code });

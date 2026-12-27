@@ -3,8 +3,9 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { ReportFileState } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { escapeLike } from '~/lib/typed-words';
+
 import { phoneDigitsOf } from '../read/find-people.ts';
-import { likeExactly } from './people.ts';
 import {
     done,
     nothingToExport,
@@ -33,7 +34,7 @@ function mentions(
             or regexp_replace(${columns}, '[^0-9]', '', 'g') like any(?))`,
         values: [
             [...emails, ...customerIds, ...orderIds].map(
-                (text) => `%${likeExactly(text)}%`,
+                (text) => `%${escapeLike(text)}%`,
             ),
             phones.flatMap((phone) => {
                 const digits = phoneDigitsOf(phone);

@@ -13,8 +13,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { throwProblem } from '~/lib/problem';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import { isHeld } from '~/modules/pickup/count';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
@@ -169,21 +168,13 @@ const checkHours: Check<typeof SettingGroup.Hours> = async ({
     if (outside.length === 0) {
         return [];
     }
-    const records = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords(
-            { order_id: outside },
-            { select: ['order_id', 'visible_number'], take: null },
-        );
-    const numbers = new Map(
-        records.map(({ order_id, visible_number }) => [
-            order_id,
-            `#${visible_number}`,
-        ]),
-    );
+    const numbers = await readOrderNumbers(scope, outside);
     const named = outside
         .slice(0, MOST_NAMED_ORDERS)
-        .map((id) => numbers.get(id) ?? id);
+        .map((id) => {
+            const number = numbers.get(id);
+            return number === undefined ? id : `#${number}`;
+        });
     const others = outside.length - named.length;
     const list = [...named, ...(others > 0 ? [`en nog ${others}`] : [])].join(
         ', ',

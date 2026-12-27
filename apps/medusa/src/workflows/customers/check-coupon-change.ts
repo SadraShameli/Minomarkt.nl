@@ -8,6 +8,7 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';
+import { escapeLike } from '~/lib/typed-words';
 import { readSettings } from '~/modules/system/settings/read';
 import { refuseOtherState, stateOf } from '~/workflows/catalogue/state-of';
 
@@ -101,7 +102,7 @@ export async function isCodeTaken(
     const found = await scope
         .resolve(Modules.PROMOTION)
         .listPromotions(
-            { code: { $ilike: code.replaceAll('_', String.raw`\_`) } },
+            { code: { $ilike: escapeLike(code) } },
             { select: ['id'] },
         );
     return found.some(({ id }) => id !== ownId);

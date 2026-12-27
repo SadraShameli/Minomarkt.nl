@@ -11,8 +11,7 @@ import { throwProblem } from '~/lib/problem';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponUse } from '~/modules/coupons/models/coupon-use';
 import type { CouponsService } from '~/modules/coupons/service';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { readCouponNames, savedStateOf } from '../check-coupon-change.ts';
@@ -223,23 +222,10 @@ async function showUses(
     code: string,
 ): Promise<CouponUseForStaff[]> {
     const orderIds = [...new Set(uses.flatMap((use) => use.order_id ?? []))];
-    const [records, discounts] = await Promise.all([
-        orderIds.length === 0
-            ? []
-            : scope
-                  .resolve<OrdersService>(ORDERS_MODULE)
-                  .listOrderRecords(
-                      { order_id: orderIds },
-                      { select: ['id', 'order_id', 'visible_number'] },
-                  ),
+    const [numbers, discounts] = await Promise.all([
+        readOrderNumbers(scope, orderIds),
         readDiscounts(scope, orderIds, code),
     ]);
-    const numbers = new Map(
-        records.map((record) => [
-            record.order_id,
-            String(record.visible_number),
-        ]),
-    );
     return uses.map((use) => {
         const orderId = use.order_id;
         const number = orderId === null ? undefined : numbers.get(orderId);
