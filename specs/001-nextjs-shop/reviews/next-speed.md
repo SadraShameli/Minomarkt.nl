@@ -1,0 +1,213 @@
+# Is the site as fast as Next.js allows?
+
+Research of 27 December 2026, on commit `788ed73ac`, Next.js 16.5.3, React 19.3.1, Payload 3.97.0. No code was changed.
+
+**No.** Data is kept for 60 seconds, but every page is still made again at every visit, links outside the account load nothing ahead, and a page brings an estimated 630 to 845 kB of compressed JavaScript.
+
+## How sure each number is
+
+| Mark | Meaning |
+| --- | --- |
+| **Read** | Stands in our code, the code of Next.js or its documentation |
+| **Counted** | Size of a file or an answer |
+| **Derived** | Worked out from a production build of the morning of 27 December. Its exact commit is unknown and it is older than the new packages page. The parts on a page come from the development server, their files from that build. Not seen in a browser |
+| **To be measured** | Needs a real build |
+
+Paths starting with `next/` are in `node_modules/next/dist/`, and `docs/` is `next/docs/app/`. Other paths without a folder in front are in `apps/web/src/`.
+
+## 1. What a visitor gets now
+
+### When pages are made
+
+| Fact | Evidence |
+| --- | --- |
+| Only the font for mails and two error pages are made ahead | Read: `prerender-manifest.json` of the build |
+| Every page of the site waits for a visitor | `app/(site)/layout.tsx:12,24` |
+| The checkout reads a header for its nonce | `app/(checkout)/layout.tsx:23` |
+| This was chosen, and a test guards it | `apps/web/tests/app/when-made.test.ts:23-83` |
+| The reason: a build has no database and no Medusa | `specs/002-base/spec.md:21`, `Dockerfile:42-44` |
+
+### Per route
+
+All of them are made at every visit. "Extra" is what they need besides the layout. HTML is counted on the development server, so it is somewhat larger than the real page.
+
+| Route | Extra that belongs to one request | HTML, raw / gzip | JavaScript, gzip, derived |
+| --- | --- | --- | --- |
+| `/` | `connection()` `(site)/page.tsx:10,15` | 551 / 80 kB | 845 kB |
+| `/menu/` by `[...path]` | none found | 916 / 98 kB | 845 kB |
+| `/contact/` by `[...path]` | none found | 300 / 56 kB | 845 kB |
+| `/kennisbank/` by `[...path]` | page and topic in the address, `views/content-page.tsx:51,77` | 428 / 87 kB | 845 kB |
+| `/cart/` by `[...path]` | the cart | 410 / 58 kB | 845 kB |
+| A page with a password | cookie, `server/page-password.ts:87` | not measured | 845 kB |
+| A page with the menu designs | staff header, `blocks/menu-board/menu-board.tsx:56` | not measured | 845 kB |
+| A category, tag, diet, allergen, ingredient | `connection()` and filters, `blocks/product-overview/place-page.tsx:49,90` | 568 / 87 kB | 798 kB |
+| An article | none found | 258 / 50 kB | 801 kB |
+| A dish | cookie only in a preview, `server/preview.ts:43-47` | 263 / 49 kB | 647 kB |
+| A package | the same | 426 / 67 kB | 631 kB |
+| `/pakketten/` | `connection()` and filters, `pakketten/page.tsx:71,95` | 1002 / 136 kB | to be measured, new page |
+| `/zoeken/` | the word, `zoeken/page.tsx:21` | not measured | 653 kB |
+| `/account/` | session | 330 / 70 kB | 847 kB |
+| `/afrekenen/` | nonce, cart | 147 / 31 kB | 832 kB |
+
+### What is kept
+
+| Read | Kept | Cleared by |
+| --- | --- | --- |
+| Menu, dish, package: `server/shop.ts:414,425,438` | 60 s | `shop.dish.changed`, `app/internal/refresh/route.ts` |
+| Settings, status: `server/shop.ts:418,451` | 60 s | `shop.settings.changed` |
+| All content of Payload: `server/content/read.ts:71` | 60 s | Payload after saving, `content/hooks/refresh.ts` |
+| Page behind a password, drafts, previews | Never | Correct |
+| Search, cart, account, orders, points | Never | Correct |
+| The same read twice in one page | Once, with React's `cache` | Correct |
+
+`keep.ts:41-55` has a cost. When something is older than 60 seconds, the visitor waits for the new answer, for at most 2 seconds per read. Reads after each other add up: list of pages, page, then its parts. In a quiet hour that is nearly every visitor. The specification asks for it: "never longer than 60 seconds" (`contracts/store-api.md`, "Fresh data").
+
+### The menu of 736 kB is not the problem
+
+Counted from the shop's own cache: 735,940 bytes, 38 kB compressed, 115 dishes. Choices are 59% of it. Reading the text back takes 0.6 ms. It stays on the server; it is not sent to the browser as a whole.
+
+### What the browser downloads
+
+| Part | Size | Why |
+| --- | --- | --- |
+| JavaScript shared by every route | 295 kB gzip, derived | React, Next.js, Sentry and shared code |
+| JavaScript of the site's layout | 321 kB gzip, derived; partly the same files | Cart, cookie notice, header, messages, animation |
+| JavaScript of `[...path]` | 551 kB gzip, derived; partly the same files | One route holds all 10 designs and 26 blocks |
+| CSS | 517 kB raw, 88 kB gzip, 63 kB brotli, counted | One file for site, checkout, account and menu screens. About 10% is only for the screens, an estimate |
+| Letters | 34 kB, loaded ahead; 12 kB more when needed | Good |
+| Photos | AVIF and WebP, 1 or 2 early, the rest late | Good |
+
+Contact, menu, cart and home get the same 45 files. `views/index.ts:9-42` loads each design with `dynamic()`, but Next.js says: "When a Server Component dynamically imports a Client Component, automatic code splitting is currently **not** supported" (`docs/guides/lazy-loading.md:82`). The build lists the same 33 files for all 71 parts of that route, and React loads every file in the list (`next/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js:86-95`).
+
+### Going from page to page
+
+- A page that is made per visit is loaded ahead only when it has a `loading` file (`docs/guides/prefetching.md:35`). Only eight account pages have one.
+- After a click on any other link the old page stays until the server has made the new one. The header and footer stay, because they are in the shared layout.
+- The waiting looks of the account keep the frame and hide only the personal part. No waiting look was found that hides a static page.
+
+## 2. Every feature
+
+| Feature | State | Here | Because |
+| --- | --- | --- | --- |
+| `cacheComponents` | Stable, advised for all apps since 16.4 | Not used | See part 3 |
+| `'use cache'` | Stable, needs the above | Not used | In production the standard memory gives nothing back after `revalidate` (`next/server/lib/cache-handlers/default.js:77-81`). The reason in `contracts/content.md` is right |
+| `'use cache: remote'` | Stable | Does not fit | One server; the standard memory is enough |
+| `'use cache: private'` | Stable | Does not fit now | Needs `cacheComponents` |
+| `unstable_cache` | Works, also with Cache Components | Used, `server/keep.ts:33` | Keeps the last answer when a source is silent |
+| `cacheLife`, `cacheTag` | Stable | Not used | Belong to `'use cache'` |
+| `revalidateTag` | Stable | Used, `app/internal/refresh/route.ts:56` | Good |
+| `updateTag`, `refresh()` | Stable | Not used | Our own data of a visitor is never kept. Nothing to gain |
+| `partialPrefetching` | Stable, needs `cacheComponents` | Not used | See part 3 |
+| `prefetch`, `navigation()`, `ensureStatic`, `instant` | Stable, need `cacheComponents` | Not used | Later |
+| `prefetch` of a link | Stable | Turned off on cart, checkout, filters; standard elsewhere | Standard does nothing for our pages |
+| Suspense and streaming | Stable | Partly, `components/frame/place-boundary.tsx:21` | Page bodies wait as a whole |
+| Static shell | Stable | No | Part 3 |
+| `generateStaticParams` | Stable | Not used | No data at build. An empty list is possible without `cacheComponents` |
+| `after()` | Stable | Used, `features/addresses/answer-for.ts:99`, `features/search/page/search-screen.tsx:255` | Good |
+| React Compiler | Stable | Used in production, `next.config.ts:52` | Good. The Rust version is experimental and only makes builds faster |
+| `Activity` | Comes with `cacheComponents` | Not used | Would keep the state of a page when going back |
+| View Transitions | Stable in React 19.3 | Not used | Looks smoother, loads nothing faster |
+| Image formats and sizes | Stable | Used, `content/utilities/photo-settings.ts` | Good |
+| First image with priority | Stable | Used, `components/photo/photo.tsx:18` | Good |
+| Local fonts | Stable | Used, `fonts/fonts.ts` | Good |
+| `next/script` | Stable | Used for reviews; measuring follows the cookie choice | Good |
+| `optimizePackageImports` | Experimental | Not set | `lucide-react` and `date-fns` are in the standard list. sadra.nl adds its animation package; gain here unknown |
+| `serverExternalPackages` | Stable | Set by Payload | No gain for a visitor |
+| `inlineCss` | Experimental | Does not fit | It would put 517 kB of CSS in every page |
+| `cssChunking` | Experimental, on | Standard | Tailwind makes one file, so it cannot split it |
+| Compression | Stable, gzip | Standard | Nothing in the compose files turns on brotli at Traefik |
+| `staleTimes` | Experimental | Standard: 0 s for our pages, 300 s for fully loaded links | See change 1 |
+| Cache handlers | Stable | Not used | Own code, only needed with several servers |
+| Shared Turbopack runtime | On by itself | Used | |
+| Component chunks | Experimental | Not used | Helps later pages, not the first |
+| `typedRoutes` | Stable | Not used, sadra.nl does | Catches wrong links, no speed |
+| `useOffline` | Experimental | Not used | For a bad connection, not for speed |
+| Safe mode for images | Experimental | Not used | Safety, not speed |
+| Go routes | Experimental | Does not fit | Another language |
+
+**sadra.nl** has `cacheComponents`, `partialPrefetching`, `typedRoutes`, the React Compiler and `optimizePackageImports`. Its public pages read no data at the build, as far as was checked. Ours read everything, also the header.
+
+**shiftpilot** has no Cache Components. Its public pages are made at the first visit and then kept: `generateStaticParams` returns an empty list. Its links load ahead when a pointer, finger or keyboard reaches them.
+
+## 3. Cache Components and partial prefetching
+
+**Switching on:** probably possible with Payload 3.97, not proven. **Instant pages from it:** not with the present build, because the build has nothing to put in the pages.
+
+| What stands in the way | Evidence | Solution |
+| --- | --- | --- |
+| **The build has no data.** Header, footer and text come from Medusa and Payload. With `connection()` the prepared page is nearly empty; without it the build asks a database that is not there | `specs/002-base/spec.md:21`, `components/frame/frame-data.ts:189-200` | A decision, below |
+| **60 seconds is too short.** The shared part that links load ahead only takes data that may be 5 minutes old in the browser; an `expire` under 5 minutes is left out of prepared pages | `docs/api-reference/functions/cacheLife.md:270-272` | Allow 5 minutes in the browser. The cart and the order still read the real price |
+| Payload 3.97 only puts a `Suspense` around its admin | `@payloadcms/next/dist/layouts/Root/index.js:33-38` | `instant = false` and `await connection()` in our three files in `app/(payload)/`. This copies [Payload's own repair](https://github.com/payloadcms/payload/pull/18694), which is in 4.0 beta. Not proven on 3.97 |
+| More repairs of the admin, such as old data after going back | Named in that pull request, #18702 | Test the admin by hand, or wait for Payload 4 |
+| The clock is read outside a cache | `server/keep.ts:41`, `server/shop.ts:466`, `components/frame/frame-data.ts:231`, `blocks/google-map/google-map.tsx:73` | `await io()` inside Suspense, or inside the cache. `instant = false` does not help (`docs/guides/migrating-to-cache-components.md:84`) |
+| Two old settings give an error | `app/mail/gabarito-latin.woff2/route.ts:6`, `app/staff/start/route.ts:9` | Remove them |
+| Layouts wait for the visitor | `app/(site)/layout.tsx:24`, `app/(checkout)/layout.tsx:23` | Move into Suspense; the checkout keeps `instant = false` |
+| An error of our own loses its kind in `'use cache'` | `server/shop.ts` uses `instanceof Refused` | Keep `keep.ts`; `unstable_cache` may stay (`docs/guides/migrating-to-cache-components.md:419`) |
+| Next.js promises this only on Node.js | `docs/api-reference/config/next-config-js/cacheComponents.md:31` | sadra.nl runs it on Bun; test here |
+
+Three ways to give the pages their data:
+
+| Way | For | Against |
+| --- | --- | --- |
+| **A. Make pages at the first visit, without Cache Components**, as shiftpilot | No data at the build | Pages must not read the query, a cookie or a header. An empty list is an error with Cache Components (`docs/guides/migrating-to-cache-components.md:611`), so it is thrown away at way B |
+| **B. Cache Components, with data at the build** | The complete new model | Breaks the rule of a build without a database |
+| **C. Cache Components, build without data** | No new rule | The prepared page is only a waiting look |
+
+**Advice: way A now**, on the pages below, and Cache Components after Payload 4 is stable. Next.js 17 makes it the standard, so it will come.
+
+Steps for Cache Components, in order: 1. decide where the build gets its data; 2. decide about 5 minutes; 3. trial build in a separate branch with both settings on; 4. remove the two old settings; 5. repair the admin and test it by hand; 6. `instant = false` on every page; 7. repair the clock; 8. one page at a time, first the dish; 9. turn on `partialPrefetching`; 10. replace `when-made.test.ts`.
+
+### Which pages suit way A
+
+| Page | Suits | First |
+| --- | --- | --- |
+| Dish, package | Yes | Remove `connection()` from the layout |
+| Article | Probably | Check that none of its blocks reads the query |
+| Home | Only below `[locale]` | A page without a parameter would be made at the build |
+| Contact, about, legal, menu | Not in `[...path]` | Give pages with a password, a list or staff parts a route of their own. A kept page may not start reading a cookie or the query later (`next/docs/messages/app-static-to-dynamic-error.md`) |
+| Category, packages, search | No | Filters are in the address |
+| Cart, account, checkout | No | Personal |
+
+A page older than 60 seconds is then shown once more while the new one is made. That breaks the present promise. The changes that Medusa and Payload report still clear it at once.
+
+## 4. Changes, best first
+
+Gains are expectations until a real build is measured. Effort: S is hours, M is one or two days, L is more.
+
+| # | Change | Expected gain | Effort | Risk | Collides with |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Load a page ahead when a pointer or keyboard reaches its link, and links in view on a phone when the page is quiet. As the `IntentLink` of shiftpilot, but with `prefetch={true}`, because that loads the whole page ahead, also one that is made per visit (`docs/api-reference/components/link.md:303`) | A click can show the page at once | S to M | More work for the server. A loaded page may be 5 minutes old: set `staleTimes.static` to 60 | Languages: links are changed there. Cart: its links stay as they are |
+| 2 | Split the 10 designs, so a page brings only its own code. Heavy parts through `lazy()` in a client component, or a route per kind of page | Up to about 200 kB less on contact, menu and home, judged by the package page | M to L | A part appears late when it is split wrongly | Languages moves the same files |
+| 3 | Keep dish and package pages after the first visit (way A), then articles and home | No making of the page for most visitors | M | Old page once; memory | **Languages**, **Bun AOT** |
+| 4 | Do not let a visitor wait for `keep.ts`: give the kept answer and renew behind it | Removes up to 2 s per read after a quiet minute | S | One visitor sees an answer older than 60 s; needs a decision | None |
+| 5 | Load the cookie notice, messages and order questions only when needed | Part of the 321 kB of the layout; to be measured | M | Notice must still come before measuring | Cart |
+| 6 | Brotli at Traefik | CSS 88 to 63 kB counted; pages and scripts also smaller | S | Work for the processor | None |
+| 7 | A `loading` file or Suspense on category, packages and search | Something changes at once after a click | S to M | A look that hides too much. Change 1 may be enough | Languages |
+| 8 | Send less in the page: the structured data of the menu is 64 kB and stands in it twice; a row of the home page is 97 kB | Smaller pages, less work on a phone. Little after compression | M | Google must keep its data | None |
+| 9 | Give the menu screens a style file of their own | About 10% of the CSS, an estimate | S | A class that is missing on a screen | None |
+| 10 | Cache Components and partial prefetching | Every page opens from a prepared part | L | Admin of Payload, Bun, freshness | All three |
+
+Do a real build and a measurement on a phone profile **before** 1, and after every change.
+
+## 5. Running work
+
+| Work | Collision | What to do |
+| --- | --- | --- |
+| **Languages** | The most urgent. Its specification reads the language from a header and rules out `generateStaticParams` (`specs/031-languages/spec.md` on its branch, the table of differences). That closes way A and Cache Components. `[locale]` itself is a help: it gives home a parameter | Before it is merged: take the language from the address in pages, and the header only in actions and route handlers. Six languages also means six times as many kept pages |
+| **Bun AOT, read-only files** | The branch had nothing written yet, so this follows from the settings of sadra.nl. Kept pages stay only in memory and are made again after each release. sadra.nl also turns off the disk cache for photos | Give the photo cache a folder that can be written, or check that photos are not made again at every request. Look at `cacheMaxMemorySize`: 50 MB is little for 166 addresses in six languages, and the site may use 1536 MB |
+| **Instant cart** | Small. It no longer makes the whole page again after a change, which suits kept pages | Merge it first. The count of the cart must stay in the browser |
+
+## 6. Not proven
+
+- Any time of a real page, and LCP, INP and CLS.
+- The JavaScript that a browser really loads. The build says it, no browser confirmed it.
+- Times of Medusa: it refused the example keys, and other keys were not looked for.
+- How often a visitor waits in `keep.ts`, and how long.
+- That Payload 3.97 works with Cache Components after the repair in part 3.
+- That kept pages and Cache Components work in our Bun AOT build.
+- Whether every block of an article stays away from the query.
+- The gain of changes 1 to 10.
+
+## Sources
+
+Documentation inside Next.js 16.5.3, and [16.3](https://nextjs.org/blog/next-16-3), [16.4](https://nextjs.org/blog/next-16-4), [16.5](https://nextjs.org/blog/next-16-5), [chunking](https://nextjs.org/blog/turbopack-chunking), [Payload #18694](https://github.com/payloadcms/payload/pull/18694).
