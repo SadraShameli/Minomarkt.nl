@@ -46,6 +46,19 @@ describe('mails with a receipt', () => {
         expect(text).not.toContain('Totaal inclusief btw');
     });
 
+    it('says that a receipt is about the difference after a change', async () => {
+        const kind = MessageKind.ReceiptPartRefunded;
+        const { subject } = await writtenMail(kind, 'Na een wijziging');
+        const text = await textOf(kind, 'Na een wijziging');
+        expect(subject).toBe(
+            'Bon van het verschil dat je terugkrijgt van Voorbeeldwinkel, bestelling nr. 1042',
+        );
+        expect(text).toContain('Je krijgt het verschil terug: bestelling 1042');
+        expect(text).toMatch(/Verschil dat je terugkrijgt:\s+€7,50/);
+        expect(text).toMatch(/Eerder terugbetaald:\s+-€5,00/);
+        expect(text).not.toContain('gedeeltelijk');
+    });
+
     it('has the details of the shop that stand on the receipt', async () => {
         const text = await textOf(MessageKind.Receipt);
         for (const detail of [

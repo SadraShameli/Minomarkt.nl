@@ -3,6 +3,13 @@ import type { Translated } from '@minomarkt/shared/translated';
 
 export const payments: Translated<typeof source> = {
     amount: 'مبلغ',
+    difference: {
+        amount: 'مابه‌التفاوتی که به شما برمی‌گردد',
+        subject:
+            'سفارش {number} شما در {shop} تغییر کرد: ⁦{amount}⁩ به شما برمی‌گردد',
+        text: 'سفارش شما تغییر کرد. مابه‌التفاوت ⁦{amount}⁩ به شما برمی‌گردد.',
+        title: 'مابه‌التفاوت به شما برمی‌گردد: سفارش {number}',
+    },
     failed: {
         subject: 'ثبت سفارش شما در {shop} ناموفق بود',
         text: 'متأسفانه پرداخت سفارشتان انجام نشد. با دکمه زیر دوباره امتحان کنید.',
@@ -11,12 +18,13 @@ export const payments: Translated<typeof source> = {
     link: {
         changed:
             'سفارش شما تغییر کرد. مابه‌التفاوت را با لینک زیر یا هنگام تحویل بپردازید:',
+        changedSubject:
+            'سفارش {number} شما در {shop} تغییر کرد: ⁦{amount}⁩ باقی مانده است',
+        changedTitle: 'باقی‌مانده پرداخت: سفارش {number}',
         text: 'یک سفارش برایتان ثبت کردیم. هر وقت آماده بودید با لینک زیر پرداخت کنید:',
     },
     onHold: 'سفارشتان به دستمان رسید. همین که پرداخت تأیید شود، شروع می‌کنیم.',
     partRefunded: {
-        changed:
-            'سفارش شما تغییر کرد. مابه‌التفاوت ⁦{amount}⁩ به شما برمی‌گردد.',
         subject: 'بخشی از پول سفارش {number} شما در {shop} برگشت داده شد',
         text: 'بخشی از پول سفارشتان را برگرداندیم. جزئیات را پایین می‌بینید.',
         title: 'برگشت بخشی از پول: سفارش {number}',

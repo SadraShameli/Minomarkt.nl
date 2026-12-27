@@ -3,6 +3,13 @@ import type { Translated } from '@minomarkt/shared/translated';
 
 export const payments: Translated<typeof source> = {
     amount: 'Tutar',
+    difference: {
+        amount: 'Sana iade ettiğimiz fark',
+        subject:
+            '{shop} siparişin değişti, sana {amount} iade ediyoruz: {number}',
+        text: 'Siparişin değişti. Aradaki farkı sana iade ediyoruz: {amount}.',
+        title: 'Farkı sana iade ediyoruz: sipariş {number}',
+    },
     failed: {
         subject: '{shop} siparişinin ödemesi tamamlanamadı',
         text: 'Maalesef siparişinin ödemesi tamamlanamadı. Aşağıdaki düğmeyle tekrar dene.',
@@ -11,12 +18,13 @@ export const payments: Translated<typeof source> = {
     link: {
         changed:
             'Siparişin değişti. Farkı aşağıdaki bağlantıdan veya teslim alırken öde:',
+        changedSubject:
+            '{shop} siparişin değişti, kalan tutar {amount}: {number}',
+        changedTitle: 'Kalan tutar: sipariş {number}',
         text: 'Senin için bir sipariş oluşturduk. Hazır olduğunda aşağıdaki bağlantıdan öde:',
     },
     onHold: 'Siparişini aldık. Ödemen onaylanır onaylanmaz hazırlamaya başlıyoruz.',
     partRefunded: {
-        changed:
-            'Siparişin değişti. Aradaki farkı sana iade ediyoruz: {amount}.',
         subject: '{shop} sipariş tutarının bir kısmı iade edildi: {number}',
         text: 'Sipariş tutarının bir kısmı iade edildi. Ayrıntıları aşağıda bulabilirsin.',
         title: 'Kısmi iade: sipariş {number}',

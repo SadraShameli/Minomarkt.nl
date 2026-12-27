@@ -26,6 +26,8 @@ import { readRefundsOfSale } from '~/workflows/order-messages/queue-refund-messa
 import {
     receiptAddress,
     refundMessage,
+    type RefundOfReceipt,
+    refundOfReceipt,
 } from '~/workflows/order-messages/refund-message';
 import {
     asCustomerRead,
@@ -96,21 +98,28 @@ export async function readOrdersWithReceiptMail(
     return new Set(queued.map(({ subject }) => subjectOf(subject).id));
 }
 
-export async function kindOf(
+export async function refundOfMail(
     scope: MedusaContainer,
     { orderId, refundId }: Pick<ReceiptMailInput, 'orderId' | 'refundId'>,
-): Promise<ReceiptKind> {
+): Promise<RefundOfReceipt & { readonly kind: ReceiptKind }> {
     if (refundId === null) {
-        return MessageKind.Receipt;
+        return { ...refundOfReceipt([], null), kind: MessageKind.Receipt };
     }
     const [refunds, money] = await Promise.all([
         readRefundsOfSale(scope, orderId),
         readOrderMoney(scope, orderId),
     ]);
-    return refundMessage(refunds, refundId, money)?.kind ===
-        MessageKind.OrderRefunded
-        ? MessageKind.ReceiptRefunded
-        : MessageKind.ReceiptPartRefunded;
+    const refund = refundOfReceipt(refunds, refundId);
+    const isWhole =
+        !refund.changed &&
+        refundMessage(refunds, refundId, money)?.kind ===
+            MessageKind.OrderRefunded;
+    return {
+        ...refund,
+        kind: isWhole
+            ? MessageKind.ReceiptRefunded
+            : MessageKind.ReceiptPartRefunded,
+    };
 }
 
 const prepareReceiptMail = createStep(
@@ -120,8 +129,8 @@ const prepareReceiptMail = createStep(
         if (await hasReceiptMail(container, orderId, documentId)) {
             return new StepResponse(null);
         }
-        const [kind, order, shownReceipt] = await Promise.all([
-            kindOf(container, input),
+        const [{ kind, ...refund }, order, shownReceipt] = await Promise.all([
+            refundOfMail(container, input),
             asCustomerRead(
                 container,
                 orderId,
@@ -134,6 +143,7 @@ const prepareReceiptMail = createStep(
             kind,
             subject: { id: orderId, type: SubjectType.Order },
             values: ReceiptValues.parse({
+                ...refund,
                 order,
                 receipt: shownReceipt,
                 receiptAddress: receiptAddress(order.address, documentId),

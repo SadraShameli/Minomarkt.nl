@@ -1,5 +1,10 @@
 export const receipts = {
     date: 'Datum',
+    difference: {
+        subject:
+            'Bon van het verschil dat je terugkrijgt van {shop}, bestelling nr. {number}',
+        text: 'Je bestelling bij {shop} is gewijzigd. Dit is de bon van het verschil dat je terugkrijgt.',
+    },
     number: 'Bonnummer',
     open: 'Bon bekijken',
     partRefunded: {

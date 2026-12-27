@@ -3,6 +3,13 @@ import type { Translated } from '@minomarkt/shared/translated';
 
 export const payments: Translated<typeof source> = {
     amount: 'Amount',
+    difference: {
+        amount: 'Difference you’re getting back',
+        subject:
+            'Your order {number} at {shop} has changed: you’re getting {amount} back',
+        text: 'Your order has been changed. You’re getting the difference of {amount} back.',
+        title: 'You’re getting the difference back: order {number}',
+    },
     failed: {
         subject: 'Your order at {shop} didn’t go through',
         text: 'Unfortunately the payment for your order didn’t go through. Try again with the button below.',
@@ -11,12 +18,13 @@ export const payments: Translated<typeof source> = {
     link: {
         changed:
             'Your order has been changed. Pay the difference with the link below or at pickup:',
+        changedSubject:
+            'Your order {number} at {shop} has changed: {amount} still to pay',
+        changedTitle: 'Still to pay: order {number}',
         text: 'We’ve created an order for you. Pay with the link below whenever you’re ready:',
     },
     onHold: 'We’ve received your order. We’ll start on it as soon as your payment is confirmed.',
     partRefunded: {
-        changed:
-            'Your order has been changed. You’re getting the difference of {amount} back.',
         subject: 'Part of your order {number} at {shop} has been refunded',
         text: 'Part of your order has been refunded. You’ll find the details below.',
         title: 'Partial refund: order {number}',

@@ -44,7 +44,8 @@ import { noteIdOf } from '~/workflows/staff-orders/add-note';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
 
 import { type OrderFacts, readOrderFacts } from './order-facts';
-import { receiptAddress } from './refund-message';
+import { readRefundsOfSale } from './queue-refund-message';
+import { receiptAddress, refundOfReceipt } from './refund-message';
 import { sendableKinds, wayOf } from './sendable';
 import type { SendableKind, SendOrderMessageBody } from './shapes';
 
@@ -76,10 +77,16 @@ async function receiptValues(
     if (!newest) {
         return throwProblem(ProblemCode.NotFound, {});
     }
-    const document = await scope
-        .resolve<DocumentsService>(DOCUMENTS_MODULE)
-        .retrieveDocument(newest.id, { select: ['id', 'content'] });
+    const [document, refunds] = await Promise.all([
+        scope
+            .resolve<DocumentsService>(DOCUMENTS_MODULE)
+            .retrieveDocument(newest.id, {
+                select: ['id', 'content', 'refund_id'],
+            }),
+        readRefundsOfSale(scope, orderId),
+    ]);
     return ReceiptValues.parse({
+        ...refundOfReceipt(refunds, document.refund_id),
         order,
         receipt: await receiptAsCustomerRead(
             scope,
@@ -155,6 +162,7 @@ async function contentOf(
                           amountCents: refund.amountCents,
                           changed: refund.changed,
                           order,
+                          refundedEarlierCents: refund.refundedEarlierCents,
                       },
                   };
         }

@@ -3,6 +3,13 @@ import type { Translated } from '@minomarkt/shared/translated';
 
 export const payments: Translated<typeof source> = {
     amount: 'Betrag',
+    difference: {
+        amount: 'Differenz, die du zurückbekommst',
+        subject:
+            'Deine Bestellung {number} bei {shop} wurde geändert: Du bekommst {amount} zurück',
+        text: 'Deine Bestellung wurde geändert. Die Differenz von {amount} bekommst du zurück.',
+        title: 'Du bekommst die Differenz zurück: Bestellung {number}',
+    },
     failed: {
         subject:
             'Die Zahlung für deine Bestellung bei {shop} hat nicht geklappt',
@@ -12,12 +19,13 @@ export const payments: Translated<typeof source> = {
     link: {
         changed:
             'Deine Bestellung wurde geändert. Zahl die Differenz über den Link unten oder bei der Abholung:',
+        changedSubject:
+            'Deine Bestellung {number} bei {shop} wurde geändert: noch {amount} zu zahlen',
+        changedTitle: 'Noch zu zahlen: Bestellung {number}',
         text: 'Wir haben eine Bestellung für dich angelegt. Zahl über den Link unten, wann es dir passt:',
     },
     onHold: 'Deine Bestellung ist angekommen. Wir legen los, sobald die Zahlung bestätigt ist.',
     partRefunded: {
-        changed:
-            'Deine Bestellung wurde geändert. Die Differenz von {amount} bekommst du zurück.',
         subject:
             'Deine Bestellung {number} bei {shop} wurde teilweise erstattet',
         text: 'Deine Bestellung wurde teilweise erstattet. Die Details findest du unten.',

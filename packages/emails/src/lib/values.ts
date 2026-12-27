@@ -51,6 +51,11 @@ export type ShopOrder = z.infer<typeof ShopOrder>;
 
 export const OrderValues = z.object({ order: CustomerOrder });
 
+export const RefundValues = OrderValues.extend({
+    amountCents: Cents.nullable().default(null),
+    refundedEarlierCents: Cents.default(0),
+});
+
 export const PersonValues = z.object({ firstName: z.string() });
 
 export const SmsValues = z.object({ name: z.string(), number: z.string() });

@@ -44,7 +44,7 @@ const ROWS = [
     [
         MessageKind.PaymentLink,
         'Na een wijziging',
-        'Details voor bestelling #1042 op Voorbeeldwinkel',
+        'Je bestelling #1042 bij Voorbeeldwinkel is gewijzigd: betaal nog €3,50',
         'Betaal het verschil via onderstaande link of bij het afhalen:',
     ],
     [
@@ -68,8 +68,8 @@ const ROWS = [
     [
         MessageKind.OrderPartRefunded,
         'Na een wijziging',
-        'Je bestelling #1042 bij Voorbeeldwinkel is gedeeltelijk terugbetaald',
-        'Het verschil van €3,50 gaat naar je terug.',
+        'Je bestelling #1042 bij Voorbeeldwinkel is gewijzigd: je krijgt €7,50 terug',
+        'Het verschil van €7,50 gaat naar je terug.',
     ],
 ] as const;
 
@@ -115,6 +115,46 @@ describe('mails about paying, cancelling and money back', () => {
         const mail = await writtenMail(kind, name);
         expect(plain(mail.subject)).toBe(subject);
         expect(plain(mail.text)).toContain(words);
+    });
+
+    it.each([
+        [
+            MessageKind.OrderPartRefunded,
+            'Een gerecht',
+            'Terugbetaald bedrag: €11,50',
+        ],
+        [
+            MessageKind.OrderPartRefunded,
+            'Na een wijziging',
+            'Verschil dat je terugkrijgt: €7,50',
+        ],
+        [MessageKind.OrderRefunded, 'Gewoon', 'Terugbetaald bedrag: €23,00'],
+        [MessageKind.PaymentLink, 'Na een wijziging', 'Nog te betalen: €3,50'],
+        [MessageKind.PaymentReturned, 'Gewoon', 'Bedrag: €28,30'],
+    ] as const)(
+        '%s, %s: names its own amount large',
+        async (kind, name, row) => {
+            const { html, text } = await writtenMail(kind, name);
+            const [label = '', value = ''] = row.split(': ');
+            const card = /font-size:23px[^>]*>(?:<[^>]+>)*([^<]+)/.exec(html);
+            const large = plain(card?.[1] ?? '');
+            expect(large.replaceAll(/[\u2066\u2069]/g, '')).toBe(value);
+            expect(plain(text)).toMatch(new RegExp(`${label}:\\s+${value}`));
+        },
+    );
+
+    it('names an earlier refund only in the rows of a difference', async () => {
+        const mail = await writtenMail(
+            MessageKind.OrderPartRefunded,
+            'Na een wijziging',
+        );
+        const text = plain(mail.text);
+        expect(text).toContain('Je krijgt het verschil terug: bestelling 1042');
+        expect(text).toMatch(/Eerder terugbetaald:\s+-€5,00/);
+        expect(text).toMatch(/Totaal:\s+€12,50\s+€7,50/);
+        expect(text).not.toContain('Terugbetaald bedrag');
+        expect(text).not.toContain('Terugbetalen:');
+        expect(text).not.toMatch(/gedeeltelijke? terugbeta/i);
     });
 
     it.each([

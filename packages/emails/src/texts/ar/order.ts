@@ -63,6 +63,7 @@ export const order: Translated<typeof source> = {
         openCash: 'يُدفع عند الاستلام',
         packageDiscount: 'خصم الباقة',
         refund: 'المبلغ المطلوب ردّه',
+        refundedEarlier: 'أُعيد إليك سابقًا',
         removed: '{name} (أُزيل من الطلب)',
         total: 'المجموع',
     },

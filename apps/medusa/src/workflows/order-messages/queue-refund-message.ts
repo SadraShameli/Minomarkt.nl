@@ -77,7 +77,7 @@ const prepareRefundMessage = createStep(
         if (message === null || (await isQueued(container, orderId, message))) {
             return new StepResponse(null);
         }
-        const { actionId, amountCents, changed, kind } = message;
+        const { actionId, kind, ...refund } = message;
         const order = await asCustomerRead(
             container,
             orderId,
@@ -87,7 +87,7 @@ const prepareRefundMessage = createStep(
             key: refundMessageKey(orderId, kind, actionId),
             kind,
             subject: { id: orderId, type: SubjectType.Order },
-            values: { amountCents, changed, order },
+            values: { ...refund, order },
         });
     },
 );

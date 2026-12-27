@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import type { ReactNode } from 'react';
@@ -11,16 +12,18 @@ import {
     type TitledMail,
 } from '../define.ts';
 import type { CustomerOrder, ShopOrder } from '../lib/values.ts';
-import { ContactDetails, Greeting, Paragraph } from './blocks.tsx';
+import { Card, ContactDetails, Greeting, Paragraph } from './blocks.tsx';
 import { Mail } from './layout.tsx';
 import { Order } from './order.tsx';
 
 interface CustomerOrderMailProps {
+    amount?: { cents: number; label: string } | undefined;
     children?: ReactNode;
     closing?: ReactNode;
     greets?: boolean;
     locale: Locale;
     order: CustomerOrder;
+    refundedEarlierCents?: number | undefined;
     shop: ShopDetails;
     showsContact?: boolean;
     text: string;
@@ -28,11 +31,13 @@ interface CustomerOrderMailProps {
 }
 
 export function CustomerOrderMail({
+    amount,
     children,
     closing,
     greets = true,
     locale,
     order,
+    refundedEarlierCents,
     shop,
     showsContact = true,
     text,
@@ -44,8 +49,24 @@ export function CustomerOrderMail({
                 <Greeting locale={locale} name={order.contact.firstName} />
             )}
             <Paragraph>{text}</Paragraph>
+            {amount && (
+                <Card
+                    locale={locale}
+                    rows={[
+                        {
+                            label: amount.label,
+                            value: amountText(amount.cents, { locale }),
+                        },
+                    ]}
+                />
+            )}
             {children}
-            <Order locale={locale} order={order} shop={shop} />
+            <Order
+                locale={locale}
+                order={order}
+                refundedEarlierCents={refundedEarlierCents}
+                shop={shop}
+            />
             {showsContact && (
                 <ContactDetails contact={order.contact} locale={locale} />
             )}

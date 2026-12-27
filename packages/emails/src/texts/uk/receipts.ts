@@ -3,6 +3,11 @@ import type { Translated } from '@minomarkt/shared/translated';
 
 export const receipts: Translated<typeof source> = {
     date: 'Дата',
+    difference: {
+        subject:
+            'Чек на різницю, яку ми повертаємо за замовлення в {shop}, № {number}',
+        text: 'Ваше замовлення в {shop} змінено. Це чек на різницю, яку ми вам повертаємо.',
+    },
     number: 'Номер чека',
     open: 'Переглянути чек',
     partRefunded: {

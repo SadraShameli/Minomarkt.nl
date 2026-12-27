@@ -3,7 +3,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { RefundPurpose, RefundState } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import { kindOf } from '~/workflows/documents/receipt-mail';
+import { refundOfMail } from '~/workflows/documents/receipt-mail';
 import {
     refundMessage,
     type SavedRefund,
@@ -34,10 +34,10 @@ function refund(changes: Partial<SavedRefund> = {}): SavedRefund {
     };
 }
 
-function kindFor(refunds: readonly SavedRefund[], refundId: string | null) {
+function refundFor(refunds: readonly SavedRefund[], refundId: string | null) {
     readOrderMoney.mockResolvedValue(MONEY);
     readRefundsOfSale.mockResolvedValue(refunds);
-    return kindOf({} as MedusaContainer, {
+    return refundOfMail({} as MedusaContainer, {
         orderId: 'order_1',
         refundId,
     });
@@ -45,7 +45,11 @@ function kindFor(refunds: readonly SavedRefund[], refundId: string | null) {
 
 describe('the mail with a receipt', () => {
     it('is a normal receipt without a refund', async () => {
-        expect(await kindFor([], null)).toBe(MessageKind.Receipt);
+        expect(await refundFor([], null)).toEqual({
+            changed: false,
+            kind: MessageKind.Receipt,
+            refundedEarlierCents: 0,
+        });
     });
 
     it.each([
@@ -63,11 +67,30 @@ describe('the mail with a receipt', () => {
     ])(
         'calls a refund the same as its own mail: %s (S10)',
         async (_, saved, kind) => {
-            expect(await kindFor([saved], saved.id)).toBe(kind);
+            expect((await refundFor([saved], saved.id)).kind).toBe(kind);
             expect(
                 refundMessage([saved], saved.id, MONEY)?.kind ===
                     MessageKind.OrderRefunded,
             ).toBe(kind === MessageKind.ReceiptRefunded);
         },
     );
+
+    it('says that the receipt is of a difference', async () => {
+        const difference = refund({
+            amount_cents: 600,
+            id: 'refrec_2',
+            purpose: RefundPurpose.Difference,
+            requested_at: new Date('2027-01-09T13:00:00.000Z'),
+        });
+        expect(
+            await refundFor(
+                [refund({ amount_cents: 400 }), difference],
+                difference.id,
+            ),
+        ).toEqual({
+            changed: true,
+            kind: MessageKind.ReceiptPartRefunded,
+            refundedEarlierCents: 400,
+        });
+    });
 });

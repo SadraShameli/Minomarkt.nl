@@ -189,7 +189,7 @@ function separateDeposit({ amounts }: MailOrder): number {
     );
 }
 
-function refundedOf({ lines, removedDishes }: MailOrder): number {
+export function refundedOf({ lines, removedDishes }: MailOrder): number {
     return sum(
         [...lines, ...removedDishes].map(({ refunded }) => refunded.netCents),
     );
@@ -253,11 +253,15 @@ function shopRows(order: MailOrder): Row[] {
     ];
 }
 
-function factRows(order: MailOrder, wording: Wording): Row[] {
+function factRows(
+    order: MailOrder,
+    wording: Wording,
+    refundedEarlierCents: number | undefined,
+): Row[] {
     const { amount, locale, t } = wording;
     const { amounts, collector, contact, state } = order;
     const paid = paidOn(order);
-    const refunded = refundedOf(order);
+    const refunded = refundedEarlierCents === undefined ? refundedOf(order) : 0;
     const included = separateDeposit(order) === 0 ? amounts.depositCents : 0;
 
     return [
@@ -348,12 +352,17 @@ function payMethodText(
     }
 }
 
-function totalRows(order: MailOrder, wording: Wording): TotalRow[] {
+function totalRows(
+    order: MailOrder,
+    wording: Wording,
+    refundedEarlierCents = 0,
+): TotalRow[] {
     const { amount, locale, t } = wording;
     const { amounts, method, openCents, way } = order;
     const { couponCents, netCents, pointsCents } = amounts.total;
     const { looseSavingCents, removed, subtotalCents } = shownSums(order);
     const refunded = refundedOf(order);
+    const refundedNow = refunded - refundedEarlierCents;
     const discount = couponCents + pointsCents;
     const deposit = separateDeposit(order);
     const wayName = way === WayToPay.Cash ? way : method;
@@ -379,7 +388,11 @@ function totalRows(order: MailOrder, wording: Wording): TotalRow[] {
         ),
         plain(t('totals.discount'), discount > 0 ? amount(-discount) : ''),
         plain(t('totals.deposit'), deposit > 0 ? amount(deposit) : ''),
-        plain(t('totals.refund'), refunded > 0 ? amount(-refunded) : ''),
+        plain(
+            t('totals.refundedEarlier'),
+            refundedEarlierCents > 0 ? amount(-refundedEarlierCents) : '',
+        ),
+        plain(t('totals.refund'), refundedNow > 0 ? amount(-refundedNow) : ''),
         {
             details: vatText(order, wording),
             isTotal: true,
@@ -402,6 +415,7 @@ export function orderContent(
     order: MailOrder,
     shop: ShopDetails,
     locale: Locale = DEFAULT_LOCALE,
+    refundedEarlierCents?: number,
 ): OrderContent {
     const wording = wordingIn(locale);
     const { t } = wording;
@@ -426,11 +440,11 @@ export function orderContent(
                     .join('\n'),
             },
         ].filter(({ value }) => value !== ''),
-        facts: factRows(order, wording),
+        facts: factRows(order, wording, refundedEarlierCents),
         note: noteOf(order),
         number: order.number,
         placedOn: dateText(order.placedAt, locale),
         rows: contentRows(order, wording),
-        totals: totalRows(order, wording),
+        totals: totalRows(order, wording, refundedEarlierCents),
     };
 }

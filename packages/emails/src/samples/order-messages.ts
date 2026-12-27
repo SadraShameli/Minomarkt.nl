@@ -10,6 +10,8 @@ import {
 import type { MailOrSmsKind } from '../define.ts';
 import {
     amountsOf,
+    CHANGED_LINES,
+    DIFFERENCE,
     DISCOUNT_LINES,
     inventOrder,
     inventReceipt,
@@ -59,6 +61,11 @@ const partRefunded = inventOrder({
     lines: PART_REFUNDED_LINES,
     payState: PayState.PartRefunded,
     state: OrderState.PickedUp,
+});
+const changed = inventOrder({
+    lines: CHANGED_LINES,
+    paidCents: 2000,
+    payState: PayState.PartRefunded,
 });
 
 const payAddress = '/afrekenen/betalen/1042/?code=voorbeeld';
@@ -111,14 +118,22 @@ export const orderSamples: Samples<MailOrSmsKind> = {
     }),
     [MessageKind.OrderDetails]: usual({ order }),
     [MessageKind.OrderReminder]: usual({ order }),
-    [MessageKind.OrderRefunded]: usual({ order: refunded }),
+    [MessageKind.OrderRefunded]: usual({
+        amountCents: 2300,
+        order: refunded,
+    }),
     [MessageKind.OrderPartRefunded]: [
         named('Een gerecht', {
             amountCents: 1150,
             changed: false,
             order: partRefunded,
         }),
-        named('Na een wijziging', { amountCents: 350, changed: true, order }),
+        named('Na een wijziging', {
+            amountCents: 750,
+            changed: true,
+            order: changed,
+            refundedEarlierCents: 500,
+        }),
     ],
     [MessageKind.OrderNote]: usual({
         note: 'We maken je pizza zonder ui.',
@@ -141,11 +156,20 @@ export const orderSamples: Samples<MailOrSmsKind> = {
         receipt: inventReceipt(refunded.amounts, DocumentKind.RefundReceipt),
         receiptAddress,
     }),
-    [MessageKind.ReceiptPartRefunded]: usual({
-        order: partRefunded,
-        receipt: inventReceipt(PART_REFUND, DocumentKind.RefundReceipt),
-        receiptAddress,
-    }),
+    [MessageKind.ReceiptPartRefunded]: [
+        named('Een gerecht', {
+            order: partRefunded,
+            receipt: inventReceipt(PART_REFUND, DocumentKind.RefundReceipt),
+            receiptAddress,
+        }),
+        named('Na een wijziging', {
+            changed: true,
+            order: changed,
+            receipt: inventReceipt(DIFFERENCE, DocumentKind.RefundReceipt),
+            receiptAddress,
+            refundedEarlierCents: 500,
+        }),
+    ],
     [MessageKind.OrderReadySms]: usual(text),
     [MessageKind.OrderConfirmedSms]: [
         named('Gewoon', {
