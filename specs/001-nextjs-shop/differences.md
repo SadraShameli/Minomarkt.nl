@@ -178,6 +178,18 @@ This follows from your choice for no second server (27 December 2026).
 | Nobody looks at the shop from outside | When the whole server is away, no message comes. You or a customer notice it first |
 | Dokploy sends no message about a full disk | Somebody has to look now and then; the guide says when |
 
+## New versions of the shop
+
+This follows from your choice to let Dokploy build the shop, as at your other projects (27 December 2026).
+
+| What | What it means for you |
+| --- | --- |
+| A new version goes live while the shop stays open | The new one starts beside the old one and takes over when it works. Only the part that sends messages stops for a moment, so a message can come a little later |
+| A new version that does not build, does not start, or whose home page, menu, cart or checkout does not open, gets no visitors | The old one stays. Dokploy sends a message, when you switched that on |
+| A new version that opens but does something wrong is not taken back by itself | Somebody presses "Revert" at GitHub, and Dokploy builds the version before. Orders stay |
+| A new version of the database program itself still stops ordering for some seconds | That happens a few times a year, at night |
+| Building happens on your own server, beside your other projects | It gets the lowest priority and four processors at most. Its memory cannot be limited, so look at the free memory first; the guide says how |
+
 ## Needs your answer
 
 These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give), "What only the owner can give". What you already answered on 26 and 27 December 2026 is not asked again: the amounts, this list as it stood on 26 December, the packages, no second server and nothing that watches the shop from outside, no accounts at Bird and Postcode.eu, the code on GitHub on its own branch, and that Dokploy builds the shop.

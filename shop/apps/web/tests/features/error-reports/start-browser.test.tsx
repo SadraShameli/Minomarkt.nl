@@ -57,6 +57,13 @@ describe('error reports in the browser', () => {
         expect(sentry.captureException).toHaveBeenCalledWith(early);
     });
 
+    it('go through the address of the site itself', () => {
+        start();
+        expect(sentry.init).toHaveBeenCalledWith(
+            expect.objectContaining({ tunnel: '/monitoring' }),
+        );
+    });
+
     it('record nothing without a yes to statistics', () => {
         start();
         expect(addIntegration).not.toHaveBeenCalled();

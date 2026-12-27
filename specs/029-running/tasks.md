@@ -101,24 +101,24 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 ## Releasing
 
-- [x] **P29-T015** [P] Describe the applications.
-  - Files: `infra/release/{applications,dokploy,make-applications}.ts`, `infra/release/dokploy.test.ts`
-  - Holds: `web`, `medusa`, `worker`, `render`, `postgres`, `redis` and `step`, for live and test; memory limits of the overall plan; process limit; health check; the disks: photos (site and PostgreSQL), database, room for changes that wait to be sent, Redis, files of measuring; the whole "Update config" for each, because Dokploy fills in nothing once a part of it is given: "start first" with rollback for `web`, `medusa` and `render`, "stop first" with rollback for `worker`, "stop first" for PostgreSQL and Redis; started again after every stop, also a normal one; the list of paths that the staff address lets through, and 404 for the rest; the redirect of the owner's second domain to the shop, temporary as now, by the server in front; time to stop of 2 minutes for Medusa, longer than a call to Mollie; schedules for the copies, the restore test and the steps of a release; names of settings without values; Dokploy's own alerts for memory and disk
+- [x] **P29-T015** [P] Describe the programs in one compose file.
+  - Files: `docker-compose.dokploy.yml`, `docker-compose.production.yml`, `tests/infra/release/{read-compose,compose.test,connections.test}.ts`
+  - Holds: `web`, `medusa`, `worker`, `render`, `database` and `redis`, for live and test; memory and processor limits; process limit of `render`; disks; the inside network; started again after every stop; the addresses with the list of paths that the staff address lets through, and 404 for the rest; `www` for good and the owner's second domain for now to the shop; time to stop of 2 minutes for Medusa, longer than a call to Mollie; names of settings without values. This replaces the applications that a script made through Dokploy's API (C51)
   - Lines: FR-085, FR-086; The second domain of the owner that sends visitors to the shop, for now with a temporary redirect
   - Waits for: P01-T022
-  - Done when: `dokploy.test.ts` compares the paths of the staff address with machine-addresses.md and finds `/static`, `/store`, `/internal`, `/hooks` and `/health` closed; `worker` is never started before the old one stopped; a new server gets all applications from this list, and a question to Dokploy is repeated while a start never is
-- [x] **P29-T016** [P] Write the release and the way back.
-  - Files: `infra/release/{release,step,go-back}.ts`, `infra/release/release.test.ts`
-  - Holds: the seven steps of the plan; the form `first` of the plan's "The first release", with the check at the new server's address and stopping the programs as its way back; opening every category, dish and package once after the check; `check-shop.ts` of T013 called by its path, `infra/watch/check-shop.ts`, so this task does not wait for the pages; output without addresses or answers of Dokploy
+  - Done when: `compose.test.ts` compares the paths of the staff address with machine-addresses.md and finds `/static`, `/store`, `/internal`, `/hooks` and `/health` closed; no port is open; a missing setting stops the deploy
+- [x] **P29-T016** [P] Write the steps of a release.
+  - Files: `infra/release/{step,publishable-key}.ts`, `infra/docker/{health,remember,start-render}.sh`, `docker-compose.production.yml`, `tests/infra/release/{step,command}.test.ts`, `tests/infra/docker/health.test.ts`
+  - Holds: `save`, `migrate`, `look` and `open-pages` in the order of the plan; the fixed key of the site; output without addresses. The release script and `go-back` are gone (C51): going back is a "Revert" that Dokploy builds
   - Lines: FR-085
   - Waits for: P29-T006, P29-T015
-  - Done when: with a pretend Dokploy each of the seven steps has a test for its failure, and none of them leaves two commits running; the form `first` is refused when a last good commit in the mode `live` exists and allowed after any number of runs in `test`, never opens the public address, stops when one program says another mode than the settings, and leaves no program running after a failure
-- [x] **P29-T017** Start releases from GitHub.
-  - Files: `.github/workflows/shop-release.yml`
-  - Holds: a merge to `release` that touches `shop/**`, only when `SHOP_LIVE` is `true`; a tag `shop-release-*`; one at a time; Tailscale's action with a key that lives for that run only; GitHub's own machines; a button for the way back once the file is on the default branch
+  - Done when: the tables change only after the save, the programs start only after the tables, a new copy gets no visitors before its checkout opens, and a program in the wrong mode makes the deploy red
+- [x] **P29-T017** Start releases from Dokploy.
+  - Files: `infra/running.md`, "Setting up a place"
+  - Holds: "Auto Deploy" with the watch path `shop/**`, off until step 24 of the switch; the field "Command"; no workflow, tag or key at GitHub (C51)
   - Lines: FR-085, FR-082
   - Waits for: P29-T016, P01-T023
-  - Done when: before the switch no merge can start it, and the image of the final round is used as it is
+  - Done when: before the switch no merge can start it
 
 ## Old data and texts
 

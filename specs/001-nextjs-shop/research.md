@@ -97,7 +97,7 @@ Most of the 38,756 script lines and 34,025 style lines are replaced or disappear
 | Repository | Medusa's starter layout with Turborepo, Next.js and Medusa side by side, installed with Bun | pnpm: refused by the owner (C26) | None. Bun is not in Medusa's documentation, but it is proven below |
 | Payload next to Medusa | Medusa's Payload guide, without its copy of the dishes | Running Payload apart: a second website to host | None |
 | Database and Redis | One PostgreSQL 18 with two databases; Redis | PostgreSQL 19: not documented yet by the backup tool | None |
-| Releases and way back | Dokploy's Application type: starts the new version first and goes back when it is unhealthy | Dokploy Compose: no automatic way back | A short release script, from ShiftPilot |
+| Releases and way back | Dokploy's Application type: starts the new version first and goes back when it is unhealthy | Dokploy Compose: no automatic way back | A short release script, from ShiftPilot. **Changed on 27 December 2026 (C51)**: the owner chose Compose, as at the other projects, and the script is gone. The plan of P29 says what that costs |
 | Backup, 5 minutes at most | pgBackRest (4,565 stars) to storage outside the server | Dokploy's backup: a timed copy only; WAL-G: equal | A database image and a restore test |
 | Is the shop up | Uptime Kuma (95,942 stars), with its push monitors for the jobs, and a small browser check, on another machine of the owner. It runs on Node.js in its own container, so the owner is asked (C26) | Checkly ($24 to $64 a month); Healthchecks.io: Uptime Kuma does the same | One check address |
 | Limits on attempts | rate-limiter-flexible (22.8 million downloads) | Medusa has none, except on the second sign-in step | The table of limits |

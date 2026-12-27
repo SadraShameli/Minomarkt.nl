@@ -12,10 +12,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import {
-    describeApplications,
-    Place,
-} from '@minomarkt/infra/release/applications';
+import { services } from '../release/read-compose.ts';
 import { ImportFollower } from './follow-imports.ts';
 import { ImageMap } from './image-map.ts';
 
@@ -124,12 +121,9 @@ describe('every start is one of those above', () => {
         expect(found.filter((path) => !isKnown(path))).toEqual([]);
     });
 
-    it('in the commands of the panel', () => {
-        const commands = describeApplications(Place.Live).flatMap(
-            ({ schedules, start }) => [
-                start.join(' '),
-                ...schedules.map(({ command }) => command),
-            ],
+    it('in the commands of the compose file', () => {
+        const commands = Object.values(services).map(({ command }) =>
+            command.join(' '),
         );
         const found = foundIn(commands.join('\n'), PROGRAM_FILE);
         expect(found).toContain('infra/release/step.ts');
@@ -169,12 +163,9 @@ describe('every script that is named stands in an image', () => {
             .filter((path) => basename(path) === name)
             .flatMap((path) => shop.placesOf(path));
 
-    it('in the panel and the guide', () => {
-        const commands = describeApplications(Place.Live).flatMap(
-            ({ schedules, start }) => [
-                ...start,
-                ...schedules.map(({ command }) => command),
-            ],
+    it('in the compose file and the guide', () => {
+        const commands = Object.values(services).flatMap(
+            ({ command }) => command,
         );
         const named = new Set(
             foundIn([...commands, read('infra/running.md')].join('\n'), SCRIPT),

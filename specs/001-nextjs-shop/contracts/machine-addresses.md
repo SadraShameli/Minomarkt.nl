@@ -8,7 +8,7 @@
 | The staff address | Medusa, and the site for photos | Only `/app`, `/admin`, `/auth/user`, `/auth/session`, `/auth/token/refresh`, `/auth/mfa` and `/auth/verification`: the ones Medusa's dashboard calls. And, passed on to the site and only for reading, `/api/media/file/` with the name of one photo, because the address of a photo has no domain and Medusa's own screens ask it at the staff address |
 | Inside the server's network | Medusa's `/store`, `/auth/customer` and `/internal`, the site's `/internal`, the render container, PostgreSQL, Redis | Nothing |
 
-**Only what is in this table passes.** The server in front (Dokploy's own proxy) gets the list of paths for the staff address from `infra/release/applications.ts` (P29-T015) and answers 404 for everything else, before Medusa sees it. That matters for `/static`: Medusa serves that folder before our own checks (read in `express-loader.js`). `/store`, `/internal`, `/hooks`, `/health` and `/static` are never on that list.
+**Only what is in this table passes.** The server in front (Dokploy's own proxy) gets the list of paths for the staff address from the labels of `medusa` and `web` in `docker-compose.production.yml` (P29-T015) and answers 404 for everything else, before Medusa sees it. That matters for `/static`: Medusa serves that folder before our own checks (read in `express-loader.js`). `/store`, `/internal`, `/hooks`, `/health` and `/static` are never on that list.
 
 The real staff address is not written in this public repository. Every internal address, with who builds and who uses it, is in [between-parts.md](between-parts.md#internal-addresses). Medusa's `/hooks/*` and `/cloud/*` are closed, and so is every address without a rule.
 

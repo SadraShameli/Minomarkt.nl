@@ -21,23 +21,16 @@ ENV NODE_ENV=production \
     SHOP_PROGRAM=render
 COPY --from=packages /shop ./
 COPY tsconfig.json ./
-COPY infra/docker/health.sh ./infra/docker/
+COPY infra/docker/health.sh infra/docker/remember.sh infra/docker/start-render.sh ./infra/docker/
 COPY packages/shared/src ./packages/shared/src
 COPY packages/observing/src ./packages/observing/src
 COPY apps/render/instrument.ts apps/render/tsconfig.json ./apps/render/
 COPY apps/render/src ./apps/render/src
 ARG SHOP_COMMIT
-RUN test -n "$SHOP_COMMIT"
-ENV SHOP_COMMIT=$SHOP_COMMIT
-LABEL org.opencontainers.image.title="Minomarkt render" \
-    org.opencontainers.image.description="Makes PDF files and images from pages of the shop" \
-    org.opencontainers.image.source=https://github.com/SadraShameli/Minomarkt.nl \
-    org.opencontainers.image.url=https://github.com/SadraShameli/Minomarkt.nl \
-    org.opencontainers.image.version=$SHOP_COMMIT \
-    org.opencontainers.image.revision=$SHOP_COMMIT
+RUN printf '%s' "${SHOP_COMMIT:-$(date --utc +%Y%m%d-%H%M%S)}" > version
 USER bun
 EXPOSE 4000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=1m --start-interval=2s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=1m --start-interval=2s --retries=3 \
     CMD ["infra/docker/health.sh"]
 ENTRYPOINT ["tini", "--"]
-CMD ["bun", "--preload", "./apps/render/instrument.ts", "apps/render/src/server.ts"]
+CMD ["infra/docker/start-render.sh"]

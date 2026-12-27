@@ -5,7 +5,7 @@
 ## Files
 
 ```text
-.github/workflows/       secret-search.yml, shop-release.yml
+.github/workflows/       secret-search.yml
 shop/packages/observing/ cleaning of error reports, Sentry's settings, measuring
 shop/apps/medusa/        instrument.ts, src/workflows/running/, src/jobs/clean-up.ts,
                          src/subscribers/errors/settings-changed.ts,
@@ -13,44 +13,46 @@ shop/apps/medusa/        instrument.ts, src/workflows/running/, src/jobs/clean-u
 shop/apps/web/           src/instrumentation.ts, src/instrumentation-client.ts, src/app/global-error.tsx
 shop/infra/
 ├── secrets/             gitleaks.toml, pre-push, install.ts
-├── release/             dokploy.ts, applications.ts, make-applications.ts, release.ts, step.ts, go-back.ts
+├── release/             step.ts, publishable-key.ts
 ├── legal/               services.ts, privacybeleid.html, cookiebeleid.html
 └── running.md           the guide for release, way back, restore and alarms
+shop/docker-compose.dokploy.yml, shop/docker-compose.production.yml
 ```
 
 ## What is used
 
 | Need | Used | Checked and refused |
 | --- | --- | --- |
-| Database and its copies | Dokploy's own PostgreSQL service with the official image, and Dokploy's own backup to the place that the owner's other projects use (C47) | pgBackRest to a second server: written first, and taken out again on 27 December 2026. It loses less than a minute instead of an hour, but asks for a server, an image, two passphrases and a restore of our own |
+| Database and its copies | The official PostgreSQL image as a service of the compose file, and Dokploy's own backup of a Compose service to the place that the owner's other projects use (C47) | pgBackRest to a second server: written first, and taken out again on 27 December 2026. It loses less than a minute instead of an hour, but asks for a server, an image, two passphrases and a restore of our own |
 | Copy of the photos | Dokploy's own volume backup, to the same place | restic, for the same reason |
-| Hosting | Dokploy applications, one per program, with "Failure action: Rollback". "Start first" for `web`, `medusa` and `render`, "stop first" for `worker`, `postgres` and `redis`. Both orders are fields of Dokploy's "Update config" (read in its documentation and in `docker/utils.ts` of 0.32.0) | Dokploy Compose: no automatic way back (research.md) |
-| Running a command on the server | Dokploy's schedule on an application, started through its API with `schedule.runManually`. Read in the source of 0.32.0: it runs the command in the container and returns the result | An SSH key for GitHub: more rights than needed |
-| Reaching Dokploy from GitHub | Tailscale's official action (4.4.0), because the panel is not on the internet | Opening the panel |
+| Hosting, building and releasing | One Dokploy Compose service that builds from the repository, as at sadra.nl (C51) | One Dokploy application per program, with images built by GitHub, a release script and Dokploy's rollback: written first, and taken out again on 27 December 2026. It went back by itself and closed nothing, but asked for 2,500 lines of our own, a registry, two workflows and a key to Dokploy at GitHub |
+| Commands during a release | Services of the compose file that run once, in order through `depends_on` | Dokploy's schedules, started through its API |
+| Starting a release | Dokploy's own "Auto Deploy" with a webhook, or its button | A workflow at GitHub |
 | Watching | Health checks of the programs, the alerts of the shop itself, and Dokploy's notifications to Telegram | Uptime Kuma on a second server: the owner wants none (C47) |
 | Errors and speed | `@sentry/bun` in Medusa, worker and render, `@sentry/nextjs` in the site, 11.29.0 | Pyroscope: needs its own server (research.md) |
 | Slow functions | Bun's own `node:inspector` profiler, which can start and stop while the program runs and gives a `.cpuprofile` for Chrome or speedscope | Excimer, SPX: PHP only |
 | Figures per address | Sentry's official address "Query Explore Events in Table Format" | Prometheus and Grafana as now: two more programs to host for the same figures |
 | Secrets | gitleaks 8.30.1 and GitHub's push protection | TruffleHog (research.md) |
 
-Patterns taken from the owner's projects: asking Dokploy again but never starting twice, checking that the commit is still the newest (ShiftPilot, `release-deploy.sh`, `release-head.sh`); the copies through Dokploy and one user for the database (sadra.nl); the health check in Bash (sadra.nl, `Dockerfile`). Not taken: own machines as GitHub runners, because this repository is public, and dumps on the same disk.
+Patterns taken from the owner's projects, all from sadra.nl: the two compose files, `migrate` before the programs, addresses as labels, the inside network, the copies through Dokploy, one user for the database, and the health check in Bash. Not taken: own machines as GitHub runners, because this repository is public.
+
+**What is still our own, and why.** `step.ts change-tables`: Medusa and Payload each have their own command, and the site needs Medusa's key before it starts. `save`: Dokploy's copy cannot be made a condition of a deploy, and a wrong change of the tables needs the data from just before it. `step.ts look`: a healthy program can still run in the wrong mode. `health.sh`: Docker does not start a program again that hangs, and a new site may only get visitors when home page, menu, cart and checkout open. `step.ts open-pages`: the first visitor would wait for each page. `restart-watch.ts`: the restart button of the dashboard must bring the programs back one after the other, and Compose only starts a program that stopped.
 
 ## Saving
 
 | | Databases | Photos |
 | --- | --- | --- |
 | How | Dokploy's backup: `pg_dump` of each database, sent on at once | Dokploy's volume backup: the whole disk as one file |
-| When | Every hour with 48 kept, every night with 30 kept, and once before each release | Every night, 14 kept |
+| When | Every hour with 48 kept, and every night with 30 kept | Every night, 14 kept |
 | Where | The one place for copies in Dokploy, in the European Union | The same |
 
-- One PostgreSQL service holds `medusa` and `payload`. Dokploy's backup takes one database at a time, so each has its own two entries. Both belong to one user, because Dokploy puts a copy back without owners and rights.
-- `make-applications.ts` makes the service, the entries and the photo copy through Dokploy's API. It takes the only place for copies that Dokploy knows, and stops when there is none or more than one. So no name of it stands in this repository.
+- One PostgreSQL holds `medusa` and `payload`. Dokploy's backup takes one database at a time, so each has its own two entries. Both belong to one user, because Dokploy puts a copy back without owners and rights.
+- The entries are made once by hand in the panel, from the table in `running.md`. So no name of the place for copies stands in this repository.
+- Before each release `save` writes both databases to the disk `saved` of the same server, for a wrong change of the tables. A schedule of Dokploy removes files after 14 days, so nothing in them is older than in the copies (C20).
 - Dokploy keeps a number, not an age. When copies fail, the old ones stay. The rule of the bucket decides how long a deleted file still exists.
-- A copy that is asked for by a release goes through `backup.manualBackupPostgres`. The answer can take longer than the request, so the release looks at the run itself until it is done (read in the source of 0.32.0).
 - **What this costs, and the owner knows it** (C47): at most one hour of orders is lost when the disk breaks, and nobody outside sees that the whole server is away. That is less than FR-083 and FR-084 asked.
-- PostgreSQL and Redis have the order **"stop first"**. Dokploy's normal order starts the new one first, and then two programs would open the same files.
-- `worker` has **"stop first"** too. When an old and a new worker run side by side, the old one gets a job that only the new version has, does not know it, and takes its schedule away for good (read in `executeScheduledJob` of `workflow-orchestrator-storage.js`). The new job would then never run until the next restart. Without a worker for a minute nothing is lost: messages and events wait in PostgreSQL and Redis, and a missed turn is caught up.
-- Dokploy fills in its own order and failure action **only when an application has no "Update config" at all** (read in `docker/utils.ts`). So `applications.ts` always writes the whole block for each one: order, failure action, waiting and watching time. It also writes that a program is started again after every stop, also a normal one, because the restart button counts on that. What Dokploy really does with these fields is checked in part 13 of the final round.
+- **Compose stops the old container before it starts the new one.** That is needed for `database` and `redis`, where two programs would open the same files, and for `worker`: when an old and a new worker run side by side, the old one gets a job that only the new version has, does not know it, and takes its schedule away for good (read in `executeScheduledJob` of `workflow-orchestrator-storage.js`). For `web`, `medusa` and `render` it would close the shop, so these get a second copy first, see "The field Command".
+- Every program has `restart: unless-stopped`, also after a normal stop, because the restart button counts on that. Docker does not start a program again that is unhealthy but still runs. So `health.sh` ends a program that answered before and then gives no answer three times. `init: true` is needed for that: Linux protects the first process of a container against its own container. `restart-watch.ts` cannot do it, because it runs inside the program that hangs.
 - Redis writes only its log of changes (`appendonly`). A snapshot next to it (`save`) is never read when that log is there, and each one needs room in memory for a second process. Its data may take 512 MB of the 768 MB of the container; the rest is for rewriting the log.
 - Redis is not copied. After its loss people sign in again and limits start at zero. Orders, messages and jobs stand in PostgreSQL, and the jobs `repair-orders` and `messages` go on from there.
 
@@ -73,9 +75,9 @@ More is asked than there are connections, and that is fine: a question takes a f
 
 | At the busiest moment of a release | Connections |
 | --- | --- |
-| `medusa`, 20 for the old and 20 for the new copy ("start first") | 40 |
-| `worker` ("stop first", so one copy) | 10 |
-| `web`, Payload. Its second copy starts after the one of `medusa` is ready, and counts less | 10 |
+| `medusa`, 20 for the old and 20 for the new copy | 40 |
+| `worker` | 10 |
+| `web`, Payload. Its second copy starts after the old one of `medusa` is gone, and counts less | 10 |
 | One command, or the step that changes the tables | 20 |
 | Short ones: health and state of the programs 5, settings read at a start 3, Dokploy's copy 1, the publishable key 1 | 10 |
 | **Together** | **90** |
@@ -91,42 +93,53 @@ Dokploy's own restore, by hand in its panel, in the steps of `running.md`. It le
 
 After a restore the lead starts one command, `scripts/after-restore.ts`, which runs the workflow `after-restore`, in this order: Redis is emptied; jobs stay off with `running.jobsStopped`, the setting that the switch also uses; the counter of order numbers goes up by 100, so a lost number is never given twice, and receipts, refund receipts and invoices also skip 100 numbers; `missing-payments.ts` lists every payment at Mollie from 10 minutes before the restored moment that the shop does not know; the payments that do have an order are booked by `sync-payments`; the others are printed with amount, time and description; then jobs go on. At the end the programs restart one after the other (`restart` of P28), because the times of the jobs stand in Redis too. The list is made in `workflows/running/missing-payments.ts`: Medusa's build cannot use a file from `infra/`.
 
-A new server: `make-applications.ts` makes every Dokploy application from one typed list, the settings come from the owner's own store, databases and photos come back with Dokploy's restore, the address records are changed by the owner's word.
+A new server: the Compose service is made once in Dokploy by "Setting up a place" of `running.md`, the settings come from the owner's own store, databases and photos come back with Dokploy's restore, the address records are changed by the owner's word.
 
 ## Releasing
 
-A merge to `release` that touches `shop/` starts a release, as the owner is used to. Until the switch this is off with the repository variable `SHOP_LIVE`. A tag `shop-release-*` on a commit starts one by hand; that is how the image of the final round goes live unchanged. A tag `shop-release-first-*` starts the form `first` below. A tag never builds an image: without one, step 1 stops. Merging and tagging are the owner's word (C27).
+A merge to `release` that touches `shop/` starts a release, as the owner is used to: Dokploy's "Auto Deploy" with the watch path `shop/**`. Until the switch it is off. The button "Deploy" does the same by hand. Merging and deploying are the owner's word (C27).
 
 | Step | What | When it fails |
 | --- | --- | --- |
-| 1 | No release runs, and the image exists. After a merge also: the commit is still the newest, and the image is built by P01's workflow. A tag names its own commit, so documents that were added after the final round do not matter | Stop, nothing changed |
-| 2 | Save: Dokploy makes a copy of both databases now. The first release has nothing to save | Stop, nothing changed |
-| 3 | Start the application `step` with the new image. It serves nobody and exists only during a release. It makes the database `payload` when it is not there, and runs `medusa db:migrate --execute-safe-links` and `content:upgrade` (Payload's `migrate`, which fails when a migration did not run). Between the two it reads Medusa's publishable key from the database, and the release writes that key in the environment of Dokploy when another one, or none, stands there. So an empty server and a new database go right by themselves. It runs with a lock wait of 5 seconds | Stop; the old version runs on, because changes only add |
-| 4 | Deploy `render`, `worker`, `medusa`, `web`. Each waits until it is healthy | Go back |
-| 5 | `step` asks every program inside the network which commit and which mode it runs (`GET /internal/state`, and the note that P01's job `worker-state` writes in Redis). Dokploy's "done" is not enough: it can go back by itself afterwards | Go back |
-| 6 | `step` asks home page, menu, cart and checkout inside the network. Then every page of a category, dish and package is opened once, so the first visitor does not wait | Go back for the first part. A page that only fails in the second part is named and stops nothing |
-| 7 | Stop `step`, write the commit and the mode down as the last good one | |
+| Build | Dokploy fetches the newest commit of the branch and builds both images. No database and no secret is needed | The old version runs on |
+| `save` | Writes both databases to the disk `saved` | The old version runs on |
+| `migrate` | Makes the database `payload` when it is not there, runs `medusa db:migrate --execute-safe-links` and `content:upgrade` (Payload's `migrate`, which fails when a migration did not run), and in between gives Medusa the key of `MEDUSA_PUBLISHABLE_KEY`. It runs with a lock wait of 5 seconds | The old version runs on, because changes only add |
+| `render`, `medusa`, `web` | One after the other, `web` last: a new copy starts beside the old one. When it is healthy the old one stops | The old copy stays and keeps the visitors |
+| `worker` | After the new `medusa` has proven that the version starts: the old one stops, then the new one starts | The shop is open; jobs and messages wait |
+| `look` | Asks every program inside the network for its mode, database and Redis (`GET /internal/state`, and the note that P01's job `worker-state` writes in Redis) | The deploy is red; the new version runs |
+| `open-pages` | Empties the pages that the new site kept during the overlap, because a change can have reached only the old copy, and opens every category, dish and package once, so the first visitor does not wait | A page that fails is named in the log and stops nothing |
 
-**The first release** (step 13 of [switch-plan.md](../001-nextjs-shop/switch-plan.md)). Before it, no version was live, and the address of the shop still points to the old server. There is no copy to make and nothing to go back to. So `release.ts` has a form `first`, which it takes only when the lead asks for it and no last good commit was written down **in the mode `live`**. The note of step 7 holds the commit and the mode, so the final round and both rehearsals, which run in `test` on the same applications, never close the way for the evening:
+**The field "Command" in Dokploy.** Dokploy's own command is one `docker compose up --build`. Read in the source of Compose 5.8.1, the version in Dokploy 0.32.0: one `up` is one plan in two halves, and "the Create phase is a hard barrier" (`executor.go`). In the first half every changed service gets a new container and **its old one is stopped and removed** (`planRecreateContainer`). Only then the second half starts, and there each `depends_on` is waited for. So with our file the site would be gone during `save`, `migrate` and the start of all programs. No order of `depends_on` changes that.
 
-| | Normal | First |
+Therefore the field holds a chain of small commands, each for one service and with `--no-deps`. Dokploy allows a chain of `docker compose` with `&&`, which stops at the first fault.
+
+| Part | Does | Why it is safe |
 | --- | --- | --- |
-| Step 2 | Makes a copy | Nothing to save |
-| When a step fails | All four programs get the previous commit | All four programs stop. No visitor has seen them, and the old shop is still there |
+| `build`, `up database redis`, `run save`, `run migrate` | What must be ready first. The log of `save` and `migrate` stands in the log of the deploy | No program of the shop is touched; `database` and `redis` stay as they are while their own lines are unchanged |
+| `rm --force`, `up --no-recreate` | Takes away stopped containers and a bad copy that an earlier deploy left | With one copy wanted and nothing seen as outdated, Compose removes the highest number, the newest (`sortContainers`) |
+| `up --wait --no-recreate --scale <service>=2` | Leaves the old copy alone, starts a new one and waits until it is healthy | A copy that is not healthy ends the chain with the old one still running |
+| `up --wait <service>` | Back to one copy | Outdated containers go first (`sortContainers`), so the old one stops |
+| `up --wait worker` | Replaces the worker | Two workers may never run side by side |
 
-**After a way back of the evening.** When the first release was good and the owner still chooses way back 1 or 2 of [switch-plan.md](../001-nextjs-shop/switch-plan.md#way-back), the lead takes `live` out of the note, which is the description of the application `step` in Dokploy. Otherwise the form `first` is refused on the next evening. The guide `running.md` (T026) and `evening.md` of P30 have this as a step.
+**What visitors get in between.** Dokploy's proxy leaves out a container that is not healthy (`docker/config.go` of Traefik 3.8.3), and its own `retry` sends a request that no program took to the other copy, also a `POST`, because nothing was sent yet. Calls between our programs find both copies under one name: Bun connects to all addresses of a name at once and uses the one that answers (`context.cpp` of Bun's sockets). Its memory of names is set to 5 seconds. For a moment old and new pages are served side by side; a file of the other version that is missing makes the page load itself again, as below.
 
-**Open pages during a release.** A page that somebody opened before a release asks for files of that version. Each image has the commit as Next.js' `deploymentId`: when a page notices another version, it loads itself again at the next step instead of breaking (Next.js' own [setting](https://nextjs.org/docs/app/api-reference/config/next-config-js/deploymentId)). What is typed in the checkout stays, because it is kept in the tab. When a file still cannot be loaded, `showMissingPart` of P05 says so. Today the old files stay for 30 days; that is not needed any more.
+**The key of the site.** Medusa makes a publishable key of its own in each new database, and the site needs it before it starts. So the key is a fixed setting, and `migrate` puts it in Medusa's own row. Without this somebody would have to copy the key by hand after each new or restored database.
 
-Going back means: all four programs get the previous commit, also those that were fine, because they belong together. Tables stay as they are and nothing is migrated, so orders stay. A change that removes a table or field may only be in a release after the one that stopped using it; the list of changes shows that to the lead.
+**The version.** Dokploy gives a build no commit. So the build writes its moment in the file `version`, and that is the `deploymentId` of Next.js and the release in Sentry. A build that is given `SHOP_COMMIT`, as in the final round, uses the commit.
+
+**Going back** is "Revert" at GitHub: Dokploy builds and starts the version before. Tables stay as they are, so orders stay. A change that removes a table or field may only be in a release after the one that stopped using it; the list of changes shows that to the lead. Dokploy has no way back of its own for Compose (read in 0.32.0), but a version that does not become healthy never replaces the old one. The programs before it in the chain do run the new version then, so an address between our programs is taken away only one release later, as with tables.
+
+**The first release** (step 13 of [switch-plan.md](../001-nextjs-shop/switch-plan.md)) is the same button. The address of the shop still points to the old server, so a fault closes nothing for visitors.
+
+**Open pages during a release.** A page that somebody opened before a release asks for files of that version. Each image has its version as Next.js' `deploymentId`: when a page notices another version, it loads itself again at the next step instead of breaking (Next.js' own [setting](https://nextjs.org/docs/app/api-reference/config/next-config-js/deploymentId)). What is typed in the checkout stays, because it is kept in the tab. When a file still cannot be loaded, `showMissingPart` of P05 says so. Today the old files stay for 30 days; that is not needed any more.
 
 ## What the staff address lets through
 
-`applications.ts` holds the list of paths for the staff address, and `make-applications.ts` gives it to Dokploy's own proxy: `/app`, `/admin`, `/auth/user`, `/auth/session`, `/auth/token/refresh`, `/auth/mfa` and `/auth/verification`, each with what is below it. Everything else gets 404 there, before Medusa sees it. The list is the one of [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md); a test compares the two. Our own middleware stays behind it, but cannot stop `/static`, which Medusa serves earlier.
+The labels of `medusa` and `web` in the compose file hold the rules for Dokploy's own proxy. At the staff address these paths go to Medusa: `/app`, `/admin`, `/auth/user`, `/auth/session`, `/auth/token/refresh`, `/auth/mfa` and `/auth/verification`, each with what is below it, and `/api/media/file/` goes to the site. Everything else gets 404 there, before Medusa sees it. The list is the one of [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md); a test compares the two. Our own middleware stays behind it, but cannot stop `/static`, which Medusa serves earlier.
 
-**Headers that are only for inside.** When the site passes a machine address on to Medusa, Next.js puts Medusa's inside address in the answer, in `x-middleware-rewrite`. `make-applications.ts` writes a rule in a Traefik file of its own (`dynamic/shop-<place>-headers.yml`, through Dokploy's `settings.updateTraefikFile`) and names it at both domains of the site, so the server in front removes that header. The key of Dokploy needs the permission for Traefik files.
+**Headers that are only for inside.** When the site passes a machine address on to Medusa, Next.js puts Medusa's inside address in the answer, in `x-middleware-rewrite`. A label at both routes to the site removes that header.
 
-**Networks and passwords.** The owner's server also runs other projects in Dokploy, and all of those share `dokploy-network`. So each place has an overlay network of its own, made with Dokploy's own `network.create` and closed for containers that want to join by hand. Only `web` and `medusa` also stand in `dokploy-network`, for the proxy. Redis asks for `REDIS_PASSWORD`, and PostgreSQL for `DATABASE_PASSWORD`. The network is not `internal`, because `worker` calls Mollie.
+**Networks and passwords.** The owner's server also runs other projects in Dokploy. `database`, `redis` and `render` stand only in the network `backend`, which has no way in or out. "Isolated Deployments" of Dokploy makes a second network that the shop shares with the proxy alone; `web`, `medusa` and `worker` stand in it, because they call outside services. Names of routes, networks and disks begin with the name that Dokploy gave the service, so `live` and `test` never touch each other. Redis asks for `REDIS_PASSWORD`, and PostgreSQL for `DATABASE_PASSWORD`.
 
 ## Watching
 
@@ -134,7 +147,8 @@ Nothing looks from outside (C47). What there is:
 
 | Who | Sees | Tells |
 | --- | --- | --- |
-| Docker, by the health check of each program | A program that does not answer | Starts it again |
+| Docker | A program that stops | Starts it again |
+| The health check of each program | A program that hangs, after three questions in about two minutes | Ends it, so Docker starts it again |
 | The shop itself | The alerts of [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), such as an order that waits, a job that failed or a key that is refused | Staff, by Telegram, mail and dashboard |
 | Dokploy | A deploy or copy that failed, its own restart, processor and memory above a limit | The owner, by Telegram, when that is switched on. `running.md` says how |
 

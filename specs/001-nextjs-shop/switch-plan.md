@@ -51,8 +51,8 @@ This file fixes every step, its order, who does it, how long it may take, what i
 
 | # | Planned | At most | Ready by | Who | What | Checked | When it fails |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 12 | 01:00 | 5 min | 07:30 | Lead | `SHOP_MODE` goes from `test` to `live` in the settings of `web`, `medusa`, `worker`, `render` and `step`. `MEDUSA_PUBLISHABLE_KEY` is written down for a way back; the release of step 13 sets the key of the new database by itself | Read back from Dokploy: all five say `live` | Set it again. No program runs since step 8, so nothing can start in the wrong mode |
-| 13 | 01:05 | 40 min | 08:10 | Lead | **The first release**, by the tag on the commit that passed the final round (P29-T016, "first release"): change tables, start the four programs, and look at home page, menu, cart and checkout from inside the server. Visitors still see the old shop | All programs answer with the same commit and with the mode `live` (`/internal/state`, and the worker's note in Redis). Dokploy made a copy of both new databases | There is no earlier version to go back to, so the release stops the four programs. Try once more. Still wrong: way back 1 |
+| 12 | 01:00 | 5 min | 07:30 | Lead | `SHOP_MODE` goes from `test` to `live` in the environment of the Compose service in Dokploy, from which all programs read it. `MEDUSA_PUBLISHABLE_KEY` stays: the release of step 13 gives that key to the new database | Read back from Dokploy: it says `live` | Set it again. No program runs since step 8, so nothing can start in the wrong mode |
+| 13 | 01:05 | 40 min | 08:10 | Lead | **The first release**: the button "Deploy" in Dokploy, with the branch on the commit that passed the final round. Dokploy builds it, saves, changes the tables, starts the four programs, and looks at home page, menu, cart and checkout from inside the server. Visitors still see the old shop | The code in Dokploy is that commit, and all programs answer with the mode `live` (`/internal/state`, and the worker's note in Redis). Dokploy made a copy of both new databases | There is no earlier version to go back to. Nobody sees the programs, ordering is off and the jobs are stopped. Try once more. Still wrong: way back 1, which stops them |
 | 14 | 01:45 | 25 min | 08:35 | Lead, owner for signing in | What was made in `test` goes: the cache of pages is emptied, and the search list is built again under its live name. Then the look from inside | `robots.txt` lets search engines in and no page says `noindex`; Mollie's live key gives its list of ways to pay; one mail reaches the owner (`mails send`, in `infra/running.md`); the search list has as many records as the shop; the owner signs in at the staff address with the password and second step of before; ordering is off and the jobs are stopped | Fix a setting and start the program again. A fault in the program: way back 1 |
 | 15 | 02:10 | 10 min | 08:45 | Owner | **The last moment to go back without losing anything.** The owner says "go on" | Everything above is good | Way back 1. The old shop is open again within 15 minutes |
 
@@ -69,7 +69,7 @@ This file fixes every step, its order, who does it, how long it may take, what i
 | 21 | 09:15 | 30 min | 11:05 | Lead | The missed daily jobs run once, by the one command, also when they are more than an hour late, in this order: points expiry, best-seller order, clean-up, search refresh, morning report, Google figures | The command says of each that it ran | One failed job stops nothing, except points expiry and clean-up: look first. The job runs again by its own time |
 | 22 | 09:45 | 10 min | 11:15 | Owner | `running.jobsStopped` goes off, and **ordering opens** with `start-ordering`. Review requests go at 11:00 by themselves, or once at the opening when that is later | A stranger's phone can order. "Status" shows the jobs that run every few minutes | Stop ordering again. Then as at 23 |
 | 23 | 09:55 | 45 min | | Lead, staff | Watching the first real order until it is on the board, in Telegram and on paper | The first order went the whole way | The owner decides: fix with ordering off, or way back 3 |
-| 24 | 10:40 | 20 min | | Lead, on the owner's word | `nextjs-shop` is merged into `release`. That starts nothing: the old deploy has no start by a push, and releases of the new shop are still off. Then `SHOP_LIVE` goes on, so later releases work | No deploy and no release ran. The commit of the live shop is on `release` | Try again another day: the shop does not need it |
+| 24 | 10:40 | 20 min | | Lead, on the owner's word | `nextjs-shop` is merged into `release`. That starts nothing: the old deploy has no start by a push, and "Auto Deploy" of the new shop is still off in Dokploy. Then Dokploy builds from `release`, with "Auto Deploy" on, so later releases work | No deploy and no release ran. The commit of the live shop is on `release` | Try again another day: the shop does not need it |
 
 **Does it fit?** Counted with every step at its longest, from closing at 21:10:
 
@@ -105,7 +105,7 @@ At most 15 minutes, and nothing is lost: the old shop has not changed since step
 2. Mail, jobs, Telegram, Google and Brevo of the old shop go on again.
 3. The closed page goes away. The deploy gets its start by a push back.
 4. The payments that Mollie reported meanwhile come by themselves, because Mollie repeats its message. The lead starts the check of open payments once.
-5. When step 10 already loaded the new server, the prepared databases and their key go back in their place, because the next evening would otherwise take the failed move for the prepared shop. This may wait until the old shop is open; after way back 2 it waits for its part 4.
+5. When step 10 already loaded the new server, the prepared databases go back in their place, because the next evening would otherwise take the failed move for the prepared shop. This may wait until the old shop is open; after way back 2 it waits for its part 4.
 
 ### 2. After that, but before ordering opened (steps 16 to 21)
 
@@ -126,7 +126,7 @@ At most 2 hours with ordering closed. The AI lead does this with a throwaway scr
 | 2 | 15 min | Every open payment is read at Mollie. All jobs stop. The data is saved | No payment is open, or it stands in the list |
 | 3 | 40 min | The script writes to the old shop, which is still closed and whose mails and hooks are off. **First every erasing that was finished**, so nobody comes back who asked to be forgotten. Then new orders, payments, refunds, points, coupon use, refusals, requests and customers with the same numbers; prices, offers and availability; closed days and hours; newsletter signups and reviews | The report: read, written, skipped with the reason |
 | 4 | 15 min | The comparison, the other way | Green |
-| 5 | 20 min | Addresses, Telegram, Brevo, Merchant Center (connected again) and the printers point to the old shop. Releases of the new one go off (`SHOP_LIVE`), and its mode goes to `test`, so it can send nothing | Only one shop acts |
+| 5 | 20 min | Addresses, Telegram, Brevo, Merchant Center (connected again) and the printers point to the old shop. Releases of the new one go off ("Auto Deploy" in Dokploy), and its mode goes to `test`, so it can send nothing | Only one shop acts |
 | 6 | 20 min | The old shop opens. Customers who made or changed a password in the new shop get a link to set it again, because WordPress cannot read Medusa's passwords | An order goes the whole way |
 
 - Until day 8 the new shop also writes a visitor's choice in the old cookie `mino_consent`, so going back never forgets a refusal. After that this writing and its line in the cookie list go out.
@@ -138,7 +138,8 @@ Read at the source on 26 December 2026, and seen for real only later:
 
 | Point | Read in | Seen in |
 | --- | --- | --- |
-| A changed setting of a program counts when it is deployed again. So the mode changes with the first release, never by itself | Dokploy's documentation ("Changes apply on the next deploy"), for its Swarm settings; for other settings it is not said as clearly | Final round, part 13 |
+| A changed setting counts after "Deploy", which makes each program again that uses it. So the mode changes with the first release, never by itself | Dokploy's source, 0.32.0: it writes the settings in the file that Compose reads at each deploy | Final round, part 13 |
+| How long a whole build takes on the new server, inside the 40 minutes of step 13 | Not known. Dokploy's daily cleaning can remove the kept layers just before | Both rehearsals |
 | The new server answers for the shop's host name before the address records change | The certificate comes from the DNS check | Second rehearsal |
 | Mollie repeats a message for 26 hours | Mollie's documentation | The evening |
 | All times "at most" | An estimate | Both rehearsals. `evening.md` gets the measured times; when a step takes longer than here, this table is made again before the owner gives the date |

@@ -661,7 +661,7 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md), with the numbe
 | 733 | Search that keeps working when Algolia is down | `W/features/search/server/search-fallback.ts`, `M/search/dishes.ts` | built | **look** |
 | 734 | The hint "order before ... for today" near closing time | `M/modules/pickup/times.ts`, `W/features/findability/structured-data/opening-hours.ts` | built | `modules/pickup/times.test.ts` |
 | 735 | Light and dark choice on the menu board | `W/blocks/menu-board/menu-board.tsx` | built | **look** |
-| 736 | The second domain of the owner that sends visitors to the shop, for now with a temporary redirect | `infra/release/make-applications.ts` | built | **look** |
+| 736 | The second domain of the owner that sends visitors to the shop, for now with a temporary redirect | `docker-compose.production.yml` | built | **look** |
 
 ## Cookies and services
 

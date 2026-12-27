@@ -20,6 +20,8 @@ Real values stand only in `evening/evening-private.md` of the private folder. It
 | `OLD_BACKUPS` | The folder with the backups on the old server |
 | `REPO`, `SHOP` | A clean checkout of exactly `COMMIT`, and its folder `shop` |
 | `COMMIT` | The whole commit that passed the final round |
+| `APP` | The name that Dokploy gave the Compose service of the live shop. Containers, networks and disks begin with it |
+| `BRANCH` | The branch of the new shop at GitHub, from which Dokploy builds until step 24 |
 | `GITHUB_REPO` | The repository at GitHub, as `owner/name` |
 | `SITE`, `STAFF` | Host names of the shop and of the staff address |
 | `OLD`, `OLD_SITE`, `OLD_MOVE` | SSH name of the old server, the folder of the old site, and a folder outside that site for the five files |
@@ -33,11 +35,11 @@ And these short forms:
 
 ```bash
 old() { ssh -n "$OLD" "cd '$OLD_SITE' && MINO_MOVE=1 wp $*"; }
-inside() { local program=$1; shift; ssh "$NEW" "docker exec -i \$(docker ps --quiet --filter name=shop-live-$program) $*"; }
+inside() { local program=$1; shift; ssh "$NEW" "docker exec -i \$(docker ps --quiet --filter label=com.docker.compose.project=$APP --filter label=com.docker.compose.service=$program) $*"; }
 shop() { inside medusa "bash -c 'cd /shop/apps/medusa/.medusa/server && bun --bun /shop/apps/medusa/node_modules/.bin/medusa exec ./src/scripts/$*'"; }
 unseen() { curl --silent --show-error --max-time 30 --resolve "$SITE:443:$NEW_IP" "$@"; }
-ask() { inside postgres "psql --username=shop --set=ON_ERROR_STOP=1 --tuples-only --no-align --dbname=$1"; }
-photos() { ssh "$NEW" "docker run --rm --interactive --volume shop-live-photos:/photos --workdir /photos --entrypoint bash postgres:18.7-trixie -c '$*'"; }
+ask() { inside database "psql --username=shop --set=ON_ERROR_STOP=1 --tuples-only --no-align --dbname=$1"; }
+photos() { ssh "$NEW" "docker run --rm --interactive --volume ${APP}_photos:/photos --workdir /photos --entrypoint bash postgres:18.7-trixie -c '$*'"; }
 move_settings() {
     export MOVE_SIDE=evening MOVE_SHOP_FOLDER="$SHOP" MOVE_ASK_MOLLIE=1 MOVE_PREPARED="${1:-yes}" MOVE_REOPENS_AT="$OPENS_UTC"
     unset MOVE_NOW
@@ -116,16 +118,16 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 | The address records were read, and the exact commands of step 16 and their order stand in the private file. A record of the kind `ALIAS` or `CNAME` at the same name may have to go before an `A` is accepted | Read days before, with P30-T029. No rehearsal changes them | Lead |
 | All photos of the old shop were moved once: `write/photos` is filled, and stands on the photo disk of the new server. Never empty `write/photos` | A run copies only new ones | Lead |
 | Prices of the last 30 days are kept: from the backups (`fetch older`) and each day from the pages (`prices.ts`) | The oldest in `copy/older-real` is more than 30 days old, or `write/decisions.json` says why not | Lead |
-| **The new server has room**, because it also runs other projects of the owner: 11 GB of memory and 20 GB of disk that are free. The place `test` is stopped before `live` starts | `ssh -n "$NEW" 'free -g; df -h /'`. Cleaning that disk is the owner's word, because it touches the other projects | Lead; **OWNER** for cleaning |
-| `DATABASE_PASSWORD` and `REDIS_PASSWORD` stand in Dokploy and in the owner's store, and `make-applications.ts` ran with `COMMIT`. It also made the shop's own network, the database service and Dokploy's copies | It names no missing setting. The release of step 13 looks once more whether Dokploy is as the code says | Lead |
+| **The new server has room**, because it also runs other projects of the owner: 10 GB of memory, room for a build beside it, and 20 GB of disk that are free. The place `test` is stopped before `live` starts | `ssh -n "$NEW" 'free -g; df -h /'`. Cleaning that disk is the owner's word, because it touches the other projects | Lead; **OWNER** for cleaning |
+| **The Compose service of the live shop stands in Dokploy**, by "Setting up a place" of running.md, steps 1 to 6: `BRANCH`, the field "Command", all settings also in the owner's store, "Isolated Deployments" on and **"Auto Deploy" off** | "Deploy" in the mode `test` with `COMMIT` is green | Lead |
 | **Certificates for `www` too**: the shop's address, `www` in front of it, the staff address and the second domain | Each is seen on the new server, with P30-T029 | Lead |
 | The day before: a whole new copy, `bash real.sh fetch`, and a green `bun rehearse.ts` on it. So on the evening only the database, new photos and small changes have to come | `GREEN`, and the time of each step is written down | Lead, on the owner's yes for that copy |
 | **The two scripts that could open the old shop refuse it**: the versions of `COMMIT` stand on `release` and on the old server. See "The small pull request" below | Both files on the server name "closed for the move" | Lead; **OWNER** says yes to the merge |
 | **Traefik on the new server is 3.3.6 or newer.** Since that version it cleans `/../` and double slashes out of an address before it chooses a program; an older one can be led past the closed paths of the staff address | `ssh -n "$NEW" 'docker exec dokploy-traefik traefik version'` | Lead |
-| **Dokploy's copies work on the live place itself**: started by hand once, for both databases and the photos | In Dokploy, `postgres` tab "Backups" and `web` tab "Volume Backups": each last run is good, and the files are there | Lead |
+| **Dokploy's copies work on the live place itself**: started by hand once, for both databases and the photos | Tabs "Backups" and "Volume Backups": each last run is good, and the files are there | Lead |
 | Dokploy's notifications to Telegram are on, as in running.md | A copy that was started by hand gives a message | **OWNER**, once |
-| Images of `COMMIT` exist | The release looks at it itself, in step 13 | Lead |
-| `SHOP_LIVE` is `false`, and the description of `step` in Dokploy holds no `live` | Read at GitHub and in Dokploy | Lead |
+| `BRANCH` at GitHub stands on `COMMIT`, and nobody pushes to it any more until step 24 | `git ls-remote origin "$BRANCH"` names `COMMIT` | Lead |
+| The time of a whole build on the new server is known. Dokploy's own daily cleaning can throw the kept layers away just before the evening, so count on a whole one in step 13 | Measured in both rehearsals, with the other projects of the server still answering | Lead |
 | Staff know: nobody works in the old dashboard after 20:45, and all tabs of it are closed | Said | **OWNER** |
 | The owner is signed in at Google Merchant Center, GitHub and the staff address in the browser that is used on the evening | Each page opens without a password | **OWNER**, once, before the evening |
 | **Google goes over without the owner.** Export 01 has to read today's connection inside the old shop, and writer 01 has to lock it again with the new `SETTINGS_KEY`; both are private and were not looked at when this was written. See "The connection with Google" below | "Status" in the prepared shop shows all four permissions as working | Lead |
@@ -186,7 +188,7 @@ Planned 20:30 | at most 15 min | ready by 20:45 | measured: – | decides: **OWN
 bash "$PRIVATE/real.sh" open
 git -C "$REPO" fetch origin
 git -C "$REPO" log --oneline 156c3785..origin/release
-gh variable list --repo "$GITHUB_REPO"
+git -C "$REPO" ls-remote origin "$BRANCH"
 gh run list --repo "$GITHUB_REPO" --workflow deploy-theme.yml --limit 3
 ssh -n "$OLD" "df -h ~ && mkdir -p '$OLD_MOVE' && ls -A '$OLD_MOVE'"
 ssh -n "$NEW" 'df -h / && docker ps --format "{{.Names}} {{.Status}}"'
@@ -201,7 +203,7 @@ rsync -a close-old.sh open-old.sh closed-page.php pause.php fingerprint.php "$OL
 
 Read how the server's list of jobs starts WP-CLI (`ssh -n "$OLD" 'crontab -l'`, or the hosting's panel). Closing waits for every command that starts `wp`, a versioned `wp-cli` or `wp-cron.php`. When another program stands there, step 4 gets `JOB_PROGRAM='<a part of that command>'` in front of `bash`.
 
-- **Good:** every merge in that list stands in `emergency-changes.md` with where it was taken over, or changed only the paths of the new shop. No deploy runs. Both disks have room for twice the databases. Dokploy's last copies of both databases and the photos are good. The page "Status" of the prepared shop asks for nothing. Everybody who is needed answers.
+- **Good:** every merge in that list stands in `emergency-changes.md` with where it was taken over, or changed only the paths of the new shop. `BRANCH` stands on `COMMIT`. No deploy runs, and "Auto Deploy" is off in Dokploy. Both disks have room for twice the databases. Dokploy's last copies of both databases and the photos are good. The page "Status" of the prepared shop asks for nothing. Everybody who is needed answers.
 - **OWNER says "go"**, in writing, and whether step 11 and 15 may go on without waking them when everything is green.
 - **When it fails:** another evening. Nothing has changed.
 
@@ -343,14 +345,14 @@ bun copy/shop.ts wp eval-file "$MOVE/evening/newest.php"
 
 Planned 22:25 | at most 15 min | ready by 05:05 | measured: – | decides: lead
 
-1. In Dokploy, press "Stop" at `web`, `medusa`, `worker` and `render` of the prepared shop, in that order. `postgres` and `redis` stay on.
+1. In Dokploy, tab "Containers" of the prepared shop: "Stop" at `web`, `worker`, `medusa` and `render`, in that order. Do not start them again there: step 13 removes stopped containers and makes new ones, so no page and no setting of `test` stays behind. `database` and `redis` stay on. **Not the "Stop" of the whole service**, which stops the databases too.
 2. Take the prepared databases from the server. **Never `write/databases.ts keep`**: that keeps the last run on this computer, without what staff and owner did.
 
 ```bash
 cd "$MOVE"
 move_settings
 for name in medusa payload; do
-    inside postgres "pg_dump --username=shop --format=custom $name" > "evening/out/prepared-$name.dump"
+    inside database "pg_dump --username=shop --format=custom $name" > "evening/out/prepared-$name.dump"
 done
 bun write/databases.ts up
 here psql --username=postgres --set=ON_ERROR_STOP=1 <<'SQL'
@@ -410,7 +412,7 @@ wc -l evening/out/paid-at-mollie.txt
 As soon as it is green, while the owner reads step 11, the result goes to the new server. No program runs there. The prepared databases are put aside, not deleted:
 
 ```bash
-inside postgres 'psql --username=shop --dbname=postgres --set=ON_ERROR_STOP=1' <<'SQL'
+inside database 'psql --username=shop --dbname=postgres --set=ON_ERROR_STOP=1' <<'SQL'
 ALTER DATABASE medusa RENAME TO prepared_medusa;
 ALTER DATABASE payload RENAME TO prepared_payload;
 SQL
@@ -419,13 +421,13 @@ SQL
 "Is being accessed by other users" means that Dokploy makes its hourly copy at that moment: wait a minute and do it again. On a second turn they stand aside already. Then only what the first turn made goes: `DROP DATABASE medusa; DROP DATABASE payload;`. Look first that `prepared_medusa` and `prepared_payload` are there (`\l`).
 
 ```bash
-inside postgres 'psql --username=shop --dbname=postgres --set=ON_ERROR_STOP=1' <<'SQL'
+inside database 'psql --username=shop --dbname=postgres --set=ON_ERROR_STOP=1' <<'SQL'
 CREATE DATABASE medusa;
 CREATE DATABASE payload;
 SQL
 for name in medusa payload; do
     here pg_dump --username=postgres --format=custom "move_$name" > "evening/out/$name.dump"
-    inside postgres "pg_restore --username=shop --no-owner --no-acl --dbname=$name --exit-on-error" < "evening/out/$name.dump"
+    inside database "pg_restore --username=shop --no-owner --no-acl --dbname=$name --exit-on-error" < "evening/out/$name.dump"
 done
 photos 'find . -type f -printf "%p %s\n"' | LC_ALL=C sort > evening/out/photos-there.txt
 (cd write/photos && find . -type f ! -name copied.json -exec stat -f '%N %z' {} +) | LC_ALL=C sort > evening/out/photos-here.txt
@@ -444,7 +446,7 @@ The comparison saw the databases on this computer, so the server's must be the s
 rows() { grep --invert-match --extended-regexp '^\\(un)?restrict ' | shasum -a 256; }
 for name in medusa payload; do
     here pg_dump --username=postgres --data-only "move_$name" | rows
-    inside postgres "pg_dump --username=shop --data-only $name" | rows
+    inside database "pg_dump --username=shop --data-only $name" | rows
 done
 photos 'find . -type f -printf "%p %s\n"' | LC_ALL=C sort | LC_ALL=C comm -13 - evening/out/photos-here.txt | wc -l
 ```
@@ -467,11 +469,10 @@ The lead sends the owner: green or red, the number of orders, customers and dish
 
 Planned 01:00 | at most 5 min | ready by 07:30 | measured: – | decides: lead
 
-1. Write the present `MEDUSA_PUBLISHABLE_KEY` of Dokploy down in `evening/out/prepared-key`, because way back 1 needs it. The key belongs to the database. **The first release makes the right one count by itself**: it reads the key of the new database and writes it in Dokploy before the programs start. So leave the line as it is.
-2. In Dokploy, in the environment of the shop: `SHOP_MODE` gets `live`. Save. All five programs `web`, `medusa`, `worker`, `render` and `step` read it from there.
-3. Open the environment again and read the line back. Look that the settings of each of the five programs still say `${{environment.SHOP_MODE}}`, and that the description of `step` holds no `live`.
+1. In Dokploy, tab "Environment": `SHOP_MODE` gets `live`. Save. All programs read it from there.
+2. Open the tab again and read the line back. `MEDUSA_PUBLISHABLE_KEY` stays as it is: step 13 gives this key to the new database.
 
-- **Good:** all of that. No program runs, so nothing can start in the wrong mode; the new value counts from step 13.
+- **Good:** the line says `live`. No program runs, so nothing can start in the wrong mode; the new value counts from step 13.
 - **When it fails:** set it again.
 
 ### 13. The first release
@@ -479,21 +480,20 @@ Planned 01:00 | at most 5 min | ready by 07:30 | measured: – | decides: lead
 Planned 01:05 | at most 40 min | ready by 08:10 | measured: – | decides: lead, on the owner's word of step 11
 
 ```bash
-cd "$REPO" && test "$(git rev-parse HEAD)" = "$COMMIT"
-tag="shop-release-first-$(date +%Y-%m-%d-%H%M)"
-git tag "$tag" "$COMMIT" && git push origin "$tag"
-gh run list --repo "$GITHUB_REPO" --workflow shop-release.yml --limit 1
-gh run watch --repo "$GITHUB_REPO" <number of that run>
+test "$(git -C "$REPO" ls-remote origin "$BRANCH" | cut -f1)" = "$COMMIT" && echo 'BRANCH IS GOOD'
 ```
 
-It changes the tables, writes the publishable key of the new database in Dokploy, starts the four programs, asks each for commit and mode, and looks at the home page, menu, cart and checkout from inside the server. That ordering is off is seen in step 14.
+Then, in Dokploy, the button "Deploy". Follow the log under "Deployments". Dokploy builds `COMMIT`, `save` writes both new databases to the disk `saved`, `migrate` changes the tables and gives Medusa its key, the four programs start one after the other, `web` only counts as good when home page, menu, cart and checkout open, and `look` asks each program for its mode, database and Redis. That ordering is off is seen in step 14.
 
-- **Good:** the last line is `The shop runs <COMMIT>`. Then start the copies "medusa-hourly" and "payload-hourly" of `postgres` in Dokploy by hand: both are good, so tonight's data stands outside the server.
-- **"The step names no publishable key"** or **"Dokploy did not keep the publishable key":** the new database has no such key, or Dokploy refused the change. Look whether step 10 loaded `medusa` on the server (`ask medusa <<<"SELECT count(*) FROM api_key WHERE type = 'publishable'"`), and try again.
-- **"Dokploy is not as applications.ts says":** nothing changed. Run `make-applications.ts` with `COMMIT` and start again with another tag.
-- **Then at once:** copy `MEDUSA_PUBLISHABLE_KEY` from the environment in Dokploy to the owner's store. The release wrote the key of the new database there, and a new server cannot start without it.
-- **"The form first is refused":** the description of `step` still names a live version of an earlier evening. Take `live` out of it, look why it was there, and start again with another tag.
-- **When it fails:** it stops the four programs by itself. Read the step it names, repair a setting, and try **once** more with a new tag. Still wrong: way back 1.
+```bash
+ssh -n "$NEW" "git -C /etc/dokploy/compose/$APP/code rev-parse HEAD"
+ssh -n "$NEW" "docker ps --filter label=com.docker.compose.project=$APP --format '{{.Names}} {{.Status}}'"
+```
+
+- **Good:** the deploy is green; the first answer is `COMMIT`; near the end of its log `look` says of `render`, `medusa`, `web` and `worker` that each is good; six containers are healthy. Then start the hourly copies of `medusa` and `payload` under "Backups" by hand: both are good, so tonight's data stands outside the server.
+- **"Medusa made no publishable key":** look whether step 10 loaded `medusa` on the server (`ask medusa <<<"SELECT count(*) FROM api_key WHERE type = 'publishable'"`), and try again.
+- **The build stops, or the server is slow:** `ssh -n "$NEW" 'free -g; df -h /'`. Nothing of the shop runs yet, so press "Deploy" again when there is room.
+- **When it fails:** the programs that started stay on. Nobody sees them, ordering is off and the jobs are stopped. Read the step that the log names, repair a setting, and "Deploy" **once** more. Still wrong: way back 1.
 
 ### 14. The look from inside
 
@@ -525,7 +525,7 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 | Staff | **OWNER** opens the staff address and signs in with the password and second step of before | The page "Bestellingen" opens |
 | Quiet | "Status" and Instellingen, "Automatische taken" and "Online bestellen" | "Alle taken stoppen" is on. Ordering is off, with the hour of `OPENS`. No key is unreadable, and none is missing except those of text messages and addresses (C45) |
 
-- **When it fails:** a setting: repair it, and press "Deploy" at that program. A fault in the program: way back 1.
+- **When it fails:** a setting: repair it, and press "Deploy". A fault in the program: way back 1.
 
 ### 15. The last moment to go back without losing anything
 
@@ -680,11 +680,10 @@ Planned 10:40 | at most 20 min | measured: – | decides: **OWNER** says yes to 
 
 ```bash
 cd "$REPO" && git fetch origin
-gh variable list --repo "$GITHUB_REPO"
 merged=$(git merge-tree --write-tree origin/release "$COMMIT") && git show "$merged:.github/workflows/deploy-theme.yml" | sed -n '/^on:/,/^concurrency:/p'
 ```
 
-**`push:` may not stand in that last answer, and `SHOP_LIVE` must still be `false`.** Otherwise the merge starts the old deploy, which can open the old shop, or a release. When `push:` is there, or the two do not merge by themselves: first take it out on the branch of the new shop too, and look again.
+**`push:` may not stand in that last answer, and "Auto Deploy" must still be off in Dokploy.** Otherwise the merge starts the old deploy, which can open the old shop, or a release that nobody planned. When `push:` is there, or the two do not merge by themselves: first take it out on the branch of the new shop too, and look again.
 
 - **OWNER says yes to the merge.** It is a merge commit, never a squash: `COMMIT` itself must be on `release`.
 
@@ -692,10 +691,9 @@ merged=$(git merge-tree --write-tree origin/release "$COMMIT") && git show "$mer
 gh pr merge <number of the pull request> --repo "$GITHUB_REPO" --merge
 git fetch origin && git merge-base --is-ancestor "$COMMIT" origin/release && echo 'IS ON RELEASE'
 gh run list --repo "$GITHUB_REPO" --limit 5
-gh variable set SHOP_LIVE --repo "$GITHUB_REPO" --body true
 ```
 
-- **Good:** `IS ON RELEASE`, and no run of `deploy-theme.yml` or `shop-release.yml` worked at anything. Only then `SHOP_LIVE` goes on.
+- **Good:** `IS ON RELEASE`, no run of `deploy-theme.yml` worked at anything, and Dokploy started no deploy. Only then, in Dokploy: the branch becomes `release`, and "Auto Deploy" goes on as in step 7 of "Setting up a place" in running.md. Do not press "Deploy": the shop runs `COMMIT` already.
 - **When it fails:** another day. The shop does not need it.
 
 ## Only one shop acts
@@ -712,7 +710,7 @@ The second reader ticks each line, and keeps the list all evening.
 | Merchant Center | 17 | 17 | Nothing changed | Connected again | Connected again |
 | Google's menu, search and Brevo | 5 | 14 search, 17 Google, 20 Brevo | Old on | Same; run them once in the old shop | Same |
 | Printers | 5 | 16, with the address | Old on | With the address | With the address |
-| Releases | 2 (push), the button stays | 24 | Push on again | Same | New off in 5 (`SHOP_LIVE`), push on again |
+| Releases | 2 (push), the button stays | 13 by hand, 24 by a merge | Push on again | Same | New off in 5 ("Auto Deploy"), push on again |
 
 ## Way back
 
@@ -724,7 +722,7 @@ From step 5 up to step 15 | at most 15 min | measured: –
 
 | # | Do | Good when |
 | --- | --- | --- |
-| 1 | From step 12 on: "Stop" in Dokploy at `web`, `medusa`, `worker` and `render`. Then `SHOP_MODE` back to `test`, and `live` out of the description of `step`, or the next evening is refused | `docker ps` on the new server shows only `postgres` and `redis` |
+| 1 | From step 12 on: `SHOP_MODE` back to `test` under "Environment". Then "Stop" at `web`, `worker`, `medusa` and `render` under "Containers" | `docker ps` on the new server shows of the shop only `database` and `redis` |
 | 2 | `ssh "$OLD" "bash '$OLD_MOVE/open-old.sh' '$OLD_SITE'"`: closed page away, and mail, jobs, Telegram, Google and Brevo go on | "The old shop is open, and its jobs run again." |
 | 3 | `open-old.sh` empties both caches and looks at the home page itself. Only when it says that one was not emptied: `old cache flush` or `old litespeed-purge all` | It ends without a warning |
 | 4 | Open home page, menu, cart and checkout, and put a dish in the cart | A free time can be chosen |
@@ -735,7 +733,7 @@ From step 5 up to step 15 | at most 15 min | measured: –
 Part 7 has no hurry: the old shop is open already. Look first with `\l` that `prepared_medusa` and `prepared_payload` are there. The databases of this evening go away, so **after way back 2 only when its part 7 is done**, and after way back 3 not before the owner says so:
 
 ```bash
-inside postgres 'psql --username=shop --dbname=postgres --set=ON_ERROR_STOP=1' <<'SQL'
+inside database 'psql --username=shop --dbname=postgres --set=ON_ERROR_STOP=1' <<'SQL'
 DROP DATABASE medusa;
 DROP DATABASE payload;
 ALTER DATABASE prepared_medusa RENAME TO medusa;
@@ -744,7 +742,7 @@ SQL
 inside redis 'redis-cli flushall'
 ```
 
-`MEDUSA_PUBLISHABLE_KEY` gets the value of `evening/out/prepared-key` again. Then deploy `medusa`, `worker`, `render` and `web`, in the mode `test`.
+Press "Deploy", in the mode `test`; the four programs were stopped in part 1. It gives the prepared database the same key again and starts all programs.
 
 **The old shop does not open.** `open-old.sh` opens it also when both kept pages are gone, because it knows `0-pause.php` of the move by its text. It refuses only when something else closed the shop, or when a deploy, backup or restore still works. By hand, when the script itself cannot run: look that `wp-content/mu-plugins/0-pause.php` says "closed for the move"; remove `.maintenance` in the folder of the site; remove `0-pause.php`. Then go on at 3. **After way back 2 or 3** its last line can say that the home page answers something else than 200, because the server may still find the new shop at the address: look with a browser.
 
@@ -771,10 +769,10 @@ At most 2 hours with ordering closed | measured: – | numbers and times as in s
 | # | At most | Do | Good when |
 | --- | --- | --- | --- |
 | 1 | 10 min | "Reading the new shop" below, up to and including `back/read.ts`: it lists what does not come along (texts, photos, packages, choice groups, settings). **OWNER** reads it and says "go back". Then **OWNER** or the lead: "Bestellen stoppen", with the hour of opening | A new phone cannot order |
-| 2 | 15 min | `sync-payments` as in step 19. Then "Alle taken stoppen" on. Start both hourly copies of `postgres` in Dokploy by hand | No payment is open, or it stands in the list. The copy is new |
+| 2 | 15 min | `sync-payments` as in step 19. Then "Alle taken stoppen" on. Start both hourly copies under "Backups" in Dokploy by hand | No payment is open, or it stands in the list. The copy is new |
 | 3 | 40 min | Look that the old shop is still closed: `curl --silent --output /dev/null --write-out '%{http_code}' --resolve "$SITE:443:$OLD_IP" "https://$SITE/"` gives `503`. **Never `look.ts` here**: the address leads to the new shop. "Reading the new shop" once more, now that nothing changes any more, and a trial on a fresh copy of the old shop. Then the same on the old server: `WAITS` finding 15. **First every finished erasing**, then orders, payments, refunds, points, coupon use, refusals, requests, customers, prices, offers, availability, days and hours, signups and reviews | The report: read, written, skipped with the reason. No mail left |
 | 4 | 15 min | `WAITS` finding 15: the comparison, the other way | Green |
-| 5 | 20 min | Way back 2, parts 1, 4 and 5. `gh variable set SHOP_LIVE --repo "$GITHUB_REPO" --body false`. Stop the four programs, `SHOP_MODE` to `test`, `live` out of the description of `step`. The printers follow the address | The list "Only one shop acts" |
+| 5 | 20 min | Way back 2, parts 1, 4 and 5. "Auto Deploy" off in Dokploy. `SHOP_MODE` to `test`, and "Stop" at the four programs under "Containers". The printers follow the address | The list "Only one shop acts" |
 | 6 | 20 min | Way back 1, parts 2 to 6. Customers with a new password get a link to set it again (`WAITS` finding 15) | A real order goes the whole way: board, Telegram, paper |
 
 **Reading the new shop.** From the databases on the new server to a copy on this computer. `write/out/numbers.json` must be the one of the evening:
@@ -786,7 +784,7 @@ move_settings
 cmp write/out/numbers.json evening/out/numbers-of-the-switch.json && echo 'SAME NUMBERS'
 bun write/databases.ts up
 for name in medusa payload; do
-    inside postgres "pg_dump --username=shop --format=custom $name" > "evening/out/back-$name.dump"
+    inside database "pg_dump --username=shop --format=custom $name" > "evening/out/back-$name.dump"
     here psql --username=postgres --set=ON_ERROR_STOP=1 --command="DROP DATABASE IF EXISTS back_$name WITH (FORCE)" --command="CREATE DATABASE back_$name OWNER $name"
     here pg_restore --username=postgres --role="$name" --no-owner --no-acl --dbname="back_$name" --exit-on-error < "evening/out/back-$name.dump"
 done
@@ -849,6 +847,7 @@ When the owner says that the switch is final, or that they went back for good:
 | --- | --- | --- |
 | 10 | Findings 7 to 12 | The last fields of the comparison |
 | 18 | Finding 11 | What staff have as a customer |
+| Names | The Compose service of the live shop in Dokploy | `APP` in the private file |
 | 16 | P30-T029 | The exact commands for the address records, after reading them |
 | Way back 2, part 7, and way back 3 | P30-T023, findings 13 to 16 | The old server itself, the comparison the other way, the links for new passwords, and going on after a stop |
 | All | P30-T027 and T028 | "Measured", and the exact words of every "good" |

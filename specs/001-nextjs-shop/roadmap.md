@@ -100,7 +100,7 @@ Two parts never change the same file. The first column belongs to the second; th
 | Widgets on Medusa's order page | P16 | Printing (P18) and messages (P20) deliver a section |
 | Widgets on Medusa's customer page | P21 | |
 | The two legal texts and the list of services in them | P29-T021 | The cookie notice and the cookie list are P26's. Both say "je" |
-| `.github/workflows/` | P01 `shop-images.yml`; P29 the others; the old deploy P30 | |
+| `.github/workflows/` | P29 `secret-search.yml`; the old deploy P30 | |
 
 ## Exact waits
 

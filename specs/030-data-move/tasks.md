@@ -167,7 +167,7 @@ Each task makes one export and one writer.
 
 - [ ] **P30-T025** Write the evening down.
   - Files: `specs/030-data-move/evening.md`, private `evening-private.md`
-  - Holds: the 24 steps of switch-plan.md under the same numbers, each with command, time, person who decides, how "good" looks and what to do when it fails; the change of `SHOP_MODE` to `live` (step 12), the first release at the new server's address (step 13), what is cleaned after `test` (step 14), the connection of Telegram and the end of the old plugin at Merchant Center (step 17), the owner's order (step 20); the three ways back with their steps, also `SHOP_MODE` back to `test`, `SHOP_LIVE` off and "connect Merchant Center again"; the list "only one shop acts"
+  - Holds: the 24 steps of switch-plan.md under the same numbers, each with command, time, person who decides, how "good" looks and what to do when it fails; the change of `SHOP_MODE` to `live` (step 12), the first release at the new server's address (step 13), what is cleaned after `test` (step 14), the connection of Telegram and the end of the old plugin at Merchant Center (step 17), the owner's order (step 20); the three ways back with their steps, also `SHOP_MODE` back to `test`, "Auto Deploy" off and "connect Merchant Center again"; the list "only one shop acts"
   - Lines: FR-079, SC-010
   - Waits for: P30-T022, P30-T023, P30-T024, P28-T043, P29-T016
   - Done when: a second reader can follow it without asking, and the public file holds no address, name or number
@@ -213,7 +213,7 @@ Each task makes one export and one writer.
 
 - [ ] **P30-T032** Do the evening, on the owner's word and date.
   - Files: `.github/workflows/deploy-theme.yml` (no start by a push), private `reports/evening`
-  - Holds: `evening.md`, step 1 to 24. First a last look at `emergency-changes.md`: it equals the history of `release`, and every line is in the new shop. The change of the old deploy; all counts and the comparison; `live` and the first release; the owner's order; the missed jobs in the order of switch-plan.md; after the opening the branch merged into `release` and `SHOP_LIVE` on, so releases of P29 work
+  - Holds: `evening.md`, step 1 to 24. First a last look at `emergency-changes.md`: it equals the history of `release`, and every line is in the new shop. The change of the old deploy; all counts and the comparison; `live` and the first release; the owner's order; the missed jobs in the order of switch-plan.md; after the opening the branch merged into `release`, from which Dokploy then builds with "Auto Deploy" on
   - Lines: FR-074, FR-076, FR-077, FR-078, FR-079, SC-003, SC-010
   - Waits for: P30-T028, P30-T029, P30-T030, P30-T031, L036
   - Done when: the comparison is green, Mollie accepted the refund of the owner's order, all open payments of both shops are booked, and ordering opened between 21:00 and 12:00 the next day by the owner's word
