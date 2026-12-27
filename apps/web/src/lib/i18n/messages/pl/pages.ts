@@ -230,7 +230,7 @@ export const pages: Translated<typeof source> = {
     },
     home: {
         address: 'Znajdziesz nas tutaj: {street}, {city}.',
-        addressInCentre: 'Znajdziesz nas w {centre}, {street}, {city}.',
+        addressInCentre: 'Znajdziesz nas tutaj: {centre}, {street}, {city}.',
         favourites: 'Ulubione',
         pizzas: 'Pizze',
     },

@@ -113,7 +113,7 @@ import {
 import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SpamChallenge } from '@minomarkt/shared/shapes/spam-check';
 import type { FormKind } from '@minomarkt/shared/values/requests';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 import * as z from 'zod';
 
@@ -426,16 +426,33 @@ export const readMenu = cache(async (): ShopAnswer<Menu> => {
     return isProblem(menu) ? menu : withLocalLinks(menu, locale);
 });
 
-export const readSettings = cache(async () =>
-    askForEverybody(
+async function withCentreInWords(
+    settings: SiteSettings,
+): Promise<SiteSettings> {
+    const { company } = settings;
+    const { address } = company;
+    if (address.locality === '') {
+        return settings;
+    }
+    const t = await getTranslations('common');
+    const locality = t('shoppingCentre', { name: address.locality });
+    return {
+        ...settings,
+        company: { ...company, address: { ...address, locality } },
+    };
+}
+
+export const readSettings = cache(async (): ShopAnswer<SiteSettings> => {
+    const settings = await askForEverybody(
         {
             address: `${OWN}/settings`,
             query: { locale: await getLocale() },
         },
         SiteSettings,
         [CacheName.Settings, CacheName.Hours],
-    ),
-);
+    );
+    return isProblem(settings) ? settings : withCentreInWords(settings);
+});
 
 export const readDish = cache(
     async (address: string, previewCode: string | null = null) => {

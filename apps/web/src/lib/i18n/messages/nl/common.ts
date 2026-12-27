@@ -154,6 +154,7 @@ export const common = {
         },
         was: 'Oorspronkelijke prijs:',
     },
+    shoppingCentre: 'winkelcentrum {name}',
     stockAlert: {
         asked: 'Kijk in je e-mail. Had je deze melding nog niet, dan staat daar een link om hem te bevestigen.',
         gone: 'Dit gerecht is niet meer uitverkocht of staat niet meer op de site. Vernieuw de pagina.',

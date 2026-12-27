@@ -1,11 +1,8 @@
+import { DEFAULT_LOCALE, Locale } from '@minomarkt/shared/values/locale';
 import { act, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    CountUp,
-    findNumber,
-    formatCount,
-} from '~/components/motion/count-up';
+import { CountUp, findNumber, formatCount } from '~/components/motion/count-up';
 import type { usePlayOnEnter } from '~/components/motion/enter';
 
 type PlayInside = Parameters<typeof usePlayOnEnter>[0];
@@ -24,10 +21,13 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-function countHalfway(text: string): string | null {
+function countHalfway(
+    text: string,
+    locale: Locale = DEFAULT_LOCALE,
+): string | null {
     const counted = findNumber(text);
 
-    return counted && formatCount(counted, 0.5);
+    return counted && formatCount(counted, 0.5, locale);
 }
 
 describe('findNumber', () => {
@@ -56,10 +56,19 @@ describe('formatCount', () => {
         expect(countHalfway('3000 punten')).toBe('1500');
     });
 
+    it('writes thousands as the language does', () => {
+        expect(countHalfway('3,000 points', Locale.English)).toBe('1,500');
+        expect(countHalfway('30\u00A0000 punktów', Locale.Polish)).toBe(
+            '15\u00A0000',
+        );
+    });
+
     it('starts at zero and ends at the number itself', () => {
         const counted = findNumber('1.250');
-        expect(counted && formatCount(counted, 0)).toBe('0');
-        expect(counted && formatCount(counted, 1)).toBe('1.250');
+        expect(counted && formatCount(counted, 0, DEFAULT_LOCALE)).toBe('0');
+        expect(counted && formatCount(counted, 1, DEFAULT_LOCALE)).toBe(
+            '1.250',
+        );
     });
 });
 

@@ -158,6 +158,7 @@ export const common: Translated<typeof source> = {
         },
         was: 'Cena pierwotna:',
     },
+    shoppingCentre: 'centrum handlowe {name}',
     stockAlert: {
         asked: 'Sprawdź pocztę. Jeśli to nowe powiadomienie, znajdziesz tam link do potwierdzenia.',
         gone: 'To danie jest znów dostępne albo nie ma go już na stronie. Odśwież stronę.',

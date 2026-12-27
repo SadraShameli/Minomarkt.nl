@@ -229,7 +229,7 @@ export const pages: Translated<typeof source> = {
     },
     home: {
         address: 'Ми тут: {street}, {city}.',
-        addressInCentre: 'Ми в {centre}, {street}, {city}.',
+        addressInCentre: 'Ми тут: {centre}, {street}, {city}.',
         favourites: 'Улюблене',
         pizzas: 'Піца',
     },

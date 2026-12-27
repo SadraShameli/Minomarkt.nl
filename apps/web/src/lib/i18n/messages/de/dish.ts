@@ -38,7 +38,7 @@ export const dish: Translated<typeof source> = {
     photos: 'Fotos',
     pickup: {
         collect: {
-            text: 'Dein Essen steht in {place} warm für dich bereit. Parken ist kostenlos.',
+            text: 'Dein Essen steht hier warm für dich bereit: {place}. Parken ist kostenlos.',
             title: 'Hol dein Essen ab',
         },
         compose:

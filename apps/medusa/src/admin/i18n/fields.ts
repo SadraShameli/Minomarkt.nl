@@ -75,7 +75,10 @@ export const fields = {
                 fault: 'Vul een getal in van -90 tot 90.',
                 label: 'Breedtegraad',
             },
-            locality: { label: 'Winkelcentrum of buurt' },
+            locality: {
+                hint: 'Alleen de naam, zonder het woord winkelcentrum.',
+                label: 'Winkelcentrum',
+            },
             longitude: {
                 fault: 'Vul een getal in van -180 tot 180.',
                 label: 'Lengtegraad',

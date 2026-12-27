@@ -44,7 +44,7 @@ export const pages: Translated<typeof source> = {
         more: 'Mehr aus unserem Ratgeber',
         orderAction: 'Online bestellen',
         orderText:
-            'Bestell online bei {shop} und hol dein Essen in {place} warm ab.',
+            'Bestell online bei {shop} und hol dein Essen hier warm ab: {place}.',
         orderTitle: 'Appetit bekommen?',
     },
     articles: {
@@ -231,14 +231,14 @@ export const pages: Translated<typeof source> = {
         ownPickup:
             '{shop} liefert nicht selbst. Du bestellst online und holst dein Essen hier ab: {place}.',
         parking: 'Parken',
-        parkingFree: 'Parken ist bei {place} kostenlos.',
+        parkingFree: 'Parken ist hier kostenlos: {place}.',
         pay: 'Bezahlen',
         pickup: 'Essen abholen',
         waysToPay: '{ways} oder {last}',
     },
     home: {
         address: 'Du findest uns hier: {street} in {city}.',
-        addressInCentre: 'Du findest uns in {centre}, {street} in {city}.',
+        addressInCentre: 'Du findest uns hier: {centre}, {street} in {city}.',
         favourites: 'Beliebt',
         pizzas: 'Pizzen',
     },

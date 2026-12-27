@@ -29,7 +29,7 @@ const CHANGED = [
     SettingGroup.Hours,
     SettingGroup.Pickup,
 ] as const;
-const PLACE = 'Winkelcentrum of buurt';
+const PLACE = 'Winkelcentrum';
 const NEW_PHONE = '020 000 0091';
 const WEEKDAYS = Object.values(Weekday);
 const DAYS_AHEAD = 20;

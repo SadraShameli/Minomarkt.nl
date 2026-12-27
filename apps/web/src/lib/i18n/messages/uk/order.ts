@@ -27,7 +27,7 @@ export const order: Translated<typeof source> = {
         note: 'Примітки',
         onward: 'Що далі',
         order: 'Ваше замовлення',
-        parking: 'Паркування біля {place} безкоштовне.',
+        parking: 'Паркування безкоштовне: {place}.',
     },
     extras: {
         chargeback: 'Ваш банк відкликав платіж. Зателефонуйте нам: {phone}.',

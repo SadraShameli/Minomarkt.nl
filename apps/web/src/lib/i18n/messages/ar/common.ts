@@ -158,6 +158,7 @@ export const common: Translated<typeof source> = {
         },
         was: 'السعر الأصلي:',
     },
+    shoppingCentre: 'مركز التسوق {name}',
     stockAlert: {
         asked: 'تحقق من بريدك. إن لم يكن لديك هذا الإشعار من قبل، فستجد هناك رابطًا لتأكيده.',
         gone: 'هذا الطبق متوفر من جديد أو لم يعد في الموقع. حدّث الصفحة.',

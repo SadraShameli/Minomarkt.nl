@@ -160,6 +160,7 @@ export const common: Translated<typeof source> = {
         },
         was: 'Ursprünglicher Preis:',
     },
+    shoppingCentre: 'Einkaufszentrum {name}',
     stockAlert: {
         asked: 'Schau in deine E-Mails. Falls du diese Benachrichtigung noch nicht eingerichtet hast, findest du dort einen Link zum Bestätigen.',
         gone: 'Dieses Gericht ist wieder da oder steht nicht mehr auf der Seite. Lade die Seite neu.',

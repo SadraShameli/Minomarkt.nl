@@ -159,6 +159,7 @@ export const common: Translated<typeof source> = {
         },
         was: 'Original price:',
     },
+    shoppingCentre: '{name} shopping centre',
     stockAlert: {
         asked: 'Check your email. If you haven’t already set up this alert, you’ll find a link to confirm it.',
         gone: 'This dish is back in stock or no longer on our site. Please refresh the page.',

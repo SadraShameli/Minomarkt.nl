@@ -1,12 +1,15 @@
 'use client';
 
 import { numberText } from '@minomarkt/shared/format';
+import type { Locale } from '@minomarkt/shared/values/locale';
+import { useLocale } from 'next-intl';
 import { useRef, useState } from 'react';
 
 import { runClock } from './clock';
 import { type Movement, usePlayOnEnter } from './enter';
 
-const NUMBER = /\d+(?:\.\d{3})*/;
+const NUMBER = /\d+(?:[.,\u00A0\u202F]\d{3})*/;
+const NOT_A_DIGIT = /\D/g;
 const COUNT_WAIT = 100;
 const COUNT_TIME = 1100;
 
@@ -23,7 +26,7 @@ export function findNumber(text: string): CountedText | null {
         return null;
     }
     const [number] = match;
-    const end = Number(number.replaceAll('.', ''));
+    const end = Number(number.replaceAll(NOT_A_DIGIT, ''));
 
     return end === 0
         ? null
@@ -38,10 +41,11 @@ export function findNumber(text: string): CountedText | null {
 export function formatCount(
     { end, number }: CountedText,
     progress: number,
+    locale: Locale,
 ): string {
     const value = Math.round(end * progress);
 
-    return number.includes('.') ? numberText(value) : String(value);
+    return numberText(value, { useGrouping: number !== String(end) }, locale);
 }
 
 function slowDown(progress: number): number {
@@ -49,6 +53,7 @@ function slowDown(progress: number): number {
 }
 
 export function CountUp({ children }: { readonly children: string }) {
+    const locale = useLocale();
     const [progress, setProgress] = useState(1);
     const number = useRef<HTMLSpanElement>(null);
     const counted = findNumber(children);
@@ -83,7 +88,7 @@ export function CountUp({ children }: { readonly children: string }) {
                     {counted.number}
                 </span>
                 <span className="col-start-1 row-start-1">
-                    {formatCount(counted, progress)}
+                    {formatCount(counted, progress, locale)}
                 </span>
             </span>
             <span className="sr-only select-none">{counted.number}</span>

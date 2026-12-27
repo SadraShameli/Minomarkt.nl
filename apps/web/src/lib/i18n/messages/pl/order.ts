@@ -27,7 +27,7 @@ export const order: Translated<typeof source> = {
         note: 'Uwagi',
         onward: 'Co dalej',
         order: 'Twoje zamówienie',
-        parking: 'Parking przy {place} jest bezpłatny.',
+        parking: 'Parking jest bezpłatny: {place}.',
     },
     extras: {
         chargeback: 'Twój bank cofnął płatność. Zadzwoń do nas: {phone}.',
