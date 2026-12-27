@@ -1,6 +1,7 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { beforeEach, expect, it, vi } from 'vitest';
 
@@ -98,9 +99,11 @@ it('keeps the wish and sends the mail with the link', async () => {
             key: 'account:stock_alert_confirm:link',
             receiver: EMAIL,
             subject: { id: 'alert', type: 'stock_alert' },
-            values: expect.objectContaining({
-                address: '/voorraadmelding/?code=invented+code',
-            }),
+            values: matching(
+                expect.objectContaining({
+                    address: '/voorraadmelding/?code=invented+code',
+                }),
+            ),
         }),
     );
 });
