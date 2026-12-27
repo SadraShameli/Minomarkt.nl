@@ -11,9 +11,11 @@ import { emitEventStep } from '@medusajs/medusa/core-flows';
 import {
     centsLeftOn,
     giveBackChargeback,
+    lineAmountsOf,
     oppositeRows,
     type OrderedLine,
     shareOfLines,
+    takeOffReturned,
 } from '@minomarkt/money';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -28,13 +30,19 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import { throwProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+import { PointsCause } from '~/modules/points/service';
 import { SubjectType } from '~/workflows/messages/person-message';
 import { type OrderAlert, raiseOrderAlerts } from '~/workflows/orders/alerts';
+import { settlePointsOf } from '~/workflows/orders/read-order-points';
+import { columnsOf, savedColumns } from '~/workflows/orders/save-changed-lines';
 import { readOrderRecord } from '~/workflows/place/change-state';
 import {
     type OrderMoney,
+    owedDifference,
     readOrderMoney,
 } from '~/workflows/place/read-order-money';
 import {
@@ -47,17 +55,11 @@ import {
     writeAmountRows,
 } from '~/workflows/place/write-amount-rows';
 
-import { readCodedLines } from './coded-lines';
-import {
-    correctionOf,
-    NO_CORRECTION,
-    type RateCorrection,
-} from './correct-rate';
-import {
-    type ChargebackRow,
-    saveRefundedSharesStep,
-    sharesOfChargeback,
-} from './refund-shares';
+import { readCodedLines, readPiecePrices } from './coded-lines';
+import { correctionOf } from './correct-rate';
+import { type ChargebackRow, sharesOfChargeback } from './refund-shares';
+
+const NOTHING_CHANGED: BookedReturn = { lines: [], rows: [] };
 
 export function sharesToBook(
     chargeback: ChargebackRow,
@@ -117,29 +119,49 @@ export function rowsOfChargeback(
     };
 }
 
-export function correctionOfReversal(
-    before: ChargebackRow,
-    returnedOn: Day | null,
-    orderId: string,
+interface ReturnToBook {
+    readonly bookedOn: Day;
+    readonly isCancelled: boolean;
+    readonly orderId: string;
+    readonly pieceCents: ReadonlyMap<string, number>;
+}
+
+export interface BookedReturn {
+    readonly lines: readonly LineAmounts[];
+    readonly rows: readonly NewAmountRows[];
+}
+
+export function bookReturn(
+    chargeback: ChargebackRow,
+    { bookedOn, isCancelled, orderId, pieceCents }: ReturnToBook,
     lines: readonly OrderedLine[],
     stored: readonly StoredRow[],
-): RateCorrection {
-    const isBooked =
-        rowsOfSource(stored, AmountRowKind.Chargeback, before.id).length > 0;
-    if (before.reversed_on !== null || returnedOn === null || !isBooked) {
-        return NO_CORRECTION;
-    }
-    const after = giveBackChargeback({
-        lines,
-        shares: sharesOfChargeback(before),
-    });
-    return after.reversedRows.length === 0
-        ? NO_CORRECTION
-        : correctionOf(
-              after,
-              { orderId, sourceId: before.id, bookedOn: returnedOn },
-              stored,
-          );
+): BookedReturn {
+    const shares = sharesOfChargeback(chargeback);
+    const booking = { bookedOn, orderId, sourceId: chargeback.id };
+    const back = giveBackChargeback({ lines, shares });
+    const kept = isCancelled
+        ? { lines: back.lines, rows: [] }
+        : takeOffReturned({ lines: back.lines, pieceCents, shares });
+    const isMoved = back.reversedRows.length > 0;
+    return isMoved || kept.rows.length > 0
+        ? {
+              lines: kept.lines.map(lineAmountsOf),
+              rows: [
+                  ...(isMoved ? correctionOf(back, booking, stored).rows : []),
+                  ...(kept.rows.length > 0
+                      ? [
+                            {
+                                ...booking,
+                                kind: AmountRowKind.Change,
+                                paidAfterHold: false,
+                                rows: kept.rows,
+                            },
+                        ]
+                      : []),
+              ],
+          }
+        : NOTHING_CHANGED;
 }
 
 export function leftAfterReversal(
@@ -167,6 +189,20 @@ export function leftAfterReversal(
         0,
         paidCents - refundedCents - onTheWayCents - stillBackCents,
     );
+}
+
+export function owedAfterReturn(
+    money: Pick<OrderMoney, 'differenceOnTheWayCents' | 'openCents'>,
+    { amount_cents: amountCents }: Pick<ChargebackRow, 'amount_cents'>,
+    booked: readonly Pick<NewAmountRows, 'rows'>[],
+): number {
+    const bookedCents = booked
+        .flatMap(({ rows }) => rows)
+        .reduce((sum, { netCents }) => sum + netCents, 0);
+    return owedDifference({
+        differenceOnTheWayCents: money.differenceOnTheWayCents,
+        openCents: money.openCents + bookedCents - amountCents,
+    });
 }
 
 async function planBooking(
@@ -202,14 +238,36 @@ async function planBooking(
     const shares = isOfSale ? sharesToBook(chargeback, lines, booked) : [];
     const rows = rowsOfChargeback(chargeback, orderId, shares, booked);
     const { reversed_on: returnedOn } = chargeback;
-    const correction = isOfSale
-        ? correctionOfReversal(stored, returnedOn, orderId, lines, booked)
-        : NO_CORRECTION;
+    const isCancelled = record.state === OrderState.Cancelled;
+    const wasBooked =
+        rowsOfSource(booked, AmountRowKind.Chargeback, stored.id).length > 0;
+    const returned =
+        returnedOn !== null &&
+        stored.reversed_on === null &&
+        isOfSale &&
+        wasBooked
+            ? bookReturn(
+                  stored,
+                  {
+                      bookedOn: returnedOn,
+                      isCancelled,
+                      orderId,
+                      pieceCents: await readPiecePrices(scope, orderId),
+                  },
+                  lines,
+                  booked,
+              )
+            : NOTHING_CHANGED;
+    const newRows = isOfSale ? [rows, ...returned.rows] : [];
     const leftCents = leftAfterReversal(money, stored);
+    const owedCents = isCancelled
+        ? leftCents
+        : Math.min(leftCents, owedAfterReturn(money, stored, newRows));
     const mustGoBack =
         returnedOn !== null &&
-        record.state === OrderState.Cancelled &&
-        leftCents > 0;
+        owedCents > 0 &&
+        (isCancelled ||
+            returned.rows.some(({ kind }) => kind === AmountRowKind.Change));
     const alert: OrderAlert = {
         kind: AlertKind.Chargeback,
         subject: {
@@ -224,19 +282,50 @@ async function planBooking(
             alert: AlertKind.Chargeback,
             orderId,
             number: String(record.visible_number),
-            amountCents: mustGoBack ? leftCents : chargeback.amount_cents,
+            amountCents: mustGoBack ? owedCents : chargeback.amount_cents,
             day: returnedOn ?? chargeback.charged_back_on,
             mustGoBack,
+            isCancelled,
         },
     };
     return {
         orderId,
         alerts: returnedOn === null || mustGoBack ? [alert] : [],
-        correctedVat: correction.correctedVat,
-        rows: isOfSale ? [rows, ...correction.rows] : [],
+        lines: returned.lines,
+        rows: newRows,
         shares,
     };
 }
+
+const saveReturnedLines = createStep(
+    'save-lines-of-returned-money',
+    async (
+        {
+            lines,
+            orderId,
+        }: { lines: readonly LineAmounts[]; orderId: string },
+        { container },
+    ) => {
+        const orders = container.resolve<OrdersService>(ORDERS_MODULE);
+        const rows = await orders.listOrderLineAmounts({ order_id: orderId });
+        const changes = rows.flatMap((row) => {
+            const line = lines.find(
+                ({ lineId, part }) =>
+                    lineId === row.line_item_id && part === row.part,
+            );
+            return line === undefined
+                ? []
+                : [{ id: row.id, ...columnsOf(line) }];
+        });
+        await orders.updateOrderLineAmounts(changes);
+        return new StepResponse(orderId, rows.map(savedColumns));
+    },
+    async (before, { container }) => {
+        await container
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .updateOrderLineAmounts([...(before ?? [])]);
+    },
+);
 
 const planChargebackBooking = createStep(
     'plan-chargeback-booking',
@@ -308,13 +397,17 @@ export const bookChargeback = createWorkflow(
         });
         writeAmountRows(planned.rows);
         when(
-            'reversal-changes-vat',
+            'returned-money-changes-the-order',
             { planned },
-            (given) => given.planned.correctedVat.length > 0,
+            (given) => given.planned.lines.length > 0,
         ).then(() => {
-            saveRefundedSharesStep({
+            saveReturnedLines({
+                lines: planned.lines,
                 orderId: planned.orderId,
-                correctedVat: planned.correctedVat,
+            });
+            settlePointsOf({
+                cause: PointsCause.OrderChanged,
+                orderId: planned.orderId,
             });
         });
         saveReversal(input);

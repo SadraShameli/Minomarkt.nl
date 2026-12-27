@@ -8,6 +8,7 @@ import {
     HistoryKind,
     JobState,
     LatePayment,
+    OrderState,
     PaymentState,
     RefundState,
 } from '@minomarkt/shared/values/order';
@@ -75,7 +76,7 @@ const RESULT_TEXTS: Readonly<Record<ActionResult, string>> = {
 
 export function attentionText(
     { amountCents, kind, points }: Attention,
-    { late, refunds }: Pick<OrderForStaff, 'late' | 'refunds'>,
+    { late, refunds, state }: Pick<OrderForStaff, 'late' | 'refunds' | 'state'>,
 ): string | null {
     const amount =
         amountCents === null ? 'Een bedrag' : amountText(amountCents);
@@ -92,7 +93,9 @@ export function attentionText(
                 : 'Te laat betaald: de afhaaltijd is vol. Maak de bestelling toch, of bel de klant.';
         }
         case AttentionKind.MoneyBack: {
-            return `${amount} kwam terug van de bank, maar de bestelling is geannuleerd. Betaal het terug aan de klant.`;
+            return state === OrderState.Cancelled
+                ? `${amount} kwam terug van de bank, maar de bestelling is geannuleerd. Betaal het terug aan de klant.`
+                : `${amount} kwam terug van de bank voor een gerecht dat van de bestelling is gehaald. Betaal het terug aan de klant.`;
         }
         case AttentionKind.OverTheLimit: {
             return 'Deze bestelling staat op een volle afhaaltijd.';

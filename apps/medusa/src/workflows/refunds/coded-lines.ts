@@ -29,6 +29,14 @@ const CodedItems = z.array(
 
 const CodedOrders = z.array(z.object({ items: CodedItems.nullish() }));
 
+const PricedOrders = z.array(
+    z.object({
+        items: z
+            .array(z.object({ id: z.string(), unit_price: z.coerce.string() }))
+            .nullish(),
+    }),
+);
+
 export function totalPerCode(coupons: LineCoupons): LineCoupons {
     const totals = new Map<string, number>();
     for (const { cents, code } of coupons) {
@@ -104,6 +112,27 @@ export function withCodes(
             refundedCoupons,
         };
     });
+}
+
+export async function readPiecePrices(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<Map<string, number>> {
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: ['items.id', 'items.unit_price'],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
+    const [order] = PricedOrders.parse(data);
+    return new Map(
+        (order?.items ?? []).map(({ id, unit_price: price }) => [
+            id,
+            roundToCents(price),
+        ]),
+    );
 }
 
 export async function readCodedLines(

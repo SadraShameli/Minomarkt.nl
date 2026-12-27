@@ -106,6 +106,7 @@ export const ALERT_VALUES = {
         alert: z.literal(AlertKind.Chargeback),
         ...outside,
         mustGoBack: z.boolean(),
+        isCancelled: z.boolean().default(true),
     }),
     [AlertKind.OutsideRefund]: z.object({
         alert: z.literal(AlertKind.OutsideRefund),

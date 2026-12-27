@@ -132,7 +132,7 @@ function shareOfPieces(left: LineAmounts, pieces: number): AmountColumns {
     );
 }
 
-function withColumns(
+export function withColumns(
     line: LineAmounts,
     pieces: number,
     columns: AmountColumns,

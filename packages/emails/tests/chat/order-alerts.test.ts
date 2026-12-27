@@ -64,6 +64,11 @@ const OUTCOMES = [
         'terugbetalen aan de klant',
     ],
     [
+        AlertKind.Chargeback,
+        'Terug van de bank voor een gerecht dat weg is',
+        'voor een gerecht dat intussen van de bestelling is gehaald',
+    ],
+    [
         AlertKind.OutsideRefund,
         'Terugbetaald bij Mollie',
         'Betaal dit bedrag niet nog een keer terug.',

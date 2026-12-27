@@ -46,3 +46,4 @@ export {
     type RefundPart,
     shareOfLines,
 } from './refund-amounts.ts';
+export { takeOffReturned } from './returned-amounts.ts';

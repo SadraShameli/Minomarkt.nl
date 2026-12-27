@@ -8,6 +8,7 @@ import {
 import {
     type AmountsInput,
     calculateAmounts,
+    priceOfPiece,
 } from '../src/calculate-amounts.ts';
 import { changeAmounts, type ChangedLine } from '../src/change-amounts.ts';
 import {
@@ -25,6 +26,7 @@ import {
     shareOfLines,
     withMoneyBack,
 } from '../src/refund-amounts.ts';
+import { takeOffReturned } from '../src/returned-amounts.ts';
 import { order, randomCart } from './examples.ts';
 import {
     afterChange,
@@ -138,7 +140,14 @@ function giveBackSome(before: RandomOrder, random: Random): RandomOrder {
     if (shares === undefined) {
         return before;
     }
-    const after = giveBackChargeback({ lines, shares });
+    const back = giveBackChargeback({ lines, shares });
+    const after = takeOffReturned({
+        lines: back.lines,
+        shares,
+        pieceCents: new Map(
+            before.input.lines.map((line) => [line.lineId, priceOfPiece(line)]),
+        ),
+    });
     return {
         ...before,
         lines: lines.map((line, place) => ({ ...line, ...after.lines[place] })),
@@ -146,8 +155,9 @@ function giveBackSome(before: RandomOrder, random: Random): RandomOrder {
             [
                 ...before.ledger,
                 ...shares,
-                ...after.reversedRows,
-                ...after.saleRows,
+                ...back.reversedRows,
+                ...back.saleRows,
+                ...after.rows,
             ],
             [],
         ),

@@ -1,4 +1,7 @@
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { changeOrder } from '@minomarkt/medusa/src/workflows/orders/change-order';
+import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { readCodedLines } from '@minomarkt/medusa/src/workflows/refunds/coded-lines';
 import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
@@ -7,10 +10,13 @@ import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/rea
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { type RefundTarget, RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
     AmountRowKind,
+    AttentionKind,
     CancelCause,
     OrderState,
+    RefundPurpose,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
@@ -24,6 +30,7 @@ import type { MoneyShop, NewCart, TestDish } from './shop.ts';
 import { together, waitFor } from './together.ts';
 import {
     changedMeanwhile,
+    readAlerts,
     readPayments,
     readRefunds,
     waitForMoney,
@@ -313,5 +320,53 @@ describe('money check 6: an order that changes', () => {
         );
         expect(await readPayments(shop, orderId)).toEqual([]);
         expect(await readRefunds(shop, orderId)).toEqual([]);
+    });
+
+    it('owes what a bank gives back for a dish that is gone', async () => {
+        const orderId = await paidOrder(both());
+        const { id, mollie_id: mollieId } = await shop.newestPayment(orderId);
+        await shop.mollie.chargeBack(mollieId, TOTAL_CENTS);
+        await syncPayments(shop.scope);
+        await changeDishes(shop, owner, orderId, {
+            lines: [{ lineId: await lineOf(orderId, 1), pieces: 0 }],
+        });
+        const [chargeback] = await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .listChargebacks({ mollie_payment_id: id });
+        await shop.mollie.reverseChargeback(
+            mollieId,
+            chargeback?.mollie_id ?? '',
+        );
+        for (let turn = 0; turn < 2; turn += 1) {
+            await syncPayments(shop.scope);
+            expect(await shop.checkMoney(orderId)).toMatchObject({
+                backCents: 0,
+                openCents: -SOUP_CENTS,
+                owedDifferenceCents: SOUP_CENTS,
+            });
+            expect(await readRefunds(shop, orderId)).toEqual([]);
+        }
+        const order = await readOrder(shop.scope, orderId);
+        expect(order.amounts.total.netCents).toBe(DISH_CENTS);
+        expect(order.attention).toEqual([
+            {
+                amountCents: SOUP_CENTS,
+                kind: AttentionKind.MoneyBack,
+                points: null,
+            },
+        ]);
+        expect(
+            await readAlerts(shop, orderId, AlertKind.Chargeback),
+        ).toHaveLength(2);
+        await refund(orderId, {
+            amountCents: SOUP_CENTS,
+            what: RefundWhat.Amount,
+        });
+        expect(await readRefunds(shop, orderId)).toMatchObject([
+            { amount_cents: SOUP_CENTS, purpose: RefundPurpose.Difference },
+        ]);
+        expect((await readOrder(shop.scope, orderId)).attention).toEqual([]);
+        expect(await shop.checkMoney(orderId)).toMatchObject({ openCents: 0 });
+        await cancelToZero(orderId);
     });
 });

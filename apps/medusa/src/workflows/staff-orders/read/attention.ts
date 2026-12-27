@@ -10,6 +10,8 @@ import {
 } from '@minomarkt/shared/values/order';
 import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 
+import { returnedCentsOwed } from '~/workflows/refunds/returned-money';
+
 import type { AlertRow, OrderFacts } from './order-facts';
 import { moneyForStaff } from './order-money';
 
@@ -58,10 +60,16 @@ function moneyBackCents({
     money,
     record: { state },
 }: Pick<OrderFacts, 'money' | 'record'>): number {
-    return state === OrderState.Cancelled &&
-        money.chargebacks.some(({ reversed_on }) => reversed_on !== null)
-        ? moneyForStaff(state, money).leftToRefundCents
-        : 0;
+    if (money.chargebacks.every(({ reversed_on }) => reversed_on === null)) {
+        return 0;
+    }
+    const { leftToRefundCents, owedDifferenceCents } = moneyForStaff(
+        state,
+        money,
+    );
+    return state === OrderState.Cancelled
+        ? leftToRefundCents
+        : Math.min(owedDifferenceCents, returnedCentsOwed(money));
 }
 
 function shortageOf({ key }: AlertRow): number | null {
