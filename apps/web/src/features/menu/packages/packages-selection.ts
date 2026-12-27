@@ -119,10 +119,7 @@ function isBurger(dish: Dish, categories: readonly Category[]): boolean {
     );
 }
 
-function drawingOf(
-    kind: Category['kind'],
-    hasBurger: boolean,
-): DrawingName {
+function drawingOf(kind: Category['kind'], hasBurger: boolean): DrawingName {
     if (kind === CategoryKind.Burgers && hasBurger) {
         return DrawingName.Burger;
     }

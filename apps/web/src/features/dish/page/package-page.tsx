@@ -90,10 +90,7 @@ const ALL_PACKAGES = {
     url: routes.packages,
 } as const;
 
-function pickupSteps(
-    needsChoices: boolean,
-    settings: PickupSettings,
-): Step[] {
+function pickupSteps(needsChoices: boolean, settings: PickupSettings): Step[] {
     const { collect, moment } = pickupTexts(settings);
 
     return [

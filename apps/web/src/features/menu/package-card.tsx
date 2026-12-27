@@ -152,11 +152,7 @@ function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
     );
 }
 
-export function PackageCard({
-    dishes,
-    look,
-    offered,
-}: PackageCardProps) {
+export function PackageCard({ dishes, look, offered }: PackageCardProps) {
     const { isAlone, isInRow, isWide, photoPlace, tone } = look;
     const address = routes.package(offered.address);
     const packed = offered.items

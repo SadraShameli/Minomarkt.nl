@@ -63,9 +63,7 @@ it('names what is inside, the price and the saving', () => {
 it('leads to the page of the package', () => {
     show();
     expect(
-        screen
-            .getByRole('link', { name: 'Avond thuis' })
-            .getAttribute('href'),
+        screen.getByRole('link', { name: 'Avond thuis' }).getAttribute('href'),
     ).toMatch(/^\/pakketten\/[^/]+\/$/);
 });
 

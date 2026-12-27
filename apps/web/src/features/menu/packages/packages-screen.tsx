@@ -284,7 +284,7 @@ export function PackagesScreen({
             <Panels>
                 <Panel
                     aria-label="Pakketten"
-                    className="max-desktop:px-3 first:pt-[78px] desktop:first:pt-28"
+                    className="first:pt-[78px] max-desktop:px-3 desktop:first:pt-28"
                 >
                     <div className="grid grid-cols-[minmax(0,1fr)] gap-2 desktop:gap-4 xl:grid-cols-2">
                         <PackagesOpening
