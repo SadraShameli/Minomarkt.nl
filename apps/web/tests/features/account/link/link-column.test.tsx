@@ -39,10 +39,29 @@ afterEach(() => {
     vi.resetAllMocks();
 });
 
-it('changes nothing before the button', () => {
+it('signs in by itself, once', async () => {
+    submitLink.mockReturnValue(new Promise(() => undefined));
     show(LinkKind.SignIn);
-    expect(screen.getByText(EMAIL)).toBeDefined();
-    expect(screen.queryByText('privacybeleid')).toBeNull();
+    expect(screen.getByRole('status').textContent).toContain(EMAIL);
+    expect(screen.queryByRole('button')).toBeNull();
+    await waitFor(() =>
+        expect(submitLink).toHaveBeenCalledExactlyOnceWith(LinkKind.SignIn),
+    );
+});
+
+it('gives the button back when signing in by itself fails', async () => {
+    submitLink.mockRejectedValue(new Error('no connection'));
+    show(LinkKind.SignIn);
+    await screen.findByRole('alert');
+    expect(screen.getByRole('button', { name: 'Inloggen' })).toBeDefined();
+});
+
+it.each([
+    [LinkKind.SignIn, true],
+    [LinkKind.EmailChange, false],
+])('changes nothing before the button: %s', (kind, newAccount) => {
+    show(kind, newAccount);
+    expect(screen.getByRole('button')).toBeDefined();
     expect(submitLink).not.toHaveBeenCalled();
 });
 

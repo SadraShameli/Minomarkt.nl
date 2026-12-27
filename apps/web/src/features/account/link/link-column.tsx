@@ -2,9 +2,11 @@
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { LinkView } from '@minomarkt/shared/shapes/sign-in';
+import { LinkKind } from '@minomarkt/shared/values/people';
 import {
     type ReactNode,
     useEffect,
+    useEffectEvent,
     useRef,
     useState,
     useTransition,
@@ -16,6 +18,7 @@ import { accountProblemText } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
+import { Spinner } from '~/components/ui/spinner';
 import {
     accountAddress,
     AccountSection,
@@ -38,6 +41,29 @@ interface LinkColumnProps {
     readonly kind: LinkView['kind'];
     readonly privacyLink: ReactNode;
     readonly texts: LinkTexts;
+}
+
+function SigningIn({ email }: { readonly email: string | null }) {
+    return (
+        <p
+            className="flex items-center gap-space-12-14 text-17-19"
+            role="status"
+        >
+            <Spinner className="size-size-22-24 flex-none border-3" />
+            <span>
+                Je wordt ingelogd
+                {email !== null && (
+                    <>
+                        {' '}
+                        als{' '}
+                        <strong className="font-bold wrap-anywhere">
+                            {email}
+                        </strong>
+                    </>
+                )}
+            </span>
+        </p>
+    );
 }
 
 function LinkDone({ text }: { readonly text: string }) {
@@ -77,6 +103,8 @@ export function LinkColumn({
     const [done, setDone] = useState<string | null>(null);
     const [fault, setFault] = useState<string | null>(null);
     const [isBusy, startUsing] = useTransition();
+    const hasStarted = useRef(false);
+    const startsItself = kind === LinkKind.SignIn && !showsPrivacy;
 
     const use = (): void => {
         startUsing(async () => {
@@ -85,7 +113,7 @@ export function LinkColumn({
                 setFault(answer);
             } else if (!isProblem(answer)) {
                 if ('address' in answer) {
-                    window.location.assign(answer.address);
+                    window.location.replace(answer.address);
                 } else {
                     setDone(answer.done);
                 }
@@ -99,6 +127,26 @@ export function LinkColumn({
             }
         });
     };
+
+    const start = useEffectEvent(use);
+
+    useEffect(() => {
+        if (startsItself && !hasStarted.current) {
+            hasStarted.current = true;
+            start();
+        }
+    }, [startsItself]);
+
+    if (startsItself && fault === null) {
+        return (
+            <>
+                <AuthTitle title={title} />
+                <AuthCard>
+                    <SigningIn email={email} />
+                </AuthCard>
+            </>
+        );
+    }
 
     return (
         <>
