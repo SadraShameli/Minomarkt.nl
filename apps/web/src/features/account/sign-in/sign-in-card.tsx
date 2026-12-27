@@ -8,9 +8,10 @@ import { useTranslations } from 'next-intl';
 import {
     type ComponentProps,
     type ReactNode,
-    useEffect,
     useMemo,
+    useRef,
     useState,
+    useSyncExternalStore,
 } from 'react';
 import { flushSync } from 'react-dom';
 import { Controller, useForm } from 'react-hook-form';
@@ -30,6 +31,7 @@ import { returnAddress } from '~/features/account/frame/sections';
 import { answerInTime } from '~/lib/answer-in-time';
 import { Link } from '~/lib/i18n/navigation';
 import { openAddress } from '~/lib/i18n/open-address';
+import { neverChanges } from '~/lib/never-changes';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
@@ -115,6 +117,11 @@ function needsPassword({ code }: Refusal): boolean {
     return NO_LINK_TODAY.has(code);
 }
 
+function holdsPassword(form: HTMLFormElement | null): boolean {
+    const field = form?.elements.namedItem('password');
+    return field instanceof HTMLInputElement && field.value !== '';
+}
+
 export interface SignInCardProps {
     readonly address?: string;
     readonly googleButton?: ReactNode;
@@ -133,7 +140,14 @@ export function SignInCard({
     const common = useTranslations('common');
     const t = useTranslations('signIn');
     const signInFault = useSignInFault();
-    const [isPasswordShown, setIsPasswordShown] = useState(false);
+    const form = useRef<HTMLFormElement>(null);
+    const isFilledIn = useSyncExternalStore(
+        neverChanges,
+        () => holdsPassword(form.current),
+        () => false,
+    );
+    const [asksPassword, setAsksPassword] = useState<boolean | null>(null);
+    const isPasswordShown = asksPassword ?? isFilledIn;
     const schema = useMemo(
         (): z.ZodMiniType<SignInEntry, SignInEntry> =>
             (isPasswordShown ? passwordEntry : linkEntry)({
@@ -157,16 +171,10 @@ export function SignInCard({
     });
     const { errors, isSubmitting } = formState;
 
-    useEffect(() => {
-        if (getValues('password')) {
-            setIsPasswordShown(true);
-        }
-    }, [getValues]);
-
     const change = (isShown: boolean): void => {
         flushSync(() => {
             clearErrors();
-            setIsPasswordShown(isShown);
+            setAsksPassword(isShown);
         });
         setFocus(isShown && getValues('email') ? 'password' : 'email');
     };
@@ -174,7 +182,7 @@ export function SignInCard({
     const showProblem = (problem: Refusal): void => {
         const { field, text } = signInFault(problem);
         if (!isPasswordShown && needsPassword(problem)) {
-            flushSync(() => setIsPasswordShown(true));
+            flushSync(() => setAsksPassword(true));
         }
         setError(field, { message: text }, { shouldFocus: true });
     };
@@ -225,6 +233,7 @@ export function SignInCard({
                     }
                     void handleSubmit(send)(event);
                 }}
+                ref={form}
             >
                 <CardPart>
                     <FormEmailField
@@ -253,7 +262,7 @@ export function SignInCard({
                     <PasswordPart
                         field={{
                             ...register('password', {
-                                onChange: () => setIsPasswordShown(true),
+                                onChange: () => setAsksPassword(true),
                             }),
                             error: errors.password?.message,
                         }}
