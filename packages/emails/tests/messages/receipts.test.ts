@@ -5,7 +5,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { describe, expect, it } from 'vitest';
 
 const RECEIPT =
-    'https://example.test/afrekenen/order-received/1042/bon/?key=voorbeeld';
+    'https://example.test/afrekenen/bestelling-ontvangen/1042/bon/?key=voorbeeld';
 
 async function textOf(kind: MessageKind, name?: string): Promise<string> {
     if (kind === MessageKind.StaffLog) {

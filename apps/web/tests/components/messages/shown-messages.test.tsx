@@ -117,7 +117,7 @@ describe('a message', () => {
             screen
                 .getByRole('link', { name: 'Winkelmandje bekijken' })
                 .getAttribute('href'),
-        ).toBe('/cart/');
+        ).toBe('/winkelmandje/');
     });
 
     it('undoes and closes', () => {

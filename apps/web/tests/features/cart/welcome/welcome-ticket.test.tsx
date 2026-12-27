@@ -127,7 +127,7 @@ describe('WelcomeTicket', () => {
             screen
                 .getByRole('link', { name: 'Bekijk je winkelmandje' })
                 .getAttribute('href'),
-        ).toBe('/cart/');
+        ).toBe('/winkelmandje/');
     });
 
     it('is not for a customer who ordered before', async () => {

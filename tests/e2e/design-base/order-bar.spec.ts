@@ -83,7 +83,7 @@ for (const address of SELLING_PAGES) {
 }
 
 test('is right along the cart', async ({ page }) => {
-    await page.goto('/cart/');
+    await page.goto('/winkelmandje/');
     await walkAlong(page);
 });
 

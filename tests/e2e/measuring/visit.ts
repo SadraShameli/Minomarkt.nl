@@ -149,7 +149,7 @@ export async function orderAndPayLater(
     await main
         .getByRole('button', { name: 'Bestellen en betalen bij afhalen' })
         .click();
-    await page.waitForURL(/\/afrekenen\/order-received\//);
+    await page.waitForURL(/\/afrekenen\/bestelling-ontvangen\//);
 }
 
 export async function makeAccount(

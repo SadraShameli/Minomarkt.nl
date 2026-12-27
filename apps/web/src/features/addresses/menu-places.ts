@@ -2,6 +2,7 @@ import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
 import { ShopItemKind } from '~/content/fields/shop-items';
+import { LINK_IN_TEXT } from '~/lib/link-in-text';
 import { type PagePaths, pathsOfItem } from '~/lib/page-paths';
 import { routes } from '~/lib/routes';
 
@@ -13,6 +14,7 @@ export interface MenuPlace {
 }
 
 const PATH = /^[^?#]+/;
+const LINKS_IN_TEXT = new RegExp(LINK_IN_TEXT, 'g');
 
 export function placesOf({
     addresses,
@@ -64,4 +66,24 @@ export function typedAddressIn(
     localPaths: ReadonlyMap<string, string>,
 ): string {
     return address.replace(PATH, (path) => localPaths.get(path) ?? path);
+}
+
+export function withLocalLinks(menu: Menu, locale: Locale): Menu {
+    const localPaths = localPathsOf(menu, locale);
+    return localPaths.size === 0
+        ? menu
+        : {
+              ...menu,
+              categories: menu.categories.map((category) => ({
+                  ...category,
+                  text: category.text.replaceAll(
+                      LINKS_IN_TEXT,
+                      (link: string, address: string) =>
+                          link.replace(
+                              address,
+                              typedAddressIn(address, localPaths),
+                          ),
+                  ),
+              })),
+          };
 }

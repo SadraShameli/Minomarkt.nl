@@ -48,7 +48,7 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
         const email = inventEmail();
 
         await putInCart(page, Locale.Dutch, dish);
-        await page.goto('/cart/');
+        await page.goto('/winkelmandje/');
         await languageLink(page, Locale.Dutch, locale).click();
         await isIn(page, locale);
         await expect(
@@ -93,7 +93,9 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
         });
         await expect(receipt).toHaveAttribute(
             'href',
-            new RegExp(`^/${locale}/afrekenen/order-received/\\d+/bon/$`),
+            new RegExp(
+                `^${localizedPath('/afrekenen/order-received/1/bon/', locale).replace('/1/', String.raw`/\d+/`)}$`,
+            ),
         );
         const file = await page.request.get(
             new URL((await receipt.getAttribute('href')) ?? '', page.url())

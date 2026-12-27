@@ -58,5 +58,7 @@ it('opens and redirects in the words of the language', () => {
     expect(() =>
         permanentRedirect({ href: '/cart/?a=1', locale: 'nl' }),
     ).not.toThrow();
-    expect(next.permanentRedirect).toHaveBeenCalledWith('/cart/?a=1');
+    expect(next.permanentRedirect).toHaveBeenCalledWith(
+        '/winkelmandje/?a=1',
+    );
 });

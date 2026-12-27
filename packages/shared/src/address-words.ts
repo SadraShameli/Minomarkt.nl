@@ -1,6 +1,6 @@
-import { Locale } from './values/locale.ts';
+import { type Locale, LOCALES } from './values/locale.ts';
 
-type Words = Readonly<Record<Locale, string>>;
+type Words = { readonly inside: string } & Readonly<Record<Locale, string>>;
 
 const ANY_PART = '*';
 const TOP = '';
@@ -12,7 +12,7 @@ function words(
     tr: string,
     pl: string,
 ): Words {
-    return { nl, en, de, tr, ar: en, fa: en, pl, uk: en };
+    return { inside: nl, nl, en, de, tr, ar: en, fa: en, pl, uk: en };
 }
 
 export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
@@ -27,7 +27,16 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
         ),
         words('afrekenen', 'checkout', 'kasse', 'odeme', 'kasa'),
         words('allergen', 'allergen', 'allergen', 'alerjen', 'alergen'),
-        words('cart', 'cart', 'warenkorb', 'sepet', 'koszyk'),
+        {
+            ...words(
+                'winkelmandje',
+                'cart',
+                'warenkorb',
+                'sepet',
+                'koszyk',
+            ),
+            inside: 'cart',
+        },
         words('contact', 'contact', 'kontakt', 'iletisim', 'kontakt'),
         words(
             'cookiebeleid',
@@ -80,6 +89,8 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
             'stok-bildirimi',
             'powiadomienie-o-dostepnosci',
         ),
+        words('winkelmail', 'shop-mail', 'ladenpost', 'magaza-postasi', 'poczta'),
+        words('zoeken', 'search', 'suche', 'arama', 'szukaj'),
         words('welkom', 'welcome', 'willkommen', 'hos-geldin', 'witaj'),
         words('winkel', 'shop', 'laden', 'market', 'sklep'),
     ],
@@ -100,6 +111,7 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
             'zamowienia',
         ),
         words('bewerken', 'details', 'meine-angaben', 'bilgilerim', 'dane'),
+        words('link', 'link', 'link', 'baglanti', 'link'),
         words('loyaliteit', 'points', 'punkte', 'puanlar', 'punkty'),
         words(
             'opnieuw',
@@ -130,15 +142,24 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
             'nie-pamietam-hasla',
         ),
     ],
+    'account/link': [
+        words('open', 'open', 'oeffnen', 'ac', 'otworz'),
+    ],
     afrekenen: [
-        words('order-pay', 'pay', 'bezahlen', 'ode', 'zaplac'),
-        words(
-            'order-received',
-            'order-received',
-            'bestellung-erhalten',
-            'siparis-alindi',
-            'zamowienie-przyjete',
-        ),
+        {
+            ...words('betalen', 'pay', 'bezahlen', 'ode', 'zaplac'),
+            inside: 'order-pay',
+        },
+        {
+            ...words(
+                'bestelling-ontvangen',
+                'order-received',
+                'bestellung-erhalten',
+                'siparis-alindi',
+                'zamowienie-przyjete',
+            ),
+            inside: 'order-received',
+        },
         words(
             'testbestelling',
             'test-order',
@@ -155,13 +176,23 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
     ],
 };
 
-function inPart(part: string, folder: string): Words | undefined {
-    return ADDRESS_WORDS[folder]?.find((entry) =>
-        Object.values(entry).includes(part),
+function entryOf(
+    part: string,
+    folder: string,
+    known: readonly Locale[],
+): Words | undefined {
+    return ADDRESS_WORDS[folder]?.find(
+        (entry) =>
+            entry.inside === part ||
+            known.some((locale) => entry[locale] === part),
     );
 }
 
-export function pathInWords(path: string, locale: Locale): string {
+function translate(
+    path: string,
+    known: readonly Locale[],
+    wordOf: (entry: Words) => string,
+): string {
     let folder = TOP;
     return path
         .split('/')
@@ -169,10 +200,21 @@ export function pathInWords(path: string, locale: Locale): string {
             if (part === '') {
                 return part;
             }
-            const entry = inPart(part, folder);
-            const known = entry?.[Locale.Dutch] ?? ANY_PART;
-            folder = folder === TOP ? known : `${folder}/${known}`;
-            return entry?.[locale] ?? part;
+            const entry = entryOf(part, folder, known);
+            const inside = entry?.inside ?? ANY_PART;
+            folder = folder === TOP ? inside : `${folder}/${inside}`;
+            return entry === undefined ? part : wordOf(entry);
         })
         .join('/');
+}
+
+export function insideWords(
+    path: string,
+    known: readonly Locale[] = LOCALES,
+): string {
+    return translate(path, known, ({ inside }) => inside);
+}
+
+export function pathInWords(path: string, locale: Locale): string {
+    return translate(path, [], (entry) => entry[locale]);
 }

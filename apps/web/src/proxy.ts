@@ -221,10 +221,10 @@ function sendToLanguage(asked: Asked): NextResponse | null {
 }
 
 function sendToSlash(request: NextRequest, asked: Asked): NextResponse | null {
-    const { named, path, plain } = asked;
+    const { path, plain } = asked;
     const { pathname } = plain.nextUrl;
     const whole = needsSlash(plain, path) ? `${pathname}/` : pathname;
-    const right = named === null ? whole : localizedPath(whole, named);
+    const right = localizedPath(whole, asked.named ?? DEFAULT_LOCALE);
     return isReading(request.method) && right !== request.nextUrl.pathname
         ? sendTo(asked, right, 308)
         : null;

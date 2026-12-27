@@ -256,7 +256,7 @@ describe('a dish that is ordered without scripts', () => {
             ],
             5,
         );
-        expect(redirect).toHaveBeenCalledExactlyOnceWith('/cart/');
+        expect(redirect).toHaveBeenCalledExactlyOnceWith('/winkelmandje/');
     });
 
     it.each([

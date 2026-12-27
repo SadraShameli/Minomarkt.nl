@@ -21,7 +21,9 @@ import { orderWordsIn } from './order-words-in';
 
 const ORDER = { key: 'invented-key-1', number: '1001' };
 const PRIVATE_PAGE = '/afrekenen/order-received/1001/?key=invented-key-1';
-const PAY_PAGE = '/afrekenen/order-pay/1001/?key=invented-key-1';
+const SHOWN_PAGE =
+    '/afrekenen/bestelling-ontvangen/1001/?key=invented-key-1';
+const SHOWN_PAY_PAGE = '/afrekenen/betalen/1001/?key=invented-key-1';
 
 const { readers } = vi.hoisted(() => ({
     readers: {
@@ -99,7 +101,7 @@ describe('the order on its page', () => {
 
     it('gives the private link to keep only when no message comes', () => {
         const view = exampleOf(OrderRow.ReceivedPaid);
-        const link = `https://shop.example.test${PRIVATE_PAGE}`;
+        const link = `https://shop.example.test${SHOWN_PAGE}`;
         const guest = { ...view, contact: { ...view.contact, email: null } };
         show(view);
         show(guest, false, {
@@ -117,7 +119,7 @@ describe('the order on its page', () => {
             screen
                 .getByRole('link', { name: 'Opnieuw betalen' })
                 .getAttribute('href'),
-        ).toBe(PAY_PAGE);
+        ).toBe(SHOWN_PAY_PAGE);
     });
 
     it('looks again with a full load', () => {
@@ -126,7 +128,7 @@ describe('the order on its page', () => {
             screen
                 .getByRole('link', { name: 'Pagina vernieuwen' })
                 .getAttribute('href'),
-        ).toBe(PRIVATE_PAGE);
+        ).toBe(SHOWN_PAGE);
     });
 
     it('gives no way to a payment at an unknown place', () => {
@@ -295,6 +297,6 @@ describe('an order that cannot be shown', () => {
             screen
                 .getByRole('link', { name: 'Probeer opnieuw' })
                 .getAttribute('href'),
-        ).toBe(PRIVATE_PAGE);
+        ).toBe(SHOWN_PAGE);
     });
 });

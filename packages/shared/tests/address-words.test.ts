@@ -1,5 +1,6 @@
 import {
     ADDRESS_WORDS,
+    insideWords,
     pathInWords,
 } from '@minomarkt/shared/address-words';
 import { hasLanguage } from '@minomarkt/shared/locale-path';
@@ -10,7 +11,7 @@ const FOLDERS = Object.entries(ADDRESS_WORDS);
 const PLACES = FOLDERS.flatMap(([folder, entries]) =>
     entries.map(
         (entry) =>
-            `${folder === '' ? '' : `/${folder}`}/${entry.nl}/`.replaceAll(
+            `${folder === '' ? '' : `/${folder}`}/${entry.inside}/`.replaceAll(
                 '*',
                 '1042',
             ),
@@ -40,8 +41,8 @@ describe('the words of an address', () => {
     it.each(PLACES)('go to every language and back: %s', (place) => {
         for (const locale of LOCALES) {
             const shown = pathInWords(place, locale);
-            expect(pathInWords(shown, locale)).toBe(shown);
-            expect(pathInWords(shown, Locale.Dutch)).toBe(place);
+            expect(insideWords(shown)).toBe(place);
+            expect(insideWords(shown, [locale])).toBe(place);
         }
     });
 
@@ -49,5 +50,30 @@ describe('the words of an address', () => {
         expect(pathInWords('/product/cart/', Locale.Polish)).toBe(
             '/danie/cart/',
         );
+    });
+
+    it.each([
+        ['/cart/', '/winkelmandje/'],
+        ['/afrekenen/order-pay/1042/', '/afrekenen/betalen/1042/'],
+        [
+            '/afrekenen/order-received/1042/bon/',
+            '/afrekenen/bestelling-ontvangen/1042/bon/',
+        ],
+    ])('are Dutch outside for %s', (inside, shown) => {
+        expect(pathInWords(inside, Locale.Dutch)).toBe(shown);
+    });
+
+    it.each([
+        '/product/pizza/',
+        '/product-category/schotels/',
+        '/product-tag/pittig/',
+        '/ingredient/ui/',
+        '/allergen/melk/',
+        '/diet/halal/',
+        '/pakketten/',
+        '/kennisbank/',
+        '/contact/',
+    ])('stay to the letter in Dutch for what Google knows: %s', (address) => {
+        expect(pathInWords(address, Locale.Dutch)).toBe(address);
     });
 });

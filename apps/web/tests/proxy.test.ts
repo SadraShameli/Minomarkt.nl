@@ -228,7 +228,7 @@ describe('what the home address shows', () => {
 
 describe('a private address', () => {
     it.each([
-        '/afrekenen/order-received/1042/?key=a',
+        '/afrekenen/bestelling-ontvangen/1042/?key=a',
         '/account/link/',
         '/account/link/open?inloggen=a',
     ])('tells the next page nothing: %s', async (path) => {
@@ -292,7 +292,7 @@ describe('which scripts may run', () => {
         expect(NO_COOKIES).not.toContain('doubleclick');
     });
 
-    it.each(['/afrekenen/order-pay/1042/', '/afrekenen/order-pay/1042/?key=a'])(
+    it.each(['/afrekenen/betalen/1042/', '/afrekenen/betalen/1042/?key=a'])(
         'measures nothing on the private pay page %s',
         async (path) => {
             const { policy } = await askPolicy(
@@ -308,7 +308,7 @@ describe('which scripts may run', () => {
         '/menu/',
         '/product/pizza/',
         '/account/',
-        '/afrekenen/order-received/1042/',
+        '/afrekenen/bestelling-ontvangen/1042/',
         '/admin',
     ])('stays free of a nonce at %s, so caching goes on', async (path) => {
         const { policy, response } = await askPolicy(path);
@@ -568,6 +568,39 @@ describe('the language in an address', () => {
     });
 
     it.each([
+        ['/cart/', '/winkelmandje/'],
+        [
+            '/afrekenen/order-received/1042/?key=a&bon=1',
+            '/afrekenen/bestelling-ontvangen/1042/?key=a&bon=1',
+        ],
+        [
+            '/afrekenen/order-pay/1042/?key=a',
+            '/afrekenen/betalen/1042/?key=a',
+        ],
+        [
+            '/fa/afrekenen/order-received/3342/?key=a',
+            '/fa/checkout/order-received/3342/?key=a',
+        ],
+    ])('is one language, and an old link of a mail works: %s', async (path, target) => {
+        const response = await askPage(path, { accepted: 'nl' });
+        expect(response.status).toBe(308);
+        expect(response.headers.get('location')).toBe(`${SITE}${target}`);
+    });
+
+    it.each([
+        ['/afrekenen/order-pay/1042/?key=a', '/nl'],
+        ['/afrekenen/betalen/1042/?key=a', '/nl'],
+        ['/pl/kasa/zaplac/1042/?key=a', '/pl'],
+        ['/pl/afrekenen/order-pay/1042/?key=a', '/pl'],
+    ])('loses no POST to %s', async (path, prefix) => {
+        const response = await ask(path, { method: 'POST' });
+        expect(response.headers.has('location')).toBe(false);
+        expect(getRewrittenUrl(response)).toBe(
+            `${SITE}${prefix}/afrekenen/order-pay/1042/?key=a`,
+        );
+    });
+
+    it.each([
         '/en/admin',
         '/en/api/requests/start',
         '/en/internal/refresh',
@@ -674,7 +707,7 @@ describe('the language a visitor gets', () => {
 
     it.each([
         '/account/link/open?inloggen=a',
-        '/afrekenen/order-received/1042/?key=a',
+        '/afrekenen/bestelling-ontvangen/1042/?key=a',
     ])('is that of the mail at %s', async (path) => {
         const response = await askPage(path, { accepted: 'en' });
         expect(response.headers.has('location')).toBe(false);
@@ -694,7 +727,9 @@ describe('the language a visitor gets', () => {
 
     it('goes back to Dutch from a word of another language', async () => {
         const response = await askPage('/nl/koszyk/', { accepted: 'pl' });
-        expect(response.headers.get('location')).toBe(`${SITE}/cart/`);
+        expect(response.headers.get('location')).toBe(
+            `${SITE}/winkelmandje/`,
+        );
     });
 
     it('never moves an action', async () => {

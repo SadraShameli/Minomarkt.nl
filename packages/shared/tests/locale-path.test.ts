@@ -20,6 +20,12 @@ describe('the language of an address', () => {
         ['/nl/koszyk/', 'nl', '/cart/'],
         ['/AR/cart/', 'ar', '/cart/'],
         ['/koszyk/', null, '/koszyk/'],
+        ['/winkelmandje/?a=1', null, '/cart/?a=1'],
+        [
+            '/afrekenen/bestelling-ontvangen/1042/?key=a',
+            null,
+            '/afrekenen/order-received/1042/?key=a',
+        ],
         [
             '/pl/kasa/zamowienie-przyjete/1042/paragon/?key=a',
             'pl',
@@ -37,14 +43,14 @@ describe('the language of an address', () => {
         ['/?s=pizza', Locale.English, '/en?s=pizza'],
         ['/#vragen', Locale.English, '/en#vragen'],
         ['/cart/', Locale.Arabic, '/ar/cart/'],
-        ['/cart/', Locale.Dutch, '/cart/'],
+        ['/cart/', Locale.Dutch, '/winkelmandje/'],
         ['/cart/', Locale.Polish, '/pl/koszyk/'],
         ['/product-category/dania/', Locale.Polish, '/pl/kategoria/dania/'],
         ['/cookiebeleid/', Locale.Ukrainian, '/uk/cookie-policy/'],
         ['/account/adres/', Locale.German, '/de/konto/adresse/'],
         ['/product/menu/#reviews', Locale.German, '/de/gericht/menu/#reviews'],
-        ['/account/link/open?code=a', Locale.German, '/de/konto/link/open?code=a'],
-        ['/en/cart/', Locale.Dutch, '/cart/'],
+        ['/account/link/open?code=a', Locale.German, '/de/konto/link/oeffnen?code=a'],
+        ['/en/cart/', Locale.Dutch, '/winkelmandje/'],
         ['/en/cart/', Locale.English, '/en/cart/'],
         ['/en/cart/', Locale.Ukrainian, '/uk/cart/'],
     ])('is put before %s in %s', (address, locale, wanted) => {
@@ -79,7 +85,9 @@ describe('the language of an address', () => {
 
     it('stands in the address of Dutch when it is a choice', () => {
         expect(explicitLocalePath('/', Locale.Dutch)).toBe('/nl');
-        expect(explicitLocalePath('/en/cart/', Locale.Dutch)).toBe('/nl/cart/');
+        expect(explicitLocalePath('/en/cart/', Locale.Dutch)).toBe(
+            '/nl/winkelmandje/',
+        );
     });
 
     it('is all that changes for a page inside the site', () => {

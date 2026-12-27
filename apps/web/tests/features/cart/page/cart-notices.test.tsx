@@ -67,7 +67,7 @@ describe('CartNotices', () => {
             screen
                 .getByRole('link', { name: 'Verder met betalen' })
                 .getAttribute('href'),
-        ).toBe(address);
+        ).toBe('/afrekenen/bestelling-ontvangen/1042/?key=test');
     });
 
     it('says that the points did not come along', () => {

@@ -5,7 +5,7 @@ import { expect } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage, packagePage } from '../menu/shop-data.ts';
 
-export const CART = '/cart/';
+export const CART = '/winkelmandje/';
 export const CHECKOUT = '/afrekenen/';
 
 const ACTION_HEADER = 'next-action';

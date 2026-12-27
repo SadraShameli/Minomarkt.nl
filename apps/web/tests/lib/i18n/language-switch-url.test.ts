@@ -11,7 +11,7 @@ it.each([
         'ar',
         '/ar/order-food/?_diet=halal#gerechten',
     ],
-    ['/tr/sepet/', '', '', 'nl', '/nl/cart/'],
+    ['/tr/sepet/', '', '', 'nl', '/nl/winkelmandje/'],
     ['/tr/sepet/', '', '', 'pl', '/pl/koszyk/'],
     ['/de', '?s=kip', '', 'uk', '/uk?s=kip'],
 ] as const)(

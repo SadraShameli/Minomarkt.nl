@@ -18,7 +18,7 @@ describe('the robots file', () => {
             rules: {
                 allow: '/api/media/file/',
                 disallow: [
-                    '/cart/',
+                    '/winkelmandje/',
                     '/afrekenen/',
                     '/account/',
                     '/en/cart/',

@@ -203,7 +203,7 @@ describe('changing an order', () => {
             lines: [],
         });
         await changeWithoutScripts(null, form());
-        expect(redirect).toHaveBeenCalledExactlyOnceWith('/cart/');
+        expect(redirect).toHaveBeenCalledExactlyOnceWith('/winkelmandje/');
     });
 
     it('stays on the page without scripts when the shop refuses', async () => {

@@ -83,7 +83,7 @@ function cardOf(page: Page, dish: Dish): Locator {
 
 async function openCartWithDish(page: Page, dish: Dish): Promise<Locator> {
     await addDish(page, dish);
-    await page.goto('/cart/');
+    await page.goto('/winkelmandje/');
     const main = page.getByRole('main');
     await expect(main.getByText(dish.name).first()).toBeVisible();
     return main;
@@ -127,7 +127,7 @@ const MOMENTS: Readonly<
         await main
             .getByRole('button', { name: 'Bestellen en betalen bij afhalen' })
             .click();
-        await page.waitForURL(/\/afrekenen\/order-received\//);
+        await page.waitForURL(/\/afrekenen\/bestelling-ontvangen\//);
         const { ecommerce } = shopDetails(dish);
         return [{ ecommerce: { ...ecommerce, payment_type: 'cod' } }];
     },

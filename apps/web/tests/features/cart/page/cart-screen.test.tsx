@@ -173,7 +173,7 @@ describe('CartScreen', () => {
             screen
                 .getByRole('link', { name: 'Probeer het opnieuw' })
                 .getAttribute('href'),
-        ).toBe('/cart/');
+        ).toBe('/winkelmandje/');
     });
 
     it('offers another try when the cart cannot be read', () => {
@@ -193,7 +193,7 @@ describe('CartScreen', () => {
             screen
                 .getByRole('link', { name: 'Bekijk je bestelling' })
                 .getAttribute('href'),
-        ).toBe(address);
+        ).toBe('/afrekenen/bestelling-ontvangen/1042/?key=test');
     });
 
     it('reads the new number and total out', () => {

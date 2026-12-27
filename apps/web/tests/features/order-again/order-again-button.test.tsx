@@ -31,7 +31,7 @@ it('goes to the cart, also after two presses', async () => {
     const button = screen.getByRole('button', { name: 'Opnieuw' });
     fireEvent.click(button);
     fireEvent.click(button);
-    await waitFor(() => expect(assign).toHaveBeenCalledWith('/cart/'));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/winkelmandje/'));
     expect(submitOrderAgain).toHaveBeenCalledOnce();
 });
 
@@ -67,7 +67,7 @@ it('takes the place of the link, so Back does not order again', async () => {
     submitOrderAgain.mockResolvedValue(true);
     render(<OrderAgainFromLink order={ORDER} />);
     await waitFor(() =>
-        expect(replace).toHaveBeenCalledExactlyOnceWith('/cart/'),
+        expect(replace).toHaveBeenCalledExactlyOnceWith('/winkelmandje/'),
     );
     expect(assign).not.toHaveBeenCalled();
     expect(submitOrderAgain).toHaveBeenCalledOnce();

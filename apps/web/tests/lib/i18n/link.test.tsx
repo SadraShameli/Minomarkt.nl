@@ -89,6 +89,7 @@ it.each([
     ['/product/kapsalon/#reviews', true],
     ['/cartoons/', true],
     ['/cart/', false],
+    ['/winkelmandje/', false],
     ['/tr/cart/', false],
     ['/tr/sepet/', false],
     ['/afrekenen/', false],

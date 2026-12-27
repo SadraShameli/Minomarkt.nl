@@ -62,5 +62,5 @@ it('pays an order that failed', () => {
     show(OrderRow.PaymentFailed);
     expect(
         screen.getByRole('link', { name: /Nu betalen/ }).getAttribute('href'),
-    ).toBe('/afrekenen/order-pay/1042/');
+    ).toBe('/afrekenen/betalen/1042/');
 });

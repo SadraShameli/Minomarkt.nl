@@ -145,7 +145,7 @@ describe('the buttons of an order', () => {
         show(OrderAction.Change, 'Bestelling wijzigen');
         click('Bestelling wijzigen');
         await waitFor(() => {
-            expect(assign).toHaveBeenCalledExactlyOnceWith('/cart/');
+            expect(assign).toHaveBeenCalledExactlyOnceWith('/winkelmandje/');
         });
     });
 });

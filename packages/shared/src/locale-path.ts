@@ -1,4 +1,4 @@
-import { pathInWords } from './address-words.ts';
+import { insideWords, pathInWords } from './address-words.ts';
 import { DEFAULT_LOCALE, type Locale, LOCALES } from './values/locale.ts';
 
 const OWN_PAGE = /^\/(?![/\\])/;
@@ -18,24 +18,31 @@ export function hasLanguage(address: string): boolean {
     return !WITHOUT_LANGUAGE.test(address) && !FILES_OF_THE_SITE.test(address);
 }
 
-function inWords(address: string, locale: Locale): string {
-    return address.replace(PATH, (path) => pathInWords(path, locale));
+function changePath(
+    address: string,
+    change: (path: string) => string,
+): string {
+    return address.replace(PATH, change);
 }
 
 export function splitLocale(pathname: string): LocalizedPath {
     const segment = /^\/([^/?#]*)/.exec(pathname)?.[1]?.toLowerCase();
     const locale = LOCALES.find((candidate) => candidate === segment) ?? null;
-    if (locale === null) {
-        return { locale, pathname };
-    }
-    const rest = pathname.slice(locale.length + 1);
+    const rest = locale === null ? pathname : pathname.slice(locale.length + 1);
     return {
         locale,
-        pathname: inWords(
+        pathname: changePath(
             rest.startsWith('/') ? rest : `/${rest}`,
-            DEFAULT_LOCALE,
+            (path) =>
+                insideWords(path, locale === null ? [DEFAULT_LOCALE] : LOCALES),
         ),
     };
+}
+
+function outsidePath(address: string, locale: Locale): string {
+    return changePath(splitLocale(address).pathname, (path) =>
+        pathInWords(path, locale),
+    );
 }
 
 export function insideLocalePath(address: string, locale: Locale): string {
@@ -43,18 +50,16 @@ export function insideLocalePath(address: string, locale: Locale): string {
 }
 
 export function explicitLocalePath(address: string, locale: Locale): string {
-    if (!OWN_PAGE.test(address) || !hasLanguage(address)) {
-        return address;
-    }
-    const { pathname } = splitLocale(address);
-    return insideLocalePath(inWords(pathname, locale), locale);
+    return OWN_PAGE.test(address) && hasLanguage(address)
+        ? insideLocalePath(outsidePath(address, locale), locale)
+        : address;
 }
 
 export function localizedPath(address: string, locale: Locale): string {
-    if (!OWN_PAGE.test(address) || !hasLanguage(address)) {
-        return address;
+    if (locale !== DEFAULT_LOCALE) {
+        return explicitLocalePath(address, locale);
     }
-    return locale === DEFAULT_LOCALE
-        ? splitLocale(address).pathname
-        : explicitLocalePath(address, locale);
+    return OWN_PAGE.test(address) && hasLanguage(address)
+        ? outsidePath(address, locale)
+        : address;
 }

@@ -105,7 +105,7 @@ describe('the script before everything', () => {
     it.each([
         '/',
         '/afrekenen/',
-        '/afrekenen/order-received/12/',
+        '/afrekenen/bestelling-ontvangen/12/',
         '/account/link',
         '/menu/?key=invented',
         '/menu/?utm_source=qr',
