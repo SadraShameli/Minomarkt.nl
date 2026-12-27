@@ -521,7 +521,9 @@ describe('a new VAT rate', () => {
         const sums = sumPerRate(await shop.readLedger(orderId));
         expect(
             new Map(
-                sums.map(({ netCents, vatRate }) => [vatRate, netCents] as const),
+                sums.map(
+                    ({ netCents, vatRate }) => [vatRate, netCents] as const,
+                ),
             ),
         ).toEqual(
             new Map([
