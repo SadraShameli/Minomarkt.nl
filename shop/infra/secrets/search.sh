@@ -8,7 +8,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 refuse() {
-    printf 'Push refused: %s\n' "$1" >&2
+    printf 'Do not push: %s\n' "$1" >&2
     exit 1
 }
 
@@ -45,17 +45,6 @@ search() {
     fi
 }
 
-search_commits() {
-    local range="$*"
-
-    search '{{range .}}{{.File}}:{{.StartLine}} {{.RuleID}} (commit {{printf "%.9s" .Commit}}){{"\n"}}{{end}}' \
-        git "$PWD" --log-opts="--diff-merges=remerge $range"
-    sed 's#^b/##' "$work/report" >> "$work/findings"
-
-    git -c core.quotePath=false log --format= --name-only --diff-filter=d --diff-merges=remerge "$@" | sed '/^$/d' | sort -u > "$work/names"
-    search_names
-}
-
 search_files() {
     mkdir "$work/files"
     git archive --format=tar HEAD | tar -xf - -C "$work/files"
@@ -67,7 +56,7 @@ search_files() {
 }
 
 search_names() {
-    sed 's/^/pushed file: /' "$work/names" > "$work/marked-names"
+    sed 's/^/file: /' "$work/names" > "$work/marked-names"
     search '{{range .}}{{.StartLine}} {{.RuleID}}{{"\n"}}{{end}}' stdin < "$work/marked-names"
     while read -r line kind; do
         [ -n "$line" ] || continue
@@ -83,34 +72,11 @@ start() {
 
 : > "$work/findings"
 
-if [ "${1:-}" = --all-files ]; then
-    cd "$(git rev-parse --show-toplevel)"
-    start
-    search_files
-    if [ -s "$work/findings" ]; then
-        sort -u "$work/findings" >&2
-        exit 1
-    fi
-    echo "Nothing private in the $(wc -l < "$work/names" | tr -d ' ') files of the last commit."
-    exit 0
-fi
-
-while read -r _ local_commit _ remote_commit; do
-    [[ $local_commit =~ ^0+$ ]] && continue
-
-    range=("$local_commit" --not --remotes=origin)
-    if [[ ! $remote_commit =~ ^0+$ ]] && git cat-file -e "$remote_commit^{commit}" 2> /dev/null; then
-        range+=("$remote_commit")
-    fi
-
-    count=$(git rev-list --count "${range[@]}") || refuse 'the commits of this push could not be read.'
-    [ "$count" -eq 0 ] && continue
-
-    start
-    search_commits "${range[@]}"
-done
-
+cd "$(git rev-parse --show-toplevel)"
+start
+search_files
 if [ -s "$work/findings" ]; then
     sort -u "$work/findings" >&2
-    refuse 'these places hold something private. Take it out of the commit itself; a new commit on top still publishes it. A real key is replaced at its service first.'
+    refuse 'these places hold something private. Take it out before you push. A real key is replaced at its service first.'
 fi
+echo "Nothing private in the $(wc -l < "$work/names" | tr -d ' ') files of the last commit."

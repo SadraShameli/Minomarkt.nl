@@ -60,6 +60,7 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C52 | Every single merge is checked at once, and all of them again at the end: no work is lost, reverted or changed without need. Whoever did the work checks a solved conflict too. When two pieces of work really contradict each other, the owner chooses (a rule for all projects, repeated on 27 December 2026) | Yes |
 | C53 | The round goes in turns: one run of all tests and, apart from it, one run of all lint, each with one Bun at a time; then all faults are fixed at once; then the same run again. No agent tests a folder by itself (27 December 2026) | Yes |
 | C54 | The round runs on the owner's Windows VPS for now (27 December 2026). This goes before the PC and the Mac of C50. Still never on the Debian server. k6 and Bun 1.5.0 may be installed on the machine of the round | Yes |
+| C55 | No git hooks, of any kind, and nothing at GitHub that starts by itself on a commit or a push. Checks are commands that somebody runs by hand (a rule for all projects, repeated on 27 December 2026) | Yes |
 
 ## Independent reviews
 

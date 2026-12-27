@@ -1,38 +1,17 @@
 # Search for secrets
 
-This repository is public. gitleaks looks at every push, on this computer before it leaves and on GitHub after it. It names the file, the line and the kind, never the value.
-
-| File                                  | What it is                                                                                                    |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `gitleaks.toml`                       | The rules, on top of gitleaks' own rules for keys, and the exceptions                                         |
-| `pre-push`                            | The search. It looks only at the commits that `origin` does not have yet, or with `--all-files` at every file |
-| `install.ts`                          | Puts both in the git folder that all branches and worktrees share                                             |
-| `.github/workflows/secret-search.yml` | The same search on GitHub                                                                                     |
-
-## Install
+This repository is public. Before a push, run this by hand. Nothing starts by itself: this project has no git hooks and no check at GitHub that starts on a push (C55).
 
 ```bash
 brew install gitleaks
-bun shop/infra/secrets/install.ts
+bash shop/infra/secrets/search.sh
 ```
 
-Install again after every change of `gitleaks.toml` or `pre-push`: a push uses the installed copy. The installer stops when another `pre-push` hook is already there.
-
-## Search all files
-
-```bash
-bash shop/infra/secrets/pre-push --all-files
-```
-
-It looks at every file of the last commit, plugins too, in about a minute, and ends with an error when it finds something. Files that are not committed yet do not count. Run it after a change of the rules and before going live.
+It looks at every file of the last commit, plugins too, in about a minute, and ends with an error when it finds something. It names the file, the line and the kind, never the value. Files that are not committed yet do not count. The rules stand in `gitleaks.toml`, on top of gitleaks' own rules for keys.
 
 ## The private list
 
-Real private values, such as names of servers and people, never stand in `gitleaks.toml`. They come from `SHOP_PRIVATE_WORDS`, one per line, large and small letters alike. The installer keeps the list in the shared git folder, readable only by you. On GitHub it is the repository secret with the same name. Without the list the search says so and uses the other rules.
-
-```bash
-SHOP_PRIVATE_WORDS="$(cat path/outside/the/repository.txt)" bun shop/infra/secrets/install.ts
-```
+Real private values, such as names of servers and people, never stand in `gitleaks.toml`. They come from `SHOP_PRIVATE_WORDS` or from the file `secret-search/private-words` in the shared git folder, one per line, large and small letters alike. Without the list the search says so and uses the other rules.
 
 ## What each rule catches
 
@@ -63,11 +42,11 @@ Every example is invented.
 - Keys: words that say so, such as `invented-key-of-this-test-only-1`.
 - Internet addresses: `192.0.2.x`, `198.51.100.x`, `203.0.113.x` and `2001:db8::x`.
 
-## When a push is refused
+## When it finds something
 
 1. A real key: replace it at its service first.
 2. Take the value out of the commit that holds it. A new commit on top still publishes the old one.
-3. Not private after all: add an exception to `gitleaks.toml`, for one rule and as narrow as possible, with its reason in `description` and in the pull request. Then install again.
+3. Not private after all: add an exception to `gitleaks.toml`, for one rule and as narrow as possible, with its reason in `description` and in the pull request.
 
 ## Named exceptions in the current shop
 

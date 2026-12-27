@@ -5,14 +5,13 @@
 ## Files
 
 ```text
-.github/workflows/       secret-search.yml
 shop/packages/observing/ cleaning of error reports, Sentry's settings, measuring
 shop/apps/medusa/        instrument.ts, src/workflows/running/, src/jobs/clean-up.ts,
                          src/subscribers/errors/settings-changed.ts,
                          src/scripts/measure.ts, src/scripts/after-restore.ts
 shop/apps/web/           src/instrumentation.ts, src/instrumentation-client.ts, src/app/global-error.tsx
 shop/infra/
-├── secrets/             gitleaks.toml, pre-push, install.ts
+├── secrets/             gitleaks.toml, search.sh
 ├── release/             step.ts, publishable-key.ts
 ├── legal/               services.ts, privacybeleid.html, cookiebeleid.html
 └── running.md           the guide for release, way back, restore and alarms

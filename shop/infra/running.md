@@ -15,7 +15,6 @@ Two lists in that file take care of this:
 | -------------------------- | ---------------------------------------------- | ---------------- | -------------------- |
 | `shop/`                    | The whole new shop                             | `'shop/**'`      | `H /shop/`           |
 | `specs/`                   | Specs, plans, contracts and tasks              | `'specs/**'`     | `H /specs/`          |
-| `.github/`                 | `secret-search.yml`                            | `'.github/**'`   | `H /.github/`        |
 | `.agents/`                 | Skills for the agents                          | `'.agents/**'`   | `H /.agents/`        |
 | `.claude/`                 | Settings, the hook and the lock while building | `'.claude/**'`   | `H /.claude/`        |
 | `.specify/`                | Templates, scripts and the constitution        | `'.specify/**'`  | `H /.specify/`       |
@@ -24,7 +23,7 @@ Two lists in that file take care of this:
 
 ### Rules
 
-1. Everything of the new shop stands in `shop/`. Only the search for secrets stands in `.github/workflows/`.
+1. Everything of the new shop stands in `shop/`. It has no workflow at GitHub and no git hook.
 2. No other file or folder is made in the root, and no other one is changed for the new shop. That also counts for `.gitignore`, `.env.example`, `package.json`, `bun.lockb`, `tsconfig.json`, `README.md` and `tests/`: a change in one of these starts a deploy. The new shop has its own ones in `shop/`.
 3. When a new root path is really needed, both lists get it first, in a pull request of its own that changes only `.github/`.
 4. A change in a file of the current shop is an emergency change. It gets its own branch from `release`, and the owner's word.

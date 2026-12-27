@@ -15,7 +15,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Waits for: nothing
   - Done when: each kind named in FR-073 has a rule with an invented example that it catches
 - [x] **P29-T002** Stop a push that holds something private.
-  - Files: `infra/secrets/pre-push`, `infra/secrets/install.ts`, `.github/workflows/secret-search.yml`
+  - Files: `infra/secrets/search.sh`, run by hand (C55)
   - Holds: the hook searches only the commits that are being pushed, for the whole repository; install puts the hook and its rules in the shared git folder, because branches such as `release` have no `shop/`, so every branch and worktree is covered; the workflow also goes to `release` with an own pull request, which deploys nothing; the workflow does the same on every push, with values hidden, because Actions logs are public; actions pinned to their commit
   - Lines: FR-073
   - Waits for: P29-T001
