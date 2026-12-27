@@ -1,9 +1,9 @@
 'use client';
 
-import { motion, useScroll, useTransform } from 'motion/react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 
 import { useReducedMotion } from '~/components/motion/reduced';
+import { followPage, onNextFrame } from '~/lib/follow-page';
 import { cn } from '~/lib/utils';
 
 const TURN = 50;
@@ -15,6 +15,29 @@ const BESIDE = [
     'absolute top-[calc((100svh+82px-var(--beside-size))/2)] right-gutter hidden w-(--beside-size)',
     'desktop:block desktop:portrait:top-[118px]',
 ];
+
+function followScroll(drawing: HTMLElement): () => void {
+    const turn = (): void => {
+        const { clientHeight, scrollHeight } = document.documentElement;
+        const length = scrollHeight - clientHeight;
+        const share = length > 0 ? window.scrollY / length : 1;
+        drawing.style.rotate = `${TURN * Math.min(1, Math.max(0, share))}deg`;
+    };
+    const turning = onNextFrame(turn);
+    const stopFollowing = followPage({
+        hear: turning.plan,
+        hearsInside: false,
+        moves: ['resize', 'scroll'],
+        seesLength: true,
+    });
+    turn();
+
+    return () => {
+        stopFollowing();
+        turning.cancel();
+        drawing.style.removeProperty('rotate');
+    };
+}
 
 interface TurningDrawingProps {
     readonly children: ReactNode;
@@ -28,17 +51,21 @@ export function TurningDrawing({
     isBeside = false,
 }: TurningDrawingProps) {
     const isStill = useReducedMotion();
-    const { scrollYProgress } = useScroll();
-    const rotate = useTransform(scrollYProgress, [0, 1], [0, TURN]);
+    const drawing = useRef<HTMLDivElement>(null);
+
+    useEffect(
+        () =>
+            drawing.current && !isStill
+                ? followScroll(drawing.current)
+                : undefined,
+        [isStill],
+    );
 
     return (
         <div aria-hidden className={cn(SHADOW, isBeside && BESIDE, className)}>
-            <motion.div
-                className="[&_svg]:h-auto [&_svg]:w-full"
-                style={{ rotate: isStill ? 0 : rotate }}
-            >
+            <div className="[&_svg]:h-auto [&_svg]:w-full" ref={drawing}>
                 {children}
-            </motion.div>
+            </div>
         </div>
     );
 }
