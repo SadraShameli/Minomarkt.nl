@@ -36,11 +36,7 @@ import {
 } from '../catalogue/write-price-change.ts';
 import { freePiecesAt, readFreePieces } from '../stock/stock-levels.ts';
 import { isRunning } from './dish-price.ts';
-import {
-    readLastPrices,
-    readLastVersions,
-    readRatings,
-} from './menu-history.ts';
+import { readLastVersions, readRatings } from './menu-history.ts';
 
 const HIDDEN: readonly string[] = Object.values(HiddenProduct);
 
@@ -149,7 +145,6 @@ export interface StoredCatalogue {
     readonly packageDetails: readonly InferTypeOf<typeof PackageDetails>[];
     readonly packageItems: readonly InferTypeOf<typeof PackageItem>[];
     readonly packages: readonly StoredProduct[];
-    readonly priceMoments: ReadonlyMap<string, Date>;
     readonly priceRows: ReadonlyMap<string, readonly PriceRow[]>;
     readonly prices: ReadonlyMap<string, PriceOfVariant>;
     readonly ratings: ReadonlyMap<string, Rating>;
@@ -168,7 +163,6 @@ export type StoredSale = Omit<
     StoredCatalogue,
     | keyof StoredPackages
     | 'categories'
-    | 'priceMoments'
     | 'ratings'
     | 'vatClasses'
     | 'versionMoments'
@@ -334,13 +328,6 @@ export function variantOf(
     return product.variants.find(({ id }) => !ofChoices.has(id));
 }
 
-function dishVariantIdsOf({
-    dishChoices,
-    dishes,
-}: Pick<SaleRows, 'dishChoices' | 'dishes'>): string[] {
-    return dishes.flatMap((dish) => variantOf(dish, dishChoices)?.id ?? []);
-}
-
 async function readSaleRows(
     scope: MedusaContainer,
     draftId: string | null,
@@ -406,8 +393,10 @@ async function withPricesAndStock(
     now: Date,
     turn: Turn,
 ): Promise<StoredSale> {
-    const { choices, dishChoices } = rows;
-    const dishVariantIds = dishVariantIdsOf(rows);
+    const { choices, dishChoices, dishes } = rows;
+    const dishVariantIds = dishes.flatMap(
+        (dish) => variantOf(dish, dishChoices)?.id ?? [],
+    );
     const pricedIds = [
         ...new Set([
             ...dishVariantIds,
@@ -487,10 +476,7 @@ export async function readStoredCatalogue(
             turn(() => readVatClasses(scope, onlyIds)),
             turn(() => readLastVersions(scope, onlyIds)),
         ]);
-    const [sale, priceMoments] = await Promise.all([
-        withPricesAndStock(scope, rows, now, turn),
-        turn(() => readLastPrices(scope, dishVariantIdsOf(rows), now)),
-    ]);
+    const sale = await withPricesAndStock(scope, rows, now, turn);
     const packageIds = new Set(rows.packages.map(({ id }) => id));
     return {
         ...sale,
@@ -501,7 +487,6 @@ export async function readStoredCatalogue(
         packageItems: stored.packageItems.filter(({ package_id }) =>
             packageIds.has(package_id),
         ),
-        priceMoments,
         ratings,
         vatClasses,
         versionMoments,

@@ -183,28 +183,12 @@ it('gives the menu in the shared shape, without drafts', async () => {
     });
 });
 
-it('says when a dish last changed, and nothing of the future', async () => {
+it('says when a dish last changed', async () => {
     const dishes = shop.scope.resolve<DishService>(DISH_MODULE);
-    const { variants } = await shop.scope
-        .resolve(Modules.PRODUCT)
-        .retrieveProduct(pizzaId, { relations: ['variants'] });
-    const variantId = variants[0]?.id ?? '';
-    const day = (days: number) =>
-        new Date(Date.now() + days * 24 * 60 * 60 * 1000);
     const changedAt = async () => {
         const { dishes: found } = await readCatalogue(shop.scope);
         return found.find(({ id }) => id === pizzaId)?.updatedAt;
     };
-    const before = await changedAt();
-    await dishes.createPriceChanges({
-        offer_cents: null,
-        price_cents: 950,
-        valid_from: day(-3),
-        valid_to: day(3),
-        variant_id: variantId,
-    });
-    expect(await changedAt()).toBe(before);
-
     const version = new Date(Date.now() + 1000);
     await dishes.createCatalogueVersions({
         content: {},

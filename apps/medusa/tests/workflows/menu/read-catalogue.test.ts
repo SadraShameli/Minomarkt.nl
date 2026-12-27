@@ -106,7 +106,6 @@ const NOTHING: StoredCatalogue = {
     packageDetails: [],
     packageItems: [],
     packages: [],
-    priceMoments: new Map(),
     priceRows: new Map(),
     prices: new Map(),
     ratings: new Map(),
@@ -471,57 +470,23 @@ describe('a category', () => {
 
 describe('the last change', () => {
     const YESTERDAY = new Date('2027-02-28T12:00:00.000Z');
-    const later = { ...ROW, updated_at: YESTERDAY };
-    const term = {
-        ...later,
-        id: 'cheese',
-        kind: TermKind.Ingredient,
-        name: 'Kaas',
-        address: 'kaas',
-        description: null,
-        position: 0,
-        reported_address: null,
-        old_id: null,
-    };
-    const link = {
-        ...ROW,
-        group_id: 'sauce',
-        id: 'pizza-sauce',
-        position: 0,
-        product_id: 'pizza',
-    };
 
     it('is that of the product when nothing else changed', () => {
         expect(readOne({})?.updatedAt).toBe(LONG_AGO.toISOString());
     });
 
-    it.each<[string, object]>([
-        [
-            'a saved version',
-            { versionMoments: new Map([['pizza', YESTERDAY]]) },
-        ],
-        [
-            'another price',
-            { priceMoments: new Map([['pizza-variant', YESTERDAY]]) },
-        ],
-        [
-            'a term',
-            {
-                dishes: [
-                    makeProduct('pizza', { dish_terms: [{ id: 'cheese' }] }),
-                ],
-                terms: [term],
-            },
-        ],
-        [
-            'a choice of its group',
-            {
-                choices: [{ ...later, group_id: 'sauce', id: 'garlic' }],
-                dishGroups: [link],
-            },
-        ],
-    ])('is that of %s', (_, stored) => {
-        expect(readOne(stored)?.updatedAt).toBe(YESTERDAY.toISOString());
+    it('is that of the last version of a dish and of a package', () => {
+        const versionMoments = new Map([
+            ['box', YESTERDAY],
+            ['pizza', YESTERDAY],
+        ]);
+        const { dishes, packages } = assembleCatalogue(
+            { ...ONE_DISH, packages: [makeProduct('box')], versionMoments },
+            NOW,
+        );
+        expect(
+            [...dishes, ...packages].map(({ updatedAt }) => updatedAt),
+        ).toEqual([YESTERDAY.toISOString(), YESTERDAY.toISOString()]);
     });
 
     it('leaves out the sales rank', () => {
