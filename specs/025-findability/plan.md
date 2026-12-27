@@ -144,7 +144,7 @@ Next.js cannot change the status any more once it has started sending. A redirec
 | Moved for a while: one of the steps is a temporary redirect | 307 to the full new address |
 | Gone for good: a redirect with the target "Nergens, dit is voorgoed weg" | The error page of P23 with status 410, and no note in "Onbekende adressen" |
 | Never there, or its target is not live | The error page of P23 with status 404 |
-| Not ours: files, `/admin`, `/api`, `/internal`, machine addresses, and the old addresses that another part answers itself (`/account/...`, `/wp-admin/admin-post.php`, `/bestelling-ontvangen/...`, links with `mino_`) | Untouched |
+| Not ours: files, `/admin`, `/api`, `/internal`, machine addresses, the old addresses of the account and `/wp-admin/admin-post.php`, which `next.config.ts` sends on, and the old addresses that another part answers itself (`/bestelling-ontvangen/...`, links with `mino_`) | Untouched |
 
 Everything that changes an address is worked out before the answer is sent: capitals, double slashes, the missing slash, the redirect, a second redirect. So there is always one step.
 

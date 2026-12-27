@@ -230,7 +230,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Waits for: P14-T017, P14-T029
   - Done when: yes, no, leaving without an answer and a refusal can be seen; after "no" the hearts, orders and other choices are unchanged and no dish warns
 - [x] **P14-T036** [P] Keep the old account addresses working.
-  - Files: `apps/web/src/app/(site)/account/orders/route.ts`, `apps/web/src/app/(site)/account/lost-password/route.ts`, `apps/web/src/app/(site)/account/view-order/[number]/route.ts`, `apps/web/src/app/(site)/account/edit-account/route.ts`, `apps/web/src/app/(site)/account/edit-address/[[...kind]]/route.ts`, `apps/web/src/app/(site)/account/customer-logout/page.tsx`, `apps/web/src/app/wp-admin/admin-post.php/route.ts`, `apps/web/src/features/account/frame/old-addresses.ts`, `old-addresses.test.ts`
+  - Files: `apps/web/next.config.ts`, `apps/web/src/features/addresses/old-account-addresses.ts`, `old-account-addresses.test.ts`, `apps/web/src/app/(site)/account/customer-logout/page.tsx`
   - Holds: one permanent step to `/account/wachtwoord-vergeten/` with its parameters, `/account/bestellingen/`, `/account/bestelgegevens/<number>/`, `/account/bewerken/` and `/account/adres/`; signing out only after a press; `admin-post.php` answers only `action=mino_reorder` with number and key, which goes to `/account/opnieuw/`, and gives 404 for everything else
   - Lines: FR-029
   - Waits for: P14-T017, P14-T018, P14-T030

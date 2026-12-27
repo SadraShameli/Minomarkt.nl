@@ -24,7 +24,6 @@ const OWN_PATHS = [
     '/voorbeeld',
     '/voorraadmelding',
     '/winkelmail',
-    '/wp-admin/admin-post.php',
     '/wp-content/uploads',
     '/wp-json/mino/v1/newsletter/brevo',
     '/wp-json/mino/v1/print/connector',
