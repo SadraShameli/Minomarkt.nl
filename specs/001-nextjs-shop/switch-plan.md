@@ -8,10 +8,12 @@ This file fixes every step, its order, who does it, how long it may take, what i
 
 | When | What | Good when |
 | --- | --- | --- |
+| Before the early run of the move | The place of the live shop is set up in Dokploy, by "Setting up a place" of [running.md](../../shop/infra/running.md). Its **first deploy ends red at `web`**, because an empty shop has no pages, and no address works yet. Then the result of the early run goes in, and a **second deploy** follows. The commands stand in [evening.md](../030-data-move/evening.md#the-first-data-of-the-new-server) | The second deploy is green, and the staff address opens |
 | Before the first rehearsal | The key of Lettermint (Bird and Postcode.eu stay empty, C45), the shop's VAT number and the connection with Google are filled in, in the shop that the early run of the move left on the new server. That is the first **prepared shop**; every later finished run takes these over and becomes the prepared shop itself | "Status" shows each as "ingesteld", and every permission of Google apart |
 | After that connection, before the evening | **Register as a developer** at Google: the Cloud project of the shop is linked to the Merchant Center account, with one call of the Merchant API ([Google](https://developers.google.com/merchant/api/guides/quickstart/registration)). It is done before step 17 ends the connection of the old plugin. The connection with Google belongs to the staff address: when that address changes, the owner fills in the new return address at Google and connects again | Google answers with the registration, and the old plugin still works |
 | Then | Two full rehearsals in all, each from an empty database, each with the way back | Green without a change in the second one |
 | After the second rehearsal | Its result is now the prepared shop, and stays on in the mode `test`, on the new server and the staff address. In it each staff member accepts the invitation, sets password and second step, and links Telegram. The computers in the shop get the new start command of the print connector | Each person signed in once and a test receipt came out |
+| Some days before, not at lunch or dinner time | **A small pull request to `release`** brings `go-back.sh` and `restore-database.sh` to the old server, in the version that refuses while the shop is closed for the move. An older version would open the old shop during the evening. The merge is a real deploy of the old shop, so it needs the owner's word and hour | Both files on the old server name "closed for the move", and the old shop is open |
 | Days before | Certificates for every address through the DNS check, because the normal check needs the address to point to the new server already | Each certificate is seen on the new server |
 | Days before | Mail from the new sender is proven at the large mail providers. The mailbox's own records do not change. The records that say who may send (SPF, DKIM and DMARC) name Lettermint, Brevo and the mailbox together | Arrived, not in spam |
 | Days before | The waiting time of the address records (TTL) goes to 5 minutes. The old value is written down | Seen from outside |
@@ -123,14 +125,18 @@ At most 2 hours with ordering closed. The AI lead does this with a throwaway scr
 | # | At most | What | Checked |
 | --- | --- | --- | --- |
 | 1 | 10 min | The owner reads what will not come along: changed texts, photos, packages, choice groups and settings (the list of P30-T023). Then ordering closes in the new shop, with the hour of opening | No new order comes in |
-| 2 | 15 min | Every open payment is read at Mollie. All jobs stop. The data is saved | No payment is open, or it stands in the list |
+| 2 | 15 min | Every open payment is read at Mollie. All jobs stop. The data is saved. Going on waits while a refund is not accepted by Mollie | No payment is open, or it stands in the list |
 | 3 | 40 min | The script writes to the old shop, which is still closed and whose mails and hooks are off. **First every erasing that was finished**, so nobody comes back who asked to be forgotten. Then new orders, payments, refunds, points, coupon use, refusals, requests and customers with the same numbers; prices, offers and availability; closed days and hours; newsletter signups and reviews | The report: read, written, skipped with the reason |
 | 4 | 15 min | The comparison, the other way | Green |
 | 5 | 20 min | Addresses, Telegram, Brevo, Merchant Center (connected again) and the printers point to the old shop. Releases of the new one go off ("Auto Deploy" in Dokploy), and its mode goes to `test`, so it can send nothing | Only one shop acts |
-| 6 | 20 min | The old shop opens. Customers who made or changed a password in the new shop get a link to set it again, because WordPress cannot read Medusa's passwords | An order goes the whole way |
+| 6 | 20 min | The old shop opens. Customers who made or changed a password in the new shop get a link to set it again, because WordPress cannot read Medusa's passwords. The owner says yes to these mails; 50 go per day | An order goes the whole way |
 
 - Until day 8 the new shop also writes a visitor's choice in the old cookie `mino_consent`, so going back never forgets a refusal. After that this writing and its line in the cookie list go out.
 - Payments made in the new shop report to an address that the old shop answers too, so none is lost after going back.
+
+## After the seven days
+
+The switch is final on the owner's word. **First** the kept copy of the old orders is made, locked with the owner's passphrase, put at two places, and the owner opens an old order from each. **Only then** the copy of the evening is thrown away, and only then the old hosting may end. The order with its commands is ["Day 8"](../030-data-move/evening.md#day-8) of `evening.md`.
 
 ## Still to be seen
 
