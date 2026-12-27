@@ -124,8 +124,6 @@ On "Openstaand" and in the list of orders, staff tick orders and choose one step
 | Annuleren            | The question shows the number of orders and **the total that goes back**, per way of paying: "€62,00 via iDEAL, €18,50 zelf teruggeven". Below it the orders with their amount. After confirming the answer says per order: cancelled, "Annuleren loopt" with what to do, or skipped |
 | At most              | 50 orders in one go                                                                                                                                                                                                                                                                  |
 
-The words for the states on this page are the ones staff know from the current shop.
-
 ## Two people at once
 
 Every button sends what the person saw: the state, and for a move or delay also the pickup time. The server decides under the lock of the order.

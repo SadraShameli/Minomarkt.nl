@@ -127,7 +127,7 @@ A source that has no complete figures for the period, or does not answer, shows 
 
 | Zoekwoorden | What visitors look for (new line, asked in the fourth review) | Two lists over 1 to 90 days: words that were searched most, and words that gave no result, each with the number of times, the number of results of the last time and the last day | Day of the search | `search_word`: words of the search page, no visitor |
 
-**Statiegeld** shows per dish: price, deposit, price without deposit, number of choice groups. With a category chosen it also lists that category's dishes without a deposit, and counts them, as `wp mino deposit audit` does today.
+**Statiegeld** shows per dish: price, deposit, price without deposit, number of choice groups. With a category chosen it also lists that category's dishes without a deposit, and counts them.
 
 **Zoekwoorden** has 30 days at the start, pages of 50, and a table file. The search log keeps 90 days, so an older period cannot be chosen. No word is searched yet: "Er is in deze periode nog niets gezocht."
 

@@ -16,7 +16,7 @@ What becomes what stands in [data-move.md](../001-nextjs-shop/contracts/data-mov
 6. **Given** someone who refused review requests in the old shop, **When** the new shop wants to send one, **Then** it is not sent.
 7. **Given** an order for tomorrow that was paid in the old shop, **When** the new shop opens, **Then** staff see it with time, state and dishes, its place is taken, and it can be refunded.
 8. **Given** a payment that was started in the old shop, **When** its message comes after the switch, **Then** the new shop books it on the right order, once.
-9. **Given** a link in an old message to an order, a payment or a refusal, **When** it is opened after the switch, **Then** it works, or the page explains what to do.
+9. **Given** a link in an old message that stops messages, **When** it is opened after the switch, **Then** it works. A link to an order or a payment opens the error page (C86).
 10. **Given** the last copy has started, **When** a customer, a job or Mollie reaches the old shop, **Then** nothing changes there, nothing is sent, and Mollie gets 503.
 11. **Given** a red comparison on the evening, **When** the owner decides to stop, **Then** the old shop is open again before 12:00 with its data unchanged.
 12. **Given** staff who chose a password and second step in the prepared shop, **When** the evening is over, **Then** they sign in with the same password and the same app on their phone, without a new invitation.

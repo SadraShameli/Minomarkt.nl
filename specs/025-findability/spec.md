@@ -43,7 +43,7 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 
 - Capitals, encoded letters and double slashes in an old address: they find the same page, still in one step.
 - The same old address is in the 22 redirects of today and was also an old page: the redirect made by a person wins.
-- A page of Payload and a dish get the same address: P06 refuses it, because fixed addresses such as `/product/` are taken.
+- A page of Payload and a dish get the same address: P06 refuses it, because fixed addresses such as `/gerecht/` are taken.
 - Someone sends thousands of invented addresses: the list stays small, and the shop stays fast.
 - An unknown address holds a key or an email address after the question mark: that part is never stored.
 - Medusa or Payload gives no answer: known addresses keep working from memory. Nothing gives a 404 because of a fault.

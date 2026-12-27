@@ -10,15 +10,15 @@ This file says what the part does and which states it has. It points to the over
 
 ## Pages and windows
 
-| Screen                        | Address                                                     |
-| ----------------------------- | ----------------------------------------------------------- |
-| Order page ("Eten bestellen") | `/producten/`, block Product overview                       |
-| Category, "Pittig"            | `/product-category/<category>/`, `/product-tag/<tag>/`      |
-| Allergen, ingredient, diet    | `/allergen/<name>/`, `/ingredient/<name>/`, `/diet/<name>/` |
-| Menu card                     | `/menu/`, inside the block Menu book                        |
-| Dish                          | `/product/<dish>/`                                          |
-| Packages, one package         | `/pakketten/`, `/pakketten/<package>/`                      |
-| Dish window, package window   | Over any page                                               |
+| Screen                        | Address                                                       |
+| ----------------------------- | ------------------------------------------------------------- |
+| Order page ("Eten bestellen") | `/producten/`, block Product overview                         |
+| Category, "Pittig"            | `/categorie/<category>/`, `/kenmerk/<tag>/`                   |
+| Allergen, ingredient, diet    | `/allergeen/<name>/`, `/ingredient/<name>/`, `/dieet/<name>/` |
+| Menu card                     | `/menu/`, inside the block Menu book                          |
+| Dish                          | `/gerecht/<dish>/`                                            |
+| Packages, one package         | `/pakketten/`, `/pakketten/<package>/`                        |
+| Dish window, package window   | Over any page                                                 |
 
 ## Scenarios
 
@@ -127,7 +127,7 @@ Texts of the consent, all new:
 | How a chosen answer is written         | Alone, such as "Knoflooksaus"; "Geen", "Ja" and "Nee" with the name of their group in front. `choiceText` in `@minomarkt/shared/choices/choice-text`, used by cart, order page, receipts and mails                                                                                                                                                                                                                          |
 | Order of dishes                        | First the block's categories in their order, then the dish's own position                                                                                                                                                                                                                                                                                                                                                   |
 | Filters                                | Within one filter "or", between filters "and"; "Vegetarisch" and "Pittig" together mean both                                                                                                                                                                                                                                                                                                                                |
-| Address of one category                | Its own page `/product-category/<category>/`; several categories stay in the parameter                                                                                                                                                                                                                                                                                                                                      |
+| Address of one category                | Its own page `/categorie/<category>/`; several categories stay in the parameter                                                                                                                                                                                                                                                                                                                                             |
 | Groups of categories                   | Pizza kinds, by the kind of the category, and every link in the main menu that names two or more categories, today also `drinken,nagerechten` and `wraps-en-broodjes,turkse-pizza-s`. A group has the title of the link, its own breadcrumb, a row of its kinds and a button for everything: "Alle pizza's" for pizzas, "Allebei" for two kinds, otherwise the title. P25 takes title and breadcrumb from the same function |
 | Text of a card                         | The short text of the dish. Without one, the names of its ingredients with a comma, except when the name of the dish already holds them all. One function in Medusa (T002), so cards, dishes in a package and the menu for Google (P27) never differ                                                                                                                                                                        |
 | Packages filter                        | When no package holds a burger, the choice for the burger category is called "Patat en snacks"                                                                                                                                                                                                                                                                                                                              |

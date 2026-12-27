@@ -8,7 +8,7 @@ Every order that is received gets one kitchen receipt in a queue. A small progra
 
 ## Start values
 
-The live shop has no paired station: receipts wait in the queue. The new shop starts the same: paper 80 mm, no station, automatic release off. Stations and print history move along when they exist by then.
+The shop starts with paper of 80 mm, no paired station and automatic release off: receipts wait in the queue.
 
 The VAT number of the shop is empty today. Every receipt needs it, so the owner gives it before launch. It is one field in the settings of the shop (P28), and this part reads it.
 
