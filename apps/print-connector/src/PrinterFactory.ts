@@ -1,13 +1,13 @@
-import type { ConnectorClient } from '~/print-connector/ConnectorClient';
-import type { ConnectorConfig } from '~/print-connector/ConnectorConfig';
-import type { PrinterAdapter } from '~/print-connector/PrinterAdapter';
+import type { ConnectorClient } from '~/ConnectorClient';
+import type { ConnectorConfig } from '~/ConnectorConfig';
+import type { PrinterAdapter } from '~/PrinterAdapter';
 import type { PrinterScheme as Scheme } from '~/printing/protocol';
 
-import { ConnectorError } from '~/print-connector/ConnectorError';
-import { EscPosPrinter } from '~/print-connector/EscPosPrinter';
-import { IppClient } from '~/print-connector/IppClient';
-import { IppPrinter } from '~/print-connector/IppPrinter';
-import { ReceiptPdf } from '~/print-connector/ReceiptPdf';
+import { ConnectorError } from '~/ConnectorError';
+import { EscPosPrinter } from '~/EscPosPrinter';
+import { IppClient } from '~/IppClient';
+import { IppPrinter } from '~/IppPrinter';
+import { ReceiptPdf } from '~/ReceiptPdf';
 import { PrinterScheme } from '~/printing/protocol';
 
 type PrinterBuilder = (

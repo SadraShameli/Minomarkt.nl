@@ -223,13 +223,7 @@ async function orderToCorrect(
     way: WayToPay = WayToPay.Cash,
 ) {
     const { cart, readStock } = await newStockedCart(shop);
-    const orderId = await orderUpTo(
-        shop,
-        owner,
-        cart,
-        way,
-        seenState,
-    );
+    const orderId = await orderUpTo(shop, owner, cart, way, seenState);
     return {
         asked: {
             action: StoppedAction.CorrectStep,

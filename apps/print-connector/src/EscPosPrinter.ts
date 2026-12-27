@@ -1,11 +1,11 @@
 import iconv from 'iconv-lite';
 import { createConnection } from 'node:net';
 
-import type { PreparedPrint } from '~/print-connector/PrinterAdapter';
+import type { PreparedPrint } from '~/PrinterAdapter';
 import type { ClaimedJob } from '~/printing/contracts';
 
-import { ConnectorError } from '~/print-connector/ConnectorError';
-import { PrinterAdapter } from '~/print-connector/PrinterAdapter';
+import { ConnectorError } from '~/ConnectorError';
+import { PrinterAdapter } from '~/PrinterAdapter';
 import { PaperLayout } from '~/printing/protocol';
 
 export class EscPosPrinter extends PrinterAdapter {

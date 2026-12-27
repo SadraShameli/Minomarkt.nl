@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import * as z from 'zod/mini';
 
-import { ConnectorError } from '~/print-connector/ConnectorError';
+import { ConnectorError } from '~/ConnectorError';
 import { PrinterScheme } from '~/printing/protocol';
 
 interface ConnectorOptions {

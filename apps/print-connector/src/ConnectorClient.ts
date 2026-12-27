@@ -3,7 +3,7 @@ import type * as z from 'zod/mini';
 import type { ClaimedJob } from '~/printing/contracts';
 import type { JobState } from '~/printing/protocol';
 
-import { ConnectorError } from '~/print-connector/ConnectorError';
+import { ConnectorError } from '~/ConnectorError';
 import { claimSchema, okSchema } from '~/printing/contracts';
 import { PrintConnectorRoute } from '~/printing/protocol';
 

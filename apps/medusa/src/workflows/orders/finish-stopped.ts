@@ -140,8 +140,7 @@ export async function findHalfSteps(
     return new Map(
         orders.flatMap((order) => {
             const judged = changes.get(order.id);
-            const half =
-                judged && halfStepOf(judged.change, order, heldLines);
+            const half = judged && halfStepOf(judged.change, order, heldLines);
             const isLeft =
                 half && (!judged.isCancelling || half === HalfStep.PickupBack);
             return isLeft ? [[order.id, half] as const] : [];

@@ -1,7 +1,7 @@
 import { AsyncEntry } from '@napi-rs/keyring';
 import { createHash } from 'node:crypto';
 
-import { ConnectorError } from '~/print-connector/ConnectorError';
+import { ConnectorError } from '~/ConnectorError';
 
 export class ConnectorCredentials {
     private static readonly SERVICE = 'nl.minomarkt.print-connector';

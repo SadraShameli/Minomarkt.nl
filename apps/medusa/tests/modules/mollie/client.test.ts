@@ -2,13 +2,13 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { PayMethod } from '@minomarkt/shared/values/order';
 import { PageAction } from '@minomarkt/tests/fakes/mollie/page';
 import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
 import {
     PaymentChoice,
     RefundAnswer,
 } from '@minomarkt/tests/fakes/mollie/store';
-import { PayMethod } from '@minomarkt/shared/values/order';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {

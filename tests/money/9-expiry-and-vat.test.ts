@@ -1,5 +1,4 @@
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { endUnpaidOrders } from '@minomarkt/medusa/src/jobs/end-unpaid';
 import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
 import { repairOrders } from '@minomarkt/medusa/src/jobs/repair-orders';
@@ -40,6 +39,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { crashOrder } from '../integration/money/crashed-order.ts';

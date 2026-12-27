@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
 
-import { ConnectorError } from '~/print-connector/ConnectorError';
+import { ConnectorError } from '~/ConnectorError';
 import { PrinterScheme } from '~/printing/protocol';
 
 const IppOperation = { PrintJob: 0x0002, PrinterAttributes: 0x000b } as const;

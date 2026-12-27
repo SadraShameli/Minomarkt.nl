@@ -478,14 +478,7 @@ const moveDishStockStep = createStep(
                 const item = ofItem.find((move) => move.item)?.item;
                 return item === undefined || extra <= 0
                     ? []
-                    : [
-                          takePieces(
-                              free,
-                              item,
-                              extra,
-                              input.allowBackorder,
-                          ),
-                      ];
+                    : [takePieces(free, item, extra, input.allowBackorder)];
             });
             try {
                 await saveMoves(container, moves, moved);
@@ -710,13 +703,17 @@ function moveGivenBack(
     isDone: boolean,
 ): Promise<void> {
     return underStockLock(scope, back, () =>
-        withAdjustedStock(scope, back, async (_inventory, _context, manager) => {
-            await manager.execute(MARK_GIVEN_BACK, [
-                JSON.stringify(stock),
-                isDone,
-                refundId,
-            ]);
-        }),
+        withAdjustedStock(
+            scope,
+            back,
+            async (_inventory, _context, manager) => {
+                await manager.execute(MARK_GIVEN_BACK, [
+                    JSON.stringify(stock),
+                    isDone,
+                    refundId,
+                ]);
+            },
+        ),
     );
 }
 

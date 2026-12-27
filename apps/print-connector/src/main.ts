@@ -1,10 +1,10 @@
-import { ConnectorClient } from '~/print-connector/ConnectorClient';
-import { ConnectorConfig } from '~/print-connector/ConnectorConfig';
-import { ConnectorCredentials } from '~/print-connector/ConnectorCredentials';
-import { ConnectorError } from '~/print-connector/ConnectorError';
-import { ConnectorWorker } from '~/print-connector/ConnectorWorker';
-import { PrinterFactory } from '~/print-connector/PrinterFactory';
-import { PrintJournal } from '~/print-connector/PrintJournal';
+import { ConnectorClient } from '~/ConnectorClient';
+import { ConnectorConfig } from '~/ConnectorConfig';
+import { ConnectorCredentials } from '~/ConnectorCredentials';
+import { ConnectorError } from '~/ConnectorError';
+import { ConnectorWorker } from '~/ConnectorWorker';
+import { PrinterFactory } from '~/PrinterFactory';
+import { PrintJournal } from '~/PrintJournal';
 
 async function main(): Promise<void> {
     const config = ConnectorConfig.parse(process.argv.slice(2));

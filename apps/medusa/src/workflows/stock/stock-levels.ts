@@ -115,23 +115,26 @@ export function withAdjustedStock<Result>(
     if (!hasRepository(inventory)) {
         throw new Error('The stock of Medusa has no database of its own.');
     }
-    return inTransaction(inventory.baseRepository_, async (transactionManager) => {
-        const context: Context = {
-            __type: MedusaContextType,
-            transactionManager,
-        };
-        for (const { itemId, locationId, pieces } of adjustments) {
-            if (pieces !== 0) {
-                await inventory.adjustInventory(
-                    itemId,
-                    locationId,
-                    pieces,
-                    context,
-                );
+    return inTransaction(
+        inventory.baseRepository_,
+        async (transactionManager) => {
+            const context: Context = {
+                __type: MedusaContextType,
+                transactionManager,
+            };
+            for (const { itemId, locationId, pieces } of adjustments) {
+                if (pieces !== 0) {
+                    await inventory.adjustInventory(
+                        itemId,
+                        locationId,
+                        pieces,
+                        context,
+                    );
+                }
             }
-        }
-        return work(inventory, context, transactionManager);
-    });
+            return work(inventory, context, transactionManager);
+        },
+    );
 }
 
 export async function readStockItems(

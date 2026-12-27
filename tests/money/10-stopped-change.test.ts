@@ -162,9 +162,7 @@ describe('a change that stops halfway', () => {
             await cancelToZero(dearer);
             await cancelToZero(cheaper);
             expect(await soupsLeft()).toBe(left);
-            expect(await find(shop.scope, new Date())).toEqual(
-                [],
-            );
+            expect(await find(shop.scope, new Date())).toEqual([]);
         },
         LONG_TEST,
     );

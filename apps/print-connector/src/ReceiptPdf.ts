@@ -4,10 +4,10 @@ import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer-core';
 
-import type { ConnectorClient } from '~/print-connector/ConnectorClient';
+import type { ConnectorClient } from '~/ConnectorClient';
 import type { ClaimedJob } from '~/printing/contracts';
 
-import { ConnectorError } from '~/print-connector/ConnectorError';
+import { ConnectorError } from '~/ConnectorError';
 import { PaperLayout } from '~/printing/protocol';
 
 export class ReceiptPdf {

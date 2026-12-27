@@ -4,7 +4,7 @@ import { dirname } from 'node:path';
 
 import type { ClaimedJob } from '~/printing/contracts';
 
-import { ConnectorError } from '~/print-connector/ConnectorError';
+import { ConnectorError } from '~/ConnectorError';
 import { JobState } from '~/printing/protocol';
 
 export class PrintJournal {

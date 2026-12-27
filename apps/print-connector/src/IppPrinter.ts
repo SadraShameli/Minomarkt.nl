@@ -1,9 +1,9 @@
-import type { IppClient } from '~/print-connector/IppClient';
-import type { PreparedPrint } from '~/print-connector/PrinterAdapter';
-import type { ReceiptPdf } from '~/print-connector/ReceiptPdf';
+import type { IppClient } from '~/IppClient';
+import type { PreparedPrint } from '~/PrinterAdapter';
+import type { ReceiptPdf } from '~/ReceiptPdf';
 import type { ClaimedJob } from '~/printing/contracts';
 
-import { PrinterAdapter } from '~/print-connector/PrinterAdapter';
+import { PrinterAdapter } from '~/PrinterAdapter';
 
 export class IppPrinter extends PrinterAdapter {
     constructor(

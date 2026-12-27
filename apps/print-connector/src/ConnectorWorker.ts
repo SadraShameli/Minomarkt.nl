@@ -1,12 +1,12 @@
 import { setTimeout as delay } from 'node:timers/promises';
 
-import type { ConnectorClient } from '~/print-connector/ConnectorClient';
-import type { PrinterAdapter } from '~/print-connector/PrinterAdapter';
-import type { PrintJournal } from '~/print-connector/PrintJournal';
+import type { ConnectorClient } from '~/ConnectorClient';
+import type { PrinterAdapter } from '~/PrinterAdapter';
+import type { PrintJournal } from '~/PrintJournal';
 import type { ClaimedJob } from '~/printing/contracts';
 import type { JobState as JobStateType } from '~/printing/protocol';
 
-import { ConnectorError } from '~/print-connector/ConnectorError';
+import { ConnectorError } from '~/ConnectorError';
 import { JobState } from '~/printing/protocol';
 
 export class ConnectorWorker {
