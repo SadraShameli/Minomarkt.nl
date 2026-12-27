@@ -769,6 +769,7 @@ On a phone without Wi-Fi and on a computer, each time in a new private window. T
 | 4   | **OWNER** or staff sign in to an own customer account with a link by mail, and choose a password at "Gegevens" | Old orders and the balance of points are there. The old password is refused, and the text names the link by mail and Google. Take also one of somebody who works here and orders as a customer: orders and points come along for them too. |
 | 5   | A sign-in with Google                                                                                          | The same account                                                                                                                                                                                                                           |
 | 6   | An article, a package, a printed QR code, and the link to stop messages from an old mail                       | The page itself. A dish at its old address, `/product/...`, and a link to an order of the old shop open the error page (C88)                                                                                                               |
+| 6a  | The privacy page, in Dutch and one other language                                                              | It names the number of the account, the internet address, Sentry and Lettermint                                                                                                                                                            |
 | 7   | `robots.txt`, `sitemap.xml` and the second domain                                                              | The sitemap has only addresses of the shop, in eight languages; the second domain leads to it                                                                                                                                              |
 | 8   | **Staff** sign in at the staff address, each with their own password and second step                           | Everybody gets in                                                                                                                                                                                                                          |
 | 9   | Board "Afhalen"                                                                                                | The orders for today and later stand there, with time and dishes. **Look first for each number of `paid-at-mollie.txt`**: when its time is today or already over, staff call the customer now                                              |
@@ -781,6 +782,14 @@ On a phone without Wi-Fi and on a computer, each time in a new private window. T
 ### 19. Open payments
 
 Planned 08:30 | at most 15 min | ready by 10:05 | measured: – | decides: lead
+
+First look, because the turn after it mails customers:
+
+```bash
+ask medusa <<<"SELECT r.visible_number, f.amount_cents, f.requested_at FROM refund_record f JOIN order_record r ON r.order_id = f.order_id WHERE f.mollie_payment_id IS NOT NULL AND f.mollie_refund_id IS NULL AND f.deleted_at IS NULL ORDER BY 1"
+```
+
+It names each refund of an online payment without Mollie's number: money that went back outside Mollie. Nothing, or each one is explained and does not stand at Mollie. Only then:
 
 ```bash
 cli "jobs run --name sync-payments --person $OWNER --confirm"
