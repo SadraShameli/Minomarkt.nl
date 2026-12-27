@@ -3,9 +3,10 @@
     "version": "0.1.0",
     "private": true,
     "type": "module",
-    "description": "Error reports without personal data.",
+    "description": "Log lines, error reports without personal data, and the counters of the limits.",
     "exports": {
         "./clean": "./src/clean.ts",
+        "./limit-counters": "./src/limit-counters.ts",
         "./redis": "./src/redis.ts",
         "./report-options": "./src/report-options.ts",
         "./sentry": "./src/sentry.ts"
@@ -15,7 +16,9 @@
     },
     "dependencies": {
         "@minomarkt/shared": "workspace:*",
-        "@sentry/bun": "catalog:"
+        "@sentry/bun": "catalog:",
+        "rate-limiter-flexible": "11.9.0",
+        "redis": "6.4.0"
     },
     "devDependencies": {
         "@types/bun": "catalog:",

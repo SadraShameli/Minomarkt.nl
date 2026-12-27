@@ -1,56 +1,16 @@
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
+import { redis, rows } from '@minomarkt/tests/stubs/limit-redis';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { countAttempt, giveBackAttempt, isReached } from '~/api/limits/count';
 import { visitorOf } from '~/api/limits/visitor';
 
-const { captureException, redis, rows } = vi.hoisted(() => {
-    const kept = new Map<string, { count: number; ends: number }>();
-    const readRow = (key: string) => {
-        const row = kept.get(key);
-        return row && row.ends > Date.now() ? row : undefined;
-    };
-    return {
-        captureException: vi.fn(),
-        rows: kept,
-        redis: {
-            isReady: true,
-            on: vi.fn(),
-            connect: () => Promise.resolve(),
-            eval: (
-                _script: string,
-                options: { keys: string[]; arguments: string[] },
-            ) => {
-                const [key = ''] = options.keys;
-                const [points, seconds] = options.arguments.map(Number);
-                const row = readRow(key) ?? {
-                    count: 0,
-                    ends: Date.now() + (seconds ?? 0) * 1000,
-                };
-                row.count += points ?? 0;
-                kept.set(key, row);
-                return Promise.resolve([row.count, row.ends - Date.now()]);
-            },
-            multi: () => {
-                const answers: (number | string | null)[] = [];
-                const chain = {
-                    get: (key: string) => {
-                        answers.push(readRow(key)?.count.toString() ?? null);
-                        return chain;
-                    },
-                    pTTL: (key: string) => {
-                        answers.push((readRow(key)?.ends ?? 0) - Date.now());
-                        return chain;
-                    },
-                    exec: () => Promise.resolve(answers),
-                };
-                return chain;
-            },
-        },
-    };
-});
+const { captureException } = vi.hoisted(() => ({ captureException: vi.fn() }));
 
-vi.mock('redis', () => ({ createClient: () => redis }));
+vi.mock(
+    '@minomarkt/observability/redis',
+    () => import('@minomarkt/tests/stubs/limit-redis'),
+);
 vi.mock('@sentry/bun', () => ({ captureException }));
 vi.mock('~/environment', () => ({
     readEnvironment: () => ({
