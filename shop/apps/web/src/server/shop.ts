@@ -134,7 +134,7 @@ const CUSTOMER = '/store/customers/me';
 
 const NO_ADDRESS_PART = /^\.{0,2}$/;
 
-const NOT_ALLOWED_STATUS: readonly number[] = new Set([401, 403]);
+const NOT_ALLOWED_STATUS: ReadonlySet<number> = new Set([401, 403]);
 
 const PDF = ['application/pdf'] as const;
 export const OwnDataKind = {
